@@ -192,15 +192,24 @@ file: at most 11 per cut in `.rodata` (the second file's), 5 in `.data`, 3 in `.
 | `alchemy_238790` | `0x3F6950` | `0x43AB10` | `0x46D870` | `0x46EA88` | `0x474140` |
 | (next piece) | `0x3F6C88` | `0x43AF20` | `0x46E230` (game) | `0x46EA8C` | `0x4742F0` |
 
+The `.init` and `.ctor` block is cut per static initialiser, in constructor-table order:
+`alchemy_1027D0` (`0x45A300`, entry `0x45BBD0`), the dead-stripped file (`init_45A440`,
+`ctor_45BBD4`), `alchemy_1169E0` (`0x45A480`, `0x45BBD8`), `alchemy_1911B0` (`0x45A500`,
+`0x45BBDC`), `alchemy_1C9820` (`0x45AF70`, `0x45BBE0`), `alchemy_1DDC30` (`0x45B370`,
+`0x45BBE4`), then the game's (`init_45B6E0`, `ctor_45BBE8`) and the runtime's first vtables
+(`data_45BC20`). In front of every Alchemy piece sits an empty piece of the C unit's own
+section, where its C object will supply that section (`docs/building.md` "C++ sections").
+
 `bss_46F348` (`0x46F348`–`0x46F360`) is the static object of the file behind the second static
 initialiser, whose code was dead-stripped. libpng's and zlib's data have their own pieces
-(zlib1). The generic pieces (`data`, `data_3F6C88`, `data_3FE1E4`, `data_43AF20`, `data_43DB24`,
+(zlib1). The generic pieces (`data`, `data_3F6C88`, `data_3FE1E4`, `data_43AF20`, `data_43DB24`, `data_45BC20`,
 `data_46E230`, `bss_46EA8C`, `bss_4742F0`) hold the rest: the runtime's, the SDK's and the
-game's data, the last Alchemy region's, `.init`, `.ctor`, the constant pool and `.sdata`. Within each file the vtables run in reverse order of their
+game's data, the last Alchemy region's, the constant pool and `.sdata` (the game's `.init` and `.ctor` have pieces of their own). Within each file the vtables run in reverse order of their
 classes' code (the last file: the vtable at `0x46E1D0` is `0x2387B0`'s, the one at `0x46DC90`
 `0x23A350`'s), as in the test build.
 
 All pieces are splat type `data` (or `bss`) so the linker script keeps them in address order:
 splat groups subsegments by `section_order`, and a `rodata` piece would move ahead of the
-later `data` pieces. When a unit is matched, its pieces become `.data`, `.rodata` and so on,
-which needs the whole block typed by section first.
+later `data` pieces. A matched C unit's sections do not need typed pieces of their own: the
+empty pieces in front of its assembly pieces name the C object's sections with splat's
+`linker_section` and keep the address order (`docs/building.md` "C++ sections").
