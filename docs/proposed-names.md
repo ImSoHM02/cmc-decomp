@@ -105,3 +105,8 @@ Rules:
 | `func_00332E20` | `clip_tick` | function | Counts the wait at 0x28 down; at zero sets the finished flag 0x800 | game5 |
 | `func_00332E60` | `clip_release` | function | Unless waiting or locked, drops every reference and deletes the array | game5 |
 | `func_00336060` | `scene_unlink` | function | Takes the object out of its list at 0x124/0x128 | game5 |
+| `func_003D3290`, `func_003D37F0`, `func_003D33C0`, `func_003D4D00`, `func_003D4DA0`, `func_003D4F10` | `memcard_init`, `memcard_update`, `memcard_poll_sync`, `memcard_queue`, `memcard_is_idle`, `memcard_queue_clear` | function | Handbook 3.10: module loads, `mcSync` polling, the 32-command ring | game7 |
+| `func_003D4B80`, `func_003D4E10` | `memcard_sum_write`, `memcard_sum_check` | function | 16-bit halfword sum and its complement in a file's first 4 bytes (3.10) | game7 |
+| `func_002B1F70` | `iop_load_module` | function | Retries `SifLoadModule(path, strlen(args), args)` until it succeeds | game7 |
+| `D_00509930`, `D_0050A240`, `D_00424E60` | `g_save_image`, `g_memcard_buffer`, `g_memcard_handlers` | data | The 0x908-byte save image, the 0x7940-byte file buffer, the 13 command handlers (3.10) | game7 |
+| `func_003C6EB0` | `board_square_colour` | function | 1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board | game7 |

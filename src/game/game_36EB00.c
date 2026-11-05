@@ -295,9 +295,9 @@ u32 func_00371840(UnkVoice ***voices, u32 *count, u32 newCount);
 u32 func_00371980(UnkVoice ***voices, u32 *count);
 u32 func_00373530(UnkKey ***keys, u32 *count, u32 newCount);
 s32 func_00373750(UnkKeyItem *item);
-UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
-UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
-UnkVoice *func_00372D30(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
+UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice);
+UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice);
+UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice);
 s32 func_00376EA0(UnkKeyItem *item, u8 index);
 void func_0031CEE0(UnkBankEntry *entry, s32 arg1);
 void func_002B04E0(void *obj, s32 time, s32 mode, f32 target);
@@ -396,6 +396,28 @@ static inline void UnkVoice_Destroy(UnkVoice *voice) {
         voice->unk09 = 0;
         voice->handle = 0xFFFF;
         voice->count = 0;
+    }
+}
+
+/* Sets a playing kind 0 voice's bank entry field 0xBE and flags it for an update. The game
+ * repeats this block in func_003722A0 and func_00372750, with the argument loaded first. */
+static inline void UnkVoice_SetUnkBE(UnkVoice *voice, u16 value) {
+    u32 handle;
+
+    if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
+        switch (voice->kind) {
+        case 0: {
+            UnkBankEntry *entry = D_004FE0D0->entries[handle];
+
+            entry->unkBE = value;
+            entry->flags |= 3;
+            func_0031CEE0(D_004FE0D0->entries[voice->handle], -1);
+            break;
+        }
+        case 1:
+        case 2:
+            break;
+        }
     }
 }
 
@@ -1077,7 +1099,7 @@ void func_00370A60(UnkSound *sound) {
 }
 
 #ifdef NON_MATCHING
-void func_00370A90(UnkSound *sound) {
+inline void func_00370A90(UnkSound *sound) {
     u16 handle = sound->handle.index;
 
     if (handle != 0xFFFF && !(sound->flags & 2)) {
@@ -1147,7 +1169,7 @@ s32 func_00370B50(UnkSound *sound, u32 *id, s32 arg2) {
 }
 
 /* Plays sound `id` in bank kind 2 (D_00503A40). */
-s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2) {
+inline s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2) {
     s32 handle;
 
     if (sound->handle.index != 0xFFFF) {
@@ -1696,18 +1718,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372060);
 /* Runs a key on a voice of the item's own sounds: type 0 stops the voice and its sound, type 1
  * starts sound arg.b[0] on it, every type except 0 then goes to func_003716B0. Voices with mode
  * bit 2, and type 1 with sound 0xFF, go to func_00372750. Returns the voice, 0, or -1 when the
- * sound can't start. The game inlines func_00370A90 here. */
-UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
+ * sound can't start. The game inlines func_00370A90 here. The item comes in untyped: the game
+ * copies it to its saved register only after the first test, as a cast into a local does (a
+ * typed parameter is copied at entry); the same in func_00372750 and func_00372D30. */
+UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
     UnkVoice *result;
+    UnkKeyItem *item;
     UnkSound *sound;
 
     if (!(key->mode & 1)) {
         return NULL;
     }
     if (voice->mode & 4) {
-        return func_00372750(key, item, voice);
+        return func_00372750(key, target, voice);
     }
     result = NULL;
+    item = (UnkKeyItem *)target;
     switch (key->type) {
     case 0:
         if (item->flags & 0x20000000) {
@@ -1746,18 +1772,7 @@ UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
             voice->unk05 = key->unk05;
             voice->unk08 = key->arg.b[0];
             voice->unk09 = key->arg.b[2];
-            if ((voice->mode & 1) && voice->handle != 0xFFFF) {
-                switch (voice->kind) {
-                case 0:
-                    D_004FE0D0->entries[voice->handle]->unkBE = key->arg.info.value16;
-                    D_004FE0D0->entries[voice->handle]->flags |= 3;
-                    func_0031CEE0(D_004FE0D0->entries[voice->handle], -1);
-                    break;
-                case 1:
-                case 2:
-                    break;
-                }
-            }
+            UnkVoice_SetUnkBE(voice, key->arg.info.value16);
             result = voice;
         }
         /* fall through */
@@ -1765,7 +1780,7 @@ UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
         if (item->flags & 0x8000) {
             break;
         }
-        if (key->value != 0.0f) {
+        if (key->value) {
             key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
@@ -1783,8 +1798,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003722A0);
 /* func_003722A0 for sound groups: type 0 releases every sound of the voice's group, type 1
  * checks that the whole group arg.b[1] can start, starts it last member first and puts the
  * voice on the first member (mode bit 2); every type except 0 then goes to func_003716B0. */
-UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
+UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice) {
     UnkVoice *result;
+    UnkKeyItem *item;
     UnkSoundGroup *group;
     UnkSound *sound;
     s32 i;
@@ -1793,6 +1809,7 @@ UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
     if (!(key->mode & 1)) {
         return NULL;
     }
+    item = (UnkKeyItem *)target;
     result = NULL;
     switch (key->type) {
     case 0:
@@ -1851,18 +1868,7 @@ UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
             }
             voice->unk05 = key->unk05;
             voice->unk08 = key->arg.b[1];
-            if ((voice->mode & 1) && voice->handle != 0xFFFF) {
-                switch (voice->kind) {
-                case 0:
-                    D_004FE0D0->entries[voice->handle]->unkBE = group->members[0].unk01;
-                    D_004FE0D0->entries[voice->handle]->flags |= 3;
-                    func_0031CEE0(D_004FE0D0->entries[voice->handle], -1);
-                    break;
-                case 1:
-                case 2:
-                    break;
-                }
-            }
+            UnkVoice_SetUnkBE(voice, group->members[0].unk01);
             result = voice;
         }
         /* fall through */
@@ -1870,7 +1876,7 @@ UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
         if (item->flags & 0x8000) {
             break;
         }
-        if (key->value != 0.0f) {
+        if (key->value) {
             key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
@@ -1887,13 +1893,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372750);
 #ifdef NON_MATCHING
 /* func_003722A0 for the item's sub-items (kind 2 sounds at 0x108): type 0 stops the voice and
  * its sound, type 1 starts sub-item arg.b[0], other types go to func_003716B0. */
-UnkVoice *func_00372D30(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
+UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
     UnkVoice *result;
+    UnkKeyItem *item;
     UnkSound *sound;
 
     if (!(key->mode & 1)) {
         return NULL;
     }
+    item = (UnkKeyItem *)target;
     result = NULL;
     switch (key->type) {
     case 0:
@@ -1940,7 +1948,7 @@ UnkVoice *func_00372D30(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
         if (item->flags & 0x8000) {
             break;
         }
-        if (key->value != 0.0f) {
+        if (key->value) {
             key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
@@ -2015,6 +2023,7 @@ s32 func_003732D0(UnkSoundReq *req) {
     UnkKeyItem *item;
     s32 started;
     s32 i;
+    s32 sid;
 
     started = func_00370C90(sound, &id, req->unk0C);
     item = D_00503A40->items[sound->handle.index];
@@ -2024,8 +2033,9 @@ s32 func_003732D0(UnkSoundReq *req) {
         }
         memset(&sub, 0, sizeof(sub));
         sub.volume = req->volume;
-        sub.bank = D_00503A50[(item->sounds[i].id >> 8) & 0xFF];
-        sub.index = (item->sounds[i].id & 0xFF) + D_00503B50[(item->sounds[i].id >> 8) & 0xFF];
+        sid = item->sounds[i].id;
+        sub.bank = D_00503A50[(sid >> 8) & 0xFF];
+        sub.index = (sid & 0xFF) + D_00503B50[(sid >> 8) & 0xFF];
         if (started) {
             sub.owner = &item->sounds[i];
             sub.callback = func_003731F0;
@@ -2038,8 +2048,9 @@ s32 func_003732D0(UnkSoundReq *req) {
         }
         memset(&sub, 0, sizeof(sub));
         sub.volume = req->volume;
-        sub.bank = D_00503D50[(item->subs[i].id >> 8) & 0xFF];
-        sub.index = (item->subs[i].id & 0xFF) + D_00503E50[(item->subs[i].id >> 8) & 0xFF];
+        sid = item->subs[i].id;
+        sub.bank = D_00503D50[(sid >> 8) & 0xFF];
+        sub.index = (sid & 0xFF) + D_00503E50[(sid >> 8) & 0xFF];
         if (started) {
             sub.owner = &item->subs[i];
             sub.callback = func_003732D0;
