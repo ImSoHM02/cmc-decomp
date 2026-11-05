@@ -1,0 +1,913 @@
+#!/usr/bin/env python3
+"""Recover Alchemy's class metadata (its "ark" reflection) from the original executable.
+
+    python tools/alchemy_meta.py            (writes include/alchemy/, docs/alchemy-classes.md,
+                                             config/alchemy_names.txt)
+    python tools/alchemy_meta.py --json F   (also dumps everything recovered to F)
+
+Alchemy builds its meta-objects at run time; nothing is a static table. Every class has a
+registration function that calls igMetaObject's register routine (REGISTER below) with the
+class name, its instance size, its parent's getMeta, a factory and a field-setup callback.
+The field-setup callback appends one meta-field per field from a table of field-type
+factories, sets per-field extras (referenced class, enum, array size...) and finally names
+the fields from three parallel tables: names, key slots and byte offsets. This script reads
+those calls back with a small linear MIPS register tracker, so everything it prints is what
+the code passes; see docs/alchemy-classes.md for the evidence and what is inferred.
+
+It reads orig/SLUS_209.40 and config/functions_seed.txt (function starts) only.
+"""
+import argparse
+import json
+import re
+import struct
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ELF = ROOT / "orig" / "SLUS_209.40"
+SEED = ROOT / "config" / "functions_seed.txt"
+
+BASE = 0x100000          # vram of the load segment, file offset 0x80
+TEXT_END = 0x3D8748
+DATA_END = 0x46E800
+BSS_END = 0x50AB80
+
+# Alchemy's meta-object routines (addresses in this build; the evidence is in
+# docs/alchemy-classes.md).
+REGISTER = 0x15E830      # igMetaObject register: (out, abstract, &meta, parentRegister,
+                         #   parentGetMeta, getMetaOrRegister, name, size, [sp] factory,
+                         #   [sp+8] ?, [sp+0x10] fieldSetup, [sp+0x18] dep, [sp+0x20] deps)
+NEW_META = 0x120590      # creates an igMetaObject (used by the core bootstrap)
+SET_NAME = 0x15D9B0      # igMetaObject: set name
+CORE_FIELD_META = 0x135010  # core bootstrap: (&meta, name) for the basic meta-field types
+FIELD_COUNT = 0x15E070   # igMetaObject: number of meta-fields so far
+APPEND_FIELDS = 0x15DB70 # (meta, field-type factory table, count)
+GET_FIELD = 0x15DB30     # (meta, index) -> meta-field
+SET_FIELDS = 0x15DBF0    # (meta, names, key slots, offsets, first index)
+FIND_FIELD = 0x15DB50    # (meta, name) -> inherited meta-field
+CLONE_FIELD = 0x160A90   # (meta-field, 1) -> a copy, re-typed by the caller
+REPLACE_FIELD = 0x15DAA0 # (meta, index, meta-field)
+INSTANTIATE = 0x15D620   # (meta, pool) -> new instance of a meta-object's class
+MAKE_ENUM = 0x15BF90     # (name, member names, values, count) -> igMetaEnum
+SETUP_PLUMBING = (GET_FIELD, SET_FIELDS, APPEND_FIELDS, FIELD_COUNT, FIND_FIELD, CLONE_FIELD,
+                  REPLACE_FIELD)
+CORE = 0x470908          # igArkCore singleton pointer
+VT_LO = 0x3EC6C0         # start of the data; the vtables found lie in 0x45Bxxx-0x46Exxx
+GETMETA_SLOT = 0x50      # vtable offset of the virtual getMeta()
+
+REGS = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5",
+        "t6", "t7", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9", "k0", "k1",
+        "gp", "sp", "fp", "ra"]
+ARGREGS = [4, 5, 6, 7, 8, 9, 10, 11]   # a0-a3, t0-t3 (EABI-style 8 argument registers)
+CALLER_SAVED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 24, 25]
+
+
+class Image:
+    def __init__(self, path):
+        raw = path.read_bytes()
+        self.data = raw[0x80:0x80 + (DATA_END - BASE)]
+
+    def word(self, addr):
+        if not BASE <= addr < DATA_END - 3:
+            return None
+        return struct.unpack_from("<I", self.data, addr - BASE)[0]
+
+    def cstr(self, addr):
+        if not BASE <= addr < DATA_END:
+            return None
+        o = addr - BASE
+        e = self.data.find(b"\0", o)
+        s = self.data[o:e]
+        if not s or len(s) > 200 or any(c < 0x20 or c > 0x7E for c in s):
+            return None
+        return s.decode("ascii")
+
+    def is_text(self, addr):
+        return BASE <= addr < TEXT_END and addr % 4 == 0
+
+
+def load_function_starts(img):
+    """Function starts: the split's seed list, every j/jal target, every 16-aligned text
+    address built with lui/addiu or stored in the data, and every 16-aligned address that
+    follows a `jr $ra` or `j` plus zero padding (functions only reached through pointers
+    are missing from the seed list)."""
+    starts = set()
+    for line in SEED.read_text().splitlines():
+        m = re.match(r"\s*\w+\s*=\s*0x([0-9A-Fa-f]+);", line)
+        if m:
+            starts.add(int(m.group(1), 16))
+    hi = {}                 # register -> (address of its lui, value)
+    for a in range(BASE, TEXT_END, 4):
+        w = img.word(a)
+        op = w >> 26
+        if op == 0x0F:
+            hi[(w >> 16) & 31] = (a, (w & 0xFFFF) << 16)
+        elif op == 0x09 and (w >> 21) & 31 in hi and a - hi[(w >> 21) & 31][0] <= 48:
+            t = (hi[(w >> 21) & 31][1] + s16(w & 0xFFFF)) & 0xFFFFFFFF
+            if t % 16 == 0 and img.is_text(t):          # a function pointer built in code
+                starts.add(t)
+        if op in (2, 3):                                # j / jal targets
+            starts.add(((a + 8) & 0xF0000000) | ((w & 0x3FFFFFF) << 2))
+        if w == 0x03E00008 or op == 2:
+            b = a + 8
+            pad = 0
+            while b < TEXT_END and img.word(b) == 0:
+                b += 4
+                pad += 1
+            if pad and b % 16 == 0:
+                starts.add(b)
+    for a in range(TEXT_END, DATA_END, 4):
+        w = img.word(a)
+        if w and w % 16 == 0 and img.is_text(w) and w > BASE and (img.word(w - 8) & 0xFC1FFFFF == 8
+                                                     or img.word(w - 4) == 0):
+            starts.add(w)
+    return sorted(x for x in starts if BASE <= x < TEXT_END)
+
+
+def s16(x):
+    return x - 0x10000 if x & 0x8000 else x
+
+
+# ---------------------------------------------------------------- the register tracker
+#
+# Values are ints (known 32-bit constants) or tuples:
+#   ("sp", off)            address of a stack slot
+#   ("ret", call_index)    result of the call with that index in the event list
+#   ("load", addr)         a word loaded from a known global address
+#   ("mem", base, off)     a word loaded from base+off for a symbolic base
+#   ("add", base, k)       symbolic base plus a constant
+#   ("arg", reg)           the incoming value of an argument register
+
+def add(v, k):
+    if v is None:
+        return None
+    if isinstance(v, int):
+        return (v + k) & 0xFFFFFFFF
+    if v[0] == "sp":
+        return ("sp", v[1] + k)
+    if v[0] == "add":
+        return ("add", v[1], v[2] + k) if v[2] + k else v[1]
+    return ("add", v, k) if k else v
+
+
+class Sim:
+    """Run a function's instructions in address order (branches ignored)."""
+
+    def __init__(self, img, start, end):
+        self.img = img
+        self.start, self.end = start, end
+        self.regs = [None] * 32
+        self.regs[0] = 0
+        for r in ARGREGS:
+            self.regs[r] = ("arg", REGS[r])
+        self.regs[29] = ("sp", 0)
+        self.stack = {}
+        self.events = []   # ("call", pc, target, args, stack) / ("store", pc, base, off, val, width)
+
+    def run(self, stop_at=None):
+        pc = self.start
+        while pc < self.end:
+            if stop_at is not None and pc == stop_at:
+                break
+            ins = self.img.word(pc)
+            op = ins >> 26
+            if op == 3 or (op == 0 and ins & 0x3F == 9):       # jal / jalr
+                self.step(self.img.word(pc + 4), pc + 4)          # delay slot first
+                if op == 3:
+                    target = ((pc + 8) & 0xF0000000) | ((ins & 0x3FFFFFF) << 2)
+                else:
+                    target = ("ind", self.regs[(ins >> 21) & 31])
+                args = [self.regs[r] for r in ARGREGS]
+                sp = self.regs[29][1] if isinstance(self.regs[29], tuple) else 0
+                stk = {k - sp: v for k, v in self.stack.items() if k >= sp}
+                self.events.append(("call", pc, target, args, stk))
+                idx = len(self.events) - 1
+                for r in CALLER_SAVED:
+                    self.regs[r] = None
+                self.regs[2] = ("ret", idx)
+                pc += 8
+                continue
+            if op == 0 and ins & 0x3F == 8 and (ins >> 21) & 31 == 31:   # jr ra
+                self.step(self.img.word(pc + 4), pc + 4)
+                self.events.append(("return", pc, self.regs[2]))
+                pc += 8
+                continue
+            self.step(ins, pc)
+            pc += 4
+        return self.events
+
+    def step(self, ins, pc):
+        R = self.regs
+        op = ins >> 26
+        rs, rt, rd = (ins >> 21) & 31, (ins >> 16) & 31, (ins >> 11) & 31
+        imm = ins & 0xFFFF
+        dest, val = None, None
+        if op == 0:
+            fn = ins & 0x3F
+            if fn in (0x21, 0x2D, 0x25):           # addu daddu or
+                a, b = R[rs], R[rt]
+                if b == 0:
+                    val = a
+                elif a == 0:
+                    val = b
+                elif isinstance(a, int) and isinstance(b, int):
+                    val = (a + b) & 0xFFFFFFFF if fn != 0x25 else a | b
+                elif isinstance(b, int) and fn != 0x25:
+                    val = add(a, b)
+                dest = rd
+            elif fn in (0x08, 0x09, 0x0C, 0x0D, 0x0F):
+                dest = rd if fn == 0x09 else None
+            else:
+                dest = rd
+        elif op == 0x0F:                            # lui
+            dest, val = rt, (imm << 16)
+        elif op in (0x09, 0x19, 0x08, 0x18):        # addiu daddiu addi daddi
+            dest, val = rt, add(R[rs], s16(imm))
+        elif op == 0x0D:                            # ori
+            dest = rt
+            val = (R[rs] | imm) if isinstance(R[rs], int) else None
+        elif op in (0x0A, 0x0B, 0x0C, 0x0E):        # slti sltiu andi xori
+            dest = rt
+        elif op in (0x23, 0x37, 0x1E, 0x20, 0x24, 0x21, 0x25, 0x27, 0x1A, 0x1B):  # loads
+            dest = rt
+            base = R[rs]
+            off = s16(imm)
+            if isinstance(base, int):
+                val = ("load", (base + off) & 0xFFFFFFFF)
+                self.events.append(("gload", pc, val[1]))
+            elif base is not None and base[0] == "sp":
+                val = self.stack.get(base[1] + off)
+            elif base is not None:
+                val = ("mem", base, off)
+        elif op in (0x2B, 0x3F, 0x1F, 0x28, 0x29, 0x39, 0x3D):   # stores
+            base = R[rs]
+            off = s16(imm)
+            width = {0x2B: 4, 0x3F: 8, 0x1F: 16, 0x28: 1, 0x29: 2, 0x39: 4, 0x3D: 8}[op]
+            v = R[rt] if op not in (0x39, 0x3D) else ("fpr", rt)
+            if base is not None and not isinstance(base, int) and base[0] == "sp":
+                self.stack[base[1] + off] = v
+            else:
+                self.events.append(("store", pc, base, off, v, width))
+        elif op == 0x11:                            # COP1: mfc1 writes a GPR
+            if rs == 0:
+                dest = rt
+        elif op == 0x1C:                            # MMI
+            dest = rd
+            if ins & 0x7FF == 0x628 and rt == 0:    # paddub rd, rs, $zero: a move
+                val = R[rs]
+        elif op in (0x31, 0x35, 0x36):              # lwc1 ldc1 lqc2: no GPR
+            pass
+        elif op in (0x02, 0x04, 0x05, 0x06, 0x07, 0x01, 0x14, 0x15, 0x16, 0x17, 0x2F, 0x33):
+            pass
+        else:
+            dest = rt
+        if dest:
+            R[dest] = val
+
+
+def simulate(img, bounds, start, stop_at=None):
+    return Sim(img, start, bounds[start]).run(stop_at)
+
+
+def func_bounds(starts):
+    b = {}
+    for i, s in enumerate(starts):
+        b[s] = starts[i + 1] if i + 1 < len(starts) else TEXT_END
+    return b
+
+
+def containing(starts, addr):
+    import bisect
+    i = bisect.bisect_right(starts, addr) - 1
+    return starts[i]
+
+
+def find_calls(img, target):
+    """Every jal to target in the text."""
+    enc = (3 << 26) | ((target >> 2) & 0x3FFFFFF)
+    out = []
+    for a in range(BASE, TEXT_END, 4):
+        if img.word(a) == enc:
+            out.append(a)
+    return out
+
+
+class Analyzer:
+    def __init__(self):
+        self.img = Image(ELF)
+        self.starts = load_function_starts(self.img)
+        self.bounds = func_bounds(self.starts)
+        self._ev = {}
+
+    def events(self, f):
+        if f not in self._ev:
+            if f not in self.bounds and self.img.is_text(f):
+                import bisect
+                i = bisect.bisect_right(self.starts, f)
+                self.bounds[f] = self.starts[i] if i < len(self.starts) else TEXT_END
+            self._ev[f] = simulate(self.img, self.bounds, f) if f in self.bounds else []
+        return self._ev[f]
+
+    def returned_global(self, f):
+        """The global a getter returns (`return X;` or `if (!X) register(); return X;`)."""
+        if not isinstance(f, int) or not self.img.is_text(f):
+            return None
+        rets = [e[2] for e in self.events(f) if e[0] == "return"]
+        vals = {r for r in rets if r is not None}
+        if len(vals) == 1:
+            v = vals.pop()
+            if isinstance(v, tuple) and v[0] == "load":
+                return v[1]
+        return None
+
+    # -------------------------------------------------------------- registration
+    def registrations(self):
+        out = []
+        for site in find_calls(self.img, REGISTER):
+            fn = containing(self.starts, site)
+            ev = self.events(fn)
+            call = [e for e in ev if e[0] == "call" and e[1] == site][0]
+            a, st = call[3], call[4]
+            out.append(dict(
+                site=site, register=fn, name=self.img.cstr(a[6]) if isinstance(a[6], int) else None,
+                abstract=a[1], meta=a[2], parent_register=a[3], parent_getmeta=a[4],
+                getmeta_or_register=a[5], size=a[7], factory=st.get(0), unk_sp8=st.get(8),
+                field_setup=st.get(0x10), dependency=st.get(0x18), dependency_list=st.get(0x20)))
+        return out
+
+    def core_metas(self):
+        """Meta-objects the ark core creates by hand: (meta global, name)."""
+        out = {}
+        for site in find_calls(self.img, CORE_FIELD_META):
+            fn = containing(self.starts, site)
+            for e in self.events(fn):
+                if e[0] == "call" and e[1] == site:
+                    a = e[3]
+                    if isinstance(a[0], int) and isinstance(a[1], int):
+                        out[a[0]] = self.img.cstr(a[1])
+        for site in find_calls(self.img, NEW_META):
+            fn = containing(self.starts, site)
+            ev = self.events(fn)
+            stored = {}
+            for i, e in enumerate(ev):
+                if e[0] == "store" and isinstance(e[2], int) and isinstance(e[4], tuple)                         and e[4][0] == "ret" and ev[e[4][1]][2] == NEW_META:
+                    stored[e[4][1]] = (e[2] + e[3]) & 0xFFFFFFFF
+                if e[0] == "call" and e[2] == SET_NAME and isinstance(e[3][0], tuple)                         and e[3][0][0] == "ret" and e[3][0][1] in stored and isinstance(e[3][1], int):
+                    out[stored[e[3][0][1]]] = self.img.cstr(e[3][1])
+        return out
+
+    # -------------------------------------------------------------- field setup
+    def field_setup(self, f):
+        """Field records, per-field extras and overrides of inherited fields from a class's
+        field-setup callback."""
+        ev = self.events(f)
+        fields, extras = [], defaultdict(list)
+        tag = {}                # call index -> field number (int) or inherited field name (str)
+        for i, e in enumerate(ev):
+            if e[0] != "call":
+                continue
+            tgt, a = e[2], e[3]
+            if tgt == APPEND_FIELDS and isinstance(a[1], int) and isinstance(a[2], int):
+                for k in range(a[2]):
+                    fields.append(dict(type_factory=self.img.word(a[1] + 4 * k)))
+            elif tgt == GET_FIELD:
+                k = rel_index(a[1])
+                if k is not None:
+                    tag[i] = k
+            elif tgt == FIND_FIELD and isinstance(a[1], int):
+                tag[i] = self.img.cstr(a[1])
+            elif tgt == CLONE_FIELD and field_ref(a[0], tag) is not None:
+                tag[i] = field_ref(a[0], tag)
+            elif tgt == SET_FIELDS and all(isinstance(x, int) for x in a[1:4]):
+                for k in range(len(fields)):
+                    nm = self.img.word(a[1] + 4 * k)
+                    fields[k]["name"] = self.img.cstr(nm) if nm else None
+                    fields[k]["key"] = self.img.word(a[2] + 4 * k)
+                    fields[k]["offset"] = self.img.word(a[3] + 4 * k)
+        for i, e in enumerate(ev):
+            if e[0] == "call" and e[2] not in SETUP_PLUMBING:
+                k = field_ref(e[3][0], tag)
+                if k is not None:
+                    extras[k].append(["call", e[2], [show(x, ev) for x in e[3][1:4]]])
+            elif e[0] == "store":
+                k = field_ref(e[2], tag)
+                if k is not None:
+                    extras[k].append(["store", e[3], show(e[4], ev), e[5]])
+        overrides = {}
+        for k, x in extras.items():
+            if isinstance(k, int) and 0 <= k < len(fields):
+                fields[k]["extras"] = x
+            elif isinstance(k, str):
+                overrides[k] = x
+        return fields, overrides
+
+    def instances(self):
+        """Globals holding a meta-field instance (`X = meta->instantiate(pool)`): X -> meta."""
+        out = {}
+        for site in find_calls(self.img, INSTANTIATE):
+            fn = containing(self.starts, site)
+            ev = self.events(fn)
+            for e in ev:
+                if e[0] == "store" and isinstance(e[2], int) and isinstance(e[4], tuple) \
+                        and e[4][0] == "ret":
+                    c = ev[e[4][1]]
+                    if c[2] == INSTANTIATE and isinstance(c[3][0], tuple) and c[3][0][0] == "load":
+                        out[(e[2] + e[3]) & 0xFFFFFFFF] = c[3][0][1]
+        return out
+
+    def enum(self, getter):
+        """An enum's name, members and values from its getMetaEnum function."""
+        if not isinstance(getter, int):
+            return None
+        for e in self.events(getter):
+            if e[0] == "call" and e[2] == MAKE_ENUM:
+                name, names, values, count = e[3][:4]
+                if not all(isinstance(x, int) for x in (name, names, count)):
+                    return None
+                members = []
+                for k in range(count):
+                    v = self.img.word(values + 4 * k) if isinstance(values, int) and values else k
+                    members.append((self.img.cstr(self.img.word(names + 4 * k)), s32(v)))
+                if not self.img.cstr(name):      # the unnamed, empty default enum
+                    return None
+                return dict(getter=getter, name=self.img.cstr(name), members=members)
+        return None
+
+    def factory_vtables(self, f):
+        """The vtables the factory stores at offset 0 of the new object, in order, up to the
+        first repeat: the inlined constructor chain, ending with the class's own vtable."""
+        seq = []
+        for e in self.events(f):
+            if e[0] == "store" and e[3] == 0 and isinstance(e[4], int) and VT_LO <= e[4] < DATA_END:
+                if e[4] in seq:
+                    break
+                seq.append(e[4])
+        return seq
+
+    def vtable_slots(self, v):
+        out = []
+        a = v + 8
+        while a < DATA_END and self.img.is_text(self.img.word(a)):
+            out.append(self.img.word(a))
+            a += 4
+        return out
+
+
+def s32(x):
+    return x - (1 << 32) if x is not None and x & 0x80000000 else x
+
+
+def rel_index(v):
+    """Field number from the index argument of GET_FIELD (first + k)."""
+    if isinstance(v, tuple):
+        if v[0] == "ret":
+            return 0
+        if v[0] == "add" and isinstance(v[1], tuple) and v[1][0] == "ret":
+            return v[2]
+    return None
+
+
+def field_ref(v, tag):
+    if isinstance(v, tuple) and v[0] == "ret" and v[1] in tag:
+        return tag[v[1]]
+    return None
+
+
+def show(v, ev):
+    """A JSON-friendly rendering of a tracked value."""
+    if v is None or isinstance(v, int):
+        return v
+    if v[0] == "ret":
+        e = ev[v[1]]
+        return ["ret", e[2] if isinstance(e[2], int) else None]
+    if v[0] == "load":
+        return ["load", v[1]]
+    return [v[0]]
+
+
+# ---------------------------------------------------------------- the model
+
+SCALAR = {
+    "igBoolMetaField": ("bool", 1), "igCharMetaField": ("char", 1),
+    "igUnsignedCharMetaField": ("unsigned char", 1), "igShortMetaField": ("short", 2),
+    "igUnsignedShortMetaField": ("unsigned short", 2), "igIntMetaField": ("int", 4),
+    "igUnsignedIntMetaField": ("unsigned int", 4), "igLongMetaField": ("long", 8),
+    "igUnsignedLongMetaField": ("unsigned long", 8), "igFloatMetaField": ("float", 4),
+    "igDoubleMetaField": ("double", 8), "igEnumMetaField": ("int", 4),
+    "igStringMetaField": ("const char*", 4), "igRawRefMetaField": ("void*", 4),
+    "igRefMetaField": ("void*", 4), "igObjectRefMetaField": ("igObject*", 4),
+    "igMemoryRefMetaField": ("void*", 4), "igVec2fMetaField": ("igVec2f", 8),
+    "igVec3fMetaField": ("igVec3f", 12), "igVec4fMetaField": ("igVec4f", 16),
+    "igVec4ucMetaField": ("igVec4uc", 4), "igMatrix44fMetaField": ("igMatrix44f", 64),
+}
+ALIGN = {1: 1, 2: 2, 4: 4, 8: 8, 12: 4, 16: 4, 64: 4}
+# Per-field extras the field-setup code writes, by meta-field type (offsets into the
+# meta-field object): the referenced class, the element type, the element count.
+REF_META = 0x38          # igObjectRefMetaField / igObjectRefArrayMetaField: referenced class
+MEM_ELEM = 0x3C          # igMemoryRefMetaField: meta-field instance of the element type
+ARRAY_COUNT = 0x34       # ig*ArrayMetaField: element count
+OBJARRAY_COUNT = 0x44    # igObjectRefArrayMetaField: element count
+ENUMARRAY_COUNT = 0x38   # igEnumArrayMetaField: element count (0x34 holds its enum getter)
+ENUM_GETTER = 0x34       # igEnumMetaField / igEnumArrayMetaField: getMetaEnum function
+STRUCT_SIZE = 0x14       # igStructMetaField: size in bytes (halfword)
+
+
+def build(an):
+    regs = an.registrations()
+    core = an.core_metas()
+    metas = dict(core)
+    for r in regs:
+        metas[r["meta"]] = r["name"]
+    inst = an.instances()
+    by_name = {}
+    classes = []
+    for r in regs:
+        c = dict(r)
+        c["parent_meta"] = an.returned_global(r["parent_getmeta"])
+        c["parent"] = metas.get(c["parent_meta"])
+        classes.append(c)
+        by_name[c["name"]] = c
+    # igObject is created by the ark core, not registered; its layout is the vptr and the
+    # reference count (decremented at +4 and masked to 23 bits by every release).
+    root = dict(name="igObject", meta=next(m for m, n in core.items() if n == "igObject"),
+                parent=None, size=8, abstract=1, register=None, fields=[], overrides={},
+                root=True)
+    classes.insert(0, root)
+    by_name["igObject"] = root
+
+    def ftype(fac):
+        for e in an.events(fac):
+            if e[0] == "gload" and e[2] in metas:
+                return metas[e[2]]
+        return None
+
+    enums = {}
+    for c in classes:
+        fl, ov = (an.field_setup(c["field_setup"]) if c.get("field_setup") else ([], {}))
+        c["fields"], c["overrides"] = fl, ov
+        for f in fl:
+            f["type"] = ftype(f["type_factory"])
+            ex = {(x[1], x[3]): x[2] for x in f.get("extras", []) if x[0] == "store"}
+            t = f["type"] or ""
+            if t.startswith("igObjectRef"):
+                v = ex.get((REF_META, 4))
+                if isinstance(v, list) and v[0] == "load":
+                    f["ref"] = metas.get(v[1])
+                if t == "igObjectRefArrayMetaField" and isinstance(ex.get((OBJARRAY_COUNT, 4)), int):
+                    f["count"] = ex[(OBJARRAY_COUNT, 4)]
+            elif t == "igMemoryRefMetaField":
+                v = ex.get((MEM_ELEM, 4))
+                if isinstance(v, list) and v[0] == "load":
+                    f["elem"] = metas.get(inst.get(v[1]), metas.get(v[1]))
+            elif t == "igEnumArrayMetaField" and isinstance(ex.get((ENUMARRAY_COUNT, 4)), int):
+                f["count"] = ex[(ENUMARRAY_COUNT, 4)]
+            elif t.endswith("ArrayMetaField") and isinstance(ex.get((ARRAY_COUNT, 4)), int):
+                f["count"] = ex[(ARRAY_COUNT, 4)]
+            elif t == "igStructMetaField" and isinstance(ex.get((STRUCT_SIZE, 2)), int):
+                f["struct_size"] = ex[(STRUCT_SIZE, 2)]
+            if t.startswith("igEnum"):
+                g = ex.get((ENUM_GETTER, 4))
+                if isinstance(g, int):
+                    if g not in enums:
+                        enums[g] = an.enum(g)
+                    if enums[g]:
+                        f["enum"] = enums[g]["name"]
+
+    # vtables: the virtual getMeta (slot GETMETA_SLOT) returns the class's meta global
+    getmeta = {}
+    for a in range(TEXT_END, DATA_END, 4):
+        w = an.img.word(a)
+        if w and an.img.is_text(w) and w not in getmeta:
+            getmeta[w] = an.returned_global(w)
+    by_meta = {c["meta"]: c for c in classes}
+    cands = defaultdict(list)
+    for a in range(VT_LO, DATA_END - GETMETA_SLOT - 4, 4):
+        g = getmeta.get(an.img.word(a + GETMETA_SLOT))
+        if g in by_meta and an.img.word(a) == 0 and an.img.word(a + 4) == 0 and \
+                all(an.img.is_text(an.img.word(a + k)) for k in range(8, GETMETA_SLOT + 4, 4)):
+            cands[g].append(a)
+    owner = {}
+    for c in classes:
+        cs = cands.get(c["meta"], [])
+        chain = an.factory_vtables(c["factory"]) if c.get("factory") else []
+        own = [v for v in chain if v in cs]
+        # keep the chain up to the class's own vtable (an inlined destructor stores the
+        # bases' vtables again after it)
+        c["ctor_chain"] = chain[:chain.index(own[0]) + 1] if own else []
+        if own:
+            c["vtable"], c["vtable_how"] = own[0], "factory + getMeta slot"
+        elif len(cs) == 1:
+            c["vtable"], c["vtable_how"] = cs[0], "getMeta slot"
+        else:
+            c["vtable"], c["vtable_how"] = None, f"{len(cs)} candidates" if cs else "none"
+        if c["vtable"]:
+            owner[c["vtable"]] = c["name"]
+            c["getmeta"] = an.img.word(c["vtable"] + GETMETA_SLOT)
+    # vtables whose getMeta is inherited: unregistered subclasses (probably template
+    # instances such as the typed lists), placed by the constructor chains
+    extra = {}
+    for c in classes:
+        for v in c.get("ctor_chain", [])[:-1]:
+            if v not in owner:
+                extra.setdefault(v, set()).add(c["name"])
+    for m, vs in cands.items():
+        for v in vs:
+            if v not in owner and v not in extra:
+                extra[v] = set()
+    for c in classes:
+        if c.get("vtable"):
+            c["slots"] = an.vtable_slots(c["vtable"])
+    for c in classes:
+        p = by_name.get(c["parent"]) if c.get("parent") else None
+        # the vtable just before the own one in the constructor chain is the direct base
+        chain = c.get("ctor_chain", [])
+        base_vt = chain[-2] if len(chain) >= 2 and c.get("vtable") == chain[-1] else (p or {}).get("vtable")
+        c["base_vtable"] = base_vt
+        c["base_slots"] = an.vtable_slots(base_vt) if base_vt else []
+        if base_vt and base_vt in extra and not (p and p.get("vtable") == base_vt):
+            c["intermediate"] = base_vt
+    model = dict(classes=classes, enums={k: v for k, v in enums.items() if v}, extra_vtables=extra,
+                 instances=inst, metas=metas)
+    return model
+
+
+# ---------------------------------------------------------------- writers
+
+def ctype(f, enums_by_name):
+    t = f.get("type") or ""
+    if t == "igObjectRefMetaField":
+        return (f.get("ref") or "igObject") + "*", 4, 4
+    if t == "igMemoryRefMetaField":
+        e = SCALAR.get(f.get("elem") or "", ("void", 0))[0] if f.get("elem") != "igObjectRefMetaField" else "igObject*"
+        return e + "*", 4, 4
+    if t == "igEnumMetaField" and f.get("enum"):
+        return f["enum"], 4, 4
+    if t == "igStructMetaField" and f.get("struct_size"):
+        return "unsigned char", f["struct_size"], 1, f["struct_size"]
+    if t in SCALAR:
+        n, size = SCALAR[t]
+        return n, size, ALIGN[size]
+    if t.endswith("ArrayMetaField"):
+        base = t.replace("ArrayMetaField", "MetaField")
+        if t == "igObjectRefArrayMetaField":
+            n, size = (f.get("ref") or "igObject") + "*", 4
+        elif t == "igEnumArrayMetaField" and f.get("enum"):
+            n, size = f["enum"], 4
+        else:
+            n, size = SCALAR.get(base, ("unsigned char", 1))
+        cnt = f.get("count")
+        if cnt:
+            return n, size * cnt, ALIGN[size], cnt
+        return n, None, ALIGN[size]
+    return None, None, 1
+
+
+def layout(c, parent_size):
+    """Header members for a class: fields in offset order with explicit padding where the
+    metadata leaves bytes unaccounted for."""
+    lines, problems = [], []
+    cur = parent_size
+    fl = sorted((f for f in c["fields"] if f.get("offset") is not None), key=lambda f: f["offset"])
+    for i, f in enumerate(fl):
+        off = f["offset"]
+        nxt = fl[i + 1]["offset"] if i + 1 < len(fl) else c["size"]
+        r = ctype(f, None)
+        name, size, align = r[0], r[1], r[2]
+        count = r[3] if len(r) > 3 else None
+        if name is None or size is None:      # unknown width: take the gap
+            name, size, align, count = "unsigned char", nxt - off, 1, nxt - off
+            note = f"{f.get('type')}, width from the next offset (inferred)"
+        else:
+            note = f.get("type")
+        aligned = (cur + align - 1) // align * align
+        if off > aligned:
+            lines.append(f"    unsigned char _pad{cur:02X}[0x{off - cur:X}]; /* 0x{cur:02X} not in the metadata */")
+        elif off < cur:
+            problems.append(f"{f.get('name')} at 0x{off:X} overlaps the previous member (ends 0x{cur:X})")
+        decl = f"{name} {f.get('name')}" + (f"[{count}]" if count else "")
+        extra = ""
+        if f.get("enum"):
+            extra = f" enum {f['enum']}"
+        if f.get("type") == "igMemoryRefMetaField" and f.get("elem"):
+            extra = f" of {f['elem']}"
+        lines.append(f"    {decl}; /* 0x{off:02X} {note}{extra} */")
+        cur = off + size
+        if cur > nxt:
+            problems.append(f"{f.get('name')} (0x{off:X}, {size} bytes) runs past the next offset 0x{nxt:X}")
+    if c["size"] is not None and c["size"] > cur:
+        lines.append(f"    unsigned char _pad{cur:02X}[0x{c['size'] - cur:X}]; /* 0x{cur:02X} not in the metadata */")
+    return lines, problems
+
+
+def write_outputs(model, an):
+    classes = model["classes"]
+    by_name = {c["name"]: c for c in classes}
+    inc = ROOT / "include" / "alchemy"
+    inc.mkdir(parents=True, exist_ok=True)
+    for old in inc.glob("*.h"):
+        old.unlink()
+    gen = "/* Generated by tools/alchemy_meta.py from the Alchemy metadata in the original executable. Do not edit. */"
+    # shared types and enums
+    enum_lines = [gen, "#ifndef ALCHEMY_IGTYPES_H", "#define ALCHEMY_IGTYPES_H", "",
+                  "/* Math types named by Alchemy's meta-field classes (igVec3fMetaField...). Their members",
+                  "   are inferred from the sizes the field offsets show. */",
+                  "struct igVec2f { float x, y; };", "struct igVec3f { float x, y, z; };",
+                  "struct igVec4f { float x, y, z, w; };", "struct igVec4uc { unsigned char x, y, z, w; };",
+                  "struct igMatrix44f { float m[4][4]; };", "",
+                  "class igMetaObject;", "class igMetaField;", ""]
+    enum_lines.append("/* Enums, from each enum field's getMetaEnum function: name, member names and values. */")
+    for g, e in sorted(model["enums"].items(), key=lambda kv: str(kv[1]["name"])):
+        enum_lines.append(f"enum {e['name']} {{ /* getMetaEnum func_{g:08X} */")
+        for nm, v in e["members"]:
+            enum_lines.append(f"    {nm} = {v},")
+        enum_lines.append("};")
+    enum_lines += ["", "#endif", ""]
+    (inc / "igTypes.h").write_text("\n".join(enum_lines), newline="\n")
+
+    problems_all = {}
+    for c in classes:
+        n = c["name"]
+        p = by_name.get(c.get("parent"))
+        psize = p["size"] if p else 0
+        if c.get("root"):
+            members = ["    /* vptr at 0x00 */", "    int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */"]
+            probs = []
+        else:
+            members, probs = layout(c, psize)
+        if probs:
+            problems_all[n] = probs
+        guard = "ALCHEMY_" + re.sub(r"\W", "_", n).upper() + "_H"
+        L = [gen, f"#ifndef {guard}", f"#define {guard}", "", '#include "alchemy/igTypes.h"']
+        if p:
+            L.append(f'#include "alchemy/{p["name"]}.h"')
+        refs = sorted({f["ref"] for f in c["fields"] if f.get("ref") and f["ref"] != n})
+        if refs:
+            L.append("")
+            L += [f"class {r};" for r in refs]
+        L.append("")
+        L.append(f"/* {n}: meta 0x{c['meta']:08X}" + (f", size 0x{c['size']:X}" if c.get("size") is not None else "")
+                 + (", abstract" if c.get("abstract") else "")
+                 + (f", registered by func_{c['register']:08X}" if c.get("register") else "") + ".")
+        if c.get("vtable"):
+            L.append(f"   vtable 0x{c['vtable']:08X} ({len(c['slots'])} slots; from {c['vtable_how']}).")
+            if c.get("intermediate"):
+                L.append(f"   Its constructor goes through an unregistered base with vtable 0x{c['intermediate']:08X}"
+                         f" between it and {c.get('parent')} (probably a template instance).")
+            own = slot_list(c)
+            if own:
+                L.append("   Slots this class sets (offset: function):")
+                for i in range(0, len(own), 4):
+                    L.append("     " + "  ".join(own[i:i + 4]))
+        else:
+            L.append(f"   vtable not found ({c.get('vtable_how')}).")
+        for nm, x in c.get("overrides", {}).items():
+            L.append(f"   Overrides the inherited field {nm} (re-typed by the field setup).")
+        L.append("*/")
+        base = f" : public {p['name']}" if p else ""
+        L.append(f"class {n}{base} {{")
+        L.append("public:")
+        if c.get("vtable"):
+            L += virtual_decls(c, p)
+        L += members
+        L.append("};")
+        L += ["", "#endif", ""]
+        (inc / f"{n}.h").write_text("\n".join(L), newline="\n")
+    return problems_all
+
+
+def slot_list(c):
+    out = []
+    for i, f in enumerate(c["slots"]):
+        if i < len(c["base_slots"]) and c["base_slots"][i] == f:
+            continue
+        out.append(f"0x{8 + 4 * i:02X}: func_{f:08X}")
+    return out
+
+
+def virtual_decls(c, p):
+    """Placeholder declarations for the virtual slots this class adds, so that slot offsets
+    are right; names are vfuncXX except getMeta (slot 0x50, which returns the class meta)."""
+    if p and p.get("slots"):
+        start = len(p["slots"])
+    elif p:
+        start = len(c["base_slots"])
+    else:
+        start = 0
+    out = []
+    for i in range(start, len(c["slots"])):
+        off = 8 + 4 * i
+        if off == GETMETA_SLOT:
+            out.append(f"    virtual igMetaObject* getMeta(); /* 0x{off:02X} */")
+        else:
+            out.append(f"    virtual void vfunc{off:02X}(); /* 0x{off:02X} placeholder, signature unknown */")
+    return out
+
+
+def write_names(model):
+    """config/alchemy_names.txt: splat-style lines for the roles the metadata proves."""
+    rows = []
+
+    def mangle(cls, member):
+        return f"{member}__{len(cls)}{cls}"
+
+    for c in model["classes"]:
+        n = c["name"]
+        if not re.fullmatch(r"[A-Za-z_]\w*", n):
+            continue
+        rows.append((c["meta"], mangle(n, "_Meta"), "data", f"{n}::_Meta, the class's igMetaObject*"))
+        if c.get("vtable"):
+            rows.append((c["vtable"], f"__vt__{len(n)}{n}", "data", f"{n} vtable ({c['vtable_how']})"))
+        if c.get("getmeta") and c.get("vtable"):
+            rows.append((c["getmeta"], f"{n}_getMeta", "func", f"{n}::getMeta, virtual slot 0x50"))
+        if c.get("register"):
+            rows.append((c["register"], f"{n}_arkRegister", "func", "calls the igMetaObject register routine"))
+        if c.get("getmeta_or_register"):
+            rows.append((c["getmeta_or_register"], f"{n}_getClassMeta", "func",
+                         "returns _Meta, registering the class first if needed"))
+        if c.get("field_setup"):
+            rows.append((c["field_setup"], f"{n}_arkRegisterFields", "func", "field-setup callback"))
+        if c.get("factory"):
+            rows.append((c["factory"], f"{n}_instantiateVtable", "func",
+                         "builds a temporary instance and returns its vtable"))
+        for f in c["fields"]:
+            if f.get("key") and f.get("name"):
+                rows.append((f["key"], f"{n}_k{f['name']}", "data", f"key slot of the meta-field {n}::{f['name']}"))
+    for g, e in model["enums"].items():
+        rows.append((g, f"getMetaEnum_{e['name']}", "func", f"returns the igMetaEnum of {e['name']}"))
+    seen = {}
+    out = ["// Alchemy class metadata roles, written by tools/alchemy_meta.py from the original.",
+           "// Data names use the CodeWarrior mangling of the member they hold (_Meta__<len><class>,",
+           "// __vt__<len><class>). Function names are role names (<class>_<role>), not mangled:",
+           "// their real member names and signatures are not in the binary.",
+           "// Not merged into symbol_addrs.txt yet."]
+    for addr, name, kind, why in sorted(rows):
+        if addr in seen:            # one role per address; the first (lowest-level) wins
+            continue
+        seen[addr] = name
+        out.append(f"{name} = 0x{addr:08X}; // type:{kind} {why}")
+    (ROOT / "config" / "alchemy_names.txt").write_text("\n".join(out) + "\n", newline="\n")
+    return len(seen)
+
+
+def write_doc(model, problems):
+    classes = model["classes"]
+    nf = sum(len(c["fields"]) for c in classes)
+    nvt = sum(1 for c in classes if c.get("vtable"))
+    L = ["# Alchemy classes", "",
+         "Generated by `tools/alchemy_meta.py` from the original executable; the evidence for each",
+         "column is in game-engine.md 2.1. Do not edit by hand.", "",
+         f"{len(classes)} classes ({len(classes) - 1} registered, plus igObject), {nf} fields with offsets,",
+         f"{nvt} classes tied to a vtable, {len(model['enums'])} enums, "
+         f"{len(model['extra_vtables'])} vtables of unregistered subclasses.", "",
+         "Columns: the class's `_Meta` global, instance size, vtable, the registration function",
+         "(it calls the register routine), the virtual getMeta, and the slots that differ from the",
+         "base class's vtable (offset:function).", "",
+         "| Class | Base | Meta | Size | Vtable | Register | getMeta | Fields | Own slots |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for c in sorted(classes, key=lambda c: c["name"].lower()):
+        own = " ".join(s.replace("func_00", "") for s in slot_list(c)) if c.get("vtable") else ""
+        L.append("| {} | {} | `{:06X}` | {} | {} | {} | {} | {} | {} |".format(
+            c["name"], c.get("parent") or "", c["meta"],
+            f"0x{c['size']:X}" if c.get("size") is not None else "",
+            f"`{c['vtable']:06X}`" if c.get("vtable") else c.get("vtable_how", ""),
+            f"`{c['register']:06X}`" if c.get("register") else "",
+            f"`{c['getmeta']:06X}`" if c.get("getmeta") else "",
+            len(c["fields"]), own))
+    L += ["", "## Vtables of unregistered subclasses", "",
+          "Their getMeta slot is inherited, so they belong to classes with no meta-object of their",
+          "own; the typed lists' constructors pass through one each (probably template instances).", "",
+          "| Vtable | getMeta returns | Constructed on the way to |", "|---|---|---|"]
+    for v, users in sorted(model["extra_vtables"].items()):
+        g = model["getmeta_of_vt"].get(v)
+        L.append(f"| `{v:06X}` | {g or ''} | {', '.join(sorted(users))} |")
+    if problems:
+        L += ["", "## Layout problems", "", "Fields whose widths do not fit the next offset:", ""]
+        for n, ps in sorted(problems.items()):
+            for p in ps:
+                L.append(f"- {n}: {p}")
+    (ROOT / "docs" / "alchemy-classes.md").write_text("\n".join(L) + "\n", newline="\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", help="also dump the model to this file")
+    args = ap.parse_args()
+    an = Analyzer()
+    model = build(an)
+    by_meta = {c["meta"]: c["name"] for c in model["classes"]}
+    model["getmeta_of_vt"] = {v: by_meta.get(an.returned_global(an.img.word(v + GETMETA_SLOT)))
+                              for v in model["extra_vtables"]}
+    problems = write_outputs(model, an)
+    n_names = write_names(model)
+    write_doc(model, problems)
+    if args.json:
+        Path(args.json).write_text(json.dumps(model, indent=1, default=lambda o: sorted(o) if isinstance(o, set) else str(o)))
+    classes = model["classes"]
+    print(f"classes {len(classes)}, fields {sum(len(c['fields']) for c in classes)}, "
+          f"vtables {sum(1 for c in classes if c.get('vtable'))}, enums {len(model['enums'])}, "
+          f"unregistered vtables {len(model['extra_vtables'])}, names {n_names}, "
+          f"layout problems {sum(len(p) for p in problems.values())}")
+
+
+if __name__ == "__main__":
+    main()
