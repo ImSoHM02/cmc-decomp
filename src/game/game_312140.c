@@ -192,19 +192,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00315820);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00315A60);
 
-/* Matches, but the compiler also emits UnkRef's destructor out of line (__dt__6UnkRefFv, which
- * calls operator delete). The original linker dead-stripped it; this build does not strip game
- * objects yet, so the function links from C once it does. */
-#ifdef NON_MATCHING
+/* The compiler also emits UnkRef's destructor out of line (__dt__6UnkRefFv, which calls
+ * operator delete); the original linker dead-stripped it, and tools/cc.py does too. */
 void func_00315B30(UnkOwner *owner, s32 arg) {
     UnkRef ref(func_00103FF0(0));
 
     ref.object->unk78(arg);
     func_00161B00(owner->unk20, ref.object);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00315B30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00315BC0);
 
