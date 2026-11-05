@@ -84,6 +84,19 @@ public:
             addRef(_ptr);
         }
     }
+    /* hand: game5fix. Adds the new reference before releasing the old one (game_32E630's
+       setters, after game5). */
+    igRef& operator=(const igRef& other) {
+        T* object = other._ptr;
+        if (object) {
+            addRef(object);
+        }
+        if (_ptr) {
+            release(_ptr);
+        }
+        _ptr = object;
+        return *this;
+    }
     static void addRef(igObject* object) { object->_refCount++; }
     static void release(igObject* object) {
         object->_refCount--;
