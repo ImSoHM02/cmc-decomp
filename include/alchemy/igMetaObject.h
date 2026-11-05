@@ -41,6 +41,40 @@ public:
     unsigned short _requiredAlignment; /* 0x5C igUnsignedShortMetaField */
     void* _vTablePointer; /* 0x60 igRawRefMetaField */
     const char* _poolName; /* 0x64 igStringMetaField */
+
+    /* Hand edits (lane alch1). */
+    bool isRegistered() { return (_validity & 4) ? true : false; }
 };
+
+class igMemoryPool;
+
+/* A class's registration function: builds its igMetaObject through func_0015E830 and returns
+   the reference that call gives back (a list func_0015E780 walks, calling each entry). */
+typedef igObjectRef (*igArkRegisterFunction)();
+typedef igMetaObject* (*igGetMetaFunction)();
+typedef void (*igRegisterClassFunction)();
+typedef igMetaField* (*igMetaFieldFactory)();
+
+/* The register routine (0x15E830); its arguments are named in docs/alchemy-classes.md.
+   dependencies: registerClass functions of the classes to register first, null-terminated
+   (no count is passed). */
+extern "C" igObjectRef func_0015E830(bool abstractState, igMetaObject** meta,
+                                     igArkRegisterFunction parentRegister,
+                                     igGetMetaFunction parentGetMeta, igGetMetaFunction getMeta,
+                                     const char* name, int size, void* (*vTableFunction)(),
+                                     void* instanceFunction, void (*fieldSetup)(), void* unused,
+                                     igRegisterClassFunction* dependencies);
+/* Field setup (docs/alchemy-classes.md "Fields"): the number of fields the class has so far
+   (0x15E070), append one field per factory (0x15DB70), field k (0x15DB30), and the names, index
+   slots and offsets of the fields from first on (0x15DBF0). */
+extern "C" int func_0015E070(igMetaObject* meta);
+extern "C" void func_0015DB70(igMetaObject* meta, igMetaFieldFactory* factories, int count);
+extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index);
+extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, int** slots, int* offsets,
+                              int first);
+/* Runs a registration function and then the functions in the list it returns (0x15E780). */
+extern "C" void func_0015E780(igArkRegisterFunction registerFunction);
+/* Creates an instance of a registered class in a pool (0x15D620). */
+extern "C" igObject* func_0015D620(igMetaObject* meta, igMemoryPool* pool);
 
 #endif

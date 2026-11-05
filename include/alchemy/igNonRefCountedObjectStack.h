@@ -14,6 +14,7 @@
 */
 class igNonRefCountedObjectStack : public igDataList {
 public:
+    IG_DECLARE_META(igNonRefCountedObjectStack) /* hand edit, alch1 */
 };
 
 #endif
