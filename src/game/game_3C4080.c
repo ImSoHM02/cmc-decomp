@@ -6,7 +6,72 @@
  * unit is C: functions with data of their own (strings, jump tables, local array templates)
  * are matched one by one behind NON_MATCHING ("Working in a big unit"). */
 
+/* The capsule board (the object these functions take first): per-player counters at 0x80,
+ * then the pieces from 0xFC0 with their count at 0x2FC0. */
+typedef struct UnkPiece {
+    /* 0x0 */ u8 owner;
+    /* 0x1 */ u8 unk1;
+    /* 0x2 */ u8 x;
+    /* 0x3 */ u8 y;
+    /* 0x4 */ u16 flags;
+    /* 0x6 */ u16 unk6;
+} UnkPiece;
+
+typedef struct UnkBoard {
+    /* 0x0000 */ char pad0000[0x80];
+    /* 0x0080 */ u16 counts[32][53];
+    /* 0x0DC0 */ char pad0DC0[0x200];
+    /* 0x0FC0 */ UnkPiece pieces[1024];
+    /* 0x2FC0 */ u16 pieceCount;
+} UnkBoard;
+
+extern "C" {
+
+void func_003C1000(UnkBoard *board, s32 arg1, s32 arg2);
+
+s32 func_003C4080(UnkBoard *board);
+s32 func_003C6EB0(UnkBoard *board, u8 x, u8 y);
+
+}
+
+#ifdef NON_MATCHING
+/* Clears counters 0x10-0x1D of every player that has no active piece with flags 1 and 4 (and
+ * not 0x10) left on the board. */
+s32 func_003C4080(UnkBoard *board) {
+    s32 player;
+    s32 i;
+    s32 k;
+
+    func_003C1000(board, 0x10, 5);
+    func_003C1000(board, 0x12, 6);
+    func_003C1000(board, 0x15, 4);
+    func_003C1000(board, 0x16, 4);
+    func_003C1000(board, 0x17, 4);
+    func_003C1000(board, 0x19, 4);
+    func_003C1000(board, 0x1A, 4);
+    func_003C1000(board, 0x1B, 4);
+    func_003C1000(board, 0x1C, 4);
+    func_003C1000(board, 0x1D, 4);
+    for (player = 0; player < 32; player++) {
+        for (i = 0; i < board->pieceCount; i++) {
+            UnkPiece *piece = &board->pieces[i];
+
+            if ((piece->flags & 1) && (piece->flags & 4) && !(piece->flags & 0x10) &&
+                piece->owner == player) {
+                break;
+            }
+        }
+        if (i == board->pieceCount) {
+            for (k = 0x10; k < 0x1E; k++) {
+                board->counts[player][k] = 0;
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C4080);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C4230);
 
@@ -30,7 +95,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6A80);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6C40);
 
+/* The colour of board square (x, y), x 1-9 and y 4-13, as 1 or -1 in a checkerboard; 0 off the
+ * board. */
+#ifdef NON_MATCHING
+s32 func_003C6EB0(UnkBoard *board, u8 x, u8 y) {
+    if (x <= 0 || x >= 10 || y < 4 || y >= 14) {
+        return 0;
+    }
+    if ((u8)(x - 1) & 1) {
+        return ((u8)(y - 4) & 1) ? 1 : -1;
+    }
+    return ((u8)(y - 4) & 1) ? -1 : 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6EB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6F30);
 

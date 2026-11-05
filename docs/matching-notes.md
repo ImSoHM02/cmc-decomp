@@ -83,6 +83,9 @@ An Alchemy unit's data (`.data`, `.rodata`, `.init`, `.ctor`, `.vtables`, `.sbss
 - A parameter the game copies to its saved register only after an early `return` (`paddub s1,a1` in the second block, the other parameters at entry) is a local cast from a parameter of another type: `void *target` ... `item = (UnkKeyItem *)target;` after the test. A same-type copy is propagated away and changes nothing; the locals' declaration order then numbers the registers (`func_003722A0`, `func_00372D30`). (game7)
 - `if (f)` on a float compares `c.eq.s f, 0`; `f != 0.0f` (or `0.0f != f`) gives `c.eq.s 0, f` (`func_00372D30`). (game7)
 - An argument loaded ahead of tests it doesn't take part in (`lhu a2,14(s4)` in a delay slot before the voice checks) marks an inlined call; repeated in two functions it is a module-local inline helper (`UnkVoice_SetUnkBE`). (game7)
+- Globals that are really one struct: the game keeps their stores in source order and reloads one after an indexed store into a neighbour (`func_003D4D00`, `func_003D3A70`, `func_003D3290`); as separate `D_` externs 2.3 reorders and caches them. A struct view gives the game's code but objdiff then scores `D_X+off` against splat's `D_Y` as a miss, so these wait for the unit's data move. (game7)
+- `r != 0 ? -2 : 1` gives the game's `li -2; li 1; movz`; `r == 0 ? 1 : -2` gives `movn` with the constants swapped (`func_003D3A90`). `if (a == 0 || b == 1) return 1; return 0;` gives the game's `beqz`/`bne` pair with `li v0,1` after it (`func_003D4DA0`). (game7)
+- A float tested for non-zero: see `if (f)` above. 2.3 emits a jump table only with about 3/4 of the range labelled (16 labels over 0-20, not 15); the game's 21-entry table in `func_003D33C0` has 10 real cases. (game7)
 
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`. A shared tail is a `goto` in the original. Probe shapes in a ten-line file.
