@@ -19,7 +19,8 @@ typedef struct UnkKeyItem {
     /* 0x038 */ u32 flags;
     /* 0x03C */ char pad3C[0x10];
     /* 0x04C */ f32 volume;
-    /* 0x050 */ char pad50[0x50];
+    /* 0x050 */ char pad50[0x10];
+    /* 0x060 */ char anim60[0x40];
     /* 0x0A0 */ f32 unkA0;
     /* 0x0A4 */ char padA4[8];
     /* 0x0AC */ s32 unkAC;
@@ -29,7 +30,9 @@ typedef struct UnkKeyItem {
     /* 0x0DC */ u32 unkDC;
     /* 0x0E0 */ char padE0[4];
     /* 0x0E4 */ u8 rate;
-    /* 0x0E5 */ char padE5[0x17];
+    /* 0x0E5 */ u8 enableCount;
+    /* 0x0E6 */ char padE6[0x12];
+    /* 0x0F8 */ u8 *enabled;
     /* 0x0FC */ s32 soundCount;
     /* 0x100 */ struct UnkSound *sounds;
     /* 0x104 */ s32 subCount;
@@ -158,6 +161,10 @@ typedef struct UnkBankEntry {
     /* 0xBE */ u16 unkBE;
 } UnkBankEntry;
 
+typedef struct UnkVec4f {
+    f32 x, y, z, w;
+} UnkVec4f;
+
 /* A voice started from a playing sound (func_00371350, func_00371580). */
 typedef struct UnkVoice {
     /* 0x00 */ u32 mode;
@@ -260,11 +267,11 @@ void func_00373860(UnkKeyItem *item, s32 on);
 void func_003738B0(UnkKeyItem *item, s32 arg1);
 void func_00373B40(UnkKeyItem *item, u32 mask, s32 on);
 void func_003768F0(UnkKeyItem *item, u32 mask);
-void func_003716B0(UnkVoice *voice, void *obj, u8 type, UnkKeyArg *arg, f32 value);
-void func_0036F750(void *obj, UnkVoice *voice, UnkBankEntry *entry, u8 type, UnkKeyArg *arg,
+void func_003716B0(UnkVoice *voice, UnkKeyItem *obj, u8 type, UnkKeyArg *arg, f32 value);
+void func_0036F750(UnkKeyItem *obj, UnkVoice *voice, UnkBankEntry *entry, u8 type, UnkKeyArg *arg,
                    f32 value);
-void func_0036FD50(void *obj, UnkVoice *voice, void *entry, u8 type, UnkKeyArg *arg, f32 value);
-void func_003701D0(void *obj, UnkVoice *voice, UnkKeyItem *item, u8 type, UnkKeyArg *arg,
+void func_0036FD50(UnkKeyItem *obj, UnkVoice *voice, void *entry, u8 type, UnkKeyArg *arg, f32 value);
+void func_003701D0(UnkKeyItem *owner, UnkVoice *voice, UnkKeyItem *item, u8 type, UnkKeyArg *arg,
                    f32 value);
 s32 func_00371E20(const void *pa, const void *pb);
 s32 func_00371EB0(const void *pa, const void *pb);
@@ -284,6 +291,12 @@ UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
 UnkVoice *func_00372D30(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
 s32 func_00376EA0(UnkKeyItem *item, u8 index);
 void func_0031CEE0(UnkBankEntry *entry, s32 arg1);
+void func_002B04E0(void *obj, s32 time, s32 mode, f32 target);
+void func_002B0540(void *obj, s32 time, s32 mode, f32 target);
+void func_002B0160(void *obj, s32 time, s32 mode, f32 target);
+void func_002B0210(void *obj, s32 time, s32 mode, f32 target);
+void func_002B0DA0(void *obj, UnkVec4f *target, s32 time, s32 mode);
+void func_003747E0(UnkKeyItem *owner);
 extern f32 D_0049339C;
 
 void *func_0014F420(u32 size);
@@ -666,7 +679,76 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_0036F750);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_0036FD50);
 
+#ifdef NON_MATCHING
+/* Applies a key of type `type` to a kind 2 sound item: 2-6 animate its values towards the
+ * argument over `time` frames (6 as an angle in degrees), 8 sets item flags 0x1000000 and
+ * 0x2000000, 10 sets the voice's byte 0x06, 14 marks the voice and calls func_003747E0,
+ * 15 calls func_003738B0 when the owner's enable byte allows it, 30 and 31 animate the value
+ * at 0x60 to minus the argument. */
+void func_003701D0(UnkKeyItem *owner, UnkVoice *voice, UnkKeyItem *item, u8 type,
+                   UnkKeyArg *arg, f32 time) {
+    UnkVec4f target;
+    s32 index;
+
+    switch (type) {
+    case 2:
+        func_002B04E0(item, (s32)time, 0x200400, (s16)arg->h);
+        break;
+    case 3:
+        func_002B0540(item, (s32)time, 0x200400, (s16)arg->h);
+        break;
+    case 4:
+        func_002B0160(item, (s32)time, 0x200400, arg->h / 100.0f);
+        break;
+    case 5:
+        func_002B0210(item, (s32)time, 0x200400, arg->h / 100.0f);
+        break;
+    case 6:
+        target.x = 0.0f;
+        target.y = 0.0f;
+        target.z = 3.141592f * (s16)arg->h / 180.0f;
+        target.w = 1.0f;
+        func_002B0DA0(item, &target, (s32)time, 0x200400);
+        break;
+    case 8:
+        if (arg->b[0]) {
+            func_00373B40(item, 0x1000000, 1);
+        } else {
+            func_00373B40(item, 0x1000000, 0);
+        }
+        if (arg->b[1]) {
+            func_00373B40(item, 0x2000000, 1);
+        } else {
+            func_00373B40(item, 0x2000000, 0);
+        }
+        break;
+    case 9:
+        break;
+    case 10:
+        voice->unk06 = arg->b[0];
+        break;
+    case 14:
+        voice->mode |= 2;
+        voice->unk07 = arg->b[0];
+        func_003747E0(owner);
+        break;
+    case 15:
+        index = arg->b[0];
+        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+            func_003738B0(item, index);
+        }
+        break;
+    case 30:
+        func_002B04E0(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        break;
+    case 31:
+        func_002B0540(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003701D0);
+#endif
 
 /* Fills the two sound id tables: bank 3 and base id << 8 for each high byte of an id. */
 #ifdef NON_MATCHING
@@ -1108,7 +1190,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371580);
 
 /* Applies a key to the voice's sound; mode bits 0x4000 and 0x8000 lock some key types out. */
 #ifdef NON_MATCHING
-void func_003716B0(UnkVoice *voice, void *obj, u8 type, UnkKeyArg *arg, f32 value) {
+void func_003716B0(UnkVoice *voice, UnkKeyItem *obj, u8 type, UnkKeyArg *arg, f32 value) {
     if (!(voice->mode & 1)) {
         return;
     }
