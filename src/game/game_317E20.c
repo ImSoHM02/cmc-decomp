@@ -123,6 +123,11 @@ extern void *D_00470A98;
 extern UnkTypeTable *D_004FDFD0;
 extern UnkModelSet *D_004FE0D0;
 
+s32 func_00318730(void *arg0, u8 *found);
+void *func_00318740(void *arg0, s32 *count);
+void func_003187D0(u16 flag);
+void func_00318810(u16 flag);
+void func_00318850(u16 flag);
 s32 func_00318890(u16 flag);
 s32 func_00318DA0(u8 *bits, u16 bit);
 UnkSlot4 *func_00319570(UnkSlot4 *slot);
@@ -136,34 +141,85 @@ void func_0031D4C0(UnkUnit *unit, u8 type);
 
 }
 
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00317E20);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00317E90);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00317FB0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003182B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318350);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318560);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003185C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003186D0);
+
+s32 func_00318730(void *arg0, u8 *found) {
+    *found = 1;
+    return 0;
+}
+
+void *func_00318740(void *arg0, s32 *count) {
+    (*count)++;
+    return arg0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318760);
+
+void func_003187D0(u16 flag) {
+    s32 mask = D_00441978[flag & 7];
+
+    D_0048FDE4[flag >> 3] |= mask;
+}
+
+/* Misses: the game loads the mask with lb and inverts it with xori/andi (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+void func_00318810(u16 flag) {
+    s32 mask = D_00441978[flag & 7];
+
+    D_0048FDE4[flag >> 3] &= ~mask;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318810);
+#endif
+
+void func_00318850(u16 flag) {
+    s32 mask = D_00441978[flag & 7];
+
+    D_0048FDE4[flag >> 3] ^= mask;
+}
+
 s32 func_00318890(u16 flag) {
     return (D_0048FDE4[flag >> 3] & D_00441978[flag & 7]) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_003188D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003188D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_003189D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003189D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00318A60);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318A60);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00318C00);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318C00);
 
 s32 func_00318DA0(u8 *bits, u16 bit) {
     return (D_00441978[bit & 7] & bits[bit >> 3]) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00318DD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318DD0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00318E30);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318E30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319510);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319510);
 
 UnkSlot4 *func_00319570(UnkSlot4 *slot) {
     slot->value = 0;
     return slot;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319580);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319580);
 
 void *func_00319600(UnkSlotSet *set, s32 index) {
     if (index >= 0 && index < 4 && set->slots[index] != NULL) {
@@ -182,7 +238,7 @@ void *func_00319640(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
     return p;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319640);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319640);
 #endif
 
 void func_003196A0(UnkSlotSet *set, s32 index) {
@@ -193,39 +249,39 @@ void func_003196A0(UnkSlotSet *set, s32 index) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_003196E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003196E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319760);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319760);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319910);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319910);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319980);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319980);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319A60);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319A60);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_00319B00);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319B00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031A830);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031A830);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031B3A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B3A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031B470);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B470);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031B560);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B560);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031B730);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B730);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031BCC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BCC0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031BF50);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BF50);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031BFF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BFF0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C120);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C120);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C370);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C370);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C3F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C3F0);
 
 s32 func_0031C470(UnkUnit *unit) {
     UnkModel *model = D_004FE0D0->models[unit->model];
@@ -234,27 +290,27 @@ s32 func_0031C470(UnkUnit *unit) {
     return model->values[record->index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C4C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C4C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C5A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C5A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C6E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C6E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C830);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C830);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C840);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C840);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031C9C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C9C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031CBB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CBB0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031CBC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CBC0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031CD10);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CD10);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031CDB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CDB0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031CE10);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CE10);
 
 /* Sets unkC2 to `value`, or to the record's default when `value` is negative. */
 void func_0031CEE0(UnkUnit *unit, s32 value) {
@@ -264,21 +320,21 @@ void func_0031CEE0(UnkUnit *unit, s32 value) {
     unit->unkC2 = value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031CF30);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CF30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031CFF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CFF0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D0B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D0B0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D190);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D190);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D1C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D1C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D1F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D1F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D2A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D2A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D3A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D3A0);
 
 void func_0031D490(UnkUnit *unit, s32 on) {
     if (on) {
@@ -295,22 +351,22 @@ void func_0031D4C0(UnkUnit *unit, u8 type) {
     unit->typeData = D_004FDFD0->entries[type] + 0x40;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D510);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D510);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D580);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D580);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D610);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D610);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D6D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D6D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D720);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D720);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D7E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D7E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031D990);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D990);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031DAF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DAF0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031DC70);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DC70);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_318890", func_0031DD80);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DD80);

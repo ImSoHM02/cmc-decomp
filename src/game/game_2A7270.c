@@ -448,3 +448,5 @@ u32 func_002AB2F0(UnkFlagsObj *obj, u32 mask, s32 mode) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB330);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB710);
