@@ -267,7 +267,8 @@ u8 func_0032D420(u8 slot, s32 entryIndex, s8 flags);
 void func_0032D640(u8 slot);
 void func_0032D660(u8 slot, s32 on);
 s32 func_0032D6E0(void);
-s32 func_0032D6F0(u8 slot, f32 dist);
+s32 func_0032D6F0(u8 slot, f32 range);
+void func_002B03F0(UnkSlotActor *actor, UnkVec4 *target, s32 arg2, s32 arg3);
 f32 func_0032DAA0(u8 slot);
 void func_0032DBD0(void);
 s32 func_0032DE10(void);
@@ -711,7 +712,96 @@ s32 func_0032D6E0(void) {
     return -1;
 }
 
+/* Steps the actor towards a neighbouring free board cell when its own cell is taken: the
+ * left, right, back and front cells (10 units away) are tried in turn, the last one that
+ * qualifies wins; returns whether the remaining distance is within `range`. */
+#ifdef NON_MATCHING
+s32 func_0032D6F0(u8 slot, f32 range) {
+    UnkSlotActor *actor = &D_004FEA30[slot];
+    s32 cell = func_00377B20(actor);
+    UnkVec4 pos;
+    UnkVec4 target;
+    UnkBoard *board;
+    UnkSize *size;
+    f32 dist;
+    f32 x;
+    f32 z;
+
+    if (cell < 0) {
+        return -1;
+    }
+    pos.v[0] = actor->cur.v[0];
+    pos.v[1] = actor->cur.v[1];
+    pos.v[2] = actor->cur.v[2];
+    pos.v[3] = actor->cur.v[3];
+    target.v[0] = pos.v[0];
+    target.v[1] = pos.v[1];
+    target.v[2] = pos.v[2];
+    target.v[3] = pos.v[3];
+    board = D_005033A0;
+    dist = (pos.v[0] - actor->cur.v[0]) * (pos.v[0] - actor->cur.v[0]) +
+           (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
+           (pos.v[2] - actor->cur.v[2]) * (pos.v[2] - actor->cur.v[2]);
+    if (!(board->cells[cell].flags & 1)) {
+        dist = 2.56e10f;
+        if (cell > 0 && (board->cells[cell - 1].flags & 1)) {
+            x = pos.v[0] - 10.0f;
+            if ((x - actor->cur.v[0]) * (x - actor->cur.v[0]) +
+                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
+                    (pos.v[2] - actor->cur.v[2]) * (pos.v[2] - actor->cur.v[2]) <
+                2.56e10f) {
+                target.v[0] = x;
+                target.v[1] = pos.v[1];
+                target.v[2] = pos.v[2];
+                target.v[3] = pos.v[3];
+            }
+        }
+        size = board->sizes[board->size];
+        if (cell < size->w * size->h - 1 && (board->cells[cell + 1].flags & 1)) {
+            x = pos.v[0] + 10.0f;
+            if ((x - actor->cur.v[0]) * (x - actor->cur.v[0]) +
+                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
+                    (pos.v[2] - actor->cur.v[2]) * (pos.v[2] - actor->cur.v[2]) <
+                2.56e10f) {
+                target.v[0] = x;
+                target.v[1] = pos.v[1];
+                target.v[2] = pos.v[2];
+                target.v[3] = pos.v[3];
+            }
+        }
+        size = board->sizes[board->size];
+        if (cell >= size->w && (board->cells[cell - size->w].flags & 1)) {
+            z = pos.v[2] - 10.0f;
+            if ((pos.v[0] - actor->cur.v[0]) * (pos.v[0] - actor->cur.v[0]) +
+                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
+                    (z - actor->cur.v[2]) * (z - actor->cur.v[2]) <
+                2.56e10f) {
+                target.v[0] = pos.v[0];
+                target.v[1] = pos.v[1];
+                target.v[2] = z;
+                target.v[3] = pos.v[3];
+            }
+        }
+        size = board->sizes[board->size];
+        if (cell / size->w < size->h - 1 && (board->cells[cell + size->w].flags & 1)) {
+            z = pos.v[2] + 10.0f;
+            if ((pos.v[0] - actor->cur.v[0]) * (pos.v[0] - actor->cur.v[0]) +
+                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
+                    (z - actor->cur.v[2]) * (z - actor->cur.v[2]) <
+                2.56e10f) {
+                target.v[0] = pos.v[0];
+                target.v[1] = pos.v[1];
+                target.v[2] = z;
+                target.v[3] = pos.v[3];
+            }
+        }
+    }
+    func_002B03F0(actor, &target, 0, 0);
+    return dist < range * range;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D6F0);
+#endif
 
 f32 func_0032DAA0(u8 slot) {
     f32 angle = func_002B0730(&D_004FEA30[slot])->v[1];
