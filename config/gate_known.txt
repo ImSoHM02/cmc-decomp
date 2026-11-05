@@ -62,3 +62,5 @@ behav  game/game_3C4080:func_003D3FC0  5506f242cf57  2026-11-06  same at func_00
 behav  game/game_3C4080:func_003D4410  fbf8e45f4d76  2026-11-06  same, template D_0050A920 (game7)
 behav  game/game_3C4080:func_003D4610  a6f9a8a15286  2026-11-06  same, template D_0050A960 (game7)
 behav  game/game_3C4080:func_003D49B0  01dbf8c83a36  2026-11-06  same, template D_0050A9A0 (game7)
+behav  alchemy/alchemy_18D5C0:init__23igPsx2ControllerManagerFP8igWindow  ce347735c4ca  2026-11-06  string literals are local symbols while the unit's .rodata is asm; same strings per argument (alch2)
+equiv  alchemy/alchemy_18D5C0:init__23igPsx2ControllerManagerFP8igWindow  7d8836bbda9f  2026-11-06  same; 203 against 205 instructions is the zero-byte temporary store (igTakeReference, see hard-functions) (alch2)
