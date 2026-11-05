@@ -36,7 +36,10 @@ DOWNLOADS = TOOLS / "downloads"
 
 GH = "https://github.com"
 MWCPS2_URL = GH + "/decompme/compilers/releases/download/compilers/{}"
-# decomp.me's MWCC PS2 builds: archive name -> SHA-256
+# decomp.me's MWCC PS2 builds up to the game's link date (2004-08-06): archive -> SHA-256.
+# Left out on purpose: 3.0.1b119 (2004-09) and the 2005+ builds (b145, b151, b198,
+# b205, b210). They postdate the game, and the 2005+ ones load the real FlexLM 8
+# LMGR8C.DLL, which opens a licence dialog on the desktop.
 MWCPS2 = {
     "mwcps2-2.3.3-000906.tar.gz": "c2a4e463f8f7b324350d6bfb26d6daed83f4d5cb46df8b20dcfec8617b22ad5d",
     "mwcps2-2.4-001213.tar.gz": "0ebe09436b4163c3a109b0431517281501d2de1bd5a0b049d33057710a943e3e",
@@ -49,12 +52,6 @@ MWCPS2 = {
     "mwcps2-3.0.1b87-031208.tar.gz": "3718581319518c9a3cece4ded2951a5e7828123c069c9bbc4d854e8b1c46b718",
     "mwcps2-3.0.1b95-040309.tar.gz": "6f9357a1e74b48e43466c8bcb7af9b1b3d69fa870eb9b37269708cd579351bbc",
     "mwcps2-3.0.1b103-040528.tar.gz": "a6db36760445e18da840bda70f3e7b97dc563ba421d13651c121e8867013c0c9",
-    "mwcps2-3.0.1b119-040914.tar.gz": "5c6984d5d52f21b62b6bc9161749bde7bb14e136fbee41f0f4df7fcee7b06c13",
-    "mwcps2-3.0.1b145-050209.tar.gz": "d021f7d02ab63da770c13dc246637276141321ca08221ee2333a7acadf82482b",
-    "mwcps2-3.0.1b151-050317.tar.gz": "5050a211954f0828cf1c0f56333943407d20f7e85bc68b23e3c539bb5d8ee947",
-    "mwcps2-3.0.1b198-051011.tar.gz": "436af8060249e7ea0aa2dfa98a86b4667ee3716b3384cca577c52c5b68e4934a",
-    "mwcps2-3.0.1b205-051227.tar.gz": "456cdfc1894f20bcaecc627ff674222888f093c3ec37c91e4f0fe6baae3b5a9d",
-    "mwcps2-3.0.1b210-060308.tar.gz": "456746b70862a744a0be75585a4e163a142111843661cbb7e483230dd85502c5",
     "mwcps2-3.0.3-020716.tar.gz": "63f89baae691403294724178efbcfc9e1b9ac48151536b6a321b17eb8f9970e5",
     "mwcps2-3.0b38-030307.tar.gz": "db3d0606c77d4335d2ad884a1285a4bc3b9e68cdd6161dd46d6e2a2cd3313276",
     "mwcps2-3.0b50-030527.tar.gz": "74afc8c7cc13d129d3da205ebaed749a3f5eb789a321c7a669709f11d3d7c653",
