@@ -43,3 +43,12 @@ PRODUCT.md
 __pycache__/
 *.pyc
 .vscode/
+
+# Build products and the split (generated from the owner's executable)
+/asm/
+/linker/
+/build.ninja
+/.ninja_*
+/objdiff.json
+/.splache
+/config/*_auto.txt
