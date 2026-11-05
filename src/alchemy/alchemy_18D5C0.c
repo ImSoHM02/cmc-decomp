@@ -842,51 +842,51 @@ void igDefaultInterfaceManager::keyUp(igWindow* source, int a) {
     }
 }
 
-void igDefaultInterfaceManager::controllerJoystickMotion(igController* source, int a, int b) {
+void igDefaultInterfaceManager::controllerJoystickMotion(igWindow* window, igController* controller, int stick, float x, float y) {
     if (_controllerJoystickMotionFunction) {
-        _controllerJoystickMotionFunction(source, a, b);
+        _controllerJoystickMotionFunction(window, controller, stick, x, y);
     }
 }
 
-void igDefaultInterfaceManager::controllerButtonDown(igController* source, int a, int b) {
+void igDefaultInterfaceManager::controllerButtonDown(igWindow* window, igController* controller, int button) {
     if (_controllerButtonDownFunction) {
-        _controllerButtonDownFunction(source, a, b);
+        _controllerButtonDownFunction(window, controller, button);
     }
 }
 
-void igDefaultInterfaceManager::controllerButtonUp(igController* source, int a, int b) {
+void igDefaultInterfaceManager::controllerButtonUp(igWindow* window, igController* controller, int button) {
     if (_controllerButtonUpFunction) {
-        _controllerButtonUpFunction(source, a, b);
+        _controllerButtonUpFunction(window, controller, button);
     }
 }
 
-void igDefaultInterfaceManager::controllerButtonPressure(igController* source, int a, int b) {
+void igDefaultInterfaceManager::controllerButtonPressure(igWindow* window, igController* controller, int button, float pressure) {
     if (_controllerButtonPressureFunction) {
-        _controllerButtonPressureFunction(source, a, b);
+        _controllerButtonPressureFunction(window, controller, button, pressure);
     }
 }
 
-void igDefaultInterfaceManager::controllerConnection(igController* source, int a) {
+void igDefaultInterfaceManager::controllerConnection(igWindow* window, igController* controller) {
     if (_controllerConnectionFunction) {
-        _controllerConnectionFunction(source, a);
+        _controllerConnectionFunction(window, controller);
     }
 }
 
-void igDefaultInterfaceManager::controllerDisconnection(igController* source, int a) {
+void igDefaultInterfaceManager::controllerDisconnection(igWindow* window, igController* controller) {
     if (_controllerDisconnectionFunction) {
-        _controllerDisconnectionFunction(source, a);
+        _controllerDisconnectionFunction(window, controller);
     }
 }
 
-void igDefaultInterfaceManager::controllerSlider(igController* source, int a, int b) {
+void igDefaultInterfaceManager::controllerSlider(igWindow* window, igController* controller, int a) {
     if (_controllerSliderFunction) {
-        _controllerSliderFunction(source, a, b);
+        _controllerSliderFunction(window, controller, a);
     }
 }
 
-void igDefaultInterfaceManager::controllerPointOfView(igController* source, int a, int b) {
+void igDefaultInterfaceManager::controllerPointOfView(igWindow* window, igController* controller, int a) {
     if (_controllerPointOfViewFunction) {
-        _controllerPointOfViewFunction(source, a, b);
+        _controllerPointOfViewFunction(window, controller, a);
     }
 }
 

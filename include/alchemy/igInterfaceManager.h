@@ -27,14 +27,14 @@ public:
     virtual void windowMove(igWindow* source, int a, int b) = 0; /* 0x6C (alch1: pure, 0 in the vtable) */
     virtual void windowResize(igWindow* source, int a, int b) = 0; /* 0x70 (alch1: pure, 0 in the vtable) */
     virtual void windowClose(igWindow* source) = 0; /* 0x74 (alch1: pure, 0 in the vtable) */
-    virtual void controllerJoystickMotion(igController* source, int a, int b) = 0; /* 0x78 (alch1: pure, 0 in the vtable) */
-    virtual void controllerButtonDown(igController* source, int a, int b) = 0; /* 0x7C (alch1: pure, 0 in the vtable) */
-    virtual void controllerButtonUp(igController* source, int a, int b) = 0; /* 0x80 (alch1: pure, 0 in the vtable) */
-    virtual void controllerButtonPressure(igController* source, int a, int b) = 0; /* 0x84 (alch1: pure, 0 in the vtable) */
-    virtual void controllerConnection(igController* source, int a) = 0; /* 0x88 (alch1: pure, 0 in the vtable) */
-    virtual void controllerDisconnection(igController* source, int a) = 0; /* 0x8C (alch1: pure, 0 in the vtable) */
-    virtual void controllerSlider(igController* source, int a, int b) = 0; /* 0x90 (alch1: pure, 0 in the vtable) */
-    virtual void controllerPointOfView(igController* source, int a, int b) = 0; /* 0x94 (alch1: pure, 0 in the vtable) */
+    virtual void controllerJoystickMotion(igWindow* window, igController* controller, int stick, float x, float y) = 0; /* 0x78 (alch1: from igPsx2Controller's read) */
+    virtual void controllerButtonDown(igWindow* window, igController* controller, int button) = 0; /* 0x7C (alch1: from igPsx2Controller's read) */
+    virtual void controllerButtonUp(igWindow* window, igController* controller, int button) = 0; /* 0x80 (alch1: from igPsx2Controller's read) */
+    virtual void controllerButtonPressure(igWindow* window, igController* controller, int button, float pressure) = 0; /* 0x84 (alch1: from igPsx2Controller's read) */
+    virtual void controllerConnection(igWindow* window, igController* controller) = 0; /* 0x88 (alch1: from igPsx2Controller's read) */
+    virtual void controllerDisconnection(igWindow* window, igController* controller) = 0; /* 0x8C (alch1: from igPsx2Controller's read) */
+    virtual void controllerSlider(igWindow* window, igController* controller, int a) = 0; /* 0x90 (alch1: from igPsx2Controller's read; floats, if any, unknown) */
+    virtual void controllerPointOfView(igWindow* window, igController* controller, int a) = 0; /* 0x94 (alch1: from igPsx2Controller's read; floats, if any, unknown) */
     virtual void keyDown(igWindow* source, int a) = 0; /* 0x98 (alch1: pure, 0 in the vtable) */
     virtual void keyUp(igWindow* source, int a) = 0; /* 0x9C (alch1: pure, 0 in the vtable) */
     igRef<igEventProducerList> _devices; /* 0x08 igObjectRefMetaField (hand edit, alch1: a counted reference, released by the destructor) */
