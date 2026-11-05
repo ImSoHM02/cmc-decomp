@@ -274,7 +274,7 @@ def dead_strip(path, src):
 
 # The Metrowerks linker places each data object at a minimum alignment that GNU ld does not
 # know about. Files in these folders get it by raising their sections' alignment.
-DATA_ALIGN_DIRS = ("src/zlib/", "src/libpng/", "src/alchemy/")
+DATA_ALIGN_DIRS = ("src/zlib/", "src/libpng/", "src/alchemy/", "src/game/game_340C20")
 SMALL_DATA = (".sdata", ".sbss")
 DATA_MIN_ALIGN = 8
 SMALL_DATA_MIN_ALIGN = 4
