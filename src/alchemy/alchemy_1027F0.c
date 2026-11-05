@@ -1512,9 +1512,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027F0", func_00116320);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027F0", func_00116330);
 
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027F0", func_00116340);
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027F0", func_00116350);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027F0", func_00116360);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027F0", func_00116370);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027F0", func_00116380);
 

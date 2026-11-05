@@ -2862,6 +2862,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002371D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002371E0);
 
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002371F0);
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237200);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002372A0);
@@ -2884,6 +2886,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002375B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002375F0);
 
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237600);
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237610);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237620);
@@ -2891,6 +2895,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237620);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237630);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237680);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00237690);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002376A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002376B0);
 
