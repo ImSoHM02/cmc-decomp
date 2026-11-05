@@ -339,6 +339,7 @@ def run(args):
                 counts["not decompiled"] += 1
                 continue
             try:
+                ctx.pair_locals(mine, orig_f[name])
                 verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig_f[name], ctx))
             except Exception as e:  # report and carry on: one bad function must not hide the rest
                 verdict, items = "WARN", [("WARN", f"analysis failed: {type(e).__name__}: {e}")]
@@ -600,6 +601,32 @@ ASM_CASES = [
 ]
 
 
+# Our own .data against the original's data label, with map_locals and no linker map (the
+# function is still assembly in the linked build): pair_locals() places the section at the
+# label when the bytes are the same (func_002B27F0's string, func_002E7D50's table).
+LOCAL_ORIG = """
+    lui   $v0, %hi(D_00400100)
+    addiu $v0, $v0, %lo(D_00400100)
+    lui   $v1, %hi(D_00400000)
+    jr    $ra
+    sw    $v0, %lo(D_00400000)($v1)
+"""
+LOCAL_OURS = """
+    lui   $v0, %hi(.Ltab)
+    addiu $v0, $v0, %lo(.Ltab)
+    lui   $v1, %hi(D_00400000)
+    jr    $ra
+    sw    $v0, %lo(D_00400000)($v1)
+    .pushsection .data
+.Ltab: .word 0x3DCCCCCD
+    .popsection
+"""
+LOCAL_CASES = [
+    ("our .data at the original's label (same bytes)", LOCAL_ORIG, LOCAL_OURS, "OK", ""),
+    ("our .data with other bytes", LOCAL_ORIG, LOCAL_OURS.replace("0x3DCCCCCD", "0x3DCCCCCE"), "WARN", "data symbols differ"),
+]
+
+
 def _quiet_run(cmd, cwd):
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     return subprocess.run(cmd, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
@@ -640,14 +667,17 @@ def selftest():
             if r.returncode:
                 raise RuntimeError(r.stdout + r.stderr)
 
-        cases = [(n, a, b, v, w, compile_c) for n, a, b, v, w in C_CASES] + \
-                [(n, a, b, v, w, assemble) for n, a, b, v, w in ASM_CASES]
-        for name, ref, new, want, words, build in cases:
+        local = mipsfn.Context(ctx.image, map_locals=True)
+        cases = [(n, a, b, v, w, compile_c, ctx) for n, a, b, v, w in C_CASES] + \
+                [(n, a, b, v, w, assemble, ctx) for n, a, b, v, w in ASM_CASES] + \
+                [(n, a, b, v, w, assemble, local) for n, a, b, v, w in LOCAL_CASES]
+        for name, ref, new, want, words, build, ctx in cases:
             try:
                 build(ref, tmp / "ref.o")
                 build(new, tmp / "new.o")
                 ref_f = mipsfn.load_functions(tmp / "ref.o", "orig")["t"]
                 new_f = mipsfn.load_functions(tmp / "new.o", "ours")["t"]
+                ctx.pair_locals(new_f, ref_f)
                 same = compare(mipsfn.analyze(ref_f, ctx), mipsfn.analyze(ref_f, ctx))[0]
                 verdict, items = compare(mipsfn.analyze(new_f, ctx), mipsfn.analyze(ref_f, ctx))
             except Exception as e:

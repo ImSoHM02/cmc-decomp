@@ -8,7 +8,8 @@ For every unit whose data comes from C (a subsegment with a dotted type such as 
 `.rodata` in config/main.yaml: zlib and libpng today), this lays out the unit's sections of
 that kind from our objdiff base object (built with NON_MATCHING) the way the build links
 them: the sections tools/cc.py's dead_strip() would drop are left out, data alignment is
-raised to 8, and the sections follow in object order from the original's start address.
+raised as its align_data() does, and the sections follow in object order from the
+original's start address.
 Relocated words are filled in (our own sections from this layout, other symbols through
 build/main.elf). Then it compares against the original executable (orig/SLUS_209.40) over
 the range the split's asm/data/UNIT.KIND.s covers:
@@ -44,7 +45,6 @@ import mipsfn  # noqa: E402
 ROOT = mipsfn.ROOT
 ORIG = ROOT / "orig" / "SLUS_209.40"
 DATA_KINDS = (".data", ".rodata", ".sdata", ".sbss", ".bss")
-DEADSTRIP_DIRS = mipsfn.DEADSTRIP_DIRS
 SHF_WRITE, SHF_ALLOC, SHF_EXEC = 1, 2, 4
 
 
@@ -171,19 +171,20 @@ def c_data_units():
 
 # ---------------------------------------------------------------- our layout
 
-symbol_names = mipsfn.symbol_names
 kept_sections = mipsfn.kept_sections
 
 
 class Layout:
     """Our sections of each kind placed from the original's start addresses."""
 
-    def __init__(self, elf, starts, strip, names):
+    def __init__(self, elf, starts, src, root=None):
         self.elf = elf
         self.addr = {}       # section index -> address
         self.kinds = {}      # kind -> [(section index, address, size)]
         self.end = {}
-        keep = kept_sections(elf, names, strip)
+        keep = kept_sections(elf, src, root)
+        cc = mipsfn._cc()
+        align = bool(src) and src.startswith(cc.DATA_ALIGN_DIRS)
         for kind, start in starts.items():
             pos = start
             lst = []
@@ -191,9 +192,10 @@ class Layout:
                 if s.name != kind or s.idx not in keep:
                     continue
                 al = 1
-                # the alignment the build gives data (cc.py raises it to 8)
+                # the alignment the build gives data (cc.py align_data())
                 hdr_align = _addralign(elf, s.idx)
-                al = max(hdr_align, 8) if strip else hdr_align
+                least = cc.SMALL_DATA_MIN_ALIGN if kind in cc.SMALL_DATA else cc.DATA_MIN_ALIGN
+                al = max(hdr_align, least) if align else hdr_align
                 pos = (pos + al - 1) // al * al
                 self.addr[s.idx] = pos
                 lst.append((s.idx, pos, s.size))
@@ -271,7 +273,7 @@ def _addralign(elf, idx):
 
 # ---------------------------------------------------------------- comparing
 
-def check_unit(unit, kinds, obj, orig, image, strip, names, only=None, split_dir=None):
+def check_unit(unit, kinds, obj, orig, image, src, root=None, only=None, split_dir=None):
     """(verdict, [(level, text)]) for one unit."""
     split_dir = split_dir or ROOT / "asm" / "data"
     out = []
@@ -286,7 +288,7 @@ def check_unit(unit, kinds, obj, orig, image, strip, names, only=None, split_dir
         if sp.vram is None:
             continue
         splits[kind] = sp
-    lay = Layout(elf, {k: s.vram for k, s in splits.items()}, strip, names)
+    lay = Layout(elf, {k: s.vram for k, s in splits.items()}, src, root)
     for kind, sp in splits.items():
         ours_end = lay.end[kind]
         data, problems = lay.bytes(kind, sp.vram, None, image)
@@ -379,7 +381,6 @@ def run(args):
     if orig.b is None:
         print(f"data_check: {ORIG} is missing (tools/lane/setup.sh links it)")
         return 2
-    names = symbol_names()
     counts = Counter()
     known = mipsfn.KnownFindings("data", complete=not (args.unit or args.function))
     for unit, kinds in sorted(c_data_units().items()):
@@ -396,9 +397,8 @@ def run(args):
             print(f"WARN {unit}: no object {obj}")
             counts["WARN"] += 1
             continue
-        strip = bool(src) and src.startswith(DEADSTRIP_DIRS)
         try:
-            verdict, items, sizes = check_unit(unit, kinds, obj, orig, image, strip, names, args.function)
+            verdict, items, sizes = check_unit(unit, kinds, obj, orig, image, src, only=args.function)
         except Exception as e:
             verdict, items, sizes = "WARN", [("WARN", f"check failed: {type(e).__name__}: {e}")], ""
         verdict, tag = known.judge(verdict, "WARN", unit, items)
@@ -495,11 +495,18 @@ def selftest():
         (sd / "u" / "t.data.s").write_text(_self_split(".data", SELF_ORIG[".data"], 0x400100), newline="\n")
         (sd / "u" / "t.rodata.s").write_text(_self_split(".rodata", SELF_ORIG[".rodata"], 0x400200), newline="\n")
         image = mipsfn.Image(kit.tmp / "orig.elf")
+        # what cc.dead_strip() keeps: the unit's functions in the original and its named data
+        (kit.tmp / "asm" / "matchings" / "zlib" / "t").mkdir(parents=True)
+        for f in ("keep_seven", "msg"):
+            (kit.tmp / "asm" / "matchings" / "zlib" / "t" / f"{f}.s").write_text("")
+        (kit.tmp / "config").mkdir()
+        (kit.tmp / "config" / "symbol_addrs.txt").write_text("tab_a = 0x400100;\ntab_b = 0x400110;\n",
+                                                             newline="\n")
         for name, src, want, words in SELF_CASES:
             try:
                 obj = kit.compile_c(src, ("-str", "readonly"))
-                verdict, items, _ = check_unit("u/t", [".data", ".rodata"], obj, orig, image, True,
-                                               {"keep_seven", "msg", "tab_a", "tab_b"}, split_dir=sd)
+                verdict, items, _ = check_unit("u/t", [".data", ".rodata"], obj, orig, image, "src/zlib/t.c",
+                                               root=kit.tmp, split_dir=sd)
             except Exception as e:
                 print(f"selftest FAIL {name}: {type(e).__name__}: {e}")
                 failed += 1

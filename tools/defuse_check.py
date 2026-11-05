@@ -421,6 +421,7 @@ def run(args):
     known = mipsfn.KnownFindings("defuse", complete=not (args.unit or args.function))
     for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts):
         try:
+            ctx.pair_locals(mine, orig)
             verdict, items = compare(mine, orig, ctx)
         except Exception as e:  # one bad function must not hide the rest
             verdict, items = "WARN", [("WARN", f"analysis failed: {type(e).__name__}: {e}")]
