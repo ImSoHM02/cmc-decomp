@@ -42,6 +42,17 @@ typedef union UnkKeyArg {
     s32 w;
 } UnkKeyArg;
 
+/* A key read from a script stream (func_00371F40): format 0-7 picks the reader. */
+typedef struct UnkKey {
+    /* 0x00 */ u32 mode;
+    /* 0x04 */ u8 format;
+    /* 0x05 */ u8 unk05;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 unk07;
+    /* 0x08 */ f32 value;
+    /* 0x0C */ UnkKeyArg arg;
+} UnkKey;
+
 /* A sound handle (0x10 bytes): a sound id, the bank kind that plays it (0, 1, 2; 0xFF none) and
  * the playing handle (0xFFFF in the low half when idle). */
 typedef union UnkSoundHandle {
@@ -72,10 +83,18 @@ typedef struct UnkSoundReq {
     /* 0x08 */ u16 bank;
     /* 0x0A */ u16 index;
     /* 0x0C */ s32 unk0C;
-    /* 0x10 */ char pad10[8];
+    /* 0x10 */ u32 size;
+    /* 0x14 */ char pad14[4];
     /* 0x18 */ UnkSound *owner;
-    /* 0x1C */ void (*callback)(void);
+    /* 0x1C */ s32 (*callback)(struct UnkSoundReq *req);
 } UnkSoundReq;
+
+/* What func_003B8D80 reports about the sound driver. */
+typedef struct UnkDriverInfo {
+    /* 0x00 */ char pad00[6];
+    /* 0x06 */ u16 free;
+    /* 0x08 */ char pad08[0x24];
+} UnkDriverInfo;
 
 typedef struct UnkBankRecord {
     /* 0x00 */ char pad00[4];
@@ -105,7 +124,9 @@ typedef struct UnkBankEntry {
 typedef struct UnkVoice {
     /* 0x00 */ u32 mode;
     /* 0x04 */ u8 kind;
-    /* 0x05 */ char pad05[5];
+    /* 0x05 */ u8 unk05;
+    /* 0x06 */ u8 unk06;
+    /* 0x07 */ char pad07[3];
     /* 0x0A */ u16 handle;
     /* 0x0C */ s32 count;
 } UnkVoice;
@@ -183,8 +204,11 @@ void func_00340090(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags
 s32 func_00377530(UnkKeyMgr *mgr);
 void func_00377390(UnkKeyMgr *mgr, s32 handle, u32 *id, s32 arg3);
 void func_003B8AF0(void *driver, UnkSoundReq *req);
-void func_00373130(void);
-void func_003732D0(void);
+s32 func_00373130(UnkSoundReq *req);
+s32 func_003731F0(UnkSoundReq *req);
+void func_003B8D80(void *driver, UnkDriverInfo *info, s32 arg2);
+u32 func_00377310(UnkKeyMgr *mgr);
+s32 func_003732D0(UnkSoundReq *req);
 void func_00370FA0(UnkVoice *voice, s32 *out, s32 arg2);
 void func_00371100(UnkVoice *voice, s32 arg1);
 void func_003711D0(UnkVoice *voice, s32 value);
@@ -196,14 +220,24 @@ void func_0031CBC0(UnkBankEntry *entry, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
 void func_0031D1F0(UnkBankEntry *entry, f32 *out);
 void func_0031D2A0(UnkBankEntry *entry, f32 *out);
 void func_0031D490(UnkBankEntry *entry, s32 on);
-void func_0031FDB0(void *arg);
+void func_0031FDB0(void *arg, s32 arg1);
 void func_0033E6D0(void *arg, f32 *out);
 void func_0033E9C0(void *arg, s32 on);
 void func_0033EA00(void *arg, u32 mask, s32 on);
 void func_00373860(UnkKeyItem *item, s32 on);
-void func_003738B0(UnkKeyItem *item);
+void func_003738B0(UnkKeyItem *item, s32 arg1);
 void func_00373B40(UnkKeyItem *item, u32 mask, s32 on);
 void func_003768F0(UnkKeyItem *item, u32 mask);
+void func_003716B0(UnkVoice *voice, void *obj, u8 type, UnkKeyArg *arg, f32 value);
+void func_0036F750(void *obj, UnkVoice *voice, UnkBankEntry *entry, u8 type, UnkKeyArg *arg,
+                   f32 value);
+void func_0036FD50(void *obj, UnkVoice *voice, void *entry, u8 type, UnkKeyArg *arg, f32 value);
+void func_003701D0(void *obj, UnkVoice *voice, UnkKeyItem *item, u8 type, UnkKeyArg *arg,
+                   f32 value);
+s32 func_00371E20(UnkVoice **pa, UnkVoice **pb);
+s32 func_00371EB0(UnkVoice **pa, UnkVoice **pb);
+u8 *func_00371F40(UnkKey *key, u8 *src, u8 *def);
+s32 func_00373660(UnkKey **pa, UnkKey **pb);
 
 void *func_0014F420(u32 size);
 UnkKeyMgr *func_003771E0(UnkKeyMgr *mgr);
@@ -212,7 +246,7 @@ void func_00370540(UnkKeyMgr *mgr);
 
 void func_0036EB00(void);
 void func_0036EB50(void);
-u8 *func_0036EB90(u8 *src, UnkKeyHeader *header, f32 *out);
+u8 *func_0036EB90(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
 u8 *func_0036ECD0(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *func_0036EE80(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *func_0036EFB0(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
@@ -242,7 +276,7 @@ void func_0036EB50(void) {
     D_00503A40 = NULL;
 }
 
-u8 *func_0036EB90(u8 *src, UnkKeyHeader *header, f32 *out) {
+u8 *func_0036EB90(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg) {
     u16 value = 0;
 
     header->type = *src & 0x1F;
@@ -795,8 +829,9 @@ void func_00370F60(UnkBuffer *buf) {
 /* Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0]. */
 void func_00370FA0(UnkVoice *voice, s32 *out, s32 arg2) {
     f32 values[14];
+    u32 handle;
 
-    if (!(voice->mode & 1) || voice->handle == 0xFFFF) {
+    if (!(voice->mode & 1) || (handle = voice->handle) == 0xFFFF) {
         return;
     }
     switch (voice->kind) {
@@ -804,13 +839,13 @@ void func_00370FA0(UnkVoice *voice, s32 *out, s32 arg2) {
         return;
     case 0:
         if (arg2) {
-            func_0031D2A0(D_004FE0D0->entries[voice->handle], values);
+            func_0031D2A0(D_004FE0D0->entries[handle], values);
         } else {
-            func_0031D1F0(D_004FE0D0->entries[voice->handle], values);
+            func_0031D1F0(D_004FE0D0->entries[handle], values);
         }
         break;
     case 1:
-        func_0033E6D0(D_005032D0[voice->handle].unk0C, values);
+        func_0033E6D0(D_005032D0[handle].unk0C, values);
         break;
     default:
         return;
@@ -831,13 +866,13 @@ void func_00371100(UnkVoice *voice, s32 arg1) {
     if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
-            func_0031FDB0(D_004FE0D0->entries[handle]->unk38);
+            func_0031FDB0(D_004FE0D0->entries[handle]->unk38, arg1);
             break;
         case 1:
-            func_0031FDB0(D_005032D0[handle].unk84);
+            func_0031FDB0(D_005032D0[handle].unk84, arg1);
             break;
         case 2:
-            func_003738B0(D_00503A40->items[handle]);
+            func_003738B0(D_00503A40->items[handle], arg1);
             break;
         }
     }
@@ -956,7 +991,51 @@ s32 func_00371580(UnkVoice *voice, UnkSound *sound) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371580);
 #endif
 
+/* Applies a key to the voice's sound; mode bits 0x4000 and 0x8000 lock some key types out. */
+#ifdef NON_MATCHING
+void func_003716B0(UnkVoice *voice, void *obj, u8 type, UnkKeyArg *arg, f32 value) {
+    if (!(voice->mode & 1)) {
+        return;
+    }
+    switch (voice->kind) {
+    case 0:
+    case 1:
+        switch (type) {
+        case 1:
+            if (voice->mode & 0xC000) {
+                return;
+            }
+            break;
+        case 7:
+        case 11:
+            if (voice->mode & 0x4000) {
+                return;
+            }
+            break;
+        case 12:
+        case 13:
+            if (voice->mode & 0x8000) {
+                return;
+            }
+            break;
+        }
+        break;
+    }
+    switch (voice->kind) {
+    case 0:
+        func_0036F750(obj, voice, D_004FE0D0->entries[voice->handle], type, arg, value);
+        break;
+    case 1:
+        func_0036FD50(obj, voice, D_005032D0[voice->handle].unk0C, type, arg, value);
+        break;
+    case 2:
+        func_003701D0(obj, voice, D_00503A40->items[voice->handle], type, arg, value);
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003716B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371840);
 
@@ -966,11 +1045,96 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371B20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371CA0);
 
+/* Sort order: active voices (mode bit 0) first, then by the byte at 0x05, ascending. */
+#ifdef NON_MATCHING
+s32 func_00371E20(UnkVoice **pa, UnkVoice **pb) {
+    UnkVoice *a = *pa;
+    UnkVoice *b = *pb;
+    u32 on = a->mode & 1;
+
+    if (on && !(b->mode & 1)) {
+        return -1;
+    }
+    if (!on && !(b->mode & 1)) {
+        return 0;
+    }
+    if (!on && (b->mode & 1)) {
+        return 1;
+    }
+    if (a->unk05 < b->unk05) {
+        return -1;
+    }
+    return b->unk05 < a->unk05;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371E20);
+#endif
 
+/* Sort order: active voices (mode bit 0) first, then by the byte at 0x06, descending. */
+#ifdef NON_MATCHING
+s32 func_00371EB0(UnkVoice **pa, UnkVoice **pb) {
+    UnkVoice *a = *pa;
+    UnkVoice *b = *pb;
+    u32 on = a->mode & 1;
+
+    if (on && !(b->mode & 1)) {
+        return -1;
+    }
+    if (!on && !(b->mode & 1)) {
+        return 0;
+    }
+    if (!on && (b->mode & 1)) {
+        return 1;
+    }
+    if (a->unk06 > b->unk06) {
+        return -1;
+    }
+    return a->unk06 < b->unk06;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371EB0);
+#endif
 
+#ifdef NON_MATCHING
+/* Reads a key from `src` (its format and the byte at 0x05 come from `def`) once; returns the
+ * position after it. */
+u8 *func_00371F40(UnkKey *key, u8 *src, u8 *def) {
+    UnkKeyHeader header;
+
+    if (key->mode & 1) {
+        return src;
+    }
+    key->mode |= 1;
+    key->format = def[0] & 7;
+    key->unk05 = def[1];
+    key->unk07 = 0;
+    switch (key->format) {
+    case 0:
+        src = func_0036EB90(src, &header, &key->value, &key->arg);
+        break;
+    case 1:
+    case 2:
+    case 5:
+        break;
+    case 3:
+        src = func_0036ECD0(src, &header, &key->value, &key->arg.info);
+        break;
+    case 4:
+        src = func_0036EFB0(src, &header, &key->value, &key->arg);
+        break;
+    case 6:
+        src = func_0036F370(src, &header, &key->value, &key->arg);
+        break;
+    case 7:
+        src = func_0036EE80(src, &header, &key->value, &key->arg.info);
+        break;
+    }
+    key->type = header.type;
+    return src;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371F40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372060);
 
@@ -980,14 +1144,93 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372750);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372D30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373130);
+/* Driver callback for kind 0/1 sounds: starts the sound once the driver has room for it.
+ * Returns 1 when started, -1 when not. */
+#ifdef NON_MATCHING
+s32 func_00373130(UnkSoundReq *req) {
+    UnkSound *sound = req->owner;
+    u32 id = (req->bank << 16) | req->index;
+    UnkDriverInfo info;
 
+    func_003B8D80(D_005056F0, &info, 0);
+    if (info.free < req->volume) {
+        return -1;
+    }
+    if (req->size + func_00377310(D_00503A40) >= 0x200000) {
+        return -1;
+    }
+    return func_00370B50(sound, &id, req->unk0C) ? 1 : -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373130);
+#endif
+
+/* As func_00373130, and marks the sound (flags bit 0) once started. */
+#ifdef NON_MATCHING
+s32 func_003731F0(UnkSoundReq *req) {
+    UnkSound *sound = req->owner;
+    u32 id = (req->bank << 16) | req->index;
+    UnkDriverInfo info;
+    s32 result;
+
+    func_003B8D80(D_005056F0, &info, 0);
+    if (info.free < req->volume) {
+        result = -1;
+    } else if (req->size + func_00377310(D_00503A40) >= 0x200000) {
+        result = -1;
+    } else {
+        if (func_00370B50(sound, &id, req->unk0C)) {
+            result = 1;
+        } else {
+            result = -1;
+        }
+    }
+    if (result > 0) {
+        req->owner->flags |= 1;
+        return 1;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003731F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003732D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373530);
 
+/* Sort order for keys: active keys (mode bit 0) first, then by (type != 0, format, byte 0x05,
+ * type) as one unsigned number. */
+#ifdef NON_MATCHING
+s32 func_00373660(UnkKey **pa, UnkKey **pb) {
+    UnkKey *a = *pa;
+    UnkKey *b = *pb;
+    u32 on = a->mode & 1;
+    u32 ka;
+    u32 kb;
+    u8 ha;
+    u8 hb;
+
+    if (on && !(b->mode & 1)) {
+        return -1;
+    }
+    if (!on && !(b->mode & 1)) {
+        return 0;
+    }
+    if (!on && (b->mode & 1)) {
+        return 1;
+    }
+    ha = a->type ? 1 : 0;
+    hb = b->type ? 1 : 0;
+    ka = (ha << 24) | (a->type | (a->unk05 << 8) | (a->format << 16));
+    kb = (hb << 24) | (b->type | (b->unk05 << 8) | (b->format << 16));
+    if (ka < kb) {
+        return -1;
+    }
+    return kb < ka;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373660);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373750);
