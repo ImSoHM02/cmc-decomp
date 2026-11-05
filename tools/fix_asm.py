@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # The approach follows decomp-kit's templates/ps2/tools/fix_asm.py (kira-502/decomp-kit, CC0).
 """Post-split fix: write VU0 macro instructions in the per-function asm as .word.
 

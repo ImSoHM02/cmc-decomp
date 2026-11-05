@@ -2,6 +2,9 @@
 
 A matching decompilation of Yu-Gi-Oh! Capsule Monster Coliseum (PS2, USA, SLUS-20940), in progress.
 
+No game data is included: you need your own copy of the game. Setup and build steps are in
+[docs/building.md](docs/building.md); credits are in [CREDITS.md](CREDITS.md).
+
 ## Progress
 
 <!-- progress:begin -->

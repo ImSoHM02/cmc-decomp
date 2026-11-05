@@ -1,0 +1,124 @@
+# Building
+
+The build rebuilds `SLUS_209.40`, the game's main executable (USA, SHA-1
+`7e40ec73e5d6c3f7712c144f50c2f37a44166cce`), byte for byte, and checks it. It runs natively on
+Windows; the Metrowerks compilers run without wibo or Wine once their licence DLL is replaced
+with the stub that `tools/download_tools.py` installs.
+
+## You need
+
+- Python 3.12 or later (3.12 is what the tools were tested with).
+- Your own copy of the game: a `.zso` or `.iso` of *Yu-Gi-Oh! Capsule Monster Coliseum*
+  (USA, SLUS-20940). Nothing from the game is in this repository.
+- About 400 MB of disk for the tools, the split and the build.
+
+## First setup
+
+From the repository root:
+
+```
+python tools/download_tools.py
+python tools/extract.py "path/to/Yu-Gi-Oh! Capsule Monster Coliseum (USA).zso"
+python configure.py
+build/tools-shared/venv/Scripts/ninja.exe
+```
+
+1. `tools/download_tools.py` puts everything in `build/tools-shared/` (gitignored) and checks
+   each archive's SHA-256: a venv with splat64 0.50.1 and ninja, binutils-mips-ps2-decompals
+   v0.10, objdiff-cli 3.8.3, mwccgap (a pinned commit of `mkst/mwccgap`) and decomp.me's MWCC PS2
+   builds up to 3.0.1b103, each with the licence stub. Builds after the game's link date
+   (3.0.1b119 and the 2005 builds) are left out: the 2005 ones load the real FlexLM 8 DLL and open
+   a licence dialog. `--cache DIR` (repeatable) reuses archives you already have.
+2. `tools/extract.py` reads `SLUS_209.40` straight out of the disc image (ISO 9660, plain or
+   LZ4 ZISO), writes it to `orig/` and checks its SHA-1. It writes nothing next to the image.
+3. `configure.py` splits the executable with splat into `asm/` (about a minute, only when the
+   split is missing or its inputs changed; `--split` forces it) and writes `build.ninja` and
+   `objdiff.json`.
+4. `ninja` assembles, compiles, links, checks and writes the progress report. A full build from
+   a fresh split takes about 40 seconds.
+
+A successful build ends with:
+
+```
+OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f7712c144f50c2f37a44166cce)
+```
+
+## What the build does
+
+- **Split.** `config/main.yaml` is the splat config (`platform: ps2`, `compiler: MWCCPS2` set
+  by hand). Function starts that splat cannot find by itself come from
+  `config/functions_seed.txt` (`tools/find_functions.py`) and the VU1 microcode's entry points
+  from `config/vu1_symbols.txt` (`tools/vu1_symbols.py`); both are generated from the original
+  and hold addresses and names only. `docs/units.md` lists the units and the evidence for each
+  cut.
+- **Assembly units** (`asm` in the yaml: the CodeWarrior runtime, libpng, zlib, the Sony SDK
+  and the game code) assemble with GNU as from `asm/`.
+- **C units** (`c` in the yaml: Alchemy, 87 units) compile from `src/` with `tools/cc.py`, which
+  runs mwccgap: every `INCLUDE_ASM` line becomes the original function, assembled from
+  `asm/nonmatchings/`. After the split, `tools/fix_asm.py` writes VU0 macro instructions there
+  as `.word`, which mwccgap cannot assemble otherwise.
+- **Compilers.** `configure.py` (`REGION_COMPILERS`) picks the compiler build and flags by
+  region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-lang c++`),
+  libpng and zlib (`-lang c`), as `docs/compiler-id.md` found. The game and the runtime have no
+  known build yet, so configure refuses a C unit there. A file that needs other flags (some
+  Alchemy files use a nonzero `-sdatathreshold`) gets a line in `config/cflags.txt`:
+  `src/alchemy/alchemy_1027F0.c  3.0b38-030307  -O4,p -sdatathreshold 8 -lang c++`.
+- **Function padding.** Metrowerks puts each function in its own 16-aligned section, but splat's
+  linker script uses `SUBALIGN(4)` (the Sony objects start 8-aligned). `tools/cc.py` therefore
+  pads each function's section to 16 bytes with zeros, which is exactly the nop padding the
+  original has before every Metrowerks function.
+- **Link.** GNU ld links from splat's script (`linker/main.ld`), then `objcopy -O binary` writes
+  the file. The ELF header (`0x0`–`0x80`) and the section-header tail (`0x36E880`–end) are kept as
+  binary blobs in the link, so the raw output is the whole executable. This is the one post-link
+  step, and it is the reason the merged, unnamed load section needs no ELF rewriting: the
+  output never goes through a linker-written ELF header.
+- **Check.** `tools/link.py` deletes the marker `build/SLUS_209.40.ok` and the old output
+  before it links, and `tools/check.py` deletes the marker again, hashes the freshly linked
+  file and writes the marker only on a match. On a mismatch it prints the first differing
+  offset.
+- **Progress.** `tools/progress.py` runs `objdiff-cli report generate` over `objdiff.json`
+  and writes the README's progress section and `progress/*.svg` from that report alone.
+  Commit them after a merge when they change; resolve conflicts in them by rebuilding.
+
+## Targets
+
+| Command | What it does |
+|---|---|
+| `ninja` | Build, check, progress report |
+| `ninja build/SLUS_209.40.ok` | Build and check only |
+| `ninja progress` | Progress report (needs a passing check) |
+| `python configure.py --split` | Split again (after editing `config/*.txt` or the yaml) |
+| `python tools/split_check.py` | Report split problems: fallthroughs, branches leaving a function, unused seeds |
+| `python tools/unit_bounds.py --region game --list` | Data-reference evidence for file boundaries |
+
+## objdiff
+
+`objdiff.json` has one unit per split unit. For a C unit the target object is the unit's
+original functions assembled together (`tools/expected.py`, in `build/expected/`) and the base
+object is the C file compiled on its own with `NON_MATCHING` defined, so `INCLUDE_ASM`
+functions are absent and count as not matched (`build/objdiff/src/`). Assembly units have a
+target and no base. Open the project folder in the objdiff GUI, or run
+`build/tools-shared/objdiff-cli.exe diff -p . -u alchemy/alchemy_1027F0 <function>`.
+
+## Decompiling a function (outline)
+
+1. Find the unit in `src/` that holds the function's `INCLUDE_ASM` line.
+2. Replace that line with the C. `ninja` must still print the OK line. Alchemy units compile
+   as C++, so until a function gets its real (mangled) name, keep the `func_XXXXXXXX` symbol
+   with `extern "C"`. This was tried once on `func_001D0010` (a three-instruction getter): the
+   build stayed byte-identical and the report counted it as linked.
+3. A function that matches alone but cannot go into the build yet stays as
+   `#ifdef NON_MATCHING` C followed by `#else INCLUDE_ASM(...) #endif`; the progress report
+   counts it as matched one by one, not linked.
+
+To turn an assembly unit into C, change its type from `asm` to `c` in `config/main.yaml` and run
+`python configure.py --split`: splat writes `src/<unit>.c` with an `INCLUDE_ASM` line per
+function (it never overwrites an existing C file).
+
+## Troubleshooting
+
+- `orig/SLUS_209.40 is missing`: run `tools/extract.py` on your disc image.
+- `tools are missing`: run `tools/download_tools.py`.
+- A `FAIL:` line from the check names the first differing offset and its address. Compare the
+  two files with `build/tools-shared/binutils/mips-ps2-decompals-objdump` or objdiff.
+- splat's log is `build/split.log`.
