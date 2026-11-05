@@ -123,6 +123,10 @@ Gate descriptions and baselines moved word for word from the digest (section 7) 
   - `tools/defuse_check.py`: for near-misses whose instructions match except for registers, checks every instruction reads the same definitions as the original's. A `WARN` there is never a register-allocation miss: the C computes something else (typically `a < b` written `b < a`, or two operands swapped).
   - `tools/data_check.py`: the zlib and libpng data sections (laid out as the build links them) against the original's bytes over the split's ranges. A `WARN` names the differing bytes by the original's label and our symbol, or a global placed in another order.
 
+More entries moved word for word from the digest by docs2.
+
+- **Known findings** (`config/gate_known.txt`): a gate prints a listed finding as `KNOWN` and does not fail on it; a changed C or finding fails again. A lane may propose an entry (the `[fp ...]` its gate printed, with the proof); the orchestrator accepts it at the merge. Format in `tools/README-gates.md`, "Known findings".
+
 ## alch2, 2026-11-06
 - `alchemy_18D5C0`: 41 of the 46 remaining functions written (40 exact; `init` 187 words, see hard-functions). The five left are the template members and the two typed lists' `instantiateVtable` (tool blocker, hard-functions).
 - `getButton`: `((_buttonState >> button) & 1) == 0` gives `srav`; the original's `srlv` needs `unsigned int state = _buttonState;` first.
