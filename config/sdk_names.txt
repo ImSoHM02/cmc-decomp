@@ -321,7 +321,7 @@ sceSifRpcLoop = 0x00286498; // type:func size:0x40
 fioInit = 0x00286B30; // type:func size:0x208
 // clears the fileio client's server word and the init flag (ps2sdk fioExit clears the client)
 fioExit = 0x00286DC8; // type:func size:0x38
-// first of the family; the ROMVER reader at 0x2794F0 opens, reads, closes through it (ps2sdk)
+// RPC function 0 (FIO_F_OPEN); the ROMVER reader at 0x2794F0 opens, reads and closes through the family
 fioOpen = 0x00286E00; // type:func size:0x288
 // RPC function 1 (FIO_F_CLOSE)
 fioClose = 0x00287088; // type:func size:0x180

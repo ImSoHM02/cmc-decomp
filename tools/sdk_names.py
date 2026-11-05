@@ -217,7 +217,7 @@ CURATED = """
 # libkernl: file I/O over RPC server 0x80000001 (ps2sdk fileio.c; FIO_F_* numbers from fileio-common.h)
 286DC8 fioExit clears the fileio client's server word and the init flag (ps2sdk fioExit clears the client)
 286B30 fioInit binds 0x80000001 and sends function 0xFF; every fio call goes through it (ps2sdk)
-286E00 fioOpen first of the family; the ROMVER reader at 0x2794F0 opens, reads, closes through it (ps2sdk)
+286E00 fioOpen RPC function 0 (FIO_F_OPEN); the ROMVER reader at 0x2794F0 opens, reads and closes through the family
 287088 fioClose RPC function 1 (FIO_F_CLOSE)
 287440 fioRead RPC function 2 (FIO_F_READ)
 2876A0 fioWrite RPC function 3 (FIO_F_WRITE)
