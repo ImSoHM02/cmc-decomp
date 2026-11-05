@@ -13,7 +13,7 @@ No flag change makes zlib match with any build except 3.0b38. For the game code,
 
 ## Method
 
-`tools/compiler_fp/fp.py` compiles a source file with every build and flag set, takes each function from the object (MWCC emits one `.text` section per function), masks the bits that the object's relocations fill in, and compares the words against the original at the mapped address. Its README has the commands. The scratch work for this note is in `F:/dcw/work/compid1/` (sources, candidate C, maps and objects; not tracked).
+`tools/compiler_fp/fp.py` compiles a source file with every build and flag set, takes each function from the object (MWCC emits one `.text` section per function), masks the bits that the object's relocations fill in, and compares the words against the original at the mapped address. Its README has the commands. The lane's scripts, maps and candidate C are kept outside the repository (`build/tools-shared/worker_tools/compid1/`, gitignored).
 
 ### Builds
 
