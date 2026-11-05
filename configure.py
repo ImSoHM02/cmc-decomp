@@ -43,10 +43,14 @@ COMMON_FLAGS = "-c -Iinclude -Isrc"
 # C-style code compiles to the same words as with -lang c, and exceptions on suppresses the
 # game's tail calls (docs/compiler-id.md).
 RECONSTRUCTED = ("2.3-991202-ra_sd", "-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off")
+# Alchemy: exceptions off (its code has tail calls, which 3.0b38 drops with exceptions on, and
+# the image has no exception tables), RTTI off (its vtables' typeinfo word is 0), strings with
+# the read-only data (-str readonly: they sit in .rodata). docs/building.md "C++ sections".
+ALCHEMY_FLAGS = "-O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off"
 REGION_COMPILERS = [
     # (vram start, end, compiler build under build/tools-shared/mwcps2/, flags)
     (0x100000, 0x1027D0, *RECONSTRUCTED),  # CodeWarrior runtime
-    (0x1027D0, 0x262280, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c++"),  # Alchemy
+    (0x1027D0, 0x262280, "3.0b38-030307", ALCHEMY_FLAGS),  # Alchemy
     (0x262280, 0x2790B8, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c"),  # libpng, zlib
     (0x2A7270, 0x3D8748, *RECONSTRUCTED),  # game code
 ]
