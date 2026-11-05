@@ -53,7 +53,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   cut.
 - **Assembly units** (`asm` in the yaml: the CodeWarrior runtime, libpng, zlib, the Sony SDK
   and the game code) assemble with GNU as from `asm/`.
-- **C units** (`c` in the yaml: Alchemy, 87 units) compile from `src/` with `tools/cc.py`, which
+- **C units** (`c` in the yaml: Alchemy in 13 units, zlib, libpng and the game units being decompiled) compile from `src/` with `tools/cc.py`, which
   runs mwccgap: every `INCLUDE_ASM` line becomes the original function, assembled from
   `asm/nonmatchings/`. After the split, `tools/fix_asm.py` writes VU0 macro instructions there
   as `.word`, which mwccgap cannot assemble otherwise.
