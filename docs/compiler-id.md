@@ -136,7 +136,7 @@ Values are the number of differing words under `rank --norm moves,ra`, which tre
 - **Like 2.3.3, 2.4 and 3.x, unlike 2.3-991202:**
   - the dot product is `mul.s`, `mul.s`, `adda.s`, `madd.s` (`303f10`; 2.3-991202 uses `mula.s`/`madda.s`);
   - an unsigned byte compares with `slti` (`300eb0`; 2.3-991202 uses `sltiu`).
-- **Like 3.x, unlike 2.x:** the `$ra` save width, and loops over arrays of structs indexed by a strength-reduced byte offset rather than an advancing pointer (`304970`, `3049c0`; the source may still be off here).
+- **Like 3.x, unlike 2.x:** the `$ra` save width, and loops over a global array of structs. The game code reaches each element as base plus a strength-reduced byte offset (`addu`, then `lhu 0x2`), where 2.x advances a pointer. This held for `304970` and `3049c0` in three source spellings (`g_ents[i].f`, `e[i].f` from a local base, and `Ent *e = &g_ents[i]` with `continue`): 2.3-991202 and 2.4 kept the pointer every time, and 3.0 kept the offset.
 
 ### Ruled out
 
