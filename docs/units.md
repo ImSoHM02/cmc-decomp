@@ -25,6 +25,33 @@ The executable has one merged, unnamed load section (`0x100000`–`0x46E800` in 
 | bss | `0x46E800`–`0x50AB80` | `alchemy/*_sbss`, `alchemy/*_bss`, `bss_*` (noload) | bss | From the program header (`memsz`); cut like the data. |
 | ELF tail | file `0x36E880`–end | `elf_tail` | binary blob | Section-name table, `.comment`, `.reginfo` and section headers. |
 
+### Sony SDK
+
+The `sdk/sdk` unit holds these libraries in link order (lane sdknames1). The banners
+`PsIIlib<name>27x0` sit in `.data` in the same order (graph `0x3FE1F0`, dma `0x3FE230`, ipu
+`0x3FE440`, kernl `0x3FE4C0`, cdvd `0x3FFBC0`, pad `0x401780`, sdr `0x4017C8`, mc `0x401808`;
+libkernl, libcdvd, libpad and libmc are the 2.7.1 builds). A cut is placed where the code that
+reads each library's data block, its strings and its RPC server ids changes hands.
+`tools/sdk_names.py` names 570 of the 872 functions (`config/sdk_names.txt` plus 25 names
+already in `config/symbol_addrs.txt`).
+
+| Library | Vram | Functions | Evidence for the cut |
+|---|---|---:|---|
+| crt0 | `0x2790B8`–`0x2792E8` | 3 | ELF entry `_start`, `_exit`, `_root`. |
+| libgraph | `0x2792E8`–`0x279D88` | 9 | Reads the block after its banner (`0x3FE200`); "sceGsSyncPath:" messages. |
+| libdma | `0x279D88`–`0x27A5D0` | 19 | "libdma: sync timeout"; DMA channel registers; data at `0x3FE240`. |
+| libmpeg | `0x27A5D0`–`0x282518` | 145 | MPEG-2 decoder messages; data `0x3FE250`–`0x3FE430`, between the dma and ipu banners (libmpeg has none). |
+| libipu | `0x282518`–`0x282840` | 3 | `0x2825E8` reads the quantiser tables after the ipu banner. The cut at `0x282518` is probable, not proven. |
+| libkernl | `0x282840`–`0x28C1C8` | 363 | Syscall stub table from `0x282840`; SIF, RPC, file I/O (server `0x80000001`), IOP heap (`0x80000003`), module loading (`0x80000006`), DECI2, newlib glue, kernel patches. |
+| libcdvd | `0x28C1C8`–`0x28DFD8` | 35 | "Libcdvd" messages; servers `0x80000592`–`0x8000059C`. Starts with the alarm handler that `0x28C1F0` passes to SetAlarm. |
+| libpad | `0x28DFD8`–`0x28F458` | 30 | "libpad:" messages; servers `0x80000100`/`0x80000101`. |
+| libsdr | `0x28F458`–`0x28F858` | 4 | "sceSdRemoteInit()"; server `0x80000701`. |
+| libmc | `0x28F858`–`0x291048` | 28 | "libmc" messages; server `0x80000400`. |
+| libmtap | `0x291048`–`0x2914D8` | 7 | "libmtap:"/"sceMtap*" messages; servers `0x80000901`–`0x80000905`. |
+| newlib libm | `0x2914D8`–`0x297F90` | 47 | `e_*`, `ef_*`, `k_*`, `kf_*`, `s_*`, `sf_*`, `w_*`, `wf_*` objects in archive order. |
+| newlib libc | `0x297F90`–`0x2A4630` | 149 | `abort` … `__swsetup`, in archive (alphabetical) order. |
+| libgcc | `0x2A4630`–`0x2A7270` | 30 | libgcc2 DImode routines, then fp-bit with the GOFAST names (`dpadd`, `fptodp`, `fptoui`…). |
+
 ## Function starts
 
 splat (spimdisasm) finds functions from calls and from the code after a return; it found 11,854.

@@ -1,0 +1,940 @@
+// Sony SDK 2.7 and newlib function names, written by tools/sdk_names.py (do not edit;
+// change the tool). symbol_addrs format, for merging into config/symbol_addrs.txt.
+// Addresses already named there are left out. Evidence per section and, for the
+// curated names, on the comment line above each name.
+
+// == libkernl syscall stubs: number -> name (ps2sdk syscallnr.h, PCSX2 for RFU numbers)
+// libgraph
+_GetGsDxDyOffset = 0x00279590; // type:func size:0x10
+// libkernl
+RFU000 = 0x00282840; // type:func size:0x10
+ResetEE = 0x00282850; // type:func size:0x10
+SetGsCrt = 0x00282860; // type:func size:0x10
+RFU003 = 0x00282870; // type:func size:0x10
+KExit = 0x00282880; // type:func size:0x10
+RFU005 = 0x00282890; // type:func size:0x10
+_LoadExecPS2 = 0x002828A0; // type:func size:0x10
+_ExecPS2 = 0x002828B0; // type:func size:0x10
+RFU008 = 0x002828C0; // type:func size:0x10
+RFU009 = 0x002828D0; // type:func size:0x10
+AddSbusIntcHandler = 0x002828E0; // type:func size:0x10
+RemoveSbusIntcHandler = 0x002828F0; // type:func size:0x10
+Interrupt2Iop = 0x00282900; // type:func size:0x10
+SetVTLBRefillHandler = 0x00282910; // type:func size:0x10
+SetVCommonHandler = 0x00282920; // type:func size:0x10
+SetVInterruptHandler = 0x00282930; // type:func size:0x10
+AddIntcHandler = 0x00282940; // type:func size:0x10
+AddIntcHandler2 = 0x00282950; // type:func size:0x10
+RemoveIntcHandler = 0x00282960; // type:func size:0x10
+AddDmacHandler = 0x00282970; // type:func size:0x10
+AddDmacHandler2 = 0x00282980; // type:func size:0x10
+RemoveDmacHandler = 0x00282990; // type:func size:0x10
+_EnableIntc = 0x002829A0; // type:func size:0x10
+_DisableIntc = 0x002829B0; // type:func size:0x10
+_EnableDmac = 0x002829C0; // type:func size:0x10
+_DisableDmac = 0x002829D0; // type:func size:0x10
+SetAlarm = 0x002829E0; // type:func size:0x10
+ReleaseAlarm = 0x002829F0; // type:func size:0x10
+_iEnableIntc = 0x00282A00; // type:func size:0x10
+_iDisableIntc = 0x00282A10; // type:func size:0x10
+_iEnableDmac = 0x00282A20; // type:func size:0x10
+_iDisableDmac = 0x00282A30; // type:func size:0x10
+iSetAlarm = 0x00282A40; // type:func size:0x10
+iReleaseAlarm = 0x00282A50; // type:func size:0x10
+CreateThread = 0x00282A60; // type:func size:0x10
+DeleteThread = 0x00282A70; // type:func size:0x10
+StartThread = 0x00282A80; // type:func size:0x10
+ExitThread = 0x00282A90; // type:func size:0x10
+ExitDeleteThread = 0x00282AA0; // type:func size:0x10
+TerminateThread = 0x00282AB0; // type:func size:0x10
+iTerminateThread = 0x00282AC0; // type:func size:0x10
+DisableDispatchThread = 0x00282AD0; // type:func size:0x10
+EnableDispatchThread = 0x00282AE0; // type:func size:0x10
+ChangeThreadPriority = 0x00282AF0; // type:func size:0x10
+iChangeThreadPriority = 0x00282B00; // type:func size:0x10
+RotateThreadReadyQueue = 0x00282B10; // type:func size:0x10
+_iRotateThreadReadyQueue = 0x00282B20; // type:func size:0x10
+ReleaseWaitThread = 0x00282B30; // type:func size:0x10
+iReleaseWaitThread = 0x00282B40; // type:func size:0x10
+GetThreadId = 0x00282B50; // type:func size:0x10
+ReferThreadStatus = 0x00282B60; // type:func size:0x10
+iReferThreadStatus = 0x00282B70; // type:func size:0x10
+SleepThread = 0x00282B80; // type:func size:0x10
+WakeupThread = 0x00282B90; // type:func size:0x10
+_iWakeupThread = 0x00282BA0; // type:func size:0x10
+CancelWakeupThread = 0x00282BB0; // type:func size:0x10
+iCancelWakeupThread = 0x00282BC0; // type:func size:0x10
+SuspendThread = 0x00282BD0; // type:func size:0x10
+_iSuspendThread = 0x00282BE0; // type:func size:0x10
+ResumeThread = 0x00282BF0; // type:func size:0x10
+iResumeThread = 0x00282C00; // type:func size:0x10
+RFU059 = 0x00282C10; // type:func size:0x10
+SetupThread = 0x00282C20; // type:func size:0x10
+SetupHeap = 0x00282C30; // type:func size:0x10
+EndOfHeap = 0x00282C40; // type:func size:0x10
+RFU063 = 0x00282C50; // type:func size:0x10
+CreateSema = 0x00282C60; // type:func size:0x10
+DeleteSema = 0x00282C70; // type:func size:0x10
+SignalSema = 0x00282C80; // type:func size:0x10
+iSignalSema = 0x00282C90; // type:func size:0x10
+WaitSema = 0x00282CA0; // type:func size:0x10
+PollSema = 0x00282CB0; // type:func size:0x10
+iPollSema = 0x00282CC0; // type:func size:0x10
+ReferSemaStatus = 0x00282CD0; // type:func size:0x10
+iReferSemaStatus = 0x00282CE0; // type:func size:0x10
+RFU073 = 0x00282CF0; // type:func size:0x10
+SetOsdConfigParam = 0x00282D00; // type:func size:0x10
+GetOsdConfigParam = 0x00282D10; // type:func size:0x10
+GetGsHParam = 0x00282D20; // type:func size:0x10
+GetGsVParam = 0x00282D30; // type:func size:0x10
+SetGsHParam = 0x00282D40; // type:func size:0x10
+SetGsVParam = 0x00282D50; // type:func size:0x10
+CreateEventFlag = 0x00282D60; // type:func size:0x10
+DeleteEventFlag = 0x00282D70; // type:func size:0x10
+SetEventFlag = 0x00282D80; // type:func size:0x10
+iSetEventFlag = 0x00282D90; // type:func size:0x10
+ClearEventFlag = 0x00282DA0; // type:func size:0x10
+iClearEventFlag = 0x00282DB0; // type:func size:0x10
+WaitEventFlag = 0x00282DC0; // type:func size:0x10
+PollEventFlag = 0x00282DD0; // type:func size:0x10
+iPollEventFlag = 0x00282DE0; // type:func size:0x10
+ReferEventFlagStatus = 0x00282DF0; // type:func size:0x10
+iReferEventFlagStatus = 0x00282E00; // type:func size:0x10
+GetEntryAddress = 0x00282E10; // type:func size:0x10
+EnableIntcHandler = 0x00282E20; // type:func size:0x10
+iEnableIntcHandler = 0x00282E30; // type:func size:0x10
+DisableIntcHandler = 0x00282E40; // type:func size:0x10
+iDisableIntcHandler = 0x00282E50; // type:func size:0x10
+EnableDmacHandler = 0x00282E60; // type:func size:0x10
+iEnableDmacHandler = 0x00282E70; // type:func size:0x10
+DisableDmacHandler = 0x00282E80; // type:func size:0x10
+iDisableDmacHandler = 0x00282E90; // type:func size:0x10
+KSeg0 = 0x00282EA0; // type:func size:0x10
+EnableCache = 0x00282EB0; // type:func size:0x10
+DisableCache = 0x00282EC0; // type:func size:0x10
+GetCop0 = 0x00282ED0; // type:func size:0x10
+FlushCache = 0x00282EE0; // type:func size:0x10
+CpuConfig = 0x00282EF0; // type:func size:0x10
+iGetCop0 = 0x00282F00; // type:func size:0x10
+iFlushCache = 0x00282F10; // type:func size:0x10
+iCpuConfig = 0x00282F20; // type:func size:0x10
+sceSifStopDma = 0x00282F30; // type:func size:0x10
+SetCPUTimerHandler = 0x00282F40; // type:func size:0x10
+SetCPUTimer = 0x00282F50; // type:func size:0x10
+SetOsdConfigParam2 = 0x00282F60; // type:func size:0x10
+GetOsdConfigParam2 = 0x00282F70; // type:func size:0x10
+GsGetIMR = 0x00282F80; // type:func size:0x10
+iGsGetIMR = 0x00282F90; // type:func size:0x10
+GsPutIMR = 0x00282FA0; // type:func size:0x10
+iGsPutIMR = 0x00282FB0; // type:func size:0x10
+SetPgifHandler = 0x00282FC0; // type:func size:0x10
+SetVSyncFlag = 0x00282FD0; // type:func size:0x10
+SetSyscall = 0x00282FE0; // type:func size:0x10
+_print = 0x00282FF0; // type:func size:0x10
+sceSifDmaStat = 0x00283000; // type:func size:0x10
+isceSifDmaStat = 0x00283010; // type:func size:0x10
+sceSifSetDma = 0x00283020; // type:func size:0x10
+isceSifSetDma = 0x00283030; // type:func size:0x10
+sceSifSetDChain = 0x00283040; // type:func size:0x10
+isceSifSetDChain = 0x00283050; // type:func size:0x10
+sceSifSetReg = 0x00283060; // type:func size:0x10
+sceSifGetReg = 0x00283070; // type:func size:0x10
+_ExecOSD = 0x00283080; // type:func size:0x10
+Deci2Call = 0x00283090; // type:func size:0x10
+PSMode = 0x002830A0; // type:func size:0x10
+MachineType = 0x002830B0; // type:func size:0x10
+GetMemorySize = 0x002830C0; // type:func size:0x10
+_InitTLB = 0x002830D0; // type:func size:0x10
+Copy = 0x0028B200; // type:func size:0x10
+GetEntryAddress_28B248 = 0x0028B248; // type:func size:0x10
+SetSyscall_28B258 = 0x0028B258; // type:func size:0x10
+PutTLBEntry = 0x0028B330; // type:func size:0x10
+iPutTLBEntry = 0x0028B340; // type:func size:0x10
+_SetTLBEntry = 0x0028B350; // type:func size:0x10
+iSetTLBEntry = 0x0028B390; // type:func size:0x10
+GetTLBEntry = 0x0028B3A0; // type:func size:0x10
+iGetTLBEntry = 0x0028B3B0; // type:func size:0x10
+ProbeTLBEntry = 0x0028B3C0; // type:func size:0x10
+iProbeTLBEntry = 0x0028B3D0; // type:func size:0x10
+ExpandScratchPad = 0x0028B3E0; // type:func size:0x10
+Copy_28BA48 = 0x0028BA48; // type:func size:0x10
+FindAddress = 0x0028BAD0; // type:func size:0x10
+SetSyscall_28BC18 = 0x0028BC18; // type:func size:0x10
+SetSyscall_28BC68 = 0x0028BC68; // type:func size:0x10
+Copy_28BC78 = 0x0028BC78; // type:func size:0x10
+GetEntryAddress_28BCC0 = 0x0028BCC0; // type:func size:0x10
+Copy_28BDE8 = 0x0028BDE8; // type:func size:0x10
+SetSyscall_28BE28 = 0x0028BE28; // type:func size:0x10
+SetSyscall_28C088 = 0x0028C088; // type:func size:0x10
+Copy_28C098 = 0x0028C098; // type:func size:0x10
+GetEntryAddress_28C0E0 = 0x0028C0E0; // type:func size:0x10
+
+// == named by their own diagnostic strings
+// libmpeg
+_sliceA0 = 0x0027C9B8; // type:func size:0x130
+_sequenceScalableExtension = 0x00282160; // type:func size:0x10
+_pictureSpatialScalableExtension = 0x00282180; // type:func size:0x10
+_pictureTemporalScalableExtension = 0x00282190; // type:func size:0x10
+// libcdvd
+sceCdStRead = 0x0028DBF8; // type:func size:0x188
+sceCdStPause = 0x0028DD80; // type:func size:0x50
+sceCdStResume = 0x0028DDD0; // type:func size:0x58
+sceCdStStat = 0x0028DE28; // type:func size:0x48
+// libsdr
+sceSdRemoteInit = 0x0028F458; // type:func size:0xA8
+// libmc
+sceMcUdCheckNewCard = 0x00290530; // type:func size:0x70
+// libmtap
+sceMtapPortOpen = 0x002912B0; // type:func size:0x70
+sceMtapPortClose = 0x00291320; // type:func size:0x70
+sceMtapGetConnection = 0x00291390; // type:func size:0x70
+sceMtapChangeThreadPriority = 0x00291400; // type:func size:0x70
+sceMtapGetModVersion = 0x00291470; // type:func size:0x68
+
+// == assigned by call structure, RPC ids and numbers, archive order (evidence above each)
+// crt0
+// ELF entry point: clears bss, SetupThread/SetupHeap, _InitSys, FlushCache, main, exit (ps2sdk crt0)
+_start = 0x002790B8; // type:func size:0x220
+// crt0's exit path, jumps to Exit (ps2sdk crt0)
+_exit = 0x002792D8; // type:func size:0x8
+// thread entry passed to SetupThread at 0x279258: ExitThread syscall (ps2sdk crt0)
+_root = 0x002792E0; // type:func size:0x8
+// libgraph
+// its messages "sceGsSyncPath: DMA Ch.1 does not terminate" and the DMA/VIF1/GIF register dumps
+sceGsSyncPath = 0x00279A70; // type:func size:0x318
+// libkernl
+// called by _write_r; TTY output through DECI2
+_write = 0x00283228; // type:func size:0x80
+// called by _read_r
+_read = 0x002832A8; // type:func size:0x78
+// called by _close_r
+_close = 0x00283348; // type:func size:0x8
+// called by _lseek_r
+_lseek = 0x00283358; // type:func size:0x8
+// called by _sbrk_r; uses EndOfHeap (syscall 0x3E) and __errno
+_sbrk = 0x00283360; // type:func size:0xB0
+// called by _fstat_r
+_fstat = 0x00283418; // type:func size:0x18
+// called by _getpid_r
+_getpid = 0x00283430; // type:func size:0x8
+// called by _kill_r; exits through Exit
+_kill = 0x00283438; // type:func size:0x28
+// data-cache loop with index-writeback-invalidate (cache 0x14) per line (ps2sdk kernel.S)
+_SyncDCache = 0x002834B0; // type:func size:0xA8
+// DIntr, _SyncDCache, EIntr (ps2sdk)
+SyncDCache = 0x00283558; // type:func size:0x80
+// tail call to _SyncDCache (ps2sdk)
+iSyncDCache = 0x002835D8; // type:func size:0x18
+// data-cache loop with index-invalidate (cache 0x16) per line (ps2sdk kernel.S)
+_InvalidDCache = 0x002835F0; // type:func size:0xA8
+// DIntr, _InvalidDCache, EIntr (ps2sdk)
+InvalidDCache = 0x00283698; // type:func size:0x80
+// tail call to _InvalidDCache (ps2sdk)
+iInvalidDCache = 0x00283718; // type:func size:0x18
+// DIntr, _DisableIntc (syscall 0x15), EIntr (ps2sdk)
+DisableIntc = 0x00283740; // type:func size:0x68
+// DIntr, _EnableIntc (syscall 0x14), EIntr (ps2sdk)
+EnableIntc = 0x002837A8; // type:func size:0x68
+// DIntr, _DisableDmac (syscall 0x17), EIntr (ps2sdk)
+DisableDmac = 0x00283810; // type:func size:0x68
+// DIntr, _EnableDmac (syscall 0x16), EIntr (ps2sdk)
+EnableDmac = 0x00283878; // type:func size:0x68
+// calls _iEnableIntc (syscall -0x1A) (ps2sdk)
+iEnableIntc = 0x002838E0; // type:func size:0x20
+// calls _iDisableIntc (syscall -0x1B) (ps2sdk)
+iDisableIntc = 0x00283900; // type:func size:0x20
+// calls _iEnableDmac (syscall -0x1C) (ps2sdk)
+iEnableDmac = 0x00283920; // type:func size:0x20
+// calls _iDisableDmac (syscall -0x1D) (ps2sdk)
+iDisableDmac = 0x00283940; // type:func size:0x20
+// inline _iGetThreadId (syscall -0x2F) then _iWakeupThread: the SCE workaround ps2sdk's syscallnr.h describes
+iWakeupThread = 0x00283B10; // type:func size:0x98
+// inline _iGetThreadId (syscall -0x2F) then _iSuspendThread (ps2sdk)
+iSuspendThread = 0x00283C28; // type:func size:0x98
+// Deci2Call(1, ...) (ps2sdk deci2.c)
+sceDeci2Open = 0x00283CC0; // type:func size:0x48
+// Deci2Call(2, ...) (ps2sdk deci2.c)
+sceDeci2Close = 0x00283D08; // type:func size:0x28
+// Deci2Call(3, ...) (ps2sdk deci2.c)
+sceDeci2ReqSend = 0x00283D30; // type:func size:0x30
+// Deci2Call(4, ...) (ps2sdk deci2.c)
+sceDeci2Poll = 0x00283D60; // type:func size:0x28
+// Deci2Call(-5, ...) (ps2sdk deci2.c)
+sceDeci2ExRecv = 0x00283D88; // type:func size:0x38
+// Deci2Call(-6, ...) (ps2sdk deci2.c)
+sceDeci2ExSend = 0x00283DC0; // type:func size:0x38
+// Deci2Call(-7, ...) (ps2sdk deci2.c)
+sceDeci2ExReqSend = 0x00283DF8; // type:func size:0x30
+// Deci2Call(-8, ...) (ps2sdk deci2.c)
+sceDeci2ExLock = 0x00283E28; // type:func size:0x28
+// Deci2Call(-9, ...) (ps2sdk deci2.c)
+sceDeci2ExUnLock = 0x00283E50; // type:func size:0x28
+// Deci2Call(0x10, ...) (ps2sdk deci2.c)
+kputs = 0x00283E78; // type:func size:0x28
+// static SIF system-command handler: sregs[pkt->index] = pkt->value (ps2sdk sifcmd.c)
+set_sreg = 0x00284D60; // type:func size:0x20
+// static SIF system-command handler: stores the IOP buffer address from the packet (ps2sdk sifcmd.c)
+change_addr = 0x00284D80; // type:func size:0x10
+// returns sregs[n] from the table at 0x47FE80 (ps2sdk)
+sceSifGetSreg = 0x00284D90; // type:func size:0x18
+// stores sregs[n] in the table at 0x47FE80 (ps2sdk)
+sceSifSetSreg = 0x00284DA8; // type:func size:0x20
+// FlushCache, sceSifSetDChain, AddDmacHandler, EnableDmac, sceSifSetReg; registers handlers 0x80000001/2 (ps2sdk)
+sceSifInitCmd = 0x00284DD8; // type:func size:0x280
+// DisableDmac and RemoveDmacHandler (ps2sdk)
+sceSifExitCmd = 0x00285058; // type:func size:0x38
+// libcdvd registers CID 0x80000012 through it (0x28C7E8) (ps2sdk)
+sceSifAddCmdHandler = 0x002850C0; // type:func size:0x30
+// libcdvd removes CID 0x80000012 through it (0x28C670) (ps2sdk)
+sceSifRemoveCmdHandler = 0x002850F0; // type:func size:0x28
+// sceSifWriteBackDCache twice, then isceSifSetDma or sceSifSetDma (ps2sdk)
+_SifSendCmd = 0x00285118; // type:func size:0x138
+// wrapper of _SifSendCmd, mode 0 (ps2sdk)
+sceSifSendCmd = 0x00285250; // type:func size:0x40
+// wrapper of _SifSendCmd, interrupt mode; used by the RPC handlers (ps2sdk)
+isceSifSendCmd = 0x00285290; // type:func size:0x40
+// SIF0 DMA handler: isceSifSetDChain, dispatch, EIntr (ps2sdk)
+_SifCmdIntHandler = 0x002852D0; // type:func size:0x128
+// data-cache writeback by address (cache 0x18) (ps2sdk kernel.S)
+sceSifWriteBackDCache = 0x002853F8; // type:func size:0xAC
+// sceSifInitCmd, then registers handlers for 0x80000008/9/A/C (ps2sdk)
+sceSifInitRpc = 0x002854A8; // type:func size:0x1A0
+// calls sceSifExitCmd (ps2sdk)
+sceSifExitRpc = 0x00285648; // type:func size:0x28
+// DIntr/EIntr around the free-packet search (ps2sdk)
+_rpc_get_packet = 0x00285670; // type:func size:0xA8
+// sends 0x8000000C (rdata) (ps2sdk)
+sceSifGetOtherData = 0x00285990; // type:func size:0x158
+// sends 0x80000009 (bind); every library binds its server id through it (ps2sdk)
+sceSifBindRpc = 0x00285BE8; // type:func size:0x140
+// sends 0x8000000A (call); 90 callers in the libraries (ps2sdk)
+sceSifCallRpc = 0x00285DB8; // type:func size:0x1F0
+// 16 instructions reading the client's busy state; libcdvd and libmc poll it (ps2sdk)
+sceSifCheckStatRpc = 0x00285FA8; // type:func size:0x40
+// called by sceSifRpcLoop; DIntr/EIntr (ps2sdk)
+sceSifGetNextRequest = 0x00286278; // type:func size:0x58
+// called by sceSifRpcLoop; replies with 0x80000008 or a SIF DMA (ps2sdk)
+sceSifExecRequest = 0x002862D0; // type:func size:0x1C8
+// sceSifGetNextRequest, sceSifExecRequest, SleepThread (ps2sdk)
+sceSifRpcLoop = 0x00286498; // type:func size:0x40
+// binds 0x80000001 and sends function 0xFF; every fio call goes through it (ps2sdk)
+fioInit = 0x00286B30; // type:func size:0x208
+// clears the fileio client's server word and the init flag (ps2sdk fioExit clears the client)
+fioExit = 0x00286DC8; // type:func size:0x38
+// RPC function 0 (FIO_F_OPEN); the ROMVER reader at 0x2794F0 opens, reads and closes through the family
+fioOpen = 0x00286E00; // type:func size:0x288
+// RPC function 1 (FIO_F_CLOSE)
+fioClose = 0x00287088; // type:func size:0x180
+// RPC function 4 (FIO_F_LSEEK)
+fioLseek = 0x00287208; // type:func size:0x238
+// RPC function 2 (FIO_F_READ)
+fioRead = 0x00287440; // type:func size:0x260
+// RPC function 3 (FIO_F_WRITE)
+fioWrite = 0x002876A0; // type:func size:0x2C0
+// RPC function 5 (FIO_F_IOCTL)
+fioIoctl = 0x00287960; // type:func size:0x378
+// path helper 0x287EB8 with function 6 (FIO_F_REMOVE)
+fioRemove = 0x00288060; // type:func size:0x20
+// RPC function 7 (FIO_F_MKDIR)
+fioMkdir = 0x00288080; // type:func size:0x1B0
+// path helper 0x287EB8 with function 8 (FIO_F_RMDIR)
+fioRmdir = 0x00288230; // type:func size:0x20
+// RPC function 0xE (FIO_F_FORMAT)
+fioFormat = 0x00288250; // type:func size:0x270
+// path helper 0x287EB8 with function 9 (FIO_F_DOPEN)
+fioDopen = 0x00288600; // type:func size:0xC8
+// RPC function 0xA (FIO_F_DCLOSE)
+fioDclose = 0x002886C8; // type:func size:0x168
+// RPC function 0xB (FIO_F_DREAD)
+fioDread = 0x00288830; // type:func size:0x158
+// RPC function 0xC (FIO_F_GETSTAT)
+fioGetstat = 0x00288988; // type:func size:0x1A0
+// RPC function 0xD (FIO_F_CHSTAT)
+fioChstat = 0x00288B28; // type:func size:0x240
+// binds 0x80000003 (ps2sdk)
+SifInitIopHeap = 0x00289BB8; // type:func size:0x88
+// RPC function 1 (ps2sdk)
+SifAllocIopHeap = 0x00289C40; // type:func size:0x70
+// RPC function 2 (ps2sdk)
+SifFreeIopHeap = 0x00289D30; // type:func size:0x78
+// RPC function 3 (ps2sdk)
+SifLoadIopHeap = 0x00289DC8; // type:func size:0xF0
+// binds 0x80000006 and sends LF_F_GET_VERSION (0xFF) (ps2sdk)
+SifLoadFileInit = 0x0028A108; // type:func size:0x100
+// clears the loadfile client's server word and the init flag (ps2sdk)
+SifLoadFileExit = 0x0028A298; // type:func size:0x38
+// LF_F_MOD_BUF_LOAD (6) (ps2sdk)
+_SifLoadModuleBuffer = 0x0028A2D0; // type:func size:0x208
+// LF_F_MOD_STOP (7) (ps2sdk)
+SifStopModule = 0x0028A4D8; // type:func size:0x208
+// LF_F_MOD_UNLOAD (8) (ps2sdk)
+SifUnloadModule = 0x0028A6E0; // type:func size:0x90
+// LF_F_SEARCH_MOD_BY_NAME (9) (ps2sdk)
+SifSearchModuleByName = 0x0028A770; // type:func size:0xA0
+// LF_F_SEARCH_MOD_BY_ADDRESS (0xA) (ps2sdk)
+SifSearchModuleByAddress = 0x0028A810; // type:func size:0x90
+// _SifLoadModuleBuffer with a local result (ps2sdk)
+SifLoadModuleBuffer = 0x0028A8A0; // type:func size:0x20
+// _SifLoadModuleBuffer passing the caller's result (ps2sdk)
+SifLoadStartModuleBuffer = 0x0028A8C0; // type:func size:0x20
+// the function number comes from its two wrappers (ps2sdk)
+_SifLoadModule = 0x0028A8E0; // type:func size:0x228
+// _SifLoadModule with a local result (ps2sdk)
+SifLoadModule = 0x0028AB08; // type:func size:0x20
+// _SifLoadModule passing the caller's result (ps2sdk)
+SifLoadStartModule = 0x0028AB28; // type:func size:0x20
+// the function number comes from its wrappers (ps2sdk)
+_SifLoadElfPart = 0x0028AB48; // type:func size:0x108
+// wrapper of _SifLoadElfPart (ps2sdk)
+SifLoadElfPart = 0x0028AC50; // type:func size:0x20
+// _SifLoadElfPart with section "all" (ps2sdk)
+SifLoadElf = 0x0028AC70; // type:func size:0x28
+// LF_F_GET_ADDR (3) (ps2sdk)
+SifIopGetVal = 0x0028AC98; // type:func size:0xF0
+// LF_F_SET_ADDR (2) (ps2sdk)
+SifIopSetVal = 0x0028AD88; // type:func size:0xE0
+// sends the reset command 0x80000003 after sceSifStopDma, using sceSifSetReg/GetReg (ps2sdk)
+SifIopReset = 0x0028AE68; // type:func size:0x140
+// reads a SIF register (sceSifGetReg) (ps2sdk)
+SifIopIsAlive = 0x0028AFA8; // type:func size:0x28
+// reads a SIF register; the game polls it after a reboot (ps2sdk)
+SifIopSync = 0x0028AFD0; // type:func size:0x38
+// builds "rom0:UDNL " + argument ("too long parameter"), calls SifIopReset (ps2sdk)
+SifIopReboot = 0x0028B008; // type:func size:0x110
+// reads Status, di loop, returns the old interrupt state; called around kernel-state updates (ps2sdk)
+DIntr = 0x0028B9A0; // type:func size:0x48
+// ei, returns the old state (ps2sdk)
+EIntr = 0x0028B9E8; // type:func size:0x18
+// called by crt0 between SetupHeap and FlushCache(0); runs the kernel-patch and thread init (ps2sdk crt0/initsys)
+_InitSys = 0x0028BC28; // type:func size:0x40
+// restores the kernel then calls _ExecPS2 (syscall 7) (ps2sdk)
+ExecPS2 = 0x0028BF58; // type:func size:0x70
+// restores the kernel then tail-calls _LoadExecPS2 (syscall 6) (ps2sdk)
+LoadExecPS2 = 0x0028BFC8; // type:func size:0x48
+// restores the kernel then tail-calls KExit (syscall 4); crt0's _exit jumps here (ps2sdk)
+Exit = 0x0028C010; // type:func size:0x28
+// restores the kernel then tail-calls _ExecOSD (syscall 0x7B) (ps2sdk)
+ExecOSD = 0x0028C038; // type:func size:0x50
+// libcdvd
+// four CreateSema calls; every bind function runs it first (ps2sdk libcdvd.c)
+_CdSemaInit = 0x0028C5B8; // type:func size:0xB8
+// binds 0x80000597 (CD_SERVER_SEARCHFILE); "Libcdvd bind err CdSearchFile"; takes a layer argument (ps2sdk)
+sceCdLayerSearchFile = 0x0028C860; // type:func size:0x318
+// calls sceCdLayerSearchFile with layer 0 (ps2sdk)
+sceCdSearchFile = 0x0028CB78; // type:func size:0x20
+// binds 0x80000595 (CD_SERVER_NCMD); "Ncmd fail sema", "Libcdvd bind err N CMD" (ps2sdk ncmd.c)
+_CdCheckNCmd = 0x0028CB98; // type:func size:0x170
+// N command 0xE (CD_NCMD_DISKREADY) (ps2sdk ncmd.c)
+sceCdNCmdDiskReady = 0x0028CD08; // type:func size:0x98
+// "N cmd wait"; polls sceSifCheckStatRpc (ps2sdk)
+sceCdSync = 0x0028CDA0; // type:func size:0xA0
+// "S cmd wait"; polls sceSifCheckStatRpc (ps2sdk)
+_CdSyncS = 0x0028CE40; // type:func size:0x70
+// binds 0x80000593 (CD_SERVER_SCMD); "Scmd fail sema", "Libcdvd bind err S cmd" (ps2sdk scmd.c)
+_CdCheckSCmd = 0x0028CEB0; // type:func size:0x170
+// binds 0x80000592 (CD_SERVER_INIT); "Libcdvd bind err %d CD_Init" (ps2sdk libcdvd.c)
+sceCdInit = 0x0028D0D0; // type:func size:0x2E0
+// disk-ready RPC ("NEW DiskReady Call", server 0x8000059C); the game calls this one, not the 0x8000059A "OLD" one at 0x28D3B0
+sceCdDiskReady = 0x0028D5A8; // type:func size:0x208
+// N command 1 (CD_NCMD_READ); "call cdread cmd" (ps2sdk ncmd.c)
+sceCdRead = 0x0028D7B0; // type:func size:0x1E0
+// S command 4 (CD_SCMD_GETERROR) (ps2sdk scmd.c)
+sceCdGetError = 0x0028D990; // type:func size:0x98
+// S command 0x22 (CD_SCMD_MMODE) (ps2sdk scmd.c)
+sceCdMmode = 0x0028DA28; // type:func size:0xD0
+// sceCdStream with stream command 5 (INIT) (ps2sdk ncmd.c)
+sceCdStInit = 0x0028DAF8; // type:func size:0x30
+// sceCdStream with stream command 1 (START) (ps2sdk ncmd.c)
+sceCdStStart = 0x0028DB28; // type:func size:0x38
+// sceCdStream with stream command 9 (SEEKF) (ps2sdk ncmd.c)
+sceCdStSeekF = 0x0028DB60; // type:func size:0x30
+// sceCdStream with stream command 4 (SEEK) (ps2sdk ncmd.c)
+sceCdStSeek = 0x0028DB90; // type:func size:0x30
+// sceCdStream with stream command 3 (STOP) (ps2sdk ncmd.c)
+sceCdStStop = 0x0028DBC0; // type:func size:0x38
+// N command 9 (CD_NCMD_STREAM); "call cdreadstm" (ps2sdk ncmd.c)
+sceCdStream = 0x0028DE70; // type:func size:0x168
+// libpad
+// binds 0x80000100 and 0x80000101; "libpad: Module version mismatch" (ps2sdk)
+padInit = 0x0028E0F0; // type:func size:0x140
+// command 0x10 (PAD_RPCCMD_INIT) (ps2sdk)
+padPortInit = 0x0028E230; // type:func size:0xA0
+// command 0xF (PAD_RPCCMD_END_NEW) (ps2sdk)
+padEnd = 0x0028E2D0; // type:func size:0x80
+// command 1 (PAD_RPCCMD_OPEN_NEW); "libpad: pad port is already open" (ps2sdk)
+padPortOpen = 0x0028E350; // type:func size:0x1E8
+// command 0xE (PAD_RPCCMD_CLOSE_NEW) (ps2sdk)
+padPortClose = 0x0028E538; // type:func size:0xB8
+// DIntr, copies the port's DMA area out with memcpy, EIntr (ps2sdk)
+padRead = 0x0028E6A0; // type:func size:0x168
+// reads the state byte (+0x70) and returns 5 (EXECCMD) for 6 (STABLE) with request 2 (BUSY), as ps2sdk does
+padGetState = 0x0028E808; // type:func size:0x78
+// writes the request state; the set-mode calls pass 2 (busy) after their RPC (ps2sdk)
+padSetReqState = 0x0028E8B8; // type:func size:0x68
+// reads the request byte (+0x71) padSetReqState writes (ps2sdk)
+padGetReqState = 0x0028E920; // type:func size:0x50
+// command 6 (PAD_RPCCMD_SET_MMODE_NEW) (ps2sdk)
+padSetMainMode = 0x0028ED20; // type:func size:0xB8
+// probably: sends actuator data to the IOP by DMA (0x28DFD8) rather than by RPC; ps2sdk's equivalent
+padSetActDirect = 0x0028EDD8; // type:func size:0xC0
+// command 8 (PAD_RPCCMD_SET_ACTALIGN_NEW) (ps2sdk)
+padSetActAlign = 0x0028EE98; // type:func size:0xD8
+// called by padInfoPressMode (ps2sdk)
+padGetButtonMask = 0x0028EF70; // type:func size:0xB8
+// command 0xA (PAD_RPCCMD_SET_BTNINFO_NEW) (ps2sdk)
+padSetButtonInfo = 0x0028F028; // type:func size:0xB0
+// calls padGetButtonMask (ps2sdk)
+padInfoPressMode = 0x0028F0D8; // type:func size:0x60
+// calls padSetButtonInfo (ps2sdk)
+padEnterPressMode = 0x0028F138; // type:func size:0x58
+// calls padSetButtonInfo (ps2sdk)
+padExitPressMode = 0x0028F190; // type:func size:0x58
+// command 0xC (PAD_RPCCMD_GET_PORTMAX_NEW) (ps2sdk)
+padGetPortMax = 0x0028F2B8; // type:func size:0x68
+// command 0xD (PAD_RPCCMD_GET_SLOTMAX_NEW) (ps2sdk)
+padGetSlotMax = 0x0028F320; // type:func size:0x68
+// command 0x12 (PAD_RPCCMD_GET_MODVER) (ps2sdk)
+padGetModVersion = 0x0028F388; // type:func size:0x68
+// libsdr
+// sceSifSetDma then sceSifDmaStat; second function as in ps2sdk
+sceSdTransToIOP = 0x0028F500; // type:func size:0x88
+// swaps the end-callback pointer; third as in ps2sdk
+sceSdCallBack = 0x0028F588; // type:func size:0x10
+// variadic RPC on the client sceSdRemoteInit bound; fourth as in ps2sdk
+sceSdRemote = 0x0028F598; // type:func size:0x2C0
+// libmc
+// binds 0x80000400, sends 0xFE (MC_RPCCMD_INIT); "bind error libmc" (ps2sdk)
+mcInit = 0x0028F858; // type:func size:0x1D0
+// command 0x14 (ps2sdk)
+mcChangeThreadPriority = 0x0028FAA8; // type:func size:0xB8
+// command 2 (ps2sdk)
+mcOpen = 0x0028FC28; // type:func size:0x128
+// calls mcOpen with mode 0x40, as ps2sdk does
+mcMkDir = 0x0028FD50; // type:func size:0x38
+// command 3 (ps2sdk)
+mcClose = 0x0028FD88; // type:func size:0xB8
+// command 4 (ps2sdk)
+mcSeek = 0x0028FE40; // type:func size:0xD8
+// command 5 (ps2sdk)
+mcRead = 0x0028FFA8; // type:func size:0x118
+// command 6 (ps2sdk)
+mcWrite = 0x002900C0; // type:func size:0x178
+// polls sceSifCheckStatRpc (ps2sdk)
+mcSync = 0x00290278; // type:func size:0xE0
+// command 1 (ps2sdk)
+mcGetInfo = 0x002903B0; // type:func size:0x180
+// command 0xD (ps2sdk)
+mcGetDir = 0x002905A0; // type:func size:0x148
+// command 0xC (ps2sdk)
+mcChdir = 0x00290770; // type:func size:0x140
+// command 0x10 (ps2sdk)
+mcFormat = 0x002908B0; // type:func size:0xD0
+// command 0xF (ps2sdk)
+mcDelete = 0x00290980; // type:func size:0x118
+// command 0xA (ps2sdk)
+mcFlush = 0x00290A98; // type:func size:0xB8
+// command 0xE (ps2sdk)
+mcSetFileInfo = 0x00290B50; // type:func size:0x1C8
+// command 0xE with two name copies (ps2sdk)
+mcRename = 0x00290D18; // type:func size:0x158
+// command 0x11 (ps2sdk)
+mcUnformat = 0x00290E70; // type:func size:0xD0
+// command 0x12 (ps2sdk)
+mcGetEntSpace = 0x00290F40; // type:func size:0x108
+// newlib libm
+// double; tail target of acos
+__ieee754_acos = 0x002914D8; // type:func size:0x728
+// double; tail target of asin
+__ieee754_asin = 0x00291C00; // type:func size:0x658
+// double; tail target of atan2
+__ieee754_atan2 = 0x00292258; // type:func size:0x420
+// double; tail target of pow, calls fabs, tail-calls __ieee754_sqrt
+__ieee754_pow = 0x00292678; // type:func size:0xF58
+// called by sin and cos
+__ieee754_rem_pio2 = 0x002935D0; // type:func size:0x5B8
+// tail target of sqrt
+__ieee754_sqrt = 0x00293B88; // type:func size:0x320
+// tail target of acosf; calls __ieee754_sqrtf twice
+__ieee754_acosf = 0x00293EA8; // type:func size:0x440
+// tail target of asinf; calls fabsf and __ieee754_sqrtf
+__ieee754_asinf = 0x002942E8; // type:func size:0x3B8
+// tail target of atan2f; calls fabsf and atanf
+__ieee754_atan2f = 0x002946A0; // type:func size:0x1E8
+// tail target of fmodf; integer-only body
+__ieee754_fmodf = 0x00294888; // type:func size:0x1D0
+// called by sinf, cosf, tanf; calls fabsf and __kernel_rem_pio2f
+__ieee754_rem_pio2f = 0x00294A58; // type:func size:0x3C8
+// tail target of sqrtf
+__ieee754_sqrtf = 0x00294E20; // type:func size:0xD8
+// called by sin and cos
+__kernel_cos = 0x00294EF8; // type:func size:0x2D8
+// between __kernel_cos and __kernel_sin; uses litodp/dptoli
+__kernel_rem_pio2 = 0x002951D0; // type:func size:0xB50
+// called by sin and cos
+__kernel_sin = 0x00295D20; // type:func size:0x238
+// called by sinf and cosf
+__kernel_cosf = 0x00295F58; // type:func size:0x170
+// called by __ieee754_rem_pio2f; calls floorf and scalbnf
+__kernel_rem_pio2f = 0x002960C8; // type:func size:0x8A8
+// called by sinf and cosf
+__kernel_sinf = 0x00296970; // type:func size:0x128
+// called by tanf; calls fabsf
+__kernel_tanf = 0x00296A98; // type:func size:0x2A8
+// double, same shape as floor
+ceil = 0x00296D40; // type:func size:0x210
+// called by scalbn
+copysign = 0x00296F50; // type:func size:0x48
+// calls __ieee754_rem_pio2, __kernel_cos, __kernel_sin
+cos = 0x00296F98; // type:func size:0x128
+// double, same shape as ceil
+floor = 0x002970F8; // type:func size:0x218
+// called by _vfprintf_r; between floor and isnan
+isinf = 0x00297310; // type:func size:0x48
+// called by _vfprintf_r
+isnan = 0x00297358; // type:func size:0x40
+// calls copysign
+scalbn = 0x00297398; // type:func size:0x1E8
+// calls __ieee754_rem_pio2, __kernel_sin, __kernel_cos
+sin = 0x00297580; // type:func size:0x138
+// calls fabsf; called by __ieee754_atan2f
+atanf = 0x002976B8; // type:func size:0x2A0
+// same shape as floorf
+ceilf = 0x00297958; // type:func size:0xF0
+// called by scalbnf
+copysignf = 0x00297A48; // type:func size:0x40
+// calls __kernel_cosf, __ieee754_rem_pio2f, __kernel_sinf
+cosf = 0x00297A88; // type:func size:0xD8
+// called by the float functions
+fabsf = 0x00297B60; // type:func size:0x28
+// called by __kernel_rem_pio2f
+floorf = 0x00297B88; // type:func size:0xF0
+// called by __kernel_rem_pio2f; calls copysignf
+scalbnf = 0x00297C78; // type:func size:0xC8
+// calls __kernel_sinf, __ieee754_rem_pio2f, __kernel_cosf
+sinf = 0x00297D40; // type:func size:0xE8
+// calls __kernel_tanf and __ieee754_rem_pio2f
+tanf = 0x00297E28; // type:func size:0x78
+// wrapper, tail-calls __ieee754_acos
+acos = 0x00297EA0; // type:func size:0x18
+// wrapper, tail-calls __ieee754_asin
+asin = 0x00297EB8; // type:func size:0x18
+// wrapper, tail-calls __ieee754_atan2
+atan2 = 0x00297ED0; // type:func size:0x18
+// wrapper, tail-calls __ieee754_sqrt
+sqrt = 0x00297F00; // type:func size:0x18
+// wrapper, tail-calls __ieee754_acosf
+acosf = 0x00297F18; // type:func size:0x18
+// wrapper, tail-calls __ieee754_asinf
+asinf = 0x00297F30; // type:func size:0x18
+// wrapper, tail-calls __ieee754_atan2f
+atan2f = 0x00297F48; // type:func size:0x18
+// wrapper, tail-calls __ieee754_fmodf
+fmodf = 0x00297F60; // type:func size:0x18
+// wrapper, tail-calls __ieee754_sqrtf
+sqrtf = 0x00297F78; // type:func size:0x18
+// newlib libc
+// tail-calls strtod
+atof = 0x00297FA8; // type:func size:0x18
+// calls strtol
+atoi = 0x00297FC0; // type:func size:0x28
+// tail-calls strtol
+atol = 0x00297FE8; // type:func size:0x20
+// binary search through a compare callback (jalr)
+bsearch = 0x00298008; // type:func size:0xD0
+// calls _malloc_r and memset; called by calloc
+_calloc_r = 0x00298140; // type:func size:0xB8
+// calls _close
+_close_r = 0x002981F8; // type:func size:0x58
+// static in dtoa.c; calls __mcmp; precedes _dtoa_r
+quorem = 0x00298250; // type:func size:0x230
+// "Infinity"/"NaN"; uses _Balloc, __d2b; called by cvt
+_dtoa_r = 0x00298480; // type:func size:0x1268
+// empty, called around _findenv_r (envlock.c)
+__env_lock = 0x002996E8; // type:func size:0x8
+// empty, called around _findenv_r
+__env_unlock = 0x002996F0; // type:func size:0x8
+// returns _impure_ptr (errno is its first field)
+__errno = 0x002996F8; // type:func size:0x10
+// crt0 jumps here after main; ends in _exit
+exit = 0x00299708; // type:func size:0xB0
+// __sinit check; fflush(NULL) tail-calls _fwalk
+fflush = 0x002997B8; // type:func size:0x118
+// static in findfp.c; called three times by __sinit
+std = 0x002998D0; // type:func size:0x60
+// _malloc_r and memset (findfp.c)
+__sfmoreglue = 0x00299930; // type:func size:0x78
+// calls __sinit and __sfmoreglue (findfp.c)
+__sfp = 0x002999A8; // type:func size:0xF8
+// tail-calls _fwalk (findfp.c)
+_cleanup_r = 0x00299AA0; // type:func size:0x20
+// tail-calls _cleanup_r (findfp.c)
+_cleanup = 0x00299AC0; // type:func size:0x20
+// calls std three times (findfp.c)
+__sinit = 0x00299AE0; // type:func size:0x90
+// calls vfiprintf
+fiprintf = 0x00299B70; // type:func size:0x58
+// called by free inside __malloc_lock; calls _malloc_trim_r
+_free_r = 0x00299D40; // type:func size:0x2F8
+// three _sbrk_r calls (query, shrink, query), as malloc_trim does
+_malloc_trim_r = 0x0029A038; // type:func size:0x170
+// calls _fstat
+_fstat_r = 0x0029A1A8; // type:func size:0x60
+// calls __swsetup, memmove, memchr, fflush (fvwrite.c)
+__sfvwrite = 0x0029A208; // type:func size:0x3E0
+// loops over the FILE list through a callback (fwalk.c)
+_fwalk = 0x0029A5E8; // type:func size:0x98
+// tail-calls _findenv_r (getenv.c)
+_findenv = 0x0029A680; // type:func size:0x28
+// calls _findenv_r with a local offset (getenv.c)
+getenv = 0x0029A6A8; // type:func size:0x28
+// __env_lock, strncmp, __env_unlock (getenv_r.c)
+_findenv_r = 0x0029A6D0; // type:func size:0x148
+// calls _findenv_r (getenv_r.c)
+_getenv_r = 0x0029A818; // type:func size:0x20
+// tail-calls strchr (index.c)
+index = 0x0029A838; // type:func size:0x18
+// compares with "C" and "" (locale.c)
+_setlocale_r = 0x0029A850; // type:func size:0x90
+// returns the lconv block (locale.c)
+_localeconv_r = 0x0029A8E0; // type:func size:0x10
+// tail-calls _setlocale_r with _impure_ptr (locale.c)
+setlocale = 0x0029A8F0; // type:func size:0x28
+// tail-calls _localeconv_r (locale.c)
+localeconv = 0x0029A918; // type:func size:0x20
+// calls _lseek
+_lseek_r = 0x0029A938; // type:func size:0x60
+// calls _fstat_r and _malloc_r (makebuf.c)
+__smakebuf = 0x0029A998; // type:func size:0x158
+// static, called by _mallinfo_r
+malloc_update_mallinfo = 0x0029AAF0; // type:func size:0x98
+// lock, malloc_update_mallinfo, unlock
+_mallinfo_r = 0x0029AB88; // type:func size:0xF0
+// static in mallocr.c; two _sbrk_r calls and _free_r
+malloc_extend_top = 0x0029AD18; // type:func size:0x258
+// called by malloc, calloc and the stdio buffers; calls malloc_extend_top
+_malloc_r = 0x0029AF70; // type:func size:0x728
+// mallopt tail-calls it (mstats.c order)
+_mallopt_r = 0x0029B698; // type:func size:0xD0
+// "max system bytes = %10u" (mstats.c)
+_malloc_stats_r = 0x0029B768; // type:func size:0xF8
+// called by both printf formatters while scanning the format (mbtowc_r.c)
+_mbtowc_r = 0x0029B860; // type:func size:0x34
+// called by __sfvwrite and _vfiprintf_r
+memchr = 0x0029B894; // type:func size:0xE0
+// called by __sfvwrite; between memcpy and memset
+memmove = 0x0029BAB8; // type:func size:0x104
+// WaitSema on the heap lock (Sony's threaded mlock.c)
+__malloc_lock = 0x0029BC80; // type:func size:0x80
+// tail-calls SignalSema (mlock.c)
+__malloc_unlock = 0x0029BD00; // type:func size:0x50
+// mprec.c, first; calls _calloc_r
+_Balloc = 0x0029BD50; // type:func size:0xA8
+// mprec.c
+_Bfree = 0x0029BDF8; // type:func size:0x30
+// mprec.c; _Balloc, memcpy, _Bfree
+__multadd = 0x0029BE28; // type:func size:0x108
+// mprec.c
+__s2b = 0x0029BF30; // type:func size:0x130
+// mprec.c
+__hi0bits = 0x0029C060; // type:func size:0x80
+// mprec.c
+__lo0bits = 0x0029C0E0; // type:func size:0xC0
+// mprec.c
+__i2b = 0x0029C1A0; // type:func size:0x38
+// mprec.c
+__multiply = 0x0029C1D8; // type:func size:0x210
+// mprec.c
+__pow5mult = 0x0029C3E8; // type:func size:0x100
+// mprec.c
+__lshift = 0x0029C4E8; // type:func size:0x158
+// mprec.c
+__mcmp = 0x0029C640; // type:func size:0x68
+// mprec.c
+__mdiff = 0x0029C6A8; // type:func size:0x190
+// mprec.c
+__ulp = 0x0029C838; // type:func size:0xD0
+// mprec.c
+__b2d = 0x0029C908; // type:func size:0x198
+// mprec.c
+__d2b = 0x0029CAA0; // type:func size:0x188
+// mprec.c; __b2d twice, dpdiv
+__ratio = 0x0029CC28; // type:func size:0xD0
+// mprec.c, last; dpmul loop
+_mprec_log10 = 0x0029CCF8; // type:func size:0x70
+// calls _mallinfo_r (mstats.c)
+mallinfo = 0x0029CD68; // type:func size:0x30
+// tail-calls _malloc_stats_r (mstats.c)
+malloc_stats = 0x0029CD98; // type:func size:0x20
+// tail-calls _mallopt_r (mstats.c)
+mallopt = 0x0029CDB8; // type:func size:0x28
+// "Memory allocation statistics %s" (mstats.c)
+_mstats_r = 0x0029CDE0; // type:func size:0x38
+// tail-calls _mstats_r (mstats.c)
+mstats = 0x0029CE18; // type:func size:0x20
+// calls _vfprintf_r (printf.c)
+_printf_r = 0x0029CE38; // type:func size:0x60
+// calls vfprintf (printf.c)
+printf = 0x0029CE98; // type:func size:0x70
+// recursive, compare callback (qsort.c)
+qsort = 0x0029CF08; // type:func size:0x9F0
+// stores the seed at _impure_ptr+0xA8 (rand.c)
+srand = 0x0029D8F8; // type:func size:0x18
+// 64-bit LCG 0x5851F42D4C957F2D on the seed (rand.c)
+rand = 0x0029D910; // type:func size:0x68
+// calls _read
+_read_r = 0x0029D978; // type:func size:0x60
+// lock, _realloc_r, unlock
+realloc = 0x0029D9D8; // type:func size:0x68
+// _malloc_r, memcpy, _free_r
+_realloc_r = 0x0029DA40; // type:func size:0x5A0
+// static in refill.c; tail-calls fflush
+lflush = 0x0029DFE0; // type:func size:0x38
+// __sinit, __smakebuf, _fwalk(lflush) (refill.c)
+__srefill = 0x0029E018; // type:func size:0x180
+// calls _sbrk
+_sbrk_r = 0x0029E198; // type:func size:0x58
+// allocates the handler table (signal.c, first)
+_init_signal_r = 0x0029E1F0; // type:func size:0x70
+// signal.c
+_signal_r = 0x0029E260; // type:func size:0x80
+// signal.c; _getpid_r and _kill_r
+_raise_r = 0x0029E2E0; // type:func size:0xD8
+// signal.c
+__sigtramp_r = 0x0029E3B8; // type:func size:0x98
+// signal.c; abort calls it
+raise = 0x0029E450; // type:func size:0x20
+// signal.c
+signal = 0x0029E470; // type:func size:0x28
+// signal.c
+_init_signal = 0x0029E498; // type:func size:0x20
+// signal.c
+__sigtramp = 0x0029E4B8; // type:func size:0x20
+// calls _kill (signalr.c)
+_kill_r = 0x0029E4D8; // type:func size:0x60
+// tail-calls _getpid (signalr.c)
+_getpid_r = 0x0029E538; // type:func size:0x18
+// calls vfprintf on a string FILE (sprintf.c)
+_sprintf_r = 0x0029E550; // type:func size:0x88
+// static in sscanf.c: returns 0
+eofread = 0x0029E668; // type:func size:0x8
+// strlen then __svfscanf (sscanf.c)
+sscanf = 0x0029E670; // type:func size:0xA8
+// calls _read_r (stdio.c)
+__sread = 0x0029E718; // type:func size:0x68
+// _lseek_r then _write_r (stdio.c)
+__swrite = 0x0029E780; // type:func size:0x80
+// calls _lseek_r (stdio.c)
+__sseek = 0x0029E800; // type:func size:0x68
+// tail-calls _close_r (stdio.c)
+__sclose = 0x0029E868; // type:func size:0x20
+// before strcat; lower-cases through the ctype table
+strcasecmp = 0x0029E888; // type:func size:0xD8
+// finds the end, then strcpy
+strcat = 0x0029E960; // type:func size:0x12C
+// index tail-calls it
+strchr = 0x0029EA8C; // type:func size:0x190
+// most-called compare
+strcmp = 0x0029EC1C; // type:func size:0x144
+// lower-cases in place through the ctype table
+strlwr = 0x0029EFB0; // type:func size:0x50
+// same shape as strcasecmp with a count
+strncasecmp = 0x0029F000; // type:func size:0xD8
+// between strncasecmp and strncmp
+strncat = 0x0029F0D8; // type:func size:0x1B0
+// used by _findenv_r
+strncmp = 0x0029F288; // type:func size:0x1B8
+// libmc copies names with it
+strncpy = 0x0029F440; // type:func size:0x1C0
+// keeps the last match
+strrchr = 0x0029F600; // type:func size:0x50
+// substring search
+strstr = 0x0029F650; // type:func size:0x88
+// strtod tail-calls it (strtod.c)
+_strtod_r = 0x0029F6D8; // type:func size:0xF18
+// strtod then dptofp (strtod.c)
+strtodf = 0x002A0618; // type:func size:0x28
+// strtol tail-calls it; __umoddi3/__udivdi3 (strtol.c)
+_strtol_r = 0x002A0640; // type:func size:0x238
+// atoi calls it (strtol.c)
+strtol = 0x002A0878; // type:func size:0x30
+// strtoul tail-calls it (strtoul.c)
+_strtoul_r = 0x002A08A8; // type:func size:0x230
+// strtoul.c
+strtoul = 0x002A0AD8; // type:func size:0x30
+// subtracts 0x20 when the ctype table marks lower case
+toupper = 0x002A0B08; // type:func size:0x20
+// static in ungetc.c; _malloc_r, _realloc_r, memcpy
+__submore = 0x002A0B28; // type:func size:0xE8
+// calls __sinit and __submore (ungetc.c)
+ungetc = 0x002A0C10; // type:func size:0x188
+// __sinit, tail-calls _vfiprintf_r (vfiprintf.c)
+vfiprintf = 0x002A0E98; // type:func size:0x78
+// integer-only formatter, "bug in vfprintf: bad base" (vfiprintf.c)
+_vfiprintf_r = 0x002A0F10; // type:func size:0xBF8
+// __sinit, tail-calls _vfprintf_r (vfprintf.c)
+vfprintf = 0x002A1C08; // type:func size:0x78
+// the full formatter: "Inf", "NaN", isinf, isnan, cvt (vfprintf.c)
+_vfprintf_r = 0x002A1C80; // type:func size:0x1660
+// static in vfprintf.c: calls _dtoa_r
+cvt = 0x002A32E0; // type:func size:0x1C0
+// static in vfprintf.c
+exponent = 0x002A34A0; // type:func size:0xE0
+// called by sscanf; __srefill, sccl (vfscanf.c)
+__svfscanf = 0x002A3580; // type:func size:0xC90
+// static in vfscanf.c, called only by __svfscanf
+sccl = 0x002A4210; // type:func size:0x100
+// tail-calls vfprintf on stdout (vprintf.c)
+vprintf = 0x002A4310; // type:func size:0x28
+// string FILE of size n-1 (n = 0 allowed), vfprintf, terminates (vsnprintf.c)
+vsnprintf = 0x002A4338; // type:func size:0x70
+// follows vsnprintf in vsnprintf.c
+_vsnprintf_r = 0x002A43A8; // type:func size:0x68
+// string FILE of size INT_MAX, vfprintf, terminates (vsprintf.c)
+vsprintf = 0x002A4410; // type:func size:0x58
+// follows vsprintf in vsprintf.c
+_vsprintf_r = 0x002A4468; // type:func size:0x58
+// calls _write (writer.c)
+_write_r = 0x002A44C0; // type:func size:0x60
+// __sinit, _free_r, __smakebuf (wsetup.c)
+__swsetup = 0x002A4520; // type:func size:0x110
+// libgcc
+// 64-bit multiply; dpmul calls it four times
+__muldi3 = 0x002A4630; // type:func size:0x78
+// libgcc2 order: __muldi3, __divdi3, __moddi3, __udivdi3, __umoddi3
+__divdi3 = 0x002A46A8; // type:func size:0x698
+// libgcc2 order
+__moddi3 = 0x002A4D40; // type:func size:0x690
+// libgcc2 order
+__udivdi3 = 0x002A53D0; // type:func size:0x580
+// litodp of the high word times 65536.0 twice, plus the low word
+__floatdidf = 0x002A5EB8; // type:func size:0xA8
+// as __floatdidf, then dptofp
+__floatdisf = 0x002A5F60; // type:func size:0xE8
+// dpcmp, dpmul, dptoul, __floatdidf (libgcc2.c)
+__fixunsdfdi = 0x002A6048; // type:func size:0x118
+// negates through dpsub and calls __fixunsdfdi
+__fixdfdi = 0x002A6160; // type:func size:0x78
+// fptodp first, then as __fixunsdfdi
+__fixunssfdi = 0x002A61D8; // type:func size:0x128
+// tail-calls __fixunssfdi
+__fixsfdi = 0x002A6300; // type:func size:0x48
+// fp-bit, single precision; called by __make_fp
+__pack_f = 0x002A6348; // type:func size:0xD0
+// fp-bit, single precision; called by fptodp and fptoui
+__unpack_f = 0x002A6418; // type:func size:0x60
+// packs a float from parts; called by dptofp
+__make_fp = 0x002A6478; // type:func size:0x30
+// fp-bit float_to_usi: 0 for zero or negative, ~0 on overflow
+fptoui = 0x002A64E8; // type:func size:0x80
+// fp-bit, double precision
+__pack_d = 0x002A6568; // type:func size:0x118
+// fp-bit, double precision; called twice by each dp operation
+__unpack_d = 0x002A6680; // type:func size:0xB0
+// fp-bit; called by dpadd and dpsub
+_fpadd_parts = 0x002A6730; // type:func size:0x260
+// fp-bit; called by dpcmp
+__fpcmp_parts_d = 0x002A6E78; // type:func size:0x120
+// fp-bit compare (GOFAST name); __unpack_d twice, __fpcmp_parts_d
+dpcmp = 0x002A6F98; // type:func size:0x50
+// packs a double from parts; called by fptodp
+__make_dp = 0x002A7140; // type:func size:0x30
