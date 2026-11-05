@@ -25,6 +25,9 @@ BASE, FOFF = 0x100000, 0x80
 TEXT_END = 0x3D8748
 IMAGE_END = 0x46E800
 DATA_START = 0x3EC6C0
+# The .vtables section (docs/units.md "Data"): every code pointer in it is a function
+# start, even right after a `jr $reg` tail call with no padding (0x1C0050).
+VTABLES = (0x45BC20, 0x46E620)
 SONY_START, SONY_END = 0x2790B8, 0x2A7270  # Sony's SDK and libc, built with ee-gcc
 OUT = ROOT / "config" / "functions_seed.txt"
 
@@ -112,7 +115,8 @@ def main():
         v = word(a)
         aligned = v % 4 == 0 if is_gcc(v) else v % 16 == 0  # Metrowerks: every function 16-aligned
         if BASE <= v < TEXT_END and aligned and word(v) != 0 and v not in seeds:
-            if has_prologue(v) or (after_return(v) and not in_switch_table(a)):
+            if (has_prologue(v) or (after_return(v) and not in_switch_table(a))
+                    or VTABLES[0] <= a < VTABLES[1]):
                 seeds[v] = "pointer"
 
     lines = ["// Function starts for splat, written by tools/find_functions.py from the original.",
