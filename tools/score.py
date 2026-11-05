@@ -5,8 +5,9 @@
 
 START is the baseline (build/LANE/report_start.json, written by tools/lane/setup.sh)
 and REPORT the current report (objdiff-cli report generate -f json). Functions are
-paired by unit and address in the target object, so a rename is not a change; one
-missing from the current report counts as a regression.
+paired by unit and address in the target object, so a rename is not a change; the
+rest are then paired by name, so a function moved to another unit by a re-cut is not
+a change either. One missing from the current report counts as a regression.
 
 Prints one line per changed function ('+' better, '-' worse), then one summary line.
 Exit status 1 if any function got worse, 0 otherwise. --no-detail prints only the
@@ -36,14 +37,23 @@ def main():
     args = ap.parse_args()
 
     start, now = functions(args.start), functions(args.report)
+    # Functions a re-cut moved to another unit: pair the leftovers by name.
+    moved = {}
+    left_now = {v[0]: k for k, v in now.items() if k not in start}
+    for key, (name, _, _) in start.items():
+        if key not in now and name in left_now:
+            moved[key] = left_now.pop(name)
     better, worse, lines = [], [], []
     for key, (name, size, before) in start.items():
         unit = key[0]
-        if key not in now:
+        if key not in now and key not in moved:
             worse.append(size)
             lines.append(("-", f"- {unit} {name}: {before:.2f}% -> missing from the report"))
             continue
-        new_name, _, after = now[key]
+        nkey = moved.get(key, key)
+        if nkey != key:
+            unit = f"{unit} (now {nkey[0]})"
+        new_name, _, after = now[nkey]
         label = name if new_name == name else f"{name} (now {new_name})"
         if after > before + 1e-9:
             better.append((size, after))
@@ -51,7 +61,8 @@ def main():
         elif after < before - 1e-9:
             worse.append(size)
             lines.append(("-", f"- {unit} {label}: {before:.2f}% -> {after:.2f}%"))
-    added = [key for key in now if key not in start]
+    paired = set(moved.values())
+    added = [key for key in now if key not in start and key not in paired]
     for key in added:
         name, _, after = now[key]
         lines.append(("+", f"  {key[0]} {name}: new in the report, {after:.2f}%"))
