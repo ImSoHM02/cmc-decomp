@@ -137,7 +137,7 @@ class Image:
         self._elf = Elf(self.path)
         syms = [s for s in self._elf.symbols if s.defined and s.name and s.type != STT_SECTION
                 and not s.name.startswith((".", "$"))]
-        for s in sorted(syms, key=lambda s: s.bind == 0):  # global names first
+        for s in sorted(syms, key=_name_rank):  # the split's names before linker symbols
             self.by_name.setdefault(s.name, s.value)
             self.by_addr.setdefault(s.value, s.name)
         self._addrs = sorted(self.by_addr)
@@ -175,6 +175,16 @@ class Image:
             if s.type != SHT_NOBITS and s.flags & 2 and s.addr <= addr and addr + n <= s.addr + s.size:
                 return s.data[addr - s.addr:addr - s.addr + n]
         return None
+
+
+_LINKER_NAME = re.compile(r"^_|_(START|END|VRAM|ROM_START|ROM_END|SIZE|TEXT_START|DATA_START)$")
+
+
+def _name_rank(s):
+    """Which of several names at one address to show: typed symbols, then the split's
+    labels, then linker-script symbols (_fdata, main_VRAM) and locals."""
+    linker = bool(_LINKER_NAME.search(s.name))
+    return (s.type not in (STT_FUNC, 1), linker, s.bind == 0)
 
 
 _MANGLED = re.compile(r"^(.+?)__(?:F|C|[0-9]+[A-Za-z_]).*$")
@@ -768,7 +778,6 @@ def _step(func, ctx, ins, i, st):
                     facts.append(("refvals", (base[1], width, raw.hex())))
                 if lit is not None:
                     facts.append(("literals", (width, lit.hex())))
-                    val = ("const", int.from_bytes(lit[:8], "little"))
             _set_load_dest(x, st, setg, setf, val)
             rec["reads"] = (base,)
         else:

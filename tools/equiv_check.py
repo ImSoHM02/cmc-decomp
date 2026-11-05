@@ -364,6 +364,8 @@ def run(args):
 
 MWCC = ROOT / "build" / "tools-shared" / "mwcps2" / "3.0b38-030307" / "mwccps2.exe"
 AS = ROOT / "build" / "tools-shared" / "binutils" / "mips-ps2-decompals-as.exe"
+LD = ROOT / "build" / "tools-shared" / "binutils" / "mips-ps2-decompals-ld.exe"
+IMAGE_ASM = ".data\n.globl D_00400100\nD_00400100: .word 0x3DCCCCCD\n"
 CFLAGS = ["-c", "-O4,p", "-sdatathreshold", "0", "-lang", "c++"]
 
 C_PRELUDE = r"""
@@ -532,6 +534,40 @@ ASM_CASES = [
     jr    $ra
     swc1  $f2, 12($a1)
 """, "WARN", "memory accesses differ"),
+    ("our literal against the original's data symbol",
+     """
+    lui   $at, %hi(D_00400100)
+    lwc1  $f0, %lo(D_00400100)($at)
+    lwc1  $f2, 0($a0)
+    jr    $ra
+    mul.s $f0, $f0, $f2
+""", """
+    lui   $at, %hi(.Llit)
+    lwc1  $f0, %lo(.Llit)($at)
+    lwc1  $f2, 0($a0)
+    jr    $ra
+    mul.s $f0, $f0, $f2
+    .pushsection .rodata
+.Llit: .word 0x3DCCCCCD
+    .popsection
+""", "NOTE", "is the original's D_00400100"),
+    ("our literal with another value",
+     """
+    lui   $at, %hi(D_00400100)
+    lwc1  $f0, %lo(D_00400100)($at)
+    lwc1  $f2, 0($a0)
+    jr    $ra
+    mul.s $f0, $f0, $f2
+""", """
+    lui   $at, %hi(.Llit)
+    lwc1  $f0, %lo(.Llit)($at)
+    lwc1  $f2, 0($a0)
+    jr    $ra
+    mul.s $f0, $f0, $f2
+    .pushsection .rodata
+.Llit: .word 0x3E4CCCCD
+    .popsection
+""", "WARN", "data symbols differ"),
 ]
 
 
@@ -542,15 +578,24 @@ def _quiet_run(cmd, cwd):
 
 
 def selftest():
-    for tool in (MWCC, AS):
+    for tool in (MWCC, AS, LD):
         if not tool.exists():
             print(f"selftest: {tool} is missing (run tools/lane/setup.sh or download_tools.py)")
             return 2
     failed = 0
     with tempfile.TemporaryDirectory(prefix="equiv_") as tmp:
         tmp = Path(tmp)
-        ctx = mipsfn.Context(mipsfn.Image(tmp / "no_image.elf"))  # symbols stay by name
         env = dict(os.environ, MWCIncludes=str(tmp))
+        # a tiny linked image holding the original's data symbol D_00400100 (0.1f); the
+        # other cases' symbols are not in it and compare by name
+        (tmp / "img.s").write_text(IMAGE_ASM, newline="\n")
+        for cmd in ([str(AS), "-EL", "-march=r5900", "-mabi=eabi", "-G", "0", "-o", "img.o", "img.s"],
+                    [str(LD), "-EL", "-Tdata=0x400100", "-e", "0", "-o", "img.elf", "img.o"]):
+            r = _quiet_run(cmd, tmp)
+            if r.returncode:
+                print(f"selftest: cannot build the test image: {r.stdout}{r.stderr}")
+                return 2
+        ctx = mipsfn.Context(mipsfn.Image(tmp / "img.elf"))
 
         def compile_c(src, out):
             (tmp / "x.c").write_text(C_PRELUDE + src + "\n", newline="\n")
