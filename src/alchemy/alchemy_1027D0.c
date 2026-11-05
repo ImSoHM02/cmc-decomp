@@ -86,7 +86,12 @@
 /* Functions another file names by address, and the module-init function. */
 extern "C" void func_001027D0();
 extern "C" igMetaObject* func_00103700();
+extern "C" void func_00105090();
+extern "C" void func_00105D40();
 extern "C" igMetaObject* func_00107F30();
+extern "C" void func_00108430();
+extern "C" void func_0010E2C0();
+extern "C" void func_0010EBE0();
 extern "C" igObjectRef func_0011F6F0();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_00191EC0();
@@ -560,7 +565,18 @@ void igTextureFunctionAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igTextureFunctionAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureFunctionAttr", 0x28, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00105090, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igTextureFunctionAttrFv);
+#endif
 
 igMetaObject* igTextureFunctionAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -672,7 +688,19 @@ void igTextureBindAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igTextureBindAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureBindAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00105D40, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igTextureBindAttrFv);
+#endif
 
 igMetaObject* igTextureBindAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -1120,7 +1148,18 @@ void igModelViewMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igModelViewMatrixAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igModelViewMatrixAttr", 0x4C, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00108430, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igModelViewMatrixAttrFv);
+#endif
 
 igMetaObject* igModelViewMatrixAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2171,7 +2210,18 @@ void igAttrPool::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igAttrPool::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igMetaObjectList::registerClass, igAttrListList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igAttrPool", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, func_0010E2C0, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__10igAttrPoolFv);
+#endif
 
 igMetaObject* igAttrPool::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2300,7 +2350,17 @@ void igAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igAttr", 0xC, NULL, NULL, arkRegisterFields, func_0010EBE0,
+                                     NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__6igAttrFv);
+#endif
 
 igMetaObject* igAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {

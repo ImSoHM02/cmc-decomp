@@ -45,12 +45,18 @@ extern "C" igMetaObject* func_00107F30();
 extern "C" igObjectRef func_0011F6F0();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_001CF120();
+extern "C" void func_001CF2B0();
+extern "C" void func_001CF6C0();
+extern "C" void func_001CF880();
 extern "C" void func_001CFA90();
 extern "C" void func_001CFD60();
 extern "C" void func_001D00B0();
 extern "C" void func_001D0380();
 extern "C" void func_001D0610();
+extern "C" void func_001D0930();
+extern "C" void func_001D1020();
 extern "C" void func_001D1270();
+extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9820);
@@ -155,7 +161,17 @@ void igVolume::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igVolume::arkRegister() {
+    func_001CF120();
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igVolume", 0x8, NULL, NULL, arkRegisterFields, func_001CF2B0,
+                                     NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegister__8igVolumeFv);
+#endif
 
 igMetaObject* igVolume::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -212,7 +228,17 @@ void igVectorMorphing::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igVectorMorphing::arkRegister() {
+    func_001CF120();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igVectorMorphing", 0x8, instantiateVtable, NULL, NULL,
+                                     func_001CF6C0, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegister__16igVectorMorphingFv);
+#endif
 
 igMetaObject* igVectorMorphing::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -234,7 +260,17 @@ void igVectorBlending::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igVectorBlending::arkRegister() {
+    func_001CF120();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igVectorBlending", 0x8, instantiateVtable, NULL, NULL,
+                                     func_001CF880, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegister__16igVectorBlendingFv);
+#endif
 
 igMetaObject* igVectorBlending::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -413,7 +449,17 @@ void igSphere::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igSphere::arkRegister() {
+    func_001CF120();
+    igObjectRef list = func_0015E830(false, &_Meta, igVolume::arkRegister, igVolume::getStaticMeta,
+                                     getClassMeta, "igSphere", 0x18, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001D0930, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegister__8igSphereFv);
+#endif
 
 igMetaObject* igSphere::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -504,7 +550,17 @@ void igPlane::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igPlane::arkRegister() {
+    func_001CF120();
+    igObjectRef list = func_0015E830(false, &_Meta, igVolume::arkRegister, igVolume::getStaticMeta,
+                                     getClassMeta, "igPlane", 0x1C, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001D1020, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegister__7igPlaneFv);
+#endif
 
 igMetaObject* igPlane::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -1147,7 +1203,17 @@ void igAABox::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igAABox::arkRegister() {
+    func_001CF120();
+    igObjectRef list = func_0015E830(false, &_Meta, igVolume::arkRegister, igVolume::getStaticMeta,
+                                     getClassMeta, "igAABox", 0x20, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001D3FA0, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegister__7igAABoxFv);
+#endif
 
 igMetaObject* igAABox::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {

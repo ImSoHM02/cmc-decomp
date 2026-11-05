@@ -154,6 +154,7 @@ extern "C" void func_00117A00();
 extern "C" void func_00118120();
 extern "C" void func_001183F0();
 extern "C" void func_00118780();
+extern "C" void func_00118D00();
 extern "C" void func_00119E90();
 extern "C" void func_0011B3D0();
 extern "C" void func_0011BAB0();
@@ -161,19 +162,26 @@ extern "C" void func_0011DB70();
 extern "C" void func_0011F590();
 extern "C" igObjectRef func_0011F6F0();
 extern "C" void func_00121C60();
+extern "C" void func_00122B70();
+extern "C" void func_00123E70();
 extern "C" void func_001242F0();
 extern "C" void func_00124640();
 extern "C" void func_00125940();
+extern "C" void func_00126CE0();
 extern "C" void func_00127250();
 extern "C" void func_001275E0();
+extern "C" void func_00128E10();
 extern "C" void func_00129550();
 extern "C" void func_00129F30();
 extern "C" void func_0012A280();
+extern "C" void func_0012AA20();
 extern "C" void func_0012B0C0();
 extern "C" void func_0012F170();
 extern "C" void func_0012F8C0();
 extern "C" void func_001305A0();
 extern "C" void func_00132100();
+extern "C" void func_00133540();
+extern "C" void func_00133C00();
 extern "C" igObjectRef func_0015F280();
 /* tools/alchemy_twins.py: end */
 
@@ -498,7 +506,18 @@ void igThreadManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igThreadManager::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igNonRefCountedThreadList::registerClass, igSemaphore::registerClass, NULL};
+    func_001169E0();
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igThreadManager", 0x10, NULL, NULL, arkRegisterFields,
+                                     func_00118D00, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__15igThreadManagerFv);
+#endif
 
 igMetaObject* igThreadManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -1883,7 +1902,17 @@ void igMemoryFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igMemoryFile::arkRegister() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &_Meta, igFile::arkRegister, igFile::getStaticMeta,
+                                     getClassMeta, "igMemoryFile", 0x3C, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00122B70, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__12igMemoryFileFv);
+#endif
 
 igMetaObject* igMemoryFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2118,7 +2147,17 @@ void igMedia::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igMedia::arkRegister() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igMedia", 0x8, NULL, NULL, arkRegisterFields, func_00123E70,
+                                     NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__7igMediaFv);
+#endif
 
 igMetaObject* igMedia::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2517,7 +2556,19 @@ void igIGBFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igIGBFile::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igFile::registerClass, igMetaFieldList::registerClass, igMetaObjectList::registerClass, igIntList::registerClass, igObjectList::registerClass, NULL};
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &_Meta, igDirectory::arkRegister,
+                                     igDirectory::getStaticMeta, getClassMeta, "igIGBFile", 0x120,
+                                     instantiateVtable, NULL, arkRegisterFields, func_00126CE0,
+                                     dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__9igIGBFileFv);
+#endif
 
 igMetaObject* igIGBFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2816,7 +2867,17 @@ void igErrorHandler::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igErrorHandler::arkRegister() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igErrorHandler", 0x8, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00128E10, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__14igErrorHandlerFv);
+#endif
 
 igMetaObject* igErrorHandler::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -3037,7 +3098,18 @@ void igDirectory::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igDirectory::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igDirEntry::registerClass, igDirectoryList::registerClass, igInfoList::registerClass, igResource::registerClass, igShortListList::registerClass, igPointerList::registerClass, NULL};
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igDirectory", 0x44, instantiateVtable, NULL,
+                                     arkRegisterFields, func_0012AA20, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__11igDirectoryFv);
+#endif
 
 igMetaObject* igDirectory::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -4532,7 +4604,17 @@ void igPsx2LongTimer::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igPsx2LongTimer::arkRegister() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &_Meta, igLongTimer::arkRegister,
+                                     igLongTimer::getStaticMeta, getClassMeta, "igPsx2LongTimer",
+                                     0x28, instantiateVtable, NULL, NULL, func_00133540, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__15igPsx2LongTimerFv);
+#endif
 
 igMetaObject* igLongTimer::getStaticMeta() {
     return _Meta;
@@ -4610,7 +4692,17 @@ void igPsx2File::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igPsx2File::arkRegister() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &_Meta, igFile::arkRegister, igFile::getStaticMeta,
+                                     getClassMeta, "igPsx2File", 0x4C, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00133C00, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__10igPsx2FileFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegisterFields__10igPsx2FileFv);
 

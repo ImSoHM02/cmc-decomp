@@ -83,8 +83,10 @@ extern "C" igObjectRef func_0011F6F0();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_001918D0();
 extern "C" void func_00191EC0();
+extern "C" void func_00193B00();
 extern "C" igObjectRef func_00194E30();
 extern "C" void func_00196B20();
+extern "C" void func_0019AF70();
 extern "C" igMetaObject* func_0019C990();
 /* tools/alchemy_twins.py: end */
 
@@ -452,7 +454,18 @@ void igVertexArray1_1::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igVertexArray1_1::arkRegister() {
+    func_001918D0();
+    igObjectRef list = func_0015E830(true, &_Meta, igVertexArray::arkRegister,
+                                     igVertexArray::getStaticMeta, getClassMeta,
+                                     "igVertexArray1_1", 0x30, NULL, NULL, arkRegisterFields,
+                                     func_00193B00, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegister__16igVertexArray1_1Fv);
+#endif
 
 igMetaObject* igVertexArray1_1::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -1576,7 +1589,18 @@ void igPsx2VertexStream::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igPsx2VertexStream::arkRegister() {
+    func_001918D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVertexStream::arkRegister,
+                                     igVertexStream::getStaticMeta, getClassMeta,
+                                     "igPsx2VertexStream", 0x90, instantiateVtable, NULL,
+                                     arkRegisterFields, func_0019AF70, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegister__18igPsx2VertexStreamFv);
+#endif
 
 igMetaObject* igVertexStream::getStaticMeta() {
     return _Meta;

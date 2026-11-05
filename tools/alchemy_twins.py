@@ -491,8 +491,8 @@ class Writer:
                     "    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);",
                     "    delete object;", "    return vtable;", "}"]
         if role == "arkRegister":
-            if c.get("unk_sp8") or c.get("dependency"):
-                self.why_not[m.addr[role][cls]] = "instance or setup function argument"
+            if c.get("unk_sp8"):
+                self.why_not[m.addr[role][cls]] = "an instance function argument (its type is not known)"
                 return None
             init = m.first_jal(m.addr[role][cls])
             if init is None:
@@ -506,6 +506,8 @@ class Writer:
                 return None
             vt = self.ref(cls, "instantiateVtable", cls) if c.get("factory") else "NULL"
             fs = self.ref(cls, "arkRegisterFields", cls) if c.get("field_setup") else "NULL"
+            # The setup function, run once the class is registered (no role name yet).
+            setup = self.plain_func(c["dependency"], "void {}()") if c.get("dependency") else "NULL"
             if not (vt and fs):
                 return None
             deps = []
@@ -522,7 +524,7 @@ class Writer:
                            + ", ".join(deps + ["NULL"]) + "};")
             out.append(f"    {init_name}();")
             args = ["true" if c.get("abstract") else "false", "&_Meta", pr, pg, gm,
-                    f'"{cls}"', f"0x{c['size']:X}", vt, "NULL", fs, "NULL",
+                    f'"{cls}"', f"0x{c['size']:X}", vt, "NULL", fs, setup,
                     "dependencies" if deps else "NULL"]
             out += wrap("    igObjectRef list = func_0015E830(", args, ");")
             out += ["    return list;", "}"]
@@ -587,6 +589,8 @@ def write_unit(model, namer, unit, by_name, stats, dry):
     lines = path.read_text().split("\n")
     for i, name, a in reversed(unit_functions(path, by_name)):
         cr = model.role_of.get(a)
+        if i and lines[i - 1] == "#else":           # already written, behind NON_MATCHING
+            continue
         if not cr or cr[1] not in WRITTEN or cr[1] not in ROLES_ON:
             continue
         cls, role = cr

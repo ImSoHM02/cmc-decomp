@@ -33,6 +33,7 @@
 #include "alchemy/igAppearance.h"
 #include "alchemy/igAppearanceList.h"
 #include "alchemy/igAttr.h"
+#include "alchemy/igAttrDefaultManager.h"
 #include "alchemy/igAttrList.h"
 #include "alchemy/igAttrListList.h"
 #include "alchemy/igAttrSet.h"
@@ -47,9 +48,12 @@
 #include "alchemy/igBlendMatricesAttr.h"
 #include "alchemy/igBlendMatricesAttrPool.h"
 #include "alchemy/igBlendMatrixPaletteAttr.h"
+#include "alchemy/igBlendMatrixPaletteAttrList.h"
 #include "alchemy/igBlendMatrixSelect.h"
 #include "alchemy/igBlendStateAttr.h"
 #include "alchemy/igBoundingBoxesMaker.h"
+#include "alchemy/igCapabilityManager.h"
+#include "alchemy/igClippingStateAttr.h"
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igCommonTraversal.h"
 #include "alchemy/igCompileTraversal.h"
@@ -85,10 +89,13 @@
 #include "alchemy/igLightList.h"
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igLightStateAttrPool.h"
+#include "alchemy/igLongList.h"
+#include "alchemy/igLongStack.h"
 #include "alchemy/igMatrix44fList.h"
 #include "alchemy/igMatrixObject.h"
 #include "alchemy/igMatrixObjectPool.h"
 #include "alchemy/igMatrixOptStateAttr.h"
+#include "alchemy/igMatrixStack.h"
 #include "alchemy/igMetaObjectList.h"
 #include "alchemy/igModelViewMatrixAttr.h"
 #include "alchemy/igModelViewMatrixAttrList.h"
@@ -109,10 +116,12 @@
 #include "alchemy/igNodeListList.h"
 #include "alchemy/igNonRefCountedAttrList.h"
 #include "alchemy/igNonRefCountedAttrStackManagerList.h"
+#include "alchemy/igNonRefCountedMatrixObjectList.h"
 #include "alchemy/igNonRefCountedNodeList.h"
 #include "alchemy/igNonRefCountedObjectList.h"
 #include "alchemy/igNonRefCountedObjectStack.h"
 #include "alchemy/igNonRefCountedTransformList.h"
+#include "alchemy/igNormalizeNormalsStateAttr.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igObjectPool.h"
 #include "alchemy/igObjectStringMap.h"
@@ -128,6 +137,7 @@
 #include "alchemy/igPropertyValue.h"
 #include "alchemy/igPsx2EnvironmentMapShader.h"
 #include "alchemy/igQuaternionfList.h"
+#include "alchemy/igRay.h"
 #include "alchemy/igRayList.h"
 #include "alchemy/igRegistry.h"
 #include "alchemy/igRenderPackage.h"
@@ -188,17 +198,27 @@
 #include "alchemy/igVertexBlendMatrixListAttrPool.h"
 #include "alchemy/igVisualAttribute.h"
 #include "alchemy/igVolume.h"
+#include "alchemy/igVolumeList.h"
 
 /* Functions another file names by address, and the module-init function. */
 extern "C" igMetaObject* func_00103700();
 extern "C" igMetaObject* func_00107F30();
 extern "C" igObjectRef func_0011F6F0();
 extern "C" igObjectRef func_0015F280();
+extern "C" void func_00191EC0();
 extern "C" void func_001DDC30();
 extern "C" igMetaObject* func_001DDF70();
+extern "C" void func_001DE380();
+extern "C" void func_001DF3F0();
+extern "C" void func_001E48D0();
 extern "C" igMetaObject* func_001E9670();
+extern "C" void func_001EC180();
 extern "C" igObjectRef func_001EDBD0();
 extern "C" igObjectRef func_001EE610();
+extern "C" void func_001EFED0();
+extern "C" void func_001F2050();
+extern "C" void func_001F36F0();
+extern "C" void func_001F5080();
 /* tools/alchemy_twins.py: end */
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001DDC30);
@@ -282,7 +302,18 @@ void igTraversal::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igTraversal::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igTraversalFunctionList::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igTraversal", 0x20, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001DE380, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__11igTraversalFv);
+#endif
 
 igMetaObject* igTraversal::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -370,7 +401,19 @@ void igTransformSequence1_5::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igTransformSequence1_5::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igLongList::registerClass, igVec3fList::registerClass, igCompressedTransformSequence1_5Data::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, igTransformSequence::arkRegister,
+                                     igTransformSequence::getStaticMeta, getClassMeta,
+                                     "igTransformSequence1_5", 0x68, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001DF3F0, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__22igTransformSequence1_5Fv);
+#endif
 
 igMetaObject* igTransformSequence1_5::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -1160,7 +1203,18 @@ void igShaderInfo::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igShaderInfo::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igShaderFactoryList::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, igInfo::arkRegister, igInfo::getStaticMeta,
+                                     getClassMeta, "igShaderInfo", 0x18, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001E48D0, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__12igShaderInfoFv);
+#endif
 
 igMetaObject* igShaderInfo::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2260,7 +2314,19 @@ void igIntersectTraversal::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igIntersectTraversal::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igMatrixStack::registerClass, igNodeList::registerClass, igProbe::registerClass, igVolumeList::registerClass, igRay::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, igTraversal::arkRegister,
+                                     igTraversal::getStaticMeta, getClassMeta,
+                                     "igIntersectTraversal", 0x40, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001EC180, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__20igIntersectTraversalFv);
+#endif
 
 igMetaObject* igIntersectTraversal::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2678,7 +2744,19 @@ void igFrustCullTraversal::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igFrustCullTraversal::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igClippingStateAttr::registerClass, igAABox::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, igCommonTraversal::arkRegister,
+                                     igCommonTraversal::getStaticMeta, getClassMeta,
+                                     "igFrustCullTraversal", 0x230, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001EFED0, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__20igFrustCullTraversalFv);
+#endif
 
 igMetaObject* igFrustCullTraversal::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -2914,7 +2992,19 @@ void igCompileTraversal::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igCompileTraversal::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igModelViewMatrixAttrList::registerClass, igCompiledTransformList::registerClass, igNonRefCountedMatrixObjectList::registerClass, igAABox::registerClass, igNonRefCountedTransformList::registerClass, igEnvironmentMapShader2List::registerClass, igBlendMatrixPaletteAttrList::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, igCommonTraversal::arkRegister,
+                                     igCommonTraversal::getStaticMeta, getClassMeta,
+                                     "igCompileTraversal", 0x208, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001F2050, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__18igCompileTraversalFv);
+#endif
 
 igMetaObject* igCompileTraversal::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -3041,7 +3131,19 @@ void igCommonTraversal::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igCommonTraversal::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igAttrStackManager::registerClass, igTransformStack::registerClass, func_00191EC0, igCapabilityManager::registerClass, igAttrDefaultManager::registerClass, igNonRefCountedAttrList::registerClass, igSorter::registerClass, igModelViewMatrixAttrPool::registerClass, igTimeAttrPool::registerClass, igVertexBlendMatrixAttrPool::registerClass, igTextureMatrixAttrPool::registerClass, igVertexBlendMatrixListAttrPool::registerClass, igMatrixObjectPool::registerClass, igProjectionMatrixAttrPool::registerClass, igMatrixOptStateAttr::registerClass, igNormalizeNormalsStateAttr::registerClass, igLongStack::registerClass, igNonRefCountedMatrixObjectList::registerClass, igNonRefCountedTransformList::registerClass, igIntList::registerClass, igStringObjList::registerClass, igNodeListList::registerClass, igBlendMatricesAttrPool::registerClass, igTimeAttr::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, igTraversal::arkRegister,
+                                     igTraversal::getStaticMeta, getClassMeta, "igCommonTraversal",
+                                     0x1D8, instantiateVtable, NULL, arkRegisterFields,
+                                     func_001F36F0, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__17igCommonTraversalFv);
+#endif
 
 igMetaObject* igCommonTraversal::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -3227,7 +3329,18 @@ void igAttrStackManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+#ifdef NON_MATCHING
+igObjectRef igAttrStackManager::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igAttrStackList::registerClass, igAttrList::registerClass, igIntList::registerClass, igNonRefCountedAttrList::registerClass, igIntList::registerClass, igCapabilityManager::registerClass, igAttrDefaultManager::registerClass, igLightStateAttrPool::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igAttrStackManager", 0x4C, instantiateVtable, NULL,
+                                     arkRegisterFields, func_001F5080, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegister__18igAttrStackManagerFv);
+#endif
 
 igMetaObject* igAttrStackManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
