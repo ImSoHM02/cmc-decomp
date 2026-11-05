@@ -2,11 +2,11 @@
 
 | Region | Range | Compiler build | Flags | Confidence |
 |---|---|---|---|---|
-| zlib 1.1.3 | `0x2753a0`–`0x278e10` | MWCC PS2 **3.0b38-030307** | `-O4,p -sdatathreshold 0` | **Proven**: 23 of 23 located functions byte-exact (relocations masked), unit layout exact. No other build or flag set reaches 20 of 20 on the test set. |
-| libpng 1.0.8 | `0x262280`–`0x2753a0` | 3.0b38-030307 (same block, same idioms) | `-O4,p -sdatathreshold 0`, with `PNG_SETJMP_NOT_SUPPORTED` and other libpng config still to fit | Likely. 4 of 20 located functions exact; the rest differ by struct layout (libpng config), not by compiler. |
+| zlib 1.1.3 | `0x2753a0`–`0x278e10` | MWCC PS2 **3.0b38-030307** | `-O4,p -sdatathreshold 0 -str readonly` | **Proven and linked**: all 23 functions build from the official source, with their data, and the executable stays byte-identical. No other build or flag set reaches 20 of 20 on the test set. |
+| libpng 1.0.8 | `0x262280`–`0x2753a0` | **3.0b38-030307** | `-O4,p -sdatathreshold 0 -str readonly` plus the configuration in "libpng configuration" | **Proven and linked**: all 126 functions build from the official source, with their data, and the executable stays byte-identical. |
 | Intrinsic Alchemy v3.0 | `0x1027f0`–`0x262280` | 3.0b38-030307, inferred | `-O4,p`; most files `-sdatathreshold 0`, but 181 functions use `$gp` small data, so some files used a nonzero threshold | Inferred from the shared block and the 3.x idiom set. No source to test. |
-| Game code | `0x2a7270`–`0x3d8748` | **None of the 23 public builds.** It mixes traits of the 2.x builds (2.3-991202 to 2.4-001213) and the 3.x builds (3.0-011126 and later). | `-sdatathreshold 0` (no `$gp` use apart from 2 functions). `-O4,p` or `-O3,p` probable. | **Unresolved.** The closest single build is 2.3-991202 (`mwccmips.exe`): 10 of 22 test functions exact once the move and `$ra` width are ignored. See "Game code". |
-| MW C++ runtime | `0x100000`–`0x1027f0` | Same unknown build as the game | as the game | Same three idiom markers as the game code (table below). |
+| Game code | `0x2a7270`–`0x3d8748` | Original: **none of the 23 public builds** (it mixes traits of the 2.x and 3.x builds). Used: the **reconstructed compiler**, 2.3-991202 + `ra_sd` (`build/tools-shared/mwcps2/2.3-991202-ra_sd/`, SHA-256 `f79720367e9c75b1e8ee0dbc4b564804b6829fe87599a13b50c9afd30b3bda5f`), by owner ruling of 2026-11-06. | `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`. C-style code compiles to the same words as with `-lang c` (47 candidate functions); with exceptions on, C++ drops the tail calls the game has (`2a7270`, `2a7290`, `2a72c0`). | **Original unresolved**; the reconstruction reaches 32 of 50 sampled functions, and the rest differ in at least five compiler passes ("Patched build experiment"). Functions it reproduces count as "matched with the reconstructed compiler". The first five (`2a7270`–`2a7340`) are linked from C. |
+| MW C++ runtime | `0x100000`–`0x1027f0` | Original: the game's build. Used: the reconstructed compiler, as the game. | as the game | Same three idiom markers as the game code (table below); 8 of 9 sampled runtime functions exact with the reconstruction. |
 | Sony SDK 2.7 + newlib | `0x2790b8`–`0x2a7270` | Sony's prebuilt ee-gcc | n/a | Not examined in this lane; stays assembly. |
 
 No flag change makes zlib match with any build except 3.0b38. For the game code, no flag, pragma or option in any public build produces the game's idiom set (see "Ruled out"), so flags cannot close that blocker either. It needs a different compiler build.
@@ -53,6 +53,34 @@ The two functions that need `-sdatathreshold 0` (`inflate_trees_fixed` and `infl
 The unit layout also matches. Within each unit, functions follow the object's section order, each aligned to 16 bytes, and the linker drops unreferenced functions. For example, `get_crc_table`, `inflate_set_dictionary`, `inflate_blocks_sync_point`, `inflateSetDictionary`, `inflateSync` and `inflateSyncPoint` are absent. Units link in the order adler32, crc32, deflate, infblock, infcodes, inffast, inflate, inftrees, infutil, zutil.
 
 libpng: `png_struct` has no `jmp_buf` at the start (`png_warning` reads `warning_fn` at offset 4), so the build defined `PNG_SETJMP_NOT_SUPPORTED`. With that define, 4 of the 20 confidently located functions are exact (`png_sig_cmp`, `png_error`, `png_check_chunk_name`, `png_set_sRGB_gAMA_and_cHRM`). The rest differ in field offsets and code that depends on configuration, so fitting the libpng configuration is a matching task, not a compiler question.
+
+### String literals and data layout
+
+Both libraries were built with `-str readonly`: their string literals sit in the read-only part
+of the image beside `crc_table`, `border` and the jump tables, in each object's section order
+(without the flag MWCC puts them in `.data`). Every data object is at least 8-aligned in the
+image (a 4-byte `fixed_bl` or a 5-byte `png_IHDR` takes 8 bytes), which the build reproduces
+by raising the alignment of the imported objects' data sections (`docs/building.md`).
+
+### libpng configuration
+
+The link order is `png`, `pngerror`, `pngget`, `pngmem`, `pngread`, `pngrio`, `pngrtran`,
+`pngrutil`, `pngset`, `pngtrans`, `pngwrite` (only `png_destroy_write_struct` and
+`png_write_destroy` survive from the last). The configuration, with its evidence:
+
+| Setting | Evidence |
+|---|---|
+| `-DPNG_SETJMP_NOT_SUPPORTED` | `png_struct` has no `jmp_buf`: `warning_fn` is at offset 4; `png_default_error` ends in `abort()`. |
+| `-DPNG_USER_MEM_SUPPORTED` (experimental in 1.0.8, off by default) | `png_create_struct_2`, `png_malloc_default`, `png_set_mem_fn` and `png_create_read_struct_2` are present; `png_create_info_struct` and `png_destroy_info_struct` match only with it. |
+| `-DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP` | No `png_handle_iCCP`, no `png_iCCP` name; `png_info` is 0x110 bytes, 16 less than with the iCCP fields. |
+| `-DPNG_NO_PROGRESSIVE_READ` | `png_struct` fields after `trans_values` sit 76 bytes earlier, the size of the progressive-reader block. |
+| `pngconf.h`: `png_uint_32` and `png_int_32` are `int` | `long` is 64 bits with this compiler (zlib's `adler32` calls `__umoddi3`), but libpng's struct fields are 32-bit (`transformations` at 0x30, `lw`/`sw`). libpng's own comment asks for this change on 64-bit targets. |
+| `pngconf.h`: no `PNG_READ_INTERLACING_SUPPORTED` | `png_do_read_interlace` is absent and `png_read_row` is 784 bytes, not 1544; the line is unconditional in 1.0.8 ("unless you change the following line"). |
+
+Everything else is libpng's default. The double-precision code calls Metrowerks' runtime
+names (`dpadd`, `dpmul`, `dpdiv`, `fptodp`, `dptofp`, `dptoul`, `litodp`, `_dpfgt`, ...), which
+resolve to `0x2a64a8`-`0x2a7270` at the end of the Sony block and to the start of the CW runtime
+(`0x100000`-`0x1000e0`).
 
 Alchemy: the zlib and libpng code sits inside the Alchemy block and shares its idiom set (`daddu` moves, `sd $ra`, no branch-likely instructions). Alchemy was built on 2004-06-14, so any build up to 3.0.1b103 is possible by date. b38 is the working assumption until the first Alchemy functions match. 181 Alchemy functions address `$gp` small data (550 accesses), so at least some Alchemy files used a nonzero `-sdatathreshold`. Per-file flags are expected there.
 
@@ -177,3 +205,158 @@ A Konami game that shipped in August 2004 on a 2001 compiler is plausible. DotR 
 4. **Fit the libpng configuration** (`pngconf.h` defines) as the first libpng matching step, with 3.0b38 at `-O4,p -sdatathreshold 0`.
 5. **Confirm Alchemy's build** once the first Alchemy functions are written; 3.0b38 against the later 3.0.1bNN builds is the question.
 6. **ee-gcc for the Sony block** was not examined. It is low priority while that block stays assembly.
+
+## Patched build experiment
+
+Lane compid2 (2026-11-06) tested whether a small, documented byte patch to a public build reproduces the game's code generation. It does not. Patching the `$ra` save into 2.3-991202 brings 32 of 50 candidate functions to exact, but the other differences come from at least five separate compiler passes, and each needs code that exists only in another build. The rest of this section has the evidence.
+
+### Where the builds decide
+
+The addresses are virtual addresses in each `mwccps2.exe`; `.text` starts at `0x401000`, file offset `0x400`.
+
+| Decision | 2.3-991202 | 2.4-001213 | 3.0-011126 |
+|---|---|---|---|
+| Callee-saved GPR save and restore (one routine, registers 31 down to 0, 16-byte slots) | `0x49f5xx`; opcode in `[esp+4]`: `sq` 0x1a5 on save, `lq` 0x1a4 on restore, for every register | `0x4a4a50`; opcode in `esi`: `sq` 0x1a9 / `lq` 0x1a8, for every register | `0x4a94xx`; register 31 takes its opcode from words `0x57ddec` (`sd` 0xc3) and `0x57df86` (`ld` 0x93), the others `sq`/`lq` |
+| General register move, set in the processor setup's R5900 case | word `0x50d194` = 0x1a1 (`qmove`, `paddub`) at `0x4347ad` | word `0x572c5a` = 0x1a3 (`qmove`) at `0x4362ff` | word `0x57dc3a` = 0xab (`dmove`, `daddu`) at `0x43692f`; a separate 128-bit move word `0x57df88` = 0x1a3 |
+| Code that builds `nop` instructions (`push <nop index>`) | 6 sites, no cluster | 36 sites, 25 of them in one block at `0x43dff5`–`0x43f22a` | 38 sites, the same block at `0x43f145`–`0x44037a` |
+
+2.3-991202 also has `sd`/`ld` opcode words (`0x50d1ea`, `0x518724`), but its save routine does not read them.
+
+The `nop` block in 2.4 and 3.0 holds the R5900 loop and hazard padding. Both builds pad short loops with `nop`s, for example `nop; bltz; nop` in `2b1f70` and the `nop` left in the delay slot of `2c36d0`'s copy loop, and the game does the same. 2.3-991202 has no such block and leaves 4-instruction `bnel` loops unpadded. In the game, only 5 of 2,160 backward branches close a loop shorter than 6 instructions, and 3 of those are 2-instruction idle loops.
+
+The setup routines of 2.4 and 3.0 set the same R5900 feature flags (`0x572b6d`, `b70`, `b74`–`b77`, `b88`, `b8a` in 2.4, which map to `0x57db5f`, `db47`, `db49`–`db4c`, `db44`, `db5d` in 3.0). So 3.0's lack of branch-likely does not come from a processor flag. Its decision point was not found in this lane, and the result below does not depend on it, because the best base already has branch-likely.
+
+### Patches
+
+`tools/mwcc_patch/patch.py` holds the patches; its README lists every byte.
+
+- `ra_sd` (2.3-991202, 2.3.3-000906, 2.4-001213): register 31 is saved with `sd` and restored with `ld`. The other registers keep `sq`/`lq`, and the slots stay 16 bytes, as in the game's frames. The patch redirects the opcode push in the save routine to 34–36 bytes of new code in the zero padding after the last function in `.text`, and raises `.text`'s VirtualSize to map it.
+- `move_qmove` (3.0-011126): the R5900 setup stores `qmove` instead of `dmove` as the general move, a 2-byte change.
+
+The patched builds give exactly what `fp.py rank --norm ra` and `--norm moves` predicted, which confirms that the opcode choice is the only thing these settings control. No further patch was added, because no remaining difference is an opcode or flag choice (see "Remaining differences").
+
+### Candidates
+
+50 functions:
+- the 22 from the previous lane;
+- 15 more game functions: jump-table switches, 31-bit bitfields, a float argument passed by address, a saved float register, slot arrays in a global struct, a retry loop, local tables of handler pointers (initialised by `ld`/`sd` or an `lq`/`sq` copy loop) called by state;
+- 9 Metrowerks runtime functions: five compare wrappers, `__register_global_object`-style chaining, an initialiser-range loop, and the two exception-table number decoders;
+- 2 C++ functions: three virtual calls through `$t9`, and a virtual call with an inlined reference release;
+- 2 float functions: float to `short` with a 7-argument tail call, and a 64-bit divide converted to float.
+
+The candidate C is natural C (`docs/contributing.md`). When a first spelling missed in every build, at most two other natural spellings were tried, and the best is counted. Second spellings made 2a72d0, 2a7340, 2b16c0, 2b1720, 2b1ef0, 100b20, 100bc0 and 315b30 exact. The files are in `build/tools-shared/worker_tools/compid2/gt/` (gitignored), with the 22 earlier ones in `compid1/gtest/`.
+
+### Ranking
+
+`-O4,p -sdatathreshold 0`, raw comparison with relocations masked and no normalisation:
+
+| Build | Patch | Exact of 50 | Words differing |
+|---|---|---:|---:|
+| **2.3-991202** | **`ra_sd`** | **32** | **246** |
+| 2.3.3-000906 | `ra_sd` | 22 | 402 |
+| 2.4-001213 | `ra_sd` | 21 | 394 |
+| 3.0-011126 | `move_qmove` | 16 | 356 |
+| 2.3-991202 | none | 11 | 302 |
+| 3.0-011126 | none | 11 | 407 |
+| 2.4-001213 | none | 5 | 446 |
+| 2.3.3-000906 | none | 5 | 454 |
+
+On the 22 earlier functions alone, the scores are 10 for 2.3 + `ra_sd`, 7 for 2.4 + `ra_sd` and 6 for 3.0 + `move_qmove`, the same as the previous lane's normalised table.
+
+These flag sets were tried on the patched 2.x builds over the 47 C functions: `-O3,p`, `-O4,s`, `-O2,p`, `-inline off`, `-char unsigned`, `-lang c++`, and the pragmas `opt_strength_reduction off`, `opt_lifetimes off`, `peephole off`, `alignlabel on` and `padloop on`, plus the other `opt_*` pragmas on the 22. None raises 2.3 + `ra_sd` above 30 of 47. `opt_strength_reduction off` lowers the differing words but makes no new function exact, and `-lang c++` gives 27.
+
+37 of the 50 functions are exact under at least one build. No build gets all 37.
+
+### Per-function results
+
+Each cell is the number of differing words. A cause is given where 2.3 + `ra_sd` is not exact. "Compiler" means another build produces the game's code from the same C, or the difference is a pattern the C cannot control (padding `nop`s, opcode choice for the same operation).
+
+| Function | Shape | 2.3 + `ra_sd` | 2.4 + `ra_sd` | 3.0 + `move_qmove` | Cause of the 2.3 + `ra_sd` difference |
+|---|---|---:|---:|---:|---|
+| `2a7270` | store two fields, call | 0 | 0 | 0 |  |
+| `2a7290` | if, store, tail call | 0 | 6 | 0 |  |
+| `2a72c0` | tail call | 0 | 0 | 0 |  |
+| `2a72d0` | switch on 0/1 | 0 | 16 | 10 |  |
+| `2a7340` | switch on 0/1 | 0 | 14 | 9 |  |
+| `300eb0` | unsigned byte compare, two calls | 1 | 0 | 2 | compiler: `sltiu` where the game has `slti` (2.3 front end) |
+| `303f10` | dot product | 4 | 0 | 0 | compiler: `mula.s`/`madda.s` where the game has `mul.s`, `adda.s`, `madd.s` |
+| `303f40` | vector subtract | 10 | 10 | 10 | C: load and subtract order |
+| `304940` | call, store | 0 | 8 | 0 |  |
+| `304970` | loop over a global struct array | 15 | 16 | 11 | compiler: pointer induction variable; the game keeps base plus offset (3.0 loop optimiser) |
+| `3049c0` | loop over a global struct array | 18 | 18 | 4 | compiler: as `304970` |
+| `305a30` | delete then new | 0 | 0 | 18 |  |
+| `305a90` | delete | 0 | 2 | 2 |  |
+| `305e40` | while loop, index | 8 | 8 | 2 | compiler: `bnel` loop of 4; the game pads the loop with `nop`s and uses base plus offset |
+| `305e80` | while loop, index | 11 | 4 | 2 | compiler: as `305e40` |
+| `306310` | call, or-assign | 0 | 0 | 0 |  |
+| `344530` | unsigned byte compare, multiply | 18 | 9 | 2 | compiler: `sltiu` and a redundant `andi` (2.3 front end) |
+| `377660` | call with constants | 0 | 0 | 4 |  |
+| `37d5a0` | script opcode | 7 | 7 | 7 | C: register choice and statement order |
+| `38b460` | script opcode | 0 | 3 | 9 |  |
+| `3a7220` | script opcode | 0 | 16 | 4 |  |
+| `3d54d0` | lazy init | 11 | 11 | 13 | C: the game builds a boolean with `movz` |
+| `2afaa0` | range test, jump-table switch | 49 | 31 | 0 | compiler: `sltu`, two `addi`, an `andi` per case (2.3 front end) |
+| `2b04e0` | float argument by address | 0 | 9 | 8 |  |
+| `2b09d0` | flag test, call | 0 | 0 | 0 |  |
+| `2b16c0` | 31-bit bitfields | 0 | 0 | 10 |  |
+| `2b1720` | table lookup, -1 test | 0 | 8 | 2 |  |
+| `2b1ea0` | struct array in a global | 0 | 17 | 8 |  |
+| `2b1ef0` | struct array in a global | 0 | 11 | 5 |  |
+| `2b1f30` | two compares, boolean result | 5 | 9 | 14 | open: `bnel` where the game has `beqz`, `nop`, `b`; three spellings tried |
+| `2b1f70` | retry loop around a call | 8 | 0 | 14 | compiler: no short-loop `nop` before `bltz` (2.4 has it) |
+| `2b2810` | vec3 to vec4 | 7 | 9 | 10 | C: load order of the three floats |
+| `2b2860` | saved float register | 0 | 0 | 8 |  |
+| `2b4da0` | typed load, jump table, memcpy default | 0 | 0 | 3 |  |
+| `2c7aa0` | local table of 2 handlers | 0 | 2 | 0 |  |
+| `2e7d50` | local table of 3 handlers | 0 | 2 | 2 |  |
+| `2c36d0` | local table of 31 handlers (copy loop) | 16 | 8 | 19 | compiler: copy loop's delay slot filled; the game keeps a `nop` (2.4 has it) |
+| `100050` | runtime: compare wrapper | 0 | 0 | 0 |  |
+| `100070` | runtime: compare wrapper | 0 | 0 | 0 |  |
+| `100090` | runtime: compare wrapper | 0 | 0 | 0 |  |
+| `1000c0` | runtime: compare wrapper | 0 | 0 | 0 |  |
+| `1000e0` | runtime: compare wrapper | 0 | 0 | 0 |  |
+| `100a90` | runtime: register global object | 0 | 0 | 3 |  |
+| `100ac0` | runtime: call initialiser range | 12 | 20 | 19 | compiler and C: the game adds a `nop` before `bnez`; `$s0`/`$s1` swapped in every build |
+| `100b20` | runtime: unsigned varint decoder | 0 | 37 | 36 |  |
+| `100bc0` | runtime: signed varint decoder | 0 | 37 | 36 |  |
+| `315520` | C++: three virtual calls | 0 | 0 | 0 |  |
+| `315b30` | C++: virtual call, inlined release | 0 | 0 | 0 |  |
+| `32c250` | float to short, 7-argument tail call | 43 | 46 | 47 | flag or C: every build calls a conversion routine where the game has `cvt.w.s` |
+| `3315e0` | 64-bit divide, int to float | 3 | 0 | 3 | compiler: `ld $ra` moved into the `mtc1` gap; the game keeps `nop`s (2.4 matches) |
+
+### Remaining differences
+
+With 2.3-991202 + `ra_sd`, 18 functions differ. Six look like C or flag questions: 303f40, 37d5a0, 3d54d0 and 2b2810 miss by the same words in every build, 32c250's float-to-int conversion calls a routine in every build, and 2b1f30 is open. The other 12 differ for compiler reasons, in six mechanisms that live in different passes:
+
+1. **Narrow unsigned compares** (300eb0, 344530, 2afaa0). 2.3-991202 compares a zero-extended `unsigned char` or `unsigned short` with `sltu`/`sltiu`, extends it again with `andi`, and splits a switch's bias into two `addi`. The game, 2.3.3, 2.4 and 3.0 use `slt`/`slti` with one extension and `lui`/`ori`/`add`. This is front-end or optimiser code that changed after 1999-12.
+2. **Float multiply-add selection** (303f10). 2.3-991202 emits `mula.s`/`madda.s`; the game and every later build emit `mul.s`, `mul.s`, `adda.s`, `madd.s`.
+3. **Loop induction variables** (304970, 3049c0, 305e40, 305e80). 2.x advances a pointer; the game and 3.0 keep a byte offset and add the base inside the loop. This is the IR loop optimiser, which is shared by all CodeWarrior targets, and no `opt_*` pragma changes it.
+4. **R5900 loop padding** (305e40, 305e80, 2b1f70, 2c36d0, 100ac0). The game pads short loops with `nop`s and does not fill a loop branch's delay slot; 2.3-991202 has no code for this (see "Where the builds decide"). 2.4 pads like the game in 2b1f70, 2c36d0 and 305e80 (its jump into a `while` test lands after the padding `nop`, as the game's does, where 3.0's lands on it). But 2.4 adds a trailing `nop` in 100ac0 that the game does not have.
+5. **Hazard scheduling in the epilogue** (3315e0). 2.3-991202 moves `ld $ra` into the gap after `mtc1`. The game and 2.4 leave `nop`s there.
+6. **Forward branch-likely choice** (2b1f30, open). 2.3-991202 uses `bnel` where the game has `beqz`, `nop`, `b`. Three spellings were tried and none matches in any build, so this may still be the C.
+
+Mechanisms 1, 2, 4 and 5 are present in 2.3.3, 2.4 and 3.0, and 3 only in 3.0. The other bases are further away. 2.3.3-000906 + `ra_sd` scores like 2.4 (22 of 50) and has the same exact set apart from 38b460:
+- **2.4-001213 + `ra_sd`** misses 15 functions that 2.3 gets.
+  - Its if/else block order differs from 2.3-991202, 3.0 and the game. It inverts the test and drops the branch-over: 2a7290, 2a72d0, 2a7340, 2b1720.
+  - It fills delay slots differently. It copies an instruction into a branch's delay slot where the game moves it, or leaves a `nop` where the game hoists one: 304940, 305a90, 3a7220, 2b1ea0, 2b1ef0, 100b20, 100bc0.
+  - It schedules `sd $ra` after the argument moves and `lui` (2b04e0, 2c7aa0, 2e7d50), and it allocates registers differently in 38b460.
+- **3.0-011126 + `move_qmove`** misses 18 functions that 2.3 gets. Its differences from the game:
+  - It schedules `lui $at` before `sd $ra` and puts constants ahead of loads (305a90, 377660, 38b460, 3a7220, and in 300eb0 and 344530).
+  - It never uses branch-likely (305a30).
+  - It also differs in delay-slot filling and in the decoders (100b20, 100bc0: 36 words each).
+
+### The call
+
+**No.** No small patch set reproduces the game's compiler. Confidence is high.
+
+The two settings that are opcode choices, the `$ra` width and the move opcode, are patchable, and patching them adds nothing that the normalised comparison had not already shown. Every other difference is an algorithm: the front end's handling of narrow unsigned values, instruction selection for multiply-add, the loop optimiser's induction variables, the R5900 padding pass (about 5 KB of x86 in 2.4), and scheduling around FPU hazards. Each would mean moving code between builds whose internal layouts differ, which is a compiler port, not a patch.
+
+The differences also reach the common case. 859 of the game's 3,242 functions (26%) contain a loop, and every loop function in the sample missed under 2.3 + `ra_sd` (7 of 7).
+
+The pattern fits a mainline build from between 2.3-991202 and 3.0, the announced 2.5 of 2001-01 being the obvious candidate. That build would share the scheduler, block order and delay-slot filling of 2.3-991202 (which 3.0 kept in part); the front-end, multiply-add and R5900 padding changes that also appear in 2.3.3 and 2.4; and 3.0's `$ra` save and loop optimiser, but not 3.0's `daddu` moves, scheduling changes or branch-likely removal. 2.3.3 and 2.4 then look like a side branch, or their block-order, prologue and delay-slot changes were later reverted: the game and 3.0 have none of them, although 2.3.3 already had the front-end, multiply-add and padding changes by 2000-09. This lineage is an inference with medium confidence. It does not change the call.
+
+### Next steps
+
+1. **Keep looking for a 2001 build** (CodeWarrior PS2 2.5 or a 2.4 or 2.5 update), as in step 1 of "Open questions". This is the only route to matching the loop and unsigned-compare functions.
+2. **If none turns up, the owner decides** whether to use 2.3-991202 + `ra_sd` for the game code anyway. It matched 32 of 50 sampled functions byte for byte. Functions with loops or narrow unsigned compares would stay `NonMatching` (functionally equivalent and checked). That is likely a third or more of the game. Any such use needs the owner's ruling on a modified compiler.
+3. Write candidates for longer game functions (the sample is mostly under 60 instructions) before relying on the per-mechanism counts. The call does not depend on them.

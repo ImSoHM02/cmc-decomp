@@ -211,6 +211,14 @@ def load_map(path):
     return out
 
 
+def find_func(funcs, name):
+    """The object's symbol for `name`: the name itself, or a C++ mangled `name__...`."""
+    if name in funcs:
+        return name
+    hits = [k for k in funcs if k.startswith(name + "__")]
+    return hits[0] if len(hits) == 1 else name
+
+
 def cmd_rank(a):
     e = elfmin.Elf(a.elf)
     norms = set(a.norm.split(",")) if a.norm else set()
@@ -233,11 +241,12 @@ def cmd_rank(a):
             nex = tot = miss = 0
             per = {}
             for name, addr, _ in fmap:
-                if name not in funcs:
+                sym = find_func(funcs, name)
+                if sym not in funcs:
                     miss += 1
                     per[name] = None
                     continue
-                ws, ms, size, _, _ = funcs[name]
+                ws, ms, size, _, _ = funcs[sym]
                 orig = words(e.read_vaddr(addr, size))
                 d, _, _ = compare(ws, ms, orig, norms)
                 per[name] = d
@@ -268,7 +277,7 @@ def cmd_show(a):
     import rabbitizer   # optional dependency, only for this subcommand
     e = elfmin.Elf(a.elf)
     funcs, _ = obj_functions(a.obj)
-    ws, ms, size, _, _ = funcs[a.func]
+    ws, ms, size, _, _ = funcs[find_func(funcs, a.func)]
     addr = int(a.addr, 16)
     orig = words(e.read_vaddr(addr, size))
     for i, (w, m, o) in enumerate(zip(ws, ms, orig)):

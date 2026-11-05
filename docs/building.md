@@ -59,14 +59,26 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   as `.word`, which mwccgap cannot assemble otherwise.
 - **Compilers.** `configure.py` (`REGION_COMPILERS`) picks the compiler build and flags by
   region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-lang c++`),
-  libpng and zlib (`-lang c`), as `docs/compiler-id.md` found. The game and the runtime have no
-  known build yet, so configure refuses a C unit there. A file that needs other flags (some
-  Alchemy files use a nonzero `-sdatathreshold`) gets a line in `config/cflags.txt`:
+  libpng and zlib (`-lang c`), as `docs/compiler-id.md` found. The game and the runtime were
+  built with a build that is not public; they use the reconstructed compiler `2.3-991202-ra_sd`
+  (2.3-991202 plus the `ra_sd` patch, made by `tools/download_tools.py` with
+  `tools/mwcc_patch/patch.py`) with `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`, one
+  build for the whole region. Functions there that keep their `func_XXXXXXXX` name are
+  `extern "C"`. A file that needs other flags (some Alchemy files use a nonzero
+  `-sdatathreshold`; a plain C game file may use `-lang c`) gets a line in `config/cflags.txt`:
   `src/alchemy/alchemy_1027F0.c  3.0b38-030307  -O4,p -sdatathreshold 8 -lang c++`.
-- **Function padding.** Metrowerks puts each function in its own 16-aligned section, but splat's
-  linker script uses `SUBALIGN(4)` (the Sony objects start 8-aligned). `tools/cc.py` therefore
-  pads each function's section to 16 bytes with zeros, which is exactly the nop padding the
-  original has before every Metrowerks function.
+- **Function padding and alignment.** Metrowerks puts each function and each data object in its
+  own section (16-aligned functions in 3.x, 4-aligned in 2.3-991202). The `main` segment has `subalign: null`, so the linker keeps every input
+  section's own alignment (the assembly units are 4-aligned and laid out byte for byte).
+  `tools/cc.py` also pads every function's section to 16 bytes with zeros, whatever the build, which is exactly the
+  nop padding the original has before every Metrowerks function.
+- **Dead-stripping (imported libraries).** zlib and libpng are compiled whole. The original
+  linker dropped every function and data object nothing referenced; for files under
+  `src/zlib/` and `src/libpng/`, `tools/cc.py` keeps the sections that define a name listed in
+  `config/symbol_addrs.txt`, plus everything they reference, and renames the rest `.dead`, which
+  the linker script discards. It also raises data sections below 8-byte alignment to 8, as the
+  original linker placed them. A function that exists in the original but is missing from
+  `symbol_addrs.txt` is reported by the link as "defined in discarded section".
 - **Link.** GNU ld links from splat's script (`linker/main.ld`), then `objcopy -O binary` writes
   the file. The ELF header (`0x0`–`0x80`) and the section-header tail (`0x36E880`–end) are kept as
   binary blobs in the link, so the raw output is the whole executable. This is the one post-link
@@ -114,6 +126,49 @@ target and no base. Open the project folder in the objdiff GUI, or run
 To turn an assembly unit into C, change its type from `asm` to `c` in `config/main.yaml` and run
 `python configure.py --split`: splat writes `src/<unit>.c` with an `INCLUDE_ASM` line per
 function (it never overwrites an existing C file).
+
+## Lanes
+
+A lane works in its own git worktree. From the worktree's root:
+
+```
+bash tools/lane/setup.sh LANE BASE
+```
+
+checks that HEAD contains the commit `BASE`, hard-links `orig/SLUS_209.40` from the main
+checkout (it copies the file and says so if the link fails), copies `binutils`, `mwccgap`,
+`mwcps2` and `objdiff-cli.exe` from the main checkout's `build/tools-shared/`, creates the
+venv, splits, builds, and saves the objdiff report as `build/LANE/report_start.json`. It
+takes two to three minutes, most of it the split, and ends with `SETUP OK`. It refuses to
+run in the main checkout, which needs `tools/download_tools.py` and `tools/extract.py`
+first.
+
+`bash build/LANE/gates.sh` runs `tools/lane/gates.sh LANE`:
+
+1. deletes `build/SLUS_209.40` and its marker, builds them again and requires the OK line;
+2. builds the objdiff objects and writes `build/LANE/report.json` (it does not run the
+   progress target, so `README.md` and `progress/` stay untouched);
+3. runs every `tools/*_check.py` that takes `--no-detail`, with that flag. Scripts without
+   it, such as `split_check.py`, are reports and are skipped;
+4. runs `tools/score.py build/LANE/report_start.json build/LANE/report.json`, which pairs
+   functions by unit and address, lists those that got better or worse, and fails on any
+   regression.
+
+It ends with a `GATES LANE: ...` summary line and `EXIT <code>`; the build's log is
+`build/LANE/gates.log`. `gates.sh LANE --baseline` saves a new `report_start.json`.
+
+Shared inputs in the main checkout's `build/tools-shared/` (gitignored, regenerated from
+the split):
+
+- `m2c/<unit>/<function>.c`: m2c drafts from `python tools/m2c_drafts.py` (m2c at a
+  pinned commit, installed into `m2c-src/` on first use). A function m2c could not
+  handle has a one-line `<function>.txt` instead; `m2c/summary.tsv` lists the status of
+  each. Drafts are a starting point: in a function without a switch, `jr $reg` was
+  drafted as a call followed by a return.
+- `twins.tsv` from `python tools/twins.py`: functions with an identical body, exact and
+  with relocation fields masked (jump targets, `%hi`/`%lo`/`%gp_rel` immediates, branches
+  leaving the function). Matching one member of a group gives the others' C up to the
+  symbols they use.
 
 ## Troubleshooting
 

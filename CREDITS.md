@@ -1,5 +1,20 @@
 # Credits
 
+## Imported libraries
+
+The game links two open-source libraries. Their official releases are in the repository
+unchanged except for a first line naming the source; the one exception is marked below.
+
+- **zlib 1.1.3** (`src/zlib/`, `include/zlib.h`, `include/zconf.h`), (C) 1995-1998 Jean-loup
+  Gailly and Mark Adler, under the zlib licence (the notice is in `include/zlib.h`). Source:
+  <https://zlib.net/fossils/zlib-1.1.3.tar.gz>.
+- **libpng 1.0.8** (`src/libpng/`), (C) 1995-2000 Guy Eric Schalnat, Group 42, Inc., Andreas
+  Dilger, Glenn Randers-Pehrson and the contributing authors, under the libpng licence
+  (`src/libpng/LICENSE`). Source: <https://download.sourceforge.net/libpng/libpng-1.0.8.tar.gz>.
+  `src/libpng/pngconf.h` is an altered version, as the licence requires us to say: it carries the
+  game's configuration (32-bit `png_uint_32` and `png_int_32`, no interlaced reading), marked
+  in the file.
+
 ## Tools
 
 - [splat](https://github.com/ethteck/splat) (MIT), with

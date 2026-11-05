@@ -1,0 +1,15 @@
+/* Minimal C library declarations for the imported C libraries (zlib, libpng).
+ * The game links Sony's newlib; these headers declare only what the imported code uses. */
+#ifndef _STDDEF_H
+#define _STDDEF_H
+
+typedef unsigned int size_t;
+typedef int ptrdiff_t;
+
+#ifndef NULL
+#define NULL 0
+#endif
+
+#define offsetof(type, member) ((size_t)&(((type *)0)->member))
+
+#endif

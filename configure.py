@@ -37,12 +37,18 @@ AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
 # a C unit there is refused until it is filled in. config/cflags.txt overrides them per file.
 # mwccgap swaps each INCLUDE_ASM line for the assembled function, whatever the compiler.
 COMMON_FLAGS = "-c -Iinclude -Isrc"
+# The game and the runtime were built with a CodeWarrior build that is not public. They use the
+# reconstructed compiler (owner ruling 2026-11-06): 2.3-991202 with the ra_sd patch
+# (tools/mwcc_patch), one build for the whole region. C++ with exceptions off: the game is C++,
+# C-style code compiles to the same words as with -lang c, and exceptions on suppresses the
+# game's tail calls (docs/compiler-id.md).
+RECONSTRUCTED = ("2.3-991202-ra_sd", "-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off")
 REGION_COMPILERS = [
     # (vram start, end, compiler build under build/tools-shared/mwcps2/, flags)
-    (0x100000, 0x1027F0, None, None),  # CodeWarrior runtime: the game's build, not public
+    (0x100000, 0x1027F0, *RECONSTRUCTED),  # CodeWarrior runtime
     (0x1027F0, 0x262280, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c++"),  # Alchemy
     (0x262280, 0x2790B8, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c"),  # libpng, zlib
-    (0x2A7270, 0x3D8748, None, None),  # game code: its build is not public
+    (0x2A7270, 0x3D8748, *RECONSTRUCTED),  # game code
 ]
 CFLAGS_FILE = ROOT / "config" / "cflags.txt"
 

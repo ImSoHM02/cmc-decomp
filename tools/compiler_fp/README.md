@@ -39,7 +39,7 @@ python -I tools/compiler_fp/fp.py show --elf SLUS_209.40 --obj x.o --func name -
 ```
 Prints a side-by-side disassembly with `!!` on differing words.
 
-Map files hold one function per line: `symbol hexaddress [size]`, and `#` starts a comment.
+Map files hold one function per line: `symbol hexaddress [size]`, and `#` starts a comment. `rank` and `show` also accept a C++ object whose symbol is the map name plus a mangled suffix (`name__...`), when exactly one symbol has that prefix.
 
 ## Limits
 
