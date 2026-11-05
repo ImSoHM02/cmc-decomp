@@ -16,6 +16,7 @@ class igRawRefMetaField;
 */
 class igPsx2UserUCodeExt : public igUserUCodeExt {
 public:
+    IG_DECLARE_META(igPsx2UserUCodeExt)
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
     igIntMetaField* _currentDListHandle; /* 0x18 igObjectRefMetaField */
     igRawRefMetaField* _pDLists; /* 0x1C igObjectRefMetaField */

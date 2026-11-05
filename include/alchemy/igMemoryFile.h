@@ -16,11 +16,7 @@
 */
 class igMemoryFile : public igFile {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    IG_DECLARE_META(igMemoryFile)
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */

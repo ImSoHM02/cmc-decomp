@@ -12,7 +12,7 @@
 */
 class igGenericAttrDefaultManager : public igAttrDefaultManager {
 public:
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igGenericAttrDefaultManager)
 };
 
 #endif

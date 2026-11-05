@@ -13,6 +13,7 @@
 */
 class igRayIntersectionFunctionList : public igDataList {
 public:
+    IG_DECLARE_META(igRayIntersectionFunctionList)
 };
 
 #endif

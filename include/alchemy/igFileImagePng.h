@@ -15,7 +15,7 @@ class igFile;
 */
 class igFileImagePng : public igFileImage {
 public:
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    IG_DECLARE_META(igFileImagePng)
     igFile* _file; /* 0x5C igObjectRefMetaField */
 };
 

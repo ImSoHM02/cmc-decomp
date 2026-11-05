@@ -12,6 +12,7 @@
 */
 class igVectorMorphing : public igObject {
 public:
+    IG_DECLARE_META(igVectorMorphing)
 };
 
 #endif

@@ -15,6 +15,7 @@ class igTransformSource;
 */
 class igAnimationCombinerBoneInfo : public igObject {
 public:
+    IG_DECLARE_META(igAnimationCombinerBoneInfo)
     int _lastKeyframe; /* 0x08 igIntMetaField */
     igAnimationState* _animationState; /* 0x0C igObjectRefMetaField */
     igTransformSource* _transformSource; /* 0x10 igObjectRefMetaField */

@@ -14,6 +14,7 @@
 */
 class igShortList : public igDataList {
 public:
+    IG_DECLARE_META(igShortList)
 };
 
 #endif

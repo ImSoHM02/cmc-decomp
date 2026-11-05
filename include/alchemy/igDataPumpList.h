@@ -13,6 +13,7 @@
 */
 class igDataPumpList : public igObjectList {
 public:
+    IG_DECLARE_META(igDataPumpList)
 };
 
 #endif

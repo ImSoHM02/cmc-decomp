@@ -12,6 +12,7 @@
 */
 class igMatrixObject : public igObject {
 public:
+    IG_DECLARE_META(igMatrixObject)
     igMatrix44f _m; /* 0x08 igMatrix44fMetaField */
 };
 

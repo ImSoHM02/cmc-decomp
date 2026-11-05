@@ -13,6 +13,7 @@
 */
 class igAnimationTransitionDefinitionList : public igObjectList {
 public:
+    IG_DECLARE_META(igAnimationTransitionDefinitionList)
 };
 
 #endif

@@ -16,6 +16,7 @@ class igStringObjList;
 */
 class igRegistry : public igObject {
 public:
+    IG_DECLARE_META(igRegistry)
     igRegistryValueList* _valueTable; /* 0x08 igObjectRefMetaField */
     igFile* _registryFile; /* 0x0C igObjectRefMetaField */
     igStringObjList* _additionalSectionNames; /* 0x10 igObjectRefMetaField */

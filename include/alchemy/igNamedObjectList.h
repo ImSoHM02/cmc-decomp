@@ -13,6 +13,7 @@
 */
 class igNamedObjectList : public igObjectList {
 public:
+    IG_DECLARE_META(igNamedObjectList)
 };
 
 #endif

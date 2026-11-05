@@ -34,6 +34,7 @@ public:
         kNoOutputGenerated = 4,
         kSkinGraphEncountered = 5,
     };
+    IG_DECLARE_META(igCompiledGraph)
     igNonRefCountedAttrList* _compiledList; /* 0x20 igObjectRefMetaField */
     igIntList* _srcMvmAttrIdx; /* 0x24 igObjectRefMetaField */
     igNonRefCountedAttrList* _destMvmAttrPtr; /* 0x28 igObjectRefMetaField */

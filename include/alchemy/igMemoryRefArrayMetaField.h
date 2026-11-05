@@ -13,6 +13,7 @@
 */
 class igMemoryRefArrayMetaField : public igMemoryRefMetaField {
 public:
+    IG_DECLARE_META(igMemoryRefArrayMetaField)
     int _num; /* 0x50 igIntMetaField */
 };
 

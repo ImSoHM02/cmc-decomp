@@ -12,6 +12,8 @@
 */
 class igPsx2ControllerManager : public igControllerManager {
 public:
+    IG_DECLARE_META(igPsx2ControllerManager) /* hand edit, alch1 */
+    static igMetaEnum* getMultitapPortMetaEnum(); /* hand edit, alch1 */
     enum MultitapPort { /* getMetaEnum func_0018EA70 */
         NONE = 0,
         PORT0 = 1,

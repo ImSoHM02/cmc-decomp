@@ -17,7 +17,7 @@ class igBlendEquationExt;
 */
 class igBlendFunctionAttr : public igVisualAttribute {
 public:
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igBlendFunctionAttr)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */

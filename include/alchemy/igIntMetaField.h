@@ -13,6 +13,7 @@
 */
 class igIntMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igIntMetaField)
 };
 
 #endif

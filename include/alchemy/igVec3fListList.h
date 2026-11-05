@@ -13,6 +13,7 @@
 */
 class igVec3fListList : public igObjectList {
 public:
+    IG_DECLARE_META(igVec3fListList)
 };
 
 #endif

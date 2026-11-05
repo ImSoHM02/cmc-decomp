@@ -13,6 +13,7 @@
 */
 class igVec4ucMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igVec4ucMetaField)
 };
 
 #endif

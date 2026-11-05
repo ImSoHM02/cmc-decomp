@@ -16,6 +16,7 @@ class igMetaField;
 */
 class igMemoryDirEntry : public igDirEntry {
 public:
+    IG_DECLARE_META(igMemoryDirEntry)
     int _memSize; /* 0x1C igIntMetaField */
     int _memTypeSize; /* 0x20 igIntMetaField */
     igMetaField* _memType; /* 0x24 igObjectRefMetaField */

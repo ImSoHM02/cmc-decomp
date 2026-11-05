@@ -13,6 +13,7 @@
 */
 class igCompiledTransformList : public igObjectList {
 public:
+    IG_DECLARE_META(igCompiledTransformList)
 };
 
 #endif

@@ -12,6 +12,9 @@
 */
 class igDataPumpInterface : public igObject {
 public:
+    IG_DECLARE_META(igDataPumpInterface)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
 };
 
 #endif

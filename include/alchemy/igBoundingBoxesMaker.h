@@ -17,6 +17,7 @@ class igStringObj;
 */
 class igBoundingBoxesMaker : public igObject {
 public:
+    IG_DECLARE_META(igBoundingBoxesMaker)
     long _time; /* 0x08 igLongMetaField */
     bool _useWholeAnimation; /* 0x10 igBoolMetaField */
     bool _setBoundingBoxes; /* 0x11 igBoolMetaField */

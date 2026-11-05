@@ -13,6 +13,7 @@
 */
 class igAnimationStatePool : public igObjectPool {
 public:
+    IG_DECLARE_META(igAnimationStatePool)
 };
 
 #endif

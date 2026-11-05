@@ -40,6 +40,7 @@ class igVisualContext;
 */
 class igCommonTraversal : public igTraversal {
 public:
+    IG_DECLARE_META(igCommonTraversal)
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */

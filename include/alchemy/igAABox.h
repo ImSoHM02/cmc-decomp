@@ -12,6 +12,7 @@
 */
 class igAABox : public igVolume {
 public:
+    IG_DECLARE_META(igAABox)
     igVec3f _min; /* 0x08 igVec3fMetaField */
     igVec3f _max; /* 0x14 igVec3fMetaField */
 };

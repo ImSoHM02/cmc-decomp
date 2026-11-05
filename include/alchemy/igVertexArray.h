@@ -12,6 +12,10 @@
 */
 class igVertexArray : public igObject {
 public:
+    IG_DECLARE_META(igVertexArray)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     void** _vdata; /* 0x08 igMemoryRefMetaField of igMemoryRefMetaField */
     unsigned int _numVerts; /* 0x0C igUnsignedIntMetaField */
     unsigned int _vtype; /* 0x10 igUnsignedIntMetaField */

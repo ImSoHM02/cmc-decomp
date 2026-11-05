@@ -14,6 +14,7 @@ class igAnimationTransitionParams;
 */
 class igAnimationTransitionPoint : public igObject {
 public:
+    IG_DECLARE_META(igAnimationTransitionPoint)
     long _transitionTime; /* 0x08 igLongMetaField */
     igAnimationTransitionParams* _transitionParams; /* 0x10 igObjectRefMetaField */
     unsigned char _pad14[0x4]; /* 0x14 not in the metadata */

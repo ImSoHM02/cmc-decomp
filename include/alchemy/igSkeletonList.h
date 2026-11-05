@@ -13,6 +13,7 @@
 */
 class igSkeletonList : public igObjectList {
 public:
+    IG_DECLARE_META(igSkeletonList)
 };
 
 #endif

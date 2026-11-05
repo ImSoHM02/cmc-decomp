@@ -13,6 +13,7 @@
 */
 class igVolumeList : public igObjectList {
 public:
+    IG_DECLARE_META(igVolumeList)
 };
 
 #endif

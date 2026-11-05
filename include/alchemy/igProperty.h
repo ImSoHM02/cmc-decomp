@@ -15,6 +15,7 @@ class igPropertyValue;
 */
 class igProperty : public igObject {
 public:
+    IG_DECLARE_META(igProperty)
     igPropertyKey* _key; /* 0x08 igObjectRefMetaField */
     igPropertyValue* _value; /* 0x0C igObjectRefMetaField */
 };

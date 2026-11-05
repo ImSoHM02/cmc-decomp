@@ -12,6 +12,7 @@
 */
 class igExternalInfoEntry : public igDirEntry {
 public:
+    IG_DECLARE_META(igExternalInfoEntry)
     const char* _key; /* 0x1C igStringMetaField */
     int _directoryIndex; /* 0x20 igIntMetaField */
     const char* _infoName; /* 0x24 igStringMetaField */

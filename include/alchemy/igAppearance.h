@@ -18,6 +18,7 @@ class igStringObjList;
 */
 class igAppearance : public igNamedObject {
 public:
+    IG_DECLARE_META(igAppearance)
     igSkin* _skin; /* 0x0C igObjectRefMetaField */
     igSkinList* _attachedSkins; /* 0x10 igObjectRefMetaField */
     igModelViewMatrixBoneSelectList* _attachedGraphs; /* 0x14 igObjectRefMetaField */

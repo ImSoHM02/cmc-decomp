@@ -12,6 +12,7 @@
 */
 class igPsx2VertexArray2 : public igVertexArray2 {
 public:
+    IG_DECLARE_META(igPsx2VertexArray2)
 };
 
 #endif

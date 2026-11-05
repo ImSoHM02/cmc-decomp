@@ -12,6 +12,7 @@
 */
 class igMemoryFileEntry : public igNamedObject {
 public:
+    IG_DECLARE_META(igMemoryFileEntry)
     void* _buffer; /* 0x0C igRawRefMetaField */
     unsigned int _size; /* 0x10 igUnsignedIntMetaField */
 };

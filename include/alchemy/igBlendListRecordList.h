@@ -13,6 +13,7 @@
 */
 class igBlendListRecordList : public igObjectList {
 public:
+    IG_DECLARE_META(igBlendListRecordList)
 };
 
 #endif

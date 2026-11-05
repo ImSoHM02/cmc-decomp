@@ -12,6 +12,7 @@
 */
 class igPlane : public igVolume {
 public:
+    IG_DECLARE_META(igPlane)
     igVec3f _norm; /* 0x08 igVec3fMetaField */
     float _offset; /* 0x14 igFloatMetaField */
     IG_MATH_SPATIAL_REGION _octant; /* 0x18 igEnumMetaField enum IG_MATH_SPATIAL_REGION */

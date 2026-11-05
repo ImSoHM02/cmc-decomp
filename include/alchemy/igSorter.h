@@ -20,6 +20,7 @@ class igRenderPackagePool;
 */
 class igSorter : public igObject {
 public:
+    IG_DECLARE_META(igSorter)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     unsigned char _pad08[0x7C]; /* 0x08 not in the metadata */

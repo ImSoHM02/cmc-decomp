@@ -13,6 +13,7 @@
 */
 class igExtendByRayFunctionList : public igDataList {
 public:
+    IG_DECLARE_META(igExtendByRayFunctionList)
 };
 
 #endif

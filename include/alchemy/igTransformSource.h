@@ -12,6 +12,8 @@
 */
 class igTransformSource : public igObject {
 public:
+    IG_DECLARE_META(igTransformSource)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
 };
 
 #endif

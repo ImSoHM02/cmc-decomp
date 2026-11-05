@@ -12,6 +12,7 @@
 */
 class igSphere : public igVolume {
 public:
+    IG_DECLARE_META(igSphere)
     igVec3f _center; /* 0x08 igVec3fMetaField */
     float _radius; /* 0x14 igFloatMetaField */
 };

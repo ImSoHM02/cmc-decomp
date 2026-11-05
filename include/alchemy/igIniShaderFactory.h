@@ -18,6 +18,7 @@ class igRegistry;
 */
 class igIniShaderFactory : public igShaderFactory {
 public:
+    IG_DECLARE_META(igIniShaderFactory)
     const char* _implementationName; /* 0x18 igStringMetaField */
     igRegistry* _implementation; /* 0x1C igObjectRefMetaField */
     igRegistry* _interface; /* 0x20 igObjectRefMetaField */

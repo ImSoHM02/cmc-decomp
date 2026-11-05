@@ -15,6 +15,7 @@
 */
 class igRefMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igRefMetaField)
     bool _construct; /* 0x34 igBoolMetaField */
     bool _destruct; /* 0x35 igBoolMetaField */
     unsigned char _pad36[0x2]; /* 0x36 not in the metadata */

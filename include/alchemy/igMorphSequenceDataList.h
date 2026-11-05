@@ -13,6 +13,7 @@
 */
 class igMorphSequenceDataList : public igObjectList {
 public:
+    IG_DECLARE_META(igMorphSequenceDataList)
 };
 
 #endif

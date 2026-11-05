@@ -12,6 +12,7 @@
 */
 class igTransformRecorder : public igGroup {
 public:
+    IG_DECLARE_META(igTransformRecorder)
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     igMatrix44f _m; /* 0x20 igMatrix44fMetaField */

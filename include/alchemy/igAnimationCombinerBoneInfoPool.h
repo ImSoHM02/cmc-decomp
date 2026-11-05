@@ -13,6 +13,7 @@
 */
 class igAnimationCombinerBoneInfoPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igAnimationCombinerBoneInfoPool)
 };
 
 #endif

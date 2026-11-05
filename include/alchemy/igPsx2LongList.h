@@ -14,6 +14,7 @@
 */
 class igPsx2LongList : public igDataList {
 public:
+    IG_DECLARE_META(igPsx2LongList)
 };
 
 #endif

@@ -12,6 +12,7 @@
 */
 class igStringObj : public igObject {
 public:
+    IG_DECLARE_META(igStringObj)
     char* _buffer; /* 0x08 igMemoryRefMetaField of igCharMetaField */
     unsigned int _length; /* 0x0C igUnsignedIntMetaField */
 };

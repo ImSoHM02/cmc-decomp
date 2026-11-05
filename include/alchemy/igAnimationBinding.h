@@ -16,6 +16,7 @@ class igIntList;
 */
 class igAnimationBinding : public igObject {
 public:
+    IG_DECLARE_META(igAnimationBinding)
     igAnimationHierarchy* _hierarchy; /* 0x08 igObjectRefMetaField */
     int* _boneTrackIdxArray; /* 0x0C igMemoryRefMetaField of igIntMetaField */
     int _bindCount; /* 0x10 igIntMetaField */

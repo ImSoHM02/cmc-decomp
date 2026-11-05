@@ -14,8 +14,7 @@ class igDataPumpFloatSource;
 */
 class igDataPumpFloatLinearInterface : public igDataPumpInterface {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igDataPumpFloatLinearInterface)
     float _tmp; /* 0x08 igFloatMetaField */
     igDataPumpFloatSource* _source; /* 0x0C igObjectRefMetaField */
 };

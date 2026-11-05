@@ -13,6 +13,7 @@
 */
 class igMatrix44fMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igMatrix44fMetaField)
 };
 
 #endif

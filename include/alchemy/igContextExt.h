@@ -12,8 +12,7 @@
 */
 class igContextExt : public igContext {
 public:
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    IG_DECLARE_META(igContextExt)
 };
 
 #endif

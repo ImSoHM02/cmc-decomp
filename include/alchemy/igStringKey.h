@@ -12,8 +12,7 @@
 */
 class igStringKey : public igPropertyKey {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igStringKey)
     const char* _value; /* 0x08 igStringMetaField */
 };
 

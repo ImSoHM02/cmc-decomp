@@ -14,7 +14,7 @@ class igPsx2VisualContext;
 */
 class igPsx2DecalExt : public igDecalExt {
 public:
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2DecalExt)
     igPsx2VisualContext* _context; /* 0x18 igObjectRefMetaField */
     unsigned int _offsetUnits; /* 0x1C igUnsignedIntMetaField */
 };

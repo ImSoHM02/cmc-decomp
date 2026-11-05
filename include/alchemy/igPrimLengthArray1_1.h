@@ -13,6 +13,7 @@
 */
 class igPrimLengthArray1_1 : public igPrimLengthArray {
 public:
+    IG_DECLARE_META(igPrimLengthArray1_1)
 };
 
 #endif

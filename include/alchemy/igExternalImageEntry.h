@@ -12,6 +12,7 @@
 */
 class igExternalImageEntry : public igExternalDirEntry {
 public:
+    IG_DECLARE_META(igExternalImageEntry)
 };
 
 #endif

@@ -13,6 +13,7 @@
 */
 class igLightStateAttrPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igLightStateAttrPool)
 };
 
 #endif

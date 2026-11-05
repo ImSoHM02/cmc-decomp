@@ -17,6 +17,7 @@ class igBitMask;
 */
 class igAnimation : public igNamedObject {
 public:
+    IG_DECLARE_META(igAnimation)
     int _priority; /* 0x0C igIntMetaField */
     igAnimationBindingList* _bindingList; /* 0x10 igObjectRefMetaField */
     igAnimationTrackList* _trackList; /* 0x14 igObjectRefMetaField */

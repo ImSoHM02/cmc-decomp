@@ -16,6 +16,7 @@ class igObject;
 */
 class igDataPump : public igObject {
 public:
+    IG_DECLARE_META(igDataPump)
     igObject* _destObj; /* 0x08 igObjectRefMetaField */
     igMetaField* _destMeta; /* 0x0C igObjectRefMetaField */
     const char* _destMetaClassName; /* 0x10 igStringMetaField */

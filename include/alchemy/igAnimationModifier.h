@@ -20,6 +20,7 @@ public:
         kOverride = 2,
         kOverrideOrientation = 3,
     };
+    IG_DECLARE_META(igAnimationModifier)
     int _boneIndex; /* 0x08 igIntMetaField */
     igTransform* _transform; /* 0x0C igObjectRefMetaField */
     ModifierType _type; /* 0x10 igEnumMetaField enum ModifierType */

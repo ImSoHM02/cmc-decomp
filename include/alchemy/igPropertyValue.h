@@ -12,6 +12,7 @@
 */
 class igPropertyValue : public igObject {
 public:
+    IG_DECLARE_META(igPropertyValue)
 };
 
 #endif

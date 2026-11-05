@@ -12,6 +12,7 @@
 */
 class igIntObject : public igObject {
 public:
+    IG_DECLARE_META(igIntObject)
     int _value; /* 0x08 igIntMetaField */
 };
 

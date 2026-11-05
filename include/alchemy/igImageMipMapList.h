@@ -13,6 +13,7 @@
 */
 class igImageMipMapList : public igObjectList {
 public:
+    IG_DECLARE_META(igImageMipMapList)
 };
 
 #endif

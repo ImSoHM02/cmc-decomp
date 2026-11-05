@@ -14,6 +14,7 @@
 */
 class igPsx2ParticleArray : public igParticleArray {
 public:
+    IG_DECLARE_META(igPsx2ParticleArray)
     bool _hardwareSupport; /* 0x50 igBoolMetaField */
     unsigned int _currentEditIndex; /* 0x54 igUnsignedIntMetaField */
     void* _ps2ParticleFormat; /* 0x58 igRawRefMetaField */

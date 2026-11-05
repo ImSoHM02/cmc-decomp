@@ -13,6 +13,7 @@
 */
 class igVisualContextList : public igNonRefCountedObjectList {
 public:
+    IG_DECLARE_META(igVisualContextList)
 };
 
 #endif

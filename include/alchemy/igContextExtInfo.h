@@ -14,6 +14,7 @@ class igMetaObject;
 */
 class igContextExtInfo : public igObject {
 public:
+    IG_DECLARE_META(igContextExtInfo)
     igMetaObject* _pMeta; /* 0x08 igObjectRefMetaField */
     const char* _pName; /* 0x0C igStringMetaField */
     char* _pVendorName; /* 0x10 igMemoryRefMetaField of igCharMetaField */

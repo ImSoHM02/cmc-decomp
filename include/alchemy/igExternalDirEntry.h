@@ -13,6 +13,7 @@
 */
 class igExternalDirEntry : public igDirEntry {
 public:
+    IG_DECLARE_META(igExternalDirEntry)
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     const char* _directoryName; /* 0x1C igStringMetaField */

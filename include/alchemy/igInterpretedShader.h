@@ -13,6 +13,7 @@
 */
 class igInterpretedShader : public igSimpleShader {
 public:
+    IG_DECLARE_META(igInterpretedShader)
 };
 
 #endif

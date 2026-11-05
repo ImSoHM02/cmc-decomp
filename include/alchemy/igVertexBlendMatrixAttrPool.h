@@ -13,6 +13,7 @@
 */
 class igVertexBlendMatrixAttrPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igVertexBlendMatrixAttrPool)
 };
 
 #endif

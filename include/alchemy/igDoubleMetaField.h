@@ -13,6 +13,7 @@
 */
 class igDoubleMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igDoubleMetaField)
 };
 
 #endif

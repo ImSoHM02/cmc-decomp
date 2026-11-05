@@ -13,6 +13,7 @@
 */
 class igUnsignedCharMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igUnsignedCharMetaField)
 };
 
 #endif

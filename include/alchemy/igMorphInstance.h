@@ -19,6 +19,7 @@ class igVertexArray;
 */
 class igMorphInstance : public igGeometry {
 public:
+    IG_DECLARE_META(igMorphInstance)
     igMorphBase* _base; /* 0x2C igObjectRefMetaField */
     igFloatList* _coef; /* 0x30 igObjectRefMetaField */
     igFloatList* _oldCoef; /* 0x34 igObjectRefMetaField */

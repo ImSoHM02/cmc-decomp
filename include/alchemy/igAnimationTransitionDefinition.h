@@ -16,6 +16,7 @@ class igAnimationTransitionPointList;
 */
 class igAnimationTransitionDefinition : public igObject {
 public:
+    IG_DECLARE_META(igAnimationTransitionDefinition)
     igAnimation* _baseAnimation; /* 0x08 igObjectRefMetaField */
     igAnimationTransitionPointList* _transitionPointList; /* 0x0C igObjectRefMetaField */
     igAnimationTransitionParams* _params; /* 0x10 igObjectRefMetaField */

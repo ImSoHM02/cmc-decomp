@@ -14,6 +14,7 @@ class igUnsignedShortList;
 */
 class igCompressedTransformSequence1_5Data : public igObject {
 public:
+    IG_DECLARE_META(igCompressedTransformSequence1_5Data)
     igUnsignedShortList* _compressedTranslationList; /* 0x08 igObjectRefMetaField */
     igUnsignedShortList* _compressedQuatList; /* 0x0C igObjectRefMetaField */
     igUnsignedShortList* _compressedScaleList; /* 0x10 igObjectRefMetaField */

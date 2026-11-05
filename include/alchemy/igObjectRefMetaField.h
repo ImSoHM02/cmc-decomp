@@ -19,6 +19,7 @@ class igMetaObject;
 */
 class igObjectRefMetaField : public igRefMetaField {
 public:
+    IG_DECLARE_META(igObjectRefMetaField)
     igMetaObject* _metaObject; /* 0x38 igObjectRefMetaField */
     bool _refCounted; /* 0x3C igBoolMetaField */
     const char* _poolName; /* 0x40 igStringMetaField */

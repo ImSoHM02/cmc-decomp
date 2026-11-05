@@ -4,6 +4,10 @@
     python tools/alchemy_meta.py            (writes include/alchemy/, docs/alchemy-classes.md,
                                              config/alchemy_names.txt)
     python tools/alchemy_meta.py --json F   (also dumps everything recovered to F)
+    python tools/alchemy_meta.py --out D    (writes the same files under D, to compare)
+
+A run rewrites every header in include/alchemy/, and lanes have edited some by hand (lines
+marked "hand edit" or with a lane name, igArkCore.h). Run it with --out and merge by hand.
 
 Alchemy builds its meta-objects at run time; nothing is a static table. Every class has a
 registration function that calls igMetaObject's register routine (REGISTER below) with the
@@ -26,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ELF = ROOT / "orig" / "SLUS_209.40"
 SEED = ROOT / "config" / "functions_seed.txt"
+OUT = ROOT                # --out moves every output under another folder
 
 BASE = 0x100000          # vram of the load segment, file offset 0x80
 TEXT_END = 0x3D8748
@@ -692,10 +697,46 @@ def build(an):
         c["base_slots"] = an.vtable_slots(base_vt) if base_vt else []
         if base_vt and base_vt in extra and not (p and p.get("vtable") == base_vt):
             c["intermediate"] = base_vt
+    pure_slots(an, classes, by_name, sorted(set(owner) | set(extra)))
     model = dict(classes=classes, enums={k: v for k, v in enums.items() if v}, extra_vtables=extra,
                  enum_list=place_enums(classes, by_name, enums),
                  instances=inst, metas=metas)
     return model
+
+
+def pure_slots(an, classes, by_name, vt_starts):
+    """c["pure"]: the pure virtual slots after the class's last code pointer. vtable_slots stops
+    at the first word that is not code, so a class whose last slots are pure (0 in its vtable)
+    loses them. A concrete class's vtable is all code, so its slot count is exact, and every
+    descendant has at least its ancestors' slots: the zeros that follow an abstract class's last
+    code pointer, up to the smallest slot count among its concrete descendants and before the
+    next vtable, are pure slots. The bound keeps out the zeros that pad a vtable to the next
+    one (alch1: igEventProducer 0x54-0x5C, igWindow 0x60-0xA4, igInterfaceManager 0x60-0x9C,
+    igController 0x60-0x8C)."""
+    children = defaultdict(list)
+    for c in classes:
+        if c.get("parent") in by_name:
+            children[c["parent"]].append(c)
+
+    def concrete_counts(n):
+        for ch in children[n]:
+            if ch.get("vtable") and not ch.get("abstract"):
+                yield len(ch["slots"])
+            yield from concrete_counts(ch["name"])
+
+    for c in classes:
+        if not c.get("vtable"):
+            continue
+        own = len(c["slots"])
+        bound = min(concrete_counts(c["name"]), default=own) if c.get("abstract") else own
+        v = c["vtable"]
+        nxt = next((s for s in vt_starts if s > v), DATA_END)
+        a = v + 8 + 4 * own
+        k = own
+        while k < bound and a < nxt and an.img.word(a) == 0:
+            k += 1
+            a += 4
+        c["pure"] = k - own
 
 
 SHOWN = {"_metaObject", "_memType", "_num", "_getMetaEnumFunction"}
@@ -896,7 +937,7 @@ def layout(c, parent_size, notes=False):
 def write_outputs(model, an, notes=False):
     classes = model["classes"]
     by_name = {c["name"]: c for c in classes}
-    inc = ROOT / "include" / "alchemy"
+    inc = OUT / "include" / "alchemy"
     inc.mkdir(parents=True, exist_ok=True)
     for old in inc.glob("*.h"):
         old.unlink()
@@ -982,17 +1023,24 @@ def slot_list(c):
 
 def virtual_decls(c, p):
     """Placeholder declarations for the virtual slots this class adds, so that slot offsets
-    are right; names are vfuncXX except getMeta (slot 0x50, which returns the class meta)."""
+    are right; names are vfuncXX except getMeta (slot 0x50, which returns the class meta).
+    A registered subclass declares its static members and its getMeta override first with
+    IG_DECLARE_META (include/alchemy/igObject.h; getMeta first decides where MWCC emits the
+    vtable). Slots that are 0 in the vtable (pure_slots) are declared pure."""
     if p and p.get("slots"):
-        start = len(p["slots"])
+        start = len(p["slots"]) + p.get("pure", 0)
     elif p:
         start = len(c["base_slots"])
     else:
         start = 0
     out = []
-    for i in range(start, len(c["slots"])):
+    if p and c.get("register"):
+        out.append(f"    IG_DECLARE_META({c['name']})")
+    for i in range(start, len(c["slots"]) + c.get("pure", 0)):
         off = 8 + 4 * i
-        if off == GETMETA_SLOT:
+        if i >= len(c["slots"]):
+            out.append(f"    virtual void vfunc{off:02X}() = 0; /* 0x{off:02X} placeholder, pure (0 in the vtable) */")
+        elif off == GETMETA_SLOT:
             out.append(f"    virtual igMetaObject* getMeta(); /* 0x{off:02X} */")
         else:
             out.append(f"    virtual void vfunc{off:02X}(); /* 0x{off:02X} placeholder, signature unknown */")
@@ -1044,7 +1092,8 @@ def write_names(model):
         used.add(name)
         seen[addr] = name
         out.append(f"{name} = 0x{addr:08X}; // type:{kind} {why}")
-    (ROOT / "config" / "alchemy_names.txt").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+    (OUT / "config").mkdir(parents=True, exist_ok=True)
+    (OUT / "config" / "alchemy_names.txt").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     return len(seen)
 
 
@@ -1152,7 +1201,8 @@ def write_doc(model, problems):
         for n, ps in sorted(problems.items()):
             for p in ps:
                 L.append(f"- {n}: {p}")
-    (ROOT / "docs" / "alchemy-classes.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+    (OUT / "docs").mkdir(parents=True, exist_ok=True)
+    (OUT / "docs" / "alchemy-classes.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_layout_test(model, path):
@@ -1183,7 +1233,14 @@ def main():
                     help="add each field's default value and meta-field flags to the headers "
                          "(for local use: they are values from the game, so the tracked headers "
                          "leave them out)")
+    ap.add_argument("--out", metavar="DIR",
+                    help="write include/alchemy/, config/alchemy_names.txt and "
+                         "docs/alchemy-classes.md under DIR instead of the repository (to compare "
+                         "a run with the tracked files, whose hand edits a run would overwrite)")
     args = ap.parse_args()
+    global OUT
+    if args.out:
+        OUT = Path(args.out).resolve()
     an = Analyzer()
     model = build(an)
     by_meta = {c["meta"]: c["name"] for c in model["classes"]}

@@ -14,6 +14,7 @@ class igMemoryPoolInfoList;
 */
 class igMemoryPoolContextInfo : public igInfo {
 public:
+    IG_DECLARE_META(igMemoryPoolContextInfo)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */

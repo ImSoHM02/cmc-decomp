@@ -16,6 +16,7 @@
 */
 class igTransientShaderData : public igShaderData {
 public:
+    IG_DECLARE_META(igTransientShaderData)
 };
 
 #endif

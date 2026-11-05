@@ -14,7 +14,7 @@ class igFile;
 */
 class igTgaLoader : public igImageLoader {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    IG_DECLARE_META(igTgaLoader)
     igFile* _file; /* 0x08 igObjectRefMetaField */
     unsigned char* _palette; /* 0x0C igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned char* _tempMap; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */

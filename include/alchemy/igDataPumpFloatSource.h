@@ -14,6 +14,7 @@ class igFloatList;
 */
 class igDataPumpFloatSource : public igDataPumpSource {
 public:
+    IG_DECLARE_META(igDataPumpFloatSource)
     igFloatList* _floatList; /* 0x30 igObjectRefMetaField */
     unsigned char _pad34[0x4]; /* 0x34 not in the metadata */
 };

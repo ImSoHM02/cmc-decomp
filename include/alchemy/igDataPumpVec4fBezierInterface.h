@@ -14,8 +14,7 @@ class igDataPumpVec4fSource;
 */
 class igDataPumpVec4fBezierInterface : public igDataPumpInterface {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igDataPumpVec4fBezierInterface)
     igVec4f _tmp; /* 0x08 igVec4fMetaField */
     igDataPumpVec4fSource* _source; /* 0x18 igObjectRefMetaField */
 };

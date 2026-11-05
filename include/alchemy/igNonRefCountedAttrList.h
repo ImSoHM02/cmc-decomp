@@ -13,6 +13,7 @@
 */
 class igNonRefCountedAttrList : public igNonRefCountedObjectList {
 public:
+    IG_DECLARE_META(igNonRefCountedAttrList)
 };
 
 #endif

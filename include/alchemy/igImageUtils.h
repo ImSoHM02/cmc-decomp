@@ -12,6 +12,8 @@
 */
 class igImageUtils : public igObject {
 public:
+    IG_DECLARE_META(igImageUtils)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
 };
 
 #endif

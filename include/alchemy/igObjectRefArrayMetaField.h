@@ -16,6 +16,7 @@
 */
 class igObjectRefArrayMetaField : public igObjectRefMetaField {
 public:
+    IG_DECLARE_META(igObjectRefArrayMetaField)
     int _num; /* 0x44 igIntMetaField */
 };
 

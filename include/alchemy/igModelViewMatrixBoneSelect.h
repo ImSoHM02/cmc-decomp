@@ -12,6 +12,7 @@
 */
 class igModelViewMatrixBoneSelect : public igGroup {
 public:
+    IG_DECLARE_META(igModelViewMatrixBoneSelect)
     int _matrixIndex; /* 0x20 igIntMetaField */
 };
 

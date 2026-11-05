@@ -21,6 +21,7 @@ class igVolume;
 */
 class igPlanarShadowShader : public igAttrSet {
 public:
+    IG_DECLARE_META(igPlanarShadowShader)
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     igLightList* _lights; /* 0x28 igObjectRefMetaField */
     igModelViewMatrixAttrList* _mvmList; /* 0x2C igObjectRefMetaField */

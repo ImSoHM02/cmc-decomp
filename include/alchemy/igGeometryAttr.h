@@ -17,6 +17,7 @@ class igVertexArray;
 */
 class igGeometryAttr : public igVisualAttribute {
 public:
+    IG_DECLARE_META(igGeometryAttr)
     igVertexArray* _vertexArray; /* 0x0C igObjectRefMetaField */
     igIndexArray* _indexArray; /* 0x10 igObjectRefMetaField */
     IG_GFX_DRAW _primType; /* 0x14 igEnumMetaField enum IG_GFX_DRAW */

@@ -12,6 +12,7 @@
 */
 class igObjectPool : public igObjectList {
 public:
+    IG_DECLARE_META(igObjectPool)
     int _freeIndex; /* 0x14 igIntMetaField */
     int _capabilityIncrease; /* 0x18 igIntMetaField */
     bool _resetMode; /* 0x1C igBoolMetaField */

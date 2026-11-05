@@ -12,6 +12,12 @@
 */
 class igTimeTransform : public igGroup {
 public:
+    IG_DECLARE_META(igTimeTransform)
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
+    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */
+    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */
+    virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */
     double _scale; /* 0x20 igDoubleMetaField */
     double _bias; /* 0x28 igDoubleMetaField */
 };

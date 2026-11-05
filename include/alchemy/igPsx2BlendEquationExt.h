@@ -14,7 +14,7 @@ class igPsx2VisualContext;
 */
 class igPsx2BlendEquationExt : public igBlendEquationExt {
 public:
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2BlendEquationExt)
     igPsx2VisualContext* _context; /* 0x18 igObjectRefMetaField */
 };
 

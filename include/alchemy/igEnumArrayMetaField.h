@@ -12,6 +12,7 @@
 */
 class igEnumArrayMetaField : public igEnumMetaField {
 public:
+    IG_DECLARE_META(igEnumArrayMetaField)
     int _num; /* 0x38 igIntMetaField */
 };
 

@@ -13,6 +13,7 @@
 */
 class igEventProducerList : public igObjectList {
 public:
+    IG_DECLARE_META(igEventProducerList) /* hand edit, alch1 */
 };
 
 #endif

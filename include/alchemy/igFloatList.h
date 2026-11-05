@@ -14,6 +14,7 @@
 */
 class igFloatList : public igDataList {
 public:
+    IG_DECLARE_META(igFloatList)
 };
 
 #endif

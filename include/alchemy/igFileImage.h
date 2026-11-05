@@ -12,6 +12,7 @@
 */
 class igFileImage : public igImage {
 public:
+    IG_DECLARE_META(igFileImage)
 };
 
 #endif

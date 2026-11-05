@@ -3,6 +3,10 @@
 #define ALCHEMY_IGOBJECT_H
 
 #include "alchemy/igTypes.h"
+#include "stddef.h"
+
+class igMemoryPool;
+class igMetaEnum;
 
 /* igObject: meta 0x00470AF8, size 0x8, abstract.
    vtable 0x00460590 (19 slots; from getMeta slot).
@@ -34,8 +38,114 @@ public:
     virtual void vfunc48(); /* 0x48 placeholder, signature unknown */
     virtual void vfunc4C(); /* 0x4C placeholder, signature unknown */
     virtual igMetaObject* getMeta(); /* 0x50 */
+    /* Hand edits (lane alch1). */
+    static igMetaObject* _Meta; /* 0x00470AF8 */
+    igObject(); /* 0x15ED10 */
+    static void* operator new(size_t size, igMemoryPool* pool); /* 0x15F4F0 */
+    static void operator delete(void* object); /* 0x15F530 */
     /* vptr at 0x00 */
     int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */
 };
+
+/* Hand edits below (lane alch1). */
+
+/* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
+extern "C" void func_0015F5D0(igObject* object);
+
+/* Counted reference to an igObject, for Alchemy and the game alike. Every use is inlined: the
+   copy adds one to the count at +4, the destructor takes one off and frees the object when the
+   low 23 bits reach zero (dsll32/dsrl32 by 9).
+   The count changes through static helpers that take the object as an argument (unify1, after
+   game2): with them one class gives both destructor shapes the binary has. A temporary whose
+   address escaped (the register routine's result in every registration function) re-reads the
+   pointer before the call; a local keeps it in a register (alch1's arkRegister copies,
+   func_003D5E40). A destructor reading _ptr itself re-reads both under 2.3, and caching _ptr in
+   a local caches both. The extra inline level needs -inline level=4 for an Alchemy destructor
+   chain (instantiateVtable: class, member igRef, release). */
+template <class T> class igRef {
+public:
+    igRef() : _ptr(NULL) {}
+    /* Takes over a reference the caller already holds (func_003D5E40). */
+    igRef(T* object) : _ptr(object) {}
+    T* operator->() const { return _ptr; }
+    operator T*() const { return _ptr; }
+    igRef& operator=(T* object) {
+        if (object) {
+            addRef(object);
+        }
+        if (_ptr) {
+            release(_ptr);
+        }
+        _ptr = object;
+        return *this;
+    }
+    igRef(const igRef& other) : _ptr(other._ptr) {
+        if (_ptr) {
+            addRef(_ptr);
+        }
+    }
+    static void addRef(igObject* object) { object->_refCount++; }
+    static void release(igObject* object) {
+        object->_refCount--;
+        if ((object->_refCount & 0x7FFFFF) == 0) {
+            func_0015F5D0(object);
+        }
+    }
+    ~igRef() {
+        if (_ptr) {
+            release(_ptr);
+        }
+    }
+    T* _ptr;
+};
+
+typedef igRef<igObject> igObjectRef;
+
+/* A result code returned by value (4 bytes through a hidden pointer); the two constants
+   sit in alchemy_1169E0's .rodata: D_0042B270 success, D_0042B278 failure (alch1). */
+class igResult {
+public:
+    igResult(const igResult& other) : _code(other._code) {}
+    int _code;
+};
+extern "C" const igResult D_0042B270;
+extern "C" const igResult D_0042B278;
+
+/* Frees a counted string's block: (owner, block), the owner being the header's first word
+   (0x16BEE0, probably a member function of the owner). */
+extern "C" void func_0016BEE0(void* owner, void* block);
+
+/* Counted string (igStringMetaField members). The characters follow an 8-byte header: a
+   word passed to func_0016BEE0 on release, then the count. Every use is inlined. */
+class igStringRef {
+public:
+    igStringRef() : _string(NULL) {}
+    ~igStringRef() {
+        if (_string) {
+            int* header = (int*)_string - 2;
+            if (--header[1] == 0) {
+                func_0016BEE0((void*)header[0], header);
+            }
+        }
+    }
+    char* _string;
+};
+
+/* The static members of a registered class (role names, not the original's; lane alch1).
+   getStaticMeta returns _Meta without registering; registerClass runs arkRegister through
+   func_0015E780; arkRegister builds the igMetaObject; arkRegisterFields is its field-setup
+   callback; instantiateVtable builds a temporary instance and returns its vtable; getMeta
+   (vtable slot 0x50) returns _Meta. */
+#define IG_DECLARE_META(name)                                \
+public:                                                      \
+    static igMetaObject* _Meta;                              \
+    static igMetaObject* getClassMeta();                     \
+    static igMetaObject* getStaticMeta();                    \
+    static void registerClass();                             \
+    static igObjectRef arkRegister();                        \
+    static void arkRegisterFields();                         \
+    static void* instantiateVtable();                        \
+    static name* instantiateFromPool(igMemoryPool* pool);    \
+    virtual igMetaObject* getMeta(); /* 0x50 */
 
 #endif

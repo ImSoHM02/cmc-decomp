@@ -14,6 +14,7 @@ class igMetaObject;
 */
 class igExternalIndexedEntry : public igDirEntry {
 public:
+    IG_DECLARE_META(igExternalIndexedEntry)
     int _directoryIndex; /* 0x1C igIntMetaField */
     int _entryIndex; /* 0x20 igIntMetaField */
     igMetaObject* _entryType; /* 0x24 igObjectRefMetaField */

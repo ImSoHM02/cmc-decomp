@@ -13,6 +13,7 @@
 */
 class igNonRefCountedNodeList : public igNonRefCountedObjectList {
 public:
+    IG_DECLARE_META(igNonRefCountedNodeList)
 };
 
 #endif

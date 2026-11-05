@@ -20,6 +20,7 @@ class igClut;
 */
 class igImage : public igObject {
 public:
+    IG_DECLARE_META(igImage)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
@@ -42,6 +43,7 @@ public:
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
     unsigned int _px; /* 0x08 igUnsignedIntMetaField */
     unsigned int _py; /* 0x0C igUnsignedIntMetaField */
     unsigned int _pz; /* 0x10 igUnsignedIntMetaField */

@@ -33,6 +33,7 @@ public:
         kNone = 4,
         kEaseInReplaceAll = 5,
     };
+    IG_DECLARE_META(igAnimationState)
     igAnimation* _animation; /* 0x08 igObjectRefMetaField */
     CombineMode _combineMode; /* 0x0C igEnumMetaField enum CombineMode */
     TransitionMode _transitionMode; /* 0x10 igEnumMetaField enum TransitionMode */

@@ -28,6 +28,12 @@ public:
         kSequentialReadMode = 1,
         kChunkReadMode = 2,
     };
+    IG_DECLARE_META(igFile)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
+    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
     const char* _fileName; /* 0x0C igStringMetaField */
     ReadMode _readMode; /* 0x10 igEnumMetaField enum ReadMode */
     OpenMode _openMode; /* 0x14 igEnumMetaField enum OpenMode */

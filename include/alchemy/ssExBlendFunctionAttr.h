@@ -13,6 +13,7 @@
 */
 class ssExBlendFunctionAttr : public igBlendFunctionAttr {
 public:
+    IG_DECLARE_META(ssExBlendFunctionAttr)
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     bool _haveVertexColor; /* 0x24 igBoolMetaField */
     unsigned char _pad25[0x3]; /* 0x25 not in the metadata */

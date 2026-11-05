@@ -12,6 +12,7 @@
 */
 class igVisualAttribute : public igAttr {
 public:
+    IG_DECLARE_META(igVisualAttribute)
 };
 
 #endif

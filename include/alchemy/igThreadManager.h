@@ -15,6 +15,8 @@ class igSemaphore;
 */
 class igThreadManager : public igObject {
 public:
+    IG_DECLARE_META(igThreadManager)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     igNonRefCountedThreadList* _threadList; /* 0x08 igObjectRefMetaField */
     igSemaphore* _sema; /* 0x0C igObjectRefMetaField */
 };

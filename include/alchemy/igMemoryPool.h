@@ -18,7 +18,11 @@ public:
         kWarningMessages = 2,
         kNotifications = 3,
     };
+    IG_DECLARE_META(igMemoryPool)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
 };
 
 #endif

@@ -20,6 +20,7 @@ class igThread;
 */
 class igResource : public igObject {
 public:
+    IG_DECLARE_META(igResource)
     igDirectory* _imageDirectory; /* 0x08 igObjectRefMetaField */
     igDirectoryList* _directoryList; /* 0x0C igObjectRefMetaField */
     const char* _relativeFilePath; /* 0x10 igStringMetaField */

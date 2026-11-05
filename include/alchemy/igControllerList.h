@@ -13,6 +13,7 @@
 */
 class igControllerList : public igObjectList {
 public:
+    IG_DECLARE_META(igControllerList) /* hand edit, alch1 */
 };
 
 #endif

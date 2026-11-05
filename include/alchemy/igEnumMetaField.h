@@ -13,6 +13,7 @@
 */
 class igEnumMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igEnumMetaField)
     void* _getMetaEnumFunction; /* 0x34 igRawRefMetaField */
 };
 

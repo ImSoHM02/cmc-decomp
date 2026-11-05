@@ -12,6 +12,7 @@
 */
 class igAnimationTransitionParams : public igObject {
 public:
+    IG_DECLARE_META(igAnimationTransitionParams)
     float _startRatio; /* 0x08 igFloatMetaField */
     float _endRatio; /* 0x0C igFloatMetaField */
     long _duration; /* 0x10 igLongMetaField */

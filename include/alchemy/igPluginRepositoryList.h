@@ -13,6 +13,7 @@
 */
 class igPluginRepositoryList : public igObjectList {
 public:
+    IG_DECLARE_META(igPluginRepositoryList)
 };
 
 #endif

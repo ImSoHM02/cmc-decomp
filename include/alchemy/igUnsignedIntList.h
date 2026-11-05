@@ -14,6 +14,7 @@
 */
 class igUnsignedIntList : public igDataList {
 public:
+    IG_DECLARE_META(igUnsignedIntList)
 };
 
 #endif

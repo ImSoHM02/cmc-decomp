@@ -12,6 +12,7 @@
 */
 class igTrackedElementMetaField : public igCompoundMetaField {
 public:
+    IG_DECLARE_META(igTrackedElementMetaField)
 };
 
 #endif

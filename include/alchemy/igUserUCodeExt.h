@@ -12,6 +12,7 @@
 */
 class igUserUCodeExt : public igContextExt {
 public:
+    IG_DECLARE_META(igUserUCodeExt)
 };
 
 #endif

@@ -16,6 +16,7 @@ class igVec3fList;
 */
 class igTransformSequence : public igTransformSource {
 public:
+    IG_DECLARE_META(igTransformSequence)
     igVec3fList* _xlateList; /* 0x08 igObjectRefMetaField */
     igQuaternionfList* _quatList; /* 0x0C igObjectRefMetaField */
     igVec3fList* _scaleList; /* 0x10 igObjectRefMetaField */

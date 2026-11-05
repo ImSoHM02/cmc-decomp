@@ -13,6 +13,7 @@
 */
 class igRegistryValueList : public igObjectList {
 public:
+    IG_DECLARE_META(igRegistryValueList)
 };
 
 #endif

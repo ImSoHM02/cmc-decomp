@@ -13,6 +13,7 @@
 */
 class igGetCenterFunctionList : public igDataList {
 public:
+    IG_DECLARE_META(igGetCenterFunctionList)
 };
 
 #endif

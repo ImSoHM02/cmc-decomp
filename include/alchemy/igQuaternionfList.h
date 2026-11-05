@@ -14,6 +14,7 @@
 */
 class igQuaternionfList : public igDataList {
 public:
+    IG_DECLARE_META(igQuaternionfList)
 };
 
 #endif

@@ -13,6 +13,7 @@
 */
 class igThreadList : public igObjectList {
 public:
+    IG_DECLARE_META(igThreadList)
 };
 
 #endif

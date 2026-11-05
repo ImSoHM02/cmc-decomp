@@ -12,6 +12,7 @@
 */
 class igSkeletonBoneInfo : public igNamedObject {
 public:
+    IG_DECLARE_META(igSkeletonBoneInfo)
     int _parentIdx; /* 0x0C igIntMetaField */
     int _bmIdx; /* 0x10 igIntMetaField */
     int _flags; /* 0x14 igIntMetaField */

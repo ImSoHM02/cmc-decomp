@@ -13,6 +13,7 @@
 */
 class igBlendMatrixPaletteAttrList : public igObjectList {
 public:
+    IG_DECLARE_META(igBlendMatrixPaletteAttrList)
 };
 
 #endif

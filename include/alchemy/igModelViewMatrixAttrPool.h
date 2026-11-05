@@ -13,6 +13,7 @@
 */
 class igModelViewMatrixAttrPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igModelViewMatrixAttrPool)
 };
 
 #endif

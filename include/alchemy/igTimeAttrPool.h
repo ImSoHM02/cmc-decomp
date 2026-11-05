@@ -13,6 +13,7 @@
 */
 class igTimeAttrPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igTimeAttrPool)
 };
 
 #endif

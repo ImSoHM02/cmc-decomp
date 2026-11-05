@@ -14,6 +14,7 @@ class igIntList;
 */
 class igBlendMatrixSelect : public igAttrSet {
 public:
+    IG_DECLARE_META(igBlendMatrixSelect)
     igIntList* _blendMatrixIndices; /* 0x28 igObjectRefMetaField */
     igMatrix44f _skeletonTransform; /* 0x2C igMatrix44fMetaField */
     igMatrix44f _skeletonInverseTransform; /* 0x6C igMatrix44fMetaField */

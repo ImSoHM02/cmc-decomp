@@ -15,6 +15,7 @@ class igRenderPackageList;
 */
 class igRenderPackage : public igObject {
 public:
+    IG_DECLARE_META(igRenderPackage)
     igNonRefCountedAttrList* _stateAttrs; /* 0x08 igObjectRefMetaField */
     igNonRefCountedAttrList* _cachedStateAttrs; /* 0x0C igObjectRefMetaField */
     igNonRefCountedAttrList* _geomAttrs; /* 0x10 igObjectRefMetaField */

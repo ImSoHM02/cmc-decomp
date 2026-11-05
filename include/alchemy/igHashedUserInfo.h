@@ -14,9 +14,7 @@ class igProperty;
 */
 class igHashedUserInfo : public igUserInfo {
 public:
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    IG_DECLARE_META(igHashedUserInfo)
     igProperty* _searchProperty; /* 0x24 igObjectRefMetaField */
 };
 

@@ -22,7 +22,7 @@ public:
         USE_RENDER_LIST = 1,
         USE_RENDER_LIST_DELETE_ORIGINAL = 2,
     };
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igGeometrySetAttr)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */

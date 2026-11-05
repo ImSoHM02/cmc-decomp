@@ -13,6 +13,7 @@
 */
 class igVertexDataList : public igObjectList {
 public:
+    IG_DECLARE_META(igVertexDataList)
 };
 
 #endif

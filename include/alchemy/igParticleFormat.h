@@ -12,6 +12,7 @@
 */
 class igParticleFormat : public igObject {
 public:
+    IG_DECLARE_META(igParticleFormat)
     IG_GFX_PARTICLE_COORD _position; /* 0x08 igEnumMetaField enum IG_GFX_PARTICLE_COORD */
     IG_GFX_PARTICLE_COORD _color; /* 0x0C igEnumMetaField enum IG_GFX_PARTICLE_COORD */
     IG_GFX_PARTICLE_COORD _width; /* 0x10 igEnumMetaField enum IG_GFX_PARTICLE_COORD */

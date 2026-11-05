@@ -13,6 +13,7 @@
 */
 class igCustomStateCollectionList : public igObjectList {
 public:
+    IG_DECLARE_META(igCustomStateCollectionList)
 };
 
 #endif

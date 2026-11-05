@@ -13,6 +13,7 @@
 */
 class igTextureMatrixAttrPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igTextureMatrixAttrPool)
 };
 
 #endif

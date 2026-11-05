@@ -16,11 +16,14 @@ class igContextExtList;
 */
 class igContext : public igObject {
 public:
+    IG_DECLARE_META(igContext)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     igContextExtInfoList* _pExtList; /* 0x08 igObjectRefMetaField */
     int _iNumExts; /* 0x0C igIntMetaField */
     igContextExtList* _pExtInstances; /* 0x10 igObjectRefMetaField */

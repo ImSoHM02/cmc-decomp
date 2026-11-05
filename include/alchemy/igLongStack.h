@@ -14,6 +14,7 @@
 */
 class igLongStack : public igDataList {
 public:
+    IG_DECLARE_META(igLongStack)
 };
 
 #endif

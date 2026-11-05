@@ -14,6 +14,7 @@
 */
 class igPointerList : public igDataList {
 public:
+    IG_DECLARE_META(igPointerList)
 };
 
 #endif

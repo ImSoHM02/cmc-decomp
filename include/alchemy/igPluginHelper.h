@@ -16,6 +16,7 @@ class igPluginRepositoryList;
 */
 class igPluginHelper : public igObject {
 public:
+    IG_DECLARE_META(igPluginHelper)
     const char* _pluginExtension; /* 0x08 igStringMetaField */
     igPluginRepositoryList* _repositoryList; /* 0x0C igObjectRefMetaField */
     igLibraryLoader* _libraryLoader; /* 0x10 igObjectRefMetaField */

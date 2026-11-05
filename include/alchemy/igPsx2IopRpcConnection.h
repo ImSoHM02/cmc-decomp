@@ -12,6 +12,7 @@
 */
 class igPsx2IopRpcConnection : public igObject {
 public:
+    IG_DECLARE_META(igPsx2IopRpcConnection)
     void* _sifData; /* 0x08 igRawRefMetaField */
     void* _dataMemory; /* 0x0C igRawRefMetaField */
     int _sema; /* 0x10 igIntMetaField */

@@ -15,6 +15,7 @@ class igMetaObjectList;
 */
 class igAttrPool : public igObject {
 public:
+    IG_DECLARE_META(igAttrPool)
     igMetaObjectList* _metaList; /* 0x08 igObjectRefMetaField */
     igMetaObjectList* _nonSharableMetaList; /* 0x0C igObjectRefMetaField */
     igAttrListList* _attributeList; /* 0x10 igObjectRefMetaField */

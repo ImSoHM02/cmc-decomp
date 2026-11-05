@@ -12,6 +12,7 @@
 */
 class igPsx2CallStackTracer : public igCallStackTracer {
 public:
+    IG_DECLARE_META(igPsx2CallStackTracer)
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
 };
 

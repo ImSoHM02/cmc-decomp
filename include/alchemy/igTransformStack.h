@@ -13,6 +13,7 @@
 */
 class igTransformStack : public igNonRefCountedObjectStack {
 public:
+    IG_DECLARE_META(igTransformStack)
 };
 
 #endif

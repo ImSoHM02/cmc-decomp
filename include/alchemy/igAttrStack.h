@@ -16,6 +16,7 @@ class igRenderPackage;
 */
 class igAttrStack : public igNonRefCountedObjectStack {
 public:
+    IG_DECLARE_META(igAttrStack)
     igAttr* _default; /* 0x14 igObjectRefMetaField */
     int _cachedOverride; /* 0x18 igIntMetaField */
     void* _popProc; /* 0x1C igRawRefMetaField */

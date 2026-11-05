@@ -19,6 +19,7 @@ class igVolumeList;
 */
 class igIntersectTraversal : public igTraversal {
 public:
+    IG_DECLARE_META(igIntersectTraversal)
     igMatrixStack* _matStack; /* 0x20 igObjectRefMetaField */
     igNodeList* _nodeStack; /* 0x24 igObjectRefMetaField */
     igProbe* _probe; /* 0x28 igObjectRefMetaField */

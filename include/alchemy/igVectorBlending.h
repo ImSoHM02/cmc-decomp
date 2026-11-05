@@ -12,6 +12,7 @@
 */
 class igVectorBlending : public igObject {
 public:
+    IG_DECLARE_META(igVectorBlending)
 };
 
 #endif

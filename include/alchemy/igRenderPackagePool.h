@@ -13,6 +13,7 @@
 */
 class igRenderPackagePool : public igObjectPool {
 public:
+    IG_DECLARE_META(igRenderPackagePool)
 };
 
 #endif
