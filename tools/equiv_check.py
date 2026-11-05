@@ -309,7 +309,7 @@ def run(args):
         for u in rep.get("units", []):
             for fn in u.get("functions", []):
                 pct[(u["name"], fn["name"])] = float(fn.get("fuzzy_match_percent", 0.0))
-    ctx = mipsfn.Context()
+    ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
     warned = []
     for uname, u in sorted(units.items()):
