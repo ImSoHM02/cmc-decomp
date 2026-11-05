@@ -236,6 +236,78 @@ def certain_cuts(funcs, possible):
     return sorted(certain), intervals, needed, empty
 
 
+def markers(img, starts, lo, hi):
+    """File markers: module-init functions (guarded by a one-byte flag: lbu; bnez; flag = 1) and
+    runs of deferred getMeta copies (16-byte, vtable-only functions loading one .bss word)."""
+    funcs = [s for s in starts if lo <= s < hi]
+    ends = dict(zip(funcs, funcs[1:] + [hi]))
+    vt_lo, vt_hi = SECTIONS[".vtables"]
+    in_vtables = {img.word(a) for a in range(vt_lo, vt_hi, 4)}
+    print("module inits (flag-guarded):")
+    for s in funcs:
+        ins = [img.word(a) for a in range(s, min(ends[s], s + 40), 4)]
+        lbu = {(x >> 21 & 31, x & 0xFFFF) for x in ins if x >> 26 == 0x24}
+        sb = {(x >> 21 & 31, x & 0xFFFF) for x in ins if x >> 26 == 0x28}
+        for base, off in lbu & sb:
+            flag = f"{GP + (off - 0x10000 if off & 0x8000 else off):08X}" if base == 28 else "via lui"
+            calls = sum(1 for a in range(s, ends[s], 4) if img.word(a) >> 26 == 3)
+            print(f"  {s:08X} flag {flag} calls {calls}")
+    print("getMeta tails (3+ copies, gaps under 30 functions):")
+    getters = []
+    for i, s in enumerate(funcs):
+        if s in in_vtables and ends[s] - s <= 0x10:
+            loads = [t for _, t, k in code_refs(img, s, ends[s]) if k == "load" and t >= SECTIONS[".sbss"][0]]
+            if len(loads) == 1:
+                getters.append((i, loads[0]))
+    runs = []
+    for g in getters:
+        if runs and g[0] - runs[-1][-1][0] <= 30:
+            runs[-1].append(g)
+        else:
+            runs.append([g])
+    for r in runs:
+        if len(r) >= 3:
+            b = sorted(t for _, t in r)
+            print(f"  {funcs[r[0][0]]:08X}-{funcs[r[-1][0]]:08X} {len(r):4} copies, _Meta {b[0]:08X}-{b[-1]:08X}")
+
+
+def section_cuts(img, starts, cuts):
+    """For text cuts [c0, c1, ..., end]: per section, where each unit's part starts. Items count
+    for a unit when only that unit's code uses them (for .rodata strings, also through its .data
+    arrays); the cut minimises the items left on the wrong side, which are printed as 'off'."""
+    from bisect import bisect_right as br
+    funcs = [s for s in starts if cuts[0] <= s < cuts[-1]]
+    ends = dict(zip(funcs, funcs[1:] + [cuts[-1]]))
+    users = {}
+    for s in funcs:
+        u = br(cuts, s) - 1
+        for _, t, _ in code_refs(img, s, ends[s]):
+            users.setdefault(t, set()).add(u)
+    dlo, dhi = SECTIONS[".data"]
+    labels = sorted(t for t in users if dlo <= t < dhi)
+    for k, t in enumerate(labels):
+        if len(users[t]) == 1:
+            end = min(labels[k + 1] if k + 1 < len(labels) else dhi, t + 0x400)
+            for a in range(t & ~3, end, 4):
+                p = img.word(a)
+                if SECTIONS[".rodata"][0] <= p < SECTIONS[".rodata"][1]:
+                    users.setdefault(p, set()).update(users[t])
+    for name in (".data", ".rodata", ".vtables", ".sbss", ".bss"):
+        lo, hi = SECTIONS[name]
+        items = sorted((t, next(iter(u))) for t, u in users.items() if lo <= t < hi and len(u) == 1)
+        if not items:
+            continue
+        line = []
+        for k in sorted({u for _, u in items}):
+            best = None
+            for b in sorted({t for t, u in items if u == k}):
+                off = sum(1 for t, u in items if (u < k) == (t >= b))
+                if best is None or off < best[0]:
+                    best = (off, b)
+            line.append(f"{cuts[k]:06X}:{best[1]:06X}" + (f"(off {best[0]})" if best[0] else ""))
+        print(f"{name:9} " + " ".join(line))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", default="alchemy", choices=list(REGIONS))
@@ -243,9 +315,18 @@ def main():
     ap.add_argument("--json", help="write atoms and cuts as JSON")
     ap.add_argument("--window", type=int, default=150, help="functions compared on each side of a cut")
     ap.add_argument("--span", type=int, default=150, help="largest distance between users of a local item")
+    ap.add_argument("--markers", action="store_true", help="print module inits and getMeta tails")
+    ap.add_argument("--sections", metavar="CUTS", help="comma-separated text cuts (hex, last = end): "
+                    "print where each unit's part of each data section starts")
     args = ap.parse_args()
     img = Image()
     lo, hi = REGIONS[args.region]
+    if args.markers:
+        markers(img, load_starts(), lo, hi)
+        return
+    if args.sections:
+        section_cuts(img, load_starts(), [int(x, 16) for x in args.sections.split(",")])
+        return
     funcs = analyse(img, load_starts(), lo, hi, args.span)
     n = len(funcs)
     possible = possible_cuts(funcs, (".data", ".rodata"), args.window)

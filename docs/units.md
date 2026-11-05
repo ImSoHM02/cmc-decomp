@@ -21,8 +21,8 @@ The executable has one merged, unnamed load section (`0x100000`–`0x46E800` in 
 | Sony SDK 2.7 + newlib | `0x2790B8`–`0x2A7270` | `sdk/sdk` (873) | asm | Starts at the ELF entry point (crt0). ee-gcc idioms (`sd` saves, 8-aligned functions) end at `0x2A7270`. Kept in assembly by owner decision. |
 | Game code | `0x2A7270`–`0x3D8748` | `game/game_XXXXXX` (51 units, 3,310 functions) | asm | `paddub`/`sq` idioms of the game's compiler; the text ends at `0x3D8748` (zero padding to the VU1 block). Internal cuts: guesses (below). Assembly until the game's compiler is found. |
 | Alchemy VU1 microcode | `0x3D8748`–`0x3EC6C0` | `vu1/microcode` | data | Starts after the text's zero padding at `0x3D8780`; its size (`0x13F40`) equals the `vu1_end_UCODE_END` offset in Alchemy's own VU1 entry table. 150 entry points are labelled from that table (`tools/vu1_symbols.py`). |
-| Data | `0x3EC6C0`–`0x46E800` | `data` | data, one block | The section layout is known (see "Data"); not yet cut per unit. |
-| bss | `0x46E800`–`0x50AB80` | (noload) | bss | From the program header (`memsz`). |
+| Data | `0x3EC6C0`–`0x46E800` | `data`, `data_*`, `alchemy/*_data` … | data | Section layout known; the seven Alchemy files' parts are cut out (see "Data"). |
+| bss | `0x46E800`–`0x50AB80` | `alchemy/*_sbss`, `alchemy/*_bss`, `bss_*` (noload) | bss | From the program header (`memsz`); cut like the data. |
 | ELF tail | file `0x36E880`–end | `elf_tail` | binary blob | Section-name table, `.comment`, `.reginfo` and section headers. |
 
 ## Function starts
@@ -89,12 +89,13 @@ file has the same shape:
    functions of a file. Weak copies the linker kept (`igRef<T>` destructors used by static
    objects) follow them.
 
-A tail followed by a module-init function is a file boundary. `tools/file_bounds.py` and the
-checks below found these; the "Units" column is `config/main.yaml`.
+A tail followed by a module-init function is a file boundary. `python tools/file_bounds.py
+--markers` lists both markers; `--sections <cuts>` prints where each unit's part of each data
+section starts (the "Per-unit data" table below). The "Unit" column is `config/main.yaml`.
 
 | Unit (`alchemy/…`) | Text | Functions | Start evidence | End evidence | Confidence |
 |---|---|---:|---|---|---|
-| `alchemy_1027F0` | `0x1027F0`–`0x1169E0` | 797 | First Alchemy function. The file's module init is probably `0x1027D0` (flag `0x46E800`, the first `.sbss` item), today the last function of `cw/runtime`; see "Open questions" | Tail `0x114DF0`–`0x1165C0` (79 getters, `_Meta` `0x46EB08`–`0x46F290`), then the four destructors that `__sinit` #1 registers (`0x1165F0`–`0x116770`) and three more weak copies to `0x1169DF` | proven |
+| `alchemy_1027F0` | `0x1027F0`–`0x1169E0` | 797 | First Alchemy function. Its module init is `0x1027D0` (flag `0x46E800`), today still the last function of `cw/runtime`; see "Open questions" | Tail `0x114DF0`–`0x1165C0` (79 getters, `_Meta` `0x46EB08`–`0x46F290`), then the four destructors that `__sinit` #1 registers (`0x1165F0`–`0x116770`) and three more weak copies to `0x1169DF` | proven |
 | `alchemy_1169E0` | `0x1169E0`–`0x18D5C0` | 2,792 | Module init `0x1169E0` (flag `0x46E810`); its first class `igVirtualCFuncMetaField` has the next `_Meta` (`0x46F360`) | Tail `0x18BE60`–`0x18D350` (184 getters, `_Meta` `0x46F360`–`0x4708F8`), then the destructor `0x18D540` that `__sinit` #3 registers | proven |
 | `alchemy_18D5C0` | `0x18D5C0`–`0x1911B0` | 146 | Module init `0x18D5C0` (flag `0x46E9D0`) | Tail `0x190D70`–`0x191180` (14 getters) | proven |
 | `alchemy_1911B0` | `0x1911B0`–`0x1C9820` | 1,178 | After the previous tail; 19 `IG_GFX_*` enum registrations (global functions, called from other files, so not part of the previous file's deferred tail), then module init `0x1918D0` (flag `0x46E9D8`) | Tail `0x1C9240`–`0x1C9810` (60 getters) | start: probable (the enum block could still close the previous file); end: proven |
@@ -131,12 +132,18 @@ returns its parent's `_Meta`), not a reversed data order.
 
 ### Open questions
 
-- `0x1027D0` (20 bytes, flag `0x46E800`) has the module-init shape and the first `.sbss` item;
-  if it is Alchemy's, the `cw/runtime`/Alchemy cut moves from `0x1027F0` to `0x1027D0`.
+- `0x1027D0` (20 bytes, flag `0x46E800`) is Alchemy's: it has the module-init shape, owns the
+  first `.sbss` item, and the first file's class registrations (`func_00102990`,
+  `func_00102BB0`, …) call it. The `cw/runtime`/Alchemy cut belongs at `0x1027D0`; moving it
+  needs `configure.py`'s region table (`0x1027F0` there) to move too, so it is left for now.
+  Until then `alchemy_1027F0_sbss` starts at `0x46E804` and the flag sits in the piece before.
 - `alchemy_1C9820` may hold more than one file: its module init is at `0x1CF120`, not at its
-  start, and duplicate strings hint at a cut near `0x1D4000`, but its tail getters cover the
-  classes on both sides.
-- `0x23DC20`–`0x262280`: no tails or inits; look at its `.bss` and `.rodata` order and calls.
+  start. Nothing splits it: one tail covers all its classes, its `.sbss` is the one flag, and
+  no string has two copies inside it (none has inside any of the seven files).
+- `0x23DC20`–`0x262280`: no tails, no `.sbss`-flag inits, few strings (the PS2 layer:
+  `vfprintf`, VU1 entry names, `NTSC`, swap-buffer predicates). Its `.data` users overlap from
+  `0x246400` to `0x261EF0`, so those four guessed units may be one file; its `.rodata` runs in
+  order. Next step: its `.bss` order and its callers.
 
 ## Cuts inside the game (guesses)
 
@@ -169,7 +176,36 @@ The constructor table is walked by `func_001027A0` (runtime), which crt0 calls t
 Alchemy stub `func_00134C70`; `func_00100AC0` calls each entry, and `func_00100A90` registers a
 static object's destructor. Entries 1 to 6 belong to Alchemy, 7 to 20 to the game.
 
-The data is not split per unit yet: it is still one `data` unit. The per-file `.rodata` and
-`.sbss` ranges above are clean enough to cut; `.data` and `.bss` need the outliers (named objects
-used across files) removed first. Next step: add `rodata`/`data`/`bss` subsegments at the first
-item of each Alchemy file in each section, and keep the rest of the block in `data`.
+### Per-unit data
+
+Each of the seven Alchemy files has its own subsegments for `.data`, `.rodata`, `.vtables`
+(`alchemy/<unit>_data`, `_rodata`, `_vtables`, all splat type `data`) and for `.sbss` and `.bss`
+(`_sbss`, `_bss`). A cut sits at the first item only that file uses (by code reference; for
+`.rodata` strings also through its `.data` arrays; for `.vtables` the constructors' references).
+The cut minimises the items left on the wrong side, which are named objects used from another
+file: at most 11 per cut in `.rodata` (the second file's), 5 in `.data`, 3 in `.vtables`, 15 in
+`.bss`, none in `.sbss`.
+
+| Unit | `.data` | `.rodata` | `.vtables` | `.sbss` | `.bss` |
+|---|---|---|---|---|---|
+| `alchemy_1027F0` | `0x3EC720` | `0x425410` | `0x45BC50` | `0x46E804` | `0x46EB08` |
+| `alchemy_1169E0` | `0x3ED768` | `0x426360` | `0x45E2F0` | `0x46E810` | `0x46F360` |
+| `alchemy_18D5C0` | `0x3F06F8` | `0x42F110` | `0x464720` | `0x46E9D0` | `0x470CD0` |
+| `alchemy_1911B0` | `0x3F0B90` | `0x42F8B0` | `0x464E40` | `0x46E9D8` | `0x470F00` |
+| `alchemy_1C9820` | `0x3F39D0` | `0x436AB0` | `0x4675A0` | `0x46EA60` | `0x472560` |
+| `alchemy_1DDC30` | `0x3F3BC0` | `0x437480` | `0x468CE0` | `0x46EA64` | `0x4727B8` |
+| `alchemy_238790` | `0x3F6950` | `0x43AB10` | `0x46D870` | `0x46EA88` | `0x474140` |
+| (next piece) | `0x3F6C88` | `0x43AF20` | `0x46E230` (game) | `0x46EA8C` | `0x4742F0` |
+
+`bss_46F348` (`0x46F348`–`0x46F360`) is the static object of the file behind the second static
+initialiser, whose code was dead-stripped. The other pieces (`data`, `data_3F6C88`,
+`data_43AF20`, `data_46E230`, `bss_46EA8C`, `bss_4742F0`) hold everything else: the runtime's,
+libpng's, zlib's, the SDK's and the game's data, the last Alchemy region's, `.init`, `.ctor`,
+the constant pool and `.sdata`. Within each file the vtables run in reverse order of their
+classes' code (the last file: the vtable at `0x46E1D0` is `0x2387B0`'s, the one at `0x46DC90`
+`0x23A350`'s), as in the test build.
+
+All pieces are splat type `data` (or `bss`) so the linker script keeps them in address order:
+splat groups subsegments by `section_order`, and a `rodata` piece would move ahead of the
+later `data` pieces. When a unit is matched, its pieces become `.data`, `.rodata` and so on,
+which needs the whole block typed by section first.
