@@ -67,11 +67,18 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   `extern "C"`. A file that needs other flags (some Alchemy files use a nonzero
   `-sdatathreshold`; a plain C game file may use `-lang c`) gets a line in `config/cflags.txt`:
   `src/alchemy/alchemy_1027F0.c  3.0b38-030307  -O4,p -sdatathreshold 8 -lang c++`.
-  2.3-991202 aligns functions to 4 bytes, not 16; the padding step below covers it.
-- **Function padding.** Metrowerks puts each function in its own 16-aligned section, but splat's
-  linker script uses `SUBALIGN(4)` (the Sony objects start 8-aligned). `tools/cc.py` therefore
-  pads each function's section to 16 bytes with zeros, which is exactly the nop padding the
-  original has before every Metrowerks function.
+- **Function padding and alignment.** Metrowerks puts each function and each data object in its
+  own section (16-aligned functions in 3.x, 4-aligned in 2.3-991202). The `main` segment has `subalign: null`, so the linker keeps every input
+  section's own alignment (the assembly units are 4-aligned and laid out byte for byte).
+  `tools/cc.py` also pads every function's section to 16 bytes with zeros, whatever the build, which is exactly the
+  nop padding the original has before every Metrowerks function.
+- **Dead-stripping (imported libraries).** zlib and libpng are compiled whole. The original
+  linker dropped every function and data object nothing referenced; for files under
+  `src/zlib/` and `src/libpng/`, `tools/cc.py` keeps the sections that define a name listed in
+  `config/symbol_addrs.txt`, plus everything they reference, and renames the rest `.dead`, which
+  the linker script discards. It also raises data sections below 8-byte alignment to 8, as the
+  original linker placed them. A function that exists in the original but is missing from
+  `symbol_addrs.txt` is reported by the link as "defined in discarded section".
 - **Link.** GNU ld links from splat's script (`linker/main.ld`), then `objcopy -O binary` writes
   the file. The ELF header (`0x0`–`0x80`) and the section-header tail (`0x36E880`–end) are kept as
   binary blobs in the link, so the raw output is the whole executable. This is the one post-link

@@ -16,10 +16,11 @@ options:
   ld_script_path: linker/main.ld
   ld_bss_is_noload: True
 
+  # For an address in two files the later file's name wins, so the given names come last.
   symbol_addrs_path:
-    - config/symbol_addrs.txt
     - config/functions_seed.txt
     - config/vu1_symbols.txt
+    - config/symbol_addrs.txt
   undefined_funcs_auto_path: config/undefined_funcs_auto.txt
   undefined_syms_auto_path: config/undefined_syms_auto.txt
 
@@ -54,7 +55,7 @@ segments:
     start: 0x80
     vram: 0x00100000
     align: 4
-    subalign: 4
+    subalign: null
     bss_size: 0x9C380
     subsegments:
       # Units in address order; docs/units.md gives the evidence for each cut.
@@ -146,8 +147,29 @@ segments:
       - [0x1519C0, c, alchemy/alchemy_251940]
       - [0x15BE90, c, alchemy/alchemy_25BE10]
       - [0x161F70, c, alchemy/alchemy_261EF0]
-      - [0x162300, asm, lib/libpng]
-      - [0x175420, asm, lib/zlib]
+      # libpng 1.0.8 (src/libpng), one unit per source file in link order
+      - [0x162300, c, libpng/png]
+      - [0x162C20, c, libpng/pngerror]
+      - [0x162EF0, c, libpng/pngget]
+      - [0x1631C0, c, libpng/pngmem]
+      - [0x1634E0, c, libpng/pngread]
+      - [0x1649A0, c, libpng/pngrio]
+      - [0x164AD0, c, libpng/pngrtran]
+      - [0x16E5E0, c, libpng/pngrutil]
+      - [0x172CA0, c, libpng/pngset]
+      - [0x173F20, c, libpng/pngtrans]
+      - [0x175220, c, libpng/pngwrite]
+      # zlib 1.1.3 (src/zlib), one unit per source file in link order
+      - [0x175420, c, zlib/adler32]
+      - [0x1755C0, c, zlib/crc32]
+      - [0x1757A0, c, zlib/deflate]
+      - [0x1758C0, c, zlib/infblock]
+      - [0x176A40, c, zlib/infcodes]
+      - [0x177540, c, zlib/inffast]
+      - [0x177A70, c, zlib/inflate]
+      - [0x178330, c, zlib/inftrees]
+      - [0x178C90, c, zlib/infutil]
+      - [0x178E50, c, zlib/zutil]
       - [0x178E90, asm, lib/after_zlib]
       - [0x179138, asm, sdk/sdk]
       - [0x1A72F0, c, game/game_2A7270]
@@ -203,6 +225,32 @@ segments:
       - [0x2D50D0, asm, game/game_3D5050]
       - [0x2D87C8, data, vu1/microcode]
       - [0x2EC740, data, data]
+      # libpng .data
+      - { start: 0x2FCD30, type: .data, name: libpng/png }
+      - { start: 0x2FCDD0, type: .data, name: libpng/pngrtran }
+      - { start: 0x2FCDF0, type: .data, name: libpng/pngrutil }
+      - { start: 0x2FCE10, type: .data, name: libpng/pngtrans }
+      # zlib .data (inftrees, infutil)
+      - { start: 0x2FD110, type: .data, name: zlib/inftrees }
+      - { start: 0x2FE220, type: .data, name: zlib/infutil }
+      - [0x2FE264, data, data_3FE1E4]
+      # libpng and zlib .rodata, linked in the .data order: the image has one merged section
+      - { start: 0x33B970, type: .rodata, name: libpng/png, linker_section_order: .data }
+      - { start: 0x33BA40, type: .rodata, name: libpng/pngerror, linker_section_order: .data }
+      - { start: 0x33BA90, type: .rodata, name: libpng/pngget, linker_section_order: .data }
+      - { start: 0x33BAC8, type: .rodata, name: libpng/pngmem, linker_section_order: .data }
+      - { start: 0x33BB20, type: .rodata, name: libpng/pngread, linker_section_order: .data }
+      - { start: 0x33BD40, type: .rodata, name: libpng/pngrio, linker_section_order: .data }
+      - { start: 0x33BE00, type: .rodata, name: libpng/pngrtran, linker_section_order: .data }
+      - { start: 0x33BE88, type: .rodata, name: libpng/pngrutil, linker_section_order: .data }
+      - { start: 0x33CD90, type: .rodata, name: libpng/pngset, linker_section_order: .data }
+      - { start: 0x33CDF0, type: .rodata, name: zlib/crc32, linker_section_order: .data }
+      - { start: 0x33D5F0, type: .rodata, name: zlib/infblock, linker_section_order: .data }
+      - { start: 0x33D700, type: .rodata, name: zlib/infcodes, linker_section_order: .data }
+      - { start: 0x33D770, type: .rodata, name: zlib/inffast, linker_section_order: .data }
+      - { start: 0x33D7B0, type: .rodata, name: zlib/inflate, linker_section_order: .data }
+      - { start: 0x33D890, type: .rodata, name: zlib/inftrees, linker_section_order: .data }
+      - [0x33DBA4, data, data_43DB24]
       - { start: 0x36E880, type: bss, vram: 0x0046E800 }
 
   # Section-name string table, .comment, .reginfo and the section headers.

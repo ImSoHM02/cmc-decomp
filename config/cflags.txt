@@ -11,3 +11,31 @@
 #   src/game/example.c           2.3-991202-ra_sd    -O4,p -sdatathreshold 0 -lang c
 #   src/game/example2.c          2.3-991202-ra_sd    -O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions on
 # Never a different build: the whole region uses one (docs/contributing.md).
+
+# zlib 1.1.3: string literals in .rodata (-str readonly), as the image's layout shows;
+# -cwd include finds the library's own headers next to its sources.
+# (docs/compiler-id.md, "zlib, libpng and the Alchemy build").
+src/zlib/adler32.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/crc32.c             3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/deflate.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/infblock.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/infcodes.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/inffast.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/inflate.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/inftrees.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/infutil.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/zutil.c             3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+
+# libpng 1.0.8: the same flags as zlib plus the configuration the game's build used
+# (docs/compiler-id.md, "libpng configuration").
+src/libpng/png.c             3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngerror.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngget.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngmem.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngread.c         3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngrio.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngrtran.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngrutil.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngset.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngtrans.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngwrite.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ

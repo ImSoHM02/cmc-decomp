@@ -3,9 +3,10 @@
 
     python tools/expected.py AS UNIT out.o
 
-A C unit's functions sit one per file in asm/nonmatchings/UNIT/ (splat). This joins
-them in address order into build/expected/UNIT.s and assembles it, so objdiff can
-compare every function of the unit, decompiled or not.
+A C unit's functions sit one per file in asm/nonmatchings/UNIT/, or in asm/matchings/UNIT/
+once the C defines them (splat). This joins them in address order into
+build/expected/UNIT.s and assembles it, so objdiff can compare every function of the
+unit, decompiled or not.
 """
 import re
 import subprocess
@@ -19,7 +20,8 @@ VRAM = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) ")
 def main():
     as_, unit, out = sys.argv[1:4]
     files = []
-    for f in (ROOT / "asm" / "nonmatchings" / unit).glob("*.s"):
+    # splat writes a function that is already defined in C to asm/matchings/ instead
+    for f in [*(ROOT / "asm" / "nonmatchings" / unit).glob("*.s"), *(ROOT / "asm" / "matchings" / unit).glob("*.s")]:
         text = f.read_text(errors="replace")
         m = VRAM.search(text)
         if m:
