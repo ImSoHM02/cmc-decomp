@@ -129,7 +129,7 @@ segments:
       - [0x21DEE0, asm, game/game_31DE60]
       - [0x223A30, asm, game/game_3239B0]
       - [0x22B240, c, game/game_32B1C0]
-      - [0x22E6B0, asm, game/game_32E630]
+      - [0x22E6B0, c, game/game_32E630]
       - [0x238070, c, game/game_337FF0]
       - [0x23D3E0, c, game/game_33D360]
       - [0x240CA0, c, game/game_340C20]

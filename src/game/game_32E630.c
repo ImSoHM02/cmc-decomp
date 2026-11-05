@@ -1,0 +1,482 @@
+#include "common.h"
+#include "game/igRef.h"
+
+/* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
+ * declared extern "C" here; their definitions below inherit the C linkage. */
+
+typedef igRef<igObject> UnkObjRef;
+
+/* A growable array of object references with an owner reference (func_0032E790 clears it,
+ * func_0032E8A0 sets an element, func_0032E6F0 is its deleting destructor). */
+typedef struct UnkRefArray {
+    /* 0x00 */ UnkObjRef *data;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ UnkObjRef owner;
+    UnkRefArray();
+} UnkRefArray;
+
+/* The buffers object at 0x54 (game_337FF0's func_0033C090/func_0033C130). */
+typedef struct UnkBuffers {
+    /* 0x00 */ void *data0;
+    /* 0x04 */ void *data4;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 unkC;
+} UnkBuffers;
+
+/* The object a timed track drives (the reference at 0xA8 of the derived track): an Alchemy
+ * object whose virtual function at 0x94 takes the track's time. */
+class UnkTimeTarget : public igObject {
+public:
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual void unk60();
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void unk70();
+    virtual void unk74();
+    virtual void unk78();
+    virtual void unk7C();
+    virtual void unk80();
+    virtual void unk84();
+    virtual void unk88();
+    virtual void unk8C();
+    virtual void unk90();
+    virtual void setTime(s64 time);
+};
+
+/* A track: the reference array as its base, then the class's own members; the vtable
+ * pointer sits at 0xA4 (base vtable D_0046E2B0, derived D_0046E270 and D_0046E230). */
+class UnkTrack : public UnkRefArray {
+public:
+    /* 0x0C */ UnkObjRef ref0C;
+    /* 0x10 */ UnkObjRef ref10;
+    /* 0x14 */ UnkObjRef ref14;
+    /* 0x18 */ UnkObjRef ref18;
+    /* 0x1C */ UnkObjRef ref1C;
+    /* 0x20 */ UnkObjRef ref20;
+    /* 0x24 */ u32 flags;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ UnkObjRef ref30;
+    /* 0x34 */ UnkObjRef ref34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ void *unk3C;
+    /* 0x40 */ u8 color[4];
+    /* 0x44 */ u16 *list44;
+    /* 0x48 */ u16 *list48;
+    /* 0x4C */ u16 unk4C;
+    /* 0x4E */ u16 unk4E;
+    /* 0x50 */ u16 unk50;
+    /* 0x52 */ u16 unk52;
+    /* 0x54 */ UnkBuffers buffers;
+    /* 0x64 */ char pad64[4];
+    /* 0x68 */ s64 ticks;
+    /* 0x70 */ s64 unk70;
+    /* 0x78 */ s64 unk78;
+    /* 0x80 */ s64 unk80;
+    /* 0x88 */ char pad88[8];
+    /* 0x90 */ f32 unk90;
+    /* 0x94 */ f32 unk94;
+    /* 0x98 */ f32 speed;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 vtable */
+    UnkTrack();
+    virtual void reset();
+    virtual f32 getTime();
+    virtual void setFrame(f32 frame);
+    virtual s32 setMode(u32 mode);
+    virtual f32 setSpeed(f32 speed);
+    virtual void unk1C();
+    virtual void unk20(f32 arg);
+    virtual void unk24(f32 arg);
+    virtual void pause();
+    virtual void resume();
+    virtual void update();
+};
+
+/* The derived track of vtable D_0046E270 (constructor func_00331340). */
+class UnkTimedTrack : public UnkTrack {
+public:
+    /* 0xA8 */ igRef<UnkTimeTarget> target;
+    /* 0xAC */ char padAC[4];
+    /* 0xB0 */ s64 unkB0;
+    /* 0xB8 */ char unkB8[8];
+    UnkTimedTrack();
+};
+
+/* The object the track of vtable D_0046E230 holds at 0xA8 (built by func_00331F40). */
+class UnkAnimHolder : public igObject {
+public:
+    /* 0x08 */ char pad08[0x18];
+    /* 0x20 */ UnkObjRef anim;
+    /* 0x24 */ void *buf24;
+    /* 0x28 */ void *buf28;
+    UnkAnimHolder();
+};
+
+/* The derived track of vtable D_0046E230 (constructor func_00331C80). */
+class UnkAnimTrack : public UnkTrack {
+public:
+    /* 0xA8 */ igRef<UnkAnimHolder> holder;
+    /* 0xAC */ char padAC[4];
+    /* 0xB0 */ char unkB0[8];
+    UnkAnimTrack();
+};
+
+extern "C" {
+
+extern s64 D_00493380;
+extern f32 D_0049339C;
+
+void *memset(void *dst, int c, u32 n);
+s64 __divdi3(s64 a, s64 b);
+void func_0014F610(void *p);
+void func_0014F780(void *p);
+void *func_0014F490(u32 size, s32 arg1);
+void *func_0014F4F0(void *p, u32 size);
+void func_002B6000(u32 start, u32 end);
+
+s32 func_0032E630(void);
+s32 func_0032E6B0(void);
+UnkRefArray *func_0032E6F0(UnkRefArray *array, s32 flags);
+void func_0032E790(UnkRefArray *array);
+s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value);
+void func_0032F180(UnkTrack *track);
+s32 func_0032F4B0(UnkTrack *track, f32 time);
+s32 func_0032F510(UnkTrack *track);
+UnkObjRef func_00331110(UnkTrack *track);
+void func_003314F0(UnkTrack *track, UnkObjRef *ref);
+void func_00331570(UnkTimedTrack *track);
+f32 func_003315E0(UnkTimedTrack *track);
+s32 func_00331630(UnkTrack *track, u32 mode);
+f32 func_00331650(UnkTrack *track, f32 speed);
+void func_00331920(UnkTrack *track);
+void func_00331930(UnkTimedTrack *track);
+void func_0032F440(UnkTrack *track, f32 frame);
+void func_00331D80(UnkAnimTrack *track);
+f32 func_00331DF0(UnkAnimTrack *track);
+f32 func_00331F20(UnkTrack *track, f32 speed);
+void func_00331F30(UnkAnimTrack *track);
+void func_001FECE0(igObject *anim);
+
+}
+
+/* The array's free: the null test is part of it (func_0032E790, func_0032E8A0). */
+static inline void UnkRefArray_free(void *p) {
+    if (p != NULL) {
+        func_0014F610(p);
+    }
+}
+
+s32 func_0032E630(void) {
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E640);
+
+s32 func_0032E6B0(void) {
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6C0);
+
+/* The deleting destructor: clear, then the owner reference's inline destructor. */
+#ifdef NON_MATCHING
+UnkRefArray *func_0032E6F0(UnkRefArray *array, s32 flags) {
+    if (array != NULL) {
+        func_0032E790(array);
+        array->owner.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(array);
+        }
+    }
+    return array;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6F0);
+#endif
+
+#ifdef NON_MATCHING
+void func_0032E790(UnkRefArray *array) {
+    s32 i;
+
+    if (array->data != NULL) {
+        for (i = 0; i < array->count; i++) {
+            if (array->data[i]._ptr != NULL) {
+                array->data[i] = NULL;
+            }
+        }
+        UnkRefArray_free(array->data);
+    }
+    array->data = NULL;
+    array->count = 0;
+    array->owner = NULL;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E790);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
+    s32 count;
+    u32 size;
+
+    if (index >= array->count && array->count < (count = index + 1)) {
+        count = (count + 3) & ~3;
+        size = count * sizeof(UnkObjRef);
+        if (array->count == 0) {
+            if (array->data != NULL) {
+                UnkRefArray_free(array->data);
+            }
+            array->data = (UnkObjRef *)func_0014F490(size, 1);
+        } else {
+            array->data = (UnkObjRef *)func_0014F4F0(array->data, size);
+            memset(&array->data[array->count], 0, (count - array->count) * sizeof(UnkObjRef));
+        }
+        array->count = count;
+    }
+    array->data[index] = *value;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E8A0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E9E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EF00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F180);
+
+#ifdef NON_MATCHING
+void func_0032F440(UnkTrack *track, f32 frame) {
+    track->ticks = (s64)(s32)frame * 1000000000 / 60;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F440);
+#endif
+
+/* 1 while `time` lies in the last frame before the track's time. */
+s32 func_0032F4B0(UnkTrack *track, f32 time) {
+    f32 now = track->getTime();
+    s32 result = 0;
+
+    if (!(time <= now - D_0049339C) && time <= now) {
+        result = 1;
+    }
+    return result;
+}
+
+#ifdef NON_MATCHING
+s32 func_0032F510(UnkTrack *track) {
+    f32 now = track->getTime();
+
+    if (!(now + D_0049339C <= track->unk94)) {
+        return 1;
+    }
+    if ((track->flags & 3) != 1) {
+        return -1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F510);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F580);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032FEF0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330240);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330E70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331060);
+
+/* Returns a new reference to the object at 0x10. */
+UnkObjRef func_00331110(UnkTrack *track) {
+    return track->ref10;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331140);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331340);
+
+void func_003314F0(UnkTrack *track, UnkObjRef *ref) {
+    track->ref10 = *ref;
+}
+
+void func_00331570(UnkTimedTrack *track) {
+    func_0032F180(track);
+    track->target = NULL;
+    func_002B6000((u32)track, (u32)track->unkB8);
+}
+
+/* The time in frames (60 a second) from the nanosecond count at 0x68. */
+#ifdef NON_MATCHING
+f32 func_003315E0(UnkTimedTrack *track) {
+    return (f32)(track->ticks * 3 / 12500) / 4000.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003315E0);
+#endif
+
+s32 func_00331630(UnkTrack *track, u32 mode) {
+    track->flags = (track->flags & ~0x23) | mode;
+    return 0;
+}
+
+f32 func_00331650(UnkTrack *track, f32 speed) {
+    track->speed = speed;
+    return 0.0f;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331660);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331780);
+
+void func_00331920(UnkTrack *track) {
+    track->flags |= 8;
+}
+
+void func_00331930(UnkTimedTrack *track) {
+    track->unk78 = track->ticks - D_00493380;
+    track->target->setTime(track->unk78);
+    track->flags &= ~8;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331990);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
+
+void func_00331D80(UnkAnimTrack *track) {
+    func_0032F180(track);
+    track->holder = NULL;
+    func_002B6000((u32)track, (u32)track->unkB0);
+}
+
+#ifdef NON_MATCHING
+f32 func_00331DF0(UnkAnimTrack *track) {
+    return (f32)(track->ticks * 3 / 12500) / 4000.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331DF0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331E40);
+
+f32 func_00331F20(UnkTrack *track, f32 speed) {
+    track->speed = speed;
+    return speed;
+}
+
+void func_00331F30(UnkAnimTrack *track) {
+    func_001FECE0(track->holder->anim._ptr);
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331F40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003320F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003322F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003323E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003324D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332530);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332570);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003325D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332A90);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332AD0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332D20);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332D50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332E20);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332E60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333090);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003330F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333140);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333160);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003336F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003339E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333FB0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334030);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334A40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334D60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334EB0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335130);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335140);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335150);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335300);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335580);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335730);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335790);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335A00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335D50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00336060);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003362F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00336300);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00336380);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003370F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337120);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337140);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003374A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337D00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337F00);

@@ -41,6 +41,19 @@ public:
         }
     }
 
+    /* Adds the new reference before releasing the old one (game_32E630's setters). */
+    igRef &operator=(const igRef &other) {
+        T *object = other._ptr;
+        if (object != NULL) {
+            addRef(object);
+        }
+        if (_ptr != NULL) {
+            release(_ptr);
+        }
+        _ptr = object;
+        return *this;
+    }
+
     /* Takes over a reference the caller already holds. */
     igRef &operator=(T *object) {
         if (_ptr != NULL) {
