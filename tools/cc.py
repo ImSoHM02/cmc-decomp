@@ -76,6 +76,11 @@ def main():
     sys.path.insert(0, str(MWCCGAP.parent))
     import mwccgap.mwccgap as gap
     gap.replace_sinit = replace_sinit
+    # mwccgap first compiles the file as it is (the INCLUDE_ASM functions absent), then again
+    # with an asm stub per INCLUDE_ASM function; keep the first object (plain_c_codegen).
+    compiled = []
+    compile_file = gap.Compiler.compile_file
+    gap.Compiler.compile_file = lambda self, path: compiled.append(compile_file(self, path)) or compiled[-1]
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
     sys.argv = [str(MWCCGAP), src, out, "--mwcc-path", mwcc, "--as-path", as_,
                 "--as-march", "r5900", "--as-mabi", "eabi", "--macro-inc-path", "include/mwccgap.inc",
@@ -85,11 +90,105 @@ def main():
     except SystemExit as e:
         if e.code:
             raise
+    if len(compiled) == 2:
+        plain_c_codegen(Path(out), compiled[0])
     pad_text_sections(Path(out))
     if Path(src).as_posix().startswith(DEADSTRIP_DIRS):
-        dead_strip(Path(out))
+        dead_strip(Path(out), src)
     if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
         align_data(Path(out))
+
+
+def plain_c_codegen(path, plain_bytes):
+    """Give the C functions and the data the code they get when the file is compiled alone.
+
+    mwccgap compiles the file with an `asm` stub of nops for each INCLUDE_ASM function and
+    swaps the stub's words for the assembled function. A stub changes how MWCC schedules
+    the C function after it (game1: func_002A8120's float constants), so a function exact
+    in the objdiff base could break the build. The object compiled without the stubs
+    (mwccgap's first compile, `plain_bytes`) has the same sections in the same order, less
+    the INCLUDE_ASM functions. Every section of it (code, data, .init, .ctor, .vtables) is
+    copied over its counterpart in mwccgap's object, with its relocations re-pointed at that
+    object's symbols, so only the INCLUDE_ASM functions keep mwccgap's spliced words and the
+    section order stays the source order. If the two objects do not line up, mwccgap's
+    object is left as it is and a warning is printed."""
+    from mwccgap.elf import Elf, Relocation, RelocationRecord
+
+    a, b = Elf(path.read_bytes()), Elf(plain_bytes)
+
+    def alloc(elf):
+        return [i for i, s in enumerate(elf.sections) if s.sh_flags & 2]
+
+    def funcs(elf):  # text section -> its function symbol's name (padding stripped)
+        return {s.st_shndx: s.name.rstrip() for s in elf.symtab.symbols if s.type == 2 and s.st_shndx}
+
+    b_names = set(funcs(b).values())
+    a_funcs = funcs(a)
+    a_secs = [i for i in alloc(a) if not (a.sections[i].sh_flags & 4 and a_funcs.get(i) not in b_names)]
+    b_secs = alloc(b)
+
+    def warn(why):
+        print(f"cc.py: {path}: kept mwccgap's code for the C functions ({why})", file=sys.stderr)
+
+    if len(a_secs) != len(b_secs) or any(a.sections[i].name != b.sections[j].name
+                                         for i, j in zip(a_secs, b_secs)):
+        return warn("the section lists differ")
+    sec_map = dict(zip(b_secs, a_secs))
+    b_funcs = funcs(b)
+    if any(b_funcs.get(j) != a_funcs.get(i) for j, i in sec_map.items() if j in b_funcs):
+        return warn("the functions differ")
+
+    a_syms = a.symtab.symbols
+    by_name = {}
+    for k, s in enumerate(a_syms):
+        if s.name and s.bind != 0:
+            by_name.setdefault(s.name, k)
+    by_place = {}
+    for k, s in enumerate(a_syms):
+        by_place.setdefault((s.st_shndx, s.st_value, s.type, s.name.rstrip()), k)
+        by_place.setdefault((s.st_shndx, s.st_value, s.type), k)
+        if s.type == 3:  # STT_SECTION
+            by_place.setdefault((s.st_shndx, "section"), k)
+
+    def map_symbol(s):
+        if s.st_shndx == 0 or s.bind != 0:
+            return by_name.get(s.name)
+        shndx = sec_map.get(s.st_shndx)
+        if s.type == 3:
+            return by_place.get((shndx, "section"))
+        k = by_place.get((shndx, s.st_value, s.type, s.name.rstrip()))
+        return by_place.get((shndx, s.st_value, s.type)) if k is None else k
+
+    a_rels = {r.sh_info: r for r in a.sections if isinstance(r, RelocationRecord)}
+    b_rels = {r.sh_info: r for r in b.sections if isinstance(r, RelocationRecord)}
+    new_rels = {}
+    for j, i in sec_map.items():
+        rels = []
+        for r in (b_rels[j].relocations if j in b_rels else ()):
+            k = map_symbol(b.symtab.symbols[r.symbol_index])
+            if k is None:
+                return warn(f"no counterpart for symbol {b.symtab.symbols[r.symbol_index].name!r}")
+            rels.append(Relocation(r.r_offset, (k << 8) | r.reloc_type))
+        new_rels[i] = rels
+    for j, i in sec_map.items():
+        sa, sb = a.sections[i], b.sections[j]
+        if sb.sh_type == 8:  # NOBITS
+            sa.sh_size = sb.sh_size
+        else:
+            sa.data = sb.data
+        sa.sh_addralign = sb.sh_addralign
+        if i in a_rels:
+            a_rels[i].relocations = new_rels[i]
+        elif new_rels[i]:
+            rec = RelocationRecord(a.add_sh_symbol(".rel" + sa.name), 9, 0, 0, 0, 0,
+                                   a.symtab_index, i, 4, 8, b"")
+            rec.relocations = new_rels[i]
+            a.add_section(rec)
+    b_size = {(b_funcs[s.st_shndx]): s.st_size for s in b.symtab.symbols if s.type == 2 and s.st_shndx}
+    for s in a_syms:
+        if s.type == 2 and s.st_shndx in sec_map.values() and s.name.rstrip() in b_size:
+            s.st_size = b_size[s.name.rstrip()]
+    path.write_bytes(a.pack())
 
 
 def replace_sinit(symbol_name, temp_file_name, c_file_name):
@@ -103,21 +202,30 @@ def replace_sinit(symbol_name, temp_file_name, c_file_name):
     return symbol_name.replace(temp_file_name, c_file_name).rstrip()
 
 
-# Imported libraries are compiled whole, unpruned. The original linker (Metrowerks)
-# dead-stripped every function and data object nothing referenced; GNU ld does not, so
-# dead_strip() does it here for the files under these folders.
-DEADSTRIP_DIRS = ("src/zlib/", "src/libpng/")
+# The original linker (Metrowerks) dead-stripped every function and data object nothing
+# referenced (zlib and libpng are compiled whole) and kept one copy of each out-of-line inline
+# function; GNU ld does neither, so dead_strip() does it here for the files under these folders.
+DEADSTRIP_DIRS = ("src/zlib/", "src/libpng/", "src/game/", "src/alchemy/")
 SYMBOL_ADDRS = ROOT / "config" / "symbol_addrs.txt"
 
 
-def dead_strip(path):
-    """Emulate the Metrowerks linker's dead-stripping for one object, and its data alignment.
+def dead_strip(path, src):
+    """Emulate the Metrowerks linker's dead-stripping for one object.
 
-    MWCC puts every function and every data object in its own section. The kept sections are
-    those defining a symbol named in config/symbol_addrs.txt (everything that exists in the
-    original executable has its name there) and, transitively, every section a kept section's
-    relocations point into. The other allocated sections are renamed ".dead", which the
-    linker script's /DISCARD/ rule drops."""
+    MWCC puts every function and every data object in its own section. The linker kept what
+    the program reaches, and one copy of each weak (out-of-line inline) function. Kept here:
+    - the functions the original has in this unit: those whose name is a function file of the
+      unit in asm/nonmatchings/ or asm/matchings/ (splat names them after config/*.txt);
+    - data sections defining a name the original has (config/symbol_addrs.txt, or a splat
+      name D_XXXXXXXX);
+    - every .ctor entry (the original keeps every static initialiser);
+    - transitively, every section a kept section's relocations point into, except a weak
+      function the unit does not have: the original's copy lives in another unit (name it in
+      config/symbol_addrs.txt) and this one is dropped.
+    The other allocated sections are renamed ".dead", which the linker script discards. A
+    compiler-generated function the original has in this unit (an out-of-line inline copy)
+    needs its name in config/symbol_addrs.txt; until then a reference to it fails the link
+    with "defined in discarded section"."""
     from mwccgap.elf import Elf, RelocationRecord
 
     names = set()
@@ -125,24 +233,37 @@ def dead_strip(path):
         line = line.split("//")[0].strip()
         if "=" in line:
             names.add(line.split("=")[0].strip())
+    unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
+    unit_funcs = {f.stem for d in ("nonmatchings", "matchings") for f in (ROOT / "asm" / d / unit).glob("*.s")}
 
     elf = Elf(path.read_bytes())
     secs = elf.sections
     syms = elf.symtab.symbols
     alloc = {i for i, s in enumerate(secs) if s.sh_flags & 2}  # SHF_ALLOC
+    code = {i for i in alloc if secs[i].sh_flags & 4}
     relocs = {}
     for r in secs:
         if isinstance(r, RelocationRecord):
             relocs.setdefault(r.sh_info, []).extend(r.relocations)
 
-    keep = {s.st_shndx for s in syms if s.name in names and s.st_shndx in alloc}
+    def known(s):
+        if s.st_shndx in code:
+            return s.type == 2 and s.name in unit_funcs
+        return s.name in names or NAME_ADDR.match(s.name) is not None
+
+    keep = {s.st_shndx for s in syms if s.st_shndx in alloc and s.name and known(s)}
+    keep |= {i for i in alloc if secs[i].name == ".ctor"}
     todo = list(keep)
     while todo:
         for rel in relocs.get(todo.pop(), ()):
-            target = syms[rel.symbol_index].st_shndx
-            if target in alloc and target not in keep:
-                keep.add(target)
-                todo.append(target)
+            sym = syms[rel.symbol_index]
+            target = sym.st_shndx
+            if target not in alloc or target in keep:
+                continue
+            if sym.bind == 2 and sym.type == 2 and sym.name not in unit_funcs:  # STB_WEAK function
+                continue
+            keep.add(target)
+            todo.append(target)
 
     dead_name = elf.add_sh_symbol(".dead")
     for i in alloc:
@@ -239,8 +360,10 @@ def name_data_refs(path, src):
     paired with the original function's operand at the same place, the object's data (its
     whole section: MWCC gives each object its own) is compared with the original image at the
     address the original operand points to, through every pointer inside it (string tables,
-    jump tables). If it matches, the relocation is pointed at an undefined symbol with the
-    original's name and addend, so objdiff shows the operand as equal; if not, it keeps its own
+    jump tables). If it matches, the relocation is pointed at a weak symbol with the original's
+    name, defined where the original's label falls in our data, with the original's addend, so
+    objdiff shows the operand as equal (it pairs a weak definition with the target's undefined
+    name) and tools that follow relocations still reach the data; if not, it keeps its own
     name and objdiff shows the difference. A function whose literals are wrong therefore never
     scores 100% with name/address relocation diffs (objdiff.json)."""
     from mwccgap.elf import Elf, RelocationRecord, Symbol
@@ -334,7 +457,8 @@ def name_data_refs(path, src):
             pairs = [(r, at[(r.r_offset, r.reloc_type)]) for r in mine if (r.r_offset, r.reloc_type) in at]
         for rel, (_, kind, name, add) in pairs:
             sym = syms[rel.symbol_index]
-            if not is_data(sym.st_shndx):
+            extern = sym.st_shndx == 0 and sym.name != name  # another name for the same address?
+            if not is_data(sym.st_shndx) and not extern:
                 continue
             word = int.from_bytes(code[rel.r_offset:rel.r_offset + 4], "little")
             imm = word & 0xFFFF
@@ -348,11 +472,20 @@ def name_data_refs(path, src):
             want = addr_of(name)
             if want is None or not target_matches(sym, mine_add, want + add):
                 continue
+            # The original's label sits at this place of our object: define it there, weak (objdiff
+            # pairs a weak definition with the target's undefined name; the data stays reachable
+            # through the relocation for tools that follow it), or undefined if it falls before
+            # or the data is not ours (`D_00486FD0 + 0x118` written for the original's `D_004870E8`).
+            place = (sym.st_shndx, sym.st_value + mine_add - add)
+            if extern or place[1] < 0:
+                place = (0, 0)
             if name not in new_syms:
-                s = Symbol(0, 0, 0, 1 << 4, 0, 0)  # STB_GLOBAL, STT_NOTYPE, undefined
+                s = Symbol(0, place[1], 0, (2 << 4 | 1) if place[0] else 1 << 4, 0, place[0])
                 s.name = name
-                new_syms[name] = elf.add_symbol(s, force=True)
-            rel.symbol_index = new_syms[name]
+                new_syms[name] = (elf.add_symbol(s, force=True), place)
+            if new_syms[name][1] != place:
+                continue
+            rel.symbol_index = new_syms[name][0]
             rel.r_info = (rel.symbol_index << 8) | rel.reloc_type
             imm = ((add + 0x8000) >> 16) & 0xFFFF if kind == R_MIPS_HI16 else add & 0xFFFF
             code[rel.r_offset:rel.r_offset + 4] = ((word & ~0xFFFF) | imm).to_bytes(4, "little")
