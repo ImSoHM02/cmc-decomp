@@ -58,7 +58,7 @@ Per-region and per-file flags: the box at the top of `docs/compiler-id.md`.
 
 ## 7. Tools and workspace
 - **Gates** (run after the build, from the repository root; a merge adds no `WARN` and no `HIT`). Baselines: not built yet.
-  - `tools/equiv_check.py`
+  - `tools/equiv_check.py`: compares each non-exact function's calls, data symbols, constants, memory accesses (offset, width, signedness), compares and branch polarity with the original's, ignoring registers and order. Read `WARN` lines; its blind spots are in `tools/README-gates.md`.
   - `tools/behav_check.py`
   - `tools/defuse_check.py`
   - `tools/data_check.py`
