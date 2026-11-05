@@ -198,10 +198,10 @@ file: at most 11 per cut in `.rodata` (the second file's), 5 in `.data`, 3 in `.
 | (next piece) | `0x3F6C88` | `0x43AF20` | `0x46E230` (game) | `0x46EA8C` | `0x4742F0` |
 
 `bss_46F348` (`0x46F348`–`0x46F360`) is the static object of the file behind the second static
-initialiser, whose code was dead-stripped. The other pieces (`data`, `data_3F6C88`,
-`data_43AF20`, `data_46E230`, `bss_46EA8C`, `bss_4742F0`) hold everything else: the runtime's,
-libpng's, zlib's, the SDK's and the game's data, the last Alchemy region's, `.init`, `.ctor`,
-the constant pool and `.sdata`. Within each file the vtables run in reverse order of their
+initialiser, whose code was dead-stripped. libpng's and zlib's data have their own pieces
+(zlib1). The generic pieces (`data`, `data_3F6C88`, `data_3FE1E4`, `data_43AF20`, `data_43DB24`,
+`data_46E230`, `bss_46EA8C`, `bss_4742F0`) hold the rest: the runtime's, the SDK's and the
+game's data, the last Alchemy region's, `.init`, `.ctor`, the constant pool and `.sdata`. Within each file the vtables run in reverse order of their
 classes' code (the last file: the vtable at `0x46E1D0` is `0x2387B0`'s, the one at `0x46DC90`
 `0x23A350`'s), as in the test build.
 
