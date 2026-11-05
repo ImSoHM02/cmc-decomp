@@ -1,6 +1,7 @@
 #include "common.h"
 #include "alchemy/igArkCore.h"
 #include "alchemy/igObjectRefMetaField.h"
+#include "alchemy/igMemoryRefMetaField.h"
 #include "alchemy/igPsx2Window.h"
 #include "alchemy/igDefaultInterfaceManager.h"
 #include "alchemy/igEventProducerList.h"
@@ -8,6 +9,7 @@
 #include "alchemy/igPsx2ControllerManager.h"
 #include "alchemy/igController.h"
 #include "alchemy/igNonRefCountedObjectStack.h"
+#include "alchemy/igPsx2Controller.h"
 
 /* Registration functions of classes defined in other files (names unknown yet). */
 extern "C" igObjectRef func_0015F280(); /* igObject */
@@ -16,6 +18,12 @@ extern "C" igObjectRef func_0011F6F0(); /* igObjectList */
 extern "C" igMetaObject* func_00103700(); /* igObjectList: returns its _Meta */
 extern "C" igMetaField* func_0011EDB0(); /* makes an igObjectRefMetaField */
 extern "C" igMetaField* func_0011D500(); /* makes the meta-field of a raw function pointer */
+extern "C" igMetaField* func_00121250(); /* makes an igMemoryRefMetaField */
+extern "C" igMetaField* func_0012FF10(); /* makes an igBoolMetaField */
+extern "C" void func_00191EC0(); /* registerClass of igVisualContext (alchemy_1911B0) */
+/* igIntMetaField's prototype field, set up by func_001254C0 (igIntMetaField::registerClass?). */
+extern "C" igMetaField* D_0046FCC8;
+extern "C" void func_001254C0();
 
 #ifdef NON_MATCHING
 /* The file's module-init flag (0x46E9D0). */
@@ -213,7 +221,12 @@ igDefaultInterfaceManager* igDefaultInterfaceManager::instantiateFromPool(igMemo
     return (igDefaultInterfaceManager*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__25igDefaultInterfaceManagerFv);
+void* igDefaultInterfaceManager::instantiateVtable() {
+    igDefaultInterfaceManager* object = new (NULL) igDefaultInterfaceManager;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igDefaultInterfaceManager::registerClass() {
     func_0015E780(arkRegister);
@@ -397,43 +410,139 @@ igMetaObject* igController::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__12igControllerFv);
+#ifdef NON_MATCHING
+int igController_k_buttonMap;
+int igController_k_isMapped;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getClassMeta__16igPsx2ControllerFv);
+void igController::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_00121250, func_0012FF10};
+    static const char* names[] = {"_buttonMap", "_isMapped"};
+    static int* slots[] = {&igController_k_buttonMap, &igController_k_isMapped};
+    static int offsets[] = {8, 0xC};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMemoryRefMetaField* field;
+
+    func_0015DB70(meta, factories, 2);
+    field = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+    if (!D_0046FCC8) {
+        func_001254C0();
+    }
+    field->_memType = D_0046FCC8;
+    field->_destruct = true;
+    field->_releaseOnCopy = true;
+    field->_releaseOnReset = true;
+    func_0015DBF0(meta, names, slots, offsets, first);
+    _Meta->_abstractProxy = igPsx2Controller::getClassMeta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__12igControllerFv);
+#endif
+
+igMetaObject* igPsx2Controller::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__12igPsx2WindowFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__12igPsx2WindowFv);
 
+#ifdef NON_MATCHING
+igObjectRef igPsx2Window::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    func_0018D5C0();
+    igObjectRef list = func_0015E830(false, &_Meta, igWindow::arkRegister,
+                                     igWindow::getStaticMeta, getClassMeta, "igPsx2Window", 0x38,
+                                     instantiateVtable, NULL, arkRegisterFields, NULL,
+                                     dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegister__12igPsx2WindowFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getStaticMeta__8igWindowFv);
+igMetaObject* igWindow::getStaticMeta() {
+    return _Meta;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__12igPsx2WindowFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018EA70);
 
+#ifdef NON_MATCHING
+void* igPsx2ControllerManager::instantiateVtable() {
+    igPsx2ControllerManager* object = new (NULL) igPsx2ControllerManager;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__23igPsx2ControllerManagerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__23igPsx2ControllerManagerFv);
 
+#ifdef NON_MATCHING
+igObjectRef igPsx2ControllerManager::arkRegister() {
+    func_0018D5C0();
+    igObjectRef list = func_0015E830(false, &_Meta, igControllerManager::arkRegister,
+                                     igControllerManager::getStaticMeta, getClassMeta,
+                                     "igPsx2ControllerManager", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegister__23igPsx2ControllerManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getStaticMeta__19igControllerManagerFv);
+igMetaObject* igControllerManager::getStaticMeta() {
+    return _Meta;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__23igPsx2ControllerManagerFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018ED80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateFromPool__16igPsx2ControllerFP12igMemoryPool);
+igPsx2Controller* igPsx2Controller::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igPsx2Controller*)func_0015D620(_Meta, pool);
+}
 
+#ifdef NON_MATCHING
+void* igPsx2Controller::instantiateVtable() {
+    igPsx2Controller* object = new (NULL) igPsx2Controller;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__16igPsx2ControllerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__16igPsx2ControllerFv);
+void igPsx2Controller::registerClass() {
+    func_0015E780(arkRegister);
+}
 
+#ifdef NON_MATCHING
+igObjectRef igPsx2Controller::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igWindow::registerClass, NULL};
+    func_0018D5C0();
+    igObjectRef list = func_0015E830(false, &_Meta, igController::arkRegister,
+                                     igController::getStaticMeta, getClassMeta,
+                                     "igPsx2Controller", 0x6C, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegister__16igPsx2ControllerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getStaticMeta__12igControllerFv);
+igMetaObject* igController::getStaticMeta() {
+    return _Meta;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__16igPsx2ControllerFv);
 

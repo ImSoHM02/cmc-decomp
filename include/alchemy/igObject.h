@@ -3,6 +3,9 @@
 #define ALCHEMY_IGOBJECT_H
 
 #include "alchemy/igTypes.h"
+#include "stddef.h"
+
+class igMemoryPool;
 
 /* igObject: meta 0x00470AF8, size 0x8, abstract.
    vtable 0x00460590 (19 slots; from getMeta slot).
@@ -34,7 +37,11 @@ public:
     virtual void vfunc48(); /* 0x48 placeholder, signature unknown */
     virtual void vfunc4C(); /* 0x4C placeholder, signature unknown */
     virtual igMetaObject* getMeta(); /* 0x50 */
-    static igMetaObject* _Meta; /* 0x00470AF8 (hand edit, alch1) */
+    /* Hand edits (lane alch1). */
+    static igMetaObject* _Meta; /* 0x00470AF8 */
+    igObject(); /* 0x15ED10 */
+    static void* operator new(size_t size, igMemoryPool* pool); /* 0x15F4F0 */
+    static void operator delete(void* object); /* 0x15F530 */
     /* vptr at 0x00 */
     int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */
 };
@@ -49,6 +56,7 @@ extern "C" void func_0015F5D0(igObject* object);
    (dsll32/dsrl32 by 9). */
 template <class T> class igRef {
 public:
+    igRef() : _ptr(NULL) {}
     igRef(const igRef& other) : _ptr(other._ptr) {
         if (_ptr) {
             _ptr->_refCount++;
@@ -73,7 +81,8 @@ class igMemoryPool;
 /* The static members of a registered class (role names, not the original's; lane alch1).
    getStaticMeta returns _Meta without registering; registerClass runs arkRegister through
    func_0015E780; arkRegister builds the igMetaObject; arkRegisterFields is its field-setup
-   callback; instantiateVtable builds a temporary instance and returns its vtable. */
+   callback; instantiateVtable builds a temporary instance and returns its vtable; getMeta
+   (vtable slot 0x50) returns _Meta. */
 #define IG_DECLARE_META(name)                                \
 public:                                                      \
     static igMetaObject* _Meta;                              \
@@ -83,6 +92,7 @@ public:                                                      \
     static igObjectRef arkRegister();                        \
     static void arkRegisterFields();                         \
     static void* instantiateVtable();                        \
-    static name* instantiateFromPool(igMemoryPool* pool);
+    static name* instantiateFromPool(igMemoryPool* pool);    \
+    virtual igMetaObject* getMeta(); /* 0x50 */
 
 #endif

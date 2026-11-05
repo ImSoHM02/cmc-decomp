@@ -18,7 +18,7 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    igEventProducerList* _devices; /* 0x08 igObjectRefMetaField */
+    igRef<igEventProducerList> _devices; /* 0x08 igObjectRefMetaField (hand edit, alch1: a counted reference, released by the destructor) */
 };
 
 #endif

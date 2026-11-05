@@ -49,7 +49,7 @@ public:
     unsigned short _term_id; /* 0x14 igUnsignedShortMetaField */
     int _buttonCount; /* 0x18 igIntMetaField */
     unsigned short _joyCount; /* 0x1C igUnsignedShortMetaField */
-    igWindow* _attachedWindow; /* 0x20 igObjectRefMetaField */
+    igRef<igWindow> _attachedWindow; /* 0x20 igObjectRefMetaField (hand edit, alch1: counted reference) */
     float _x[2]; /* 0x24 igFloatArrayMetaField */
     float _y[2]; /* 0x2C igFloatArrayMetaField */
     bool _connected; /* 0x34 igBoolMetaField */
