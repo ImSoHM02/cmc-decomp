@@ -6,7 +6,8 @@
 
 /* The 0xC4-byte object at D_00503A40, created by func_0036EB00. */
 typedef struct UnkKeyMgr {
-    /* 0x00 */ char pad00[0x84];
+    /* 0x00 */ void *items[32];
+    /* 0x80 */ s32 unk80;
     /* 0x84 */ s32 data[8];
     /* 0xA4 */ f32 values[8];
 } UnkKeyMgr;
@@ -41,9 +42,111 @@ typedef union UnkKeyArg {
     s32 w;
 } UnkKeyArg;
 
+/* A sound handle (0x10 bytes): a sound id, the bank kind that plays it (0, 1, 2; 0xFF none) and
+ * the playing handle (0xFFFF in the low half when idle). */
+typedef union UnkSoundHandle {
+    s32 all;
+    u16 index;
+} UnkSoundHandle;
+
+typedef struct UnkSound {
+    /* 0x00 */ u32 mode;
+    /* 0x04 */ u16 id;
+    /* 0x06 */ u8 kind;
+    /* 0x07 */ u8 flags;
+    /* 0x08 */ UnkSoundHandle handle;
+    /* 0x0C */ s32 count;
+} UnkSound;
+
+/* A 0xC-byte object that owns an allocation at 0x08 (func_00370EC0 to func_00370F60). */
+typedef struct UnkBuffer {
+    /* 0x00 */ s32 unk00;
+    /* 0x04 */ s32 unk04;
+    /* 0x08 */ void *data;
+} UnkBuffer;
+
+/* The request func_00370720 and func_00370D30 pass to the sound driver. */
+typedef struct UnkSoundReq {
+    /* 0x00 */ char pad00[6];
+    /* 0x06 */ u16 volume;
+    /* 0x08 */ u16 bank;
+    /* 0x0A */ u16 index;
+    /* 0x0C */ s32 unk0C;
+    /* 0x10 */ char pad10[8];
+    /* 0x18 */ UnkSound *owner;
+    /* 0x1C */ void (*callback)(void);
+} UnkSoundReq;
+
+typedef struct UnkBankRecord {
+    /* 0x00 */ char pad00[0x40];
+    /* 0x40 */ u16 unk40;
+    /* 0x42 */ char pad42[4];
+    /* 0x46 */ u16 unk46;
+    /* 0x48 */ char pad48[6];
+    /* 0x4E */ u16 unk4E;
+} UnkBankRecord;
+
+typedef struct UnkBankEntry {
+    /* 0x00 */ char pad00[0xBC];
+    /* 0xBC */ u16 record;
+} UnkBankEntry;
+
+/* The object at D_004FE0D0 (bank kind 0). */
+typedef struct UnkBank0 {
+    /* 0x0000 */ UnkBankEntry *entries[0x500];
+    /* 0x1400 */ UnkBankRecord *records[1];
+} UnkBank0;
+
+/* An entry of the D_005032D0 array (bank kind 1). */
+typedef struct UnkBank1Entry {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ char unk0C[0x9C];
+} UnkBank1Entry;
+
 extern "C" {
 
 extern UnkKeyMgr *D_00503A40;
+extern UnkBank0 *D_004FE0D0;
+extern UnkBank1Entry *D_005032D0;
+extern void *D_005056F0;
+extern u8 D_00503A50[256];
+extern s16 D_00503B50[256];
+extern u8 D_00503D50[256];
+extern s16 D_00503E50[256];
+
+void func_0014F780(void *p);
+void func_0031D990(UnkBank0 *bank, u16 handle);
+s32 func_0033E930(void *arg);
+void func_00340150(UnkBank1Entry *bank, u16 handle);
+s32 func_003764C0(void *item, s32 arg1);
+void func_003774C0(UnkKeyMgr *mgr, u16 handle);
+s32 func_003B8C70(void *driver, UnkSoundReq *req, s32 arg2);
+void func_003B9430(u8 *banks, s16 *bases);
+void func_003B9440(u8 *banks, s16 *bases);
+
+UnkSound *func_00370690(UnkSound *sound);
+UnkSound *func_003706C0(UnkSound *sound, s32 flags);
+s32 func_00370720(UnkSound *sound, s32 arg1);
+s32 func_00370970(UnkSound *sound, s32 arg1);
+void func_00370A60(UnkSound *sound);
+void func_00370A90(UnkSound *sound);
+s32 func_00370B50(UnkSound *sound, u32 *id, s32 arg2);
+s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2);
+void func_00370D30(UnkSound *sound, f32 volume);
+UnkBuffer *func_00370EC0(UnkBuffer *buf);
+UnkBuffer *func_00370EF0(UnkBuffer *buf, s32 flags);
+void func_00370F50(UnkBuffer *buf);
+void func_00370F60(UnkBuffer *buf);
+void func_0014F610(void *p);
+s32 func_0031EAB0(UnkBank0 *bank);
+s32 func_0031D7E0(UnkBank0 *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
+s32 func_003401E0(UnkBank1Entry *bank);
+void func_00340090(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
+s32 func_00377530(UnkKeyMgr *mgr);
+void func_00377390(UnkKeyMgr *mgr, s32 handle, u32 *id, s32 arg3);
+void func_003B8AF0(void *driver, UnkSoundReq *req);
+void func_00373130(void);
+void func_003732D0(void);
 
 void *func_0014F420(u32 size);
 UnkKeyMgr *func_003771E0(UnkKeyMgr *mgr);
@@ -359,33 +462,277 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_0036FD50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003701D0);
 
+/* Fills the two sound id tables: bank 3 and base id << 8 for each high byte of an id. */
+#ifdef NON_MATCHING
+void func_00370540(UnkKeyMgr *mgr) {
+    s32 i;
+
+    for (i = 0; i < 256; i++) {
+        D_00503A50[i] = 3;
+        D_00503B50[i] = i << 8;
+        D_00503D50[i] = 3;
+        D_00503E50[i] = i << 8;
+    }
+    func_003B9430(D_00503A50, D_00503B50);
+    func_003B9440(D_00503D50, D_00503E50);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370540);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370690);
+UnkSound *func_00370690(UnkSound *sound) {
+    func_00370A60(sound);
+    return sound;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003706C0);
+UnkSound *func_003706C0(UnkSound *sound, s32 flags) {
+    if (sound != NULL) {
+        func_00370A90(sound);
+        if ((s16)flags > 0) {
+            func_0014F780(sound);
+        }
+    }
+    return sound;
+}
 
+/* Starts the sound: kinds 0 and 1 look the id up in D_00503A50/D_00503B50, kind 2 in
+ * D_00503D50/D_00503E50. */
+#ifdef NON_MATCHING
+s32 func_00370720(UnkSound *sound, s32 arg1) {
+    UnkSoundReq req;
+    u32 id0;
+    u32 id1;
+    u16 id;
+
+    if (sound->count == 0 && !(sound->flags & 1) && sound->handle.index == 0xFFFF &&
+        (id = sound->id) != 0xFFFF) {
+        switch (sound->kind) {
+        case 0:
+        case 1:
+            memset(&req, 0, sizeof(req));
+            req.bank = D_00503A50[(id >> 8) & 0xFF];
+            req.index = (id & 0xFF) + D_00503B50[(id >> 8) & 0xFF];
+            req.owner = sound;
+            if (func_003B8C70(D_005056F0, &req, !arg1) < 0) {
+                return 0;
+            }
+            if (arg1) {
+                return 1;
+            }
+            id0 = (req.bank << 16) | req.index;
+            func_00370B50(sound, &id0, req.unk0C);
+            break;
+        case 2:
+            memset(&req, 0, sizeof(req));
+            req.bank = D_00503D50[(id >> 8) & 0xFF];
+            req.index = (id & 0xFF) + D_00503E50[(id >> 8) & 0xFF];
+            req.owner = sound;
+            if (func_003B8C70(D_005056F0, &req, !arg1) < 0) {
+                return 0;
+            }
+            if (arg1) {
+                return 1;
+            }
+            id1 = (req.bank << 16) | req.index;
+            func_00370C90(sound, &id1, req.unk0C);
+            break;
+        }
+    }
+    if (sound->handle.index == 0xFFFF) {
+        return 0;
+    }
+    if (arg1) {
+        return 1;
+    }
+    sound->count++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370720);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370970);
+s32 func_00370970(UnkSound *sound, s32 arg1) {
+    u32 handle = sound->handle.index;
+    UnkBankRecord *rec;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370A60);
+    if (handle == 0xFFFF) {
+        return 0;
+    }
+    switch (sound->kind) {
+    case 0:
+        rec = D_004FE0D0->records[D_004FE0D0->entries[handle]->record];
+        return rec->unk46 * rec->unk4E * rec->unk40 >> 3;
+    case 1:
+        return func_0033E930(D_005032D0[handle].unk0C);
+    case 2:
+        if (arg1 == 0) {
+            return func_003764C0(D_00503A40->items[handle], 0);
+        }
+        break;
+    }
+    return 0;
+}
 
+void func_00370A60(UnkSound *sound) {
+    sound->mode = 0;
+    sound->id = 0;
+    sound->kind = 0xFF;
+    sound->flags = 0;
+    sound->handle.all = -1;
+    sound->count = 0;
+}
+
+#ifdef NON_MATCHING
+void func_00370A90(UnkSound *sound) {
+    u16 handle = sound->handle.index;
+
+    if (handle != 0xFFFF && !(sound->flags & 2)) {
+        switch (sound->kind) {
+        default:
+            return;
+        case 0:
+            func_0031D990(D_004FE0D0, handle);
+            break;
+        case 1:
+            func_00340150(D_005032D0, handle);
+            break;
+        case 2:
+            func_003774C0(D_00503A40, handle);
+            break;
+        }
+    }
+    sound->flags &= ~1;
+    sound->handle.all = -1;
+    sound->count = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370A90);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370B50);
+/* Plays sound `id` in bank kind 1 (mode bit 1 set) or kind 0; mode bits 0 and 16 become play
+ * flags 2 and 4. */
+s32 func_00370B50(UnkSound *sound, u32 *id, s32 arg2) {
+    u32 flags = 0;
+    s32 handle;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370C90);
+    if (sound->handle.index != 0xFFFF) {
+        return 0;
+    }
+    if (sound->mode & 2) {
+        if (sound->mode & 1) {
+            flags |= 2;
+        }
+        if (sound->mode & 0x10000) {
+            flags |= 4;
+        }
+        handle = func_003401E0(D_005032D0);
+        if (handle < 0) {
+            return 0;
+        }
+        func_00340090(D_005032D0, handle, id, arg2, flags);
+        sound->kind = 1;
+        sound->handle.index = handle;
+    } else {
+        if (sound->mode & 1) {
+            flags |= 2;
+        }
+        if (sound->mode & 0x10000) {
+            flags |= 4;
+        }
+        handle = func_0031EAB0(D_004FE0D0);
+        if (handle < 0) {
+            return 0;
+        }
+        if (func_0031D7E0(D_004FE0D0, handle, id, arg2, flags)) {
+            return 0;
+        }
+        sound->kind = 0;
+        sound->handle.index = handle;
+    }
+    return 1;
+}
 
+/* Plays sound `id` in bank kind 2 (D_00503A40). */
+s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2) {
+    s32 handle;
+
+    if (sound->handle.index != 0xFFFF) {
+        return 0;
+    }
+    handle = func_00377530(D_00503A40);
+    if (handle < 0) {
+        return 0;
+    }
+    func_00377390(D_00503A40, handle, id, arg2);
+    sound->kind = 2;
+    sound->handle.index = handle;
+    return 1;
+}
+
+/* Asks the sound driver to load the sound at `volume`; func_00373130 or func_003732D0 runs
+ * when it is ready. */
+#ifdef NON_MATCHING
+void func_00370D30(UnkSound *sound, f32 volume) {
+    UnkSoundReq req;
+
+    if (sound->count == 0 && sound->handle.index == 0xFFFF && sound->id != 0xFFFF) {
+        switch (sound->kind) {
+        case 0:
+        case 1:
+            memset(&req, 0, sizeof(req));
+            req.volume = (s32)volume;
+            req.bank = D_00503A50[(sound->id >> 8) & 0xFF];
+            req.index = (sound->id & 0xFF) + D_00503B50[(sound->id >> 8) & 0xFF];
+            req.owner = sound;
+            req.callback = func_00373130;
+            func_003B8AF0(D_005056F0, &req);
+            break;
+        case 2:
+            memset(&req, 0, sizeof(req));
+            req.volume = (s32)volume;
+            req.bank = D_00503D50[(sound->id >> 8) & 0xFF];
+            req.index = (sound->id & 0xFF) + D_00503E50[(sound->id >> 8) & 0xFF];
+            req.owner = sound;
+            req.callback = func_003732D0;
+            func_003B8AF0(D_005056F0, &req);
+            break;
+        }
+    }
+    sound->count++;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370D30);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370EC0);
+UnkBuffer *func_00370EC0(UnkBuffer *buf) {
+    func_00370F50(buf);
+    return buf;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370EF0);
+UnkBuffer *func_00370EF0(UnkBuffer *buf, s32 flags) {
+    if (buf != NULL) {
+        func_00370F60(buf);
+        if ((s16)flags > 0) {
+            func_0014F780(buf);
+        }
+    }
+    return buf;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370F50);
+void func_00370F50(UnkBuffer *buf) {
+    buf->unk00 = 0;
+    buf->unk04 = 0;
+    buf->data = NULL;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370F60);
+void func_00370F60(UnkBuffer *buf) {
+    if (buf->data != NULL) {
+        func_0014F610(buf->data);
+    }
+    buf->unk00 = 0;
+    buf->unk04 = 0;
+    buf->data = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370FA0);
 
