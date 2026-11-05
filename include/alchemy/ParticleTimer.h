@@ -12,6 +12,8 @@
 */
 class ParticleTimer : public igGeometry {
 public:
+    static igMetaObject* _Meta; /* 0x0050AA00 (game3) */
+    virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5E30 (game3) */
     bool _timeRunning; /* 0x2C igBoolMetaField */
     long _timeBias; /* 0x30 igLongMetaField */
     long _time; /* 0x38 igLongMetaField */

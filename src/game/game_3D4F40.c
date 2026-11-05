@@ -106,11 +106,7 @@ public:
 
 extern "C" {
 
-/* The classes' meta objects (Alchemy's per-class _Meta pointers). */
-extern igMetaObject *D_0050A9E0; /* ParticleArray */
-extern igMetaObject *D_0050AA00; /* ParticleTimer */
-extern igMetaObject *D_0050AA40; /* ParticleInfo */
-extern igMetaObject *D_00472CE8; /* igSceneInfo */
+extern igMetaObject *D_00472CE8; /* igSceneInfo::_Meta */
 
 /* The enums' meta objects, made on first use. */
 extern igMetaEnum *D_0050AA20;
@@ -217,9 +213,6 @@ igMetaObjectRef func_003D59F0(void);
 igMetaObject *func_003D5B30(void);
 igMetaObject *func_003D5B80(void);
 void func_003D5B90(void);
-igMetaObject *func_003D5DC0(void);
-igMetaObject *func_003D5E30(void);
-igMetaObject *func_003D5EF0(void);
 
 }
 
@@ -253,23 +246,23 @@ void func_003D5050(void) {
 /* Registers ParticleArray (a subclass of igParticleArray). */
 igMetaObjectRef func_003D5060(void) {
     func_003D4F70();
-    igMetaObjectRef meta = func_0015E830(0, &D_0050A9E0, func_00194E30, func_0019C990,
+    igMetaObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, func_00194E30, func_0019C990,
                                          func_003D5190, D_00459F20, sizeof(ParticleArray),
                                          func_003D4FA0, 0, func_003D51E0, 0, NULL);
     return meta;
 }
 
 inline igMetaObject *func_003D5190(void) {
-    if (D_0050A9E0 == NULL || !metaIsValid(D_0050A9E0)) {
+    if (ParticleArray::_Meta == NULL || !metaIsValid(ParticleArray::_Meta)) {
         func_003D5050();
     }
-    return D_0050A9E0;
+    return ParticleArray::_Meta;
 }
 
 /* ParticleArray's fields: _xImageCount, _yImageCount (1.0) and _loopTime (true). */
 void func_003D51E0(void) {
-    igMetaObject *meta = D_0050A9E0;
-    int base = func_0015E070(D_0050A9E0);
+    igMetaObject *meta = ParticleArray::_Meta;
+    int base = func_0015E070(ParticleArray::_Meta);
 
     func_0015DB70(meta, D_00424E98, 3);
     func_001465F0(func_0015DB30(meta, base), 1.0f);
@@ -287,23 +280,23 @@ void func_003D5390(void) {
 /* Registers ParticleTimer (a subclass of igGeometry). */
 igMetaObjectRef func_003D53A0(void) {
     func_003D4F70();
-    igMetaObjectRef meta = func_0015E830(0, &D_0050AA00, func_001EE610, func_001E9670,
+    igMetaObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, func_001EE610, func_001E9670,
                                          func_003D54D0, D_00459F60, sizeof(ParticleTimer),
                                          func_003D52B0, 0, func_003D5520, 0, NULL);
     return meta;
 }
 
 inline igMetaObject *func_003D54D0(void) {
-    if (D_0050AA00 == NULL || !metaIsValid(D_0050AA00)) {
+    if (ParticleTimer::_Meta == NULL || !metaIsValid(ParticleTimer::_Meta)) {
         func_003D5390();
     }
-    return D_0050AA00;
+    return ParticleTimer::_Meta;
 }
 
 /* ParticleTimer's fields: _timeRunning (true), _timeBias and _time (0). */
 void func_003D5520(void) {
-    igMetaObject *meta = D_0050AA00;
-    int base = func_0015E070(D_0050AA00);
+    igMetaObject *meta = ParticleTimer::_Meta;
+    int base = func_0015E070(ParticleTimer::_Meta);
 
     func_0015DB70(meta, D_00424ED8, 3);
     func_001375E0(func_0015DB30(meta, base), true);
@@ -353,17 +346,17 @@ void func_003D59E0(void) {
 /* Registers ParticleInfo (a subclass of igSceneInfo). */
 igMetaObjectRef func_003D59F0(void) {
     func_003D4F70();
-    igMetaObjectRef meta = func_0015E830(0, &D_0050AA40, func_001E7040, func_003D5B80,
+    igMetaObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, func_001E7040, func_003D5B80,
                                          func_003D5B30, D_0045A1C0, sizeof(ParticleInfo),
                                          func_003D5760, 0, func_003D5B90, 0, D_00424FA8);
     return meta;
 }
 
 inline igMetaObject *func_003D5B30(void) {
-    if (D_0050AA40 == NULL || !metaIsValid(D_0050AA40)) {
+    if (ParticleInfo::_Meta == NULL || !metaIsValid(ParticleInfo::_Meta)) {
         func_003D59E0();
     }
-    return D_0050AA40;
+    return ParticleInfo::_Meta;
 }
 
 /* igSceneInfo's meta getter, an out-of-line inline copy. */
@@ -373,8 +366,8 @@ igMetaObject *func_003D5B80(void) {
 
 /* ParticleInfo's fields. */
 void func_003D5B90(void) {
-    igMetaObject *meta = D_0050AA40;
-    int base = func_0015E070(D_0050AA40);
+    igMetaObject *meta = ParticleInfo::_Meta;
+    int base = func_0015E070(ParticleInfo::_Meta);
     igMetaField *field;
 
     func_0015DB70(meta, D_00424FB0, 17);
@@ -409,8 +402,8 @@ void func_003D5B90(void) {
     func_0015DBF0(meta, D_00425000, D_00425050, D_004250A0, base);
 }
 
-igMetaObject *func_003D5DC0(void) {
-    return D_0050AA40;
+igMetaObject *ParticleInfo::getMeta() {
+    return _Meta;
 }
 
 /* ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the
@@ -423,8 +416,8 @@ void func_003D5DD0(ParticleInfo *self, bool reset) {
     }
 }
 
-igMetaObject *func_003D5E30(void) {
-    return D_0050AA00;
+igMetaObject *ParticleTimer::getMeta() {
+    return _Meta;
 }
 
 /* ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function
@@ -437,8 +430,8 @@ void func_003D5E40(ParticleTimer *self) {
     func_0022EC60(list, func_003D54D0(), func_003D69C0);
 }
 
-igMetaObject *func_003D5EF0(void) {
-    return D_0050A9E0;
+igMetaObject *ParticleArray::getMeta() {
+    return _Meta;
 }
 
 /* ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes). */
