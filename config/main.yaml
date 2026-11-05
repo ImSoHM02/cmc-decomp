@@ -100,9 +100,11 @@ segments:
       - [0x178E50, c, zlib/zutil]
       - [0x178E90, asm, lib/after_zlib]
       - [0x179138, asm, sdk/sdk]
+      # Game: docs/units.md "Game translation units" marks which cuts are proven; the rest are guesses.
       - [0x1A72F0, c, game/game_2A7270]
-      - [0x1AB790, asm, game/game_2AB710]
+      - [0x1AB820, asm, game/game_2AB7A0]
       - [0x1AF580, c, game/game_2AF500]
+      - [0x1AFC90, c, game/game_2AFC10]
       - [0x1B2C80, c, game/game_2B2C00]
       - [0x1B77D0, asm, game/game_2B7750]
       - [0x1BB820, asm, game/game_2BB7A0]
@@ -123,19 +125,21 @@ segments:
       - [0x200FF0, c, game/game_300F70]
       - [0x209FD0, asm, game/game_309F50]
       - [0x2121C0, c, game/game_312140]
-      - [0x218910, c, game/game_318890]
+      - [0x217EA0, c, game/game_317E20]
       - [0x21DEE0, asm, game/game_31DE60]
       - [0x223A30, asm, game/game_3239B0]
       - [0x22B240, asm, game/game_32B1C0]
-      - [0x231660, asm, game/game_3315E0]
+      - [0x22E6B0, asm, game/game_32E630]
       - [0x238070, c, game/game_337FF0]
       - [0x23D3E0, c, game/game_33D360]
-      - [0x241A90, asm, game/game_341A10]
+      - [0x240CA0, c, game/game_340C20]
+      - [0x241B80, asm, game/game_341B00]
       - [0x24A0F0, asm, game/game_34A070]
       - [0x253C50, asm, game/game_353BD0]
       - [0x25A2F0, asm, game/game_35A270]
       - [0x265530, asm, game/game_3654B0]
       - [0x26DD40, asm, game/game_36DCC0]
+      - [0x26EB80, asm, game/game_36EB00]
       - [0x2738E0, c, game/game_373860]
       - [0x278110, asm, game/game_378090]
       - [0x27E9F0, asm, game/game_37E970]
@@ -150,7 +154,8 @@ segments:
       - [0x2C13B0, asm, game/game_3C1330]
       - [0x2C2C90, asm, game/game_3C2C10]
       - [0x2C4100, asm, game/game_3C4080]
-      - [0x2D50D0, asm, game/game_3D5050]
+      - [0x2D4FC0, asm, game/game_3D4F40]
+      - [0x2D6B80, asm, game/game_3D6B00]
       - [0x2D87C8, data, vu1/microcode]
       # The data block, cut where each Alchemy file's part of a section starts (docs/units.md
       # "Data"). All pieces stay type data so that splat keeps them in address order.
@@ -183,6 +188,11 @@ segments:
       - { start: 0x2FD110, type: .data, name: zlib/inftrees }
       - { start: 0x2FE220, type: .data, name: zlib/infutil }
       - [0x2FE264, data, data_3FE1E4]
+      # game module files (docs/units.md "Game translation units")
+      - [0x316B90, data, game/game_340C20_data]
+      - [0x316C98, data, data_416C18]
+      - [0x324F18, data, game/game_3D4F40_data]
+      - [0x325200, data, data_425180]
       - { start: 0x325490, type: .rodata, name: alchemy/alchemy_1027D0, linker_section_order: .data }
       - [0x325490, data, alchemy/alchemy_1027D0_rodata]
       - { start: 0x3263E0, type: .rodata, name: alchemy/alchemy_1169E0, linker_section_order: .data }
@@ -215,6 +225,10 @@ segments:
       - { start: 0x33D7B0, type: .rodata, name: zlib/inflate, linker_section_order: .data }
       - { start: 0x33D890, type: .rodata, name: zlib/inftrees, linker_section_order: .data }
       - [0x33DBA4, data, data_43DB24]
+      - [0x359250, data, game/game_340C20_rodata]
+      - [0x359310, data, data_459290]
+      - [0x359FA0, data, game/game_3D4F40_rodata]
+      - [0x35A348, data, data_45A2C8]
       # .init (static initialisers) and .ctor (their table), one piece per file: Alchemy's
       # six (the second is a file whose code was dead-stripped), then the game's
       - { start: 0x35A380, type: .data, name: alchemy/alchemy_1027D0, linker_section: .init }
@@ -257,6 +271,9 @@ segments:
       - { start: 0x36D8F0, type: .data, name: alchemy/alchemy_238790, linker_section: .vtables }
       - [0x36D8F0, data, alchemy/alchemy_238790_vtables]
       - [0x36E2B0, data, data_46E230]
+      - [0x36E370, data, game/game_340C20_vtables]
+      - [0x36E500, data, game/game_3D4F40_vtables]
+      - [0x36E6A0, data, data_46E620]
       # .sbss and .bss (noload), cut the same way. 0x46F348: the static object of a file whose
       # code was dead-stripped (the second static initialiser's).
       - { start: 0x36E880, type: .bss, vram: 0x0046E800, name: alchemy/alchemy_1027D0, linker_section: .sbss }
@@ -274,6 +291,9 @@ segments:
       - { start: 0x36E880, type: .bss, vram: 0x0046EA88, name: alchemy/alchemy_238790, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA88, name: alchemy/alchemy_238790_sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA8C, name: bss_46EA8C }
+      - { start: 0x36E880, type: bss, vram: 0x0046EA9C, name: game/game_340C20_sbss }
+      - { start: 0x36E880, type: bss, vram: 0x0046EAA4, name: game/game_3D4F40_sbss }
+      - { start: 0x36E880, type: bss, vram: 0x0046EB00, name: bss_46EB00 }
       - { start: 0x36E880, type: .bss, vram: 0x0046EB08, name: alchemy/alchemy_1027D0 }
       - { start: 0x36E880, type: bss, vram: 0x0046EB08, name: alchemy/alchemy_1027D0_bss }
       - { start: 0x36E880, type: bss, vram: 0x0046F348, name: bss_46F348 }
@@ -290,6 +310,10 @@ segments:
       - { start: 0x36E880, type: .bss, vram: 0x00474140, name: alchemy/alchemy_238790 }
       - { start: 0x36E880, type: bss, vram: 0x00474140, name: alchemy/alchemy_238790_bss }
       - { start: 0x36E880, type: bss, vram: 0x004742F0, name: bss_4742F0 }
+      - { start: 0x36E880, type: bss, vram: 0x00503300, name: game/game_340C20_bss }
+      - { start: 0x36E880, type: bss, vram: 0x00503370, name: bss_503370 }
+      - { start: 0x36E880, type: bss, vram: 0x0050A9E0, name: game/game_3D4F40_bss }
+      - { start: 0x36E880, type: bss, vram: 0x0050AAD0, name: bss_50AAD0 }
 
   # Section-name string table, .comment, .reginfo and the section headers.
   - name: elf_tail

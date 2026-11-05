@@ -124,10 +124,6 @@ typedef struct UnkListOwner {
 
 extern "C" {
 
-/* Bit masks 1 << n for n = 0..7. */
-extern u8 D_00441978[8];
-/* The game's flags, one bit each (0x9A bytes). */
-extern u8 D_0048FDE4[];
 extern void *D_00473128;
 
 UnkRefObject *func_00103FF0(s32 arg);
@@ -137,11 +133,6 @@ UnkRefObject *func_003173F0(UnkListOwner *owner, s32 index);
 s32 func_00317410(UnkListOwner *owner);
 UnkRefObject *func_00317430(UnkRefObject *object);
 UnkRefObject *func_00317480(UnkList *list, s32 index);
-s32 func_00318730(void *arg0, u8 *found);
-void *func_00318740(void *arg0, s32 *count);
-void func_003187D0(u16 flag);
-void func_00318810(u16 flag);
-void func_00318850(u16 flag);
 void func_00161B00(void *arg0, UnkRefObject *object);
 void func_00315520(UnkHolder *holder);
 void func_00315B30(UnkOwner *owner, s32 arg);
@@ -278,54 +269,3 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317890);
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317B10);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317CB0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317E20);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317E90);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317FB0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003182B0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318350);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318560);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003185C0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003186D0);
-
-s32 func_00318730(void *arg0, u8 *found) {
-    *found = 1;
-    return 0;
-}
-
-void *func_00318740(void *arg0, s32 *count) {
-    (*count)++;
-    return arg0;
-}
-
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318760);
-
-void func_003187D0(u16 flag) {
-    s32 mask = D_00441978[flag & 7];
-
-    D_0048FDE4[flag >> 3] |= mask;
-}
-
-/* Misses: the game loads the mask with lb and inverts it with xori/andi (docs/hard-functions.md). */
-#ifdef NON_MATCHING
-void func_00318810(u16 flag) {
-    s32 mask = D_00441978[flag & 7];
-
-    D_0048FDE4[flag >> 3] &= ~mask;
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318810);
-#endif
-
-void func_00318850(u16 flag) {
-    s32 mask = D_00441978[flag & 7];
-
-    D_0048FDE4[flag >> 3] ^= mask;
-}

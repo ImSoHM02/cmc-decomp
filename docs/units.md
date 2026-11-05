@@ -19,7 +19,7 @@ The executable has one merged, unnamed load section (`0x100000`–`0x46E800` in 
 | zlib 1.1.3 | `0x2753A0`–`0x278E10` | `lib/zlib` (23) | asm | **Proven**: compiler-id matched all 23 located functions and the unit order adler32, crc32, deflate, infblock, infcodes, inffast, inflate, inftrees, infutil, zutil. The per-file cuts inside are known from that work and belong to the zlib import lane. |
 | after zlib | `0x278E10`–`0x2790B8` | `lib/after_zlib` (15 small functions, 576 bytes) | asm | Past zutil and before the Sony crt0; not identified. Same idioms as the block (guess: Alchemy or libpng glue). |
 | Sony SDK 2.7 + newlib | `0x2790B8`–`0x2A7270` | `sdk/sdk` (873) | asm | Starts at the ELF entry point (crt0). ee-gcc idioms (`sd` saves, 8-aligned functions) end at `0x2A7270`. Kept in assembly by owner decision. |
-| Game code | `0x2A7270`–`0x3D8748` | `game/game_XXXXXX` (51 units, 3,310 functions) | asm | `paddub`/`sq` idioms of the game's compiler; the text ends at `0x3D8748` (zero padding to the VU1 block). Internal cuts: guesses (below). Assembly until the game's compiler is found. |
+| Game code | `0x2A7270`–`0x3D8748` | `game/game_XXXXXX` (55 units, 3,310 functions) | C, `INCLUDE_ASM` (15 units), asm | `paddub`/`sq` idioms of the game's compiler; the text ends at `0x3D8748` (zero padding to the VU1 block). Internal cuts: nine from evidence, the rest guesses ("Game translation units"). |
 | Alchemy VU1 microcode | `0x3D8748`–`0x3EC6C0` | `vu1/microcode` | data | Starts after the text's zero padding at `0x3D8780`; its size (`0x13F40`) equals the `vu1_end_UCODE_END` offset in Alchemy's own VU1 entry table. 150 entry points are labelled from that table (`tools/vu1_symbols.py`). |
 | Data | `0x3EC6C0`–`0x46E800` | `data`, `data_*`, `alchemy/*_data` … | data | Section layout known; the seven Alchemy files' parts are cut out (see "Data"). |
 | bss | `0x46E800`–`0x50AB80` | `alchemy/*_sbss`, `alchemy/*_bss`, `bss_*` (noload) | bss | From the program header (`memsz`); cut like the data. |
@@ -167,13 +167,90 @@ returns its parent's `_Meta`), not a reversed data order.
   `0x246400` to `0x261EF0`, so those four guessed units may be one file; its `.rodata` runs in
   order. Next step: its `.bss` order and its callers.
 
-## Cuts inside the game (guesses)
+## Game translation units
 
-`tools/unit_bounds.py` (the earlier, windowed test) found 3,111 possible cuts and 11
-duplicate-copy pairs (at least 4 cuts) among 3,310 game functions, and no certain cut. The game
-units are therefore **address cuts**: about every 64 functions, at a possible cut, never inside
-an atom. Names are `<region>_<start vram>`. They are not files and will be re-cut; the
-module-init and tail markers above apply only if the game's files have the same shape.
+The game code is cut into 55 units. Nine cuts rest on evidence (table below); the other units
+keep the address cuts of the first split (about every 64 functions, at a possible cut) and are
+not files. `python tools/file_bounds.py --game` prints the evidence: the static initialisers,
+the uncalled functions, the game vtables with their constructors, and the script dispatchers.
+
+The game's part of each section starts after the SDK's last item (`.data` `0x401F94`,
+`.rodata` `0x440A20`, `.bss` `0x486440`); its vtables start at `0x46E230`, its `.sbss` at
+`0x46EA9C`. What marks a file in the game:
+
+- **Static initialisers.** Entries 7 to 20 of the constructor table belong to 14 game files,
+  in link order; a file has at most one. Their static objects sit in their files' `.bss`, in the
+  same order: `0x486538` (#7), `0x4869C0` (#8), `0x49BF88` (#10), `0x4FE038` (#11), `0x4FE0A0`
+  (#12), `0x4FE880` (#13), `0x4FEA20` (#15), `0x503290` (#16), `0x503358` (#17), `0x5033B0`
+  (#18), `0x505386` (#19), `0x50A410` (#20); #9 and #14 are empty (`jr ra`).
+- **Functions that only an initialiser references**: the destructor thunk of a static array
+  and out-of-line copies of inline constructors and destructors. Metrowerks writes them after
+  the file's other functions, like Alchemy's getMeta tails, so each one ends its file.
+- **Module files.** `func_002A76A0` calls `0x340C20` and `0x3D4F40` and nothing else. Each one
+  calls its file's class registrations and is followed by a flag-guarded module init whose flag
+  is in `.sbss` (`0x340C60`, flag `0x46EA9C`; `0x3D4F70`, flag `0x46EAA4`). This is Alchemy's file
+  shape, with the register function first. The two files' vtables, `_Meta` objects and flags
+  form clean blocks in every section.
+- **Inline virtual copies.** A function referenced only from vtables is an inline virtual
+  (getMeta and the like). The linker keeps one copy, at the end of the file that emitted it.
+
+| Cut | Units | Evidence | Confidence |
+|---|---|---|---|
+| `0x2A7270` | start of `game_2A7270` | first function after the Sony SDK | proven |
+| `0x2AB7A0` | `game_2A7270` / `game_2AB7A0` (was `0x2AB710`) | #7's file ends with `0x2AB710`, the destructor of its static object `0x486550`, referenced only by `__sinit` #7; the class is constructed inline in the initialiser, so the destructor is a deferred inline. #7's statics end at `0x4869A8`, #8's start at `0x4869C0`; `0x2AB7A0`–`0x2AC000` have no data of their own | probable; `0x2A7270`–`0x2AB7A0` may hold more than one file |
+| `0x2AFC10` | `game_2AF500` / `game_2AFC10` (new) | #8's file ends with `0x2AFB60` (the destructor thunk of its static array `0x4869D0`), the element's inline destructor `0x2AFB80` and constructor `0x2AFC00`, referenced only by `__sinit` #8 and the thunk. `0x2AFC10` is a regular function (called from `0x322AF0`) | proven |
+| `0x317E20` | `game_312140` / `game_317E20` (replaces `0x318890`) | #11's statics (`0x4FE038`–`0x4FE09C`) are used by `0x312150` and `0x312240`, #12's (`0x4FE0B0`) by `0x317E20`, `0x317E90` and `0x317FB0`, so a file boundary lies between them. The const table `0x4418E8` (file-local in C++) ties `0x3147C0`, `0x3175F0` and `0x317860` together, which leaves `0x317890`, `0x317B10`, `0x317CB0` or `0x317E20`; the cut takes the first user of #12's object. The game-flag functions `0x3187D0`–`0x318DA0` share the mask table `0x441978`; the old cut `0x318890` split them | boundary proven to within four functions; exact cut probable |
+| `0x32E630` | `game_32B1C0` / `game_32E630` (new; `0x3315E0` removed) | #15's file ends with the destructor thunk `0x32E550` and the inline destructor `0x32E5B0`, both referenced only by `__sinit` #15, and `0x32E600`, called only by `0x32E5B0` and an exact copy of `0x2D7840`, which follows the class's constructor `0x2D7760` in another file. The removed cut split a class group: the vtables `0x46E230`, `0x46E270` and `0x46E2B0` (constructors `0x331C80`, `0x331340`, `0x32EB50`) run in reverse order of their code, as within one file, and the cut separated `0x331570` from the rest of its class | proven |
+| `0x340C20` | `game_33D360` / `game_340C20` (new) | module file: register function called from `0x2A76A0`. It is preceded by `0x340610`–`0x340C10`, inline virtuals of its classes (vtables `0x46E2F0`, `0x46E380`) with two copies of one string 0x20 apart (`0x459190`, `0x4591B0`): the previous file's kept copies | proven |
+| `0x341B00` | `game_340C20` / `game_341B00` (was `0x341A10`) | the module file ends with `0x341A10` (inline virtual, vtable `0x46E400`), `0x341A20` and `0x341AA0` (they use the file's static `0x503368`, #17); `0x341B00` is called from other files (`0x2CC570`, `0x2D9240`, `0x306430` and more) | proven |
+| `0x36EB00` | `game_36DCC0` / `game_36EB00` (new) | #18's file ends with the inline constructor `0x36EAF0` of its static array `0x5033B0`, referenced only by `__sinit` #18 | proven |
+| `0x3D4F40` | `game_3C4080` / `game_3D4F40` (was `0x3D5050`) | module file: register function called from `0x2A76A0`, then module init `0x3D4F70` | proven |
+| `0x3D6B00` | `game_3D4F40` / `game_3D6B00` (new) | the module file's tail: inline virtuals `0x3D5DC0`–`0x3D5F30`, then `0x3D69C0`/`0x3D69D0`, which only `0x3D5E40`'s code reaches. `0x3D6B00` is called from other files, and the next items in `.bss` (from `0x50AAD0`) belong to the functions after it | probable |
+
+`game_340C20` and `game_3D4F40` have their own data pieces (`game/<unit>_data`, `_rodata`,
+`_vtables`, `_sbss`, `_bss`, all splat type `data` or `bss` like Alchemy's). Each piece starts
+at the first item that only the unit uses, and the next generic piece starts at the next
+unit's first item:
+
+| Unit | `.data` | `.rodata` | `.vtables` | `.sbss` | `.bss` |
+|---|---|---|---|---|---|
+| `game_340C20` | `0x416B10` | `0x4591D0` | `0x46E2F0` | `0x46EA9C` | `0x503300` |
+| (next piece) | `data_416C18` | `data_459290` | (`game_3D4F40`) | (`game_3D4F40`) | `bss_503370` |
+| `game_3D4F40` | `0x424E98` | `0x459F20` | `0x46E480` | `0x46EAA4` | `0x50A9E0` |
+| (next piece) | `data_425180` | `data_45A2C8` | `data_46E620` | `bss_46EB00` | `bss_50AAD0` |
+
+The `_Meta` objects `0x5032E8`–`0x5032F8`, used only by the inline copies before `0x340C20`,
+stay in the generic piece.
+
+### Probable boundaries not cut yet
+
+- A class file `0x32E630`–`0x33C380`: the three vtables above, and a tail of helpers
+  (`0x33C050`–`0x33C370`) called only from the class code, with `0x33C370` reached only from
+  vtables. `0x33C380` is called from three functions elsewhere (`0x2A96B0`, `0x2F2710`, `0x2FBF30`). Cutting there would move the start of
+  the C unit `game_337FF0` (`0x337FF0`) into it, so it waits for stronger evidence.
+- `__sinit` #10's file holds `0x303B00`–`0x3041B0` and, by its `.bss` block, probably
+  `0x2FDDB0`; #16's lies about `0x3360C0`–`0x33FAA0`; #19's static (`0x505386`) is used by `0x3796B0`–`0x37AA10`;
+  #20's by `0x3D3FC0`.
+- #13's objects (`0x4FE880`, `0x4FE8C0`) and one 6-byte string are used by inline code in four
+  files: `0x2AF410`, `0x2DB680`, `0x382A80`/`0x383EE0` and `0x3B5C10`, with string copies at
+  `0x440BF8`, `0x4410C8`, `0x4595F0` and `0x459BB8`. These are four different files.
+
+### What did not work
+
+- **Script dispatchers.** 42 functions `return table[i]()` (`--game` lists them), each followed
+  by the handlers of its table, look like file starts. They are not, at least not by
+  themselves: tables nest (`0x2D2A80`'s covers `0x2D57C0`'s module), and `.bss` order runs
+  backwards across many of them (`0x2D57C0`, `0x2DDAA0`, `0x2F2AA0`).
+- **Data order.** The game's `.bss` mixes file statics with many externs (large arrays from
+  `0x487FFF`, globals at `0x48FD40`–`0x48FFxx` used by hundreds of functions). The possible-cut
+  test on symbolic references leaves 177 atoms when an item's users may lie up to 20 functions
+  apart, and none with 400. Inside the files that are known, `.bss` follows the code in order,
+  so order alone proves no cut.
+- **Alignment.** Every game function is 16-aligned.
+- **Float literals.** The game builds its float constants in registers (`lui`/`mtc1`), so it has
+  no per-file pools to compare.
+- **Strings.** The game code references 200 strings; six of them have copies far apart (above
+  and in "Probable boundaries").
 
 ## Data
 
