@@ -48,6 +48,17 @@ _CAVE23 = (h("6a1d 53 6a00 55")            # push 0x1d; push ebx; push 0; push e
            + jmp(_C23 + 0x1D, 0x49F6C3))  # back to the call of the instruction builder
 
 # ---------------------------------------------------------------------------------------
+# 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
+_C233 = 0x4ED920
+_CAVE233 = (h("6a1d 53 6a00 55")           # push 0x1d; push ebx; push 0; push ebp
+            + h("83fd1f 7511")            # cmp ebp,31; jne push
+            + h("3da9010000")             # cmp eax,0x1a9 (sq: this is a save)
+            + h("b893000000 7505")        # mov eax,0x93 (ld); jne push
+            + h("b8c3000000")             # mov eax,0xc3 (sd)
+            + h("50")                     # push: push eax
+            + jmp(_C233 + 0x1D, 0x4A1C83))  # back to the call of the instruction builder
+
+# ---------------------------------------------------------------------------------------
 # 2.4-001213 ("Version 2.4 (Engineering Build 0017)")
 # Same routine at 0x4a4a50; the opcode is in esi: 0x1a9 (sq) on save, 0x1a8 (lq) on restore.
 _C24 = 0x505330
@@ -78,6 +89,16 @@ BASES = {
                 ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # .text VirtualSize to cover the cave
                 (0x49F6BC, h("6a1d536a005550"), jmp(0x49F6BC, _C23) + h("9090")),
                 (_C23, bytes(len(_CAVE23)), _CAVE23),
+            ]),
+        },
+    },
+    "2.3.3-000906": {
+        "sha256": "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df",
+        "patches": {
+            "ra_sd": ("save and restore $ra with sd/ld instead of sq/lq (3.0 behaviour)", [
+                ("hdr", 0x180, h("16c90e00"), h("00ca0e00")),  # .text VirtualSize to cover the cave
+                (0x4A1C7C, h("6a1d536a005550"), jmp(0x4A1C7C, _C233) + h("9090")),
+                (_C233, bytes(len(_CAVE233)), _CAVE233),
             ]),
         },
     },

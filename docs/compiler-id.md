@@ -202,7 +202,7 @@ The setup routines of 2.4 and 3.0 set the same R5900 feature flags (`0x572b6d`, 
 
 `tools/mwcc_patch/patch.py` holds the patches; its README lists every byte.
 
-- `ra_sd` (2.3-991202, 2.4-001213): register 31 is saved with `sd` and restored with `ld`. The other registers keep `sq`/`lq`, and the slots stay 16 bytes, as in the game's frames. The patch redirects the opcode push in the save routine to 34–36 bytes of new code in the zero padding after the last function in `.text`, and raises `.text`'s VirtualSize to map it.
+- `ra_sd` (2.3-991202, 2.3.3-000906, 2.4-001213): register 31 is saved with `sd` and restored with `ld`. The other registers keep `sq`/`lq`, and the slots stay 16 bytes, as in the game's frames. The patch redirects the opcode push in the save routine to 34–36 bytes of new code in the zero padding after the last function in `.text`, and raises `.text`'s VirtualSize to map it.
 - `move_qmove` (3.0-011126): the R5900 setup stores `qmove` instead of `dmove` as the general move, a 2-byte change.
 
 The patched builds give exactly what `fp.py rank --norm ra` and `--norm moves` predicted, which confirms that the opcode choice is the only thing these settings control. No further patch was added, because no remaining difference is an opcode or flag choice (see "Remaining differences").
@@ -225,6 +225,7 @@ The candidate C is natural C (`docs/contributing.md`). When a first spelling mis
 | Build | Patch | Exact of 50 | Words differing |
 |---|---|---:|---:|
 | **2.3-991202** | **`ra_sd`** | **32** | **246** |
+| 2.3.3-000906 | `ra_sd` | 22 | 402 |
 | 2.4-001213 | `ra_sd` | 21 | 394 |
 | 3.0-011126 | `move_qmove` | 16 | 356 |
 | 2.3-991202 | none | 11 | 302 |
@@ -306,7 +307,7 @@ With 2.3-991202 + `ra_sd`, 18 functions differ. Six look like C or flag question
 5. **Hazard scheduling in the epilogue** (3315e0). 2.3-991202 moves `ld $ra` into the gap after `mtc1`. The game and 2.4 leave `nop`s there.
 6. **Forward branch-likely choice** (2b1f30, open). 2.3-991202 uses `bnel` where the game has `beqz`, `nop`, `b`. Three spellings were tried and none matches in any build, so this may still be the C.
 
-Mechanisms 1, 2, 4 and 5 are present in 2.4 and 3.0, and 3 only in 3.0. The other two bases are further away:
+Mechanisms 1, 2, 4 and 5 are present in 2.3.3, 2.4 and 3.0, and 3 only in 3.0. The other bases are further away. 2.3.3-000906 + `ra_sd` scores like 2.4 (22 of 50) and has the same exact set apart from 38b460:
 - **2.4-001213 + `ra_sd`** misses 15 functions that 2.3 gets.
   - Its if/else block order differs from 2.3-991202, 3.0 and the game. It inverts the test and drops the branch-over: 2a7290, 2a72d0, 2a7340, 2b1720.
   - It fills delay slots differently. It copies an instruction into a branch's delay slot where the game moves it, or leaves a `nop` where the game hoists one: 304940, 305a90, 3a7220, 2b1ea0, 2b1ef0, 100b20, 100bc0.
@@ -324,10 +325,10 @@ The two settings that are opcode choices, the `$ra` width and the move opcode, a
 
 The differences also reach the common case. 859 of the game's 3,242 functions (26%) contain a loop, and every loop function in the sample missed under 2.3 + `ra_sd` (7 of 7).
 
-The pattern fits a mainline build from between 2.3-991202 and 3.0, the announced 2.5 of 2001-01 being the obvious candidate. That build would share the scheduler, block order and delay-slot filling of 2.3-991202 (which 3.0 kept in part); the front-end, multiply-add and R5900 padding changes that also appear in 2.3.3 and 2.4; and 3.0's `$ra` save and loop optimiser, but not 3.0's `daddu` moves, scheduling changes or branch-likely removal. 2.3.3 and 2.4 then look like a side branch: they share block-order and prologue changes with neither the game nor 3.0. This lineage is an inference with medium confidence. It does not change the call.
+The pattern fits a mainline build from between 2.3-991202 and 3.0, the announced 2.5 of 2001-01 being the obvious candidate. That build would share the scheduler, block order and delay-slot filling of 2.3-991202 (which 3.0 kept in part); the front-end, multiply-add and R5900 padding changes that also appear in 2.3.3 and 2.4; and 3.0's `$ra` save and loop optimiser, but not 3.0's `daddu` moves, scheduling changes or branch-likely removal. 2.3.3 and 2.4 then look like a side branch, or their block-order, prologue and delay-slot changes were later reverted: the game and 3.0 have none of them, although 2.3.3 already had the front-end, multiply-add and padding changes by 2000-09. This lineage is an inference with medium confidence. It does not change the call.
 
 ### Next steps
 
 1. **Keep looking for a 2001 build** (CodeWarrior PS2 2.5 or a 2.4 or 2.5 update), as in step 1 of "Open questions". This is the only route to matching the loop and unsigned-compare functions.
 2. **If none turns up, the owner decides** whether to use 2.3-991202 + `ra_sd` for the game code anyway. It matched 32 of 50 sampled functions byte for byte. Functions with loops or narrow unsigned compares would stay `NonMatching` (functionally equivalent and checked). That is likely a third or more of the game. Any such use needs the owner's ruling on a modified compiler.
-3. Rank 2.3-991202 + `ra_sd` against 2.3.3-000906 + `ra_sd` (not built in this lane) to confirm that 2.3.3 shares 2.4's block-order and prologue changes. The 22-function table already suggests it does.
+3. Write candidates for longer game functions (the sample is mostly under 60 instructions) before relying on the per-mechanism counts. The call does not depend on them.
