@@ -295,9 +295,9 @@ u32 func_00371840(UnkVoice ***voices, u32 *count, u32 newCount);
 u32 func_00371980(UnkVoice ***voices, u32 *count);
 u32 func_00373530(UnkKey ***keys, u32 *count, u32 newCount);
 s32 func_00373750(UnkKeyItem *item);
-UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
-UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
-UnkVoice *func_00372D30(UnkKey *key, UnkKeyItem *item, UnkVoice *voice);
+UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice);
+UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice);
+UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice);
 s32 func_00376EA0(UnkKeyItem *item, u8 index);
 void func_0031CEE0(UnkBankEntry *entry, s32 arg1);
 void func_002B04E0(void *obj, s32 time, s32 mode, f32 target);
@@ -1718,18 +1718,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372060);
 /* Runs a key on a voice of the item's own sounds: type 0 stops the voice and its sound, type 1
  * starts sound arg.b[0] on it, every type except 0 then goes to func_003716B0. Voices with mode
  * bit 2, and type 1 with sound 0xFF, go to func_00372750. Returns the voice, 0, or -1 when the
- * sound can't start. The game inlines func_00370A90 here. */
-UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
+ * sound can't start. The game inlines func_00370A90 here. The item comes in untyped: the game
+ * copies it to its saved register only after the first test, as a cast into a local does (a
+ * typed parameter is copied at entry); the same in func_00372750 and func_00372D30. */
+UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
     UnkVoice *result;
+    UnkKeyItem *item;
     UnkSound *sound;
 
     if (!(key->mode & 1)) {
         return NULL;
     }
     if (voice->mode & 4) {
-        return func_00372750(key, item, voice);
+        return func_00372750(key, target, voice);
     }
     result = NULL;
+    item = (UnkKeyItem *)target;
     switch (key->type) {
     case 0:
         if (item->flags & 0x20000000) {
@@ -1794,8 +1798,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003722A0);
 /* func_003722A0 for sound groups: type 0 releases every sound of the voice's group, type 1
  * checks that the whole group arg.b[1] can start, starts it last member first and puts the
  * voice on the first member (mode bit 2); every type except 0 then goes to func_003716B0. */
-UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
+UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice) {
     UnkVoice *result;
+    UnkKeyItem *item;
     UnkSoundGroup *group;
     UnkSound *sound;
     s32 i;
@@ -1804,6 +1809,7 @@ UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
     if (!(key->mode & 1)) {
         return NULL;
     }
+    item = (UnkKeyItem *)target;
     result = NULL;
     switch (key->type) {
     case 0:
@@ -1887,13 +1893,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372750);
 #ifdef NON_MATCHING
 /* func_003722A0 for the item's sub-items (kind 2 sounds at 0x108): type 0 stops the voice and
  * its sound, type 1 starts sub-item arg.b[0], other types go to func_003716B0. */
-UnkVoice *func_00372D30(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
+UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
     UnkVoice *result;
+    UnkKeyItem *item;
     UnkSound *sound;
 
     if (!(key->mode & 1)) {
         return NULL;
     }
+    item = (UnkKeyItem *)target;
     result = NULL;
     switch (key->type) {
     case 0:
