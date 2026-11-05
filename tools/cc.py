@@ -5,10 +5,12 @@
 
 mwccps2 wants the MWCIncludes environment variable, which ninja cannot set on
 Windows, hence this wrapper. --base compiles the file alone for objdiff
-(NON_MATCHING defined, INCLUDE_ASM functions left out), without mwccgap.
+(NON_MATCHING defined, INCLUDE_ASM functions left out), without mwccgap, and gives the
+data its functions use the original's names where the contents match (name_data_refs).
 """
 import io
 import os
+import re
 import runpy
 import subprocess
 import sys
@@ -62,6 +64,9 @@ def main():
     if base:
         r = subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT, env=env,
                            stdin=subprocess.DEVNULL)
+        if r.returncode == 0:
+            sys.path.insert(0, str(MWCCGAP.parent))
+            name_data_refs(Path(out), src)
         sys.exit(r.returncode)
     # mwccgap runs in this process. It hands the compiler a NamedTemporaryFile that is
     # still open, which mwccps2 cannot read on Windows; ClosedTempFile closes it on flush.
@@ -161,6 +166,185 @@ def align_data(path):
         if sec.sh_addralign < least:
             sec.sh_addralign = least
             changed = True
+    if changed:
+        path.write_bytes(elf.pack())
+
+
+# --- objdiff base objects: the original's names for data whose contents match -------------
+
+IMAGE = ROOT / "orig" / "SLUS_209.40"
+IMAGE_DATA = (0x100000, 0x46E800)  # vram of the loaded bytes; .sbss and .bss follow
+IMAGE_BSS = (0x46E800, 0x50AB80)
+NAME_ADDR = re.compile(r"^(?:D|func|jtbl|jlabel|lbl)_([0-9A-F]{6,8})$")
+ASM_INSN = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]{8} \*/\s+(.*)")
+ASM_REF = re.compile(r"%(hi|lo|gp_rel)\(([\w.$@]+)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?\)")
+R_MIPS_32, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16 = 2, 5, 6, 7
+ASM_KIND = {"hi": R_MIPS_HI16, "lo": R_MIPS_LO16, "gp_rel": R_MIPS_GPREL16}
+
+
+def symbol_addresses():
+    """name -> vram from config/*.txt (name = 0xADDR;), plus the address in splat's own names."""
+    addrs = {}
+    for f in ("functions_seed.txt", "vu1_symbols.txt", "symbol_addrs.txt"):
+        p = ROOT / "config" / f
+        if p.exists():
+            for line in p.read_text().splitlines():
+                m = re.match(r"\s*([\w.$@]+)\s*=\s*(0x[0-9A-Fa-f]+)", line)
+                if m:
+                    addrs[m.group(1)] = int(m.group(2), 16)
+    return addrs
+
+
+def asm_refs(unit, func):
+    """The %hi/%lo/%gp_rel operands of one original function, in order:
+    [(offset in the function, relocation type, symbol name, addend)], or None if no asm."""
+    for d in ("nonmatchings", "matchings"):
+        p = ROOT / "asm" / d / unit / f"{func}.s"
+        if p.exists():
+            break
+    else:
+        return None
+    refs, start = [], None
+    for line in p.read_text(errors="replace").splitlines():
+        m = ASM_INSN.search(line)
+        if not m:
+            continue
+        vram = int(m.group(1), 16)
+        start = vram if start is None else start
+        for kind, name, add in ASM_REF.findall(m.group(2)):
+            refs.append((vram - start, ASM_KIND[kind], name, int(add, 0) if add else 0))
+    return refs
+
+
+def name_data_refs(path, src):
+    """Give the data a decompiled function uses the original's names, where the contents match.
+
+    objdiff compares a relocation by its target's name and addend. The original's functions
+    (the target object) name their data D_XXXXXXXX (or a name from config/symbol_addrs.txt);
+    the C object names its literals @123 and its statics their own names, and holds the data
+    itself. For every %hi/%lo/%gp_rel relocation of a function to data defined in this object,
+    paired with the original function's operand at the same place, the object's data (its
+    whole section: MWCC gives each object its own) is compared with the original image at the
+    address the original operand points to, through every pointer inside it (string tables,
+    jump tables). If it matches, the relocation is pointed at an undefined symbol with the
+    original's name and addend, so objdiff shows the operand as equal; if not, it keeps its own
+    name and objdiff shows the difference. A function whose literals are wrong therefore never
+    scores 100% with name/address relocation diffs (objdiff.json)."""
+    from mwccgap.elf import Elf, RelocationRecord, Symbol
+
+    unit = Path(src).as_posix()
+    if not unit.startswith("src/") or not IMAGE.exists():
+        return
+    unit = unit[len("src/"):].rsplit(".", 1)[0]
+    elf = Elf(path.read_bytes())
+    secs, syms = elf.sections, elf.symtab.symbols
+    rels = {}
+    for r in secs:
+        if isinstance(r, RelocationRecord):
+            rels.setdefault(r.sh_info, []).extend(r.relocations)
+    image = IMAGE.read_bytes()
+    addrs = symbol_addresses()
+
+    def addr_of(name):
+        if name in addrs:
+            return addrs[name]
+        m = NAME_ADDR.match(name)
+        return int(m.group(1), 16) if m else None
+
+    def is_data(i):
+        return 0 < i < len(secs) and secs[i].sh_flags & 2 and not secs[i].sh_flags & 4
+
+    def func_vram(i):  # vram of a text section's function, by its name
+        for s in syms:
+            if s.st_shndx == i and s.type == 2:
+                return addr_of(s.name)
+        return None
+
+    placed = {}  # data section -> vram it was matched at
+
+    def section_matches(i, vram):
+        if i in placed:
+            return placed[i] == vram
+        placed[i] = vram
+        sec = secs[i]
+        size = sec.sh_size
+        if sec.sh_type == 8:  # SHT_NOBITS: .bss, .sbss
+            ok = IMAGE_BSS[0] <= vram and vram + size <= IMAGE_BSS[1]
+        elif not (IMAGE_DATA[0] <= vram and vram + size <= IMAGE_DATA[1]):
+            ok = False
+        else:
+            orig = image[vram - 0x100000 + 0x80:][:size]
+            mine = bytearray(sec.data[:size])
+            ok = True
+            for rel in rels.get(i, ()):
+                o = rel.r_offset
+                if rel.reloc_type != R_MIPS_32 or o + 4 > size:
+                    ok = False
+                    break
+                want = int.from_bytes(orig[o:o + 4], "little")
+                add = int.from_bytes(mine[o:o + 4], "little")
+                ok = ok and target_matches(syms[rel.symbol_index], add, want)
+                mine[o:o + 4] = orig[o:o + 4]
+            ok = ok and bytes(mine) == orig
+        if not ok:
+            del placed[i]
+        return ok
+
+    def target_matches(sym, add, want):  # does sym + add point at vram `want` in the original?
+        if sym.st_shndx == 0:
+            a = addr_of(sym.name)
+            return a is not None and a + add == want
+        off = sym.st_value + add
+        if is_data(sym.st_shndx):
+            return section_matches(sym.st_shndx, want - off)
+        if secs[sym.st_shndx].sh_flags & 4:
+            base = func_vram(sym.st_shndx)
+            return base is not None and base + off == want
+        return False
+
+    new_syms = {}
+    changed = False
+    for fsym in syms:
+        if fsym.type != 2 or fsym.st_shndx == 0 or fsym.st_shndx not in rels:
+            continue
+        refs = asm_refs(unit, fsym.name)
+        if not refs:
+            continue
+        text = secs[fsym.st_shndx]
+        code = bytearray(text.data)
+        mine = sorted((r for r in rels[fsym.st_shndx] if r.reloc_type in ASM_KIND.values()),
+                      key=lambda r: r.r_offset)
+        if [r.reloc_type for r in mine] == [k for _, k, _, _ in refs]:
+            pairs = list(zip(mine, refs))
+        else:
+            at = {(o, k): (o, k, n, a) for o, k, n, a in refs}
+            pairs = [(r, at[(r.r_offset, r.reloc_type)]) for r in mine if (r.r_offset, r.reloc_type) in at]
+        for rel, (_, kind, name, add) in pairs:
+            sym = syms[rel.symbol_index]
+            if not is_data(sym.st_shndx):
+                continue
+            word = int.from_bytes(code[rel.r_offset:rel.r_offset + 4], "little")
+            imm = word & 0xFFFF
+            mine_add = imm << 16 if kind == R_MIPS_HI16 else imm - ((imm & 0x8000) << 1)
+            if kind == R_MIPS_HI16:  # the full addend comes with the next %lo of the same symbol
+                lo = next((r for r in mine if r.r_offset > rel.r_offset and r.reloc_type == R_MIPS_LO16
+                           and r.symbol_index == rel.symbol_index), None)
+                if lo is not None:
+                    li = int.from_bytes(code[lo.r_offset:lo.r_offset + 4], "little") & 0xFFFF
+                    mine_add += li - ((li & 0x8000) << 1)
+            want = addr_of(name)
+            if want is None or not target_matches(sym, mine_add, want + add):
+                continue
+            if name not in new_syms:
+                s = Symbol(0, 0, 0, 1 << 4, 0, 0)  # STB_GLOBAL, STT_NOTYPE, undefined
+                s.name = name
+                new_syms[name] = elf.add_symbol(s, force=True)
+            rel.symbol_index = new_syms[name]
+            rel.r_info = (rel.symbol_index << 8) | rel.reloc_type
+            imm = ((add + 0x8000) >> 16) & 0xFFFF if kind == R_MIPS_HI16 else add & 0xFFFF
+            code[rel.r_offset:rel.r_offset + 4] = ((word & ~0xFFFF) | imm).to_bytes(4, "little")
+            changed = True
+        text.data = bytes(code)
     if changed:
         path.write_bytes(elf.pack())
 

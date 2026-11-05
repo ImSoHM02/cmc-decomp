@@ -191,7 +191,7 @@ def write_ninja():
             mw = [f"  mwcc = {p(TOOLS / 'mwcps2' / cc / 'mwccps2.exe')}", f"  mwccflags = {COMMON_FLAGS} {flags}"]
             w(f"build {o}: cc {src} | build/split.stamp tools/cc.py config/cflags.txt include/mwccgap.inc include/common.h")
             lines.extend(mw)
-            w(f"build build/objdiff/{src}.o: cc_base {src} | tools/cc.py config/cflags.txt include/common.h")
+            w(f"build build/objdiff/{src}.o: cc_base {src} | build/split.stamp tools/cc.py config/cflags.txt include/common.h")
             lines.extend(mw)
             w(f"build build/expected/{unit}.o: expected | build/split.stamp tools/expected.py")
             w(f"  unit = {unit}")
@@ -240,7 +240,11 @@ def write_objdiff():
         "custom_make": "ninja",
         "build_target": False,
         "watch_patterns": ["*.c", "*.h", "*.s", "*.inc"],
-        "options": {"mips.abi": "eabi64", "mips.instrCategory": "r5900"},
+        # Relocations are compared by target name and addend, in diffs and in the report
+        # (objdiff's report ignores them by default). tools/cc.py gives a base object's data
+        # the original's names where the contents match, so a wrong literal shows.
+        "options": {"mips.abi": "eabi64", "mips.instrCategory": "r5900",
+                    "functionRelocDiffs": "name_address"},
         "units": units,
         "progress_categories": [{"id": cid, "name": cname} for cid, cname, _ in CATEGORIES],
     }
