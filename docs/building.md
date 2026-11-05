@@ -56,29 +56,45 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
 - **C units** (`c` in the yaml: Alchemy in 13 units, zlib, libpng and the game units being decompiled) compile from `src/` with `tools/cc.py`, which
   runs mwccgap: every `INCLUDE_ASM` line becomes the original function, assembled from
   `asm/nonmatchings/`. After the split, `tools/fix_asm.py` writes VU0 macro instructions there
-  as `.word`, which mwccgap cannot assemble otherwise.
+  as `.word`, which mwccgap cannot assemble otherwise. mwccgap compiles the file with an `asm`
+  stub of nops in place of each `INCLUDE_ASM` function, and a stub changes how MWCC schedules
+  the C function after it (`func_002A8120`'s float constants). `tools/cc.py` therefore copies
+  every C function and every data section from mwccgap's first compile, the file as it is
+  without the `INCLUDE_ASM` functions, over the spliced object: a C function compiles exactly
+  as in the objdiff base, and the sections keep the source order.
 - **Compilers.** `configure.py` (`REGION_COMPILERS`) picks the compiler build and flags by
-  region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-lang c++`),
-  libpng and zlib (`-lang c`), as `docs/compiler-id.md` found. The game and the runtime were
+  region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-str readonly
+  -lang c++ -Cpp_exceptions off -RTTI off`, "C++ sections" below), libpng and zlib (`-lang c`),
+  as `docs/compiler-id.md` found. The game and the runtime were
   built with a build that is not public; they use the reconstructed compiler `2.3-991202-ra_sd`
   (2.3-991202 plus the `ra_sd` patch, made by `tools/download_tools.py` with
   `tools/mwcc_patch/patch.py`) with `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`, one
   build for the whole region. Functions there that keep their `func_XXXXXXXX` name are
   `extern "C"`. A file that needs other flags (some Alchemy files use a nonzero
   `-sdatathreshold`; a plain C game file may use `-lang c`) gets a line in `config/cflags.txt`:
-  `src/alchemy/alchemy_1027F0.c  3.0b38-030307  -O4,p -sdatathreshold 8 -lang c++`.
+  `src/alchemy/alchemy_1027D0.c  3.0b38-030307  -O4,p -sdatathreshold 4 -str readonly -lang c++ -Cpp_exceptions off -RTTI off`.
 - **Function padding and alignment.** Metrowerks puts each function and each data object in its
   own section (16-aligned functions in 3.x, 4-aligned in 2.3-991202). The `main` segment has `subalign: null`, so the linker keeps every input
   section's own alignment (the assembly units are 4-aligned and laid out byte for byte).
   `tools/cc.py` also pads every function's section to 16 bytes with zeros, whatever the build, which is exactly the
   nop padding the original has before every Metrowerks function.
-- **Dead-stripping (imported libraries).** zlib and libpng are compiled whole. The original
-  linker dropped every function and data object nothing referenced; for files under
-  `src/zlib/` and `src/libpng/`, `tools/cc.py` keeps the sections that define a name listed in
-  `config/symbol_addrs.txt`, plus everything they reference, and renames the rest `.dead`, which
-  the linker script discards. It also raises data sections below 8-byte alignment to 8, as the
-  original linker placed them. A function that exists in the original but is missing from
-  `symbol_addrs.txt` is reported by the link as "defined in discarded section".
+- **Dead-stripping.** The original linker dropped every function and data object nothing
+  referenced (zlib and libpng are compiled whole) and kept one copy of each out-of-line inline
+  function. For files under `src/zlib/`, `src/libpng/`, `src/game/` and `src/alchemy/`,
+  `tools/cc.py` keeps the functions the unit has in the original (its function files in
+  `asm/nonmatchings/` and `asm/matchings/`), the data sections defining a name the original
+  has (`config/symbol_addrs.txt` or a `D_XXXXXXXX`), every `.ctor` entry, and everything they
+  reference except a weak function the unit does not have; it renames the rest `.dead`, which
+  the linker script discards. So an out-of-line copy of an inline function that the original
+  does not have here is dropped (`func_00315B30`'s `__dt__6UnkRefFv`). A function that the
+  original has but under a name the split does not know (an inline copy that survived, a
+  function given a new name in C) is reported by the link as "defined in discarded section":
+  give it its name in `config/symbol_addrs.txt`.
+- **Data alignment (zlib, libpng, Alchemy).** MWCC aligns each data object's section by its
+  size, but the original linker placed every `.data`, `.rodata`, `.bss` and `.vtables` object
+  at least 8-aligned and every small-data object (`.sdata`, `.sbss`) at least 4-aligned. For
+  files under `src/zlib/`, `src/libpng/` and `src/alchemy/`, `tools/cc.py` raises the sections'
+  alignment to those minimums; code, `.init` and `.ctor` (4-byte entries, 4 apart) keep theirs.
 - **Link.** GNU ld links from splat's script (`linker/main.ld`), then `objcopy -O binary` writes
   the file. The ELF header (`0x0`–`0x80`) and the section-header tail (`0x36E880`–end) are kept as
   binary blobs in the link, so the raw output is the whole executable. This is the one post-link
@@ -91,6 +107,45 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
 - **Progress.** `tools/progress.py` runs `objdiff-cli report generate` over `objdiff.json`
   and writes the README's progress section and `progress/*.svg` from that report alone.
   Commit them after a merge when they change; resolve conflicts in them by rebuilding.
+
+## C++ sections
+
+MWCC PS2 3.0b38 with `-lang c++` (Alchemy's flags) writes these sections, each object in its
+own section (tested on small classes; facts in `docs/game-engine.md` 8.2):
+
+| Section | What | Alignment |
+|---|---|---|
+| `.text` | one per function, constructors and destructors included | 16 |
+| `.data` | initialised objects (`.sdata` under `-sdatathreshold`) | by size, raised to 8 |
+| `.rodata` | const objects, switch tables, strings (with `-str readonly`), typeinfo with RTTI on | by size, raised to 8 |
+| `.bss` | uninitialised objects (`.sbss` under `-sdatathreshold`), and the 12-byte destructor-chain link of each static object | by size, raised to 8 (small data: 4) |
+| `.vtables` | one per class whose key function the file defines: `__vt__<class>`, global | 16 |
+| `.init` | `__sinit_<file>`, the file's static initialiser (code), local | 16 |
+| `.ctor` | `.p__sinit_<file>`, one pointer to it, local | 4 |
+| `.exceptix` | one 12-byte entry per function with a frame, only with exceptions on | 4 |
+| `.mwcats`, `.comment` | not loaded | |
+
+Alchemy's flags in `configure.py` (`-str readonly -Cpp_exceptions off -RTTI off`) give no
+`.exceptix` and no typeinfo. The linker script discards every section it does not name.
+
+Each of the seven Alchemy files has, in `config/main.yaml`, an empty piece
+of its C unit's own section in front of each of its assembly data pieces:
+`{ type: .data }`, `{ type: .rodata, linker_section_order: .data }`,
+`{ type: .data, linker_section: .init }`, `{ type: .data, linker_section: .ctor }`,
+`{ type: .data, linker_section: .vtables }`, `{ type: .bss, linker_section: .sbss }` and
+`{ type: .bss }`. splat's `linker_section` names the input section while the piece keeps its
+address order. The `.init` and `.ctor` block is cut per static initialiser
+(`alchemy/<unit>_init`, `_ctor`; `init_45A440` and `ctor_45BBD4` belong to the file whose code
+was dead-stripped, `init_45B6E0` and `ctor_45BBE8` onwards to the game). Checked by linking a
+test class with virtual functions and a static object into `alchemy_1027D0`: its `.data`,
+`.rodata`, `.bss`, `.vtables`, `.init` and `.ctor` sections each landed directly in front of
+the unit's assembly piece of that section.
+
+While a unit still has its assembly data pieces, its C object must not emit any of these
+sections, or they shift the image (the build check fails). When the whole unit is C, delete
+the unit's assembly data pieces (`_data`, `_rodata`, `_init`, `_ctor`, `_vtables`, `_sbss`,
+`_bss`) and the C object supplies them. `.sdata` and the `$gp` constant pool have no per-file
+pieces yet.
 
 ## Targets
 
@@ -110,7 +165,18 @@ original functions assembled together (`tools/expected.py`, in `build/expected/`
 object is the C file compiled on its own with `NON_MATCHING` defined, so `INCLUDE_ASM`
 functions are absent and count as not matched (`build/objdiff/src/`). Assembly units have a
 target and no base. Open the project folder in the objdiff GUI, or run
-`build/tools-shared/objdiff-cli.exe diff -p . -u alchemy/alchemy_1027F0 <function>`.
+`build/tools-shared/objdiff-cli.exe diff -p . -u alchemy/alchemy_1027D0 <function>`.
+
+Relocations count: `objdiff.json` sets `functionRelocDiffs` to `name_address`, so the report
+and the diffs compare each relocation's target name and addend (objdiff's report ignores them
+by default). The original's functions name their data `D_XXXXXXXX` (or a name from
+`config/symbol_addrs.txt`) and leave it undefined; a C function's own literals, tables and
+statics are defined in its object under the compiler's names (`@123`). `tools/cc.py --base`
+therefore compares each such object, byte for byte and through every pointer inside it
+(string tables, jump tables), with the original image at the address the original
+instruction uses; where they agree it points the relocation at the original's name and
+addend. A function whose code matches scores 100% only if its literals match too: a string
+with one wrong character scored 99.4%.
 
 ## Decompiling a function (outline)
 
@@ -121,7 +187,9 @@ target and no base. Open the project folder in the objdiff GUI, or run
    build stayed byte-identical and the report counted it as linked.
 3. A function that matches alone but cannot go into the build yet stays as
    `#ifdef NON_MATCHING` C followed by `#else INCLUDE_ASM(...) #endif`; the progress report
-   counts it as matched one by one, not linked.
+   counts it as matched one by one, not linked. In a unit whose data is still assembly (every
+   Alchemy file today) that is the rule for any function with data of its own:
+   `docs/matching-notes.md` "Working in a big unit".
 
 To turn an assembly unit into C, change its type from `asm` to `c` in `config/main.yaml` and run
 `python configure.py --split`: splat writes `src/<unit>.c` with an `INCLUDE_ASM` line per

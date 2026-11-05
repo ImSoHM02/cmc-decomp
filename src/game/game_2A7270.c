@@ -213,17 +213,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76D0);
 
-/* Matches when compiled alone (the objdiff base), but in the build the asm stub mwccgap puts
- * in for the INCLUDE_ASM function before it changes how the float constants are scheduled
- * (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 /* Sets an orthographic projection for the 640x448 screen. */
 void func_002A8120(UnkView *view) {
     func_001DAA00(&view->projection, 0.0f, 639.0f, 447.0f, 0.0f, -100.0f, 100.0f);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8120);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8160);
 
