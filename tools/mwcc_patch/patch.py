@@ -61,6 +61,16 @@ _CAVE24 = (h("6a1d 53 6a00 55")            # push 0x1d; push ebx; push 0; push e
            + jmp(_C24 + 0x1F, 0x4A4B0B))  # back to the call of the instruction builder
 
 BASES = {
+    "3.0-011126": {
+        "sha256": "0e16a5d6205101f840f85c02664f21cd63b39a0dec2dff417b3a61b4477f0e00",
+        "patches": {
+            # The processor setup's R5900 case stores the general move opcode (word at
+            # 0x57dc3a); 3.0 sets dmove (0xab, daddu), 2.4 sets qmove (0x1a3, paddub).
+            "move_qmove": ("general register move is qmove (paddub) as in 2.x, not dmove (daddu)", [
+                (0x436936, h("ab00"), h("a301")),
+            ]),
+        },
+    },
     "2.3-991202": {
         "sha256": "cb17a8aaa62dd423c6d8aeced465446b3802d523e36b3e9259aaab0727e3a9e7",
         "patches": {
@@ -133,10 +143,12 @@ def main():
             for n, (why, es) in info["patches"].items():
                 print("  %-12s %s" % (n, why))
                 for e in es:
-                    where = "header off %#x" % e[1] if e[0] == "hdr" else "va %#x" % e[0]
+                    # all three builds map .text at va 0x401000 from file offset 0x400
+                    where = ("header off %#x" % e[1] if e[0] == "hdr"
+                             else "off %#x va %#x" % (e[0] - 0x400C00, e[0]))
                     old, new = (e[2], e[3]) if e[0] == "hdr" else (e[1], e[2])
-                    print("      %-18s old %s" % (where, old.hex()))
-                    print("      %-18s new %s" % ("", new.hex()))
+                    print("      %-24s old %s" % (where, old.hex()))
+                    print("      %-24s new %s" % ("", new.hex()))
         return
 
     if not (a.base and a.inp and a.out):
