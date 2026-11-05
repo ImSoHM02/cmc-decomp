@@ -44,6 +44,7 @@ extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* 
 extern "C" igMetaEnum* func_00134EA0(); /* the igMetaEnum of igPsx2Controller::_type */
 /* Sony libpad. */
 extern "C" int padSetActDirect(int port, int slot, const unsigned char* data);
+extern "C" int padRead(int port, int slot, unsigned char* data);
 /* igIntMetaField's prototype field, set up by func_001254C0 (igIntMetaField::registerClass?). */
 extern "C" igMetaField* D_0046FCC8;
 extern "C" void func_001254C0();
@@ -970,11 +971,112 @@ void igPsx2Controller::setActuatorLevel(int index, float level) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FDB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getPressureButton__16igPsx2ControllerFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FE60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FF20);
+/* libpad's read buffer (scePadRead). */
+struct igPsx2PadData {
+    unsigned char _status;
+    unsigned char _mode; /* the controller type in the high nibble */
+    short _buttons; /* one bit per button, 0 while pressed */
+    unsigned char _rightX;
+    unsigned char _rightY;
+    unsigned char _leftX;
+    unsigned char _leftY;
+    unsigned char _pressure[12];
+    unsigned char _unused[12];
+};
+
+#ifdef NON_MATCHING
+void igPsx2Controller::readPad(igInterfaceManager* manager) {
+    unsigned char buffer[32];
+    igPsx2PadData* pad;
+    unsigned int pressure;
+    int i;
+    unsigned short changed;
+
+    if (padRead(_port, _slot, buffer) == 0) {
+        return;
+    }
+    _term_id = buffer[1] >> 4;
+    switch (_type) {
+    case 2:
+    case 4:
+    case 6:
+        pad = (igPsx2PadData*)buffer;
+        _x[0] = (pad->_leftX - 128) / 128.0f;
+        _y[0] = -((pad->_leftY - 128) / 128.0f);
+        if (pad->_leftX != _oldJoyX[0] || pad->_leftY != _oldJoyY[0]) {
+            _oldJoyX[0] = pad->_leftX;
+            _oldJoyY[0] = pad->_leftY;
+            if (manager) {
+                manager->controllerJoystickMotion(_attachedWindow, this, 0, _x[0], _y[0]);
+            }
+        }
+        _x[1] = (pad->_rightX - 128) / 128.0f;
+        _y[1] = -((pad->_rightY - 128) / 128.0f);
+        if (pad->_rightX != _oldJoyX[1] || pad->_rightY != _oldJoyY[1]) {
+            _oldJoyX[1] = pad->_rightX;
+            _oldJoyY[1] = pad->_rightY;
+            if (manager) {
+                manager->controllerJoystickMotion(_attachedWindow, this, 1, _x[1], _y[1]);
+            }
+        }
+        changed = pad->_buttons ^ _buttonState;
+        if (manager) {
+            for (i = 0; changed; i++, changed >>= 1) {
+                if (changed & 1) {
+                    if ((pad->_buttons >> i) & 1) {
+                        manager->controllerButtonUp(_attachedWindow, this,
+                                                    _isMapped ? getButtonMapping(i) : i);
+                    } else {
+                        manager->controllerButtonDown(_attachedWindow, this,
+                                                      _isMapped ? getButtonMapping(i) : i);
+                    }
+                }
+            }
+        }
+        _buttonState = pad->_buttons;
+        if (_hasPressure && _usePressure) {
+            for (i = 0; i < 12; i++) {
+                pressure = pad->_pressure[i];
+                if (pressure != _pressure[i]) {
+                    if (manager) {
+                        manager->controllerButtonPressure(_attachedWindow, this,
+                                                          getPressureButton(i),
+                                                          pressure / 255.0f);
+                    }
+                    _pressure[i] = pad->_pressure[i];
+                }
+            }
+        }
+        break;
+    case 3:
+        break;
+    case 1:
+        pad = (igPsx2PadData*)buffer;
+        if (manager) {
+            changed = pad->_buttons ^ _buttonState;
+            for (i = 0; changed; i++, changed >>= 1) {
+                if (changed & 1) {
+                    if ((pad->_buttons >> i) & 1) {
+                        manager->controllerButtonUp(_attachedWindow, this,
+                                                    _isMapped ? getButtonMapping(i) : i);
+                    } else {
+                        manager->controllerButtonDown(_attachedWindow, this,
+                                                      _isMapped ? getButtonMapping(i) : i);
+                    }
+                }
+            }
+        }
+        _buttonState = pad->_buttons;
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", readPad__16igPsx2ControllerFP18igInterfaceManager);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190380);
 

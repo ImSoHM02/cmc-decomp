@@ -34,3 +34,17 @@ Rules:
 | `func_002AF930` | `entry_find_free_id` | function | First id in 0xE000..0xEFFF that no entry uses | game1 |
 | `jtbl_00415500`, `jtbl_00415F00`, `jtbl_00459710` | `D_` names or step-table names | data | Handler tables the script calls through, not switch jump tables | game1 |
 | `D_004870E8`, `D_004870EC`, `D_004870EE` | (none: splat made them from address loads) | data | Fields 0x10/0x14/0x16 of `D_00486FD0.slots[0]` (`func_002B1770`-`func_002B17B0`); the C reaches them as `D_00486FD0` plus an offset, which objdiff and the build accept | game1 |
+| `func_0015E830` | igMetaObject register routine (`registerClass`-style static) | function | Every `arkRegister` calls it with the class's name, size, parent and callbacks; returns an igRef by value (docs/alchemy-classes.md) | alch1 |
+| `func_0015E780` | register-and-run-dependencies entry | function | Calls the function it gets, then each function in the list that function returns (`registerClass` of every class) | alch1 |
+| `func_0015D620` | `igMetaObject::createInstance(igMemoryPool*)` | function | `instantiateFromPool`: follows `_abstractProxy` of abstract classes, then creates an instance | alch1 |
+| `func_0015F5D0` | `igObject::internalRelease` | function | Called by every inlined igRef destructor when the low 23 bits of the count reach 0 | alch1 |
+| `func_0015E070`, `func_0015DB70`, `func_0015DB30`, `func_0015DBF0` | `igMetaObject` field setup (`getFieldCount`, `appendFields`, `getField`, `setFieldNamesAndOffsets`) | function | Field-setup callbacks: count, append from factories, fetch field k, name/slot/offset tables | alch1 |
+| `func_00120590` | placeholder igMetaObject from a pool | function | `if (!X::_Meta) X::_Meta = f(arkCore->+0x34)` before a reference field's `_metaObject` | alch1 |
+| `D_00470908` | `g_arkCore` (igArkCore*) | data | +0x34 meta-object pool, +0x390 vtable-pointer offset (`include/alchemy/igArkCore.h`) | alch1 |
+| `func_0014CB20`, `func_001375E0`, `func_0016A420`, `func_0016E2D0`, `func_0013F9F0` | default setters of int, bool, string, unsigned short and enum meta-fields | function | Called on field k with the default (640, true, NULL, 0xFFFF, &enumDefault) | alch1 |
+| `func_0015BF90` | igMetaEnum builder | function | `(name, member names, values, count)`, once per enum getter | alch1 |
+| `func_0016BEE0` | counted-string release `(owner, header)` | function | Last release of an `igStringRef` (`include/alchemy/igObject.h`) | alch1 |
+| `func_0015F280`, `func_00107F30` | `igObject::arkRegister`, `igObject::getStaticMeta` | function | Parent register/getter pair of every direct igObject subclass | alch1 |
+| `func_0011F6F0`, `func_00103700` | `igObjectList::arkRegister`, `igObjectList::getStaticMeta` | function | Parent pair of the typed lists | alch1 |
+| `func_00191EC0` | `igVisualContext::registerClass` | function | igPsx2Window's dependency | alch1 |
+| `func_0018D5C0` | module init of `alchemy_18D5C0` | function | Sets the `.sbss` flag `0x46E9D0`; every `arkRegister` of the file calls it first | alch1 |

@@ -59,6 +59,7 @@ template <class T> class igRef {
 public:
     igRef() : _ptr(NULL) {}
     T* operator->() const { return _ptr; }
+    operator T*() const { return _ptr; }
     igRef& operator=(T* object) {
         if (object) {
             object->_refCount++;

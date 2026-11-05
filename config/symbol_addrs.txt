@@ -944,3 +944,5 @@ getJoystick__16igPsx2ControllerFUsPfPf = 0x0018F7C0; // type:func
 setActuatorLevel__16igPsx2ControllerFif = 0x0018FD20; // type:func
 setAttachedWindow__16igPsx2ControllerFP8igWindow = 0x00190700; // type:func
 setVisualContext__12igPsx2WindowFP15igVisualContext = 0x001908C0; // type:func
+readPad__16igPsx2ControllerFP18igInterfaceManager = 0x0018FF20; // type:func
+getPressureButton__16igPsx2ControllerFi = 0x0018FDB0; // type:func

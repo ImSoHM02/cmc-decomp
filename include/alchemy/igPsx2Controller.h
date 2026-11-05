@@ -16,12 +16,17 @@ class igWindow;
      0x78: func_00190EE0  0x7C: func_00190780  0x80: func_00190FE0  0x84: func_00190FF0
      0x88: func_00190700  0x8C: func_0018FD20
 */
+class igInterfaceManager;
+struct igPsx2PadData;
+
 class igPsx2Controller : public igController {
 public:
     IG_DECLARE_META(igPsx2Controller) /* hand edit, alch1 */
     static igMetaEnum* getControllerPhaseMetaEnum(); /* hand edit, alch1 */
     void setAnalogState(bool analog); /* alch1: also restarts the set-up phases */
     void resetState(); /* alch1 */
+    void readPad(igInterfaceManager* manager); /* alch1: padRead, then the manager's handlers */
+    int getPressureButton(int index); /* alch1: switch over the 12 pressure-sensitive buttons */
     bool getAnalogState(bool* analog); /* alch1 */
     bool getLockState(bool* locked); /* alch1 */
     igResult setActuator(int index, unsigned char value); /* alch1 */
