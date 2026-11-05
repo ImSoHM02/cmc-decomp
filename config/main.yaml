@@ -153,7 +153,7 @@ segments:
       - [0x2B8700, asm, game/game_3B8680]
       - [0x2C13B0, asm, game/game_3C1330]
       - [0x2C2C90, asm, game/game_3C2C10]
-      - [0x2C4100, asm, game/game_3C4080]
+      - [0x2C4100, c, game/game_3C4080]
       - [0x2D4FC0, c, game/game_3D4F40]
       - [0x2D6B80, c, game/game_3D6B00]
       - [0x2D87C8, data, vu1/microcode]
