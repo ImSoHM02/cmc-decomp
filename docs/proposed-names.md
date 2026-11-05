@@ -66,3 +66,8 @@ Rules:
 | `func_003D7660`, `func_003D7700`, `func_003D7770`, `func_003D7980` | `sound_stream_init`, `_play`, `_stop`, `_update` | function | Handbook 3.6 | game3 |
 | `func_003D7EB0`, `func_003D81B0`, `func_003D8200` | `sound_stream_open`, `_close`, `_read` | function | Handbook 3.6 | game3 |
 | `func_003D8530`, `func_003D85A0`, `func_003D82D0`, `func_003D8720` | `dma_set_tag`, `gif_set_tag`, `gs_upload_chain`, `dma_gif_start_chain` | function | Handbook 3.6 | game3 |
+| `func_003D3290`, `func_003D37F0`, `func_003D33C0`, `func_003D4D00`, `func_003D4DA0`, `func_003D4F10` | `memcard_init`, `memcard_update`, `memcard_poll_sync`, `memcard_queue`, `memcard_is_idle`, `memcard_queue_clear` | function | Handbook 3.10: module loads, `mcSync` polling, the 32-command ring | game7 |
+| `func_003D4B80`, `func_003D4E10` | `memcard_sum_write`, `memcard_sum_check` | function | 16-bit halfword sum and its complement in a file's first 4 bytes (3.10) | game7 |
+| `func_002B1F70` | `iop_load_module` | function | Retries `SifLoadModule(path, strlen(args), args)` until it succeeds | game7 |
+| `D_00509930`, `D_0050A240`, `D_00424E60` | `g_save_image`, `g_memcard_buffer`, `g_memcard_handlers` | data | The 0x908-byte save image, the 0x7940-byte file buffer, the 13 command handlers (3.10) | game7 |
+| `func_003C6EB0` | `board_square_colour` | function | 1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board | game7 |
