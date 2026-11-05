@@ -1435,7 +1435,52 @@ s32 func_003731F0(UnkSoundReq *req) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003731F0);
 #endif
 
+#ifdef NON_MATCHING
+/* Driver callback for kind 2 sounds: starts the sound (the game inlines func_00370C90 here),
+ * then requests every sound and sub-sound of its item, with these callbacks when it started. */
+s32 func_003732D0(UnkSoundReq *req) {
+    u32 id = (req->bank << 16) | req->index;
+    UnkSound *sound = req->owner;
+    UnkSoundReq sub;
+    UnkKeyItem *item;
+    s32 started;
+    s32 i;
+
+    started = func_00370C90(sound, &id, req->unk0C);
+    item = D_00503A40->items[sound->handle.index];
+    for (i = 0; i < item->soundCount; i++) {
+        if (item->sounds[i].id == 0xFFFF) {
+            continue;
+        }
+        memset(&sub, 0, sizeof(sub));
+        sub.volume = req->volume;
+        sub.bank = D_00503A50[(item->sounds[i].id >> 8) & 0xFF];
+        sub.index = (item->sounds[i].id & 0xFF) + D_00503B50[(item->sounds[i].id >> 8) & 0xFF];
+        if (started) {
+            sub.owner = &item->sounds[i];
+            sub.callback = func_003731F0;
+        }
+        func_003B8AF0(D_005056F0, &sub);
+    }
+    for (i = 0; i < item->subCount; i++) {
+        if (item->subs[i].id == 0xFFFF) {
+            continue;
+        }
+        memset(&sub, 0, sizeof(sub));
+        sub.volume = req->volume;
+        sub.bank = D_00503D50[(item->subs[i].id >> 8) & 0xFF];
+        sub.index = (item->subs[i].id & 0xFF) + D_00503E50[(item->subs[i].id >> 8) & 0xFF];
+        if (started) {
+            sub.owner = &item->subs[i];
+            sub.callback = func_003732D0;
+        }
+        func_003B8AF0(D_005056F0, &sub);
+    }
+    return started;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003732D0);
+#endif
 
 #ifdef NON_MATCHING
 /* Grows a key array to `count` entries, constructing the new keys (func_00371840's twin). */
