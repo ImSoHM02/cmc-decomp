@@ -517,6 +517,7 @@ def run(args):
     known = mipsfn.KnownFindings("behav", complete=not (args.unit or args.function))
     for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts):
         try:
+            ctx.pair_locals(mine, orig)
             verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig, ctx), ctx=ctx)
         except Exception as e:  # one bad function must not hide the rest
             verdict, items = "HIT", [("HIT", f"analysis failed: {type(e).__name__}: {e}")]
@@ -660,6 +661,32 @@ ASM_CASES = [
 ]
 
 
+# Our own .data against the original's data label, with map_locals and no linker map (the
+# function is still assembly in the linked build): pair_locals() places the section at the
+# label when the bytes are the same (func_002B27F0's string, func_002E7D50's table).
+LOCAL_ORIG = """
+    lui   $v0, %hi(D_00400100)
+    addiu $v0, $v0, %lo(D_00400100)
+    lui   $v1, %hi(D_00400000)
+    jr    $ra
+    sw    $v0, %lo(D_00400000)($v1)
+"""
+LOCAL_OURS = """
+    lui   $v0, %hi(.Ltab)
+    addiu $v0, $v0, %lo(.Ltab)
+    lui   $v1, %hi(D_00400000)
+    jr    $ra
+    sw    $v0, %lo(D_00400000)($v1)
+    .pushsection .data
+.Ltab: .word 0x3DCCCCCD
+    .popsection
+"""
+LOCAL_CASES = [
+    ("our .data at the original's label (same bytes)", LOCAL_ORIG, LOCAL_OURS, "OK", ""),
+    ("our .data with other bytes", LOCAL_ORIG, LOCAL_OURS.replace("0x3DCCCCCD", "0x3DCCCCCE"), "HIT", "wrong data symbol"),
+]
+
+
 def selftest():
     kit = mipsfn.SelftestKit(C_PRELUDE)
     if kit.missing():
@@ -667,15 +694,18 @@ def selftest():
         return 2
     failed = 0
     with kit:
-        cases = [(n, a, b, v, w, kit.compile_c) for n, a, b, v, w in C_CASES] + \
-                [(n, a, b, v, w, kit.assemble) for n, a, b, v, w in ASM_CASES]
-        for name, ref, new, want, words, build in cases:
+        local = mipsfn.Context(kit.ctx.image, map_locals=True)
+        cases = [(n, a, b, v, w, kit.compile_c, kit.ctx) for n, a, b, v, w in C_CASES] + \
+                [(n, a, b, v, w, kit.assemble, kit.ctx) for n, a, b, v, w in ASM_CASES] + \
+                [(n, a, b, v, w, kit.assemble, local) for n, a, b, v, w in LOCAL_CASES]
+        for name, ref, new, want, words, build, ctx in cases:
             try:
                 ref_f = kit.func(build(ref), "orig")
                 new_f = kit.func(build(new), "ours")
-                fr = mipsfn.analyze(ref_f, kit.ctx)
-                same = compare(fr, fr, ctx=kit.ctx)[0]
-                verdict, items = compare(mipsfn.analyze(new_f, kit.ctx), fr, ctx=kit.ctx)
+                ctx.pair_locals(new_f, ref_f)
+                fr = mipsfn.analyze(ref_f, ctx)
+                same = compare(fr, fr, ctx=ctx)[0]
+                verdict, items = compare(mipsfn.analyze(new_f, ctx), fr, ctx=ctx)
             except Exception as e:
                 print(f"selftest FAIL {name}: {type(e).__name__}: {e}")
                 failed += 1

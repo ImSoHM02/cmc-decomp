@@ -38,11 +38,25 @@ through the relocation, so both sides get the same control-flow graph.
 (`.rodata`, `.data`), referenced through a section symbol; the original references the
 split's `D_` label. With `Context(map_locals=True)` (behav, defuse and data checks) each
 of our data sections takes the address the linked build gave it, from `build/main.map`
-(paired in order by name and size after the build's dead-stripping of zlib and libpng), and
+(paired in order by name and size, leaving out what the build's dead-stripping drops:
+`mipsfn.kept_sections()` runs `tools/cc.py`'s own `dead_strip()` on a copy in memory), and
 a `D_XXXXXXXX` name main.elf does not define takes its address from the name. Both sides
 then name the same bytes with the same address. All four gates run with it on (without
 it, equiv_check gave 55 `WARN` over the zlib and libpng references: `data symbols differ:
 original D_0043B990; ours .rodata`).
+
+A section the map does not place (its function is still `INCLUDE_ASM` in the linked build,
+and the original's data is the split's assembly) or a table of code addresses is paired
+the way `tools/cc.py`'s `name_data_refs()` pairs the objdiff objects' data:
+`Context.pair_locals(ours, orig)`, which the function gates call before each analysis,
+sets each of our `%lo`/`%gp_rel` operands naming one of our data sections against the
+original's operand at the same place, and places the section at the original's label when
+its bytes are the image's (`build/main.elf`) there and every relocated word in it points
+where the image's word does. Without it, an objdiff object built while
+`orig/SLUS_209.40` was missing (so `name_data_refs()` renamed nothing) gave `WARN` and
+`HIT` on `func_002B27F0` (a string), `func_002E7D50` (a table of function pointers) and
+`func_002C7AA0` (a `.data` double). Pairing is per object, in the order the functions are
+checked; a section a function's own operands do not reach keeps its section name.
 
 ## Known findings
 
@@ -246,8 +260,8 @@ For every unit whose data comes from C (a subsegment with a dotted type such as
 `{ type: .rodata, name: zlib/inftrees }` in `config/main.yaml`: the 10 libpng and 7 zlib
 units today), it lays out the unit's sections of each kind from our objdiff base object as
 the build links them: the sections `tools/cc.py`'s `dead_strip()` drops are left out, data
-alignment is raised to 8, and the sections follow in object order from the original's
-start address. Relocated words are filled in (our own sections from this layout, functions
+alignment is raised as its `align_data()` does, and the sections follow in object order
+from the original's start address. Relocated words are filled in (our own sections from this layout, functions
 and globals through `build/main.elf`). It then compares with `orig/SLUS_209.40` over the
 range the split's `asm/data/UNIT.KIND.s` covers, and names every difference with the
 split's label and our symbol there.

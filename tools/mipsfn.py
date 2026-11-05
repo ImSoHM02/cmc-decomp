@@ -211,7 +211,7 @@ class Image:
         """{section index: linked address} for the data sections of one of our objects.
         An objdiff base object (build/objdiff/src/X.c.o) takes the addresses of the linked
         build/src/X.c.o; sections pair in order by name and size, after leaving out what
-        the build's dead-stripping drops (src/zlib, src/libpng), so a section the link
+        the build's dead-stripping drops (kept_sections()), so a section the link
         dropped or that differs in size stays unmapped."""
         try:
             rel = Path(elf.path).resolve().relative_to(ROOT).as_posix()
@@ -223,7 +223,7 @@ class Image:
         if not entries:
             return {}
         src = rel[len("build/"):]
-        keep = kept_sections(elf, symbol_names(), src.startswith(DEADSTRIP_DIRS))
+        keep = kept_sections(elf, src)
         out = {}
         pos = {}
         for s in elf.sections:
@@ -238,39 +238,58 @@ class Image:
         return out
 
 
-DEADSTRIP_DIRS = ("src/zlib/", "src/libpng/")   # as tools/cc.py
-_NAMES = None
+def _cc():
+    """tools/cc.py, the build's compile wrapper: the dead-strip and alignment rules live there,
+    and the gates use them from there rather than keeping a copy."""
+    import importlib
+    import sys
+    for d in (ROOT / "tools", ROOT / "build" / "tools-shared" / "mwccgap"):  # cc, mwccgap.elf
+        if str(d) not in sys.path:
+            sys.path.append(str(d))
+    return importlib.import_module("cc")
 
 
-def symbol_names():
-    """Every name in config/symbol_addrs.txt (what exists in the original executable)."""
-    global _NAMES
-    if _NAMES is None:
-        _NAMES = set()
-        p = ROOT / "config" / "symbol_addrs.txt"
-        if p.exists():
-            for line in p.read_text().splitlines():
-                line = line.split("//")[0].strip()
-                if "=" in line:
-                    _NAMES.add(line.split("=")[0].strip())
-    return _NAMES
+DEADSTRIP_DIRS = _cc().DEADSTRIP_DIRS
+DATA_ALIGN_DIRS = _cc().DATA_ALIGN_DIRS
 
 
-def kept_sections(elf, names, strip):
-    """Section indices the build keeps (tools/cc.py dead_strip(): sections defining a name
-    from symbol_addrs.txt and everything their relocations reach)."""
+
+class _Bytes:
+    """A stand-in for the Path that cc.dead_strip() reads its object from and writes it to."""
+
+    def __init__(self, data):
+        self.data = data
+
+    def read_bytes(self):
+        return self.data
+
+    def write_bytes(self, data):
+        self.data = data
+
+
+def kept_sections(elf, src, root=None):
+    """Section indices of allocated sections the build keeps for our object `elf` compiled
+    from `src` (src/game/x.c): tools/cc.py's dead_strip() runs on a copy in memory, and the
+    sections it renames .dead are left out. Files outside cc.DEADSTRIP_DIRS keep everything.
+    `root` (selftests) stands in for the repository: its asm/{non,}matchings/UNIT/ function
+    files and config/symbol_addrs.txt are what dead_strip() reads."""
     alloc = {s.idx for s in elf.sections if s.flags & 2}  # SHF_ALLOC
-    if not strip:
+    if not src or not src.startswith(DEADSTRIP_DIRS):
         return alloc
-    keep = {s.shndx for s in elf.symbols if s.name in names and s.shndx in alloc}
-    todo = list(keep)
-    while todo:
-        for lst in elf.relocs.get(todo.pop(), {}).values():
-            for (_t, sym, _a) in lst:
-                if sym.shndx in alloc and sym.shndx not in keep:
-                    keep.add(sym.shndx)
-                    todo.append(sym.shndx)
-    return keep
+    cc = _cc()
+    from mwccgap.elf import Elf as GapElf
+    obj = _Bytes(Path(elf.path).read_bytes())
+    saved = cc.ROOT, cc.SYMBOL_ADDRS
+    try:
+        if root is not None:
+            cc.ROOT, cc.SYMBOL_ADDRS = Path(root), Path(root) / "config" / "symbol_addrs.txt"
+        cc.dead_strip(obj, src)
+    finally:
+        cc.ROOT, cc.SYMBOL_ADDRS = saved
+    secs = GapElf(obj.data).sections
+    if len(secs) != len(elf.sections):
+        raise RuntimeError(f"{elf.path}: cc.dead_strip() changed the section count")
+    return {i for i in alloc if secs[i].name != ".dead"}
 
 
 _SPLIT_NAME = re.compile(r"^(?:D|func|lbl)_([0-9A-Fa-f]{8})$")
@@ -480,10 +499,89 @@ class Context:
         each in its own MWCC section) to the address the linked build gave it, through
         build/main.map, and a split name such as D_0043CC30 to its address when main.elf
         does not define it. Both sides then name the same bytes the same way. Off by
-        default (equiv_check keeps its own literal pairing)."""
+        default (equiv_check keeps its own literal pairing). A section the map does not
+        place (its function is still assembly in the linked build) or a table of code
+        addresses takes the address pair_locals() found for it."""
         self.image = image if image is not None else Image()
         self.map_locals = map_locals
         self._secaddr = {}
+        self._paired = {}  # (our Elf, section index) -> address in the image
+
+    def pair_locals(self, ours, orig):
+        """Pair our function's local data sections with the original's data labels, as
+        tools/cc.py's name_data_refs() does for the objdiff objects: each %lo or %gp_rel
+        operand of ours that names one of our data sections, set against the original's
+        operand at the same place (in order when both have the same kinds of operands,
+        else at the same offset), places that section where the original's operand points,
+        if its bytes are the image's bytes there and each relocated word in it points
+        where the image's word does (a string, a table of pointers, a switch's table).
+        Only used with map_locals, and only for sections the map does not place."""
+        if not self.map_locals:
+            return
+        mine, theirs = _addr_operands(ours), _addr_operands(orig)
+        if [k for _, k, _, _ in mine] == [k for _, k, _, _ in theirs]:
+            pairs = list(zip(mine, theirs))
+        else:
+            at = {(o, k): r for r in theirs for o, k in [r[:2]]}
+            pairs = [(r, at[r[:2]]) for r in mine if r[:2] in at]
+        elf = ours.elf
+        for (_o, k, sym, add), (_, _, osym, oadd) in pairs:
+            if not sym.defined or elf.is_text(sym.shndx) or not elf.sections[sym.shndx].flags & 2:
+                continue
+            if sym.type != STT_SECTION and sym.bind != 0:
+                continue  # a global or weak name resolves through main.elf
+            key = (elf, sym.shndx)
+            off = (sym.value if sym.type != STT_SECTION else 0) + add
+            if key in self._paired or (not _is_table_of_code(elf, sym.shndx, off)
+                                       and self.section_addr(elf, sym.shndx) is not None):
+                continue
+            if k == R_MIPS_HI16 or (osym.defined and osym.bind == 0):
+                continue
+            target, _ = self.named(osym.name, oadd)
+            if target[0] != "abs":
+                continue
+            base = target[1] - off
+            if self._section_is_at(elf, sym.shndx, base):
+                self._paired[key] = base
+
+    def _section_is_at(self, elf, shndx, base):
+        """Are our data section's bytes the image's at `base`, relocated words included?"""
+        sec = elf.sections[shndx]
+        if sec.type == SHT_NOBITS or not sec.size:
+            return False
+        img = self.image.read(base, sec.size)
+        if img is None:
+            return False
+        mine = bytearray(sec.data)
+        for o, lst in elf.relocs.get(shndx, {}).items():
+            for (t, sym, add) in lst:
+                if t != R_MIPS_32 or o + 4 > len(mine):
+                    return False
+                add = add if add is not None else int.from_bytes(mine[o:o + 4], "little")
+                want = int.from_bytes(img[o:o + 4], "little")
+                if self._abs_of(elf, sym, add, shndx, base) != want:
+                    return False
+                mine[o:o + 4] = img[o:o + 4]
+        return bytes(mine) == img
+
+    def _abs_of(self, elf, sym, add, shndx, base):
+        """The image address of our symbol + addend, or None: a name main.elf has, a place
+        in one of our functions (through that function's name), or this same section."""
+        if not sym.defined:
+            a = self.image.addr(sym.name)
+            return None if a is None else (a + add) & 0xFFFFFFFF
+        off = (sym.value if sym.type != STT_SECTION else 0) + add
+        if sym.shndx == shndx:
+            return base + off
+        if elf.is_text(sym.shndx):
+            funcs = [s for s in elf.symbols if s.shndx == sym.shndx and s.type == STT_FUNC and s.value <= off]
+            f = max(funcs, key=lambda s: s.value, default=None)
+            a = self.image.addr(f.name) if f is not None else None
+            return None if a is None else a + off - f.value
+        if sym.bind != 0 and sym.type != STT_SECTION:
+            a = self.image.addr(sym.name)
+            return None if a is None else a + add
+        return None
 
     # A data or function symbol + addend -> (key, display name). The key is an absolute
     # address when main.elf knows the symbol, so both sides agree.
@@ -498,8 +596,10 @@ class Context:
                     if s.shndx == sym.shndx and s.type == STT_FUNC and s.value == off:
                         return self.named(s.name, 0)
                 return ("local", sec.name, off), f"{sec.name}+{off:#x}"
-            if sec is not None and self.map_locals and not _is_table_of_code(elf, sym.shndx, off):
-                a = self.section_addr(elf, sym.shndx)
+            if sec is not None and self.map_locals:
+                a = None if _is_table_of_code(elf, sym.shndx, off) else self.section_addr(elf, sym.shndx)
+                if a is None:
+                    a = self._paired.get((elf, sym.shndx))
                 if a is not None:
                     return ("abs", a + off), self.image.label(a + off)
             name = sec.name if sec is not None else sym.name
@@ -1141,6 +1241,33 @@ def _addr_fold(base, imm, facts):
 def _shift_ref(ctx, v, k):
     key, nm = ctx.shifted(v[2], k)
     return ("ref", nm, key)
+
+
+def _addr_operands(func):
+    """A function's %hi, %lo and %gp_rel operands in order: [(offset, type, Sym, addend)].
+    The addend of a %lo is the full one, its %hi's immediate (the nearest before it of the
+    same symbol) included; a %hi's is 0 (it is only kept for pairing in order)."""
+    out = []
+    his = {}
+    for o, lst in sorted(func.relocs.items()):
+        for (t, sym, add) in lst:
+            if t not in (R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16):
+                continue
+            imm = func.words[o // 4] & 0xFFFF
+            if t == R_MIPS_HI16:
+                his[id(sym)] = imm
+                out.append((o, t, sym, 0))
+                continue
+            if add is None:
+                hi = 0
+                if t == R_MIPS_LO16:
+                    hi = his.get(id(sym))
+                    if hi is None:
+                        hi = next((func.words[p // 4] & 0xFFFF for p, rl in sorted(func.relocs.items())
+                                   for (tt, ss, _) in rl if tt == R_MIPS_HI16 and ss is sym), 0)
+                add = _sx32((hi << 16) + _sx16(imm))
+            out.append((o, t, sym, add))
+    return out
 
 
 def _lo_ref(func, ctx, reloc, x, base, _unused=0):
