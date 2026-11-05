@@ -54,6 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------- ELF reading
 
 R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_LITERAL = 2, 4, 5, 6, 7, 8
+R_MIPS_PC16 = 10
 SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL = 2, 4, 8, 9
 STT_SECTION, STT_FUNC = 3, 2
 
@@ -189,6 +190,59 @@ class Image:
             if s.type != SHT_NOBITS and s.flags & 2 and s.addr <= addr and addr + n <= s.addr + s.size:
                 return s.data[addr - s.addr:addr - s.addr + n]
         return None
+
+    def map_entries(self):
+        """{object path: [(section name, address, size)]} from build/main.map (the
+        linker map next to main.elf), in link order; discarded sections are left out."""
+        if getattr(self, "_map", None) is None:
+            self._map = {}
+            mp = self.path.with_suffix(".map")
+            if mp.exists():
+                pat = re.compile(r"^ (\.[\w.]+)\s+0x([0-9a-fA-F]+)\s+0x([0-9a-fA-F]+)\s+(\S+\.o)\s*$")
+                for line in mp.read_text(errors="replace").splitlines():
+                    m = pat.match(line)
+                    if m and int(m.group(2), 16):
+                        self._map.setdefault(m.group(4), []).append(
+                            (m.group(1), int(m.group(2), 16), int(m.group(3), 16)))
+        return self._map
+
+    def section_addrs(self, elf):
+        """{section index: linked address} for the data sections of one of our objects.
+        An objdiff base object (build/objdiff/src/X.c.o) takes the addresses of the linked
+        build/src/X.c.o; sections pair in order by name and size, so a section the link
+        dropped or that differs in size stays unmapped."""
+        try:
+            rel = Path(elf.path).resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            return {}
+        if rel.startswith("build/objdiff/"):
+            rel = "build/" + rel[len("build/objdiff/"):]
+        entries = self.map_entries().get(rel)
+        if not entries:
+            return {}
+        out = {}
+        pos = {}
+        for s in elf.sections:
+            if not s.flags & 2 or s.flags & 4 or s.size == 0:  # allocated data only
+                continue
+            lst = [e for e in entries if e[0] == s.name]
+            i = pos.get(s.name, 0)
+            j = next((k for k in range(i, len(lst)) if lst[k][2] == s.size), None)
+            if j is not None:
+                out[s.idx] = lst[j][1]
+                pos[s.name] = j + 1
+        return out
+
+
+_SPLIT_NAME = re.compile(r"^(?:D|func|lbl)_([0-9A-Fa-f]{8})$")
+
+
+def _is_table_of_code(elf, shndx, off):
+    """A data word at (section, offset) that relocates into code: a switch's jump table."""
+    for (t, sym, _) in elf.relocs.get(shndx, {}).get(off, []):
+        if t == R_MIPS_32 and sym.defined and elf.is_text(sym.shndx):
+            return True
+    return False
 
 
 _LINKER_NAME = re.compile(r"^_|_(START|END|VRAM|ROM_START|ROM_END|SIZE|TEXT_START|DATA_START)$")
@@ -338,7 +392,7 @@ def describe(v, d=3):
             parts.append(hex(v[3]) if v[3] >= 0 else "-" + hex(-v[3]))
         return f"{v[1]}({','.join(parts)})"
     if k == "hi":
-        return f"%hi({v[1]})"
+        return f"%hi({v[1][1].name})" if isinstance(v[1], tuple) and len(v[1]) == 3 else f"%hi({v[1]})"
     return repr(v)
 
 
@@ -381,8 +435,15 @@ class Facts:
 class Context:
     """Shared state for one run: the linked image for resolving symbols."""
 
-    def __init__(self, image=None):
+    def __init__(self, image=None, map_locals=False):
+        """map_locals: resolve our object's local data (string literals, static tables,
+        each in its own MWCC section) to the address the linked build gave it, through
+        build/main.map, and a split name such as D_0043CC30 to its address when main.elf
+        does not define it. Both sides then name the same bytes the same way. Off by
+        default (equiv_check keeps its own literal pairing)."""
         self.image = image if image is not None else Image()
+        self.map_locals = map_locals
+        self._secaddr = {}
 
     # A data or function symbol + addend -> (key, display name). The key is an absolute
     # address when main.elf knows the symbol, so both sides agree.
@@ -397,16 +458,30 @@ class Context:
                     if s.shndx == sym.shndx and s.type == STT_FUNC and s.value == off:
                         return self.named(s.name, 0)
                 return ("local", sec.name, off), f"{sec.name}+{off:#x}"
+            if sec is not None and self.map_locals and not _is_table_of_code(elf, sym.shndx, off):
+                a = self.section_addr(elf, sym.shndx)
+                if a is not None:
+                    return ("abs", a + off), self.image.label(a + off)
             name = sec.name if sec is not None else sym.name
             return ("local", name, off), f"{name}+{off:#x}" if off else name
         return self.named(sym.name, addend)
 
     def named(self, name, addend):
         a = self.image.addr(name)
+        if a is None and self.map_locals:
+            m = _SPLIT_NAME.match(name)
+            a = int(m.group(1), 16) if m else None
         if a is not None:
             return ("abs", a + addend), self.image.label(a + addend)
         nm = demangle_base(name)
         return ("sym", nm, addend), f"{nm}+{addend:#x}" if addend else nm
+
+    def section_addr(self, elf, shndx):
+        """The linked address of one data section of our object, or None."""
+        m = self._secaddr.get(elf.path)
+        if m is None:
+            m = self._secaddr[elf.path] = self.image.section_addrs(elf)
+        return m.get(shndx)
 
     def is_jumptable(self, func, key, nm):
         """A switch's table: the split names it jtbl_X; the compiler's is local data
@@ -501,6 +576,15 @@ def _blocks(func, ins):
             t = None
             if x.isBranch():
                 t = (x.vram + x.getBranchOffset()) // 4
+                rl = [r for r in func.relocs.get(i * 4, []) if r[0] == R_MIPS_PC16]
+                if rl:
+                    # GNU as leaves a branch to a global or local label as a PC16
+                    # relocation: target = S + A + 4, with A the field << 2 (REL)
+                    _, sym, add = rl[0]
+                    if sym.defined and sym.shndx == func.secidx:
+                        a = add if add is not None else _sx16(x.getRaw() & 0xFFFF) << 2
+                        s = 0 if sym.type == STT_SECTION else sym.value
+                        t = (s + a + 4 - func.start) // 4
             elif x.isJType():
                 t = _jump_local(func, x, i)
             if t is not None and 0 <= t < n:
