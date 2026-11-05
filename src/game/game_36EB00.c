@@ -399,6 +399,28 @@ static inline void UnkVoice_Destroy(UnkVoice *voice) {
     }
 }
 
+/* Sets a playing kind 0 voice's bank entry field 0xBE and flags it for an update. The game
+ * repeats this block in func_003722A0 and func_00372750, with the argument loaded first. */
+static inline void UnkVoice_SetUnkBE(UnkVoice *voice, u16 value) {
+    u32 handle;
+
+    if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
+        switch (voice->kind) {
+        case 0: {
+            UnkBankEntry *entry = D_004FE0D0->entries[handle];
+
+            entry->unkBE = value;
+            entry->flags |= 3;
+            func_0031CEE0(D_004FE0D0->entries[voice->handle], -1);
+            break;
+        }
+        case 1:
+        case 2:
+            break;
+        }
+    }
+}
+
 void func_0036EB00(void) {
     UnkKeyMgr *mgr;
 
@@ -1077,7 +1099,7 @@ void func_00370A60(UnkSound *sound) {
 }
 
 #ifdef NON_MATCHING
-void func_00370A90(UnkSound *sound) {
+inline void func_00370A90(UnkSound *sound) {
     u16 handle = sound->handle.index;
 
     if (handle != 0xFFFF && !(sound->flags & 2)) {
@@ -1147,7 +1169,7 @@ s32 func_00370B50(UnkSound *sound, u32 *id, s32 arg2) {
 }
 
 /* Plays sound `id` in bank kind 2 (D_00503A40). */
-s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2) {
+inline s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2) {
     s32 handle;
 
     if (sound->handle.index != 0xFFFF) {
@@ -1746,18 +1768,7 @@ UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
             voice->unk05 = key->unk05;
             voice->unk08 = key->arg.b[0];
             voice->unk09 = key->arg.b[2];
-            if ((voice->mode & 1) && voice->handle != 0xFFFF) {
-                switch (voice->kind) {
-                case 0:
-                    D_004FE0D0->entries[voice->handle]->unkBE = key->arg.info.value16;
-                    D_004FE0D0->entries[voice->handle]->flags |= 3;
-                    func_0031CEE0(D_004FE0D0->entries[voice->handle], -1);
-                    break;
-                case 1:
-                case 2:
-                    break;
-                }
-            }
+            UnkVoice_SetUnkBE(voice, key->arg.info.value16);
             result = voice;
         }
         /* fall through */
@@ -1765,7 +1776,7 @@ UnkVoice *func_003722A0(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
         if (item->flags & 0x8000) {
             break;
         }
-        if (key->value != 0.0f) {
+        if (key->value) {
             key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
@@ -1851,18 +1862,7 @@ UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
             }
             voice->unk05 = key->unk05;
             voice->unk08 = key->arg.b[1];
-            if ((voice->mode & 1) && voice->handle != 0xFFFF) {
-                switch (voice->kind) {
-                case 0:
-                    D_004FE0D0->entries[voice->handle]->unkBE = group->members[0].unk01;
-                    D_004FE0D0->entries[voice->handle]->flags |= 3;
-                    func_0031CEE0(D_004FE0D0->entries[voice->handle], -1);
-                    break;
-                case 1:
-                case 2:
-                    break;
-                }
-            }
+            UnkVoice_SetUnkBE(voice, group->members[0].unk01);
             result = voice;
         }
         /* fall through */
@@ -1870,7 +1870,7 @@ UnkVoice *func_00372750(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
         if (item->flags & 0x8000) {
             break;
         }
-        if (key->value != 0.0f) {
+        if (key->value) {
             key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
@@ -1940,7 +1940,7 @@ UnkVoice *func_00372D30(UnkKey *key, UnkKeyItem *item, UnkVoice *voice) {
         if (item->flags & 0x8000) {
             break;
         }
-        if (key->value != 0.0f) {
+        if (key->value) {
             key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
@@ -2015,6 +2015,7 @@ s32 func_003732D0(UnkSoundReq *req) {
     UnkKeyItem *item;
     s32 started;
     s32 i;
+    s32 sid;
 
     started = func_00370C90(sound, &id, req->unk0C);
     item = D_00503A40->items[sound->handle.index];
@@ -2024,8 +2025,9 @@ s32 func_003732D0(UnkSoundReq *req) {
         }
         memset(&sub, 0, sizeof(sub));
         sub.volume = req->volume;
-        sub.bank = D_00503A50[(item->sounds[i].id >> 8) & 0xFF];
-        sub.index = (item->sounds[i].id & 0xFF) + D_00503B50[(item->sounds[i].id >> 8) & 0xFF];
+        sid = item->sounds[i].id;
+        sub.bank = D_00503A50[(sid >> 8) & 0xFF];
+        sub.index = (sid & 0xFF) + D_00503B50[(sid >> 8) & 0xFF];
         if (started) {
             sub.owner = &item->sounds[i];
             sub.callback = func_003731F0;
@@ -2038,8 +2040,9 @@ s32 func_003732D0(UnkSoundReq *req) {
         }
         memset(&sub, 0, sizeof(sub));
         sub.volume = req->volume;
-        sub.bank = D_00503D50[(item->subs[i].id >> 8) & 0xFF];
-        sub.index = (item->subs[i].id & 0xFF) + D_00503E50[(item->subs[i].id >> 8) & 0xFF];
+        sid = item->subs[i].id;
+        sub.bank = D_00503D50[(sid >> 8) & 0xFF];
+        sub.index = (sid & 0xFF) + D_00503E50[(sid >> 8) & 0xFF];
         if (started) {
             sub.owner = &item->subs[i];
             sub.callback = func_003732D0;
