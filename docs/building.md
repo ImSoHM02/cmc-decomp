@@ -90,6 +90,14 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   original has but under a name the split does not know (an inline copy that survived, a
   function given a new name in C) is reported by the link as "defined in discarded section":
   give it its name in `config/symbol_addrs.txt`.
+- **Inline functions.** MWCC 2.3-991202 binds an out-of-line inline copy with ELF binding 13
+  (processor-specific), which GNU ld reads as GLOBAL; `tools/cc.py` makes it WEAK, the
+  Metrowerks linker's one-copy rule, before dead-stripping. A function the original defines
+  `inline` after earlier functions call it (`func_00370C90`) is emitted only where C calls it
+  out of line; while that caller is still `INCLUDE_ASM`, `tools/cc.py` compiles a copy of the
+  file with a reference to the function after the `INCLUDE_ASM` line (a data object it then
+  drops), so the copy is emitted in the caller's place. Without it the link fails with
+  "undefined reference" and a misleading "small-data section exceeds 64KB".
 - **Data alignment (zlib, libpng, Alchemy).** MWCC aligns each data object's section by its
   size, but the original linker placed every `.data`, `.rodata`, `.bss` and `.vtables` object
   at least 8-aligned and every small-data object (`.sdata`, `.sbss`) at least 4-aligned. For
