@@ -1,0 +1,616 @@
+#!/usr/bin/env python3
+"""Equivalence gate: compare what each non-exact function does with what the original does.
+
+    python tools/equiv_check.py [--report PATH] [--unit U] [--function F] [--no-detail]
+    python tools/equiv_check.py --selftest
+
+For every function below 100% in the objdiff report (default: the newest
+build/*/report.json) that our objdiff base object defines, this reads the function from
+our object and from the original's expected object, and compares their facts
+(tools/mipsfn.py): calls (targets, count, order), data symbols, constants, memory accesses
+(base, offset, width, signedness) and compares. Registers and instruction order do not
+count. One line per function:
+
+    OK    same facts
+    NOTE  differences that cannot change behaviour, each named
+    WARN  a likely behaviour difference, each named
+
+--no-detail prints the WARN lines and the summary only. The exit code is 1 if any
+function has a WARN. Functions the report lists that our object does not define (still
+INCLUDE_ASM) are counted as not decompiled and skipped.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mipsfn  # noqa: E402
+
+ROOT = mipsfn.ROOT
+
+
+# ---------------------------------------------------------------- comparing facts
+
+def _fmt(items, n=4):
+    items = list(items)
+    s = ", ".join(_show(i) for i in items[:n])
+    return s + (f" (+{len(items) - n} more)" if len(items) > n else "")
+
+
+def _show(i):
+    if isinstance(i, tuple):
+        if i and i[0] == "const":
+            return hex(i[1])
+        if i and i[0] == "addr":
+            return f"&{i[1]}"
+        if i and i[0] == "shift":
+            return f"{i[1]} {i[2]}"
+        if len(i) == 5 and i[0] in ("load", "store"):
+            k, b, o, w, s = i
+            return f"{k} {b}{o:+#x}:{w}{'s' if s else ''}"
+        if len(i) == 3 and isinstance(i[0], str):
+            return f"{i[1]} {i[0]} {i[2]}"
+        return " ".join(str(x) for x in i)
+    return str(i)
+
+
+def _diff(a, b):
+    """(only in a, only in b) as Counters."""
+    return a - b, b - a
+
+
+def _rename(c, ren):
+    """Apply a name map (our literal -> original symbol) to the strings inside a Counter."""
+    if not ren:
+        return c
+    out = Counter()
+    for k, n in c.items():
+        out[_ren(k, ren)] += n
+    return out
+
+
+def _ren(v, ren):
+    if isinstance(v, str):
+        for a, b in ren.items():
+            if a in v:
+                v = v.replace(a, b)
+        return v
+    if isinstance(v, tuple):
+        return tuple(_ren(x, ren) for x in v)
+    return v
+
+
+def _has_unknown(item):
+    return "?" in repr(item)
+
+
+def compare(ours, orig):
+    """(verdict, [(level, text)]) for two Facts."""
+    out = []
+
+    def warn(t):
+        out.append(("WARN", t))
+
+    def note(t):
+        out.append(("NOTE", t))
+
+    # --- literals: our own read-only data against the original's data symbols
+    ren = {}
+    o_refs, g_refs = Counter(ours.refs), Counter(orig.refs)
+    only_o, only_g = set(o_refs) - set(g_refs), set(g_refs) - set(o_refs)
+    o_vals = {}
+    for (nm, w, hx), n in ours.refvals.items():
+        o_vals.setdefault(nm, set()).add((w, hx))
+    g_vals = {}
+    for (nm, w, hx), n in orig.refvals.items():
+        g_vals.setdefault(nm, set()).add((w, hx))
+    lit_consts = Counter()  # literal values on one side that may be immediates on the other
+    for nm in sorted(only_o):
+        if nm in o_vals and ours.literals:
+            match = [g for g in sorted(only_g) if g_vals.get(g) == o_vals[nm] and g not in ren.values()]
+            if match:
+                ren[nm] = match[0]
+                note(f"literal {nm} is the original's {match[0]} (same value)")
+    o_refs = _rename(o_refs, ren)
+    only_o, only_g = set(o_refs) - set(g_refs), set(g_refs) - set(o_refs)
+    # a pool literal on one side, an immediate on the other
+    o_consts = Counter({k: v for k, v in ours.consts.items()})
+    g_consts = Counter({k: v for k, v in orig.consts.items()})
+    for side_refs, vals, mine, theirs, label in (
+            (only_g, g_vals, g_consts, o_consts, "original loads"),
+            (only_o, o_vals, o_consts, g_consts, "ours loads")):
+        for nm in sorted(side_refs):
+            for (w, hx) in sorted(vals.get(nm, ())):
+                if w not in ("w", "f"):
+                    continue
+                v = int.from_bytes(bytes.fromhex(hx), "little")
+                if theirs[("const", v)] > mine[("const", v)]:
+                    note(f"{label} {nm} = {v:#x}; the other side builds it as an immediate")
+                    mine[("const", v)] += 1
+                    side_refs_discard = nm
+                    lit_consts[nm] += 1
+    only_o -= set(k for k in lit_consts)
+    only_g -= set(k for k in lit_consts)
+    if only_o or only_g:
+        warn("data symbols differ: " + "; ".join(
+            x for x in (only_g and "original " + _fmt(sorted(only_g)),
+                        only_o and "ours " + _fmt(sorted(only_o))) if x))
+    elif o_refs != g_refs:
+        note("data symbol reference counts differ")
+
+    # --- calls
+    oc = [_ren(c.target, ren) for c in ours.calls]
+    gc = [c.target for c in orig.calls]
+    okind = Counter((c.kind, _ren(c.target, ren)) for c in ours.calls)
+    gkind = Counter((c.kind, c.target) for c in orig.calls)
+    a, b = _diff(Counter(gc), Counter(oc))
+    if a or b:
+        unk = all(_has_unknown(x) for x in list(a) + list(b))
+        msg = []
+        if a:
+            msg.append("original " + _fmt(sorted(a.elements())))
+        if b:
+            msg.append("ours " + _fmt(sorted(b.elements())))
+        same_targets = set(a) == set() or set(b) == set()
+        if unk and a and b:
+            note("call through a pointer of unknown origin differs: " + "; ".join(msg))
+        elif set(Counter(gc)) == set(Counter(oc)):
+            warn("call count differs: " + "; ".join(msg))
+        else:
+            warn("call targets differ: " + "; ".join(msg))
+    else:
+        if okind != gkind:
+            note("call kinds differ (tail call against call): " + _fmt(sorted((okind - gkind) + (gkind - okind))))
+        if oc != gc:
+            if _rename(ours.order, ren) == orig.order:
+                note("calls laid out in another order, same control-flow order")
+            else:
+                warn("call order differs: original " + " > ".join(gc[:6]) + "; ours " + " > ".join(oc[:6]))
+
+    # --- arguments that are constants or addresses
+    a, b = _diff(orig.argconsts, _rename(ours.argconsts, ren))
+    if a or b:
+        hard = [x for x in list(a) + list(b) if x[1] in ("a0", "a1", "a2", "a3", "f12", "f13", "f14", "f15")]
+        msg = "; ".join(x for x in (a and "original " + _fmt(sorted(a)),
+                                     b and "ours " + _fmt(sorted(b))) if x)
+        if hard and not all(_has_unknown(x) for x in hard):
+            # a constant argument the other side passes as a computed value is precision,
+            # not a difference: only warn when both sides pass a constant to that slot
+            g_slots = {(x[0], x[1]): x[2] for x in orig.argconsts}
+            o_slots = {(x[0], x[1]): x[2] for x in _rename(ours.argconsts, ren)}
+            clash = [k for k in set(g_slots) & set(o_slots) if g_slots[k] != o_slots[k]]
+            if clash:
+                warn("constant arguments differ: " + msg)
+            else:
+                note("constant arguments differ in where they are computed: " + msg)
+        else:
+            note("constant arguments differ (beyond a3, or unknown): " + msg)
+
+    # --- constants
+    oconst = Counter({k: v for k, v in o_consts.items()})
+    a, b = _diff(g_consts, oconst)
+    if set(a) - set(oconst) or set(b) - set(g_consts):
+        sa, sb = set(a) - set(oconst), set(b) - set(g_consts)
+        warn("constants differ: " + "; ".join(x for x in (sa and "original " + _fmt(sorted(sa, key=repr)),
+                                                         sb and "ours " + _fmt(sorted(sb, key=repr))) if x))
+    elif a or b:
+        note("constants used a different number of times: " + _fmt(sorted((a + b), key=repr)))
+
+    # --- memory accesses
+    om, gm = _rename(ours.mem, ren), orig.mem
+    a, b = _diff(gm, om)
+    if a or b:
+        sa, sb = set(a) - set(om), set(b) - set(gm)
+        if not sa and not sb:
+            note("memory accesses repeated a different number of times: " + _fmt(sorted(a + b)))
+        else:
+            sa, sb = _pair_mem(sa, sb, warn, note)
+            if sa or sb:
+                warn("memory accesses differ: " + "; ".join(
+                    x for x in (sa and "original " + _fmt(sorted(sa)), sb and "ours " + _fmt(sorted(sb))) if x))
+            if (a - Counter(set(a))) or (b - Counter(set(b))):
+                pass
+
+    # --- compares
+    a, b = _diff(orig.compares, _rename(ours.compares, ren))
+    if a or b:
+        sa, sb = set(a) - set(ours.compares), set(b) - set(orig.compares)
+        known = [x for x in sa | sb if not _has_unknown(x)]
+        if not sa and not sb:
+            note("compares repeated a different number of times")
+        elif not known:
+            note("compares on values of unknown origin differ: " + _fmt(sorted(sa | sb)))
+        else:
+            unk_a = {x for x in sa if _has_unknown(x)}
+            unk_b = {x for x in sb if _has_unknown(x)}
+            ka, kb = sa - unk_a, sb - unk_b
+            # a known compare on one side against an unknown-origin one of the same kind
+            # on the other is analysis precision
+            for x in sorted(ka):
+                if any(y[0] == x[0] for y in unk_b):
+                    ka.discard(x)
+            for x in sorted(kb):
+                if any(y[0] == x[0] for y in unk_a):
+                    kb.discard(x)
+            if ka or kb:
+                warn("compares differ: " + "; ".join(
+                    x for x in (ka and "original " + _fmt(sorted(ka)), kb and "ours " + _fmt(sorted(kb))) if x))
+            else:
+                note("compares differ only on values of unknown origin")
+
+    # --- conditions: what runs only when a compare is true, and only when it is false
+    oc_, gc_ = _rename(ours.conds, ren), orig.conds
+    a, b = _diff(gc_, oc_)
+    if a or b:
+        inverted = []
+        for (cmp, t, f_), n in sorted(a.items()):
+            if t != f_ and b.get((cmp, f_, t)):
+                inverted.append(f"{cmp[1]} {cmp[0]} {cmp[2]}" + (f" (true: {_fmt(t, 2)})" if t else
+                                                                 f" (false: {_fmt(f_, 2)})"))
+        if inverted:
+            warn("condition inverted: " + _fmt(inverted, 3))
+        else:
+            note("code guarded by a condition differs in layout or content")
+
+    # --- notes that never change behaviour
+    if ours.frame != orig.frame:
+        note(f"stack frame {ours.frame:#x} against {orig.frame:#x}")
+    if ours.ninstr != orig.ninstr:
+        note(f"{ours.ninstr} instructions against {orig.ninstr}")
+    if ours.unknown or orig.unknown:
+        note(f"undecoded words: ours {len(ours.unknown)}, original {len(orig.unknown)}")
+
+    if any(l == "WARN" for l, _ in out):
+        return "WARN", out
+    return ("NOTE" if out else "OK"), out
+
+
+def _pair_mem(sa, sb, warn, note):
+    """Name width, signedness and base differences among unmatched memory accesses."""
+    sa, sb = set(sa), set(sb)
+    for x in sorted(sa):
+        for y in sorted(sb):
+            if x[0] == y[0] and x[1] == y[1] and x[2] == y[2]:
+                if x[3] != y[3]:
+                    warn(f"{x[0]} width differs at {x[1]}{x[2]:+#x}: original {x[3]}, ours {y[3]}")
+                elif x[4] != y[4]:
+                    warn(f"load signedness differs at {x[1]}{x[2]:+#x}:{x[3]}: original "
+                         f"{'signed' if x[4] else 'unsigned'}, ours {'signed' if y[4] else 'unsigned'}")
+                else:
+                    continue
+                sa.discard(x), sb.discard(y)
+                break
+    for x in sorted(sa):
+        for y in sorted(sb):
+            if x[0] == y[0] and x[2:] == y[2:] and x[1] != y[1]:
+                if "?" in x[1] or "?" in y[1]:
+                    note(f"{x[0]} {x[2]:+#x}:{x[3]}: base {x[1]} against {y[1]} (unknown origin)")
+                else:
+                    warn(f"{x[0]} {x[2]:+#x}:{x[3]}: base differs, original {x[1]}, ours {y[1]}")
+                sa.discard(x), sb.discard(y)
+                break
+    return sa, sb
+
+
+# ---------------------------------------------------------------- the project run
+
+def newest_report():
+    reps = sorted(ROOT.glob("build/*/report.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return reps[0] if reps else None
+
+
+def load_units():
+    cfg = json.loads((ROOT / "objdiff.json").read_text())
+    return {u["name"]: u for u in cfg["units"]}
+
+
+def find_ours(funcs, name):
+    if name in funcs:
+        return funcs[name]
+    for n, f in funcs.items():
+        if mipsfn.demangle_base(n) == name:
+            return f
+    return None
+
+
+def run(args):
+    report = Path(args.report) if args.report else newest_report()
+    units = load_units()
+    pct = {}
+    if report and report.exists():
+        rep = json.loads(report.read_text())
+        for u in rep.get("units", []):
+            for fn in u.get("functions", []):
+                pct[(u["name"], fn["name"])] = float(fn.get("fuzzy_match_percent", 0.0))
+    ctx = mipsfn.Context()
+    counts = Counter()
+    warned = []
+    for uname, u in sorted(units.items()):
+        if args.unit and args.unit not in (uname, uname.split("/")[-1]):
+            continue
+        base, target = u.get("base_path"), u.get("target_path")
+        if not base or not target:
+            continue
+        bp, tp = ROOT / base, ROOT / target
+        if not bp.exists() or not tp.exists():
+            counts["missing objects"] += 1
+            continue
+        ours_f = mipsfn.load_functions(bp, "ours")
+        if not ours_f:
+            continue
+        orig_f = mipsfn.load_functions(tp, "orig")
+        for name in sorted(orig_f, key=lambda n: orig_f[n].start):
+            if args.function and args.function != name:
+                continue
+            p = pct.get((uname, name), 0.0 if report else None)
+            if p is not None and p >= 100.0:
+                counts["exact"] += 1
+                continue
+            mine = find_ours(ours_f, name)
+            if mine is None:
+                counts["not decompiled"] += 1
+                continue
+            try:
+                verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig_f[name], ctx))
+            except Exception as e:  # report and carry on: one bad function must not hide the rest
+                verdict, items = "WARN", [("WARN", f"analysis failed: {type(e).__name__}: {e}")]
+            counts[verdict] += 1
+            pc = f" {p:.1f}%" if p is not None else ""
+            if verdict == "WARN":
+                warned.append(f"WARN {uname} {name}{pc}")
+            if args.no_detail:
+                if verdict == "WARN":
+                    print(f"WARN {uname} {name}{pc}: " + "; ".join(t for l, t in items if l == "WARN")[:300])
+                continue
+            line = f"{verdict} {uname} {name}{pc}"
+            if items:
+                line += ": " + "; ".join(t for _, t in sorted(items, key=lambda i: i[0] != "WARN"))
+            print(line)
+    checked = counts["OK"] + counts["NOTE"] + counts["WARN"]
+    print(f"equiv_check: {checked} checked, OK {counts['OK']}, NOTE {counts['NOTE']}, "
+          f"WARN {counts['WARN']}; {counts['exact']} exact, {counts['not decompiled']} not decompiled"
+          f" (report {report.relative_to(ROOT).as_posix() if report else 'none: all functions'})")
+    return 1 if counts["WARN"] else 0
+
+
+# ---------------------------------------------------------------- selftest
+
+MWCC = ROOT / "build" / "tools-shared" / "mwcps2" / "3.0b38-030307" / "mwccps2.exe"
+AS = ROOT / "build" / "tools-shared" / "binutils" / "mips-ps2-decompals-as.exe"
+CFLAGS = ["-c", "-O4,p", "-sdatathreshold", "0", "-lang", "c++"]
+
+C_PRELUDE = r"""
+typedef struct S { int a; int b; short h; signed char sc; unsigned char uc; float f; } S;
+extern "C" { void fa(int); void fb(int); void fc(S *); extern int D_00400000; }
+"""
+
+# (name, reference C, changed C, expected verdict, expected words in a WARN/NOTE)
+C_CASES = [
+    ("swapped call order",
+     "extern \"C\" void t(int x) { fa(x); fb(x); }",
+     "extern \"C\" void t(int x) { fb(x); fa(x); }", "WARN", "call order"),
+    ("wrong constant",
+     "extern \"C\" int t(int x) { return x * 3 + 100; }",
+     "extern \"C\" int t(int x) { return x * 3 + 101; }", "WARN", "constants differ"),
+    ("wrong field offset",
+     "extern \"C\" int t(S *s) { return s->a + 1; }",
+     "extern \"C\" int t(S *s) { return s->b + 1; }", "WARN", "memory accesses differ"),
+    ("wrong store width",
+     "extern \"C\" void t(S *s, int v) { s->h = v; }",
+     "extern \"C\" void t(S *s, int v) { *(int *)&s->h = v; }", "WARN", "width differs"),
+    ("wrong load signedness",
+     "extern \"C\" int t(S *s) { return s->sc + 2; }",
+     "extern \"C\" int t(S *s) { return *(unsigned char *)&s->sc + 2; }", "WARN", "signedness"),
+    ("wrong call target",
+     "extern \"C\" void t(S *s) { fa(s->a); fc(s); }",
+     "extern \"C\" void t(S *s) { fb(s->a); fc(s); }", "WARN", "call targets"),
+    ("wrong data symbol",
+     "extern int D_00400010; extern \"C\" int t(void) { return D_00400000; }",
+     "extern int D_00400010; extern \"C\" int t(void) { return D_00400010; }", "WARN", "data symbols"),
+    ("swapped compare operands",
+     "extern \"C\" int t(int a, int b) { if (a < b) fa(1); return 0; }",
+     "extern \"C\" int t(int a, int b) { if (b < a) fa(1); return 0; }", "WARN", "compares differ"),
+    ("inverted condition",
+     "extern \"C\" void t(S *s) { if (s->a == 5) fa(1); fb(2); }",
+     "extern \"C\" void t(S *s) { if (s->a != 5) fa(1); fb(2); }", "WARN", "condition inverted"),
+    ("if/else written the other way round",
+     "extern \"C\" void t(S *s) { if (s->a < 7) fa(1); else fb(2); }",
+     "extern \"C\" void t(S *s) { if (!(s->a < 7)) fb(2); else fa(1); }", "NOTE", "same control-flow order"),
+    ("virtual call through another slot",
+     "struct V { virtual void m0(); virtual void m1(); };\n"
+     "extern \"C\" void t(V *v) { v->m0(); }",
+     "struct V { virtual void m0(); virtual void m1(); };\n"
+     "extern \"C\" void t(V *v) { v->m1(); }", "WARN", "call targets"),
+    ("independent stores reordered",
+     "extern \"C\" void t(S *s, int x, int y) { s->a = x; s->b = y; }",
+     "extern \"C\" void t(S *s, int x, int y) { s->b = y; s->a = x; }", "OK", ""),
+    ("float literal",
+     "extern \"C\" float t(S *s) { return s->f * 0.1f; }",
+     "extern \"C\" float t(S *s) { return s->f * 0.2f; }", "WARN", ""),
+]
+
+# Fixed instruction lists, assembled with the build's GNU as. Each pair: reference, changed.
+ASM_HEAD = ".set noreorder\n.set noat\n.text\n.globl t\n.type t, @function\nt:\n"
+ASM_TAIL = ".size t, .-t\n"
+ASM_CASES = [
+    ("same code, other registers and order",
+     """
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    lw    $v0, 8($a0)
+    lw    $v1, 12($a0)
+    addu  $a0, $v0, $v1
+    jal   fa
+    nop
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+""", """
+    addiu $sp, $sp, -32
+    sd    $ra, 16($sp)
+    lw    $t1, 12($a0)
+    lw    $t0, 8($a0)
+    jal   fa
+    addu  $a0, $t1, $t0
+    ld    $ra, 16($sp)
+    jr    $ra
+    addiu $sp, $sp, 32
+""", "NOTE", "stack frame"),
+    ("%hi/%lo pair split across a branch",
+     """
+    lui   $v1, %hi(D_00400000+0x18008)
+    lw    $v0, %lo(D_00400000+0x18008)($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $v1, %hi(D_00400000+0x18008)
+    beq   $a0, $zero, 1f
+    nop
+    lw    $v0, %lo(D_00400000+0x18008)($v1)
+    jr    $ra
+    nop
+1:  lw    $v0, %lo(D_00400000+0x18008)($v1)
+    jr    $ra
+    nop
+""", "NOTE", ""),
+    ("%hi/%lo split across a branch, wrong addend",
+     """
+    lui   $v1, %hi(D_00400000+0x18008)
+    beq   $a0, $zero, 1f
+    nop
+    lw    $v0, %lo(D_00400000+0x18008)($v1)
+    jr    $ra
+    nop
+1:  lw    $v0, %lo(D_00400000+0x18008)($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $v1, %hi(D_00400000+0x18008)
+    beq   $a0, $zero, 1f
+    nop
+    lw    $v0, %lo(D_00400000+0x18008)($v1)
+    jr    $ra
+    nop
+1:  lw    $v0, %lo(D_00400000+0x1800C)($v1)
+    jr    $ra
+    nop
+""", "WARN", "D_00400000+0x1800c"),
+    ("call through a loaded pointer, other slot",
+     """
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    lw    $v0, 0($a0)
+    lw    $v0, 0x10($v0)
+    jalr  $v0
+    nop
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+""", """
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    lw    $t0, 0($a0)
+    lw    $t0, 0x14($t0)
+    jalr  $t0
+    nop
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+""", "WARN", "call targets"),
+    ("wrong tail-call target",
+     """
+    j     fa
+    nop
+""", """
+    j     fb
+    nop
+""", "WARN", "call targets"),
+    ("quadword and FPU accesses",
+     """
+    lq    $v0, 0x20($a0)
+    sq    $v0, 0x30($a1)
+    lwc1  $f0, 4($a0)
+    jr    $ra
+    swc1  $f0, 8($a1)
+""", """
+    lq    $t0, 0x20($a0)
+    lwc1  $f2, 4($a0)
+    sq    $t0, 0x30($a1)
+    jr    $ra
+    swc1  $f2, 12($a1)
+""", "WARN", "memory accesses differ"),
+]
+
+
+def _quiet_run(cmd, cwd):
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    return subprocess.run(cmd, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
+                          text=True, timeout=60, creationflags=flags)
+
+
+def selftest():
+    for tool in (MWCC, AS):
+        if not tool.exists():
+            print(f"selftest: {tool} is missing (run tools/lane/setup.sh or download_tools.py)")
+            return 2
+    failed = 0
+    with tempfile.TemporaryDirectory(prefix="equiv_") as tmp:
+        tmp = Path(tmp)
+        ctx = mipsfn.Context(mipsfn.Image(tmp / "no_image.elf"))  # symbols stay by name
+        env = dict(os.environ, MWCIncludes=str(tmp))
+
+        def compile_c(src, out):
+            (tmp / "x.c").write_text(C_PRELUDE + src + "\n", newline="\n")
+            r = subprocess.run([str(MWCC), *CFLAGS, "-o", str(out), "x.c"], cwd=tmp, env=env,
+                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if r.returncode:
+                raise RuntimeError(r.stdout + r.stderr)
+
+        def assemble(src, out):
+            (tmp / "x.s").write_text(ASM_HEAD + src + ASM_TAIL, newline="\n")
+            r = _quiet_run([str(AS), "-EL", "-march=r5900", "-mabi=eabi", "-G", "0", "-o", str(out), "x.s"], tmp)
+            if r.returncode:
+                raise RuntimeError(r.stdout + r.stderr)
+
+        cases = [(n, a, b, v, w, compile_c) for n, a, b, v, w in C_CASES] + \
+                [(n, a, b, v, w, assemble) for n, a, b, v, w in ASM_CASES]
+        for name, ref, new, want, words, build in cases:
+            try:
+                build(ref, tmp / "ref.o")
+                build(new, tmp / "new.o")
+                ref_f = mipsfn.load_functions(tmp / "ref.o", "orig")["t"]
+                new_f = mipsfn.load_functions(tmp / "new.o", "ours")["t"]
+                same = compare(mipsfn.analyze(ref_f, ctx), mipsfn.analyze(ref_f, ctx))[0]
+                verdict, items = compare(mipsfn.analyze(new_f, ctx), mipsfn.analyze(ref_f, ctx))
+            except Exception as e:
+                print(f"selftest FAIL {name}: {type(e).__name__}: {e}")
+                failed += 1
+                continue
+            text = "; ".join(t for _, t in items)
+            ok = verdict == want and words in text and same == "OK"
+            failed += not ok
+            print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
+                  + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
+    print(f"selftest: {len(cases) - failed}/{len(cases)} passed")
+    return 1 if failed else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--report", help="objdiff report (default: newest build/*/report.json)")
+    ap.add_argument("--unit", help="only this unit (alchemy/alchemy_1027F0 or alchemy_1027F0)")
+    ap.add_argument("--function", help="only this function")
+    ap.add_argument("--no-detail", action="store_true", help="WARN lines and the summary only")
+    ap.add_argument("--selftest", action="store_true", help="run the built-in cases")
+    args = ap.parse_args()
+    sys.exit(selftest() if args.selftest else run(args))
+
+
+if __name__ == "__main__":
+    main()

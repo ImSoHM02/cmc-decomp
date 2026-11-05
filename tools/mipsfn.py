@@ -1,0 +1,1033 @@
+"""Per-function facts for the MIPS (R5900) gates: equiv_check, and later behav_check,
+defuse_check and data_check.
+
+    from mipsfn import Context, load_functions, analyze
+
+A gate reads one function from our object (the objdiff base, built with NON_MATCHING) and
+the same function from the original's expected object (build/expected/UNIT.o), decodes
+both with rabbitizer (R5900: MMI, the EE FPU extras, COP2 loads and stores), resolves
+relocations to symbols and pairs %hi/%lo halves by following the registers, so a pair
+split across a branch or interleaved with other code still resolves. analyze() runs a small
+abstract interpretation over the function's blocks (registers and stack slots hold
+symbolic values: argument, constant, data address, loaded field, call result, expression)
+and returns a Facts object whose contents do not depend on register numbers or on the
+order of independent instructions:
+
+    calls      every call in address order: Call(kind, target, offset, args)
+               kind jal | jalr (through a pointer) | tail (j or jr leaving the function)
+    order      the calls' order relation from the control-flow graph (who can reach whom)
+    refs       data symbols referenced (resolved to an address through build/main.elf)
+    consts     constants used: ALU immediates, materialised values (lui/ori/addiu chains)
+               that are consumed, shift amounts, literal-pool values
+    mem        memory accesses: (load|store, base, offset, width, signed); stack accesses
+               are kept apart in `stack`, since frame layout is register allocation
+    compares   compares and branch conditions as (kind, left, right), polarity-free
+    values     (for later gates) per instruction the symbolic values read and written
+
+Values are tuples; describe(v) turns one into a short stable string such as `a0->0x10:w`
+(the word at offset 0x10 of the first argument) or `D_004373E0` or `ret(func_00112B40)`.
+"""
+import re
+import struct
+from collections import Counter
+from pathlib import Path
+
+import rabbitizer as rz
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# ---------------------------------------------------------------- ELF reading
+
+R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_LITERAL = 2, 4, 5, 6, 7, 8
+SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL = 2, 4, 8, 9
+STT_SECTION, STT_FUNC = 3, 2
+
+
+class Sym:
+    __slots__ = ("name", "value", "size", "type", "bind", "shndx")
+
+    def __init__(self, name, value, size, info, shndx):
+        self.name, self.value, self.size, self.shndx = name, value, size, shndx
+        self.type, self.bind = info & 0xF, info >> 4
+
+    @property
+    def defined(self):
+        return 0 < self.shndx < 0xFF00
+
+    def __repr__(self):
+        return f"Sym({self.name!r}, {self.value:#x}, sec {self.shndx})"
+
+
+class Section:
+    __slots__ = ("idx", "name", "type", "flags", "addr", "offset", "size", "link", "info", "data")
+
+
+class Elf:
+    """A little-endian ELF32 file: sections, symbols, relocations (REL and RELA)."""
+
+    def __init__(self, path):
+        self.path = str(path)
+        b = Path(path).read_bytes()
+        if b[:4] != b"\x7fELF" or b[4] != 1 or b[5] != 1:
+            raise ValueError(f"{path}: not a little-endian ELF32 file")
+        shoff, = struct.unpack_from("<I", b, 0x20)
+        shentsize, shnum, shstrndx = struct.unpack_from("<HHH", b, 0x2E)
+        self.sections = []
+        for i in range(shnum):
+            s = Section()
+            (nm, s.type, s.flags, s.addr, s.offset, s.size, s.link, s.info, _al, _es) = \
+                struct.unpack_from("<10I", b, shoff + i * shentsize)
+            s.idx, s.name = i, nm
+            s.data = b"" if s.type == SHT_NOBITS else b[s.offset:s.offset + s.size]
+            self.sections.append(s)
+        shstr = self.sections[shstrndx].data
+        for s in self.sections:
+            s.name = _cstr(shstr, s.name)
+        self.symbols = []
+        for s in self.sections:
+            if s.type == SHT_SYMTAB:
+                strtab = self.sections[s.link].data
+                for nm, val, size, info, _o, shndx in struct.iter_unpack("<IIIBBH", s.data):
+                    self.symbols.append(Sym(_cstr(strtab, nm), val, size, info, shndx))
+                break
+        # relocations by target section: {section index: {offset: [(type, sym, addend|None)]}}
+        self.relocs = {}
+        for s in self.sections:
+            if s.type not in (SHT_REL, SHT_RELA):
+                continue
+            out = self.relocs.setdefault(s.info, {})
+            if s.type == SHT_REL:
+                for off, info in struct.iter_unpack("<II", s.data):
+                    out.setdefault(off, []).append((info & 0xFF, self.symbols[info >> 8], None))
+            else:
+                for off, info, add in struct.iter_unpack("<IIi", s.data):
+                    out.setdefault(off, []).append((info & 0xFF, self.symbols[info >> 8], add))
+
+    def section_bytes(self, idx, off, n):
+        d = self.sections[idx].data
+        return d[off:off + n] if off + n <= len(d) else None
+
+    def is_text(self, idx):
+        s = self.sections[idx] if 0 < idx < len(self.sections) else None
+        return s is not None and bool(s.flags & 4)  # SHF_EXECINSTR
+
+
+def _cstr(tab, off):
+    end = tab.find(b"\0", off)
+    return tab[off:end].decode("latin-1")
+
+
+# ---------------------------------------------------------------- the linked image
+
+class Image:
+    """build/main.elf: global symbol addresses and the bytes of the byte-identical build.
+    Both sides' data references resolve here to absolute addresses, so `D_x+8` and a
+    symbol at D_x+8 compare equal, and the original's pool literals can be read."""
+
+    def __init__(self, path=None):
+        self.path = Path(path) if path else ROOT / "build" / "main.elf"
+        self._elf = None
+        self.by_name = {}
+        self.by_addr = {}
+
+    def _load(self):
+        if self._elf is not None or not self.path.exists():
+            return
+        self._elf = Elf(self.path)
+        for s in self._elf.symbols:
+            if s.defined and s.name and s.type != STT_SECTION and not s.name.startswith(".L"):
+                self.by_name.setdefault(s.name, s.value)
+                if s.bind != 0 or s.name not in self.by_addr.values():
+                    self.by_addr.setdefault(s.value, s.name)
+
+    def addr(self, name):
+        self._load()
+        a = self.by_name.get(name)
+        if a is None:
+            base = demangle_base(name)
+            if base != name:
+                a = self.by_name.get(base)
+        return a
+
+    def name_at(self, addr):
+        self._load()
+        return self.by_addr.get(addr)
+
+    def read(self, addr, n):
+        self._load()
+        if self._elf is None:
+            return None
+        for s in self._elf.sections:
+            if s.type != SHT_NOBITS and s.flags & 2 and s.addr <= addr and addr + n <= s.addr + s.size:
+                return s.data[addr - s.addr:addr - s.addr + n]
+        return None
+
+
+_MANGLED = re.compile(r"^(.+?)__(?:F|C|[0-9]+[A-Za-z_]).*$")
+
+
+def demangle_base(name):
+    """`func_00112B40__Fi` -> `func_00112B40`; `Draw__5ShapeFv` -> `Draw`. Only for pairing a
+    mangled name in our C with the plain name the split gave the original."""
+    m = _MANGLED.match(name)
+    return m.group(1) if m and not name.startswith("__") else name
+
+
+# ---------------------------------------------------------------- functions
+
+class Func:
+    def __init__(self, name, elf, secidx, start, size, side):
+        self.name, self.elf, self.secidx, self.start, self.size, self.side = \
+            name, elf, secidx, start, size, side
+        data = elf.sections[secidx].data[start:start + size]
+        self.words = [w for (w,) in struct.iter_unpack("<I", data[:len(data) & ~3])]
+        rel = elf.relocs.get(secidx, {})
+        self.relocs = {}  # function offset -> list of (type, Sym, addend|None)
+        for off in range(start, start + len(self.words) * 4, 4):
+            if off in rel:
+                self.relocs[off - start] = rel[off]
+        # trailing alignment nops after the last return are padding, not code
+        while len(self.words) > 2 and self.words[-1] == 0 and self.words[-2] == 0 \
+                and (len(self.words) - 1) * 4 not in self.relocs:
+            self.words.pop()
+
+
+def load_functions(path, side):
+    """{name: Func} for every function symbol of an object. side is 'ours' or 'orig'."""
+    elf = Elf(path)
+    funcs = {}
+    by_sec = {}
+    for s in elf.symbols:
+        if s.defined and elf.is_text(s.shndx) and s.type in (STT_FUNC, 0) and s.name \
+                and not s.name.startswith((".L", "$", "L0")) and s.type != STT_SECTION:
+            by_sec.setdefault(s.shndx, []).append(s)
+    for sec, syms in by_sec.items():
+        syms.sort(key=lambda s: s.value)
+        end_sec = elf.sections[sec].size
+        for i, s in enumerate(syms):
+            if s.type != STT_FUNC:
+                continue
+            size = s.size or ((syms[i + 1].value if i + 1 < len(syms) else end_sec) - s.value)
+            funcs[s.name] = Func(s.name, elf, sec, s.value, size, side)
+    return funcs
+
+
+# ---------------------------------------------------------------- symbolic values
+
+ARG_GPR = list(range(4, 12))          # EABI a0-a7 ($4-$11)
+ARG_FPR = list(range(12, 20))         # f12-f19
+CALLER_SAVED_GPR = set(range(1, 16)) | {24, 25, 31}
+CALLER_SAVED_FPR = set(range(0, 20))
+GPR_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "t4",
+             "t5", "t6", "t7", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9",
+             "k0", "k1", "gp", "sp", "fp", "ra"]
+SP = ("g", 29)
+MAX_DEPTH = 4
+
+COMMUTATIVE = {"add", "and", "or", "xor", "nor", "mult", "multu", "add.s", "mul.s", "max.s",
+               "min.s", "c.eq.s", "paddw", "pand", "por", "pxor"}
+
+WIDTH = {"BYTE": "b", "SHORT": "h", "WORD": "w", "DOUBLEWORD": "d", "QUADWORD": "q",
+         "FLOAT": "f", "DOUBLEFLOAT": "df", "WORD_LEFT": "wl", "WORD_RIGHT": "wr",
+         "DOUBLEWORD_LEFT": "dl", "DOUBLEWORD_RIGHT": "dr"}
+NBYTES = {"b": 1, "h": 2, "w": 4, "d": 8, "q": 16, "f": 4, "df": 8}
+
+
+# Spellings of one operation: an immediate form, a 64-bit form and a register form compute
+# the same thing on the values this code handles, and the compiler picks among them.
+OPNORM = {"addiu": "add", "daddiu": "add", "addu": "add", "daddu": "add", "dadd": "add",
+          "addi": "add", "subu": "sub", "dsubu": "sub", "dsub": "sub", "andi": "and",
+          "ori": "or", "xori": "xor", "slti": "slt", "sltiu": "sltu", "dsll": "sll",
+          "dsrl": "srl", "dsra": "sra", "sllv": "sll", "srlv": "srl", "srav": "sra",
+          "dsllv": "sll", "dsrlv": "srl", "dsrav": "sra", "dsll32": "sll32", "dsrl32": "srl32",
+          "dsra32": "sra32", "negu": "neg", "dnegu": "neg", "multu": "multu", "mult1": "mult",
+          "div1": "div", "divu1": "divu", "mflo1": "mflo", "mfhi1": "mfhi"}
+
+
+def depth(v):
+    """Nesting depth of a symbolic value."""
+    if v is None or v[0] in ("const", "arg", "ref", "sp", "ret", "hi"):
+        return 1
+    if v[0] == "load":
+        return 1 + depth(v[1])
+    if v[0] == "op":
+        return 1 + max((depth(a) for a in v[2]), default=0)
+    return 1
+
+
+def opname(name):
+    return OPNORM.get(name, name)
+
+
+def mkop(name, args, imm=None):
+    """An expression value; None (unknown) if an operand is unknown or it nests too deep.
+    An immediate becomes a constant operand, so `addiu x, 4` equals `addu x, (li 4)`."""
+    if imm is not None:
+        args = tuple(args) + (("const", imm),)
+    if any(a is None for a in args):
+        return None
+    name = opname(name)
+    if name in COMMUTATIVE:
+        args = sorted(args, key=repr)
+    v = ("op", name, tuple(args), None)
+    return v if depth(v) <= MAX_DEPTH else None
+
+
+def describe(v, d=3):
+    """A short, register-free description of a symbolic value."""
+    if v is None:
+        return "?"
+    k = v[0]
+    if k == "const":
+        return hex(v[1]) if v[1] >= 0 else "-" + hex(-v[1])
+    if k == "arg":
+        return v[1]
+    if k == "ref":
+        return v[1]
+    if k == "sp":
+        return f"sp{v[1]:+#x}"
+    if k == "ret":
+        return f"ret({v[1]})"
+    if k == "load":
+        if d <= 0:
+            return "*"
+        return f"{describe(v[1], d - 1)}->{v[2]:#x}:{v[3]}{'u' if v[4] else ''}"
+    if k == "op":
+        if d <= 0:
+            return v[1]
+        parts = [describe(a, d - 1) for a in v[2]]
+        if v[3] is not None:
+            parts.append(hex(v[3]) if v[3] >= 0 else "-" + hex(-v[3]))
+        return f"{v[1]}({','.join(parts)})"
+    if k == "hi":
+        return f"%hi({v[1]})"
+    return repr(v)
+
+
+class Call:
+    __slots__ = ("kind", "target", "offset", "args", "idx")
+
+    def __init__(self, kind, target, offset):
+        self.kind, self.target, self.offset, self.args, self.idx = kind, target, offset, {}, 0
+
+    def __repr__(self):
+        return f"{self.kind} {self.target} @{self.offset:#x}"
+
+
+class Facts:
+    def __init__(self, func):
+        self.func = func
+        self.ninstr = 0
+        self.frame = 0
+        self.calls = []
+        self.order = Counter()
+        self.refs = Counter()
+        self.consts = Counter()
+        self.argconsts = Counter()   # (callee, arg register, const or address) at a call
+        self.mem = Counter()
+        self.stack = Counter()
+        self.compares = Counter()
+        self.conds = Counter()       # (compare, events only when true, only when false)
+        self.literals = Counter()    # (width, hex) loaded from our own read-only data
+        self.refvals = Counter()     # (data name, width, hex) for every load from data
+        self.values = {}             # offset -> (reads, writes) for later gates
+        self.unknown = []            # instructions the decoder did not know
+
+
+# ---------------------------------------------------------------- the analysis
+
+class Context:
+    """Shared state for one run: the linked image for resolving symbols."""
+
+    def __init__(self, image=None):
+        self.image = image if image is not None else Image()
+
+    # A data or function symbol + addend -> (key, display name). The key is an absolute
+    # address when main.elf knows the symbol, so both sides agree.
+    def resolve(self, func, sym, addend):
+        elf = func.elf
+        if sym.type == STT_SECTION or (sym.defined and sym.bind == 0):
+            sec = elf.sections[sym.shndx] if sym.defined else None
+            off = (sym.value if sym.type != STT_SECTION else 0) + addend
+            if sec is not None and elf.is_text(sym.shndx):
+                # a local function or label in our own object
+                for s in elf.symbols:
+                    if s.shndx == sym.shndx and s.type == STT_FUNC and s.value == off:
+                        return self.resolve(func, s, 0)
+                return ("local", sec.name, off), f"{sec.name}+{off:#x}"
+            name = sec.name if sec is not None else sym.name
+            return ("local", name, off), f"{name}+{off:#x}" if off else name
+        a = self.image.addr(sym.name)
+        if a is not None:
+            a += addend
+            nm = self.image.name_at(a)
+            if nm is None:
+                nm = f"{demangle_base(sym.name)}+{addend:#x}" if addend else demangle_base(sym.name)
+            return ("abs", a), nm
+        nm = demangle_base(sym.name)
+        return ("sym", nm, addend), f"{nm}+{addend:#x}" if addend else nm
+
+    def local_bytes(self, func, key, n):
+        """Bytes of read-only local data in our object (a literal pool entry)."""
+        if key[0] != "local":
+            return None
+        elf = func.elf
+        for s in elf.sections:
+            if s.name == key[1] and not s.flags & 4 and s.type != SHT_NOBITS:
+                return elf.section_bytes(s.idx, key[2], n)
+        return None
+
+
+def _r(x, field):
+    """A register operand of x, or None when x has no such operand."""
+    try:
+        return getattr(x, field)
+    except RuntimeError:
+        return None
+
+
+def _rv(x, field):
+    r = _r(x, field)
+    return r.value if r is not None else 0
+
+
+def _sx16(x):
+    return x - 0x10000 if x & 0x8000 else x
+
+
+def _reg_gpr(e):
+    return ("g", e.value)
+
+
+def _reg_fpr(e):
+    return ("f", e.value)
+
+
+def decode(func):
+    out = []
+    for i, w in enumerate(func.words):
+        out.append(rz.Instruction(w, i * 4, rz.InstrCategory.R5900))
+    return out
+
+
+def _blocks(func, ins):
+    """Basic blocks: {start: (end_exclusive, [successor starts])}. A branch's delay slot is
+    the last instruction of its block."""
+    n = len(ins)
+    leaders = {0}
+    targets = {}
+    for i, x in enumerate(ins):
+        if x.isBranch() or (x.isJump() and not x.isFunctionCall()):
+            t = None
+            if x.isBranch():
+                t = (x.vram + x.getBranchOffset()) // 4
+            elif x.isJType() and i * 4 not in func.relocs:
+                t = (x.getInstrIndexAsVram() & 0x0FFFFFFF) // 4
+            elif x.isJType():
+                r = func.relocs[i * 4][0]
+                if r[1].type == STT_SECTION and r[1].shndx == func.secidx:
+                    t = ((x.getRaw() & 0x3FFFFFF) << 2) // 4 - func.start // 4
+            if t is not None and 0 <= t < n:
+                targets[i] = t
+                leaders.add(t)
+            if i + 2 <= n:
+                leaders.add(i + 2)
+    starts = sorted(leaders)
+    blocks = {}
+    for k, s in enumerate(starts):
+        e = starts[k + 1] if k + 1 < len(starts) else n
+        succ = []
+        last = e - 1
+        br = last - 1 if last - 1 >= s and (ins[last - 1].isBranch() or ins[last - 1].isJump()) \
+            and not ins[last - 1].isFunctionCall() else None
+        if br is None:
+            if e < n:
+                succ.append(e)
+        else:
+            x = ins[br]
+            if br in targets:
+                succ.append(targets[br])
+            if x.isBranch() and not x.isUnconditionalBranch():
+                if e < n:
+                    succ.append(e)
+        blocks[s] = (e, succ, br)
+    # blocks nobody reaches (jump-table cases) are entered from every jr that is not a return
+    reached = {s for _, (_, sc, _) in blocks.items() for s in sc} | {0}
+    orphans = [s for s in blocks if s not in reached]
+    for s, (e, succ, br) in blocks.items():
+        if br is not None and ins[br].isJumptableJump():
+            succ.extend(orphans)
+    return blocks, targets
+
+
+def analyze(func, ctx):
+    f = Facts(func)
+    ins = decode(func)
+    f.ninstr = sum(1 for x in ins if not x.isNop())
+    blocks, targets = _blocks(func, ins)
+    entry = {SP: ("sp", 0), ("g", 0): ("const", 0)}
+    for k, r in enumerate(ARG_GPR):
+        entry[("g", r)] = ("arg", f"a{k}")
+    for k, r in enumerate(ARG_FPR):
+        entry[("f", r)] = ("arg", f"f{r}")
+    entry["written"] = frozenset()
+    state_in = {0: entry}
+    work = [0]
+    results = {}  # block start -> list of per-instruction records from the final pass
+    passes = 0
+    while work and passes < 2000:
+        passes += 1
+        s = work.pop()
+        st = dict(state_in[s])
+        e, succ, br = blocks[s]
+        recs = []
+        fall_state = None
+        for i in range(s, e):
+            if br is not None and i == br + 1 and ins[br].isBranchLikely():
+                fall_state = dict(st)
+            recs.append(_step(func, ctx, ins, i, st))
+        results[s] = recs
+        for t in succ:
+            out = st
+            if fall_state is not None and t == e and br is not None and ins[br].isBranchLikely():
+                out = fall_state
+            if t not in state_in:
+                state_in[t] = dict(out)
+                work.append(t)
+            else:
+                old = state_in[t]
+                new = {k: v for k, v in old.items() if k != "written" and out.get(k) == v}
+                new["written"] = old["written"] | out["written"]
+                if len(new) != len(old) or new["written"] != old["written"]:
+                    state_in[t] = new
+                    work.append(t)
+    # collect facts from the final records, in address order
+    call_sites = []
+    for s in sorted(results):
+        for rec in results[s]:
+            if rec is None:
+                continue
+            f.values[rec["off"]] = (rec.get("reads"), rec.get("writes"))
+            for kind, item in rec.get("facts", []):
+                if kind == "call":
+                    call_sites.append((rec["off"], item))
+                elif kind == "frame":
+                    f.frame = max(f.frame, item)
+                else:
+                    getattr(f, kind)[item] += 1
+    call_sites.sort(key=lambda c: c[0])
+    for k, (_, c) in enumerate(call_sites):
+        c.idx = k
+        f.calls.append(c)
+    f.order = _call_order(f.calls, blocks)
+    f.conds = _cond_facts(f, results, blocks, targets, ins)
+    for i, x in enumerate(ins):
+        if not x.isValid() and x.getRaw() != 0:
+            f.unknown.append(i * 4)
+    return f
+
+
+def _call_order(calls, blocks):
+    """Counter of (A, B, A reaches B, B reaches A) over pairs of calls, from the CFG."""
+    if len(calls) < 2:
+        return Counter()
+    starts = sorted(blocks)
+
+    def block_of(off):
+        i = off // 4
+        best = 0
+        for s in starts:
+            if s <= i:
+                best = s
+            else:
+                break
+        return best
+
+    reach = {}
+
+    def reachable(b):
+        if b in reach:
+            return reach[b]
+        seen, stack = set(), list(blocks[b][1])
+        while stack:
+            x = stack.pop()
+            if x in seen or x not in blocks:
+                continue
+            seen.add(x)
+            stack.extend(blocks[x][1])
+        reach[b] = seen
+        return seen
+
+    out = Counter()
+    for a in calls:
+        for b in calls:
+            if a is b:
+                continue
+            ba, bb = block_of(a.offset), block_of(b.offset)
+            if ba == bb:
+                ab = a.offset < b.offset or ba in reachable(ba)
+                ba_ = b.offset < a.offset or ba in reachable(ba)
+            else:
+                ab, ba_ = bb in reachable(ba), ba in reachable(bb)
+            out[(a.target, b.target, ab, ba_)] += 1
+    return out
+
+
+def _step(func, ctx, ins, i, st):
+    """Apply instruction i to state st and return a record of reads, writes and facts."""
+    x = ins[i]
+    off = i * 4
+    if x.isNop():
+        return None
+    name = x.getOpcodeName()
+    uid = x.uniqueId.name
+    rels = func.relocs.get(off, [])
+    facts = []
+    rec = {"off": off, "op": name, "facts": facts}
+
+    def g(r):
+        if r is None:
+            return None
+        return st.get(("g", r.value)) if r.value else ("const", 0)
+
+    def fp(r):
+        return st.get(("f", r.value)) if r is not None else None
+
+    def setg(r, v):
+        if r is not None and r.value:
+            if v is not None:
+                st[("g", r.value)] = v
+            else:
+                st.pop(("g", r.value), None)
+            if r.value in ARG_GPR:
+                st["written"] = st["written"] | {("g", r.value)}
+
+    def setf(r, v):
+        if r is None:
+            return
+        if v is not None:
+            st[("f", r.value)] = v
+        else:
+            st.pop(("f", r.value), None)
+        if r.value in ARG_FPR:
+            st["written"] = st["written"] | {("f", r.value)}
+
+    def use_const(v):
+        if v is not None and v[0] == "const" and v[1] not in (0,):
+            facts.append(("consts", ("const", v[1] & 0xFFFFFFFF)))
+        elif v is not None and v[0] == "ref":
+            facts.append(("consts", ("addr", v[1])))
+
+    reloc = None
+    for t, sym, add in rels:
+        if t in (R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_LITERAL, R_MIPS_26):
+            reloc = (t, sym, add)
+
+    # ---- calls and jumps
+    if x.isFunctionCall() or (x.isJump() and not x.isJrRa()) or x.isReturn():
+        if x.isReturn():
+            facts.append(("frame", 0))
+            return rec
+        if x.isJType():
+            t = None
+            if reloc and reloc[0] == R_MIPS_26:
+                sym = reloc[1]
+                add = reloc[2] if reloc[2] is not None else ((x.getRaw() & 0x3FFFFFF) << 2)
+                if sym.type == STT_SECTION and sym.shndx == func.secidx and not x.isFunctionCall():
+                    if func.start <= add < func.start + len(func.words) * 4:
+                        return rec  # a jump inside the function
+                key, nm = ctx.resolve(func, sym, add if sym.type == STT_SECTION else
+                                      (reloc[2] or 0))
+                t = nm
+            elif not x.isFunctionCall():
+                return rec  # j to a local label, already resolved by the assembler
+            else:
+                t = f"abs_{x.getInstrIndexAsVram():08X}"
+            c = Call("jal" if x.isFunctionCall() else "tail", t, off)
+        else:  # jalr / jr through a register
+            v = g(_r(x, "rs"))
+            if v is not None and v[0] == "ref":
+                c = Call("jal" if x.isFunctionCall() else "tail", v[1], off)
+            elif not x.isFunctionCall() and _is_switch(v):
+                rec["reads"] = (v,)
+                facts.append(("compares", ("switch", describe(v), "")))
+                return rec
+            else:
+                c = Call("jalr" if x.isFunctionCall() else "tail", describe(v), off)
+            rec["reads"] = (v,)
+        # arguments: the delay slot runs before the call
+        if i + 1 < len(ins) and not ins[i + 1].isNop():
+            slot = _step(func, ctx, ins, i + 1, st)
+            if slot is not None:
+                facts.extend(slot.get("facts", []))
+                rec["slot"] = slot
+        for r in st["written"]:
+            v = st.get(r)
+            reg = GPR_NAMES[r[1]] if r[0] == "g" else f"f{r[1]}"
+            c.args[reg] = v
+            if v is not None and v[0] in ("const", "ref"):
+                facts.append(("argconsts", (c.target, reg, describe(v))))
+        facts.append(("call", c))
+        for r in list(st):
+            if not isinstance(r, tuple):
+                continue
+            if (r[0] == "g" and r[1] in CALLER_SAVED_GPR) or (r[0] == "f" and r[1] in CALLER_SAVED_FPR):
+                del st[r]
+        st["written"] = frozenset()
+        if x.isFunctionCall():
+            st[("g", 2)] = ("ret", c.target)
+            st[("f", 0)] = ("ret", c.target)
+        st["skip_next"] = i + 1
+        return rec
+    if st.get("skip_next") == i:  # the delay slot of a call, already applied
+        del st["skip_next"]
+        return None
+    st.pop("skip_next", None)
+
+    # ---- memory
+    if x.doesLoad() or x.doesStore():
+        width = WIDTH.get(x.getAccessType().name, x.getAccessType().name)
+        signed = x.doesLoad() and not x.doesUnsignedMemoryAccess() and width in ("b", "h", "w")
+        imm = _sx16(x.getRaw() & 0xFFFF)
+        base = g(_r(x, "rs"))
+        if reloc and reloc[0] in (R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_LITERAL):
+            addr = _lo_ref(func, ctx, reloc, x, base, imm)
+            facts.append(("refs", addr[1]))
+            base, imm = addr, 0
+        elif base is not None and base[0] == "ref" and len(base) > 2:
+            base = ("ref",) + _shift_ref(base, imm)[1:]
+            imm = 0
+        kind = "load" if x.doesLoad() else "store"
+        if base is not None and base[0] == "sp":
+            slot = ("stack", base[1] + imm, width)
+            facts.append(("stack", (kind, width)))
+            if x.doesStore():
+                st[slot] = _store_value(x, st, g, fp)
+            else:
+                _set_load_dest(x, st, setg, setf, st.get(slot))
+            rec["reads"] = (base,)
+            return rec
+        bdesc = describe(base, 2)
+        facts.append(("mem", (kind, bdesc, imm, width, bool(signed))))
+        if x.doesLoad():
+            val = ("load", base, imm, width, not signed and width in ("b", "h", "w"))
+            if base is not None and base[0] == "ref":
+                # A load from data: our own read-only data is a literal (its value is
+                # the constant); the original's data comes from the linked image and is
+                # only a candidate, since it may be a variable.
+                n = NBYTES.get(width)
+                lit = ctx.local_bytes(func, base[2], n) if n else None
+                raw = lit
+                if raw is None and n and base[2][0] == "abs":
+                    raw = ctx.image.read(base[2][1], n)
+                if raw is not None:
+                    facts.append(("refvals", (base[1], width, raw.hex())))
+                if lit is not None:
+                    facts.append(("literals", (width, lit.hex())))
+                    val = ("const", int.from_bytes(lit[:8], "little"))
+            _set_load_dest(x, st, setg, setf, val)
+            rec["reads"] = (base,)
+        else:
+            sv = _store_value(x, st, g, fp)
+            use_const(sv)
+            rec["reads"] = (base, sv)
+        return rec
+
+    # ---- hi/lo pairs and constants
+    imm16 = x.getRaw() & 0xFFFF
+    if uid == "cpu_lui":
+        if reloc and reloc[0] == R_MIPS_HI16:
+            setg(_r(x, "rt"), ("hi", reloc, imm16))
+        else:
+            setg(_r(x, "rt"), ("const", _sx32(imm16 << 16)))
+        return rec
+    if reloc and reloc[0] in (R_MIPS_LO16, R_MIPS_GPREL16) and uid in ("cpu_addiu", "cpu_daddiu", "cpu_ori"):
+        v = _lo_ref(func, ctx, reloc, x, g(_r(x, "rs")), 0)
+        facts.append(("refs", v[1]))
+        setg(_r(x, "rt"), v)
+        return rec
+
+    # ---- branches and compares
+    if x.isBranch():
+        rec["branch"] = _branch_fact(x, uid, g, st, facts)
+        return rec
+
+    if uid in ("cpu_slt", "cpu_sltu"):
+        a, b = g(_r(x, "rs")), g(_r(x, "rt"))
+        facts.append(("compares", ("lt" if uid == "cpu_slt" else "ltu", describe(a), describe(b))))
+        use_const(a), use_const(b)
+        setg(_r(x, "rd"), mkop(name, (a, b)))
+        return rec
+    if uid in ("cpu_slti", "cpu_sltiu"):
+        a = g(_r(x, "rs"))
+        k = _sx16(imm16)
+        facts.append(("compares", ("lt" if uid == "cpu_slti" else "ltu", describe(a), describe(("const", k)))))
+        setg(_r(x, "rt"), mkop(name, (a, ("const", k))))
+        return rec
+    if name.startswith("c.") and (name.endswith(".s") or name.endswith(".d")):
+        a, b = fp(_r(x, "fs")), fp(_r(x, "ft"))
+        cond = name[2:-2]
+        da, db = describe(a), describe(b)
+        if cond == "eq":
+            da, db = sorted((da, db))
+        facts.append(("compares", ("f" + cond, da, db)))
+        st["fcc"] = ("op", name, (a, b), None)
+        return rec
+
+    # ---- moves between files
+    if uid in ("cpu_mtc1", "cpu_dmtc1"):
+        v = g(_r(x, "rt"))
+        setf(_r(x, "fs"), v)
+        return rec
+    if uid in ("cpu_mfc1", "cpu_dmfc1"):
+        setg(_r(x, "rt"), fp(_r(x, "fs")))
+        return rec
+    if name in ("mov.s", "mov.d"):
+        setf(_r(x, "fd"), fp(_r(x, "fs")))
+        return rec
+
+    # ---- integer ALU with an immediate
+    if x.isIType() and x.hasOperandAlias(rz.OperandType.cpu_immediate) and x.modifiesRt():
+        a = g(_r(x, "rs"))
+        k = imm16 if uid in ("cpu_andi", "cpu_ori", "cpu_xori") else _sx16(imm16)
+        if a is not None and a[0] == "const":
+            v = _fold(uid, a[1], k)
+            setg(_r(x, "rt"), ("const", v) if v is not None else None)
+            return rec
+        if a is not None and a[0] == "sp":
+            if uid in ("cpu_addiu", "cpu_daddiu"):
+                if _rv(x, "rt") == 29 and k < 0:
+                    facts.append(("frame", -k))
+                setg(_r(x, "rt"), ("sp", a[1] + k))
+            else:
+                setg(_r(x, "rt"), None)
+            return rec
+        if a is not None and a[0] == "ref" and uid in ("cpu_addiu", "cpu_daddiu"):
+            setg(_r(x, "rt"), _shift_ref(a, k))
+            return rec
+        if k:
+            facts.append(("consts", ("const", k & 0xFFFFFFFF)))
+        setg(_r(x, "rt"), mkop(name, (a,), k))
+        return rec
+
+    # ---- integer register moves (or/addu/daddu with $zero)
+    if uid in ("cpu_or", "cpu_addu", "cpu_daddu", "r5900_por") or name == "move":
+        a, b = g(_r(x, "rs")), g(_r(x, "rt"))
+        if _rv(x, "rt") == 0 or _rv(x, "rs") == 0:
+            setg(_r(x, "rd"), a if _rv(x, "rt") == 0 else b)
+            return rec
+
+    # ---- shifts
+    if uid in ("cpu_sll", "cpu_srl", "cpu_sra", "cpu_dsll", "cpu_dsrl", "cpu_dsra",
+               "cpu_dsll32", "cpu_dsrl32", "cpu_dsra32"):
+        a = g(_r(x, "rt"))
+        if x.sa:
+            facts.append(("consts", ("shift", opname(name), x.sa)))
+        setg(_r(x, "rd"), mkop(name, (a,), x.sa) if x.sa else a)
+        return rec
+
+    # ---- anything else: dest = op(sources)
+    reads = []
+    if x.readsRs():
+        reads.append(g(_r(x, "rs")))
+    if x.readsRt():
+        reads.append(g(_r(x, "rt")))
+    if x.readsFs():
+        reads.append(fp(_r(x, "fs")))
+    if x.readsFt():
+        reads.append(fp(_r(x, "ft")))
+    if x.readsFd():
+        reads.append(fp(_r(x, "fd")))
+    for v in reads:
+        use_const(v)
+    v = mkop(name, tuple(reads))
+    rec["reads"] = tuple(reads)
+    wrote = False
+    if x.modifiesRd():
+        setg(_r(x, "rd"), v)
+        wrote = True
+    if x.modifiesRt() and not x.doesLoad():
+        setg(_r(x, "rt"), v)
+        wrote = True
+    if x.modifiesFd():
+        setf(_r(x, "fd"), v)
+        wrote = True
+    elif x.modifiesFs():
+        setf(_r(x, "fs"), v)
+        wrote = True
+    if x.modifiesFt() and not wrote:
+        setf(_r(x, "ft"), v)
+    if x.modifiesHI() or x.modifiesLO():
+        st["lo"] = v
+    if x.readsLO() or x.readsHI():
+        if x.modifiesRd():
+            setg(_r(x, "rd"), mkop(name, (st.get("lo"),)))
+    rec["writes"] = v
+    return rec
+
+
+def _sx32(v):
+    v &= 0xFFFFFFFF
+    return v - (1 << 32) if v & 0x80000000 else v
+
+
+def _fold(uid, a, k):
+    if uid in ("cpu_addiu", "cpu_daddiu"):
+        return _sx32(a + k)
+    if uid == "cpu_ori":
+        return _sx32(a | k)
+    if uid == "cpu_andi":
+        return a & k
+    if uid == "cpu_xori":
+        return _sx32(a ^ k)
+    if uid == "cpu_slti":
+        return int(a < k)
+    if uid == "cpu_sltiu":
+        return int((a & 0xFFFFFFFF) < (k & 0xFFFFFFFF))
+    return None
+
+
+def _shift_ref(v, k):
+    key = v[2]
+    if key[0] == "abs":
+        nkey = ("abs", key[1] + k)
+    elif key[0] == "local":
+        nkey = ("local", key[1], key[2] + k)
+    else:
+        nkey = ("sym", key[1], key[2] + k)
+    return ("ref", _ref_name(nkey, v[1], k), nkey)
+
+
+def _ref_name(key, old, k):
+    return f"{old}{k:+#x}" if k else old
+
+
+def _lo_ref(func, ctx, reloc, x, base, lo_imm_extra):
+    """The data address a %lo (or %gp_rel) half names, paired with its %hi through the
+    register value (base) or, when the flow lost it, any %hi of the same symbol."""
+    t, sym, add = reloc
+    if add is not None:  # RELA: the addend is explicit
+        addend = add
+    else:  # REL: the addend is (%hi immediate << 16) + sign-extended %lo immediate
+        lo = _sx16(x.getRaw() & 0xFFFF)
+        hi = 0
+        if t == R_MIPS_LO16:
+            if base is not None and base[0] == "hi" and base[1][1] is sym:
+                hi = base[2]
+            else:
+                hits = [func.words[o // 4] & 0xFFFF for o, rl in sorted(func.relocs.items())
+                        for (tt, ss, _) in rl if tt == R_MIPS_HI16 and ss is sym]
+                hi = hits[0] if hits else 0
+        addend = _sx32((hi << 16) + lo)
+    key, nm = ctx.resolve(func, sym, addend)
+    return ("ref", nm, key)
+
+
+def _is_switch(v):
+    """A jr target loaded from a table indexed by a value: a switch, not a tail call."""
+    return v is not None and v[0] == "load" and v[1] is not None and v[1][0] == "op"
+
+
+def _set_load_dest(x, st, setg, setf, val):
+    if x.modifiesFt() or x.uniqueId.name in ("cpu_lwc1", "cpu_ldc1"):
+        setf(_r(x, "ft"), val)
+    elif x.uniqueId.name in ("r5900_lqc2",):
+        pass
+    else:
+        setg(_r(x, "rt"), val)
+
+
+def _store_value(x, st, g, fp):
+    u = x.uniqueId.name
+    if u in ("cpu_swc1", "cpu_sdc1"):
+        return fp(_r(x, "ft"))
+    if u == "r5900_sqc2":
+        return None
+    return g(_r(x, "rt"))
+
+
+def _branch_fact(x, uid, g, st, facts):
+    """Record a branch's compare (polarity-free) and return (compare, taken when true), or
+    None for an unconditional branch."""
+    u = uid[4:] if uid.startswith("cpu_") else uid
+    if u.endswith("l") and u not in ("bal",):
+        u = u[:-1]  # branch likely: same condition
+    if u in ("bc1t", "bc1f"):
+        c = st.get("fcc")
+        cmp = (c[1], describe(c[2][0]), describe(c[2][1])) if c is not None else ("fcc", "?", "?")
+        if cmp[0] == "c.eq.s":
+            cmp = ("c.eq.s",) + tuple(sorted(cmp[1:]))
+        cmp = ("f" + cmp[0][2:-2],) + cmp[1:] if cmp[0].startswith("c.") else cmp
+        return cmp, u == "bc1t"  # the c.cond.fmt before it recorded the compare
+    a = g(_r(x, "rs"))
+    if u in ("beq", "bne"):
+        b = g(_r(x, "rt"))
+        for v, w in ((a, b), (b, a)):
+            if w == ("const", 0) and v is not None and v[0] == "op" and v[1] in ("slt", "sltu"):
+                # the slt recorded the compare; beqz takes the branch when it is false
+                return (_LT[v[1]], describe(v[2][0]), describe(v[2][1])), u == "bne"
+        if a == ("const", 0) and b == ("const", 0):
+            return None  # an unconditional b
+        da, db = sorted((describe(a), describe(b)))
+        facts.append(("compares", ("eq", da, db)))
+        return ("eq", da, db), u == "beq"
+    if u in ("bltz", "bgez", "bltzal", "bgezal"):
+        cmp = ("lt", describe(a), "0")
+        facts.append(("compares", cmp))
+        return cmp, u.startswith("bltz")
+    if u in ("blez", "bgtz"):
+        cmp = ("lt", "0", describe(a))
+        facts.append(("compares", cmp))
+        return cmp, u == "bgtz"
+    return None
+
+
+_LT = {"slt": "lt", "sltu": "ltu"}
+
+
+def _cond_facts(f, results, blocks, targets, ins):
+    """For each conditional branch: (compare, events only when true, events only when
+    false), where events are the calls and stores reachable on one side and not the other.
+    Swapping the two sides is how an inverted condition shows, whatever the layout."""
+    events = {}
+    for s, recs in results.items():
+        ev = []
+        for rec in recs:
+            if rec is None:
+                continue
+            for kind, item in rec.get("facts", []):
+                if kind == "call":
+                    ev.append(f"call {item.target}")
+                elif kind == "mem" and item[0] == "store":
+                    ev.append(f"store {item[1]}{item[2]:+#x}:{item[3]}")
+        events[s] = ev
+    reach = {}
+
+    def closure(b):
+        if b not in reach:
+            seen, stack = set(), [b]
+            while stack:
+                x = stack.pop()
+                if x in seen or x not in blocks:
+                    continue
+                seen.add(x)
+                stack.extend(blocks[x][1])
+            reach[b] = seen
+        return reach[b]
+
+    out = Counter()
+    for s, recs in results.items():
+        e, succ, br = blocks[s]
+        if br is None or br not in targets or e not in blocks:
+            continue
+        rec = next((r for r in recs if r is not None and r["off"] == br * 4), None)
+        if rec is None or rec.get("branch") is None:
+            continue
+        cmp, taken_true = rec["branch"]
+        rt, rf = closure(targets[br]), closure(e)
+        only_t = tuple(sorted(x for b in rt - rf for x in events.get(b, ())))
+        only_f = tuple(sorted(x for b in rf - rt for x in events.get(b, ())))
+        if not taken_true:
+            only_t, only_f = only_f, only_t
+        out[(cmp, only_t, only_f)] += 1
+    return out
