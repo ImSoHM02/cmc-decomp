@@ -20,6 +20,10 @@ class igPsx2Controller : public igController {
 public:
     IG_DECLARE_META(igPsx2Controller) /* hand edit, alch1 */
     static igMetaEnum* getControllerPhaseMetaEnum(); /* hand edit, alch1 */
+    void setAnalogState(bool analog); /* alch1: also restarts the set-up phases */
+    bool getAnalogState(bool* analog); /* alch1 */
+    bool getLockState(bool* locked); /* alch1 */
+    igResult setActuator(int index, unsigned char value); /* alch1 */
     enum ControllerPhase { /* getMetaEnum func_0018ED80 */
         SET_TYPE = 0,
         SET_ANALOG_SWITCH = 1,
@@ -67,7 +71,8 @@ public:
     bool _hasPressure; /* 0x53 igBoolMetaField */
     ControllerPhase _phase; /* 0x54 igEnumMetaField enum ControllerPhase */
     bool _reseting; /* 0x58 igBoolMetaField */
-    unsigned char _pad59[0x13]; /* 0x59 not in the metadata */
+    unsigned char _actuators[6]; /* 0x59 not in the metadata (alch1: padSetActDirect's data) */
+    unsigned char _pad5F[0xD]; /* 0x5F not in the metadata */
 };
 
 #endif

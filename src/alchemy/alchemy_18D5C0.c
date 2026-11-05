@@ -42,6 +42,8 @@ extern "C" void func_0013F9F0(igMetaField* field, int* value);
 extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
                                      int count);
 extern "C" igMetaEnum* func_00134EA0(); /* the igMetaEnum of igPsx2Controller::_type */
+/* Sony libpad. */
+extern "C" int padSetActDirect(int port, int slot, const unsigned char* data);
 /* igIntMetaField's prototype field, set up by func_001254C0 (igIntMetaField::registerClass?). */
 extern "C" igMetaField* D_0046FCC8;
 extern "C" void func_001254C0();
@@ -768,9 +770,18 @@ void igPsx2Controller::arkRegisterFields() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__16igPsx2ControllerFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F210);
+int igController::getButtonMapping(int button) {
+    return _buttonMap[button];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F230);
+int igController::findButtonMapping(int mapped) {
+    for (int i = 0; i < 32; i++) {
+        if (mapped == _buttonMap[i]) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 void igControllerManager::update(igInterfaceManager* manager) {
     int count = _controllers->_count;
@@ -896,13 +907,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F7C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F7F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FC00);
+void igPsx2Controller::setAnalogState(bool analog) {
+    _reseting = true;
+    _phase = SET_TYPE;
+    _analogState = analog;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FC20);
+bool igPsx2Controller::getAnalogState(bool* analog) {
+    if (_reseting || _phase == WAIT_SET_ANALOG_SWITCH || !analog) {
+        return false;
+    }
+    *analog = _analogState;
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FC70);
+bool igPsx2Controller::getLockState(bool* locked) {
+    if (_reseting || _phase == WAIT_SET_ANALOG_SWITCH || !locked) {
+        return false;
+    }
+    *locked = _lockState;
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FCC0);
+igResult igPsx2Controller::setActuator(int index, unsigned char value) {
+    _actuators[index] = value;
+    if (padSetActDirect(_port, _slot, _actuators) == 1) {
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FD20);
 

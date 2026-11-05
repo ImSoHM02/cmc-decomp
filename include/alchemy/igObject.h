@@ -78,6 +78,16 @@ public:
 
 typedef igRef<igObject> igObjectRef;
 
+/* A result code returned by value (4 bytes through a hidden pointer); the two constants
+   sit in alchemy_1169E0's .rodata: D_0042B270 success, D_0042B278 failure (alch1). */
+class igResult {
+public:
+    igResult(const igResult& other) : _code(other._code) {}
+    int _code;
+};
+extern "C" const igResult D_0042B270;
+extern "C" const igResult D_0042B278;
+
 /* Frees a counted string's block: (owner, block), the owner being the header's first word
    (0x16BEE0, probably a member function of the owner). */
 extern "C" void func_0016BEE0(void* owner, void* block);
