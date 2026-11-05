@@ -33,8 +33,8 @@ BASE, FOFF = 0x100000, 0x80
 TEXT_END = 0x3D8748
 DATA_START, DATA_END = 0x3EC6C0, 0x46E800
 REGIONS = [
-    ("cw_runtime", 0x100000, 0x1027F0),
-    ("alchemy", 0x1027F0, 0x262280),
+    ("cw_runtime", 0x100000, 0x1027D0),
+    ("alchemy", 0x1027D0, 0x262280),
     ("png_zlib", 0x262280, 0x2790B8),
     ("sdk_libc", 0x2790B8, 0x2A7270),
     ("game", 0x2A7270, 0x3D8748),

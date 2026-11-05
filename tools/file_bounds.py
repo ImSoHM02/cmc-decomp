@@ -48,7 +48,7 @@ SECTIONS = {
     ".bss": (0x46EB00, 0x50AB80),
 }
 REGIONS = {
-    "alchemy": (0x1027F0, 0x262280),
+    "alchemy": (0x1027D0, 0x262280),
     "png_zlib": (0x262280, 0x278E10),
     "zlib": (0x2753A0, 0x278E10),
     "game": (0x2A7270, 0x3D8748),
