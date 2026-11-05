@@ -115,6 +115,49 @@ To turn an assembly unit into C, change its type from `asm` to `c` in `config/ma
 `python configure.py --split`: splat writes `src/<unit>.c` with an `INCLUDE_ASM` line per
 function (it never overwrites an existing C file).
 
+## Lanes
+
+A lane works in its own git worktree. From the worktree's root:
+
+```
+bash tools/lane/setup.sh LANE BASE
+```
+
+checks that HEAD contains the commit `BASE`, hard-links `orig/SLUS_209.40` from the main
+checkout (it copies the file and says so if the link fails), copies `binutils`, `mwccgap`,
+`mwcps2` and `objdiff-cli.exe` from the main checkout's `build/tools-shared/`, creates the
+venv, splits, builds, and saves the objdiff report as `build/LANE/report_start.json`. It
+takes two to three minutes, most of it the split, and ends with `SETUP OK`. It refuses to
+run in the main checkout, which needs `tools/download_tools.py` and `tools/extract.py`
+first.
+
+`bash build/LANE/gates.sh` runs `tools/lane/gates.sh LANE`:
+
+1. deletes `build/SLUS_209.40` and its marker, builds them again and requires the OK line;
+2. builds the objdiff objects and writes `build/LANE/report.json` (it does not run the
+   progress target, so `README.md` and `progress/` stay untouched);
+3. runs every `tools/*_check.py` that takes `--no-detail`, with that flag. Scripts without
+   it, such as `split_check.py`, are reports and are skipped;
+4. runs `tools/score.py build/LANE/report_start.json build/LANE/report.json`, which pairs
+   functions by unit and address, lists those that got better or worse, and fails on any
+   regression.
+
+It ends with a `GATES LANE: ...` summary line and `EXIT <code>`; the build's log is
+`build/LANE/gates.log`. `gates.sh LANE --baseline` saves a new `report_start.json`.
+
+Shared inputs in the main checkout's `build/tools-shared/` (gitignored, regenerated from
+the split):
+
+- `m2c/<unit>/<function>.c`: m2c drafts from `python tools/m2c_drafts.py` (m2c at a
+  pinned commit, installed into `m2c-src/` on first use). A function m2c could not
+  handle has a one-line `<function>.txt` instead; `m2c/summary.tsv` lists the status of
+  each. Drafts are a starting point: in a function without a switch, `jr $reg` was
+  drafted as a call followed by a return.
+- `twins.tsv` from `python tools/twins.py`: functions with an identical body, exact and
+  with relocation fields masked (jump targets, `%hi`/`%lo`/`%gp_rel` immediates, branches
+  leaving the function). Matching one member of a group gives the others' C up to the
+  symbols they use.
+
 ## Troubleshooting
 
 - `orig/SLUS_209.40 is missing`: run `tools/extract.py` on your disc image.
