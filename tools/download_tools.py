@@ -12,6 +12,11 @@ Installs:
                  (decompme/compilers), each with the 11 KB licence-manager stub
                  lmgr326b.dll from files.decomp.dev/compilers_20250812.zip
                  (GC/3.0a3/) so the compilers run natively on Windows.
+                 2.3-991202 comes from decomp.me's ps2_compilers bundle, where it is
+                 mwccmips.exe; it is installed as mwccps2.exe like the others.
+  mwcps2/2.3-991202-ra_sd/  the game's reconstructed compiler: 2.3-991202 with the
+                 ra_sd patch from tools/mwcc_patch (docs/compiler-id.md). Made
+                 locally by patch.py; its SHA-256 is checked below.
 
 Every archive is checked against its SHA-256 below. Archives are kept in
 build/tools-shared/downloads/; --cache DIR is searched first (by file name), so
@@ -56,6 +61,19 @@ MWCPS2 = {
     "mwcps2-3.0b38-030307.tar.gz": "db3d0606c77d4335d2ad884a1285a4bc3b9e68cdd6161dd46d6e2a2cd3313276",
     "mwcps2-3.0b50-030527.tar.gz": "74afc8c7cc13d129d3da205ebaed749a3f5eb789a321c7a669709f11d3d7c653",
     "mwcps2-3.0b52-030722.tar.gz": "5c2f5f96c0a360cc6d4fc866226768f7ab9b290777bcd5cadeeba030b1d596a5",
+}
+# 2.3-991202 is published only inside decomp.me's ps2_compilers bundle (with ee-gcc builds).
+# Only its mwccmips.exe is taken; the bundle's real FlexLM LMGR326B.dll is replaced by the stub.
+PS2_BUNDLE = ("ps2_compilers.tar.xz", MWCPS2_URL.format("ps2_compilers.tar.xz"),
+              "f337a65a4fbab5cf0e335efe266dcbc7cf69b19c665c6b3a8924736df151a02a")
+BUNDLED = {  # build -> (member, SHA-256 of the exe)
+    "2.3-991202": ("mwcps2-2.3-991202/mwccmips.exe",
+                   "cb17a8aaa62dd423c6d8aeced465446b3802d523e36b3e9259aaab0727e3a9e7"),
+}
+# Patched builds made by tools/mwcc_patch/patch.py: folder -> (base, patches, SHA-256 of the result).
+PATCHED = {
+    "2.3-991202-ra_sd": ("2.3-991202", ["ra_sd"],
+                         "f79720367e9c75b1e8ee0dbc4b564804b6829fe87599a13b50c9afd30b3bda5f"),
 }
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",
             "f7fdc6f47d61f2e1728ba6b8dd28f13b0d510405b300d2b107e7cedd4242e706")
@@ -182,6 +200,23 @@ def install_mwccgap(args):
     mark(d)
 
 
+def licence_stub(args):
+    z = fetch(*STUB_ZIP, args.cache)
+    with zipfile.ZipFile(z) as zf:
+        stub = zf.read(STUB_MEMBER)
+    if hashlib.sha1(stub).hexdigest() != STUB_SHA1:
+        sys.exit("error: licence stub has an unexpected SHA-1")
+    return stub
+
+
+def fresh_dir(d):
+    if d.exists():  # a half-finished earlier install
+        for f in d.iterdir():
+            f.chmod(0o666)
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+
+
 def install_mwcps2(args):
     base = TOOLS / "mwcps2"
     stub = None
@@ -191,17 +226,9 @@ def install_mwcps2(args):
         if done(d):
             continue
         if stub is None:
-            z = fetch(*STUB_ZIP, args.cache)
-            with zipfile.ZipFile(z) as zf:
-                stub = zf.read(STUB_MEMBER)
-            if hashlib.sha1(stub).hexdigest() != STUB_SHA1:
-                sys.exit("error: licence stub has an unexpected SHA-1")
+            stub = licence_stub(args)
         p = fetch(name, MWCPS2_URL.format(name), want, args.cache)
-        if d.exists():  # a half-finished earlier install
-            for f in d.iterdir():
-                f.chmod(0o666)
-            shutil.rmtree(d)
-        d.mkdir(parents=True)
+        fresh_dir(d)
         with tarfile.open(p) as tf:
             tf.extractall(d, members=list(safe_members(tf, d)))
         # Replace the shipped licence manager (any case) with the stub. The 2005+
@@ -210,6 +237,39 @@ def install_mwcps2(args):
             if f.exists():
                 f.chmod(0o666)  # tar members can arrive read-only
             f.write_bytes(stub)
+        mark(d)
+
+    for ver, (member, want) in BUNDLED.items():
+        d = base / ver
+        if done(d):
+            continue
+        if stub is None:
+            stub = licence_stub(args)
+        p = fetch(*PS2_BUNDLE, args.cache)
+        with tarfile.open(p) as tf:
+            exe = tf.extractfile(tf.getmember(member)).read()
+        if hashlib.sha256(exe).hexdigest() != want:
+            sys.exit(f"error: {member}: unexpected SHA-256")
+        fresh_dir(d)
+        (d / "mwccps2.exe").write_bytes(exe)
+        (d / "lmgr326b.dll").write_bytes(stub)
+        mark(d)
+
+    # Patched builds: the base must be installed first (it is, by the loop above).
+    patcher = ROOT / "tools" / "mwcc_patch" / "patch.py"
+    for ver, (src, patches, want) in PATCHED.items():
+        d = base / ver
+        if done(d):
+            continue
+        if stub is None:
+            stub = licence_stub(args)
+        fresh_dir(d)
+        out = d / "mwccps2.exe"
+        subprocess.run([sys.executable, "-I", str(patcher), "--base", src, "--in",
+                        str(base / src / "mwccps2.exe"), "--out", str(out), *patches], check=True)
+        if sha256(out) != want:
+            sys.exit(f"error: {out}: SHA-256 {sha256(out)}, expected {want}")
+        (d / "lmgr326b.dll").write_bytes(stub)
         mark(d)
 
 

@@ -26,6 +26,10 @@ README = ROOT / "README.md"
 SVG_DIR = ROOT / "progress"
 BEGIN, END = "<!-- progress:begin -->", "<!-- progress:end -->"
 INCLUDE_ASM = re.compile(r"INCLUDE_ASM\(\s*\"[^\"]*\"\s*,\s*(\w+)\s*\)")
+# Categories (configure.py CATEGORIES) compiled with the reconstructed compiler
+# (configure.py RECONSTRUCTED); they are reported apart.
+RECONSTRUCTED = {"game", "cw"}
+COUNTS = ("code", "funcs", "linked_code", "linked_funcs", "matched_code", "matched_funcs")
 
 
 def asm_names(source):
@@ -60,33 +64,59 @@ def pct(a, b):
     return 100.0 * a / b if b else 0.0
 
 
-def readme_section(cats):
+def groups(cats):
+    """The parts with code, split into (original compilers, reconstructed compiler)."""
+    parts = [(cid, c) for cid, c in cats.items() if c["funcs"]]
+    return ([c for cid, c in parts if cid not in RECONSTRUCTED],
+            [c for cid, c in parts if cid in RECONSTRUCTED])
+
+
+def total(name, parts):
+    t = {"name": name}
+    for k in COUNTS:
+        t[k] = sum(c[k] for c in parts)
+    return t
+
+
+def table(parts, total_name):
     rows = ["| Part | Code | Functions | Linked (in C, in the build) | Matched one by one |",
             "|---|---:|---:|---:|---:|"]
-    tot = {k: 0 for k in ("code", "funcs", "linked_code", "linked_funcs", "matched_code", "matched_funcs")}
-    for c in cats.values():
-        if not c["funcs"]:
-            continue
-        for k in tot:
-            tot[k] += c[k]
+    for c in parts + [total(total_name, parts)]:
         rows.append(f"| {c['name']} | {c['code'] / 1024:,.0f} KB | {c['funcs']:,} | "
                     f"{pct(c['linked_code'], c['code']):.2f}% ({c['linked_funcs']:,}) | "
                     f"{pct(c['matched_code'], c['code']):.2f}% ({c['matched_funcs']:,}) |")
-    rows.append(f"| All code | {tot['code'] / 1024:,.0f} KB | {tot['funcs']:,} | "
-                f"{pct(tot['linked_code'], tot['code']):.2f}% ({tot['linked_funcs']:,}) | "
-                f"{pct(tot['matched_code'], tot['code']):.2f}% ({tot['matched_funcs']:,}) |")
+    return rows
+
+
+def readme_section(cats):
+    original, recon = groups(cats)
+    t = total("All code", original + recon)
     text = [BEGIN, "",
             "Percentages are of code bytes; function counts in brackets. Written by the build",
-            "(`tools/progress.py`) from objdiff's report.", ""]
-    text += rows
-    text += ["", "![progress](progress/all.svg)", "", END]
+            "(`tools/progress.py`) from objdiff's report.", "",
+            "zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was made with",
+            "(`docs/compiler-id.md`); the Sony SDK and libc stay in assembly.", ""]
+    text += table(original, "Total")
+    text += ["",
+             "The game and the CodeWarrior runtime were built with a CodeWarrior build that is not",
+             "public. Their functions are matched with the reconstructed compiler, the public",
+             "2.3-991202 build with one documented patch (`tools/mwcc_patch`), so they are counted",
+             "apart.", ""]
+    text += table(recon, "Total")
+    text += ["",
+             f"All code: {t['code'] / 1024:,.0f} KB in {t['funcs']:,} functions, "
+             f"{pct(t['linked_code'], t['code']):.2f}% linked ({t['linked_funcs']:,}) and "
+             f"{pct(t['matched_code'], t['code']):.2f}% matched one by one ({t['matched_funcs']:,}).",
+             "", "![progress](progress/all.svg)", "", END]
     return "\n".join(text)
 
 
 def svg(cats):
-    """A plain bar per part: linked in dark, matched-only in light, the rest empty."""
-    parts = [c for c in cats.values() if c["funcs"]]
-    width, bar_x, bar_w, row_h = 700, 290, 330, 26
+    """A plain bar per part: linked in dark, matched-only in light, the rest empty.
+    Parts built with the reconstructed compiler come last and say so in their label."""
+    original, recon = groups(cats)
+    parts = original + [dict(c, name=c["name"] + " (reconstructed compiler)") for c in recon]
+    width, bar_x, bar_w, row_h = 740, 330, 330, 26
     h = row_h * len(parts) + 16
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" viewBox="0 0 {width} {h}" '
            'font-family="Verdana, DejaVu Sans, sans-serif" font-size="12">',

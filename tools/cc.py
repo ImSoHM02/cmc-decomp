@@ -81,12 +81,16 @@ def main():
     pad_text_sections(Path(out))
 
 
-def pad_text_sections(path):
-    """Pad each function's .text section to its alignment (16) with zero words.
+FUNC_ALIGN = 16
 
-    Metrowerks gives every function its own 16-aligned .text section, but splat's linker
-    script places input sections with SUBALIGN(4) (the GNU-as objects of the Sony SDK
-    start 8-aligned), which would pack a decompiled function against the next one. In the
+
+def pad_text_sections(path):
+    """Pad each function's .text section to 16 bytes with zero words.
+
+    Metrowerks gives every function its own .text section (16-aligned in the 3.x builds,
+    4-aligned in 2.3-991202, the game's reconstructed compiler), but splat's linker script
+    places input sections with SUBALIGN(4) (the GNU-as objects of the Sony SDK start
+    8-aligned), which would pack a decompiled function against the next one. In the
     Metrowerks regions every function starts 16-aligned with nop padding before it, so
     padding the section reproduces the original layout. (decomp-kit's pad_functions.py
     solves the same problem from the asm files' sizes.)"""
@@ -95,8 +99,8 @@ def pad_text_sections(path):
     elf = Elf(path.read_bytes())
     changed = False
     for section in elf.sections:
-        if isinstance(section, TextSection) and section.sh_addralign > 4:
-            extra = -len(section.data) % section.sh_addralign
+        if isinstance(section, TextSection):
+            extra = -len(section.data) % FUNC_ALIGN
             if extra:
                 section.data += bytes(extra)
                 changed = True

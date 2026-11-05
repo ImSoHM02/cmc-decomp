@@ -150,7 +150,7 @@ segments:
       - [0x175420, asm, lib/zlib]
       - [0x178E90, asm, lib/after_zlib]
       - [0x179138, asm, sdk/sdk]
-      - [0x1A72F0, asm, game/game_2A7270]
+      - [0x1A72F0, c, game/game_2A7270]
       - [0x1AB790, asm, game/game_2AB710]
       - [0x1AF580, asm, game/game_2AF500]
       - [0x1B2C80, asm, game/game_2B2C00]
