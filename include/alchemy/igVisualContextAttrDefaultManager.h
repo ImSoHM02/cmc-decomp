@@ -15,7 +15,8 @@ class igVisualContext;
 class igVisualContextAttrDefaultManager : public igAttrDefaultManager {
 public:
     IG_DECLARE_META(igVisualContextAttrDefaultManager)
-    igVisualContext* _visualContext; /* 0x08 igObjectRefMetaField */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001159D0) */
+    igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

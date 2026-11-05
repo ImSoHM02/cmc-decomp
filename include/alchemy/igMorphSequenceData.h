@@ -17,9 +17,9 @@ class igMorphSequenceData : public igObject {
 public:
     IG_DECLARE_META(igMorphSequenceData)
     int _keyCount; /* 0x08 igIntMetaField */
-    igUnsignedIntList* _timeList; /* 0x0C igObjectRefMetaField */
-    igFloatList* _dataList; /* 0x10 igObjectRefMetaField */
-    igFloatList* _interpList; /* 0x14 igObjectRefMetaField */
+    igRef<igUnsignedIntList> _timeList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igFloatList> _dataList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igFloatList> _interpList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     int _lastKey; /* 0x18 igIntMetaField */
     bool _unifTime; /* 0x1C igBoolMetaField */
     unsigned char _pad1D[0x3]; /* 0x1D not in the metadata */

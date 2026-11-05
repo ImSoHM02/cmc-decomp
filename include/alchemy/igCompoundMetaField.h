@@ -22,7 +22,7 @@ class igMetaFieldList;
 class igCompoundMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igCompoundMetaField)
-    igMetaFieldList* _fieldList; /* 0x34 igObjectRefMetaField */
+    igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

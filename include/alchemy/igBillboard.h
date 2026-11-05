@@ -18,7 +18,7 @@ public:
     int _mode; /* 0x20 igIntMetaField */
     igVec3f _axis; /* 0x24 igVec3fMetaField */
     igVec3f _origin; /* 0x30 igVec3fMetaField */
-    igModelViewMatrixAttr* _mvm; /* 0x3C igObjectRefMetaField */
+    igRef<igModelViewMatrixAttr> _mvm; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

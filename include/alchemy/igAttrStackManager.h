@@ -24,19 +24,19 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     bool _stackChanged; /* 0x08 igBoolMetaField */
     int _numAttrStacks; /* 0x0C igIntMetaField */
-    igAttrStackList* _attrStacks; /* 0x10 igObjectRefMetaField */
-    igAttrList* _attrDefaults; /* 0x14 igObjectRefMetaField */
-    igIntList* _attrIncrementalUpdateList; /* 0x18 igObjectRefMetaField */
-    igIntList* _attrRootUpdateList; /* 0x1C igObjectRefMetaField */
-    igIntList* _nextAttrUpdateList; /* 0x20 igObjectRefMetaField */
-    igNonRefCountedAttrList* _lightAttrAddrs; /* 0x24 igObjectRefMetaField */
-    igIntList* _lightAttrStackAddrs; /* 0x28 igObjectRefMetaField */
-    igNonRefCountedAttrList* _updateLightAttrs; /* 0x2C igObjectRefMetaField */
+    igRef<igAttrStackList> _attrStacks; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAttrList> _attrDefaults; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntList> _attrIncrementalUpdateList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntList> _attrRootUpdateList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntList> _nextAttrUpdateList; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNonRefCountedAttrList> _lightAttrAddrs; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntList> _lightAttrStackAddrs; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNonRefCountedAttrList> _updateLightAttrs; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
     void* _popProcData; /* 0x30 igRawRefMetaField */
-    igCapabilityManager* _capabilityManager; /* 0x34 igObjectRefMetaField */
-    igAttrDefaultManager* _defaultManager; /* 0x38 igObjectRefMetaField */
+    igRef<igCapabilityManager> _capabilityManager; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAttrDefaultManager> _defaultManager; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _simpleLightMgr; /* 0x3C igBoolMetaField */
-    igLightStateAttrPool* _lightDisableAttrPool; /* 0x40 igObjectRefMetaField */
+    igRef<igLightStateAttrPool> _lightDisableAttrPool; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
     int* _attrStackIndexTable; /* 0x44 igMemoryRefMetaField of igIntMetaField */
     int _attrStackIndexTableSize; /* 0x48 igIntMetaField */
 };

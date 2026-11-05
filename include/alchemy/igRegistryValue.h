@@ -16,8 +16,8 @@ class igRegistryValue : public igObject {
 public:
     IG_DECLARE_META(igRegistryValue)
     int _section; /* 0x08 igIntMetaField */
-    igStringObj* _value; /* 0x0C igObjectRefMetaField */
-    igStringObj* _valueName; /* 0x10 igObjectRefMetaField */
+    igRef<igStringObj> _value; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringObj> _valueName; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

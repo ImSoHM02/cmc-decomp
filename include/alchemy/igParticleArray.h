@@ -39,7 +39,7 @@ public:
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    igParticleFormat* _particleFormat; /* 0x08 igObjectRefMetaField */
+    igRef<igParticleFormat> _particleFormat; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _maxNum; /* 0x0C igUnsignedIntMetaField */
     unsigned int _arrayIndex; /* 0x10 igUnsignedIntMetaField */
     float _particleLifeStart; /* 0x14 igFloatMetaField */
@@ -47,14 +47,14 @@ public:
     float _currentTime; /* 0x1C igFloatMetaField */
     unsigned int _particleDataSize; /* 0x20 igUnsignedIntMetaField */
     float* _particleArray; /* 0x24 igMemoryRefMetaField of igFloatMetaField */
-    igVertexArray* _internalVertexArray; /* 0x28 igObjectRefMetaField */
-    igVisualContext* _context; /* 0x2C igObjectRefMetaField */
-    igPointSpriteExt* _pointSpriteInterface; /* 0x30 igObjectRefMetaField */
+    igRef<igVertexArray> _internalVertexArray; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVisualContext> _context; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPointSpriteExt> _pointSpriteInterface; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _particleOffset; /* 0x34 igUnsignedIntMetaField */
     unsigned int _particleNum; /* 0x38 igUnsignedIntMetaField */
     int _primLengthArrayNum; /* 0x3C igIntMetaField */
     int _primLengthArrayOffset; /* 0x40 igIntMetaField */
-    igPrimLengthArray* _primLengthArray; /* 0x44 igObjectRefMetaField */
+    igRef<igPrimLengthArray> _primLengthArray; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _setConstant; /* 0x48 igBoolMetaField */
     bool _configured; /* 0x49 igBoolMetaField */
     void* _updateFunction; /* 0x4C igRawRefMetaField */

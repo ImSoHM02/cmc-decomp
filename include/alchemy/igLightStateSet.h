@@ -15,7 +15,7 @@ class igLightStateAttrList;
 class igLightStateSet : public igGroup {
 public:
     IG_DECLARE_META(igLightStateSet)
-    igLightStateAttrList* _lightEnables; /* 0x20 igObjectRefMetaField */
+    igRef<igLightStateAttrList> _lightEnables; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

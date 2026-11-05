@@ -27,8 +27,8 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    const char* _fileName; /* 0x08 igStringMetaField */
-    igFile* _file; /* 0x0C igObjectRefMetaField */
+    igStringRef _fileName; /* 0x08 igStringMetaField (hand: twins1, counted string) */
+    igRef<igFile> _file; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

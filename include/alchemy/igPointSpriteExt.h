@@ -20,6 +20,8 @@ class igVisualContext;
 class igPointSpriteExt : public igContextExt {
 public:
     IG_DECLARE_META(igPointSpriteExt)
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0013A2C0) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001A5D70) */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
@@ -37,7 +39,7 @@ public:
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     igVisualContext* _context; /* 0x14 igObjectRefMetaField */
-    igVertexArray* _vertexArray; /* 0x18 igObjectRefMetaField */
+    igRef<igVertexArray> _vertexArray; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     float _spriteSize; /* 0x1C igFloatMetaField */
     bool _inSpriteMode; /* 0x20 igBoolMetaField */
     IG_GFX_SPRITE_SIZE_SPACE _spriteSizeSpace; /* 0x24 igEnumMetaField enum IG_GFX_SPRITE_SIZE_SPACE */

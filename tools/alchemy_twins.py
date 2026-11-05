@@ -60,6 +60,7 @@ OWNS_DATA = {"arkRegister", "getMeta"}
 # Roles the script writes C for (arkRegisterFields is only named).
 WRITTEN = ("registerClass", "getClassMeta", "getStaticMeta", "getMeta", "instantiateFromPool",
            "instantiateVtable", "arkRegister")
+ROLES_ON = set(WRITTEN)                   # --roles narrows it
 SIGNATURE = {  # extern "C" spelling of a role reached by its func_ name
     "registerClass": "void {}()",
     "getClassMeta": "igMetaObject* {}()",
@@ -70,8 +71,13 @@ SIGNATURE = {  # extern "C" spelling of a role reached by its func_ name
     "instantiateVtable": "void* {}()",
 }
 
-# Twins that are not exact (address -> kind of difference), from the objdiff report.
+# Twins that are not exact (mangled name -> kind of difference), from the objdiff report.
+OUT_OF_LINE = "member igRef destructors called out of line (the 128-byte E0002 copies)"
 SKIP = {
+    # alchemy_1027D0
+    "instantiateVtable__17igTextureCubeAttrFv": OUT_OF_LINE,
+    "instantiateVtable__13igTextureAttrFv": OUT_OF_LINE,
+    "instantiateVtable__17igGeometryAttr1_5Fv": OUT_OF_LINE,
 }
 
 
@@ -344,6 +350,19 @@ class Writer:
                 return None
             if chain[-1] != c.get("vtable"):
                 return None
+            for v in chain:
+                k = m.by_vtable[v]
+                if self.nm.data_name(v, f"__vt__{mangle_cls(k)}") != f"__vt__{mangle_cls(k)}":
+                    self.why_not[m.addr[role][cls]] = "a vtable another file names by address"
+                    return None
+            k = cls                     # counted members' classes must be complete here
+            while k in m.classes:
+                h = ROOT / "include" / "alchemy" / f"{k}.h"
+                if h.exists():
+                    for t in re.findall(r"igRef<(\w+)>", h.read_text()):
+                        if (ROOT / "include" / "alchemy" / f"{t}.h").exists():
+                            self.headers.add(t)
+                k = m.classes[k].get("parent")
             return [f"void* {cls}::instantiateVtable() {{",
                     f"    {cls}* object = new (NULL) {cls};",
                     "    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);",
@@ -445,14 +464,16 @@ def write_unit(model, namer, unit, by_name, stats, dry):
     lines = path.read_text().split("\n")
     for i, name, a in reversed(unit_functions(path, by_name)):
         cr = model.role_of.get(a)
-        if not cr or cr[1] not in WRITTEN:
+        if not cr or cr[1] not in WRITTEN or cr[1] not in ROLES_ON:
             continue
         cls, role = cr
         stats[role]["found"] += 1
-        if a in SKIP:
+        if mangled(cls, role) in SKIP:
             stats[role]["skip"] += 1
             continue
-        if namer.func_name(a) != mangled(cls, role):
+        meta = model.classes[cls]["meta"]
+        if namer.func_name(a) != mangled(cls, role) or \
+                namer.data_name(meta, f"_Meta__{mangle_cls(cls)}") != f"_Meta__{mangle_cls(cls)}":
             stats[role]["foreign"] += 1
             continue
         if not (ROOT / "include" / "alchemy" / f"{cls}.h").exists():
@@ -500,7 +521,11 @@ def main():
     ap.add_argument("--names", action="store_true", help="add the names and rename INCLUDE_ASM lines")
     ap.add_argument("--unit", action="append", default=[], help="write the C of this unit")
     ap.add_argument("--list", action="store_true", help="print what would be written")
+    ap.add_argument("--roles", help="comma-separated roles to write (default: all)")
     args = ap.parse_args()
+    if args.roles:
+        ROLES_ON.clear()
+        ROLES_ON.update(args.roles.split(","))
 
     all_units = [u for u in units() if u[0] not in SKIP_UNITS]
     own_files = {(ROOT / "src" / "alchemy" / f"{u}.c").resolve() for u, _, _ in all_units}

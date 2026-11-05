@@ -32,8 +32,8 @@ public:
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    igVolume* _bound; /* 0x0C igObjectRefMetaField */
-    igNonRefCountedNodeList* _parentList; /* 0x10 igObjectRefMetaField */
+    igRef<igVolume> _bound; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNonRefCountedNodeList> _parentList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     int _flags; /* 0x14 igIntMetaField */
     int _handle; /* 0x18 igIntMetaField */
 };

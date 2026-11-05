@@ -16,6 +16,7 @@
 class igPsx2Image : public igMemoryImage {
 public:
     IG_DECLARE_META(igPsx2Image)
+    virtual void vfuncAC(); /* 0xAC hand: twins1, the class's vtable fills this slot (func_001B7F30) */
 };
 
 #endif

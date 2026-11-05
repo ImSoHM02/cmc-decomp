@@ -18,7 +18,7 @@ public:
     unsigned short _numTextureStages; /* 0x3C igUnsignedShortMetaField */
     unsigned short _numTotalPasses; /* 0x3E igUnsignedShortMetaField */
     bool _isOptimized; /* 0x40 igBoolMetaField */
-    igAttrListList* _platformAttrLists; /* 0x44 igObjectRefMetaField */
+    igRef<igAttrListList> _platformAttrLists; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

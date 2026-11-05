@@ -16,10 +16,10 @@ public:
     IG_DECLARE_META(igExternalDirEntry)
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    const char* _directoryName; /* 0x1C igStringMetaField */
-    const char* _entryName; /* 0x20 igStringMetaField */
+    igStringRef _directoryName; /* 0x1C igStringMetaField (hand: twins1, counted string) */
+    igStringRef _entryName; /* 0x20 igStringMetaField (hand: twins1, counted string) */
     int _entryIndex; /* 0x24 igIntMetaField */
-    const char* _externalFilePath; /* 0x28 igStringMetaField */
+    igStringRef _externalFilePath; /* 0x28 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif

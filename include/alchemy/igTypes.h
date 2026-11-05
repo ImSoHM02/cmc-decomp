@@ -8,7 +8,15 @@ struct igVec2f { float x, y; };
 struct igVec3f { float x, y, z; };
 struct igVec4f { float x, y, z, w; };
 struct igVec4uc { unsigned char x, y, z, w; };
-struct igMatrix44f { float m[4][4]; };
+/* hand: twins1. The constructor makes the identity: every instantiateVtable of a class with an
+   igMatrix44f member calls 0x1D9A20 on it (no return value, so not the constructor itself;
+   game_36DCC0 names it by address). */
+struct igMatrix44f;
+extern "C" void func_001D9A20(igMatrix44f* m);
+struct igMatrix44f {
+    igMatrix44f() { func_001D9A20(this); }
+    float m[4][4];
+};
 
 class igMetaObject;
 class igMetaField;

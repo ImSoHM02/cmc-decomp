@@ -17,9 +17,9 @@ public:
     IG_DECLARE_META(igExternalIndexedEntry)
     int _directoryIndex; /* 0x1C igIntMetaField */
     int _entryIndex; /* 0x20 igIntMetaField */
-    igMetaObject* _entryType; /* 0x24 igObjectRefMetaField */
+    igRef<igMetaObject> _entryType; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
     int _entryTypeIndex; /* 0x28 igIntMetaField */
-    igMetaObject* _objectType; /* 0x2C igObjectRefMetaField */
+    igRef<igMetaObject> _objectType; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
     int _objectTypeIndex; /* 0x30 igIntMetaField */
 };
 

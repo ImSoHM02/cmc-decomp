@@ -19,12 +19,12 @@ class igActor : public igGroup {
 public:
     IG_DECLARE_META(igActor)
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    igAnimationSystem* _animationSystem; /* 0x20 igObjectRefMetaField */
+    igRef<igAnimationSystem> _animationSystem; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f* _boneMatrixCacheArray; /* 0x24 igMemoryRefMetaField of igMatrix44fMetaField */
     igMatrix44f* _blendMatrixCacheArray; /* 0x28 igMemoryRefMetaField of igMatrix44fMetaField */
-    igAppearance* _appearance; /* 0x2C igObjectRefMetaField */
-    igAnimationDatabase* _animationDatabase; /* 0x30 igObjectRefMetaField */
-    igAnimationModifierList* _modifierList; /* 0x34 igObjectRefMetaField */
+    igRef<igAppearance> _appearance; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationDatabase> _animationDatabase; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationModifierList> _modifierList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f _transform; /* 0x38 igMatrix44fMetaField */
     bool _forceActorCacheUse; /* 0x78 igBoolMetaField */
     bool _actorCacheUsed; /* 0x79 igBoolMetaField */

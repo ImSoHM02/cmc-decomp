@@ -18,9 +18,20 @@ class igSemaphore;
 class igStandardQueue : public igQueue {
 public:
     IG_DECLARE_META(igStandardQueue)
-    igSemaphore* _insertLock; /* 0x0C igObjectRefMetaField */
-    igSemaphore* _removeLock; /* 0x10 igObjectRefMetaField */
-    igSemaphore* _queueSema; /* 0x14 igObjectRefMetaField */
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001851B0) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001851E0) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00185210) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00185220) */
+    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_001854B0) */
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001855D0) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00185470) */
+    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001856E0) */
+    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001857E0) */
+    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001857F0) */
+    virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_00185910) */
+    igRef<igSemaphore> _insertLock; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igSemaphore> _removeLock; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igSemaphore> _queueSema; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _capacity; /* 0x18 igUnsignedIntMetaField */
     unsigned int _insertElement; /* 0x1C igUnsignedIntMetaField */
     unsigned int _removeElement; /* 0x20 igUnsignedIntMetaField */

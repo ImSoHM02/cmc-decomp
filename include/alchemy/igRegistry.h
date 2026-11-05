@@ -17,9 +17,9 @@ class igStringObjList;
 class igRegistry : public igObject {
 public:
     IG_DECLARE_META(igRegistry)
-    igRegistryValueList* _valueTable; /* 0x08 igObjectRefMetaField */
-    igFile* _registryFile; /* 0x0C igObjectRefMetaField */
-    igStringObjList* _additionalSectionNames; /* 0x10 igObjectRefMetaField */
+    igRef<igRegistryValueList> _valueTable; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igFile> _registryFile; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringObjList> _additionalSectionNames; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _showQueries; /* 0x14 igBoolMetaField */
     bool _valueNameCaseSensitive; /* 0x15 igBoolMetaField */
     unsigned char _pad16[0x2]; /* 0x16 not in the metadata */

@@ -17,8 +17,8 @@ class igAnimationCombinerBoneInfo : public igObject {
 public:
     IG_DECLARE_META(igAnimationCombinerBoneInfo)
     int _lastKeyframe; /* 0x08 igIntMetaField */
-    igAnimationState* _animationState; /* 0x0C igObjectRefMetaField */
-    igTransformSource* _transformSource; /* 0x10 igObjectRefMetaField */
+    igRef<igAnimationState> _animationState; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igTransformSource> _transformSource; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igVec4f _constantQuaternion; /* 0x14 igVec4fMetaField */
     igVec3f _constantTranslation; /* 0x24 igVec3fMetaField */
     int _priority; /* 0x30 igIntMetaField */

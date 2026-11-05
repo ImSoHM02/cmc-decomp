@@ -17,7 +17,7 @@ class igRenderPackage;
 class igAttrStack : public igNonRefCountedObjectStack {
 public:
     IG_DECLARE_META(igAttrStack)
-    igAttr* _default; /* 0x14 igObjectRefMetaField */
+    igRef<igAttr> _default; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     int _cachedOverride; /* 0x18 igIntMetaField */
     void* _popProc; /* 0x1C igRawRefMetaField */
     bool _hasChangedFromLastIncrementalFlush; /* 0x20 igBoolMetaField */
