@@ -27,8 +27,9 @@ One line per unit:
 
 --linked checks the objects the build links (build/src/..., without NON_MATCHING) instead.
 --function SYMBOL limits the byte and order findings to one data symbol. --report is
-accepted for the gates' common interface and not used. --no-detail prints the WARN lines
-and the summary only; the exit code is 1 on any WARN.
+accepted for the gates' common interface and not used. --no-detail prints the WARN and KNOWN
+lines and the summary only; the exit code is 1 on any WARN that config/gate_known.txt does
+not list (a listed one prints as KNOWN; the key is the unit).
 """
 import argparse
 import re
@@ -380,6 +381,7 @@ def run(args):
         return 2
     names = symbol_names()
     counts = Counter()
+    known = mipsfn.KnownFindings("data", complete=not (args.unit or args.function))
     for unit, kinds in sorted(c_data_units().items()):
         if not mipsfn.unit_selected(unit, args.unit):
             continue
@@ -399,16 +401,17 @@ def run(args):
             verdict, items, sizes = check_unit(unit, kinds, obj, orig, image, strip, names, args.function)
         except Exception as e:
             verdict, items, sizes = "WARN", [("WARN", f"check failed: {type(e).__name__}: {e}")], ""
+        verdict, tag = known.judge(verdict, "WARN", unit, items)
         counts[verdict] += 1
-        if args.no_detail and verdict != "WARN":
-            continue
-        shown = [t for l, t in sorted(items, key=lambda i: i[0] != "WARN") if not args.no_detail or l == "WARN"]
-        line = f"{verdict} {unit} ({sizes})" + (": " + "; ".join(shown) if shown else "")
-        print(line[:400] if args.no_detail else line)
-    checked = counts["OK"] + counts["NOTE"] + counts["WARN"]
-    print(f"data_check: {checked} units checked, OK {counts['OK']}, NOTE {counts['NOTE']}, WARN {counts['WARN']}"
-          f" ({'linked objects' if args.linked else 'objdiff base objects'})")
-    return 1 if counts["WARN"] else 0
+        line = mipsfn.gate_line(f"{unit} ({sizes})", verdict, tag, items, "WARN", args.no_detail)
+        if line is not None:
+            print(line)
+    for line in known.finish():
+        print(line)
+    checked = counts["OK"] + counts["NOTE"] + counts["WARN"] + counts["KNOWN"]
+    print(f"data_check: {checked} units checked, OK {counts['OK']}, NOTE {counts['NOTE']}, WARN {counts['WARN']}, "
+          f"KNOWN {counts['KNOWN']} ({'linked objects' if args.linked else 'objdiff base objects'})")
+    return 1 if counts["WARN"] or known.errors else 0
 
 
 # ---------------------------------------------------------------- selftest

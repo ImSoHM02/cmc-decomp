@@ -24,7 +24,8 @@ v0/f0. One line per function:
           the original (named with the instruction that first differs)
     SKIP  (detail only) not a register-only near-miss; equiv_check and behav_check cover it
 
---no-detail prints the WARN lines and the summary only. The exit code is 1 on any WARN.
+--no-detail prints the WARN and KNOWN lines and the summary only. The exit code is 1 on
+any WARN that config/gate_known.txt does not list (a listed one prints as KNOWN).
 """
 import argparse
 import re
@@ -417,24 +418,25 @@ def run(args):
     report = mipsfn.report_path(args.report)
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
+    known = mipsfn.KnownFindings("defuse", complete=not (args.unit or args.function))
     for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts):
         try:
             verdict, items = compare(mine, orig, ctx)
         except Exception as e:  # one bad function must not hide the rest
             verdict, items = "WARN", [("WARN", f"analysis failed: {type(e).__name__}: {e}")]
+        verdict, tag = known.judge(verdict, "WARN", f"{uname}:{name}", items, mipsfn.code_of(mine))
         counts[verdict] += 1
         pc = f" {p:.1f}%" if p is not None else ""
-        if args.no_detail and verdict != "WARN":
-            continue
-        shown = [t for l, t in sorted(items, key=lambda i: i[0] != "WARN")
-                 if not args.no_detail or l == "WARN"]
-        line = f"{verdict} {uname} {name}{pc}" + (": " + "; ".join(shown) if shown else "")
-        print(line[:400] if args.no_detail else line)
-    checked = counts["OK"] + counts["NOTE"] + counts["WARN"]
+        line = mipsfn.gate_line(f"{uname} {name}{pc}", verdict, tag, items, "WARN", args.no_detail)
+        if line is not None:
+            print(line)
+    for line in known.finish():
+        print(line)
+    checked = counts["OK"] + counts["NOTE"] + counts["WARN"] + counts["KNOWN"]
     print(f"defuse_check: {checked} register-only checked, OK {counts['OK']}, NOTE {counts['NOTE']}, "
-          f"WARN {counts['WARN']}; {counts['SKIP']} not register-only, {counts['exact']} exact, "
+          f"WARN {counts['WARN']}, KNOWN {counts['KNOWN']}; {counts['SKIP']} not register-only, {counts['exact']} exact, "
           f"{counts['not decompiled']} not decompiled (report {mipsfn.report_label(report)})")
-    return 1 if counts["WARN"] else 0
+    return 1 if counts["WARN"] or known.errors else 0
 
 
 # ---------------------------------------------------------------- selftest
