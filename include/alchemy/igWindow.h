@@ -10,8 +10,29 @@
    Slots this class sets (offset: function):
      0x50: func_00191110
 */
+class igVisualContext;
+
 class igWindow : public igEventProducer {
 public:
+    IG_DECLARE_META(igWindow) /* hand edit, alch1 */
+    virtual void close() = 0; /* 0x60 (alch1: windowClose's default action) */
+    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
+    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
+    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
+    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
+    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */
+    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */
+    virtual void vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */
+    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
+    virtual bool setVisualContext(igVisualContext* vc) = 0; /* 0x94 (alch1) */
+    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */
+    virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */
+    virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */
+    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */
 };
 
 #endif

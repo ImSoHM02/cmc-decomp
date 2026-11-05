@@ -19,10 +19,11 @@ class igVisualContext;
 */
 class igPsx2Window : public igWindow {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2Window) /* hand edit, alch1 */
+    virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void close(); /* 0x60 (alch1) */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
@@ -35,7 +36,7 @@ public:
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual bool setVisualContext(igVisualContext* vc); /* 0x94 (alch1) */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
@@ -44,9 +45,9 @@ public:
     int _height; /* 0x0C igIntMetaField */
     int _originX; /* 0x10 igIntMetaField */
     int _originY; /* 0x14 igIntMetaField */
-    igVisualContext* _vc; /* 0x18 igObjectRefMetaField */
+    igRef<igVisualContext> _vc; /* 0x18 igObjectRefMetaField (hand edit, alch1: counted reference) */
     bool _controllerEnabled; /* 0x1C igBoolMetaField */
-    const char* _winName; /* 0x20 igStringMetaField */
+    igStringRef _winName; /* 0x20 igStringMetaField (hand edit, alch1: counted string) */
     int _renderDestinationHandle; /* 0x24 igIntMetaField */
     bool _open; /* 0x28 igBoolMetaField */
     int _bpp; /* 0x2C igIntMetaField */

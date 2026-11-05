@@ -14,40 +14,44 @@
      0x8C: func_0018F590  0x90: func_0018F5C0  0x94: func_0018F5F0  0x98: func_0018F440
      0x9C: func_0018F470
 */
+class igWindow;
+class igController;
+
 class igDefaultInterfaceManager : public igInterfaceManager {
 public:
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
-    void* _mouseMotionFunction; /* 0x0C igRawRefMetaField */
-    void* _mouseButtonDownFunction; /* 0x10 igRawRefMetaField */
-    void* _mouseButtonUpFunction; /* 0x14 igRawRefMetaField */
-    void* _windowMoveFunction; /* 0x18 igRawRefMetaField */
-    void* _windowResizeFunction; /* 0x1C igRawRefMetaField */
-    void* _windowCloseFunction; /* 0x20 igRawRefMetaField */
-    void* _controllerJoystickMotionFunction; /* 0x24 igRawRefMetaField */
-    void* _controllerButtonDownFunction; /* 0x28 igRawRefMetaField */
-    void* _controllerButtonUpFunction; /* 0x2C igRawRefMetaField */
-    void* _controllerButtonPressureFunction; /* 0x30 igRawRefMetaField */
-    void* _controllerConnectionFunction; /* 0x34 igRawRefMetaField */
-    void* _controllerDisconnectionFunction; /* 0x38 igRawRefMetaField */
-    void* _controllerSliderFunction; /* 0x3C igRawRefMetaField */
-    void* _controllerPointOfViewFunction; /* 0x40 igRawRefMetaField */
-    void* _keyDownFunction; /* 0x44 igRawRefMetaField */
-    void* _keyUpFunction; /* 0x48 igRawRefMetaField */
+    IG_DECLARE_META(igDefaultInterfaceManager) /* hand edit, alch1 */
+    virtual void mouseMotion(igWindow* source, int a); /* 0x60 (alch1: calls _mouseMotionFunction) */
+    virtual void mouseButtonDown(igWindow* source, int a, int b); /* 0x64 (alch1: calls _mouseButtonDownFunction) */
+    virtual void mouseButtonUp(igWindow* source, int a, int b); /* 0x68 (alch1: calls _mouseButtonUpFunction) */
+    virtual void windowMove(igWindow* source, int a, int b); /* 0x6C (alch1: calls _windowMoveFunction) */
+    virtual void windowResize(igWindow* source, int a, int b); /* 0x70 (alch1: calls _windowResizeFunction) */
+    virtual void windowClose(igWindow* source); /* 0x74 (alch1: calls _windowCloseFunction) */
+    virtual void controllerJoystickMotion(igWindow* window, igController* controller, int stick, float x, float y); /* 0x78 (alch1: calls _controllerJoystickMotionFunction) */
+    virtual void controllerButtonDown(igWindow* window, igController* controller, int button); /* 0x7C (alch1: calls _controllerButtonDownFunction) */
+    virtual void controllerButtonUp(igWindow* window, igController* controller, int button); /* 0x80 (alch1: calls _controllerButtonUpFunction) */
+    virtual void controllerButtonPressure(igWindow* window, igController* controller, int button, float pressure); /* 0x84 (alch1: calls _controllerButtonPressureFunction) */
+    virtual void controllerConnection(igWindow* window, igController* controller); /* 0x88 (alch1: calls _controllerConnectionFunction) */
+    virtual void controllerDisconnection(igWindow* window, igController* controller); /* 0x8C (alch1: calls _controllerDisconnectionFunction) */
+    virtual void controllerSlider(igWindow* window, igController* controller, int a); /* 0x90 (alch1: calls _controllerSliderFunction) */
+    virtual void controllerPointOfView(igWindow* window, igController* controller, int a); /* 0x94 (alch1: calls _controllerPointOfViewFunction) */
+    virtual void keyDown(igWindow* source, int a); /* 0x98 (alch1: calls _keyDownFunction) */
+    virtual void keyUp(igWindow* source, int a); /* 0x9C (alch1: calls _keyUpFunction) */
+    void (*_mouseMotionFunction)(igWindow* source, int a); /* 0x0C igRawRefMetaField (alch1: typed from its call) */
+    void (*_mouseButtonDownFunction)(igWindow* source, int a, int b); /* 0x10 igRawRefMetaField (alch1: typed from its call) */
+    void (*_mouseButtonUpFunction)(igWindow* source, int a, int b); /* 0x14 igRawRefMetaField (alch1: typed from its call) */
+    void (*_windowMoveFunction)(igWindow* source, int a, int b); /* 0x18 igRawRefMetaField (alch1: typed from its call) */
+    void (*_windowResizeFunction)(igWindow* source, int a, int b); /* 0x1C igRawRefMetaField (alch1: typed from its call) */
+    bool (*_windowCloseFunction)(igWindow* source); /* 0x20 igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerJoystickMotionFunction)(igWindow* window, igController* controller, int stick, float x, float y); /* 0x24 igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerButtonDownFunction)(igWindow* window, igController* controller, int button); /* 0x28 igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerButtonUpFunction)(igWindow* window, igController* controller, int button); /* 0x2C igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerButtonPressureFunction)(igWindow* window, igController* controller, int button, float pressure); /* 0x30 igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerConnectionFunction)(igWindow* window, igController* controller); /* 0x34 igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerDisconnectionFunction)(igWindow* window, igController* controller); /* 0x38 igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerSliderFunction)(igWindow* window, igController* controller, int a); /* 0x3C igRawRefMetaField (alch1: typed from its call) */
+    void (*_controllerPointOfViewFunction)(igWindow* window, igController* controller, int a); /* 0x40 igRawRefMetaField (alch1: typed from its call) */
+    void (*_keyDownFunction)(igWindow* source, int a); /* 0x44 igRawRefMetaField (alch1: typed from its call) */
+    void (*_keyUpFunction)(igWindow* source, int a); /* 0x48 igRawRefMetaField (alch1: typed from its call) */
 };
 
 #endif
