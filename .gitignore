@@ -1,0 +1,45 @@
+
+# The owner's game files and everything extracted or built from them
+/game/
+/orig/
+/build/
+*.iso
+*.gcm
+*.rvz
+*.wbfs
+*.ciso
+*.z64
+*.n64
+*.v64
+*.bin
+*.cue
+*.elf
+*.dol
+*.rel
+*.zso
+*.cso
+*.irx
+*.img
+*.pss
+*.rom
+SLUS_*
+
+# Assets decoded from the game (if any tool writes them inside the repository)
+/assets/
+/extracted/
+
+# AI assistant files: these live in the top folder, never in a repository
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+
+# Local design tooling
+DESIGN.md
+PRODUCT.md
+.impeccable/
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.vscode/
