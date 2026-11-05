@@ -1,0 +1,332 @@
+#include "common.h"
+
+/* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
+ * declared extern "C" here; their definitions below inherit the C linkage. */
+
+typedef struct UnkStatus {
+    s32 value;
+} UnkStatus;
+
+/* The renderer object at D_004869B0 + 0x7610 (first virtual function at 0x08). */
+class UnkRenderer {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual UnkStatus unk60(void *request, s32 arg);
+};
+
+/* 0x58-byte records at the start of the object at D_004869B0. */
+typedef struct UnkStageRecord {
+    /* 0x00 */ char pad00[0x24];
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ char pad28[0x30];
+} UnkStageRecord;
+
+typedef struct UnkStageEntry {
+    /* 0x00 */ char pad00[0xF8];
+    /* 0xF8 */ u16 record;
+} UnkStageEntry;
+
+typedef struct UnkStage {
+    /* 0x0000 */ UnkStageRecord records[320];
+    /* 0x6E00 */ UnkStageEntry *entries[256];
+    /* 0x7200 */ char pad7200[0x410];
+    /* 0x7610 */ UnkRenderer *renderer;
+} UnkStage;
+
+typedef struct UnkEntryRef {
+    /* 0x00 */ UnkStageEntry *entry;
+    /* 0x04 */ s32 index;
+    /* 0x08 */ s32 record;
+    /* 0x0C */ char pad0C[8];
+    /* 0x14 */ s32 unk14;
+} UnkEntryRef;
+
+typedef struct UnkRequest {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ u8 active;
+    /* 0x0D */ char pad0D[3];
+    /* 0x10 */ struct UnkRequest *self;
+} UnkRequest;
+
+typedef struct UnkCounter {
+    /* 0x00 */ char pad00[0x58];
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+} UnkCounter;
+
+typedef struct UnkActor2 {
+    /* 0x000 */ char pad000[0xC0];
+    /* 0x0C0 */ void *unkC0;
+    /* 0x0C4 */ char pad0C4[0x32];
+    /* 0x0F6 */ u16 unkF6;
+    /* 0x0F8 */ u16 record;
+    /* 0x0FA */ char pad0FA[6];
+    /* 0x100 */ u16 *remap;
+    /* 0x104 */ char pad104[8];
+    /* 0x10C */ UnkCounter *counter;
+} UnkActor2;
+
+typedef struct UnkBuffers {
+    /* 0x00 */ void *data0;
+    /* 0x04 */ void *data4;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 unkC;
+} UnkBuffers;
+
+typedef struct UnkSingleton {
+    char pad[0x102C];
+} UnkSingleton;
+
+extern "C" {
+
+extern s32 D_00441A30[];
+extern UnkStage *D_004869B0;
+extern void *D_00472FE0;
+extern void *D_00472FF0;
+extern UnkSingleton *D_005032D0;
+
+void *func_0014F420(u32 size);
+void func_0014F610(void *p);
+void func_003174C0(void *arg0, void *arg1, void (*callback)(void), u16 arg3);
+s32 func_00318890(u16 flag);
+void func_00335150(UnkCounter *counter, s32 flags);
+void func_00335580(UnkCounter *counter, s32 arg1);
+void func_00339460(void *arg0, s32 value);
+void func_00339590(void *arg0, s32 index);
+s32 func_0033A760(UnkActor2 *actor);
+s32 func_0033A8F0(UnkActor2 *actor, s32 value);
+s32 func_0033AFB0(UnkActor2 *actor);
+void func_0033B8E0(void);
+void func_0033B9D0(void);
+void func_0033BB80(UnkActor2 *actor);
+UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index);
+void func_0033BD10(UnkRequest *request);
+void func_0033C130(UnkBuffers *buffers);
+void func_0033C380(void);
+UnkSingleton *func_0033C4A0(UnkSingleton *singleton);
+void *func_0033C5C0(void *obj);
+void func_0033E5C0(void *obj);
+
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00337FF0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338600);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338C80);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338D70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338EA0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339010);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339020);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339030);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003391A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003392E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339460);
+
+void func_00339590(void *arg0, s32 index) {
+    if (index < 0) {
+        func_00339460(arg0, -1);
+    } else {
+        func_00339460(arg0, D_00441A30[index]);
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003395D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339940);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339E10);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
+
+s32 func_0033A760(UnkActor2 *actor) {
+    UnkStageRecord *record = &D_004869B0->records[actor->record];
+
+    return record->unk24;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A790);
+
+s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
+    if (actor->remap != NULL) {
+        return actor->remap[value];
+    }
+    return value;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AB80);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033ADA0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AEB0);
+
+s32 func_0033AFB0(UnkActor2 *actor) {
+    if (actor->counter != NULL) {
+        func_00335580(actor->counter, 1);
+        if ((actor->counter->unk58 | actor->counter->unk5C) == 0) {
+            func_00335150(actor->counter, 1);
+            actor->counter = NULL;
+        }
+    }
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B490);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B6F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B8E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B9D0);
+
+/* Misses on the order of the argument loads (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+void func_0033BB80(UnkActor2 *actor) {
+    if (!func_00318890(0x443)) {
+        func_003174C0(actor->unkC0, D_00472FE0, func_0033B8E0, actor->unkF6);
+        func_003174C0(actor->unkC0, D_00472FF0, func_0033B9D0, actor->unkF6);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BB80);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BBF0);
+
+UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
+    UnkStageEntry *entry = D_004869B0->entries[index];
+
+    ref->entry = entry;
+    ref->index = index;
+    ref->record = entry->record;
+    ref->unk14 = 0;
+    return ref;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BCC0);
+
+void func_0033BD10(UnkRequest *request) {
+    request->active = 1;
+    request->self = request;
+    D_004869B0->renderer->unk60(&request->active, 1);
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BD50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BE70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C050);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
+
+void func_0033C130(UnkBuffers *buffers) {
+    if (buffers->count > 0) {
+        if (buffers->data4 != NULL) {
+            func_0014F610(buffers->data4);
+        }
+        if (buffers->data0 != NULL) {
+            func_0014F610(buffers->data0);
+        }
+        buffers->unkC = 0;
+        buffers->count = 0;
+        buffers->data0 = NULL;
+        buffers->data4 = NULL;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C190);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C210);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C2C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C370);
+
+/* Creates the singleton at D_005032D0 (`new`, written out with its calls) if there is none. */
+void func_0033C380(void) {
+    UnkSingleton *p;
+
+    if (D_005032D0 == NULL) {
+        p = (UnkSingleton *)func_0014F420(sizeof(UnkSingleton));
+        if (p != NULL) {
+            p = func_0033C4A0(p);
+        }
+        D_005032D0 = p;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C3D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C440);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C4A0);
+
+void *func_0033C5C0(void *obj) {
+    func_0033E5C0(obj);
+    return obj;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C5F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CC70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CD70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CFC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033D0B0);
