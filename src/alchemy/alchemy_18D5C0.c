@@ -1291,14 +1291,15 @@ void igPsx2Controller::readPad(igInterfaceManager* manager) {
         _buttonState = pad->_buttons;
         if (_hasPressure && _usePressure) {
             for (i = 0; i < 12; i++) {
-                pressure = pad->_pressure[i];
+                unsigned char* p = &pad->_pressure[i];
+                pressure = *p;
                 if (pressure != _pressure[i]) {
                     if (manager) {
                         manager->controllerButtonPressure(_attachedWindow, this,
                                                           getPressureButton(i),
                                                           pressure / 255.0f);
                     }
-                    _pressure[i] = pad->_pressure[i];
+                    _pressure[i] = *p;
                 }
             }
         }

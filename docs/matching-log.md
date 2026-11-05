@@ -108,6 +108,14 @@ Gate descriptions and baselines moved word for word from the digest (section 7) 
   - `tools/defuse_check.py`: for near-misses whose instructions match except for registers, checks every instruction reads the same definitions as the original's. A `WARN` there is never a register-allocation miss: the C computes something else (typically `a < b` written `b < a`, or two operands swapped).
   - `tools/data_check.py`: the zlib and libpng data sections (laid out as the build links them) against the original's bytes over the split's ranges. A `WARN` names the differing bytes by the original's label and our symbol, or a global placed in another order.
 
+## alch2, 2026-11-06
+- `alchemy_18D5C0`: 41 of the 46 remaining functions written (40 exact; `init` 187 words, see hard-functions). The five left are the template members and the two typed lists' `instantiateVtable` (tool blocker, hard-functions).
+- `getButton`: `((_buttonState >> button) & 1) == 0` gives `srav`; the original's `srlv` needs `unsigned int state = _buttonState;` first.
+- `update`: `bool wasConnected = _connected; ... if (!wasConnected && manager)` folds the test into a branch; the original materialises `!_connected` (`sltu`, `xori`, `andi 0xFF`), which `bool connecting = !_connected;` gives.
+- `getButtonPressure`: the byte is converted as `unsigned int` (`bltz` / halve-and-double path): `unsigned int pressure = _pressure[index]; return pressure / 255.0f;`; the fallback `getButton(button) ? 1.0 : 0.0` is a double converted by `dptofp`.
+- The zero byte: scratch `RA(void *o, E e = E())` with `struct E {}` stores `sb zero` in the call's delay slot with `move a0,zero` before the `jal`, as the original; an empty local in the constructor body stores nothing. In `init` it takes the diff from 183 to 12 words, the rest being the temporary's stack slot (below the `mtapman.irx` result in the original), one `lui` scheduled around a `bnez`, and the slot-count loop's registers.
+- `readPad`: a pointer `unsigned char *p = &pad->_pressure[i];` read twice (compare and store) gives the original's `s4` for it: 10 to 8 words.
+
 ## previous project (GC), 2026-11-06
 
 *(GC)* entries moved from the digest by docs1. The `.rodata` order entry is dropped from the digest: zlib1 found that MWCC PS2 gives every function and data object its own section in source order (log: zlib1). The `.bss` entry stays in the digest marked as a conflict: its reverse definition order contradicts zlib1's source order for every data object, and nobody has checked `.bss` on PS2 yet.

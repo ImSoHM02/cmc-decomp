@@ -105,3 +105,12 @@ Rules:
 | `func_00332E20` | `clip_tick` | function | Counts the wait at 0x28 down; at zero sets the finished flag 0x800 | game5 |
 | `func_00332E60` | `clip_release` | function | Unless waiting or locked, drops every reference and deletes the array | game5 |
 | `func_00336060` | `scene_unlink` | function | Takes the object out of its list at 0x124/0x128 | game5 |
+| `func_0028EBE8` | `padInfoMode` | function | libpad call `(port, slot, term, offset)`: term 1 gives the current id, 2 the extended id (`igPsx2Controller::update`) | alch2 |
+| `func_0028E9A8` | `padInfoAct` | function | libpad call `(port, slot, -1, 0)` returning the actuator count before `padSetActAlign` (`igPsx2Controller::update`) | alch2 |
+| `func_00291070` | `sceMtapInit` | function | called once before `sceMtapPortOpen(0/1)` after `mtapman.irx` loads (`igPsx2ControllerManager::init`) | alch2 |
+| `func_00188C40` | (an Alchemy IRX loader) | function | `(result, "sio2man.irx", 1, 0, 0)`, returns an igResult by value compared with `D_0042B270` | alch2 |
+| `func_0011A840` | `instantiateFromPool__11igStringObjFP12igMemoryPool` | function | called with NULL, result kept in an `igRef<igStringObj>` whose `_buffer` is read (`init`) | alch2 |
+| `func_00191E80` | `instantiateFromPool__15igVisualContextFP12igMemoryPool` | function | registers igVisualContext (`0x191EC0`), then `0x15D620(_Meta, pool)` | alch2 |
+| `func_00161B00` | (igObjectList append) | function | `(list, object)`: adds a controller to `_controllers`, a device to `_devices` | alch2 |
+| `func_0014F610` | (block free) | function | frees the pad DMA buffer from `func_0014F460(0x100, 0x40)` | alch2 |
+| `D_00470A60` | (the counted-string pool) | data | created on first use by `igStringRef::operator=` (`0x14D240(0x10)`, `0x14D040`), passed to `0x14D190` | alch2 |
