@@ -34,6 +34,7 @@ Per-region and per-file flags: the box at the top of `docs/compiler-id.md`.
 - Every data object lands at least 8-aligned in the image (4- and 5-byte objects take 8 bytes); objects of 16 bytes or more are 16-aligned. An object's data ends unpadded: the next unit's start shows the gap. (zlib1)
 - C units' `.rodata` goes in the yaml as `{ type: .rodata, linker_section_order: .data }` at its image position, since the image has one merged section. (zlib1)
 - Small data: the game region shows no `$gp` use (so probably `-sdatathreshold 0`). Every Alchemy file addresses its module-init flag through `$gp` (`.sbss` items of 1, 2 and 4 bytes, 4 apart), so none of the seven was built with threshold 0, yet its 4-byte `_Meta` pointers sit in `.bss`: each file's threshold is still open; it goes in `config/cflags.txt`. (alchinfra1)
+- Game module files: `game_340C20` reads two 1-byte `.sbss` statics through `$gp` but keeps 4-byte arrays in `.data` and 4-byte `_Meta` pointers in `.bss`, so its threshold is 1 to 3 (`-sdatathreshold 1` in `config/cflags.txt`); its class and field names sit in `.rodata`, so it also has `-str readonly`. Game data objects are 8 apart like Alchemy's (4-byte arrays at `0x416B50`-`0x416B70`): a game data move needs `tools/cc.py` to raise game sections' alignment, and an assembly piece that follows the C data must start at the padding (`data_416BB4`, `bss_503354`); an assembly `.sbss` piece after C small data loses its 4-alignment. (game2)
 
 ### Working in a big unit (every Alchemy lane; alchinfra1)
 An Alchemy unit's data (`.data`, `.rodata`, `.init`, `.ctor`, `.vtables`, `.sbss`, `.bss`) stays in assembly pieces until the whole unit is C; then the pieces are deleted and the C object supplies its sections (`docs/building.md` "C++ sections"). Until then, per function:
@@ -63,6 +64,9 @@ An Alchemy unit's data (`.data`, `.rodata`, `.init`, `.ctor`, `.vtables`, `.sbss
 - A constant loaded into `a3` before a virtual call is a fourth argument, not a leftover (`unk60(&req->active, 1)`, `func_0033BD10`). (game1)
 - Chained stores: `a = b = x` stores `b` first; match the game's store order with the chain order (`func_002A8ED0`). (game1)
 - `x ? p->count : 0` and `if (p) return p->count; return 0;` both give the game's `beqzl`; a local `n = 0; if (p) n = p->count;` gives `beqz` (`func_00317410`). (game1)
+- A global passed to a call and kept in a local: `T *meta = G; int n = f(G);` loads `G` into `a0` once and copies it to `s0` (the game's order); `f(meta)` loads into `s0` first (`func_00340E20`, `func_00341920`). (game2)
+- Inline depth: the game inlines a member's destructor four levels deep in its instance functions (`delete` of an `ss*` object: class, base, `igRef` member, release). 2.3 does that only with `-inline level=4` (a model of the Alchemy chain, `func_00340E90`, `func_00341640`); the rest of `game_340C20` stays exact with it. Not applied: it needs the base classes, and a ruling. (game2)
+- Float to int: the game converts inline (`cvt.w.s`); 2.3 calls `fptosi` for every cast tried. The game also puts two `nop`s between `div` and `mfhi` (`func_002AF500`). Both are compiler differences. (game2)
 - mwccgap's `asm void f() { nop ... }` stubs used to change the scheduling of the next C function (`func_002A8120`). Fixed in `tools/cc.py` (alchinfra1): C functions and data now come from a compile without the stubs. The build's check, not objdiff alone, is still the gate. (game1, alchinfra1)
 
 ## 5. Structure and inlining patterns
@@ -80,6 +84,10 @@ An Alchemy unit's data (`.data`, `.rodata`, `.init`, `.ctor`, `.vtables`, `.sbss
 - `new`/`delete` of game classes appear as explicit calls (`func_0014F420` is operator new, a deleting destructor takes `(p, 1)`), written out with the `func_` names until the classes get real names (`func_00305A30`). Ruling pending. (game1)
 - A struct returned by value comes back through a hidden pointer in `a0` and is copied field by field; `*out = func(...)` matches (`func_00377AD0`). (game1)
 - Script step tables: `return table[D_0048FDA1]();` through a global array of handlers is a tail call `jr`, not a switch; a local array initialised from function names is copied from a template in data (`func_002C7AA0`). (game1)
+- Alchemy smart pointers (`include/game/igRef.h`): with the reference count changed through static inline helpers taking the object, MWCC re-reads the pointer of a temporary whose address escaped and keeps a local's in a register, as the game does; a body that reads `_ptr` directly re-reads both. A class registration `igMetaObjectRef ref(register(...)); return ref;` gives the game's temporary, copy and `v0 = 0`; `return register(...);` elides the copy. (game2)
+- A bool test the game materialises (`li v0, 1; movz v0, zero, v1; bnez v0`) is a boolean ternary: `!((m->_validity & 4) ? 1 : 0)` (the getClassMeta functions). (game2)
+- 2.3 initialises a function-local static at run time with a guard byte, even with a constant initialiser: `static bool initialized = false;` is the game's module init (`lb guard; sb 0, value; sb 1, guard`). (game2)
+- A smart-pointer assignment whose release comes before the call that makes the new object is written out (`if (p._ptr) release(p._ptr); p._ptr = f(arg);`): an `operator=` evaluates the call first (`func_00341A20`). (game2)
 - Functions using a jump table, a string literal or a local-array template can't link while the unit's data is assembly; keep their exact C behind `NON_MATCHING`. (game1)
 
 ## 6. Headers and shared types

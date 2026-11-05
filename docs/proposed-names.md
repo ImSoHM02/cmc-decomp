@@ -34,3 +34,12 @@ Rules:
 | `func_002AF930` | `entry_find_free_id` | function | First id in 0xE000..0xEFFF that no entry uses | game1 |
 | `jtbl_00415500`, `jtbl_00415F00`, `jtbl_00459710` | `D_` names or step-table names | data | Handler tables the script calls through, not switch jump tables | game1 |
 | `D_004870E8`, `D_004870EC`, `D_004870EE` | (none: splat made them from address loads) | data | Fields 0x10/0x14/0x16 of `D_00486FD0.slots[0]` (`func_002B1770`-`func_002B17B0`); the C reaches them as `D_00486FD0` plus an offset, which objdiff and the build accept | game1 |
+| `func_00340C20` | `ssModule_register` | function | Queues the four ss* class registrations; called from `func_002A76A0` | game2 |
+| `func_00340C60` | `ssModule_init` | function | Flag-guarded module init every registration calls first | game2 |
+| `D_00503300`, `D_00503320`, `D_00503330`, `D_00503338` | `_Meta__15ssTimeTransform`, `_Meta__21ssExBlendFunctionAttr`, `_Meta__25ssCustomAnimationCombiner`, `_Meta__19ssBlendFunctionAttr` | data | The classes' meta objects (static members; mangled like `config/alchemy_names.txt`) | game2 |
+| `D_0046E2F0`, `D_0046E380`, `D_0046E400` | `__vt__21ssExBlendFunctionAttr`, `__vt__19ssBlendFunctionAttr`, `__vt__25ssCustomAnimationCombiner` | data | Vtables (getMeta slot 0x50: `func_00340680`, `func_00340C10`, `func_00341A10`) | game2 |
+| `func_00341120`, `func_003415B0` | `igBlendFunctionAttr_getMetaInline`, `igAnimationCombiner_getMetaInline` | function | Out-of-line copies of an inline accessor returning the parent class's `_Meta` (like `func_001DDF70` for `igGroup`) | game2 |
+| `func_00341260` | `__dt__19igAnimationCombinerFv` | function | `igAnimationCombiner`'s destructor, the out-of-line copy this file kept | game2 |
+| `func_002AF500` | `fader_update` | function | Updates the ring of fading entry copies (handbook 3.5) | game2 |
+| `func_002AF9B0`, `func_002AFAA0` | `special_id_get`, `special_id_set` | function | Read and write the eight slots for ids 0xF000-0xF007 | game2 |
+| `func_0015E830`, `func_0015E780` | `igMetaObject_registerClass`, `igArkCore_queueRegistration` | function | The register routine and the registration queue | game2 |

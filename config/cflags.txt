@@ -39,3 +39,9 @@ src/libpng/pngrutil.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str re
 src/libpng/pngset.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
 src/libpng/pngtrans.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
 src/libpng/pngwrite.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+
+# game_340C20, the module file of the ss* classes: its module-init flag and guard are 1-byte
+# .sbss statics read through $gp (func_00340C60), while its 4-byte arrays (D_00416B50, D_00416B70)
+# stay in .data and its 4-byte _Meta pointers in .bss, so the threshold is 1 to 3. Its strings
+# (class and field names, 0x4591D0-0x459290) sit in .rodata, which needs -str readonly.
+src/game/game_340C20.c       2.3-991202-ra_sd    -O4,p -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off
