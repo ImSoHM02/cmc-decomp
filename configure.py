@@ -28,7 +28,8 @@ BINUTILS = TOOLS / "binutils" / "mips-ps2-decompals-"
 SPLAT_CFG = "config/main.yaml"
 TARGET = "SLUS_209.40"
 TARGET_SHA1 = "7e40ec73e5d6c3f7712c144f50c2f37a44166cce"
-SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt", "orig/" + TARGET]
+SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt",
+                "orig/" + TARGET]
 SPLIT_STAMP = ROOT / "build" / "split.stamp"
 
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
@@ -169,7 +170,7 @@ def write_ninja():
     w(f"build build/{TARGET}.ok: check {out} | always")
     w("build always: phony")
     w(f"build progress: progress build/{TARGET}.ok objdiff.json {' '.join(objdiff_objs)} | always")
-    w(f"build build.ninja: configure | configure.py {' '.join(SPLIT_INPUTS[:3])}")
+    w(f"build build.ninja: configure | configure.py {' '.join(f for f in SPLIT_INPUTS if not f.startswith('orig/'))}")
     w(f"default build/{TARGET}.ok progress")
     (ROOT / "build.ninja").write_text("\n".join(lines) + "\n")
 
