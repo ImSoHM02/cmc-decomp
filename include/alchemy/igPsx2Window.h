@@ -23,7 +23,7 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void close(); /* 0x60 (alch1) */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */

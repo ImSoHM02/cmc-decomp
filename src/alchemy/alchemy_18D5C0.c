@@ -467,16 +467,12 @@ igMetaObject* igPsx2Controller::getClassMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 void* igPsx2Window::instantiateVtable() {
     igPsx2Window* object = new (NULL) igPsx2Window;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__12igPsx2WindowFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__12igPsx2WindowFv);
 
@@ -570,16 +566,12 @@ igMetaEnum* igPsx2ControllerManager::getMultitapPortMetaEnum() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMultitapPortMetaEnum__23igPsx2ControllerManagerFv);
 #endif
 
-#ifdef NON_MATCHING
 void* igPsx2ControllerManager::instantiateVtable() {
     igPsx2ControllerManager* object = new (NULL) igPsx2ControllerManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__23igPsx2ControllerManagerFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__23igPsx2ControllerManagerFv);
 
@@ -656,16 +648,12 @@ igPsx2Controller* igPsx2Controller::instantiateFromPool(igMemoryPool* pool) {
     return (igPsx2Controller*)func_0015D620(_Meta, pool);
 }
 
-#ifdef NON_MATCHING
 void* igPsx2Controller::instantiateVtable() {
     igPsx2Controller* object = new (NULL) igPsx2Controller;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__16igPsx2ControllerFv);
-#endif
 
 void igPsx2Controller::registerClass() {
     func_0015E780(arkRegister);
@@ -786,37 +774,105 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F230);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F280);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F300);
+void igDefaultInterfaceManager::mouseMotion(igWindow* source, int a) {
+    if (_mouseMotionFunction) {
+        _mouseMotionFunction(source, a);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F330);
+void igDefaultInterfaceManager::mouseButtonDown(igWindow* source, int a, int b) {
+    if (_mouseButtonDownFunction) {
+        _mouseButtonDownFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F360);
+void igDefaultInterfaceManager::mouseButtonUp(igWindow* source, int a, int b) {
+    if (_mouseButtonUpFunction) {
+        _mouseButtonUpFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F390);
+void igDefaultInterfaceManager::windowMove(igWindow* source, int a, int b) {
+    if (_windowMoveFunction) {
+        _windowMoveFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F3C0);
+void igDefaultInterfaceManager::windowResize(igWindow* source, int a, int b) {
+    if (_windowResizeFunction) {
+        _windowResizeFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F3F0);
+void igDefaultInterfaceManager::windowClose(igWindow* source) {
+    bool close = true;
+    if (_windowCloseFunction) {
+        close = _windowCloseFunction(source);
+    }
+    if (close) {
+        source->close();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F440);
+void igDefaultInterfaceManager::keyDown(igWindow* source, int a) {
+    if (_keyDownFunction) {
+        _keyDownFunction(source, a);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F470);
+void igDefaultInterfaceManager::keyUp(igWindow* source, int a) {
+    if (_keyUpFunction) {
+        _keyUpFunction(source, a);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F4A0);
+void igDefaultInterfaceManager::controllerJoystickMotion(igController* source, int a, int b) {
+    if (_controllerJoystickMotionFunction) {
+        _controllerJoystickMotionFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F4D0);
+void igDefaultInterfaceManager::controllerButtonDown(igController* source, int a, int b) {
+    if (_controllerButtonDownFunction) {
+        _controllerButtonDownFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F500);
+void igDefaultInterfaceManager::controllerButtonUp(igController* source, int a, int b) {
+    if (_controllerButtonUpFunction) {
+        _controllerButtonUpFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F530);
+void igDefaultInterfaceManager::controllerButtonPressure(igController* source, int a, int b) {
+    if (_controllerButtonPressureFunction) {
+        _controllerButtonPressureFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F560);
+void igDefaultInterfaceManager::controllerConnection(igController* source, int a) {
+    if (_controllerConnectionFunction) {
+        _controllerConnectionFunction(source, a);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F590);
+void igDefaultInterfaceManager::controllerDisconnection(igController* source, int a) {
+    if (_controllerDisconnectionFunction) {
+        _controllerDisconnectionFunction(source, a);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F5C0);
+void igDefaultInterfaceManager::controllerSlider(igController* source, int a, int b) {
+    if (_controllerSliderFunction) {
+        _controllerSliderFunction(source, a, b);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F5F0);
+void igDefaultInterfaceManager::controllerPointOfView(igController* source, int a, int b) {
+    if (_controllerPointOfViewFunction) {
+        _controllerPointOfViewFunction(source, a, b);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F620);
 
