@@ -39,6 +39,8 @@ M = 0xFFFFFFFF
 SEEDS = (1, 2, 3, 4, 5, 6)
 FLOATW = ("f", "df")
 MULDIV = ("mult", "multu", "div", "divu")
+# MMI operations that copy the other operand when one is zero (the compiler's 128-bit moves)
+MOVE_WITH_ZERO = ("paddub", "padduh", "padduw", "paddb", "paddh", "paddw", "por", "pxor")
 
 
 class Unknown(Exception):
@@ -166,6 +168,8 @@ class Evaluator:
                 return int(_sx(a, 32) < _sx(b, 32))
             if name == "sltu":
                 return int(a < b)
+        if name in MOVE_WITH_ZERO and len(vals) == 2 and 0 in vals:
+            return vals[0] if vals[1] == 0 else vals[1]  # MWCC's `paddub rd, rs, $zero` move
         if len(vals) == 1 and name == "neg":
             return -vals[0]
         if name in mipsfn.COMMUTATIVE:
@@ -242,13 +246,27 @@ def leaves(v, out=None):
     return out
 
 
+def simplify(v):
+    """Drop the compiler's moves (`paddub x, $zero`) so descriptions show the value."""
+    if v is None:
+        return v
+    if v[0] == "op":
+        args = tuple(simplify(a) for a in v[2])
+        if v[1] in MOVE_WITH_ZERO and len(args) == 2 and ("const", 0) in args:
+            return args[0] if args[1] == ("const", 0) else args[1]
+        return ("op", v[1], args, v[3])
+    if v[0] == "load":
+        return ("load", simplify(v[1])) + tuple(v[2:])
+    return v
+
+
 def show(v):
-    return describe(v, 6)
+    return describe(simplify(v), 6)
 
 
 def classify(a, b):
     """(level, why) for two values that evaluate differently: ours a, the original's b."""
-    la, lb = leaves(a), leaves(b)
+    la, lb = leaves(simplify(a)), leaves(simplify(b))
     if ("?", "?") in la or ("?", "?") in lb:
         return "SOFT", f"lost track ({show(a)} against the original's {show(b)})"
     only_a, only_b = la - lb, lb - la
@@ -285,7 +303,7 @@ def _pair_lists(xs, ys, same, score):
 
 
 def _sim(a, b):
-    la, lb = leaves(a), leaves(b)
+    la, lb = leaves(simplify(a)), leaves(simplify(b))
     return sum((la & lb).values())
 
 
@@ -318,7 +336,7 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
         for off, base, imm, width, val in f.stores:
             a = side.sig(("op", "add", (base, ("const", imm)), None)) if base is not None else None
             key = (a, width) if a is not None else (("?", describe(base, 4), imm), width)
-            where = f"{describe(base, 3)}{imm:+#x}:{width}" if imm else f"{describe(base, 3)}:{width}"
+            where = _where(base, imm, width)
             items.append((key, val, side.sig(val), where))
         return items
 
@@ -453,6 +471,13 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
     out = _uniq(out)
     verdict = "HIT" if any(l == "HIT" for l, _ in out) else "SOFT" if out else "OK"
     return verdict, out
+
+
+def _where(base, imm, width):
+    b = describe(base, 3)
+    if "->" in b or "(" in b:
+        b = f"[{b}]"
+    return f"{b}{imm:+#x}:{width}" if imm else f"{b}:{width}"
 
 
 def _dedup(vals, side):
