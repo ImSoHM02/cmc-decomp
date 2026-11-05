@@ -27,6 +27,7 @@ order of independent instructions:
 Values are tuples; describe(v) turns one into a short stable string such as `a0->0x10:w`
 (the word at offset 0x10 of the first argument) or `D_004373E0` or `ret(func_00112B40)`.
 """
+import bisect
 import re
 import struct
 from collections import Counter
@@ -134,11 +135,24 @@ class Image:
         if self._elf is not None or not self.path.exists():
             return
         self._elf = Elf(self.path)
-        for s in self._elf.symbols:
-            if s.defined and s.name and s.type != STT_SECTION and not s.name.startswith(".L"):
-                self.by_name.setdefault(s.name, s.value)
-                if s.bind != 0 or s.name not in self.by_addr.values():
-                    self.by_addr.setdefault(s.value, s.name)
+        syms = [s for s in self._elf.symbols if s.defined and s.name and s.type != STT_SECTION
+                and not s.name.startswith((".", "$"))]
+        for s in sorted(syms, key=lambda s: s.bind == 0):  # global names first
+            self.by_name.setdefault(s.name, s.value)
+            self.by_addr.setdefault(s.value, s.name)
+        self._addrs = sorted(self.by_addr)
+
+    def label(self, addr):
+        """A stable name for an address: the symbol there, or the nearest symbol below
+        plus an offset (both sides then spell D_x+8 the same way)."""
+        self._load()
+        nm = self.by_addr.get(addr)
+        if nm is not None:
+            return nm
+        i = bisect.bisect_right(getattr(self, "_addrs", []), addr) - 1
+        if i >= 0 and addr - self._addrs[i] < 0x10000:
+            return f"{self.by_addr[self._addrs[i]]}+{addr - self._addrs[i]:#x}"
+        return f"abs_{addr:08X}"
 
     def addr(self, name):
         self._load()
@@ -353,19 +367,42 @@ class Context:
                 # a local function or label in our own object
                 for s in elf.symbols:
                     if s.shndx == sym.shndx and s.type == STT_FUNC and s.value == off:
-                        return self.resolve(func, s, 0)
+                        return self.named(s.name, 0)
                 return ("local", sec.name, off), f"{sec.name}+{off:#x}"
             name = sec.name if sec is not None else sym.name
             return ("local", name, off), f"{name}+{off:#x}" if off else name
-        a = self.image.addr(sym.name)
+        return self.named(sym.name, addend)
+
+    def named(self, name, addend):
+        a = self.image.addr(name)
         if a is not None:
-            a += addend
-            nm = self.image.name_at(a)
-            if nm is None:
-                nm = f"{demangle_base(sym.name)}+{addend:#x}" if addend else demangle_base(sym.name)
-            return ("abs", a), nm
-        nm = demangle_base(sym.name)
+            return ("abs", a + addend), self.image.label(a + addend)
+        nm = demangle_base(name)
         return ("sym", nm, addend), f"{nm}+{addend:#x}" if addend else nm
+
+    def is_jumptable(self, func, key, nm):
+        """A switch's table: the split names it jtbl_X; the compiler's is local data
+        whose words relocate into code."""
+        if nm.startswith("jtbl_"):
+            return True
+        if key[0] != "local":
+            return False
+        elf = func.elf
+        for s in elf.sections:
+            if s.name == key[1] and not s.flags & 4:
+                for (t, sym, _) in elf.relocs.get(s.idx, {}).get(key[2], []):
+                    if t == R_MIPS_32 and sym.defined and elf.is_text(sym.shndx):
+                        return True
+        return False
+
+    def shifted(self, key, k):
+        """(key, name) of a data address moved by k bytes."""
+        if key[0] == "jtbl":
+            return key, "jtbl"
+        if key[0] == "abs":
+            return ("abs", key[1] + k), self.image.label(key[1] + k)
+        off = key[2] + k
+        return (key[0], key[1], off), f"{key[1]}+{off:#x}" if off else key[1]
 
     def local_bytes(self, func, key, n):
         """Bytes of read-only local data in our object (a literal pool entry)."""
@@ -410,6 +447,21 @@ def decode(func):
     return out
 
 
+def _jump_local(func, x, i):
+    """The instruction index a j (not jal) lands on inside func, or None if it leaves."""
+    field = (x.getRaw() & 0x3FFFFFF) << 2
+    rl = func.relocs.get(i * 4)
+    if not rl:
+        target = field
+    else:
+        t, sym, add = rl[0]
+        if t != R_MIPS_26 or not sym.defined or sym.shndx != func.secidx:
+            return None
+        target = (0 if sym.type == STT_SECTION else sym.value) + (add if add is not None else field)
+    idx = (target - func.start) // 4
+    return idx if 0 <= idx < len(func.words) else None
+
+
 def _blocks(func, ins):
     """Basic blocks: {start: (end_exclusive, [successor starts])}. A branch's delay slot is
     the last instruction of its block."""
@@ -421,12 +473,8 @@ def _blocks(func, ins):
             t = None
             if x.isBranch():
                 t = (x.vram + x.getBranchOffset()) // 4
-            elif x.isJType() and i * 4 not in func.relocs:
-                t = (x.getInstrIndexAsVram() & 0x0FFFFFFF) // 4
             elif x.isJType():
-                r = func.relocs[i * 4][0]
-                if r[1].type == STT_SECTION and r[1].shndx == func.secidx:
-                    t = ((x.getRaw() & 0x3FFFFFF) << 2) // 4 - func.start // 4
+                t = _jump_local(func, x, i)
             if t is not None and 0 <= t < n:
                 targets[i] = t
                 leaders.add(t)
@@ -630,17 +678,13 @@ def _step(func, ctx, ins, i, st):
             return rec
         if x.isJType():
             t = None
+            if not x.isFunctionCall() and _jump_local(func, x, i) is not None:
+                return rec  # a jump inside the function
             if reloc and reloc[0] == R_MIPS_26:
                 sym = reloc[1]
-                add = reloc[2] if reloc[2] is not None else ((x.getRaw() & 0x3FFFFFF) << 2)
-                if sym.type == STT_SECTION and sym.shndx == func.secidx and not x.isFunctionCall():
-                    if func.start <= add < func.start + len(func.words) * 4:
-                        return rec  # a jump inside the function
-                key, nm = ctx.resolve(func, sym, add if sym.type == STT_SECTION else
-                                      (reloc[2] or 0))
-                t = nm
-            elif not x.isFunctionCall():
-                return rec  # j to a local label, already resolved by the assembler
+                field = (x.getRaw() & 0x3FFFFFF) << 2
+                add = reloc[2] if reloc[2] is not None else (field if sym.type == STT_SECTION else 0)
+                t = ctx.resolve(func, sym, add)[1]
             else:
                 t = f"abs_{x.getInstrIndexAsVram():08X}"
             c = Call("jal" if x.isFunctionCall() else "tail", t, off)
@@ -691,11 +735,11 @@ def _step(func, ctx, ins, i, st):
         imm = _sx16(x.getRaw() & 0xFFFF)
         base = g(_r(x, "rs"))
         if reloc and reloc[0] in (R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_LITERAL):
-            addr = _lo_ref(func, ctx, reloc, x, base, imm)
-            facts.append(("refs", addr[1]))
+            addr, nm = _lo_ref(func, ctx, reloc, x, base)
+            facts.append(("refs", nm))
             base, imm = addr, 0
         elif base is not None and base[0] == "ref" and len(base) > 2:
-            base = ("ref",) + _shift_ref(base, imm)[1:]
+            base = _shift_ref(ctx, base, imm)
             imm = 0
         kind = "load" if x.doesLoad() else "store"
         if base is not None and base[0] == "sp":
@@ -742,8 +786,8 @@ def _step(func, ctx, ins, i, st):
             setg(_r(x, "rt"), ("const", _sx32(imm16 << 16)))
         return rec
     if reloc and reloc[0] in (R_MIPS_LO16, R_MIPS_GPREL16) and uid in ("cpu_addiu", "cpu_daddiu", "cpu_ori"):
-        v = _lo_ref(func, ctx, reloc, x, g(_r(x, "rs")), 0)
-        facts.append(("refs", v[1]))
+        v, nm = _lo_ref(func, ctx, reloc, x, g(_r(x, "rs")))
+        facts.append(("refs", nm))
         setg(_r(x, "rt"), v)
         return rec
 
@@ -803,7 +847,7 @@ def _step(func, ctx, ins, i, st):
                 setg(_r(x, "rt"), None)
             return rec
         if a is not None and a[0] == "ref" and uid in ("cpu_addiu", "cpu_daddiu"):
-            setg(_r(x, "rt"), _shift_ref(a, k))
+            setg(_r(x, "rt"), _shift_ref(ctx, a, k))
             return rec
         if k:
             facts.append(("consts", ("const", k & 0xFFFFFFFF)))
@@ -821,9 +865,11 @@ def _step(func, ctx, ins, i, st):
     if uid in ("cpu_sll", "cpu_srl", "cpu_sra", "cpu_dsll", "cpu_dsrl", "cpu_dsra",
                "cpu_dsll32", "cpu_dsrl32", "cpu_dsra32"):
         a = g(_r(x, "rt"))
-        if x.sa:
-            facts.append(("consts", ("shift", opname(name), x.sa)))
-        setg(_r(x, "rd"), mkop(name, (a,), x.sa) if x.sa else a)
+        sa = x.sa + (32 if name.endswith("32") else 0)
+        base = opname(name[:-2] if name.endswith("32") else name)
+        if sa:
+            facts.append(("consts", ("shift", base, sa)))
+        setg(_r(x, "rd"), mkop(base, (a,), sa) if sa else a)
         return rec
 
     # ---- anything else: dest = op(sources)
@@ -887,40 +933,43 @@ def _fold(uid, a, k):
     return None
 
 
-def _shift_ref(v, k):
-    key = v[2]
-    if key[0] == "abs":
-        nkey = ("abs", key[1] + k)
-    elif key[0] == "local":
-        nkey = ("local", key[1], key[2] + k)
-    else:
-        nkey = ("sym", key[1], key[2] + k)
-    return ("ref", _ref_name(nkey, v[1], k), nkey)
+def _shift_ref(ctx, v, k):
+    key, nm = ctx.shifted(v[2], k)
+    return ("ref", nm, key)
 
 
-def _ref_name(key, old, k):
-    return f"{old}{k:+#x}" if k else old
-
-
-def _lo_ref(func, ctx, reloc, x, base, lo_imm_extra):
+def _lo_ref(func, ctx, reloc, x, base, _unused=0):
     """The data address a %lo (or %gp_rel) half names, paired with its %hi through the
-    register value (base) or, when the flow lost it, any %hi of the same symbol."""
+    register value (base) or, when the flow lost it, any %hi of the same symbol. A base of
+    %hi plus an index (`table[i]`, a jump table) gives add(symbol, index)."""
     t, sym, add = reloc
+    index = ()
+    hi_v = base
+    if base is not None and base[0] == "op" and base[1] == "add":
+        his = [a for a in base[2] if a is not None and a[0] == "hi"]
+        if len(his) == 1:
+            hi_v = his[0]
+            index = tuple(a for a in base[2] if a is not his[0])
     if add is not None:  # RELA: the addend is explicit
         addend = add
     else:  # REL: the addend is (%hi immediate << 16) + sign-extended %lo immediate
         lo = _sx16(x.getRaw() & 0xFFFF)
         hi = 0
         if t == R_MIPS_LO16:
-            if base is not None and base[0] == "hi" and base[1][1] is sym:
-                hi = base[2]
+            if hi_v is not None and hi_v[0] == "hi" and hi_v[1][1] is sym:
+                hi = hi_v[2]
             else:
                 hits = [func.words[o // 4] & 0xFFFF for o, rl in sorted(func.relocs.items())
                         for (tt, ss, _) in rl if tt == R_MIPS_HI16 and ss is sym]
                 hi = hits[0] if hits else 0
         addend = _sx32((hi << 16) + lo)
     key, nm = ctx.resolve(func, sym, addend)
-    return ("ref", nm, key)
+    if ctx.is_jumptable(func, key, nm):
+        key, nm = ("jtbl",), "jtbl"  # a switch table: ours is local data, theirs jtbl_X
+    ref = ("ref", nm, key)
+    if index:
+        return ("op", "add", tuple(sorted((ref,) + index, key=repr)), None), nm
+    return ref, nm
 
 
 def _is_switch(v):

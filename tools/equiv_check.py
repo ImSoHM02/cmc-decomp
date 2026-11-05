@@ -22,6 +22,7 @@ INCLUDE_ASM) are counted as not decompiled and skipped.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -52,7 +53,7 @@ def _show(i):
             return f"{i[1]} {i[2]}"
         if len(i) == 5 and i[0] in ("load", "store"):
             k, b, o, w, s = i
-            return f"{k} {b}{o:+#x}:{w}{'s' if s else ''}"
+            return f"{k} {b}{f'{o:+#x}' if o else ''}:{w}{'s' if s else ''}"
         if len(i) == 3 and isinstance(i[0], str):
             return f"{i[1]} {i[0]} {i[2]}"
         return " ".join(str(x) for x in i)
@@ -78,7 +79,7 @@ def _ren(v, ren):
     if isinstance(v, str):
         for a, b in ren.items():
             if a in v:
-                v = v.replace(a, b)
+                v = re.sub(re.escape(a) + r"(?![0-9A-Za-z_])", b, v)
         return v
     if isinstance(v, tuple):
         return tuple(_ren(x, ren) for x in v)
@@ -109,7 +110,6 @@ def compare(ours, orig):
     g_vals = {}
     for (nm, w, hx), n in orig.refvals.items():
         g_vals.setdefault(nm, set()).add((w, hx))
-    lit_consts = Counter()  # literal values on one side that may be immediates on the other
     for nm in sorted(only_o):
         if nm in o_vals and ours.literals:
             match = [g for g in sorted(only_g) if g_vals.get(g) == o_vals[nm] and g not in ren.values()]
@@ -118,24 +118,7 @@ def compare(ours, orig):
                 note(f"literal {nm} is the original's {match[0]} (same value)")
     o_refs = _rename(o_refs, ren)
     only_o, only_g = set(o_refs) - set(g_refs), set(g_refs) - set(o_refs)
-    # a pool literal on one side, an immediate on the other
-    o_consts = Counter({k: v for k, v in ours.consts.items()})
-    g_consts = Counter({k: v for k, v in orig.consts.items()})
-    for side_refs, vals, mine, theirs, label in (
-            (only_g, g_vals, g_consts, o_consts, "original loads"),
-            (only_o, o_vals, o_consts, g_consts, "ours loads")):
-        for nm in sorted(side_refs):
-            for (w, hx) in sorted(vals.get(nm, ())):
-                if w not in ("w", "f"):
-                    continue
-                v = int.from_bytes(bytes.fromhex(hx), "little")
-                if theirs[("const", v)] > mine[("const", v)]:
-                    note(f"{label} {nm} = {v:#x}; the other side builds it as an immediate")
-                    mine[("const", v)] += 1
-                    side_refs_discard = nm
-                    lit_consts[nm] += 1
-    only_o -= set(k for k in lit_consts)
-    only_g -= set(k for k in lit_consts)
+    o_consts, g_consts = ours.consts, orig.consts
     if only_o or only_g:
         warn("data symbols differ: " + "; ".join(
             x for x in (only_g and "original " + _fmt(sorted(only_g)),
@@ -156,7 +139,6 @@ def compare(ours, orig):
             msg.append("original " + _fmt(sorted(a.elements())))
         if b:
             msg.append("ours " + _fmt(sorted(b.elements())))
-        same_targets = set(a) == set() or set(b) == set()
         if unk and a and b:
             note("call through a pointer of unknown origin differs: " + "; ".join(msg))
         elif set(Counter(gc)) == set(Counter(oc)):
@@ -181,9 +163,9 @@ def compare(ours, orig):
         if hard and not all(_has_unknown(x) for x in hard):
             # a constant argument the other side passes as a computed value is precision,
             # not a difference: only warn when both sides pass a constant to that slot
-            g_slots = {(x[0], x[1]): x[2] for x in orig.argconsts}
-            o_slots = {(x[0], x[1]): x[2] for x in _rename(ours.argconsts, ren)}
-            clash = [k for k in set(g_slots) & set(o_slots) if g_slots[k] != o_slots[k]]
+            g_slots = {(x[0], x[1]) for x in a if x in hard}
+            o_slots = {(x[0], x[1]) for x in b if x in hard}
+            clash = g_slots & o_slots
             if clash:
                 warn("constant arguments differ: " + msg)
             else:
@@ -426,6 +408,12 @@ C_CASES = [
      "extern \"C\" void t(V *v) { v->m0(); }",
      "struct V { virtual void m0(); virtual void m1(); };\n"
      "extern \"C\" void t(V *v) { v->m1(); }", "WARN", "call targets"),
+    ("switch with a wrong case value",
+     "extern \"C\" void t(int x) { switch (x) { case 0: fa(1); break; case 1: fa(2); break;"
+     " case 2: fb(3); break; case 3: fb(4); break; case 4: fa(7); break; default: fb(9); } }",
+     "extern \"C\" void t(int x) { switch (x) { case 0: fa(1); break; case 1: fa(2); break;"
+     " case 2: fb(3); break; case 3: fb(5); break; case 4: fa(7); break; default: fb(9); } }",
+     "WARN", "constant arguments differ"),
     ("independent stores reordered",
      "extern \"C\" void t(S *s, int x, int y) { s->a = x; s->b = y; }",
      "extern \"C\" void t(S *s, int x, int y) { s->b = y; s->a = x; }", "OK", ""),
