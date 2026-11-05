@@ -29,11 +29,11 @@ apart.
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 0.02% (5) | 0.02% (5) |
+| Game | 1,201 KB | 3,310 | 0.50% (176) | 0.54% (182) |
 | CodeWarrior runtime | 10 KB | 46 | 0.00% (0) | 0.00% (0) |
-| Total | 1,211 KB | 3,356 | 0.02% (5) | 0.02% (5) |
+| Total | 1,211 KB | 3,356 | 0.50% (176) | 0.54% (182) |
 
-All code: 2,846 KB in 11,959 functions, 3.17% linked (154) and 3.17% matched one by one (154).
+All code: 2,846 KB in 11,959 functions, 3.38% linked (325) and 3.39% matched one by one (331).
 
 ![progress](progress/all.svg)
 

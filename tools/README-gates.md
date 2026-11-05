@@ -1,10 +1,23 @@
 # Gates
 
 A gate compares each function that is not yet an exact match with the original and prints
-one line per function. `tools/lane/gates.sh` runs every `tools/*_check.py` that takes
-`--no-detail`, and a merge must not add a `WARN`. All gates take `--report PATH`
-(default: the newest `build/*/report.json`), `--unit U`, `--function F`, `--no-detail`
-and `--selftest`.
+one line per function (data_check: one line per unit). `tools/lane/gates.sh` runs every
+`tools/*_check.py` that takes `--no-detail`, and a merge must not add a `WARN` or a `HIT`.
+All gates take `--report PATH` (default: the newest `build/*/report.json`; a relative path
+is relative to the current directory), `--unit U`, `--function F`, `--no-detail` and
+`--selftest`. A `--report` naming a file that does not exist checks every function our
+objects define, exact or not, which is how the baselines below were taken.
+
+| Gate | Asks | Catches what the others pass |
+|---|---|---|
+| `equiv_check` | same calls, data, constants, accesses, compares? | wrong call, field offset, width, constant |
+| `behav_check` | each value from the same place? | swapped arguments, swapped stores, wrong field read, `a - b` for `b - a` |
+| `defuse_check` | (register-only near-misses) same definitions read? | `a < b` for `b < a` at 99.9%, swapped operands |
+| `data_check` | (C data units) same bytes, sizes, order? | a changed table entry or string literal in `NON_MATCHING` C |
+
+On the deliberately wrong C used to prove them (gates2), equiv_check printed `OK` or `NOTE`
+for all three functions; behav_check gave `HIT` on all three, defuse_check `WARN` on the
+two register-only ones, data_check `WARN` on both changed data units.
 
 The gates share `tools/mipsfn.py`. It reads a function from our objdiff base object
 (`build/objdiff/src/...c.o`, built with `NON_MATCHING`) and from the original's expected
@@ -16,7 +29,20 @@ small abstract interpretation runs over the function's blocks. Registers and sta
 hold symbolic values (argument, constant, data address, loaded field, call result,
 expression), so a `%hi` pairs with its `%lo` through the register even across a branch,
 and a spilled value is still known after its reload. A value prints as, for example,
-`a0->0x10:w` (the word at offset 0x10 of the first argument) or `ret(func_X)`.
+`a0->0x10:w` (the word at offset 0x10 of the first argument) or `ret(func_X)`. Branches
+the original's assembler left as `R_MIPS_PC16` relocations (to `.L` labels) resolve
+through the relocation, so both sides get the same control-flow graph.
+
+**Our local data.** MWCC gives every string literal and static table its own section
+(`.rodata`, `.data`), referenced through a section symbol; the original references the
+split's `D_` label. With `Context(map_locals=True)` (behav, defuse and data checks) each
+of our data sections takes the address the linked build gave it, from `build/main.map`
+(paired in order by name and size after the build's dead-stripping of zlib and libpng), and
+a `D_XXXXXXXX` name main.elf does not define takes its address from the name. Both sides
+then name the same bytes with the same address. equiv_check still runs without it: over
+every decompiled function its zlib and libpng references give 55 `WARN` (`data symbols
+differ: original D_0043B990; ours .rodata`), and 0 with it on. Turning it on there is a
+one-line change in `equiv_check.run()`.
 
 ## equiv_check
 
@@ -84,3 +110,131 @@ or show the two are equivalent (and record the case in `docs/matching-notes.md` 
 The selftest builds its own cases with the build's compiler (MWCC 3.0b38) and assembler
 in a temporary folder: each mistake kind against a reference, and equivalent variants that
 must stay `OK` or `NOTE`.
+
+## behav_check
+
+```
+python tools/behav_check.py [--unit game_2A7270] [--function func_002A7270]
+```
+
+For every function under 100% that our object defines, it takes the values that leave the
+function or decide its path, from `mipsfn` (`Facts.stores`, `cmpvals`, `returns`,
+`Call.args` and `Call.regs`):
+
+- every **store** off the stack: the value, paired with the original's store to the same
+  address (evaluated, so `p->8` with `p = a0 + 4` is the same address as `a0->0xc`) and
+  width; a value stored at another address is paired by value;
+- every **call's argument registers**, for the k-th call to each target;
+- every **compare** (`slt`, `slti`, branch conditions, `c.cond.s`), with operand order;
+- **v0 and f0 at each return**, after the delay slot.
+
+Two values are the same when they evaluate the same on six sets of random inputs: each
+leaf (argument, field at an evaluated address, data symbol, call result) gets a value from
+a keyed hash, the integer operations are computed (add, sub, logic, shifts, set-on-less,
+multiply and divide through HI/LO, the MMI zero-moves), and others (float arithmetic,
+conversions) are uninterpreted functions, commutative where they are. So `x * 4` and
+`x << 2`, `(x + 1) * 4` and `x * 4 + 4`, `a + b` and `b + a` are the same; `a - b` and
+`b - a` are not.
+
+| Line | Meaning |
+|---|---|
+| `OK unit func 92.9%` | every paired value is the same |
+| `SOFT unit func ...` | differences that cannot change behaviour or that it cannot decide: `stack address` (frame layout), `lost track` (a value merged from several paths, `?`), a store or compare only one side has (equiv_check's domain), `ours also sets a5` (a register the original does not pass: a temporary or an extra argument), `v0 at return ... (a void function?)` |
+| `HIT unit func ...` | `wrong field`, `wrong argument`, `wrong constant`, `wrong data symbol`, `wrong call result` (the leaves only one side has), `expression differs` (same leaves, another value), `stores X to A, the original to B`, `compare operands reversed` |
+
+Text reads as `store to [D_004864D0->0x0:w]+0x4:w: wrong argument: a1 against the
+original's a2`: the store's address, then ours, then the original's.
+
+### Blind spots
+
+- **Lost values** (`?`) only pair when both sides describe them the same; a difference
+  inside a loop variable or a value merged from both arms of an if is `SOFT`.
+- **Arguments a function passes through unchanged** are compared only when one side writes
+  the register before the call. A register only we write is `SOFT` when the original has
+  no value in it or it is `a4`–`a7` (`t0`–`t3` under EABI) above the last one the original
+  sets; otherwise `HIT`, so a temporary we leave in `a0`–`a3` before a call that takes fewer
+  arguments is a false `HIT`.
+- **Return values:** without the prototype it cannot tell a void function from one that
+  returns. v0 that the function also stores or passes, or that is a call's result, makes a
+  difference `SOFT`.
+- **Memory between stores and loads** is not modelled: a load after a store reads a fresh
+  field value, so a store and reload that our code does in another order is not noticed.
+- **Two calls to the same function** give the same `ret(f)`; pairing calls by occurrence
+  shifts when a call is missing on one side.
+- **Floats** are uninterpreted, so `x * 0.5f` and `x / 2.0f` are a `HIT`. The original's
+  float data are treated as constants (their bytes), integer data as variables.
+- **Stores to the stack** are frame layout and not compared, so a local struct filled in
+  and passed by address is only checked through what the callee receives (its address).
+
+## defuse_check
+
+```
+python tools/defuse_check.py [--unit infutil] [--function inflate_flush]
+```
+
+It looks only at register-only near-misses: the same number of instructions and, one for
+one, the same mnemonic, immediates, relocation types, call targets and branch targets,
+with registers masked (`$zero`, `$sp`, `$ra`, `$gp` kept). Anything else is `SKIP` (printed
+only in detail) and left to equiv_check and behav_check.
+
+On both sides it computes reaching definitions: registers, HI/LO, the FPU condition bit,
+the VU0 accumulator and stack slots (`$sp` plus offset); a call defines the caller-saved
+registers; a branch reads its operands before its delay slot runs, while a call's
+arguments and a return's v0/f0 are read after it; in a branch-likely the slot reaches only
+the taken side. A move (`move`, `or`/`addu` with `$zero`, `paddub` with `$zero`, `mov.s`)
+is followed to the value it copies. An instruction whose operands come from other
+defining instructions than the original's is followed through the def-use chains to what
+matters: stores off the stack, compares and branches, call arguments, v0/f0 at a return.
+
+| Line | Meaning |
+|---|---|
+| `OK unit func 99.1%` | every instruction reads what the original's reads: a pure register-allocation miss |
+| `NOTE unit func ...` | `commuted operands` of a commutative operation; `ours sets a5, the original does not` before a call; `v0 at return ... differs (a void function?)`; instructions that read other definitions with no store, compare, argument or return depending on them |
+| `WARN unit func ...` | `store at 0x8 (...)`, `compare at 0x54 (...)`, `call at ... argument a1`, `v0 at return ...` reads another value, with the first instruction that differs, ours against the original's |
+| `SKIP unit func ...` | not register-only (detail only) |
+
+### Blind spots
+
+- **Only register-only functions:** one extra or moved instruction makes it `SKIP`.
+- **Arity:** as in behav_check, an argument register only we set above the last one the
+  original sets is a `NOTE`; one the original sets is compared.
+- **Void functions:** a v0 the original sets and also stores, passes or compares is taken
+  as a temporary (`NOTE`); a v0 the original sets and never uses must match.
+- **Memory** other than stack slots is not a definition: two loads of the same field are
+  two values, which is right for register-only code, since the loads are in the same
+  places.
+
+## data_check
+
+```
+python tools/data_check.py [--unit zlib/inftrees] [--function cplens] [--linked]
+```
+
+For every unit whose data comes from C (a subsegment with a dotted type such as
+`{ type: .rodata, name: zlib/inftrees }` in `config/main.yaml`: the 10 libpng and 7 zlib
+units today), it lays out the unit's sections of each kind from our objdiff base object as
+the build links them: the sections `tools/cc.py`'s `dead_strip()` drops are left out, data
+alignment is raised to 8, and the sections follow in object order from the original's
+start address. Relocated words are filled in (our own sections from this layout, functions
+and globals through `build/main.elf`). It then compares with `orig/SLUS_209.40` over the
+range the split's `asm/data/UNIT.KIND.s` covers, and names every difference with the
+split's label and our symbol there.
+
+| Line | Meaning |
+|---|---|
+| `OK zlib/inftrees (.data 0x1110, .rodata 0x311)` | same bytes, size and order |
+| `NOTE ...` | ours ends before the split's zero padding, or our objects start inside an original label |
+| `WARN ...` | `differing run(s): D_0043D810+0x70 (1 byte(s); ours cplens+0x70: 01 against 02)`, `size 0x30 against the original's 0x28`, `tab_b is at 0x400100, the original's at 0x400110 (order)`, relocations it cannot place |
+
+`--linked` checks the objects the build links (`build/src/...`, without `NON_MATCHING`),
+which helps find the unit when the executable is not byte-identical. `--function SYMBOL`
+keeps only findings about one data symbol. `--report` is accepted and not used.
+
+### Blind spots
+
+- **Statics with equal bytes** in another order are not seen (the order check needs a
+  global name); the function gates catch code that references the wrong one, since our
+  references resolve to linked addresses.
+- **Units whose data comes from the split's assembly** (plain `data`/`rodata` subsegments,
+  all the game and Alchemy units today) are not checked; they are assembled byte for byte.
+- **bss** kinds compare sizes and order only.

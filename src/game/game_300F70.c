@@ -1,0 +1,195 @@
+#include "common.h"
+#include <string.h>
+
+/* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
+ * declared extern "C" here; their definitions below inherit the C linkage. */
+
+/* 16-byte entries of the table at 0x4FDBD0 (64 of them). */
+typedef struct UnkEntry {
+    /* 0x0 */ u16 id;
+    /* 0x2 */ u16 flags; /* bit 0: in use */
+    /* 0x4 */ char pad4[0xC];
+} UnkEntry;
+
+/* The 0x3A88-byte manager at D_004FDFD0, built by func_00305AD0. */
+typedef struct UnkMgr3A88 {
+    /* 0x0000 */ char pad0000[0x3A88];
+} UnkMgr3A88;
+
+typedef struct UnkObj306310 {
+    /* 0x000 */ char pad000[0x38];
+    /* 0x038 */ s32 flags;
+    /* 0x03C */ char pad03C[0x168];
+    /* 0x1A4 */ u8 data[1];
+} UnkObj306310;
+
+extern "C" {
+
+extern UnkMgr3A88 *D_004FDFD0;
+
+void *func_0014F420(u32 size);
+void func_00304940(s32 id);
+UnkEntry *func_003049C0(s32 id);
+void func_00305A30(void);
+void func_00305A90(void);
+UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
+void func_00305B40(UnkMgr3A88 *mgr, s32 flags);
+void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
+
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300F70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301730);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301D90);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301DA0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301DB0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003023F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302400);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302410);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302530);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003026B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302BD0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302C70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003039A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303A40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303B00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303C40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303D40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F10);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F90);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003041B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304800);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003048C0);
+
+void func_00304940(s32 id) {
+    UnkEntry *entry = func_003049C0(id);
+
+    if (entry != NULL) {
+        memset(entry, 0, sizeof(UnkEntry));
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304970);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003049C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304A20);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003059B0);
+
+/* Recreates the manager: `delete D_004FDFD0; D_004FDFD0 = new UnkMgr3A88;` written out with
+ * the calls the compiler makes (operator new, the constructor, the deleting destructor). */
+void func_00305A30(void) {
+    UnkMgr3A88 *mgr;
+
+    if (D_004FDFD0 != NULL) {
+        func_00305B40(D_004FDFD0, 1);
+        D_004FDFD0 = NULL;
+    }
+    mgr = (UnkMgr3A88 *)func_0014F420(sizeof(UnkMgr3A88));
+    if (mgr != NULL) {
+        mgr = func_00305AD0(mgr);
+    }
+    D_004FDFD0 = mgr;
+}
+
+void func_00305A90(void) {
+    if (D_004FDFD0 != NULL) {
+        func_00305B40(D_004FDFD0, 1);
+        D_004FDFD0 = NULL;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305AD0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305B40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305BF0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305D00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305DA0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E80);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305EC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003060A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003061A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306210);
+
+void func_00306310(UnkObj306310 *obj, const void *src, u32 size) {
+    memcpy(obj->data, src, size);
+    obj->flags |= 4;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306350);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003063C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306430);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306490);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306850);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309AE0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309BE0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309C40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309C80);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309D50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309DE0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309E70);

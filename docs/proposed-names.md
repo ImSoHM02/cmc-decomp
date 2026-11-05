@@ -9,3 +9,28 @@ Rules:
 
 | Old | Proposed | Kind | Evidence | Lane |
 |---|---|---|---|---|
+| `D_0048FD40` | `g_script_data` | data | Script bytecode pointer: every opcode reads `D_0048FD40[D_0048FD9C]` (`func_0038B460`, `func_003A7320`) | game1 |
+| `D_0048FD9C` | `g_script_pos` | data | Script read offset, advanced by every opcode handler | game1 |
+| `D_0048FDA1` | `g_script_step` | data | Indexes the per-step handler tables (`func_002C7CA0`, `func_002E8AE0`, `func_0038C100`) | game1 |
+| `D_0048FDE4` | `g_game_flags` | data | 0x9A-byte bitset set, cleared and toggled by `func_003187D0`, `func_00318810`, `func_00318850` | game1 |
+| `D_00441978` | `g_bit_masks` | data | Bytes 1, 2, 4 ... 0x80 indexed by `flag & 7` | game1 |
+| `func_003187D0` | `flag_set` | function | `g_game_flags[flag >> 3] \|= mask` | game1 |
+| `func_00318810` | `flag_clear` | function | `g_game_flags[flag >> 3] &= ~mask` | game1 |
+| `func_00318850` | `flag_toggle` | function | `g_game_flags[flag >> 3] ^= mask` | game1 |
+| `func_003A7320` | `script_op_jump` | function | Adds a signed 16-bit operand to the script offset | game1 |
+| `D_00440CD8` | `g_value_type_sizes` | data | Size per value type, read by `func_002B4DA0`'s default case | game1 |
+| `func_002B4DA0` | `value_read` | function | Reads a typed value into an int, copies the wide types whole | game1 |
+| `func_002B61D0` | `anim_value_start` | function | Animates the value at arg 0 towards `*arg1` with a value type | game1 |
+| `func_002B5EE0` | `anim_find_in_range` | function | Looks for an active animation whose target address is in [start, end) | game1 |
+| `func_002A8D70` | `math_sin_deg` | function | `func_001DA850(deg * pi/180)`; the callee is probably sine | game1 |
+| `func_002A8D90` | `math_cos_deg` | function | `func_001DA430(deg * pi/180)`; the callee is probably cosine | game1 |
+| `func_002A8DB0` | `vec3_set` | function | Stores three floats and returns the vector | game1 |
+| `func_002A8DE0` | `vec4_set` | function | Stores four floats and returns the vector (twin `func_002B12D0`) | game1 |
+| `func_002A8AA0` | `ref_assign` | function | Smart pointer assignment: counts the new object, releases the old | game1 |
+| `func_0015F5D0` | `ig_object_release` | function | Called when an Alchemy object's 23-bit reference count reaches 0 | game1 |
+| `func_00160B00` | `ig_object_is_of_type` | function | `(object, meta)` test before returning the object (`func_00317430`) | game1 |
+| `func_0014F420` | `operator_new` | function | Allocation before every constructor call (`func_00305A30`, `func_00305AD0`) | game1 |
+| `func_002B76A0` | `next_power_of_two` | function | `p = 1; while (p < n) p <<= 1;` | game1 |
+| `func_002AF930` | `entry_find_free_id` | function | First id in 0xE000..0xEFFF that no entry uses | game1 |
+| `jtbl_00415500`, `jtbl_00415F00`, `jtbl_00459710` | `D_` names or step-table names | data | Handler tables the script calls through, not switch jump tables | game1 |
+| `D_004870E8`, `D_004870EC`, `D_004870EE` | (none: splat made them from address loads) | data | Fields 0x10/0x14/0x16 of `D_00486FD0.slots[0]` (`func_002B1770`-`func_002B17B0`); the C reaches them as `D_00486FD0` plus an offset, which objdiff and the build accept | game1 |
