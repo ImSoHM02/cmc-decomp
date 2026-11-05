@@ -2,8 +2,8 @@
 
 | Region | Range | Compiler build | Flags | Confidence |
 |---|---|---|---|---|
-| zlib 1.1.3 | `0x2753a0`–`0x278e10` | MWCC PS2 **3.0b38-030307** | `-O4,p -sdatathreshold 0` | **Proven**: 23 of 23 located functions byte-exact (relocations masked), unit layout exact. No other build or flag set reaches 20 of 20 on the test set. |
-| libpng 1.0.8 | `0x262280`–`0x2753a0` | 3.0b38-030307 (same block, same idioms) | `-O4,p -sdatathreshold 0`, with `PNG_SETJMP_NOT_SUPPORTED` and other libpng config still to fit | Likely. 4 of 20 located functions exact; the rest differ by struct layout (libpng config), not by compiler. |
+| zlib 1.1.3 | `0x2753a0`–`0x278e10` | MWCC PS2 **3.0b38-030307** | `-O4,p -sdatathreshold 0 -str readonly` | **Proven and linked**: all 23 functions build from the official source, with their data, and the executable stays byte-identical. No other build or flag set reaches 20 of 20 on the test set. |
+| libpng 1.0.8 | `0x262280`–`0x2753a0` | **3.0b38-030307** | `-O4,p -sdatathreshold 0 -str readonly` plus the configuration in "libpng configuration" | **Proven and linked**: all 126 functions build from the official source, with their data, and the executable stays byte-identical. |
 | Intrinsic Alchemy v3.0 | `0x1027f0`–`0x262280` | 3.0b38-030307, inferred | `-O4,p`; most files `-sdatathreshold 0`, but 181 functions use `$gp` small data, so some files used a nonzero threshold | Inferred from the shared block and the 3.x idiom set. No source to test. |
 | Game code | `0x2a7270`–`0x3d8748` | **None of the 23 public builds.** It mixes traits of the 2.x builds (2.3-991202 to 2.4-001213) and the 3.x builds (3.0-011126 and later). | `-sdatathreshold 0` (no `$gp` use apart from 2 functions). `-O4,p` or `-O3,p` probable. | **Unresolved.** The closest single build is 2.3-991202 (`mwccmips.exe`): 10 of 22 test functions exact once the move and `$ra` width are ignored. See "Game code". |
 | MW C++ runtime | `0x100000`–`0x1027f0` | Same unknown build as the game | as the game | Same three idiom markers as the game code (table below). |
@@ -53,6 +53,34 @@ The two functions that need `-sdatathreshold 0` (`inflate_trees_fixed` and `infl
 The unit layout also matches. Within each unit, functions follow the object's section order, each aligned to 16 bytes, and the linker drops unreferenced functions. For example, `get_crc_table`, `inflate_set_dictionary`, `inflate_blocks_sync_point`, `inflateSetDictionary`, `inflateSync` and `inflateSyncPoint` are absent. Units link in the order adler32, crc32, deflate, infblock, infcodes, inffast, inflate, inftrees, infutil, zutil.
 
 libpng: `png_struct` has no `jmp_buf` at the start (`png_warning` reads `warning_fn` at offset 4), so the build defined `PNG_SETJMP_NOT_SUPPORTED`. With that define, 4 of the 20 confidently located functions are exact (`png_sig_cmp`, `png_error`, `png_check_chunk_name`, `png_set_sRGB_gAMA_and_cHRM`). The rest differ in field offsets and code that depends on configuration, so fitting the libpng configuration is a matching task, not a compiler question.
+
+### String literals and data layout
+
+Both libraries were built with `-str readonly`: their string literals sit in the read-only part
+of the image beside `crc_table`, `border` and the jump tables, in each object's section order
+(without the flag MWCC puts them in `.data`). Every data object is at least 8-aligned in the
+image (a 4-byte `fixed_bl` or a 5-byte `png_IHDR` takes 8 bytes), which the build reproduces
+by raising the alignment of the imported objects' data sections (`docs/building.md`).
+
+### libpng configuration
+
+The link order is `png`, `pngerror`, `pngget`, `pngmem`, `pngread`, `pngrio`, `pngrtran`,
+`pngrutil`, `pngset`, `pngtrans`, `pngwrite` (only `png_destroy_write_struct` and
+`png_write_destroy` survive from the last). The configuration, with its evidence:
+
+| Setting | Evidence |
+|---|---|
+| `-DPNG_SETJMP_NOT_SUPPORTED` | `png_struct` has no `jmp_buf`: `warning_fn` is at offset 4; `png_default_error` ends in `abort()`. |
+| `-DPNG_USER_MEM_SUPPORTED` (experimental in 1.0.8, off by default) | `png_create_struct_2`, `png_malloc_default`, `png_set_mem_fn` and `png_create_read_struct_2` are present; `png_create_info_struct` and `png_destroy_info_struct` match only with it. |
+| `-DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP` | No `png_handle_iCCP`, no `png_iCCP` name; `png_info` is 0x110 bytes, 16 less than with the iCCP fields. |
+| `-DPNG_NO_PROGRESSIVE_READ` | `png_struct` fields after `trans_values` sit 76 bytes earlier, the size of the progressive-reader block. |
+| `pngconf.h`: `png_uint_32` and `png_int_32` are `int` | `long` is 64 bits with this compiler (zlib's `adler32` calls `__umoddi3`), but libpng's struct fields are 32-bit (`transformations` at 0x30, `lw`/`sw`). libpng's own comment asks for this change on 64-bit targets. |
+| `pngconf.h`: no `PNG_READ_INTERLACING_SUPPORTED` | `png_do_read_interlace` is absent and `png_read_row` is 784 bytes, not 1544; the line is unconditional in 1.0.8 ("unless you change the following line"). |
+
+Everything else is libpng's default. The double-precision code calls Metrowerks' runtime
+names (`dpadd`, `dpmul`, `dpdiv`, `fptodp`, `dptofp`, `dptoul`, `litodp`, `_dpfgt`, ...), which
+resolve to `0x2a64a8`-`0x2a7270` at the end of the Sony block and to the start of the CW runtime
+(`0x100000`-`0x1000e0`).
 
 Alchemy: the zlib and libpng code sits inside the Alchemy block and shares its idiom set (`daddu` moves, `sd $ra`, no branch-likely instructions). Alchemy was built on 2004-06-14, so any build up to 3.0.1b103 is possible by date. b38 is the working assumption until the first Alchemy functions match. 181 Alchemy functions address `$gp` small data (550 accesses), so at least some Alchemy files used a nonzero `-sdatathreshold`. Per-file flags are expected there.
 

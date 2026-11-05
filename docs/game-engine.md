@@ -41,6 +41,16 @@ What the decompilation reproduces on purpose. For each one: what happens, whethe
 - The `.comment` banner `MW MIPS C Compiler (2.4.1.01)` comes from the linker and does not identify the compiler build.
 ### 8.2 Codegen rules verified on this codebase
 Allocator, scheduler, pools, stack, inlining, and so on. Each rule has its evidence and the lanes that found it.
+- **3.0b38 (zlib, libpng):** the official zlib 1.1.3 and libpng 1.0.8 sources, compiled whole with `-O4,p -sdatathreshold 0 -str readonly`, rebuild all 149 functions and their data byte for byte (lane zlib1). No construct needed adjusting, so for this build the compiler is fully deterministic from the source.
+- **`long` is 64 bits** under MWCC PS2: `unsigned long` arithmetic uses `ld`/`sd` and calls `__umoddi3` (zlib's `adler32`). `int` is 32 bits. (zlib1)
+- **Sections:** one section per function and per data object, in source order; a function's string literals and jump tables come right after the previous function, before it. Data sections take the size class's alignment (4, 8 or 16), and the image raises the 4s to 8. (zlib1)
+- **Dead-stripping:** the original linker dropped every unreferenced function and data object: zlib keeps 23 of its functions (`deflate.c` gives only `deflateEnd`, `zutil.c` only `zcalloc`/`zcfree`), libpng 126; the copyright strings, `z_errmsg` and `png_pass_mask` are gone. (zlib1)
+- **Floating point:** `float` is hardware single precision; `double` is software, through the Metrowerks runtime calls `fptodp`, `dpadd`, `dpmul`, `dpdiv`, `dptofp` and others (`0x2a64a8`-`0x2a7270`, at the end of the Sony block) and the comparisons `_dpfne`/`_dpflt`/`_dpfle`/`_dpfgt` and `_d_utod` at `0x100000`. (zlib1)
+- **`-str readonly`:** string literals sit with the read-only data. (zlib1)
+
+### 8.3 The libraries' place in the game
+- libpng is used read-only by an Alchemy PNG loader (probably `igFileImagePng`, whose name is in the strings): `png_create_read_struct_2` with Alchemy's allocator (`PNG_USER_MEM_SUPPORTED`), `png_set_strip_16`, `png_set_packing` for paletted images under 8 bits, `png_set_gray_1_2_4_to_8`, `png_set_tRNS_to_alpha` and a user transform (`func_001B1240`). Interlaced PNGs and iCCP profiles are not supported in this build. (zlib1)
+- The 15 functions after zlib (`0x278e10`-`0x2790b8`, `lib/after_zlib`) are Alchemy-compiled C++ (the `daddu`/`sq` idioms), called from the game code: three identical destructors of a holder of a reference-counted Alchemy object (decrement the count at `+4`, masked to 23 bits, call `0x15f5d0` when it reaches zero, then `operator delete` at `0x1004f0` when asked), three static getters returning class metadata pointers from `.bss` (`0x46ede8`, `0x46ee38`, `0x46efe8`), field getters and two virtual-call thunks (vtable slots `0x50` and `0x5c`). They look like out-of-line inline members of Alchemy-derived classes, emitted in one object that the link placed after zlib. (zlib1)
 
 ## 9. Unused and leftover content
 - Six archives named in the ELF are not on the disc (section 4).
