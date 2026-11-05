@@ -21,6 +21,29 @@ Rules:
 
 ## 3. Systems
 
+### 3.1 Event scripts
+- A bytecode interpreter. The script being run is `D_0048FD40` (a byte pointer) and the read offset is `D_0048FD9C`; each opcode handler reads its operands at `D_0048FD40[D_0048FD9C]`, advances the offset past them and returns 1 (`func_0038B460`, `func_003A7220`, `func_003A7320`). Declared in `include/game/script.h`. (game1)
+- `func_003A7320` is a relative jump: the operand is a signed 16-bit little-endian offset added to `D_0048FD9C`. `func_003A7220` sets or clears bit 15 of the word at `*D_005033A0` from a one-byte operand. `func_0038B460` passes a one-byte operand to `func_003D6FC0(&D_004934C8, value, 0)`. (game1)
+- Multi-step opcodes keep their step in the byte `D_0048FDA1` and call one handler per step from a table: global tables (`jtbl_00415500` by `func_002C7CA0`, `jtbl_00415F00` by `func_002E8AE0`, `jtbl_00459710` by `func_0038C100`) or a local copy of one (`func_002C7AA0`, `func_002E7D50`). These are probably what the 1,308-entry table at `0x415180` holds. (game1)
+- `game_38B320` holds 53 handlers that only return 1 (`func_0038B760` and on): opcodes with nothing to do, probably compiled-out ones. (game1)
+- `func_002C7C50` takes a string at offset 2 of the script, passes it to `func_002AC200(D_004869B0, name)` and sets the offset to `strlen(name) + 3`. (game1)
+
+### 3.2 Game flags
+- One bit per flag in the 0x9A-byte array `D_0048FDE4` (1,232 flags), indexed by a `u16` flag number: byte `flag >> 3`, mask `D_00441978[flag & 7]` (the table 1, 2, 4 ... 0x80). `func_003187D0` sets a flag, `func_00318810` clears it, `func_00318850` toggles it. (game1)
+
+### 3.3 Animated values
+- A value type indexes the 15-entry size table `D_00440CD8`: 0 s8, 1 u8, 2 s32, 3 s16, 4 u16, 5-8 four bytes (5 an int, 7 a float), 9 16 bytes, 10 12 bytes, 11-12 16 bytes, 13 12 bytes, 14 16 bytes. `func_002B4DA0(dst, src, type)` reads a value of a type into an int (sign- or zero-extending the narrow ones) and copies the others whole. (game1)
+- `func_002B61D0(value, target, arg2, type, arg4)` starts animating the value at `value` towards `*target`. Setters around it: `func_002B04E0` (a float at 0x00, then registers callback `func_002B0150` with `func_002B6360` and sets flags bits 0-1), `func_002B2860` and `func_002B28A0` (the float at 0x84, absolute and relative; both return the old value), `func_002B2850` (type 10 at 0x74), `func_002B2D90` (float at 0x160), `func_002B4C10` (type 2 at 0x188), `func_002B4C20` (int at 0x18C). `func_002B5EE0(start, end)` looks for an active animation whose target address lies in [start, end) (`func_002B13C0` asks it about a 16-byte member at 0x10). (game1)
+
+### 3.4 Input, objects and helpers (addresses for later lanes)
+- A pointer or cursor object (`D_004864D0->cursor`, 0x08): position at 0x00/0x04, set by `func_002A8EC0`; press position at 0x28/0x2C, current at 0x30/0x34, pressed flag at 0x38 (`func_002A8ED0` press, `func_002A8EF0` move, `func_002A8F00` release). The press and release event handlers are `func_002A72D0` and `func_002A7340`. (game1)
+- `func_002A8D70` and `func_002A8D90` convert degrees to radians (`* 0.017453292f`) and tail-call Alchemy math (`func_001DA850`, `func_001DA430`, probably sine and cosine). `func_002A8120` sets an orthographic projection 0..639 x 447..0, depth -100..100, for the 640x448 screen through `func_001DAA00`. (game1)
+- The configuration path `"cdrom0:\ALCHEMY.INI;1"` is stored into `D_00470C98` (with 2 in `D_00470C80`) by `func_002B27F0`. (game1)
+- `D_004869B0` points to an object holding 256 entry pointers at 0x6E00, each with an id at 0xF4; `func_002AF930` finds the first free id in 0xE000..0xEFFF. `func_00377C00` and `func_00377CB0` pass `entries[actor->0x74]` to `func_0033A190` and `func_00339E10`. (game1)
+- The manager at `D_004FDFD0` (0x3A88 bytes) is recreated by `func_00305A30` and deleted by `func_00305A90`; its constructor `func_00305AD0` builds three members at 0x250, 0x1460 and 0x2670, clears the object and allocates a 0x430C-byte object into 0x3884. `func_0014F420` is operator new. (game1)
+- The 64-entry table `D_004FDBD0` has 16-byte entries (id at 0x00, flags at 0x02, bit 0 "in use"); `func_003049C0` finds an entry by id and `func_00304940` clears it. (game1)
+- Alchemy objects in game code: reference count in the low 23 bits of the word at 0x04, released through `func_0015F5D0`; `func_00160B00(object, meta)` is a type test, used by `func_00317430` with the meta `D_00473128`; lists keep a count at 0x08 and data at 0x10 (`func_00316510`, `func_003173F0`, `func_00317410`, `func_00317480`). (game1)
+
 ## 4. Data and file formats
 - The ELF names 24 archives; 18 are on the disc (`D_MESS`, `D_SCE`, `D_BTTDAT`, `D_ANM`, `D_BTTUNI`, `D_SYS`, `D_SE`, `D_AUDIO`, `D_MAP`, `D_BTTFAC`, `D_MOJI`, `D_FACE`, `D_BTTF~1`, `D_CAM`, `D_EFF`, `D_MAPUNI`, `D_CHAR`, `D_MODEL`, all `.BIN`) plus `VOICE.BIN`. Six named ones are absent: `D_BTUNIT`, `D_RBG`, `D_BITM`, `D_EVENT`, `D_MOVIE`, `D_BGM`. Their name table is at `0x440a60`-`0x440be8`.
 - The archives mostly hold Alchemy IGB scene files (about 4,370), Sony sound banks, images and audio. The table-of-contents layout and the `Q_` image format are not decoded yet.
