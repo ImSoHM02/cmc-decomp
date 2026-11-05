@@ -16,21 +16,8 @@ class igWindow;
      0x78: func_00190EE0  0x7C: func_00190780  0x80: func_00190FE0  0x84: func_00190FF0
      0x88: func_00190700  0x8C: func_0018FD20
 */
-class igInterfaceManager;
-struct igPsx2PadData;
-
 class igPsx2Controller : public igController {
 public:
-    IG_DECLARE_META(igPsx2Controller) /* hand edit, alch1 */
-    static igMetaEnum* getControllerPhaseMetaEnum(); /* hand edit, alch1 */
-    void setAnalogState(bool analog); /* alch1: also restarts the set-up phases */
-    void resetState(); /* alch1 */
-    void readPad(igInterfaceManager* manager); /* alch1: padRead, then the manager's handlers */
-    int getPressureButton(int index); /* alch1: switch over the 12 pressure-sensitive buttons */
-    int getPressureIndex(int button); /* alch1: the inverse of getPressureButton, -1 for none */
-    bool getAnalogState(bool* analog); /* alch1 */
-    bool getLockState(bool* locked); /* alch1 */
-    igResult setActuator(int index, unsigned char value); /* alch1 */
     enum ControllerPhase { /* getMetaEnum func_0018ED80 */
         SET_TYPE = 0,
         SET_ANALOG_SWITCH = 1,
@@ -41,7 +28,7 @@ public:
         WAIT_SET_PRESSURE_BUTTONS = 6,
         GET_DATA = 7,
     };
-    virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
+    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
@@ -49,19 +36,19 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void getJoystick(unsigned short index, float* x, float* y); /* 0x74 (alch1) */
+    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void setAttachedWindow(igWindow* window); /* 0x88 (alch1) */
-    virtual void setActuatorLevel(int index, float level); /* 0x8C (alch1: 0..1 scaled to 0..255) */
+    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     unsigned short _id; /* 0x10 igUnsignedShortMetaField */
     unsigned short _curr_id; /* 0x12 igUnsignedShortMetaField */
     unsigned short _term_id; /* 0x14 igUnsignedShortMetaField */
     int _buttonCount; /* 0x18 igIntMetaField */
     unsigned short _joyCount; /* 0x1C igUnsignedShortMetaField */
-    igRef<igWindow> _attachedWindow; /* 0x20 igObjectRefMetaField (hand edit, alch1: counted reference) */
+    igWindow* _attachedWindow; /* 0x20 igObjectRefMetaField */
     float _x[2]; /* 0x24 igFloatArrayMetaField */
     float _y[2]; /* 0x2C igFloatArrayMetaField */
     bool _connected; /* 0x34 igBoolMetaField */
@@ -78,9 +65,7 @@ public:
     bool _hasPressure; /* 0x53 igBoolMetaField */
     ControllerPhase _phase; /* 0x54 igEnumMetaField enum ControllerPhase */
     bool _reseting; /* 0x58 igBoolMetaField */
-    unsigned char _actuators[6]; /* 0x59 not in the metadata (alch1: padSetActDirect's data) */
-    unsigned char _pressure[12]; /* 0x5F not in the metadata (alch1: cleared with the actuators) */
-    unsigned char _pad6B[0x1]; /* 0x6B not in the metadata */
+    unsigned char _pad59[0x13]; /* 0x59 not in the metadata */
 };
 
 #endif

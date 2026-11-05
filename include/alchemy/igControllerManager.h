@@ -14,9 +14,8 @@ class igControllerList;
 */
 class igControllerManager : public igEventProducer {
 public:
-    IG_DECLARE_META(igControllerManager) /* hand edit, alch1 */
-    virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
-    igRef<igControllerList> _controllers; /* 0x08 igObjectRefMetaField (hand edit, alch1: counted reference) */
+    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    igControllerList* _controllers; /* 0x08 igObjectRefMetaField */
 };
 
 #endif
