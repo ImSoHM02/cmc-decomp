@@ -15,8 +15,6 @@ typedef struct UnkVec4 {
 
 extern "C" {
 
-/* Current state of the state machines of func_002C7AA0 and func_002E7D50. */
-extern u8 D_0048FDA1;
 /* Handlers of func_002E8AE0, one per state. */
 extern s32 (*jtbl_00415F00[])(void);
 extern s32 D_0050A25C;

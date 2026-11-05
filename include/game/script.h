@@ -14,6 +14,9 @@ extern "C" {
 extern u8 *D_0048FD40;
 /* Offset of the next byte to read in D_0048FD40. */
 extern s32 D_0048FD9C;
+/* The step of a multi-step opcode: several opcodes call one handler per step from a table
+ * (func_002C7CA0, func_002E8AE0, func_0038C100). */
+extern u8 D_0048FDA1;
 
 #ifdef __cplusplus
 }

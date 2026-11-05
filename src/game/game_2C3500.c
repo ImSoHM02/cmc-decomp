@@ -7,8 +7,6 @@
 
 extern "C" {
 
-/* Current state of the state machines of func_002C7AA0 and func_002E7D50. */
-extern u8 D_0048FDA1;
 extern void *D_004869B0;
 /* Handlers of func_002C7CA0, one per state. */
 extern s32 (*jtbl_00415500[])(void);

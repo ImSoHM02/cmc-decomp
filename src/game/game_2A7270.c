@@ -50,6 +50,27 @@ typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
 
+/* A reference-counted Alchemy object: the count is the low 23 bits of the word at 0x04. */
+typedef struct UnkRefObject {
+    /* 0x00 */ void *vtable;
+    /* 0x04 */ s32 refCount;
+} UnkRefObject;
+
+typedef struct UnkRefSlot {
+    UnkRefObject *object;
+} UnkRefSlot;
+
+typedef struct UnkBig {
+    /* 0x00000 */ char pad00000[0x185DC];
+    /* 0x185DC */ void *unk185DC;
+    /* 0x185E0 */ void *unk185E0;
+} UnkBig;
+
+typedef struct UnkView {
+    /* 0x0000 */ char pad0000[0x100C];
+    /* 0x100C */ char projection[0x40];
+} UnkView;
+
 typedef struct UnkRectObj {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ f32 left;
@@ -93,7 +114,15 @@ extern s32 D_004864E0;
 
 void func_001DA430(f32 radians);
 void func_001DA850(f32 radians);
+void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
 void func_001DBAC0(s32 arg0, s32 arg1);
+void func_0015F5D0(UnkRefObject *object);
+void func_00322A80(void *object, s32 flags);
+void func_002A8120(UnkView *view);
+UnkRefSlot *func_002A8AA0(UnkRefSlot *slot, UnkRefObject *object);
+void func_002AA750(UnkBig *big, s32 which);
+void func_002A94E0(void *arg0, UnkVec4 *v);
+void *func_002A8DD0(void *arg0);
 void func_002A8D60(s32 arg0, s32 arg1);
 void func_002A8D70(f32 degrees);
 void func_002A8D90(f32 degrees);
@@ -184,7 +213,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76D0);
 
+/* Matches when compiled alone (the objdiff base), but in the build the asm stub mwccgap puts
+ * in for the INCLUDE_ASM function before it changes how the float constants are scheduled
+ * (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* Sets an orthographic projection for the 640x448 screen. */
+void func_002A8120(UnkView *view) {
+    func_001DAA00(&view->projection, 0.0f, 639.0f, 447.0f, 0.0f, -100.0f, 100.0f);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8120);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8160);
 
@@ -192,7 +231,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A83A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A89A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8AA0);
+/* Assigns `object` to a reference slot: takes a reference on the new object and drops the one
+ * held on the old (the inlined smart pointer assignment). */
+UnkRefSlot *func_002A8AA0(UnkRefSlot *slot, UnkRefObject *object) {
+    UnkRefObject *old;
+
+    if (object != NULL) {
+        object->refCount++;
+    }
+    old = slot->object;
+    if (old != NULL) {
+        old->refCount--;
+        if ((old->refCount & 0x7FFFFF) == 0) {
+            func_0015F5D0(old);
+        }
+    }
+    slot->object = object;
+    return slot;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B20);
 
@@ -219,7 +275,9 @@ UnkVec3 *func_002A8DB0(UnkVec3 *v, f32 x, f32 y, f32 z) {
     return v;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8DD0);
+void *func_002A8DD0(void *arg0) {
+    return arg0;
+}
 
 UnkVec4 *func_002A8DE0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -282,7 +340,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9350);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A93F0);
 
+/* Misses on multiply-add selection and the FPU hazard padding (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* Divides each component of v by v's squared length. */
+void func_002A94E0(void *arg0, UnkVec4 *v) {
+    f32 d = v->x * v->x + v->y * v->y + v->z * v->z + v->w * v->w;
+
+    v->x = v->x / d;
+    v->y = v->y / d;
+    v->z = v->z / d;
+    v->w = v->w / d;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A94E0);
+#endif
 
 void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom) {
     obj->left = left;
@@ -313,7 +384,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA4B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
 
+/* Misses: the game loads the pointer through a computed field address (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* Deletes one of the two objects at 0x185DC/0x185E0 (`delete p; p = NULL;` written out with
+ * the deleting destructor's call). */
+void func_002AA750(UnkBig *big, s32 which) {
+    if (which == 0) {
+        if (big->unk185DC != NULL) {
+            func_00322A80(big->unk185DC, 1);
+        }
+        big->unk185DC = NULL;
+    } else {
+        if (big->unk185E0 != NULL) {
+            func_00322A80(big->unk185E0, 1);
+        }
+        big->unk185E0 = NULL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA750);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA7D0);
 
