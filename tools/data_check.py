@@ -43,7 +43,7 @@ import mipsfn  # noqa: E402
 ROOT = mipsfn.ROOT
 ORIG = ROOT / "orig" / "SLUS_209.40"
 DATA_KINDS = (".data", ".rodata", ".sdata", ".sbss", ".bss")
-DEADSTRIP_DIRS = ("src/zlib/", "src/libpng/")   # as tools/cc.py
+DEADSTRIP_DIRS = mipsfn.DEADSTRIP_DIRS
 SHF_WRITE, SHF_ALLOC, SHF_EXEC = 1, 2, 4
 
 
@@ -170,32 +170,8 @@ def c_data_units():
 
 # ---------------------------------------------------------------- our layout
 
-def symbol_names():
-    names = set()
-    p = ROOT / "config" / "symbol_addrs.txt"
-    if p.exists():
-        for line in p.read_text().splitlines():
-            line = line.split("//")[0].strip()
-            if "=" in line:
-                names.add(line.split("=")[0].strip())
-    return names
-
-
-def kept_sections(elf, names, strip):
-    """Section indices the build keeps (tools/cc.py dead_strip(): sections defining a name
-    from symbol_addrs.txt and everything their relocations reach)."""
-    alloc = {s.idx for s in elf.sections if s.flags & SHF_ALLOC}
-    if not strip:
-        return alloc
-    keep = {s.shndx for s in elf.symbols if s.name in names and s.shndx in alloc}
-    todo = list(keep)
-    while todo:
-        for lst in elf.relocs.get(todo.pop(), {}).values():
-            for (_t, sym, _a) in lst:
-                if sym.shndx in alloc and sym.shndx not in keep:
-                    keep.add(sym.shndx)
-                    todo.append(sym.shndx)
-    return keep
+symbol_names = mipsfn.symbol_names
+kept_sections = mipsfn.kept_sections
 
 
 class Layout:

@@ -209,7 +209,8 @@ class Image:
     def section_addrs(self, elf):
         """{section index: linked address} for the data sections of one of our objects.
         An objdiff base object (build/objdiff/src/X.c.o) takes the addresses of the linked
-        build/src/X.c.o; sections pair in order by name and size, so a section the link
+        build/src/X.c.o; sections pair in order by name and size, after leaving out what
+        the build's dead-stripping drops (src/zlib, src/libpng), so a section the link
         dropped or that differs in size stays unmapped."""
         try:
             rel = Path(elf.path).resolve().relative_to(ROOT).as_posix()
@@ -220,10 +221,12 @@ class Image:
         entries = self.map_entries().get(rel)
         if not entries:
             return {}
+        src = rel[len("build/"):]
+        keep = kept_sections(elf, symbol_names(), src.startswith(DEADSTRIP_DIRS))
         out = {}
         pos = {}
         for s in elf.sections:
-            if not s.flags & 2 or s.flags & 4 or s.size == 0:  # allocated data only
+            if not s.flags & 2 or s.flags & 4 or s.size == 0 or s.idx not in keep:  # kept data only
                 continue
             lst = [e for e in entries if e[0] == s.name]
             i = pos.get(s.name, 0)
@@ -232,6 +235,41 @@ class Image:
                 out[s.idx] = lst[j][1]
                 pos[s.name] = j + 1
         return out
+
+
+DEADSTRIP_DIRS = ("src/zlib/", "src/libpng/")   # as tools/cc.py
+_NAMES = None
+
+
+def symbol_names():
+    """Every name in config/symbol_addrs.txt (what exists in the original executable)."""
+    global _NAMES
+    if _NAMES is None:
+        _NAMES = set()
+        p = ROOT / "config" / "symbol_addrs.txt"
+        if p.exists():
+            for line in p.read_text().splitlines():
+                line = line.split("//")[0].strip()
+                if "=" in line:
+                    _NAMES.add(line.split("=")[0].strip())
+    return _NAMES
+
+
+def kept_sections(elf, names, strip):
+    """Section indices the build keeps (tools/cc.py dead_strip(): sections defining a name
+    from symbol_addrs.txt and everything their relocations reach)."""
+    alloc = {s.idx for s in elf.sections if s.flags & 2}  # SHF_ALLOC
+    if not strip:
+        return alloc
+    keep = {s.shndx for s in elf.symbols if s.name in names and s.shndx in alloc}
+    todo = list(keep)
+    while todo:
+        for lst in elf.relocs.get(todo.pop(), {}).values():
+            for (_t, sym, _a) in lst:
+                if sym.shndx in alloc and sym.shndx not in keep:
+                    keep.add(sym.shndx)
+                    todo.append(sym.shndx)
+    return keep
 
 
 _SPLIT_NAME = re.compile(r"^(?:D|func|lbl)_([0-9A-Fa-f]{8})$")
