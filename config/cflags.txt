@@ -39,3 +39,9 @@ src/libpng/pngrutil.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str re
 src/libpng/pngset.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
 src/libpng/pngtrans.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
 src/libpng/pngwrite.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+
+# Game module file 0x3D4F40 (the particle classes). Its module-init function func_003D4F70
+# keeps a guarded local static bool in .sbss through $gp (one-byte objects are small data),
+# while the file's 4-byte class meta pointers (0x50A9E0 on) are absolute, in .bss: the
+# threshold is 1 to 3, and 1 is the smallest that fits (lane game3).
+src/game/game_3D4F40.c       2.3-991202-ra_sd    -O4,p -sdatathreshold 1 -lang c++ -Cpp_exceptions off
