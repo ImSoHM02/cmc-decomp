@@ -130,7 +130,33 @@ segments:
       - [0x2C4100, asm, game/game_3C4080]
       - [0x2D50D0, asm, game/game_3D5050]
       - [0x2D87C8, data, vu1/microcode]
+      # The data block, cut where each Alchemy file's part of a section starts (docs/units.md
+      # "Data"). All pieces stay type data so that splat keeps them in address order.
       - [0x2EC740, data, data]
+      - [0x2EC7A0, data, alchemy/alchemy_1027F0_data]
+      - [0x2ED7E8, data, alchemy/alchemy_1169E0_data]
+      - [0x2F0778, data, alchemy/alchemy_18D5C0_data]
+      - [0x2F0C10, data, alchemy/alchemy_1911B0_data]
+      - [0x2F3A50, data, alchemy/alchemy_1C9820_data]
+      - [0x2F3C40, data, alchemy/alchemy_1DDC30_data]
+      - [0x2F69D0, data, alchemy/alchemy_238790_data]
+      - [0x2F6D08, data, data_3F6C88]
+      - [0x325490, data, alchemy/alchemy_1027F0_rodata]
+      - [0x3263E0, data, alchemy/alchemy_1169E0_rodata]
+      - [0x32F190, data, alchemy/alchemy_18D5C0_rodata]
+      - [0x32F930, data, alchemy/alchemy_1911B0_rodata]
+      - [0x336B30, data, alchemy/alchemy_1C9820_rodata]
+      - [0x337500, data, alchemy/alchemy_1DDC30_rodata]
+      - [0x33AB90, data, alchemy/alchemy_238790_rodata]
+      - [0x33AFA0, data, data_43AF20]
+      - [0x35BCD0, data, alchemy/alchemy_1027F0_vtables]
+      - [0x35E370, data, alchemy/alchemy_1169E0_vtables]
+      - [0x3647A0, data, alchemy/alchemy_18D5C0_vtables]
+      - [0x364EC0, data, alchemy/alchemy_1911B0_vtables]
+      - [0x367620, data, alchemy/alchemy_1C9820_vtables]
+      - [0x368D60, data, alchemy/alchemy_1DDC30_vtables]
+      - [0x36D8F0, data, alchemy/alchemy_238790_vtables]
+      - [0x36E2B0, data, data_46E230]
       - { start: 0x36E880, type: bss, vram: 0x0046E800 }
 
   # Section-name string table, .comment, .reginfo and the section headers.

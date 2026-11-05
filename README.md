@@ -17,9 +17,9 @@ Percentages are of code bytes; function counts in brackets. Written by the build
 | Game | 1,201 KB | 3,310 | 0.00% (0) | 0.00% (0) |
 | CodeWarrior runtime | 10 KB | 46 | 0.00% (0) | 0.00% (0) |
 | zlib and libpng | 91 KB | 164 | 0.00% (0) | 0.00% (0) |
-| Alchemy | 1,362 KB | 7,552 | 0.00% (0) | 0.00% (0) |
+| Alchemy | 1,362 KB | 7,566 | 0.00% (0) | 0.00% (0) |
 | Sony SDK and libc (assembly for now) | 183 KB | 873 | 0.00% (0) | 0.00% (0) |
-| All code | 2,846 KB | 11,945 | 0.00% (0) | 0.00% (0) |
+| All code | 2,846 KB | 11,959 | 0.00% (0) | 0.00% (0) |
 
 ![progress](progress/all.svg)
 
