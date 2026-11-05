@@ -61,7 +61,7 @@ segments:
       # Units in address order; docs/units.md gives the evidence for each cut.
       - [0x80, asm, cw/runtime]
       # Alchemy: one unit per translation unit where the file is found (docs/units.md).
-      - [0x2870, c, alchemy/alchemy_1027F0]
+      - [0x2850, c, alchemy/alchemy_1027D0]
       - [0x16A60, c, alchemy/alchemy_1169E0]
       - [0x8D640, c, alchemy/alchemy_18D5C0]
       - [0x91230, c, alchemy/alchemy_1911B0]
@@ -155,7 +155,7 @@ segments:
       # The data block, cut where each Alchemy file's part of a section starts (docs/units.md
       # "Data"). All pieces stay type data so that splat keeps them in address order.
       - [0x2EC740, data, data]
-      - [0x2EC7A0, data, alchemy/alchemy_1027F0_data]
+      - [0x2EC7A0, data, alchemy/alchemy_1027D0_data]
       - [0x2ED7E8, data, alchemy/alchemy_1169E0_data]
       - [0x2F0778, data, alchemy/alchemy_18D5C0_data]
       - [0x2F0C10, data, alchemy/alchemy_1911B0_data]
@@ -172,7 +172,7 @@ segments:
       - { start: 0x2FD110, type: .data, name: zlib/inftrees }
       - { start: 0x2FE220, type: .data, name: zlib/infutil }
       - [0x2FE264, data, data_3FE1E4]
-      - [0x325490, data, alchemy/alchemy_1027F0_rodata]
+      - [0x325490, data, alchemy/alchemy_1027D0_rodata]
       - [0x3263E0, data, alchemy/alchemy_1169E0_rodata]
       - [0x32F190, data, alchemy/alchemy_18D5C0_rodata]
       - [0x32F930, data, alchemy/alchemy_1911B0_rodata]
@@ -197,7 +197,7 @@ segments:
       - { start: 0x33D7B0, type: .rodata, name: zlib/inflate, linker_section_order: .data }
       - { start: 0x33D890, type: .rodata, name: zlib/inftrees, linker_section_order: .data }
       - [0x33DBA4, data, data_43DB24]
-      - [0x35BCD0, data, alchemy/alchemy_1027F0_vtables]
+      - [0x35BCD0, data, alchemy/alchemy_1027D0_vtables]
       - [0x35E370, data, alchemy/alchemy_1169E0_vtables]
       - [0x3647A0, data, alchemy/alchemy_18D5C0_vtables]
       - [0x364EC0, data, alchemy/alchemy_1911B0_vtables]
@@ -207,8 +207,7 @@ segments:
       - [0x36E2B0, data, data_46E230]
       # .sbss and .bss (noload), cut the same way. 0x46F348: the static object of a file whose
       # code was dead-stripped (the second static initialiser's).
-      - { start: 0x36E880, type: bss, vram: 0x0046E800 }
-      - { start: 0x36E880, type: bss, vram: 0x0046E804, name: alchemy/alchemy_1027F0_sbss }
+      - { start: 0x36E880, type: bss, vram: 0x0046E800, name: alchemy/alchemy_1027D0_sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046E810, name: alchemy/alchemy_1169E0_sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046E9D0, name: alchemy/alchemy_18D5C0_sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046E9D8, name: alchemy/alchemy_1911B0_sbss }
@@ -216,7 +215,7 @@ segments:
       - { start: 0x36E880, type: bss, vram: 0x0046EA64, name: alchemy/alchemy_1DDC30_sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA88, name: alchemy/alchemy_238790_sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA8C, name: bss_46EA8C }
-      - { start: 0x36E880, type: bss, vram: 0x0046EB08, name: alchemy/alchemy_1027F0_bss }
+      - { start: 0x36E880, type: bss, vram: 0x0046EB08, name: alchemy/alchemy_1027D0_bss }
       - { start: 0x36E880, type: bss, vram: 0x0046F348, name: bss_46F348 }
       - { start: 0x36E880, type: bss, vram: 0x0046F360, name: alchemy/alchemy_1169E0_bss }
       - { start: 0x36E880, type: bss, vram: 0x00470CD0, name: alchemy/alchemy_18D5C0_bss }

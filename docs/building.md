@@ -66,7 +66,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   build for the whole region. Functions there that keep their `func_XXXXXXXX` name are
   `extern "C"`. A file that needs other flags (some Alchemy files use a nonzero
   `-sdatathreshold`; a plain C game file may use `-lang c`) gets a line in `config/cflags.txt`:
-  `src/alchemy/alchemy_1027F0.c  3.0b38-030307  -O4,p -sdatathreshold 8 -lang c++`.
+  `src/alchemy/alchemy_1027D0.c  3.0b38-030307  -O4,p -sdatathreshold 8 -lang c++`.
 - **Function padding and alignment.** Metrowerks puts each function and each data object in its
   own section (16-aligned functions in 3.x, 4-aligned in 2.3-991202). The `main` segment has `subalign: null`, so the linker keeps every input
   section's own alignment (the assembly units are 4-aligned and laid out byte for byte).
@@ -110,7 +110,7 @@ original functions assembled together (`tools/expected.py`, in `build/expected/`
 object is the C file compiled on its own with `NON_MATCHING` defined, so `INCLUDE_ASM`
 functions are absent and count as not matched (`build/objdiff/src/`). Assembly units have a
 target and no base. Open the project folder in the objdiff GUI, or run
-`build/tools-shared/objdiff-cli.exe diff -p . -u alchemy/alchemy_1027F0 <function>`.
+`build/tools-shared/objdiff-cli.exe diff -p . -u alchemy/alchemy_1027D0 <function>`.
 
 ## Decompiling a function (outline)
 

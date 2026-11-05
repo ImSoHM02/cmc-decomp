@@ -45,8 +45,8 @@ COMMON_FLAGS = "-c -Iinclude -Isrc"
 RECONSTRUCTED = ("2.3-991202-ra_sd", "-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off")
 REGION_COMPILERS = [
     # (vram start, end, compiler build under build/tools-shared/mwcps2/, flags)
-    (0x100000, 0x1027F0, *RECONSTRUCTED),  # CodeWarrior runtime
-    (0x1027F0, 0x262280, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c++"),  # Alchemy
+    (0x100000, 0x1027D0, *RECONSTRUCTED),  # CodeWarrior runtime
+    (0x1027D0, 0x262280, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c++"),  # Alchemy
     (0x262280, 0x2790B8, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c"),  # libpng, zlib
     (0x2A7270, 0x3D8748, *RECONSTRUCTED),  # game code
 ]
@@ -55,9 +55,9 @@ CFLAGS_FILE = ROOT / "config" / "cflags.txt"
 # Progress categories: (id, name, vram ranges). Assembly-only regions are kept in asm by owner decision.
 CATEGORIES = [
     ("game", "Game", [(0x2A7270, 0x3D8748)]),
-    ("cw", "CodeWarrior runtime", [(0x100000, 0x1027F0)]),
+    ("cw", "CodeWarrior runtime", [(0x100000, 0x1027D0)]),
     ("zlib_png", "zlib and libpng", [(0x262280, 0x2790B8)]),
-    ("alchemy", "Alchemy", [(0x1027F0, 0x262280)]),
+    ("alchemy", "Alchemy", [(0x1027D0, 0x262280)]),
     ("sdk", "Sony SDK and libc (assembly for now)", [(0x2790B8, 0x2A7270)]),
     ("data", "Data and VU1 microcode", [(0x3D8748, 0x50AB80)]),
 ]
