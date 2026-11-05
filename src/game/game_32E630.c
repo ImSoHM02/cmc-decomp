@@ -1,0 +1,967 @@
+#include "common.h"
+#include "alchemy/igObject.h"
+
+/* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
+ * declared extern "C" here; their definitions below inherit the C linkage. */
+
+typedef igRef<igObject> UnkObjRef;
+
+/* A growable array of object references with an owner reference (func_0032E790 clears it,
+ * func_0032E8A0 sets an element, func_0032E6F0 is its deleting destructor). */
+typedef struct UnkRefArray {
+    /* 0x00 */ UnkObjRef *data;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ UnkObjRef owner;
+    UnkRefArray();
+} UnkRefArray;
+
+/* The buffers object at 0x54 (game_337FF0's func_0033C090/func_0033C130). */
+typedef struct UnkBuffers {
+    /* 0x00 */ void *data0;
+    /* 0x04 */ void *data4;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 unkC;
+} UnkBuffers;
+
+/* The object a timed track drives (the reference at 0xA8 of the derived track): an Alchemy
+ * object whose virtual function at 0x94 takes the track's time. */
+class UnkTimeTarget : public igObject {
+public:
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual void unk60();
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void unk70();
+    virtual void unk74();
+    virtual void unk78();
+    virtual void unk7C();
+    virtual void unk80();
+    virtual void unk84();
+    virtual void unk88();
+    virtual void unk8C();
+    virtual void unk90();
+    virtual void setTime(s64 time);
+};
+
+/* A track: the reference array as its base, then the class's own members; the vtable
+ * pointer sits at 0xA4 (base vtable D_0046E2B0, derived D_0046E270 and D_0046E230). */
+class UnkTrack : public UnkRefArray {
+public:
+    /* 0x0C */ UnkObjRef ref0C;
+    /* 0x10 */ UnkObjRef ref10;
+    /* 0x14 */ UnkObjRef ref14;
+    /* 0x18 */ UnkObjRef ref18;
+    /* 0x1C */ UnkObjRef ref1C;
+    /* 0x20 */ UnkObjRef ref20;
+    /* 0x24 */ u32 flags;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ UnkObjRef ref30;
+    /* 0x34 */ UnkObjRef ref34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ void *unk3C;
+    /* 0x40 */ u8 color[4];
+    /* 0x44 */ u16 *list44;
+    /* 0x48 */ u16 *list48;
+    /* 0x4C */ u16 unk4C;
+    /* 0x4E */ u16 unk4E;
+    /* 0x50 */ u16 unk50;
+    /* 0x52 */ u16 unk52;
+    /* 0x54 */ UnkBuffers buffers;
+    /* 0x64 */ char pad64[4];
+    /* 0x68 */ s64 ticks;
+    /* 0x70 */ s64 unk70;
+    /* 0x78 */ s64 unk78;
+    /* 0x80 */ s64 unk80;
+    /* 0x88 */ char pad88[8];
+    /* 0x90 */ f32 unk90;
+    /* 0x94 */ f32 unk94;
+    /* 0x98 */ f32 speed;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 vtable */
+    UnkTrack();
+    virtual void reset();
+    virtual f32 getTime();
+    virtual void setFrame(f32 frame);
+    virtual s32 setMode(u32 mode);
+    virtual f32 setSpeed(f32 speed);
+    virtual void unk1C();
+    virtual void unk20(f32 arg);
+    virtual void unk24(f32 arg);
+    virtual void pause();
+    virtual void resume();
+    virtual void update();
+};
+
+/* The derived track of vtable D_0046E270 (constructor func_00331340). */
+class UnkTimedTrack : public UnkTrack {
+public:
+    /* 0xA8 */ igRef<UnkTimeTarget> target;
+    /* 0xAC */ char padAC[4];
+    /* 0xB0 */ s64 unkB0;
+    /* 0xB8 */ char unkB8[8];
+    UnkTimedTrack();
+};
+
+/* The object the track of vtable D_0046E230 holds at 0xA8 (built by func_00331F40). */
+class UnkAnimNode : public igObject {
+public:
+    virtual void unk54();
+    virtual igObject *unk58();
+    virtual igObject *unk5C();
+};
+
+/* The animation an animation track plays (made by func_001F87E0). */
+class UnkAnim : public igObject {
+public:
+    /* 0x08 */ char pad08[4];
+    /* 0x0C */ UnkAnimNode *node;
+};
+
+typedef igRef<UnkAnim> UnkAnimRef;
+
+class UnkAnimHolder : public igObject {
+public:
+    /* 0x08 */ char pad08[0x18];
+    /* 0x20 */ UnkAnimRef anim;
+    /* 0x24 */ void *buf24;
+    /* 0x28 */ void *buf28;
+    UnkAnimHolder();
+};
+
+/* The derived track of vtable D_0046E230 (constructor func_00331C80). */
+class UnkAnimTrack : public UnkTrack {
+public:
+    /* 0xA8 */ igRef<UnkAnimHolder> holder;
+    /* 0xAC */ char padAC[4];
+    /* 0xB0 */ char unkB0[8];
+    UnkAnimTrack();
+};
+
+/* A clip: eight object references, flags (0x800 finished, bit 31 locked), a wait count and
+ * a reference array at 0x48 (func_00332A90 constructs, func_00332AD0 deletes). */
+typedef struct UnkClip {
+    /* 0x00 */ UnkObjRef ref00;
+    /* 0x04 */ UnkObjRef ref04;
+    /* 0x08 */ UnkObjRef ref08;
+    /* 0x0C */ UnkObjRef ref0C;
+    /* 0x10 */ UnkObjRef ref10;
+    /* 0x14 */ UnkObjRef ref14;
+    /* 0x18 */ UnkObjRef ref18;
+    /* 0x1C */ UnkObjRef ref1C;
+    /* 0x20 */ u32 flags;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ u16 wait;
+    /* 0x2A */ char pad2A[0x1E];
+    /* 0x48 */ UnkRefArray *refs;
+    /* 0x4C */ s32 unk4C;
+    UnkClip();
+} UnkClip;
+
+/* A light (constructor func_00334A40): position, two colour vectors, and three Alchemy
+ * objects at 0x30-0x38 (func_001096F0 and func_00109100 make the first two). */
+typedef struct UnkLight {
+    /* 0x00 */ f32 pos[4];
+    /* 0x10 */ f32 color0[4];
+    /* 0x20 */ f32 color1[4];
+    /* 0x30 */ UnkObjRef ref30;
+    /* 0x34 */ UnkObjRef ref34;
+    /* 0x38 */ UnkObjRef ref38;
+    /* 0x3C */ char unk3C[4];
+    UnkLight();
+} UnkLight;
+
+/* A scene graph node: virtual 0x58 returns a child. */
+class UnkSceneNode : public igObject {
+public:
+    virtual void unk54();
+    virtual UnkSceneNode *child(s32 index);
+};
+
+typedef igRef<UnkSceneNode> UnkNodeRef;
+
+/* The node list func_001E8A50 makes: a count at 0x08 and the nodes at 0x10. */
+typedef struct UnkSceneList {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 count;
+    /* 0x0C */ char pad0C[4];
+    /* 0x10 */ UnkSceneNode **nodes;
+} UnkSceneList;
+
+/* The playback state func_00332570 returns for an animation track. */
+typedef struct UnkAnimState {
+    /* 0x00 */ char pad00[0x14];
+    /* 0x14 */ s32 unk14;
+} UnkAnimState;
+
+/* The renderer object at D_004869B0 + 0x7610 (as game_337FF0). */
+typedef struct UnkStatus {
+    s32 value;
+} UnkStatus;
+
+class UnkRenderer {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual UnkStatus unk60(void *request, s32 arg);
+};
+
+typedef struct UnkStage {
+    /* 0x0000 */ char pad0000[0x7610];
+    /* 0x7610 */ UnkRenderer *renderer;
+} UnkStage;
+
+/* A scene object kept in a list (prev 0x124, next 0x128): flags at 0xF0 (2 done, 8 queued,
+ * 0x20 immediate), a render request at 0x134 (active byte, then the owner). */
+typedef struct UnkScene {
+    /* 0x000 */ char pad000[0xA8];
+    /* 0x0A8 */ UnkObjRef refA8;
+    /* 0x0AC */ char padAC[4];
+    /* 0x0B0 */ UnkObjRef refB0;
+    /* 0x0B4 */ UnkObjRef refB4;
+    /* 0x0B8 */ UnkObjRef refB8;
+    /* 0x0BC */ UnkObjRef refBC;
+    /* 0x0C0 */ UnkObjRef refC0;
+    /* 0x0C4 */ UnkObjRef refC4;
+    /* 0x0C8 */ UnkObjRef refC8;
+    /* 0x0CC */ s32 unkCC;
+    /* 0x0D0 */ UnkObjRef refD0;
+    /* 0x0D4 */ s32 unkD4;
+    /* 0x0D8 */ s32 unkD8;
+    /* 0x0DC */ UnkObjRef refDC;
+    /* 0x0E0 */ UnkObjRef refE0;
+    /* 0x0E4 */ UnkObjRef refE4;
+    /* 0x0E8 */ UnkObjRef refE8;
+    /* 0x0EC */ char padEC[4];
+    /* 0x0F0 */ u32 flags;
+    /* 0x0F4 */ char padF4[0x30];
+    /* 0x124 */ struct UnkScene *prev;
+    /* 0x128 */ struct UnkScene *next;
+    /* 0x12C */ char pad12C[8];
+    /* 0x134 */ u8 active;
+    /* 0x135 */ char pad135[3];
+    /* 0x138 */ struct UnkScene *self;
+    UnkScene();
+} UnkScene;
+
+extern "C" {
+
+extern s64 D_00493380;
+extern f32 D_0049339C;
+
+void *memset(void *dst, int c, u32 n);
+s64 __divdi3(s64 a, s64 b);
+void func_0014F610(void *p);
+void func_0014F780(void *p);
+void *func_0014F490(u32 size, s32 arg1);
+void *func_0014F4F0(void *p, u32 size);
+void func_002B6000(u32 start, u32 end);
+
+s32 func_0032E630(void);
+s32 func_0032E6B0(void);
+UnkRefArray *func_0032E6F0(UnkRefArray *array, s32 flags);
+void func_0032E790(UnkRefArray *array);
+s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value);
+void func_0032F180(UnkTrack *track);
+s32 func_0032F4B0(UnkTrack *track, f32 time);
+s32 func_0032F510(UnkTrack *track);
+UnkObjRef func_00331110(UnkTrack *track);
+void func_003314F0(UnkTrack *track, UnkObjRef *ref);
+void func_00331570(UnkTimedTrack *track);
+f32 func_003315E0(UnkTimedTrack *track);
+s32 func_00331630(UnkTrack *track, u32 mode);
+f32 func_00331650(UnkTrack *track, f32 speed);
+void func_00331920(UnkTrack *track);
+void func_00331930(UnkTimedTrack *track);
+void func_0032F440(UnkTrack *track, f32 frame);
+void func_00331D80(UnkAnimTrack *track);
+f32 func_00331DF0(UnkAnimTrack *track);
+f32 func_00331F20(UnkTrack *track, f32 speed);
+void func_00331F30(UnkAnimTrack *track);
+void func_001FECE0(igObject *anim);
+UnkClip *func_00332A90(UnkClip *clip);
+UnkObjRef func_00332D20(UnkClip *clip);
+s32 func_00332E20(UnkClip *clip, s32 arg1);
+s32 func_00332E60(UnkClip *clip, s32 arg1);
+s32 func_00333090(UnkClip *clip);
+s32 func_003330F0(UnkClip *clip);
+igObject *func_00333140(UnkClip *clip, s32 index);
+UnkObjRef func_002AD910(UnkRefArray *refs);
+void func_00313AC0(igObject *list, igObject *object, s32 arg2);
+void func_00333260(UnkClip *clip, igObject *object);
+s32 func_00333900(UnkClip *clip, igObject *object, s32 arg2);
+void func_00333FB0(UnkClip *clip, UnkObjRef *ref);
+UnkObjRef *func_00335130(UnkObjRef *ref);
+UnkObjRef *func_00335140(UnkObjRef *ref);
+void func_00336060(UnkScene *scene);
+u32 func_003362F0(UnkScene *scene);
+s32 func_00336300(UnkScene *scene);
+void func_00336380(UnkScene *scene);
+UnkObjRef func_003370F0(UnkScene *scene);
+s32 func_00337120(UnkScene *scene);
+s32 func_00337140(UnkScene *scene);
+
+UnkLight *func_00334D60(UnkLight *light, s32 flags);
+UnkScene *func_00335A00(UnkScene *scene, s32 flags);
+void func_00332530(UnkAnimTrack *track);
+UnkAnimState *func_00332570(UnkAnimTrack *track);
+UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
+UnkSceneList *func_001E8A50(s32 arg0);
+void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
+void func_00337D00(UnkScene *scene, UnkSceneList *list);
+extern u8 D_00503280;
+igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2);
+UnkAnim *func_001F87E0(s32 arg0);
+void func_001FDFB0(UnkAnim *anim, s32 arg1);
+void func_001FF4A0(UnkAnim *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+UnkStatus func_0015B640(void *meta, UnkAnimHolder *holder, igObject *object, void *arg3);
+extern void *D_00473B30;
+extern void *D_00473B38;
+extern void *D_00470AA0;
+void func_00331140(UnkTrack *track);
+void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed);
+void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
+UnkClip *func_00332AD0(UnkClip *clip, s32 flags);
+
+extern UnkStage *D_004869B0;
+
+}
+
+/* The array's free: the null test is part of it (func_0032E790, func_0032E8A0). */
+static inline void UnkRefArray_free(void *p) {
+    if (p != NULL) {
+        func_0014F610(p);
+    }
+}
+
+s32 func_0032E630(void) {
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E640);
+
+s32 func_0032E6B0(void) {
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6C0);
+
+/* The deleting destructor: clear, then the owner reference's inline destructor. */
+#ifdef NON_MATCHING
+UnkRefArray *func_0032E6F0(UnkRefArray *array, s32 flags) {
+    if (array != NULL) {
+        func_0032E790(array);
+        array->owner.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(array);
+        }
+    }
+    return array;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6F0);
+#endif
+
+#ifdef NON_MATCHING
+void func_0032E790(UnkRefArray *array) {
+    s32 i;
+
+    if (array->data != NULL) {
+        for (i = 0; i < array->count; i++) {
+            if (array->data[i]._ptr != NULL) {
+                array->data[i] = NULL;
+            }
+        }
+        UnkRefArray_free(array->data);
+    }
+    array->data = NULL;
+    array->count = 0;
+    array->owner = NULL;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E790);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
+    s32 count;
+    u32 size;
+
+    if (index >= array->count && array->count < (count = index + 1)) {
+        count = (count + 3) & ~3;
+        size = count * sizeof(UnkObjRef);
+        if (array->count == 0) {
+            if (array->data != NULL) {
+                UnkRefArray_free(array->data);
+            }
+            array->data = (UnkObjRef *)func_0014F490(size, 1);
+        } else {
+            array->data = (UnkObjRef *)func_0014F4F0(array->data, size);
+            memset(&array->data[array->count], 0, (count - array->count) * sizeof(UnkObjRef));
+        }
+        array->count = count;
+    }
+    array->data[index] = *value;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E8A0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E9E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EF00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F180);
+
+#ifdef NON_MATCHING
+void func_0032F440(UnkTrack *track, f32 frame) {
+    track->ticks = (s64)(s32)frame * 1000000000 / 60;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F440);
+#endif
+
+/* 1 while `time` lies in the last frame before the track's time. */
+s32 func_0032F4B0(UnkTrack *track, f32 time) {
+    f32 now = track->getTime();
+    s32 result = 0;
+
+    if (!(time <= now - D_0049339C) && time <= now) {
+        result = 1;
+    }
+    return result;
+}
+
+#ifdef NON_MATCHING
+s32 func_0032F510(UnkTrack *track) {
+    f32 now = track->getTime();
+
+    if (!(now + D_0049339C <= track->unk94)) {
+        return 1;
+    }
+    if ((track->flags & 3) != 1) {
+        return -1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F510);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F580);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032FEF0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330240);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330E70);
+
+/* Sets the track's alpha (colour byte 3) now, or animates it over `frames` frames; the low
+ * byte of `packed` is a count less one, the high bits a mode (0x1028 keeps animations
+ * already running on the colour). */
+#ifdef NON_MATCHING
+void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed) {
+    u16 count = (packed & 0xFF) + 1;
+    u16 mode = packed >> 8;
+
+    if (!(mode & 0x1028)) {
+        func_002B6000((u32)&track->color[3], (u32)&track->color[4]);
+    }
+    if (frames == 0) {
+        track->color[3] = alpha;
+    } else {
+        func_002B4E30(&track->color[3], 0, &track->color[3], &alpha, 1, count, mode | 0x8000, frames);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331060);
+#endif
+
+/* Returns a new reference to the object at 0x10. */
+UnkObjRef func_00331110(UnkTrack *track) {
+    return track->ref10;
+}
+
+/* Plays the sounds of the track's cue lists: list44 holds sound ids, list48 the frames they
+ * start at (0xFFFF ends a list); unk50/unk52 are the positions, unk4C/unk4E the lengths. */
+#ifdef NON_MATCHING
+void func_00331140(UnkTrack *track) {
+    s64 time;
+
+    if (track->list44 == NULL) {
+        return;
+    }
+    if (track->list48 == NULL) {
+        return;
+    }
+    if (track->unk52 == 0xFFFF) {
+        if (track->ticks > (s64)track->list48[0] * 1000000000 / 60) {
+            return;
+        }
+        track->unk52 = 0;
+    }
+    time = (s64)track->list48[track->unk52] * 1000000000 / 60;
+    if (track->unk80 < time) {
+        if (!(track->ticks < track->unk70)) {
+            return;
+        }
+    } else if (track->ticks < time) {
+        return;
+    }
+    func_002FF330(track->list44[track->unk50], 0x40, 0, 120.0f);
+    track->unk50++;
+    track->unk52++;
+    if ((track->unk4C != 0 && track->unk50 >= track->unk4C) || track->list44[track->unk50] == 0xFFFF) {
+        track->unk50 = 0;
+    }
+    if ((track->unk4E != 0 && track->unk52 >= track->unk4E) || track->list48[track->unk52] == 0xFFFF) {
+        track->unk52 = 0xFFFF;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331140);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331340);
+
+void func_003314F0(UnkTrack *track, UnkObjRef *ref) {
+    track->ref10 = *ref;
+}
+
+void func_00331570(UnkTimedTrack *track) {
+    func_0032F180(track);
+    track->target = NULL;
+    func_002B6000((u32)track, (u32)track->unkB8);
+}
+
+/* The time in frames (60 a second) from the nanosecond count at 0x68. */
+#ifdef NON_MATCHING
+f32 func_003315E0(UnkTimedTrack *track) {
+    return (f32)(track->ticks * 3 / 12500) / 4000.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003315E0);
+#endif
+
+s32 func_00331630(UnkTrack *track, u32 mode) {
+    track->flags = (track->flags & ~0x23) | mode;
+    return 0;
+}
+
+f32 func_00331650(UnkTrack *track, f32 speed) {
+    track->speed = speed;
+    return 0.0f;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331660);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331780);
+
+void func_00331920(UnkTrack *track) {
+    track->flags |= 8;
+}
+
+void func_00331930(UnkTimedTrack *track) {
+    track->unk78 = track->ticks - D_00493380;
+    track->target->setTime(track->unk78);
+    track->flags &= ~8;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331990);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
+
+void func_00331D80(UnkAnimTrack *track) {
+    func_0032F180(track);
+    track->holder = NULL;
+    func_002B6000((u32)track, (u32)track->unkB0);
+}
+
+#ifdef NON_MATCHING
+f32 func_00331DF0(UnkAnimTrack *track) {
+    return (f32)(track->ticks * 3 / 12500) / 4000.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331DF0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331E40);
+
+f32 func_00331F20(UnkTrack *track, f32 speed) {
+    track->speed = speed;
+    return speed;
+}
+
+void func_00331F30(UnkAnimTrack *track) {
+    func_001FECE0(track->holder->anim._ptr);
+}
+
+/* Builds the holder's animation from `arg1`/`arg2`, binds its two outputs and pauses the
+ * track (virtual 0x28); returns the new animation. */
+#ifdef NON_MATCHING
+igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2) {
+    UnkAnimRef anim(func_001F87E0(0));
+    igObject *out0;
+    igObject *out1;
+    UnkAnimHolder *holder;
+
+    func_001FDFB0(anim._ptr, arg1);
+    func_001FF4A0(anim._ptr, arg2, 0, 4, 1);
+    holder = track->holder._ptr;
+    holder->anim = anim;
+    out0 = holder->anim->node->unk58();
+    out1 = holder->anim->node->unk5C();
+    if (holder->buf24 != NULL) {
+        func_0014F610(holder->buf24);
+        holder->buf24 = NULL;
+    }
+    if (holder->buf28 != NULL) {
+        func_0014F610(holder->buf28);
+        holder->buf28 = NULL;
+    }
+    func_0015B640(D_00473B30, holder, out0, D_00470AA0);
+    func_0015B640(D_00473B38, holder, out1, D_00470AA0);
+    track->pause();
+    return anim._ptr;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331F40);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003320F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003322F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003323E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003324D0);
+
+/* Resumes an animation track (vtable 0x2C of D_0046E230). */
+void func_00332530(UnkAnimTrack *track) {
+    func_00332570(track)->unk14 = 0;
+    track->flags &= ~8;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332570);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003325D0);
+
+/* The clip's inline constructor. */
+UnkClip *func_00332A90(UnkClip *clip) {
+    clip->ref00._ptr = NULL;
+    clip->ref04._ptr = NULL;
+    clip->ref08._ptr = NULL;
+    clip->ref0C._ptr = NULL;
+    clip->ref10._ptr = NULL;
+    clip->ref14._ptr = NULL;
+    clip->ref18._ptr = NULL;
+    clip->ref1C._ptr = NULL;
+    clip->flags = 0;
+    clip->refs = NULL;
+    clip->unk4C = 0;
+    return clip;
+}
+
+/* The clip's deleting destructor: the body counts the wait down once, then the eight
+ * references' inline destructors run. */
+UnkClip *func_00332AD0(UnkClip *clip, s32 flags) {
+    if (clip != NULL) {
+        func_00332E20(clip, 0);
+        clip->ref1C.~igRef();
+        clip->ref18.~igRef();
+        clip->ref14.~igRef();
+        clip->ref10.~igRef();
+        clip->ref0C.~igRef();
+        clip->ref08.~igRef();
+        clip->ref04.~igRef();
+        clip->ref00.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(clip);
+        }
+    }
+    return clip;
+}
+
+UnkObjRef func_00332D20(UnkClip *clip) {
+    return clip->ref18;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332D50);
+
+/* Counts the clip's wait down; at zero it is marked finished (0x800). */
+s32 func_00332E20(UnkClip *clip, s32 arg1) {
+    if (clip->wait != 0) {
+        clip->wait--;
+    }
+    if (clip->wait == 0) {
+        clip->flags |= 0x800;
+    }
+    return 1;
+}
+
+/* Releases everything the clip holds unless it still waits or is locked (bit 31). */
+s32 func_00332E60(UnkClip *clip, s32 arg1) {
+    if (clip->wait == 0 && !(clip->flags & 0x80000000)) {
+        clip->ref00 = NULL;
+        clip->ref08 = NULL;
+        clip->ref04 = NULL;
+        clip->flags &= ~0xF63;
+        clip->ref0C = NULL;
+        clip->ref10 = NULL;
+        clip->ref14 = NULL;
+        clip->ref18 = NULL;
+        clip->ref1C = NULL;
+        if (clip->refs != NULL) {
+            func_0032E6F0(clip->refs, 1);
+            clip->refs = NULL;
+        }
+    }
+    return 1;
+}
+
+s32 func_00333090(UnkClip *clip) {
+    u32 flags = clip->flags;
+
+    if (flags & 0x800) {
+        func_00332E60(clip, 1);
+        return 0;
+    }
+    if (flags & 0x20) {
+        if (flags & 0x40) {
+            clip->flags = flags & ~0xF63;
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_003330F0(UnkClip *clip) {
+    clip->flags &= 0x7FFFFFFF;
+    if (clip->wait != 0) {
+        return 1;
+    }
+    return func_00332E20(clip, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003330F0);
+#endif
+
+igObject *func_00333140(UnkClip *clip, s32 index) {
+    return clip->refs->data[index]._ptr;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333160);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003336F0);
+
+#ifdef NON_MATCHING
+s32 func_00333900(UnkClip *clip, igObject *object, s32 arg2) {
+    if (arg2 != 0) {
+        func_00313AC0(func_002AD910(clip->refs)._ptr, object, arg2);
+    }
+    clip->ref00 = NULL;
+    func_00333260(clip, object);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003339E0);
+
+void func_00333FB0(UnkClip *clip, UnkObjRef *ref) {
+    clip->ref10 = *ref;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334030);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334A40);
+
+/* The deleting destructor: the body clears the object's animations and its first
+ * reference, then the three references' inline destructors run. */
+UnkLight *func_00334D60(UnkLight *light, s32 flags) {
+    if (light != NULL) {
+        func_002B6000((u32)light, (u32)light->unk3C);
+        light->ref30 = NULL;
+        light->ref38.~igRef();
+        light->ref34.~igRef();
+        light->ref30.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(light);
+        }
+    }
+    return light;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334EB0);
+
+/* Inline reference constructors. */
+UnkObjRef *func_00335130(UnkObjRef *ref) {
+    ref->_ptr = NULL;
+    return ref;
+}
+
+UnkObjRef *func_00335140(UnkObjRef *ref) {
+    ref->_ptr = NULL;
+    return ref;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335150);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335300);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335580);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335730);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335790);
+
+/* The scene's deleting destructor: only the twelve references' inline destructors. */
+UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
+    if (scene != NULL) {
+        scene->refE8.~igRef();
+        scene->refE4.~igRef();
+        scene->refE0.~igRef();
+        scene->refDC.~igRef();
+        scene->refD0.~igRef();
+        scene->refC8.~igRef();
+        scene->refC4.~igRef();
+        scene->refC0.~igRef();
+        scene->refBC.~igRef();
+        scene->refB8.~igRef();
+        scene->refB4.~igRef();
+        scene->refB0.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(scene);
+        }
+    }
+    return scene;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335D50);
+
+/* Takes the scene out of its list. */
+void func_00336060(UnkScene *scene) {
+    if (scene->prev != NULL && scene->next != NULL) {
+        scene->prev->next = scene->next;
+        scene->next->prev = scene->prev;
+    } else if (scene->prev != NULL) {
+        scene->prev->next = NULL;
+    } else if (scene->next != NULL) {
+        scene->next->prev = NULL;
+    }
+    scene->prev = NULL;
+    scene->next = NULL;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
+
+u32 func_003362F0(UnkScene *scene) {
+    return scene->flags & 2;
+}
+
+s32 func_00336300(UnkScene *scene) {
+    if (!(scene->flags & 0x20)) {
+        scene->flags |= 8;
+        scene->active = 0;
+        scene->self = scene;
+        D_004869B0->renderer->unk60(&scene->active, 1);
+        return 0;
+    }
+    func_00336380(scene);
+    func_00337120(scene);
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00336380);
+
+UnkObjRef func_003370F0(UnkScene *scene) {
+    return scene->refA8;
+}
+
+s32 func_00337120(UnkScene *scene) {
+    scene->flags |= 2;
+    return 0;
+}
+
+s32 func_00337140(UnkScene *scene) {
+    u32 flags = scene->flags;
+
+    if (flags & 8) {
+        if (flags & 0x10) {
+            scene->flags = flags & ~0x18;
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003374A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337D00);
+
+/* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
+ * scene's flags); when the list's first node is the object itself, `ref` moves on to the
+ * object's child (virtual 0x58). */
+UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref) {
+    UnkSceneNode *child;
+    UnkSceneList *list = func_001E8A50(0);
+
+    D_00503280 = 1;
+    func_00337A60(ref->_ptr, list, scene->flags);
+    if (list->count != 0) {
+        func_00337D00(scene, list);
+        if (list->nodes[0] == ref->_ptr) {
+            child = ref->_ptr->child(0);
+            if (child != NULL) {
+                UnkNodeRef::addRef(child);
+            }
+            if (ref->_ptr != NULL) {
+                UnkNodeRef::release(ref->_ptr);
+            }
+            ref->_ptr = child;
+        }
+    }
+    return list;
+}
