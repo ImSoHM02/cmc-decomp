@@ -46,4 +46,4 @@ src/libpng/pngwrite.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str re
 # the original's words. -sdatathreshold: the module-init flags (bytes at 0x46E9D0 and
 # 0x46E9D4) sit in .sbss and the 4-byte _Meta pointers in .bss, so 1 to 3; the file has no
 # 2- or 3-byte object to decide, and 2 is what alchemy_1027D0 needs (a short in its .sbss).
-src/alchemy/alchemy_18D5C0.c 3.0b38-030307       -O4,s -inline level=3 -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_18D5C0.c 3.0b38-030307       -O4,s -inline level=3 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off

@@ -45,9 +45,9 @@ public:
     int _height; /* 0x0C igIntMetaField */
     int _originX; /* 0x10 igIntMetaField */
     int _originY; /* 0x14 igIntMetaField */
-    igVisualContext* _vc; /* 0x18 igObjectRefMetaField */
+    igRef<igVisualContext> _vc; /* 0x18 igObjectRefMetaField (hand edit, alch1: counted reference) */
     bool _controllerEnabled; /* 0x1C igBoolMetaField */
-    const char* _winName; /* 0x20 igStringMetaField */
+    igStringRef _winName; /* 0x20 igStringMetaField (hand edit, alch1: counted string) */
     int _renderDestinationHandle; /* 0x24 igIntMetaField */
     bool _open; /* 0x28 igBoolMetaField */
     int _bpp; /* 0x2C igIntMetaField */

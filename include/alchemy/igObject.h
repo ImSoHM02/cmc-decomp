@@ -77,7 +77,25 @@ public:
 
 typedef igRef<igObject> igObjectRef;
 
-class igMemoryPool;
+/* Frees a counted string's block: (owner, block), the owner being the header's first word
+   (0x16BEE0, probably a member function of the owner). */
+extern "C" void func_0016BEE0(void* owner, void* block);
+
+/* Counted string (igStringMetaField members). The characters follow an 8-byte header: a
+   word passed to func_0016BEE0 on release, then the count. Every use is inlined. */
+class igStringRef {
+public:
+    igStringRef() : _string(NULL) {}
+    ~igStringRef() {
+        if (_string) {
+            int* header = (int*)_string - 2;
+            if (--header[1] == 0) {
+                func_0016BEE0((void*)header[0], header);
+            }
+        }
+    }
+    char* _string;
+};
 
 /* The static members of a registered class (role names, not the original's; lane alch1).
    getStaticMeta returns _Meta without registering; registerClass runs arkRegister through

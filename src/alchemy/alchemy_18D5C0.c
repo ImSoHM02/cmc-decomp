@@ -467,7 +467,16 @@ igMetaObject* igPsx2Controller::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+void* igPsx2Window::instantiateVtable() {
+    igPsx2Window* object = new (NULL) igPsx2Window;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__12igPsx2WindowFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__12igPsx2WindowFv);
 
@@ -746,14 +755,18 @@ void igPsx2Controller::arkRegisterFields() {
         igWindow::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     ((igObjectRefMetaField*)field)->_metaObject = igWindow::_Meta;
-    ((igFloatArrayMetaField*)func_0015DB30(meta, first + 6))->_num = 2;
-    ((igFloatArrayMetaField*)func_0015DB30(meta, first + 7))->_num = 2;
+    field = func_0015DB30(meta, first + 6);
+    ((igFloatArrayMetaField*)field)->_num = 2;
+    field = func_0015DB30(meta, first + 7);
+    ((igFloatArrayMetaField*)field)->_num = 2;
     field = func_0015DB30(meta, first + 9);
     func_0013F9F0(field, &typeDefault);
     ((igEnumMetaField*)field)->_getMetaEnumFunction = func_00134EA0;
     func_0016E2D0(func_0015DB30(meta, first + 12), 0xFFFF);
-    ((igUnsignedCharArrayMetaField*)func_0015DB30(meta, first + 14))->_num = 2;
-    ((igUnsignedCharArrayMetaField*)func_0015DB30(meta, first + 15))->_num = 2;
+    field = func_0015DB30(meta, first + 14);
+    ((igUnsignedCharArrayMetaField*)field)->_num = 2;
+    field = func_0015DB30(meta, first + 15);
+    ((igUnsignedCharArrayMetaField*)field)->_num = 2;
     func_001375E0(func_0015DB30(meta, first + 16), true);
     func_001375E0(func_0015DB30(meta, first + 17), true);
     func_001375E0(func_0015DB30(meta, first + 18), true);
