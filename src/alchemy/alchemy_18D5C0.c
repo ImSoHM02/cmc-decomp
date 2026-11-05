@@ -971,9 +971,86 @@ void igPsx2Controller::setActuatorLevel(int index, float level) {
     }
 }
 
+#ifdef NON_MATCHING
+int igPsx2Controller::getPressureButton(int index) {
+    int button;
+    switch (index) {
+    case 0:
+        button = 5;
+        break;
+    case 1:
+        button = 7;
+        break;
+    case 2:
+        button = 4;
+        break;
+    case 3:
+        button = 6;
+        break;
+    case 4:
+        button = 12;
+        break;
+    case 5:
+        button = 13;
+        break;
+    case 6:
+        button = 14;
+        break;
+    case 7:
+        button = 15;
+        break;
+    case 8:
+        button = 10;
+        break;
+    case 9:
+        button = 11;
+        break;
+    case 10:
+        button = 8;
+        break;
+    default:
+        button = 9;
+        break;
+    }
+    return _isMapped ? getButtonMapping(button) : button;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getPressureButton__16igPsx2ControllerFi);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FE60);
+#ifdef NON_MATCHING
+int igPsx2Controller::getPressureIndex(int button) {
+    switch (_isMapped ? findButtonMapping(button) : button) {
+    case 5:
+        return 0;
+    case 7:
+        return 1;
+    case 4:
+        return 2;
+    case 6:
+        return 3;
+    case 12:
+        return 4;
+    case 13:
+        return 5;
+    case 14:
+        return 6;
+    case 15:
+        return 7;
+    case 10:
+        return 8;
+    case 11:
+        return 9;
+    case 8:
+        return 10;
+    case 9:
+        return 11;
+    }
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getPressureIndex__16igPsx2ControllerFi);
+#endif
 
 /* libpad's read buffer (scePadRead). */
 struct igPsx2PadData {

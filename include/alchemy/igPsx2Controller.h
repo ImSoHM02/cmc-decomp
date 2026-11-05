@@ -27,6 +27,7 @@ public:
     void resetState(); /* alch1 */
     void readPad(igInterfaceManager* manager); /* alch1: padRead, then the manager's handlers */
     int getPressureButton(int index); /* alch1: switch over the 12 pressure-sensitive buttons */
+    int getPressureIndex(int button); /* alch1: the inverse of getPressureButton, -1 for none */
     bool getAnalogState(bool* analog); /* alch1 */
     bool getLockState(bool* locked); /* alch1 */
     igResult setActuator(int index, unsigned char value); /* alch1 */
