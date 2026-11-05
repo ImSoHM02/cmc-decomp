@@ -31,3 +31,6 @@ behav  game/game_36EB00:func_00372D30  28073e54fc77  2026-11-06  same as func_00
 equiv  game/game_3D6B00:func_003D7EB0  e4796dec399a  2026-11-06  frame 0x1C0 against 0x1B0: 2.3 gives block-scoped arrays their own stack slots where the game shares one; the same local byte at +0x160 (game3)
 behav  game/game_3D6B00:func_003D7EB0  5888a455dc50  2026-11-06  the frame-layout difference of the equiv entry: the same element of the local array (game3)
 equiv  game/game_3D6B00:func_003D82D0  6dbda840beda  2026-11-06  mechanism 4: our induction i * 16 (sll 4) where the game adds 16 inside the loop; the & 0x0FFFFFFF shift pair is read by the gates since toolsfix1 (game3)
+equiv  game/game_341B00:func_00342960  b9f3f2a5d58f  2026-11-06  loop IV: 2.3 walks a pointer into D_00424258 (extra saved register), the game re-forms &D_00424258+i each pass; same bytes read (game6)
+equiv  game/game_341B00:func_003429F0  89104f0d0396  2026-11-06  same loop-IV difference as func_00342960 (game6)
+equiv  game/game_341B00:func_00342ED0  018cba9be3e2  2026-11-06  the game unrolls the 5-pass else loop (constants 2..6 preloaded); our loop writes the same 10 bytes i+2, 0xF0 in order (game6)
