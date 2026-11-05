@@ -39,3 +39,11 @@ src/libpng/pngrutil.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str re
 src/libpng/pngset.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
 src/libpng/pngtrans.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
 src/libpng/pngwrite.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+
+# Alchemy, alchemy_18D5C0 (lane alch1). -O4,s, not ,p: under ,p every inlined igRef destructor
+# that ends a function leaves an extra nop after its call and the epilogue restores s0 before
+# setting v0 (arkRegister__8igWindowFv at 0x18D630 grows from 0xD0 to 0xD4 bytes); ,s gives
+# the original's words. -sdatathreshold: the module-init flags (bytes at 0x46E9D0 and
+# 0x46E9D4) sit in .sbss and the 4-byte _Meta pointers in .bss, so 1 to 3; the file has no
+# 2- or 3-byte object to decide, and 2 is what alchemy_1027D0 needs (a short in its .sbss).
+src/alchemy/alchemy_18D5C0.c 3.0b38-030307       -O4,s -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off

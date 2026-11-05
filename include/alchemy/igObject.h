@@ -34,8 +34,55 @@ public:
     virtual void vfunc48(); /* 0x48 placeholder, signature unknown */
     virtual void vfunc4C(); /* 0x4C placeholder, signature unknown */
     virtual igMetaObject* getMeta(); /* 0x50 */
+    static igMetaObject* _Meta; /* 0x00470AF8 (hand edit, alch1) */
     /* vptr at 0x00 */
     int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */
 };
+
+/* Hand edits below (lane alch1). */
+
+/* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
+extern "C" void func_0015F5D0(igObject* object);
+
+/* Counted reference to an igObject. Every use is inlined: the copy adds one to the count at
+   +4, the destructor takes one off and frees the object when the low 23 bits reach zero
+   (dsll32/dsrl32 by 9). */
+template <class T> class igRef {
+public:
+    igRef(const igRef& other) : _ptr(other._ptr) {
+        if (_ptr) {
+            _ptr->_refCount++;
+        }
+    }
+    ~igRef() {
+        T* object = _ptr;
+        if (object) {
+            object->_refCount--;
+            if ((object->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(object);
+            }
+        }
+    }
+    T* _ptr;
+};
+
+typedef igRef<igObject> igObjectRef;
+
+class igMemoryPool;
+
+/* The static members of a registered class (role names, not the original's; lane alch1).
+   getStaticMeta returns _Meta without registering; registerClass runs arkRegister through
+   func_0015E780; arkRegister builds the igMetaObject; arkRegisterFields is its field-setup
+   callback; instantiateVtable builds a temporary instance and returns its vtable. */
+#define IG_DECLARE_META(name)                                \
+public:                                                      \
+    static igMetaObject* _Meta;                              \
+    static igMetaObject* getClassMeta();                     \
+    static igMetaObject* getStaticMeta();                    \
+    static void registerClass();                             \
+    static igObjectRef arkRegister();                        \
+    static void arkRegisterFields();                         \
+    static void* instantiateVtable();                        \
+    static name* instantiateFromPool(igMemoryPool* pool);
 
 #endif

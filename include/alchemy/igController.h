@@ -12,6 +12,7 @@
 */
 class igController : public igEventProducer {
 public:
+    IG_DECLARE_META(igController) /* hand edit, alch1 */
     int* _buttonMap; /* 0x08 igMemoryRefMetaField of igIntMetaField */
     bool _isMapped; /* 0x0C igBoolMetaField */
     unsigned char _pad0D[0x3]; /* 0x0D not in the metadata */

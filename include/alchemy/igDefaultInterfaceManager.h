@@ -16,6 +16,7 @@
 */
 class igDefaultInterfaceManager : public igInterfaceManager {
 public:
+    IG_DECLARE_META(igDefaultInterfaceManager) /* hand edit, alch1 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
