@@ -125,7 +125,7 @@ igObjectRef func_00340CA0(void) {
 }
 
 igMetaObject *func_00340DD0(void) {
-    if (D_00503300 == NULL || !((D_00503300->_validity & 4) ? 1 : 0)) {
+    if (D_00503300 == NULL || !D_00503300->isRegistered()) {
         func_00340C90();
     }
     return D_00503300;
@@ -160,7 +160,7 @@ igObjectRef func_00340FA0(void) {
 }
 
 igMetaObject *func_003410D0(void) {
-    if (D_00503320 == NULL || !((D_00503320->_validity & 4) ? 1 : 0)) {
+    if (D_00503320 == NULL || !D_00503320->isRegistered()) {
         func_00340F90();
     }
     return D_00503320;
@@ -201,7 +201,7 @@ igObjectRef func_00341420(void) {
 }
 
 igMetaObject *func_00341560(void) {
-    if (D_00503330 == NULL || !((D_00503330->_validity & 4) ? 1 : 0)) {
+    if (D_00503330 == NULL || !D_00503330->isRegistered()) {
         func_00341410();
     }
     return D_00503330;
@@ -248,7 +248,7 @@ igObjectRef func_00341790(void) {
 }
 
 igMetaObject *func_003418D0(void) {
-    if (D_00503338 == NULL || !((D_00503338->_validity & 4) ? 1 : 0)) {
+    if (D_00503338 == NULL || !D_00503338->isRegistered()) {
         func_00341780();
     }
     return D_00503338;
