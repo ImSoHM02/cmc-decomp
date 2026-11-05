@@ -132,17 +132,34 @@ def main():
                     v.setdefault((kind, val), set()).add(addr)
         return v
 
-    certain = []
-    prev = values(*atoms[0]) if atoms else {}
-    for j in range(1, len(atoms)):
-        cur = values(*atoms[j])
-        if any(key in prev and not (prev[key] & addrs) for key, addrs in cur.items()):
-            certain.append(atoms[j][0])
-        prev = cur
+    # Two functions that use different copies of one string or constant sit in different
+    # files: some cut lies between them. Where only one possible cut lies between, it is
+    # certain. Greedy stabbing of those intervals gives the fewest cuts that explain them all.
+    by_value = {}
+    for i, f in enumerate(funcs):
+        for kind in ("str", "flt"):
+            for addr, val in f[kind].items():
+                by_value.setdefault((kind, val), []).append((i, addr))
+    intervals = set()
+    for uses in by_value.values():
+        uses.sort()
+        for (i, a1), (j, a2) in zip(uses, uses[1:]):
+            if a1 != a2 and i != j:
+                intervals.add((i + 1, j))  # a cut at some position c with i < c <= j
+    pos = sorted(possible)
+    certain, needed = set(), []
+    for lo_c, hi_c in sorted(intervals, key=lambda t: t[1]):
+        k0, k1 = bisect_right(pos, lo_c - 1), bisect_right(pos, hi_c)
+        if k1 - k0 == 1:
+            certain.add(pos[k0])
+        if k1 > k0 and not (needed and lo_c <= needed[-1] <= hi_c):
+            needed.append(pos[k1 - 1])
+    certain = sorted(certain)
 
     with_refs = sum(1 for f in funcs if any(f[k] for k in kinds))
     print(f"{args.region}: {n} functions, {with_refs} with string/float/switch references")
-    print(f"  possible cuts {len(possible)}, atoms {len(atoms)}, certain cuts {len(certain)}")
+    print(f"  possible cuts {len(possible)}, atoms {len(atoms)}, certain cuts {len(certain)}, "
+          f"duplicate-value intervals {len(intervals)} needing at least {len(needed)} cuts")
     sizes = sorted(b - a for a, b in atoms)
     if sizes:
         print(f"  atom size (functions): median {sizes[len(sizes) // 2]}, largest {sizes[-1]}")

@@ -1,0 +1,6 @@
+# Per-file compiler and flags, overriding the region defaults in configure.py
+# (REGION_COMPILERS). One line per C file:
+#   path                         compiler build      flags
+#   src/alchemy/example.c        3.0b38-030307       -O4,p -sdatathreshold 8 -lang c++
+# The compiler build is a folder under build/tools-shared/mwcps2/. configure.py adds
+# "-c -Iinclude -Isrc" itself. Rerun python configure.py after editing.

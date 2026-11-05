@@ -33,17 +33,25 @@ SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt
 SPLIT_STAMP = ROOT / "build" / "split.stamp"
 
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
-# The game's compiler is still being identified (docs/compiler-id.md); C files are not
-# built until a unit is decompiled. mwccgap swaps INCLUDE_ASM lines for the assembled functions.
-MWCC_VERSION = "3.0.1b95-040309"
-MWCC_FLAGS = "-O4,p -c -lang c++ -sdatathreshold 0 -Iinclude -Isrc"
+# Compiler build and flags for C units, by region (docs/compiler-id.md). None = not known yet:
+# a C unit there is refused until it is filled in. config/cflags.txt overrides them per file.
+# mwccgap swaps each INCLUDE_ASM line for the assembled function, whatever the compiler.
+COMMON_FLAGS = "-c -Iinclude -Isrc"
+REGION_COMPILERS = [
+    # (vram start, end, compiler build under build/tools-shared/mwcps2/, flags)
+    (0x100000, 0x1027F0, None, None),  # CodeWarrior runtime: the game's build, not public
+    (0x1027F0, 0x262280, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c++"),  # Alchemy
+    (0x262280, 0x2790B8, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c"),  # libpng, zlib
+    (0x2A7270, 0x3D8748, None, None),  # game code: its build is not public
+]
+CFLAGS_FILE = ROOT / "config" / "cflags.txt"
 
 # Progress categories: (id, name, vram ranges). Assembly-only regions are kept in asm by owner decision.
 CATEGORIES = [
     ("game", "Game", [(0x2A7270, 0x3D8748)]),
     ("cw", "CodeWarrior runtime", [(0x100000, 0x1027F0)]),
     ("zlib_png", "zlib and libpng", [(0x262280, 0x2790B8)]),
-    ("alchemy", "Alchemy (assembly for now)", [(0x1027F0, 0x262280)]),
+    ("alchemy", "Alchemy", [(0x1027F0, 0x262280)]),
     ("sdk", "Sony SDK and libc (assembly for now)", [(0x2790B8, 0x2A7270)]),
     ("data", "Data and VU1 microcode", [(0x3D8748, 0x50AB80)]),
 ]
@@ -75,6 +83,7 @@ def run_split():
         r = subprocess.run([str(VENV_PY), "-m", "splat", "split", SPLAT_CFG], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
     if r.returncode:
         sys.exit(f"split failed, see {p(log.relative_to(ROOT))}")
+    subprocess.run([sys.executable, "tools/fix_asm.py"], cwd=ROOT, check=True)
     SPLIT_STAMP.write_text("ok\n")
 
 
@@ -91,6 +100,21 @@ def unit_ranges():
         end = rows[i + 1][0] if i + 1 < len(rows) else 0x36E880
         out.append((name, kind, off - 0x80 + 0x100000, end - 0x80 + 0x100000))
     return out
+
+
+def compiler_for(src, vram):
+    """(compiler build, flags) for one C file: config/cflags.txt, else its region's default."""
+    if CFLAGS_FILE.exists():
+        for line in CFLAGS_FILE.read_text().splitlines():
+            parts = line.split("#", 1)[0].split()
+            if parts and parts[0] == src:
+                return parts[1], " ".join(parts[2:])
+    for lo, hi, cc, flags in REGION_COMPILERS:
+        if vram is not None and lo <= vram < hi:
+            if cc is None:
+                sys.exit(f"{src}: no compiler is known for this region yet (configure.py REGION_COMPILERS)")
+            return cc, flags
+    sys.exit(f"{src}: not in a region with a compiler (configure.py REGION_COMPILERS)")
 
 
 def category_of(vram):
@@ -110,9 +134,7 @@ def write_ninja():
     w(f"ld = {p(BINUTILS)}ld{EXE}")
     w(f"objcopy = {p(BINUTILS)}objcopy{EXE}")
     w(f"objdiff = {p(TOOLS / ('objdiff-cli' + EXE))}")
-    w(f"mwcc = {p(TOOLS / 'mwcps2' / MWCC_VERSION / 'mwccps2.exe')}")
     w(f"asflags = {AS_FLAGS}")
-    w(f"mwccflags = {MWCC_FLAGS}")
     w("")
     w("rule as")
     w("  command = $as $asflags -o $out $in")
@@ -145,6 +167,7 @@ def write_ninja():
     w("")
 
     all_objs, objdiff_objs = [], []
+    unit_vram = {name: lo for name, _, lo, _ in unit_ranges()}
     ld_text = (ROOT / "linker/main.ld").read_text()
     for o in sorted(set(re.findall(r"(build/\S+?\.o)\(", ld_text))):
         src = o[len("build/"):-len(".o")]
@@ -154,8 +177,12 @@ def write_ninja():
             w(f"build {o}: as {src}")
         elif src.endswith(".c"):
             unit = src[len("src/"):-len(".c")]
-            w(f"build {o}: cc {src} | build/split.stamp tools/cc.py")
-            w(f"build build/objdiff/{src}.o: cc_base {src} | tools/cc.py")
+            cc, flags = compiler_for(src, unit_vram.get(unit))
+            mw = [f"  mwcc = {p(TOOLS / 'mwcps2' / cc / 'mwccps2.exe')}", f"  mwccflags = {COMMON_FLAGS} {flags}"]
+            w(f"build {o}: cc {src} | build/split.stamp tools/cc.py config/cflags.txt")
+            lines.extend(mw)
+            w(f"build build/objdiff/{src}.o: cc_base {src} | tools/cc.py config/cflags.txt")
+            lines.extend(mw)
             w(f"build build/expected/{unit}.o: expected | build/split.stamp tools/expected.py")
             w(f"  unit = {unit}")
             objdiff_objs.extend([f"build/objdiff/{src}.o", f"build/expected/{unit}.o"])

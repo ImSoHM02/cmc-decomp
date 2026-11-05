@@ -73,7 +73,35 @@ def main():
     sys.argv = [str(MWCCGAP), src, out, "--mwcc-path", mwcc, "--as-path", as_,
                 "--as-march", "r5900", "--as-mabi", "eabi", "--macro-inc-path", "include/mwccgap.inc",
                 "--asm-dir-prefix", ".", *flags]
-    runpy.run_path(str(MWCCGAP), run_name="__main__")
+    try:
+        runpy.run_path(str(MWCCGAP), run_name="__main__")
+    except SystemExit as e:
+        if e.code:
+            raise
+    pad_text_sections(Path(out))
+
+
+def pad_text_sections(path):
+    """Pad each function's .text section to its alignment (16) with zero words.
+
+    Metrowerks gives every function its own 16-aligned .text section, but splat's linker
+    script places input sections with SUBALIGN(4) (the GNU-as objects of the Sony SDK
+    start 8-aligned), which would pack a decompiled function against the next one. In the
+    Metrowerks regions every function starts 16-aligned with nop padding before it, so
+    padding the section reproduces the original layout. (decomp-kit's pad_functions.py
+    solves the same problem from the asm files' sizes.)"""
+    from mwccgap.elf import Elf, TextSection
+
+    elf = Elf(path.read_bytes())
+    changed = False
+    for section in elf.sections:
+        if isinstance(section, TextSection) and section.sh_addralign > 4:
+            extra = -len(section.data) % section.sh_addralign
+            if extra:
+                section.data += bytes(extra)
+                changed = True
+    if changed:
+        path.write_bytes(elf.pack())
 
 
 if __name__ == "__main__":
