@@ -729,7 +729,7 @@ def main():
         if not OUT.exists() or OUT.read_text() != text:
             sys.exit("config/sdk_names.txt is out of date: run python tools/sdk_names.py")
     else:
-        OUT.write_text(text)
+        OUT.write_text(text, newline="\n")
 
     # counts
     named = {a for a in entries if a not in existing_addrs} | {a for a in existing_addrs if SDK_START <= a < SDK_END}
