@@ -79,6 +79,61 @@ def main():
         if e.code:
             raise
     pad_text_sections(Path(out))
+    if Path(src).as_posix().startswith(DEADSTRIP_DIRS):
+        dead_strip(Path(out))
+
+
+# Imported libraries are compiled whole, unpruned. The original linker (Metrowerks)
+# dead-stripped every function and data object nothing referenced; GNU ld does not, so
+# dead_strip() does it here for the files under these folders.
+DEADSTRIP_DIRS = ("src/zlib/", "src/libpng/")
+SYMBOL_ADDRS = ROOT / "config" / "symbol_addrs.txt"
+
+
+def dead_strip(path):
+    """Emulate the Metrowerks linker's dead-stripping for one object, and its data alignment.
+
+    MWCC puts every function and every data object in its own section. The kept sections are
+    those defining a symbol named in config/symbol_addrs.txt (everything that exists in the
+    original executable has its name there) and, transitively, every section a kept section's
+    relocations point into. The other allocated sections are renamed ".dead", which the
+    linker script's /DISCARD/ rule drops.
+
+    The Metrowerks linker also places each data object at least 8-aligned (a 4-byte object
+    takes 8 bytes in the image), so data sections aligned below 8 are raised to 8."""
+    from mwccgap.elf import Elf, RelocationRecord
+
+    names = set()
+    for line in SYMBOL_ADDRS.read_text().splitlines():
+        line = line.split("//")[0].strip()
+        if "=" in line:
+            names.add(line.split("=")[0].strip())
+
+    elf = Elf(path.read_bytes())
+    secs = elf.sections
+    syms = elf.symtab.symbols
+    alloc = {i for i, s in enumerate(secs) if s.sh_flags & 2}  # SHF_ALLOC
+    relocs = {}
+    for r in secs:
+        if isinstance(r, RelocationRecord):
+            relocs.setdefault(r.sh_info, []).extend(r.relocations)
+
+    keep = {s.st_shndx for s in syms if s.name in names and s.st_shndx in alloc}
+    todo = list(keep)
+    while todo:
+        for rel in relocs.get(todo.pop(), ()):
+            target = syms[rel.symbol_index].st_shndx
+            if target in alloc and target not in keep:
+                keep.add(target)
+                todo.append(target)
+
+    dead_name = elf.add_sh_symbol(".dead")
+    for i in alloc:
+        if i not in keep:
+            secs[i].sh_name = dead_name
+        elif not secs[i].sh_flags & 4 and secs[i].sh_addralign < 8:  # data, not SHF_EXECINSTR
+            secs[i].sh_addralign = 8
+    path.write_bytes(elf.pack())
 
 
 def pad_text_sections(path):

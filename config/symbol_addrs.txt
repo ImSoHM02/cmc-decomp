@@ -1,0 +1,31 @@
+// zlib 1.1.3 (src/zlib), in link order
+adler32 = 0x002753A0; // type:func
+crc32 = 0x00275540; // type:func
+deflateEnd = 0x00275720; // type:func
+inflate_blocks_reset = 0x00275840; // type:func
+inflate_blocks_new = 0x00275900; // type:func
+inflate_blocks = 0x00275A10; // type:func
+inflate_blocks_free = 0x00276950; // type:func
+inflate_codes_new = 0x002769C0; // type:func
+inflate_codes = 0x00276A40; // type:func
+inflate_codes_free = 0x002774A0; // type:func
+inflate_fast = 0x002774C0; // type:func
+inflateReset = 0x002779F0; // type:func
+inflateEnd = 0x00277A60; // type:func
+inflateInit2_ = 0x00277AE0; // type:func
+inflateInit_ = 0x00277C60; // type:func
+inflate = 0x00277C80; // type:func
+huft_build = 0x002782B0; // type:func
+inflate_trees_bits = 0x00278890; // type:func
+inflate_trees_dynamic = 0x002789B0; // type:func
+inflate_trees_fixed = 0x00278BD0; // type:func
+inflate_flush = 0x00278C10; // type:func
+zcalloc = 0x00278DD0; // type:func
+zcfree = 0x00278DE0; // type:func
+inflate_mask = 0x003FE1A0; // type:u32 size:0x44
+
+// C library (Sony SDK newlib), named from the calls the imported libraries make
+calloc = 0x002980D8; // type:func
+free = 0x0029ACD0; // type:func
+memcpy = 0x0029BA08; // type:func
+__umoddi3 = 0x002A5950; // type:func

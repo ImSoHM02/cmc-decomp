@@ -4,3 +4,17 @@
 #   src/alchemy/example.c        3.0b38-030307       -O4,p -sdatathreshold 8 -lang c++
 # The compiler build is a folder under build/tools-shared/mwcps2/. configure.py adds
 # "-c -Iinclude -Isrc" itself. Rerun python configure.py after editing.
+
+# zlib 1.1.3: string literals in .rodata (-str readonly), as the image's layout shows;
+# -cwd include finds the library's own headers next to its sources.
+# (docs/compiler-id.md, "zlib, libpng and the Alchemy build").
+src/zlib/adler32.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/crc32.c             3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/deflate.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/infblock.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/infcodes.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/inffast.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/inflate.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/inftrees.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/infutil.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+src/zlib/zutil.c             3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
