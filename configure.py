@@ -220,7 +220,7 @@ def write_objdiff():
         is_data = kind not in ("asm", "c", "hasm")
         target = f"build/asm/{name}.s.o" if kind in ("asm", "hasm") else \
             f"build/asm/data/{name}.data.s.o" if is_data else f"build/expected/{name}.o"
-        base = f"build/objdiff/src/{name}.c.o" if (ROOT / "src" / f"{name}.c").exists() else None
+        base = f"build/objdiff/src/{name}.c.o" if kind == "c" and (ROOT / "src" / f"{name}.c").exists() else None
         unit = {
             "name": name,
             "target_path": target,

@@ -269,6 +269,13 @@ def dead_strip(path, src):
     for i in alloc:
         if i not in keep:
             secs[i].sh_name = dead_name
+    # A dropped out-of-line inline or template copy (for example igRef<T>'s destructor) can be
+    # defined, global, in several objects; make the dropped copies weak so GNU ld doesn't
+    # report a multiple definition for sections it discards anyway.
+    for s in syms:
+        if s.st_shndx in alloc and s.st_shndx not in keep and s.bind != 0:
+            s.st_info = (2 << 4) | s.type
+            s.bind = 2
     path.write_bytes(elf.pack())
 
 
