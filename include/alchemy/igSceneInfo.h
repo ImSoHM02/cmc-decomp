@@ -17,6 +17,7 @@ class igTextureList;
 */
 class igSceneInfo : public igInfo {
 public:
+    IG_DECLARE_META(igSceneInfo)
     igNode* _sceneGraph; /* 0x14 igObjectRefMetaField */
     igTextureList* _textures; /* 0x18 igObjectRefMetaField */
     igGraphPathList* _cameras; /* 0x1C igObjectRefMetaField */

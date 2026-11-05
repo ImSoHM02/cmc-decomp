@@ -19,6 +19,7 @@ class igShortListList;
 */
 class igDirectory : public igObjectList {
 public:
+    IG_DECLARE_META(igDirectory)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     const char* _name; /* 0x14 igStringMetaField */
     igDirectoryList* _externalDirectoryList; /* 0x18 igObjectRefMetaField */

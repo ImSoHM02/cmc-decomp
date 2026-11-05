@@ -13,6 +13,7 @@
 */
 class igRawRefMetaField : public igRefMetaField {
 public:
+    IG_DECLARE_META(igRawRefMetaField)
 };
 
 #endif

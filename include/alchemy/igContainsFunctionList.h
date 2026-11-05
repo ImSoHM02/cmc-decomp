@@ -13,6 +13,7 @@
 */
 class igContainsFunctionList : public igDataList {
 public:
+    IG_DECLARE_META(igContainsFunctionList)
 };
 
 #endif

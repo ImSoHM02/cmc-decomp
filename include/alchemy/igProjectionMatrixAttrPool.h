@@ -13,6 +13,7 @@
 */
 class igProjectionMatrixAttrPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igProjectionMatrixAttrPool)
 };
 
 #endif

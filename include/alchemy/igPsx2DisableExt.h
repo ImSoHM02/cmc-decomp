@@ -14,7 +14,7 @@ class igPsx2VisualContext;
 */
 class igPsx2DisableExt : public igDisableExt {
 public:
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2DisableExt)
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
 };
 

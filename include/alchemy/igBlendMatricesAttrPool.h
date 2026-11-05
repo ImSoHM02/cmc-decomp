@@ -13,6 +13,7 @@
 */
 class igBlendMatricesAttrPool : public igObjectPool {
 public:
+    IG_DECLARE_META(igBlendMatricesAttrPool)
 };
 
 #endif

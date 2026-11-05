@@ -13,6 +13,7 @@
 */
 class igNonRefCountedThreadList : public igNonRefCountedObjectList {
 public:
+    IG_DECLARE_META(igNonRefCountedThreadList)
 };
 
 #endif

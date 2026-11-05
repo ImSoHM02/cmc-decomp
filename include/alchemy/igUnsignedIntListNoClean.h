@@ -12,6 +12,7 @@
 */
 class igUnsignedIntListNoClean : public igUnsignedIntList {
 public:
+    IG_DECLARE_META(igUnsignedIntListNoClean)
 };
 
 #endif

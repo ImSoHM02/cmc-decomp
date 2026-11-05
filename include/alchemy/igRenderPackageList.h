@@ -13,6 +13,7 @@
 */
 class igRenderPackageList : public igNonRefCountedObjectList {
 public:
+    IG_DECLARE_META(igRenderPackageList)
 };
 
 #endif

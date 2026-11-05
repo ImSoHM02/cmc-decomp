@@ -12,6 +12,7 @@
 */
 class igPsx2Clut : public igClut {
 public:
+    IG_DECLARE_META(igPsx2Clut)
     int _id; /* 0x20 igIntMetaField */
     int _refCount; /* 0x24 igIntMetaField */
 };

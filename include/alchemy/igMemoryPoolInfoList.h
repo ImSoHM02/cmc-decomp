@@ -13,6 +13,7 @@
 */
 class igMemoryPoolInfoList : public igObjectList {
 public:
+    IG_DECLARE_META(igMemoryPoolInfoList)
 };
 
 #endif

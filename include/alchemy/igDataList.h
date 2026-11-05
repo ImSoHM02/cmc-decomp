@@ -12,6 +12,7 @@
 */
 class igDataList : public igObject {
 public:
+    IG_DECLARE_META(igDataList)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     int _count; /* 0x08 igIntMetaField */
     int _capacity; /* 0x0C igIntMetaField */

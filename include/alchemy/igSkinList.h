@@ -13,6 +13,7 @@
 */
 class igSkinList : public igObjectList {
 public:
+    IG_DECLARE_META(igSkinList)
 };
 
 #endif

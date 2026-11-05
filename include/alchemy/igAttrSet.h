@@ -14,6 +14,7 @@ class igAttrList;
 */
 class igAttrSet : public igGroup {
 public:
+    IG_DECLARE_META(igAttrSet)
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     igAttrList* _attributes; /* 0x20 igObjectRefMetaField */

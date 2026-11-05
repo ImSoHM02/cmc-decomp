@@ -18,6 +18,7 @@ class igMetaField;
 */
 class igMemoryRefMetaField : public igRefMetaField {
 public:
+    IG_DECLARE_META(igMemoryRefMetaField)
     int _memSize; /* 0x38 igIntMetaField */
     igMetaField* _memType; /* 0x3C igObjectRefMetaField */
     bool _releaseOnCopy; /* 0x40 igBoolMetaField */

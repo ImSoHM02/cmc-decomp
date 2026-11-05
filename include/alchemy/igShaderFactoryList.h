@@ -13,6 +13,7 @@
 */
 class igShaderFactoryList : public igObjectList {
 public:
+    IG_DECLARE_META(igShaderFactoryList)
 };
 
 #endif

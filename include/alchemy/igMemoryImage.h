@@ -12,6 +12,7 @@
 */
 class igMemoryImage : public igImage {
 public:
+    IG_DECLARE_META(igMemoryImage)
 };
 
 #endif

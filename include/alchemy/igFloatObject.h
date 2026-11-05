@@ -12,6 +12,7 @@
 */
 class igFloatObject : public igObject {
 public:
+    IG_DECLARE_META(igFloatObject)
     float _value; /* 0x08 igFloatMetaField */
 };
 

@@ -14,6 +14,7 @@
 */
 class igMatrix44fList : public igDataList {
 public:
+    IG_DECLARE_META(igMatrix44fList)
 };
 
 #endif

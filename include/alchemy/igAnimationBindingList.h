@@ -13,6 +13,7 @@
 */
 class igAnimationBindingList : public igObjectList {
 public:
+    IG_DECLARE_META(igAnimationBindingList)
 };
 
 #endif

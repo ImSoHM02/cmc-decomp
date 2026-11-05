@@ -13,6 +13,7 @@
 */
 class igGraphPathList : public igObjectList {
 public:
+    IG_DECLARE_META(igGraphPathList)
 };
 
 #endif

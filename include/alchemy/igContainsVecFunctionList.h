@@ -13,6 +13,7 @@
 */
 class igContainsVecFunctionList : public igDataList {
 public:
+    IG_DECLARE_META(igContainsVecFunctionList)
 };
 
 #endif

@@ -14,6 +14,7 @@ class igDataList;
 */
 class igVertexData : public igNamedObject {
 public:
+    IG_DECLARE_META(igVertexData)
     igDataList* _data; /* 0x0C igObjectRefMetaField */
     IG_VERTEX_COMPONENT_TYPE _componentType; /* 0x10 igEnumMetaField enum IG_VERTEX_COMPONENT_TYPE */
     unsigned int _componentIndex; /* 0x14 igUnsignedIntMetaField */

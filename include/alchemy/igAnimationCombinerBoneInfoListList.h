@@ -13,6 +13,7 @@
 */
 class igAnimationCombinerBoneInfoListList : public igObjectList {
 public:
+    IG_DECLARE_META(igAnimationCombinerBoneInfoListList)
 };
 
 #endif

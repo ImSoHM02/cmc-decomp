@@ -13,6 +13,7 @@
 */
 class igShortMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igShortMetaField)
 };
 
 #endif

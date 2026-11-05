@@ -12,6 +12,7 @@
 */
 class igCharListNoClean : public igCharList {
 public:
+    IG_DECLARE_META(igCharListNoClean)
 };
 
 #endif

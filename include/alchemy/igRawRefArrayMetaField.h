@@ -13,6 +13,7 @@
 */
 class igRawRefArrayMetaField : public igRawRefMetaField {
 public:
+    IG_DECLARE_META(igRawRefArrayMetaField)
     int _num; /* 0x38 igIntMetaField */
 };
 

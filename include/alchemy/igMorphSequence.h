@@ -27,6 +27,7 @@ public:
         LOOP = 3,
         BOUNCEONCE = 4,
     };
+    IG_DECLARE_META(igMorphSequence)
     int _keyCount; /* 0x08 igIntMetaField */
     igUnsignedIntList* _timeList; /* 0x0C igObjectRefMetaField */
     int _lastKey; /* 0x10 igIntMetaField */

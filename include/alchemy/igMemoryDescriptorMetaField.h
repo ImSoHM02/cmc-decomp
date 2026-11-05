@@ -12,6 +12,7 @@
 */
 class igMemoryDescriptorMetaField : public igCompoundMetaField {
 public:
+    IG_DECLARE_META(igMemoryDescriptorMetaField)
 };
 
 #endif

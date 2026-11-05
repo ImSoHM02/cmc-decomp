@@ -17,6 +17,7 @@ class igModelViewMatrixAttrList;
 */
 class igShader : public igGroup {
 public:
+    IG_DECLARE_META(igShader)
     igAttrListList* _attrLists; /* 0x20 igObjectRefMetaField */
     int _defaultPass; /* 0x24 igIntMetaField */
     bool _passInherit; /* 0x28 igBoolMetaField */

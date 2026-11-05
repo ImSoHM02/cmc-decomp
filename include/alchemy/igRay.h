@@ -12,6 +12,7 @@
 */
 class igRay : public igObject {
 public:
+    IG_DECLARE_META(igRay)
     igVec3f _pos; /* 0x08 igVec3fMetaField */
     igVec3f _dir; /* 0x14 igVec3fMetaField */
     float _len; /* 0x20 igFloatMetaField */

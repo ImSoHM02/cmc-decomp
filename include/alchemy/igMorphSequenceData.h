@@ -15,6 +15,7 @@ class igUnsignedIntList;
 */
 class igMorphSequenceData : public igObject {
 public:
+    IG_DECLARE_META(igMorphSequenceData)
     int _keyCount; /* 0x08 igIntMetaField */
     igUnsignedIntList* _timeList; /* 0x0C igObjectRefMetaField */
     igFloatList* _dataList; /* 0x10 igObjectRefMetaField */

@@ -13,6 +13,7 @@
 */
 class igPrimLengthArray : public igObject {
 public:
+    IG_DECLARE_META(igPrimLengthArray)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */

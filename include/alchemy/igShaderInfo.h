@@ -14,6 +14,7 @@ class igShaderFactoryList;
 */
 class igShaderInfo : public igInfo {
 public:
+    IG_DECLARE_META(igShaderInfo)
     igShaderFactoryList* _factoryList; /* 0x14 igObjectRefMetaField */
 };
 

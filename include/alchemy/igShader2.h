@@ -12,7 +12,9 @@
 */
 class igShader2 : public igGroup {
 public:
+    IG_DECLARE_META(igShader2)
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
     bool _isTransparent; /* 0x20 igBoolMetaField */
     bool _configured; /* 0x21 igBoolMetaField */
     bool _useRenderPackage; /* 0x22 igBoolMetaField */

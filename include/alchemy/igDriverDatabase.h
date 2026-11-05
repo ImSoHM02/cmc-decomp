@@ -22,6 +22,7 @@ public:
         USE_DEFAULT_SECTION = 0,
         IGNORE_SETTING = 1,
     };
+    IG_DECLARE_META(igDriverDatabase)
     igStringObjList* _currentProperties; /* 0x08 igObjectRefMetaField */
     igStringRefListList* _subPropertyNames; /* 0x0C igObjectRefMetaField */
     igStringRefListList* _subPropertyValues; /* 0x10 igObjectRefMetaField */

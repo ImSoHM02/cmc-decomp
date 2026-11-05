@@ -14,6 +14,7 @@ class igNonRefCountedAttrList;
 */
 class igDisplayListAttr : public igAttr {
 public:
+    IG_DECLARE_META(igDisplayListAttr)
     igNonRefCountedAttrList* _contents; /* 0x0C igObjectRefMetaField */
 };
 

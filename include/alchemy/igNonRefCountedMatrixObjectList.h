@@ -13,6 +13,7 @@
 */
 class igNonRefCountedMatrixObjectList : public igNonRefCountedObjectList {
 public:
+    IG_DECLARE_META(igNonRefCountedMatrixObjectList)
 };
 
 #endif

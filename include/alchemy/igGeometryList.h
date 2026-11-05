@@ -13,6 +13,7 @@
 */
 class igGeometryList : public igObjectList {
 public:
+    IG_DECLARE_META(igGeometryList)
 };
 
 #endif

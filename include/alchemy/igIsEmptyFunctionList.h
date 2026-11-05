@@ -13,6 +13,7 @@
 */
 class igIsEmptyFunctionList : public igDataList {
 public:
+    IG_DECLARE_META(igIsEmptyFunctionList)
 };
 
 #endif

@@ -12,6 +12,7 @@
 */
 class igLongArrayMetaField : public igLongMetaField {
 public:
+    IG_DECLARE_META(igLongArrayMetaField)
     int _num; /* 0x34 igIntMetaField */
 };
 

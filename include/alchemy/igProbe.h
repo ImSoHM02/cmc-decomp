@@ -16,6 +16,7 @@ class igVolume;
 */
 class igProbe : public igObject {
 public:
+    IG_DECLARE_META(igProbe)
     igVolume* _volume; /* 0x08 igObjectRefMetaField */
     igRayList* _rays; /* 0x0C igObjectRefMetaField */
     igIntList* _intersectFaceType; /* 0x10 igObjectRefMetaField */

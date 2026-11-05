@@ -13,6 +13,7 @@
 */
 class igLongMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igLongMetaField)
 };
 
 #endif

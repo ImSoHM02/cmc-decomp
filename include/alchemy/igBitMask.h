@@ -12,6 +12,7 @@
 */
 class igBitMask : public igUnsignedIntList {
 public:
+    IG_DECLARE_META(igBitMask)
     unsigned int _bitCount; /* 0x14 igUnsignedIntMetaField */
 };
 

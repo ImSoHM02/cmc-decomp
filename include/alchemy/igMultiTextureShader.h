@@ -14,6 +14,7 @@ class igAttrListList;
 */
 class igMultiTextureShader : public igShader {
 public:
+    IG_DECLARE_META(igMultiTextureShader)
     unsigned short _numTextureStages; /* 0x3C igUnsignedShortMetaField */
     unsigned short _numTotalPasses; /* 0x3E igUnsignedShortMetaField */
     bool _isOptimized; /* 0x40 igBoolMetaField */

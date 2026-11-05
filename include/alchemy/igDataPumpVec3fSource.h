@@ -14,6 +14,7 @@ class igVec3fList;
 */
 class igDataPumpVec3fSource : public igDataPumpSource {
 public:
+    IG_DECLARE_META(igDataPumpVec3fSource)
     igVec3fList* _v3fList; /* 0x30 igObjectRefMetaField */
     unsigned char _pad34[0x4]; /* 0x34 not in the metadata */
 };

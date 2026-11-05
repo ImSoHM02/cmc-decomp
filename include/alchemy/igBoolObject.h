@@ -12,6 +12,7 @@
 */
 class igBoolObject : public igObject {
 public:
+    IG_DECLARE_META(igBoolObject)
     bool _value; /* 0x08 igBoolMetaField */
     unsigned char _pad09[0x3]; /* 0x09 not in the metadata */
 };

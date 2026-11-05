@@ -14,6 +14,7 @@
 */
 class igVec4fList : public igDataList {
 public:
+    IG_DECLARE_META(igVec4fList)
 };
 
 #endif

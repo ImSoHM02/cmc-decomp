@@ -18,6 +18,7 @@ class igAppearanceList;
 */
 class igActorInfo : public igInfo {
 public:
+    IG_DECLARE_META(igActorInfo)
     igActor* _actor; /* 0x14 igObjectRefMetaField */
     igActorList* _actorList; /* 0x18 igObjectRefMetaField */
     igAnimationDatabase* _animationDatabase; /* 0x1C igObjectRefMetaField */

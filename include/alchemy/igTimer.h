@@ -12,6 +12,22 @@
 */
 class igTimer : public igObject {
 public:
+    IG_DECLARE_META(igTimer)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
+    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
+    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
+    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
+    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
+    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */
+    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */
+    virtual void vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */
+    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
 };
 
 #endif

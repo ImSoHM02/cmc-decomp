@@ -13,11 +13,7 @@
 */
 class igTimeTransform1_5 : public igTimeTransform {
 public:
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    IG_DECLARE_META(igTimeTransform1_5)
     float _scaleFloat; /* 0x30 igFloatMetaField */
     long _biasLong; /* 0x38 igLongMetaField */
 };

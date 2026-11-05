@@ -13,6 +13,7 @@
 */
 class igVirtualCFuncMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igVirtualCFuncMetaField)
 };
 
 #endif

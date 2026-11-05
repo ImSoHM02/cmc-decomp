@@ -12,6 +12,8 @@
 */
 class igCapabilityManager : public igObject {
 public:
+    IG_DECLARE_META(igCapabilityManager)
+    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
 };
 
 #endif

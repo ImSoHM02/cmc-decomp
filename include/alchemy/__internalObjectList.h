@@ -12,6 +12,7 @@
 */
 class __internalObjectList : public igObject {
 public:
+    IG_DECLARE_META(__internalObjectList)
     igObject** _data; /* 0x08 igMemoryRefMetaField of igObjectRefMetaField */
     int _count; /* 0x0C igIntMetaField */
 };

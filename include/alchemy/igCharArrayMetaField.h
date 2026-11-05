@@ -12,6 +12,7 @@
 */
 class igCharArrayMetaField : public igCharMetaField {
 public:
+    IG_DECLARE_META(igCharArrayMetaField)
     int _num; /* 0x34 igIntMetaField */
 };
 

@@ -13,6 +13,7 @@
 */
 class igMatrixObjectList : public igObjectList {
 public:
+    IG_DECLARE_META(igMatrixObjectList)
 };
 
 #endif

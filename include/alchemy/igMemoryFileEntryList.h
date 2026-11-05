@@ -13,6 +13,7 @@
 */
 class igMemoryFileEntryList : public igObjectList {
 public:
+    IG_DECLARE_META(igMemoryFileEntryList)
 };
 
 #endif

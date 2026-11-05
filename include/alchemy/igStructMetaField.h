@@ -14,6 +14,7 @@
 */
 class igStructMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igStructMetaField)
     int _alignment; /* 0x34 igIntMetaField */
 };
 

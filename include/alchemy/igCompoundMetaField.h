@@ -21,6 +21,7 @@ class igMetaFieldList;
 */
 class igCompoundMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igCompoundMetaField)
     igMetaFieldList* _fieldList; /* 0x34 igObjectRefMetaField */
 };
 

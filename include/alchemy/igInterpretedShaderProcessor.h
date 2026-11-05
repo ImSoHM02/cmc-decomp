@@ -12,6 +12,7 @@
 */
 class igInterpretedShaderProcessor : public igShaderProcessor {
 public:
+    IG_DECLARE_META(igInterpretedShaderProcessor)
 };
 
 #endif

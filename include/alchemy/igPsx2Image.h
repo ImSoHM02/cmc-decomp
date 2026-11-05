@@ -15,7 +15,7 @@
 */
 class igPsx2Image : public igMemoryImage {
 public:
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2Image)
 };
 
 #endif

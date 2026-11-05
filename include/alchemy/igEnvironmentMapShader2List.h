@@ -13,6 +13,7 @@
 */
 class igEnvironmentMapShader2List : public igObjectList {
 public:
+    IG_DECLARE_META(igEnvironmentMapShader2List)
 };
 
 #endif

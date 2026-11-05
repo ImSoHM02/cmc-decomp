@@ -14,8 +14,7 @@ class igDataPumpVec3fSource;
 */
 class igDataPumpVec3fLinearInterface : public igDataPumpInterface {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igDataPumpVec3fLinearInterface)
     igVec3f _tmp; /* 0x08 igVec3fMetaField */
     igDataPumpVec3fSource* _source; /* 0x14 igObjectRefMetaField */
 };

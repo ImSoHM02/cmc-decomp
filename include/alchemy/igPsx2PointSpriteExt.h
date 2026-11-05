@@ -18,6 +18,7 @@ class igPsx2VisualContext;
 */
 class igPsx2PointSpriteExt : public igPointSpriteExt {
 public:
+    IG_DECLARE_META(igPsx2PointSpriteExt)
     igPsx2VisualContext* _context; /* 0x188 igObjectRefMetaField */
 };
 

@@ -15,10 +15,7 @@ class igPsx2VisualContext;
 */
 class igPsx2ScissorExt : public igScissorExt {
 public:
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2ScissorExt)
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
     bool _scissorEnable; /* 0x18 igBoolMetaField */
     int _scissorOrgX; /* 0x1C igIntMetaField */

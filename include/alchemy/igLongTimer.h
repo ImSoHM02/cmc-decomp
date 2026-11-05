@@ -12,7 +12,7 @@
 */
 class igLongTimer : public igTimer {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    IG_DECLARE_META(igLongTimer)
     long _startTime; /* 0x08 igLongMetaField */
     long _additionalTime; /* 0x10 igLongMetaField */
     long _resetTime; /* 0x18 igLongMetaField */

@@ -14,6 +14,7 @@
 */
 class igElfFile : public igProgramFile {
 public:
+    IG_DECLARE_META(igElfFile)
     unsigned char _header[52]; /* 0x10 igStructMetaField */
     int _sectionHeaderStringTableSize; /* 0x44 igIntMetaField */
     unsigned char _sectionHeaderStringTable[4]; /* 0x48 igStructMetaField */

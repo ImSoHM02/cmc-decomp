@@ -23,6 +23,7 @@ class igVertexArray2;
 */
 class igVertexArray2Helper : public igNamedObject {
 public:
+    IG_DECLARE_META(igVertexArray2Helper)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */

@@ -80,7 +80,7 @@ class igPsx2VertexArray1_1;
 */
 class igPsx2VisualContext : public igVisualContext {
 public:
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2VisualContext)
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */

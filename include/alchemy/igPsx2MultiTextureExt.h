@@ -39,9 +39,7 @@ public:
         IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_SUBTRACT = 10,
         IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_DESTINATION_MINUS_SOURCE = 11,
     };
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    IG_DECLARE_META(igPsx2MultiTextureExt)
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
     TEXTURE_FUNCTION_PSX2 _blendFunction; /* 0x18 igEnumMetaField enum TEXTURE_FUNCTION_PSX2 */
     bool _blendingState; /* 0x1C igBoolMetaField */

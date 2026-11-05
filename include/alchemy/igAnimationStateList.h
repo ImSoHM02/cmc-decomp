@@ -13,6 +13,7 @@
 */
 class igAnimationStateList : public igObjectList {
 public:
+    IG_DECLARE_META(igAnimationStateList)
 };
 
 #endif

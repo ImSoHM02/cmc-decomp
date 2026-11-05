@@ -13,6 +13,7 @@
 */
 class igCustomStateCollection : public igObjectList {
 public:
+    IG_DECLARE_META(igCustomStateCollection)
     const char* _name; /* 0x14 igStringMetaField */
     unsigned int _flags; /* 0x18 igUnsignedIntMetaField */
 };

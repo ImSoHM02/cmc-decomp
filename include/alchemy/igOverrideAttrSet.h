@@ -12,6 +12,7 @@
 */
 class igOverrideAttrSet : public igAttrSet {
 public:
+    IG_DECLARE_META(igOverrideAttrSet)
 };
 
 #endif

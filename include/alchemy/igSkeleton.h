@@ -16,15 +16,7 @@ class igSkeletonBoneInfoList;
 */
 class igSkeleton : public igAnimationHierarchy {
 public:
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    IG_DECLARE_META(igSkeleton)
     igSkeletonBoneInfoList* _boneInfoList; /* 0x10 igObjectRefMetaField */
     igMatrix44f* _invJointArray; /* 0x14 igMemoryRefMetaField of igMatrix44fMetaField */
     int _jointCount; /* 0x18 igIntMetaField */

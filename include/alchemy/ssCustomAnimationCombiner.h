@@ -12,6 +12,7 @@
 */
 class ssCustomAnimationCombiner : public igAnimationCombiner {
 public:
+    IG_DECLARE_META(ssCustomAnimationCombiner)
 };
 
 #endif

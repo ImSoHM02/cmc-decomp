@@ -12,6 +12,7 @@
 */
 class igBoolArrayMetaField : public igBoolMetaField {
 public:
+    IG_DECLARE_META(igBoolArrayMetaField)
     int _num; /* 0x34 igIntMetaField */
 };
 

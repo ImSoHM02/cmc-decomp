@@ -17,6 +17,7 @@ class igUnsignedIntListNoClean;
 */
 class igCallStackTable : public igObject {
 public:
+    IG_DECLARE_META(igCallStackTable)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */

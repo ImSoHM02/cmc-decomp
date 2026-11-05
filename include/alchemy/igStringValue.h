@@ -12,6 +12,7 @@
 */
 class igStringValue : public igPropertyValue {
 public:
+    IG_DECLARE_META(igStringValue)
     const char* _value; /* 0x08 igStringMetaField */
 };
 

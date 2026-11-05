@@ -14,7 +14,7 @@ class igVisualContext;
 */
 class igVisualContextAttrDefaultManager : public igAttrDefaultManager {
 public:
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    IG_DECLARE_META(igVisualContextAttrDefaultManager)
     igVisualContext* _visualContext; /* 0x08 igObjectRefMetaField */
 };
 

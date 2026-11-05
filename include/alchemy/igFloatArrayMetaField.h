@@ -12,6 +12,7 @@
 */
 class igFloatArrayMetaField : public igFloatMetaField {
 public:
+    IG_DECLARE_META(igFloatArrayMetaField)
     int _num; /* 0x34 igIntMetaField */
 };
 

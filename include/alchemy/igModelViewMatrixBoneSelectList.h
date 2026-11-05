@@ -13,6 +13,7 @@
 */
 class igModelViewMatrixBoneSelectList : public igObjectList {
 public:
+    IG_DECLARE_META(igModelViewMatrixBoneSelectList)
 };
 
 #endif

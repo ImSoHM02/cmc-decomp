@@ -15,6 +15,7 @@ class igBlendMatrixPaletteAttr;
 */
 class igBlendListRecord : public igObject {
 public:
+    IG_DECLARE_META(igBlendListRecord)
     igBlendMatrixPaletteAttr* _attr; /* 0x08 igObjectRefMetaField */
     igAttr* _fwdPtr; /* 0x0C igObjectRefMetaField */
 };

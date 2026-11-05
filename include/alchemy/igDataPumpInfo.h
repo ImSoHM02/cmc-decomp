@@ -14,6 +14,7 @@ class igDataPumpList;
 */
 class igDataPumpInfo : public igInfo {
 public:
+    IG_DECLARE_META(igDataPumpInfo)
     igDataPumpList* _dataPumpList; /* 0x14 igObjectRefMetaField */
 };
 

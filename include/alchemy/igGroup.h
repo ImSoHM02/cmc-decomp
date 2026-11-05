@@ -15,6 +15,7 @@ class igNodeList;
 */
 class igGroup : public igNode {
 public:
+    IG_DECLARE_META(igGroup)
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     igNodeList* _childList; /* 0x1C igObjectRefMetaField */

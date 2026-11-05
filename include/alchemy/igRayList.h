@@ -13,6 +13,7 @@
 */
 class igRayList : public igObjectList {
 public:
+    IG_DECLARE_META(igRayList)
 };
 
 #endif

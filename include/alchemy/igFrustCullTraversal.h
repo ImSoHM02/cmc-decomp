@@ -15,6 +15,7 @@ class igClippingStateAttr;
 */
 class igFrustCullTraversal : public igCommonTraversal {
 public:
+    IG_DECLARE_META(igFrustCullTraversal)
     igAABox* _boundingBox; /* 0x1D8 igObjectRefMetaField */
     igMatrix44f _compMat; /* 0x1DC igMatrix44fMetaField */
     void* _curMVMat; /* 0x21C igRawRefMetaField */

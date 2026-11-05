@@ -13,6 +13,7 @@
 */
 class igBoolMetaField : public igMetaField {
 public:
+    IG_DECLARE_META(igBoolMetaField)
 };
 
 #endif

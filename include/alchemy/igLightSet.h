@@ -15,6 +15,7 @@ class igLightList;
 */
 class igLightSet : public igNode {
 public:
+    IG_DECLARE_META(igLightSet)
     igLightList* _lights; /* 0x1C igObjectRefMetaField */
 };
 

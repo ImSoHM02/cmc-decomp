@@ -12,6 +12,7 @@
 */
 class igDependencyMetaField : public igCompoundMetaField {
 public:
+    IG_DECLARE_META(igDependencyMetaField)
 };
 
 #endif

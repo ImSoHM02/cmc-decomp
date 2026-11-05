@@ -19,6 +19,7 @@ class igVisualContext;
 */
 class igPointSpriteExt : public igContextExt {
 public:
+    IG_DECLARE_META(igPointSpriteExt)
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */

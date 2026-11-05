@@ -20,6 +20,7 @@ public:
         TIME_MODE_BOUNCE = 2,
         TIME_MODE_LOOP = 3,
     };
+    IG_DECLARE_META(igDataPumpSource)
     igLongList* _timeList; /* 0x08 igObjectRefMetaField */
     long _timeDuration; /* 0x10 igLongMetaField */
     TIME_MODE _timeMode; /* 0x18 igEnumMetaField enum TIME_MODE */

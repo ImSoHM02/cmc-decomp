@@ -14,6 +14,10 @@ class igPropertyList;
 */
 class igUserInfo : public igGroup {
 public:
+    IG_DECLARE_META(igUserInfo)
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
+    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */
     igPropertyList* _propertyList; /* 0x20 igObjectRefMetaField */
 };
 

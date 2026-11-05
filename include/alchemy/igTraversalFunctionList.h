@@ -13,6 +13,7 @@
 */
 class igTraversalFunctionList : public igDataList {
 public:
+    IG_DECLARE_META(igTraversalFunctionList)
 };
 
 #endif

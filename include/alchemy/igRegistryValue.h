@@ -14,6 +14,7 @@ class igStringObj;
 */
 class igRegistryValue : public igObject {
 public:
+    IG_DECLARE_META(igRegistryValue)
     int _section; /* 0x08 igIntMetaField */
     igStringObj* _value; /* 0x0C igObjectRefMetaField */
     igStringObj* _valueName; /* 0x10 igObjectRefMetaField */

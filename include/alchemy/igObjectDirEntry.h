@@ -17,6 +17,7 @@ class igMetaObject;
 */
 class igObjectDirEntry : public igDirEntry {
 public:
+    IG_DECLARE_META(igObjectDirEntry)
     igMetaObject* _typeMeta; /* 0x1C igObjectRefMetaField */
     const char* _typeMetaName; /* 0x20 igStringMetaField */
     int _majorVersion; /* 0x24 igIntMetaField */

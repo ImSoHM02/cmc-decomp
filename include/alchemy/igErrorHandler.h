@@ -12,6 +12,7 @@
 */
 class igErrorHandler : public igObject {
 public:
+    IG_DECLARE_META(igErrorHandler)
 };
 
 #endif

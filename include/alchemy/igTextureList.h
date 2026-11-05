@@ -13,6 +13,7 @@
 */
 class igTextureList : public igObjectList {
 public:
+    IG_DECLARE_META(igTextureList)
 };
 
 #endif

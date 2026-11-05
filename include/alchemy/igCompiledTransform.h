@@ -15,6 +15,7 @@ class igTransformSource;
 */
 class igCompiledTransform : public igObject {
 public:
+    IG_DECLARE_META(igCompiledTransform)
     int _parentIdx; /* 0x08 igIntMetaField */
     igTransformSource* _source; /* 0x0C igObjectRefMetaField */
     int _moIdx; /* 0x10 igIntMetaField */

@@ -13,6 +13,7 @@
 */
 class igLightStateAttrList : public igObjectList {
 public:
+    IG_DECLARE_META(igLightStateAttrList)
 };
 
 #endif

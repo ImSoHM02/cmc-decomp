@@ -13,6 +13,7 @@
 */
 class igContextExtList : public igObjectList {
 public:
+    IG_DECLARE_META(igContextExtList)
 };
 
 #endif

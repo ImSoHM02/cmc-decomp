@@ -18,6 +18,7 @@ class igSkinList;
 */
 class igAnimationDatabase : public igInfo {
 public:
+    IG_DECLARE_META(igAnimationDatabase)
     igSkeletonList* _skeletonList; /* 0x14 igObjectRefMetaField */
     igAnimationList* _animationList; /* 0x18 igObjectRefMetaField */
     igSkinList* _skinList; /* 0x1C igObjectRefMetaField */

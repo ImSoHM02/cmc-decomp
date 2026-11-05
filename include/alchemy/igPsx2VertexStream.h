@@ -13,6 +13,7 @@
 */
 class igPsx2VertexStream : public igVertexStream {
 public:
+    IG_DECLARE_META(igPsx2VertexStream)
     bool _scaleAlphaState; /* 0x24 igBoolMetaField */
     unsigned long _syncSequence; /* 0x28 igUnsignedLongMetaField */
     unsigned int _textureCoordCompiled[16]; /* 0x30 igUnsignedIntArrayMetaField */

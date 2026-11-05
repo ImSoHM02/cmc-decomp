@@ -19,6 +19,7 @@ public:
         CUBE_MAP = 1,
         SPHERE_MAP = 2,
     };
+    IG_DECLARE_META(igTextureCubeAttr)
     igImage* _cubeImage[6]; /* 0x48 igObjectRefArrayMetaField */
     ApplyType _applyType; /* 0x60 igEnumMetaField enum ApplyType */
     int _unused; /* 0x64 igIntMetaField */

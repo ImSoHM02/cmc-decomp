@@ -14,6 +14,7 @@
 */
 class igStringRefList : public igDataList {
 public:
+    IG_DECLARE_META(igStringRefList)
 };
 
 #endif
