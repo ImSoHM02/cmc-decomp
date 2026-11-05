@@ -18,3 +18,17 @@ src/zlib/inflate.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str re
 src/zlib/inftrees.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
 src/zlib/infutil.c           3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
 src/zlib/zutil.c             3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c
+
+# libpng 1.0.8: the same flags as zlib plus the configuration the game's build used
+# (docs/compiler-id.md, "libpng configuration").
+src/libpng/png.c             3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngerror.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngget.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngmem.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngread.c         3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngrio.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngrtran.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngrutil.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngset.c          3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngtrans.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
+src/libpng/pngwrite.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str readonly -cwd include -lang c -DPNG_SETJMP_NOT_SUPPORTED -DPNG_USER_MEM_SUPPORTED -DPNG_NO_READ_iCCP -DPNG_NO_WRITE_iCCP -DPNG_NO_PROGRESSIVE_READ
