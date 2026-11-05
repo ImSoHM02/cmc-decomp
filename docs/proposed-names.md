@@ -34,3 +34,16 @@ Rules:
 | `func_002AF930` | `entry_find_free_id` | function | First id in 0xE000..0xEFFF that no entry uses | game1 |
 | `jtbl_00415500`, `jtbl_00415F00`, `jtbl_00459710` | `D_` names or step-table names | data | Handler tables the script calls through, not switch jump tables | game1 |
 | `D_004870E8`, `D_004870EC`, `D_004870EE` | (none: splat made them from address loads) | data | Fields 0x10/0x14/0x16 of `D_00486FD0.slots[0]` (`func_002B1770`-`func_002B17B0`); the C reaches them as `D_00486FD0` plus an offset, which objdiff and the build accept | game1 |
+| `D_004877F8` | `g_camera` | data | Object whose state handler at 0x170 `func_0036DCC0` sets; handlers ease its position at 0x74 | game4 |
+| `func_0036DCC0` | `camera_set_state` | function | Mode 0-5 at 0x148 or a state handler at 0x170 by state number | game4 |
+| `func_0036E150` | `camera_debug_update` | function | Moves and turns the camera on held pad buttons `D_00486650`, wraps angles to [-pi, pi] | game4 |
+| `D_00486650` | `g_pad_held` | data | Tested against PS2 pad bits (0x10 up ... 0x8000 square) by `func_0036E150` | game4 |
+| `func_0036F660` | `key_store_slot` | function | Stores a key's data in slot 0-7 of its target or of `D_00503A40`, else `func_003B9450` | game4 |
+| `func_00370690` | `sound_construct` | function | Constructor of the 0x10-byte sound handle: calls `func_00370A60`, returns `this` | game4 |
+| `func_00370A60` | `sound_clear` | function | Zeroes the handle, kind 0xFF, handle word -1 | game4 |
+| `func_00370A90` | `sound_stop` | function | Stops the playing handle through the bank of its kind, then clears it | game4 |
+| `func_00370720` | `sound_play` | function | Builds a driver request from the id tables and starts kinds 0-2 | game4 |
+| `func_00370B50` | `sound_start_bank01` | function | Allocates a handle in bank kind 1 (`D_005032D0`) or kind 0 (`D_004FE0D0`) and plays `id` | game4 |
+| `func_00370C90` | `sound_start_bank2` | function | Allocates a handle in `D_00503A40` and plays `id` | game4 |
+| `func_00371E20` | `voice_compare_priority` | function | `bsearch`/sort comparator: active first, byte 0x05 ascending | game4 |
+| `func_00371EB0` | `voice_compare_order` | function | Comparator: active first, byte 0x06 descending | game4 |
