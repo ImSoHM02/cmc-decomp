@@ -120,10 +120,14 @@ def write_ninja():
     w("  command = $python tools/bin_to_o.py $as $in $out")
     w("  description = BIN $in")
     w("rule cc")
-    w("  command = $python build/tools-shared/mwccgap/mwccgap.py $in $out --mwcc-path $mwcc "
-      "--as-path $as --as-march r5900 --as-mabi eabi --macro-inc-path include/macro.inc "
-      "--asm-dir-prefix asm/nonmatchings $mwccflags")
+    w("  command = $python tools/cc.py $mwcc $as $in $out $mwccflags")
     w("  description = CC $in")
+    w("rule cc_base")
+    w("  command = $python tools/cc.py --base $mwcc $as $in $out $mwccflags")
+    w("  description = CC (objdiff base) $in")
+    w("rule expected")
+    w("  command = $python tools/expected.py $as $unit $out")
+    w("  description = EXPECTED $unit")
     w("rule link")
     w("  command = $python tools/link.py $ld $objcopy $out")
     w("  description = LINK $out")
@@ -139,7 +143,7 @@ def write_ninja():
     w("  description = CONFIGURE")
     w("")
 
-    all_objs = []
+    all_objs, objdiff_objs = [], []
     ld_text = (ROOT / "linker/main.ld").read_text()
     for o in sorted(set(re.findall(r"(build/\S+?\.o)\(", ld_text))):
         src = o[len("build/"):-len(".o")]
@@ -148,7 +152,12 @@ def write_ninja():
         elif src.endswith(".s"):
             w(f"build {o}: as {src}")
         elif src.endswith(".c"):
-            w(f"build {o}: cc {src}")
+            unit = src[len("src/"):-len(".c")]
+            w(f"build {o}: cc {src} | build/split.stamp tools/cc.py")
+            w(f"build build/objdiff/{src}.o: cc_base {src} | tools/cc.py")
+            w(f"build build/expected/{unit}.o: expected | build/split.stamp tools/expected.py")
+            w(f"  unit = {unit}")
+            objdiff_objs.extend([f"build/objdiff/{src}.o", f"build/expected/{unit}.o"])
         else:
             continue
         all_objs.append(o)
@@ -159,7 +168,7 @@ def write_ninja():
     w(f"build {out} | {elf} build/main.map: link {' '.join(all_objs)} | {implicit}")
     w(f"build build/{TARGET}.ok: check {out} | always")
     w("build always: phony")
-    w(f"build progress: progress build/{TARGET}.ok objdiff.json | always")
+    w(f"build progress: progress build/{TARGET}.ok objdiff.json {' '.join(objdiff_objs)} | always")
     w(f"build build.ninja: configure | configure.py {' '.join(SPLIT_INPUTS[:3])}")
     w(f"default build/{TARGET}.ok progress")
     (ROOT / "build.ninja").write_text("\n".join(lines) + "\n")
@@ -173,7 +182,7 @@ def write_objdiff():
         is_data = kind not in ("asm", "c", "hasm")
         target = f"build/asm/{name}.s.o" if kind in ("asm", "hasm") else \
             f"build/asm/data/{name}.data.s.o" if is_data else f"build/expected/{name}.o"
-        base = f"build/src/{name}.c.o" if (ROOT / "src" / f"{name}.c").exists() else None
+        base = f"build/objdiff/src/{name}.c.o" if (ROOT / "src" / f"{name}.c").exists() else None
         unit = {
             "name": name,
             "target_path": target,

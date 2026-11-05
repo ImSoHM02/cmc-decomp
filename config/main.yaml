@@ -57,7 +57,7 @@ segments:
     bss_size: 0x9C380
     subsegments:
       # @UNITS_BEGIN (tools/units.py rewrites this block from config/units.txt)
-      - [0x80, asm, cw/runtime]
+      - [0x80, c, cw/runtime]
       - [0x2870, asm, alchemy/alchemy]
       - [0x162300, asm, lib/png_zlib]
       - [0x179138, asm, sdk/sdk]
