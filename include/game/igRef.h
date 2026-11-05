@@ -30,6 +30,9 @@ public:
         }
     }
 
+    /* Takes over a reference the caller already holds (game_32E630's local references). */
+    explicit igRef(T *object) : _ptr(object) {}
+
     igRef(const igRef &other) : _ptr(other._ptr) {
         if (_ptr != NULL) {
             addRef(_ptr);
