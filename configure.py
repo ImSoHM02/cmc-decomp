@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Write build.ninja for SLUS_209.40 (and objdiff.json), splitting first if needed.
+
+    python configure.py            split if asm/ is missing or out of date, then write build.ninja
+    python configure.py --split    split again even if asm/ looks current
+    ninja                          build, check the SHA-1, write the progress report
+
+Layout: config/main.yaml is the splat config; tools live in build/tools-shared/
+(python tools/download_tools.py); the original goes in orig/ (python tools/extract.py).
+The build assembles every asm file (and, later, compiles src/ C through mwccgap),
+links with GNU ld from splat's linker script, and turns the ELF into the raw file
+with objcopy: the ELF header and the section-header tail are kept as binary blobs,
+so the output is the whole executable, byte for byte.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+TOOLS = ROOT / "build" / "tools-shared"
+VENV_PY = TOOLS / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+EXE = ".exe" if os.name == "nt" else ""
+BINUTILS = TOOLS / "binutils" / "mips-ps2-decompals-"
+SPLAT_CFG = "config/main.yaml"
+TARGET = "SLUS_209.40"
+TARGET_SHA1 = "7e40ec73e5d6c3f7712c144f50c2f37a44166cce"
+SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt",
+                "orig/" + TARGET]
+SPLIT_STAMP = ROOT / "build" / "split.stamp"
+
+AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
+# Compiler build and flags for C units, by region (docs/compiler-id.md). None = not known yet:
+# a C unit there is refused until it is filled in. config/cflags.txt overrides them per file.
+# mwccgap swaps each INCLUDE_ASM line for the assembled function, whatever the compiler.
+COMMON_FLAGS = "-c -Iinclude -Isrc"
+REGION_COMPILERS = [
+    # (vram start, end, compiler build under build/tools-shared/mwcps2/, flags)
+    (0x100000, 0x1027F0, None, None),  # CodeWarrior runtime: the game's build, not public
+    (0x1027F0, 0x262280, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c++"),  # Alchemy
+    (0x262280, 0x2790B8, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c"),  # libpng, zlib
+    (0x2A7270, 0x3D8748, None, None),  # game code: its build is not public
+]
+CFLAGS_FILE = ROOT / "config" / "cflags.txt"
+
+# Progress categories: (id, name, vram ranges). Assembly-only regions are kept in asm by owner decision.
+CATEGORIES = [
+    ("game", "Game", [(0x2A7270, 0x3D8748)]),
+    ("cw", "CodeWarrior runtime", [(0x100000, 0x1027F0)]),
+    ("zlib_png", "zlib and libpng", [(0x262280, 0x2790B8)]),
+    ("alchemy", "Alchemy", [(0x1027F0, 0x262280)]),
+    ("sdk", "Sony SDK and libc (assembly for now)", [(0x2790B8, 0x2A7270)]),
+    ("data", "Data and VU1 microcode", [(0x3D8748, 0x50AB80)]),
+]
+
+
+def p(path):
+    return Path(path).as_posix()
+
+
+def split_needed():
+    if not SPLIT_STAMP.exists() or not (ROOT / "asm").is_dir():
+        return True
+    t = SPLIT_STAMP.stat().st_mtime
+    return any((ROOT / f).stat().st_mtime > t for f in SPLIT_INPUTS if (ROOT / f).exists())
+
+
+def run_split():
+    if not (ROOT / "orig" / TARGET).exists():
+        sys.exit(f"orig/{TARGET} is missing: run python tools/extract.py <your disc image>")
+    if not VENV_PY.exists():
+        sys.exit("tools are missing: run python tools/download_tools.py")
+    import shutil
+    for d in ("asm", "linker"):
+        shutil.rmtree(ROOT / d, ignore_errors=True)
+    log = ROOT / "build" / "split.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    print("splitting (about a minute)...")
+    with open(log, "w") as f:
+        r = subprocess.run([str(VENV_PY), "-m", "splat", "split", SPLAT_CFG], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
+    if r.returncode:
+        sys.exit(f"split failed, see {p(log.relative_to(ROOT))}")
+    subprocess.run([sys.executable, "tools/fix_asm.py"], cwd=ROOT, check=True)
+    SPLIT_STAMP.write_text("ok\n")
+
+
+def unit_ranges():
+    """Each unit's name and vram start/end from config/main.yaml's subsegment list."""
+    rows = []
+    for line in (ROOT / SPLAT_CFG).read_text().splitlines():
+        m = re.match(r"\s*- \[0x([0-9A-Fa-f]+), (\w+), ([\w/]+)\]", line)
+        if m:
+            rows.append((int(m.group(1), 16), m.group(2), m.group(3)))
+    rows.sort()
+    out = []
+    for i, (off, kind, name) in enumerate(rows):
+        end = rows[i + 1][0] if i + 1 < len(rows) else 0x36E880
+        out.append((name, kind, off - 0x80 + 0x100000, end - 0x80 + 0x100000))
+    return out
+
+
+def compiler_for(src, vram):
+    """(compiler build, flags) for one C file: config/cflags.txt, else its region's default."""
+    if CFLAGS_FILE.exists():
+        for line in CFLAGS_FILE.read_text().splitlines():
+            parts = line.split("#", 1)[0].split()
+            if parts and parts[0] == src:
+                return parts[1], " ".join(parts[2:])
+    for lo, hi, cc, flags in REGION_COMPILERS:
+        if vram is not None and lo <= vram < hi:
+            if cc is None:
+                sys.exit(f"{src}: no compiler is known for this region yet (configure.py REGION_COMPILERS)")
+            return cc, flags
+    sys.exit(f"{src}: not in a region with a compiler (configure.py REGION_COMPILERS)")
+
+
+def category_of(vram):
+    for cid, _, ranges in CATEGORIES:
+        if any(lo <= vram < hi for lo, hi in ranges):
+            return cid
+    return "data"
+
+
+def write_ninja():
+    lines = []
+    w = lines.append
+    w("# Generated by configure.py; do not edit.")
+    w("ninja_required_version = 1.10")
+    w(f"python = {p(VENV_PY)}")
+    w(f"as = {p(BINUTILS)}as{EXE}")
+    w(f"ld = {p(BINUTILS)}ld{EXE}")
+    w(f"objcopy = {p(BINUTILS)}objcopy{EXE}")
+    w(f"objdiff = {p(TOOLS / ('objdiff-cli' + EXE))}")
+    w(f"asflags = {AS_FLAGS}")
+    w("")
+    w("rule as")
+    w("  command = $as $asflags -o $out $in")
+    w("  description = AS $in")
+    w("rule bin")
+    w("  command = $python tools/bin_to_o.py $as $in $out")
+    w("  description = BIN $in")
+    w("rule cc")
+    w("  command = $python tools/cc.py $mwcc $as $in $out $mwccflags")
+    w("  description = CC $in")
+    w("rule cc_base")
+    w("  command = $python tools/cc.py --base $mwcc $as $in $out $mwccflags")
+    w("  description = CC (objdiff base) $in")
+    w("rule expected")
+    w("  command = $python tools/expected.py $as $unit $out")
+    w("  description = EXPECTED $unit")
+    w("rule link")
+    w("  command = $python tools/link.py $ld $objcopy $out")
+    w("  description = LINK $out")
+    w("rule check")
+    w(f"  command = $python tools/check.py $in {TARGET_SHA1}")
+    w("  description = CHECK $in")
+    w("rule progress")
+    w("  command = $python tools/progress.py $objdiff")
+    w("  description = PROGRESS")
+    w("rule configure")
+    w("  command = $python configure.py")
+    w("  generator = 1")
+    w("  description = CONFIGURE")
+    w("")
+
+    all_objs, objdiff_objs = [], []
+    unit_vram = {name: lo for name, _, lo, _ in unit_ranges()}
+    ld_text = (ROOT / "linker/main.ld").read_text()
+    for o in sorted(set(re.findall(r"(build/\S+?\.o)\(", ld_text))):
+        src = o[len("build/"):-len(".o")]
+        if src.endswith(".bin"):
+            w(f"build {o}: bin {src}")
+        elif src.endswith(".s"):
+            w(f"build {o}: as {src}")
+        elif src.endswith(".c"):
+            unit = src[len("src/"):-len(".c")]
+            cc, flags = compiler_for(src, unit_vram.get(unit))
+            mw = [f"  mwcc = {p(TOOLS / 'mwcps2' / cc / 'mwccps2.exe')}", f"  mwccflags = {COMMON_FLAGS} {flags}"]
+            w(f"build {o}: cc {src} | build/split.stamp tools/cc.py config/cflags.txt include/mwccgap.inc include/common.h")
+            lines.extend(mw)
+            w(f"build build/objdiff/{src}.o: cc_base {src} | tools/cc.py config/cflags.txt include/common.h")
+            lines.extend(mw)
+            w(f"build build/expected/{unit}.o: expected | build/split.stamp tools/expected.py")
+            w(f"  unit = {unit}")
+            objdiff_objs.extend([f"build/objdiff/{src}.o", f"build/expected/{unit}.o"])
+        else:
+            continue
+        all_objs.append(o)
+    w("")
+    elf = "build/main.elf"
+    out = f"build/{TARGET}"
+    implicit = "linker/main.ld config/undefined_syms_auto.txt config/undefined_funcs_auto.txt tools/link.py"
+    w(f"build {out} | {elf} build/main.map: link {' '.join(all_objs)} | {implicit}")
+    w(f"build build/{TARGET}.ok: check {out} | always")
+    w("build always: phony")
+    w(f"build progress: progress build/{TARGET}.ok objdiff.json {' '.join(objdiff_objs)} | always")
+    w(f"build build.ninja: configure | configure.py {' '.join(f for f in SPLIT_INPUTS if not f.startswith('orig/'))}")
+    w(f"default build/{TARGET}.ok progress")
+    (ROOT / "build.ninja").write_text("\n".join(lines) + "\n")
+
+
+def write_objdiff():
+    units = []
+    for name, kind, lo, hi in unit_ranges():
+        if kind == "bss":
+            continue
+        is_data = kind not in ("asm", "c", "hasm")
+        target = f"build/asm/{name}.s.o" if kind in ("asm", "hasm") else \
+            f"build/asm/data/{name}.data.s.o" if is_data else f"build/expected/{name}.o"
+        base = f"build/objdiff/src/{name}.c.o" if (ROOT / "src" / f"{name}.c").exists() else None
+        unit = {
+            "name": name,
+            "target_path": target,
+            "metadata": {
+                "progress_categories": [category_of(lo)],
+                "auto_generated": False,
+            },
+        }
+        if base:
+            unit["base_path"] = base
+        if kind == "c":
+            unit["metadata"]["source_path"] = f"src/{name}.c"
+        units.append(unit)
+    cfg = {
+        "$schema": "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json",
+        "min_version": "3.0.0",
+        "custom_make": "ninja",
+        "build_target": False,
+        "watch_patterns": ["*.c", "*.h", "*.s", "*.inc"],
+        "options": {"mips.abi": "eabi64", "mips.instrCategory": "r5900"},
+        "units": units,
+        "progress_categories": [{"id": cid, "name": cname} for cid, cname, _ in CATEGORIES],
+    }
+    (ROOT / "objdiff.json").write_text(json.dumps(cfg, indent=2) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--split", action="store_true", help="split again")
+    args = ap.parse_args()
+    if args.split or split_needed():
+        run_split()
+    write_ninja()
+    write_objdiff()
+    print("wrote build.ninja and objdiff.json; now run ninja")
+
+
+if __name__ == "__main__":
+    main()
