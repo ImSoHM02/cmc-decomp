@@ -22,6 +22,8 @@ CodeWarrior runtime mipsee-mwcc-c; the Sony SDK mipsee-gcc-c. Each function gets
 data blocks it references that m2c can use (jump tables, strings, floats) from
 asm/data/data.data.s, as .rodata. VU0 macro instructions and the EE's cvt.w.s, which
 the split writes as .word, go back to their mnemonics (m2c marks them M2C_ERROR).
+Registers $8-$15, which the split names $t0-$t7 (o32), are passed by number, because
+m2c's mipsee target uses EABI names ($a4-$a7 for $8-$11, the 5th to 8th arguments).
 Jump tables, which the split leaves in .data as raw addresses, get their entries
 pointed at the function's labels. In a function without a switch table, `jr $reg`
 is a tail call (through a vtable or a table of function pointers): it is drafted as
@@ -63,7 +65,8 @@ WORD_HASH = re.compile(r"^(\s*/\*[^*]*\*/\s*)\.word\s+0x[0-9A-Fa-f]+\s+#\s*([^#]
 WORD_C = re.compile(r"^(\s*/\*[^*]*\*/\s*)\.word\s+0x[0-9A-Fa-f]+\s*/\*\s*(.+?)\s*\*/\s*$")
 VADDR = re.compile(r"^\s*/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\s+[0-9A-F]{8}\s*\*/")
 JTBL_WORD = re.compile(r"(\.word\s+)0x([0-9A-Fa-f]{8})\b")
-JR_REG = re.compile(r"^(\s*/\*[^*]*\*/\s*)jr\s+(\$(?!ra\b)\w+)\s*$")
+O32_T = re.compile(r"\$t([0-7])\b")
+JR_REG =re.compile(r"^(\s*/\*[^*]*\*/\s*)jr\s+(\$(?!ra\b)\w+)\s*$")
 HEADER =".set noat\n.set noreorder\n.section .text\n"
 
 
@@ -149,8 +152,14 @@ def tail_calls(body):
     return out
 
 
+def gpr(line):
+    # spimdisasm writes o32 names ($t0-$t7 = $8-$15); m2c's mipsee target reads EABI
+    # names ($8-$11 = $a4-$a7, $t0 = $12), so give those registers by number.
+    return O32_T.sub(lambda m: f"${8 + int(m.group(1))}", line)
+
+
 def asm_input(f, blocks):
-    body = [unword(line) for line in f.lines]
+    body = [gpr(unword(line)) for line in f.lines]
     text = "\n".join(body)
     addrs = {}
     for i, line in enumerate(body):
