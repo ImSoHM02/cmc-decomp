@@ -139,6 +139,7 @@ s32 mcWrite(s32 fd, const void *buffer, s32 size);
 s32 mcSync(s32 mode, s32 *cmd, s32 *result);
 s32 mcGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format);
 s32 mcFormat(s32 port, s32 slot);
+s32 mcMkDir(s32 port, s32 slot, const char *name);
 s32 mcDelete(s32 port, s32 slot, const char *name);
 s32 mcUnformat(s32 port, s32 slot);
 int sprintf(char *buf, const char *fmt, ...);
@@ -146,6 +147,7 @@ int sprintf(char *buf, const char *fmt, ...);
 void *func_0014F4C0(u32 size, s32 arg1, s32 align);
 void func_0014F610(void *p);
 s32 func_002B1F70(const char *path, const char *args);
+u8 *func_002B1EA0(s32 index);
 
 void func_003D3290(void);
 void func_003D3340(void);
@@ -209,6 +211,24 @@ extern s32 D_0050A2A4;
 extern s32 D_0050A2A8[32];
 extern s32 D_0050A328[32];
 extern s32 (*D_00424E60[])(void);
+extern s32 D_00424E10[16];
+extern char *D_00424E50[3];
+extern char D_0050A480[];
+extern u16 D_0050A486;
+extern s32 D_0050A48C;
+extern s32 D_0050A490[16];
+extern f32 D_0050A4D0[12];
+extern f32 D_0050A500[12];
+extern f32 D_0050A530[4];
+extern char D_0050A540[];
+extern char D_0050A584[];
+extern char D_0050A5C4[];
+extern char D_0050A604[];
+extern f32 D_0050A410[12];
+extern f32 D_0050A440[12];
+extern f32 D_0050A470[4];
+extern s32 D_0050A8D0;
+extern u8 *D_0050A8D8;
 
 }
 
@@ -600,7 +620,87 @@ s32 func_003D3E00(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3E00);
 #endif
 
+#ifdef NON_MATCHING
+/* Command 7: creates /BASLUS-20940, writes icon.sys (the sceMcIconSys at D_0050A480, title
+ * "ＹｕＧｉＯｈ！ＣＡＰＳＵＬＥＭＯＮＳＴＥＲ　ＣＯＬＩＳＥＵＭ" in Shift-JIS), then the three icon files
+ * named at D_00424E50 from the pack func_002B1EA0 returns: each pack entry holds a word
+ * offset to its data and the next entry's offset ends it. */
+s32 func_003D3FC0(void) {
+    char path[64] = {0};
+    s32 len;
+    u8 *p;
+    u32 start;
+
+    switch (D_0050A29C) {
+    case 0:
+        if (D_0050A250.port < 0) {
+            return 2;
+        }
+        D_0050A8D0 = 0;
+        D_0050A8D8 = func_002B1EA0(D_0050A328[D_0050A2A4]);
+        return mcMkDir(D_0050A250.port, D_0050A254, "/BASLUS-20940") != 0 ? -2 : 1;
+    case 1:
+        return func_003D33C0();
+    case 2:
+        strcpy(path, "/BASLUS-20940/icon.sys");
+        return mcOpen(D_0050A250.port, D_0050A254, path, 0x203) != 0 ? -2 : 1;
+    case 3:
+        return func_003D33C0();
+    case 4:
+        memset(D_0050A480, 0, 0x3C4);
+        strcpy(D_0050A480, "PS2D");
+        strcpy(D_0050A540, "\x82\x78\x82\x95\x82\x66\x82\x89\x82\x6E\x82\x88\x81\x49\x82\x62\x82\x60"
+                           "\x82\x6F\x82\x72\x82\x74\x82\x6B\x82\x64\x82\x6C\x82\x6E\x82\x6D\x82\x72"
+                           "\x82\x73\x82\x64\x82\x71\x81\x40\x82\x62\x82\x6E\x82\x6B\x82\x68\x82\x72"
+                           "\x82\x64\x82\x74\x82\x6C");
+        D_0050A486 = 0x1C;
+        D_0050A48C = 0x60;
+        memcpy(D_0050A490, D_00424E10, sizeof(D_0050A490));
+        memcpy(D_0050A4D0, D_0050A410, sizeof(D_0050A4D0));
+        memcpy(D_0050A500, D_0050A440, sizeof(D_0050A500));
+        memcpy(D_0050A530, D_0050A470, sizeof(D_0050A530));
+        strcpy(D_0050A584, D_00424E50[0]);
+        strcpy(D_0050A5C4, D_00424E50[1]);
+        strcpy(D_0050A604, D_00424E50[2]);
+        return mcWrite(D_0050A26C, D_0050A480, 0x3C4) != 0 ? -2 : 1;
+    case 5:
+        return func_003D33C0();
+    case 6:
+        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+    case 7:
+        return func_003D33C0();
+    case 8:
+        len = strlen("/BASLUS-20940");
+        strcpy(path, "/BASLUS-20940/");
+        strcpy(path + len + 1, D_00424E50[D_0050A8D0]);
+        return mcOpen(D_0050A250.port, D_0050A254, path, 0x203) != 0 ? -2 : 1;
+    case 9:
+        return func_003D33C0();
+    case 10:
+        p = D_0050A8D8;
+        start = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
+        return mcWrite(D_0050A26C, p + start,
+                       (p[4] | (p[5] << 8) | (p[6] << 16) | (p[7] << 24)) - start + 4) != 0
+                   ? -2
+                   : 1;
+    case 11:
+        return func_003D33C0();
+    case 12:
+        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+    case 13:
+        return func_003D33C0();
+    case 14:
+        if (++D_0050A8D0 < 3) {
+            D_0050A29C -= 6;
+            D_0050A8D8 += 4;
+            return 0;
+        }
+        return 2;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3FC0);
+#endif
 
 #ifdef NON_MATCHING
 /* Command 8: reads card file <arg / 3> into D_0050A240 and checks its sum (error 2). */
