@@ -74,6 +74,8 @@ def main():
     os.chdir(ROOT)
     tempfile.NamedTemporaryFile = ClosedTempFile
     sys.path.insert(0, str(MWCCGAP.parent))
+    import mwccgap.mwccgap as gap
+    gap.replace_sinit = replace_sinit
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
     sys.argv = [str(MWCCGAP), src, out, "--mwcc-path", mwcc, "--as-path", as_,
                 "--as-march", "r5900", "--as-mabi", "eabi", "--macro-inc-path", "include/mwccgap.inc",
@@ -88,6 +90,17 @@ def main():
         dead_strip(Path(out))
     if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
         align_data(Path(out))
+
+
+def replace_sinit(symbol_name, temp_file_name, c_file_name):
+    """Stand-in for mwccgap's replace_sinit: the static initialiser's symbols name the file
+    mwccgap compiled (a temporary copy); give them the source file's name instead.
+
+    MWCC pads the file name in these names to a width taken from its first character, and
+    3.0b38 garbles the constructor-table pointer's name past that width
+    ('.p__sinit_tmpXXXX.c<spaces>.p__sinit_tmpXXXX.c '), which mwccgap's version rejects.
+    The names are local and never reach the image, so a plain replacement is enough."""
+    return symbol_name.replace(temp_file_name, c_file_name).rstrip()
 
 
 # Imported libraries are compiled whole, unpruned. The original linker (Metrowerks)
