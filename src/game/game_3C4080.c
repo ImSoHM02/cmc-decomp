@@ -529,7 +529,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3BD0);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 3: writes the save image to /BASLUS-20940/BASLUS-20940. */
+/* Command 5: writes the save image to /BASLUS-20940/BASLUS-20940. */
 s32 func_003D3C80(void) {
     char path[64] = {0};
     s32 len;
@@ -562,7 +562,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3C80);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 4: reads the save image back and checks its sum (error 2 when it is wrong). */
+/* Command 6: reads the save image back and checks its sum (error 2 when it is wrong). */
 s32 func_003D3E00(void) {
     char path[64] = {0};
     s32 len;
@@ -603,7 +603,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3E00);
 INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3FC0);
 
 #ifdef NON_MATCHING
-/* Command 6: reads card file <arg / 3> into D_0050A240 and checks its sum (error 2). */
+/* Command 8: reads card file <arg / 3> into D_0050A240 and checks its sum (error 2). */
 s32 func_003D4410(void) {
     char path[64] = {0};
 
@@ -642,7 +642,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4410);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 7: writes D_0050A240 to card file <arg / 3>. */
+/* Command 9: writes D_0050A240 to card file <arg / 3>. */
 s32 func_003D4610(void) {
     char path[64] = {0};
 
@@ -672,7 +672,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4610);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 9: reads D_0050A408 bytes of the file named at D_0050A3C3 into D_0050A404. */
+/* Command 10: reads D_0050A408 bytes of the file named at D_0050A3C3 into D_0050A404. */
 s32 func_003D4790(void) {
     switch (D_0050A29C) {
     case 0:
@@ -699,7 +699,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4790);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 10: writes D_0050A408 bytes at D_0050A404 to the file named at D_0050A3C3. */
+/* Command 11: writes D_0050A408 bytes at D_0050A404 to the file named at D_0050A3C3. */
 s32 func_003D48A0(void) {
     switch (D_0050A29C) {
     case 0:
@@ -726,7 +726,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D48A0);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 8: deletes card file <arg / 3>. */
+/* Command 12: deletes card file <arg / 3>. */
 s32 func_003D49B0(void) {
     char path[64] = {0};
 
