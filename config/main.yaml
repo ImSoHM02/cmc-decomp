@@ -154,13 +154,24 @@ segments:
       - [0x2D87C8, data, vu1/microcode]
       # The data block, cut where each Alchemy file's part of a section starts (docs/units.md
       # "Data"). All pieces stay type data so that splat keeps them in address order.
+      # Before each Alchemy file's piece sits an empty piece of the C unit's own section
+      # (.data, .rodata, .init, .ctor, .vtables, .sbss, .bss): the place where the C object's
+      # section is linked once the whole file is C and its asm pieces are deleted
+      # (docs/building.md "C++ sections"). Until then the C object has none of these sections.
       - [0x2EC740, data, data]
+      - { start: 0x2EC7A0, type: .data, name: alchemy/alchemy_1027D0 }
       - [0x2EC7A0, data, alchemy/alchemy_1027D0_data]
+      - { start: 0x2ED7E8, type: .data, name: alchemy/alchemy_1169E0 }
       - [0x2ED7E8, data, alchemy/alchemy_1169E0_data]
+      - { start: 0x2F0778, type: .data, name: alchemy/alchemy_18D5C0 }
       - [0x2F0778, data, alchemy/alchemy_18D5C0_data]
+      - { start: 0x2F0C10, type: .data, name: alchemy/alchemy_1911B0 }
       - [0x2F0C10, data, alchemy/alchemy_1911B0_data]
+      - { start: 0x2F3A50, type: .data, name: alchemy/alchemy_1C9820 }
       - [0x2F3A50, data, alchemy/alchemy_1C9820_data]
+      - { start: 0x2F3C40, type: .data, name: alchemy/alchemy_1DDC30 }
       - [0x2F3C40, data, alchemy/alchemy_1DDC30_data]
+      - { start: 0x2F69D0, type: .data, name: alchemy/alchemy_238790 }
       - [0x2F69D0, data, alchemy/alchemy_238790_data]
       - [0x2F6D08, data, data_3F6C88]
       # libpng .data
@@ -172,12 +183,19 @@ segments:
       - { start: 0x2FD110, type: .data, name: zlib/inftrees }
       - { start: 0x2FE220, type: .data, name: zlib/infutil }
       - [0x2FE264, data, data_3FE1E4]
+      - { start: 0x325490, type: .rodata, name: alchemy/alchemy_1027D0, linker_section_order: .data }
       - [0x325490, data, alchemy/alchemy_1027D0_rodata]
+      - { start: 0x3263E0, type: .rodata, name: alchemy/alchemy_1169E0, linker_section_order: .data }
       - [0x3263E0, data, alchemy/alchemy_1169E0_rodata]
+      - { start: 0x32F190, type: .rodata, name: alchemy/alchemy_18D5C0, linker_section_order: .data }
       - [0x32F190, data, alchemy/alchemy_18D5C0_rodata]
+      - { start: 0x32F930, type: .rodata, name: alchemy/alchemy_1911B0, linker_section_order: .data }
       - [0x32F930, data, alchemy/alchemy_1911B0_rodata]
+      - { start: 0x336B30, type: .rodata, name: alchemy/alchemy_1C9820, linker_section_order: .data }
       - [0x336B30, data, alchemy/alchemy_1C9820_rodata]
+      - { start: 0x337500, type: .rodata, name: alchemy/alchemy_1DDC30, linker_section_order: .data }
       - [0x337500, data, alchemy/alchemy_1DDC30_rodata]
+      - { start: 0x33AB90, type: .rodata, name: alchemy/alchemy_238790, linker_section_order: .data }
       - [0x33AB90, data, alchemy/alchemy_238790_rodata]
       - [0x33AFA0, data, data_43AF20]
       # libpng and zlib .rodata, linked in the .data order: the image has one merged section
@@ -197,31 +215,79 @@ segments:
       - { start: 0x33D7B0, type: .rodata, name: zlib/inflate, linker_section_order: .data }
       - { start: 0x33D890, type: .rodata, name: zlib/inftrees, linker_section_order: .data }
       - [0x33DBA4, data, data_43DB24]
+      # .init (static initialisers) and .ctor (their table), one piece per file: Alchemy's
+      # six (the second is a file whose code was dead-stripped), then the game's
+      - { start: 0x35A380, type: .data, name: alchemy/alchemy_1027D0, linker_section: .init }
+      - [0x35A380, data, alchemy/alchemy_1027D0_init]
+      - [0x35A4C0, data, init_45A440]
+      - { start: 0x35A500, type: .data, name: alchemy/alchemy_1169E0, linker_section: .init }
+      - [0x35A500, data, alchemy/alchemy_1169E0_init]
+      - { start: 0x35A580, type: .data, name: alchemy/alchemy_1911B0, linker_section: .init }
+      - [0x35A580, data, alchemy/alchemy_1911B0_init]
+      - { start: 0x35AFF0, type: .data, name: alchemy/alchemy_1C9820, linker_section: .init }
+      - [0x35AFF0, data, alchemy/alchemy_1C9820_init]
+      - { start: 0x35B3F0, type: .data, name: alchemy/alchemy_1DDC30, linker_section: .init }
+      - [0x35B3F0, data, alchemy/alchemy_1DDC30_init]
+      - [0x35B760, data, init_45B6E0]
+      - { start: 0x35BC50, type: .data, name: alchemy/alchemy_1027D0, linker_section: .ctor }
+      - [0x35BC50, data, alchemy/alchemy_1027D0_ctor]
+      - [0x35BC54, data, ctor_45BBD4]
+      - { start: 0x35BC58, type: .data, name: alchemy/alchemy_1169E0, linker_section: .ctor }
+      - [0x35BC58, data, alchemy/alchemy_1169E0_ctor]
+      - { start: 0x35BC5C, type: .data, name: alchemy/alchemy_1911B0, linker_section: .ctor }
+      - [0x35BC5C, data, alchemy/alchemy_1911B0_ctor]
+      - { start: 0x35BC60, type: .data, name: alchemy/alchemy_1C9820, linker_section: .ctor }
+      - [0x35BC60, data, alchemy/alchemy_1C9820_ctor]
+      - { start: 0x35BC64, type: .data, name: alchemy/alchemy_1DDC30, linker_section: .ctor }
+      - [0x35BC64, data, alchemy/alchemy_1DDC30_ctor]
+      - [0x35BC68, data, ctor_45BBE8]
+      - [0x35BCA0, data, data_45BC20]
+      - { start: 0x35BCD0, type: .data, name: alchemy/alchemy_1027D0, linker_section: .vtables }
       - [0x35BCD0, data, alchemy/alchemy_1027D0_vtables]
+      - { start: 0x35E370, type: .data, name: alchemy/alchemy_1169E0, linker_section: .vtables }
       - [0x35E370, data, alchemy/alchemy_1169E0_vtables]
+      - { start: 0x3647A0, type: .data, name: alchemy/alchemy_18D5C0, linker_section: .vtables }
       - [0x3647A0, data, alchemy/alchemy_18D5C0_vtables]
+      - { start: 0x364EC0, type: .data, name: alchemy/alchemy_1911B0, linker_section: .vtables }
       - [0x364EC0, data, alchemy/alchemy_1911B0_vtables]
+      - { start: 0x367620, type: .data, name: alchemy/alchemy_1C9820, linker_section: .vtables }
       - [0x367620, data, alchemy/alchemy_1C9820_vtables]
+      - { start: 0x368D60, type: .data, name: alchemy/alchemy_1DDC30, linker_section: .vtables }
       - [0x368D60, data, alchemy/alchemy_1DDC30_vtables]
+      - { start: 0x36D8F0, type: .data, name: alchemy/alchemy_238790, linker_section: .vtables }
       - [0x36D8F0, data, alchemy/alchemy_238790_vtables]
       - [0x36E2B0, data, data_46E230]
       # .sbss and .bss (noload), cut the same way. 0x46F348: the static object of a file whose
       # code was dead-stripped (the second static initialiser's).
+      - { start: 0x36E880, type: .bss, vram: 0x0046E800, name: alchemy/alchemy_1027D0, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046E800, name: alchemy/alchemy_1027D0_sbss }
+      - { start: 0x36E880, type: .bss, vram: 0x0046E810, name: alchemy/alchemy_1169E0, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046E810, name: alchemy/alchemy_1169E0_sbss }
+      - { start: 0x36E880, type: .bss, vram: 0x0046E9D0, name: alchemy/alchemy_18D5C0, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046E9D0, name: alchemy/alchemy_18D5C0_sbss }
+      - { start: 0x36E880, type: .bss, vram: 0x0046E9D8, name: alchemy/alchemy_1911B0, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046E9D8, name: alchemy/alchemy_1911B0_sbss }
+      - { start: 0x36E880, type: .bss, vram: 0x0046EA60, name: alchemy/alchemy_1C9820, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA60, name: alchemy/alchemy_1C9820_sbss }
+      - { start: 0x36E880, type: .bss, vram: 0x0046EA64, name: alchemy/alchemy_1DDC30, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA64, name: alchemy/alchemy_1DDC30_sbss }
+      - { start: 0x36E880, type: .bss, vram: 0x0046EA88, name: alchemy/alchemy_238790, linker_section: .sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA88, name: alchemy/alchemy_238790_sbss }
       - { start: 0x36E880, type: bss, vram: 0x0046EA8C, name: bss_46EA8C }
+      - { start: 0x36E880, type: .bss, vram: 0x0046EB08, name: alchemy/alchemy_1027D0 }
       - { start: 0x36E880, type: bss, vram: 0x0046EB08, name: alchemy/alchemy_1027D0_bss }
       - { start: 0x36E880, type: bss, vram: 0x0046F348, name: bss_46F348 }
+      - { start: 0x36E880, type: .bss, vram: 0x0046F360, name: alchemy/alchemy_1169E0 }
       - { start: 0x36E880, type: bss, vram: 0x0046F360, name: alchemy/alchemy_1169E0_bss }
+      - { start: 0x36E880, type: .bss, vram: 0x00470CD0, name: alchemy/alchemy_18D5C0 }
       - { start: 0x36E880, type: bss, vram: 0x00470CD0, name: alchemy/alchemy_18D5C0_bss }
+      - { start: 0x36E880, type: .bss, vram: 0x00470F00, name: alchemy/alchemy_1911B0 }
       - { start: 0x36E880, type: bss, vram: 0x00470F00, name: alchemy/alchemy_1911B0_bss }
+      - { start: 0x36E880, type: .bss, vram: 0x00472560, name: alchemy/alchemy_1C9820 }
       - { start: 0x36E880, type: bss, vram: 0x00472560, name: alchemy/alchemy_1C9820_bss }
+      - { start: 0x36E880, type: .bss, vram: 0x004727B8, name: alchemy/alchemy_1DDC30 }
       - { start: 0x36E880, type: bss, vram: 0x004727B8, name: alchemy/alchemy_1DDC30_bss }
+      - { start: 0x36E880, type: .bss, vram: 0x00474140, name: alchemy/alchemy_238790 }
       - { start: 0x36E880, type: bss, vram: 0x00474140, name: alchemy/alchemy_238790_bss }
       - { start: 0x36E880, type: bss, vram: 0x004742F0, name: bss_4742F0 }
 
