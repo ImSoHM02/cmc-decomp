@@ -45,3 +45,8 @@ src/libpng/pngwrite.c        3.0b38-030307       -O4,p -sdatathreshold 0 -str re
 # stay in .data and its 4-byte _Meta pointers in .bss, so the threshold is 1 to 3. Its strings
 # (class and field names, 0x4591D0-0x459290) sit in .rodata, which needs -str readonly.
 src/game/game_340C20.c       2.3-991202-ra_sd    -O4,p -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off
+# Game module file 0x3D4F40 (the particle classes). Its module-init function func_003D4F70
+# keeps a guarded local static bool in .sbss through $gp (one-byte objects are small data),
+# while the file's 4-byte class meta pointers (0x50A9E0 on) are absolute, in .bss: the
+# threshold is 1 to 3, and 1 is the smallest that fits (lane game3).
+src/game/game_3D4F40.c       2.3-991202-ra_sd    -O4,p -sdatathreshold 1 -lang c++ -Cpp_exceptions off

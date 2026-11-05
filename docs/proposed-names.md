@@ -56,3 +56,13 @@ Rules:
 | `func_00370C90` | `sound_start_bank2` | function | Allocates a handle in `D_00503A40` and plays `id` | game4 |
 | `func_00371E20` | `voice_compare_priority` | function | `bsearch`/sort comparator: active first, byte 0x05 ascending | game4 |
 | `func_00371EB0` | `voice_compare_order` | function | Comparator: active first, byte 0x06 descending | game4 |
+| `func_003D4F40` | `particle_module_register` | function | Queues the three particle class registrations with `func_0015E780` | game3 |
+| `func_003D4F70` | `particle_module_init` | function | Guarded one-time flag, called first by each registration | game3 |
+| `func_003D4FA0`, `func_003D5060`, `func_003D5190`, `func_003D51E0` | `ParticleArray::instantiateVtable`, `arkRegister`, `getClassMeta`, `arkRegisterFields` (static members) | function | Role names in `config/alchemy_names.txt`; the same four for `ParticleTimer` (`3D52B0`-`3D5520`) and `ParticleInfo` (`3D5760`, `3D59F0`, `3D5B30`, `3D5B90`) | game3 |
+| `func_003D55E0`, `func_003D5640`, `func_003D56A0`, `func_003D5700` | `getMetaEnum_IG_PARTICLE_TIME_TYPE`, `_ALPHA_FUNCTION`, `_ALPHA_TYPE`, `_EMITTER_TYPE` | function | `config/alchemy_names.txt` | game3 |
+| `func_003D5B80` | an `igSceneInfo` meta getter (out-of-line inline copy) | function | Returns `D_00472CE8`, igSceneInfo's meta; ParticleInfo's parent getter | game3 |
+| `func_003D5830` | `igSceneInfo::~igSceneInfo` (out-of-line inline copy) | function | Releases 0x3C, 0x1C, 0x18, 0x14, then the igInfo and igNamedObject parts; called by ParticleInfo's vtable probe | game3 |
+| `func_003D69C0`, `func_003D69D0` | `ParticleTimer` traversal callback and its member | function | Registered with `func_0022EC60`; pushes an igTimeAttr | game3 |
+| `func_003D7660`, `func_003D7700`, `func_003D7770`, `func_003D7980` | `sound_stream_init`, `_play`, `_stop`, `_update` | function | Handbook 3.6 | game3 |
+| `func_003D7EB0`, `func_003D81B0`, `func_003D8200` | `sound_stream_open`, `_close`, `_read` | function | Handbook 3.6 | game3 |
+| `func_003D8530`, `func_003D85A0`, `func_003D82D0`, `func_003D8720` | `dma_set_tag`, `gif_set_tag`, `gs_upload_chain`, `dma_gif_start_chain` | function | Handbook 3.6 | game3 |
