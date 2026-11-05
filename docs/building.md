@@ -59,10 +59,15 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   as `.word`, which mwccgap cannot assemble otherwise.
 - **Compilers.** `configure.py` (`REGION_COMPILERS`) picks the compiler build and flags by
   region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-lang c++`),
-  libpng and zlib (`-lang c`), as `docs/compiler-id.md` found. The game and the runtime have no
-  known build yet, so configure refuses a C unit there. A file that needs other flags (some
-  Alchemy files use a nonzero `-sdatathreshold`) gets a line in `config/cflags.txt`:
+  libpng and zlib (`-lang c`), as `docs/compiler-id.md` found. The game and the runtime were
+  built with a build that is not public; they use the reconstructed compiler `2.3-991202-ra_sd`
+  (2.3-991202 plus the `ra_sd` patch, made by `tools/download_tools.py` with
+  `tools/mwcc_patch/patch.py`) with `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`, one
+  build for the whole region. Functions there that keep their `func_XXXXXXXX` name are
+  `extern "C"`. A file that needs other flags (some Alchemy files use a nonzero
+  `-sdatathreshold`; a plain C game file may use `-lang c`) gets a line in `config/cflags.txt`:
   `src/alchemy/alchemy_1027F0.c  3.0b38-030307  -O4,p -sdatathreshold 8 -lang c++`.
+  2.3-991202 aligns functions to 4 bytes, not 16; the padding step below covers it.
 - **Function padding.** Metrowerks puts each function in its own 16-aligned section, but splat's
   linker script uses `SUBALIGN(4)` (the Sony objects start 8-aligned). `tools/cc.py` therefore
   pads each function's section to 16 bytes with zeros, which is exactly the nop padding the
