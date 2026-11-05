@@ -11,9 +11,8 @@ orig/SLUS_209.40, then reports, per region:
                neighbour, so one of the two starts is misplaced (a fragment).
   branch_out   a branch (not a call or a jump to another function's start) that leaves
                its function: the function was cut too early.
-  ptr_mid      a data word that points inside a function at a place that looks like a
-               function start (after a return or padding): a function reached only
-               through a pointer table, still merged into its neighbour.
+  ptr_mid      a start in config/functions_seed.txt (tools/find_functions.py: pointer
+               targets, tail-call followers) that splat still merged into a neighbour.
   jr_table     a `jr` through a table whose targets carry a stack-frame prologue: a
                dispatch through a function-pointer table that splat took for a switch.
 
@@ -115,22 +114,13 @@ def main():
                 if not (s <= t < e) and t not in starts_set:
                     out["branch_out"].append(a)
 
-    # Data words pointing inside functions.
-    jtbl_targets = set()
-    data_ptrs = {}
-    for a in range(DATA_START, DATA_END, 4):
-        v = word(a)
-        if BASE <= v < TEXT_END and v % 4 == 0:
-            data_ptrs.setdefault(v, a)
-    for v, at in sorted(data_ptrs.items()):
-        if v in starts_set:
-            continue
-        s, e = func_of(v)
-        if s is None:
-            continue
-        prev_zero = word(v - 4) == 0
-        if (v - s >= 8 and is_end(v)) or (prev_zero and has_prologue(v)):
-            out["ptr_mid"].append(v)
+    # Starts tools/find_functions.py found (pointers, tail calls) that splat did not use.
+    seed_file = ROOT / "config" / "functions_seed.txt"
+    if seed_file.exists():
+        for m in re.finditer(r"= 0x([0-9A-Fa-f]{8});", seed_file.read_text()):
+            v = int(m.group(1), 16)
+            if v not in starts_set and BASE <= v < TEXT_END:
+                out["ptr_mid"].append(v)
 
     # jr through a table whose targets have prologues.
     for s in (ROOT / "asm").rglob("*.s"):
