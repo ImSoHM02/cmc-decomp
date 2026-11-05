@@ -13,12 +13,96 @@
  * Alchemy registers its own classes (docs/game-engine.md 2.1). Compiled as C++; functions
  * that keep their func_XXXXXXXX names are declared extern "C". */
 
+#include "alchemy/igTimeAttrPool.h"
+#include "alchemy/igTimeAttr.h"
+#include "alchemy/igTraversalFunctionList.h"
+
 class igMetaEnum;
+class igAttrStackManager;
+
+extern "C" void func_0015F5D0(igObject *object);
 
 /* igMetaObject's validity test, inlined into every lazy meta getter of the file. */
 static inline bool metaIsValid(igMetaObject *meta) {
     return (meta->_validity & 4) ? true : false;
 }
+
+/* An untyped reference to an Alchemy object, as the class register routine func_0015E830
+ * returns it: drops its reference when destroyed (re-reading the pointer, unlike igRef). */
+class igObjectRef {
+public:
+    igObject *_ptr;
+
+    ~igObjectRef() {
+        if (_ptr != NULL) {
+            _ptr->_refCount--;
+            if ((_ptr->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(_ptr);
+            }
+        }
+    }
+};
+
+/* A typed reference to an Alchemy object: holds one reference and drops it when destroyed.
+ * The constructor from a pointer adopts a reference the caller already owns. */
+template <class T> class igRef {
+public:
+    T *_ptr;
+
+    igRef(T *ptr) : _ptr(ptr) {}
+    igRef(const igRef &other) {
+        _ptr = other._ptr;
+        if (_ptr != NULL) {
+            _ptr->_refCount++;
+        }
+    }
+    igRef(const igObjectRef &other) {
+        _ptr = (T *)other._ptr;
+        if (_ptr != NULL) {
+            _ptr->_refCount++;
+        }
+    }
+    ~igRef() {
+        T *ptr = _ptr;
+
+        if (ptr != NULL) {
+            ptr->_refCount--;
+            if ((ptr->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(ptr);
+            }
+        }
+    }
+};
+
+typedef igRef<igMetaObject> igMetaObjectRef;
+
+/* The traversal ParticleTimer's traversal function receives (an igCommonTraversal; the
+ * slots it calls are placeholders in the generated header, so this view names them). */
+class UnkTimeTraversal : public igObject {
+public:
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual long getTime(); /* 0x60 */
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void unk70();
+    virtual void unk74();
+    virtual void pushTime(long time); /* 0x78 */
+    virtual void popTime(); /* 0x7C */
+    /* 0x08 */ char pad08[0x34 - 0x08];
+    /* 0x34 */ igAttrStackManager *_attrStack;
+    /* 0x38 */ char pad38[0x4C - 0x38];
+    /* 0x4C */ igTimeAttrPool *_timePool;
+};
+
+/* The object func_001F2690 returns: a traversal whose function list is at 0x1C. */
+class UnkTraversalHolder : public igObject {
+public:
+    /* 0x08 */ char pad08[0x1C - 0x08];
+    /* 0x1C */ igTraversalFunctionList *_travProcs;
+};
 
 extern "C" {
 
@@ -66,6 +150,10 @@ extern void *D_00424F90[];
 
 extern igMetaObject *D_00471418; /* igImage */
 extern char *D_00470908;
+extern const char D_00459F20[];
+extern const char D_00459F60[];
+extern const char D_0045A1C0[];
+extern char D_00424FA8[];
 
 void func_0013F9F0(igMetaField *field, const char *name);
 void func_0014CB20(igMetaField *field, int value);
@@ -78,16 +166,46 @@ igMetaField *func_0015DB30(igMetaObject *meta, int index);
 void func_0015DB70(igMetaObject *meta, void **types, int count);
 void func_0015DBF0(igMetaObject *meta, const char **names, void **keys, int *offsets, int base);
 int func_0015E070(igMetaObject *meta);
-void func_0015E780(int (*registerClass)(void *));
+void func_0015E780(igMetaObjectRef (*registerClass)(void));
+igObjectRef func_0015E830(int arg1, igMetaObject **meta, igMetaObjectRef (*parentRegister)(void),
+                          igMetaObject *(*parentGetMeta)(void), igMetaObject *(*getMeta)(void),
+                          const char *name, int size, void *(*retrieveVTable)(void), int arg9,
+                          void (*registerFields)(void), int arg11, void *arg12);
+igMetaObjectRef func_00194E30(void);
+igMetaObjectRef func_001E7040(void);
+igMetaObjectRef func_001EE610(void);
+igMetaObject *func_0019C990(void);
+igMetaObject *func_001E9670(void);
+void func_0015EEA0(igObject *self, bool arg);
+void func_001A5B30(ParticleArray *self);
+UnkTraversalHolder *func_001F2690(int arg);
+void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
+void func_00201B60(igAttrStackManager *stack, igTimeAttr *attr);
+int func_00209FF0(UnkTimeTraversal *traversal, ParticleTimer *timer);
+void func_00222A90(ParticleTimer *self);
+void func_0022AF20(igObjectPool *pool, igObject *(*instantiate)(void *memoryPool));
+void func_0022EC60(igTraversalFunctionList *list, igMetaObject *meta,
+                   int (*function)(UnkTimeTraversal *, ParticleTimer *));
+igTimeAttr *func_00103AC0(void *memoryPool);
+void *memset(void *dst, int value, unsigned int size);
+
+void func_003D5DD0(ParticleInfo *self, bool reset);
+void func_003D5E40(ParticleTimer *self);
+void func_003D5F00(ParticleArray *self);
+int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer);
+int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal);
 
 void func_003D4F40(void);
 void func_003D4F70(void);
+void *func_003D5760(void);
+void *func_003D52B0(void);
+void *func_003D4FA0(void);
 void func_003D5050(void);
-int func_003D5060(void *out);
+igMetaObjectRef func_003D5060(void);
 igMetaObject *func_003D5190(void);
 void func_003D51E0(void);
 void func_003D5390(void);
-int func_003D53A0(void *out);
+igMetaObjectRef func_003D53A0(void);
 igMetaObject *func_003D54D0(void);
 void func_003D5520(void);
 igMetaEnum *func_003D55E0(void);
@@ -95,7 +213,7 @@ igMetaEnum *func_003D5640(void);
 igMetaEnum *func_003D56A0(void);
 igMetaEnum *func_003D5700(void);
 void func_003D59E0(void);
-int func_003D59F0(void *out);
+igMetaObjectRef func_003D59F0(void);
 igMetaObject *func_003D5B30(void);
 igMetaObject *func_003D5B80(void);
 void func_003D5B90(void);
@@ -132,9 +250,16 @@ void func_003D5050(void) {
     func_0015E780(func_003D5060);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5060);
+/* Registers ParticleArray (a subclass of igParticleArray). */
+igMetaObjectRef func_003D5060(void) {
+    func_003D4F70();
+    igMetaObjectRef meta = func_0015E830(0, &D_0050A9E0, func_00194E30, func_0019C990,
+                                         func_003D5190, D_00459F20, sizeof(ParticleArray),
+                                         func_003D4FA0, 0, func_003D51E0, 0, NULL);
+    return meta;
+}
 
-igMetaObject *func_003D5190(void) {
+inline igMetaObject *func_003D5190(void) {
     if (D_0050A9E0 == NULL || !metaIsValid(D_0050A9E0)) {
         func_003D5050();
     }
@@ -159,9 +284,16 @@ void func_003D5390(void) {
     func_0015E780(func_003D53A0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D53A0);
+/* Registers ParticleTimer (a subclass of igGeometry). */
+igMetaObjectRef func_003D53A0(void) {
+    func_003D4F70();
+    igMetaObjectRef meta = func_0015E830(0, &D_0050AA00, func_001EE610, func_001E9670,
+                                         func_003D54D0, D_00459F60, sizeof(ParticleTimer),
+                                         func_003D52B0, 0, func_003D5520, 0, NULL);
+    return meta;
+}
 
-igMetaObject *func_003D54D0(void) {
+inline igMetaObject *func_003D54D0(void) {
     if (D_0050AA00 == NULL || !metaIsValid(D_0050AA00)) {
         func_003D5390();
     }
@@ -218,9 +350,16 @@ void func_003D59E0(void) {
     func_0015E780(func_003D59F0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D59F0);
+/* Registers ParticleInfo (a subclass of igSceneInfo). */
+igMetaObjectRef func_003D59F0(void) {
+    func_003D4F70();
+    igMetaObjectRef meta = func_0015E830(0, &D_0050AA40, func_001E7040, func_003D5B80,
+                                         func_003D5B30, D_0045A1C0, sizeof(ParticleInfo),
+                                         func_003D5760, 0, func_003D5B90, 0, D_00424FA8);
+    return meta;
+}
 
-igMetaObject *func_003D5B30(void) {
+inline igMetaObject *func_003D5B30(void) {
     if (D_0050AA40 == NULL || !metaIsValid(D_0050AA40)) {
         func_003D59E0();
     }
@@ -274,22 +413,82 @@ igMetaObject *func_003D5DC0(void) {
     return D_0050AA40;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5DD0);
+/* ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the
+ * control counts. */
+void func_003D5DD0(ParticleInfo *self, bool reset) {
+    func_0015EEA0(self, reset);
+    if (reset) {
+        memset(self->_points, 0, sizeof(self->_points));
+        memset(self->_numControls, 0, sizeof(self->_numControls));
+    }
+}
 
 igMetaObject *func_003D5E30(void) {
     return D_0050AA00;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5E40);
+/* ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function
+ * func_003D69C0 for ParticleTimer with the traversal func_001F2690 returns. */
+void func_003D5E40(ParticleTimer *self) {
+    func_00222A90(self);
+    igRef<UnkTraversalHolder> traversal = func_001F2690(0);
+    igTraversalFunctionList *list = traversal._ptr->_travProcs;
+
+    func_0022EC60(list, func_003D54D0(), func_003D69C0);
+}
 
 igMetaObject *func_003D5EF0(void) {
     return D_0050A9E0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5F00);
+/* ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes). */
+void func_003D5F00(ParticleArray *self) {
+    func_001A5B30(self);
+    self->_particleDataSize = 0xA0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5F30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D69C0);
+/* ParticleTimer's traversal function. */
+int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer) {
+    return func_003D69D0(timer, traversal);
+}
 
+/* Advances the timer to the traversal's time and pushes the elapsed time as a time
+ * attribute while the traversal visits the timer's children. */
+#ifdef NON_MATCHING
+int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal) {
+    long now = traversal->getTime();
+    long elapsed;
+    igAttrStackManager *stack;
+    igTimeAttrPool *pool;
+    igTimeAttr *attr;
+    int index;
+    int result;
+
+    if (self->_time == -1) {
+        self->_timeBias = now;
+    }
+    if (!self->_timeRunning) {
+        self->_timeBias += now - self->_time;
+    }
+    self->_time = now;
+    elapsed = self->_time - self->_timeBias;
+    pool = traversal->_timePool;
+    stack = traversal->_attrStack;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject *(*)(void *))func_00103AC0);
+    }
+    index = pool->_freeIndex++;
+    attr = ((igTimeAttr **)pool->_data)[index];
+    attr->_time = elapsed;
+    traversal->pushTime(elapsed);
+    func_00201A90(stack, attr);
+    result = func_00209FF0(traversal, self);
+    func_00201B60(stack, attr);
+    traversal->popTime();
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D69D0);
+#endif
