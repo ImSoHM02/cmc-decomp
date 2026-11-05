@@ -159,6 +159,9 @@ typedef struct UnkBankEntry {
     /* 0xB8 */ s32 unkB8;
     /* 0xBC */ u16 record;
     /* 0xBE */ u16 unkBE;
+    /* 0xC0 */ char padC0[4];
+    /* 0xC4 */ f32 unkC4;
+    /* 0xC8 */ f32 unkC8;
 } UnkBankEntry;
 
 typedef struct UnkVec4f {
@@ -304,6 +307,11 @@ void func_002B0210(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0DA0(void *obj, UnkVec4f *target, s32 time, s32 mode);
 void func_003747E0(UnkKeyItem *owner);
 void func_0033EB40(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
+void func_0031CF30(UnkBankEntry *entry, s32 time, s32 mode, f32 value);
+void func_0031CFF0(UnkBankEntry *entry, s32 time, s32 mode, f32 value);
+void func_0031CE10(UnkBankEntry *entry, s32 index, u8 alpha, s32 time, s32 mode);
+void func_0031CDB0(UnkBankEntry *entry, s32 index, u8 *rgba, s32 time, s32 mode);
+void func_0031BF50(UnkBankRecord *record, s32 arg1);
 extern f32 D_0049339C;
 
 void *func_0014F420(u32 size);
@@ -682,7 +690,107 @@ s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, f32 value) {
     return func_003B9450(target, index, data, value);
 }
 
+#ifdef NON_MATCHING
+/* func_0036FD50 for a kind 0 bank entry: 1 resets it, 2-6 animate its values, 7 and 11 set its
+ * mode bits and fade (func_0031CE10, func_0031CDB0), 8 sets bits 0x10000 and 0x20000, 12 and 13
+ * animate the values at 0xC4 and 0xC8 by arg.w divided by the record's 0x46 or 0x4E. */
+void func_0036F750(UnkKeyItem *owner, UnkVoice *voice, UnkBankEntry *entry, u8 type,
+                   UnkKeyArg *arg, f32 time) {
+    UnkVec4f target;
+    u8 colour[4];
+    s32 index;
+
+    switch (type) {
+    case 1:
+        func_0031D490(entry, 1);
+        func_0031C4C0(entry, 0x20000000, 1);
+        func_0031CF30(entry, 0, 0, 0.0f);
+        func_0031CFF0(entry, 0, 0, 0.0f);
+        return;
+    case 2:
+        func_002B04E0(entry, (s32)time, 0x200400, (s16)arg->h);
+        break;
+    case 3:
+        func_002B0540(entry, (s32)time, 0x200400, (s16)arg->h);
+        break;
+    case 4:
+        func_002B0160(entry, (s32)time, 0x200400, arg->h / 100.0f);
+        break;
+    case 5:
+        func_002B0210(entry, (s32)time, 0x200400, arg->h / 100.0f);
+        break;
+    case 6:
+        target.x = 0.0f;
+        target.y = 0.0f;
+        target.z = 3.141592f * (s16)arg->h / 180.0f;
+        target.w = 1.0f;
+        func_002B0DA0(entry, &target, (s32)time, 0x200400);
+        break;
+    case 7:
+        func_0031C4C0(entry, 0x60000000, 0);
+        switch (arg->b[1]) {
+        case 0:
+        case 1:
+            func_0031C4C0(entry, 0x20000000, 1);
+            break;
+        case 2:
+        case 4:
+            func_0031C4C0(entry, 0x40000000, 1);
+            break;
+        case 3:
+            func_0031C4C0(entry, 0x60000000, 1);
+            break;
+        }
+        func_0031CE10(entry, -1, (arg->b[0] << 7) / 16, (s32)time, 0x200400);
+        break;
+    case 8:
+        if (arg->b[0]) {
+            func_0031C4C0(entry, 0x10000, 1);
+        } else {
+            func_0031C4C0(entry, 0x10000, 0);
+        }
+        if (arg->b[1]) {
+            func_0031C4C0(entry, 0x20000, 1);
+        } else {
+            func_0031C4C0(entry, 0x20000, 0);
+        }
+        break;
+    case 10:
+        voice->unk06 = arg->b[0];
+        break;
+    case 11:
+        colour[0] = arg->b[1] * 0xCD / 255;
+        colour[1] = arg->b[2] * 0xCD / 255;
+        colour[2] = arg->b[3] * 0xCD / 255;
+        colour[3] = (arg->b[4] << 7) / 255;
+        func_0031CDB0(entry, arg->b[0], colour, (s32)time, 0x200400);
+        break;
+    case 12:
+        func_0031BF50(D_004FE0D0->records[entry->record], 1);
+        func_0031CF30(entry, (s32)time, 0x200400,
+                      entry->unkC4 + (f32)arg->w / D_004FE0D0->records[entry->record]->unk46);
+        break;
+    case 13:
+        func_0031BF50(D_004FE0D0->records[entry->record], 1);
+        func_0031CFF0(entry, (s32)time, 0x200400,
+                      entry->unkC8 + (f32)arg->w / D_004FE0D0->records[entry->record]->unk4E);
+        break;
+    case 14:
+        voice->mode |= 2;
+        voice->unk07 = arg->b[0];
+        func_003747E0(owner);
+        break;
+    case 15:
+        index = arg->b[0];
+        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+            func_0031FDB0(entry->unk38, index);
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_0036F750);
+#endif
 
 #ifdef NON_MATCHING
 /* func_003701D0 for a kind 1 voice channel: 2-6 animate its values, 7 picks one of three mode
