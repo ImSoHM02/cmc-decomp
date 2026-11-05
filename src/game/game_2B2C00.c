@@ -289,7 +289,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6B30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6C80);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B70F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", main);
 
 /* Drops a reference to an Alchemy object. */
 void func_002B7480(UnkRefObject *object) {

@@ -757,3 +757,6 @@ _fpadd_parts = 0x002A6730; // type:func size:0x260
 __fpcmp_parts_d = 0x002A6E78; // type:func size:0x120
 dpcmp = 0x002A6F98; // type:func size:0x50
 __make_dp = 0x002A7140; // type:func size:0x30
+
+// The game's entry point: crt0 calls it with argc/argv from 0x47EC80 (sdknames1)
+main = 0x002B70F0; // type:func
