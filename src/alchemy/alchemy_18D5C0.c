@@ -772,7 +772,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F210);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F230);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F280);
+void igControllerManager::update(igInterfaceManager* manager) {
+    int count = _controllers->_count;
+    for (int i = 0; i < count; i++) {
+        ((igController**)_controllers->_data)[i]->update(manager);
+    }
+}
 
 void igDefaultInterfaceManager::mouseMotion(igWindow* source, int a) {
     if (_mouseMotionFunction) {
@@ -874,7 +879,12 @@ void igDefaultInterfaceManager::controllerPointOfView(igController* source, int 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F620);
+void igInterfaceManager::update() {
+    int count = _devices->_count;
+    for (int i = 0; i < count; i++) {
+        ((igEventProducer**)_devices->_data)[i]->update(this);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F6A0);
 

@@ -931,3 +931,5 @@ controllerConnection__25igDefaultInterfaceManagerFP12igControlleri = 0x0018F560;
 controllerDisconnection__25igDefaultInterfaceManagerFP12igControlleri = 0x0018F590; // type:func
 controllerSlider__25igDefaultInterfaceManagerFP12igControllerii = 0x0018F5C0; // type:func
 controllerPointOfView__25igDefaultInterfaceManagerFP12igControllerii = 0x0018F5F0; // type:func
+update__19igControllerManagerFP18igInterfaceManager = 0x0018F280; // type:func
+update__18igInterfaceManagerFv = 0x0018F620; // type:func

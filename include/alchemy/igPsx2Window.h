@@ -20,7 +20,7 @@ class igVisualContext;
 class igPsx2Window : public igWindow {
 public:
     IG_DECLARE_META(igPsx2Window) /* hand edit, alch1 */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void close(); /* 0x60 (alch1) */

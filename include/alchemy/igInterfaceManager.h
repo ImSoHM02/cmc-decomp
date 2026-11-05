@@ -12,12 +12,31 @@ class igEventProducerList;
    Slots this class sets (offset: function):
      0x50: func_00191000  0x54: func_0018F620  0x58: func_00191010  0x5C: func_00191020
 */
+class igWindow;
+class igController;
+
 class igInterfaceManager : public igObject {
 public:
     IG_DECLARE_META(igInterfaceManager) /* hand edit, alch1 */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void update(); /* 0x54 (alch1: updates every device) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void mouseMotion(igWindow* source, int a) = 0; /* 0x60 (alch1: pure, 0 in the vtable) */
+    virtual void mouseButtonDown(igWindow* source, int a, int b) = 0; /* 0x64 (alch1: pure, 0 in the vtable) */
+    virtual void mouseButtonUp(igWindow* source, int a, int b) = 0; /* 0x68 (alch1: pure, 0 in the vtable) */
+    virtual void windowMove(igWindow* source, int a, int b) = 0; /* 0x6C (alch1: pure, 0 in the vtable) */
+    virtual void windowResize(igWindow* source, int a, int b) = 0; /* 0x70 (alch1: pure, 0 in the vtable) */
+    virtual void windowClose(igWindow* source) = 0; /* 0x74 (alch1: pure, 0 in the vtable) */
+    virtual void controllerJoystickMotion(igController* source, int a, int b) = 0; /* 0x78 (alch1: pure, 0 in the vtable) */
+    virtual void controllerButtonDown(igController* source, int a, int b) = 0; /* 0x7C (alch1: pure, 0 in the vtable) */
+    virtual void controllerButtonUp(igController* source, int a, int b) = 0; /* 0x80 (alch1: pure, 0 in the vtable) */
+    virtual void controllerButtonPressure(igController* source, int a, int b) = 0; /* 0x84 (alch1: pure, 0 in the vtable) */
+    virtual void controllerConnection(igController* source, int a) = 0; /* 0x88 (alch1: pure, 0 in the vtable) */
+    virtual void controllerDisconnection(igController* source, int a) = 0; /* 0x8C (alch1: pure, 0 in the vtable) */
+    virtual void controllerSlider(igController* source, int a, int b) = 0; /* 0x90 (alch1: pure, 0 in the vtable) */
+    virtual void controllerPointOfView(igController* source, int a, int b) = 0; /* 0x94 (alch1: pure, 0 in the vtable) */
+    virtual void keyDown(igWindow* source, int a) = 0; /* 0x98 (alch1: pure, 0 in the vtable) */
+    virtual void keyUp(igWindow* source, int a) = 0; /* 0x9C (alch1: pure, 0 in the vtable) */
     igRef<igEventProducerList> _devices; /* 0x08 igObjectRefMetaField (hand edit, alch1: a counted reference, released by the destructor) */
 };
 

@@ -58,6 +58,7 @@ extern "C" void func_0015F5D0(igObject* object);
 template <class T> class igRef {
 public:
     igRef() : _ptr(NULL) {}
+    T* operator->() const { return _ptr; }
     igRef(const igRef& other) : _ptr(other._ptr) {
         if (_ptr) {
             _ptr->_refCount++;

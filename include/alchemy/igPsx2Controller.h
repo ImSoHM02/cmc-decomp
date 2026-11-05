@@ -30,7 +30,7 @@ public:
         WAIT_SET_PRESSURE_BUTTONS = 6,
         GET_DATA = 7,
     };
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
