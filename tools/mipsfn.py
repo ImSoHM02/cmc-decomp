@@ -22,7 +22,13 @@ order of independent instructions:
     mem        memory accesses: (load|store, base, offset, width, signed); stack accesses
                are kept apart in `stack`, since frame layout is register allocation
     compares   compares and branch conditions as (kind, left, right), polarity-free
-    values     (for later gates) per instruction the symbolic values read and written
+    conds      per conditional branch: (compare, calls/stores only when true, only when
+               false), which shows an inverted condition whatever the block layout
+    argconsts  constants and data addresses in argument registers at each call
+    refvals    the bytes each load from data reads (our literals; the original's data
+               through build/main.elf)
+    values     (for later gates) per instruction the symbolic values read and written;
+               Call.args holds each call's argument values
 
 Values are tuples; describe(v) turns one into a short stable string such as `a0->0x10:w`
 (the word at offset 0x10 of the first argument) or `D_004373E0` or `ret(func_00112B40)`.
