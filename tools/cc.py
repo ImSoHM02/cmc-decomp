@@ -58,6 +58,9 @@ def main():
     base = args[0] == "--base"
     if base:
         args = args[1:]
+    end = None
+    if args[0] == "--end":  # the unit's end address in the image (configure.py)
+        end, args = int(args[1], 0), args[2:]
     mwcc, as_, src, out, flags = args[0], args[1], args[2], args[3], args[4:]
     env = dict(os.environ, MWCIncludes=str(ROOT / "include"))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -96,7 +99,7 @@ def main():
             Path(prepared).unlink(missing_ok=True)
     if len(compiled) == 2:
         plain_c_codegen(Path(out), compiled[0])
-    pad_text_sections(Path(out))
+    pad_text_sections(Path(out), src, end)
     if Path(src).as_posix().startswith(DEADSTRIP_DIRS):
         dead_strip(Path(out), src)
     if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
@@ -589,7 +592,7 @@ def name_data_refs(path, src):
 FUNC_ALIGN = 16
 
 
-def pad_text_sections(path):
+def pad_text_sections(path, src=None, end=None):
     """Pad each function's .text section to 16 bytes with zero words.
 
     Metrowerks gives every function its own .text section (16-aligned in the 3.x builds,
@@ -598,14 +601,36 @@ def pad_text_sections(path):
     8-aligned), which would pack a decompiled function against the next one. In the
     Metrowerks regions every function starts 16-aligned with nop padding before it, so
     padding the section reproduces the original layout. (decomp-kit's pad_functions.py
-    solves the same problem from the asm files' sizes.)"""
+    solves the same problem from the asm files' sizes.)
+
+    The unit's last function is padded no further than the unit's end (`end`, the next
+    subsegment's address, from configure.py): the game region's last function,
+    func_003D8720, ends at 0x3D8748, where the VU1 microcode follows unpadded. The last
+    function is the one of the unit's functions (asm/nonmatchings/UNIT, asm/matchings/UNIT)
+    with the highest address (its splat name, or config/*.txt)."""
     from mwccgap.elf import Elf, TextSection
 
     elf = Elf(path.read_bytes())
+    last = None
+    if end is not None and src is not None:
+        unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
+        unit_funcs = {f.stem for d in ("nonmatchings", "matchings") for f in (ROOT / "asm" / d / unit).glob("*.s")}
+        addrs = symbol_addresses()
+
+        def addr(name):
+            m = NAME_ADDR.match(name)
+            return int(m.group(1), 16) if m else addrs.get(name)
+
+        placed = [(addr(s.name), s.st_shndx) for s in elf.symtab.symbols
+                  if s.type == 2 and s.st_shndx and s.name in unit_funcs and addr(s.name) is not None]
+        if placed:
+            last_addr, last = max(placed)
     changed = False
-    for section in elf.sections:
+    for i, section in enumerate(elf.sections):
         if isinstance(section, TextSection):
             extra = -len(section.data) % FUNC_ALIGN
+            if i == last:  # pad no further than the unit's end
+                extra = min(extra, max(0, end - last_addr - len(section.data)))
             if extra:
                 section.data += bytes(extra)
                 changed = True

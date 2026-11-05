@@ -77,7 +77,10 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   own section (16-aligned functions in 3.x, 4-aligned in 2.3-991202). The `main` segment has `subalign: null`, so the linker keeps every input
   section's own alignment (the assembly units are 4-aligned and laid out byte for byte).
   `tools/cc.py` also pads every function's section to 16 bytes with zeros, whatever the build, which is exactly the
-  nop padding the original has before every Metrowerks function.
+  nop padding the original has before every Metrowerks function. The unit's last function
+  (highest address) is padded no further than the unit's end, which `configure.py` passes
+  (`--end`): the game's last function, `func_003D8720`, ends at `0x3D8748`, where the VU1
+  microcode follows unpadded.
 - **Dead-stripping.** The original linker dropped every function and data object nothing
   referenced (zlib and libpng are compiled whole) and kept one copy of each out-of-line inline
   function. For files under `src/zlib/`, `src/libpng/`, `src/game/` and `src/alchemy/`,
