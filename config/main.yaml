@@ -1,0 +1,75 @@
+name: Yu-Gi-Oh! Capsule Monster Coliseum (SLUS_209.40)
+sha1: 7e40ec73e5d6c3f7712c144f50c2f37a44166cce
+options:
+  basename: SLUS_209.40
+  target_path: orig/SLUS_209.40
+  elf_path: build/main.elf
+  base_path: ..
+  # splat guesses EEGCC on this stripped ELF; the game and its middleware are Metrowerks.
+  platform: ps2
+  compiler: MWCCPS2
+
+  asm_path: asm
+  src_path: src
+  build_path: build
+  asset_path: assets
+  ld_script_path: linker/main.ld
+  ld_bss_is_noload: True
+
+  symbol_addrs_path:
+    - config/symbol_addrs.txt
+    - config/functions_seed.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.txt
+
+  gp_value: 0x476670
+  find_file_boundaries: False
+  disassemble_all: True
+  migrate_rodata_to_functions: False
+  o_as_suffix: False
+  use_legacy_include_asm: False
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  asm_nonmatching_label_macro: ""
+  generate_asm_macros_files: True
+
+  section_order: [".text", ".data", ".rodata", ".sdata", ".sbss", ".bss"]
+  subalign: 4
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  # ELF header and program headers, padded to the load image at 0x80.
+  - name: elf_header
+    type: bin
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x80
+    vram: 0x00100000
+    align: 4
+    subalign: 4
+    bss_size: 0x9C380
+    subsegments:
+      # @UNITS_BEGIN (tools/units.py rewrites this block from config/units.txt)
+      - [0x80, asm, cw/runtime]
+      - [0x2870, asm, alchemy/alchemy]
+      - [0x162300, asm, lib/png_zlib]
+      - [0x179138, asm, sdk/sdk]
+      - [0x1A72F0, asm, game/game]
+      - [0x2D87C8, data, vu1/microcode]
+      - [0x2EC740, data, data]
+      # @UNITS_END
+      - { start: 0x36E880, type: bss, vram: 0x0046E800 }
+
+  # Section-name string table, .comment, .reginfo and the section headers.
+  - name: elf_tail
+    type: bin
+    start: 0x36E880
+
+  - [0x36EA30]
