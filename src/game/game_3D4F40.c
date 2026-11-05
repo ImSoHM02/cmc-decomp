@@ -448,7 +448,8 @@ int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer) {
 }
 
 /* Advances the timer to the traversal's time and pushes the elapsed time as a time
- * attribute while the traversal visits the timer's children. */
+ * attribute while the traversal visits the timer's children. NON_MATCHING: the pool test
+ * compares into $at where the game uses $v0 (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal) {
     long now = traversal->getTime();
