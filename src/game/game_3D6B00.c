@@ -5,11 +5,8 @@
  * file) and GS transfer packet builders. Compiled as C++; the functions keep their
  * func_XXXXXXXX names, declared extern "C".
  *
- * Not built yet: the unit stays `asm` in config/main.yaml. Its last function, func_003D8720,
- * ends at 0x3D8748, where the VU1 microcode follows unaligned, and tools/cc.py pads every
- * function section of a C object to 16 bytes (16 bytes too many here). Lane game3 checked
- * every function below with that padding skipped for this one section: the build stayed
- * byte-identical and the equivalence gates passed. */
+ * Its last function, func_003D8720, ends at 0x3D8748, where the VU1 microcode follows
+ * unaligned; tools/cc.py pads a unit's last function no further than the unit's end. */
 
 /* An entry of the table at D_0050AAD0 (func_003D70F0 adds one). */
 typedef struct UnkSortEntry {
