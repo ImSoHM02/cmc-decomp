@@ -356,6 +356,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles) {
     UnkNode *node;
     UnkNode *child;
     const char *s;
+    char *p;
     u8 index;
     void *entry;
 
@@ -370,14 +371,16 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles) {
     memset(name, 0, sizeof(name));
     s = found->name != NULL ? found->name : "";
     memcpy(name, s, strlen(s));
-    memcpy(name + strlen(name), ".Target", strlen(".Target"));
+    p = name + strlen(name);
+    memcpy(p, ".Target", strlen(".Target"));
     node = func_003175F0(rec->unk04, name);
     if (node == NULL) {
         child = found->vtbl->getChild(found, 0);
         memset(name, 0, sizeof(name));
         s = child->name != NULL ? child->name : "";
         memcpy(name, s, strlen(s));
-        memcpy(name + strlen(name), "_aim", strlen("_aim"));
+        p = name + strlen(name);
+        memcpy(p, "_aim", strlen("_aim"));
         node = func_003175F0(rec->unk04, name);
     }
     if (node == NULL) {
