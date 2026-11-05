@@ -4,10 +4,13 @@
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* An object whose first member is a float animated by func_002B61D0. */
+/* An object with three floats animated by func_002B61D0; func_002B0150 sets its flags when an
+ * animation step runs. */
 typedef struct UnkAnimObj {
-    /* 0x00 */ f32 value;
-    /* 0x04 */ char pad04[0x2C];
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ char pad0C[0x24];
     /* 0x30 */ s32 flags;
 } UnkAnimObj;
 
@@ -20,6 +23,61 @@ typedef struct UnkObj2B09D0 {
 typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
+
+/* Caches a vector at 0x10 (computed by func_001DBF80 from the data there); flags bit 2 marks
+ * it valid. */
+typedef struct UnkObj2B0730 {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ UnkVec4 vec;
+    /* 0x20 */ char pad20[0x10];
+    /* 0x30 */ u32 flags;
+} UnkObj2B0730;
+
+/* The object at D_00470B30 and the chain to a drawable with a virtual setter at 0x5C. */
+typedef struct UnkColorResult {
+    s32 value;
+} UnkColorResult;
+
+class UnkDrawable {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void unk54();
+    virtual void unk58();
+    virtual UnkColorResult unk5C(u32 color);
+};
+
+typedef struct UnkDrawableList {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ UnkDrawable **data;
+} UnkDrawableList;
+
+typedef struct UnkScene {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ UnkDrawableList *list;
+} UnkScene;
+
+typedef struct UnkObj2AF8A0 {
+    /* 0x0000 */ char pad0000[0x7618];
+    /* 0x7618 */ u8 unk7618;
+} UnkObj2AF8A0;
 
 typedef struct UnkObj2B2860 {
     /* 0x00 */ char pad00[0x74];
@@ -71,6 +129,7 @@ typedef struct UnkIdTable {
 
 extern "C" {
 
+extern UnkScene *D_00470B30;
 extern s32 D_00470C80;
 extern const char *D_00470C98;
 extern UnkIdTable *D_004869B0;
@@ -79,8 +138,15 @@ extern s32 *D_004150B0[];
 extern UnkSlotSys D_00486FD0;
 
 u16 func_002AF930(void);
-void func_002B0150(void);
+void func_001DBF80(UnkVec4 *v, f32 *x, f32 *y, f32 *z);
+s32 func_00318890(u16 flag);
+s32 func_002AF8A0(UnkObj2AF8A0 *obj);
+UnkVec4 *func_002B0730(UnkObj2B0730 *obj);
+u8 *func_002AFC00(u8 *obj);
+void func_002B0150(void *value, UnkAnimObj *obj);
 void func_002B04E0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target);
+void func_002B0540(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target);
+void func_002B05A0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target);
 void *func_002B09D0(UnkObj2B09D0 *obj);
 void func_002B0A10(UnkObj2B09D0 *obj, void *sub);
 UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w);
@@ -98,14 +164,25 @@ void func_002B2850(UnkObj2B2860 *obj, UnkVec4 *target, s32 arg2, s32 arg3);
 f32 func_002B2860(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target);
 f32 func_002B28A0(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta);
 void func_002B2B40(UnkObj2B2B40 *obj, s32 on);
-void func_002B6360(void *obj, void (*callback)(void), void *arg);
+/* Registers `callback(value, arg)` on the animation of the value at `value`. */
+void func_002B6360(void *value, void (*callback)(void *, UnkAnimObj *), UnkAnimObj *arg);
 void func_002B6520(u8 *arg0, u8 *arg1, s32 arg2);
 
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AF500);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AF8A0);
+/* Sets the color of the scene's first drawable from game flag 0x454. */
+s32 func_002AF8A0(UnkObj2AF8A0 *obj) {
+    if (obj->unk7618) {
+        if (func_00318890(0x454)) {
+            D_00470B30->list->data[0]->unk5C(0xCB7355);
+        } else {
+            D_00470B30->list->data[0]->unk5C(0x3F940A);
+        }
+    }
+    return 0;
+}
 
 /* Misses on the loop induction variable and short-loop padding (docs/hard-functions.md). */
 #ifdef NON_MATCHING
@@ -140,7 +217,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AFB60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AFB80);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AFC00);
+u8 *func_002AFC00(u8 *obj) {
+    *obj = 0;
+    return obj;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AFC10);
 
@@ -152,7 +232,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AFEB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002AFF50);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B0150);
+void func_002B0150(void *value, UnkAnimObj *obj) {
+    obj->flags |= 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B0160);
 
@@ -165,18 +247,39 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B0360);
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B03F0);
 
 void func_002B04E0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&obj->value, &target, arg1, 7, arg2);
-    func_002B6360(obj, func_002B0150, obj);
+    func_002B61D0(&obj->x, &target, arg1, 7, arg2);
+    func_002B6360(&obj->x, func_002B0150, obj);
     obj->flags |= 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B0540);
+void func_002B0540(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&obj->y, &target, arg1, 7, arg2);
+    func_002B6360(&obj->y, func_002B0150, obj);
+    obj->flags |= 3;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B05A0);
+void func_002B05A0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&obj->z, &target, arg1, 7, arg2);
+    func_002B6360(&obj->z, func_002B0150, obj);
+    obj->flags |= 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B0600);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B0730);
+UnkVec4 *func_002B0730(UnkObj2B0730 *obj) {
+    f32 x, y, z;
+
+    if (obj->flags & 4) {
+        return &obj->vec;
+    }
+    func_001DBF80(&obj->vec, &x, &y, &z);
+    obj->vec.x = x;
+    obj->vec.y = y;
+    obj->vec.z = z;
+    obj->vec.w = 1.0f;
+    obj->flags |= 4;
+    return &obj->vec;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AF500", func_002B07B0);
 
