@@ -636,7 +636,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D70);
+#ifdef NON_MATCHING
+igMetaObject* igPsx2Window::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__12igPsx2WindowFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D80);
 
@@ -666,9 +672,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E60);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E80);
+#ifdef NON_MATCHING
+igMetaObject* igPsx2ControllerManager::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__23igPsx2ControllerManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E90);
+#ifdef NON_MATCHING
+igMetaObject* igPsx2Controller::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__16igPsx2ControllerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190EA0);
 
@@ -690,27 +708,81 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190FE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190FF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191000);
+#ifdef NON_MATCHING
+igMetaObject* igInterfaceManager::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__18igInterfaceManagerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191010);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191020);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_001910E0);
+#ifdef NON_MATCHING
+igMetaObject* igDefaultInterfaceManager::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__25igDefaultInterfaceManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_001910F0);
+#ifdef NON_MATCHING
+igMetaObject* igControllerManager::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__19igControllerManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191100);
+#ifdef NON_MATCHING
+igMetaObject* igController::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__12igControllerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191110);
+#ifdef NON_MATCHING
+igMetaObject* igWindow::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__8igWindowFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191120);
+#ifdef NON_MATCHING
+igMetaObject* igControllerList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__16igControllerListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191130);
+#ifdef NON_MATCHING
+igMetaObject* igNonRefCountedObjectStack::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__26igNonRefCountedObjectStackFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191140);
+#ifdef NON_MATCHING
+igMetaObject* igEventProducerList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__19igEventProducerListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191150);
+#ifdef NON_MATCHING
+igMetaObject* igEventProducer::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__15igEventProducerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191160);
 
