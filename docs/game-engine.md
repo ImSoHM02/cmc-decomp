@@ -22,6 +22,13 @@ Rules:
 - **Disc and modules:** the game loads the IOP image `IOPRP271.IMG` and IOP modules from `cdrom0:\IRX\`, and plays `MOVIE\MOVnnn.PSS` movies.
 - **Saves:** memory card directory `BASLUS-20940`.
 
+### 2.1 Alchemy's reflection system (lane types1)
+- Alchemy describes its own classes at run time: 469 classes register an igMetaObject (462 Alchemy, 7 in the game code: four `ss*` classes registered from `0x340CA0`-`0x341790` and `ParticleArray`, `ParticleTimer`, `ParticleInfo` from `0x3D5060`-`0x3D59F0`), plus igObject, which the ark core (`func_00135060`) creates by hand with the first meta-field types. Nothing is a static table; each class's registration function passes its name, size, parent and callbacks to the register routine `0x15E830`, and a field-setup callback declares the fields with their types, names and byte offsets. `tools/alchemy_meta.py` reads those calls back and writes `include/alchemy/` (one C++ header per class), `docs/alchemy-classes.md` (the evidence and a table of every class) and `config/alchemy_names.txt`.
+- What it holds: 1,591 fields with offset and type (int, float, bool, enum, string, object reference with the referenced class, memory reference with the element type, fixed arrays with their counts, vectors and matrices), 66 enums with member names and values, and each field's default and copy/persist flags. The metadata describes the metadata too: igMetaObject and igMetaField are registered classes, so their own members (`_sizeofSize`, `_vTablePointer`, `_offset`, `_metaObject`...) name the register routine's arguments.
+- Virtual getMeta is at vtable offset 0x50 in every class; it ties 465 classes to their vtables. 123 more vtables inherit their base's getMeta: unregistered subclasses, probably template instances (the typed lists' constructors pass through one each).
+- The generated layouts compile with the Alchemy compiler (3.0b38-030307, `-lang c++`) with every sizeof and field offset checked at compile time (2,025 checks).
+- Three getMeta functions, `0x116340`, `0x116370` and `0x1C9470`, are 16-byte functions reached only through vtables; the current split leaves them inside the function before them.
+
 ## 3. Systems
 
 ## 4. Data and file formats
