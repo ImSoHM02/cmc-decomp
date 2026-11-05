@@ -15,6 +15,8 @@ class igObject;
 */
 class igMetaObject : public igObject {
 public:
+    IG_DECLARE_META(igMetaObject) /* hand: twins1 */
+public:
     int _id; /* 0x08 igIntMetaField */
     int _index; /* 0x0C igIntMetaField */
     int _majorVersion; /* 0x10 igIntMetaField */

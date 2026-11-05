@@ -67,3 +67,8 @@ src/alchemy/alchemy_18D5C0.c 3.0b52-030722     -O4,s -inline level=4 -flag expli
 # through $gp and its 4-byte _Meta pointers absolute in .bss (2 or 3); the other units keep only
 # bytes in .sbss (1 to 3), and 2 is the Alchemy-wide value.
 src/alchemy/alchemy_1027D0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1169E0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1911B0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off

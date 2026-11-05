@@ -10,6 +10,8 @@
 */
 class igLineWidthExt : public igContextExt {
 public:
+    IG_DECLARE_META(igLineWidthExt) /* hand: twins1 */
+public:
     float _fWidth; /* 0x14 igFloatMetaField */
 };
 
