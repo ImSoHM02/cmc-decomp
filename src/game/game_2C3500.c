@@ -1,4 +1,6 @@
 #include "common.h"
+#include <string.h>
+#include "game/script.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -7,10 +9,15 @@ extern "C" {
 
 /* Current state of the state machines of func_002C7AA0 and func_002E7D50. */
 extern u8 D_0048FDA1;
+extern void *D_004869B0;
+/* Handlers of func_002C7CA0, one per state. */
+extern s32 (*jtbl_00415500[])(void);
 
-void func_002C7AA0(void);
-void func_002C7AF0(void);
-void func_002C7C50(void);
+void func_002AC200(void *obj, const char *name);
+s32 func_002C7AA0(void);
+s32 func_002C7AF0(void);
+s32 func_002C7C50(void);
+s32 func_002C7CA0(void);
 
 }
 
@@ -114,10 +121,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7A50);
  * assembly; it links from C once this unit's .rodata is split. */
 #ifdef NON_MATCHING
 /* Calls the handler for the current state (D_0048FDA1). */
-void func_002C7AA0(void) {
-    void (*handlers[2])(void) = { func_002C7AF0, func_002C7C50 };
+s32 func_002C7AA0(void) {
+    s32 (*handlers[2])(void) = { func_002C7AF0, func_002C7C50 };
 
-    handlers[D_0048FDA1]();
+    return handlers[D_0048FDA1]();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7AA0);
@@ -125,9 +132,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7AA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7AF0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7C50);
+/* Script opcode: its operand is a string at offset 2 of the script. */
+s32 func_002C7C50(void) {
+    char *name = (char *)D_0048FD40 + 2;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7CA0);
+    func_002AC200(D_004869B0, name);
+    D_0048FD9C = strlen(name) + 3;
+    return 1;
+}
+
+s32 func_002C7CA0(void) {
+    return jtbl_00415500[D_0048FDA1]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7CD0);
 

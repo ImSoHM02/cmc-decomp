@@ -1,17 +1,38 @@
 #include "common.h"
+#include "game/script.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
+
+typedef struct UnkPair {
+    s32 a;
+    s32 b;
+} UnkPair;
+
+typedef struct UnkVec4 {
+    f32 x, y, z, w;
+} UnkVec4;
 
 extern "C" {
 
 /* Current state of the state machines of func_002C7AA0 and func_002E7D50. */
 extern u8 D_0048FDA1;
+/* Handlers of func_002E8AE0, one per state. */
+extern s32 (*jtbl_00415F00[])(void);
+extern s32 D_0050A25C;
 
-void func_002E7D50(void);
-void func_002E7DA0(void);
-void func_002E7DC0(void);
-void func_002E7DE0(void);
+void func_003D4AC0(void);
+void func_003D4C70(void);
+s32 func_002E7D50(void);
+s32 func_002E7DA0(void);
+s32 func_002E7DC0(void);
+s32 func_002E7DE0(void);
+s32 func_002E8AE0(void);
+UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src);
+UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src);
+s32 func_002F1630(void);
+s32 func_002F42A0(void);
+s32 func_002F4C90(void);
 
 }
 
@@ -19,26 +40,36 @@ void func_002E7DE0(void);
  * assembly; it links from C once this unit's .rodata is split. */
 #ifdef NON_MATCHING
 /* Calls the handler for the current state (D_0048FDA1). */
-void func_002E7D50(void) {
-    void (*handlers[3])(void) = { func_002E7DA0, func_002E7DC0, func_002E7DE0 };
+s32 func_002E7D50(void) {
+    s32 (*handlers[3])(void) = { func_002E7DA0, func_002E7DC0, func_002E7DE0 };
 
-    handlers[D_0048FDA1]();
+    return handlers[D_0048FDA1]();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7D50);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DA0);
+s32 func_002E7DA0(void) {
+    D_0048FD9C = 5;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DC0);
+s32 func_002E7DC0(void) {
+    D_0048FD9C++;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DE0);
+s32 func_002E7DE0(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E85E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8AE0);
+s32 func_002E8AE0(void) {
+    return jtbl_00415F00[D_0048FDA1]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8B10);
 
@@ -84,7 +115,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEFF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EF320);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EFEA0);
+UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src) {
+    dst->a = src->a;
+    dst->b = src->b;
+    return dst;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EFEC0);
 
@@ -92,7 +127,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0010);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0080);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F00E0);
+UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = src->w;
+    return dst;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0110);
 
@@ -114,7 +155,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1610);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1620);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1630);
+s32 func_002F1630(void) {
+    D_0048FD9C++;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1650);
 
@@ -158,7 +202,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4250);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4290);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F42A0);
+s32 func_002F42A0(void) {
+    func_003D4AC0();
+    D_0050A25C = 0;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F42D0);
 
@@ -168,7 +216,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4A00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4B70);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4C90);
+s32 func_002F4C90(void) {
+    func_003D4C70();
+    return 0x81;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CB0);
 

@@ -107,9 +107,41 @@ typedef struct UnkOwner {
     /* 0x20 */ void *unk20;
 } UnkOwner;
 
+/* An Alchemy data list: the count at 0x08, the untyped element array at 0x10 (a typed list
+ * casts it to its element type). */
+typedef struct UnkList {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 capacity;
+    /* 0x10 */ void *data;
+} UnkList;
+
+typedef struct UnkListOwner {
+    /* 0x00 */ char pad00[0x1C];
+    /* 0x1C */ UnkList *list1C;
+    /* 0x20 */ UnkList *list20;
+} UnkListOwner;
+
 extern "C" {
 
+/* Bit masks 1 << n for n = 0..7. */
+extern u8 D_00441978[8];
+/* The game's flags, one bit each (0x9A bytes). */
+extern u8 D_0048FDE4[];
+extern void *D_00473128;
+
 UnkRefObject *func_00103FF0(s32 arg);
+s32 func_00160B00(UnkRefObject *object, void *meta);
+UnkRefObject *func_00316510(UnkListOwner *owner, s32 index);
+UnkRefObject *func_003173F0(UnkListOwner *owner, s32 index);
+s32 func_00317410(UnkListOwner *owner);
+UnkRefObject *func_00317430(UnkRefObject *object);
+UnkRefObject *func_00317480(UnkList *list, s32 index);
+s32 func_00318730(void *arg0, u8 *found);
+void *func_00318740(void *arg0, s32 *count);
+void func_003187D0(u16 flag);
+void func_00318810(u16 flag);
+void func_00318850(u16 flag);
 void func_00161B00(void *arg0, UnkRefObject *object);
 void func_00315520(UnkHolder *holder);
 void func_00315B30(UnkOwner *owner, s32 arg);
@@ -192,7 +224,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316140);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003161F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316510);
+UnkRefObject *func_00316510(UnkListOwner *owner, s32 index) {
+    return ((UnkRefObject **)owner->list20->data)[index];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316530);
 
@@ -212,13 +246,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317000);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003170D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003173F0);
+UnkRefObject *func_003173F0(UnkListOwner *owner, s32 index) {
+    return ((UnkRefObject **)owner->list1C->data)[index];
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317410);
+s32 func_00317410(UnkListOwner *owner) {
+    return owner->list1C != NULL ? owner->list1C->count : 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317430);
+/* Returns `object` if it is of the type described by D_00473128, else NULL. */
+UnkRefObject *func_00317430(UnkRefObject *object) {
+    if (object != NULL && func_00160B00(object, D_00473128)) {
+        return object;
+    }
+    return NULL;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317480);
+UnkRefObject *func_00317480(UnkList *list, s32 index) {
+    return ((UnkRefObject **)list->data)[index];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003174A0);
 
@@ -254,14 +300,37 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003185C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003186D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318730);
+s32 func_00318730(void *arg0, u8 *found) {
+    *found = 1;
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318740);
+void *func_00318740(void *arg0, s32 *count) {
+    (*count)++;
+    return arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318760);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003187D0);
+void func_003187D0(u16 flag) {
+    s32 mask = D_00441978[flag & 7];
 
+    D_0048FDE4[flag >> 3] |= mask;
+}
+
+/* Misses: the game loads the mask with lb and inverts it with xori/andi (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+void func_00318810(u16 flag) {
+    s32 mask = D_00441978[flag & 7];
+
+    D_0048FDE4[flag >> 3] &= ~mask;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318810);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00318850);
+void func_00318850(u16 flag) {
+    s32 mask = D_00441978[flag & 7];
+
+    D_0048FDE4[flag >> 3] ^= mask;
+}
