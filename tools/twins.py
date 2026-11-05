@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Index functions with identical bodies ("twins") across the whole executable.
+
+    python tools/twins.py [--out FILE] [--min-size BYTES]
+
+Reads every function from the split (asm/<unit>.s for assembly units,
+asm/nonmatchings/<unit>/*.s for C units, in config/main.yaml's order) and groups
+them twice:
+
+  exact   the same bytes;
+  masked  the same bytes once the relocation fields are cleared: the 26-bit target
+          of every j/jal, the 16-bit immediate of every %hi/%lo/%gp_rel operand, the
+          offset of every branch whose target is outside the function, and any .word
+          that names a symbol.
+
+Writes build/tools-shared/twins.tsv (one row per function that has at least one
+masked twin) and prints counts per region. A function decompiled once gives its
+exact twins for free, and its masked twins up to the symbols they use.
+
+The function reader (units(), functions()) is shared with tools/m2c_drafts.py.
+"""
+import argparse
+import re
+import sys
+from collections import defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+UNIT_LINE = re.compile(r"^\s*-\s*\[\s*0x[0-9A-Fa-f]+\s*,\s*(asm|c)\s*,\s*([\w/]+)\s*\]")
+INSN = re.compile(r"^\s*/\*\s*([0-9A-F]+)\s+([0-9A-F]{8})\s+([0-9A-F]{8})\s*\*/\s*(\S+)\s*(.*)$")
+RELOC_OP = re.compile(r"%(hi|lo|gp_rel)\(")
+CAP = 30
+
+
+@dataclass
+class Func:
+    unit: str                      # e.g. alchemy/alchemy_1027F0
+    name: str
+    lines: list = field(default_factory=list)   # glabel .. endlabel, inclusive
+
+    @property
+    def region(self):
+        return self.unit.split("/")[0]
+
+
+def units(root=ROOT):
+    """(kind, name) of every code unit in config/main.yaml, in address order."""
+    out = []
+    for line in (root / "config" / "main.yaml").read_text().splitlines():
+        m = UNIT_LINE.match(line)
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def _split(unit, text):
+    funcs, cur = [], None
+    for line in text.splitlines():
+        s = line.split()
+        if not s:
+            continue
+        if s[0] == "glabel" and cur is None:
+            cur = Func(unit, s[1], [line])
+        elif cur is not None:
+            cur.lines.append(line)
+            if s[0] == "endlabel" and s[1] == cur.name:
+                funcs.append(cur)
+                cur = None
+    return funcs
+
+
+def functions(root=ROOT):
+    """Every function of the split, in address order."""
+    for kind, unit in units(root):
+        if kind == "asm":
+            p = root / "asm" / f"{unit}.s"
+            if p.exists():
+                yield from _split(unit, p.read_text(errors="replace"))
+        else:
+            d = root / "asm" / "nonmatchings" / unit
+            for p in sorted(d.glob("*.s")):
+                yield from _split(unit, p.read_text(errors="replace"))
+
+
+def local_labels(f):
+    labels = set()
+    for line in f.lines:
+        s = line.split()
+        if s[0] in ("glabel", "alabel", "jlabel"):
+            labels.add(s[1])
+        elif s[0].endswith(":"):
+            labels.add(s[0][:-1])
+    return labels
+
+
+def words(f):
+    """(exact, masked) tuples of 32-bit words, and the function's address."""
+    local = local_labels(f)
+    exact, masked, addr = [], [], None
+    for line in f.lines:
+        m = INSN.match(line)
+        if not m:
+            continue
+        vaddr, raw, op, args = m.group(2), m.group(3), m.group(4), m.group(5)
+        if addr is None:
+            addr = int(vaddr, 16)
+        args = args.split("#")[0].split("/*")[0].strip()
+        w = int.from_bytes(bytes.fromhex(raw), "little")
+        mw = w
+        if op in ("j", "jal"):
+            mw = w & 0xFC000000
+        elif RELOC_OP.search(args):
+            mw = w & 0xFFFF0000
+        elif op.startswith("b") and op != "break":
+            target = args.split(",")[-1].strip()
+            if target and not target.startswith("$") and not target[0].isdigit() and target not in local:
+                mw = w & 0xFFFF0000
+        elif op == ".word" and args and not args.startswith(("0x", "-")) and not args[0].isdigit():
+            mw = 0
+        exact.append(w)
+        masked.append(mw)
+    return tuple(exact), tuple(masked), addr
+
+
+def group(funcs, keys, prefix):
+    by = defaultdict(list)
+    for f, k in zip(funcs, keys):
+        by[k].append(f)
+    gid = {}
+    n = 0
+    for f, k in zip(funcs, keys):
+        members = by[k]
+        if len(members) > 1 and id(members) not in gid:
+            n += 1
+            gid[id(members)] = f"{prefix}{n:04d}"
+    return {f.name: (gid.get(id(by[k])), by[k]) for f, k in zip(funcs, keys)}
+
+
+def fmt(names):
+    if len(names) > CAP:
+        return ",".join(names[:CAP]) + f",+{len(names) - CAP}"
+    return ",".join(names) or "-"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, default=ROOT / "build" / "tools-shared" / "twins.tsv")
+    ap.add_argument("--min-size", type=int, default=0, help="leave out functions smaller than this (bytes)")
+    args = ap.parse_args()
+
+    funcs, ex_keys, mk_keys, info = [], [], [], {}
+    for f in functions():
+        ex, mk, addr = words(f)
+        if not ex or len(ex) * 4 < args.min_size:
+            continue
+        funcs.append(f)
+        ex_keys.append(ex)
+        mk_keys.append(mk)
+        info[f.name] = (addr, len(ex) * 4)
+    if not funcs:
+        sys.exit("no functions found under asm/: run configure.py first")
+    exact = group(funcs, ex_keys, "E")
+    masked = group(funcs, mk_keys, "M")
+
+    rows = ["function\tunit\taddress\tsize\texact_group\tmasked_group\texact_twins\tmasked_only_twins"]
+    stats = defaultdict(lambda: defaultdict(int))
+    for f in funcs:
+        egid, emembers = exact[f.name]
+        mgid, mmembers = masked[f.name]
+        st = stats[f.region]
+        st["functions"] += 1
+        if not mgid:
+            continue
+        en = {g.name for g in emembers}
+        e_others = [g.name for g in emembers if g.name != f.name]
+        m_others = [g.name for g in mmembers if g.name not in en]
+        st["masked"] += 1
+        if info[f.name][1] >= 32:
+            st["masked32"] += 1
+        if egid:
+            st["exact"] += 1
+        if any(g.region != f.region for g in mmembers):
+            st["cross_region"] += 1
+        addr, size = info[f.name]
+        rows.append(f"{f.name}\t{f.unit}\t{addr:08X}\t{size}\t{egid or '-'}\t{mgid}\t{fmt(e_others)}\t{fmt(m_others)}")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text("\n".join(rows) + "\n", newline="\n")
+
+    n_ex = len({gid for gid, _ in exact.values() if gid})
+    n_mk = len({gid for gid, _ in masked.values() if gid})
+    print(f"{'region':10} {'functions':>9} {'exact twin':>10} {'masked twin':>11} {'of them >=32B':>13} {'cross-region':>12}")
+    tot = defaultdict(int)
+    for region, st in stats.items():
+        print(f"{region:10} {st['functions']:9} {st['exact']:10} {st['masked']:11} {st['masked32']:13} {st['cross_region']:12}")
+        for k, v in st.items():
+            tot[k] += v
+    print(f"{'all':10} {tot['functions']:9} {tot['exact']:10} {tot['masked']:11} {tot['masked32']:13} {tot['cross_region']:12}")
+    print(f"groups: {n_ex} exact, {n_mk} masked; wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()
