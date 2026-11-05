@@ -338,7 +338,11 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
             a = side.sig(("op", "add", (base, ("const", imm)), None)) if base is not None else None
             key = (a, width) if a is not None else (("?", describe(base, 4), imm), width)
             where = _where(base, imm, width)
-            items.append((key, val, side.sig(val), where))
+            # a store keeps only its width's low bits: lb or lbu, sra or srl before an sb
+            # store the same byte (mipsfn._demand_facts does the same for equiv_check)
+            kept = val if width not in mipsfn.WIDTH_MASK or val is None else \
+                ("op", "and", (val, ("const", mipsfn.WIDTH_MASK[width])), None)
+            items.append((key, val, side.sig(kept), where))
         return items
 
     so_st, sg_st = store_items(ours, so), store_items(orig, sg)
@@ -658,6 +662,20 @@ ASM_CASES = [
 .Llit: .word 0x3E4CCCCD
     .popsection
 """, "HIT", "f0 at return"),
+    # patterns mipsfn reads as the same operation (toolsfix1)
+    ("fptosi call against inline cvt.w.s", mipsfn.pattern_asm("cvt", CVT=".word 0x46006024"),
+     mipsfn.pattern_asm("fptosi"), "SOFT", "f0 at return"),
+    ("fptosi call, another value stored", mipsfn.pattern_asm("cvt", CVT=".word 0x46006024"),
+     mipsfn.pattern_asm("fptosi").replace("move  $s0, $a0", "move  $s0, $a0\n    addiu $v0, $v0, 1"),
+     "HIT", "store to a0+0x4:w"),
+    ("switch: scratch registers at the table jump", mipsfn.pattern_asm("switch_deep", TEMP="5"),
+     mipsfn.pattern_asm("switch_deep", TEMP="7"), "OK", ""),
+    ("lb, sll against lbu, sll before sb",
+     mipsfn.pattern_asm("byte_shift", SIGN="lb ", SHIFT="sll", MASK="nop"),
+     mipsfn.pattern_asm("byte_shift", SIGN="lbu", SHIFT="sll", MASK="nop"), "OK", ""),
+    ("lb, sra against lbu, srl, unmasked before sb",
+     mipsfn.pattern_asm("byte_shift", SIGN="lb ", SHIFT="sra", MASK="nop"),
+     mipsfn.pattern_asm("byte_shift", SIGN="lbu", SHIFT="srl", MASK="nop"), "HIT", "store to a1:b"),
 ]
 
 
