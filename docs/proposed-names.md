@@ -110,3 +110,12 @@ Rules:
 | `func_002B1F70` | `iop_load_module` | function | Retries `SifLoadModule(path, strlen(args), args)` until it succeeds | game7 |
 | `D_00509930`, `D_0050A240`, `D_00424E60` | `g_save_image`, `g_memcard_buffer`, `g_memcard_handlers` | data | The 0x908-byte save image, the 0x7940-byte file buffer, the 13 command handlers (3.10) | game7 |
 | `func_003C6EB0` | `board_square_colour` | function | 1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board | game7 |
+| `func_0028EBE8` | `padInfoMode` | function | libpad call `(port, slot, term, offset)`: term 1 gives the current id, 2 the extended id (`igPsx2Controller::update`) | alch2 |
+| `func_0028E9A8` | `padInfoAct` | function | libpad call `(port, slot, -1, 0)` returning the actuator count before `padSetActAlign` (`igPsx2Controller::update`) | alch2 |
+| `func_00291070` | `sceMtapInit` | function | called once before `sceMtapPortOpen(0/1)` after `mtapman.irx` loads (`igPsx2ControllerManager::init`) | alch2 |
+| `func_00188C40` | (an Alchemy IRX loader) | function | `(result, "sio2man.irx", 1, 0, 0)`, returns an igResult by value compared with `D_0042B270` | alch2 |
+| `func_0011A840` | `instantiateFromPool__11igStringObjFP12igMemoryPool` | function | called with NULL, result kept in an `igRef<igStringObj>` whose `_buffer` is read (`init`) | alch2 |
+| `func_00191E80` | `instantiateFromPool__15igVisualContextFP12igMemoryPool` | function | registers igVisualContext (`0x191EC0`), then `0x15D620(_Meta, pool)` | alch2 |
+| `func_00161B00` | (igObjectList append) | function | `(list, object)`: adds a controller to `_controllers`, a device to `_devices` | alch2 |
+| `func_0014F610` | (block free) | function | frees the pad DMA buffer from `func_0014F460(0x100, 0x40)` | alch2 |
+| `D_00470A60` | (the counted-string pool) | data | created on first use by `igStringRef::operator=` (`0x14D240(0x10)`, `0x14D040`), passed to `0x14D190` | alch2 |

@@ -41,21 +41,23 @@ public:
         WAIT_SET_PRESSURE_BUTTONS = 6,
         GET_DATA = 7,
     };
+    void vfunc28(); /* 0x28 igObject's: resets the state after the base's */ /* hand: alch2 */
+    void vfunc2C(); /* 0x2C igObject's: closes the pad port, frees the DMA buffer */ /* hand: alch2 */
     virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void getJoystick(unsigned short index, float* x, float* y); /* 0x74 (alch1) */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void setAttachedWindow(igWindow* window); /* 0x88 (alch1) */
-    virtual void setActuatorLevel(int index, float level); /* 0x8C (alch1: 0..1 scaled to 0..255) */
+    virtual int getButtonCount(); /* 0x58 */ /* hand: alch2 */
+    virtual void setButtonCount(int count); /* 0x5C */ /* hand: alch2 */
+    virtual unsigned short getJoystickCount(); /* 0x60 */ /* hand: alch2 */
+    virtual void setJoystickCount(unsigned short count); /* 0x64 */ /* hand: alch2 */
+    virtual bool getButton(int button); /* 0x68 */ /* hand: alch2 */
+    virtual float getButtonPressure(int button); /* 0x6C */ /* hand: alch2 */
+    virtual unsigned short getButtons(); /* 0x70 */ /* hand: alch2 */
+    virtual void getJoystick(unsigned short index, float* x, float* y); /* 0x74 */ /* hand: alch2 */
+    virtual unsigned short getId(); /* 0x78 */ /* hand: alch2 */
+    virtual void setId(unsigned short id); /* 0x7C */ /* hand: alch2 */
+    virtual bool isConnected(); /* 0x80 */ /* hand: alch2 */
+    virtual igWindow* getAttachedWindow(); /* 0x84 */ /* hand: alch2 */
+    virtual void setAttachedWindow(igWindow* window); /* 0x88 */ /* hand: alch2 */
+    virtual void setActuatorLevel(int index, float level); /* 0x8C */ /* hand: alch2 */
     unsigned short _id; /* 0x10 igUnsignedShortMetaField */
     unsigned short _curr_id; /* 0x12 igUnsignedShortMetaField */
     unsigned short _term_id; /* 0x14 igUnsignedShortMetaField */

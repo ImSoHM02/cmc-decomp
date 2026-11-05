@@ -5,11 +5,14 @@
 
 #include "alchemy/igMetaObject.h"
 
+class igRegistry; /* hand: alch2 */
+
 class igArkCore {
 public:
     unsigned char _unknown00[0x34];
     igMemoryPool* _metaObjectPool; /* 0x34 func_00120590 makes placeholder metas in it */
-    unsigned char _unknown38[0x390 - 0x38];
+    igRegistry* _registry; /* 0x38 read with func_001661C0 (igPsx2ControllerManager::init: "supportMultitap") */ /* hand: alch2 */
+    unsigned char _unknown3C[0x390 - 0x3C]; /* hand: alch2 */
     int _vTablePointerOffset; /* 0x390 where an instance keeps its vtable pointer */
 };
 
