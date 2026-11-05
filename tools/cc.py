@@ -58,6 +58,9 @@ def main():
     base = args[0] == "--base"
     if base:
         args = args[1:]
+    end = None
+    if args[0] == "--end":  # the unit's end address in the image (configure.py)
+        end, args = int(args[1], 0), args[2:]
     mwcc, as_, src, out, flags = args[0], args[1], args[2], args[3], args[4:]
     env = dict(os.environ, MWCIncludes=str(ROOT / "include"))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -82,7 +85,8 @@ def main():
     compile_file = gap.Compiler.compile_file
     gap.Compiler.compile_file = lambda self, path: compiled.append(compile_file(self, path)) or compiled[-1]
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
-    sys.argv = [str(MWCCGAP), src, out, "--mwcc-path", mwcc, "--as-path", as_,
+    prepared = inline_refs(src)
+    sys.argv = [str(MWCCGAP), prepared or src, out, "--mwcc-path", mwcc, "--as-path", as_,
                 "--as-march", "r5900", "--as-mabi", "eabi", "--macro-inc-path", "include/mwccgap.inc",
                 "--asm-dir-prefix", ".", *flags]
     try:
@@ -90,9 +94,12 @@ def main():
     except SystemExit as e:
         if e.code:
             raise
+    finally:
+        if prepared:
+            Path(prepared).unlink(missing_ok=True)
     if len(compiled) == 2:
         plain_c_codegen(Path(out), compiled[0])
-    pad_text_sections(Path(out))
+    pad_text_sections(Path(out), src, end)
     if Path(src).as_posix().startswith(DEADSTRIP_DIRS):
         dead_strip(Path(out), src)
     if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
@@ -198,8 +205,67 @@ def replace_sinit(symbol_name, temp_file_name, c_file_name):
     MWCC pads the file name in these names to a width taken from its first character, and
     3.0b38 garbles the constructor-table pointer's name past that width
     ('.p__sinit_tmpXXXX.c<spaces>.p__sinit_tmpXXXX.c '), which mwccgap's version rejects.
-    The names are local and never reach the image, so a plain replacement is enough."""
+    The names are local and never reach the image, so a plain replacement is enough.
+    A copy inline_refs() prepared is named after the source file it stands for."""
+    real = INLINE_REFS_COPY.match(c_file_name)
+    if real:
+        c_file_name = real.group(1) + ".c"
     return symbol_name.replace(temp_file_name, c_file_name).rstrip()
+
+
+# inline_refs(): an inline function's definition with a body, and an INCLUDE_ASM line.
+INLINE_DEF = re.compile(r"\binline\b[^;{}()]*?\b([A-Za-z_]\w*)\s*\([^;{}()]*\)\s*\{")
+INCLUDE_ASM_LINE = re.compile(r'^INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
+INLINE_REFS_COPY = re.compile(r"^\.cc_(.+)_\d+\.c$")
+
+
+def inline_refs(src):
+    """Make MWCC emit the out-of-line copy of an inline function that an INCLUDE_ASM function
+    calls; return the path of a prepared copy of `src`, or None when nothing is needed.
+
+    MWCC (C++) emits a function defined `inline` out of line only where the code calls it
+    without inlining it: a call before the definition, as in the original, where earlier
+    functions call func_00370A90 and func_00370C90 out of line and later ones inline them.
+    While such a caller is still INCLUDE_ASM, the compiler sees no call, emits no copy, and
+    the caller's `jal` fails the link ("undefined reference", followed by a misleading
+    "small-data section exceeds 64KB"). So after each INCLUDE_ASM line whose assembly names
+    an inline function of this file that the original has in this unit, the copy gets a
+    reference in the caller's place: `void (*__cc_ref_CALLER_F)() = (void (*)())F;`, a data
+    object that dead_strip() drops (its name is not the original's). The copy is then
+    emitted where the caller's call would have put it, and both of mwccgap's compiles see
+    the same text. `#line` lines keep __LINE__ and __FILE__ those of the source. Only
+    functions named in plain C (an extern "C" func_XXXXXXXX) are found; a mangled member
+    function needs an explicit out-of-line caller."""
+    path = Path(src)
+    text = path.read_text(encoding="utf-8")
+    if "inline" not in text:
+        return None
+    unit = path.as_posix()[len("src/"):].rsplit(".", 1)[0]
+    unit_funcs = {f.stem for d in ("nonmatchings", "matchings") for f in (ROOT / "asm" / d / unit).glob("*.s")}
+    inline = {m.group(1) for m in INLINE_DEF.finditer(text)} & unit_funcs
+    if not inline:
+        return None
+    name = path.as_posix()
+    out = [f'#line 1 "{name}"']
+    added = False
+    for n, line in enumerate(text.split("\n"), 1):
+        out.append(line)
+        m = INCLUDE_ASM_LINE.match(line)
+        if not m:
+            continue
+        asm = ROOT / m.group(1) / f"{m.group(2)}.s"
+        refs = sorted(set(re.findall(r"\b\w+\b", asm.read_text(encoding="utf-8"))) & inline - {m.group(2)}) \
+            if asm.is_file() else []
+        for f in refs:
+            out.append(f"void (*__cc_ref_{m.group(2)}_{f})() = (void (*)())({f});")
+        if refs:
+            out.append(f'#line {n + 1} "{name}"')
+            added = True
+    if not added:
+        return None
+    prepared = path.parent / f".cc_{path.stem}_{os.getpid()}.c"
+    prepared.write_text("\n".join(out), encoding="utf-8")
+    return str(prepared)
 
 
 # The original linker (Metrowerks) dead-stripped every function and data object nothing
@@ -239,6 +305,7 @@ def dead_strip(path, src):
     elf = Elf(path.read_bytes())
     secs = elf.sections
     syms = elf.symtab.symbols
+    weaken_inline_copies(syms)
     alloc = {i for i, s in enumerate(secs) if s.sh_flags & 2}  # SHF_ALLOC
     code = {i for i in alloc if secs[i].sh_flags & 4}
     relocs = {}
@@ -277,6 +344,26 @@ def dead_strip(path, src):
             s.st_info = (2 << 4) | s.type
             s.bind = 2
     path.write_bytes(elf.pack())
+
+
+STB_WEAK = 2
+STB_MW_INLINE = 13  # STB_LOPROC: MWCC 2.3-991202's binding for an out-of-line inline copy
+
+
+def weaken_inline_copies(syms):
+    """Give MWCC's out-of-line inline copies the binding the Metrowerks linker gave them.
+
+    MWCC 2.3-991202 (the game's compiler) binds the out-of-line copy of an inline function
+    with 13, a processor-specific binding (3.0b38 binds such a copy WEAK). GNU ld reads 13
+    as GLOBAL: two objects with a copy of one inline function fail the link with "multiple
+    definition", and dead_strip()'s rule for a weak function the unit does not have would
+    not see the copy. The Metrowerks linker kept one copy of each, which is what WEAK means
+    to GNU ld, so binding 13 becomes WEAK. dead_strip() calls this first, so mipsfn's mirror
+    of it (kept_sections()) sees the same bindings."""
+    for s in syms:
+        if s.bind == STB_MW_INLINE:
+            s.st_info = (STB_WEAK << 4) | s.type
+            s.bind = STB_WEAK
 
 
 # The Metrowerks linker places each data object at a minimum alignment that GNU ld does not
@@ -505,7 +592,7 @@ def name_data_refs(path, src):
 FUNC_ALIGN = 16
 
 
-def pad_text_sections(path):
+def pad_text_sections(path, src=None, end=None):
     """Pad each function's .text section to 16 bytes with zero words.
 
     Metrowerks gives every function its own .text section (16-aligned in the 3.x builds,
@@ -514,14 +601,36 @@ def pad_text_sections(path):
     8-aligned), which would pack a decompiled function against the next one. In the
     Metrowerks regions every function starts 16-aligned with nop padding before it, so
     padding the section reproduces the original layout. (decomp-kit's pad_functions.py
-    solves the same problem from the asm files' sizes.)"""
+    solves the same problem from the asm files' sizes.)
+
+    The unit's last function is padded no further than the unit's end (`end`, the next
+    subsegment's address, from configure.py): the game region's last function,
+    func_003D8720, ends at 0x3D8748, where the VU1 microcode follows unpadded. The last
+    function is the one of the unit's functions (asm/nonmatchings/UNIT, asm/matchings/UNIT)
+    with the highest address (its splat name, or config/*.txt)."""
     from mwccgap.elf import Elf, TextSection
 
     elf = Elf(path.read_bytes())
+    last = None
+    if end is not None and src is not None:
+        unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
+        unit_funcs = {f.stem for d in ("nonmatchings", "matchings") for f in (ROOT / "asm" / d / unit).glob("*.s")}
+        addrs = symbol_addresses()
+
+        def addr(name):
+            m = NAME_ADDR.match(name)
+            return int(m.group(1), 16) if m else addrs.get(name)
+
+        placed = [(addr(s.name), s.st_shndx) for s in elf.symtab.symbols
+                  if s.type == 2 and s.st_shndx and s.name in unit_funcs and addr(s.name) is not None]
+        if placed:
+            last_addr, last = max(placed)
     changed = False
-    for section in elf.sections:
+    for i, section in enumerate(elf.sections):
         if isinstance(section, TextSection):
             extra = -len(section.data) % FUNC_ALIGN
+            if i == last:  # pad no further than the unit's end
+                extra = min(extra, max(0, end - last_addr - len(section.data)))
             if extra:
                 section.data += bytes(extra)
                 changed = True

@@ -374,6 +374,17 @@ GPR_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "a4", "a5", "a6",
 SP = ("g", 29)
 MAX_DEPTH = 4
 
+# Runtime conversions MWCC 2.3-991202 calls where the game's compiler has the instruction
+# inline: `jal fptosi` with the float in f12 returns in v0 what `cvt.w.s f0, f12; mfc1 v0,
+# f0` gives, so the call is read as that value and not as a call. (fptoui is not here: the
+# game's code calls it too, and its inline form is a longer sequence.)
+SOFT_CONVERSIONS = {"fptosi": ("cvt.w.s", ("f", 12))}
+
+# Demanded bits (_demand_facts): the low bits a store of each width keeps.
+FULL = (1 << 64) - 1
+WIDTH_MASK = {"b": 0xFF, "h": 0xFFFF, "w": 0xFFFFFFFF}
+MOVE_WITH_ZERO = ("paddub", "padduh", "padduw", "paddb", "paddh", "paddw", "por", "pxor")
+
 COMMUTATIVE = {"add", "and", "or", "xor", "nor", "mult", "multu", "add.s", "mul.s", "max.s",
                "min.s", "c.eq.s", "paddw", "pand", "por", "pxor"}
 
@@ -391,7 +402,8 @@ OPNORM = {"addiu": "add", "daddiu": "add", "addu": "add", "daddu": "add", "dadd"
           "dsrl": "srl", "dsra": "sra", "sllv": "sll", "srlv": "srl", "srav": "sra",
           "dsllv": "sll", "dsrlv": "srl", "dsrav": "sra", "dsll32": "sll32", "dsrl32": "srl32",
           "dsra32": "sra32", "negu": "neg", "dnegu": "neg", "multu": "multu", "mult1": "mult",
-          "div1": "div", "divu1": "divu", "mflo1": "mflo", "mfhi1": "mfhi"}
+          "div1": "div", "divu1": "divu", "mflo1": "mflo", "mfhi1": "mfhi",
+          "trunc.w.s": "cvt.w.s"}  # the EE FPU rounds toward zero only
 
 
 def depth(v):
@@ -847,7 +859,143 @@ def analyze(func, ctx):
     for i, x in enumerate(ins):
         if not x.isValid() and x.getRaw() != 0:
             f.unknown.append(i * 4)
+    _demand_facts(f, results)
     return f
+
+
+def _demand(v, m, loads, ops, seen):
+    """Propagate the demanded bits m of value v to its leaves: loads[load] and ops[op] get
+    the union of the bits something that leaves the function reads from them."""
+    if v is None or not m or v[0] not in ("load", "op") or (v, m) in seen:
+        return
+    seen.add((v, m))
+    if v[0] == "load":
+        loads[v] = loads.get(v, 0) | m
+        _demand(v[1], FULL, loads, ops, seen)  # an address: every bit
+        return
+    ops[v] = ops.get(v, 0) | m
+    name, args = v[1], v[2]
+    const = [a[1] & FULL for a in args if a is not None and a[0] == "const"]
+    rest = [a for a in args if a is None or a[0] != "const"]
+    low = (1 << m.bit_length()) - 1  # carries move up only
+    if name in MOVE_WITH_ZERO and len(args) == 2 and ("const", 0) in args:
+        demands = [m]
+    elif name == "and" and const:
+        demands = [m & const[0]]
+    elif name in ("or", "xor", "nor"):
+        demands = [m]
+    elif name in ("add", "sub", "neg", "mult", "multu"):
+        demands = [low]
+    elif name in ("sll", "srl", "sra") and len(args) == 2 and const and len(rest) == 1:
+        s = const[0]
+        if s >= 32:
+            demands = [FULL]
+        elif name == "sll":
+            # a 32-bit sll sign-extends bit 31 - s into the upper word
+            demands = [(m >> s) | ((1 << (31 - s)) if m >> 31 else 0)]
+        else:
+            d = (m << s) & FULL
+            if name == "sra" and m >> (32 - s):  # demanded bits that copy the sign
+                d |= 0x80000000 | (1 << 63)
+            demands = [d]
+    else:
+        demands = [FULL]
+    for a in rest:
+        _demand(a, demands[0], loads, ops, seen)
+
+
+def _demand_facts(f, results):
+    """A light demanded-bits pass: facts that differ only in bits nothing reads are made
+    the same on both sides.
+
+    The bits each value contributes are followed back from what leaves the function: a store
+    keeps its width's low bits, everything else (an address, a compare, a call's argument, a
+    return value, a value the analysis loses) keeps all; v0 or f0 at a return that is also a
+    stored value counts as a void function's temporary. Then:
+    - a byte, halfword or word load of which only bits inside its width are read has no
+      signedness (`lb` and `lbu` before an `sb`; `lh` and `lhu` before an `sh`): its memory
+      fact is recorded unsigned;
+    - an `sra` none of whose sign-filled bits are read, or whose operand is a zero-extended
+      byte or halfword, counts as `srl`;
+    - an `andi` or `xori` constant that covers every demanded bit is not a constant of its own
+      (`andi 0xFF` before an `sb` masks nothing; `xori 0xFF` there is `nor` with $zero);
+    - `sll k` then `srl k` counts as the mask it is (`& 0x0FFFFFFF` for k = 4).
+    A store to the stack counts as a store of its width (a local passed by address).
+    A use the analysis has lost (a value merged from two paths) is not seen, so a load read
+    in full on one path only may be counted narrow."""
+    loads, ops, seen = {}, {}, set()
+
+    def full(v):
+        _demand(v, FULL, loads, ops, seen)
+
+    for _, base, _, width, val in f.stores:
+        full(base)
+        _demand(val, WIDTH_MASK.get(width, FULL), loads, ops, seen)
+    for _, _, a, b in f.cmpvals:
+        full(a), full(b)
+    # v0 or f0 at a return that the function also stores is taken for a temporary of a void
+    # function, as behav_check does
+    passed = {s[4] for s in f.stores}
+    for _, v0, f0 in f.returns:
+        for v in (v0, f0):
+            if v not in passed:
+                full(v)
+    for c in f.calls:
+        for v in list(c.args.values()) + list(c.regs.values()):
+            full(v)
+    for recs in results.values():
+        for rec in recs:
+            for r in ([rec] + ([rec["slot"]] if rec and rec.get("slot") else [])) if rec else ():
+                reads = r.get("reads") or ()
+                if "writes" in r:
+                    if r["writes"] is None:  # the result is lost: count every bit as read
+                        for v in reads:
+                            full(v)
+                elif reads:  # a memory access's base, a jump's target
+                    full(reads[0])
+                if "stackstore" in r:  # a local passed by address keeps its width's bits
+                    width, val = r["stackstore"]
+                    _demand(val, WIDTH_MASK.get(width, FULL), loads, ops, seen)
+    if not loads and not ops:
+        return
+    for v, m in loads.items():
+        _, base, imm, width, uns = v
+        if not uns and width in WIDTH_MASK and not m & ~WIDTH_MASK[width]:
+            key = ("load", describe(base, 2), imm, width, True)
+            n = f.mem.pop(key, 0)
+            if n:
+                f.mem[key[:4] + (False,)] += n
+    for v, m in ops.items():
+        name, args = v[1], v[2]
+        k = [a[1] & FULL for a in args if a is not None and a[0] == "const"]
+        if name == "sra" and len(args) == 2 and k and k[0] < 32:
+            a = args[0]
+            zext = a is not None and a[0] == "load" and a[4] and a[3] in ("b", "h")
+            if zext or not m >> (32 - k[0]):
+                key = ("shift", "sra", k[0])
+                if f.consts.get(key):
+                    f.consts[key] -= 1
+                    f.consts[("shift", "srl", k[0])] += 1
+                    if not f.consts[key]:
+                        del f.consts[key]
+        elif name == "srl" and len(args) == 2 and k and 0 < k[0] < 64 and args[0] is not None \
+                and args[0][0] == "op" and args[0][1] == "sll" and args[0][2][1:] == (("const", k[0]),):
+            # sll k then srl k clears the top k bits (dsll32/dsrl32: of the doubleword): the
+            # `and` with the mask
+            sll, srl = ("shift", "sll", k[0]), ("shift", "srl", k[0])
+            if f.consts.get(sll) and f.consts.get(srl):
+                for key in (sll, srl):
+                    f.consts[key] -= 1
+                    if not f.consts[key]:
+                        del f.consts[key]
+                mask = 0xFFFFFFFF >> k[0] if k[0] < 32 else (1 << (64 - k[0])) - 1
+                f.consts[("const", mask & 0xFFFFFFFF)] += 1
+        elif name in ("and", "xor") and k and not m & ~k[0]:
+            key = ("const", k[0] & 0xFFFFFFFF)
+            if f.consts.get(key):
+                f.consts[key] -= 1
+                if not f.consts[key]:
+                    del f.consts[key]
 
 
 def _call_order(calls, blocks):
@@ -962,12 +1110,16 @@ def _step(func, ctx, ins, i, st):
                 t = ctx.resolve(func, sym, add)[1]
             else:
                 t = f"abs_{x.getInstrIndexAsVram():08X}"
+            if x.isFunctionCall() and t in SOFT_CONVERSIONS:
+                return _soft_conversion(func, ctx, ins, i, st, rec, t)
             c = Call("jal" if x.isFunctionCall() else "tail", t, off)
         else:  # jalr / jr through a register
             v = g(_r(x, "rs"))
             if v is not None and v[0] == "ref":
                 c = Call("jal" if x.isFunctionCall() else "tail", v[1], off)
-            elif not x.isFunctionCall() and _is_switch(v):
+            elif not x.isFunctionCall() and (_is_switch(v) or (
+                    (v is None or (v[0] == "load" and v[1] is None)) and _has_jump_table(func, ctx))):
+                # a table jump; the index expression may be lost (too deep, or merged)
                 rec["reads"] = (v,)
                 facts.append(("compares", ("switch", describe(v), "")))
                 return rec
@@ -1028,6 +1180,7 @@ def _step(func, ctx, ins, i, st):
             facts.append(("stack", (kind, width)))
             if x.doesStore():
                 st[slot] = _store_value(x, st, g, fp)
+                rec["stackstore"] = (width, st[slot])
             else:
                 _set_load_dest(x, st, setg, setf, st.get(slot))
             rec["reads"] = (base,)
@@ -1141,8 +1294,8 @@ def _step(func, ctx, ins, i, st):
         setg(_r(x, "rt"), mkop(name, (a,), k))
         return rec
 
-    # ---- integer register moves (or/addu/daddu with $zero)
-    if uid in ("cpu_or", "cpu_addu", "cpu_daddu", "r5900_por") or name == "move":
+    # ---- integer register moves (or/addu/daddu with $zero; MWCC's `paddub rd, rs, $zero`)
+    if uid in ("cpu_or", "cpu_addu", "cpu_daddu") or name == "move" or name in MOVE_WITH_ZERO:
         a, b = g(_r(x, "rs")), g(_r(x, "rt"))
         if _rv(x, "rt") == 0 or _rv(x, "rs") == 0:
             setg(_r(x, "rd"), a if _rv(x, "rt") == 0 else b)
@@ -1298,6 +1451,8 @@ def _lo_ref(func, ctx, reloc, x, base, _unused=0):
     key, nm = ctx.resolve(func, sym, addend)
     if ctx.is_jumptable(func, key, nm):
         key, nm = ("jtbl",), "jtbl"  # a switch table: ours is local data, theirs jtbl_X
+        if base is None:  # the index is lost: the entry read is unknown, not the first
+            return None, nm
     ref = ("ref", nm, key)
     if index:
         return ("op", "add", tuple(sorted((ref,) + index, key=repr)), None), nm
@@ -1305,8 +1460,55 @@ def _lo_ref(func, ctx, reloc, x, base, _unused=0):
 
 
 def _is_switch(v):
-    """A jr target loaded from a table indexed by a value: a switch, not a tail call."""
-    return v is not None and v[0] == "load" and v[1] is not None and v[1][0] == "op"
+    """A jr target loaded from a table indexed by a value, or from a switch table whose
+    index the analysis lost: a switch, not a tail call."""
+    return v is not None and v[0] == "load" and v[1] is not None and (
+        v[1][0] == "op" or (v[1][0] == "ref" and v[1][1] == "jtbl"))
+
+
+def _has_jump_table(func, ctx):
+    """Does the function address a switch table (the split's jtbl_X, or our local data whose
+    words relocate into code)? Then a `jr` through a word loaded from a lost address is the
+    switch, not a call (game2: func_002AF9B0's table index nests too deep to follow)."""
+    has = getattr(func, "_jtbl", None)
+    if has is None:
+        has = False
+        for rl in func.relocs.values():
+            for t, sym, _ in rl:
+                if t not in (R_MIPS_HI16, R_MIPS_LO16):
+                    continue
+                if sym.name.startswith("jtbl_") or (
+                        sym.defined and not func.elf.is_text(sym.shndx)
+                        and any(_is_table_of_code(func.elf, sym.shndx, o)
+                                for o in func.elf.relocs.get(sym.shndx, {}))):
+                    has = True
+        func._jtbl = has
+    return has
+
+
+def _soft_conversion(func, ctx, ins, i, st, rec, target):
+    """A call to a runtime conversion (SOFT_CONVERSIONS) read as the instruction it stands
+    for: the delay slot runs, then v0 holds the converted argument. It is no call (the
+    original has the instruction inline), but as at a call the caller-saved registers are
+    lost: our code keeps nothing in them across it."""
+    if i + 1 < len(ins) and not ins[i + 1].isNop():
+        slot = _step(func, ctx, ins, i + 1, st)
+        if slot is not None:
+            rec["facts"].extend(slot.get("facts", []))
+            rec["slot"] = slot
+    op, reg = SOFT_CONVERSIONS[target]
+    arg = st.get(reg)
+    rec["reads"] = (arg,)
+    for r in list(st):
+        if isinstance(r, tuple) and ((r[0] == "g" and r[1] in CALLER_SAVED_GPR)
+                                     or (r[0] == "f" and r[1] in CALLER_SAVED_FPR)):
+            del st[r]
+    st["written"] = frozenset()
+    v = mkop(op, (arg,))
+    if v is not None:
+        st[("g", 2)] = v
+    st["skip_next"] = i + 1
+    return rec
 
 
 def _set_load_dest(x, st, setg, setf, val):
@@ -1662,6 +1864,109 @@ def gate_line(head, verdict, tag, items, fail, no_detail, limit=400):
 
 
 # ---------------------------------------------------------------- selftest builds
+
+# Assembly for the gates' selftests of the patterns mipsfn reads as the same operation
+# (SOFT_CONVERSIONS, _has_jump_table, _demand_facts); "orig" is the game's form.
+PATTERN_ASM = {
+    # CVT: `.word 0x46006024` (cvt.w.s $f0, $f12, which GNU as refuses for the R5900) or
+    # `trunc.w.s $f0, $f12`
+    "cvt": """
+    CVT
+    mfc1  $v0, $f0
+    jr    $ra
+    sw    $v0, 4($a0)
+""",
+    "fptosi": """
+    addiu $sp, $sp, -32
+    sd    $ra, 0($sp)
+    sd    $s0, 8($sp)
+    jal   fptosi
+    move  $s0, $a0
+    sw    $v0, 4($s0)
+    ld    $s0, 8($sp)
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 32
+""",
+    # a switch whose table index is too deep to follow (the analysis loses it); TEMP is
+    # a scratch register value left in a1 at the jr
+    "switch_deep": """
+    sltiu $at, $a0, 2
+    beqz  $at, 3f
+    sll   $v1, $a0, 2
+    addu  $v1, $v1, $a2
+    subu  $v1, $v1, $a2
+    lui   $at, %hi(jtbl_t)
+    addu  $at, $at, $v1
+    li    $a1, TEMP
+    lw    $v1, %lo(jtbl_t)($at)
+    jr    $v1
+    nop
+1:  jr    $ra
+    li    $v0, 1
+2:  jr    $ra
+    li    $v0, 2
+3:  jr    $ra
+    li    $v0, 0
+    .pushsection .rodata
+jtbl_t: .word 1b, 2b
+    .popsection
+""",
+    "lb_not": """
+    lb    $v0, 0($a0)
+    xori  $v0, $v0, 0xff
+    andi  $v0, $v0, 0xff
+    jr    $ra
+    sb    $v0, 0($a1)
+""",
+    "lbu_nor": """
+    lbu   $v0, 0($a0)
+    nor   $v0, $v0, $zero
+    jr    $ra
+    sb    $v0, 0($a1)
+""",
+    # SIGN: lb/lbu; SHIFT: sra/srl; MASK: andi 0x1f or a nop
+    "byte_shift": """
+    SIGN  $t0, 1($a0)
+    SHIFT $t0, $t0, 2
+    MASK
+    jr    $ra
+    sb    $t0, 0($a1)
+""",
+    "half_local": """
+    addiu $sp, $sp, -32
+    sd    $ra, 0($sp)
+    LOAD  $v0, 2($a0)
+    sh    $v0, 16($sp)
+    jal   fc
+    addiu $a0, $sp, 16
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 32
+""",
+    "mask28": """
+    lui   $v0, 0x0FFF
+    ori   $v0, $v0, 0xFFFF
+    and   $v0, $a0, $v0
+    jr    $ra
+    sw    $v0, 0($a1)
+""",
+    "shift28": """
+    dsll32 $v0, $a0, 4
+    dsrl32 $v0, $v0, 4
+    jr    $ra
+    sw    $v0, 0($a1)
+""",
+}
+
+
+def pattern_asm(name, **subst):
+    """PATTERN_ASM[name] with its placeholders (TEMP, SIGN, ...) replaced."""
+    text = PATTERN_ASM[name]
+    for k, v in subst.items():
+        text = text.replace(k, v)
+    return text
+
 
 class SelftestKit:
     """Builds selftest cases in a temporary folder with the build's own tools: MWCC 3.0b38

@@ -153,7 +153,7 @@ def write_ninja():
     w("  command = $python tools/bin_to_o.py $as $in $out")
     w("  description = BIN $in")
     w("rule cc")
-    w("  command = $python tools/cc.py $mwcc $as $in $out $mwccflags")
+    w("  command = $python tools/cc.py --end $unit_end $mwcc $as $in $out $mwccflags")
     w("  description = CC $in")
     w("rule cc_base")
     w("  command = $python tools/cc.py --base $mwcc $as $in $out $mwccflags")
@@ -178,6 +178,7 @@ def write_ninja():
 
     all_objs, objdiff_objs = [], []
     unit_vram = {name: lo for name, _, lo, _ in unit_ranges()}
+    unit_end = {name: hi for name, _, _, hi in unit_ranges()}  # cc.py pads no further
     ld_text = (ROOT / "linker/main.ld").read_text()
     for o in sorted(set(re.findall(r"(build/\S+?\.o)\(", ld_text))):
         src = o[len("build/"):-len(".o")]
@@ -191,6 +192,7 @@ def write_ninja():
             mw = [f"  mwcc = {p(TOOLS / 'mwcps2' / cc / 'mwccps2.exe')}", f"  mwccflags = {COMMON_FLAGS} {flags}"]
             w(f"build {o}: cc {src} | build/split.stamp tools/cc.py config/cflags.txt include/mwccgap.inc include/common.h")
             lines.extend(mw)
+            w(f"  unit_end = {unit_end[unit]:#x}")
             w(f"build build/objdiff/{src}.o: cc_base {src} | build/split.stamp tools/cc.py config/cflags.txt include/common.h")
             lines.extend(mw)
             w(f"build build/expected/{unit}.o: expected | build/split.stamp tools/expected.py")

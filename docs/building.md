@@ -77,7 +77,10 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   own section (16-aligned functions in 3.x, 4-aligned in 2.3-991202). The `main` segment has `subalign: null`, so the linker keeps every input
   section's own alignment (the assembly units are 4-aligned and laid out byte for byte).
   `tools/cc.py` also pads every function's section to 16 bytes with zeros, whatever the build, which is exactly the
-  nop padding the original has before every Metrowerks function.
+  nop padding the original has before every Metrowerks function. The unit's last function
+  (highest address) is padded no further than the unit's end, which `configure.py` passes
+  (`--end`): the game's last function, `func_003D8720`, ends at `0x3D8748`, where the VU1
+  microcode follows unpadded.
 - **Dead-stripping.** The original linker dropped every function and data object nothing
   referenced (zlib and libpng are compiled whole) and kept one copy of each out-of-line inline
   function. For files under `src/zlib/`, `src/libpng/`, `src/game/` and `src/alchemy/`,
@@ -90,6 +93,14 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   original has but under a name the split does not know (an inline copy that survived, a
   function given a new name in C) is reported by the link as "defined in discarded section":
   give it its name in `config/symbol_addrs.txt`.
+- **Inline functions.** MWCC 2.3-991202 binds an out-of-line inline copy with ELF binding 13
+  (processor-specific), which GNU ld reads as GLOBAL; `tools/cc.py` makes it WEAK, the
+  Metrowerks linker's one-copy rule, before dead-stripping. A function the original defines
+  `inline` after earlier functions call it (`func_00370C90`) is emitted only where C calls it
+  out of line; while that caller is still `INCLUDE_ASM`, `tools/cc.py` compiles a copy of the
+  file with a reference to the function after the `INCLUDE_ASM` line (a data object it then
+  drops), so the copy is emitted in the caller's place. Without it the link fails with
+  "undefined reference" and a misleading "small-data section exceeds 64KB".
 - **Data alignment (zlib, libpng, Alchemy).** MWCC aligns each data object's section by its
   size, but the original linker placed every `.data`, `.rodata`, `.bss` and `.vtables` object
   at least 8-aligned and every small-data object (`.sdata`, `.sbss`) at least 4-aligned. For

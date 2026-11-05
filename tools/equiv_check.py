@@ -598,6 +598,31 @@ ASM_CASES = [
     jr    $ra
     nop
 """, "WARN", "memory accesses differ"),
+    # patterns mipsfn reads as the same operation (toolsfix1)
+    ("fptosi call against inline cvt.w.s", mipsfn.pattern_asm("cvt", CVT=".word 0x46006024"),
+     mipsfn.pattern_asm("fptosi"), "NOTE", "stack frame"),
+    ("fptosi call against inline trunc.w.s", mipsfn.pattern_asm("cvt", CVT="trunc.w.s $f0, $f12"),
+     mipsfn.pattern_asm("fptosi"), "NOTE", "stack frame"),
+    ("fptosi call, result stored elsewhere", mipsfn.pattern_asm("cvt", CVT=".word 0x46006024"),
+     mipsfn.pattern_asm("fptosi").replace("sw    $v0, 4($s0)", "sw    $v0, 8($s0)"),
+     "WARN", "memory accesses differ"),
+    ("switch whose index the analysis loses", mipsfn.pattern_asm("switch_deep", TEMP="5").replace(
+        "    addu  $v1, $v1, $a2\n    subu  $v1, $v1, $a2\n", ""),
+     mipsfn.pattern_asm("switch_deep", TEMP="5"), "NOTE", "unknown origin"),
+    ("lb, xori, andi against lbu, nor before sb", mipsfn.pattern_asm("lb_not"),
+     mipsfn.pattern_asm("lbu_nor"), "NOTE", "instructions"),
+    ("lb, sra against lbu, srl, masked before sb",
+     mipsfn.pattern_asm("byte_shift", SIGN="lb ", SHIFT="sra", MASK="andi  $t0, $t0, 0x1f"),
+     mipsfn.pattern_asm("byte_shift", SIGN="lbu", SHIFT="srl", MASK="andi  $t0, $t0, 0x1f"), "OK", ""),
+    ("lb, sra against lbu, srl, unmasked before sb",
+     mipsfn.pattern_asm("byte_shift", SIGN="lb ", SHIFT="sra", MASK="nop"),
+     mipsfn.pattern_asm("byte_shift", SIGN="lbu", SHIFT="srl", MASK="nop"), "WARN", "load signedness"),
+    ("lh against lhu into a halfword local", mipsfn.pattern_asm("half_local", LOAD="lh "),
+     mipsfn.pattern_asm("half_local", LOAD="lhu"), "OK", ""),
+    ("lh against lhu into a word local", mipsfn.pattern_asm("half_local", LOAD="lh ").replace("sh  ", "sw  "),
+     mipsfn.pattern_asm("half_local", LOAD="lhu").replace("sh  ", "sw  "), "WARN", "load signedness"),
+    ("and 0x0FFFFFFF against dsll32/dsrl32 4", mipsfn.pattern_asm("mask28"), mipsfn.pattern_asm("shift28"),
+     "NOTE", "instructions"),
 ]
 
 
