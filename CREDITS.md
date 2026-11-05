@@ -27,6 +27,24 @@ unchanged except for a first line naming the source; the one exception is marked
   and the licence stub DLL from [files.decomp.dev](https://files.decomp.dev/). None of them are in
   this repository; `tools/download_tools.py` fetches them.
 
+## Sources for the Sony SDK names
+
+`tools/sdk_names.py` and `config/sdk_names.txt` name the SDK and libc functions from these
+public sources. Only names, numbers and the order of functions were taken; no code was copied.
+
+- [ps2sdk](https://github.com/ps2dev/ps2sdk) (Academic Free License 2.0): syscall numbers and
+  names (`ee/kernel/include/syscallnr.h`, `ee/kernel/src/kernel.S`), SIF command and RPC
+  functions (`sifcmd.c`, `sifrpc.c`), file I/O, IOP heap and module-loading RPC numbers
+  (`fileio.c`, `iopheap.c`, `loadfile.c`, `fileio-common.h`, `loadfile-common.h`), DECI2
+  (`deci2.c`), libcdvd (`ee/rpc/cdvd`), libpad (`ee/rpc/pad`), libmc (`ee/rpc/memorycard`) and
+  libsdr (`ee/rpc/sdr`).
+- [PCSX2](https://github.com/PCSX2/pcsx2) (GPL-3.0-or-later): the names of reserved syscall
+  numbers ps2sdk leaves out, from the BIOS name table in `pcsx2/R5900OpcodeImpl.cpp`.
+- [newlib](https://sourceware.org/newlib/) (BSD-style licences): libc and libm function names and
+  their source files, which fix the archive order.
+- GCC's libgcc (`libgcc2.c`, `fp-bit.c`; GPL with the runtime exception): the DImode, conversion
+  and soft-float routine names, including the GOFAST names (`dpadd`, `fptodp`, `fptoui`).
+
 ## Prior work this setup learned from
 
 - [decomp-kit](https://github.com/kira-502/decomp-kit) and

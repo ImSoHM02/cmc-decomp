@@ -29,6 +29,20 @@ Rules:
 - The generated layouts compile with the Alchemy compiler (3.0b38-030307, `-lang c++`) with every sizeof and field offset checked at compile time (2,025 checks).
 - Three getMeta functions, `0x116340`, `0x116370` and `0x1C9470`, are 16-byte functions reached only through vtables; the current split leaves them inside the function before them.
 
+### 2.2 Sony SDK and libc (lane sdknames1)
+Library extents are in `docs/units.md` "Sony SDK"; the names are in `config/sdk_names.txt`, written by `tools/sdk_names.py` with one evidence note per hand-assigned name. Counts below are direct calls (`jal`/`j`) from the game code (`0x2A7270`-`0x3D8748`) and from Alchemy; 1,241 of the game's 1,280 call sites into the block now land on a named function.
+- **Start-up:** crt0's `_start` clears bss, runs SetupThread/SetupHeap and `_InitSys` (the kernel patches), FlushCache(0), Alchemy's static-init walker `0x134C70`, then `main` at `0x2B70F0` with argc/argv from `0x47EC80`, then `exit`.
+- **Sound (libsdr):** the game's sound code drives the IOP sound library through `sceSdRemote` (86 calls), after one `sceSdRemoteInit`. Alchemy does not use it.
+- **Own IOP modules:** the game calls `sceSifCallRpc` 44 times and `sceSifCheckStatRpc` 44 times itself, so it talks to IOP modules of its own over RPC besides the Sony ones; it allocates IOP memory with `SifAllocIopHeap` (19 calls) and frees it through the wrapper `0x289DA8` (20 calls, around `SifFreeIopHeap`, its Sony name unknown). It reboots the IOP with `SifIopReboot` (2 calls, probably with `IOPRP271.IMG`) and waits on `SifIopSync`; modules load with `SifLoadModule`.
+- **Disc (libcdvd):** `sceCdInit`, `sceCdMmode`, `sceCdDiskReady`, `sceCdSearchFile`, `sceCdRead`, `sceCdSync`, `sceCdGetError`, and the streaming set `sceCdStInit`/`sceCdStStart`/`sceCdStRead`/`sceCdStStop` (probably the movie player's data feed).
+- **Movies (libmpeg/libipu):** nine libmpeg entry points are called once or twice each from the game (`0x280AF8`, `0x280BA8` with "The size of work area is too small", `0x280270`/`0x280290` demultiplexers, `0x280E00` and others). Their Sony names are not proven yet, so they keep `func_` names.
+- **Memory card (libmc):** `mcInit`, `mcGetInfo`, `mcOpen`/`mcClose`/`mcRead`/`mcWrite`, `mcSync` (polled after each), `mcMkDir`, `mcDelete`, `mcFormat`, `mcUnformat`, `mcChangeThreadPriority`, all from the game; names follow ps2sdk's libmc, matched on the RPC command numbers.
+- **Pad (libpad, libmtap):** Alchemy's input layer does the pad work (`padInit`, `padPortOpen`, `padSetMainMode`, `padSetActAlign`, `padSetActDirect`, press mode, `padGetState`); the game itself only calls `padRead` once. Alchemy opens the multitap (`sceMtapPortOpen`).
+- **Graphics (libgraph, libdma):** Alchemy calls `0x2792E8` 16 times (it ends in SetGsCrt, so probably the GS reset); the game calls `sceGsSyncPath`, `0x2795A0` (its message names sceGsDefDispEnv) and two small libgraph functions. The game makes no direct libdma calls.
+- **libc and math:** `memcpy` (153), `memset` (113), `sprintf`, `strlen`, `strcpy`, `printf`, `rand`/`srand`, `atoi`, `strcmp`, `qsort`, `bsearch`; float maths through `sqrtf` (28), `sinf`, `cosf`, `acosf`, and double `sqrt`, `sin`, `cos`, `atan2`, `acos`. Alchemy adds `sscanf`, `strstr`, `strcat` and the `str*` family.
+- **Compiler runtime:** MWCC's soft-double calls land in Sony's libgcc (fp-bit with the GOFAST names): `fptoui` (float to unsigned, 197 calls), `fptodp`, `dptofp`, `dpmul`, `dpadd`, and the 64-bit `__divdi3`, `__muldi3`, `__udivdi3`, `__umoddi3`, `__floatdisf`.
+- **Syscall numbering:** Sony's alarm stubs are SetAlarm `0xFC`, ReleaseAlarm `0xFD`, iSetAlarm `-0xFE`, iReleaseAlarm `-0xFF` (ps2sdk numbers the middle two the other way); the SIF RPC end handler `0x285860` re-arms itself through iSetAlarm(10, ...) when the reply DMA is busy. The main stub table numbers `0x54`-`0x5A` as event flags, while the kernel-patch objects call the same numbers as the TLB functions the patches install.
+
 ## 3. Systems
 
 ## 4. Data and file formats
