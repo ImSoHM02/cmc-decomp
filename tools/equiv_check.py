@@ -301,7 +301,7 @@ def find_ours(funcs, name):
 
 
 def run(args):
-    report = Path(args.report) if args.report else newest_report()
+    report = Path(args.report).resolve() if args.report else newest_report()
     units = load_units()
     pct = {}
     if report and report.exists():
@@ -356,7 +356,7 @@ def run(args):
     checked = counts["OK"] + counts["NOTE"] + counts["WARN"]
     print(f"equiv_check: {checked} checked, OK {counts['OK']}, NOTE {counts['NOTE']}, "
           f"WARN {counts['WARN']}; {counts['exact']} exact, {counts['not decompiled']} not decompiled"
-          f" (report {report.relative_to(ROOT).as_posix() if report else 'none: all functions'})")
+          f" (report {mipsfn.report_label(report)})")
     return 1 if counts["WARN"] else 0
 
 

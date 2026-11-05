@@ -28,7 +28,15 @@ order of independent instructions:
     refvals    the bytes each load from data reads (our literals; the original's data
                through build/main.elf)
     values     (for later gates) per instruction the symbolic values read and written;
-               Call.args holds each call's argument values
+               Call.args holds each call's argument values (the registers written since
+               the previous call), Call.regs every argument register's value at the call
+    stores     value-level stores off the stack: (offset, base, imm, width, value)
+    cmpvals    value-level compares: (offset, kind, left, right); kind lt, ltu, eq (either
+               order), or f<cond> for c.cond.fmt; a branch on an slt result is the slt's
+    returns    per return: (offset, v0, f0), the values after the delay slot
+
+The gates' common run (report, units, pairing) is iter_gate_functions(); their selftests
+build cases with SelftestKit (the build's MWCC 3.0b38 and GNU as).
 
 Values are tuples; describe(v) turns one into a short stable string such as `a0->0x10:w`
 (the word at offset 0x10 of the first argument) or `D_004373E0` or `ret(func_00112B40)`.
@@ -335,10 +343,11 @@ def describe(v, d=3):
 
 
 class Call:
-    __slots__ = ("kind", "target", "offset", "args", "idx")
+    __slots__ = ("kind", "target", "offset", "args", "idx", "regs")
 
     def __init__(self, kind, target, offset):
         self.kind, self.target, self.offset, self.args, self.idx = kind, target, offset, {}, 0
+        self.regs = {}
 
     def __repr__(self):
         return f"{self.kind} {self.target} @{self.offset:#x}"
@@ -361,6 +370,9 @@ class Facts:
         self.literals = Counter()    # (width, hex) loaded from our own read-only data
         self.refvals = Counter()     # (data name, width, hex) for every load from data
         self.values = {}             # offset -> (reads, writes) for later gates
+        self.stores = []             # (offset, base, imm, width, value) off the stack
+        self.cmpvals = []            # (offset, kind, left, right) with values
+        self.returns = []            # (offset, v0, f0) after the return's delay slot
         self.unknown = []            # instructions the decoder did not know
 
 
@@ -550,6 +562,8 @@ def analyze(func, ctx):
             if br is not None and i == br + 1 and ins[br].isBranchLikely():
                 fall_state = dict(st)
             recs.append(_step(func, ctx, ins, i, st))
+            if i - 1 >= s and ins[i - 1].isReturn() and recs[i - 1 - s] is not None:
+                recs[i - 1 - s]["ret"] = (st.get(("g", 2)), st.get(("f", 0)))
         results[s] = recs
         for t in succ:
             out = st
@@ -572,6 +586,18 @@ def analyze(func, ctx):
             if rec is None:
                 continue
             f.values[rec["off"]] = (rec.get("reads"), rec.get("writes"))
+            if "store" in rec:
+                f.stores.append((rec["off"],) + rec["store"])
+            if "cmpv" in rec:
+                f.cmpvals.append((rec["off"],) + rec["cmpv"])
+            if "ret" in rec:
+                f.returns.append((rec["off"],) + rec["ret"])
+            slot = rec.get("slot")  # a call's delay slot, applied inside the call
+            if slot is not None:
+                if "store" in slot:
+                    f.stores.append((slot["off"],) + slot["store"])
+                if "cmpv" in slot:
+                    f.cmpvals.append((slot["off"],) + slot["cmpv"])
             for kind, item in rec.get("facts", []):
                 if kind == "call":
                     call_sites.append((rec["off"], item))
@@ -580,6 +606,8 @@ def analyze(func, ctx):
                 else:
                     getattr(f, kind)[item] += 1
     call_sites.sort(key=lambda c: c[0])
+    for lst in (f.stores, f.cmpvals, f.returns):
+        lst.sort(key=lambda t: t[0])
     for k, (_, c) in enumerate(call_sites):
         c.idx = k
         f.calls.append(c)
@@ -721,6 +749,10 @@ def _step(func, ctx, ins, i, st):
             if slot is not None:
                 facts.extend(slot.get("facts", []))
                 rec["slot"] = slot
+        for r in ARG_GPR:
+            c.regs[GPR_NAMES[r]] = st.get(("g", r))
+        for r in ARG_FPR:
+            c.regs[f"f{r}"] = st.get(("f", r))
         for r in st["written"]:
             v = st.get(r)
             reg = GPR_NAMES[r[1]] if r[0] == "g" else f"f{r[1]}"
@@ -790,6 +822,7 @@ def _step(func, ctx, ins, i, st):
             sv = _store_value(x, st, g, fp)
             use_const(sv)
             rec["reads"] = (base, sv)
+            rec["store"] = (base, imm, width, sv)
         return rec
 
     # ---- hi/lo pairs and constants
@@ -809,11 +842,15 @@ def _step(func, ctx, ins, i, st):
     # ---- branches and compares
     if x.isBranch():
         rec["branch"] = _branch_fact(x, uid, g, st, facts)
+        cv = _branch_values(uid, g(_r(x, "rs")), g(_r(x, "rt")))
+        if cv is not None:
+            rec["cmpv"] = cv
         return rec
 
     if uid in ("cpu_slt", "cpu_sltu"):
         a, b = g(_r(x, "rs")), g(_r(x, "rt"))
         facts.append(("compares", ("lt" if uid == "cpu_slt" else "ltu", describe(a), describe(b))))
+        rec["cmpv"] = ("lt" if uid == "cpu_slt" else "ltu", a, b)
         use_const(a), use_const(b)
         setg(_r(x, "rd"), mkop(name, (a, b)))
         return rec
@@ -821,6 +858,7 @@ def _step(func, ctx, ins, i, st):
         a = g(_r(x, "rs"))
         k = _sx16(imm16)
         facts.append(("compares", ("lt" if uid == "cpu_slti" else "ltu", describe(a), describe(("const", k)))))
+        rec["cmpv"] = ("lt" if uid == "cpu_slti" else "ltu", a, ("const", k))
         setg(_r(x, "rt"), mkop(name, (a, ("const", k))))
         return rec
     if name.startswith("c.") and (name.endswith(".s") or name.endswith(".d")):
@@ -830,6 +868,7 @@ def _step(func, ctx, ins, i, st):
         if cond == "eq":
             da, db = sorted((da, db))
         facts.append(("compares", ("f" + cond, da, db)))
+        rec["cmpv"] = ("f" + cond, a, b)
         st["fcc"] = ("op", name, (a, b), None)
         return rec
 
@@ -1049,6 +1088,28 @@ def _branch_fact(x, uid, g, st, facts):
 _LT = {"slt": "lt", "sltu": "ltu"}
 
 
+def _branch_values(uid, a, b):
+    """A conditional branch's compare as values (kind, left, right), polarity-free like
+    _branch_fact; None when the compare was recorded elsewhere (slt, c.cond) or there is
+    none."""
+    u = uid[4:] if uid.startswith("cpu_") else uid
+    if u.endswith("l") and u != "bal":
+        u = u[:-1]
+    zero = ("const", 0)
+    if u in ("beq", "bne"):
+        for v, w in ((a, b), (b, a)):
+            if w == zero and v is not None and v[0] == "op" and v[1] in ("slt", "sltu"):
+                return None
+        if a == zero and b == zero:
+            return None
+        return ("eq", a, b)
+    if u in ("bltz", "bgez", "bltzal", "bgezal"):
+        return ("lt", a, zero)
+    if u in ("blez", "bgtz"):
+        return ("lt", zero, a)
+    return None
+
+
 def _cond_facts(f, results, blocks, targets, ins):
     """For each conditional branch: (compare, events only when true, events only when
     false), where events are the calls and stores reachable on one side and not the other.
@@ -1095,3 +1156,157 @@ def _cond_facts(f, results, blocks, targets, ins):
             only_t, only_f = only_f, only_t
         out[(cmp, only_t, only_f)] += 1
     return out
+
+
+# ---------------------------------------------------------------- the gates' common run
+
+def newest_report():
+    reps = sorted(ROOT.glob("build/*/report.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return reps[0] if reps else None
+
+
+def report_path(arg):
+    """--report PATH (relative to the current directory) or the newest build/*/report.json."""
+    return Path(arg).resolve() if arg else newest_report()
+
+
+def report_label(report):
+    if report is None:
+        return "none: all functions"
+    try:
+        return Path(report).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return Path(report).as_posix()
+
+
+def load_units():
+    import json
+    cfg = json.loads((ROOT / "objdiff.json").read_text())
+    return {u["name"]: u for u in cfg["units"]}
+
+
+def unit_selected(uname, unit):
+    return not unit or unit in (uname, uname.split("/")[-1])
+
+
+def find_ours(funcs, name):
+    if name in funcs:
+        return funcs[name]
+    for n, f in funcs.items():
+        if demangle_base(n) == name:
+            return f
+    return None
+
+
+def iter_gate_functions(report, unit=None, function=None, counts=None):
+    """Yield (unit, name, percent or None, our Func, original Func) for every function
+    below 100% in the report (every function without a report) that our objdiff base
+    object defines. counts (a Counter) collects 'exact', 'not decompiled' and 'missing
+    objects'."""
+    import json
+    counts = counts if counts is not None else Counter()
+    pct = {}
+    if report and Path(report).exists():
+        rep = json.loads(Path(report).read_text())
+        for u in rep.get("units", []):
+            for fn in u.get("functions", []):
+                pct[(u["name"], fn["name"])] = float(fn.get("fuzzy_match_percent", 0.0))
+    for uname, u in sorted(load_units().items()):
+        if not unit_selected(uname, unit):
+            continue
+        base, target = u.get("base_path"), u.get("target_path")
+        if not base or not target:
+            continue
+        bp, tp = ROOT / base, ROOT / target
+        if not bp.exists() or not tp.exists():
+            counts["missing objects"] += 1
+            continue
+        ours_f = load_functions(bp, "ours")
+        if not ours_f:
+            continue
+        orig_f = load_functions(tp, "orig")
+        for name in sorted(orig_f, key=lambda n: orig_f[n].start):
+            if function and function != name:
+                continue
+            p = pct.get((uname, name), 0.0 if report else None)
+            if p is not None and p >= 100.0:
+                counts["exact"] += 1
+                continue
+            mine = find_ours(ours_f, name)
+            if mine is None:
+                counts["not decompiled"] += 1
+                continue
+            yield uname, name, p, mine, orig_f[name]
+
+
+# ---------------------------------------------------------------- selftest builds
+
+class SelftestKit:
+    """Builds selftest cases in a temporary folder with the build's own tools: MWCC 3.0b38
+    for C (no window: CREATE_NO_WINDOW, stdin closed, 60 s timeout) and GNU as for fixed
+    instruction lists. Use as a context manager; .ctx resolves symbols through a tiny
+    linked image holding D_00400100 (0.1f)."""
+
+    MWCC = ROOT / "build" / "tools-shared" / "mwcps2" / "3.0b38-030307" / "mwccps2.exe"
+    AS = ROOT / "build" / "tools-shared" / "binutils" / "mips-ps2-decompals-as.exe"
+    LD = ROOT / "build" / "tools-shared" / "binutils" / "mips-ps2-decompals-ld.exe"
+    CFLAGS = ["-c", "-O4,p", "-sdatathreshold", "0", "-lang", "c++"]
+    IMAGE_ASM = ".data\n.globl D_00400100\nD_00400100: .word 0x3DCCCCCD\n"
+    ASM_HEAD = ".set noreorder\n.set noat\n.text\n.globl t\n.type t, @function\nt:\n"
+    ASM_TAIL = ".size t, .-t\n"
+
+    def __init__(self, prelude=""):
+        self.prelude = prelude
+        self.n = 0
+
+    def missing(self):
+        return [str(t) for t in (self.MWCC, self.AS, self.LD) if not t.exists()]
+
+    def __enter__(self):
+        import tempfile
+        self._td = tempfile.TemporaryDirectory(prefix="gate_")
+        self.tmp = Path(self._td.name)
+        (self.tmp / "img.s").write_text(self.IMAGE_ASM, newline="\n")
+        for cmd in ([str(self.AS), "-EL", "-march=r5900", "-mabi=eabi", "-G", "0", "-o", "img.o", "img.s"],
+                    [str(self.LD), "-EL", "-Tdata=0x400100", "-e", "0", "-o", "img.elf", "img.o"]):
+            r = self.run(cmd)
+            if r.returncode:
+                raise RuntimeError(f"cannot build the test image: {r.stdout}{r.stderr}")
+        self.ctx = Context(Image(self.tmp / "img.elf"))
+        return self
+
+    def __exit__(self, *exc):
+        self._td.cleanup()
+
+    def run(self, cmd, env=None):
+        import subprocess
+        return subprocess.run(cmd, cwd=self.tmp, env=env, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=60,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+    def compile_c(self, src):
+        """Compile C++ source (after the prelude); returns the object's path."""
+        import os
+        self.n += 1
+        out = self.tmp / f"c{self.n}.o"
+        (self.tmp / "x.c").write_text(self.prelude + src + "\n", newline="\n")
+        r = self.run([str(self.MWCC), *self.CFLAGS, "-o", str(out), "x.c"],
+                     env=dict(os.environ, MWCIncludes=str(self.tmp)))
+        if r.returncode:
+            raise RuntimeError(r.stdout + r.stderr)
+        return out
+
+    def assemble(self, src, wrap=True):
+        """Assemble an instruction list (wrapped as function t unless wrap is False)."""
+        self.n += 1
+        out = self.tmp / f"a{self.n}.o"
+        (self.tmp / "x.s").write_text((self.ASM_HEAD + src + self.ASM_TAIL) if wrap else src,
+                                      newline="\n")
+        r = self.run([str(self.AS), "-EL", "-march=r5900", "-mabi=eabi", "-G", "0", "-o",
+                      str(out), "x.s"])
+        if r.returncode:
+            raise RuntimeError(r.stdout + r.stderr)
+        return out
+
+    def func(self, obj, side, name="t"):
+        return load_functions(obj, side)[name]
