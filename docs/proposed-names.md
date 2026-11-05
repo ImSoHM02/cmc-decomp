@@ -66,3 +66,8 @@ Rules:
 | `func_003D7660`, `func_003D7700`, `func_003D7770`, `func_003D7980` | `sound_stream_init`, `_play`, `_stop`, `_update` | function | Handbook 3.6 | game3 |
 | `func_003D7EB0`, `func_003D81B0`, `func_003D8200` | `sound_stream_open`, `_close`, `_read` | function | Handbook 3.6 | game3 |
 | `func_003D8530`, `func_003D85A0`, `func_003D82D0`, `func_003D8720` | `dma_set_tag`, `gif_set_tag`, `gs_upload_chain`, `dma_gif_start_chain` | function | Handbook 3.6 | game3 |
+| `func_00341B00`, `func_00341B60`, `func_00341C20`, `func_00341C30`, `func_00341C40`, `func_00341CB0`, `func_00341D70` | `intlist_node_delete`, `intlist_node_clear`, `intlist_node_free`, `intlist_init`, `intlist_delete`, `intlist_append`, `intlist_get` | function | Handbook 3.10 | game6 |
+| `func_0030A2E0`, `func_0030A800`, `func_0030B790` | `packet_put_u16`, `packet_put_digits`, `packet_put_text` | function | Handbook 3.10 (every packet builder of `game_341B00`) | game6 |
+| `func_0030C410`, `func_0030C4F0`, `func_0030EBA0` | `font_init`, `font_delete`, `font_text_width` | function | Handbook 3.10 (`func_00343AF0`, `func_00349090`) | game6 |
+| `func_00349E60` | `packet_put_box` | function | Handbook 3.10: a 16-pixel-cornered box from x, y, w, h | game6 |
+| `D_004FDFD0` | `g_battle_mgr` | data | Handbook 3.10 (also `func_00305A30` recreates it) | game6 |
