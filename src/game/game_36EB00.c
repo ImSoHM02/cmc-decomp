@@ -6,7 +6,7 @@
 
 /* The 0xC4-byte object at D_00503A40, created by func_0036EB00. */
 typedef struct UnkKeyMgr {
-    /* 0x00 */ void *items[32];
+    /* 0x00 */ struct UnkKeyItem *items[32];
     /* 0x80 */ s32 unk80;
     /* 0x84 */ s32 data[8];
     /* 0xA4 */ f32 values[8];
@@ -78,7 +78,9 @@ typedef struct UnkSoundReq {
 } UnkSoundReq;
 
 typedef struct UnkBankRecord {
-    /* 0x00 */ char pad00[0x40];
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ u32 unk04;
+    /* 0x08 */ char pad08[0x38];
     /* 0x40 */ u16 unk40;
     /* 0x42 */ char pad42[4];
     /* 0x46 */ u16 unk46;
@@ -87,9 +89,34 @@ typedef struct UnkBankRecord {
 } UnkBankRecord;
 
 typedef struct UnkBankEntry {
-    /* 0x00 */ char pad00[0xBC];
+    /* 0x00 */ char pad00[0x38];
+    /* 0x38 */ char unk38[0x5C];
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ char pad98[8];
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 */ char padA4[8];
+    /* 0xAC */ s32 unkAC;
+    /* 0xB0 */ char padB0[8];
+    /* 0xB8 */ s32 unkB8;
     /* 0xBC */ u16 record;
 } UnkBankEntry;
+
+/* A voice started from a playing sound (func_00371350, func_00371580). */
+typedef struct UnkVoice {
+    /* 0x00 */ u32 mode;
+    /* 0x04 */ u8 kind;
+    /* 0x05 */ char pad05[5];
+    /* 0x0A */ u16 handle;
+    /* 0x0C */ s32 count;
+} UnkVoice;
+
+/* An item of D_00503A40 (bank kind 2). */
+typedef struct UnkKeyItem {
+    /* 0x00 */ char pad00[0xAC];
+    /* 0xAC */ s32 unkAC;
+    /* 0xB0 */ char padB0[0x2C];
+    /* 0xDC */ u32 unkDC;
+} UnkKeyItem;
 
 /* The object at D_004FE0D0 (bank kind 0). */
 typedef struct UnkBank0 {
@@ -100,7 +127,18 @@ typedef struct UnkBank0 {
 /* An entry of the D_005032D0 array (bank kind 1). */
 typedef struct UnkBank1Entry {
     /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ char unk0C[0x9C];
+    /* 0x0C */ char unk0C[0x4C];
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ char pad5C[8];
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ char pad68[8];
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ char pad74[8];
+    /* 0x7C */ s32 unk7C;
+    /* 0x80 */ char pad80[4];
+    /* 0x84 */ char unk84[0x10];
+    /* 0x94 */ u32 unk94;
+    /* 0x98 */ char pad98[0x10];
 } UnkBank1Entry;
 
 extern "C" {
@@ -147,6 +185,25 @@ void func_00377390(UnkKeyMgr *mgr, s32 handle, u32 *id, s32 arg3);
 void func_003B8AF0(void *driver, UnkSoundReq *req);
 void func_00373130(void);
 void func_003732D0(void);
+void func_00370FA0(UnkVoice *voice, s32 *out, s32 arg2);
+void func_00371100(UnkVoice *voice, s32 arg1);
+void func_003711D0(UnkVoice *voice, s32 value);
+s32 func_00371350(UnkVoice *voice, UnkSound *sound);
+s32 func_00371580(UnkVoice *voice, UnkSound *sound);
+void func_0031C4C0(UnkBankEntry *entry, u32 mask, s32 on);
+void func_0031CBC0(UnkBankEntry *entry, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+                   s32 arg6, s32 arg7);
+void func_0031D1F0(UnkBankEntry *entry, f32 *out);
+void func_0031D2A0(UnkBankEntry *entry, f32 *out);
+void func_0031D490(UnkBankEntry *entry, s32 on);
+void func_0031FDB0(void *arg);
+void func_0033E6D0(void *arg, f32 *out);
+void func_0033E9C0(void *arg, s32 on);
+void func_0033EA00(void *arg, u32 mask, s32 on);
+void func_00373860(UnkKeyItem *item, s32 on);
+void func_003738B0(UnkKeyItem *item);
+void func_00373B40(UnkKeyItem *item, u32 mask, s32 on);
+void func_003768F0(UnkKeyItem *item, u32 mask);
 
 void *func_0014F420(u32 size);
 UnkKeyMgr *func_003771E0(UnkKeyMgr *mgr);
@@ -734,15 +791,170 @@ void func_00370F60(UnkBuffer *buf) {
     buf->data = NULL;
 }
 
+#ifdef NON_MATCHING
+/* Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0]. */
+void func_00370FA0(UnkVoice *voice, s32 *out, s32 arg2) {
+    f32 values[14];
+
+    if (!(voice->mode & 1) || voice->handle == 0xFFFF) {
+        return;
+    }
+    switch (voice->kind) {
+    case 2:
+        return;
+    case 0:
+        if (arg2) {
+            func_0031D2A0(D_004FE0D0->entries[voice->handle], values);
+        } else {
+            func_0031D1F0(D_004FE0D0->entries[voice->handle], values);
+        }
+        break;
+    case 1:
+        func_0033E6D0(D_005032D0[voice->handle].unk0C, values);
+        break;
+    default:
+        return;
+    }
+    out[3] = values[0] + 0.5f;
+    out[1] = values[1] + 0.5f;
+    out[2] = values[12] + 0.5f;
+    out[0] = values[13] + 0.5f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370FA0);
+#endif
 
+#ifdef NON_MATCHING
+void func_00371100(UnkVoice *voice, s32 arg1) {
+    u32 handle;
+
+    if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
+        switch (voice->kind) {
+        case 0:
+            func_0031FDB0(D_004FE0D0->entries[handle]->unk38);
+            break;
+        case 1:
+            func_0031FDB0(D_005032D0[handle].unk84);
+            break;
+        case 2:
+            func_003738B0(D_00503A40->items[handle]);
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371100);
+#endif
 
+#ifdef NON_MATCHING
+void func_003711D0(UnkVoice *voice, s32 value) {
+    u32 handle;
+
+    if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
+        switch (voice->kind) {
+        case 0:
+            D_004FE0D0->entries[handle]->unk94 = value;
+            D_004FE0D0->entries[voice->handle]->unkA0 = value;
+            D_004FE0D0->entries[voice->handle]->unkAC = value;
+            D_004FE0D0->entries[voice->handle]->unkB8 = value;
+            break;
+        case 1:
+            D_005032D0[handle].unk58 = value;
+            D_005032D0[voice->handle].unk64 = value;
+            D_005032D0[voice->handle].unk70 = value;
+            D_005032D0[voice->handle].unk7C = value;
+            break;
+        case 2:
+            D_00503A40->items[handle]->unkAC = value;
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003711D0);
+#endif
 
+/* Starts a voice on a copy of a playing kind 0 or kind 1 sound. */
+#ifdef NON_MATCHING
+s32 func_00371350(UnkVoice *voice, UnkSound *sound) {
+    u32 data;
+    s32 handle;
+
+    if (voice->mode & 1) {
+        return 1;
+    }
+    switch (sound->kind) {
+    case 0:
+        data = D_004FE0D0->records[D_004FE0D0->entries[sound->handle.index]->record]->unk04;
+        handle = func_0031EAB0(D_004FE0D0);
+        if (handle < 0) {
+            return 0;
+        }
+        if (func_0031D7E0(D_004FE0D0, handle, &data, 0, 0)) {
+            return 0;
+        }
+        if (D_004FE0D0->entries[handle] != NULL) {
+            func_0031CBC0(D_004FE0D0->entries[handle], 0, 0, 0, 0, 0x100, 0x100, 0);
+        }
+        func_0031C4C0(D_004FE0D0->entries[handle], 0x28000000, 1);
+        func_0031D490(D_004FE0D0->entries[handle], 1);
+        break;
+    case 1:
+        data = D_005032D0[sound->handle.index].unk94;
+        handle = func_003401E0(D_005032D0);
+        if (handle < 0) {
+            return 0;
+        }
+        func_00340090(D_005032D0, handle, &data, 0, 0);
+        func_0033EA00(D_005032D0[handle].unk0C, 0x24080000, 1);
+        func_0033E9C0(D_005032D0[handle].unk0C, 1);
+        break;
+    default:
+        return 1;
+    }
+    voice->mode |= 1;
+    voice->kind = sound->kind;
+    voice->handle = handle;
+    voice->count = 0;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371350);
+#endif
 
+/* Starts a voice on a copy of a playing kind 2 sound. */
+#ifdef NON_MATCHING
+s32 func_00371580(UnkVoice *voice, UnkSound *sound) {
+    u32 data;
+    s32 handle;
+
+    if (voice->mode & 1) {
+        return 1;
+    }
+    switch (sound->kind) {
+    case 2:
+        data = D_00503A40->items[sound->handle.index]->unkDC;
+        handle = func_00377530(D_00503A40);
+        if (handle < 0) {
+            return 0;
+        }
+        func_00377390(D_00503A40, handle, &data, 0);
+        func_00373B40(D_00503A40->items[handle], 0x80800000, 1);
+        func_00373860(D_00503A40->items[handle], 1);
+        func_003768F0(D_00503A40->items[handle], 0x10000);
+        break;
+    default:
+        return 1;
+    }
+    voice->mode |= 1;
+    voice->kind = sound->kind;
+    voice->handle = handle;
+    voice->count = 0;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371580);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003716B0);
 
