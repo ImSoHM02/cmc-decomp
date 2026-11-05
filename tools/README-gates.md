@@ -58,6 +58,26 @@ where the image's word does. Without it, an objdiff object built while
 `func_002C7AA0` (a `.data` double). Pairing is per object, in the order the functions are
 checked; a section a function's own operands do not reach keeps its section name.
 
+**Spellings of one operation.** `mipsfn` reads these the same on both sides (toolsfix1,
+each with selftest cases in equiv_check and behav_check):
+
+- a call to MWCC 2.3's runtime `fptosi` (float in `f12`) is the value `cvt.w.s` gives, as
+  the game's inline `cvt.w.s`/`trunc.w.s` + `mfc1` (the EE FPU truncates either way); it is
+  not a call, but the caller-saved registers are lost across it;
+- a `jr` through a word loaded from a switch table (`jtbl_X`, or our local table of code
+  addresses) is the switch, also when the index nests too deep to follow: no call, no
+  argument registers compared there;
+- `paddub rd, rs, $zero` (and the other MMI adds, `por`, `pxor` with `$zero`) is a move;
+- demanded bits (`_demand_facts`): the bits each value contributes are followed back from
+  what leaves the function (a store keeps its width's low bits, a stack store too; an
+  address, compare, argument or return value keeps all). A byte, halfword or word load of
+  which only bits inside its width are read loses its signedness, an `sra` whose sign-filled
+  bits nobody reads (or of a zero-extended byte) counts as `srl`, an `andi`/`xori` constant
+  covering every demanded bit is not a constant of its own (`xori 0xFF` before `sb` is
+  `nor`), and `sll k; srl k` is the mask it makes. behav_check compares a stored value on
+  its width's bits. A use inside a value the analysis lost (`?`, too deep or merged) is not
+  seen, so `func_00318810` and `func_00370720` keep their known entries.
+
 ## Known findings
 
 `config/gate_known.txt` lists findings that were reviewed and accepted: the C is
