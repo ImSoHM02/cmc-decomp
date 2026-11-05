@@ -81,6 +81,8 @@ def main():
     pad_text_sections(Path(out))
     if Path(src).as_posix().startswith(DEADSTRIP_DIRS):
         dead_strip(Path(out))
+    if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
+        align_data(Path(out))
 
 
 # Imported libraries are compiled whole, unpruned. The original linker (Metrowerks)
@@ -97,10 +99,7 @@ def dead_strip(path):
     those defining a symbol named in config/symbol_addrs.txt (everything that exists in the
     original executable has its name there) and, transitively, every section a kept section's
     relocations point into. The other allocated sections are renamed ".dead", which the
-    linker script's /DISCARD/ rule drops.
-
-    The Metrowerks linker also places each data object at least 8-aligned (a 4-byte object
-    takes 8 bytes in the image), so data sections aligned below 8 are raised to 8."""
+    linker script's /DISCARD/ rule drops."""
     from mwccgap.elf import Elf, RelocationRecord
 
     names = set()
@@ -131,9 +130,39 @@ def dead_strip(path):
     for i in alloc:
         if i not in keep:
             secs[i].sh_name = dead_name
-        elif not secs[i].sh_flags & 4 and secs[i].sh_addralign < 8:  # data, not SHF_EXECINSTR
-            secs[i].sh_addralign = 8
     path.write_bytes(elf.pack())
+
+
+# The Metrowerks linker places each data object at a minimum alignment that GNU ld does not
+# know about. Files in these folders get it by raising their sections' alignment.
+DATA_ALIGN_DIRS = ("src/zlib/", "src/libpng/", "src/alchemy/")
+SMALL_DATA = (".sdata", ".sbss")
+DATA_MIN_ALIGN = 8
+SMALL_DATA_MIN_ALIGN = 4
+
+
+def align_data(path):
+    """Raise each data object's section to the alignment the Metrowerks linker gave it.
+
+    MWCC aligns a data section by its size (1, 2, 4, 8 or 16). In the image every object of
+    .data, .rodata, .bss and .vtables starts at least 8-aligned (zlib's and libpng's 4-byte
+    objects take 8 bytes; Alchemy's 4-byte _Meta pointers in .bss are 8 apart), and every
+    small-data object (.sdata, .sbss) at least 4-aligned (Alchemy's one-byte module-init flags
+    are 4 apart: 0x46E808, 0x46E80C; 0x46EA60, 0x46EA64). Code (.text, .init) keeps its own
+    alignment, and so does .ctor, whose 4-byte entries are 4 apart."""
+    from mwccgap.elf import Elf
+
+    elf = Elf(path.read_bytes())
+    changed = False
+    for sec in elf.sections:
+        if not sec.sh_flags & 2 or sec.sh_flags & 4 or sec.name == ".ctor":  # not ALLOC, or code
+            continue
+        least = SMALL_DATA_MIN_ALIGN if sec.name in SMALL_DATA else DATA_MIN_ALIGN
+        if sec.sh_addralign < least:
+            sec.sh_addralign = least
+            changed = True
+    if changed:
+        path.write_bytes(elf.pack())
 
 
 FUNC_ALIGN = 16
