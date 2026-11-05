@@ -60,7 +60,9 @@ segments:
       # Units in address order; docs/units.md gives the evidence for each cut.
       - [0x80, c, cw/runtime]
       - [0x2870, asm, alchemy/alchemy]
-      - [0x162300, asm, lib/png_zlib]
+      - [0x162300, asm, lib/libpng]
+      - [0x175420, asm, lib/zlib]
+      - [0x178E90, asm, lib/after_zlib]
       - [0x179138, asm, sdk/sdk]
       - [0x1A72F0, c, game/game_2A7270]
       - [0x1AB790, c, game/game_2AB710]
