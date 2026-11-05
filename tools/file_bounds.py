@@ -2,6 +2,7 @@
 """Find translation-unit (file) boundaries in the Metrowerks code from its data layout.
 
     python tools/file_bounds.py [--region alchemy] [--list] [--json out.json]
+    python tools/file_bounds.py --markers | --sections CUTS | --game
 
 The data block of SLUS_209.40 is laid out by mwldps2 section by section (.data,
 .rodata, .init, .ctor, .vtables, .sdata, .sbss, .bss; docs/units.md "Data"), and in
@@ -308,6 +309,98 @@ def section_cuts(img, starts, cuts):
         print(f"{name:9} " + " ".join(line))
 
 
+CTORS = 0x45BBD0  # the constructor table: 20 pointers to the static initialisers in .init
+
+
+def jump_target(img, a):
+    """Target of a j/jal at a, else None."""
+    w = img.word(a)
+    return ((w & 0x3FFFFFF) << 2) | (a & 0xF0000000) if w >> 26 in (2, 3) else None
+
+
+def game_evidence(img, starts):
+    """Facts the game's file boundaries rest on (docs/units.md "Game translation units"):
+
+    * static initialisers: per constructor-table entry its .init range, the functions it calls
+      or passes as arguments, and the objects it touches. Text functions referenced only from
+      .init (array-destructor thunks, out-of-line inline constructors and destructors) are
+      written after all other functions of their file;
+    * uncalled functions: no jal/j and no address load in the code, no pointer in the data
+      outside .init and .vtables (vtable-only functions are inline virtuals, deferred to the
+      end of the file that keeps them);
+    * vtables: per game vtable its constructor (the function that loads its address);
+    * script dispatchers: functions that index a table of code pointers in the data and tail-call
+      through it (`return table[i]()`), with the table and its first and last target."""
+    lo, hi = REGIONS["game"]
+    funcs = [s for s in starts if lo <= s < hi]
+    fset = set(funcs)
+    ends = dict(zip(funcs, funcs[1:] + [hi]))
+    called, addr_loads, init_refs = set(), {}, {}
+    for a in range(0x100000, TEXT_END, 4):
+        t = jump_target(img, a)
+        if t is not None:
+            called.add(t)
+    for s in funcs:
+        for _, t, k in code_refs(img, s, ends[s]):
+            if k == "addr":
+                addr_loads.setdefault(t, set()).add(s)
+    ptrs = {}
+    for a in range(SECTIONS[".data"][0], SECTIONS[".lit"][0], 4):
+        w = img.word(a)
+        if w in fset:
+            ptrs.setdefault(w, set()).add(section_of(a))
+    ents = [img.word(CTORS + 4 * i) for i in range(20)]
+    order = sorted(ents) + [CTORS]
+    print("static initialisers (constructor table entry: range, functions, objects):")
+    for k, e in enumerate(ents, 1):
+        nxt = order[order.index(e) + 1]
+        fn = sorted({t for a in range(e, nxt, 4) for t in [jump_target(img, a)] if t in fset}
+                    | {t for _, t, _ in code_refs(img, e, nxt) if t in fset})
+        objs = sorted({t for _, t, _ in code_refs(img, e, nxt) if section_of(t) in (".bss", ".sbss", ".data")})
+        for t in fn:
+            init_refs.setdefault(t, set()).add(k)
+        print(f"  #{k:2} {e:06X}-{nxt:06X} functions {' '.join(f'{t:06X}' for t in fn) or '-'}; "
+              f"objects {objs[0]:06X}-{objs[-1]:06X} ({len(objs)})" if objs else
+              f"  #{k:2} {e:06X}-{nxt:06X} functions {' '.join(f'{t:06X}' for t in fn) or '-'}; no objects")
+    print("game functions with no caller (init: referenced only from that static initialiser):")
+    line = []
+    for s in funcs:
+        if s in called or (addr_loads.get(s, set()) - {s}):
+            continue
+        where = ptrs.get(s, set())
+        if where - {".vtables"}:
+            continue
+        tag = "init#" + ",".join(map(str, sorted(init_refs[s]))) if s in init_refs else \
+            "vtables" if where else "none"
+        line.append(f"{s:06X}:{tag}")
+    for i in range(0, len(line), 6):
+        print("  " + "  ".join(line[i:i + 6]))
+    print("game vtables (address: constructor):")
+    vlo, vhi = SECTIONS[".vtables"]
+    for t, users in sorted(addr_loads.items()):
+        if 0x46E230 <= t < vhi:
+            print(f"  {t:06X}: {' '.join(f'{u:06X}' for u in sorted(users))}")
+    print("script dispatchers (function: table, entries, first-last target):")
+    disp = []
+    for s in funcs:
+        if ends[s] - s > 0x30:
+            continue
+        ws = [img.word(a) for a in range(s, ends[s], 4)]
+        if not any((w & 0xFC00003F) == 0x00000008 for w in ws):  # jr
+            continue
+        disp += [(t, s) for _, t, k in code_refs(img, s, ends[s])
+                 if section_of(t) in (".data", ".rodata") and img.word(t) in fset]
+    tables = sorted(t for t, _ in disp)
+    for t, s in sorted(disp, key=lambda x: x[1]):
+        nxt = min([x for x in tables if x > t] + [vhi])
+        tg = []
+        a = t
+        while a < nxt and img.word(a) in fset:
+            tg.append(img.word(a))
+            a += 4
+        print(f"  {s:06X}: {t:06X} {len(tg):3} {min(tg):06X}-{max(tg):06X}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", default="alchemy", choices=list(REGIONS))
@@ -316,6 +409,8 @@ def main():
     ap.add_argument("--window", type=int, default=150, help="functions compared on each side of a cut")
     ap.add_argument("--span", type=int, default=150, help="largest distance between users of a local item")
     ap.add_argument("--markers", action="store_true", help="print module inits and getMeta tails")
+    ap.add_argument("--game", action="store_true", help="print the game's evidence: static initialisers, "
+                    "uncalled functions, vtable constructors, script dispatchers")
     ap.add_argument("--sections", metavar="CUTS", help="comma-separated text cuts (hex, last = end): "
                     "print where each unit's part of each data section starts")
     args = ap.parse_args()
@@ -323,6 +418,9 @@ def main():
     lo, hi = REGIONS[args.region]
     if args.markers:
         markers(img, load_starts(), lo, hi)
+        return
+    if args.game:
+        game_evidence(img, load_starts())
         return
     if args.sections:
         section_cuts(img, load_starts(), [int(x, 16) for x in args.sections.split(",")])
