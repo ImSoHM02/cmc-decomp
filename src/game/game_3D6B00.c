@@ -55,6 +55,29 @@ typedef struct UnkGifTag {
     /* 0x0C */ s32 regsHi;
 } UnkGifTag;
 
+/* A quadword of a DMA packet. */
+typedef union UnkQword {
+    u64 dmaTag;
+    UnkGifTag gifTag;
+    UnkGsRegWrite reg;
+} UnkQword;
+
+/* The disc file record sceCdSearchFile fills (sceCdlFILE). */
+typedef struct UnkCdFile {
+    /* 0x00 */ u32 lsn;
+    /* 0x04 */ u32 size;
+    /* 0x08 */ char name[16];
+    /* 0x18 */ u8 date[8];
+} UnkCdFile;
+
+/* The disc read mode (sceCdRMode). */
+typedef struct UnkCdReadMode {
+    /* 0x00 */ u8 trycount;
+    /* 0x01 */ u8 spindlctrl;
+    /* 0x02 */ u8 datapattern;
+    /* 0x03 */ u8 pad;
+} UnkCdReadMode;
+
 /* The SIF DMA transfer descriptor (sceSifDmaData). */
 typedef struct UnkSifDmaData {
     /* 0x00 */ u32 data;
@@ -69,14 +92,17 @@ extern UnkSortEntry *D_0050AAD0;
 extern u16 *D_0050AAD4;
 extern u16 D_0050AAD8;
 extern u16 D_0050AADA;
+extern s32 D_0050AAE0;
 extern s32 D_0050AAE8;
 extern s32 D_0050AAF0;
-extern s32 D_0050AB1C;
+extern s32 D_0050AAF4;
+extern UnkCdFile D_0050AAF8;
+extern void *D_0050AB1C;
 extern s32 D_0050AB20;
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
-void func_00289DA8(s32 id);
+void func_00289DA8(void *p);
 s32 sceSdRemote(s32 arg, s32 command, ...);
 s32 sceSifSetDma(UnkSifDmaData *data, s32 count);
 s32 sceSifDmaStat(s32 id);
@@ -86,6 +112,21 @@ s32 sceCdStStop(void);
 s32 fioRead(s32 fd, void *buffer, s32 size);
 s32 fioIoctl(s32 fd, s32 request, void *arg);
 s32 fioClose(s32 fd);
+s32 fioOpen(const char *name, s32 mode);
+s32 fioLseek(s32 fd, s32 offset, s32 whence);
+char *index(const char *s, int c);
+char *strncpy(char *dst, const char *src, unsigned int n);
+int strcmp(const char *a, const char *b);
+unsigned int strlen(const char *s);
+int toupper(int c);
+int sprintf(char *buffer, const char *format, ...);
+s32 sceCdInit(s32 mode);
+s32 sceCdMmode(s32 media);
+s32 sceCdDiskReady(s32 mode);
+void *SifAllocIopHeap(s32 size);
+s32 sceCdStInit(u32 bufmax, u32 bankmax, u32 buffer);
+s32 sceCdSearchFile(UnkCdFile *file, const char *name);
+s32 sceCdStStart(u32 lsn, UnkCdReadMode *mode);
 void *memset(void *dst, int value, unsigned int size);
 
 void func_003D7090(u16 count);
@@ -103,17 +144,18 @@ s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2
 s32 func_003D7D70(u32 dst, void *src, s32 size);
 void func_003D7DF0(s32 volume);
 void func_003D7E60(s32 volume);
+s32 func_003D7EB0(const char *path);
 s32 func_003D81B0(void);
 s32 func_003D8200(void *buffer, s32 size);
-s32 func_003D82B0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-s32 func_003D82D0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6);
-void func_003D8530(u64 *tag, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc);
-void func_003D85A0(UnkGifTag *tag, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
+s32 func_003D82B0(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height);
+s32 func_003D82D0(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s32 height);
+void func_003D8530(UnkQword *q, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc);
+void func_003D85A0(UnkQword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
                    u32 nloop);
-void func_003D85F0(UnkGsRegWrite *w, u32 dbp, u32 dbw, u32 dpsm);
-void func_003D8650(UnkGsRegWrite *w, u32 dir, u32 dsax, u32 dsay);
-void func_003D86B0(UnkGsRegWrite *w, u32 rrw, u32 rrh);
-void func_003D8700(UnkGsRegWrite *w, u32 xdir);
+void func_003D85F0(UnkQword *q, u32 dbp, u32 dbw, u32 dpsm);
+void func_003D8650(UnkQword *q, u32 dir, u32 dsax, u32 dsay);
+void func_003D86B0(UnkQword *q, u32 rrw, u32 rrh);
+void func_003D8700(UnkQword *q, u32 xdir);
 void func_003D8720(u32 addr);
 
 }
@@ -377,7 +419,87 @@ void func_003D7E60(s32 volume) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7E60);
 #endif
 
+/* Opens a sound stream: "cdrom0:" paths go through the disc stream (upper case, '\\'
+ * separators, ";1" added when missing), others through a file opened without waiting
+ * ("host0:" when the path names no device). Returns 1 when open. */
+#ifdef NON_MATCHING
+s32 func_003D7EB0(const char *path) {
+    char name[0x100];
+    char device[0x48];
+    UnkCdReadMode mode;
+    s32 status;
+    char *colon = index(path, ':');
+
+    if (colon != NULL) {
+        s32 length = colon - path;
+
+        strncpy(device, path, length);
+        device[length] = '\0';
+        if (strcmp(device, "cdrom0") == 0) {
+            s32 i;
+            s32 count = strlen(colon + 1);
+
+            D_0050AAF0 = 1;
+            for (i = 0; i < count; i++) {
+                char *c = colon + i + 1;
+
+                if (*c == '/') {
+                    *c = '\\';
+                }
+                *c = toupper(*c);
+            }
+            sprintf(name, "%s%s", colon + 1, index(path, ';') ? "" : ";1");
+        } else {
+            D_0050AAF0 = 0;
+            sprintf(name, "%s:%s", device, colon + 1);
+        }
+    } else {
+        char host[] = "host0";
+
+        D_0050AAF0 = 0;
+        sprintf(name, "%s:%s", host, path);
+    }
+    if (D_0050AAF0 != 0) {
+        if (D_0050AAE0 == 0) {
+            sceCdInit(0);
+            sceCdMmode(2);
+            sceCdDiskReady(0);
+            D_0050AAE0 = 1;
+        }
+        D_0050AB1C = SifAllocIopHeap(0x28010);
+        sceCdStInit(0x50, 5, ((u32)D_0050AB1C + 0xF) & ~0xF);
+        if (!sceCdSearchFile(&D_0050AAF8, name)) {
+            return 0;
+        }
+        D_0050AAF4 = D_0050AAF8.size;
+        mode.trycount = 0;
+        mode.spindlctrl = 0;
+        mode.datapattern = 0;
+        sceCdStStart(D_0050AAF8.lsn, &mode);
+        return 1;
+    }
+    D_0050AB20 = fioOpen(name, 0x8001);
+    do {
+        fioIoctl(D_0050AB20, 1, &status);
+    } while (status == 1);
+    if (D_0050AB20 < 0) {
+        return 0;
+    }
+    D_0050AAF4 = fioLseek(D_0050AB20, 0, 2);
+    if (D_0050AAF4 < 0) {
+        fioClose(D_0050AB20);
+        return 0;
+    }
+    if (fioLseek(D_0050AB20, 0, 0) < 0) {
+        fioClose(D_0050AB20);
+        return 0;
+    }
+    D_0050AAE8 = 0;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7EB0);
+#endif
 
 /* Closes the stream source: the disc stream (and its IOP buffer) or the file. */
 s32 func_003D81B0(void) {
@@ -415,63 +537,104 @@ s32 func_003D8200(void *buffer, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D8200);
 #endif
 
-s32 func_003D82B0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    return func_003D82D0(a0, a1, 0x400, a2, a3, a4, a5);
+s32 func_003D82B0(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height) {
+    return func_003D82D0(buffer, src, 0x400, x, y, width, height);
 }
 
+/* Builds the DMA chain that uploads a width x height image from `src` (rows `stride` bytes
+ * apart) to the GS at x, y in 16 x 16 blocks; returns its size in bytes. */
+#ifdef NON_MATCHING
+s32 func_003D82D0(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s32 height) {
+    u32 base = ((u32)buffer & 0x0FFFFFFF) | 0x20000000;
+    UnkQword *p = (UnkQword *)base;
+    s32 cols = width >> 4;
+    s32 rows = height >> 4;
+    s32 i;
+    s32 j;
+
+    func_003D8530(p, 0, 0, 0, 1, 0, 3);
+    func_003D85A0(p + 1, 0xE, 1, 0, 0, 0, 0, 2);
+    func_003D85F0(p + 2, 0, 10, 0);
+    func_003D86B0(p + 3, 16, 16);
+    p += 4;
+    for (i = 0; i < cols; i++) {
+        for (j = 0; j < rows; j++) {
+            s32 last;
+
+            if (j == rows - 1 && i == cols - 1) {
+                last = 1;
+            } else {
+                last = 0;
+            }
+
+            func_003D8530(p, 0, 0, 0, 1, 0, 4);
+            func_003D85A0(p + 1, 0xE, 1, 0, 0, 0, 0, 2);
+            func_003D8650(p + 2, 0, x + i * 16, y + j * 16);
+            func_003D8700(p + 3, 0);
+            func_003D85A0(p + 4, 0, 0, 2, 0, 0, last, 0x40);
+            func_003D8530(p + 5, 0, src & 0x0FFFFFFF, 0, 3, 0, 0x40);
+            p += 6;
+            src += stride;
+        }
+    }
+    func_003D8530(p, 0, 0, 0, 7, 0, 0);
+    return (u32)(p + 1) - base;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D82D0);
+#endif
 
 /* Writes a DMA tag. */
-void func_003D8530(u64 *tag, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc) {
-    *tag = ((u64)spr << 63) | ((u64)(addr & ~0xF) << 32) | ((u64)irq << 31) | ((u64)id << 28) |
-           ((u64)pce << 26) | (u64)qwc;
+void func_003D8530(UnkQword *q, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc) {
+    q->dmaTag = ((u64)spr << 63) | ((u64)(addr & ~0xF) << 32) | ((u64)irq << 31) | ((u64)id << 28) |
+                ((u64)pce << 26) | (u64)qwc;
 }
 
 /* Writes a GIF tag. */
-void func_003D85A0(UnkGifTag *tag, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
+void func_003D85A0(UnkQword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
                    u32 nloop) {
-    tag->lo0 = (eop << 15) | nloop;
-    tag->lo1 = (pre << 14) | (prim << 15) | (flg << 26) | (nreg << 28);
-    tag->regsLo = regs & 0xFFFFFFFF;
-    tag->regsHi = regs >> 32;
+    q->gifTag.lo0 = (eop << 15) | nloop;
+    q->gifTag.lo1 = (pre << 14) | (prim << 15) | (flg << 26) | (nreg << 28);
+    q->gifTag.regsLo = regs & 0xFFFFFFFF;
+    q->gifTag.regsHi = regs >> 32;
 }
 
 /* BITBLTBUF (0x50) with the destination fields. */
-void func_003D85F0(UnkGsRegWrite *w, u32 dbp, u32 dbw, u32 dpsm) {
+void func_003D85F0(UnkQword *q, u32 dbp, u32 dbw, u32 dpsm) {
     u64 data = ((u64)dpsm << 56) | ((u64)dbw << 48) | ((u64)dbp << 32);
 
-    w->dataLo = data & 0xFFFFFFFF;
-    w->dataHi = data >> 32;
-    w->reg = 0x50;
-    w->pad = 0;
+    q->reg.dataLo = data & 0xFFFFFFFF;
+    q->reg.dataHi = data >> 32;
+    q->reg.reg = 0x50;
+    q->reg.pad = 0;
 }
 
 /* TRXPOS (0x51) with the destination fields. */
-void func_003D8650(UnkGsRegWrite *w, u32 dir, u32 dsax, u32 dsay) {
+void func_003D8650(UnkQword *q, u32 dir, u32 dsax, u32 dsay) {
     u64 data = ((u64)dir << 59) | ((u64)dsay << 48) | ((u64)dsax << 32);
 
-    w->dataLo = data & 0xFFFFFFFF;
-    w->dataHi = data >> 32;
-    w->reg = 0x51;
-    w->pad = 0;
+    q->reg.dataLo = data & 0xFFFFFFFF;
+    q->reg.dataHi = data >> 32;
+    q->reg.reg = 0x51;
+    q->reg.pad = 0;
 }
 
 /* TRXREG (0x52). */
-void func_003D86B0(UnkGsRegWrite *w, u32 rrw, u32 rrh) {
+void func_003D86B0(UnkQword *q, u32 rrw, u32 rrh) {
     u64 data = ((u64)rrh << 32) | (u64)rrw;
 
-    w->dataLo = data & 0xFFFFFFFF;
-    w->dataHi = data >> 32;
-    w->reg = 0x52;
-    w->pad = 0;
+    q->reg.dataLo = data & 0xFFFFFFFF;
+    q->reg.dataHi = data >> 32;
+    q->reg.reg = 0x52;
+    q->reg.pad = 0;
 }
 
 /* TRXDIR (0x53). */
-void func_003D8700(UnkGsRegWrite *w, u32 xdir) {
-    w->dataLo = (u64)xdir & 0xFFFFFFFF;
-    w->dataHi = (u64)xdir >> 32;
-    w->reg = 0x53;
-    w->pad = 0;
+void func_003D8700(UnkQword *q, u32 xdir) {
+    q->reg.dataLo = (u64)xdir & 0xFFFFFFFF;
+    q->reg.dataHi = (u64)xdir >> 32;
+    q->reg.reg = 0x53;
+    q->reg.pad = 0;
 }
 
 /* Starts DMA channel 2 (GIF) in chain mode on the tag list at `addr`. */
