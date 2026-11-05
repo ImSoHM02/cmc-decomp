@@ -148,7 +148,7 @@ void func_00340E20(void) {
     static int *indices[] = { &D_00503308, &D_00503310, &D_00503318 };
     static int offsets[] = { 0x20, 0x24, 0x28 };
     igMetaObject *meta = D_00503300;
-    int base = func_0015E070(meta);
+    int base = func_0015E070(D_00503300);
 
     func_0015DB70(meta, types, 3);
     func_0015DBF0(meta, names, indices, offsets, base);
@@ -195,7 +195,7 @@ void func_00341130(void) {
     static int *indices[] = { &D_00503328 };
     static int offsets[] = { 0x24 };
     igMetaObject *meta = D_00503320;
-    int base = func_0015E070(meta);
+    int base = func_0015E070(D_00503320);
 
     func_0015DB70(meta, types, 1);
     func_0015DBF0(meta, names, indices, offsets, base);
@@ -291,7 +291,7 @@ void func_00341920(void) {
     static int *indices[] = { &D_00503340, &D_00503348, &D_00503350 };
     static int offsets[] = { 0x24, 0x28, 0x2C };
     igMetaObject *meta = D_00503338;
-    int base = func_0015E070(meta);
+    int base = func_0015E070(D_00503338);
     igObjectRefMetaField *field;
 
     func_0015DB70(meta, types, 3);
