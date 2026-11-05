@@ -56,7 +56,12 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
 - **C units** (`c` in the yaml: Alchemy in 13 units, zlib, libpng and the game units being decompiled) compile from `src/` with `tools/cc.py`, which
   runs mwccgap: every `INCLUDE_ASM` line becomes the original function, assembled from
   `asm/nonmatchings/`. After the split, `tools/fix_asm.py` writes VU0 macro instructions there
-  as `.word`, which mwccgap cannot assemble otherwise.
+  as `.word`, which mwccgap cannot assemble otherwise. mwccgap compiles the file with an `asm`
+  stub of nops in place of each `INCLUDE_ASM` function, and a stub changes how MWCC schedules
+  the C function after it (`func_002A8120`'s float constants). `tools/cc.py` therefore copies
+  every C function and every data section from mwccgap's first compile, the file as it is
+  without the `INCLUDE_ASM` functions, over the spliced object: a C function compiles exactly
+  as in the objdiff base, and the sections keep the source order.
 - **Compilers.** `configure.py` (`REGION_COMPILERS`) picks the compiler build and flags by
   region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-str readonly
   -lang c++ -Cpp_exceptions off -RTTI off`, "C++ sections" below), libpng and zlib (`-lang c`),
@@ -73,12 +78,18 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   section's own alignment (the assembly units are 4-aligned and laid out byte for byte).
   `tools/cc.py` also pads every function's section to 16 bytes with zeros, whatever the build, which is exactly the
   nop padding the original has before every Metrowerks function.
-- **Dead-stripping (imported libraries).** zlib and libpng are compiled whole. The original
-  linker dropped every function and data object nothing referenced; for files under
-  `src/zlib/` and `src/libpng/`, `tools/cc.py` keeps the sections that define a name listed in
-  `config/symbol_addrs.txt`, plus everything they reference, and renames the rest `.dead`, which
-  the linker script discards. A function that exists in the original but is missing from
-  `symbol_addrs.txt` is reported by the link as "defined in discarded section".
+- **Dead-stripping.** The original linker dropped every function and data object nothing
+  referenced (zlib and libpng are compiled whole) and kept one copy of each out-of-line inline
+  function. For files under `src/zlib/`, `src/libpng/`, `src/game/` and `src/alchemy/`,
+  `tools/cc.py` keeps the functions the unit has in the original (its function files in
+  `asm/nonmatchings/` and `asm/matchings/`), the data sections defining a name the original
+  has (`config/symbol_addrs.txt` or a `D_XXXXXXXX`), every `.ctor` entry, and everything they
+  reference except a weak function the unit does not have; it renames the rest `.dead`, which
+  the linker script discards. So an out-of-line copy of an inline function that the original
+  does not have here is dropped (`func_00315B30`'s `__dt__6UnkRefFv`). A function that the
+  original has but under a name the split does not know (an inline copy that survived, a
+  function given a new name in C) is reported by the link as "defined in discarded section":
+  give it its name in `config/symbol_addrs.txt`.
 - **Data alignment (zlib, libpng, Alchemy).** MWCC aligns each data object's section by its
   size, but the original linker placed every `.data`, `.rodata`, `.bss` and `.vtables` object
   at least 8-aligned and every small-data object (`.sdata`, `.sbss`) at least 4-aligned. For
