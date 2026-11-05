@@ -1,0 +1,11 @@
+# Reviewed gate findings: the C is equivalent and the gate cannot see it.
+# A gate prints a listed finding as KNOWN and does not fail on it. The fingerprint covers
+# the finding's failing items and our function's code, so a changed finding or changed C
+# fails again. A lane may propose an entry (the [fp ...] its gate printed) with its proof;
+# the orchestrator accepts it at the merge. See tools/README-gates.md, "Known findings".
+#
+# GATE  UNIT:FUNCTION  FINGERPRINT  DATE  REASON
+equiv  game/game_2AF500:func_002AF930  bdb9801c5815  2026-11-06  index loop (i, sll 2) against our pointer loop (+4) over the same entries[0..255] at 0x6E00; the andi 0xFFFF on a u16 id in 0xE000..0xEFFF changes nothing
+equiv  game/game_2B2C00:func_002B76A0  1e4d90daad96  2026-11-06  unrotated loop tests 1 < n on entry, ours guards with n < 2 and skips: the same test; the loop's own slt p, n is the same
+behav  game/game_2B2C00:func_002B76A0  1d7ed76bac4c  2026-11-06  entry test 1 < n against our guard n < 2 with the branch inverted: same for every n
+equiv  game/game_312140:func_00318810  5286d9d122c6  2026-11-06  lb, xori 0xFF, andi 0xFF against lbu, nor: the low byte is ~mask either way, and only that byte is stored (and with an lbu byte, sb)

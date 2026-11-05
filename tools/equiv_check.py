@@ -15,8 +15,9 @@ count. One line per function:
     NOTE  differences that cannot change behaviour, each named
     WARN  a likely behaviour difference, each named
 
---no-detail prints the WARN lines and the summary only. The exit code is 1 if any
-function has a WARN. Functions the report lists that our object does not define (still
+--no-detail prints the WARN and KNOWN lines and the summary only. The exit code is 1 if
+any function has a WARN that config/gate_known.txt does not list (a listed one prints as
+KNOWN). Functions the report lists that our object does not define (still
 INCLUDE_ASM) are counted as not decompiled and skipped.
 """
 import argparse
@@ -311,7 +312,7 @@ def run(args):
                 pct[(u["name"], fn["name"])] = float(fn.get("fuzzy_match_percent", 0.0))
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
-    warned = []
+    known = mipsfn.KnownFindings("equiv", complete=not (args.unit or args.function))
     for uname, u in sorted(units.items()):
         if args.unit and args.unit not in (uname, uname.split("/")[-1]):
             continue
@@ -341,23 +342,19 @@ def run(args):
                 verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig_f[name], ctx))
             except Exception as e:  # report and carry on: one bad function must not hide the rest
                 verdict, items = "WARN", [("WARN", f"analysis failed: {type(e).__name__}: {e}")]
+            verdict, tag = known.judge(verdict, "WARN", f"{uname}:{name}", items, mipsfn.code_of(mine))
             counts[verdict] += 1
             pc = f" {p:.1f}%" if p is not None else ""
-            if verdict == "WARN":
-                warned.append(f"WARN {uname} {name}{pc}")
-            if args.no_detail:
-                if verdict == "WARN":
-                    print(f"WARN {uname} {name}{pc}: " + "; ".join(t for l, t in items if l == "WARN")[:300])
-                continue
-            line = f"{verdict} {uname} {name}{pc}"
-            if items:
-                line += ": " + "; ".join(t for _, t in sorted(items, key=lambda i: i[0] != "WARN"))
-            print(line)
-    checked = counts["OK"] + counts["NOTE"] + counts["WARN"]
+            line = mipsfn.gate_line(f"{uname} {name}{pc}", verdict, tag, items, "WARN", args.no_detail)
+            if line is not None:
+                print(line)
+    for line in known.finish():
+        print(line)
+    checked = counts["OK"] + counts["NOTE"] + counts["WARN"] + counts["KNOWN"]
     print(f"equiv_check: {checked} checked, OK {counts['OK']}, NOTE {counts['NOTE']}, "
-          f"WARN {counts['WARN']}; {counts['exact']} exact, {counts['not decompiled']} not decompiled"
-          f" (report {mipsfn.report_label(report)})")
-    return 1 if counts["WARN"] else 0
+          f"WARN {counts['WARN']}, KNOWN {counts['KNOWN']}; {counts['exact']} exact, "
+          f"{counts['not decompiled']} not decompiled (report {mipsfn.report_label(report)})")
+    return 1 if counts["WARN"] or known.errors else 0
 
 
 # ---------------------------------------------------------------- selftest
@@ -568,6 +565,38 @@ ASM_CASES = [
 .Llit: .word 0x3E4CCCCD
     .popsection
 """, "WARN", "data symbols differ"),
+    # func_002AA750: the game builds 0x185DC whole for the load; MWCC 2.3 adds 0x20000
+    # and puts -0x7A24 in the offset. The same address, so only the count differs.
+    ("big offset built whole against lui plus a negative offset",
+     """
+    lui   $v1, 1
+    ori   $v1, $v1, 0x85DC
+    addu  $v1, $a0, $v1
+    lw    $v0, 0($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $at, 2
+    addu  $at, $a0, $at
+    lw    $v0, -0x7A24($at)
+    jr    $ra
+    nop
+""", "NOTE", "instructions"),
+    ("big offset, the neighbouring field",
+     """
+    lui   $v1, 1
+    ori   $v1, $v1, 0x85DC
+    addu  $v1, $a0, $v1
+    lw    $v0, 0($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $at, 2
+    addu  $at, $a0, $at
+    lw    $v0, -0x7A20($at)
+    jr    $ra
+    nop
+""", "WARN", "memory accesses differ"),
 ]
 
 
@@ -630,7 +659,10 @@ def selftest():
             failed += not ok
             print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
                   + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
-    print(f"selftest: {len(cases) - failed}/{len(cases)} passed")
+    bad = mipsfn.KnownFindings.selftest()
+    failed += bool(bad)
+    print(f"selftest {'FAIL' if bad else 'ok  '} config/gate_known.txt handling" + (": " + "; ".join(bad) if bad else ""))
+    print(f"selftest: {len(cases) + 1 - failed}/{len(cases) + 1} passed")
     return 1 if failed else 0
 
 

@@ -2,7 +2,8 @@
 
 A gate compares each function that is not yet an exact match with the original and prints
 one line per function (data_check: one line per unit). `tools/lane/gates.sh` runs every
-`tools/*_check.py` that takes `--no-detail`, and a merge must not add a `WARN` or a `HIT`.
+`tools/*_check.py` that takes `--no-detail`, and a merge must not add a `WARN` or a `HIT`
+that `config/gate_known.txt` does not list (see "Known findings" below).
 All gates take `--report PATH` (default: the newest `build/*/report.json`; a relative path
 is relative to the current directory), `--unit U`, `--function F`, `--no-detail` and
 `--selftest`. A `--report` naming a file that does not exist checks every function our
@@ -39,10 +40,39 @@ split's `D_` label. With `Context(map_locals=True)` (behav, defuse and data chec
 of our data sections takes the address the linked build gave it, from `build/main.map`
 (paired in order by name and size after the build's dead-stripping of zlib and libpng), and
 a `D_XXXXXXXX` name main.elf does not define takes its address from the name. Both sides
-then name the same bytes with the same address. equiv_check still runs without it: over
-every decompiled function its zlib and libpng references give 55 `WARN` (`data symbols
-differ: original D_0043B990; ours .rodata`), and 0 with it on. Turning it on there is a
-one-line change in `equiv_check.run()`.
+then name the same bytes with the same address. All four gates run with it on (without
+it, equiv_check gave 55 `WARN` over the zlib and libpng references: `data symbols differ:
+original D_0043B990; ours .rodata`).
+
+## Known findings
+
+`config/gate_known.txt` lists findings that were reviewed and accepted: the C is
+equivalent, and the gate cannot see it (a loop laid out another way, a byte masked
+another way). One line per finding, fields separated by blanks:
+
+```
+equiv  game/game_2B2C00:func_002B76A0  1e4d90daad96  2026-11-06  unrotated loop tests 1 < n ...
+```
+
+gate (`equiv`, `behav`, `defuse`, `data`), `unit:function` (data_check: the unit alone),
+fingerprint, date, and the reason, which is the proof in one line. Every failing line a
+gate prints carries its fingerprint, `WARN unit func 75.9% [fp bdb9801c5815]: ...`: twelve
+hex digits of a SHA-1 over the finding's failing items (`WARN` or `HIT` texts, not the
+`NOTE`s) and, for the function gates, our function's bytes and relocations. Then:
+
+| Line | Meaning |
+|---|---|
+| `KNOWN unit func 75.9% [known FP, config/gate_known.txt:8: reason]` | listed; not a failure (counted as `KNOWN` in the summary) |
+| `WARN ... [fp NEW; config/gate_known.txt:8 lists OLD: the code or the finding changed]` | listed with another fingerprint: our code or the finding changed, so it fails until reviewed again |
+| `NOTE config/gate_known.txt:8 equiv KEY: the gate passes now; remove the entry` | the function no longer fails that gate |
+| `NOTE config/gate_known.txt:8 equiv KEY: not checked in this run ...` | (runs without `--unit` or `--function`) the function is exact or gone |
+| `error: config/gate_known.txt:8: ...` | a malformed line; the gate fails |
+
+A lane does not edit the list to pass its gates. It proposes an entry in its report: the
+line with the printed fingerprint and the proof (the original's instructions against ours,
+in a few lines). The orchestrator accepts it at the merge, or sends the C back. The
+handling is `mipsfn.KnownFindings` and `mipsfn.gate_line()`, shared by the four gates;
+`equiv_check --selftest` tests it.
 
 ## equiv_check
 
@@ -61,7 +91,10 @@ For every function under 100% that our object defines, it compares:
   `f12`–`f15`;
 - **constants**: ALU immediates, values built with `lui`/`ori`/`addiu` where they are
   used, float constants moved into the FPU, shift amounts;
-- **memory accesses** off the stack: load or store, base, offset, width and signedness;
+- **memory accesses** off the stack: load or store, base, offset, width and signedness.
+  A constant added to the base moves into the offset, so `lui at, 2; addu at, p, at;
+  lw -0x7a24(at)`, `li v1, 0x185dc; addu v1, p, v1; lw 0(v1)` and `lw 0x185dc(p)` are all
+  `p+0x185dc`, and such a constant is not counted again under constants;
 - **compares** (`slt`, `slti`, branch conditions, `c.cond.s`), with operand order kept,
   since `a < b` is not `b < a`;
 - **conditions**: for each conditional branch, the calls and stores that run only when it
@@ -78,8 +111,7 @@ The summary line counts the functions checked, exact (skipped) and not decompile
 any `WARN`. `--no-detail` prints only the `WARN` lines and the summary.
 
 A `WARN` is not always a bug, but it must be explained before a merge: either fix the C,
-or show the two are equivalent (and record the case in `docs/matching-notes.md` under
-"Known benign hits").
+or show the two are equivalent and propose a `config/gate_known.txt` entry (below).
 
 ### Blind spots
 

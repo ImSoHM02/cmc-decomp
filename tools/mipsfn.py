@@ -35,8 +35,9 @@ order of independent instructions:
                order), or f<cond> for c.cond.fmt; a branch on an slt result is the slt's
     returns    per return: (offset, v0, f0), the values after the delay slot
 
-The gates' common run (report, units, pairing) is iter_gate_functions(); their selftests
-build cases with SelftestKit (the build's MWCC 3.0b38 and GNU as).
+The gates' common run (report, units, pairing) is iter_gate_functions(); KnownFindings
+and gate_line() apply config/gate_known.txt (reviewed findings, printed as KNOWN); their
+selftests build cases with SelftestKit (the build's MWCC 3.0b38 and GNU as).
 
 Values are tuples; describe(v) turns one into a short stable string such as `a0->0x10:w`
 (the word at offset 0x10 of the first argument) or `D_004373E0` or `ret(func_00112B40)`.
@@ -454,6 +455,7 @@ class Facts:
         self.order = Counter()
         self.refs = Counter()
         self.consts = Counter()
+        self.addrfold = Counter()  # constants folded into an access's offset (_addr_fold)
         self.argconsts = Counter()   # (callee, arg register, const or address) at a call
         self.mem = Counter()
         self.stack = Counter()
@@ -727,6 +729,13 @@ def analyze(func, ctx):
                     f.frame = max(f.frame, item)
                 else:
                     getattr(f, kind)[item] += 1
+    # a constant added into an address is part of the access (mem), not a constant of its own
+    for k, n in f.addrfold.items():
+        c = ("const", k)
+        if c in f.consts:
+            f.consts[c] -= min(n, f.consts[c])
+            if not f.consts[c]:
+                del f.consts[c]
     call_sites.sort(key=lambda c: c[0])
     for lst in (f.stores, f.cmpvals, f.returns):
         lst.sort(key=lambda t: t[0])
@@ -908,9 +917,11 @@ def _step(func, ctx, ins, i, st):
             addr, nm = _lo_ref(func, ctx, reloc, x, base)
             facts.append(("refs", nm))
             base, imm = addr, 0
-        elif base is not None and base[0] == "ref" and len(base) > 2:
-            base = _shift_ref(ctx, base, imm)
-            imm = 0
+        else:
+            base, imm = _addr_fold(base, imm, facts)
+            if base is not None and base[0] == "ref" and len(base) > 2:
+                base = _shift_ref(ctx, base, imm)
+                imm = 0
         kind = "load" if x.doesLoad() else "store"
         if base is not None and base[0] == "sp":
             slot = ("stack", base[1] + imm, width)
@@ -1107,6 +1118,24 @@ def _fold(uid, a, k):
     if uid == "cpu_sltiu":
         return int((a & 0xFFFFFFFF) < (k & 0xFFFFFFFF))
     return None
+
+
+def _addr_fold(base, imm, facts):
+    """Move constants added to an access's base into its offset. `lui at, 2; addu at, p, at;
+    sw x, -0x7a24(at)` and `lui v1, 1; ori v1, 0x85dc; addu v1, p, v1; sw x, 0(v1)` both
+    become p->0x185dc, as do `addiu v0, a0, 4; lw 8(v0)` and `lw 0xc(a0)`. Each folded
+    constant is counted in `addrfold`; analyze() takes those off `consts`."""
+    while base is not None and base[0] == "op" and base[1] == "add" and len(base[2]) == 2:
+        a, b = base[2]
+        if a is not None and a[0] == "const" and b is not None and b[0] != "const":
+            k, rest = a[1], b
+        elif b is not None and b[0] == "const" and a is not None and a[0] != "const":
+            k, rest = b[1], a
+        else:
+            break
+        facts.append(("addrfold", k & 0xFFFFFFFF))
+        base, imm = rest, _sx32(imm + k)
+    return base, imm
 
 
 def _shift_ref(ctx, v, k):
@@ -1359,6 +1388,150 @@ def iter_gate_functions(report, unit=None, function=None, counts=None):
                 counts["not decompiled"] += 1
                 continue
             yield uname, name, p, mine, orig_f[name]
+
+
+# ---------------------------------------------------------------- reviewed findings
+
+KNOWN_PATH = ROOT / "config" / "gate_known.txt"
+KNOWN_GATES = ("equiv", "behav", "defuse", "data")
+
+
+def code_of(func):
+    """A function's bytes and relocations (offset, type, symbol, addend): what a known
+    finding's fingerprint covers besides the finding's text."""
+    out = bytearray(struct.pack(f"<{len(func.words)}I", *func.words))
+    for off in sorted(func.relocs):
+        for typ, sym, add in func.relocs[off]:
+            out += f"|{off:x},{typ},{sym.name},{add}".encode()
+    return bytes(out)
+
+
+class KnownFindings:
+    """config/gate_known.txt: findings the orchestrator reviewed and accepted (the C is
+    equivalent and the gate cannot see it). One per line, fields separated by blanks:
+
+        GATE  UNIT:FUNCTION  FINGERPRINT  DATE  REASON...
+
+    GATE is equiv, behav, defuse or data; data_check's key is the unit alone. The
+    fingerprint (12 hex digits) covers the finding's failing items and, for the function
+    gates, our function's bytes and relocations, so a changed finding or changed code fails
+    again. A gate prints a listed finding as KNOWN and does not count it as a failure;
+    every failing line carries its fingerprint ([fp ...]) so an entry can be proposed."""
+
+    def __init__(self, gate, complete=True, path=None):
+        import hashlib
+        self._sha1 = hashlib.sha1
+        self.gate, self.complete = gate, complete
+        self.path = Path(path) if path else KNOWN_PATH
+        self.entries = {}   # key -> list of (fingerprint, line number, reason)
+        self.errors = []
+        self.state = {}     # key -> "pass", "known" or "fail" in this run
+        lines = self.path.read_text(encoding="utf-8").splitlines() if self.path.exists() else []
+        for n, raw in enumerate(lines, 1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            f = line.split(None, 4)
+            if len(f) < 5 or f[0] not in KNOWN_GATES or not re.fullmatch(r"[0-9a-f]{12}", f[2]) \
+                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", f[3]):
+                self.errors.append(f"error: {self._where(n)}: want GATE UNIT:FUNCTION "
+                                   f"FINGERPRINT(12 hex) YYYY-MM-DD REASON")
+                continue
+            if f[0] == gate:
+                self.entries.setdefault(f[1], []).append((f[2], n, f[4]))
+
+    def _where(self, n):
+        try:
+            p = self.path.resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            p = self.path.as_posix()
+        return f"{p}:{n}"
+
+    def fingerprint(self, texts, code=b""):
+        h = self._sha1("\n".join(texts).encode("utf-8"))
+        h.update(b"\0" + code)
+        return h.hexdigest()[:12]
+
+    def judge(self, verdict, fail, key, items, code=b""):
+        """(verdict, tag): a failing verdict whose fingerprint is listed becomes KNOWN; the
+        tag names the fingerprint (and the entry) for the printed line."""
+        if verdict != fail:
+            self.state.setdefault(key, "pass")
+            return verdict, ""
+        fp = self.fingerprint([t for l, t in items if l == fail], code)
+        listed = self.entries.get(key, [])
+        for efp, n, reason in listed:
+            if efp == fp:
+                self.state[key] = "known"
+                return "KNOWN", f" [known {fp}, {self._where(n)}: {reason}]"
+        self.state[key] = "fail"
+        if listed:
+            efp, n, _ = listed[0]
+            return verdict, f" [fp {fp}; {self._where(n)} lists {efp}: the code or the finding changed]"
+        return verdict, f" [fp {fp}]"
+
+    def finish(self):
+        """Lines to print before the summary: file errors and entries no longer used."""
+        out = list(self.errors)
+        for key, lst in sorted(self.entries.items()):
+            st = self.state.get(key)
+            for _, n, _ in lst:
+                if st == "pass":
+                    out.append(f"NOTE {self._where(n)} {self.gate} {key}: the gate passes now; "
+                               "remove the entry")
+                elif st is None and self.complete:
+                    out.append(f"NOTE {self._where(n)} {self.gate} {key}: not checked in this run "
+                               "(exact, or not in our objects); remove the entry")
+        return out
+
+    @staticmethod
+    def selftest():
+        """Problems with the list's handling (empty when all is well); run by equiv_check
+        --selftest."""
+        import tempfile
+        bad = []
+        items = [("WARN", "constants differ: original 0x1"), ("NOTE", "5 instructions against 6")]
+        with tempfile.TemporaryDirectory(prefix="known_") as tmp:
+            path = Path(tmp) / "known.txt"
+            fp = KnownFindings("equiv").fingerprint(["constants differ: original 0x1"], b"code")
+            path.write_text("# comment\n"
+                            f"equiv  u/a:f  {fp}  2026-11-06  the same test\n"
+                            f"equiv  u/a:g  {fp}  2026-11-06  passes now\n"
+                            f"equiv  u/a:h  {fp}  2026-11-06  never checked\n"
+                            f"behav  u/a:f  {fp}  2026-11-06  another gate's entry\n", encoding="utf-8")
+            k = KnownFindings("equiv", path=path)
+            if k.judge("WARN", "WARN", "u/a:f", items, b"code")[0] != "KNOWN":
+                bad.append("a listed finding is not KNOWN")
+            v, tag = k.judge("WARN", "WARN", "u/a:f", items, b"other code")
+            if v != "WARN" or "changed" not in tag:
+                bad.append(f"changed code still KNOWN or not named: {v}{tag}")
+            k = KnownFindings("equiv", path=path)
+            v, tag = k.judge("WARN", "WARN", "u/a:x", items, b"code")
+            if v != "WARN" or fp not in tag:
+                bad.append(f"an unlisted finding: {v}{tag}")
+            if k.judge("OK", "WARN", "u/a:g", [], b"code")[0] != "OK":
+                bad.append("a passing function changed verdict")
+            fin = "\n".join(k.finish())
+            if "u/a:g: the gate passes now" not in fin or "u/a:h: not checked" not in fin \
+                    or "u/a:f" not in fin:
+                bad.append(f"unused entries not named: {fin!r}")
+            if KnownFindings("behav", path=path).judge("WARN", "HIT", "u/a:f", items, b"code")[0] != "WARN":
+                bad.append("another gate's verdict changed")
+            path.write_text(f"equiv u/a:f {fp[:8]} 2026-11-06 short fingerprint\n", encoding="utf-8")
+            if not KnownFindings("equiv", path=path).errors:
+                bad.append("a malformed line is accepted")
+        return bad
+
+
+def gate_line(head, verdict, tag, items, fail, no_detail, limit=400):
+    """A gate's printed line for one function or unit; None when --no-detail hides it.
+    With --no-detail a KNOWN line shows only its entry."""
+    if no_detail and verdict not in (fail, "KNOWN"):
+        return None
+    shown = [] if no_detail and verdict == "KNOWN" else \
+        [t for l, t in sorted(items, key=lambda i: i[0] != fail) if not no_detail or l == fail]
+    line = f"{verdict} {head}{tag}" + (": " + "; ".join(shown) if shown else "")
+    return line[:limit] if no_detail else line
 
 
 # ---------------------------------------------------------------- selftest builds

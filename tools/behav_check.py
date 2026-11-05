@@ -23,7 +23,8 @@ the same value while `a - b` and `b - a` are not. One line per function:
           of the right value to the wrong place; reversed compare operands (a < b against
           b < a); a different expression over the same leaves
 
---no-detail prints the HIT lines and the summary only. The exit code is 1 on any HIT.
+--no-detail prints the HIT and KNOWN lines and the summary only. The exit code is 1 on
+any HIT that config/gate_known.txt does not list (a listed one prints as KNOWN).
 """
 import argparse
 import hashlib
@@ -513,24 +514,25 @@ def run(args):
     report = mipsfn.report_path(args.report)
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
+    known = mipsfn.KnownFindings("behav", complete=not (args.unit or args.function))
     for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts):
         try:
             verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig, ctx), ctx=ctx)
         except Exception as e:  # one bad function must not hide the rest
             verdict, items = "HIT", [("HIT", f"analysis failed: {type(e).__name__}: {e}")]
+        verdict, tag = known.judge(verdict, "HIT", f"{uname}:{name}", items, mipsfn.code_of(mine))
         counts[verdict] += 1
         pc = f" {p:.1f}%" if p is not None else ""
-        if args.no_detail and verdict != "HIT":
-            continue
-        shown = [t for l, t in sorted(items, key=lambda i: i[0] != "HIT")
-                 if not args.no_detail or l == "HIT"]
-        line = f"{verdict} {uname} {name}{pc}" + (": " + "; ".join(shown) if shown else "")
-        print(line[:400] if args.no_detail else line)
-    checked = counts["OK"] + counts["SOFT"] + counts["HIT"]
+        line = mipsfn.gate_line(f"{uname} {name}{pc}", verdict, tag, items, "HIT", args.no_detail)
+        if line is not None:
+            print(line)
+    for line in known.finish():
+        print(line)
+    checked = counts["OK"] + counts["SOFT"] + counts["HIT"] + counts["KNOWN"]
     print(f"behav_check: {checked} checked, OK {counts['OK']}, SOFT {counts['SOFT']}, "
-          f"HIT {counts['HIT']}; {counts['exact']} exact, {counts['not decompiled']} not decompiled"
-          f" (report {mipsfn.report_label(report)})")
-    return 1 if counts["HIT"] else 0
+          f"HIT {counts['HIT']}, KNOWN {counts['KNOWN']}; {counts['exact']} exact, "
+          f"{counts['not decompiled']} not decompiled (report {mipsfn.report_label(report)})")
+    return 1 if counts["HIT"] or known.errors else 0
 
 
 # ---------------------------------------------------------------- selftest
