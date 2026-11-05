@@ -1368,13 +1368,13 @@ class SelftestKit:
                               capture_output=True, text=True, timeout=60,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
-    def compile_c(self, src):
+    def compile_c(self, src, extra=()):
         """Compile C++ source (after the prelude); returns the object's path."""
         import os
         self.n += 1
         out = self.tmp / f"c{self.n}.o"
         (self.tmp / "x.c").write_text(self.prelude + src + "\n", newline="\n")
-        r = self.run([str(self.MWCC), *self.CFLAGS, "-o", str(out), "x.c"],
+        r = self.run([str(self.MWCC), *self.CFLAGS, *extra, "-o", str(out), "x.c"],
                      env=dict(os.environ, MWCIncludes=str(self.tmp)))
         if r.returncode:
             raise RuntimeError(r.stdout + r.stderr)
