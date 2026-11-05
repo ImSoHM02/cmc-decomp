@@ -1,6 +1,7 @@
 #include "common.h"
 #include "alchemy/igMetaObject.h"
 #include "alchemy/igMetaField.h"
+#include "alchemy/igArkCore.h"
 #include "alchemy/igFloatArrayMetaField.h"
 #include "alchemy/igEnumMetaField.h"
 #include "alchemy/igObjectRefMetaField.h"
@@ -19,62 +20,6 @@
 
 class igMetaEnum;
 class igAttrStackManager;
-
-extern "C" void func_0015F5D0(igObject *object);
-
-/* igMetaObject's validity test, inlined into every lazy meta getter of the file. */
-static inline bool metaIsValid(igMetaObject *meta) {
-    return (meta->_validity & 4) ? true : false;
-}
-
-/* An untyped reference to an Alchemy object, as the class register routine func_0015E830
- * returns it: drops its reference when destroyed (re-reading the pointer, unlike igRef). */
-class igObjectRef {
-public:
-    igObject *_ptr;
-
-    ~igObjectRef() {
-        if (_ptr != NULL) {
-            _ptr->_refCount--;
-            if ((_ptr->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(_ptr);
-            }
-        }
-    }
-};
-
-/* A typed reference to an Alchemy object: holds one reference and drops it when destroyed.
- * The constructor from a pointer adopts a reference the caller already owns. */
-template <class T> class igRef {
-public:
-    T *_ptr;
-
-    igRef(T *ptr) : _ptr(ptr) {}
-    igRef(const igRef &other) {
-        _ptr = other._ptr;
-        if (_ptr != NULL) {
-            _ptr->_refCount++;
-        }
-    }
-    igRef(const igObjectRef &other) {
-        _ptr = (T *)other._ptr;
-        if (_ptr != NULL) {
-            _ptr->_refCount++;
-        }
-    }
-    ~igRef() {
-        T *ptr = _ptr;
-
-        if (ptr != NULL) {
-            ptr->_refCount--;
-            if ((ptr->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(ptr);
-            }
-        }
-    }
-};
-
-typedef igRef<igMetaObject> igMetaObjectRef;
 
 /* The traversal ParticleTimer's traversal function receives (an igCommonTraversal; the
  * slots it calls are placeholders in the generated header, so this view names them). */
@@ -115,17 +60,17 @@ extern igMetaEnum *D_0050AA30;
 extern igMetaEnum *D_0050AA38;
 
 /* Field tables: field types, names, keys and offsets, per class; enum values and names. */
-extern void *D_00424E98[];
+extern igMetaFieldFactory D_00424E98[];
 extern const char *D_00424EA8[];
-extern void *D_00424EB8[];
+extern int *D_00424EB8[];
 extern int D_00424EC8[];
-extern void *D_00424ED8[];
+extern igMetaFieldFactory D_00424ED8[];
 extern const char *D_00424EE8[];
-extern void *D_00424EF8[];
+extern int *D_00424EF8[];
 extern int D_00424F08[];
-extern void *D_00424FB0[];
+extern igMetaFieldFactory D_00424FB0[];
 extern const char *D_00425000[];
-extern void *D_00425050[];
+extern int *D_00425050[];
 extern int D_004250A0[];
 extern const char D_004250E8[];
 extern const char D_004250F0[];
@@ -145,31 +90,20 @@ extern const char *D_00424F70[];
 extern void *D_00424F90[];
 
 extern igMetaObject *D_00471418; /* igImage */
-extern char *D_00470908;
 extern const char D_00459F20[];
 extern const char D_00459F60[];
 extern const char D_0045A1C0[];
-extern char D_00424FA8[];
+extern igRegisterClassFunction D_00424FA8[];
 
 void func_0013F9F0(igMetaField *field, const char *name);
 void func_0014CB20(igMetaField *field, int value);
 void func_0014DDE0(igMetaField *field, long value);
 void func_001375E0(igMetaField *field, bool value);
 void func_001465F0(igMetaField *field, float value);
-igMetaObject *func_00120590(void *arg);
 igMetaEnum *func_0015BF90(int *values, const char **names, void **arg2, int count);
-igMetaField *func_0015DB30(igMetaObject *meta, int index);
-void func_0015DB70(igMetaObject *meta, void **types, int count);
-void func_0015DBF0(igMetaObject *meta, const char **names, void **keys, int *offsets, int base);
-int func_0015E070(igMetaObject *meta);
-void func_0015E780(igMetaObjectRef (*registerClass)(void));
-igObjectRef func_0015E830(int arg1, igMetaObject **meta, igMetaObjectRef (*parentRegister)(void),
-                          igMetaObject *(*parentGetMeta)(void), igMetaObject *(*getMeta)(void),
-                          const char *name, int size, void *(*retrieveVTable)(void), int arg9,
-                          void (*registerFields)(void), int arg11, void *arg12);
-igMetaObjectRef func_00194E30(void);
-igMetaObjectRef func_001E7040(void);
-igMetaObjectRef func_001EE610(void);
+igObjectRef func_00194E30(void);
+igObjectRef func_001E7040(void);
+igObjectRef func_001EE610(void);
 igMetaObject *func_0019C990(void);
 igMetaObject *func_001E9670(void);
 void func_0015EEA0(igObject *self, bool arg);
@@ -197,11 +131,11 @@ void *func_003D5760(void);
 void *func_003D52B0(void);
 void *func_003D4FA0(void);
 void func_003D5050(void);
-igMetaObjectRef func_003D5060(void);
+igObjectRef func_003D5060(void);
 igMetaObject *func_003D5190(void);
 void func_003D51E0(void);
 void func_003D5390(void);
-igMetaObjectRef func_003D53A0(void);
+igObjectRef func_003D53A0(void);
 igMetaObject *func_003D54D0(void);
 void func_003D5520(void);
 igMetaEnum *func_003D55E0(void);
@@ -209,7 +143,7 @@ igMetaEnum *func_003D5640(void);
 igMetaEnum *func_003D56A0(void);
 igMetaEnum *func_003D5700(void);
 void func_003D59E0(void);
-igMetaObjectRef func_003D59F0(void);
+igObjectRef func_003D59F0(void);
 igMetaObject *func_003D5B30(void);
 igMetaObject *func_003D5B80(void);
 void func_003D5B90(void);
@@ -244,16 +178,16 @@ void func_003D5050(void) {
 }
 
 /* Registers ParticleArray (a subclass of igParticleArray). */
-igMetaObjectRef func_003D5060(void) {
+igObjectRef func_003D5060(void) {
     func_003D4F70();
-    igMetaObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, func_00194E30, func_0019C990,
+    igObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, func_00194E30, func_0019C990,
                                          func_003D5190, D_00459F20, sizeof(ParticleArray),
                                          func_003D4FA0, 0, func_003D51E0, 0, NULL);
     return meta;
 }
 
 inline igMetaObject *func_003D5190(void) {
-    if (ParticleArray::_Meta == NULL || !metaIsValid(ParticleArray::_Meta)) {
+    if (ParticleArray::_Meta == NULL || !ParticleArray::_Meta->isRegistered()) {
         func_003D5050();
     }
     return ParticleArray::_Meta;
@@ -278,16 +212,16 @@ void func_003D5390(void) {
 }
 
 /* Registers ParticleTimer (a subclass of igGeometry). */
-igMetaObjectRef func_003D53A0(void) {
+igObjectRef func_003D53A0(void) {
     func_003D4F70();
-    igMetaObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, func_001EE610, func_001E9670,
+    igObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, func_001EE610, func_001E9670,
                                          func_003D54D0, D_00459F60, sizeof(ParticleTimer),
                                          func_003D52B0, 0, func_003D5520, 0, NULL);
     return meta;
 }
 
 inline igMetaObject *func_003D54D0(void) {
-    if (ParticleTimer::_Meta == NULL || !metaIsValid(ParticleTimer::_Meta)) {
+    if (ParticleTimer::_Meta == NULL || !ParticleTimer::_Meta->isRegistered()) {
         func_003D5390();
     }
     return ParticleTimer::_Meta;
@@ -344,16 +278,16 @@ void func_003D59E0(void) {
 }
 
 /* Registers ParticleInfo (a subclass of igSceneInfo). */
-igMetaObjectRef func_003D59F0(void) {
+igObjectRef func_003D59F0(void) {
     func_003D4F70();
-    igMetaObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, func_001E7040, func_003D5B80,
+    igObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, func_001E7040, func_003D5B80,
                                          func_003D5B30, D_0045A1C0, sizeof(ParticleInfo),
                                          func_003D5760, 0, func_003D5B90, 0, D_00424FA8);
     return meta;
 }
 
 inline igMetaObject *func_003D5B30(void) {
-    if (ParticleInfo::_Meta == NULL || !metaIsValid(ParticleInfo::_Meta)) {
+    if (ParticleInfo::_Meta == NULL || !ParticleInfo::_Meta->isRegistered()) {
         func_003D59E0();
     }
     return ParticleInfo::_Meta;
@@ -381,7 +315,7 @@ void func_003D5B90(void) {
     func_0014CB20(func_0015DB30(meta, base + 3), 10);
     field = func_0015DB30(meta, base + 4);
     if (D_00471418 == NULL) {
-        D_00471418 = func_00120590(*(void **)(D_00470908 + 0x34));
+        D_00471418 = func_00120590(D_00470908->_metaObjectPool);
     }
     ((igObjectRefMetaField *)field)->_metaObject = D_00471418;
     field = func_0015DB30(meta, base + 5);

@@ -52,40 +52,48 @@ public:
 /* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
 extern "C" void func_0015F5D0(igObject* object);
 
-/* Counted reference to an igObject. Every use is inlined: the copy adds one to the count at
-   +4, the destructor takes one off and frees the object when the low 23 bits reach zero
-   (dsll32/dsrl32 by 9). */
+/* Counted reference to an igObject, for Alchemy and the game alike. Every use is inlined: the
+   copy adds one to the count at +4, the destructor takes one off and frees the object when the
+   low 23 bits reach zero (dsll32/dsrl32 by 9).
+   The count changes through static helpers that take the object as an argument (unify1, after
+   game2): with them one class gives both destructor shapes the binary has. A temporary whose
+   address escaped (the register routine's result in every registration function) re-reads the
+   pointer before the call; a local keeps it in a register (alch1's arkRegister copies,
+   func_003D5E40). A destructor reading _ptr itself re-reads both under 2.3, and caching _ptr in
+   a local caches both. The extra inline level needs -inline level=4 for an Alchemy destructor
+   chain (instantiateVtable: class, member igRef, release). */
 template <class T> class igRef {
 public:
     igRef() : _ptr(NULL) {}
+    /* Takes over a reference the caller already holds (func_003D5E40). */
+    igRef(T* object) : _ptr(object) {}
     T* operator->() const { return _ptr; }
     operator T*() const { return _ptr; }
     igRef& operator=(T* object) {
         if (object) {
-            object->_refCount++;
+            addRef(object);
         }
-        T* old = _ptr;
-        if (old) {
-            old->_refCount--;
-            if ((old->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(old);
-            }
+        if (_ptr) {
+            release(_ptr);
         }
         _ptr = object;
         return *this;
     }
     igRef(const igRef& other) : _ptr(other._ptr) {
         if (_ptr) {
-            _ptr->_refCount++;
+            addRef(_ptr);
+        }
+    }
+    static void addRef(igObject* object) { object->_refCount++; }
+    static void release(igObject* object) {
+        object->_refCount--;
+        if ((object->_refCount & 0x7FFFFF) == 0) {
+            func_0015F5D0(object);
         }
     }
     ~igRef() {
-        T* object = _ptr;
-        if (object) {
-            object->_refCount--;
-            if ((object->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(object);
-            }
+        if (_ptr) {
+            release(_ptr);
         }
     }
     T* _ptr;

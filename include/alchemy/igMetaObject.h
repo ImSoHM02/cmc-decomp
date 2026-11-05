@@ -56,13 +56,15 @@ typedef void (*igRegisterClassFunction)();
 typedef igMetaField* (*igMetaFieldFactory)();
 
 /* The register routine (0x15E830); its arguments are named in docs/alchemy-classes.md.
-   dependencies: registerClass functions of the classes to register first, null-terminated
-   (no count is passed). */
+   setupFunction: run once the class is registered (ssCustomAnimationCombiner's func_003415E0
+   creates the class's static object; unify1). dependencies: registerClass functions of the
+   classes to register first, null-terminated (no count is passed). */
 extern "C" igObjectRef func_0015E830(bool abstractState, igMetaObject** meta,
                                      igArkRegisterFunction parentRegister,
                                      igGetMetaFunction parentGetMeta, igGetMetaFunction getMeta,
                                      const char* name, int size, void* (*vTableFunction)(),
-                                     void* instanceFunction, void (*fieldSetup)(), void* unused,
+                                     void* instanceFunction, void (*fieldSetup)(),
+                                     void (*setupFunction)(),
                                      igRegisterClassFunction* dependencies);
 /* Field setup (docs/alchemy-classes.md "Fields"): the number of fields the class has so far
    (0x15E070), append one field per factory (0x15DB70), field k (0x15DB30), and the names, index

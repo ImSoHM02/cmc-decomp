@@ -50,7 +50,7 @@ ALCHEMY_FLAGS = "-O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions
 REGION_COMPILERS = [
     # (vram start, end, compiler build under build/tools-shared/mwcps2/, flags)
     (0x100000, 0x1027D0, *RECONSTRUCTED),  # CodeWarrior runtime
-    (0x1027D0, 0x262280, "3.0b38-030307", ALCHEMY_FLAGS),  # Alchemy
+    (0x1027D0, 0x262280, "3.0b52-030722", ALCHEMY_FLAGS),  # Alchemy (alch1 ruling; zlib and libpng stay b38)
     (0x262280, 0x2790B8, "3.0b38-030307", "-O4,p -sdatathreshold 0 -lang c"),  # libpng, zlib
     (0x2A7270, 0x3D8748, *RECONSTRUCTED),  # game code
 ]
