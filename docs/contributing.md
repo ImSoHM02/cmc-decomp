@@ -6,6 +6,8 @@ A matching decompilation of **Yu-Gi-Oh! Capsule Monster Coliseum** (PlayStation 
 
 **Scope in C:** the game's own code, the CodeWarrior C++ runtime, zlib 1.1.3 and libpng 1.0.8. The Intrinsic Alchemy middleware and the Sony SDK and libc stay in assembly for now; they still rebuild byte-identical. Alchemy is reconsidered once the game code is done. Regions and addresses: `docs/recon.md`.
 
+**The game's compiler is reconstructed.** The game code and the CodeWarrior runtime were built with a CodeWarrior PS2 build that isn't public (probably 2.5, 2001). They are compiled with the public 2.3-991202 build plus one documented patch (`tools/mwcc_patch`, `ra_sd`), the closest reconstruction found (`docs/compiler-id.md`, "Patched build experiment"). Game functions it reproduces count as "matched with the reconstructed compiler" and are reported apart from the other regions. One build is used for the whole game region: no switching builds per function or file, and no further patches without the owner's decision. Functions that miss on one of the known compiler differences stay `NonMatching`, with a row naming the difference.
+
 There is no PC port goal. The project is AI-assisted, and says so in its README.
 
 ## Matching rules
