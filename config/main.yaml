@@ -133,7 +133,7 @@ segments:
       - [0x238070, c, game/game_337FF0]
       - [0x23D3E0, c, game/game_33D360]
       - [0x240CA0, c, game/game_340C20]
-      - [0x241B80, asm, game/game_341B00]
+      - [0x241B80, c, game/game_341B00]
       - [0x24A0F0, asm, game/game_34A070]
       - [0x253C50, asm, game/game_353BD0]
       - [0x25A2F0, asm, game/game_35A270]
