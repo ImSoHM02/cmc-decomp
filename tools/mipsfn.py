@@ -454,6 +454,7 @@ class Facts:
         self.order = Counter()
         self.refs = Counter()
         self.consts = Counter()
+        self.addrfold = Counter()  # constants folded into an access's offset (_addr_fold)
         self.argconsts = Counter()   # (callee, arg register, const or address) at a call
         self.mem = Counter()
         self.stack = Counter()
@@ -727,6 +728,13 @@ def analyze(func, ctx):
                     f.frame = max(f.frame, item)
                 else:
                     getattr(f, kind)[item] += 1
+    # a constant added into an address is part of the access (mem), not a constant of its own
+    for k, n in f.addrfold.items():
+        c = ("const", k)
+        if c in f.consts:
+            f.consts[c] -= min(n, f.consts[c])
+            if not f.consts[c]:
+                del f.consts[c]
     call_sites.sort(key=lambda c: c[0])
     for lst in (f.stores, f.cmpvals, f.returns):
         lst.sort(key=lambda t: t[0])
@@ -908,9 +916,11 @@ def _step(func, ctx, ins, i, st):
             addr, nm = _lo_ref(func, ctx, reloc, x, base)
             facts.append(("refs", nm))
             base, imm = addr, 0
-        elif base is not None and base[0] == "ref" and len(base) > 2:
-            base = _shift_ref(ctx, base, imm)
-            imm = 0
+        else:
+            base, imm = _addr_fold(base, imm, facts)
+            if base is not None and base[0] == "ref" and len(base) > 2:
+                base = _shift_ref(ctx, base, imm)
+                imm = 0
         kind = "load" if x.doesLoad() else "store"
         if base is not None and base[0] == "sp":
             slot = ("stack", base[1] + imm, width)
@@ -1107,6 +1117,24 @@ def _fold(uid, a, k):
     if uid == "cpu_sltiu":
         return int((a & 0xFFFFFFFF) < (k & 0xFFFFFFFF))
     return None
+
+
+def _addr_fold(base, imm, facts):
+    """Move constants added to an access's base into its offset. `lui at, 2; addu at, p, at;
+    sw x, -0x7a24(at)` and `lui v1, 1; ori v1, 0x85dc; addu v1, p, v1; sw x, 0(v1)` both
+    become p->0x185dc, as do `addiu v0, a0, 4; lw 8(v0)` and `lw 0xc(a0)`. Each folded
+    constant is counted in `addrfold`; analyze() takes those off `consts`."""
+    while base is not None and base[0] == "op" and base[1] == "add" and len(base[2]) == 2:
+        a, b = base[2]
+        if a is not None and a[0] == "const" and b is not None and b[0] != "const":
+            k, rest = a[1], b
+        elif b is not None and b[0] == "const" and a is not None and a[0] != "const":
+            k, rest = b[1], a
+        else:
+            break
+        facts.append(("addrfold", k & 0xFFFFFFFF))
+        base, imm = rest, _sx32(imm + k)
+    return base, imm
 
 
 def _shift_ref(ctx, v, k):

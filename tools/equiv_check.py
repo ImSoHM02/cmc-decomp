@@ -568,6 +568,38 @@ ASM_CASES = [
 .Llit: .word 0x3E4CCCCD
     .popsection
 """, "WARN", "data symbols differ"),
+    # func_002AA750: the game builds 0x185DC whole for the load; MWCC 2.3 adds 0x20000
+    # and puts -0x7A24 in the offset. The same address, so only the count differs.
+    ("big offset built whole against lui plus a negative offset",
+     """
+    lui   $v1, 1
+    ori   $v1, $v1, 0x85DC
+    addu  $v1, $a0, $v1
+    lw    $v0, 0($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $at, 2
+    addu  $at, $a0, $at
+    lw    $v0, -0x7A24($at)
+    jr    $ra
+    nop
+""", "NOTE", "instructions"),
+    ("big offset, the neighbouring field",
+     """
+    lui   $v1, 1
+    ori   $v1, $v1, 0x85DC
+    addu  $v1, $a0, $v1
+    lw    $v0, 0($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $at, 2
+    addu  $at, $a0, $at
+    lw    $v0, -0x7A20($at)
+    jr    $ra
+    nop
+""", "WARN", "memory accesses differ"),
 ]
 
 
