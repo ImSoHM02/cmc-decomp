@@ -76,6 +76,12 @@ An Alchemy unit's data (`.data`, `.rodata`, `.init`, `.ctor`, `.vtables`, `.sbss
 - A boolean built with `li 1; movz` plus `andi 0xFF` is a `u8` local set by a ternary (`u8 has = p->type ? 1 : 0;`); `!= 0` gives `sltu` (`func_00373660`). (game4)
 - A callee whose body appears inlined in later functions of its file but is called out of line from earlier ones was `inline` and defined after its first use (`func_00370A90`, `func_00370C90` in `game_36EB00`). 2.3 reproduces it, but emits the out-of-line copy with ELF binding 13, which the link rejects; until `tools/cc.py` rebinds it, the callers stay `NON_MATCHING`. The game has no `-inline auto`: 2.3 with it inlines the 77-instruction key readers that the game calls. (game4)
 - Not reachable in 2.3: the game leaves a switch compare-tree's delay slot `nop` and places a `default: return` block after the case bodies; the 2.4 build does both (probe on `func_00371100`, `func_00371580`). Seven functions of `game_36EB00` miss on this (`docs/hard-functions.md`). (game4)
+- An early return on a clear bit takes the game's `bnez` over `b exit; v0 = 0` only as `if ((x & m) == 0) return 0;`; `!(x & m)` (and every if/ternary form tried) lets 2.3 branch to the exit with the value in the delay slot (`func_0032B5F0`). (game5)
+- The other way round, a game `beqz` straight to the exit with the return value in its delay slot comes from nested `if`s, not an early-return chain (`func_00333090`); a separate `b`/`nop` block before a shared `return 1` is an `if/else` whose `else` returns (`func_00337140`). (game5)
+- Address arguments as integers (`func_002B6000((u32)obj, (u32)&obj->end)`) also move the second argument's setup into the delay slot of an earlier branch, as in the game (`func_00331570`, `func_00331D80`); the callees take address ranges. (game5)
+- `!busy` returned as `bool` gives the game's `sltu; xori` without an `andi 0xFF` (`func_0032E3D0`). Locals whose stack order is "result temp, then the others in reverse" are declared in that order: the returned struct first (`func_0032B480`). (game5)
+- A computed sub-expression the game keeps (`index + 1` reused as `+ 3` base) needs the assignment in the test: `array->count < (count = index + 1)` (`func_0032E8A0`). (game5)
+- Not reachable in 2.3 (new, game5): every class constructor of `game_32E630` keeps `this` in a stack slot and reloads it for each member access; a probe constructor in 2.3 keeps it in `$s0`. The game also stores an address-taken `s8` parameter with `sw` and reads it with `lb` (2.3: `sb` at slot + 3, `lbu`), `func_00331060`.
 
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`. A shared tail is a `goto` in the original. Probe shapes in a ten-line file.
@@ -97,6 +103,9 @@ An Alchemy unit's data (`.data`, `.rodata`, `.init`, `.ctor`, `.vtables`, `.sbss
 - 2.3 initialises a function-local static at run time with a guard byte, even with a constant initialiser: `static bool initialized = false;` is the game's module init (`lb guard; sb 0, value; sb 1, guard`). (game2)
 - A smart-pointer assignment whose release comes before the call that makes the new object is written out (`if (p._ptr) release(p._ptr); p._ptr = f(arg);`): an `operator=` evaluates the call first (`func_00341A20`). (game2)
 - Functions using a jump table, a string literal or a local-array template can't link while the unit's data is assembly; keep their exact C behind `NON_MATCHING`. (game1)
+- Compiler-generated deleting destructors: the inline member destructors show as `addiu v0, this, off; beqz v0` before each reference's release, in reverse member order. An explicit `obj->ref.~igRef();` per member reproduces them exactly (`func_00332AD0`, `func_00334D60`); kept behind `NON_MATCHING` until a ruling. `igRef` needs a declared constructor in every struct that holds one (`UnkClip();`), or 2.3 refuses to build the implicit one. (game5)
+- `igRef::operator=(const igRef &)` adds the new reference before releasing the old one (`include/game/igRef.h`, game5); `return obj->ref;` of a by-value `igRef` is the game's copy getter (`func_00331110`). (game5)
+- Float constants are written as the game's short decimals: its pi is `3.141592f` (0x40490FD8), with `0.785398f`, `1.570796f`, `2.356194f` (`func_0032DAA0`). (game5)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.

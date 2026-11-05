@@ -146,6 +146,19 @@ typedef struct UnkClip {
     UnkClip();
 } UnkClip;
 
+/* A light (constructor func_00334A40): position, two colour vectors, and three Alchemy
+ * objects at 0x30-0x38 (func_001096F0 and func_00109100 make the first two). */
+typedef struct UnkLight {
+    /* 0x00 */ f32 pos[4];
+    /* 0x10 */ f32 color0[4];
+    /* 0x20 */ f32 color1[4];
+    /* 0x30 */ UnkObjRef ref30;
+    /* 0x34 */ UnkObjRef ref34;
+    /* 0x38 */ UnkObjRef ref38;
+    /* 0x3C */ char unk3C[4];
+    UnkLight();
+} UnkLight;
+
 /* The renderer object at D_004869B0 + 0x7610 (as game_337FF0). */
 typedef struct UnkStatus {
     s32 value;
@@ -256,6 +269,13 @@ void func_00336380(UnkScene *scene);
 UnkObjRef func_003370F0(UnkScene *scene);
 s32 func_00337120(UnkScene *scene);
 s32 func_00337140(UnkScene *scene);
+
+UnkLight *func_00334D60(UnkLight *light, s32 flags);
+void func_00331140(UnkTrack *track);
+void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+void func_00331060(UnkTrack *track, s8 alpha, s32 frames, s32 packed);
+void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
+UnkClip *func_00332AD0(UnkClip *clip, s32 flags);
 
 extern UnkStage *D_004869B0;
 
@@ -395,14 +415,71 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330E70);
 
+/* Sets the track's alpha (colour byte 3) now, or animates it over `frames` frames; the low
+ * byte of `packed` is a count less one, the high bits a mode (0x1028 keeps animations
+ * already running on the colour). */
+#ifdef NON_MATCHING
+void func_00331060(UnkTrack *track, s8 alpha, s32 frames, s32 packed) {
+    u16 count = (packed & 0xFF) + 1;
+    u16 mode = packed >> 8;
+
+    if (!(mode & 0x1028)) {
+        func_002B6000((u32)&track->color[3], (u32)&track->color[4]);
+    }
+    if (frames == 0) {
+        track->color[3] = alpha;
+    } else {
+        func_002B4E30(&track->color[3], 0, &track->color[3], &alpha, 1, count, mode | 0x8000, frames);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331060);
+#endif
 
 /* Returns a new reference to the object at 0x10. */
 UnkObjRef func_00331110(UnkTrack *track) {
     return track->ref10;
 }
 
+/* Plays the sounds of the track's cue lists: list44 holds sound ids, list48 the frames they
+ * start at (0xFFFF ends a list); unk50/unk52 are the positions, unk4C/unk4E the lengths. */
+#ifdef NON_MATCHING
+void func_00331140(UnkTrack *track) {
+    s64 time;
+
+    if (track->list44 == NULL) {
+        return;
+    }
+    if (track->list48 == NULL) {
+        return;
+    }
+    if (track->unk52 == 0xFFFF) {
+        if (track->ticks > (s64)track->list48[0] * 1000000000 / 60) {
+            return;
+        }
+        track->unk52 = 0;
+    }
+    time = (s64)track->list48[track->unk52] * 1000000000 / 60;
+    if (track->unk80 < time) {
+        if (!(track->ticks < track->unk70)) {
+            return;
+        }
+    } else if (track->ticks < time) {
+        return;
+    }
+    func_002FF330(track->list44[track->unk50], 0x40, 0, 120.0f);
+    track->unk50++;
+    track->unk52++;
+    if ((track->unk4C != 0 && track->unk50 >= track->unk4C) || track->list44[track->unk50] == 0xFFFF) {
+        track->unk50 = 0;
+    }
+    if ((track->unk4E != 0 && track->unk52 >= track->unk4E) || track->list48[track->unk52] == 0xFFFF) {
+        track->unk52 = 0xFFFF;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331140);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331340);
 
@@ -510,7 +587,29 @@ UnkClip *func_00332A90(UnkClip *clip) {
     return clip;
 }
 
+/* The clip's deleting destructor: the body counts the wait down once, then the eight
+ * references' inline destructors run. */
+#ifdef NON_MATCHING
+UnkClip *func_00332AD0(UnkClip *clip, s32 flags) {
+    if (clip != NULL) {
+        func_00332E20(clip, 0);
+        clip->ref1C.~igRef();
+        clip->ref18.~igRef();
+        clip->ref14.~igRef();
+        clip->ref10.~igRef();
+        clip->ref0C.~igRef();
+        clip->ref08.~igRef();
+        clip->ref04.~igRef();
+        clip->ref00.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(clip);
+        }
+    }
+    return clip;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332AD0);
+#endif
 
 UnkObjRef func_00332D20(UnkClip *clip) {
     return clip->ref18;
@@ -613,7 +712,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334A40);
 
+/* The deleting destructor: the body clears the object's animations and its first
+ * reference, then the three references' inline destructors run. */
+#ifdef NON_MATCHING
+UnkLight *func_00334D60(UnkLight *light, s32 flags) {
+    if (light != NULL) {
+        func_002B6000((u32)light, (u32)light->unk3C);
+        light->ref30 = NULL;
+        light->ref38.~igRef();
+        light->ref34.~igRef();
+        light->ref30.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(light);
+        }
+    }
+    return light;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334D60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334EB0);
 

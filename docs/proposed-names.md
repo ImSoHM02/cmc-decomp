@@ -56,3 +56,23 @@ Rules:
 | `func_00370C90` | `sound_start_bank2` | function | Allocates a handle in `D_00503A40` and plays `id` | game4 |
 | `func_00371E20` | `voice_compare_priority` | function | `bsearch`/sort comparator: active first, byte 0x05 ascending | game4 |
 | `func_00371EB0` | `voice_compare_order` | function | Comparator: active first, byte 0x06 descending | game4 |
+| `D_004FEA30` | `g_board_actors` | data | 32 actors of 0x240 bytes, initialised by `func_0032D1A0`, spawned by `func_0032D420` | game5 |
+| `func_0032B1C0` | `actor_effect_add` | function | Fills a free effect slot (0x218) with `func_0033ADA0`'s object for an id from the actor's tables | game5 |
+| `func_0032B350` | `actor_effect_remove` | function | Finds the slot holding the id, hands it to `func_0033AEB0` and clears it | game5 |
+| `func_0032D1A0` | `actors_init` | function | Clears the actor block and resets all 32 actors | game5 |
+| `func_0032D2F0` | `actor_reset` | function | `memset` of one actor, ids to 0xFF, its info record from `D_0048FDE0 + 0x3A0` | game5 |
+| `func_0032D420` | `actor_spawn` | function | Takes slot `n` or the first free, binds it to a stage entry and side, returns the slot | game5 |
+| `func_0032DE30` | `actor_remove` | function | Clears flag 1 and releases the entry, the four objects, every id and the handle | game5 |
+| `func_0032DAA0` | `actor_facing_snap` | function | Returns 0, pi/2, -pi/2 or pi for the quadrant of the actor's y angle | game5 |
+| `func_0032E030` | `actor_find_free` | function | First actor from `start` without flag 1, else -1 | game5 |
+| `func_0032E090` | `actor_find_by_owner` | function | First active actor from `start` whose owner (0x76) matches, else -1 | game5 |
+| `func_0032E310` | `actor_resolve_code` | function | Maps a script actor code to a slot (direct, by owner, or a special) | game5 |
+| `func_0032E440` | `actors_update` | function | Bob/rise update, then per active actor the transform copy and the two update calls | game5 |
+| `func_0032E790` | `refarray_clear` | function | Releases every element, frees the data, releases the owner | game5 |
+| `func_0032E8A0` | `refarray_set` | function | Grows the array in steps of 4 and stores a counted reference | game5 |
+| `func_0032F440` | `track_set_frame` | function | Time = frames x 1,000,000,000 / 60 (vtable slot 0x10 of all three track classes) | game5 |
+| `func_00331920` | `track_pause` | function | Sets flag 8 (vtable 0x28 of `D_0046E270`) | game5 |
+| `func_00331930` | `track_resume` | function | Rebases the time on `D_00493380`, hands it to the target, clears flag 8 | game5 |
+| `func_00332E20` | `clip_tick` | function | Counts the wait at 0x28 down; at zero sets the finished flag 0x800 | game5 |
+| `func_00332E60` | `clip_release` | function | Unless waiting or locked, drops every reference and deletes the array | game5 |
+| `func_00336060` | `scene_unlink` | function | Takes the object out of its list at 0x124/0x128 | game5 |
