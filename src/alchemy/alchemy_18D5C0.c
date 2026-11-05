@@ -2,6 +2,11 @@
 #include "alchemy/igArkCore.h"
 #include "alchemy/igObjectRefMetaField.h"
 #include "alchemy/igMemoryRefMetaField.h"
+#include "alchemy/igEnumMetaField.h"
+#include "alchemy/igFloatArrayMetaField.h"
+#include "alchemy/igUnsignedCharArrayMetaField.h"
+#include "alchemy/igMetaEnum.h"
+#include "alchemy/igVisualContext.h"
 #include "alchemy/igPsx2Window.h"
 #include "alchemy/igDefaultInterfaceManager.h"
 #include "alchemy/igEventProducerList.h"
@@ -21,6 +26,22 @@ extern "C" igMetaField* func_0011D500(); /* makes the meta-field of a raw functi
 extern "C" igMetaField* func_00121250(); /* makes an igMemoryRefMetaField */
 extern "C" igMetaField* func_0012FF10(); /* makes an igBoolMetaField */
 extern "C" void func_00191EC0(); /* registerClass of igVisualContext (alchemy_1911B0) */
+extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
+extern "C" igMetaField* func_0011AAF0(); /* makes an igStringMetaField */
+extern "C" igMetaField* func_00128E30(); /* makes an igEnumMetaField */
+extern "C" igMetaField* func_00116CD0(); /* makes an igUnsignedShortMetaField */
+extern "C" igMetaField* func_001272E0(); /* makes an igFloatArrayMetaField */
+extern "C" igMetaField* func_00118480(); /* makes an igUnsignedCharArrayMetaField */
+/* Default values of meta-fields (int, bool, string, unsigned short, enum). */
+extern "C" void func_0014CB20(igMetaField* field, int value);
+extern "C" void func_001375E0(igMetaField* field, bool value);
+extern "C" void func_0016A420(igMetaField* field, const char* value);
+extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
+extern "C" void func_0013F9F0(igMetaField* field, int* value);
+/* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
+extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
+                                     int count);
+extern "C" igMetaEnum* func_00134EA0(); /* the igMetaEnum of igPsx2Controller::_type */
 /* igIntMetaField's prototype field, set up by func_001254C0 (igIntMetaField::registerClass?). */
 extern "C" igMetaField* D_0046FCC8;
 extern "C" void func_001254C0();
@@ -468,9 +489,77 @@ igMetaObject* igWindow::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__12igPsx2WindowFv);
+#ifdef NON_MATCHING
+int igPsx2Window_k_width;
+int igPsx2Window_k_height;
+int igPsx2Window_k_originX;
+int igPsx2Window_k_originY;
+int igPsx2Window_k_vc;
+int igPsx2Window_k_controllerEnabled;
+int igPsx2Window_k_winName;
+int igPsx2Window_k_renderDestinationHandle;
+int igPsx2Window_k_open;
+int igPsx2Window_k_bpp;
+int igPsx2Window_k_alpha;
+int igPsx2Window_k_bppDepth;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018EA70);
+void igPsx2Window::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {
+        func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_0012FF10,
+        func_0011AAF0, func_001252B0, func_0012FF10, func_001252B0, func_001252B0, func_001252B0,
+    };
+    static const char* names[] = {
+        "_width", "_height", "_originX", "_originY", "_vc", "_controllerEnabled",
+        "_winName", "_renderDestinationHandle", "_open", "_bpp", "_alpha", "_bppDepth",
+    };
+    static int* slots[] = {
+        &igPsx2Window_k_width, &igPsx2Window_k_height, &igPsx2Window_k_originX,
+        &igPsx2Window_k_originY, &igPsx2Window_k_vc, &igPsx2Window_k_controllerEnabled,
+        &igPsx2Window_k_winName, &igPsx2Window_k_renderDestinationHandle, &igPsx2Window_k_open,
+        &igPsx2Window_k_bpp, &igPsx2Window_k_alpha, &igPsx2Window_k_bppDepth,
+    };
+    static int offsets[] = {
+        0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34,
+    };
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 12);
+    func_0014CB20(func_0015DB30(meta, first), 640);
+    func_0014CB20(func_0015DB30(meta, first + 1), 448);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 4);
+    if (!igVisualContext::_Meta) {
+        igVisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVisualContext::_Meta;
+    func_001375E0(func_0015DB30(meta, first + 5), true);
+    func_0016A420(func_0015DB30(meta, first + 6), NULL);
+    func_0014CB20(func_0015DB30(meta, first + 7), -1);
+    func_0014CB20(func_0015DB30(meta, first + 9), 24);
+    func_0014CB20(func_0015DB30(meta, first + 10), 8);
+    func_0014CB20(func_0015DB30(meta, first + 11), 32);
+    func_0015DBF0(meta, names, slots, offsets, first);
+    _Meta->_writeProxy = igWindow::getClassMeta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__12igPsx2WindowFv);
+#endif
+
+#ifdef NON_MATCHING
+static igMetaEnum* sMultitapPortMetaEnum;
+
+igMetaEnum* igPsx2ControllerManager::getMultitapPortMetaEnum() {
+    static const char* names[] = {"NONE", "PORT0", "PORT1", "ALL"};
+    static int values[] = {NONE, PORT0, PORT1, ALL};
+    if (!sMultitapPortMetaEnum) {
+        sMultitapPortMetaEnum = func_0015BF90("MultitapPort", names, values, 4);
+    }
+    return sMultitapPortMetaEnum;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMultitapPortMetaEnum__23igPsx2ControllerManagerFv);
+#endif
 
 #ifdef NON_MATCHING
 void* igPsx2ControllerManager::instantiateVtable() {
@@ -502,9 +591,56 @@ igMetaObject* igControllerManager::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__23igPsx2ControllerManagerFv);
+#ifdef NON_MATCHING
+int igPsx2ControllerManager_k_multitap;
+int igPsx2ControllerManager_k_validControllerManager;
+int igPsx2ControllerManager_k_loadIRXs;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018ED80);
+void igPsx2ControllerManager::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_00128E30, func_0012FF10, func_0012FF10};
+    static const char* names[] = {"_multitap", "_validControllerManager", "_loadIRXs"};
+    static int* slots[] = {
+        &igPsx2ControllerManager_k_multitap,
+        &igPsx2ControllerManager_k_validControllerManager,
+        &igPsx2ControllerManager_k_loadIRXs,
+    };
+    static int offsets[] = {0x0C, 0x10, 0x11};
+    static int multitapDefault = NONE;
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igEnumMetaField* field;
+
+    func_0015DB70(meta, factories, 3);
+    field = (igEnumMetaField*)func_0015DB30(meta, first);
+    func_0013F9F0(field, &multitapDefault);
+    field->_getMetaEnumFunction = getMultitapPortMetaEnum;
+    func_001375E0(func_0015DB30(meta, first + 2), true);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__23igPsx2ControllerManagerFv);
+#endif
+
+#ifdef NON_MATCHING
+static igMetaEnum* sControllerPhaseMetaEnum;
+
+igMetaEnum* igPsx2Controller::getControllerPhaseMetaEnum() {
+    static const char* names[] = {
+        "SET_TYPE", "SET_ANALOG_SWITCH", "WAIT_SET_ANALOG_SWITCH", "SET_ACTUATORS",
+        "WAIT_SET_ACTUATORS", "SET_PRESSURE_BUTTONS", "WAIT_SET_PRESSURE_BUTTONS", "GET_DATA",
+    };
+    static int values[] = {
+        SET_TYPE, SET_ANALOG_SWITCH, WAIT_SET_ANALOG_SWITCH, SET_ACTUATORS,
+        WAIT_SET_ACTUATORS, SET_PRESSURE_BUTTONS, WAIT_SET_PRESSURE_BUTTONS, GET_DATA,
+    };
+    if (!sControllerPhaseMetaEnum) {
+        sControllerPhaseMetaEnum = func_0015BF90("ControllerPhase", names, values, 8);
+    }
+    return sControllerPhaseMetaEnum;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getControllerPhaseMetaEnum__16igPsx2ControllerFv);
+#endif
 
 igPsx2Controller* igPsx2Controller::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -544,7 +680,92 @@ igMetaObject* igController::getStaticMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+int igPsx2Controller_k_id;
+int igPsx2Controller_k_curr_id;
+int igPsx2Controller_k_term_id;
+int igPsx2Controller_k_buttonCount;
+int igPsx2Controller_k_joyCount;
+int igPsx2Controller_k_attachedWindow;
+int igPsx2Controller_k_x;
+int igPsx2Controller_k_y;
+int igPsx2Controller_k_connected;
+int igPsx2Controller_k_type;
+int igPsx2Controller_k_slot;
+int igPsx2Controller_k_port;
+int igPsx2Controller_k_buttonState;
+int igPsx2Controller_k_dmaBuffer;
+int igPsx2Controller_k_oldJoyX;
+int igPsx2Controller_k_oldJoyY;
+int igPsx2Controller_k_analogState;
+int igPsx2Controller_k_lockState;
+int igPsx2Controller_k_usePressure;
+int igPsx2Controller_k_hasPressure;
+int igPsx2Controller_k_phase;
+int igPsx2Controller_k_reseting;
+
+void igPsx2Controller::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {
+        func_00116CD0, func_00116CD0, func_00116CD0, func_001252B0, func_00116CD0, func_0011EDB0,
+        func_001272E0, func_001272E0, func_0012FF10, func_00128E30, func_001252B0, func_001252B0,
+        func_00116CD0, func_0011D500, func_00118480, func_00118480, func_0012FF10, func_0012FF10,
+        func_0012FF10, func_0012FF10, func_00128E30, func_0012FF10,
+    };
+    static const char* names[] = {
+        "_id", "_curr_id", "_term_id", "_buttonCount", "_joyCount", "_attachedWindow",
+        "_x", "_y", "_connected", "_type", "_slot", "_port",
+        "_buttonState", "_dmaBuffer", "_oldJoyX", "_oldJoyY", "_analogState", "_lockState",
+        "_usePressure", "_hasPressure", "_phase", "_reseting",
+    };
+    static int* slots[] = {
+        &igPsx2Controller_k_id, &igPsx2Controller_k_curr_id, &igPsx2Controller_k_term_id,
+        &igPsx2Controller_k_buttonCount, &igPsx2Controller_k_joyCount,
+        &igPsx2Controller_k_attachedWindow, &igPsx2Controller_k_x, &igPsx2Controller_k_y,
+        &igPsx2Controller_k_connected, &igPsx2Controller_k_type, &igPsx2Controller_k_slot,
+        &igPsx2Controller_k_port, &igPsx2Controller_k_buttonState, &igPsx2Controller_k_dmaBuffer,
+        &igPsx2Controller_k_oldJoyX, &igPsx2Controller_k_oldJoyY,
+        &igPsx2Controller_k_analogState, &igPsx2Controller_k_lockState,
+        &igPsx2Controller_k_usePressure, &igPsx2Controller_k_hasPressure,
+        &igPsx2Controller_k_phase, &igPsx2Controller_k_reseting,
+    };
+    static int offsets[] = {
+        0x10, 0x12, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x2C, 0x34, 0x38, 0x3C,
+        0x40, 0x44, 0x48, 0x4C, 0x4E, 0x50, 0x51, 0x52, 0x53, 0x54, 0x58,
+    };
+    static int typeDefault = 1;
+    static int phaseDefault = SET_TYPE;
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 22);
+    func_0014CB20(func_0015DB30(meta, first + 3), 16);
+    func_0016E2D0(func_0015DB30(meta, first + 4), 2);
+    field = func_0015DB30(meta, first + 5);
+    if (!igWindow::_Meta) {
+        igWindow::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    ((igObjectRefMetaField*)field)->_metaObject = igWindow::_Meta;
+    ((igFloatArrayMetaField*)func_0015DB30(meta, first + 6))->_num = 2;
+    ((igFloatArrayMetaField*)func_0015DB30(meta, first + 7))->_num = 2;
+    field = func_0015DB30(meta, first + 9);
+    func_0013F9F0(field, &typeDefault);
+    ((igEnumMetaField*)field)->_getMetaEnumFunction = func_00134EA0;
+    func_0016E2D0(func_0015DB30(meta, first + 12), 0xFFFF);
+    ((igUnsignedCharArrayMetaField*)func_0015DB30(meta, first + 14))->_num = 2;
+    ((igUnsignedCharArrayMetaField*)func_0015DB30(meta, first + 15))->_num = 2;
+    func_001375E0(func_0015DB30(meta, first + 16), true);
+    func_001375E0(func_0015DB30(meta, first + 17), true);
+    func_001375E0(func_0015DB30(meta, first + 18), true);
+    field = func_0015DB30(meta, first + 20);
+    func_0013F9F0(field, &phaseDefault);
+    ((igEnumMetaField*)field)->_getMetaEnumFunction = getControllerPhaseMetaEnum;
+    func_001375E0(func_0015DB30(meta, first + 21), true);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", arkRegisterFields__16igPsx2ControllerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F210);
 

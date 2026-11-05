@@ -6,6 +6,7 @@
 #include "stddef.h"
 
 class igMemoryPool;
+class igMetaEnum;
 
 /* igObject: meta 0x00470AF8, size 0x8, abstract.
    vtable 0x00460590 (19 slots; from getMeta slot).

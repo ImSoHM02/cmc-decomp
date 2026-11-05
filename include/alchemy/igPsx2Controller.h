@@ -19,6 +19,7 @@ class igWindow;
 class igPsx2Controller : public igController {
 public:
     IG_DECLARE_META(igPsx2Controller) /* hand edit, alch1 */
+    static igMetaEnum* getControllerPhaseMetaEnum(); /* hand edit, alch1 */
     enum ControllerPhase { /* getMetaEnum func_0018ED80 */
         SET_TYPE = 0,
         SET_ANALOG_SWITCH = 1,
