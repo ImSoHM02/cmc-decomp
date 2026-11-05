@@ -18,6 +18,18 @@ class igVertexArray2;
      0x54: func_001C9420  0x58: func_001C9430  0x68: func_001AFAF0  0x6C: func_001AFD00
      0x70: func_001AFCF0  0x74: func_001AFE60
 */
+/* The format igPsx2Window::open passes to createRenderDestination (names invented). */ /* hand: alch2 */
+struct igRenderDestinationFormat {
+    int _type; /* 1 */
+    int _width;
+    int _height;
+    int _bpp;
+    int _alpha;
+    int _depth;
+    int _stencil; /* 0 */
+    float _scale; /* 1.0f */
+};
+
 class igVisualContext : public igContext {
 public:
     IG_DECLARE_META(igVisualContext) /* hand edit, alch1 */
@@ -25,6 +37,28 @@ public:
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual igResult vfunc78() = 0; /* 0x78 */ /* hand: alch2 */
+    virtual void vfunc7C(); /* 0x7C */ /* hand: alch2 */
+    virtual void vfunc80(); /* 0x80 */ /* hand: alch2 */
+    virtual void vfunc84(); /* 0x84 */ /* hand: alch2 */
+    virtual void vfunc88(); /* 0x88 */ /* hand: alch2 */
+    virtual void vfunc8C() = 0; /* 0x8C */ /* hand: alch2 */
+    virtual void vfunc90() = 0; /* 0x90 */ /* hand: alch2 */
+    virtual void vfunc94() = 0; /* 0x94 */ /* hand: alch2 */
+    virtual void vfunc98() = 0; /* 0x98 */ /* hand: alch2 */
+    virtual void vfunc9C() = 0; /* 0x9C */ /* hand: alch2 */
+    virtual void vfuncA0() = 0; /* 0xA0 */ /* hand: alch2 */
+    virtual void vfuncA4() = 0; /* 0xA4 */ /* hand: alch2 */
+    virtual void vfuncA8() = 0; /* 0xA8 */ /* hand: alch2 */
+    virtual void vfuncAC() = 0; /* 0xAC */ /* hand: alch2 */
+    virtual int createRenderDestination(igRenderDestinationFormat* format) = 0; /* 0xB0 */ /* hand: alch2 */
+    virtual void vfuncB4(); /* 0xB4 */ /* hand: alch2 */
+    virtual void vfuncB8() = 0; /* 0xB8 */ /* hand: alch2 */
+    virtual void vfuncBC() = 0; /* 0xBC */ /* hand: alch2 */
+    virtual int getRenderDestination() = 0; /* 0xC0 */ /* hand: alch2 */
+    virtual void vfuncC4() = 0; /* 0xC4 */ /* hand: alch2 */
+    virtual void vfuncC8() = 0; /* 0xC8 */ /* hand: alch2 */
+    virtual void getRenderDestinationSize(int handle, int* width, int* height) = 0; /* 0xCC */ /* hand: alch2 */
     int _contextIndex; /* 0x14 igIntMetaField */
     igMemoryPool* _driverDataMemoryPool; /* 0x18 igObjectRefMetaField */
     igMemoryPool* _vertexMemoryPool; /* 0x1C igObjectRefMetaField */

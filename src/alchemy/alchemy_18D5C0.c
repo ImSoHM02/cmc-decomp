@@ -15,6 +15,8 @@
 #include "alchemy/igController.h"
 #include "alchemy/igNonRefCountedObjectStack.h"
 #include "alchemy/igPsx2Controller.h"
+#include "alchemy/igStringObj.h"
+#include "string.h"
 
 /* Registration functions of classes defined in other files (names unknown yet). */
 extern "C" igObjectRef func_0015F280(); /* igObject */
@@ -48,6 +50,41 @@ extern "C" int padRead(int port, int slot, unsigned char* data);
 /* igIntMetaField's prototype field, set up by func_001254C0 (igIntMetaField::registerClass?). */
 extern "C" igMetaField* D_0046FCC8;
 extern "C" void func_001254C0();
+/* Sony libpad and libmtap (the func_ names are not identified yet). */
+extern "C" int padInit(int mode);
+extern "C" int padPortOpen(int port, int slot, void* buffer);
+extern "C" int padPortClose(int port, int slot);
+extern "C" int padGetState(int port, int slot);
+extern "C" int padGetReqState(int port, int slot);
+extern "C" int padSetMainMode(int port, int slot, int mode, int lock);
+extern "C" int padSetActAlign(int port, int slot, const unsigned char* data);
+extern "C" int padInfoPressMode(int port, int slot);
+extern "C" int padEnterPressMode(int port, int slot);
+extern "C" int padExitPressMode(int port, int slot);
+extern "C" int func_0028EBE8(int port, int slot, int term, int offset); /* padInfoMode */
+extern "C" int func_0028E9A8(int port, int slot, int actuator, int term); /* padInfoAct */
+extern "C" int sceMtapPortOpen(int port);
+extern "C" int func_00291070(); /* sceMtapInit? */
+/* igObject's virtual functions at slots 0x28 and 0x2C, called as the base class's. */
+extern "C" void func_0015EEB0(igObject* object);
+extern "C" void func_0015EEC0(igObject* object);
+/* Memory: an aligned block and its release. */
+extern "C" void* func_0014F460(int size, int align);
+extern "C" void func_0014F610(void* block);
+/* Loads an IRX module (name, then three words: 1, 0, 0 here). */
+extern "C" igResult func_00188C40(const char* name, int a, int b, int c);
+/* igStringObj::instantiateFromPool (0x11A840) and the registry's string lookup (0x1661C0). */
+extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
+                              igRef<igStringObj>* value, const char* defaultValue, int a);
+extern "C" const char* D_003F0408; /* the string used when the value has no buffer */
+/* Appends an object to an igObjectList (0x161B00). */
+extern "C" void func_00161B00(igObjectList* list, igObject* object);
+/* The memory pool of an object (0x160E30) and igVisualContext::instantiateFromPool (0x191E80). */
+extern "C" igMemoryPool* func_00160E30(igObject* object);
+extern "C" igVisualContext* func_00191E80(igMemoryPool* pool);
+/* include/stdio.h has no extern "C" guard. */
+extern "C" int printf(const char* format, ...);
 
 #ifdef NON_MATCHING
 /* The file's module-init flag (0x46E9D0). */
@@ -477,7 +514,9 @@ void* igPsx2Window::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__12igPsx2WindowFv);
+void igPsx2Window::registerClass() {
+    func_0015E780(arkRegister);
+}
 
 #ifdef NON_MATCHING
 igObjectRef igPsx2Window::arkRegister() {
@@ -576,7 +615,9 @@ void* igPsx2ControllerManager::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", registerClass__23igPsx2ControllerManagerFv);
+void igPsx2ControllerManager::registerClass() {
+    func_0015E780(arkRegister);
+}
 
 #ifdef NON_MATCHING
 igObjectRef igPsx2ControllerManager::arkRegister() {
@@ -921,9 +962,18 @@ void igPsx2Controller::resetState() {
     _analogState = true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F740);
+void igPsx2Controller::vfunc28() {
+    func_0015EEB0(this);
+    resetState();
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F770);
+void igPsx2Controller::vfunc2C() {
+    padPortClose(_port, _slot);
+    if (_dmaBuffer) {
+        func_0014F610(_dmaBuffer);
+    }
+    func_0015EEC0(this);
+}
 
 void igPsx2Controller::getJoystick(unsigned short index, float* x, float* y) {
     if (index < _joyCount) {
@@ -932,7 +982,131 @@ void igPsx2Controller::getJoystick(unsigned short index, float* x, float* y) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F7F0);
+#ifdef NON_MATCHING
+void igPsx2Controller::update(igInterfaceManager* manager) {
+    int state = padGetState(_port, _slot);
+    if (state == 0) {
+        if (_connected) {
+            bool analog = _analogState;
+            bool locked = _lockState;
+            resetState();
+            _analogState = analog;
+            _lockState = locked;
+            if (manager) {
+                manager->controllerDisconnection(_attachedWindow, this);
+            }
+        }
+        return;
+    }
+    switch (_phase) {
+    case SET_TYPE:
+        if (state == 6 || state == 2) {
+            _curr_id = func_0028EBE8(_port, _slot, 1, 0);
+            if (_curr_id == 0) {
+                return;
+            }
+            int exId = func_0028EBE8(_port, _slot, 2, 0);
+            if (exId > 0) {
+                _curr_id = exId;
+            }
+            bool connecting = !_connected;
+            _connected = true;
+            if (connecting && manager) {
+                manager->controllerConnection(_attachedWindow, this);
+                _reseting = true;
+            }
+            if (_curr_id == 4 || _curr_id == 7) {
+                if (_reseting) {
+                    _type = 1;
+                    _phase = SET_ANALOG_SWITCH;
+                } else if (_curr_id == 4) {
+                    _phase = GET_DATA;
+                } else {
+                    _type = 6;
+                    _phase = SET_ACTUATORS;
+                }
+            } else {
+                _reseting = false;
+                _type = 7;
+                _phase = GET_DATA;
+            }
+        }
+        break;
+    case SET_ANALOG_SWITCH:
+        _reseting = false;
+        if (func_0028EBE8(_port, _slot, 2, 0) == 0) {
+            _analogState = false;
+        } else {
+            padSetMainMode(_port, _slot, _analogState, _lockState ? 3 : 2);
+        }
+        _phase = WAIT_SET_ANALOG_SWITCH;
+        break;
+    case WAIT_SET_ANALOG_SWITCH:
+        if (padGetReqState(_port, _slot) == 1) {
+            _phase = SET_ANALOG_SWITCH;
+        }
+        if (padGetReqState(_port, _slot) == 0) {
+            _phase = SET_TYPE;
+        }
+        break;
+    case SET_ACTUATORS:
+        if (func_0028E9A8(_port, _slot, -1, 0) == 0) {
+            _phase = GET_DATA;
+        } else {
+            unsigned char align[6] = {0, 1, 0xFF, 0xFF, 0xFF, 0xFF};
+            padSetActAlign(_port, _slot, align);
+            _phase = WAIT_SET_ACTUATORS;
+        }
+        break;
+    case WAIT_SET_ACTUATORS:
+        if (padGetReqState(_port, _slot) == 1) {
+            _phase = SET_ACTUATORS;
+        }
+        if (padGetReqState(_port, _slot) == 0) {
+            _phase = SET_PRESSURE_BUTTONS;
+        }
+        break;
+    case SET_PRESSURE_BUTTONS:
+        if (padInfoPressMode(_port, _slot) == 0) {
+            _hasPressure = false;
+            _phase = GET_DATA;
+        } else {
+            _hasPressure = true;
+            if (_usePressure) {
+                padEnterPressMode(_port, _slot);
+            } else {
+                padExitPressMode(_port, _slot);
+            }
+            _phase = WAIT_SET_PRESSURE_BUTTONS;
+        }
+        break;
+    case WAIT_SET_PRESSURE_BUTTONS:
+        if (padGetReqState(_port, _slot) == 1) {
+            _phase = SET_PRESSURE_BUTTONS;
+        }
+        if (padGetReqState(_port, _slot) == 0) {
+            _phase = GET_DATA;
+        }
+        break;
+    default:
+        if (state == 6 || state == 2) {
+            readPad(manager);
+            if (_term_id != _curr_id) {
+                if (_term_id == 7) {
+                    _analogState = true;
+                    _phase = SET_TYPE;
+                } else if (_term_id == 4) {
+                    _curr_id = _term_id;
+                    _analogState = false;
+                }
+            }
+        }
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", update__16igPsx2ControllerFP18igInterfaceManager);
+#endif
 
 void igPsx2Controller::setAnalogState(bool analog) {
     _reseting = true;
@@ -1155,19 +1329,112 @@ void igPsx2Controller::readPad(igInterfaceManager* manager) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", readPad__16igPsx2ControllerFP18igInterfaceManager);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190380);
+#ifdef NON_MATCHING
+/* Set once the pads are opened (0x46E9D4). */
+static bool sControllersInitialised;
+
+void igPsx2ControllerManager::init(igWindow* window) {
+    if (sControllersInitialised) {
+        return;
+    }
+    sControllersInitialised = true;
+    _validControllerManager = true;
+    if (_loadIRXs) {
+        func_00188C40("sio2man.irx", 1, 0, 0);
+        func_00188C40("padman.irx", 1, 0, 0);
+    }
+    padInit(0);
+    igRef<igStringObj> value(func_0011A840(NULL));
+    if (func_001661C0(D_00470908->_registry, 3, "supportMultitap", &value, "", 0)) {
+        const char* string = value->_buffer;
+        if (!string) {
+            string = D_003F0408;
+        }
+        if (strcmp(string, "ALL") == 0) {
+            _multitap = ALL;
+        } else if (strcmp(string, "NONE") == 0) {
+            _multitap = NONE;
+        } else if (strncmp(string, "PORT", 4) == 0) {
+            if (string[4] == '0') {
+                _multitap = PORT0;
+            } else {
+                _multitap = PORT1;
+            }
+        }
+    }
+    value = NULL;
+    int port;
+    if (_multitap) {
+        if (_loadIRXs) {
+            if (func_00188C40("mtapman.irx", 1, 0, 0) == D_0042B270) {
+                func_00291070();
+                if (_multitap & 1) {
+                    sceMtapPortOpen(0);
+                }
+                if (_multitap & 2) {
+                    sceMtapPortOpen(1);
+                }
+            }
+        }
+    }
+    for (port = 0; port < 2; port++) {
+        int slots = (_multitap & (1 << port)) ? 4 : 1;
+        int slot;
+        for (slot = 0; slot < slots; slot++) {
+            void* buffer = func_0014F460(0x100, 0x40);
+            if (padPortOpen(port, slot, buffer) != 1) {
+                func_0014F610(buffer);
+                continue;
+            }
+            igRef<igPsx2Controller> controller = igPsx2Controller::instantiateFromPool(NULL);
+            controller->_port = port;
+            controller->_slot = slot;
+            controller->setId(port | (slot << 1));
+            controller->_dmaBuffer = buffer;
+            controller->setAttachedWindow(window);
+            func_00161B00(_controllers, controller);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", init__23igPsx2ControllerManagerFP8igWindow);
+#endif
 
 void igPsx2Controller::setAttachedWindow(igWindow* window) {
     _attachedWindow = window;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190780);
+void igPsx2Controller::setId(unsigned short id) {
+    _id = id;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190790);
+int igPsx2ControllerManager::getMaxControllers() {
+    switch (_multitap) {
+    case NONE:
+        return 2;
+    case ALL:
+        return 8;
+    default:
+        return 5;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_001907C0);
+#ifdef NON_MATCHING
+void igPsx2ControllerManager::vfunc24() {
+    if (_validControllerManager) {
+        sControllersInitialised = false;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", vfunc24__23igPsx2ControllerManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_001907E0);
+void igPsx2Window::close() {
+    _renderDestinationHandle = -1;
+    _vc = NULL;
+    _winName = NULL;
+    _open = false;
+}
 
 bool igPsx2Window::setVisualContext(igVisualContext* vc) {
     if (vc) {
@@ -1177,15 +1444,89 @@ bool igPsx2Window::setVisualContext(igVisualContext* vc) {
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190950);
+bool igPsx2Window::open() {
+    return open(_winName._string, _width, _height);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190970);
+#ifdef NON_MATCHING
+bool igPsx2Window::open(const char* name, int width, int height) {
+    if (!name) {
+        _winName = "Alchemy";
+    } else {
+        _winName = name;
+    }
+    _width = width;
+    _height = height;
+    if (_vc) {
+        _renderDestinationHandle = _vc->getRenderDestination();
+        if (_renderDestinationHandle == -1) {
+            igRenderDestinationFormat format;
+            format._type = 1;
+            format._width = width;
+            format._height = height;
+            format._bpp = _bpp;
+            format._alpha = _alpha;
+            format._depth = _bppDepth;
+            format._stencil = 0;
+            format._scale = 1.0f;
+            _renderDestinationHandle = _vc->createRenderDestination(&format);
+        }
+        int w;
+        int h;
+        _vc->getRenderDestinationSize(_renderDestinationHandle, &w, &h);
+        _width = w;
+        _height = h;
+    } else {
+        _vc = func_00191E80(func_00160E30(this));
+        if (!_vc) {
+            printf("error creating visual context\n");
+            return false;
+        }
+        igObjectRef::release(_vc);
+        igRenderDestinationFormat format;
+        format._type = 1;
+        format._width = width;
+        format._height = height;
+        format._bpp = _bpp;
+        format._alpha = _alpha;
+        format._depth = _bppDepth;
+        format._stencil = 0;
+        format._scale = 1.0f;
+        _renderDestinationHandle = _vc->createRenderDestination(&format);
+    }
+    _vc->vfunc78();
+    _open = true;
+    return true;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", open__12igPsx2WindowFPCcii);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190C60);
+void igPsx2Window::setName(const char* name) {
+    if (name && *name) {
+        _winName = name;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D10);
+bool igPsx2Window::vfunc80(int a, int width, int height, int bpp) {
+    _width = width;
+    _height = height;
+    _bpp = bpp;
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D30);
+void igPsx2Window::vfunc84(bool* a, int* width, int* height, int* bpp) {
+    *a = true;
+    if (width) {
+        *width = _width;
+    }
+    if (height) {
+        *height = _height;
+    }
+    if (bpp) {
+        *bpp = _bpp;
+    }
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igPsx2Window::getMeta() {
@@ -1195,33 +1536,60 @@ igMetaObject* igPsx2Window::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__12igPsx2WindowFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D80);
+const char* igPsx2Window::getName() {
+    return _winName._string;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190D90);
+void igPsx2Window::vfunc6C() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190DA0);
+void igPsx2Window::getPosition(int* x, int* y) {
+    *x = 0;
+    *y = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190DB0);
+void igPsx2Window::vfunc74() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190DC0);
+void igPsx2Window::vfunc78(int* width, int* height) {
+    *width = 640;
+    *height = 448;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190DE0);
+void igPsx2Window::vfunc88() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190DF0);
+bool igPsx2Window::vfunc8C() {
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E00);
+igVisualContext* igPsx2Window::getVisualContext() {
+    return _vc;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E10);
+int igPsx2Window::vfuncA0() {
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E20);
+void igPsx2Window::vfunc7C(int* width, int* height) {
+    *width = 640;
+    *height = 448;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E40);
+igResult igPsx2Window::vfunc98() {
+    return D_0042B278;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E50);
+int igPsx2Window::vfunc9C() {
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E60);
+void igPsx2Window::update(igInterfaceManager* manager) {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190E70);
+bool igPsx2Window::isOpen() {
+    return _open;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igPsx2ControllerManager::getMeta() {
@@ -1239,25 +1607,51 @@ igMetaObject* igPsx2Controller::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__16igPsx2ControllerFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190EA0);
+int igPsx2Controller::getButtonCount() {
+    return _buttonCount;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190EB0);
+void igPsx2Controller::setButtonCount(int count) {
+    _buttonCount = count;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190EC0);
+unsigned short igPsx2Controller::getJoystickCount() {
+    return _joyCount;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190ED0);
+void igPsx2Controller::setJoystickCount(unsigned short count) {
+    _joyCount = count;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190EE0);
+unsigned short igPsx2Controller::getId() {
+    return _id;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190EF0);
+bool igPsx2Controller::getButton(int button) {
+    unsigned int state = _buttonState;
+    return ((state >> button) & 1) == 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190F10);
+float igPsx2Controller::getButtonPressure(int button) {
+    int index = getPressureIndex(button);
+    if (index >= 0) {
+        unsigned int pressure = _pressure[index];
+        return pressure / 255.0f;
+    }
+    return getButton(button) ? 1.0 : 0.0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190FD0);
+unsigned short igPsx2Controller::getButtons() {
+    return ~_buttonState;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190FE0);
+bool igPsx2Controller::isConnected() {
+    return _connected;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190FF0);
+igWindow* igPsx2Controller::getAttachedWindow() {
+    return _attachedWindow;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igInterfaceManager::getMeta() {
@@ -1267,9 +1661,26 @@ igMetaObject* igInterfaceManager::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__18igInterfaceManagerFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191010);
+void igInterfaceManager::addDevice(igEventProducer* device) {
+    func_00161B00(_devices, device);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191020);
+void igInterfaceManager::removeAllDevices() {
+    igEventProducerList* list = _devices;
+    int count = list->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igDefaultInterfaceManager::getMeta() {

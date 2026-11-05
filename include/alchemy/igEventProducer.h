@@ -16,8 +16,8 @@ class igEventProducer : public igObject {
 public:
     IG_DECLARE_META(igEventProducer) /* hand edit, alch1 */
     virtual void update(igInterfaceManager* manager) = 0; /* 0x54 (alch1: the interface manager's update calls it on every device) */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
-    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    /* 0x58-0x5C of the vtable are alignment padding: igWindow, igController and
+       igPsx2ControllerManager give those slots unrelated signatures. */ /* hand: alch2 */
 };
 
 #endif

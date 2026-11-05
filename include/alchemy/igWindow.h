@@ -15,24 +15,26 @@ class igVisualContext;
 class igWindow : public igEventProducer {
 public:
     IG_DECLARE_META(igWindow) /* hand edit, alch1 */
-    virtual void close() = 0; /* 0x60 (alch1: windowClose's default action) */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
-    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */
-    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */
-    virtual void vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */
-    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */
-    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
-    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
-    virtual bool setVisualContext(igVisualContext* vc) = 0; /* 0x94 (alch1) */
-    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */
-    virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */
-    virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */
-    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */
+    virtual bool open(const char* name, int width, int height) = 0; /* 0x58: opens with a name and size */ /* hand: alch2 */
+    virtual bool open() = 0; /* 0x5C: open(_winName, _width, _height) */ /* hand: alch2 */
+    virtual void close() = 0; /* 0x60: alch1: windowClose's default action */ /* hand: alch2 */
+    virtual void setName(const char* name) = 0; /* 0x64 */ /* hand: alch2 */
+    virtual const char* getName() = 0; /* 0x68 */ /* hand: alch2 */
+    virtual void vfunc6C() = 0; /* 0x6C: placeholder; empty in igPsx2Window */ /* hand: alch2 */
+    virtual void getPosition(int* x, int* y) = 0; /* 0x70 */ /* hand: alch2 */
+    virtual void vfunc74() = 0; /* 0x74: placeholder; empty in igPsx2Window */ /* hand: alch2 */
+    virtual void vfunc78(int* width, int* height) = 0; /* 0x78: placeholder; 640x448 in igPsx2Window */ /* hand: alch2 */
+    virtual void vfunc7C(int* width, int* height) = 0; /* 0x7C: placeholder; 640x448 in igPsx2Window */ /* hand: alch2 */
+    virtual bool vfunc80(int a, int width, int height, int bpp) = 0; /* 0x80: placeholder; sets the size and depth */ /* hand: alch2 */
+    virtual void vfunc84(bool* a, int* width, int* height, int* bpp) = 0; /* 0x84: placeholder; reads them back */ /* hand: alch2 */
+    virtual void vfunc88() = 0; /* 0x88: placeholder; empty in igPsx2Window */ /* hand: alch2 */
+    virtual bool vfunc8C() = 0; /* 0x8C: placeholder; true in igPsx2Window */ /* hand: alch2 */
+    virtual igVisualContext* getVisualContext() = 0; /* 0x90 */ /* hand: alch2 */
+    virtual bool setVisualContext(igVisualContext* vc) = 0; /* 0x94: alch1 */ /* hand: alch2 */
+    virtual igResult vfunc98() = 0; /* 0x98: placeholder; failure in igPsx2Window */ /* hand: alch2 */
+    virtual int vfunc9C() = 0; /* 0x9C: placeholder; 0 in igPsx2Window */ /* hand: alch2 */
+    virtual int vfuncA0() = 0; /* 0xA0: placeholder; 0 in igPsx2Window */ /* hand: alch2 */
+    virtual bool isOpen() = 0; /* 0xA4 */ /* hand: alch2 */
 };
 
 #endif

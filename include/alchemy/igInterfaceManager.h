@@ -14,13 +14,14 @@ class igEventProducerList;
 */
 class igWindow;
 class igController;
+class igEventProducer; /* hand: alch2 */
 
 class igInterfaceManager : public igObject {
 public:
     IG_DECLARE_META(igInterfaceManager) /* hand edit, alch1 */
     virtual void update(); /* 0x54 (alch1: updates every device) */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void addDevice(igEventProducer* device); /* 0x58: appends to _devices */ /* hand: alch2 */
+    virtual void removeAllDevices(); /* 0x5C: releases and clears _devices */ /* hand: alch2 */
     virtual void mouseMotion(igWindow* source, int a) = 0; /* 0x60 (alch1: pure, 0 in the vtable) */
     virtual void mouseButtonDown(igWindow* source, int a, int b) = 0; /* 0x64 (alch1: pure, 0 in the vtable) */
     virtual void mouseButtonUp(igWindow* source, int a, int b) = 0; /* 0x68 (alch1: pure, 0 in the vtable) */
