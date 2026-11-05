@@ -2,143 +2,143 @@
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001027D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001027F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__33igVisualContextAttrDefaultManagerFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102830);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__33igVisualContextAttrDefaultManagerFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102900);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102980);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__33igVisualContextAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102990);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__33igVisualContextAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102A70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__33igVisualContextAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102AC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__20igAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102AD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__33igVisualContextAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102BA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__17igVisualAttributeFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102BB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igVisualAttributeFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102C80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__17igVisualAttributeFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102CD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__6igAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102CE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igViewportAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102DC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__14igViewportAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102DD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igViewportAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102EB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__14igViewportAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102F00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__17igVisualAttributeFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102F10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igViewportAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103040);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001030C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103140);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__22igVertexBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001031C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__22igVertexBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001031D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__22igVertexBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001032B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__22igVertexBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103300);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__22igVertexBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103370);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__27igVertexBlendMatrixListAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001033B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__27igVertexBlendMatrixListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001034A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__27igVertexBlendMatrixListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001034B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__27igVertexBlendMatrixListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103590);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__27igVertexBlendMatrixListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001035E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__27igVertexBlendMatrixListAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103700);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103710);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__23igVertexBlendMatrixAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103750);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__23igVertexBlendMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001037E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__23igVertexBlendMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001037F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__23igVertexBlendMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001038D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__23igVertexBlendMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103920);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__23igVertexBlendMatrixAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103A30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103AC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103B00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__10igTimeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103B80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__10igTimeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103B90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__10igTimeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103C70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__10igTimeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103CC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__10igTimeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103D50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igTextureUnloadAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103DD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igTextureUnloadAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103DE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igTextureUnloadAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103EC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igTextureUnloadAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103F10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igTextureUnloadAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103FF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104030);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igTextureStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001040B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__18igTextureStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001040C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igTextureStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001041A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__18igTextureStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001041F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igTextureStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104280);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001042C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__24igTextureMatrixStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104340);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__24igTextureMatrixStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104350);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__24igTextureMatrixStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104430);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__24igTextureMatrixStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104480);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igTextureMatrixStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104510);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104550);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001045E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001045F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001046D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104720);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104840);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__13igTextureInfoFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104970);
 
@@ -146,33 +146,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001049F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104A90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104B20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__13igTextureInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104B30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__13igTextureInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104C10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__13igTextureInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104C60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__6igInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104C70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__13igTextureInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104D40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__21igTextureFunctionAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104D80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__21igTextureFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104E00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__21igTextureFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104E10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igTextureFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104EF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__21igTextureFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104F40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igTextureFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105090);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001050A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105100);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igTextureCubeAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105200);
 
@@ -184,163 +184,163 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105460);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001054E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001054F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__17igTextureCubeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105500);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igTextureCubeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001055E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__17igTextureCubeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105630);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105640);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igTextureCubeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105730);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__24igTextureCoordSourceAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105770);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__24igTextureCoordSourceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001057F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__24igTextureCoordSourceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105800);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__24igTextureCoordSourceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001058E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__24igTextureCoordSourceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105930);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igTextureCoordSourceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001059F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__17igTextureBindAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105A30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igTextureBindAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105B10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__17igTextureBindAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105B20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igTextureBindAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105C10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__17igTextureBindAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105C60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igTextureBindAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105D40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105D50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__13igTextureAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105D90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105E70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105E80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105F60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105FB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001062C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igImageMipMapListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106360);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__17igImageMipMapListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106370);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igImageMipMapListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106450);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__17igImageMipMapListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001064A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__18igTexGenMatrixAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001064E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igTexGenMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106570);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__18igTexGenMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106580);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igTexGenMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106660);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__18igTexGenMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001066B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igTexGenMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001067C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igStencilStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106840);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__18igStencilStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106850);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igStencilStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106930);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__18igStencilStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106980);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igStencilStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001069F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__21igStencilFunctionAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106A30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__21igStencilFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106AB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__21igStencilFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106AC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igStencilFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106BA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__21igStencilFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106BF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igStencilFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106D50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106DD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__16igShadeModelAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106E50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__16igShadeModelAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106E60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igShadeModelAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106F40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__16igShadeModelAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106F90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igShadeModelAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107040);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__16igRenderListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107120);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__16igRenderListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107130);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igRenderListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107210);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__16igRenderListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107260);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igRenderListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107360);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__22igProjectionMatrixAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001073A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107430);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107440);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107520);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107570);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107660);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__23igPixelPipelineModeAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001076A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__23igPixelPipelineModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107720);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__23igPixelPipelineModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107730);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__23igPixelPipelineModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107810);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__23igPixelPipelineModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107860);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__23igPixelPipelineModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107910);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__27igNormalizeNormalsStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107990);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__27igNormalizeNormalsStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001079A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__27igNormalizeNormalsStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107A80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__27igNormalizeNormalsStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107AD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__27igNormalizeNormalsStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107B40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__20igMultiPassStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107B80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__20igMultiPassStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107C00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__20igMultiPassStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107C10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igMultiPassStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107CF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__20igMultiPassStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107D40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__20igMultiPassStateAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107DB0);
 
@@ -350,143 +350,143 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107EB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107F30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107F40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__25igModelViewMatrixAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107FE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__25igModelViewMatrixAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107FF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__25igModelViewMatrixAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001080D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__25igModelViewMatrixAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108120);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__21igModelViewMatrixAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108160);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__21igModelViewMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001081F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__21igModelViewMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108200);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igModelViewMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001082E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__21igModelViewMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108330);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igModelViewMatrixAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108430);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108440);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108450);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__20igMatrixOptStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108490);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__20igMatrixOptStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108510);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__20igMatrixOptStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108520);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igMatrixOptStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108600);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__20igMatrixOptStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108650);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__20igMatrixOptStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001086E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__18igMaterialModeAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108720);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igMaterialModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001087A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__18igMaterialModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001087B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igMaterialModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108890);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__18igMaterialModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001088E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igMaterialModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108990);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__14igMaterialAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001089D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igMaterialAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108A50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108A60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igMaterialAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108B40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__14igMaterialAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108B90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igMaterialAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108CB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__19igLightingStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108CF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igLightingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108D70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igLightingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108D80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igLightingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108E60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igLightingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108EB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igLightingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108F20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__20igLightStateAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108FC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__20igLightStateAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108FD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igLightStateAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001090B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__20igLightStateAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109100);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__16igLightStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109140);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__16igLightStateAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109260);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001092E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__16igLightStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001092F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igLightStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001093D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__16igLightStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109420);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igLightStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109510);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__11igLightListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001095B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__11igLightListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001095C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igLightListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001096A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__11igLightListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001096F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__11igLightAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109730);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__11igLightAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109810);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__11igLightAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109820);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igLightAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109900);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__11igLightAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109950);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igLightAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109CE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109D40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igGeometrySetAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109E60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__17igGeometrySetAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109E70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igGeometrySetAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109F50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__17igGeometrySetAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109FA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igGeometrySetAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A140);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__18igGeometryMaskAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A180);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igGeometryMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A200);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__18igGeometryMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A210);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igGeometryMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A2F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__18igGeometryMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A340);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igGeometryMaskAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A3D0);
 
@@ -494,319 +494,319 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A450);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A4D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A550);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igGeometryAttr1_5Fv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A620);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A6A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A840);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A850);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A930);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A980);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__14igGeometryAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A990);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AA50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__14igGeometryAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AA90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__14igGeometryAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AAA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igGeometryAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AB80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__14igGeometryAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ABD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igGeometryAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ADE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__27igGenericAttrDefaultManagerFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AE20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__27igGenericAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AEA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__27igGenericAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AEB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__27igGenericAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AF80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__27igGenericAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AFD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__14igFogStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B010);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igFogStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B090);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__14igFogStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B0A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igFogStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B180);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__14igFogStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B1D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igFogStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B240);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__9igFogAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B280);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__9igFogAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B300);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__9igFogAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B310);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__9igFogAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B3F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__9igFogAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B440);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__9igFogAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B530);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igDisplayListAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B680);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__17igDisplayListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B690);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igDisplayListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B770);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__17igDisplayListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B7C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igDisplayListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B890);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__21igDepthWriteStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B8D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__21igDepthWriteStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B950);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__21igDepthWriteStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B960);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igDepthWriteStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BA40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__21igDepthWriteStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BA90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igDepthWriteStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BB20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__16igDepthStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BB60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__16igDepthStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BBE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__16igDepthStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BBF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igDepthStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BCD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__16igDepthStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BD20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igDepthStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BDB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__14igCullFaceAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BDF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igCullFaceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BE70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__14igCullFaceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BE80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igCullFaceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BF60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__14igCullFaceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BFB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igCullFaceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C060);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__15igColorMaskAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C0A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__15igColorMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C120);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__15igColorMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C130);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__15igColorMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C210);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__15igColorMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C260);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__15igColorMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C330);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__11igColorAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C370);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__11igColorAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C3F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__11igColorAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C400);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igColorAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C4E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__11igColorAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C530);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igColorAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C610);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igClippingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C690);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igClippingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C6A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igClippingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C780);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igClippingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C7D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igClippingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C860);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__11igClearAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C8E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__11igClearAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C8F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igClearAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C9D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__11igClearAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CA20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igClearAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CB50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__16igBlendStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CB90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__16igBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CC10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__16igBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CC20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CD00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__16igBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CD50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CDC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__28igBlendMatrixPaletteAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CE60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__28igBlendMatrixPaletteAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CE70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__28igBlendMatrixPaletteAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CF50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__28igBlendMatrixPaletteAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CFA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__24igBlendMatrixPaletteAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CFE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__24igBlendMatrixPaletteAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D060);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__24igBlendMatrixPaletteAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D070);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__24igBlendMatrixPaletteAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D150);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__24igBlendMatrixPaletteAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D1A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igBlendMatrixPaletteAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D2A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__19igBlendMatricesAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D2E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igBlendMatricesAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D360);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igBlendMatricesAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D370);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igBlendMatricesAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D450);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igBlendMatricesAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D4A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igBlendMatricesAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D560);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__19igBlendFunctionAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D5A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igBlendFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D680);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igBlendFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D690);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D770);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igBlendFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D7C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igBlendFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D970);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__13igTextureListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DA10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__13igTextureListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DA20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__13igTextureListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DB00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__13igTextureListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DB50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__18igGeometryAttrListFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DB90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igGeometryAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DC30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__18igGeometryAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DC40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igGeometryAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DD20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__18igGeometryAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DD70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__10igAttrPoolFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DDB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__10igAttrPoolFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DF00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DF80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E000);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__10igAttrPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E010);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__10igAttrPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E100);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__10igAttrPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E150);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__10igAttrPoolFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__20igAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E3C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__20igAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E410);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igAttrListListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E4B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__14igAttrListListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E4C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igAttrListListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E5A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__14igAttrListListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E5F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__23igNonRefCountedAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E690);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__23igNonRefCountedAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E6A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__23igNonRefCountedAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E780);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__23igNonRefCountedAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E7D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__25igNonRefCountedObjectListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E7E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__10igAttrListFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E820);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__10igAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E8C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__10igAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E8D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__10igAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E9B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__10igAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EA00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__6igAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EA10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__6igAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EAF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__6igAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EB40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__6igAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EBE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EC10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__16igAlphaStateAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EC50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__16igAlphaStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ECD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__16igAlphaStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ECE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igAlphaStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EDC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__16igAlphaStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EE10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igAlphaStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EE80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__19igAlphaFunctionAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EEC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igAlphaFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EF40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igAlphaFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EF50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igAlphaFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F030);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igAlphaFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F080);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igAlphaFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F130);
 
@@ -828,7 +828,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__6igAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F300);
 
@@ -854,7 +854,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC60);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FDB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igBlendFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE10);
 
@@ -1234,7 +1234,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114540);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114580);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001145D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igTextureFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001145E0);
 
@@ -1340,9 +1340,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001159D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115B70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115B80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__33igVisualContextAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115B90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igViewportAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115BA0);
 
@@ -1356,25 +1356,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115BF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C00);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__22igVertexBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__27igVertexBlendMatrixListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__23igVertexBlendMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igTimeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C50);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igTextureUnloadAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igTextureStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__24igTextureMatrixStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureInfoFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CB0);
 
@@ -1382,7 +1382,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igTextureCubeAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CF0);
 
@@ -1394,25 +1394,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115D20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115D30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__24igTextureCoordSourceAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igTextureBindAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115E70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115E80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igTexGenMatrixAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115E90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115EA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igStencilStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115EB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igStencilFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115EC0);
 
@@ -1424,131 +1424,131 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igShadeModelAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igRenderListAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__23igPixelPipelineModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FE0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__27igNormalizeNormalsStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igMultiPassStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116000);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igModelViewMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116010);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igMatrixOptStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116020);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igMaterialModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116030);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igMaterialAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116040);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igLightingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116050);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igLightStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116060);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igLightAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116070);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001160F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igGeometrySetAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116100);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igGeometryMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116110);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igGeometryAttr1_5Fv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116120);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116150);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116170);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igGeometryAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116180);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__27igGenericAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116190);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igFogStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__9igFogAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igDisplayListAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igDepthWriteStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igDepthStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igCullFaceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116200);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__15igColorMaskAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116210);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igColorAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116220);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116250);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igClippingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116260);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igClearAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116270);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116280);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__24igBlendMatrixPaletteAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116290);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igBlendMatricesAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igAttrPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116300);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igAlphaStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116310);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igAlphaFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116320);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igAttrListFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116330);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116340);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__12igObjectListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116350);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__23igNonRefCountedAttrListFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116360);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116370);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__25igNonRefCountedObjectListFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116380);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116390);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igAttrListListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igGeometryAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__28igBlendMatrixPaletteAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igLightListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igLightStateAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__25igModelViewMatrixAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116400);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igVec3fListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116410);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igDataListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116420);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igImageMipMapListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116430);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igNamedObjectFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116440);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116450);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igVisualAttributeFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116460);
 
@@ -1588,7 +1588,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116770);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001167F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116870);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getStaticMeta__10igDataListFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116880);
 
