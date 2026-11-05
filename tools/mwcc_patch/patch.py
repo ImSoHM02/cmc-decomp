@@ -1,0 +1,195 @@
+"""Apply named, documented byte patches to a public Metrowerks CodeWarrior PS2 compiler.
+
+The script contains no compiler bytes beyond the few it checks and replaces. It reads a
+public build you already have, checks its SHA-256, applies the patches you name and writes
+the result to a new path. See README.md for what each patch does and why.
+
+    python -I tools/mwcc_patch/patch.py --base 2.4-001213 --in mwccps2.exe --out OUT/mwccps2.exe ra_sd
+    python -I tools/mwcc_patch/patch.py --list
+"""
+import argparse
+import hashlib
+import struct
+import sys
+
+
+def rel32(frm, to):
+    """Bytes of a 32-bit relative displacement for an instruction that ends at `frm`."""
+    return struct.pack("<i", to - frm)
+
+
+def jmp(at, to):
+    """`jmp to` (e9 rel32) placed at `at`."""
+    return b"\xe9" + rel32(at + 5, to)
+
+
+def h(s):
+    return bytes.fromhex(s)
+
+
+# Each patch: name -> (reason, [(va, old bytes, new bytes), ...]).
+# `va` is the virtual address in the compiler image (base 0x400000); the file offset is
+# derived from the section table and printed by --list.
+
+# ---------------------------------------------------------------------------------------
+# 2.3-991202 (decomp.me ps2_compilers bundle, mwccmips.exe)
+# The callee-saved GPR save/restore routine at 0x49f5xx walks registers 31..0 and emits
+# each save with the opcode held in [esp+4]: 0x1a5 (sq) on save, 0x1a4 (lq) on restore.
+# ra_sd diverts the push of that opcode to a cave in the .text slack that substitutes
+# 0xc1 (sd) / 0x91 (ld) when the register is 31, as 3.0's routine does with its two
+# separate $ra opcode variables. Slot size and frame layout are unchanged (16 bytes).
+_C23 = 0x4E9930  # cave: zero padding after the last function in .text
+_CAVE23 = (h("6a1d 53 6a00 55")            # push 0x1d; push ebx; push 0; push ebp
+           + h("83fd1f 7511")             # cmp ebp,31; jne push
+           + h("3da5010000")              # cmp eax,0x1a5 (sq: this is a save)
+           + h("b891000000 7505")         # mov eax,0x91 (ld); jne push
+           + h("b8c1000000")              # mov eax,0xc1 (sd)
+           + h("50")                      # push: push eax
+           + jmp(_C23 + 0x1D, 0x49F6C3))  # back to the call of the instruction builder
+
+# ---------------------------------------------------------------------------------------
+# 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
+_C233 = 0x4ED920
+_CAVE233 = (h("6a1d 53 6a00 55")           # push 0x1d; push ebx; push 0; push ebp
+            + h("83fd1f 7511")            # cmp ebp,31; jne push
+            + h("3da9010000")             # cmp eax,0x1a9 (sq: this is a save)
+            + h("b893000000 7505")        # mov eax,0x93 (ld); jne push
+            + h("b8c3000000")             # mov eax,0xc3 (sd)
+            + h("50")                     # push: push eax
+            + jmp(_C233 + 0x1D, 0x4A1C83))  # back to the call of the instruction builder
+
+# ---------------------------------------------------------------------------------------
+# 2.4-001213 ("Version 2.4 (Engineering Build 0017)")
+# Same routine at 0x4a4a50; the opcode is in esi: 0x1a9 (sq) on save, 0x1a8 (lq) on restore.
+_C24 = 0x505330
+_CAVE24 = (h("6a1d 53 6a00 55")            # push 0x1d; push ebx; push 0; push ebp
+           + h("89f0")                    # mov eax,esi
+           + h("83fd1f 7511")             # cmp ebp,31; jne push
+           + h("3da9010000")              # cmp eax,0x1a9 (sq: this is a save)
+           + h("b893000000 7505")         # mov eax,0x93 (ld); jne push
+           + h("b8c3000000")              # mov eax,0xc3 (sd)
+           + h("50")                      # push: push eax
+           + jmp(_C24 + 0x1F, 0x4A4B0B))  # back to the call of the instruction builder
+
+BASES = {
+    "3.0-011126": {
+        "sha256": "0e16a5d6205101f840f85c02664f21cd63b39a0dec2dff417b3a61b4477f0e00",
+        "patches": {
+            # The processor setup's R5900 case stores the general move opcode (word at
+            # 0x57dc3a); 3.0 sets dmove (0xab, daddu), 2.4 sets qmove (0x1a3, paddub).
+            "move_qmove": ("general register move is qmove (paddub) as in 2.x, not dmove (daddu)", [
+                (0x436936, h("ab00"), h("a301")),
+            ]),
+        },
+    },
+    "2.3-991202": {
+        "sha256": "cb17a8aaa62dd423c6d8aeced465446b3802d523e36b3e9259aaab0727e3a9e7",
+        "patches": {
+            "ra_sd": ("save and restore $ra with sd/ld instead of sq/lq (3.0 behaviour)", [
+                ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # .text VirtualSize to cover the cave
+                (0x49F6BC, h("6a1d536a005550"), jmp(0x49F6BC, _C23) + h("9090")),
+                (_C23, bytes(len(_CAVE23)), _CAVE23),
+            ]),
+        },
+    },
+    "2.3.3-000906": {
+        "sha256": "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df",
+        "patches": {
+            "ra_sd": ("save and restore $ra with sd/ld instead of sq/lq (3.0 behaviour)", [
+                ("hdr", 0x180, h("16c90e00"), h("00ca0e00")),  # .text VirtualSize to cover the cave
+                (0x4A1C7C, h("6a1d536a005550"), jmp(0x4A1C7C, _C233) + h("9090")),
+                (_C233, bytes(len(_CAVE233)), _CAVE233),
+            ]),
+        },
+    },
+    "2.4-001213": {
+        "sha256": "98d3fb6fc362c6b28208e1cc05ff25e32b7c78ffca0c3114cde5392a67c06294",
+        "patches": {
+            "ra_sd": ("save and restore $ra with sd/ld instead of sq/lq (3.0 behaviour)", [
+                ("hdr", 0x180, h("2a431000"), h("00441000")),  # .text VirtualSize to cover the cave
+                (0x4A4B02, h("6a1d536a005589f050"), jmp(0x4A4B02, _C24) + h("90909090")),
+                (_C24, bytes(len(_CAVE24)), _CAVE24),
+            ]),
+        },
+    },
+}
+
+
+def sections(d):
+    pe = struct.unpack_from("<I", d, 0x3C)[0]
+    nsec = struct.unpack_from("<H", d, pe + 6)[0]
+    optsz = struct.unpack_from("<H", d, pe + 20)[0]
+    base = struct.unpack_from("<I", d, pe + 24 + 28)[0]
+    out = []
+    for i in range(nsec):
+        o = pe + 24 + optsz + 40 * i
+        vsz, va, rsz, raw = struct.unpack_from("<IIII", d, o + 8)
+        out.append((base + va, rsz, raw))
+    return out
+
+
+def va2off(secs, va):
+    for sva, rsz, raw in secs:
+        if sva <= va < sva + rsz:
+            return raw + va - sva
+    raise ValueError("va %#x is not in any section's raw data" % va)
+
+
+def edits(base, names, d):
+    secs = sections(d)
+    out = []
+    for n in names:
+        if n not in BASES[base]["patches"]:
+            sys.exit("unknown patch %r for %s (have: %s)" % (n, base, ", ".join(BASES[base]["patches"])))
+        for e in BASES[base]["patches"][n][1]:
+            if e[0] == "hdr":
+                out.append((n, None, e[1], e[2], e[3]))
+            else:
+                out.append((n, e[0], va2off(secs, e[0]), e[1], e[2]))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--base", choices=sorted(BASES))
+    ap.add_argument("--in", dest="inp")
+    ap.add_argument("--out")
+    ap.add_argument("--list", action="store_true", help="print every patch with offsets and bytes")
+    ap.add_argument("patches", nargs="*")
+    a = ap.parse_args()
+
+    if a.list:
+        for b, info in BASES.items():
+            print("%s  sha256 %s" % (b, info["sha256"]))
+            for n, (why, es) in info["patches"].items():
+                print("  %-12s %s" % (n, why))
+                for e in es:
+                    # all three builds map .text at va 0x401000 from file offset 0x400
+                    where = ("header off %#x" % e[1] if e[0] == "hdr"
+                             else "off %#x va %#x" % (e[0] - 0x400C00, e[0]))
+                    old, new = (e[2], e[3]) if e[0] == "hdr" else (e[1], e[2])
+                    print("      %-24s old %s" % (where, old.hex()))
+                    print("      %-24s new %s" % ("", new.hex()))
+        return
+
+    if not (a.base and a.inp and a.out):
+        ap.error("--base, --in and --out are required (or use --list)")
+    d = bytearray(open(a.inp, "rb").read())
+    got = hashlib.sha256(d).hexdigest()
+    if got != BASES[a.base]["sha256"]:
+        sys.exit("hash mismatch for %s: %s (want %s)" % (a.inp, got, BASES[a.base]["sha256"]))
+    for n, va, off, old, new in edits(a.base, a.patches, d):
+        if len(old) != len(new):
+            sys.exit("internal error: %s at %#x changes length" % (n, off))
+        if d[off:off + len(old)] != old:
+            sys.exit("%s: bytes at offset %#x are %s, expected %s" % (n, off, d[off:off + len(old)].hex(), old.hex()))
+        d[off:off + len(new)] = new
+        print("%-12s off %#08x %s %d bytes" % (n, off, ("va %#x" % va) if va else "header", len(new)))
+    if a.out == a.inp:
+        sys.exit("refusing to overwrite the input")
+    open(a.out, "wb").write(d)
+    print("wrote %s sha256 %s" % (a.out, hashlib.sha256(d).hexdigest()))
+
+
+if __name__ == "__main__":
+    main()
