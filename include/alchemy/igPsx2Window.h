@@ -36,7 +36,7 @@ public:
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual bool setVisualContext(igVisualContext* vc); /* 0x94 (alch1) */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */

@@ -10,6 +10,8 @@
    Slots this class sets (offset: function):
      0x50: func_00191110
 */
+class igVisualContext;
+
 class igWindow : public igEventProducer {
 public:
     IG_DECLARE_META(igWindow) /* hand edit, alch1 */
@@ -26,7 +28,7 @@ public:
     virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */
     virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
-    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */
+    virtual bool setVisualContext(igVisualContext* vc) = 0; /* 0x94 (alch1) */
     virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */
     virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */
     virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */

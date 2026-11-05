@@ -897,13 +897,39 @@ void igInterfaceManager::update() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F6A0);
+void igPsx2Controller::resetState() {
+    int i;
+    for (i = 0; i < 6; i++) {
+        _actuators[i] = 0;
+    }
+    for (i = 0; i < 12; i++) {
+        _pressure[i] = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        _x[i] = 0.0f;
+        _y[i] = 0.0f;
+        _oldJoyX[i] = 0;
+        _oldJoyY[i] = 0;
+    }
+    _connected = false;
+    _buttonState = 0xFFFF;
+    _hasPressure = false;
+    _phase = SET_TYPE;
+    _term_id = 0;
+    _lockState = true;
+    _analogState = true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F740);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F770);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F7C0);
+void igPsx2Controller::getJoystick(unsigned short index, float* x, float* y) {
+    if (index < _joyCount) {
+        *x = _x[index];
+        *y = _y[index];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018F7F0);
 
@@ -937,7 +963,12 @@ igResult igPsx2Controller::setActuator(int index, unsigned char value) {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FD20);
+void igPsx2Controller::setActuatorLevel(int index, float level) {
+    if (index >= 0 && index < 6) {
+        _actuators[index] = level * 255.0f;
+        padSetActDirect(_port, _slot, _actuators);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FDB0);
 
@@ -947,7 +978,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_0018FF20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190380);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190700);
+void igPsx2Controller::setAttachedWindow(igWindow* window) {
+    _attachedWindow = window;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190780);
 
@@ -957,7 +990,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_001907C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_001907E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_001908C0);
+bool igPsx2Window::setVisualContext(igVisualContext* vc) {
+    if (vc) {
+        _vc = vc;
+        return true;
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00190950);
 

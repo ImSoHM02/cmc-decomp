@@ -21,6 +21,7 @@ public:
     IG_DECLARE_META(igPsx2Controller) /* hand edit, alch1 */
     static igMetaEnum* getControllerPhaseMetaEnum(); /* hand edit, alch1 */
     void setAnalogState(bool analog); /* alch1: also restarts the set-up phases */
+    void resetState(); /* alch1 */
     bool getAnalogState(bool* analog); /* alch1 */
     bool getLockState(bool* locked); /* alch1 */
     igResult setActuator(int index, unsigned char value); /* alch1 */
@@ -42,13 +43,13 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual void getJoystick(unsigned short index, float* x, float* y); /* 0x74 (alch1) */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void setAttachedWindow(igWindow* window); /* 0x88 (alch1) */
+    virtual void setActuatorLevel(int index, float level); /* 0x8C (alch1: 0..1 scaled to 0..255) */
     unsigned short _id; /* 0x10 igUnsignedShortMetaField */
     unsigned short _curr_id; /* 0x12 igUnsignedShortMetaField */
     unsigned short _term_id; /* 0x14 igUnsignedShortMetaField */
@@ -72,7 +73,8 @@ public:
     ControllerPhase _phase; /* 0x54 igEnumMetaField enum ControllerPhase */
     bool _reseting; /* 0x58 igBoolMetaField */
     unsigned char _actuators[6]; /* 0x59 not in the metadata (alch1: padSetActDirect's data) */
-    unsigned char _pad5F[0xD]; /* 0x5F not in the metadata */
+    unsigned char _pressure[12]; /* 0x5F not in the metadata (alch1: cleared with the actuators) */
+    unsigned char _pad6B[0x1]; /* 0x6B not in the metadata */
 };
 
 #endif
