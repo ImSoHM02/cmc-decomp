@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "game/anim.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igNode.h"
 #include "alchemy/igVolume.h"
@@ -168,6 +169,11 @@ typedef struct UnkVec4 {
     /* 0x0C */ f32 w;
 } UnkVec4;
 
+typedef struct UnkVec2 {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+} UnkVec2;
+
 /* A sprite: its four corners (func_0031B470), texture coordinates and pivot. */
 typedef struct UnkModelRecord {
     /* 0x00 */ UnkVec4 pos[4];
@@ -227,7 +233,8 @@ typedef struct UnkUnit {
     /* 0xBE */ u16 record;
     /* 0xC0 */ u16 layer;
     /* 0xC2 */ u16 unkC2;
-    /* 0xC4 */ char padC4[0x10];
+    /* 0xC4 */ char padC4[8];
+    /* 0xCC */ UnkVec2 offset;
     /* 0xD4 */ s32 value;
     /* 0xD8 */ u8 type;
     /* 0xD9 */ char padD9[3];
@@ -287,7 +294,15 @@ void func_0031CDB0(UnkUnit *unit, s32 channel, s32 arg2, s32 arg3, s32 arg4);
 void func_0031F700(UnkChannel *channel, s32 arg1, s32 arg2, s32 arg3);
 void func_0031FA20(UnkChannel *channels, s32 arg1, s32 arg2, s32 arg3);
 void func_002B6000(u32 start, u32 end);
-s32 func_002B5EE0(u32 start, u32 end);
+/* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
+ * declares count and mode u16; the callers here pass them unmasked). */
+void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
+                   f32 time);
+void func_0031BCC0(UnkModel *model, s32 arg1);
+void func_0031D0B0(UnkUnit *unit, UnkVec2 offset, s32 frames, s32 packed);
+void func_0031D190(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
+void func_0031D1C0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
+void func_0031D1F0(UnkUnit *unit, UnkVec4 *out);
 void func_002B02D0(UnkUnit *unit, u32 on);
 void func_002B0360(UnkUnit *unit, u32 on);
 void func_0014F780(void *p);
@@ -973,13 +988,61 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CF30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CFF0);
 
+#ifdef NON_MATCHING
+/* Moves the unit's offset to `offset` now, or animates it there over `frames` frames; the low
+ * byte of `packed` is a count less one, the high bits a mode (as func_00331060). */
+void func_0031D0B0(UnkUnit *unit, UnkVec2 offset, s32 frames, s32 packed) {
+    u32 mode;
+    s32 count;
+
+    count = (packed & 0xFF) + 1;
+    mode = (packed >> 8) & 0xFFFFFF;
+
+    if (!(mode & 0x1028)) {
+        func_002B6000((u32)&unit->offset.x, (u32)&unit->value);
+    }
+    if (frames == 0) {
+        unit->offset.x = offset.x;
+        unit->offset.y = offset.y;
+    } else {
+        func_002B4E30(&unit->offset.x, 0, &unit->offset.x, &offset.x, 7, count, mode, frames);
+        func_002B4E30(&unit->offset.y, 0, &unit->offset.y, &offset.y, 7, count, mode | 0x8000, frames);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D0B0);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D190);
+/* Animates the unit's x offset towards `target`. */
+void func_0031D190(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&unit->offset.x, &target, arg1, 7, arg2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D1C0);
+/* Animates the unit's y offset towards `target`. */
+void func_0031D1C0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&unit->offset.y, &target, arg1, 7, arg2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D1F0);
+/* Rebuilds the unit and copies out its four corners. */
+void func_0031D1F0(UnkUnit *unit, UnkVec4 *out) {
+    func_0031C6E0(unit);
+    out[0].x = unit->corners[0].x;
+    out[0].y = unit->corners[0].y;
+    out[0].z = unit->corners[0].z;
+    out[0].w = unit->corners[0].w;
+    out[1].x = unit->corners[1].x;
+    out[1].y = unit->corners[1].y;
+    out[1].z = unit->corners[1].z;
+    out[1].w = unit->corners[1].w;
+    out[2].x = unit->corners[2].x;
+    out[2].y = unit->corners[2].y;
+    out[2].z = unit->corners[2].z;
+    out[2].w = unit->corners[2].w;
+    out[3].x = unit->corners[3].x;
+    out[3].y = unit->corners[3].y;
+    out[3].z = unit->corners[3].z;
+    out[3].w = unit->corners[3].w;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D2A0);
 
@@ -1008,7 +1071,40 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D610);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D6D0);
 
+#ifdef NON_MATCHING
+/* Drops a reference to model `index` of the set: returns -1 for no model, 0 once it is marked
+ * for release (state 0x2000), 1 when it is still used or was freed (states above 0x4000). */
+s32 func_0031D720(UnkModelSet *set, s32 index) {
+    if (index < 0x140) {
+        UnkModel **slot = &set->models[index];
+
+        if (*slot != NULL) {
+            u32 state;
+
+            if (!((*slot)->flags & 0xE000)) {
+                (*slot)->refs--;
+            }
+            if ((*slot)->refs > 0) {
+                return 1;
+            }
+            state = (*slot)->flags & 0xE000;
+            if (state == 0) {
+                (*slot)->flags |= 0x2000;
+                return 0;
+            }
+            if (state > 0x4000) {
+                func_0031BCC0(*slot, 1);
+                *slot = NULL;
+                return 1;
+            }
+            return 1;
+        }
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D720);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D7E0);
 
