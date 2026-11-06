@@ -88,6 +88,10 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - `r != 0 ? -2 : 1` gives `li -2; li 1; movz`, `r == 0 ? 1 : -2` gives `movn`; `if (a == 0 || b == 1) return 1; return 0;` gives `beqz`/`bne` then `li v0,1`. (log: game7)
 - 2.3 emits a jump table only with about 3/4 of the range labelled. (log: game7)
 - Not reachable in 2.3: `game_32E630`'s constructors keep `this` in a stack slot; an address-taken `s8` parameter is stored `sw` and read `lb`. (log: game5)
+- Struct copies the game does member by member (`lwc1`/`swc1` pairs through one register, the source in a pointer) are element-wise assignments from a pointer; a struct assignment gives a word-copy loop or four loads then four stores (`func_002AEF30`, `func_002AEFE0`, `func_002AE8D0`). (game8)
+- The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
+- An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
+- Not reachable in 2.3 (new, game8): the game masks a low half with `ori 0xFFFF; and` (2.3 always `andi`; only a 64-bit mask gives `and`), and its loops get unrolled (by 8 in `func_002AB8F0`, fully for 8 stores in `func_002AF270`).
 
 ### Alchemy, 3.0b52
 - Calibration (alch1, `alchemy_18D5C0`): 98 of the 100 functions written exact; the misses were `readPad` (register numbering) and `getPressureIndex` (exact since 3.0b52). (log: alch1, unify1)
