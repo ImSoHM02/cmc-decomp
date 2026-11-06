@@ -16,6 +16,7 @@
 #include "alchemy/igTextureList.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igArenaMemoryPool.h"
+#include "alchemy/igGeometryAttr.h"
 
 /* The traversal func_00317E90 runs (an igTraversal; its slot 0x5C, func_0022EB50, is a
  * placeholder in the generated header, so this view names it). */
@@ -159,6 +160,81 @@ public:
     virtual void unk20C();
     virtual void unk210();
     virtual void unk214(s32 texture, s32 arg1, s32 arg2); /* 0x214 */
+    virtual void unk218();
+    virtual void unk21C();
+    virtual void unk220();
+    virtual void unk224();
+    virtual void unk228();
+    virtual void unk22C();
+    virtual void unk230();
+    virtual void unk234();
+    virtual void unk238();
+    virtual void unk23C();
+    virtual void unk240();
+    virtual void unk244();
+    virtual void unk248();
+    virtual void unk24C();
+    virtual void unk250();
+    virtual void unk254();
+    virtual void unk258();
+    virtual void unk25C();
+    virtual void unk260();
+    virtual void unk264();
+    virtual void unk268();
+    virtual void unk26C();
+    virtual void unk270();
+    virtual void unk274();
+    virtual void unk278();
+    virtual void unk27C();
+    virtual void unk280();
+    virtual void unk284();
+    virtual void unk288();
+    virtual void unk28C();
+    virtual void unk290();
+    virtual void unk294();
+    virtual void unk298();
+    virtual void unk29C();
+    virtual void unk2A0();
+    virtual void unk2A4();
+    virtual void unk2A8();
+    virtual void unk2AC();
+    virtual void unk2B0();
+    virtual void unk2B4();
+    virtual void unk2B8();
+    virtual void unk2BC();
+    virtual void unk2C0();
+    virtual void unk2C4();
+    virtual void unk2C8();
+    virtual void unk2CC();
+    virtual void unk2D0();
+    virtual void unk2D4();
+    virtual void unk2D8();
+    virtual void unk2DC();
+    virtual void unk2E0();
+    virtual void unk2E4();
+    virtual void unk2E8();
+    virtual void unk2EC();
+    virtual void unk2F0();
+    virtual void unk2F4();
+    virtual void unk2F8();
+    virtual void unk2FC();
+    virtual void unk300();
+    virtual void unk304();
+    virtual void unk308();
+    virtual void unk30C();
+    virtual void unk310();
+    virtual void unk314();
+    virtual void unk318();
+    virtual void unk31C();
+    virtual void unk320();
+    virtual void unk324();
+    virtual void unk328();
+    virtual void unk32C();
+    virtual void unk330();
+    virtual void unk334();
+    virtual void unk338();
+    virtual void unk33C();
+    virtual void begin(s32 on); /* 0x340 */
 };
 
 /* igDepthStateAttr with its slot 0x78 (func_001105B0) named; a placeholder in the generated
@@ -414,6 +490,24 @@ typedef struct UnkUnit {
     /* 0xDC */ void *unkDC; /* func_0031F010's; first field after the range */
 } UnkUnit;
 
+/* A geometry's render list as func_00317FB0 builds it. */
+typedef struct UnkRenderList {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ s32 state; /* -1 until built */
+    /* 0x14 */ igAttrList *attributes;
+} UnkRenderList;
+
+/* A meta field's offset in its object. */
+typedef struct UnkMetaFieldView {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 _offset;
+} UnkMetaFieldView;
+
+/* A counted reference made by func_00202E40 and destroyed by func_0010A4D0. */
+typedef struct UnkAttrRef {
+    /* 0x00 */ igObject *object;
+} UnkAttrRef;
+
 /* An animation as its callbacks see it: the animated value at 0x04. */
 typedef struct UnkAnimRef {
     /* 0x00 */ s32 unk0;
@@ -503,6 +597,25 @@ void func_0031DAF0(UnkModelSet *set);
 void func_0031DC70(void *arg0, UnkUnit **units, s32 count);
 void func_0031DD80(UnkModelSet *set);
 void func_002AFD20(UnkUnit *unit);
+/* Out-of-line copies of Alchemy inlines placed after zlib (0x278FA0-0x2790A0). */
+igMetaObject *func_00278FA0(void);
+igMetaObject *func_00278FB0(void);
+igObject *func_00278FC0(UnkAttrRef *ref);
+s32 func_00278FD0(igObject *object, igMetaObject *meta);
+igMetaObject *func_00279010(void);
+void func_00279020(igGeometry *geometry, s32 arg1);
+u8 func_00279030(igObject *object);
+igObject *func_00279050(igObject *attr);
+igObject *func_00279070(igAttrList *list, s32 index);
+igAttrList *func_00279090(igRef<igAttrList> *ref);
+s32 func_002790A0(igGeometry *geometry);
+void func_00202E40(UnkAttrRef *ref, igObject *object);
+void func_0010A4D0(UnkAttrRef *ref, s32 flags);
+s32 func_001A8930(igObject *object, s32 arg1, s32 arg2);
+u8 func_00112170(UnkRenderList *list, igVisualContext *context);
+/* The meta field giving the geometry's render list (its offset at 0x08). */
+extern UnkMetaFieldView *D_00473D78;
+void func_00317FB0(void);
 void func_0031FDB0(s32 *node, s32 key);
 UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other);
 void func_00319910(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
@@ -607,7 +720,77 @@ void func_00317E90(igNode *root) {
     traversal->apply(root);
 }
 
+#ifdef NON_MATCHING
+/* Builds the render list of every geometry func_00317E90 collected: gives each list the
+ * geometry's attributes, then builds it in the visual context, inside a begin/end pair (slot
+ * 0x340) when one of the geometry attributes has vertex data or a drawable attribute is
+ * found. */
+void func_00317FB0(void) {
+    s32 count = D_004FE0B0->_count;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        igGeometry *geometry = ((igGeometry **)D_004FE0B0->_data)[i];
+        UnkRenderList *list = *(UnkRenderList **)((u8 *)geometry + D_00473D78->_offset);
+
+        if (list->attributes == NULL) {
+            igAttrList *attributes = geometry->_attributes;
+
+            if (attributes) {
+                igObjectRef::addRef(attributes);
+            }
+            if (list->attributes) {
+                igObjectRef::release(list->attributes);
+            }
+            list->attributes = attributes;
+        }
+        if (list->state == -1) {
+            s32 n = func_002790A0(geometry);
+            s32 found = 0;
+            s32 j;
+
+            for (j = 0; j < n; j++) {
+                igObject *attr = func_00279070(func_00279090(&geometry->_attributes), j);
+
+                if (func_00160B00(attr, igGeometryAttr::getStaticMeta())) {
+                    if (func_00279030(func_00279050(attr)) > 0) {
+                        func_00279020(geometry, 0);
+                        found = 1;
+                        break;
+                    }
+                } else if (func_00278FD0(attr, func_00279010())) {
+                    UnkAttrRef ref;
+                    s32 drawable;
+
+                    func_00202E40(&ref, attr);
+                    drawable = func_001A8930(func_00278FC0(&ref), 5, 0);
+                    func_0010A4D0(&ref, -1);
+                    if (drawable) {
+                        func_00279020(geometry, 0);
+                        found = 1;
+                        break;
+                    }
+                } else if (!func_00160B00(attr, func_00278FB0())) {
+                    func_00160B00(attr, func_00278FA0());
+                }
+            }
+            if (found) {
+                ((UnkVisualContext *)D_00486518->context)->begin(1);
+                if (func_00112170(list, D_00486518->context) < 0) {
+                    printf(">> buildRenderList error!!\n");
+                }
+                ((UnkVisualContext *)D_00486518->context)->begin(0);
+            } else if (func_00112170(list, D_00486518->context) < 0) {
+                printf(">> buildRenderList error!!\n");
+            }
+        } else {
+            printf(">> render list has been created\n");
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00317FB0);
+#endif
 
 #ifdef NON_MATCHING
 /* Hands every texture of a scene to the renderer's visual context ("prefixTextures"). */
