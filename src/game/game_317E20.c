@@ -659,8 +659,6 @@ void func_0031C6E0(UnkUnit *unit);
 void func_0031C830(igMatrix44f *m, igMatrix44f *other);
 void func_0031C840(UnkUnit *unit, igMatrix44f *out);
 s32 func_0031C9C0(UnkUnit *unit);
-void func_001D9A20(igMatrix44f *m);
-void func_001999F0(igMatrix44f *m);
 void func_002AFDA0(UnkUnit *unit, igMatrix44f *out);
 void func_001DB8C0(igMatrix44f *m, UnkVec4 *out, UnkVec4 *in, s32 count);
 s32 func_0031D720(UnkModelSet *set, s32 index);
@@ -1740,7 +1738,7 @@ UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other) {
     unit->model = other->model;
     unit->record = other->record;
     unit->unkC2 = other->unkC2;
-    unit->type = other->type;
+    /* The game loads and stores this byte twice (probably two members or views at 0xD8). */
     unit->type = other->type;
     unit->scrollU = other->scrollU;
     unit->scrollV = other->scrollV;
@@ -1886,17 +1884,17 @@ void func_0031C6E0(UnkUnit *unit) {
         dirty = func_0031CBB0(unit);
     }
     if (dirty) {
-        igMatrix44f world;
-        igMatrix44f unused;
-        igMatrix44f parent;
         UnkVec4 *row;
         UnkVec4 t;
+        igMatrix44f world;
+        igMatrix44f unused;
 
-        func_001D9A20(&world);
-        func_001D9A20(&unused);
         func_002AFDA0(unit, &world);
         if (unit->parent) {
-            func_001999F0(&parent);
+            /* The game calls func_001999F0 here, Alchemy's out-of-line copy of this
+             * constructor (it calls func_001D9A20 and returns the matrix). */
+            igMatrix44f parent;
+
             func_0031C840(unit->parent, &parent);
             world.m[3][2] = 0.0f;
             func_0031C830(&world, &parent);
@@ -1931,7 +1929,6 @@ void func_0031C840(UnkUnit *unit, igMatrix44f *out) {
     if (unit->parent) {
         igMatrix44f parent;
 
-        func_001D9A20(&parent);
         func_0031C840(unit->parent, &parent);
         out->m[3][2] = 0.0f;
         func_001D9B90(out, out, &parent);
@@ -2146,13 +2143,12 @@ void func_0031D1F0(UnkUnit *unit, UnkVec4 *out) {
 #ifdef NON_MATCHING
 /* The unit's record corners through its matrix, less half a pixel. */
 void func_0031D2A0(UnkUnit *unit, UnkVec4 *out) {
-    igMatrix44f world;
     UnkModel *model;
     UnkVec4 *row;
     UnkVec4 t;
     s32 i;
+    igMatrix44f world;
 
-    func_001D9A20(&world);
     func_002AFDA0(unit, &world);
     model = D_004FE0D0->models[unit->model];
     for (i = 0; i < 4; i++) {
