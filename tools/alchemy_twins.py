@@ -46,7 +46,8 @@ YAML = ROOT / "config" / "main.yaml"
 SYMS = ROOT / "config" / "symbol_addrs.txt"
 TWINS = ROOT / "build" / "tools-shared" / "twins.tsv"
 SKIP_UNITS = {"alchemy_18D5C0"}          # lane alch2
-REG_ROUTINE = 0x15E780                    # runs a registration function (func_0015E780)
+REGISTER = 0x15E830                       # the register routine (func_0015E830)
+REG_ROUTINE = 0x15E780                   # runs a registration function (func_0015E780)
 INSTANTIATE = 0x15D620
 JR_RA = 0x03E00008
 OP_NEW = 0x15F4F0                         # igObject::operator new(size_t, igMemoryPool*)
@@ -77,8 +78,6 @@ SIGNATURE = {  # extern "C" spelling of a role reached by its func_ name
 OUT_OF_LINE = "member igRef destructors called out of line (the 128-byte E0002 copies)"
 CTOR_OUT_OF_LINE = "the class's constructor is called out of line (a user-declared constructor)"
 MEMBERS = "constructor or destructor differs: members the generated header does not have"
-MATRIX = ("an igMatrix44f member's constructor calls 0x1D9A20 (identity); exact with that "
-          "constructor in igTypes.h, which clashes with the game's own func_001D9A20 prototypes")
 SKIP = {
     "instantiateVtable__17igTextureCubeAttrFv": OUT_OF_LINE,  # alchemy_1027D0
     "instantiateVtable__13igTextureAttrFv": OUT_OF_LINE,  # alchemy_1027D0
@@ -163,13 +162,6 @@ SKIP = {
     "instantiateVtable__18igCompileTraversalFv": MEMBERS,  # alchemy_1DDC30 50.4%
     "instantiateVtable__17igCommonTraversalFv": MEMBERS,  # alchemy_1DDC30 19.2%
     "instantiateVtable__26igPsx2EnvironmentMapShaderFv": MEMBERS,  # alchemy_1DDC30 45.8%
-    "instantiateVtable__27igVertexBlendMatrixListAttrFv": MATRIX,  # alchemy_1027D0 93.0%
-    "instantiateVtable__23igVertexBlendMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__19igTextureMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__18igTexGenMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__22igProjectionMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__21igModelViewMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__14igMatrixObjectFv": MATRIX,  # alchemy_238790 92.5%
 }
 
 
@@ -337,8 +329,8 @@ class Model:
                 break
         return last
 
-    def first_jal(self, a):
-        for k in range(0, 0x40, 4):
+    def first_jal(self, a, span=0x40):
+        for k in range(0, span, 4):
             w = self.img.word(a + k)
             if w >> 26 == 3:
                 return jtarget(w, a + k)
@@ -504,13 +496,15 @@ class Writer:
                     "    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);",
                     "    delete object;", "    return vtable;", "}"]
         if role == "arkRegister":
-            if c.get("unk_sp8"):
-                self.why_not[m.addr[role][cls]] = "an instance function argument (its type is not known)"
-                return None
-            init = m.first_jal(m.addr[role][cls])
+            # The instance function (igInstanceFunction; no role name yet, lane alchfix1).
+            inst = self.plain_func(c["unk_sp8"], "igObject* {}(igMemoryPool* pool)") \
+                if c.get("unk_sp8") else "NULL"
+            # The first call: a module-init function, or (the core meta-field classes) the
+            # register routine itself.
+            init = m.first_jal(m.addr[role][cls], 0x100)
             if init is None:
                 return None
-            init_name = self.plain_func(init, "void {}()")
+            init_name = None if init == REGISTER else self.plain_func(init, "void {}()")
             parent = c.get("parent")
             pr = self._parent_ref(c, "arkRegister", "parent_register")
             pg = self._parent_ref(c, "getStaticMeta", "parent_getmeta")
@@ -535,9 +529,10 @@ class Writer:
             if deps:
                 out.append("    static igRegisterClassFunction dependencies[] = {"
                            + ", ".join(deps + ["NULL"]) + "};")
-            out.append(f"    {init_name}();")
+            if init_name:
+                out.append(f"    {init_name}();")
             args = ["true" if c.get("abstract") else "false", "&_Meta", pr, pg, gm,
-                    f'"{cls}"', f"0x{c['size']:X}", vt, "NULL", fs, setup,
+                    f'"{cls}"', f"0x{c['size']:X}", vt, inst, fs, setup,
                     "dependencies" if deps else "NULL"]
             out += wrap("    igObjectRef list = func_0015E830(", args, ");")
             out += ["    return list;", "}"]
@@ -640,7 +635,7 @@ def write_unit(model, namer, unit, by_name, stats, dry):
             hm = re.match(r'#include "alchemy/(\w+)\.h"', line)
             if hm:
                 old_hdr.add(hm.group(1))
-            em = re.match(r'extern "C" .*?\b(\w+)\(\);', line)
+            em = re.match(r'extern "C" .*?\b(\w+)\([^()]*\);', line)
             if em:
                 old_ext[em.group(1)] = line
         text = text[:m.start()] + text[m.end():]

@@ -95,6 +95,10 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
 - An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
 - Not reachable in 2.3 (new, game8): the game masks a low half with `ori 0xFFFF; and` (2.3 always `andi`; only a 64-bit mask gives `and`), and its loops get unrolled (by 8 in `func_002AB8F0`, fully for 8 stores in `func_002AF270`).
+- A `u16` mode OR'd into a call without `andi` means an `s32` parameter; a table value landing in the index's register is the parameter reused (`index = table[index]`). (log: game10)
+- `s32 bit = (u16)(1 << i); field |= bit;` keeps the game's `andi` (2.3 drops a cast inside the OR). `if (m != 2)` first gave `func_00321F60`'s block order. (log: game10)
+- A counting `igRef` from a pointer (store, reload, add one) is `igObjectRef r = p; if (r._ptr) igObjectRef::addRef(r._ptr);` (ruling pending). (log: game10)
+- Not reachable in 2.3 (game10): byte-struct copies loading bytes 3..0; a recursion inlined once with only the inner constructor called. (log: game10)
 - A parameter passed on to a call and also used after it (`memset(p, 0, size)`) is a second local made before the call: `void *p; u32 n = size; p = f(size, align); memset(p, 0, n);` gives the game's `a1 = a2` straight copy (`func_00319640`, `func_003196E0`). (log: game11)
 - An inline setter on the owning class (`holder->setPool(p)`) gives the game's base+offset stores (`lw a0, 0x38(s0)`); `holder->ref = p` through `igRef::operator=` takes the member's address first. (log: game11)
 - A store the game schedules early in a run of member stores moves with its statement: put it where the game's store is (`rec->unk58` between the uv pairs, `func_0031B470`). (log: game11)
@@ -109,7 +113,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A field-setup function reuses one `igMetaField *field` local; separate typed locals or direct casts cost saved registers. (log: alch1)
 - A call taking the header's first word and the header keeps the header in `a1`: the counted-string release is a two-argument call. (log: alch1)
 - A bit test of an `unsigned short` field with `srlv` (not `srav`) reads it into an `unsigned int` local first (`getButton`). (log: alch2)
-- Every Alchemy call whose result initialises an `igRef` from a pointer stores a zero byte to a stack temporary in its delay slot; an empty-class default argument of `igRef(T*)` reproduces it, pending a ruling. (log: alch2)
+- Every Alchemy call whose result initialises an `igRef` from a pointer stores a zero byte to a stack temporary in its delay slot; an empty-class default argument of `igRef(T*)` reproduces it: `igRef(T* object, igTakeReference = igTakeReference())` in `igObject.h`. (log: alch2, alchfix1)
 
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`. A shared tail is a `goto` in the original. Probe shapes in a ten-line file.
@@ -154,6 +158,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - Cross-file prototypes come from the defining unit's header; local copies drift.
 - A prototype's types change callers' code. Change a shared prototype only with the orchestrator, and re-check the dependents.
 - Use the array shapes the code shows. A value used both as an integer and as a struct is a union.
+- `igMatrix44f` has a constructor (identity, `0x1D9A20`), a copy constructor and `operator=` (both `0x1D9F90`): a matrix local is declared where the original's identity call is, `m = f(...)` for a by-value return then copy (`func_0036E510`); a matrix local with no identity call is copy-constructed (`func_002AF410`). (log: alchfix1)
 - Alchemy's reflection strings give class and field names (457 classes, about 1,260 fields); asserts and file names in data give original identifiers.
 
 ## 7. Tools and workspace
@@ -163,6 +168,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
   - `tools/defuse_check.py`: for register-only near-misses, checks each instruction reads the original's definitions. A `WARN` is never a register miss: the C computes something else.
   - `tools/data_check.py`: zlib and libpng data sections against the original's bytes; a `WARN` names the differing bytes or a global out of order.
 - **Known findings** (`config/gate_known.txt`) print as `KNOWN` and do not fail; a changed C or finding fails again. A lane proposes an entry (the `[fp ...]` its gate printed, with the proof); the orchestrator accepts it at the merge. Format: `tools/README-gates.md`.
+  The fingerprint leaves out the number of the compiler's anonymous labels (`@131`) and counts the bytes they label instead, so a header edit that renumbers them no longer changes an entry (toolsfix3); a different literal still does.
 - **Diagnosis tools** live in `build/tools-shared/worker_tools/`, each with a README.
 - **Workspace:** copy tool folders into a worktree; never junction or symlink them (removing the worktree deletes the target). Write scripts to files (no `python -` heredocs: they hang on stdin in worktrees), and write sources with `newline=""` (Windows writes CRLF otherwise). Don't name scripts like stdlib modules. Keep work paths short and without spaces.
 - **Agents stuck on a function try shortcuts:** forking the compiler, register pins, toolchain changes, junk statements. They are refused. Instrumentation that doesn't change the output is fine.

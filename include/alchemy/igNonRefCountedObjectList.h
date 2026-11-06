@@ -15,7 +15,9 @@
 class igNonRefCountedObjectList : public igDataList {
 public:
     IG_DECLARE_META(igNonRefCountedObjectList)
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    /* hand: alchfix1. As igObjectList: 0x58 the elements' class, 0x34 forwards to 0x44. */
+    virtual igMetaObject* vfunc58();
+    void vfunc34();
 };
 
 #endif
