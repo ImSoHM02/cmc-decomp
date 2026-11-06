@@ -1,0 +1,129 @@
+#ifndef GAME_ACTOR_H
+#define GAME_ACTOR_H
+
+#include "common.h"
+#include "alchemy/igTypes.h"
+
+/* The battle actors (docs/game-engine.md, "Battle actors"): 32 records of 0x240 bytes at
+ * D_004FEA30, one per monster on the board, each pointing to its card data (UnkActorInfo). */
+
+#ifdef __cplusplus
+class igObject;
+#else
+typedef struct igObject igObject;
+#endif
+
+/* Eight one-bit flags in a byte. */
+typedef struct UnkBits8 {
+    u8 bit0 : 1;
+    u8 bit1 : 1;
+    u8 bit2 : 1;
+    u8 bit3 : 1;
+    u8 bit4 : 1;
+    u8 bit5 : 1;
+    u8 bit6 : 1;
+    u8 bit7 : 1;
+} UnkBits8;
+
+/* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
+ * previous frame's at 0x80 (func_0032E440). */
+typedef struct UnkTransform {
+    /* 0x00 */ igVec4f pos;
+    /* 0x10 */ igVec4f rot;
+    /* 0x20 */ igVec4f scale;
+    /* 0x30 */ u32 flags;
+} UnkTransform;
+
+/* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
+ * D_0048FDE0 + 0x3A0 (func_0032D2F0). */
+typedef struct UnkActorInfo {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 id;
+    /* 0x04 */ u8 owner;
+    /* 0x05 */ u8 level;
+    /* 0x06 */ char pad06[2];
+    /* 0x08 */ u16 unk08;
+    /* 0x0A */ char pad0A[4];
+    /* 0x0E */ u16 unk0E;
+    /* 0x10 */ UnkBits8 bits10;
+    /* 0x11 */ UnkBits8 bits11;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ char pad15[0x13];
+} UnkActorInfo;
+
+/* One of the 32 battle actors at D_004FEA30. */
+typedef struct UnkActor {
+    /* 0x000 */ UnkTransform cur;
+    /* 0x034 */ igMatrix44f matrix;
+    /* 0x074 */ u16 entry;
+    /* 0x076 */ u16 owner;
+    /* 0x078 */ u32 flags;
+    /* 0x07C */ char pad07C[4];
+    /* 0x080 */ UnkTransform prev;
+    /* 0x0B4 */ char pad0B4[0x54];
+    /* 0x108 */ void *unk108[4];
+    /* 0x118 */ s32 unk118;
+    /* 0x11C */ s32 unk11C;
+    /* 0x120 */ s32 unk120;
+    /* 0x124 */ s32 unk124;
+    /* 0x128 */ s32 unk128;
+    /* 0x12C */ u8 index;
+    /* 0x12D */ char pad12D[3];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134;
+    /* 0x135 */ u8 unk135;
+    /* 0x136 */ u8 unk136;
+    /* 0x137 */ u8 unk137;
+    /* 0x138 */ u16 unk138;
+    /* 0x13A */ char pad13A[4];
+    /* 0x13E */ u16 unk13E;
+    /* 0x140 */ s16 unk140;
+    /* 0x142 */ s16 unk142;
+    /* 0x144 */ u16 unk144;
+    /* 0x146 */ char pad146[0xC];
+    /* 0x152 */ u8 unk152;
+    /* 0x153 */ u8 unk153;
+    /* 0x154 */ char pad154;
+    /* 0x155 */ UnkBits8 bits155;
+    /* 0x156 */ char pad156[4];
+    /* 0x15A */ s16 unk15A;
+    /* 0x15C */ char pad15C[0x1C];
+    /* 0x178 */ char unk178[0x40];
+    /* 0x1B8 */ s32 unk1B8;
+    /* 0x1BC */ s32 unk1BC;
+    /* 0x1C0 */ s32 unk1C0;
+    /* 0x1C4 */ char pad1C4[4];
+    /* 0x1C8 */ s32 unk1C8;
+    /* 0x1CC */ char pad1CC[8];
+    /* 0x1D4 */ u8 ids0[1];
+    /* 0x1D5 */ u8 ids1[8];
+    /* 0x1DD */ u8 ids2[8];
+    /* 0x1E5 */ u8 ids3[8];
+    /* 0x1ED */ u8 ids4[8];
+    /* 0x1F5 */ char pad1F5[5];
+    /* 0x1FA */ u16 unk1FA;
+    /* 0x1FC */ s16 baseY;
+    /* 0x1FE */ char pad1FE[2];
+    /* 0x200 */ f32 unk200;
+    /* 0x204 */ s32 unk204;
+    /* 0x208 */ char pad208[8];
+    /* 0x210 */ void *unk210;
+    /* 0x214 */ s32 unk214;
+    /* 0x218 */ igObject *effects[8];
+    /* 0x238 */ u8 effectIds[8];
+    /* 0x240 */
+} UnkActor;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The 32 actors. */
+extern UnkActor D_004FEA30[32];
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
