@@ -217,6 +217,33 @@ typedef struct UnkOptionBits {
     u8 bit7 : 1;
 } UnkOptionBits;
 
+/* The card data of a battle actor (0x130; UnkBattleInfo in game_341B00). */
+typedef struct UnkActorInfo {
+    /* 0x00 */ char pad00[2];
+    /* 0x02 */ u16 id;
+    /* 0x04 */ u8 owner;
+    /* 0x05 */ u8 level;
+} UnkActorInfo;
+
+/* The 0x240-byte battle actors at D_004FEA30 (UnkRecord240 / UnkSlotActor elsewhere). */
+typedef struct UnkActor {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[2];
+    /* 0x136 */ u8 unk136;
+    /* 0x137 */ char pad137[0x109];
+} UnkActor;
+
+/* The 14-byte card records of D_0041AB90: a 3-bit kind at bits 12-14 of the first halfword. */
+typedef struct UnkCardDef {
+    /* 0x00 */ u16 unk00 : 12;
+    /* 0x00 */ u16 kind : 3;
+    /* 0x02 */ char pad02[0xC];
+} UnkCardDef;
+
+typedef void (*UnkActorStep1)(UnkActor *actor);
+typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
+
 /* The objects of the table D_005055B8 (func_003A4780 is their deleting destructor). */
 typedef struct UnkObj3A4780 UnkObj3A4780;
 
@@ -368,6 +395,12 @@ void func_0033B490(UnkStageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
 void func_00363B20(void);
 void func_00364820(u8 index, s32 arg1);
 void func_00364D50(u8 index);
+void func_003646D0(u8 index);
+void func_00364D60(u8 index);
+void func_00362380(UnkActor *actor);
+void func_00363BD0(UnkActor *actor, s32 arg1);
+extern UnkActor D_004FEA30[];
+extern UnkCardDef D_0041AB90[];
 s32 func_0036BE80(UnkBoard *board, u16 id);
 UnkSize *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
 UnkSize *func_00360E80(void *mem, u8 *data);
@@ -1463,7 +1496,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00363BD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00364420);
 
+/* Clears cell flag 1 and every cell's mark (byte 0x04 = 0xFF, bits 0-1), then runs
+ * func_00362380 on actor `index`; the step list is a local copy of the template D_00417150. */
+#ifdef NON_MATCHING
+void func_003646D0(u8 index) {
+    UnkActor *actor = &D_004FEA30[index];
+    UnkActorStep1 steps[1] = { func_00362380 };
+    UnkCell *cell = D_005033A0->cells;
+    s32 i;
+
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+         i++) {
+        cell->flags &= ~1;
+        cell++;
+    }
+    cell = D_005033A0->cells;
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+         i++) {
+        cell->unk04 = 0xFF;
+        cell->bits.bit0 = 0;
+        cell->bits.bit1 = 0;
+        cell++;
+    }
+    steps[0](actor);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_003646D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00364820);
 
@@ -1471,7 +1530,48 @@ void func_00364D50(u8 index) {
     func_00364820(index, 0);
 }
 
+/* Clears cell flag 0x80 and, for a card whose kind (bits 12-14 of its record in D_0041AB90) is
+ * 3, runs func_00363BD0 on actor `index` twice (0, then 1). Card 0x115 picks its record by
+ * level, as func_00349300 does. */
+#ifdef NON_MATCHING
+void func_00364D60(u8 index) {
+    UnkActor *actor = &D_004FEA30[index];
+    UnkActorStep steps[1] = { func_00363BD0 };
+    UnkCell *cell = D_005033A0->cells;
+    s32 i;
+    u16 id;
+    s32 level;
+    u8 rank;
+    u16 kind;
+
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+         i++) {
+        cell->flags &= ~0x80;
+        cell++;
+    }
+    id = actor->info->id;
+    if (id == 0x115) {
+        level = actor->info->level;
+        if (level < 3) {
+            rank = 0;
+        } else if (level < 6) {
+            rank = 1;
+        } else if (level < 8) {
+            rank = 2;
+        } else {
+            rank = 3;
+        }
+        id = rank + (actor->unk136 * 4 + 0x136);
+    }
+    kind = D_0041AB90[id].kind;
+    if (kind == 3) {
+        steps[0](actor, 0);
+        steps[0](actor, 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00364D60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00364ED0);
 
