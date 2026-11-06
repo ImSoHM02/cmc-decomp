@@ -47,10 +47,14 @@ def _retrying(method):
     return call
 
 
-# Every pathlib file step in this process retries, mwccgap's included: read_bytes,
-# write_bytes, read_text and write_text all go through open().
-for _name in ("open", "unlink", "replace", "rename"):
-    setattr(pathlib.Path, _name, _retrying(getattr(pathlib.Path, _name)))
+def install_retries():
+    """Make every pathlib file step in this process retry, mwccgap's included (read_bytes,
+    write_bytes, read_text and write_text all go through open()). Called by main() only, so
+    the gates that import this module are left alone."""
+    for name in ("open", "unlink", "replace", "rename"):
+        setattr(pathlib.Path, name, _retrying(getattr(pathlib.Path, name)))
+
+
 Path = pathlib.Path
 
 
@@ -155,6 +159,7 @@ class ClosedTempFile:
 
 
 def main():
+    install_retries()
     args = sys.argv[1:]
     base = args[0] == "--base"
     if base:
