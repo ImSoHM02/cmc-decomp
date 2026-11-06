@@ -15,6 +15,7 @@
 #include "alchemy/igSceneInfo.h"
 #include "alchemy/igTextureList.h"
 #include "alchemy/igVisualContext.h"
+#include "alchemy/igArenaMemoryPool.h"
 
 /* The traversal func_00317E90 runs (an igTraversal; its slot 0x5C, func_0022EB50, is a
  * placeholder in the generated header, so this view names it). */
@@ -65,28 +66,45 @@ typedef struct UnkSlot4 {
     /* 0x00 */ igObject *value;
 } UnkSlot4;
 
-/* An allocator called through its vtable (first virtual function at 0x08). */
-class UnkAllocator {
+/* A memory pool as the game calls it (an igMemoryPool; igArenaMemoryPool for the ones
+ * func_00318E30 makes). The slots it uses are placeholders in the generated headers. */
+class UnkAllocator : public igObject {
 public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
+    virtual void unk54();
+    virtual igResult init(void *block, u32 size, s32 arg); /* 0x58 */
+    virtual void unk5C();
+    virtual void unk60();
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void activate(); /* 0x70 */
+    virtual void unk74();
+    virtual void unk78();
+    virtual void unk7C();
+    virtual void unk80();
+    virtual igResult unk84(u32 size); /* 0x84 */
+    virtual void unk88();
+    virtual void unk8C();
+    virtual void unk90();
+    virtual void unk94();
+    virtual void unk98();
+    virtual igResult setSize(u32 size); /* 0x9C */
+    virtual void unkA0();
+    virtual igResult unkA4(u32 size); /* 0xA4 */
+    virtual void unkA8();
+    virtual void unkAC();
+    virtual void unkB0();
+    virtual void unkB4();
+    virtual void unkB8();
+    virtual void unkBC();
+    virtual void unkC0();
+    virtual void unkC4();
+    virtual void *alloc(u32 size, u16 align); /* 0xC8 */
+};
+
+/* The manager's pool 0 as func_00318E30 uses it. */
+class UnkRootPool : public igObject {
+public:
     virtual void unk54();
     virtual void unk58();
     virtual void unk5C();
@@ -105,7 +123,7 @@ public:
     virtual void unk90();
     virtual void unk94();
     virtual void unk98();
-    virtual void unk9C();
+    virtual igResult setSize(u32 size); /* 0x9C */
     virtual void unkA0();
     virtual void unkA4();
     virtual void unkA8();
@@ -116,23 +134,41 @@ public:
     virtual void unkBC();
     virtual void unkC0();
     virtual void unkC4();
-    virtual void *alloc(u32 size, u16 align);
+    virtual void *alloc(s32 size, s32 align); /* 0xC8 */
 };
 
-/* Four slots at 0x50 with a default at 0x40. */
+/* The pool manager func_001595F0 returns. */
+class UnkPoolManager : public igObject {
+public:
+    virtual UnkRootPool *getPool(s32 index); /* 0x54 */
+    virtual void unk58();
+    virtual void setPool(s32 index, UnkAllocator *pool); /* 0x5C */
+};
+
+/* The pool set (D_004FE0B8): the default pool at 0x40 and arena pools; four counted slots
+ * at 0x50 (func_00318E30 makes slot 1). */
 typedef struct UnkSlotSet {
     /* 0x00 */ char pad00[0x40];
     /* 0x40 */ igObject *fallback;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ igObject *slots[4];
+    /* 0x44 */ igRef<UnkAllocator> arena44;
+    /* 0x48 */ UnkAllocator *arena48;
+    /* 0x4C */ UnkAllocator *arena4C;
+    /* 0x50 */ UnkAllocator *slots[4];
 } UnkSlotSet;
 
 /* The object at D_00470910 (Alchemy's; it also looks up files, func_001689F0): two counted
  * pool references. */
 class UnkPoolHolder {
 public:
+    void setPool34(igObject *pool) {
+        if (pool) {
+            igObjectRef::addRef(pool);
+        }
+        if (_pool34) {
+            igObjectRef::release(_pool34);
+        }
+        _pool34 = pool;
+    }
     void setPool38(igObject *pool) {
         if (pool) {
             igObjectRef::addRef(pool);
@@ -151,7 +187,8 @@ public:
         }
         _pool3C = pool;
     }
-    /* 0x00 */ char pad00[0x38];
+    /* 0x00 */ char pad00[0x34];
+    /* 0x34 */ igObject *_pool34;
     /* 0x38 */ igObject *_pool38;
     /* 0x3C */ igObject *_pool3C;
 };
@@ -292,12 +329,14 @@ extern igRef<igGeometryList> D_004FE0B0;
 extern igMetaObject *D_00473740; /* igAttrSet::_Meta */
 extern UnkRenderer *D_00486518;
 int printf(const char *fmt, ...);
-extern void *D_00470AA0;
+extern igObject *D_00470AA0;
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in func_00319760), split off by splat. */
 extern u8 D_0048FE7E[];
 extern UnkSlotSet *D_004FE0B8;
 extern UnkPoolHolder *D_00470910;
 s32 func_00153DC0(void);
+UnkPoolManager *func_001595F0(void);
+void func_00318E30(void);
 void func_00100270(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void func_001004F0(void *p);
 void func_0014F610(void *p);
@@ -405,6 +444,17 @@ void func_0031CEE0(UnkUnit *unit, s32 value);
 void func_0031D490(UnkUnit *unit, s32 on);
 void func_0031D4C0(UnkUnit *unit, u8 type);
 
+}
+
+/* Replaces the pool in `*ref` with a new arena pool (the release before the new pool is made;
+ * three times in func_00318E30). */
+static inline void UnkAllocator_create(UnkAllocator **ref) {
+    UnkAllocator *old = *ref;
+
+    if (old) {
+        igObjectRef::release(old);
+    }
+    *ref = (UnkAllocator *)igArenaMemoryPool::instantiateFromPool(NULL);
 }
 
 /* The node-select function of func_00317E90's traversal: adds every igGeometry whose flag 4
@@ -754,14 +804,95 @@ void func_00318DD0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318DD0);
 #endif
 
+#ifdef NON_MATCHING
+/* Sets the memory pools up: grows the manager's pool 0, makes the pool set D_004FE0B8 with
+ * the default pool and three arena pools (0x133333 bytes for every pool index but 3, 9
+ * and 0x13, 0x40000 for index 3, 0x80000 for slot 1, which also becomes D_00470910's pool), then
+ * makes the set's default current. */
+void func_00318E30(void) {
+    UnkPoolManager *manager = func_001595F0();
+    UnkRootPool *root = manager->getPool(0);
+    UnkSlotSet *set;
+    igObject *def;
+    UnkAllocator *arena;
+    UnkAllocator *pool;
+    void *block1;
+    void *block2;
+    void *block3;
+
+    root->setSize(0x1A8CD00);
+    set = (UnkSlotSet *)func_0014F420(0x60);
+    if (set) {
+        set = func_00319510(set);
+    }
+    D_004FE0B8 = set;
+    D_004FE0B8->fallback = D_00470AA0;
+    def = D_00470AA0;
+    if (def != NULL && func_00160B00(def, igArenaMemoryPool::_Meta)) {
+        arena = (UnkAllocator *)def;
+    } else {
+        arena = NULL;
+    }
+    D_004FE0B8->arena44 = arena;
+
+    block1 = root->alloc(0x133333, 0x80);
+    UnkAllocator_create(&D_004FE0B8->arena48);
+    D_004FE0B8->arena48->init(block1, 0x133333, 1);
+    D_004FE0B8->arena48->setSize(0x133333);
+    D_004FE0B8->arena48->unk84(0x133333);
+    D_004FE0B8->arena48->unkA4(0x133333);
+    D_004FE0B8->arena48->activate();
+    pool = D_004FE0B8->arena48;
+    manager->setPool(0, pool);
+    manager->setPool(1, pool);
+    manager->setPool(2, pool);
+    manager->setPool(4, pool);
+    manager->setPool(5, pool);
+    manager->setPool(6, pool);
+    manager->setPool(7, pool);
+    manager->setPool(8, pool);
+    manager->setPool(0xA, pool);
+    manager->setPool(0xB, pool);
+    manager->setPool(0xC, pool);
+    manager->setPool(0xD, pool);
+    manager->setPool(0xE, pool);
+    manager->setPool(0xF, pool);
+    manager->setPool(0x10, pool);
+    manager->setPool(0x11, pool);
+    manager->setPool(0x12, pool);
+    manager->setPool(0x14, pool);
+    manager->setPool(0x15, pool);
+    manager->setPool(0x16, pool);
+
+    block2 = root->alloc(0x40000, 0x80);
+    UnkAllocator_create(&D_004FE0B8->arena4C);
+    D_004FE0B8->arena4C->init(block2, 0x40000, 1);
+    D_004FE0B8->arena4C->setSize(0x40000);
+    D_004FE0B8->arena4C->unk84(0x40000);
+    D_004FE0B8->arena4C->unkA4(0x40000);
+    D_004FE0B8->arena4C->activate();
+    manager->setPool(3, D_004FE0B8->arena4C);
+
+    block3 = root->alloc(0x80000, 0x80);
+    UnkAllocator_create(&D_004FE0B8->slots[1]);
+    D_004FE0B8->slots[1]->init(block3, 0x80000, 1);
+    D_004FE0B8->slots[1]->setSize(0x80000);
+    D_004FE0B8->slots[1]->unk84(0x80000);
+    D_004FE0B8->slots[1]->unkA4(0x80000);
+    D_004FE0B8->slots[1]->activate();
+    D_00470910->setPool34(D_004FE0B8->slots[1]);
+    func_003196A0(D_004FE0B8, -1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318E30);
+#endif
 
 #ifdef NON_MATCHING
 /* UnkSlotSet's constructor: clears 0x44-0x4C and constructs the four slots. */
 UnkSlotSet *func_00319510(UnkSlotSet *set) {
-    set->unk44 = 0;
-    set->unk48 = 0;
-    set->unk4C = 0;
+    set->arena44._ptr = NULL;
+    set->arena48 = NULL;
+    set->arena4C = NULL;
     func_00100270(set->slots, (void *)func_00319570, (void *)func_00319580, 4, 4);
     return set;
 }
