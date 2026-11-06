@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/script.h"
+#include "game/actor.h"
 
 /* Battle-screen file: an int list (func_00341B00-func_00341D70), then the builders of the
  * command packets the battle screens send (func_00341DC0 on). A packet (UnkPacket) is a byte
@@ -73,28 +74,6 @@ typedef struct UnkSlot50 {
     /* 0x39 */ char pad39[0x17];
 } UnkSlot50;
 
-/* The card data a battle record points to (0x130). */
-typedef struct UnkBattleInfo {
-    /* 0x00 */ char pad00[2];
-    /* 0x02 */ u16 id;
-    /* 0x04 */ u8 owner;
-    /* 0x05 */ u8 level;
-    /* 0x06 */ char pad06[2];
-    /* 0x08 */ u16 unk08;
-} UnkBattleInfo;
-
-/* 0x240-byte records of the table at D_004FEA30; D_004FE0E0 and D_004FE0E4 point to two of
- * them. */
-typedef struct UnkRecord240 {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ UnkBattleInfo *info;
-    /* 0x134 */ char pad134[2];
-    /* 0x136 */ u8 unk136;
-    /* 0x137 */ char pad137;
-    /* 0x138 */ u16 unk138;
-    /* 0x13A */ char pad13A[0x106];
-} UnkRecord240;
-
 /* What func_0038C420 returns for a card number. */
 typedef struct UnkCardData {
     /* 0x00 */ char pad00[6];
@@ -130,11 +109,10 @@ extern u16 D_004906B4;
 extern u8 D_004906B6;
 extern u8 D_004906BC[][0x54];
 extern UnkBattleMgr *D_004FDFD0;
-extern UnkRecord240 *D_004FE0E0;
-extern UnkRecord240 *D_004FE0E4;
+extern UnkActor *D_004FE0E0;
+extern UnkActor *D_004FE0E4;
 extern u16 D_004FE920;
 extern u16 D_004FE922;
-extern UnkRecord240 D_004FEA30[];
 extern u8 D_0050323B;
 extern void *D_005033A0;
 extern UnkSlotTable D_00509930;
@@ -198,7 +176,7 @@ void func_00342ED0(UnkPacket *pkt, u8 *side);
 void func_00343050(UnkPacket *pkt);
 void func_003431A0(UnkPacket *pkt);
 s32 func_00349090(UnkPacket *pkt);
-void func_00347920(UnkPacket *pkt, s32 arg1, UnkRecord240 *rec);
+void func_00347920(UnkPacket *pkt, s32 arg1, UnkActor *rec);
 s32 func_00349300(UnkPacket *pkt, s32 arg1);
 s32 func_00349C20(UnkPacket *pkt, s32 arg1, u8 *ops);
 s32 func_00343AF0(UnkPacket *pkt, UnkPacket *text);
@@ -393,7 +371,7 @@ void func_003427A0(UnkPacket *pkt) {
 
 #ifdef NON_MATCHING
 void func_003427C0(UnkPacket *pkt) {
-    UnkRecord240 *state = D_004FE0E4;
+    UnkActor *state = D_004FE0E4;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -410,7 +388,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003427C0);
 
 #ifdef NON_MATCHING
 void func_00342890(UnkPacket *pkt) {
-    UnkRecord240 *state = D_004FE0E0;
+    UnkActor *state = D_004FE0E0;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -458,7 +436,7 @@ void func_00342A90(UnkPacket *pkt) {
 
 void func_00342AD0(UnkPacket *pkt) {
     s32 player = D_0050323B == 0 ? 0 : 1;
-    UnkRecord240 *rec;
+    UnkActor *rec;
 
     if (D_0050323B == 0) {
         rec = &D_004FEA30[func_0032E310(0, 0)];
@@ -991,8 +969,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349090);
 /* Card 0x115's name has one message per side and rank (level below 3, 6, 8 or above). */
 #ifdef NON_MATCHING
 s32 func_00349300(UnkPacket *pkt, s32 arg1) {
-    UnkRecord240 *rec = &D_004FEA30[func_0032E310(0xFE, 0)];
-    UnkBattleInfo *info = rec->info;
+    UnkActor *rec = &D_004FEA30[func_0032E310(0xFE, 0)];
+    UnkActorInfo *info = rec->info;
     u16 text = info->id;
     void *mem;
     void *font;

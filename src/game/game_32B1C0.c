@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "game/actor.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -22,13 +23,6 @@ typedef struct UnkStageEntry {
     /* 0x130 */ char pad130[0x58];
     /* 0x188 */ char unk188[1];
 } UnkStageEntry;
-
-/* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
- * previous frame's at 0x80 (func_0032E440). */
-typedef struct UnkTransform {
-    /* 0x00 */ f32 v[12];
-    /* 0x30 */ u32 flags;
-} UnkTransform;
 
 /* A 16-byte cell of the board grid at D_005033A0->cells. */
 typedef struct UnkCell {
@@ -62,83 +56,11 @@ typedef struct UnkStage {
     /* 0x6E00 */ UnkStageEntry *entries[256];
 } UnkStage;
 
-/* The record an actor points to at 0x130. */
-typedef struct UnkSlotInfo {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ char pad02[2];
-    /* 0x04 */ u8 side;
-    /* 0x05 */ char pad05[3];
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ char pad0A[6];
-    /* 0x10 */ u8 bit10_0 : 1;
-    /* 0x10 */ u8 bit10_1 : 1;
-    /* 0x10 */ u8 bit10_2 : 1;
-    /* 0x10 */ u8 bit10_3 : 1;
-    /* 0x10 */ u8 bit10_4 : 1;
-    /* 0x10 */ u8 bit10_5 : 1;
-    /* 0x10 */ u8 bit10_6 : 1;
-    /* 0x10 */ u8 bit10_7 : 1;
-    /* 0x11 */ u8 bit11_0 : 1;
-    /* 0x11 */ u8 bit11_1 : 1;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ char pad14[0x14];
-} UnkSlotInfo;
-
 /* The 0x28-byte records an actor's info points to, from 0x3A0 in D_0048FDE0. */
 typedef struct UnkSlotInfoTable {
     /* 0x000 */ char pad000[0x3A0];
-    /* 0x3A0 */ UnkSlotInfo infos[32];
+    /* 0x3A0 */ UnkActorInfo infos[32];
 } UnkSlotInfoTable;
-
-/* The object most of this file works on: one of the 32 0x240-byte actors at D_004FEA30, with
- * eight effect slots. */
-typedef struct UnkSlotActor {
-    /* 0x000 */ UnkTransform cur;
-    /* 0x034 */ igMatrix44f matrix;
-    /* 0x074 */ u16 entry;
-    /* 0x076 */ u16 owner;
-    /* 0x078 */ u32 flags;
-    /* 0x07C */ char pad07C[4];
-    /* 0x080 */ UnkTransform prev;
-    /* 0x0B4 */ char pad0B4[0x54];
-    /* 0x108 */ void *unk108[4];
-    /* 0x118 */ s32 unk118;
-    /* 0x11C */ s32 unk11C;
-    /* 0x120 */ s32 unk120;
-    /* 0x124 */ s32 unk124;
-    /* 0x128 */ s32 unk128;
-    /* 0x12C */ u8 index;
-    /* 0x12D */ char pad12D[3];
-    /* 0x130 */ UnkSlotInfo *info;
-    /* 0x134 */ char pad134[3];
-    /* 0x137 */ u8 unk137;
-    /* 0x138 */ u16 unk138;
-    /* 0x13A */ char pad13A[0x3E];
-    /* 0x178 */ char unk178[0x40];
-    /* 0x1B8 */ s32 unk1B8;
-    /* 0x1BC */ s32 unk1BC;
-    /* 0x1C0 */ s32 unk1C0;
-    /* 0x1C4 */ char pad1C4[4];
-    /* 0x1C8 */ s32 unk1C8;
-    /* 0x1CC */ char pad1CC[8];
-    /* 0x1D4 */ u8 ids0[1];
-    /* 0x1D5 */ u8 ids1[8];
-    /* 0x1DD */ u8 ids2[8];
-    /* 0x1E5 */ u8 ids3[8];
-    /* 0x1ED */ u8 ids4[8];
-    /* 0x1F5 */ char pad1F5[5];
-    /* 0x1FA */ u16 unk1FA;
-    /* 0x1FC */ s16 baseY;
-    /* 0x1FE */ char pad1FE[2];
-    /* 0x200 */ f32 unk200;
-    /* 0x204 */ s32 unk204;
-    /* 0x208 */ char pad208[8];
-    /* 0x210 */ void *unk210;
-    /* 0x214 */ s32 unk214;
-    /* 0x218 */ igObject *effects[8];
-    /* 0x238 */ u8 effectIds[8];
-    /* 0x240 */
-} UnkSlotActor;
 
 /* A state block updated from an actor's record (func_0032BFF0, func_0032C2A0). */
 typedef struct UnkSlotState {
@@ -182,11 +104,10 @@ extern f32 D_00437420;
 extern f32 D_00437424;
 extern f32 D_00437428;
 extern f32 D_0043742C;
-extern UnkSlotActor *D_004FE0E0;
-extern UnkSlotActor *D_004FE0E4;
-extern UnkSlotActor *D_004FE0E8;
-extern UnkSlotActor *D_004FE0EC;
-extern UnkSlotActor D_004FEA30[32];
+extern UnkActor *D_004FE0E0;
+extern UnkActor *D_004FE0E4;
+extern UnkActor *D_004FE0E8;
+extern UnkActor *D_004FE0EC;
 extern s16 D_00503240[];
 extern UnkBoard *D_005033A0;
 extern UnkSlotInfoTable D_0048FDE0;
@@ -200,12 +121,12 @@ extern u8 D_00503239;
 extern u8 D_0050323B;
 extern u8 D_0050323D;
 extern u8 D_005050B8[];
-extern UnkSlotActor D_004FEC70[];
+extern UnkActor D_004FEC70[];
 extern UnkRanks D_005097C0;
 
 void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
 void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
-UnkVec4 *func_002B0730(UnkSlotActor *actor);
+UnkVec4 *func_002B0730(UnkActor *actor);
 igMatrix44f *func_002B3060(UnkNode *node);
 UnkNode *func_002B4AB0(UnkSlots6 *slots, s32 index);
 UnkVec4 func_00312240(UnkVec4 *v);
@@ -214,7 +135,7 @@ void func_0033AEB0(UnkStageEntry *entry, igObject *effect);
 s32 func_00318890(u16 flag);
 u16 func_003189D0(u16 flag, s32 arg1);
 void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-void func_003916E0(UnkSlotActor *actor, s32 arg1);
+void func_003916E0(UnkActor *actor, s32 arg1);
 int rand(void);
 void *memset(void *dst, int c, u32 n);
 float sinf(float x);
@@ -222,48 +143,48 @@ void func_00100200(void *array, void *dtor, u32 size, u32 count);
 void func_001004F0(void *p);
 void func_001999F0(void *p);
 void func_002D7760(void);
-s32 func_0032A6F0(UnkSlotActor *actor);
-s32 func_00377B20(UnkSlotActor *actor);
+s32 func_0032A6F0(UnkActor *actor);
+s32 func_00377B20(UnkActor *actor);
 void func_00338EA0(UnkStageEntry *entry, u8 on);
-void func_002AFF50(UnkSlotActor *actor, f32 *color, s32 arg2, s32 arg3);
+void func_002AFF50(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
 s32 func_00341D70(void *list, s32 arg1);
 s32 func_0033A760(UnkStageEntry *entry);
 s32 func_002ACDF0(UnkStage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_002AE340(UnkStage *stage, u16 entry);
-void func_00377DB0(UnkSlotActor *actor, s32 index);
+void func_00377DB0(UnkActor *actor, s32 index);
 void func_002ADCC0(UnkStage *stage, s32 id);
 void func_00341B00(void *object, s32 arg1);
 void func_00341C30(void *ref);
-void func_00378090(UnkSlotActor *actor);
-void func_003777F0(UnkSlotActor *actor);
+void func_00378090(UnkActor *actor);
+void func_003777F0(UnkActor *actor);
 void func_00396B30(void);
-s32 func_002B13B0(UnkSlotActor *actor);
+s32 func_002B13B0(UnkActor *actor);
 s32 func_002B5EE0(u32 start, u32 end);
 void func_003CB120(void);
 s32 func_002DF2F0(s32 arg0, s32 arg1);
 
-s32 func_0032B1C0(UnkSlotActor *actor, s32 kind, s32 index, s32 arg3);
-s32 func_0032B350(UnkSlotActor *actor, s32 kind, s32 index);
-f32 func_0032B480(UnkSlotActor *actor, s32 index);
-s32 func_0032B590(UnkSlotActor *actor);
-s32 func_0032B5F0(UnkSlotActor *actor);
-void func_0032B620(UnkSlotActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4, s16 x, s16 z);
-void func_0032BFF0(UnkSlotState *state, UnkSlotActor *actor);
-void func_0032C250(UnkSlotActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4);
-void func_0032C290(UnkSlotState *state, UnkSlotActor *actor, UnkSlotActor *other);
-void func_0032C2A0(UnkSlotState *state, UnkSlotActor *actor, UnkSlotActor *other);
+s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3);
+s32 func_0032B350(UnkActor *actor, s32 kind, s32 index);
+f32 func_0032B480(UnkActor *actor, s32 index);
+s32 func_0032B590(UnkActor *actor);
+s32 func_0032B5F0(UnkActor *actor);
+void func_0032B620(UnkActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4, s16 x, s16 z);
+void func_0032BFF0(UnkSlotState *state, UnkActor *actor);
+void func_0032C250(UnkActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4);
+void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other);
+void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other);
 s32 func_0032C5C0(void);
 void func_0032C5D0(void);
 void func_0032C6C0(s32 arg0);
-s32 func_0032D150(UnkSlotActor *actor, s32 arg1);
+s32 func_0032D150(UnkActor *actor, s32 arg1);
 void func_0032D1A0(void);
-void func_0032D2F0(UnkSlotActor *actor);
+void func_0032D2F0(UnkActor *actor);
 u8 func_0032D420(u8 slot, s32 entryIndex, s8 flags);
 void func_0032D640(u8 slot);
 void func_0032D660(u8 slot, s32 on);
 s32 func_0032D6E0(void);
 s32 func_0032D6F0(u8 slot, f32 range);
-void func_002B03F0(UnkSlotActor *actor, UnkVec4 *target, s32 arg2, s32 arg3);
+void func_002B03F0(UnkActor *actor, UnkVec4 *target, s32 arg2, s32 arg3);
 f32 func_0032DAA0(u8 slot);
 void func_0032DBD0(void);
 s32 func_0032DE10(void);
@@ -276,17 +197,17 @@ s32 func_0032E030(s32 start);
 s32 func_0032E090(s32 owner, s32 start);
 s32 func_0032E100(s32 code);
 s32 func_0032E310(s32 code, s32 start);
-bool func_0032E3D0(UnkSlotActor *actor);
+bool func_0032E3D0(UnkActor *actor);
 s32 func_0032E430(void);
 void func_0032E440(void);
-UnkSlotActor *func_0032E550(UnkSlotActor *array, s32 flags);
-UnkSlotActor *func_0032E5B0(UnkSlotActor *actor);
-UnkSlotActor *func_0032E600(UnkSlotActor *actor);
+UnkActor *func_0032E550(UnkActor *array, s32 flags);
+UnkActor *func_0032E5B0(UnkActor *actor);
+UnkActor *func_0032E600(UnkActor *actor);
 
 }
 
 /* The id table of one kind (0-4); the kinds hold 1, 8, 8, 8 and 8 ids. */
-static inline u8 *UnkSlotActor_ids(UnkSlotActor *actor, s32 kind) {
+static inline u8 *UnkActor_ids(UnkActor *actor, s32 kind) {
     switch (kind) {
     case 0:
         return actor->ids0;
@@ -303,8 +224,8 @@ static inline u8 *UnkSlotActor_ids(UnkSlotActor *actor, s32 kind) {
 }
 
 #ifdef NON_MATCHING
-s32 func_0032B1C0(UnkSlotActor *actor, s32 kind, s32 index, s32 arg3) {
-    u8 id = UnkSlotActor_ids(actor, kind)[index];
+s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
+    u8 id = UnkActor_ids(actor, kind)[index];
     s32 i;
     UnkStageEntry *entry;
 
@@ -330,8 +251,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B1C0);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_0032B350(UnkSlotActor *actor, s32 kind, s32 index) {
-    u8 id = UnkSlotActor_ids(actor, kind)[index];
+s32 func_0032B350(UnkActor *actor, s32 kind, s32 index) {
+    u8 id = UnkActor_ids(actor, kind)[index];
     s32 i;
 
     if (id == 0xFF) {
@@ -354,7 +275,7 @@ s32 func_0032B350(UnkSlotActor *actor, s32 kind, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B350);
 #endif
 
-f32 func_0032B480(UnkSlotActor *actor, s32 index) {
+f32 func_0032B480(UnkActor *actor, s32 index) {
     UnkVec4 result;
     UnkVec4 v;
     UnkVec4 pos;
@@ -378,7 +299,7 @@ f32 func_0032B480(UnkSlotActor *actor, s32 index) {
     return result.v[1];
 }
 
-s32 func_0032B590(UnkSlotActor *actor) {
+s32 func_0032B590(UnkActor *actor) {
     if (!(actor->flags & 1)) {
         return 0;
     }
@@ -388,7 +309,7 @@ s32 func_0032B590(UnkSlotActor *actor) {
     return 0;
 }
 
-s32 func_0032B5F0(UnkSlotActor *actor) {
+s32 func_0032B5F0(UnkActor *actor) {
     if ((actor->flags & 1) == 0) {
         return 0;
     }
@@ -398,35 +319,35 @@ s32 func_0032B5F0(UnkSlotActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B620);
 
 #ifdef NON_MATCHING
-void func_0032BFF0(UnkSlotState *state, UnkSlotActor *actor) {
+void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
     state->unk00 = actor->info->unk08;
     state->unk06 = state->unk08;
     switch (func_003189D0(0x429, 2)) {
     case 1:
-        if (actor->info->side == 1) {
+        if (actor->info->owner == 1) {
             state->bit14_0 = 1;
         }
         break;
     case 2:
-        if (actor->info->side == 1) {
+        if (actor->info->owner == 1) {
             state->bit14_0 = 0;
         }
         break;
     }
     switch (func_003189D0(0x427, 2)) {
     case 1:
-        if (actor->info->side == 0) {
+        if (actor->info->owner == 0) {
             state->bit14_0 = 1;
         }
         break;
     case 2:
-        if (actor->info->side == 0) {
+        if (actor->info->owner == 0) {
             state->bit14_0 = 0;
         }
         break;
     }
     if (state->bit14_0 == 1) {
-        if (actor->info->bit10_6 == 0 && state->unk06 < 10) {
+        if (actor->info->bits10.bit6 == 0 && state->unk06 < 10) {
             state->unk06 = 10;
         }
         if (actor->info->unk08 - state->unk06 > 0) {
@@ -446,7 +367,7 @@ void func_0032BFF0(UnkSlotState *state, UnkSlotActor *actor) {
         state->unk0A = 0;
         state->bit14_3 = 0;
     }
-    if (actor->info->bit10_6 > 0) {
+    if (actor->info->bits10.bit6 > 0) {
         state->unk06 = 0;
         state->unk0A = 0;
     }
@@ -456,26 +377,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032BFF0);
 #endif
 
 #ifdef NON_MATCHING
-void func_0032C250(UnkSlotActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4) {
+void func_0032C250(UnkActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4) {
     func_0032B620(actor, pos, arg2, arg3, arg4, pos->v[0] / 10.0f, pos->v[2] / 10.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C250);
 #endif
 
-void func_0032C290(UnkSlotState *state, UnkSlotActor *actor, UnkSlotActor *other) {
+void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
     func_0032C2A0(state, actor, other);
 }
 
 #ifdef NON_MATCHING
-void func_0032C2A0(UnkSlotState *state, UnkSlotActor *actor, UnkSlotActor *other) {
+void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
     state->unk0E = 100;
     if (rand() % 100 < state->unk10) {
         state->bit14_1 = 1;
     } else {
         state->bit14_1 = 0;
     }
-    if (actor->info->side == 0) {
+    if (actor->info->owner == 0) {
         if (func_00318890(0x414)) {
             state->unk08 = 0;
         }
@@ -492,7 +413,7 @@ void func_0032C2A0(UnkSlotState *state, UnkSlotActor *actor, UnkSlotActor *other
             state->unk08 = other->info->unk08 - 1;
         }
     }
-    if (actor->info->side == 1) {
+    if (actor->info->owner == 1) {
         if (func_00318890(0x418)) {
             state->unk08 = 0;
         }
@@ -511,16 +432,16 @@ void func_0032C2A0(UnkSlotState *state, UnkSlotActor *actor, UnkSlotActor *other
     }
     if (rand() % 100 < state->unk0E) {
         state->bit14_0 = 1;
-        D_00503240[actor->info->side] += 100 - state->unk0E;
-        if (D_00503240[actor->info->side] >= 150) {
-            D_00503240[actor->info->side] -= 100;
+        D_00503240[actor->info->owner] += 100 - state->unk0E;
+        if (D_00503240[actor->info->owner] >= 150) {
+            D_00503240[actor->info->owner] -= 100;
             state->bit14_0 = 0;
         }
     } else {
         state->bit14_0 = 0;
-        D_00503240[actor->info->side] -= state->unk0E;
-        if (D_00503240[actor->info->side] <= -150) {
-            D_00503240[actor->info->side] += 100;
+        D_00503240[actor->info->owner] -= state->unk0E;
+        if (D_00503240[actor->info->owner] <= -150) {
+            D_00503240[actor->info->owner] += 100;
             state->bit14_0 = 1;
         }
     }
@@ -537,7 +458,7 @@ s32 func_0032C5C0(void) {
 #ifdef NON_MATCHING
 void func_0032C5D0(void) {
     u8 color[4];
-    UnkSlotActor *actor = D_004FEA30;
+    UnkActor *actor = D_004FEA30;
     u8 i;
 
     color[0] = 0xFF;
@@ -545,11 +466,11 @@ void func_0032C5D0(void) {
     color[2] = 0xFF;
     color[3] = 0x80;
     for (i = 0; i < 32; i++) {
-        if (actor->info->bit11_0 && (actor->flags & 1)) {
+        if (actor->info->bits11.bit0 && (actor->flags & 1)) {
             func_00339E10(D_004869B0->entries[actor->entry], color, 0, 0);
         }
         func_003916E0(actor, 0);
-        actor->info->bit11_1 = 0;
+        actor->info->bits11.bit1 = 0;
         actor++;
     }
 }
@@ -560,7 +481,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C5D0);
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C6C0);
 
 #ifdef NON_MATCHING
-s32 func_0032D150(UnkSlotActor *actor, s32 arg1) {
+s32 func_0032D150(UnkActor *actor, s32 arg1) {
     s32 cell;
 
     func_0032C6C0(arg1);
@@ -575,7 +496,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D150);
 void func_0032D1A0(void) {
     s32 i;
     s32 j;
-    UnkSlotActor *actor;
+    UnkActor *actor;
 
     /* The 32 actors and the 0x18 bytes after them (D_00503238-D_00503247, one block in the
      * original). */
@@ -607,11 +528,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D1A0);
 #endif
 
 #ifdef NON_MATCHING
-void func_0032D2F0(UnkSlotActor *actor) {
+void func_0032D2F0(UnkActor *actor) {
     s32 index = actor - D_004FEA30;
     s32 j;
 
-    memset(actor, 0, sizeof(UnkSlotActor));
+    memset(actor, 0, sizeof(UnkActor));
     actor->entry = 0xFFFF;
     actor->ids0[0] = 0xFF;
     for (j = 0; j < 8; j++) {
@@ -622,7 +543,7 @@ void func_0032D2F0(UnkSlotActor *actor) {
     }
     actor->unk1FA = 0xFFFF;
     actor->info = &D_0048FDE0.infos[index];
-    memset(actor->info, 0, sizeof(UnkSlotInfo));
+    memset(actor->info, 0, sizeof(UnkActorInfo));
     actor->info->unk00 = 0xFFFF;
 }
 #else
@@ -631,7 +552,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D2F0);
 
 #ifdef NON_MATCHING
 u8 func_0032D420(u8 slot, s32 entryIndex, s8 flags) {
-    UnkSlotActor *actor;
+    UnkActor *actor;
     UnkStageEntry *entry = D_004869B0->entries[entryIndex];
     u8 keep = flags & 0x80;
 
@@ -657,7 +578,7 @@ u8 func_0032D420(u8 slot, s32 entryIndex, s8 flags) {
     actor->entry = entryIndex;
     actor->flags = 1;
     actor->unk1C8 = 0;
-    actor->info->side = flags & 0x7F;
+    actor->info->owner = flags & 0x7F;
     actor->unk137 = 3;
     actor->info->unk12 = 100;
     actor->unk108[0] = &D_004869B0->records[entry->record];
@@ -690,7 +611,7 @@ void func_0032D640(u8 slot) {
 }
 
 void func_0032D660(u8 slot, s32 on) {
-    UnkSlotActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &D_004FEA30[slot];
 
     if (actor->flags & 1) {
         if (on) {
@@ -711,7 +632,7 @@ s32 func_0032D6E0(void) {
  * qualifies wins; returns whether the remaining distance is within `range`. */
 #ifdef NON_MATCHING
 s32 func_0032D6F0(u8 slot, f32 range) {
-    UnkSlotActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &D_004FEA30[slot];
     s32 cell = func_00377B20(actor);
     UnkVec4 pos;
     UnkVec4 target;
@@ -724,25 +645,25 @@ s32 func_0032D6F0(u8 slot, f32 range) {
     if (cell < 0) {
         return -1;
     }
-    pos.v[0] = actor->cur.v[0];
-    pos.v[1] = actor->cur.v[1];
-    pos.v[2] = actor->cur.v[2];
-    pos.v[3] = actor->cur.v[3];
+    pos.v[0] = actor->cur.pos.x;
+    pos.v[1] = actor->cur.pos.y;
+    pos.v[2] = actor->cur.pos.z;
+    pos.v[3] = actor->cur.pos.w;
     target.v[0] = pos.v[0];
     target.v[1] = pos.v[1];
     target.v[2] = pos.v[2];
     target.v[3] = pos.v[3];
     board = D_005033A0;
-    dist = (pos.v[0] - actor->cur.v[0]) * (pos.v[0] - actor->cur.v[0]) +
-           (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
-           (pos.v[2] - actor->cur.v[2]) * (pos.v[2] - actor->cur.v[2]);
+    dist = (pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
+           (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
+           (pos.v[2] - actor->cur.pos.z) * (pos.v[2] - actor->cur.pos.z);
     if (!(board->cells[cell].flags & 1)) {
         dist = 2.56e10f;
         if (cell > 0 && (board->cells[cell - 1].flags & 1)) {
             x = pos.v[0] - 10.0f;
-            if ((x - actor->cur.v[0]) * (x - actor->cur.v[0]) +
-                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
-                    (pos.v[2] - actor->cur.v[2]) * (pos.v[2] - actor->cur.v[2]) <
+            if ((x - actor->cur.pos.x) * (x - actor->cur.pos.x) +
+                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
+                    (pos.v[2] - actor->cur.pos.z) * (pos.v[2] - actor->cur.pos.z) <
                 2.56e10f) {
                 target.v[0] = x;
                 target.v[1] = pos.v[1];
@@ -753,9 +674,9 @@ s32 func_0032D6F0(u8 slot, f32 range) {
         size = board->sizes[board->size];
         if (cell < size->w * size->h - 1 && (board->cells[cell + 1].flags & 1)) {
             x = pos.v[0] + 10.0f;
-            if ((x - actor->cur.v[0]) * (x - actor->cur.v[0]) +
-                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
-                    (pos.v[2] - actor->cur.v[2]) * (pos.v[2] - actor->cur.v[2]) <
+            if ((x - actor->cur.pos.x) * (x - actor->cur.pos.x) +
+                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
+                    (pos.v[2] - actor->cur.pos.z) * (pos.v[2] - actor->cur.pos.z) <
                 2.56e10f) {
                 target.v[0] = x;
                 target.v[1] = pos.v[1];
@@ -766,9 +687,9 @@ s32 func_0032D6F0(u8 slot, f32 range) {
         size = board->sizes[board->size];
         if (cell >= size->w && (board->cells[cell - size->w].flags & 1)) {
             z = pos.v[2] - 10.0f;
-            if ((pos.v[0] - actor->cur.v[0]) * (pos.v[0] - actor->cur.v[0]) +
-                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
-                    (z - actor->cur.v[2]) * (z - actor->cur.v[2]) <
+            if ((pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
+                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
+                    (z - actor->cur.pos.z) * (z - actor->cur.pos.z) <
                 2.56e10f) {
                 target.v[0] = pos.v[0];
                 target.v[1] = pos.v[1];
@@ -779,9 +700,9 @@ s32 func_0032D6F0(u8 slot, f32 range) {
         size = board->sizes[board->size];
         if (cell / size->w < size->h - 1 && (board->cells[cell + size->w].flags & 1)) {
             z = pos.v[2] + 10.0f;
-            if ((pos.v[0] - actor->cur.v[0]) * (pos.v[0] - actor->cur.v[0]) +
-                    (pos.v[1] - actor->cur.v[1]) * (pos.v[1] - actor->cur.v[1]) +
-                    (z - actor->cur.v[2]) * (z - actor->cur.v[2]) <
+            if ((pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
+                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
+                    (z - actor->cur.pos.z) * (z - actor->cur.pos.z) <
                 2.56e10f) {
                 target.v[0] = pos.v[0];
                 target.v[1] = pos.v[1];
@@ -814,7 +735,7 @@ f32 func_0032DAA0(u8 slot) {
 
 #ifdef NON_MATCHING
 void func_0032DBD0(void) {
-    UnkSlotActor *actor = D_004FEA30;
+    UnkActor *actor = D_004FEA30;
     s32 i;
 
     for (i = 0; i < 32; i++, actor++) {
@@ -828,10 +749,10 @@ void func_0032DBD0(void) {
         }
         if (actor->flags & 0x1000) {
             if (func_00318890(0x43F)) {
-                actor->cur.v[1] =
+                actor->cur.pos.y =
                     (actor->baseY + 0.2f * sinf(3.141592f * D_00493378 / 20.0f)) - 0.1;
             } else {
-                actor->cur.v[1] =
+                actor->cur.pos.y =
                     (actor->baseY + 0.2f * sinf(3.141592f * D_0049337C / 20.0f)) - 0.1;
             }
         }
@@ -851,7 +772,7 @@ s32 func_0032DE20(void) {
 
 #ifdef NON_MATCHING
 void func_0032DE30(u8 slot) {
-    UnkSlotActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &D_004FEA30[slot];
     s32 i;
 
     if (actor->flags & 1) {
@@ -903,7 +824,7 @@ void func_0032DFF0(void) {
 
 #ifdef NON_MATCHING
 void func_0032E000(s32 slot, s32 from, s32 to) {
-    UnkSlotActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &D_004FEA30[slot];
 
     if (actor->owner == from) {
         actor->owner = to;
@@ -978,14 +899,14 @@ s32 func_0032E100(s32 code) {
         u16 best;
         u16 found;
         s32 i;
-        UnkSlotActor *actor;
+        UnkActor *actor;
 
         func_003CB120();
         best = 0xFFFF;
         found = best;
         actor = D_004FEC70;
         for (i = 1; i < 16; i++, actor++) {
-            if ((actor->flags & 1) && !actor->info->bit10_4 && D_005097C0.ranks[i] < best) {
+            if ((actor->flags & 1) && !actor->info->bits10.bit4 && D_005097C0.ranks[i] < best) {
                 best = D_005097C0.ranks[i];
                 found = i;
             }
@@ -1016,7 +937,7 @@ s32 func_0032E310(s32 code, s32 start) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E310);
 #endif
 
-bool func_0032E3D0(UnkSlotActor *actor) {
+bool func_0032E3D0(UnkActor *actor) {
     s32 busy;
     UnkStageEntry *entry = D_004869B0->entries[actor->entry];
 
@@ -1033,7 +954,7 @@ s32 func_0032E430(void) {
 #ifdef NON_MATCHING
 void func_0032E440(void) {
     s32 i;
-    UnkSlotActor *actor;
+    UnkActor *actor;
 
     func_0032DBD0();
     for (i = 0; i < 32; i++) {
@@ -1053,9 +974,9 @@ void func_0032E440(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E440);
 #endif
 
-UnkSlotActor *func_0032E550(UnkSlotActor *array, s32 flags) {
+UnkActor *func_0032E550(UnkActor *array, s32 flags) {
     if (array != NULL) {
-        func_00100200(array, func_002D7760, sizeof(UnkSlotActor), 32);
+        func_00100200(array, func_002D7760, sizeof(UnkActor), 32);
         if ((s16)flags > 0) {
             func_001004F0(array);
         }
@@ -1063,7 +984,7 @@ UnkSlotActor *func_0032E550(UnkSlotActor *array, s32 flags) {
     return array;
 }
 
-UnkSlotActor *func_0032E5B0(UnkSlotActor *actor) {
+UnkActor *func_0032E5B0(UnkActor *actor) {
     func_0032E600(actor);
     func_001999F0(actor->unk178);
     actor->unk1C0 = -1;
@@ -1072,7 +993,7 @@ UnkSlotActor *func_0032E5B0(UnkSlotActor *actor) {
     return actor;
 }
 
-UnkSlotActor *func_0032E600(UnkSlotActor *actor) {
+UnkActor *func_0032E600(UnkActor *actor) {
     func_001D9A20(&actor->matrix);
     return actor;
 }
