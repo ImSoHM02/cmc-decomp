@@ -11,6 +11,7 @@
  * advances from 1 or 2 to the next. */
 typedef struct UnkModel {
     /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 id;
 } UnkModel;
 
 /* A unit's 0x10-byte value block (func_0031EC00, func_0031EFE0, func_0031F010). */
@@ -39,7 +40,10 @@ typedef struct UnkUnit {
     /* 0x3C */ char pad3C[4];
     /* 0x40 */ s32 unk40;
     /* 0x44 */ struct UnkUnit *self;
-    /* 0x48 */ char pad48[0x94];
+    /* 0x48 */ char pad48[0x74];
+    /* 0xBC */ u16 model;
+    /* 0xBE */ u16 unkBE;
+    /* 0xC0 */ char padC0[0x1C];
     /* 0xDC */ UnkUnitBlock *block;
 } UnkUnit;
 
@@ -377,8 +381,19 @@ typedef struct UnkScene {
 
 /* A screen sprite (func_003229E0 constructs, func_00322A80 deletes): a quad of four vec4
  * corners at 0x38, its size at 0x88, two members at 0xA0 (destructor func_00106D50). */
+typedef struct UnkVec4f {
+    f32 x, y, z, w;
+} UnkVec4f;
+
 typedef struct UnkSprite {
-    /* 0x00 */ char pad00[0xA0];
+    /* 0x00 */ char pad00[0x38];
+    /* 0x38 */ UnkVec4f corners[4];
+    /* 0x78 */ UnkVec4f center;
+    /* 0x88 */ u16 width;
+    /* 0x8A */ u16 height;
+    /* 0x8C */ u16 texWidth;
+    /* 0x8E */ u16 texHeight;
+    /* 0x90 */ UnkRGBA colors[4];
     /* 0xA0 */ void *refsA0[2];
     /* 0xA8 */ char padA8[4];
     /* 0xAC */ s32 unkAC;
@@ -401,6 +416,8 @@ void func_001004F0(void *p);
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_001B3F80(igObject *context, s32 arg);
 void func_00321F60(UnkScene *scene, u32 bits);
+s32 func_002B76A0(s32 n);
+void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void func_00100200(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
@@ -492,6 +509,13 @@ void func_00322940(UnkScene *scene, UnkRGBA *colors);
 UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags);
 void func_00322F80(UnkSprite *sprite, s32 arg);
 s32 func_00322FC0(UnkDrawState *state);
+void func_00322BC0(UnkSprite *sprite, u32 width, u32 height);
+UnkUnit *func_0031E9E0(UnkUnitMgr *mgr, s32 id);
+s32 func_0031EAF0(UnkUnitMgr *mgr, s32 id);
+void func_0031FA20(UnkColorNode *nodes, UnkRGBA *color, s32 frames, s32 packed);
+void func_0031FC20(UnkColorNode *nodes, UnkRGBA *colors, s32 frames, s32 packed);
+void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
+void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
 /* unit prototypes end */
 
 }
@@ -517,7 +541,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DED0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E0E0);
 
+#ifdef NON_MATCHING
+UnkUnit *func_0031E9E0(UnkUnitMgr *mgr, s32 id) {
+    UnkUnitMgr *units = D_004FE0D0;
+    s32 i;
+    for (i = 0; i < 0x500; i++) {
+        UnkUnit *unit = mgr->units[i];
+        if (unit && units->models[unit->model]->id == id) {
+            return mgr->units[i];
+        }
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E9E0);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_0031EA60(UnkUnitMgr *mgr, s32 count) {
@@ -550,7 +588,21 @@ s32 func_0031EAB0(UnkUnitMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EAB0);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_0031EAF0(UnkUnitMgr *mgr, s32 id) {
+    UnkUnitMgr *units = D_004FE0D0;
+    s32 i;
+    for (i = 0; i < 0x500; i++) {
+        UnkUnit *unit = mgr->units[i];
+        if (unit && units->models[unit->model]->id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EAF0);
+#endif
 
 void func_0031EB70(void) {
     UnkUnitMgr *mgr = (UnkUnitMgr *)func_0014F420(0x1904);
@@ -681,9 +733,61 @@ UnkRGBA *func_0031FA10(UnkRGBA *color) {
     return color;
 }
 
+#ifdef NON_MATCHING
+void func_0031FA20(UnkColorNode *nodes, UnkRGBA *color, s32 frames, s32 packed) {
+    s32 count = (u16)((packed & 0xFF) + 1);
+    s32 mode = (u16)(packed >> 8);
+    s32 i;
+    if ((mode & 0x1028) == 0) {
+        func_002B6000((u32)nodes, (u32)&nodes[4]);
+    }
+    if (frames == 0) {
+        nodes[0].color = *color;
+        nodes[1].color = *color;
+        nodes[2].color = *color;
+        nodes[3].color = *color;
+    } else {
+        UnkRGBA from[4];
+        UnkRGBA to[4];
+        for (i = 0; i < 4; i++) {
+            from[i] = nodes[i].color;
+        }
+        to[0] = *color;
+        to[1] = *color;
+        to[2] = *color;
+        to[3] = *color;
+        func_002B4E30(nodes, 0, (u32)from, (u32)to, 14, count, mode | 0x8000, frames);
+        func_002B6360(nodes, func_0031FD70, nodes);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FA20);
+#endif
 
+#ifdef NON_MATCHING
+void func_0031FC20(UnkColorNode *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
+    s32 count = (u16)((packed & 0xFF) + 1);
+    s32 mode = (u16)(packed >> 8);
+    s32 i;
+    if ((mode & 0x1028) == 0) {
+        func_002B6000((u32)nodes, (u32)&nodes[4]);
+    }
+    if (frames == 0) {
+        for (i = 0; i < 4; i++) {
+            nodes[i].color = colors[i];
+        }
+    } else {
+        UnkRGBA from[4];
+        for (i = 0; i < 4; i++) {
+            from[i] = nodes[i].color;
+        }
+        func_002B4E30(nodes, 0, (u32)from, (u32)colors, 14, count, mode | 0x8000, frames);
+        func_002B6360(nodes, func_0031FD70, nodes);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FC20);
+#endif
 
 void func_0031FD70(void *value, UnkColorNode *nodes) {
     nodes[0].flags |= 1;
@@ -778,7 +882,39 @@ void func_003200A0(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003200A0);
 #endif
 
+#ifdef NON_MATCHING
+void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed) {
+    UnkLightSet *set = &D_00486518->lights;
+    UnkLight *light = &set->lights[index];
+    s32 count = (u16)((packed & 0xFF) + 1);
+    u16 mode = packed >> 8;
+    s32 i;
+    if ((mode & 0x1028) == 0) {
+        func_002B6000((u32)light->colors, (u32)&light->flags);
+    }
+    if (frames == 0) {
+        memcpy(light->colors, colors, 0x10);
+        if (colors[0].a == 0) {
+            D_00486518->lights.flags &= ~(1 << index);
+        } else {
+            D_00486518->lights.flags |= 1 << index;
+        }
+        set->flags &= ~0x10000;
+    } else {
+        for (i = 0; i < 4; i++) {
+            if (i == 3) {
+                mode |= 0x8000;
+            }
+            func_002B4E30(&light->colors[i], 0, (u32)&light->colors[i], (u32)&colors[i], 2, count, mode,
+                          frames);
+        }
+        set->flags |= 0x10000;
+        D_00486518->lights.flags |= 1 << index;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320250);
+#endif
 
 #ifdef NON_MATCHING
 void func_00320430(s32 index, u8 alpha, s32 frames, s32 packed) {
@@ -1199,9 +1335,76 @@ UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags) {
     return sprite;
 }
 
+#ifdef NON_MATCHING
+void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4) {
+    s32 first;
+    s32 last;
+    s32 i;
+    if (corner < 0) {
+        first = 0;
+    } else if (corner < 4) {
+        first = corner;
+    } else {
+        first = 0;
+    }
+    if (corner < 0) {
+        last = 3;
+    } else if (corner < 4) {
+        last = corner;
+    } else {
+        last = 3;
+    }
+    for (i = first; i <= last; i++) {
+        func_002AFC10(&sprite->colors[i], arg2, arg3, arg4);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322AF0);
+#endif
 
+#ifdef NON_MATCHING
+void func_00322BC0(UnkSprite *sprite, u32 width, u32 height) {
+    s32 half;
+    s32 th;
+    s32 tw;
+    sprite->corners[0].x = 0.0f;
+    sprite->corners[0].y = 0.0f;
+    sprite->corners[0].z = 0.0f;
+    sprite->corners[0].w = 1.0f;
+    sprite->corners[1].x = width;
+    sprite->corners[1].y = 0.0f;
+    sprite->corners[1].z = 0.0f;
+    sprite->corners[1].w = 1.0f;
+    sprite->corners[2].x = 0.0f;
+    sprite->corners[2].y = height;
+    sprite->corners[2].z = 0.0f;
+    sprite->corners[2].w = 1.0f;
+    sprite->corners[3].x = width;
+    sprite->corners[3].y = height;
+    sprite->corners[3].z = 0.0f;
+    sprite->corners[3].w = 1.0f;
+    sprite->width = width;
+    sprite->height = height;
+    sprite->texWidth = func_002B76A0((u16)width);
+    sprite->texHeight = func_002B76A0((u16)height);
+    sprite->center.x = sprite->width / 2;
+    sprite->center.y = sprite->height / 2;
+    sprite->center.z = 0.0f;
+    sprite->center.w = 1.0f;
+    tw = sprite->texWidth;
+    th = sprite->texHeight;
+    half = tw >> 1;
+    if (half >= th) {
+        sprite->texHeight = half;
+    } else if (th < tw) {
+        sprite->texHeight = tw;
+    } else {
+        sprite->texWidth = th;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322BC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322DA0);
 
