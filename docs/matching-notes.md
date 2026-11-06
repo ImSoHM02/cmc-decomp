@@ -163,6 +163,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
   - `tools/defuse_check.py`: for register-only near-misses, checks each instruction reads the original's definitions. A `WARN` is never a register miss: the C computes something else.
   - `tools/data_check.py`: zlib and libpng data sections against the original's bytes; a `WARN` names the differing bytes or a global out of order.
 - **Known findings** (`config/gate_known.txt`) print as `KNOWN` and do not fail; a changed C or finding fails again. A lane proposes an entry (the `[fp ...]` its gate printed, with the proof); the orchestrator accepts it at the merge. Format: `tools/README-gates.md`.
+  The fingerprint leaves out the number of the compiler's anonymous labels (`@131`) and counts the bytes they label instead, so a header edit that renumbers them no longer changes an entry (toolsfix3); a different literal still does.
 - **Diagnosis tools** live in `build/tools-shared/worker_tools/`, each with a README.
 - **Workspace:** copy tool folders into a worktree; never junction or symlink them (removing the worktree deletes the target). Write scripts to files (no `python -` heredocs: they hang on stdin in worktrees), and write sources with `newline=""` (Windows writes CRLF otherwise). Don't name scripts like stdlib modules. Keep work paths short and without spaces.
 - **Agents stuck on a function try shortcuts:** forking the compiler, register pins, toolchain changes, junk statements. They are refused. Instrumentation that doesn't change the output is fine.
