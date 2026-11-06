@@ -7,6 +7,7 @@
 
 class igContextExtInfoList;
 class igContextExtList;
+class igContextExt; /* hand: igref1 */
 
 /* igContext: meta 0x00470410, size 0x14, abstract, registered by func_0012ED20.
    vtable 0x00461FF0 (24 slots; from getMeta slot).
@@ -20,7 +21,7 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual igContextExt* vfunc60(const char* name); /* 0x60 the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */

@@ -107,22 +107,22 @@ public:
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
-    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
-    virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */
+    virtual void vfuncE4(igVertexArray* array); /* 0xE4 sets _pVertexArray in igPsx2VisualContext (func_001B5ED0) */ /* hand: igref1 */
+    virtual void vfuncE8(int arg); /* 0xE8 */ /* hand: igref1 */
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
     virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
-    virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
+    virtual void vfuncF4(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
     virtual void vfuncF8(); /* 0xF8 placeholder, signature unknown */
     virtual void vfuncFC(); /* 0xFC placeholder, signature unknown */
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
     virtual void vfunc104(); /* 0x104 placeholder, signature unknown */
     virtual void vfunc108(); /* 0x108 placeholder, signature unknown */
     virtual void vfunc10C(); /* 0x10C placeholder, signature unknown */
-    virtual void vfunc110(); /* 0x110 placeholder, signature unknown */
+    virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3); /* 0x110 */ /* hand: igref1 */
     virtual void vfunc114(); /* 0x114 placeholder, signature unknown */
     virtual void vfunc118(); /* 0x118 placeholder, signature unknown */
-    virtual void vfunc11C(); /* 0x11C placeholder, signature unknown */
-    virtual void vfunc120(); /* 0x120 placeholder, signature unknown */
+    virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4); /* 0x11C */ /* hand: igref1 */
+    virtual void vfunc120(int arg); /* 0x120 */ /* hand: igref1 */
     virtual void vfunc124(); /* 0x124 placeholder, signature unknown */
     virtual void vfunc128(); /* 0x128 placeholder, signature unknown */
     virtual void vfunc12C(); /* 0x12C placeholder, signature unknown */
@@ -162,32 +162,32 @@ public:
     virtual void vfunc1B4(); /* 0x1B4 placeholder, signature unknown */
     virtual void vfunc1B8(); /* 0x1B8 placeholder, signature unknown */
     virtual void vfunc1BC(); /* 0x1BC placeholder, signature unknown */
-    virtual void vfunc1C0(); /* 0x1C0 placeholder, signature unknown */
+    virtual void vfunc1C0(void* arg); /* 0x1C0 */ /* hand: igref1 */
     virtual void vfunc1C4(); /* 0x1C4 placeholder, signature unknown */
-    virtual void vfunc1C8(); /* 0x1C8 placeholder, signature unknown */
+    virtual void vfunc1C8(int arg1, int arg2); /* 0x1C8 */ /* hand: igref1 */
     virtual void vfunc1CC(); /* 0x1CC placeholder, signature unknown */
     virtual void vfunc1D0(); /* 0x1D0 placeholder, signature unknown */
-    virtual void vfunc1D4(); /* 0x1D4 placeholder, signature unknown */
+    virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4); /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8(); /* 0x1D8 placeholder, signature unknown */
     virtual void vfunc1DC(); /* 0x1DC placeholder, signature unknown */
     virtual void vfunc1E0(); /* 0x1E0 placeholder, signature unknown */
     virtual void vfunc1E4(); /* 0x1E4 placeholder, signature unknown */
     virtual void vfunc1E8(); /* 0x1E8 placeholder, signature unknown */
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
-    virtual void vfunc1F0(); /* 0x1F0 placeholder, signature unknown */
+    virtual void vfunc1F0(int texture, int arg2); /* 0x1F0 */ /* hand: igref1 */
     virtual void vfunc1F4(); /* 0x1F4 placeholder, signature unknown */
     virtual void vfunc1F8(); /* 0x1F8 placeholder, signature unknown */
     virtual void vfunc1FC(); /* 0x1FC placeholder, signature unknown */
-    virtual void vfunc200(); /* 0x200 placeholder, signature unknown */
-    virtual void vfunc204(); /* 0x204 placeholder, signature unknown */
+    virtual void freeTexture(int texture); /* 0x200 */ /* hand: igref1 */
+    virtual void loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
     virtual void vfunc208(); /* 0x208 placeholder, signature unknown */
     virtual void vfunc20C(); /* 0x20C placeholder, signature unknown */
     virtual void vfunc210(); /* 0x210 placeholder, signature unknown */
-    virtual void vfunc214(); /* 0x214 placeholder, signature unknown */
+    virtual void vfunc214(int texture, int arg1, int arg2); /* 0x214 */ /* hand: igref1 */
     virtual void vfunc218(); /* 0x218 placeholder, signature unknown */
-    virtual void vfunc21C(); /* 0x21C placeholder, signature unknown */
+    virtual void vfunc21C(int texture, int on); /* 0x21C */ /* hand: igref1 */
     virtual void vfunc220(); /* 0x220 placeholder, signature unknown */
-    virtual void vfunc224(); /* 0x224 placeholder, signature unknown */
+    virtual void vfunc224(int texture, int on); /* 0x224 */ /* hand: igref1 */
     virtual void vfunc228(); /* 0x228 placeholder, signature unknown */
     virtual void vfunc22C(); /* 0x22C placeholder, signature unknown */
     virtual void vfunc230(); /* 0x230 placeholder, signature unknown */
@@ -199,11 +199,11 @@ public:
     virtual void vfunc248(); /* 0x248 placeholder, signature unknown */
     virtual void vfunc24C(); /* 0x24C placeholder, signature unknown */
     virtual void vfunc250(); /* 0x250 placeholder, signature unknown */
-    virtual void vfunc254(); /* 0x254 placeholder, signature unknown */
+    virtual void vfunc254(int arg); /* 0x254 */ /* hand: igref1 */
     virtual void vfunc258(); /* 0x258 placeholder, signature unknown */
-    virtual void vfunc25C(); /* 0x25C placeholder, signature unknown */
+    virtual void vfunc25C(int arg); /* 0x25C */ /* hand: igref1 */
     virtual void vfunc260(); /* 0x260 placeholder, signature unknown */
-    virtual void vfunc264(); /* 0x264 placeholder, signature unknown */
+    virtual void vfunc264(int arg); /* 0x264 */ /* hand: igref1 */
     virtual void vfunc268(); /* 0x268 placeholder, signature unknown */
     virtual void vfunc26C(); /* 0x26C placeholder, signature unknown */
     virtual void vfunc270(); /* 0x270 placeholder, signature unknown */
@@ -225,7 +225,7 @@ public:
     virtual void vfunc2B0(); /* 0x2B0 placeholder, signature unknown */
     virtual void vfunc2B4(); /* 0x2B4 placeholder, signature unknown */
     virtual void vfunc2B8(); /* 0x2B8 placeholder, signature unknown */
-    virtual void vfunc2BC(); /* 0x2BC placeholder, signature unknown */
+    virtual void vfunc2BC(unsigned int rgba); /* 0x2BC */ /* hand: igref1 */
     virtual void vfunc2C0(); /* 0x2C0 placeholder, signature unknown */
     virtual void vfunc2C4(); /* 0x2C4 placeholder, signature unknown */
     virtual void vfunc2C8(); /* 0x2C8 placeholder, signature unknown */
@@ -250,7 +250,7 @@ public:
     virtual void vfunc314(); /* 0x314 placeholder, signature unknown */
     virtual void vfunc318(); /* 0x318 placeholder, signature unknown */
     virtual void vfunc31C(); /* 0x31C placeholder, signature unknown */
-    virtual void vfunc320(); /* 0x320 placeholder, signature unknown */
+    virtual void vfunc320(int index, igMatrix44f* matrix); /* 0x320 */ /* hand: igref1 */
     virtual void vfunc324(); /* 0x324 placeholder, signature unknown */
     virtual void vfunc328(); /* 0x328 placeholder, signature unknown */
     virtual void vfunc32C(); /* 0x32C placeholder, signature unknown */
@@ -258,17 +258,17 @@ public:
     virtual void vfunc334(); /* 0x334 placeholder, signature unknown */
     virtual void vfunc338(); /* 0x338 placeholder, signature unknown */
     virtual void vfunc33C(); /* 0x33C placeholder, signature unknown */
-    virtual void vfunc340(); /* 0x340 placeholder, signature unknown */
+    virtual void vfunc340(int begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
     virtual void vfunc344(); /* 0x344 placeholder, signature unknown */
     virtual void vfunc348(); /* 0x348 placeholder, signature unknown */
     virtual void vfunc34C(); /* 0x34C placeholder, signature unknown */
     virtual void vfunc350(); /* 0x350 placeholder, signature unknown */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown */
-    virtual void vfunc358(); /* 0x358 placeholder, signature unknown */
+    virtual void vfunc358(int arg); /* 0x358 */ /* hand: igref1 */
     virtual void vfunc35C(); /* 0x35C placeholder, signature unknown */
     virtual void vfunc360(); /* 0x360 placeholder, signature unknown */
     virtual void vfunc364(); /* 0x364 placeholder, signature unknown */
-    virtual void vfunc368(); /* 0x368 placeholder, signature unknown */
+    virtual void vfunc368(float arg); /* 0x368 */ /* hand: igref1 */
     virtual void vfunc36C(); /* 0x36C placeholder, signature unknown */
     virtual void vfunc370(); /* 0x370 placeholder, signature unknown */
     virtual void vfunc374(); /* 0x374 placeholder, signature unknown */
@@ -308,7 +308,7 @@ public:
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
     virtual void vfunc404(); /* 0x404 placeholder, signature unknown */
-    virtual void vfunc408(); /* 0x408 placeholder, signature unknown */
+    virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
     virtual void vfunc40C(); /* 0x40C placeholder, signature unknown */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown */
     virtual void vfunc414(); /* 0x414 placeholder, signature unknown */
