@@ -53,8 +53,8 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   cut.
 - **Names that cannot be file names.** splat runs through `tools/split.py`, which lets
   `config/symbol_addrs.txt` hold a name with a character Windows forbids in file names, such
-  as a C++ template member's mangled name (`getMeta__29igTObjectList<12igController>Fv =
-  0x00191160; // type:func`), without a `filename:` attribute: the function's file is named
+  as a C++ template member's mangled name (`get__9igTList<3Foo>Fv = 0x00191160;
+  // type:func`, MWCC's form `name__<length><template><<args>>F<params>`), without a `filename:` attribute: the function's file is named
   after its address (`func_00191160.s`, `D_XXXXXXXX.s` for data), and its `INCLUDE_ASM` line
   uses that file name. Give such a function `type:func`. spimdisasm writes the name quoted
   in every `.s` file (`glabel "..."`, `.word "..."`, `%hi("...")`), which GNU as accepts.
@@ -73,6 +73,11 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   every C function and every data section from mwccgap's first compile, the file as it is
   without the `INCLUDE_ASM` functions, over the spliced object: a C function compiles exactly
   as in the objdiff base, and the sections keep the source order.
+- **Header dependencies.** After each compile `tools/cc.py` runs the compiler again with
+  `-M` and the same flags (both the 2.3 and the 3.0 builds have it) and writes the headers
+  the file includes to `OBJECT.d`; the `cc` and `cc_base` rules read it (`deps = gcc`), so
+  editing a header rebuilds every linked and objdiff base object that includes it. An object
+  with no recorded headers (a build from before this rule) is compiled again once.
 - **Compilers.** `configure.py` (`REGION_COMPILERS`) picks the compiler build and flags by
   region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-str readonly
   -lang c++ -Cpp_exceptions off -RTTI off`, "C++ sections" below), libpng and zlib (`-lang c`),

@@ -71,6 +71,7 @@ def main():
             sys.path.insert(0, str(MWCCGAP.parent))
             count_weak_functions()
             name_data_refs(Path(out), src)
+            write_depfile(mwcc, [*flags, "-DNON_MATCHING"], src, out, env)
         sys.exit(r.returncode)
     # mwccgap runs in this process. It hands the compiler a NamedTemporaryFile that is
     # still open, which mwccps2 cannot read on Windows; ClosedTempFile closes it on flush.
@@ -106,6 +107,30 @@ def main():
         dead_strip(Path(out), src)
     if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
         align_data(Path(out))
+    write_depfile(mwcc, flags, src, out, env)
+
+
+def write_depfile(mwcc, flags, src, out, env):
+    """Write OUT.d, the headers `src` includes, for ninja (`deps = gcc` in build.ninja).
+
+    MWCC's -M scans the file with the compile's own flags (its -D and -I) and prints a make
+    rule, with absolute Windows paths, instead of an object; the 2.3 and the 3.0 builds both
+    have it. Paths inside the repository are written relative to it with forward slashes."""
+    r = subprocess.run([mwcc, *flags, "-M", src], cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                       capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"{src}: dependency scan (mwcc -M) failed\n{r.stdout}{r.stderr}")
+    deps = []
+    for word in r.stdout.split()[1:]:  # after the target "x.o:"
+        if word == "\\":
+            continue
+        dep = Path(word) if Path(word).is_absolute() else ROOT / word
+        try:
+            dep = dep.resolve().relative_to(ROOT.resolve())
+        except ValueError:
+            pass
+        deps.append(dep.as_posix().replace(" ", "\\ "))
+    Path(out + ".d").write_text(f"{out}: {' '.join(deps)}\n", encoding="utf-8")
 
 
 def count_weak_functions():
