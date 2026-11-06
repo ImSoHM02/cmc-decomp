@@ -22,6 +22,8 @@ public:
 /* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
    name unknown). */
 extern "C" void func_0013A370(igDataList* list, int capacity, int elementSize);
+/* hand: alch3. Removes element index, moving the later ones down (0x13AA20, name unknown). */
+extern "C" void func_0013AA20(igDataList* list, int index);
 
 /* hand: alch3. Invented templates for the unregistered typed bases between igDataList and its
    typed subclasses (twins1 ruling): each instance has its own vtable in the unit that needs it.

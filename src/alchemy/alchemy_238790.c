@@ -71,6 +71,8 @@ extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field)
 extern "C" igMetaField* D_0046FC30;
 extern "C" igMetaField* D_0046F798;
 extern "C" igMetaField* D_00472648;
+/* include/stdio.h has no extern "C" guard. */
+extern "C" int printf(const char* format, ...);
 /* A registered class's meta by name (0x15E060). */
 extern "C" igMetaObject* func_0015E060(const char* name);
 /* Appends an object to an igObjectList (0x161B00). */
@@ -1313,7 +1315,12 @@ void igBoolObject::arkRegisterFields() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", arkRegisterFields__12igBoolObjectFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C250);
+void igDataPump::setDestination(const igObjectRef& object, const char* fieldName) {
+    _destObj = object;
+    _destMeta = func_0015DB50(object->getMeta(), fieldName);
+    _destMetaClassName = _destMeta->_parentMetaObject->_name._string;
+    _destMetaFieldName = _destMeta->_fieldName._string;
+}
 
 void igDataPump::setInterface(const igRef<igDataPumpInterface>& dpi) {
     _dpi = dpi;
@@ -1460,7 +1467,43 @@ void igDataPumpVec4fBezierInterface::setSource(const igRef<igDataPumpVec4fSource
     _source = source;
 }
 
+#ifdef NON_MATCHING
+bool igDataPumpVec4fBezierInterface::vfunc58(long time) {
+    long t0;
+    long t1;
+    long t;
+    int i0;
+    int i1;
+    float u;
+
+    if (!_source) {
+        return false;
+    }
+    _source->getKeys(time, &t, &i0, &t0, &i1, &t1);
+    printf("time %ld: at %ld, i0 %d, at0 %ld, i1 %d, at1 %ld\n", time, t, i0, t0, i1, t1);
+    if (t1 != t0) {
+        u = (float)(t - t0) / (float)(t1 - t0);
+    } else {
+        u = 1.0f;
+    }
+    printf("t %f\n", u);
+    float u2 = u * u;
+    float u3 = u * u2;
+    float v = 1.0f - u;
+    float v2 = v * v;
+    float v3 = v2 * v;
+    igVec4f* p = _source->getValues(i0);
+    float a = 3.0f * u * v2;
+    float b = 3.0f * u2 * v;
+    _tmp.x = v3 * p[0].x + p[1].x * a + p[2].x * b + u3 * p[3].x;
+    _tmp.y = v3 * p[0].y + p[1].y * a + p[2].y * b + u3 * p[3].y;
+    _tmp.z = v3 * p[0].z + p[1].z * a + p[2].z * b + u3 * p[3].z;
+    _tmp.w = v3 * p[0].w + p[1].w * a + p[2].w * b + u3 * p[3].w;
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", vfunc58__30igDataPumpVec4fBezierInterfaceFl);
+#endif
 
 igMetaField* igDataPumpVec4fLinearInterface::vfunc54() {
     return (igMetaField*)igDataPumpVec4fLinearInterface_k_tmp;
