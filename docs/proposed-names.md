@@ -162,3 +162,16 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `__vt__` at `0x45E0F0` and the like | a template class between `igObjectList` and each typed list (`igImageMipMapList`...) | data | Stored between `igObjectList`'s vtable and the class's own | twins1 |
 | `func_001D9A20` | `makeIdentity__11igMatrix44fFv`, one shared prototype for `game_2AB7A0`, `game_36DCC0` and `igTypes.h` | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
 | `func_00125350` and the 13 like it | `<class>` instance function (role name to rule) | function | The register routine's `instanceFunction` for the core meta-field classes; builds an instance through the class's out-of-line constructor | twins1 |
+| `D_004FE0D0` | `g_unitMgr` | data | The 0x1904-byte unit manager created by `func_0031EB70` (units, models, vertex base) | game10 |
+| `func_0031EB70` / `func_0031EBB0` | `unitmgr_create` / `unitmgr_destroy` | function | `new` of 0x1904 into `D_004FE0D0` / destructor and delete | game10 |
+| `func_0031E9E0` / `func_0031EAF0` | `unitmgr_find_unit_by_model_id` / `unitmgr_find_slot_by_model_id` | function | Searches the 0x500 units for the model id at model 0x04 | game10 |
+| `func_0031F830` | `colornode_get_color` | function | Copies a node's RGBA scaled by its ancestors' | game10 |
+| `D_00486518` | `g_scene` | data | The scene renderer object (renderer 0x94, draw lists, lights at 0x18478) | game10 |
+| `func_00320640` | `scene_lights_reset` | function | Clears the light set and sets up the full-screen light 7 | game10 |
+| `func_0031FF90`, `func_003200A0`, `func_00320250`, `func_00320430` | `light_set_rect`, `light_set_color`, `light_set_colors`, `light_set_alpha` | function | Set or animate light fields through `func_002B4E30` | game10 |
+| `func_00322640` | `scene_add_quad` | function | Takes a draw command and four vertices, queues it on a list | game10 |
+| `func_00322500` / `func_00322590` | `scene_list_append` / `scene_list_push` | function | Draw-list insertion | game10 |
+| `func_00322090` | `scene_draw_light_lists` | function | Draws the commands of one light (or all, then swaps the vertex buffers) | game10 |
+| `func_0031FDC0` | `scene_draw_command` | function | Applies a command's blend, texture and draws its primitives | game10 |
+| `func_00322760` | `scene_new_vertex_array` | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
+| `func_00322BC0` | `sprite_set_size` | function | Corners, centre and power-of-two texture size from a width and height | game10 |

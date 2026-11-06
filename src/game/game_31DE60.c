@@ -491,6 +491,11 @@ void func_001B3F80(igObject *context, s32 arg);
 void func_00321F60(UnkScene *scene, u32 bits);
 s32 func_002B76A0(s32 n);
 void func_002AFD20(void *pose);
+void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
+void func_0014F610(void *p);
+void func_0033FBD0(void *object);
+void func_00376150(void *object);
+void func_0031EC60(UnkUnit *unit);
 
 void func_00161B00(void *list, void *item);
 void func_00213830(UnkAttr *attr, f32 value);
@@ -600,6 +605,7 @@ igRef<UnkVertexArray> func_00322760(UnkScene *scene, u32 flags, s32 count);
 UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg);
 u16 func_00322090(UnkScene *scene, s32 light);
 void func_0031DED0(UnkUnitMgr *mgr, UnkUnit **units, s32 count, s32 sort);
+void func_00322340(UnkScene *scene);
 /* unit prototypes end */
 
 }
@@ -1257,36 +1263,31 @@ void func_00321BA0(UnkScene *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321BA0);
 #endif
 
-#ifdef NON_MATCHING
 void func_00321C30(UnkScene *scene, s32 index) {
     UnkAttr *attr = scene->attrs[index];
-    u32 mask = D_00441A00[index];
-    UnkAttrState *state = attr->state;
-    if (mask) {
-        state->flags |= mask;
+    UnkAttrState *state;
+    index = D_00441A00[index];
+    state = attr->state;
+    if (index) {
+        state->flags |= index;
         state->mode = 1;
     } else {
         state->flags &= ~1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321C30);
-#endif
 
-#ifdef NON_MATCHING
 void func_00321C90(UnkScene *scene, s32 index) {
-    UnkAttrState *state = scene->attrs[index]->state;
-    u32 mask = D_00441A00[index];
-    if (mask) {
-        state->flags |= mask;
+    UnkAttr *attr = scene->attrs[index];
+    UnkAttrState *state;
+    index = D_00441A00[index];
+    state = attr->state;
+    if (index) {
+        state->flags |= index;
         state->mode = 2;
     } else {
         state->flags &= ~1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321C90);
-#endif
 
 #ifdef NON_MATCHING
 void func_00321CF0(UnkScene *scene) {
@@ -1308,8 +1309,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321CF0);
 
 #ifdef NON_MATCHING
 void func_00321D60(UnkScene *scene, s32 index) {
-    UnkAttrState *state = scene->attrs[index]->state;
+    UnkAttr *attr = scene->attrs[index];
     u32 mask = D_00441A00[index];
+    UnkAttrState *state = attr->state;
     if (mask) {
         state->flags |= mask;
     } else {
@@ -1408,7 +1410,47 @@ u16 func_00322090(UnkScene *scene, s32 light) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322090);
 #endif
 
+/* @func_00322340 */
+#ifdef NON_MATCHING
+void func_00322340(UnkScene *scene) {
+    s32 n = 0;
+    UnkUnit **units = (UnkUnit **)func_00319640(D_004FE0B8, 0, 0x1400, 0x10);
+    s32 i;
+    for (i = 0; i < 64; i++) {
+        UnkDrawState *cmd;
+        for (cmd = scene->others[i]; cmd; cmd = cmd->next) {
+            switch (cmd->type) {
+            case 0:
+                units[n++] = (UnkUnit *)cmd->user;
+                ((UnkUnit *)cmd->user)->flags48 &= ~0x1000000;
+                break;
+            case 1:
+                func_0031EC60((UnkUnit *)cmd->user);
+                break;
+            case 2:
+                func_0033FBD0(cmd->user);
+                break;
+            case 3:
+            case 4:
+                break;
+            case 5:
+                func_00376150(cmd->user);
+                break;
+            }
+        }
+        if (n) {
+            func_0031DED0(D_004FE0D0, units, n, 1);
+            n = 0;
+        }
+        scene->others[i] = NULL;
+    }
+    if (units) {
+        func_0014F610(units);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322340);
+#endif
 
 void func_003224B0(UnkScene *scene) {
     scene->renderer->vfunc320(0, scene->matrix00);
