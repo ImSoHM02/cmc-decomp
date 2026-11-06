@@ -62,15 +62,15 @@ extern igMetaEnum *D_0050AA38;
 /* Field tables: field types, names, keys and offsets, per class; enum values and names. */
 extern igMetaFieldFactory D_00424E98[];
 extern const char *D_00424EA8[];
-extern int *D_00424EB8[];
+extern igMetaField **D_00424EB8[];
 extern int D_00424EC8[];
 extern igMetaFieldFactory D_00424ED8[];
 extern const char *D_00424EE8[];
-extern int *D_00424EF8[];
+extern igMetaField **D_00424EF8[];
 extern int D_00424F08[];
 extern igMetaFieldFactory D_00424FB0[];
 extern const char *D_00425000[];
-extern int *D_00425050[];
+extern igMetaField **D_00425050[];
 extern int D_004250A0[];
 extern const char D_004250E8[];
 extern const char D_004250F0[];

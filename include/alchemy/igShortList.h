@@ -7,12 +7,12 @@
 
 /* igShortList: meta 0x00470358, size 0x14, registered by func_0012CC20.
    vtable 0x00463250 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x004632B0 between it and igDataList (probably a template instance).
+   Its base igTDataList<short> (vtable 0x004632B0) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_0018CF70
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igShortList : public igDataList {
+class igShortList : public igTDataList<short> {
 public:
     IG_DECLARE_META(igShortList)
 };

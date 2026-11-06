@@ -405,6 +405,23 @@ def unit_functions(unit):
     return names
 
 
+def asm_stub_aliases(unit):
+    """{mangled name: file stem} for the unit's INCLUDE_ASM functions (asm/nonmatchings/UNIT)
+    whose file is named after the address because the name cannot be a file name (a template
+    member, tools/split.py)."""
+    out = {}
+    for f in (ROOT / "asm" / "nonmatchings" / unit).glob("*.s"):
+        with f.open(encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                m = GLABEL.match(line)
+                if m:
+                    name = m.group(1).strip('"')
+                    if name != f.stem:
+                        out[name] = f.stem
+                    break
+    return out
+
+
 def inline_refs(src):
     """Make MWCC emit the out-of-line copy of an inline function that an INCLUDE_ASM function
     calls; return the path of a prepared copy of `src`, or None when nothing is needed.
@@ -474,6 +491,16 @@ def dead_strip(path, src):
     - transitively, every section a kept section's relocations point into, except a weak
       function the unit does not have: the original's copy lives in another unit (name it in
       config/symbol_addrs.txt) and this one is dropped.
+    Template instances (lane alch4): MWCC emits a template class's vtable and members, weak, in
+    every object that needs them, after the file's functions.
+    - A weak data object (a template vtable) is dropped, by name and through relocations,
+      while the unit's section of that kind is still an assembly piece (asm/data/UNIT_vtables,
+      UNIT_data...): that assembly, this unit's or another's, supplies the original's copy.
+    - An INCLUDE_ASM function whose name cannot be a file name (func_XXXXXXXX.s defines the
+      mangled name, tools/split.py) has a stub named after the file: the stub takes the mangled
+      name, which other files' assembly uses, unless mwccgap gave it that name already. A weak
+      C copy of the same member (the C instantiates the template too) is dropped and its
+      symbol made an undefined reference to the stub.
     The other allocated sections are renamed ".dead", which the linker script discards. A
     compiler-generated function the original has in this unit (an out-of-line inline copy)
     needs its name in config/symbol_addrs.txt; until then a reference to it fails the link
@@ -500,9 +527,39 @@ def dead_strip(path, src):
         if isinstance(r, RelocationRecord):
             relocs.setdefault(r.sh_info, []).extend(r.relocations)
 
+    # A template class's vtable (and any other weak data object: 3.0b52 binds them 13, which
+    # weaken_inline_copies() made WEAK) is emitted in every object that needs it; the original
+    # linker kept the first copy. While the unit's section of that kind is assembly (a piece
+    # asm/data/UNIT_vtables.*.s, UNIT_data..., placed before the C's own section), that
+    # assembly (this unit's or another's) supplies the copy, so this one is dropped like a weak
+    # function the unit does not have. Once that kind is C it is kept as before; the data-move
+    # lane decides which unit owns each template vtable (lane alch4).
+    asm_kinds = {"." + f.name[len(Path(unit).name) + 1:].split(".")[0]
+                 for f in (ROOT / "asm" / "data").glob(unit + "_*.s")}
+    # A function the unit still has as INCLUDE_ASM whose name cannot be a file name (a template
+    # member: its file func_XXXXXXXX.s defines the mangled name) has a stub named after the
+    # file; the stub takes the mangled name, which the other files' assembly uses. When the C
+    # instantiates the template too, its weak copy duplicates the stub: dropped, and its
+    # symbol made an undefined reference to the stub (lane alch4).
+    # (mwccgap sometimes gives the stub the mangled name as a second symbol already.)
+    by_stem = {stem: g for g, stem in asm_stub_aliases(unit).items()}
+    stub_names = {s.name for s in syms if s.st_shndx in code and s.bind == 1 and s.type == 2}
+    dup = {g for stem, g in by_stem.items() if stem in stub_names}
+    for s in syms:
+        if s.st_shndx in code and s.bind == 1 and s.type == 2 and s.name in by_stem \
+                and by_stem[s.name] not in stub_names:
+            s.name = by_stem[s.name]
+            s.st_name = elf.strtab.add_symbol(s.name)
+
+    def dropped_weak_data(s):
+        return (s.bind == STB_WEAK and s.type == 1 and s.st_shndx in alloc
+                and s.st_shndx not in code and secs[s.st_shndx].name in asm_kinds)
+
     def known(s):
         if s.st_shndx in code:
-            return s.type == 2 and s.name in unit_funcs
+            return s.type == 2 and s.name in unit_funcs and not (s.bind == STB_WEAK and s.name in dup)
+        if dropped_weak_data(s):
+            return False
         return s.name in names or NAME_ADDR.match(s.name) is not None
 
     keep = {s.st_shndx for s in syms if s.st_shndx in alloc and s.name and known(s)}
@@ -514,7 +571,9 @@ def dead_strip(path, src):
             target = sym.st_shndx
             if target not in alloc or target in keep:
                 continue
-            if sym.bind == 2 and sym.type == 2 and sym.name not in unit_funcs:  # STB_WEAK function
+            if sym.bind == 2 and sym.type == 2 and (sym.name not in unit_funcs or sym.name in dup):  # STB_WEAK function
+                continue
+            if dropped_weak_data(sym):
                 continue
             keep.add(target)
             todo.append(target)
@@ -530,6 +589,8 @@ def dead_strip(path, src):
         if s.st_shndx in alloc and s.st_shndx not in keep and s.bind != 0:
             s.st_info = (2 << 4) | s.type
             s.bind = 2
+            if s.name in dup:            # the stub of that name defines it
+                s.st_shndx, s.st_value, s.st_size = 0, 0, 0
     path.write_bytes(elf.pack())
 
 

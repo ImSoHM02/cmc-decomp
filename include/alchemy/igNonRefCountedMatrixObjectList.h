@@ -4,6 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igNonRefCountedObjectList.h"
+#include "alchemy/igMatrixObject.h" /* hand: alch3 */
 
 /* igNonRefCountedMatrixObjectList: meta 0x00474168, size 0x14, registered by func_00239040.
    vtable 0x0046DFF0 (21 slots; from factory + getMeta slot).
@@ -11,7 +12,7 @@
    Slots this class sets (offset: function):
      0x50: func_0023DB60
 */
-class igNonRefCountedMatrixObjectList : public igNonRefCountedObjectList {
+class igNonRefCountedMatrixObjectList : public igTNonRefCountedObjectList<igMatrixObject> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igNonRefCountedMatrixObjectList)
 };

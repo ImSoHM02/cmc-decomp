@@ -171,6 +171,14 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `__vt__` at `0x45E0F0` and the like | a template class between `igObjectList` and each typed list (`igImageMipMapList`...) | data | Stored between `igObjectList`'s vtable and the class's own | twins1 |
 | `func_001D9A20` | `makeIdentity__11igMatrix44fFv`, one shared prototype for `game_2AB7A0`, `game_36DCC0` and `igTypes.h` | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
 | `func_00125350` and the 13 like it | `<class>` instance function (role name to rule) | function | The register routine's `instanceFunction` for the core meta-field classes; builds an instance through the class's out-of-line constructor | twins1 |
+| `igTDataList<T>`, `igTDataStack<T>`, `igTObjectList<T>`, `igTNonRefCountedObjectList<T>` (vtables `0x45E210`, `0x464CC0`, `0x46DBD0`, `0x46DF90`, `0x46E050`, `0x46E110`, `0x46E1D0`) | names to rule (invented by alch3; in `config/symbol_addrs.txt` as `__vt__23igTDataList<P8igObject>` and the like) | type | One class per vtable the typed lists' and stacks' constructors store; slots 0x44/0x54 (data list), 0x44 (stack: trims the capacity), 0x58 (object lists: the element meta) | alch3 |
+| `func_0013A370` | `igDataList` set-capacity (role name) | function | Reallocates `_data` for `capacity` elements of `elementSize` bytes; the stacks' slot 0x44 trims to the count with it | alch3 |
+| `func_0013A480` | `igDataList` grow (role name) | function | Doubles the capacity (from 4, by 0x400 past 0x400) until it holds `count`, then `0x13A370` | alch3 |
+| `func_0013AA20` | `igDataList` remove-at (role name) | function | Removes element `index` (`igDataPumpInfo::removeDataPump`) | alch3 |
+| `func_0015DB50`, `func_00160A90`, `func_0015DAA0`, `func_0015E060` | meta-field by name, meta-field copy, replace a field, meta by name (role names) | function | The typed stacks' `_data` retyping and `igDataPump::setDestination`/slot 0x40 | alch3 |
+| `func_0015DE80` | `igMetaObject` is-of-type (role name) | function | `igDataPump::update` checks the interface's field against the destination field with it | alch3 |
+| `D_0046FC30`, `D_0046F798`, `D_00472648` | the prototype fields of `igLongMetaField`, `igObjectRefMetaField`, `igMatrix44fMetaField` | data | The word after each `_Meta`, set by the class's `registerClass`; the stacks copy it into `_memType` | alch3 |
+| `func_001D9F90`, `func_001D9D70`, `func_001D9B90` | `igMatrix44f` copy, multiply in place, multiply (one shared prototype with `game_2AB7A0`) | function | `igMatrixStack`'s push and multiply routines | alch3 |
 | `func_001D9F90` | `copyMatrix` (`igMatrix44f`'s copy constructor and `operator=` call it) | function | Copies 16 words from the second argument to the first; `func_002AF410`, `func_0036E510` | alchfix1 |
 | `igInstanceFunction` (typedef) and the 14 instance functions | `createInstance` | function | The register routine's `instanceFunction`: allocates in the pool (the default one when null) and constructs | alchfix1 |
 | `D_004FE0D0` | `g_unitMgr` | data | The 0x1904-byte unit manager created by `func_0031EB70` (units, models, vertex base) | game10 |
@@ -186,6 +194,17 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0031FDC0` | `scene_draw_command` | function | Applies a command's blend, texture and draws its primitives | game10 |
 | `func_00322760` | `scene_new_vertex_array` | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
 | `func_00322BC0` | `sprite_set_size` | function | Corners, centre and power-of-two texture size from a width and height | game10 |
+| `D_004FE0D0` | `g_layer2d` | data | The 2D layer every unit function indexes (`models[unit->model]`), constructed by `func_0031D580` | game11 |
+| `D_004FE0B8` | `g_pool_set` | data | Four memory pools and a default; `func_003196A0` makes one current (`D_00470A98`) | game11 |
+| `D_00470A98` | `g_current_mem_pool` | data | Printed as `currentMemPool` by `func_00318DD0`; set by `func_003196A0` | game11 |
+| `D_00470AA0` | `g_default_mem_pool` | data | Printed as `defaultMemPool` by `func_00318DD0`; stored as the pool set's default by `func_00318E30` | game11 |
+| `func_00319A60` | `image_load` | function | Dispatches on `q_`/`Q_`, `BM` and PNG magic to the loaders | game11 |
+| `func_0031A830` | `image_load_bmp` | function | Called for the `BM` magic | game11 |
+| `func_003182B0` | `scene_prefix_textures` | function | Its warning string `>> prefixTextures : warning : igSceneInfo is NULL` | game11 |
+| `func_003189D0`, `func_003188D0` | `flag_get_number`, `flag_set_number` | function | Read and write a number in a run of game flags | game11 |
+| `func_00318A60`, `func_00318C00` | `flag_inc_number`, `flag_dec_number` | function | Add or take one from such a number | game11 |
+| `func_0031D7E0`, `func_0031D990` | `layer2d_unit_create`, `layer2d_unit_free` | function | Create and free a unit of the 2D layer | game11 |
+| `func_0031DAF0`, `func_0031DD80` | `layer2d_update`, `layer2d_draw` | function | The layer's frame and its hand-off to the renderer's lists | game11 |
 
 ## game12, 2026-11-06
 

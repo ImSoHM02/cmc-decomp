@@ -15,8 +15,9 @@ class igDataPumpVec4fSource;
 class igDataPumpVec4fLinearInterface : public igDataPumpInterface {
 public:
     IG_DECLARE_META(igDataPumpVec4fLinearInterface)
-    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0023D570) */
-    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0023D600) */
+    void setSource(const igRef<igDataPumpVec4fSource>& source); /* 0x23D580 */ /* hand: alch3 */
+    virtual igMetaField* vfunc54(); /* 0x54 hand: twins1, alch3 (type), the class's vtable fills this slot (func_0023D570) */
+    virtual bool vfunc58(long time); /* 0x58 hand: twins1, alch3 (type), the class's vtable fills this slot (func_0023D600) */
     igVec4f _tmp; /* 0x08 igVec4fMetaField */
     igRef<igDataPumpVec4fSource> _source; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
 };

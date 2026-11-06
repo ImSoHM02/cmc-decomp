@@ -5,9 +5,20 @@
 /* Math types named by Alchemy's meta-field classes (igVec3fMetaField...). Their members
    are inferred from the sizes the field offsets show. */
 struct igVec2f { float x, y; };
-struct igVec3f { float x, y, z; };
-struct igVec4f { float x, y, z, w; };
+/* hand: alch3. An empty default constructor and a member-wise copy constructor (ruling, alch3):
+   the data pumps' sources return them by value with float-by-float copies (0x23D2A0, 0x23D770). */
+struct igVec3f {
+    float x, y, z;
+    igVec3f() {}
+    igVec3f(const igVec3f& other) : x(other.x), y(other.y), z(other.z) {}
+};
+struct igVec4f {
+    float x, y, z, w;
+    igVec4f() {}
+    igVec4f(const igVec4f& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
+};
 struct igVec4uc { unsigned char x, y, z, w; };
+struct igQuaternionf { float x, y, z, w; }; /* hand: alch4 (igQuaternionfList's element; layout inferred) */
 /* hand: alchfix1. The default constructor sets the identity through 0x1D9A20 (its only code:
    1.0f on the diagonal, zeros elsewhere; Alchemy's makeIdentity, unnamed here). Every
    instantiateVtable of a class with a matrix member calls it, and the game calls it right

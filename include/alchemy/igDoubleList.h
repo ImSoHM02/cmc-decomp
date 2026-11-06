@@ -7,12 +7,12 @@
 
 /* igDoubleList: meta 0x00470320, size 0x14, registered by func_0012C160.
    vtable 0x00463550 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x004635B0 between it and igDataList (probably a template instance).
+   Its base igTDataList<double> (vtable 0x004635B0) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_0018CFB0
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igDoubleList : public igDataList {
+class igDoubleList : public igTDataList<double> {
 public:
     IG_DECLARE_META(igDoubleList)
 };

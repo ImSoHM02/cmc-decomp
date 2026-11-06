@@ -499,7 +499,12 @@ igMetaObject* igTransformRecorder::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__19igTransformRecorderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__28igNonRefCountedTransformListFv);
+void* igNonRefCountedTransformList::instantiateVtable() {
+    igNonRefCountedTransformList* object = new (NULL) igNonRefCountedTransformList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedTransformList::registerClass() {
     func_0015E780(arkRegister);
@@ -655,7 +660,12 @@ igMetaObject* igShaderProcessor::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__12igObjectPoolFv);
+void* igObjectPool::instantiateVtable() {
+    igObjectPool* object = new (NULL) igObjectPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igObjectPool::registerClass() {
     func_0015E780(arkRegister);
@@ -814,7 +824,12 @@ igMetaObject* igSorter::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__8igSorterFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__19igRenderPackageListFv);
+void* igRenderPackageList::instantiateVtable() {
+    igRenderPackageList* object = new (NULL) igRenderPackageList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igRenderPackageList::registerClass() {
     func_0015E780(arkRegister);
@@ -910,7 +925,12 @@ igMetaObject* igRenderPackage::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__15igRenderPackageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__10igSkinListFv);
+void* igSkinList::instantiateVtable() {
+    igSkinList* object = new (NULL) igSkinList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igSkinList::registerClass() {
     func_0015E780(arkRegister);
@@ -979,7 +999,12 @@ igMetaObject* igSkin::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__6igSkinFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__14igSkeletonListFv);
+void* igSkeletonList::instantiateVtable() {
+    igSkeletonList* object = new (NULL) igSkeletonList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igSkeletonList::registerClass() {
     func_0015E780(arkRegister);
@@ -1043,7 +1068,12 @@ igMetaObject* igAnimationHierarchy::getStaticMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__10igSkeletonFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__22igSkeletonBoneInfoListFv);
+void* igSkeletonBoneInfoList::instantiateVtable() {
+    igSkeletonBoneInfoList* object = new (NULL) igSkeletonBoneInfoList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igSkeletonBoneInfoList::registerClass() {
     func_0015E780(arkRegister);
@@ -1226,7 +1256,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E48D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E48E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__19igShaderFactoryListFv);
+void* igShaderFactoryList::instantiateVtable() {
+    igShaderFactoryList* object = new (NULL) igShaderFactoryList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igShaderFactoryList::registerClass() {
     func_0015E780(arkRegister);
@@ -1716,7 +1751,12 @@ igMetaObject* igPropertyKey::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__14igPropertyListFv);
+void* igPropertyList::instantiateVtable() {
+    igPropertyList* object = new (NULL) igPropertyList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPropertyList::registerClass() {
     func_0015E780(arkRegister);
@@ -1863,7 +1903,12 @@ igMetaObject* igOverrideAttrSet::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__23igNonRefCountedNodeListFv);
+void* igNonRefCountedNodeList::instantiateVtable() {
+    igNonRefCountedNodeList* object = new (NULL) igNonRefCountedNodeList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedNodeList::registerClass() {
     func_0015E780(arkRegister);
@@ -1890,7 +1935,12 @@ igMetaObject* igNonRefCountedNodeList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__14igNodeListListFv);
+void* igNodeListList::instantiateVtable() {
+    igNodeListList* object = new (NULL) igNodeListList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNodeListList::registerClass() {
     func_0015E780(arkRegister);
@@ -1918,7 +1968,12 @@ igMetaObject* igNodeListList::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E8A50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__10igNodeListFv);
+void* igNodeList::instantiateVtable() {
+    igNodeList* object = new (NULL) igNodeList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNodeList::registerClass() {
     func_0015E780(arkRegister);
@@ -2055,7 +2110,12 @@ igMetaObject* igMorphSequence::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__15igMorphSequenceFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__23igMorphSequenceDataListFv);
+void* igMorphSequenceDataList::instantiateVtable() {
+    igMorphSequenceDataList* object = new (NULL) igMorphSequenceDataList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMorphSequenceDataList::registerClass() {
     func_0015E780(arkRegister);
@@ -2195,7 +2255,12 @@ igMetaObject* igMorphBase::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__11igMorphBaseFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__31igModelViewMatrixBoneSelectListFv);
+void* igModelViewMatrixBoneSelectList::instantiateVtable() {
+    igModelViewMatrixBoneSelectList* object = new (NULL) igModelViewMatrixBoneSelectList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igModelViewMatrixBoneSelectList::registerClass() {
     func_0015E780(arkRegister);
@@ -2563,7 +2628,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getClassMeta__7igGroupFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__7igGroupFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__15igGraphPathListFv);
+void* igGraphPathList::instantiateVtable() {
+    igGraphPathList* object = new (NULL) igGraphPathList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igGraphPathList::registerClass() {
     func_0015E780(arkRegister);
@@ -2627,7 +2697,12 @@ igGeometryList* igGeometryList::instantiateFromPool(igMemoryPool* pool) {
     return (igGeometryList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__14igGeometryListFv);
+void* igGeometryList::instantiateVtable() {
+    igGeometryList* object = new (NULL) igGeometryList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igGeometryList::registerClass() {
     func_0015E780(arkRegister);
@@ -2767,7 +2842,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EFED0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EFF00);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__27igEnvironmentMapShader2ListFv);
+void* igEnvironmentMapShader2List::instantiateVtable() {
+    igEnvironmentMapShader2List* object = new (NULL) igEnvironmentMapShader2List;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igEnvironmentMapShader2List::registerClass() {
     func_0015E780(arkRegister);
@@ -2901,7 +2981,12 @@ igMetaObject* igCompiledGraph::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__15igCompiledGraphFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__21igBlendListRecordListFv);
+void* igBlendListRecordList::instantiateVtable() {
+    igBlendListRecordList* object = new (NULL) igBlendListRecordList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igBlendListRecordList::registerClass() {
     func_0015E780(arkRegister);
@@ -3011,7 +3096,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2050);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2080);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__23igCompiledTransformListFv);
+void* igCompiledTransformList::instantiateVtable() {
+    igCompiledTransformList* object = new (NULL) igCompiledTransformList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igCompiledTransformList::registerClass() {
     func_0015E780(arkRegister);
@@ -3224,7 +3314,12 @@ igMetaObject* igBlendMatrixSelect::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__19igBlendMatrixSelectFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__9igBitMaskFv);
+void* igBitMask::instantiateVtable() {
+    igBitMask* object = new (NULL) igBitMask;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igBitMask::registerClass() {
     func_0015E780(arkRegister);
@@ -3284,7 +3379,12 @@ igNonRefCountedAttrStackManagerList* igNonRefCountedAttrStackManagerList::instan
     return (igNonRefCountedAttrStackManagerList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__35igNonRefCountedAttrStackManagerListFv);
+void* igNonRefCountedAttrStackManagerList::instantiateVtable() {
+    igNonRefCountedAttrStackManagerList* object = new (NULL) igNonRefCountedAttrStackManagerList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedAttrStackManagerList::registerClass() {
     func_0015E780(arkRegister);
@@ -3347,7 +3447,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F5080);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F5090);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__15igAttrStackListFv);
+void* igAttrStackList::instantiateVtable() {
+    igAttrStackList* object = new (NULL) igAttrStackList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAttrStackList::registerClass() {
     func_0015E780(arkRegister);
@@ -3419,7 +3524,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getClassMeta__9igAttrSetF
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__9igAttrSetFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__16igAppearanceListFv);
+void* igAppearanceList::instantiateVtable() {
+    igAppearanceList* object = new (NULL) igAppearanceList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAppearanceList::registerClass() {
     func_0015E780(arkRegister);
@@ -3544,7 +3654,12 @@ igMetaObject* igAnimationStatePool::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__20igAnimationStateListFv);
+void* igAnimationStateList::instantiateVtable() {
+    igAnimationStateList* object = new (NULL) igAnimationStateList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationStateList::registerClass() {
     func_0015E780(arkRegister);
@@ -3642,7 +3757,12 @@ igMetaObject* igAnimationHierarchy::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__20igAnimationHierarchyFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__23igAnimationModifierListFv);
+void* igAnimationModifierList::instantiateVtable() {
+    igAnimationModifierList* object = new (NULL) igAnimationModifierList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationModifierList::registerClass() {
     func_0015E780(arkRegister);
@@ -3773,7 +3893,12 @@ igMetaObject* igAnimationCombinerBoneInfoPool::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__35igAnimationCombinerBoneInfoListListFv);
+void* igAnimationCombinerBoneInfoListList::instantiateVtable() {
+    igAnimationCombinerBoneInfoListList* object = new (NULL) igAnimationCombinerBoneInfoListList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationCombinerBoneInfoListList::registerClass() {
     func_0015E780(arkRegister);
@@ -3804,7 +3929,12 @@ igAnimationCombinerBoneInfoList* igAnimationCombinerBoneInfoList::instantiateFro
     return (igAnimationCombinerBoneInfoList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__31igAnimationCombinerBoneInfoListFv);
+void* igAnimationCombinerBoneInfoList::instantiateVtable() {
+    igAnimationCombinerBoneInfoList* object = new (NULL) igAnimationCombinerBoneInfoList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationCombinerBoneInfoList::registerClass() {
     func_0015E780(arkRegister);
@@ -3868,7 +3998,12 @@ igMetaObject* igAnimationCombinerBoneInfo::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__27igAnimationCombinerBoneInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__23igAnimationCombinerListFv);
+void* igAnimationCombinerList::instantiateVtable() {
+    igAnimationCombinerList* object = new (NULL) igAnimationCombinerList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationCombinerList::registerClass() {
     func_0015E780(arkRegister);
@@ -3920,7 +4055,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F8ED0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F8EE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__22igAnimationBindingListFv);
+void* igAnimationBindingList::instantiateVtable() {
+    igAnimationBindingList* object = new (NULL) igAnimationBindingList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationBindingList::registerClass() {
     func_0015E780(arkRegister);
@@ -3984,7 +4124,12 @@ igMetaObject* igAnimationBinding::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__18igAnimationBindingFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__15igAnimationListFv);
+void* igAnimationList::instantiateVtable() {
+    igAnimationList* object = new (NULL) igAnimationList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationList::registerClass() {
     func_0015E780(arkRegister);
@@ -4041,7 +4186,12 @@ igMetaObject* igAnimation::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__11igAnimationFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__35igAnimationTransitionDefinitionListFv);
+void* igAnimationTransitionDefinitionList::instantiateVtable() {
+    igAnimationTransitionDefinitionList* object = new (NULL) igAnimationTransitionDefinitionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationTransitionDefinitionList::registerClass() {
     func_0015E780(arkRegister);
@@ -4100,7 +4250,12 @@ igMetaObject* igAnimationTransitionDefinition::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__31igAnimationTransitionDefinitionFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__30igAnimationTransitionPointListFv);
+void* igAnimationTransitionPointList::instantiateVtable() {
+    igAnimationTransitionPointList* object = new (NULL) igAnimationTransitionPointList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationTransitionPointList::registerClass() {
     func_0015E780(arkRegister);
@@ -4191,7 +4346,12 @@ igMetaObject* igAnimationTransitionParams::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__27igAnimationTransitionParamsFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__20igAnimationTrackListFv);
+void* igAnimationTrackList::instantiateVtable() {
+    igAnimationTrackList* object = new (NULL) igAnimationTrackList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAnimationTrackList::registerClass() {
     func_0015E780(arkRegister);
@@ -4285,7 +4445,12 @@ igMetaObject* igActorInfo::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__11igActorInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__11igActorListFv);
+void* igActorList::instantiateVtable() {
+    igActorList* object = new (NULL) igActorList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igActorList::registerClass() {
     func_0015E780(arkRegister);

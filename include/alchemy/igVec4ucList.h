@@ -7,12 +7,12 @@
 
 /* igVec4ucList: meta 0x004726D0, size 0x14, registered by func_001D3090.
    vtable 0x00467DE0 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00467E40 between it and igDataList (probably a template instance).
+   Its base igTDataList<igVec4uc> (vtable 0x00467E40) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_001DD660
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igVec4ucList : public igDataList {
+class igVec4ucList : public igTDataList<igVec4uc> {
 public:
     IG_DECLARE_META(igVec4ucList)
 };

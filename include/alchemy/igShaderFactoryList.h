@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
 
+class igShaderFactory;
+
 /* igShaderFactoryList: meta 0x00472BD0, size 0x14, registered by func_001E49A0.
    vtable 0x0046CC90 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046CCF0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igShaderFactory> (vtable 0x0046CCF0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00238230
 */
-class igShaderFactoryList : public igObjectList {
+class igShaderFactoryList : public igTObjectList<igShaderFactory> {
 public:
     IG_DECLARE_META(igShaderFactoryList)
 };
