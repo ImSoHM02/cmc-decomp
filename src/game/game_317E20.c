@@ -17,6 +17,7 @@
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igArenaMemoryPool.h"
 #include "alchemy/igGeometryAttr.h"
+#include "alchemy/igPsx2VisualContext.h"
 
 /* The traversal func_00317E90 runs (an igTraversal; its slot 0x5C, func_0022EB50, is a
  * placeholder in the generated header, so this view names it). */
@@ -154,7 +155,7 @@ public:
     virtual void unk1F4();
     virtual void unk1F8();
     virtual void unk1FC();
-    virtual void unk200();
+    virtual void freeTexture(s32 texture); /* 0x200 */
     virtual void unk204();
     virtual void unk208();
     virtual void unk20C();
@@ -424,13 +425,16 @@ typedef struct UnkModel {
     /* 0x00 */ u32 flags; /* 0xE000: the release state (func_0031D720) */
     /* 0x04 */ s32 key; /* -1: none (func_0031D7E0 looks models up by it) */
     /* 0x08 */ s32 refs;
-    /* 0x0C */ char pad0C[0x18];
+    /* 0x0C */ igObjectRef images[4];
+    /* 0x1C */ igObjectRef objectList;
+    /* 0x20 */ igObject **objects;
     /* 0x24 */ UnkModelRecord *records;
     /* 0x28 */ char pad28[4];
     /* 0x2C */ s32 textureCount;
     /* 0x30 */ s32 values[4]; /* the textures' handles in the visual context */
     /* 0x40 */ u16 unk40;
     /* 0x42 */ u16 recordCount;
+    /* 0x44 */ u16 objectCount;
 } UnkModel;
 
 struct UnkUnit;
@@ -616,6 +620,9 @@ u8 func_00112170(UnkRenderList *list, igVisualContext *context);
 /* The meta field giving the geometry's render list (its offset at 0x08). */
 extern UnkMetaFieldView *D_00473D78;
 void func_00317FB0(void);
+void func_001B3A40(igPsx2VisualContext *context, igObject *object);
+void func_00100200(void *array, void *dtor, u32 size, u32 count);
+void func_00105460(igObjectRef *ref);
 void func_0031FDB0(s32 *node, s32 key);
 UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other);
 void func_00319910(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
@@ -628,7 +635,7 @@ void func_002B6000(u32 start, u32 end);
  * declares count and mode u16; the callers here pass them unmasked). */
 void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
                    f32 time);
-void func_0031BCC0(UnkModel *model, s32 arg1);
+UnkModel *func_0031BCC0(UnkModel *model, s32 flags);
 void func_0031D0B0(UnkUnit *unit, UnkVec2 offset, s32 frames, s32 packed);
 void func_0031D190(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
 void func_0031D1C0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
@@ -1476,7 +1483,62 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B560);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B730);
 
+#ifdef NON_MATCHING
+/* UnkModel's deleting destructor: drops its images and frees its textures in the visual
+ * context, hands its objects back to the igPsx2VisualContext, frees its buffers; then the
+ * members' destructors (written out, as the compiler-generated destructor runs them). */
+UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
+    s32 i;
+
+    if (model) {
+        {
+            igPsx2VisualContext *cast;
+            igVisualContext *current;
+
+            for (i = 0; i < model->textureCount; i++) {
+                model->images[i] = NULL;
+                ((UnkVisualContext *)D_00486518->context)->freeTexture(model->values[i]);
+            }
+            current = D_00486518->context;
+            if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+                cast = (igPsx2VisualContext *)current;
+            } else {
+                cast = NULL;
+            }
+            igRef<igPsx2VisualContext> context = cast;
+            if (context._ptr) {
+                igRef<igPsx2VisualContext>::addRef(context._ptr);
+            }
+            if (model->objectList) {
+                for (i = 0; i < model->objectCount; i++) {
+                    func_001B3A40(context, model->objects[i]);
+                }
+                model->objectList = NULL;
+                if (model->objects) {
+                    if (model->objects) {
+                        func_0014F610(model->objects);
+                    }
+                    model->objects = NULL;
+                }
+            }
+            if (model->records) {
+                if (model->records) {
+                    func_0014F610(model->records);
+                }
+                model->records = NULL;
+            }
+        }
+        model->objectList.~igRef();
+        func_00100200(model->images, (void *)func_00105460, 4, 4);
+        if ((s16)flags > 0) {
+            func_0014F780(model);
+        }
+    }
+    return model;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BCC0);
+#endif
 
 #ifdef NON_MATCHING
 /* Passes each of the model's textures to the renderer's visual context (slot 0x214). */
