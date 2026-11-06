@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "alchemy/igPsx2VisualContext.h"
 #include "game/anim.h"
 
 /* The unit manager D_004FE0D0 (0x1904 bytes: 0x500 unit pointers, 0x140 model pointers,
@@ -68,20 +69,366 @@ typedef struct UnkLightSet {
 
 /* The renderer object at UnkScene 0x94 (virtual functions by their vtable offset). */
 class UnkRenderer : public igObject {
+public:
+    virtual void vfunc54();
+    virtual void vfunc58();
+    virtual void vfunc5C();
+    virtual void * vfunc60(const char *name);
+    virtual void vfunc64();
+    virtual void vfunc68();
+    virtual void vfunc6C();
+    virtual void vfunc70();
+    virtual void vfunc74();
+    virtual void vfunc78();
+    virtual void vfunc7C();
+    virtual void vfunc80();
+    virtual void vfunc84();
+    virtual void vfunc88();
+    virtual void vfunc8C();
+    virtual void vfunc90();
+    virtual void vfunc94();
+    virtual void vfunc98();
+    virtual void vfunc9C();
+    virtual void vfuncA0();
+    virtual void vfuncA4();
+    virtual void vfuncA8();
+    virtual void vfuncAC();
+    virtual void vfuncB0();
+    virtual void vfuncB4();
+    virtual void vfuncB8();
+    virtual void vfuncBC();
+    virtual void vfuncC0();
+    virtual void vfuncC4();
+    virtual void vfuncC8();
+    virtual void vfuncCC();
+    virtual void vfuncD0();
+    virtual void vfuncD4();
+    virtual void vfuncD8();
+    virtual void vfuncDC();
+    virtual void vfuncE0();
+    virtual void vfuncE4(void *vertices);
+    virtual void vfuncE8(s32 arg);
+    virtual void vfuncEC();
+    virtual void vfuncF0();
+    virtual void vfuncF4(s32 arg);
+    virtual void vfuncF8();
+    virtual void vfuncFC();
+    virtual void vfunc100();
+    virtual void vfunc104();
+    virtual void vfunc108();
+    virtual void vfunc10C();
+    virtual void vfunc110(s32 arg1, u16 arg2, u16 arg3);
+    virtual void vfunc114();
+    virtual void vfunc118();
+    virtual void vfunc11C(s32 arg1, u16 arg2, u16 arg3, s32 arg4);
+    virtual void vfunc120(s32 arg);
+    virtual void vfunc124();
+    virtual void vfunc128();
+    virtual void vfunc12C();
+    virtual void vfunc130();
+    virtual void vfunc134();
+    virtual void vfunc138();
+    virtual void vfunc13C();
+    virtual void vfunc140();
+    virtual void vfunc144();
+    virtual void vfunc148();
+    virtual void vfunc14C();
+    virtual void vfunc150();
+    virtual void vfunc154();
+    virtual void vfunc158();
+    virtual void vfunc15C();
+    virtual void vfunc160();
+    virtual void vfunc164();
+    virtual void vfunc168();
+    virtual void vfunc16C();
+    virtual void vfunc170();
+    virtual void vfunc174();
+    virtual void vfunc178();
+    virtual void vfunc17C();
+    virtual void vfunc180();
+    virtual void vfunc184();
+    virtual void vfunc188();
+    virtual void vfunc18C();
+    virtual void vfunc190();
+    virtual void vfunc194();
+    virtual void vfunc198();
+    virtual void vfunc19C();
+    virtual void vfunc1A0();
+    virtual void vfunc1A4();
+    virtual void vfunc1A8();
+    virtual void vfunc1AC();
+    virtual void vfunc1B0();
+    virtual void vfunc1B4();
+    virtual void vfunc1B8();
+    virtual void vfunc1BC();
+    virtual void vfunc1C0(void *arg);
+    virtual void vfunc1C4();
+    virtual void vfunc1C8(s32 arg1, s32 arg2);
+    virtual void vfunc1CC();
+    virtual void vfunc1D0();
+    virtual void vfunc1D4();
+    virtual void vfunc1D8();
+    virtual void vfunc1DC();
+    virtual void vfunc1E0();
+    virtual void vfunc1E4();
+    virtual void vfunc1E8();
+    virtual void vfunc1EC();
+    virtual void vfunc1F0(s32 arg1, s32 arg2);
+    virtual void vfunc1F4();
+    virtual void vfunc1F8();
+    virtual void vfunc1FC();
+    virtual void vfunc200();
+    virtual void vfunc204();
+    virtual void vfunc208();
+    virtual void vfunc20C();
+    virtual void vfunc210();
+    virtual void vfunc214();
+    virtual void vfunc218();
+    virtual void vfunc21C();
+    virtual void vfunc220();
+    virtual void vfunc224();
+    virtual void vfunc228();
+    virtual void vfunc22C();
+    virtual void vfunc230();
+    virtual void vfunc234();
+    virtual void vfunc238();
+    virtual void vfunc23C();
+    virtual void vfunc240();
+    virtual void vfunc244();
+    virtual void vfunc248();
+    virtual void vfunc24C();
+    virtual void vfunc250();
+    virtual void vfunc254(s32 arg);
+    virtual void vfunc258();
+    virtual void vfunc25C(s32 arg);
+    virtual void vfunc260();
+    virtual void vfunc264(s32 arg);
+    virtual void vfunc268();
+    virtual void vfunc26C();
+    virtual void vfunc270();
+    virtual void vfunc274();
+    virtual void vfunc278();
+    virtual void vfunc27C();
+    virtual void vfunc280();
+    virtual void vfunc284();
+    virtual void vfunc288();
+    virtual void vfunc28C();
+    virtual void vfunc290();
+    virtual void vfunc294();
+    virtual void vfunc298();
+    virtual void vfunc29C();
+    virtual void vfunc2A0();
+    virtual void vfunc2A4();
+    virtual void vfunc2A8();
+    virtual void vfunc2AC();
+    virtual void vfunc2B0();
+    virtual void vfunc2B4();
+    virtual void vfunc2B8();
+    virtual void vfunc2BC(u32 color);
+    virtual void vfunc2C0();
+    virtual void vfunc2C4();
+    virtual void vfunc2C8();
+    virtual void vfunc2CC();
+    virtual void vfunc2D0();
+    virtual void vfunc2D4();
+    virtual void vfunc2D8();
+    virtual void vfunc2DC();
+    virtual void vfunc2E0();
+    virtual void vfunc2E4();
+    virtual void vfunc2E8();
+    virtual void vfunc2EC();
+    virtual void vfunc2F0();
+    virtual void vfunc2F4();
+    virtual void vfunc2F8();
+    virtual void vfunc2FC();
+    virtual void vfunc300();
+    virtual void vfunc304();
+    virtual void vfunc308();
+    virtual void vfunc30C();
+    virtual void vfunc310();
+    virtual void vfunc314();
+    virtual void vfunc318();
+    virtual void vfunc31C();
+    virtual void vfunc320(s32 arg1, void *arg2);
+    virtual void vfunc324();
+    virtual void vfunc328();
+    virtual void vfunc32C();
+    virtual void vfunc330();
+    virtual void vfunc334();
+    virtual void vfunc338();
+    virtual void vfunc33C();
+    virtual void vfunc340();
+    virtual void vfunc344();
+    virtual void vfunc348();
+    virtual void vfunc34C();
+    virtual void vfunc350();
+    virtual void vfunc354();
+    virtual void vfunc358(s32 arg);
+    virtual void vfunc35C();
+    virtual void vfunc360();
+    virtual void vfunc364();
+    virtual void vfunc368(f32 arg);
+    virtual void vfunc36C();
+    virtual void vfunc370();
+    virtual void vfunc374();
+    virtual void vfunc378();
+    virtual void vfunc37C();
+    virtual void vfunc380();
+    virtual void vfunc384();
+    virtual void vfunc388();
+    virtual void vfunc38C();
+    virtual void vfunc390();
+    virtual void vfunc394();
+    virtual void vfunc398();
+    virtual void vfunc39C();
+    virtual void vfunc3A0();
+    virtual void vfunc3A4();
+    virtual void vfunc3A8();
+    virtual void vfunc3AC();
+    virtual void vfunc3B0();
+    virtual void vfunc3B4();
+    virtual void vfunc3B8();
+    virtual void vfunc3BC();
+    virtual void vfunc3C0();
+    virtual void vfunc3C4();
+    virtual void vfunc3C8();
+    virtual void vfunc3CC();
+    virtual void vfunc3D0();
+    virtual void vfunc3D4();
+    virtual void vfunc3D8();
+    virtual void vfunc3DC();
+    virtual void vfunc3E0();
+    virtual void vfunc3E4();
+    virtual void vfunc3E8();
+    virtual void vfunc3EC();
+    virtual void vfunc3F0();
+    virtual void vfunc3F4();
+    virtual void vfunc3F8();
+    virtual void vfunc3FC();
+    virtual void vfunc400();
+    virtual void vfunc404();
+    virtual void vfunc408(s32 arg1, s32 arg2);
+};
+
+/* A draw command (0x30 bytes; UnkScene keeps them from 0x43C, func_00322640 makes one,
+ * func_0031FDC0 draws one). */
+typedef struct UnkDrawState {
+    /* 0x00 */ s32 index; /* the light, or -1 */
+    /* 0x04 */ struct UnkDrawState *next;
+    /* 0x08 */ s32 type;
+    /* 0x0C */ void *user;
+    /* 0x10 */ s32 prim; /* low half a primitive count, else a type in the high half */
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u16 unk16;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ u32 flags;
+    /* 0x20 */ s32 texture;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 (*callback)(struct UnkDrawState *state);
+    /* 0x2C */ u8 unk2C;
+    /* 0x2D */ char pad2D[3];
+} UnkDrawState;
+
+/* The attribute state an UnkAttr points to (0x0C flags, 0x4C mode). */
+typedef struct UnkAttrState {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ u32 flags;
+    /* 0x10 */ char pad10[0x3C];
+    /* 0x4C */ s32 mode;
+} UnkAttrState;
+
+/* The scene's attribute objects (UnkScene 0xC8, 11 of them). */
+class UnkAttr : public igObject {
+public:
+    /* 0x08 */ char pad08[0x3C];
+    /* 0x44 */ UnkAttrState *state;
 };
 
 /* The scene object D_00486518 (size unknown; offsets above 0x18000). */
 typedef struct UnkScene {
-    /* 0x00000 */ char pad00000[0x94];
+    /* 0x00000 */ char matrix00[0x40];
+    /* 0x00040 */ char matrix40[0x40];
+    /* 0x00080 */ char unk80[0x14];
     /* 0x00094 */ UnkRenderer *renderer;
-    /* 0x00098 */ char pad00098[0x183DC];
+    /* 0x00098 */ char pad00098[4];
+    /* 0x0009C */ void *objs9C[11];
+    /* 0x000C8 */ igRef<UnkAttr> attrs[11];
+    /* 0x000F4 */ char pad000F4[0x44];
+    /* 0x00138 */ u8 unk138;
+    /* 0x00139 */ char pad00139[3];
+    /* 0x0013C */ UnkDrawState *others[64];
+    /* 0x0023C */ UnkDrawState *heads[64];
+    /* 0x0033C */ UnkDrawState *tails[64];
+    /* 0x0043C */ UnkDrawState cmds[0x800];
+    /* 0x1843C */ u16 cmdCount;
+    /* 0x1843E */ char pad1843E[0x1A];
+    /* 0x18458 */ void *vertices;
+    /* 0x1845C */ u16 unk1845C;
+    /* 0x1845E */ u16 vertexCount;
+    /* 0x18460 */ void *screenVertices;
+    /* 0x18464 */ u16 lightMask;
+    /* 0x18466 */ char pad18466[2];
+    /* 0x18468 */ u32 flags18468; /* bit 31: the clear colour is animating */
+    /* 0x1846C */ UnkRGBA clear;
+    /* 0x18470 */ char pad18470[4];
     /* 0x18474 */ s32 unk18474;
     /* 0x18478 */ UnkLightSet lights;
 } UnkScene;
 
+/* A screen sprite (func_003229E0 constructs, func_00322A80 deletes): a quad of four vec4
+ * corners at 0x38, its size at 0x88, two members at 0xA0 (destructor func_00106D50). */
+typedef struct UnkSprite {
+    /* 0x00 */ char pad00[0xA0];
+    /* 0xA0 */ void *refsA0[2];
+    /* 0xA8 */ char padA8[4];
+    /* 0xAC */ s32 unkAC;
+} UnkSprite;
+
+/* One counted reference (func_003213D0 is its deleting destructor). */
+typedef struct UnkRefHolder {
+    igObjectRef ref;
+} UnkRefHolder;
+
+typedef struct UnkSlot4 {
+    /* 0x00 */ s32 value;
+} UnkSlot4;
+
 extern "C" {
 
 extern UnkScene *D_00486518;
+extern u32 D_004FE0D8;
+void func_001004F0(void *p);
+s32 func_00160B00(igObject *object, igMetaObject *meta);
+void func_001B3F80(igObject *context, s32 arg);
+void func_00321F60(UnkScene *scene, u32 bits);
+void func_00100200(void *array, void (*dtor)(void), u32 size, u32 count);
+void func_00106D50(void);
+void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
+void func_00322DA0(struct UnkSprite *sprite, s32 arg);
+extern char D_00441A60[];
+void func_00316CA0(void *vertices, u16 start, f32 *rect, UnkRGBA *colors, s32 arg, f32 z);
+extern s32 D_004419E0[][2];
+extern s32 D_004419E4[][2];
+void func_001B8B80(void *attr, s32 arg);
+void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+extern u32 D_00441A00[11];
+void func_00214250(void *object, s32 arg);
+void func_00214590(void *object, s32 arg);
+s32 func_002B5E80(void *value);
+void func_00321BA0(UnkScene *scene);
+void func_003219C0(UnkScene *scene);
+}
+
+/* The object if it is an igPsx2VisualContext, else NULL. */
+static inline igObject *UnkScene_psx2Context(igObject *object) {
+    if (object && func_00160B00(object, igPsx2VisualContext::_Meta)) {
+        return object;
+    }
+    return NULL;
+}
+
+extern "C" {
+
 void *memcpy(void *dst, const void *src, u32 n);
 void func_002B5F50(void *value);
 s32 func_002B5EE0(u32 start, u32 end);
@@ -120,10 +467,31 @@ void func_00320430(s32 index, u8 alpha, s32 frames, s32 packed);
 void func_003204E0(s32 index, u32 bits);
 void func_00320530(s32 index, u32 value, s32 frames, u16 count);
 void func_00320610(s32 index, s32 value);
-void *func_00322640(UnkScene *scene, u32 arg1, s32 arg2, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
 void func_00320810(void);
 void func_00320930(void);
 void func_00320640(void);
+void func_0031FDC0(UnkDrawState *state);
+UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags);
+UnkSlot4 *func_00321450(UnkSlot4 *slot);
+UnkSlot4 *func_00321460(UnkSlot4 *slot);
+void func_00321910(UnkScene *scene);
+void func_00321990(UnkScene *scene);
+void func_00321C30(UnkScene *scene, s32 index);
+void func_00321C90(UnkScene *scene, s32 index);
+void func_00321CF0(UnkScene *scene);
+void func_00321D60(UnkScene *scene, s32 index);
+void func_00321DB0(UnkScene *scene);
+void func_00321EC0(UnkScene *scene, s32 index, s32 arg);
+void func_00321EE0(UnkScene *scene, s32 index, s32 arg);
+void func_00321F00(UnkScene *scene, UnkRGBA *target, s32 arg2, s32 arg4);
+void func_003224B0(UnkScene *scene);
+void func_00322500(UnkScene *scene, s32 list, UnkDrawState *cmd);
+void func_00322590(UnkScene *scene, s32 list, UnkDrawState *cmd);
+UnkDrawState *func_00322640(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
+void func_00322940(UnkScene *scene, UnkRGBA *colors);
+UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags);
+void func_00322F80(UnkSprite *sprite, s32 arg);
+s32 func_00322FC0(UnkDrawState *state);
 /* unit prototypes end */
 
 }
@@ -328,7 +696,35 @@ void func_0031FDB0(void **slot, void *value) {
     *slot = value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FDC0);
+void func_0031FDC0(UnkDrawState *state) {
+    UnkRenderer *renderer = D_00486518->renderer;
+    if ((state->flags ^ D_004FE0D8) & 0x60000000) {
+        func_00321F60(D_00486518, state->flags & 0x60000000);
+        D_004FE0D8 = state->flags & 0x60000000;
+    }
+    if (state->texture != -1) {
+        renderer->vfunc1F0(state->texture, 0);
+        {
+            igObjectRef context = UnkScene_psx2Context(renderer);
+            if (context._ptr) {
+                igObjectRef::addRef(context._ptr);
+            }
+            if (state->unk24 >= 0) {
+                func_001B3F80(context, state->unk24);
+            }
+            renderer->vfunc1C8(0, 1);
+        }
+    } else {
+        renderer->vfunc1C8(0, 0);
+    }
+    if (state->callback == NULL || !state->callback(state)) {
+        if (state->prim & 0xFFFF) {
+            renderer->vfunc110(state->prim, state->unk16, state->unk14);
+        } else {
+            renderer->vfunc11C(state->prim >> 16, state->unk16, state->unk14, state->unk18);
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed) {
@@ -432,7 +828,7 @@ void func_00320610(s32 index, s32 value) {
 
 #ifdef NON_MATCHING
 void func_00320640(void) {
-    s32 rect[4] = { 0x1C0, 0, 0x280, 0 };
+    s32 rect[4];
     UnkLightSet *set;
     UnkLight *light;
     memset(&D_00486518->lights, 0, sizeof(UnkLightSet));
@@ -445,6 +841,10 @@ void func_00320640(void) {
     D_00486518->lights.lights[7].unk28 = -1;
     D_00486518->lights.lights[7].unk28 = -1;
     D_00486518->lights.lights[7].unk28 = -1;
+    rect[0] = 0x1C0;
+    rect[1] = 0;
+    rect[2] = 0x280;
+    rect[3] = 0;
     set = &D_00486518->lights;
     light = &set->lights[7];
     func_002B6000((u32)light, (u32)light->colors);
@@ -516,59 +916,288 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320930);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320A10);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003213D0);
+UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
+    if (holder) {
+        if (holder->ref._ptr) {
+            igObjectRef::release(holder->ref._ptr);
+        }
+        if ((s16)flags > 0) {
+            func_001004F0(holder);
+        }
+    }
+    return holder;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321450);
+UnkSlot4 *func_00321450(UnkSlot4 *slot) {
+    slot->value = 0;
+    return slot;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321460);
+UnkSlot4 *func_00321460(UnkSlot4 *slot) {
+    slot->value = 0;
+    return slot;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321470);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321910);
+void func_00321910(UnkScene *scene) {
+    UnkRenderer *renderer = scene->renderer;
+    renderer->vfuncE4(NULL);
+    renderer->vfunc408(0, 0);
+    renderer->vfuncF4(0);
+    renderer->vfuncE8(0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321990);
+void func_00321990(UnkScene *scene) {
+    func_00321BA0(scene);
+    func_003219C0(scene);
+    scene->unk138 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003219C0);
 
+#ifdef NON_MATCHING
+void func_00321BA0(UnkScene *scene) {
+    s32 i;
+    for (i = 0; i < 11; i++) {
+        scene->attrs[i] = NULL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321BA0);
+#endif
 
+#ifdef NON_MATCHING
+void func_00321C30(UnkScene *scene, s32 index) {
+    UnkAttr *attr = scene->attrs[index];
+    u32 mask = D_00441A00[index];
+    UnkAttrState *state = attr->state;
+    if (mask) {
+        state->flags |= mask;
+        state->mode = 1;
+    } else {
+        state->flags &= ~1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321C30);
+#endif
 
+#ifdef NON_MATCHING
+void func_00321C90(UnkScene *scene, s32 index) {
+    UnkAttrState *state = scene->attrs[index]->state;
+    u32 mask = D_00441A00[index];
+    if (mask) {
+        state->flags |= mask;
+        state->mode = 2;
+    } else {
+        state->flags &= ~1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321C90);
+#endif
 
+#ifdef NON_MATCHING
+void func_00321CF0(UnkScene *scene) {
+    s32 i;
+    for (i = 0; i < 11; i++) {
+        UnkAttrState *state = scene->attrs[i]->state;
+        u32 mask = D_00441A00[i];
+        if (mask) {
+            state->flags |= mask;
+            state->mode = 1;
+        } else {
+            state->flags &= ~1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321CF0);
+#endif
 
+#ifdef NON_MATCHING
+void func_00321D60(UnkScene *scene, s32 index) {
+    UnkAttrState *state = scene->attrs[index]->state;
+    u32 mask = D_00441A00[index];
+    if (mask) {
+        state->flags |= mask;
+    } else {
+        state->flags &= ~1;
+    }
+    state->mode = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321D60);
+#endif
 
+#ifdef NON_MATCHING
+void func_00321DB0(UnkScene *scene) {
+    UnkRenderer *renderer = scene->renderer;
+    renderer->vfunc2BC(scene->clear.r | (scene->clear.g << 8) | (scene->clear.b << 16) |
+                       (scene->clear.a << 24));
+    if (!func_002B5E80(&scene->clear)) {
+        scene->flags18468 &= ~0x80000000;
+    }
+    renderer->vfunc358(1);
+    renderer->vfunc368(0.015625f);
+    renderer->vfunc120(0);
+    renderer->vfunc1C0(scene->unk80);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321DB0);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321EC0);
+void func_00321EC0(UnkScene *scene, s32 index, s32 arg) {
+    func_00214250(scene->objs9C[index], arg);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321EE0);
+void func_00321EE0(UnkScene *scene, s32 index, s32 arg) {
+    func_00214590(scene->objs9C[index], arg);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321F00);
+void func_00321F00(UnkScene *scene, UnkRGBA *target, s32 arg2, s32 arg4) {
+    func_002B61D0(&scene->clear, target, arg2, 2, arg4);
+    scene->flags18468 |= 0x80000000;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321F60);
+void func_00321F60(UnkScene *scene, u32 bits) {
+    UnkRenderer *renderer = scene->renderer;
+    void *attr = renderer->vfunc60(D_00441A60);
+    u32 blend;
+    func_001B8B80(attr, 0);
+    blend = bits & 0x60000000;
+    if (blend) {
+        s32 mode = (blend >> 29) - 1;
+        if (mode != 2) {
+            renderer->vfunc25C(D_004419E0[mode][0]);
+            renderer->vfunc264(D_004419E4[mode][0]);
+        } else {
+            func_001B8B80(attr, 1);
+            func_001B8B90(attr, 2, 0, 0, 1, 0x80, 0);
+        }
+        renderer->vfunc254(1);
+    } else {
+        renderer->vfunc254(0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322090);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322340);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003224B0);
+void func_003224B0(UnkScene *scene) {
+    scene->renderer->vfunc320(0, scene->matrix00);
+    scene->renderer->vfunc320(1, scene->matrix40);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322500);
+void func_00322500(UnkScene *scene, s32 list, UnkDrawState *cmd) {
+    s32 index;
+    if (scene->heads[list]) {
+        scene->tails[list]->next = cmd;
+    } else {
+        scene->heads[list] = cmd;
+    }
+    scene->tails[list] = cmd;
+    cmd->next = NULL;
+    cmd->flags |= 0x1000000;
+    index = cmd->index;
+    if (index != -1) {
+        s32 bit = (u16)(1 << index);
+        D_00486518->lightMask |= bit;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322590);
+void func_00322590(UnkScene *scene, s32 list, UnkDrawState *cmd) {
+    s32 index;
+    if (cmd->type != 3) {
+        if (scene->others[list]) {
+            cmd->next = scene->others[list];
+        } else {
+            cmd->next = NULL;
+        }
+        scene->others[list] = cmd;
+    } else {
+        if (scene->heads[list]) {
+            cmd->next = scene->heads[list];
+        } else {
+            scene->tails[list] = cmd;
+            cmd->next = NULL;
+        }
+        scene->heads[list] = cmd;
+        index = cmd->index;
+        if (index != -1) {
+            s32 bit = (u16)(1 << index);
+            D_00486518->lightMask |= bit;
+        }
+    }
+}
 
+#ifdef NON_MATCHING
+UnkDrawState *func_00322640(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z) {
+    void *vertices = scene->vertices;
+    UnkDrawState *cmd = &scene->cmds[scene->cmdCount++];
+    u16 start;
+    f32 rect[4];
+    cmd->type = 3;
+    cmd->user = NULL;
+    cmd->index = -1;
+    cmd->callback = NULL;
+    cmd->type = 3;
+    cmd->user = cmd;
+    cmd->index = -1;
+    cmd->prim = 4;
+    cmd->index = index;
+    start = scene->vertexCount;
+    cmd->unk14 = start;
+    scene->vertexCount += 4;
+    cmd->unk16 = 2;
+    cmd->texture = -1;
+    cmd->unk24 = -1;
+    cmd->flags = flags;
+    rect[0] = y + h;
+    rect[1] = y;
+    rect[2] = x + w;
+    rect[3] = x;
+    func_00316CA0(vertices, start, rect, colors, 1, z);
+    func_00322590(scene, list, cmd);
+    return cmd;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322640);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322760);
 
+#ifdef NON_MATCHING
+void func_00322940(UnkScene *scene, UnkRGBA *colors) {
+    UnkRenderer *renderer = scene->renderer;
+    f32 rect[4];
+    rect[0] = 448.0f;
+    rect[1] = 0.0f;
+    rect[2] = 640.0f;
+    rect[3] = 0.0f;
+    /* The game passes no z here (f12 is left as it is); 0.0f stands in. */
+    func_00316CA0(scene->screenVertices, 0, rect, colors, 0, 0.0f);
+    renderer->vfuncE4(scene->screenVertices);
+    renderer->vfunc110(4, 2, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322940);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003229E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322A80);
+UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags) {
+    if (sprite) {
+        func_00322F80(sprite, 1);
+        func_00100200(sprite->refsA0, func_00106D50, 4, 2);
+        if ((s16)flags > 0) {
+            func_0014F780(sprite);
+        }
+    }
+    return sprite;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322AF0);
 
@@ -576,8 +1205,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322BC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322DA0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322F80);
+void func_00322F80(UnkSprite *sprite, s32 arg) {
+    func_002B6000((u32)sprite, (u32)&sprite->unkAC);
+    func_00322DA0(sprite, arg);
+}
 
+#ifdef NON_MATCHING
+s32 func_00322FC0(UnkDrawState *state) {
+    UnkRenderer *renderer = D_00486518->renderer;
+    igObjectRef context = UnkScene_psx2Context(renderer);
+    void *attr;
+    if (context._ptr) {
+        igObjectRef::addRef(context._ptr);
+    }
+    attr = renderer->vfunc60(D_00441A60);
+    func_001B8B80(attr, 1);
+    func_001B8B90(attr, 0, 1, 2, 1, state->unk2C, 0);
+    renderer->vfunc1C8(0, 1);
+    func_001C3BE0(context, 0, 0);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322FC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003230F0);
