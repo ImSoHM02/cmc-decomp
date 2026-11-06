@@ -18,6 +18,8 @@
 #include "alchemy/igArenaMemoryPool.h"
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igPsx2VisualContext.h"
+#include "alchemy/igImage.h"
+#include "alchemy/igClut.h"
 
 /* The traversal func_00317E90 runs (an igTraversal; its slot 0x5C, func_0022EB50, is a
  * placeholder in the generated header, so this view names it). */
@@ -144,7 +146,7 @@ public:
     virtual void unk1C8();
     virtual void unk1CC();
     virtual void unk1D0();
-    virtual void unk1D4();
+    virtual s32 createTexture(u32 width, u32 height, s32 format, s32 arg3, s32 arg4); /* 0x1D4 */
     virtual void unk1D8();
     virtual void unk1DC();
     virtual void unk1E0();
@@ -156,15 +158,15 @@ public:
     virtual void unk1F8();
     virtual void unk1FC();
     virtual void freeTexture(s32 texture); /* 0x200 */
-    virtual void unk204();
+    virtual void loadTexture(s32 texture, igImage *image); /* 0x204 */
     virtual void unk208();
     virtual void unk20C();
     virtual void unk210();
     virtual void unk214(s32 texture, s32 arg1, s32 arg2); /* 0x214 */
     virtual void unk218();
-    virtual void unk21C();
+    virtual void unk21C(s32 texture, s32 on); /* 0x21C */
     virtual void unk220();
-    virtual void unk224();
+    virtual void unk224(s32 texture, s32 on); /* 0x224 */
     virtual void unk228();
     virtual void unk22C();
     virtual void unk230();
@@ -425,16 +427,18 @@ typedef struct UnkModel {
     /* 0x00 */ u32 flags; /* 0xE000: the release state (func_0031D720) */
     /* 0x04 */ s32 key; /* -1: none (func_0031D7E0 looks models up by it) */
     /* 0x08 */ s32 refs;
-    /* 0x0C */ igObjectRef images[4];
+    /* 0x0C */ igRef<igImage> images[4];
     /* 0x1C */ igObjectRef objectList;
     /* 0x20 */ igObject **objects;
     /* 0x24 */ UnkModelRecord *records;
     /* 0x28 */ char pad28[4];
     /* 0x2C */ s32 textureCount;
     /* 0x30 */ s32 values[4]; /* the textures' handles in the visual context */
-    /* 0x40 */ u16 unk40;
+    /* 0x40 */ u16 bpp; /* from the first image's format */
     /* 0x42 */ u16 recordCount;
-    /* 0x44 */ u16 objectCount;
+    /* 0x44 */ u16 objectCount; /* CLUTs */
+    /* 0x46 */ u16 widths[4];
+    /* 0x4E */ u16 heights[4];
 } UnkModel;
 
 struct UnkUnit;
@@ -593,10 +597,10 @@ UnkModelSet *func_0031D610(UnkModelSet *set, s32 flags);
 s32 func_0031D6D0(UnkModelSet *set);
 s32 func_0031D990(UnkModelSet *set, s32 index);
 void *func_0014F420(u32 size);
-UnkModel *func_0031B730(void *mem, void *data, s32 *key, u32 flags);
+UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags);
 UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags);
 void func_00322590(UnkRenderer *renderer, u16 layer, s32 *node);
-s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, void *data, u32 flags);
+s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, u8 *data, u32 flags);
 void func_0031DAF0(UnkModelSet *set);
 void func_0031DC70(void *arg0, UnkUnit **units, s32 count);
 void func_0031DD80(UnkModelSet *set);
@@ -623,6 +627,9 @@ void func_00317FB0(void);
 void func_001B3A40(igPsx2VisualContext *context, igObject *object);
 void func_00100200(void *array, void *dtor, u32 size, u32 count);
 void func_00105460(igObjectRef *ref);
+void func_001054E0(igObjectRef *ref);
+igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
+void func_001B3E20(igPsx2VisualContext *context, igObject *object, igClut *clut);
 void func_0031FDB0(s32 *node, s32 key);
 UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other);
 void func_00319910(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
@@ -1481,7 +1488,121 @@ void func_0031B560(UnkModelRecord *rec, UnkVec4 *out, s32 alignX, s32 alignY) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B560);
 #endif
 
+#ifdef NON_MATCHING
+/* UnkModel's constructor: loads the image file `data` (up to four images, a CLUT list and the
+ * sprite records), makes a texture in the visual context for each image (from pool slot 0
+ * of D_004FE0B8), a CLUT object per CLUT, and sets the textures' filtering by flag 2. */
+UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
+    s32 result;
+    s32 i;
+
+    func_00100270(model->images, (void *)func_001054E0, (void *)func_00105460, 4, 4);
+    model->objectList._ptr = NULL;
+    u32 byte1 = data[1] << 8;
+    u16 magic = data[0] | byte1;
+
+    if (magic == 0x5F71 || magic == 0x5F51) {
+        result = func_00319B00(model->images, &model->objectList, &model->records, data,
+                               (flags & 4) | 0x60000);
+    } else if (magic == 0x4D42) {
+        result = func_0031A830(model->images, &model->objectList, &model->records, data,
+                               (flags & 4) | 0x60000);
+    } else if ((data[3] << 24 | (byte1 | data[2] << 16)) == 0x474E5000) {
+        result = 0;
+    } else {
+        result = 0;
+    }
+    model->flags = flags & 6;
+    model->refs = 0;
+    model->key = *key;
+    model->objects = NULL;
+    model->objectCount = result & 0xFFFF;
+    model->recordCount = (u32)result >> 16;
+    switch (model->images[0]->_pfmt) {
+    case 7:
+        model->bpp = 32;
+        break;
+    case 5:
+        model->bpp = 24;
+        break;
+    case 0xA:
+        model->bpp = 16;
+        break;
+    case 8:
+        model->bpp = 16;
+        break;
+    case 0x10000:
+        model->bpp = 8;
+        break;
+    case 0x10001:
+        model->bpp = 4;
+        break;
+    default:
+        model->bpp = 0;
+        break;
+    }
+    model->textureCount = 0;
+    for (i = 0; i < 4; i++) {
+        if (model->images[i]) {
+            model->widths[i] = model->images[i]->_px;
+            model->heights[i] = model->images[i]->_py;
+            model->textureCount++;
+            model->values[i] = ((UnkVisualContext *)D_00486518->context)
+                                   ->createTexture(model->images[i]->_px, model->images[i]->_py,
+                                                   model->images[i]->_pfmt, 0, 0);
+        }
+    }
+    if (model->objectList) {
+        igPsx2VisualContext *cast;
+        igVisualContext *current;
+
+        model->objects = (igObject **)func_0014F420(model->objectCount * 4);
+        current = D_00486518->context;
+        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+            cast = (igPsx2VisualContext *)current;
+        } else {
+            cast = NULL;
+        }
+        igRef<igPsx2VisualContext> context = cast;
+        if (context._ptr) {
+            igRef<igPsx2VisualContext>::addRef(context._ptr);
+        }
+        for (i = 0; i < model->objectCount; i++) {
+            igObject *clut;
+
+            if (model->bpp == 4) {
+                model->objects[i] = func_001B3BE0(context, 0x10, 0);
+            } else {
+                model->objects[i] = func_001B3BE0(context, 0x100, 1);
+            }
+            clut = ((igObject **)((igDataList *)model->objectList._ptr)->_data)[i];
+            if (clut == NULL || !func_00160B00(clut, igClut::_Meta)) {
+                clut = NULL;
+            }
+            func_001B3E20(context, model->objects[i], (igClut *)clut);
+        }
+    }
+    func_003196A0(D_004FE0B8, 0);
+    for (i = 0; i < model->textureCount; i++) {
+        ((UnkVisualContext *)D_00486518->context)->loadTexture(model->values[i], model->images[i]);
+    }
+    func_003196A0(D_004FE0B8, -1);
+    UnkVisualContext *context = (UnkVisualContext *)D_00486518->context;
+    for (i = 0; i < model->textureCount; i++) {
+        if (flags & 2) {
+            context->unk21C(model->values[i], 1);
+            context->unk224(model->values[i], 1);
+        } else {
+            context->unk21C(model->values[i], 0);
+            context->unk224(model->values[i], 0);
+        }
+        context->unk214(model->values[i], 0, 0);
+    }
+    return model;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B730);
+#endif
 
 #ifdef NON_MATCHING
 /* UnkModel's deleting destructor: drops its images and frees its textures in the visual
@@ -2206,10 +2327,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D720);
 #ifdef NON_MATCHING
 /* Creates unit `index` on the model whose key is `*key`, loading the model from `data` into a
  * free slot when none has it; 1 when the unit exists or nothing could be made, else 0. */
-s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, void *data, u32 flags) {
+s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, u8 *data, u32 flags) {
     UnkUnit **slot = &set->units[index];
     UnkUnit *unit;
-    void *mem;
+    UnkModel *model;
     s32 i;
 
     if (*slot != NULL) {
@@ -2229,11 +2350,11 @@ s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, void *data, u32 flags) 
         if (i >= 0x140 || data == NULL) {
             return 1;
         }
-        mem = func_0014F420(0x58);
-        if (mem) {
-            mem = func_0031B730(mem, data, key, flags);
+        model = (UnkModel *)func_0014F420(0x58);
+        if (model) {
+            model = func_0031B730(model, data, key, flags);
         }
-        set->models[i] = (UnkModel *)mem;
+        set->models[i] = model;
     }
     unit = (UnkUnit *)func_0014F420(0xE0);
     if (unit) {
