@@ -600,7 +600,7 @@ void func_003224B0(UnkScene *scene);
 void func_00322500(UnkScene *scene, s32 list, UnkDrawState *cmd);
 void func_00322590(UnkScene *scene, s32 list, UnkDrawState *cmd);
 UnkDrawState *func_00322640(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
-void func_00322940(UnkScene *scene, UnkRGBA *colors);
+void func_00322940(UnkScene *scene, UnkRGBA *colors, f32 z);
 UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags);
 void func_00322F80(UnkSprite *sprite, s32 arg);
 s32 func_00322FC0(UnkDrawState *state);
@@ -1610,16 +1610,16 @@ igRef<UnkVertexArray> func_00322760(UnkScene *scene, u32 flags, s32 count) {
     return array;
 }
 
+/* `z` goes on to func_00316CA0 unchanged (func_002B3F50 passes 320.0f). */
 #ifdef NON_MATCHING
-void func_00322940(UnkScene *scene, UnkRGBA *colors) {
+void func_00322940(UnkScene *scene, UnkRGBA *colors, f32 z) {
     UnkRenderer *renderer = scene->renderer;
     f32 rect[4];
     rect[0] = 448.0f;
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 0.0f;
-    /* The game passes no z here (f12 is left as it is); 0.0f stands in. */
-    func_00316CA0(scene->screenVertices, 0, rect, colors, 0, 0.0f);
+    func_00316CA0(scene->screenVertices, 0, rect, colors, 0, z);
     renderer->vfuncE4(scene->screenVertices);
     renderer->vfunc110(4, 2, 0);
 }
