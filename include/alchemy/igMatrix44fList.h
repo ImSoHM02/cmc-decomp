@@ -3,7 +3,7 @@
 #define ALCHEMY_IGMATRIX44FLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igMatrix44fList: meta 0x004726B0, size 0x14, registered by func_001D2AD0.
    vtable 0x00467F60 (20 slots; from factory + getMeta slot).

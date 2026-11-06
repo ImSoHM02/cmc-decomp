@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igMetaField; /* hand: alch3 */
+
 /* igDataPumpInterface: meta 0x00474260, size 0x8, abstract, registered by func_0023B1E0.
    vtable 0x0046DCF0 (19 slots; from getMeta slot).
    Slots this class sets (offset: function):
@@ -13,8 +15,8 @@
 class igDataPumpInterface : public igObject {
 public:
     IG_DECLARE_META(igDataPumpInterface)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual igMetaField* vfunc54() = 0; /* 0x54 hand: alch3, the field the interface computes (its _tmp) */
+    virtual bool vfunc58(long time) = 0; /* 0x58 hand: alch3, computes the value at a time */
 };
 
 #endif

@@ -3,7 +3,7 @@
 #define ALCHEMY_IGSTRINGREFLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igStringRefList: meta 0x0046F550, size 0x14, registered by func_0011A410.
    vtable 0x0045FA80 (20 slots; from factory + getMeta slot).

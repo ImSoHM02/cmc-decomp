@@ -3,7 +3,7 @@
 #define ALCHEMY_IGEVENTPRODUCERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
+#include "alchemy/igObjectList.h"
 #include "alchemy/igEventProducer.h" /* hand: alch4 */
 
 /* igEventProducerList: meta 0x00470CE8, size 0x14, registered by func_0018DAF0.

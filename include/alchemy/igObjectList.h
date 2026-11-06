@@ -3,7 +3,7 @@
 #define ALCHEMY_IGOBJECTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igObjectList: meta 0x0046F7D0, size 0x14, registered by func_0011F6F0.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).
@@ -12,13 +12,40 @@
      0x34: func_00116330  0x50: func_00116340  0x58: func_00116440
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igObjectList : public igTDataList<igObject*> { /* hand: alch4 (template base) */
+class igObjectList : public igTDataList<igObject*> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igObjectList)
     /* hand: alchfix1. 0x58: the elements' class (igObject's meta here; the typed lists'
        template returns T::_Meta). 0x34: forwards to slot 0x44. */
     virtual igMetaObject* vfunc58();
     void vfunc34();
+};
+
+/* hand: alch3. Invented template between igObjectList and a typed list (twins1 and alch3
+   rulings): slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */
+template <class T> class igTObjectList : public igObjectList {
+public:
+    virtual igMetaObject* vfunc58() { return T::_Meta; }
+    /* Index of an element, -1 if absent (igDataPumpInfo::removeDataPump, NON_MATCHING). */
+    int find(igObject* const& item) {
+        int count = _count;
+        int i;
+        for (i = 0; i < count; i++) {
+            if (((igObject**)_data)[i] == item) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    /* Releases and removes an element; the freed last slot is cleared. */
+    void removeAt(int index) {
+        igObject* object = ((igObject**)_data)[index];
+        if (object) {
+            igObjectRef::release(object);
+        }
+        func_0013AA20(this, index);
+        ((igObject**)_data)[_count] = NULL;
+    }
 };
 
 #endif

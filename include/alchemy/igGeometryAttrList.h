@@ -3,7 +3,7 @@
 #define ALCHEMY_IGGEOMETRYATTRLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
+#include "alchemy/igObjectList.h"
 
 class igGeometryAttr;
 

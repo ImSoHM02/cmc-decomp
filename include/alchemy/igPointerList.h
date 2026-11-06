@@ -3,7 +3,7 @@
 #define ALCHEMY_IGPOINTERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igPointerList: meta 0x00470310, size 0x14, registered by func_0012BEC0.
    vtable 0x00463610 (20 slots; from factory + getMeta slot).

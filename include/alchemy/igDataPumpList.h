@@ -3,17 +3,16 @@
 #define ALCHEMY_IGDATAPUMPLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
-
-class igDataPump;
+#include "alchemy/igObjectList.h"
+#include "alchemy/igDataPump.h" /* hand: alch3 */
 
 /* igDataPumpList: meta 0x00474258, size 0x14, registered by func_0023B0A0.
    vtable 0x0046DB70 (21 slots; from factory + getMeta slot).
-   Its base igTObjectList<igDataPump> (vtable 0x0046DBD0) is the template instance between it and igObjectList.
+   Its constructor goes through an unregistered base with vtable 0x0046DBD0 between it and igObjectList (probably a template instance).
    Slots this class sets (offset: function):
      0x50: func_0023DAC0
 */
-class igDataPumpList : public igTObjectList<igDataPump> {
+class igDataPumpList : public igTObjectList<igDataPump> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igDataPumpList)
 };

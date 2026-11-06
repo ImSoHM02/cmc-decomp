@@ -3,7 +3,7 @@
 #define ALCHEMY_IGACTORLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
+#include "alchemy/igObjectList.h"
 
 class igActor;
 

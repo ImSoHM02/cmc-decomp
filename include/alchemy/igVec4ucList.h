@@ -3,7 +3,7 @@
 #define ALCHEMY_IGVEC4UCLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igVec4ucList: meta 0x004726D0, size 0x14, registered by func_001D3090.
    vtable 0x00467DE0 (20 slots; from factory + getMeta slot).

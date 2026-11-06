@@ -3,7 +3,7 @@
 #define ALCHEMY_IGINTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igIntList: meta 0x004703A8, size 0x14, registered by func_0012DB80.
    vtable 0x00462EF0 (20 slots; from factory + getMeta slot).

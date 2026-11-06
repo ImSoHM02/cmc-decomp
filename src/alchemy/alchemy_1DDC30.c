@@ -499,7 +499,12 @@ igMetaObject* igTransformRecorder::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__19igTransformRecorderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__28igNonRefCountedTransformListFv);
+void* igNonRefCountedTransformList::instantiateVtable() {
+    igNonRefCountedTransformList* object = new (NULL) igNonRefCountedTransformList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedTransformList::registerClass() {
     func_0015E780(arkRegister);
@@ -819,7 +824,12 @@ igMetaObject* igSorter::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__8igSorterFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__19igRenderPackageListFv);
+void* igRenderPackageList::instantiateVtable() {
+    igRenderPackageList* object = new (NULL) igRenderPackageList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igRenderPackageList::registerClass() {
     func_0015E780(arkRegister);
@@ -1893,7 +1903,12 @@ igMetaObject* igOverrideAttrSet::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__23igNonRefCountedNodeListFv);
+void* igNonRefCountedNodeList::instantiateVtable() {
+    igNonRefCountedNodeList* object = new (NULL) igNonRefCountedNodeList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedNodeList::registerClass() {
     func_0015E780(arkRegister);
@@ -3364,7 +3379,12 @@ igNonRefCountedAttrStackManagerList* igNonRefCountedAttrStackManagerList::instan
     return (igNonRefCountedAttrStackManagerList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__35igNonRefCountedAttrStackManagerListFv);
+void* igNonRefCountedAttrStackManagerList::instantiateVtable() {
+    igNonRefCountedAttrStackManagerList* object = new (NULL) igNonRefCountedAttrStackManagerList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedAttrStackManagerList::registerClass() {
     func_0015E780(arkRegister);

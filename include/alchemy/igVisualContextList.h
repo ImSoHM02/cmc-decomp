@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igNonRefCountedObjectList.h"
 
+class igVisualContext;
+
 /* igVisualContextList: meta 0x00470FA8, size 0x14, registered by func_00191D50.
    vtable 0x004674E0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00467540 between it and igNonRefCountedObjectList (probably a template instance).
+   Its base igTNonRefCountedObjectList<igVisualContext> (vtable 0x00467540) is the template instance between it and igNonRefCountedObjectList.
    Slots this class sets (offset: function):
      0x50: func_001C97C0
 */
-class igVisualContextList : public igNonRefCountedObjectList {
+class igVisualContextList : public igTNonRefCountedObjectList<igVisualContext> {
 public:
     IG_DECLARE_META(igVisualContextList)
 };

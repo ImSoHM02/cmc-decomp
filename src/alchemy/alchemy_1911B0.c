@@ -179,7 +179,12 @@ igVisualContextList* igVisualContextList::instantiateFromPool(igMemoryPool* pool
     return (igVisualContextList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__19igVisualContextListFv);
+void* igVisualContextList::instantiateVtable() {
+    igVisualContextList* object = new (NULL) igVisualContextList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVisualContextList::registerClass() {
     func_0015E780(arkRegister);

@@ -127,7 +127,7 @@ segments:
       - [0x209FD0, asm, game/game_309F50]
       - [0x2121C0, c, game/game_312140]
       - [0x217EA0, c, game/game_317E20]
-      - [0x21DEE0, asm, game/game_31DE60]
+      - [0x21DEE0, c, game/game_31DE60]
       - [0x223A30, asm, game/game_3239B0]
       - [0x22B240, c, game/game_32B1C0]
       - [0x22E6B0, c, game/game_32E630]

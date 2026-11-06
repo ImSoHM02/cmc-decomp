@@ -936,7 +936,7 @@ def layout(c, parent_size, notes=False):
     return lines, problems
 
 
-# The typed lists' template bases (lane alch4; include/alchemy/igTDataList.h, igTObjectList.h;
+# The typed lists' template bases (lane alch4; include/alchemy/igDataList.h, igObjectList.h,
 # the class names are invented, twins1 ruling). The template instance between a class and its
 # parent is c["intermediate"] (an unregistered vtable in the constructor chain).
 # - igTDataList<T> between igDataList and a typed data list: its slots 0x44 and 0x54 (the element
@@ -959,6 +959,12 @@ DATA_LIST_ELEMENT = {  # class: (C++ type, mangled, size)
     "igQuaternionfList": ("igQuaternionf", "13igQuaternionf", 16),
     "igMatrix44fList": ("igMatrix44f", "11igMatrix44f", 64),
 }
+# igTDataStack<T> (alch3) between igDataList and a stack: slot 0x44 only (0x54 stays igDataList's).
+# igTNonRefCountedObjectList<T> (alch3): as igTObjectList, over igNonRefCountedObjectList.
+DATA_STACK_ELEMENT = {
+    "igNonRefCountedObjectStack": ("igObject*", "P8igObject", 4),
+    "igMatrixStack": ("igMatrix44f", "11igMatrix44f", 64), "igLongStack": ("long", "l", 8),
+}
 
 
 def template_base(an, c, meta_class):
@@ -969,11 +975,12 @@ def template_base(an, c, meta_class):
     iv, p = c.get("intermediate"), c.get("parent")
     if not iv:
         return None
-    if p == "igObjectList":
+    if p in ("igObjectList", "igNonRefCountedObjectList"):
         x = meta_class(an.returned_global(an.img.word(iv + 0x58)))
         if not x or x == "igObject":
             return None
-        t = dict(template="igTObjectList", arg=x, marg=f"{len(x)}{x}", members={0x58: an.img.word(iv + 0x58)},
+        tmpl = "igTObjectList" if p == "igObjectList" else "igTNonRefCountedObjectList"
+        t = dict(template=tmpl, arg=x, marg=f"{len(x)}{x}", members={0x58: an.img.word(iv + 0x58)},
                  elem=x)
     elif p == "igDataList" and c["name"] in DATA_LIST_ELEMENT:
         arg, marg, size = DATA_LIST_ELEMENT[c["name"]]
@@ -982,8 +989,15 @@ def template_base(an, c, meta_class):
             return None
         t = dict(template="igTDataList", arg=arg, marg=marg,
                  members={0x44: an.img.word(iv + 0x44), 0x54: f54}, elem=None)
+    elif p == "igDataList" and c["name"] in DATA_STACK_ELEMENT:
+        arg, marg, size = DATA_STACK_ELEMENT[c["name"]]
+        f44 = an.img.word(iv + 0x44)
+        if 0x24060000 | size not in [an.img.word(f44 + k) for k in range(0, 0x30, 4)]:  # a2 = size
+            return None
+        t = dict(template="igTDataStack", arg=arg, marg=marg, members={0x44: f44}, elem=None)
     else:
         return None
+    t["header"] = p                 # each template lives in its base's header (alch3)
     s = f"{t['template']}<{t['marg']}>"
     t["cls"], t["vtable"] = f"{len(s)}{s}", iv
     t["spelling"] = f"{t['template']}<{t['arg']}>"
@@ -1030,7 +1044,7 @@ def write_outputs(model, an, notes=False, force=False):
         L = [gen, f"#ifndef {guard}", f"#define {guard}", "", '#include "alchemy/igTypes.h"']
         tb = template_base(an, c, meta_class.get)
         if tb:
-            L.append(f'#include "alchemy/{tb["template"]}.h"')
+            L.append(f'#include "alchemy/{tb["header"]}.h"')
         elif p:
             L.append(f'#include "alchemy/{p["name"]}.h"')
         refs = sorted({f["ref"] for f in c["fields"] if f.get("ref") and f["ref"] != n}

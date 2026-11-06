@@ -3,7 +3,7 @@
 #define ALCHEMY_IGANIMATIONCOMBINERBONEINFOLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
+#include "alchemy/igObjectList.h"
 
 class igAnimationCombinerBoneInfo;
 

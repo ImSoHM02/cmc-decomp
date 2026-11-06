@@ -3,7 +3,7 @@
 #define ALCHEMY_IGSHORTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igShortList: meta 0x00470358, size 0x14, registered by func_0012CC20.
    vtable 0x00463250 (20 slots; from factory + getMeta slot).

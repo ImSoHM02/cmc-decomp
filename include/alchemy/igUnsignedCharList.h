@@ -3,7 +3,7 @@
 #define ALCHEMY_IGUNSIGNEDCHARLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igUnsignedCharList: meta 0x00470340, size 0x14, registered by func_0012C720.
    vtable 0x004633D0 (20 slots; from factory + getMeta slot).

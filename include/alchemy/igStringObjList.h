@@ -3,7 +3,7 @@
 #define ALCHEMY_IGSTRINGOBJLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
+#include "alchemy/igObjectList.h"
 
 class igStringObj;
 

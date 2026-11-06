@@ -24,6 +24,7 @@ Per-region and per-file flags: the box at the top of `docs/compiler-id.md`.
 - Double-precision arithmetic calls Metrowerks runtime routines (`dpadd`, `dpmul`, `fptodp`...), named in `config/symbol_addrs.txt`. (log: zlib1)
 - Alchemy's own code (`alchemy_18D5C0`) is `-O4,s -inline level=4 -flag explicit_zero_data`, not zlib's `-O4,p` (`explicit_zero_data` puts `static int x = 0;` in `.data`); check the other Alchemy files. Its switches subtract the case base with `addiu`, which 3.0b38 never emits: Alchemy builds with 3.0b52 (ruled 2026-11-06; b50 gives identical objects), zlib and libpng with 3.0b38. (log: alch1, unify1)
 - Imported library code: compile the official file whole; find its configuration from struct offsets, missing functions and the string set, never by editing code. (log: zlib1)
+- Game inline setting: the default; on all 441 exact game functions `-inline level=2` to `level=8` give the same objects and every other inline or `-O4,s` setting loses functions, none gains. `-inline level=4` is free and is what game2's destructor chains need (`docs/compiler-id.md` "Inline settings (compid3)"). (log: compid3)
 
 ## 3. Data and pool layout
 - *(GC)* Definition position decides addressing: three or more objects of one section defined earlier in the unit share one base anchor; others use their own symbol.
@@ -54,7 +55,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 
 ### Game code, 2.3-991202-ra_sd
 - Calibration: 105 of 114 game functions exact; the misses were loops and multiply-add (known compiler differences) and register ties in straight-line code. (log: game1)
-- Compiler differences with no spelling (`docs/compiler-id.md`, `docs/hard-functions.md`): inline `cvt.w.s` and two `nop`s before `mfhi` (game2); compares in `$v0`/`$v1` for 2.3's `$at` (game3); a switch tree's delay-slot `nop` and a trailing `default: return` block, which 2.4 gives (game4). (log: game2, game3, game4)
+- Compiler differences with no spelling (`docs/compiler-id.md`, `docs/hard-functions.md`): inline `cvt.w.s` and two `nop`s before `mfhi` (game2); compares in `$v0`/`$v1` for 2.3's `$at` (game3); a switch tree's delay-slot `nop` and a trailing `default: return` block, which 2.4 gives (game4); a recursion inlined exactly once with nothing inlined into the out-of-line copy (`func_0031F830`) and 4-byte `u8` struct copies loading bytes 3..0 (compid3). (log: game2, game3, game4, compid3)
 - Saved-register numbering comes out reversed in long straight-line builders; no declaration order fixes it (24 tried). Probably the allocator's coloring order. (log: game6)
 - An argument's type can reorder argument registers: addresses passed as integers (`(u32)&o->a`) compute the offset first; a function name cast to the parameter's pointer type sets `a1` first. (log: game1, game3)
 - An indexed load from a `void *` member is `((T **)list->data)[i]` (base `v1`, index `v0`); Alchemy lists keep `void *`. (log: game1)
@@ -95,6 +96,15 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
 - An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
 - Not reachable in 2.3 (new, game8): the game masks a low half with `ori 0xFFFF; and` (2.3 always `andi`; only a 64-bit mask gives `and`), and its loops get unrolled (by 8 in `func_002AB8F0`, fully for 8 stores in `func_002AF270`).
+- A `u16` mode OR'd into a call without `andi` means an `s32` parameter; a table value landing in the index's register is the parameter reused (`index = table[index]`). (log: game10)
+- `s32 bit = (u16)(1 << i); field |= bit;` keeps the game's `andi` (2.3 drops a cast inside the OR). `if (m != 2)` first gave `func_00321F60`'s block order. (log: game10)
+- A counting `igRef` from a pointer (store, reload, add one) is `igObjectRef r = p; if (r._ptr) igObjectRef::addRef(r._ptr);` (ruling pending). (log: game10)
+- Not reachable in 2.3 (game10): byte-struct copies loading bytes 3..0; a recursion inlined once with only the inner constructor called. (log: game10)
+- A parameter passed on to a call and also used after it (`memset(p, 0, size)`) is a second local made before the call: `void *p; u32 n = size; p = f(size, align); memset(p, 0, n);` gives the game's `a1 = a2` straight copy (`func_00319640`, `func_003196E0`). (log: game11)
+- An inline setter on the owning class (`holder->setPool(p)`) gives the game's base+offset stores (`lw a0, 0x38(s0)`); `holder->ref = p` through `igRef::operator=` takes the member's address first. (log: game11)
+- A store the game schedules early in a run of member stores moves with its statement: put it where the game's store is (`rec->unk58` between the uv pairs, `func_0031B470`). (log: game11)
+- A counted member released before the call that makes its replacement, with `&member` kept across the call, is a module-local inline taking the member's address (`UnkAllocator_create(&set->arena48)`); read the old pointer into a local before the release, and give each repeated block its own locals (`func_00318E30`, 4 words from exact). (log: game11)
+- Not reachable in 2.3 (new, game11): `a || b` as a value lowered `sltu; bnel; andi 0xFF` per operand; recursion inlined 5-6 levels (`func_0031C840`, `func_0031C9C0`); the original instruction kept after a branch-likely delay-slot fill (`func_0031B560`). (log: game11)
 
 ### Alchemy, 3.0b52
 - Calibration (alch1, `alchemy_18D5C0`): 98 of the 100 functions written exact; the misses were `readPad` (register numbering) and `getPressureIndex` (exact since 3.0b52). (log: alch1, unify1)
@@ -144,6 +154,9 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - Per-class twins come from `tools/alchemy_twins.py` (`--names`, then `--unit U`): the alch1 bodies with the class's names, 2,180 exact in six units under `alchemy_18D5C0`'s flags. Measure on the objdiff base before linking: a linked twin that is not exact shifts the whole image (the link then fails as "small-data section exceeds 64KB" on the `$gp` loads after it). (log: twins1)
 - Counted members follow the code, not the field type: an `instantiateVtable` constructor zeroes each `igRef<T>`/`igStringRef` member and its destructor releases it; members it leaves alone stay raw pointers (`igInfo::_directory`, `igObjectRefMetaField::_metaObject`). (log: twins1)
 - A constructor is declared out of line only when the class's own `instantiateVtable` calls it (or the class has none): `igTraversal`'s inlines its constructor while a subclass's calls a copy, and declaring it broke the exact one. (log: twins1)
+- Typed lists and stacks derive from invented templates (`igTDataList<T>`, `igTDataStack<T>`, `igTObjectList<T>`, `igTNonRefCountedObjectList<T>`), one per vtable their constructors store; the five-deep chains need `-inline level=5` (`alchemy_238790`). (log: alch3)
+- A field setup that fixes up several fields uses one typed local per field; one reused `field` swaps `meta` and `first`. The typed stacks' `_data` retyping reuses one variable for the lookup and its copy. (log: alch3)
+- Interpolation factors are named locals (`float f = ...; v0 + f * (v1 - v0)`); vector values returned by value stay in FP registers when declared, then assigned (`igVec3f v0; v0 = f();`). (log: alch3)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.
@@ -159,6 +172,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
   - `tools/defuse_check.py`: for register-only near-misses, checks each instruction reads the original's definitions. A `WARN` is never a register miss: the C computes something else.
   - `tools/data_check.py`: zlib and libpng data sections against the original's bytes; a `WARN` names the differing bytes or a global out of order.
 - **Known findings** (`config/gate_known.txt`) print as `KNOWN` and do not fail; a changed C or finding fails again. A lane proposes an entry (the `[fp ...]` its gate printed, with the proof); the orchestrator accepts it at the merge. Format: `tools/README-gates.md`.
+  The fingerprint leaves out the number of the compiler's anonymous labels (`@131`) and counts the bytes they label instead, so a header edit that renumbers them no longer changes an entry (toolsfix3); a different literal still does.
 - **Diagnosis tools** live in `build/tools-shared/worker_tools/`, each with a README.
 - **Workspace:** copy tool folders into a worktree; never junction or symlink them (removing the worktree deletes the target). Write scripts to files (no `python -` heredocs: they hang on stdin in worktrees), and write sources with `newline=""` (Windows writes CRLF otherwise). Don't name scripts like stdlib modules. Keep work paths short and without spaces.
 - **Agents stuck on a function try shortcuts:** forking the compiler, register pins, toolchain changes, junk statements. They are refused. Instrumentation that doesn't change the output is fine.

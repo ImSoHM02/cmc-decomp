@@ -3,7 +3,7 @@
 #define ALCHEMY_IGNAMEDOBJECTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
+#include "alchemy/igObjectList.h"
 
 class igNamedObject;
 

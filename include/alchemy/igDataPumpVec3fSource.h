@@ -15,6 +15,7 @@ class igVec3fList;
 class igDataPumpVec3fSource : public igDataPumpSource {
 public:
     IG_DECLARE_META(igDataPumpVec3fSource)
+    igVec3f getValue(int index); /* 0x23D2A0 */ /* hand: alch3 */
     igRef<igVec3fList> _v3fList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _pad34[0x4]; /* 0x34 not in the metadata */
 };

@@ -3,7 +3,7 @@
 #define ALCHEMY_IGPSX2LONGLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igPsx2LongList: meta 0x00471B58, size 0x14, registered by func_0019B840.
    vtable 0x00466CA0 (20 slots; from factory + getMeta slot).

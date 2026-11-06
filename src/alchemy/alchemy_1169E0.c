@@ -691,7 +691,12 @@ igMetaObject* igPsx2Thread::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__25igNonRefCountedThreadListFv);
+void* igNonRefCountedThreadList::instantiateVtable() {
+    igNonRefCountedThreadList* object = new (NULL) igNonRefCountedThreadList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedThreadList::registerClass() {
     func_0015E780(arkRegister);
@@ -4355,7 +4360,12 @@ igContextList* igContextList::instantiateFromPool(igMemoryPool* pool) {
     return (igContextList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__13igContextListFv);
+void* igContextList::instantiateVtable() {
+    igContextList* object = new (NULL) igContextList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igContextList::registerClass() {
     func_0015E780(arkRegister);

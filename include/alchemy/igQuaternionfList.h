@@ -3,7 +3,7 @@
 #define ALCHEMY_IGQUATERNIONFLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igQuaternionfList: meta 0x004726C0, size 0x14, registered by func_001D2DB0.
    vtable 0x00467EA0 (20 slots; from factory + getMeta slot).

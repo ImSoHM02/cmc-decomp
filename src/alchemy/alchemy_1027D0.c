@@ -2315,7 +2315,12 @@ igMetaObject* igAttrListList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__23igNonRefCountedAttrListFv);
+void* igNonRefCountedAttrList::instantiateVtable() {
+    igNonRefCountedAttrList* object = new (NULL) igNonRefCountedAttrList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igNonRefCountedAttrList::registerClass() {
     func_0015E780(arkRegister);
@@ -2529,7 +2534,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FBB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC10);
 
-/* igTDataList<igObject*>::vfunc44 (include/alchemy/igTDataList.h): MWCC emits template members
+/* igTDataList<igObject*>::vfunc44 (include/alchemy/igDataList.h): MWCC emits template members
    after the file's functions, the original has it here (end of an original file). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC20);
 

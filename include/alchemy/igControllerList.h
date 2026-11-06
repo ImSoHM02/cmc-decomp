@@ -3,7 +3,7 @@
 #define ALCHEMY_IGCONTROLLERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTObjectList.h"
+#include "alchemy/igObjectList.h"
 #include "alchemy/igController.h" /* hand: alch4 */
 
 /* igControllerList: meta 0x00470CF8, size 0x14, registered by func_0018DE10.

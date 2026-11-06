@@ -3,7 +3,7 @@
 #define ALCHEMY_IGDOUBLELIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igTDataList.h"
+#include "alchemy/igDataList.h"
 
 /* igDoubleList: meta 0x00470320, size 0x14, registered by func_0012C160.
    vtable 0x00463550 (20 slots; from factory + getMeta slot).

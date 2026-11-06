@@ -419,6 +419,10 @@ class Namer:
         for v, t in self.m.templates.items():
             if v in stored and v not in self.by_addr and v not in self.foreign:
                 self.new[v] = (f"__vt__{t['cls']}", "u32")
+            em = self.m.classes[t["elem"]]["meta"] if t["elem"] else None
+            if em is not None and (em in self.foreign or em not in self.by_addr and em not in self.new):
+                continue        # T::_Meta keeps a D_ name another file uses: the member's
+                                # relocation could not match (igImage, igAnimationCombiner)
             for slot, f in t["members"].items():
                 if f not in self.by_addr and f not in self.foreign and f not in self.new:
                     self.new[f] = (f"vfunc{slot:02X}__{t['cls']}Fv", "func")
