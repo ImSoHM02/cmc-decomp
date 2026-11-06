@@ -26,7 +26,7 @@ public:
     IG_DECLARE_META(igMetaField)
     igMetaField(); /* 0x120B90, out of line (hand: twins1) */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc58(igObject* object, void* value); /* 0x58 hand: alch3, sets the field of object from value (igDataPump::update) */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */

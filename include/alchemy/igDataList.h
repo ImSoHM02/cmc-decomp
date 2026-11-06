@@ -21,4 +21,30 @@ public:
     unsigned char* _data; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */
 };
 
+/* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
+   name unknown). */
+extern "C" void func_0013A370(igDataList* list, int capacity, int elementSize);
+/* hand: alch3. Removes element index, moving the later ones down (0x13AA20, name unknown). */
+extern "C" void func_0013AA20(igDataList* list, int index);
+
+/* hand: alch3. Invented templates for the unregistered typed bases between igDataList and its
+   typed subclasses (twins1 ruling): each instance has its own vtable in the unit that needs it.
+   igTDataList<T> sets slots 0x44 and 0x54 (igObjectList's base, 0x0045E210: func_0010FC20 and
+   func_00116480); igTDataStack<T> sets slot 0x44 only, which trims the capacity to the count
+   (igLongStack, igMatrixStack, igNonRefCountedObjectStack). */
+template <class T> class igTDataList : public igDataList {
+public:
+    virtual void vfunc44(); /* 0x44 */
+    virtual int vfunc54(); /* 0x54 */
+};
+
+template <class T> class igTDataStack : public igDataList {
+public:
+    virtual void vfunc44() {
+        if (_count < _capacity) {
+            func_0013A370(this, _count, sizeof(T));
+        }
+    }
+};
+
 #endif

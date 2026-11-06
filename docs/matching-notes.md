@@ -154,6 +154,9 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - Per-class twins come from `tools/alchemy_twins.py` (`--names`, then `--unit U`): the alch1 bodies with the class's names, 2,180 exact in six units under `alchemy_18D5C0`'s flags. Measure on the objdiff base before linking: a linked twin that is not exact shifts the whole image (the link then fails as "small-data section exceeds 64KB" on the `$gp` loads after it). (log: twins1)
 - Counted members follow the code, not the field type: an `instantiateVtable` constructor zeroes each `igRef<T>`/`igStringRef` member and its destructor releases it; members it leaves alone stay raw pointers (`igInfo::_directory`, `igObjectRefMetaField::_metaObject`). (log: twins1)
 - A constructor is declared out of line only when the class's own `instantiateVtable` calls it (or the class has none): `igTraversal`'s inlines its constructor while a subclass's calls a copy, and declaring it broke the exact one. (log: twins1)
+- Typed lists and stacks derive from invented templates (`igTDataList<T>`, `igTDataStack<T>`, `igTObjectList<T>`, `igTNonRefCountedObjectList<T>`), one per vtable their constructors store; the five-deep chains need `-inline level=5` (`alchemy_238790`). (log: alch3)
+- A field setup that fixes up several fields uses one typed local per field; one reused `field` swaps `meta` and `first`. The typed stacks' `_data` retyping reuses one variable for the lookup and its copy. (log: alch3)
+- Interpolation factors are named locals (`float f = ...; v0 + f * (v1 - v0)`); vector values returned by value stay in FP registers when declared, then assigned (`igVec3f v0; v0 = f();`). (log: alch3)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.

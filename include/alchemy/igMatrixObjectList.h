@@ -4,6 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
+#include "alchemy/igMatrixObject.h" /* hand: alch3 */
 
 /* igMatrixObjectList: meta 0x00474170, size 0x14, registered by func_00239220.
    vtable 0x0046DF30 (21 slots; from factory + getMeta slot).
@@ -11,7 +12,7 @@
    Slots this class sets (offset: function):
      0x50: func_0023DB50
 */
-class igMatrixObjectList : public igObjectList {
+class igMatrixObjectList : public igTObjectList<igMatrixObject> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igMatrixObjectList)
 };

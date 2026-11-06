@@ -4,6 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
+#include "alchemy/igDataPump.h" /* hand: alch3 */
 
 /* igDataPumpList: meta 0x00474258, size 0x14, registered by func_0023B0A0.
    vtable 0x0046DB70 (21 slots; from factory + getMeta slot).
@@ -11,7 +12,7 @@
    Slots this class sets (offset: function):
      0x50: func_0023DAC0
 */
-class igDataPumpList : public igObjectList {
+class igDataPumpList : public igTObjectList<igDataPump> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igDataPumpList)
 };

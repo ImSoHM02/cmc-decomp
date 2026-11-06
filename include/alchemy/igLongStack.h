@@ -12,7 +12,7 @@
      0x50: func_0023DB80
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igLongStack : public igDataList {
+class igLongStack : public igTDataStack<long> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igLongStack)
 };

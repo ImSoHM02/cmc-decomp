@@ -129,3 +129,5 @@ equiv  game/game_317E20:func_0031DD80  24c0b1f1fdac  2026-11-06  ours keeps an i
 behav  game/game_317E20:func_00317FB0  adcf3fddadb3  2026-11-06  same: the dead printf calls and the string symbols (game11)
 behav  game/game_317E20:func_0031C840  5598dd910d0f  2026-11-06  same: the game's inlined recursion against our recursive call (game11)
 behav  game/game_317E20:func_0031C9C0  0fc6dcfeafe3  2026-11-06  same: inlined recursion (game11)
+equiv  alchemy/alchemy_238790:update__10igDataPumpFl  b26d48e546eb  2026-11-06  the original materialises the negated test of func_0015DE80 (sltu; xori 1; beqz), ours branches on the bool (andi 0xFF; bnez); same test (orchestrator ruling 6 to alch3)
+behav  alchemy/alchemy_238790:removeDataPump__14igDataPumpInfoFP10igDataPump  51f6aa8bb846  2026-11-06  a2/a3 at func_0015F5D0 are the original's stale loop registers; func_0015F5D0 takes one argument (igObject*) (orchestrator ruling 6 to alch3)

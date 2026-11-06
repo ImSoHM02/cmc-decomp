@@ -164,12 +164,12 @@ igMetaObject* igInterfaceManager::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igInterfaceManager_k_devices;
+igMetaField* igInterfaceManager_k_devices;
 
 void igInterfaceManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_devices"};
-    static int* slots[] = {&igInterfaceManager_k_devices};
+    static igMetaField** slots[] = {&igInterfaceManager_k_devices};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -308,22 +308,22 @@ igMetaObject* igInterfaceManager::getStaticMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDefaultInterfaceManager_k_mouseMotionFunction;
-int igDefaultInterfaceManager_k_mouseButtonDownFunction;
-int igDefaultInterfaceManager_k_mouseButtonUpFunction;
-int igDefaultInterfaceManager_k_windowMoveFunction;
-int igDefaultInterfaceManager_k_windowResizeFunction;
-int igDefaultInterfaceManager_k_windowCloseFunction;
-int igDefaultInterfaceManager_k_controllerJoystickMotionFunction;
-int igDefaultInterfaceManager_k_controllerButtonDownFunction;
-int igDefaultInterfaceManager_k_controllerButtonUpFunction;
-int igDefaultInterfaceManager_k_controllerButtonPressureFunction;
-int igDefaultInterfaceManager_k_controllerConnectionFunction;
-int igDefaultInterfaceManager_k_controllerDisconnectionFunction;
-int igDefaultInterfaceManager_k_controllerSliderFunction;
-int igDefaultInterfaceManager_k_controllerPointOfViewFunction;
-int igDefaultInterfaceManager_k_keyDownFunction;
-int igDefaultInterfaceManager_k_keyUpFunction;
+igMetaField* igDefaultInterfaceManager_k_mouseMotionFunction;
+igMetaField* igDefaultInterfaceManager_k_mouseButtonDownFunction;
+igMetaField* igDefaultInterfaceManager_k_mouseButtonUpFunction;
+igMetaField* igDefaultInterfaceManager_k_windowMoveFunction;
+igMetaField* igDefaultInterfaceManager_k_windowResizeFunction;
+igMetaField* igDefaultInterfaceManager_k_windowCloseFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerJoystickMotionFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerButtonDownFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerButtonUpFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerButtonPressureFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerConnectionFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerDisconnectionFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerSliderFunction;
+igMetaField* igDefaultInterfaceManager_k_controllerPointOfViewFunction;
+igMetaField* igDefaultInterfaceManager_k_keyDownFunction;
+igMetaField* igDefaultInterfaceManager_k_keyUpFunction;
 
 void igDefaultInterfaceManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
@@ -350,7 +350,7 @@ void igDefaultInterfaceManager::arkRegisterFields() {
         "_keyDownFunction",
         "_keyUpFunction",
     };
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igDefaultInterfaceManager_k_mouseMotionFunction,
         &igDefaultInterfaceManager_k_mouseButtonDownFunction,
         &igDefaultInterfaceManager_k_mouseButtonUpFunction,
@@ -413,12 +413,12 @@ igMetaObject* igControllerManager::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igControllerManager_k_controllers;
+igMetaField* igControllerManager_k_controllers;
 
 void igControllerManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_controllers"};
-    static int* slots[] = {&igControllerManager_k_controllers};
+    static igMetaField** slots[] = {&igControllerManager_k_controllers};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -469,13 +469,13 @@ igMetaObject* igController::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igController_k_buttonMap;
-int igController_k_isMapped;
+igMetaField* igController_k_buttonMap;
+igMetaField* igController_k_isMapped;
 
 void igController::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_0012FF10};
     static const char* names[] = {"_buttonMap", "_isMapped"};
-    static int* slots[] = {&igController_k_buttonMap, &igController_k_isMapped};
+    static igMetaField** slots[] = {&igController_k_buttonMap, &igController_k_isMapped};
     static int offsets[] = {8, 0xC};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -534,18 +534,18 @@ igMetaObject* igWindow::getStaticMeta() {
 }
 
 #ifdef NON_MATCHING
-int igPsx2Window_k_width;
-int igPsx2Window_k_height;
-int igPsx2Window_k_originX;
-int igPsx2Window_k_originY;
-int igPsx2Window_k_vc;
-int igPsx2Window_k_controllerEnabled;
-int igPsx2Window_k_winName;
-int igPsx2Window_k_renderDestinationHandle;
-int igPsx2Window_k_open;
-int igPsx2Window_k_bpp;
-int igPsx2Window_k_alpha;
-int igPsx2Window_k_bppDepth;
+igMetaField* igPsx2Window_k_width;
+igMetaField* igPsx2Window_k_height;
+igMetaField* igPsx2Window_k_originX;
+igMetaField* igPsx2Window_k_originY;
+igMetaField* igPsx2Window_k_vc;
+igMetaField* igPsx2Window_k_controllerEnabled;
+igMetaField* igPsx2Window_k_winName;
+igMetaField* igPsx2Window_k_renderDestinationHandle;
+igMetaField* igPsx2Window_k_open;
+igMetaField* igPsx2Window_k_bpp;
+igMetaField* igPsx2Window_k_alpha;
+igMetaField* igPsx2Window_k_bppDepth;
 
 void igPsx2Window::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
@@ -556,7 +556,7 @@ void igPsx2Window::arkRegisterFields() {
         "_width", "_height", "_originX", "_originY", "_vc", "_controllerEnabled",
         "_winName", "_renderDestinationHandle", "_open", "_bpp", "_alpha", "_bppDepth",
     };
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igPsx2Window_k_width, &igPsx2Window_k_height, &igPsx2Window_k_originX,
         &igPsx2Window_k_originY, &igPsx2Window_k_vc, &igPsx2Window_k_controllerEnabled,
         &igPsx2Window_k_winName, &igPsx2Window_k_renderDestinationHandle, &igPsx2Window_k_open,
@@ -634,14 +634,14 @@ igMetaObject* igControllerManager::getStaticMeta() {
 }
 
 #ifdef NON_MATCHING
-int igPsx2ControllerManager_k_multitap;
-int igPsx2ControllerManager_k_validControllerManager;
-int igPsx2ControllerManager_k_loadIRXs;
+igMetaField* igPsx2ControllerManager_k_multitap;
+igMetaField* igPsx2ControllerManager_k_validControllerManager;
+igMetaField* igPsx2ControllerManager_k_loadIRXs;
 
 void igPsx2ControllerManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_multitap", "_validControllerManager", "_loadIRXs"};
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igPsx2ControllerManager_k_multitap,
         &igPsx2ControllerManager_k_validControllerManager,
         &igPsx2ControllerManager_k_loadIRXs,
@@ -719,28 +719,28 @@ igMetaObject* igController::getStaticMeta() {
 }
 
 #ifdef NON_MATCHING
-int igPsx2Controller_k_id;
-int igPsx2Controller_k_curr_id;
-int igPsx2Controller_k_term_id;
-int igPsx2Controller_k_buttonCount;
-int igPsx2Controller_k_joyCount;
-int igPsx2Controller_k_attachedWindow;
-int igPsx2Controller_k_x;
-int igPsx2Controller_k_y;
-int igPsx2Controller_k_connected;
-int igPsx2Controller_k_type;
-int igPsx2Controller_k_slot;
-int igPsx2Controller_k_port;
-int igPsx2Controller_k_buttonState;
-int igPsx2Controller_k_dmaBuffer;
-int igPsx2Controller_k_oldJoyX;
-int igPsx2Controller_k_oldJoyY;
-int igPsx2Controller_k_analogState;
-int igPsx2Controller_k_lockState;
-int igPsx2Controller_k_usePressure;
-int igPsx2Controller_k_hasPressure;
-int igPsx2Controller_k_phase;
-int igPsx2Controller_k_reseting;
+igMetaField* igPsx2Controller_k_id;
+igMetaField* igPsx2Controller_k_curr_id;
+igMetaField* igPsx2Controller_k_term_id;
+igMetaField* igPsx2Controller_k_buttonCount;
+igMetaField* igPsx2Controller_k_joyCount;
+igMetaField* igPsx2Controller_k_attachedWindow;
+igMetaField* igPsx2Controller_k_x;
+igMetaField* igPsx2Controller_k_y;
+igMetaField* igPsx2Controller_k_connected;
+igMetaField* igPsx2Controller_k_type;
+igMetaField* igPsx2Controller_k_slot;
+igMetaField* igPsx2Controller_k_port;
+igMetaField* igPsx2Controller_k_buttonState;
+igMetaField* igPsx2Controller_k_dmaBuffer;
+igMetaField* igPsx2Controller_k_oldJoyX;
+igMetaField* igPsx2Controller_k_oldJoyY;
+igMetaField* igPsx2Controller_k_analogState;
+igMetaField* igPsx2Controller_k_lockState;
+igMetaField* igPsx2Controller_k_usePressure;
+igMetaField* igPsx2Controller_k_hasPressure;
+igMetaField* igPsx2Controller_k_phase;
+igMetaField* igPsx2Controller_k_reseting;
 
 void igPsx2Controller::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
@@ -755,7 +755,7 @@ void igPsx2Controller::arkRegisterFields() {
         "_buttonState", "_dmaBuffer", "_oldJoyX", "_oldJoyY", "_analogState", "_lockState",
         "_usePressure", "_hasPressure", "_phase", "_reseting",
     };
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igPsx2Controller_k_id, &igPsx2Controller_k_curr_id, &igPsx2Controller_k_term_id,
         &igPsx2Controller_k_buttonCount, &igPsx2Controller_k_joyCount,
         &igPsx2Controller_k_attachedWindow, &igPsx2Controller_k_x, &igPsx2Controller_k_y,
