@@ -151,7 +151,12 @@ igMetaObject* igNonRefCountedMatrixObjectList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", instantiateVtable__18igMatrixObjectListFv);
+void* igMatrixObjectList::instantiateVtable() {
+    igMatrixObjectList* object = new (NULL) igMatrixObjectList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMatrixObjectList::registerClass() {
     func_0015E780(arkRegister);
@@ -544,7 +549,12 @@ igMetaObject* igDataPumpManager::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", arkRegisterFields__17igDataPumpManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", instantiateVtable__14igDataPumpListFv);
+void* igDataPumpList::instantiateVtable() {
+    igDataPumpList* object = new (NULL) igDataPumpList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igDataPumpList::registerClass() {
     func_0015E780(arkRegister);

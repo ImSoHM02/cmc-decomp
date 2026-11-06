@@ -376,7 +376,12 @@ igVertexDataList* igVertexDataList::instantiateFromPool(igMemoryPool* pool) {
     return (igVertexDataList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__16igVertexDataListFv);
+void* igVertexDataList::instantiateVtable() {
+    igVertexDataList* object = new (NULL) igVertexDataList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVertexDataList::registerClass() {
     func_0015E780(arkRegister);
@@ -1062,7 +1067,12 @@ igCustomStateFieldList* igCustomStateFieldList::instantiateFromPool(igMemoryPool
     return (igCustomStateFieldList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__22igCustomStateFieldListFv);
+void* igCustomStateFieldList::instantiateVtable() {
+    igCustomStateFieldList* object = new (NULL) igCustomStateFieldList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igCustomStateFieldList::registerClass() {
     func_0015E780(arkRegister);
@@ -1131,7 +1141,12 @@ igCustomStateCollectionList* igCustomStateCollectionList::instantiateFromPool(ig
     return (igCustomStateCollectionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__27igCustomStateCollectionListFv);
+void* igCustomStateCollectionList::instantiateVtable() {
+    igCustomStateCollectionList* object = new (NULL) igCustomStateCollectionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igCustomStateCollectionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1162,7 +1177,12 @@ igCustomStateCollection* igCustomStateCollection::instantiateFromPool(igMemoryPo
     return (igCustomStateCollection*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__23igCustomStateCollectionFv);
+void* igCustomStateCollection::instantiateVtable() {
+    igCustomStateCollection* object = new (NULL) igCustomStateCollection;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igCustomStateCollection::registerClass() {
     func_0015E780(arkRegister);
@@ -1675,7 +1695,12 @@ igPsx2LongList* igPsx2LongList::instantiateFromPool(igMemoryPool* pool) {
     return (igPsx2LongList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__14igPsx2LongListFv);
+void* igPsx2LongList::instantiateVtable() {
+    igPsx2LongList* object = new (NULL) igPsx2LongList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2LongList::registerClass() {
     func_0015E780(arkRegister);
