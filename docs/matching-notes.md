@@ -101,7 +101,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A field-setup function reuses one `igMetaField *field` local; separate typed locals or direct casts cost saved registers. (log: alch1)
 - A call taking the header's first word and the header keeps the header in `a1`: the counted-string release is a two-argument call. (log: alch1)
 - A bit test of an `unsigned short` field with `srlv` (not `srav`) reads it into an `unsigned int` local first (`getButton`). (log: alch2)
-- Every Alchemy call whose result initialises an `igRef` from a pointer stores a zero byte to a stack temporary in its delay slot; an empty-class default argument of `igRef(T*)` reproduces it, pending a ruling. (log: alch2)
+- Every Alchemy call whose result initialises an `igRef` from a pointer stores a zero byte to a stack temporary in its delay slot; an empty-class default argument of `igRef(T*)` reproduces it: `igRef(T* object, igTakeReference = igTakeReference())` in `igObject.h`. (log: alch2, alchfix1)
 
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`. A shared tail is a `goto` in the original. Probe shapes in a ten-line file.

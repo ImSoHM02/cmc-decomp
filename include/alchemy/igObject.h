@@ -52,6 +52,9 @@ public:
 /* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
 extern "C" void func_0015F5D0(igObject* object);
 
+/* hand: alchfix1. Empty tag of igRef's taking constructor (alch2's proposal). */
+struct igTakeReference {};
+
 /* Counted reference to an igObject, for Alchemy and the game alike. Every use is inlined: the
    copy adds one to the count at +4, the destructor takes one off and frees the object when the
    low 23 bits reach zero (dsll32/dsrl32 by 9).
@@ -65,8 +68,10 @@ extern "C" void func_0015F5D0(igObject* object);
 template <class T> class igRef {
 public:
     igRef() : _ptr(NULL) {}
-    /* Takes over a reference the caller already holds (func_003D5E40). */
-    igRef(T* object) : _ptr(object) {}
+    /* Takes over a reference the caller already holds (func_003D5E40). hand: alchfix1: the
+       empty tag argument is the zero byte every Alchemy call stores to a stack temporary in its
+       delay slot before an igRef is initialised from a pointer (alch2). */
+    igRef(T* object, igTakeReference = igTakeReference()) : _ptr(object) {}
     T* operator->() const { return _ptr; }
     operator T*() const { return _ptr; }
     igRef& operator=(T* object) {
