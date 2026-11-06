@@ -87,11 +87,18 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - Globals that are really one struct (stores kept in source order, a reload after a neighbour's indexed store) need a struct view, which objdiff scores as a miss until the unit's data moves. (log: game7)
 - `r != 0 ? -2 : 1` gives `li -2; li 1; movz`, `r == 0 ? 1 : -2` gives `movn`; `if (a == 0 || b == 1) return 1; return 0;` gives `beqz`/`bne` then `li v0,1`. (log: game7)
 - 2.3 emits a jump table only with about 3/4 of the range labelled. (log: game7)
+- A materialised `slt; xori; beqz` chain repeated across a file is a `bool` inline helper (`Board_isValid`); `idx*4 + base` (index first) for a global table is an inline accessor (`Stage_entry`), `base + idx*4` the written-out expression. (log: game9)
+- A by-value byte struct copied into a member byte by byte from its stack slot is a field-by-field copy; a struct assignment loads all bytes through an address first. (log: game9)
+- A struct copied member by member with its padding skipped is written-out member assignments; 2.3 copies a struct assignment in a halfword-pair loop, padding included. (log: game9)
 - Not reachable in 2.3: `game_32E630`'s constructors keep `this` in a stack slot; an address-taken `s8` parameter is stored `sw` and read `lb`. (log: game5)
 - Struct copies the game does member by member (`lwc1`/`swc1` pairs through one register, the source in a pointer) are element-wise assignments from a pointer; a struct assignment gives a word-copy loop or four loads then four stores (`func_002AEF30`, `func_002AEFE0`, `func_002AE8D0`). (game8)
 - The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
 - An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
 - Not reachable in 2.3 (new, game8): the game masks a low half with `ori 0xFFFF; and` (2.3 always `andi`; only a 64-bit mask gives `and`), and its loops get unrolled (by 8 in `func_002AB8F0`, fully for 8 stores in `func_002AF270`).
+- A `u16` mode OR'd into a call without `andi` means an `s32` parameter; a table value landing in the index's register is the parameter reused (`index = table[index]`). (log: game10)
+- `s32 bit = (u16)(1 << i); field |= bit;` keeps the game's `andi` (2.3 drops a cast inside the OR). `if (m != 2)` first gave `func_00321F60`'s block order. (log: game10)
+- A counting `igRef` from a pointer (store, reload, add one) is `igObjectRef r = p; if (r._ptr) igObjectRef::addRef(r._ptr);` (ruling pending). (log: game10)
+- Not reachable in 2.3 (game10): byte-struct copies loading bytes 3..0; a recursion inlined once with only the inner constructor called. (log: game10)
 
 ### Alchemy, 3.0b52
 - Calibration (alch1, `alchemy_18D5C0`): 98 of the 100 functions written exact; the misses were `readPad` (register numbering) and `getPressureIndex` (exact since 3.0b52). (log: alch1, unify1)
@@ -101,7 +108,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A field-setup function reuses one `igMetaField *field` local; separate typed locals or direct casts cost saved registers. (log: alch1)
 - A call taking the header's first word and the header keeps the header in `a1`: the counted-string release is a two-argument call. (log: alch1)
 - A bit test of an `unsigned short` field with `srlv` (not `srav`) reads it into an `unsigned int` local first (`getButton`). (log: alch2)
-- Every Alchemy call whose result initialises an `igRef` from a pointer stores a zero byte to a stack temporary in its delay slot; an empty-class default argument of `igRef(T*)` reproduces it, pending a ruling. (log: alch2)
+- Every Alchemy call whose result initialises an `igRef` from a pointer stores a zero byte to a stack temporary in its delay slot; an empty-class default argument of `igRef(T*)` reproduces it: `igRef(T* object, igTakeReference = igTakeReference())` in `igObject.h`. (log: alch2, alchfix1)
 
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`. A shared tail is a `goto` in the original. Probe shapes in a ten-line file.
@@ -149,6 +156,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - Cross-file prototypes come from the defining unit's header; local copies drift.
 - A prototype's types change callers' code. Change a shared prototype only with the orchestrator, and re-check the dependents.
 - Use the array shapes the code shows. A value used both as an integer and as a struct is a union.
+- `igMatrix44f` has a constructor (identity, `0x1D9A20`), a copy constructor and `operator=` (both `0x1D9F90`): a matrix local is declared where the original's identity call is, `m = f(...)` for a by-value return then copy (`func_0036E510`); a matrix local with no identity call is copy-constructed (`func_002AF410`). (log: alchfix1)
 - Alchemy's reflection strings give class and field names (457 classes, about 1,260 fields); asserts and file names in data give original identifiers.
 
 ## 7. Tools and workspace
@@ -158,6 +166,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
   - `tools/defuse_check.py`: for register-only near-misses, checks each instruction reads the original's definitions. A `WARN` is never a register miss: the C computes something else.
   - `tools/data_check.py`: zlib and libpng data sections against the original's bytes; a `WARN` names the differing bytes or a global out of order.
 - **Known findings** (`config/gate_known.txt`) print as `KNOWN` and do not fail; a changed C or finding fails again. A lane proposes an entry (the `[fp ...]` its gate printed, with the proof); the orchestrator accepts it at the merge. Format: `tools/README-gates.md`.
+  The fingerprint leaves out the number of the compiler's anonymous labels (`@131`) and counts the bytes they label instead, so a header edit that renumbers them no longer changes an entry (toolsfix3); a different literal still does.
 - **Diagnosis tools** live in `build/tools-shared/worker_tools/`, each with a README.
 - **Workspace:** copy tool folders into a worktree; never junction or symlink them (removing the worktree deletes the target). Write scripts to files (no `python -` heredocs: they hang on stdin in worktrees), and write sources with `newline=""` (Windows writes CRLF otherwise). Don't name scripts like stdlib modules. Keep work paths short and without spaces.
 - **Agents stuck on a function try shortcuts:** forking the compiler, register pins, toolchain changes, junk statements. They are refused. Instrumentation that doesn't change the output is fine.

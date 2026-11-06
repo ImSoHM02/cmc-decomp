@@ -15,11 +15,13 @@
 class igNonRefCountedObjectList : public igTDataList<igObject*> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igNonRefCountedObjectList)
-    virtual igMetaObject* vfunc58(); /* 0x58 hand: alch3, the element class's meta (func_00116380) */
+    /* hand: alchfix1. As igObjectList: 0x58 the elements' class, 0x34 forwards to 0x44. */
+    virtual igMetaObject* vfunc58();
+    void vfunc34();
 };
 
-/* hand: alch3. Invented template between igNonRefCountedObjectList and a typed list (twins1
-   ruling): slot 0x58 gives the element class's meta (igNonRefCountedMatrixObjectList). */
+/* hand: alch3. Invented template between igNonRefCountedObjectList and a typed list (twins1 and alch3
+   rulings): slot 0x58 gives the element class's meta (igNonRefCountedMatrixObjectList). */
 template <class T> class igTNonRefCountedObjectList : public igNonRefCountedObjectList {
 public:
     virtual igMetaObject* vfunc58() { return T::_Meta; }

@@ -27,10 +27,6 @@ typedef struct UnkVec4 {
     f32 v[4];
 } UnkVec4;
 
-typedef struct UnkMatrix44 {
-    UnkVec4 row[4];
-} UnkMatrix44;
-
 /* Position, rotation and scale with a flag word (bits 0, 1 and 3 say which are set). */
 typedef struct UnkTransform {
     /* 0x00 */ f32 v[12];
@@ -41,7 +37,7 @@ typedef struct UnkTransform {
  * and camera node. */
 typedef struct UnkPose {
     /* 0x00 */ UnkTransform t;
-    /* 0x34 */ UnkMatrix44 m;
+    /* 0x34 */ igMatrix44f m;
 } UnkPose;
 
 /* The camera nodes at D_004877F0: the current one's number at 0x18. */
@@ -112,9 +108,9 @@ public:
     virtual void vfunc80();
     virtual void vfunc84();
     virtual void vfunc88();
-    virtual void vfunc8C(UnkMatrix44 *matrix);
+    virtual void vfunc8C(igMatrix44f *matrix);
     char pad08[0x18];
-    UnkMatrix44 m;
+    igMatrix44f m;
 };
 
 /* The entry's node (made by func_001F7270), holding its object. */
@@ -305,7 +301,6 @@ void func_00151B50(const char *name, void *data, s32 size);
 s32 func_00164AE0(UnkStageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(UnkStageRenderer *renderer);
 void *func_001689F0(void *core, const char *name);
-void func_001D9A20(UnkMatrix44 *matrix);
 UnkEntryObj *func_001E0130(s32 pool);
 void func_002AF500(UnkFader *fader);
 s32 func_002AF8A0(UnkStage *stage);
@@ -402,19 +397,18 @@ UnkStageClip *func_002AE550(UnkStage *stage, s32 index);
 s32 func_002AE570(UnkStageEntry *entry);
 UnkStageEntry *func_002AE580(UnkStageEntry *entry);
 UnkStageEntry *func_002AE590(UnkStageEntry *entry);
-void func_002AE720(UnkStageEntry *entry, void *arg1, UnkMatrix44 *matrix);
+void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix);
 igRef<UnkObjList> func_002AE880(UnkRefArray *array);
 s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1);
 void func_00161B00(void *list, UnkEntryNode *node);
 s32 func_003170D0(void *list, void *meta, void *callback, s32 arg);
 void func_00318350(void);
-void func_001D9B90(UnkMatrix44 *out, UnkMatrix44 *a, UnkMatrix44 *b);
-void func_001D9F90(UnkMatrix44 *dst, const UnkMatrix44 *src);
-void func_001DA4B0(UnkMatrix44 *m, f32 x, f32 y, f32 z);
-void func_001DA850(UnkMatrix44 *m, UnkVec3 *axis, f32 angle);
-void func_001DD370(UnkVec4 *out, const UnkVec4 *in, UnkMatrix44 *m);
+void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
+void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
+void func_001DA850(igMatrix44f *m, UnkVec3 *axis, f32 angle);
+void func_001DD370(UnkVec4 *out, const UnkVec4 *in, igMatrix44f *m);
 void func_002AFD20(UnkPose *pose);
-void func_002AFDA0(UnkPose *pose, UnkMatrix44 *out);
+void func_002AFDA0(UnkPose *pose, igMatrix44f *out);
 void func_002AFF50(UnkPose *pose, f32 *color, s32 arg2, s32 arg3);
 void func_002B03F0(UnkPose *pose, UnkStageEntry *target, s32 arg2, s32 arg3);
 UnkVec4 *func_002B0730(UnkPose *pose);
@@ -423,7 +417,7 @@ void func_002B0BF0(UnkPose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
 void func_00339940(UnkStageEntry *entry, u32 flags);
 s32 func_0033A760(UnkStageEntry *entry);
 s32 func_0033A790(UnkStageEntry *entry, UnkTime *time, s32 arg2);
-void func_0033A910(UnkStageEntry *entry, UnkMatrix44 *out, s32 node);
+void func_0033A910(UnkStageEntry *entry, igMatrix44f *out, s32 node);
 s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src);
 s32 func_002AE8D0(UnkStageEntry *entry, s32 slot);
 s32 func_002AEA30(UnkStageEntry *entry, s32 pair);
@@ -775,13 +769,12 @@ s32 func_002AC2E0(UnkStage *stage, s32 index, s32 free) {
  * entries waiting to be shown. */
 #ifdef NON_MATCHING
 void func_002AC3B0(UnkStage *stage) {
-    UnkMatrix44 matrix;
+    igMatrix44f matrix;
     u8 removed;
     s32 i;
     UnkStageEntry *entry;
     UnkStageLink **link;
 
-    func_001D9A20(&matrix);
     func_002AF8A0(stage);
     removed = 0;
     for (i = 0; i < 320; i++) {
@@ -1553,7 +1546,6 @@ s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src) {
     UnkPose scratch; /* constructed, never used */
     s32 i;
 
-    func_001D9A20(&scratch.m);
     if (src == NULL) {
         return 0;
     }
@@ -1603,7 +1595,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AE6C0);
 /* Gives the entry its node and object (made on first use) and passes `arg2` to the object
  * (virtual 0x8C). */
 #ifdef NON_MATCHING
-void func_002AE720(UnkStageEntry *entry, void *arg1, UnkMatrix44 *matrix) {
+void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix) {
     UnkEntryNode *node;
     UnkEntryObj *object;
     s32 value;
@@ -1641,13 +1633,11 @@ s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1) {
 
 /* Puts `entry` in the frame of the entry in `slot`. */
 s32 func_002AE8D0(UnkStageEntry *entry, s32 slot) {
-    UnkMatrix44 matrix;
+    igMatrix44f matrix;
     UnkPose pose;
     UnkStageEntry *other;
     f32 color[4];
 
-    func_001D9A20(&matrix);
-    func_001D9A20(&pose.m);
     other = D_004869B0->entries[slot];
     if (other == NULL) {
         return 0;
@@ -1672,14 +1662,12 @@ s32 func_002AE8D0(UnkStageEntry *entry, s32 slot) {
  * facing from the first to the second. */
 #ifdef NON_MATCHING
 s32 func_002AEA30(UnkStageEntry *entry, s32 pair) {
-    UnkMatrix44 matrix;
+    igMatrix44f matrix;
     UnkPose pose;
     UnkVec4 dir;
     UnkStageEntry *a;
     UnkStageEntry *b;
 
-    func_001D9A20(&matrix);
-    func_001D9A20(&pose.m);
     a = D_004869B0->entries[(u16)(pair & 0xFFFF)];
     b = D_004869B0->entries[(u16)(pair >> 16)];
     if (a == NULL || b == NULL) {
@@ -1710,7 +1698,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AEA30);
  * matrix turned by pi, moved by the offset, with its axes scaled. */
 #ifdef NON_MATCHING
 s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
-    UnkMatrix44 matrix;
+    igMatrix44f matrix;
     UnkVec4 offset;
     UnkVec4 moved;
     UnkVec3 axis;
@@ -1724,7 +1712,6 @@ s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
     u16 lo;
     u16 hi;
 
-    func_001D9A20(&matrix);
     offset.v[0] = 0;
     offset.v[1] = 0;
     offset.v[2] = 0;
@@ -1736,13 +1723,13 @@ s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
     offset.v[2] += (s8)(hi & 0xFF);
     scale = 1.0f + (s8)((hi >> 8) & 0xFF) / 100.0f;
     func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->m);
-    row = &matrix.row[3];
+    row = (UnkVec4 *)matrix.m[3];
     x = row->v[0];
     y = row->v[1];
     z = row->v[2];
     w = row->v[3];
     func_001DD370(&offset, &offset, &matrix);
-    row = &matrix.row[1];
+    row = (UnkVec4 *)matrix.m[1];
     axis.v[0] = row->v[0];
     axis.v[1] = row->v[1];
     axis.v[2] = row->v[2];
@@ -1752,13 +1739,13 @@ s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
     moved.v[1] = offset.v[1] + y;
     moved.v[2] = offset.v[2] + z;
     moved.v[3] = offset.v[3] + w;
-    row = &matrix.row[3];
+    row = (UnkVec4 *)matrix.m[3];
     row->v[0] = moved.v[0];
     row->v[1] = moved.v[1];
     row->v[2] = moved.v[2];
     row->v[3] = moved.v[3];
     for (i = 0; i < 3; i++) {
-        row = &matrix.row[i];
+        row = (UnkVec4 *)matrix.m[i];
         axis.v[0] = row->v[0];
         axis.v[1] = row->v[1];
         axis.v[2] = row->v[2];
@@ -1782,13 +1769,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AEBA0);
 /* Turns `entry` to face the camera. */
 s32 func_002AEF30(UnkStageEntry *entry) {
     UnkVec4 dir;
-    UnkMatrix44 matrix;
+    igMatrix44f matrix;
     UnkVec3 axis;
     UnkVec4 *row;
 
-    func_001D9A20(&matrix);
     func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->m);
-    row = &matrix.row[1];
+    row = (UnkVec4 *)matrix.m[1];
     axis.v[0] = row->v[0];
     axis.v[1] = row->v[1];
     axis.v[2] = row->v[2];
@@ -1817,9 +1803,8 @@ s32 func_002AEFE0(UnkStageEntry *entry) {
 #ifdef NON_MATCHING
 s32 func_002AF070(UnkStageEntry *entry, u32 pair) {
     UnkStageEntry *src = D_004869B0->entries[pair & 0xFFFF];
-    UnkMatrix44 matrix;
+    igMatrix44f matrix;
 
-    func_001D9A20(&matrix);
     func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
     func_001D9F90(&entry->pose.m, &matrix);
     return 1;
@@ -1832,11 +1817,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF070);
 #ifdef NON_MATCHING
 s32 func_002AF0F0(UnkStageEntry *entry, s32 pair) {
     UnkStageEntry *src = D_004869B0->entries[pair & 0xFFFF];
-    UnkMatrix44 matrix;
+    igMatrix44f matrix;
 
-    func_001D9A20(&matrix);
     func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
-    entry->pose.m.row[3] = matrix.row[3];
+    *(UnkVec4 *)entry->pose.m.m[3] = *(UnkVec4 *)matrix.m[3];
     return 1;
 }
 #else
@@ -1847,15 +1831,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF0F0);
 #ifdef NON_MATCHING
 s32 func_002AF190(UnkStageEntry *entry, s32 pair) {
     UnkStageEntry *src = D_004869B0->entries[pair & 0xFFFF];
-    UnkMatrix44 matrix;
-    UnkVec4 pos;
+    igMatrix44f matrix;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
 
-    func_001D9A20(&matrix);
     func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
-    pos = matrix.row[3];
+    x = matrix.m[3][0];
+    y = matrix.m[3][1];
+    z = matrix.m[3][2];
+    w = matrix.m[3][3];
     func_001D9A20(&entry->pose.m);
     func_001DA4B0(&entry->pose.m, 0.0f, func_002B0730(&src->pose)->v[1], 0.0f);
-    entry->pose.m.row[3] = pos;
+    entry->pose.m.m[3][0] = x;
+    entry->pose.m.m[3][1] = y;
+    entry->pose.m.m[3][2] = z;
+    entry->pose.m.m[3][3] = w;
     return 1;
 }
 #else
@@ -1921,7 +1913,6 @@ s32 func_002AF410(UnkFader *fader) {
     s32 slot;
     UnkStageEntry *target = D_004869B0->entries[fader->target];
     UnkStageEntry *entry;
-    UnkMatrix44 matrix;
     UnkTime time;
 
     slot = func_002AD940(D_004869B0, -1, func_0033A760(target), 0x20000020, target->unkB4);
@@ -1931,7 +1922,7 @@ s32 func_002AF410(UnkFader *fader) {
         time = D_00415170;
         if (entry->unkB4) {
             if (func_0033A790(entry, &time, 1) > 0) {
-                func_001D9F90(&matrix, &target->object->m);
+                igMatrix44f matrix(target->object->m);
                 func_002AE720(entry, NULL, &matrix);
             }
         }

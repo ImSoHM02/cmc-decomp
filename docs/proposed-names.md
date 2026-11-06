@@ -119,6 +119,15 @@ Rules:
 | `func_00161B00` | (igObjectList append) | function | `(list, object)`: adds a controller to `_controllers`, a device to `_devices` | alch2 |
 | `func_0014F610` | (block free) | function | frees the pad DMA buffer from `func_0014F460(0x100, 0x40)` | alch2 |
 | `D_00470A60` | (the counted-string pool) | data | created on first use by `igStringRef::operator=` (`0x14D240(0x10)`, `0x14D040`), passed to `0x14D190` | alch2 |
+| `D_005033A0` | `g_board` | data | the board object: recreated by `func_0035A5E0`, used by every function of `game_35A270` from 0x35A5E0 | game9 |
+| `func_0035A690` | `Board_ctor` | function | the board's inline constructor (0x500 bytes, called after `func_0014F420(0x500)`) | game9 |
+| `func_0035AB40` | `Board_dtor` | function | deleting destructor: `func_0035CD70(board, 1)`, the members' destructors, `func_0014F780` | game9 |
+| `func_0035CD70` | `Board_clear` | function | releases the board's lists, entries, grids and references | game9 |
+| `func_0035CB90` | `Board_load` | function | builds the board from a file of four blocks | game9 |
+| `func_0035E3E0` | `Board_setGrid` | function | copies grid `n`'s cells and stores `n` at 0x24 | game9 |
+| `func_0035E500` | `Board_setFlags` | function | set / add / clear by the sign of `mode` (also called from `game_3A63C0`) | game9 |
+| `func_0035E540` | `Board_show` | function | sets flag 2 and calls `func_00338EA0` on every entry | game9 |
+| `func_003618A0` | `BoardGrid_dtor` | function | the 0x58-byte grid's deleting destructor | game9 |
 | `D_004869B0` | `g_stage` | data | The stage object (0x7634 bytes) that `func_002AB7A0` creates and `func_002AB860` deletes: 320 clips, 256 entries, 256 links | game8 |
 | `D_004869D0` | `g_memory_files` | data | 32 slots of 0x30 bytes: name, data, file, saved `igFile` proxy, loaded bit (`func_002AC070`, `func_002AC200`, `func_002AC2E0`) | game8 |
 | `func_002AB7A0` | `game_objects_create` | function | Creates the stage, the camera nodes `D_004877F0` and the object `D_004869B8`, then selects camera node 0 | game8 |
@@ -163,7 +172,6 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_001D9A20` | `makeIdentity__11igMatrix44fFv`, one shared prototype for `game_2AB7A0`, `game_36DCC0` and `igTypes.h` | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
 | `func_00125350` and the 13 like it | `<class>` instance function (role name to rule) | function | The register routine's `instanceFunction` for the core meta-field classes; builds an instance through the class's out-of-line constructor | twins1 |
 | `igTDataList<T>`, `igTDataStack<T>`, `igTObjectList<T>`, `igTNonRefCountedObjectList<T>` (vtables `0x45E210`, `0x464CC0`, `0x46DBD0`, `0x46DF90`, `0x46E050`, `0x46E110`, `0x46E1D0`) | names to rule (invented by alch3; in `config/symbol_addrs.txt` as `__vt__23igTDataList<P8igObject>` and the like) | type | One class per vtable the typed lists' and stacks' constructors store; slots 0x44/0x54 (data list), 0x44 (stack: trims the capacity), 0x58 (object lists: the element meta) | alch3 |
-| `func_0015EE20`-`func_0015EF30` (18) | `vfunc08__8igObjectFv`... or the real slot names | function | igObject's virtual functions; every C vtable needs them by name for a data move (`alchemy_18D5C0.c` calls `0x15EEB0`/`0x15EEC0` as `func_`) | alch3 |
 | `func_0013A370` | `igDataList` set-capacity (role name) | function | Reallocates `_data` for `capacity` elements of `elementSize` bytes; the stacks' slot 0x44 trims to the count with it | alch3 |
 | `func_0013A480` | `igDataList` grow (role name) | function | Doubles the capacity (from 4, by 0x400 past 0x400) until it holds `count`, then `0x13A370` | alch3 |
 | `func_0013AA20` | `igDataList` remove-at (role name) | function | Removes element `index` (`igDataPumpInfo::removeDataPump`) | alch3 |
@@ -171,3 +179,18 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0015DE80` | `igMetaObject` is-of-type (role name) | function | `igDataPump::update` checks the interface's field against the destination field with it | alch3 |
 | `D_0046FC30`, `D_0046F798`, `D_00472648` | the prototype fields of `igLongMetaField`, `igObjectRefMetaField`, `igMatrix44fMetaField` | data | The word after each `_Meta`, set by the class's `registerClass`; the stacks copy it into `_memType` | alch3 |
 | `func_001D9F90`, `func_001D9D70`, `func_001D9B90` | `igMatrix44f` copy, multiply in place, multiply (one shared prototype with `game_2AB7A0`) | function | `igMatrixStack`'s push and multiply routines | alch3 |
+| `func_001D9F90` | `copyMatrix` (`igMatrix44f`'s copy constructor and `operator=` call it) | function | Copies 16 words from the second argument to the first; `func_002AF410`, `func_0036E510` | alchfix1 |
+| `igInstanceFunction` (typedef) and the 14 instance functions | `createInstance` | function | The register routine's `instanceFunction`: allocates in the pool (the default one when null) and constructs | alchfix1 |
+| `D_004FE0D0` | `g_unitMgr` | data | The 0x1904-byte unit manager created by `func_0031EB70` (units, models, vertex base) | game10 |
+| `func_0031EB70` / `func_0031EBB0` | `unitmgr_create` / `unitmgr_destroy` | function | `new` of 0x1904 into `D_004FE0D0` / destructor and delete | game10 |
+| `func_0031E9E0` / `func_0031EAF0` | `unitmgr_find_unit_by_model_id` / `unitmgr_find_slot_by_model_id` | function | Searches the 0x500 units for the model id at model 0x04 | game10 |
+| `func_0031F830` | `colornode_get_color` | function | Copies a node's RGBA scaled by its ancestors' | game10 |
+| `D_00486518` | `g_scene` | data | The scene renderer object (renderer 0x94, draw lists, lights at 0x18478) | game10 |
+| `func_00320640` | `scene_lights_reset` | function | Clears the light set and sets up the full-screen light 7 | game10 |
+| `func_0031FF90`, `func_003200A0`, `func_00320250`, `func_00320430` | `light_set_rect`, `light_set_color`, `light_set_colors`, `light_set_alpha` | function | Set or animate light fields through `func_002B4E30` | game10 |
+| `func_00322640` | `scene_add_quad` | function | Takes a draw command and four vertices, queues it on a list | game10 |
+| `func_00322500` / `func_00322590` | `scene_list_append` / `scene_list_push` | function | Draw-list insertion | game10 |
+| `func_00322090` | `scene_draw_light_lists` | function | Draws the commands of one light (or all, then swaps the vertex buffers) | game10 |
+| `func_0031FDC0` | `scene_draw_command` | function | Applies a command's blend, texture and draws its primitives | game10 |
+| `func_00322760` | `scene_new_vertex_array` | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
+| `func_00322BC0` | `sprite_set_size` | function | Corners, centre and power-of-two texture size from a width and height | game10 |

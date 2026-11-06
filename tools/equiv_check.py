@@ -714,10 +714,30 @@ def selftest():
             failed += not ok
             print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
                   + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
+        # a known finding's fingerprint ignores the number of an anonymous label (@131): a
+        # literal of an earlier function (as from a header) renumbers t's, a new value does not
+        try:
+            fps, labels = [], []
+            for n, src in enumerate(('extern "C" const char *t(void) { return "abc"; }',
+                                     'const char *h(void) { return "xyz"; }\n'
+                                     'extern "C" const char *t(void) { return "abc"; }',
+                                     'extern "C" const char *t(void) { return "abd"; }')):
+                compile_c(src, tmp / f"fp{n}.o")
+                f = mipsfn.load_functions(tmp / f"fp{n}.o", "ours")["t"]
+                labels.append({s.name for rs in f.relocs.values() for _, s, _ in rs
+                               if mipsfn.ANON_LABEL.fullmatch(s.name)})
+                fps.append(mipsfn.KnownFindings("equiv").fingerprint(
+                    [f"constants differ: {sorted(labels[-1])}"], mipsfn.code_of(f)))
+            ok = labels[0] and labels[0] != labels[1] and fps[0] == fps[1] != fps[2]
+        except Exception as e:
+            ok, fps, labels = False, [f"{type(e).__name__}: {e}"], []
+        failed += not ok
+        print(f"selftest {'ok  ' if ok else 'FAIL'} fingerprint ignores renumbered @NNN labels"
+              + ("" if ok else f": labels {labels}, fingerprints {fps}"))
     bad = mipsfn.KnownFindings.selftest()
     failed += bool(bad)
     print(f"selftest {'FAIL' if bad else 'ok  '} config/gate_known.txt handling" + (": " + "; ".join(bad) if bad else ""))
-    print(f"selftest: {len(cases) + 1 - failed}/{len(cases) + 1} passed")
+    print(f"selftest: {len(cases) + 2 - failed}/{len(cases) + 2} passed")
     return 1 if failed else 0
 
 

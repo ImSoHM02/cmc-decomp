@@ -1725,13 +1725,32 @@ KNOWN_PATH = ROOT / "config" / "gate_known.txt"
 KNOWN_GATES = ("equiv", "behav", "defuse", "data")
 
 
+# The compiler's numbered anonymous labels (@131): an edit to an included header renumbers
+# them, so a known finding's fingerprint leaves the number out (code_of, KnownFindings).
+ANON_LABEL = re.compile(r"(?<![\w@$])@\d+\b")
+
+
+def anon_label_key(sym, elf):
+    """What a reference to the anonymous label sym stands for in a fingerprint: "@" and the
+    bytes it labels (its size, else up to 16 bytes, within its section), so a different
+    literal value still changes the fingerprint and a renumbered one does not."""
+    data = b""
+    if sym.defined and sym.shndx < len(elf.sections):
+        sec = elf.sections[sym.shndx].data
+        n = sym.size or 16
+        data = sec[sym.value:sym.value + n]
+    return "@" + data.hex()
+
+
 def code_of(func):
     """A function's bytes and relocations (offset, type, symbol, addend): what a known
-    finding's fingerprint covers besides the finding's text."""
+    finding's fingerprint covers besides the finding's text. A numbered anonymous label
+    (@131) is named by the bytes it labels, not its number (anon_label_key)."""
     out = bytearray(struct.pack(f"<{len(func.words)}I", *func.words))
     for off in sorted(func.relocs):
         for typ, sym, add in func.relocs[off]:
-            out += f"|{off:x},{typ},{sym.name},{add}".encode()
+            name = anon_label_key(sym, func.elf) if ANON_LABEL.fullmatch(sym.name) else sym.name
+            out += f"|{off:x},{typ},{name},{add}".encode()
     return bytes(out)
 
 
@@ -1744,7 +1763,8 @@ class KnownFindings:
     GATE is equiv, behav, defuse or data; data_check's key is the unit alone. The
     fingerprint (12 hex digits) covers the finding's failing items and, for the function
     gates, our function's bytes and relocations, so a changed finding or changed code fails
-    again. A gate prints a listed finding as KNOWN and does not count it as a failure;
+    again. The compiler's anonymous labels (@131) count by the bytes they label, not their
+    number, which any edit to an included header changes (ANON_LABEL). A gate prints a listed finding as KNOWN and does not count it as a failure;
     every failing line carries its fingerprint ([fp ...]) so an entry can be proposed."""
 
     def __init__(self, gate, complete=True, path=None):
@@ -1777,7 +1797,9 @@ class KnownFindings:
         return f"{p}:{n}"
 
     def fingerprint(self, texts, code=b""):
-        h = self._sha1("\n".join(texts).encode("utf-8"))
+        """12 hex digits over the failing items' texts, with the numbers of anonymous labels
+        (@131 -> @) left out, and code (code_of)."""
+        h = self._sha1(ANON_LABEL.sub("@", "\n".join(texts)).encode("utf-8"))
         h.update(b"\0" + code)
         return h.hexdigest()[:12]
 

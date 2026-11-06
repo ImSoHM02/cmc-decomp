@@ -57,6 +57,10 @@ typedef igObjectRef (*igArkRegisterFunction)();
 typedef igMetaObject* (*igGetMetaFunction)();
 typedef void (*igRegisterClassFunction)();
 typedef igMetaField* (*igMetaFieldFactory)();
+/* hand: alchfix1. A class's instance function (igMetaObject::_instanceFunction): allocates
+   the object in the pool (the default pool when null) and constructs it (func_00116D70 for
+   igUnsignedShortMetaField). */
+typedef igObject* (*igInstanceFunction)(igMemoryPool* pool);
 
 /* The register routine (0x15E830); its arguments are named in docs/alchemy-classes.md.
    setupFunction: run once the class is registered (ssCustomAnimationCombiner's func_003415E0
@@ -66,7 +70,8 @@ extern "C" igObjectRef func_0015E830(bool abstractState, igMetaObject** meta,
                                      igArkRegisterFunction parentRegister,
                                      igGetMetaFunction parentGetMeta, igGetMetaFunction getMeta,
                                      const char* name, int size, void* (*vTableFunction)(),
-                                     void* instanceFunction, void (*fieldSetup)(),
+                                     igInstanceFunction instanceFunction,
+                                     void (*fieldSetup)(),
                                      void (*setupFunction)(),
                                      igRegisterClassFunction* dependencies);
 /* Field setup (docs/alchemy-classes.md "Fields"): the number of fields the class has so far

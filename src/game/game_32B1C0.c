@@ -8,10 +8,6 @@ typedef struct UnkVec4 {
     f32 v[4];
 } UnkVec4;
 
-typedef struct UnkMatrix44 {
-    f32 m[4][4];
-} UnkMatrix44;
-
 typedef struct UnkStageRecord {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ s32 unk04;
@@ -98,7 +94,7 @@ typedef struct UnkSlotInfoTable {
  * eight effect slots. */
 typedef struct UnkSlotActor {
     /* 0x000 */ UnkTransform cur;
-    /* 0x034 */ UnkMatrix44 matrix;
+    /* 0x034 */ igMatrix44f matrix;
     /* 0x074 */ u16 entry;
     /* 0x076 */ u16 owner;
     /* 0x078 */ u32 flags;
@@ -174,7 +170,7 @@ typedef struct UnkRanks {
 /* A node of the six slots at D_004877F0 (func_002B4AB0). */
 typedef struct UnkNode {
     /* 0x00 */ char pad00[0xC8];
-    /* 0xC8 */ UnkMatrix44 matrix;
+    /* 0xC8 */ igMatrix44f matrix;
 } UnkNode;
 
 extern "C" {
@@ -207,11 +203,10 @@ extern u8 D_005050B8[];
 extern UnkSlotActor D_004FEC70[];
 extern UnkRanks D_005097C0;
 
-void func_001D9A20(UnkMatrix44 *m);
-void func_001DA430(UnkMatrix44 *m, UnkVec4 *axis, f32 angle);
-void func_001DD370(UnkVec4 *dst, UnkVec4 *src, UnkMatrix44 *m);
+void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
+void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
 UnkVec4 *func_002B0730(UnkSlotActor *actor);
-UnkMatrix44 *func_002B3060(UnkNode *node);
+igMatrix44f *func_002B3060(UnkNode *node);
 UnkNode *func_002B4AB0(UnkSlots6 *slots, s32 index);
 UnkVec4 func_00312240(UnkVec4 *v);
 igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 arg1, s32 arg2, u8 id);
@@ -363,14 +358,13 @@ f32 func_0032B480(UnkSlotActor *actor, s32 index) {
     UnkVec4 result;
     UnkVec4 v;
     UnkVec4 pos;
-    UnkMatrix44 rot;
     UnkNode *node;
 
     pos.v[0] = D_00437420;
     pos.v[1] = D_00437424;
     pos.v[2] = D_00437428;
     pos.v[3] = D_0043742C;
-    func_001D9A20(&rot);
+    igMatrix44f rot;
     node = func_002B4AB0(D_004877F0, index);
     func_001DA430(&rot, &D_004372F8, func_002B0730(actor)->v[1]);
     func_001DD370(&pos, &pos, &rot);

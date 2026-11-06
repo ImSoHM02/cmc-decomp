@@ -15,11 +15,14 @@
 class igObjectList : public igTDataList<igObject*> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igObjectList)
-    virtual igMetaObject* vfunc58(); /* 0x58 hand: alch3, the element class's meta (func_00116440) */
+    /* hand: alchfix1. 0x58: the elements' class (igObject's meta here; the typed lists'
+       template returns T::_Meta). 0x34: forwards to slot 0x44. */
+    virtual igMetaObject* vfunc58();
+    void vfunc34();
 };
 
-/* hand: alch3. Invented template between igObjectList and a typed list (twins1 ruling): slot
-   0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */
+/* hand: alch3. Invented template between igObjectList and a typed list (twins1 and alch3
+   rulings): slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */
 template <class T> class igTObjectList : public igObjectList {
 public:
     virtual igMetaObject* vfunc58() { return T::_Meta; }

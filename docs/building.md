@@ -75,6 +75,14 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   every C function and every data section from mwccgap's first compile, the file as it is
   without the `INCLUDE_ASM` functions, over the spliced object: a C function compiles exactly
   as in the objdiff base, and the sections keep the source order.
+- **Temporary copies and held files.** mwccgap's copies of a source (`tmpXXXX.c`, and
+  `.cc_NAME_PID.c` from `inline_refs`) are written under `build/cctmp/src/...`, not next to
+  the source; the compiler gets the source's folder as its first `-I`, so the file's own
+  headers are found as before and the objects are the same. A virus scan can hold a
+  just-written file for a moment (WinError 32, or mwccps2's "Could not load file ... (OS
+  error 32)"): every file step in `tools/cc.py` and mwccgap (create, write, read, delete,
+  rename) and every compile or assemble whose output says a file was held is retried for
+  5 s (`RETRY_SECONDS`).
 - **Header dependencies.** After each compile `tools/cc.py` runs the compiler again with
   `-M` and the same flags (both the 2.3 and the 3.0 builds have it) and writes the headers
   the file includes to `OBJECT.d`; the `cc` and `cc_base` rules read it (`deps = gcc`), so

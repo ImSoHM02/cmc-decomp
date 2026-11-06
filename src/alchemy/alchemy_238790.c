@@ -342,7 +342,12 @@ igMatrixObject* igMatrixObject::instantiateFromPool(igMemoryPool* pool) {
     return (igMatrixObject*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", instantiateVtable__14igMatrixObjectFv);
+void* igMatrixObject::instantiateVtable() {
+    igMatrixObject* object = new (NULL) igMatrixObject;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMatrixObject::registerClass() {
     func_0015E780(arkRegister);
