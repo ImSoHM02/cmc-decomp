@@ -16,6 +16,59 @@ typedef struct UnkVec3 {
     f32 z;
 } UnkVec3;
 
+typedef struct UnkVec4 {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} UnkVec4;
+
+/* The records of the terrain table around D_004198EC (0x1C bytes; a bonus at 0x06). */
+typedef struct UnkTerrain {
+    /* 0x00 */ char pad00[6];
+    /* 0x06 */ u16 unk06;
+    /* 0x08 */ char pad08[0x14];
+} UnkTerrain;
+
+/* The camera object of D_005040E8 (virtual 0x78 updates it). */
+class UnkCamera {
+public:
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual void v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48();
+    virtual void v4C();
+    virtual void v50();
+    virtual void v54();
+    virtual void v58();
+    virtual void v5C();
+    virtual void v60();
+    virtual void v64();
+    virtual void v68();
+    virtual void v6C();
+    virtual void v70();
+    virtual void v74();
+    virtual void update(s32 arg);
+};
+
+typedef struct UnkView {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ UnkCamera *camera;
+} UnkView;
+
 /* A command packet (game_341B00): bytes from 0x10, read at readPos and written at writePos. */
 typedef struct UnkPacket {
     /* 0x00 */ s32 readPos;
@@ -53,7 +106,12 @@ typedef struct UnkSize {
     /* 0x02 */ char pad02[2];
     /* 0x04 */ void *data;
     /* 0x08 */ char unk08[4];
-    /* 0x0C */ char unk0C[0x44];
+    /* 0x0C */ char unk0C[0x10];
+    /* 0x1C */ UnkColor unk1C;
+    /* 0x20 */ UnkVec4 unk20;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ f32 unk34;
+    /* 0x38 */ char pad38[0x18];
     /* 0x50 */ UnkColor color;
     /* 0x54 */ char pad54[4];
 } UnkSize;
@@ -62,7 +120,9 @@ typedef struct UnkSize {
 typedef struct UnkCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
-    /* 0x04 */ char pad04[8];
+    /* 0x04 */ char pad04[2];
+    /* 0x06 */ u16 unk06;
+    /* 0x08 */ char pad08[4];
     /* 0x0C */ s8 height;
     /* 0x0D */ char pad0D;
     /* 0x0E */ u8 bit0E_0 : 2;
@@ -301,6 +361,19 @@ void func_00364820(u8 index, s32 arg1);
 void func_00364D50(u8 index);
 s32 func_0036BE80(UnkBoard *board, u16 id);
 UnkSize *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
+UnkSize *func_00360E80(void *mem, u8 *data);
+void func_0035F770(UnkBoard *board);
+void func_00326870(void *arg0, UnkColor color);
+void func_00379360(UnkView *view, UnkVec4 *range, s32 arg2, s32 arg3);
+void func_00379400(UnkView *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
+s32 func_00318890(u16 flag);
+extern UnkView *D_005040E8;
+extern u16 D_0048FF26;
+extern UnkTerrain D_004198EC;
+extern UnkTerrain D_00419908;
+extern UnkTerrain D_0041995C;
+extern UnkTerrain D_00419978;
+extern UnkTerrain D_004199B0;
 UnkSize *func_003618A0(UnkSize *size, s32 flags);
 
 extern void *D_004FE0B8;
@@ -824,7 +897,56 @@ void func_0035E140(UnkVec3 *out, UnkBoard *board, s32 x, s32 y) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_0035E140);
 #endif
 
+/* Builds the grids from a table of self-relative offsets (a grid per entry, up to two equal
+ * offsets), makes grid 0 current and sets the stage's colour and the camera from it. */
+#ifdef NON_MATCHING
+void func_0035E1D0(UnkBoard *board, u8 *data) {
+    s32 i;
+    s32 start;
+    void *mem;
+    UnkSize *size;
+    UnkVec4 range;
+    UnkColor color;
+
+    board->flags |= 1;
+    memset(board->sizes, 0, sizeof(board->sizes));
+    for (i = 0; i >= 0; i++) {
+        start = ((s32 *)data)[i] + i * 4;
+        if (start == ((s32 *)data)[i + 1] + (i + 1) * 4) {
+            i = -2;
+        } else {
+            mem = func_0014F420(0x58);
+            size = (UnkSize *)mem;
+            if (mem != NULL) {
+                size = func_00360E80(mem, data + start);
+            }
+            board->sizes[i] = size;
+        }
+    }
+    board->size = 0;
+    board->cells = (UnkCell *)func_0014F420(
+        board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
+    memcpy(board->cells, board->sizes[0]->data,
+           board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
+    color.r = board->sizes[0]->unk1C.r;
+    color.g = board->sizes[0]->unk1C.g;
+    color.b = board->sizes[0]->unk1C.b;
+    color.a = board->sizes[0]->unk1C.a;
+    func_00326870(D_004869B8, color);
+    board->unk40 = 0;
+    func_00361900(board->sizes[0], board->unk40);
+    size = board->sizes[board->size];
+    if (size->unk30 > 0.0f) {
+        range = size->unk20;
+        func_00379360(D_005040E8, &range, 0, 0);
+        func_00379400(D_005040E8, 0, 0, board->sizes[board->size]->unk30,
+                      board->sizes[board->size]->unk34);
+        D_005040E8->camera->update(1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_0035E1D0);
+#endif
 
 /* Makes grid `index` current: the cells are a copy of its cell data. */
 #ifdef NON_MATCHING
@@ -1139,7 +1261,49 @@ void func_0035F250(UnkBoard *board, s32 show) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_0035F250);
 #endif
 
+/* In stages 2, 0x13, 0x17 and 0x31, adds a terrain bonus to the value at 0x06 of every cell
+ * whose id is a special terrain (0x600-0x602 depend on game flag 0x43E). */
+#ifdef NON_MATCHING
+void func_0035F770(UnkBoard *board) {
+    s32 w;
+    s32 h;
+    s32 x;
+    s32 y;
+    UnkCell *cell;
+
+    if (D_0048FF26 == 2 || D_0048FF26 == 0x17 || D_0048FF26 == 0x13 || D_0048FF26 == 0x31) {
+        h = board->sizes[board->size]->h;
+        w = board->sizes[board->size]->w;
+        for (y = 0; y < h; y++) {
+            for (x = 0; x < w; x++) {
+                cell = &board->cells[x + y * board->sizes[board->size]->w];
+                switch (cell->id) {
+                case 0xA12:
+                    cell->unk06 += D_0041995C.unk06;
+                    break;
+                case 0xB02:
+                    cell->unk06 += D_00419978.unk06;
+                    break;
+                case 0x325:
+                    cell->unk06 += D_004199B0.unk06;
+                    break;
+                case 0x600:
+                case 0x601:
+                case 0x602:
+                    if (func_00318890(0x43E)) {
+                        cell->unk06 += D_00419908.unk06;
+                    } else {
+                        cell->unk06 += D_004198EC.unk06;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_0035F770);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_0035F950);
 
