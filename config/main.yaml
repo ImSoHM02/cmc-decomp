@@ -18,6 +18,7 @@ options:
 
   # For an address in two files the later file's name wins, so the given names come last.
   symbol_addrs_path:
+    - config/ignored_addrs.txt
     - config/functions_seed.txt
     - config/vu1_symbols.txt
     - config/symbol_addrs.txt
