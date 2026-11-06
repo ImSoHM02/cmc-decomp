@@ -23,7 +23,7 @@ public:
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     void* _stream; /* 0x0C igRawRefMetaField */
     bool _isConfigured; /* 0x10 igBoolMetaField */
-    igVertexDataList* _vertexDataList; /* 0x14 igObjectRefMetaField */
+    igRef<igVertexDataList> _vertexDataList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     IG_VERTEX_ACCESS_MODE _accessMode; /* 0x18 igEnumMetaField enum IG_VERTEX_ACCESS_MODE */
     IG_GFX_DRAW _primitive; /* 0x1C igEnumMetaField enum IG_GFX_DRAW */
     IG_VERTEX_STREAM_COMPILE_MODE _streamMode; /* 0x20 igEnumMetaField enum IG_VERTEX_STREAM_COMPILE_MODE */

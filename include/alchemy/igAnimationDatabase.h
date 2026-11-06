@@ -19,11 +19,11 @@ class igSkinList;
 class igAnimationDatabase : public igInfo {
 public:
     IG_DECLARE_META(igAnimationDatabase)
-    igSkeletonList* _skeletonList; /* 0x14 igObjectRefMetaField */
-    igAnimationList* _animationList; /* 0x18 igObjectRefMetaField */
-    igSkinList* _skinList; /* 0x1C igObjectRefMetaField */
-    igAppearanceList* _appearanceList; /* 0x20 igObjectRefMetaField */
-    igAnimationCombinerList* _combinerList; /* 0x24 igObjectRefMetaField */
+    igRef<igSkeletonList> _skeletonList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationList> _animationList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igSkinList> _skinList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAppearanceList> _appearanceList; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationCombinerList> _combinerList; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

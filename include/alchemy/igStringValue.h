@@ -13,7 +13,7 @@
 class igStringValue : public igPropertyValue {
 public:
     IG_DECLARE_META(igStringValue)
-    const char* _value; /* 0x08 igStringMetaField */
+    igStringRef _value; /* 0x08 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif

@@ -19,13 +19,13 @@ class igAnimation : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimation)
     int _priority; /* 0x0C igIntMetaField */
-    igAnimationBindingList* _bindingList; /* 0x10 igObjectRefMetaField */
-    igAnimationTrackList* _trackList; /* 0x14 igObjectRefMetaField */
-    igAnimationTransitionDefinitionList* _transitionList; /* 0x18 igObjectRefMetaField */
+    igRef<igAnimationBindingList> _bindingList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationTrackList> _trackList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationTransitionDefinitionList> _transitionList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     long _keyFrameTimeOffset; /* 0x20 igLongMetaField */
     long _startTime; /* 0x28 igLongMetaField */
     long _duration; /* 0x30 igLongMetaField */
-    igBitMask* _useAnimationTransBoolArray; /* 0x38 igObjectRefMetaField */
+    igRef<igBitMask> _useAnimationTransBoolArray; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _pad3C[0x4]; /* 0x3C not in the metadata */
 };
 

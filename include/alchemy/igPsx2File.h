@@ -18,6 +18,11 @@
 class igPsx2File : public igFile {
 public:
     IG_DECLARE_META(igPsx2File)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00186DB0) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001870D0) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00187140) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00187390) */
+    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00187430) */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
@@ -39,7 +44,7 @@ public:
     int _isBinary; /* 0x3C igIntMetaField */
     int _isOpen; /* 0x40 igIntMetaField */
     void* _stringFile; /* 0x44 igRawRefMetaField */
-    const char* _prefix; /* 0x48 igStringMetaField */
+    igStringRef _prefix; /* 0x48 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif

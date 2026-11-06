@@ -90,6 +90,10 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A materialised `slt; xori; beqz` chain repeated across a file is a `bool` inline helper (`Board_isValid`); `idx*4 + base` (index first) for a global table is an inline accessor (`Stage_entry`), `base + idx*4` the written-out expression. (log: game9)
 - A by-value byte struct copied into a member byte by byte from its stack slot is a field-by-field copy; a struct assignment loads all bytes through an address first. (log: game9)
 - Not reachable in 2.3: `game_32E630`'s constructors keep `this` in a stack slot; an address-taken `s8` parameter is stored `sw` and read `lb`. (log: game5)
+- Struct copies the game does member by member (`lwc1`/`swc1` pairs through one register, the source in a pointer) are element-wise assignments from a pointer; a struct assignment gives a word-copy loop or four loads then four stores (`func_002AEF30`, `func_002AEFE0`, `func_002AE8D0`). (game8)
+- The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
+- An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
+- Not reachable in 2.3 (new, game8): the game masks a low half with `ori 0xFFFF; and` (2.3 always `andi`; only a 64-bit mask gives `and`), and its loops get unrolled (by 8 in `func_002AB8F0`, fully for 8 stores in `func_002AF270`).
 
 ### Alchemy, 3.0b52
 - Calibration (alch1, `alchemy_18D5C0`): 98 of the 100 functions written exact; the misses were `readPad` (register numbering) and `getPressureIndex` (exact since 3.0b52). (log: alch1, unify1)
@@ -136,6 +140,9 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A 4-byte class returned by value is copied with `lwc1`/`swc1` unless it has a copy constructor (`igResult`). (log: alch1)
 - `if (p) { ...; return true; } return false;` and `if (!p) return false; ...` give different block orders; `setVisualContext` uses the first. (log: alch1)
 - Counted-string assignment is `igStringRef::operator=(const char*)` (pool on first use, copy, release, store); base calls to igObject's unnamed virtual functions are `extern "C"` `func_` calls until named. (log: alch2)
+- Per-class twins come from `tools/alchemy_twins.py` (`--names`, then `--unit U`): the alch1 bodies with the class's names, 2,180 exact in six units under `alchemy_18D5C0`'s flags. Measure on the objdiff base before linking: a linked twin that is not exact shifts the whole image (the link then fails as "small-data section exceeds 64KB" on the `$gp` loads after it). (log: twins1)
+- Counted members follow the code, not the field type: an `instantiateVtable` constructor zeroes each `igRef<T>`/`igStringRef` member and its destructor releases it; members it leaves alone stay raw pointers (`igInfo::_directory`, `igObjectRefMetaField::_metaObject`). (log: twins1)
+- A constructor is declared out of line only when the class's own `instantiateVtable` calls it (or the class has none): `igTraversal`'s inlines its constructor while a subclass's calls a copy, and declaring it broke the exact one. (log: twins1)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.

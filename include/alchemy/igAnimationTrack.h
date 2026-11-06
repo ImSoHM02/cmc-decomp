@@ -15,7 +15,7 @@ class igTransformSource;
 class igAnimationTrack : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimationTrack)
-    igTransformSource* _source; /* 0x0C igObjectRefMetaField */
+    igRef<igTransformSource> _source; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igVec4f _constantQuaternion; /* 0x10 igVec4fMetaField */
     igVec3f _constantTranslation; /* 0x20 igVec3fMetaField */
 };

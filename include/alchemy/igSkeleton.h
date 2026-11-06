@@ -17,7 +17,16 @@ class igSkeletonBoneInfoList;
 class igSkeleton : public igAnimationHierarchy {
 public:
     IG_DECLARE_META(igSkeleton)
-    igSkeletonBoneInfoList* _boneInfoList; /* 0x10 igObjectRefMetaField */
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00227920) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00227C10) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00237750) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00237760) */
+    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00227C20) */
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_002377A0) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00227CC0) */
+    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_00227DF0) */
+    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_00227D60) */
+    igRef<igSkeletonBoneInfoList> _boneInfoList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f* _invJointArray; /* 0x14 igMemoryRefMetaField of igMatrix44fMetaField */
     int _jointCount; /* 0x18 igIntMetaField */
 };

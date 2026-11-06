@@ -21,7 +21,7 @@ public:
         TIME_MODE_LOOP = 3,
     };
     IG_DECLARE_META(igDataPumpSource)
-    igLongList* _timeList; /* 0x08 igObjectRefMetaField */
+    igRef<igLongList> _timeList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     long _timeDuration; /* 0x10 igLongMetaField */
     TIME_MODE _timeMode; /* 0x18 igEnumMetaField enum TIME_MODE */
     long _timeStart; /* 0x20 igLongMetaField */

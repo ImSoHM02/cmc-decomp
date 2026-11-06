@@ -29,13 +29,13 @@ public:
     };
     IG_DECLARE_META(igMorphSequence)
     int _keyCount; /* 0x08 igIntMetaField */
-    igUnsignedIntList* _timeList; /* 0x0C igObjectRefMetaField */
+    igRef<igUnsignedIntList> _timeList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _lastKey; /* 0x10 igIntMetaField */
     bool _unifTime; /* 0x14 igBoolMetaField */
     PLAY_MODE _playMode; /* 0x18 igEnumMetaField enum PLAY_MODE */
     INTERPOLATION_METHOD _interpolationMethod; /* 0x1C igEnumMetaField enum INTERPOLATION_METHOD */
     int _coefCount; /* 0x20 igIntMetaField */
-    igMorphSequenceDataList* _coefList; /* 0x24 igObjectRefMetaField */
+    igRef<igMorphSequenceDataList> _coefList; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
     float _startTime; /* 0x28 igFloatMetaField */
     long _keyFrameTimeOffset; /* 0x30 igLongMetaField */
     unsigned int _animationDuration; /* 0x38 igUnsignedIntMetaField */

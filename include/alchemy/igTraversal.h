@@ -25,7 +25,7 @@ public:
     void* _nodeSelectProc; /* 0x0C igRawRefMetaField */
     long _timeLong; /* 0x10 igLongMetaField */
     bool _userTimeState; /* 0x18 igBoolMetaField */
-    igTraversalFunctionList* _travProcs; /* 0x1C igObjectRefMetaField */
+    igRef<igTraversalFunctionList> _travProcs; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

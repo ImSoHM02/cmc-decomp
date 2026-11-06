@@ -24,6 +24,16 @@ class igSemaphore;
 class igPsx2Thread : public igThread {
 public:
     IG_DECLARE_META(igPsx2Thread)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018AEB0) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018AF70) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0018B010) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018B070) */
+    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018B210) */
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018B500) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018B0A0) */
+    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0) */
+    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018B8B0) */
+    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018B860) */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
@@ -49,7 +59,7 @@ public:
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
-    igSemaphore* _threadDoneSema; /* 0x30 igObjectRefMetaField */
+    igRef<igSemaphore> _threadDoneSema; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     void* _result; /* 0x34 igRawRefMetaField */
     bool _isDeferred; /* 0x38 igBoolMetaField */
     bool _stopRequested; /* 0x39 igBoolMetaField */

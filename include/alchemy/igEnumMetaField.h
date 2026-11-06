@@ -14,6 +14,7 @@
 class igEnumMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igEnumMetaField)
+    igEnumMetaField(); /* 0x128E90, out of line (hand: twins1) */
     void* _getMetaEnumFunction; /* 0x34 igRawRefMetaField */
 };
 

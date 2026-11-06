@@ -26,7 +26,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     int _handle; /* 0x0C igIntMetaField */
-    igVisualContext* _vc; /* 0x10 igObjectRefMetaField */
+    igRef<igVisualContext> _vc; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

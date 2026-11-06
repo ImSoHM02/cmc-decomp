@@ -16,9 +16,9 @@ class igMetaObjectList;
 class igAttrPool : public igObject {
 public:
     IG_DECLARE_META(igAttrPool)
-    igMetaObjectList* _metaList; /* 0x08 igObjectRefMetaField */
-    igMetaObjectList* _nonSharableMetaList; /* 0x0C igObjectRefMetaField */
-    igAttrListList* _attributeList; /* 0x10 igObjectRefMetaField */
+    igRef<igMetaObjectList> _metaList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMetaObjectList> _nonSharableMetaList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAttrListList> _attributeList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

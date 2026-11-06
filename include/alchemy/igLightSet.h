@@ -16,7 +16,7 @@ class igLightList;
 class igLightSet : public igNode {
 public:
     IG_DECLARE_META(igLightSet)
-    igLightList* _lights; /* 0x1C igObjectRefMetaField */
+    igRef<igLightList> _lights; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

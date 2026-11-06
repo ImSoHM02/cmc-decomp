@@ -128,3 +128,46 @@ Rules:
 | `func_0035E500` | `Board_setFlags` | function | set / add / clear by the sign of `mode` (also called from `game_3A63C0`) | game9 |
 | `func_0035E540` | `Board_show` | function | sets flag 2 and calls `func_00338EA0` on every entry | game9 |
 | `func_003618A0` | `BoardGrid_dtor` | function | the 0x58-byte grid's deleting destructor | game9 |
+| `D_004869B0` | `g_stage` | data | The stage object (0x7634 bytes) that `func_002AB7A0` creates and `func_002AB860` deletes: 320 clips, 256 entries, 256 links | game8 |
+| `D_004869D0` | `g_memory_files` | data | 32 slots of 0x30 bytes: name, data, file, saved `igFile` proxy, loaded bit (`func_002AC070`, `func_002AC200`, `func_002AC2E0`) | game8 |
+| `func_002AB7A0` | `game_objects_create` | function | Creates the stage, the camera nodes `D_004877F0` and the object `D_004869B8`, then selects camera node 0 | game8 |
+| `func_002AB860` | `game_objects_delete` | function | Deletes the three objects `func_002AB7A0` creates | game8 |
+| `func_002AB8E0` | `memfile_get_meta` | function | Returns `igMemoryFile`'s meta (`D_0046FAF8`); installed as `igFile`'s abstract proxy by `func_002AC070` | game8 |
+| `func_002AB8F0` | `stage_construct` | function | Stage constructor: 320 clips through `__construct_array`, clears the entry and link tables, makes the renderer and its helpers | game8 |
+| `func_002ABCC0` | `stage_delete` | function | Stage deleting destructor | game8 |
+| `func_002ABFC0` | `stage_find_entry` | function | Slot of an entry pointer in the stage, or -1 | game8 |
+| `func_002AC000` | `stage_find_id` | function | First slot from `start` whose entry has the `u16` id, or -1 | game8 |
+| `func_002AC070` | `memfile_add` | function | Registers a memory file (name, data, size) through `func_00151B50` and opens it | game8 |
+| `func_002AC200` | `memfile_free` | function | Frees the memory file of a name | game8 |
+| `func_002AC2E0` | `memfile_close` | function | Closes a memory file, restores `igFile`'s proxy | game8 |
+| `func_002AC3B0` | `stage_update` | function | Per-frame stage update (clips, entries, faders, links, waiting entries) | game8 |
+| `func_002AC6D0` | `stage_find_clip` | function | Clip owned by an id that is in use and free to start, or 320 | game8 |
+| `func_002AC7A0` | `stage_start_clip` | function | Gets a clip for an owner and queues its load (up to 4) | game8 |
+| `func_002ACCB0` | `stage_load_queued_clip` | function | Two-step load of the first queued clip | game8 |
+| `func_002ACDF0` | `stage_entry_create` | function | Creates a stage entry with a clip for an owner | game8 |
+| `func_002ADB90` | `stage_entry_remove` | function | Removes an entry and leaves a link that plays its clip out | game8 |
+| `func_002ADCC0` | `stage_entry_stop` | function | Sets the stop flag and finishes the clip at its next wait | game8 |
+| `func_002ADF00` | `stage_entry_create_parts` | function | One entry per part of a packed clip set, chained to the first | game8 |
+| `func_002AE340` | `stage_entry_stop_chain` | function | Stops an entry and the entries chained after it | game8 |
+| `func_002AE5A0` | `pose_follow` | function | Copies a leader entry's pose (the follow callback at 0x118) | game8 |
+| `func_002AE6C0` | `stage_clips_loading` | function | 1 while a clip in use has flag 4 | game8 |
+| `func_002AEBA0` | `entry_place_at_camera` | function | Puts an entry in front of the camera with byte offsets and a scale | game8 |
+| `func_002AEF30` | `entry_face_camera` | function | Turns an entry to face the camera | game8 |
+| `func_002AF270` | `fader_construct` | function | `UnkFader`'s constructor | game8 |
+| `func_002AF2D0` | `fader_delete` | function | `UnkFader`'s deleting destructor; stops the live copies | game8 |
+| `func_002AF410` | `fader_spawn` | function | Makes one fading copy of the fader's target entry | game8 |
+| `func_002AD130` | `__ct__7igAABoxFv` | function | `igAABox`'s constructor (out-of-line inline copy): `igObject` constructor, `igVolume` then `igAABox` vtable | game8 |
+| `D_00468B00` | `__vt__8igVolume` | data | `igVolume`'s vtable (`include/alchemy/igVolume.h`), stored first by `func_002AD130` | game8 |
+| `D_00467B40` | `__vt__7igAABox` | data | `igAABox`'s vtable (`include/alchemy/igAABox.h`) | game8 |
+
+
+## twins1, 2026-11-06
+
+The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__` names their C needs are already in `config/symbol_addrs.txt` (block "Alchemy per-class twins"). Proposed, not applied:
+
+| Old | Proposed | Kind | Evidence | Lane |
+|---|---|---|---|---|
+| `__vt__` at `0x45E210` and the 60-odd like it | a template class between `igDataList` and `igObjectList` (name to rule) | data | Every typed list's inlined constructor stores it after `igDataList`'s vtable and before `igObjectList`'s | twins1 |
+| `__vt__` at `0x45E0F0` and the like | a template class between `igObjectList` and each typed list (`igImageMipMapList`...) | data | Stored between `igObjectList`'s vtable and the class's own | twins1 |
+| `func_001D9A20` | `makeIdentity__11igMatrix44fFv`, one shared prototype for `game_2AB7A0`, `game_36DCC0` and `igTypes.h` | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
+| `func_00125350` and the 13 like it | `<class>` instance function (role name to rule) | function | The register routine's `instanceFunction` for the core meta-field classes; builds an instance through the class's out-of-line constructor | twins1 |

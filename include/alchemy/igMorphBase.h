@@ -23,19 +23,19 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    igVertexArray* _vertexArray; /* 0x08 igObjectRefMetaField */
-    igIndexArray* _indexArray; /* 0x0C igObjectRefMetaField */
+    igRef<igVertexArray> _vertexArray; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIndexArray> _indexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _vertCount; /* 0x10 igIntMetaField */
     int _coefCount; /* 0x14 igIntMetaField */
-    igVec3fListList* _posDispList; /* 0x18 igObjectRefMetaField */
-    igIntListList* _posIndexList; /* 0x1C igObjectRefMetaField */
-    igVec3fListList* _normDispList; /* 0x20 igObjectRefMetaField */
-    igIntListList* _normIndexList; /* 0x24 igObjectRefMetaField */
+    igRef<igVec3fListList> _posDispList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntListList> _posIndexList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVec3fListList> _normDispList; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntListList> _normIndexList; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
     IG_GFX_DRAW _primType; /* 0x28 igEnumMetaField enum IG_GFX_DRAW */
     unsigned int _numPrims; /* 0x2C igUnsignedIntMetaField */
     unsigned int _offset; /* 0x30 igUnsignedIntMetaField */
-    igUnsignedIntList* _primLengths; /* 0x34 igObjectRefMetaField */
-    igPrimLengthArray* _stripLengths; /* 0x38 igObjectRefMetaField */
+    igRef<igUnsignedIntList> _primLengths; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPrimLengthArray> _stripLengths; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

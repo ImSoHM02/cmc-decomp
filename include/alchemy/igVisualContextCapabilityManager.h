@@ -15,8 +15,9 @@ class igVisualContext;
 class igVisualContextCapabilityManager : public igCapabilityManager {
 public:
     IG_DECLARE_META(igVisualContextCapabilityManager)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001B0290) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    igVisualContext* _visualContext; /* 0x08 igObjectRefMetaField */
+    igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

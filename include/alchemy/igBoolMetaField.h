@@ -14,6 +14,7 @@
 class igBoolMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igBoolMetaField)
+    igBoolMetaField(); /* 0x12FF70, out of line (hand: twins1) */
 };
 
 #endif

@@ -26,8 +26,8 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    igObject* _internal; /* 0x0C igObjectRefMetaField */
-    igLightAttr* _light; /* 0x10 igObjectRefMetaField */
+    igRef<igObject> _internal; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igLightAttr> _light; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _enabled; /* 0x14 igBoolMetaField */
     unsigned char _pad15[0x3]; /* 0x15 not in the metadata */
 };

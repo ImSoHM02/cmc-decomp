@@ -20,9 +20,10 @@ class igMetaObject;
 class igObjectRefMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igObjectRefMetaField)
+    igObjectRefMetaField(); /* 0x11EE10, out of line (hand: twins1) */
     igMetaObject* _metaObject; /* 0x38 igObjectRefMetaField */
     bool _refCounted; /* 0x3C igBoolMetaField */
-    const char* _poolName; /* 0x40 igStringMetaField */
+    igStringRef _poolName; /* 0x40 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif
