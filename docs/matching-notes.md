@@ -100,6 +100,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - `s32 bit = (u16)(1 << i); field |= bit;` keeps the game's `andi` (2.3 drops a cast inside the OR). `if (m != 2)` first gave `func_00321F60`'s block order. (log: game10)
 - A counting `igRef` from a pointer (store, reload, add one) is `igObjectRef r = p; if (r._ptr) igObjectRef::addRef(r._ptr);` (ruling pending). (log: game10)
 - Not reachable in 2.3 (game10): byte-struct copies loading bytes 3..0; a recursion inlined once with only the inner constructor called. (log: game10)
+- A handler that returns a computed `s16` the game sign-extends (`dsll32`/`dsra32` 16) while constants go out plain returns `s32` with a cast on the computed value: `return (s16)(11 - rank);`; an `s16` argument the game re-extends at its use is an `s32` narrowed there (`(s16)value`). An unsigned pointer difference (`multu`, `srl`) is `((u32)p - (u32)base) / sizeof(T)`; `__abs(x)` gives the game's inline `neg`/`movz` (`abs()` is a call). (log: game12)
 
 ### Alchemy, 3.0b52
 - Calibration (alch1, `alchemy_18D5C0`): 98 of the 100 functions written exact; the misses were `readPad` (register numbering) and `getPressureIndex` (exact since 3.0b52). (log: alch1, unify1)

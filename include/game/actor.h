@@ -83,7 +83,8 @@ typedef struct UnkActor {
     /* 0x144 */ u16 unk144;
     /* 0x146 */ char pad146[0xC];
     /* 0x152 */ u8 unk152;
-    /* 0x153 */ char pad153[2];
+    /* 0x153 */ u8 unk153;
+    /* 0x154 */ char pad154;
     /* 0x155 */ UnkBits8 bits155;
     /* 0x156 */ char pad156[4];
     /* 0x15A */ s16 unk15A;

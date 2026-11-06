@@ -2,7 +2,7 @@
 #include "game/actor.h"
 
 /* Scoring handlers of the battle AI: for each criterion k, D_00424BD0[k] reads a value from an
- * actor and D_00424CD0[k] scores it (func_003C1000 and func_003C11E0 call them for every actor;
+ * actor and D_00424CD0[k] scores it (func_003C1000 calls them for every actor;
  * the scores are halfwords). The tables interleave this unit with game_3C2C10.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -18,9 +18,14 @@ typedef struct UnkAIMove {
     /* 0x06 */ u16 score;
 } UnkAIMove;
 
-/* The AI state at D_005097B0. */
+/* The AI state at D_005097B0 (func_003C39D0 clears it): for each of the 32 actors a halfword at
+ * 0x00 and its value at 0x40 (func_003C1000), and 53 criterion scores from 0x80
+ * (func_003C1000). */
 typedef struct UnkAI {
-    /* 0x0000 */ char pad0000[0xFC0];
+    /* 0x0000 */ s16 unk00[32];
+    /* 0x0040 */ s16 values[32];
+    /* 0x0080 */ s16 scores[32][53];
+    /* 0x0DC0 */ char pad0DC0[0x200];
     /* 0x0FC0 */ UnkAIMove moves[1024];
     /* 0x2FC0 */ u16 moveCount;
     /* 0x2FC2 */ char pad2FC2[2];
@@ -64,11 +69,20 @@ typedef struct UnkBoard {
     /* 0x30 */ UnkCell *cells;
 } UnkBoard;
 
-/* The battle state at D_0048FDE0: a 0x2E-byte record per actor, its level nibble at 0x94B
- * (D_0049072B). */
+/* An actor's AI settings in D_0048FDE0 (0x2E bytes from 0x948): a kind (0x10-0x13,
+ * func_003C3C10), the level nibble that gates most handlers, and an argument. */
+typedef struct UnkAIParam {
+    /* 0x00 */ u8 kind;
+    /* 0x01 */ char pad01[2];
+    /* 0x03 */ u8 level;
+    /* 0x04 */ u8 arg;
+    /* 0x05 */ char pad05[0x29];
+} UnkAIParam;
+
+/* The battle state at D_0048FDE0; D_0049072B is the level byte of the first actor's record. */
 typedef struct UnkBattle {
-    /* 0x000 */ char pad000[0x94B];
-    /* 0x94B */ u8 levels[32][0x2E];
+    /* 0x000 */ char pad000[0x948];
+    /* 0x948 */ UnkAIParam params[32];
 } UnkBattle;
 
 extern "C" {
@@ -168,11 +182,8 @@ static inline s16 Element_affinity(u8 a, u8 b) {
     return 0;
 }
 
-/* The element a board cell favours most: the largest of the eight bonuses of its terrain
- * (D_0041BE60, the terrain index from the cell id through D_00421610). */
-static inline u16 Terrain_bestElement(UnkBoard *board, s32 x, s32 z) {
-    UnkCell *cell = &board->cells[x + z * board->sizes[board->size]->w];
-    const u8 *bonus = D_0041BE60[(u8)((cell->id & 0xFF) + D_00421610[(cell->id >> 8) & 0xFF])];
+/* The index of the largest of eight bonuses (the first one on ties). */
+static inline u16 Bonus_best(const u8 *bonus) {
     u16 best = 0;
     u16 index = 0;
     s32 i;
@@ -183,6 +194,13 @@ static inline u16 Terrain_bestElement(UnkBoard *board, s32 x, s32 z) {
         }
     }
     return index;
+}
+
+/* The eight element bonuses of a board cell's terrain (D_0041BE60, the terrain index from the
+ * cell id through D_00421610). */
+static inline const u8 *Terrain_bonuses(UnkBoard *board, s8 x, s8 z) {
+    UnkCell *cell = &board->cells[x + z * board->sizes[board->size]->w];
+    return D_0041BE60[(u8)((cell->id & 0xFF) + D_00421610[(cell->id >> 8) & 0xFF])];
 }
 
 /* The level nibble of an actor's record in D_0048FDE0 (the same block opens many handlers). */
@@ -403,7 +421,7 @@ s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
                 damage = 0;
             }
             if (damage >= target->info->unk0E) {
-                level = D_0048FDE0.levels[slot][0] & 0xF;
+                level = D_0048FDE0.params[slot].level & 0xF;
                 if (level < 3) {
                     move->score = target->info->unk0E;
                 } else if (level < 6) {
@@ -674,7 +692,7 @@ s32 func_003C24C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
             continue;
         }
         if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
-            if (Terrain_bestElement(board, move->x, move->z) == element) {
+            if (Bonus_best(Terrain_bonuses(board, move->x, move->z)) == element) {
                 return 10;
             }
         }

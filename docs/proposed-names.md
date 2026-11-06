@@ -186,3 +186,15 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0031FDC0` | `scene_draw_command` | function | Applies a command's blend, texture and draws its primitives | game10 |
 | `func_00322760` | `scene_new_vertex_array` | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
 | `func_00322BC0` | `sprite_set_size` | function | Corners, centre and power-of-two texture size from a width and height | game10 |
+
+## game12, 2026-11-06
+
+| Old | Proposed | Kind | Evidence | Lane |
+|---|---|---|---|---|
+| `D_004FEA30` | `g_actors` | data | 32 `UnkActor` records; every battle unit indexes it | game12 |
+| `D_005097B0` | `g_battle_ai` | data | The AI state `func_003C1000` passes to every handler as the first argument | game12 |
+| `D_00424BD0` | `g_ai_value_funcs` | data | 64 handlers `(ai, actor)` returning a halfword value | game12 |
+| `D_00424CD0` | `g_ai_score_funcs` | data | 64 handlers `(ai, actor, rank, value)` returning a halfword score | game12 |
+| `func_003C1000` | `ai_eval_criterion` | function | Calls `D_00424BD0[k]` for every actor, then `D_00424CD0[k]` with each actor's rank; `(ai, k, flags)` | game12 |
+| `func_003C39D0` | `ai_reset` | function | Clears the per-actor values and scores, fills the summary halfwords at 0x2FC4-0x2FCC | game12 |
+| `func_003C3C10` | `ai_weigh_criteria` | function | `func_003C1000(ai, k, w)` for criteria 0-15, then clears the scores the actors' settings rule out | game12 |
