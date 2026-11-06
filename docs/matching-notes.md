@@ -54,8 +54,8 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - *(GC)* Address-taken locals sorted ascending by size class, in reverse declaration order within a class. Check the PS2 rule before relying on it.
 
 ### Game code, 2.3-991202-ra_sd
-- Calibration: 105 of 114 game functions exact; the misses were loops and multiply-add (known compiler differences) and register ties in straight-line code. (log: game1) Also (compid3): a recursion inlined exactly once with nothing inlined into the out-of-line copy (`func_0031F830`), and 4-byte `u8` struct copies loading bytes 3..0.
-- Compiler differences with no spelling (`docs/compiler-id.md`, `docs/hard-functions.md`): inline `cvt.w.s` and two `nop`s before `mfhi` (game2); compares in `$v0`/`$v1` for 2.3's `$at` (game3); a switch tree's delay-slot `nop` and a trailing `default: return` block, which 2.4 gives (game4). (log: game2, game3, game4)
+- Calibration: 105 of 114 game functions exact; the misses were loops and multiply-add (known compiler differences) and register ties in straight-line code. (log: game1)
+- Compiler differences with no spelling (`docs/compiler-id.md`, `docs/hard-functions.md`): inline `cvt.w.s` and two `nop`s before `mfhi` (game2); compares in `$v0`/`$v1` for 2.3's `$at` (game3); a switch tree's delay-slot `nop` and a trailing `default: return` block, which 2.4 gives (game4); a recursion inlined exactly once with nothing inlined into the out-of-line copy (`func_0031F830`) and 4-byte `u8` struct copies loading bytes 3..0 (compid3). (log: game2, game3, game4, compid3)
 - Saved-register numbering comes out reversed in long straight-line builders; no declaration order fixes it (24 tried). Probably the allocator's coloring order. (log: game6)
 - An argument's type can reorder argument registers: addresses passed as integers (`(u32)&o->a`) compute the offset first; a function name cast to the parameter's pointer type sets `a1` first. (log: game1, game3)
 - An indexed load from a `void *` member is `((T **)list->data)[i]` (base `v1`, index `v0`); Alchemy lists keep `void *`. (log: game1)
