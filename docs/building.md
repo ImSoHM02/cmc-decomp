@@ -49,8 +49,10 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   by hand). Function starts that splat cannot find by itself come from
   `config/functions_seed.txt` (`tools/find_functions.py`) and the VU1 microcode's entry points
   from `config/vu1_symbols.txt` (`tools/vu1_symbols.py`); both are generated from the original
-  and hold addresses and names only. `docs/units.md` lists the units and the evidence for each
-  cut.
+  and hold addresses and names only. `config/ignored_addrs.txt` bans address ranges splat
+  would otherwise read as symbols: everything below the load address `0x100000`, so the word
+  `0xFFFF` and the SDK's `lui`/`addiu` pair for `0xFFFF` stay numbers instead of `D_FFFF`.
+  `docs/units.md` lists the units and the evidence for each cut.
 - **Names that cannot be file names.** splat runs through `tools/split.py`, which lets
   `config/symbol_addrs.txt` hold a name with a character Windows forbids in file names, such
   as a C++ template member's mangled name (`get__9igTList<3Foo>Fv = 0x00191160;
