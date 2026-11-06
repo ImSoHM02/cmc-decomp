@@ -360,3 +360,30 @@ The pattern fits a mainline build from between 2.3-991202 and 3.0, the announced
 1. **Keep looking for a 2001 build** (CodeWarrior PS2 2.5 or a 2.4 or 2.5 update), as in step 1 of "Open questions". This is the only route to matching the loop and unsigned-compare functions.
 2. **If none turns up, the owner decides** whether to use 2.3-991202 + `ra_sd` for the game code anyway. It matched 32 of 50 sampled functions byte for byte. Functions with loops or narrow unsigned compares would stay `NonMatching` (functionally equivalent and checked). That is likely a third or more of the game. Any such use needs the owner's ruling on a modified compiler.
 3. Write candidates for longer game functions (the sample is mostly under 60 instructions) before relying on the per-mechanism counts. The call does not depend on them.
+
+## Inline settings (compid3)
+
+Every game C unit (26 files, 1,454 functions in their objdiff objects, 441 exact at `37098ac`) was built with the region flags plus one inline setting, scored with objdiff and linked (scripts: `build/tools-shared/worker_tools/compid3/`, `inline_probe.py`). The CW runtime has no C yet, so it is not in the count. "Same objects" means every linked game object was byte-identical to the default build's.
+
+| Setting (added to the region flags) | Exact | Gained | Lost | Byte-identical |
+|---|---|---|---|---|
+| none (the default), `-inline on`, `smart`, `noauto`, `level=0` | 441 | 0 | 0 | yes (same objects) |
+| `-inline level=2` to `level=8` (each tried) | 441 | 0 | 0 | yes (same objects) |
+| `-inline level=1` | 413 | 0 | 28 | no (link fails) |
+| `-inline auto` (and `all`) | 422 | 0 | 19 | no |
+| `-inline deferred` | 438 | 0 | 3 | no (every object differs: function order) |
+| `-inline auto,deferred` | 396 | 0 | 45 | no |
+| `-inline off` | 385 | 0 | 56 | no (link fails) |
+| `-O4,s` instead of `-O4,p` | 435 | 0 | 6 | no |
+| `-O3,p` instead of `-O4,p` | 441 | 0 | 0 | yes (same objects) |
+
+- No setting gains a function. No unit gains under any setting either, so no per-file switch has evidence.
+- `level=2` to `level=8` change nothing in the current C: no function in it inlines more than two levels deep, and the default's heuristic gives the same result at those depths. The default is not a fixed level. In game2's model of the Alchemy life cycle (`worker_tools/game2/l1.cpp`), the default, `level=2` and `level=3` give three different sets of out-of-line calls, and only `level=4` (or more) inlines the chain as the game does (game2: `func_00340E90`, `func_00341640` exact but for names).
+- `level=1` loses 28, two of them in `game_31DE60` itself (`func_0031FDC0`, `func_00322760`: an `igRef` destructor calling the inline `release` is already two levels deep).
+- `-inline auto` loses 19 (8 in `game_340C20`, 7 in `game_3D4F40`). It brings `func_003330F0` (34.7 to 87.0) and `func_0032E310` (47.3 to 86.2) close by inlining `func_00332E20` and `func_0032E090`, the callees their rows already name; this is the inline-after-use pattern, not a flag.
+
+**Recursion inlined once (`func_0031F830`).** A natural source (an `inline` recursive member with an empty inline constructor on its local, `worker_tools/compid3/p830.cpp`) gives the game's call shape (one inner constructor call, one recursive call, the constructor's out-of-line copy after the function) only with `-inline level=1`, with or without `auto` or `deferred`. Under 2.3, 2.4-001213 and 3.0b52 alike, `level=N` inlines the recursion N times and calls the constructor only in the innermost copy; the default inlines the recursion once and the constructor everywhere; without `inline`, only `auto` inlines it. With `level=1` the remaining difference is the multiply scheduling and the `nop`s before `mfhi` (game3's difference). Since `level=1` breaks the same unit's two-level `igRef` chains and game2's chains need four levels, no 2.3 setting gives both: the game's compiler inlined a recursive call once without inlining into the copy. A compiler difference.
+
+**Byte-struct copy order.** No setting above changes the order in `func_0031F700` and `func_0031FA20`: 2.3 loads bytes 0..3 into `a2, a1, a0, v1`, the game bytes 3..0 into the same registers. A standalone probe (`pcopy.cpp`) gives the same under `-O1` to `-O4,p`/`,s` with every inline setting; 2.3.3-000906 matches 2.3, and 2.4-001213 and 3.0-011126 copy byte by byte through `v1`. A compiler difference.
+
+**Recommendation.** Keep the default. Every setting that differs in output loses functions; the ones that don't (`level=2` to `level=8`, `-O3,p`) are indistinguishable from the default on today's code. `-inline level=4` is the only setting with positive evidence (game2's chains, and Alchemy's `alchemy_18D5C0` uses it) and is free today: switch the game region to it when `game_340C20`'s chain functions are written and exact with it.
