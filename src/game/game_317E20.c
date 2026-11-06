@@ -726,7 +726,8 @@ void func_00317E90(igNode *root) {
         igRef<igGeometryList>::release(D_004FE0B0._ptr);
     }
     D_004FE0B0._ptr = igGeometryList::instantiateFromPool(NULL);
-    igRef<UnkApplyTraversal> traversal = (UnkApplyTraversal *)igTraversal::instantiateFromPool(NULL);
+    igRef<UnkApplyTraversal> traversal((UnkApplyTraversal *)igTraversal::instantiateFromPool(NULL),
+                                           igTakeReference());
     traversal->_nodeSelectProcEnabled = true;
     traversal->_nodeSelectProc = (void *)func_00317E20;
     traversal->apply(root);
@@ -836,13 +837,10 @@ igObject *func_00318350(igObject *object, s32 disable) {
         cast = NULL;
     }
     igRef<igAttrSet> set = cast;
-    if (set._ptr) {
-        igRef<igAttrSet>::addRef(set._ptr);
-    }
     if (set) {
         if (disable) {
-            igRef<UnkDepthStateAttr> attr =
-                (UnkDepthStateAttr *)igDepthStateAttr::instantiateFromPool(NULL);
+            igRef<UnkDepthStateAttr> attr(
+                (UnkDepthStateAttr *)igDepthStateAttr::instantiateFromPool(NULL), igTakeReference());
             attr->setEnabled(false);
             func_00161B00(set->_attributes, attr);
         } else {
@@ -1562,9 +1560,6 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
             cast = NULL;
         }
         igRef<igPsx2VisualContext> context = cast;
-        if (context._ptr) {
-            igRef<igPsx2VisualContext>::addRef(context._ptr);
-        }
         for (i = 0; i < model->objectCount; i++) {
             igObject *clut;
 
@@ -1625,9 +1620,6 @@ UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
                 cast = NULL;
             }
             igRef<igPsx2VisualContext> context = cast;
-            if (context._ptr) {
-                igRef<igPsx2VisualContext>::addRef(context._ptr);
-            }
             if (model->objectList) {
                 for (i = 0; i < model->objectCount; i++) {
                     func_001B3A40(context, model->objects[i]);

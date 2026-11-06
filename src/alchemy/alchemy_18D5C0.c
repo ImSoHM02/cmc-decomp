@@ -1342,7 +1342,7 @@ void igPsx2ControllerManager::init(igWindow* window) {
         func_00188C40("padman.irx", 1, 0, 0);
     }
     padInit(0);
-    igRef<igStringObj> value(func_0011A840(NULL));
+    igRef<igStringObj> value(func_0011A840(NULL), igTakeReference());
     if (func_001661C0(D_00470908->_registry, 3, "supportMultitap", &value, "", 0)) {
         const char* string = value->_buffer;
         if (!string) {
@@ -1384,7 +1384,8 @@ void igPsx2ControllerManager::init(igWindow* window) {
                 func_0014F610(buffer);
                 continue;
             }
-            igRef<igPsx2Controller> controller = igPsx2Controller::instantiateFromPool(NULL);
+            igRef<igPsx2Controller> controller(igPsx2Controller::instantiateFromPool(NULL),
+                                               igTakeReference());
             controller->_port = port;
             controller->_slot = slot;
             controller->setId(port | (slot << 1));

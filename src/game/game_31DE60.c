@@ -940,9 +940,6 @@ void func_0031FDC0(UnkDrawState *state) {
         renderer->vfunc1F0(state->texture, 0);
         {
             igObjectRef context = UnkScene_psx2Context(renderer);
-            if (context._ptr) {
-                igObjectRef::addRef(context._ptr);
-            }
             if (state->unk24 >= 0) {
                 func_001B3F80(context, state->unk24);
             }
@@ -1782,9 +1779,6 @@ s32 func_00322FC0(UnkDrawState *state) {
     UnkRenderer *renderer = D_00486518->renderer;
     igObjectRef context = UnkScene_psx2Context(renderer);
     void *attr;
-    if (context._ptr) {
-        igObjectRef::addRef(context._ptr);
-    }
     attr = renderer->vfunc60(D_00441A60);
     func_001B8B80(attr, 1);
     func_001B8B90(attr, 0, 1, 2, 1, state->unk2C, 0);

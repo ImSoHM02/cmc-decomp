@@ -357,7 +357,7 @@ igMetaObject *ParticleTimer::getMeta() {
  * func_003D69C0 for ParticleTimer with the traversal func_001F2690 returns. */
 void func_003D5E40(ParticleTimer *self) {
     func_00222A90(self);
-    igRef<UnkTraversalHolder> traversal = func_001F2690(0);
+    igRef<UnkTraversalHolder> traversal(func_001F2690(0), igTakeReference());
     igTraversalFunctionList *list = traversal._ptr->_travProcs;
 
     func_0022EC60(list, func_003D54D0(), func_003D69C0);

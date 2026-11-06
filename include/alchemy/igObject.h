@@ -56,7 +56,8 @@ public:
 /* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
 extern "C" void func_0015F5D0(igObject* object);
 
-/* hand: alchfix1. Empty tag of igRef's taking constructor (alch2's proposal). */
+/* hand: alchfix1. Empty tag of igRef's taking constructor (alch2's proposal; passed explicitly
+   since igref1). */
 struct igTakeReference {};
 
 /* Counted reference to an igObject, for Alchemy and the game alike. Every use is inlined: the
@@ -72,10 +73,23 @@ struct igTakeReference {};
 template <class T> class igRef {
 public:
     igRef() : _ptr(NULL) {}
-    /* Takes over a reference the caller already holds (func_003D5E40). hand: alchfix1: the
-       empty tag argument is the zero byte every Alchemy call stores to a stack temporary in its
-       delay slot before an igRef is initialised from a pointer (alch2). */
-    igRef(T* object, igTakeReference = igTakeReference()) : _ptr(object) {}
+    /* hand: igref1. Two constructors from a pointer, from a survey of the original's code:
+       - igRef(T*) adds a reference: a local set from a getter's or a cast's pointer is stored,
+         re-read and counted (update__10igDataPumpFl after slot 0x54, func_00318350 after a
+         func_00160B00 cast, the game's visual-context getters).
+       - igRef(T*, igTakeReference) takes over a reference the callee already holds: a local
+         set from a creating call (instantiateFromPool, func_0011A840, func_001F2690) is never
+         counted. Under 3.0b52 the empty tag is the zero byte Alchemy stores to a stack
+         temporary in that call's delay slot (alch2, alchfix1; 25 instantiateFromPool calls,
+         init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (func_003D5E40).
+       The tag is written out at each take-over site: no counted initialisation in the original
+       has the zero byte, and no zero-byte one is counted. */
+    igRef(T* object) : _ptr(object) {
+        if (_ptr) {
+            addRef(_ptr);
+        }
+    }
+    igRef(T* object, igTakeReference) : _ptr(object) {}
     T* operator->() const { return _ptr; }
     operator T*() const { return _ptr; }
     igRef& operator=(T* object) {
