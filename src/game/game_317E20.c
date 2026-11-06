@@ -200,9 +200,13 @@ typedef struct UnkModel {
     /* 0x42 */ u16 recordCount;
 } UnkModel;
 
+struct UnkUnit;
+
+/* The units and models of the 2D layer (D_004FE0D0): constructed by func_0031D580. */
 typedef struct UnkModelSet {
-    /* 0x0000 */ char pad0000[0x1400];
-    /* 0x1400 */ UnkModel *models[1];
+    /* 0x0000 */ struct UnkUnit *units[0x500];
+    /* 0x1400 */ UnkModel *models[0x140];
+    /* 0x1900 */ u16 count;
 } UnkModelSet;
 
 typedef struct UnkTypeTable {
@@ -211,8 +215,15 @@ typedef struct UnkTypeTable {
 
 /* One of a unit's four channels (func_0031F700 sets one, func_0031FA20 all); bit 0 of `bits`
  * is copied into bit 1 each frame (func_0031C5A0). */
+typedef struct UnkColor {
+    /* 0x00 */ u8 r;
+    /* 0x01 */ u8 g;
+    /* 0x02 */ u8 b;
+    /* 0x03 */ u8 a;
+} UnkColor;
+
 typedef struct UnkChannel {
-    /* 0x00 */ s32 unk0;
+    /* 0x00 */ UnkColor color;
     /* 0x04 */ u32 bits;
     /* 0x08 */ s32 unk8;
 } UnkChannel;
@@ -224,7 +235,7 @@ typedef struct UnkUnit {
     /* 0x10 */ char pad10[0x10];
     /* 0x20 */ UnkVec4 scale;
     /* 0x30 */ u32 dirty;
-    /* 0x34 */ u8 *typeData;
+    /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
     /* 0x38 */ char pad38[0x10];
     /* 0x48 */ u32 flags;
     /* 0x4C */ UnkVec4 corners[4];
@@ -233,13 +244,20 @@ typedef struct UnkUnit {
     /* 0xBE */ u16 record;
     /* 0xC0 */ u16 layer;
     /* 0xC2 */ u16 unkC2;
-    /* 0xC4 */ char padC4[8];
+    /* 0xC4 */ f32 scrollU;
+    /* 0xC8 */ f32 scrollV;
     /* 0xCC */ UnkVec2 offset;
     /* 0xD4 */ s32 value;
     /* 0xD8 */ u8 type;
     /* 0xD9 */ char padD9[3];
-    /* 0xDC */ char end[1];
+    /* 0xDC */ void *unkDC; /* func_0031F010's; first field after the range */
 } UnkUnit;
+
+/* An animation as its callbacks see it: the animated value at 0x04. */
+typedef struct UnkAnimRef {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ f32 *value;
+} UnkAnimRef;
 
 /* The shader buffers func_0033C090 fills (as in game_337FF0). */
 typedef struct UnkBuffers {
@@ -290,9 +308,25 @@ void func_002AFF50(UnkUnit *unit, UnkVec4 *scale, s32 arg2, s32 arg3);
 s32 func_0031CBB0(UnkUnit *unit);
 void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy);
-void func_0031CDB0(UnkUnit *unit, s32 channel, s32 arg2, s32 arg3, s32 arg4);
-void func_0031F700(UnkChannel *channel, s32 arg1, s32 arg2, s32 arg3);
-void func_0031FA20(UnkChannel *channels, s32 arg1, s32 arg2, s32 arg3);
+void func_0031CDB0(UnkUnit *unit, s32 channel, UnkColor *color, s32 arg3, s32 arg4);
+void func_0031F700(UnkChannel *channel, UnkColor *color, s32 arg2, s32 arg3);
+void func_0031FA20(UnkChannel *channels, UnkColor *color, s32 arg2, s32 arg3);
+void func_0031FC20(UnkChannel *channels, UnkColor *colors, s32 arg2, s32 arg3);
+void func_0031F830(UnkChannel *channel, UnkColor *out);
+void func_0031F010(void *arg0, s32 arg1);
+void func_00304940(s32 index);
+void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4);
+void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
+void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
+void func_0031D2A0(UnkUnit *unit, UnkVec4 *out);
+u8 func_0031D3A0(UnkUnit *unit, s32 channel);
+void func_0031D510(UnkAnimRef *anim, UnkUnit *unit);
+UnkModelSet *func_0031D580(UnkModelSet *set);
+UnkModelSet *func_0031D610(UnkModelSet *set, s32 flags);
+s32 func_0031D6D0(UnkModelSet *set);
+s32 func_0031D990(UnkModelSet *set, s32 index);
+/* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
+void func_002B6360(void *value, void (*callback)(UnkAnimRef *, UnkUnit *), UnkUnit *arg);
 void func_002B6000(u32 start, u32 end);
 /* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
  * declares count and mode u16; the callers here pass them unmasked). */
@@ -313,6 +347,12 @@ void func_0031C4C0(UnkUnit *unit, u32 bits, s32 mode);
 s32 func_0031C5A0(UnkUnit *unit);
 void func_0031C6E0(UnkUnit *unit);
 void func_0031C830(igMatrix44f *m, igMatrix44f *other);
+void func_0031C840(UnkUnit *unit, igMatrix44f *out);
+s32 func_0031C9C0(UnkUnit *unit);
+void func_001D9A20(igMatrix44f *m);
+void func_001999F0(igMatrix44f *m);
+void func_002AFDA0(UnkUnit *unit, igMatrix44f *out);
+void func_001DB8C0(igMatrix44f *m, UnkVec4 *out, UnkVec4 *in, s32 count);
 s32 func_0031D720(UnkModelSet *set, s32 index);
 void func_003182B0(igSceneInfo *scene);
 
@@ -821,7 +861,7 @@ UnkUnit *func_0031C370(UnkUnit *unit, s32 flags) {
     if (unit) {
         func_002B03F0(unit, &unit->pos, 0, 0);
         func_002AFF50(unit, &unit->scale, 0, 0);
-        func_002B6000((u32)unit, (u32)&unit->end);
+        func_002B6000((u32)unit, (u32)&unit->unkDC);
         if ((s16)flags > 0) {
             func_0014F780(unit);
         }
@@ -876,7 +916,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C4C0);
 /* Updates a unit for the frame: -1 when it is waiting on func_002B5EE0, 0 when hidden, else
  * rebuilds it and latches its change bits. */
 s32 func_0031C5A0(UnkUnit *unit) {
-    if ((unit->flags & 0x4000000) && !func_002B5EE0((u32)unit, (u32)&unit->end)) {
+    if ((unit->flags & 0x4000000) && !func_002B5EE0((u32)unit, (u32)&unit->unkDC)) {
         return -1;
     }
     if (!(unit->flags & 0x80)) {
@@ -899,16 +939,85 @@ s32 func_0031C5A0(UnkUnit *unit) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C5A0);
 #endif
 
+#ifdef NON_MATCHING
+/* Rebuilds the unit's corners when it or a parent changed: the record's corners, aligned by
+ * flag bits 20-23, through the unit's matrix (times its parents' with z dropped), less half
+ * a pixel. */
+void func_0031C6E0(UnkUnit *unit) {
+    s32 dirty;
+
+    if (unit->parent) {
+        dirty = func_0031CBB0(unit) || func_0031C9C0(unit->parent);
+    } else {
+        dirty = func_0031CBB0(unit);
+    }
+    if (dirty) {
+        igMatrix44f world;
+        igMatrix44f unused;
+        igMatrix44f parent;
+        UnkVec4 *row;
+        UnkVec4 t;
+
+        func_001D9A20(&world);
+        func_001D9A20(&unused);
+        func_002AFDA0(unit, &world);
+        if (unit->parent) {
+            func_001999F0(&parent);
+            func_0031C840(unit->parent, &parent);
+            world.m[3][2] = 0.0f;
+            func_0031C830(&world, &parent);
+        }
+        func_0031B560(&D_004FE0D0->models[unit->model]->records[unit->record], unit->corners,
+                      (unit->flags & 0x300000) >> 20, (unit->flags & 0xC00000) >> 22);
+        row = (UnkVec4 *)world.m[3];
+        t.x = row->x - 0.5f;
+        t.y = row->y - 0.5f;
+        t.z = row->z;
+        t.w = row->w;
+        row->x = t.x;
+        row->y = t.y;
+        row->z = t.z;
+        row->w = t.w;
+        func_001DB8C0(&world, unit->corners, unit->corners, 4);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C6E0);
+#endif
 
 /* m = m * other. */
 void func_0031C830(igMatrix44f *m, igMatrix44f *other) {
     func_001D9B90(m, m, other);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C840);
+#ifdef NON_MATCHING
+/* The unit's matrix times its parents' (z of each parent's translation dropped). */
+void func_0031C840(UnkUnit *unit, igMatrix44f *out) {
+    func_002AFDA0(unit, out);
+    if (unit->parent) {
+        igMatrix44f parent;
 
+        func_001D9A20(&parent);
+        func_0031C840(unit->parent, &parent);
+        out->m[3][2] = 0.0f;
+        func_001D9B90(out, out, &parent);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C840);
+#endif
+
+#ifdef NON_MATCHING
+/* Whether the unit or one of its parents changed. */
+s32 func_0031C9C0(UnkUnit *unit) {
+    if (unit->parent) {
+        return func_0031CBB0(unit) || func_0031C9C0(unit->parent);
+    }
+    return func_0031CBB0(unit);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C9C0);
+#endif
 
 /* The unit's own change bits (0, 1 and 3). */
 s32 func_0031CBB0(UnkUnit *unit) {
@@ -966,15 +1075,43 @@ void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy) {
 }
 
 /* Sets one of the unit's channels, or all four when `channel` is negative. */
-void func_0031CDB0(UnkUnit *unit, s32 channel, s32 arg2, s32 arg3, s32 arg4) {
+void func_0031CDB0(UnkUnit *unit, s32 channel, UnkColor *color, s32 arg3, s32 arg4) {
     if (channel < 0) {
-        func_0031FA20(unit->channels, arg2, arg3, arg4);
+        func_0031FA20(unit->channels, color, arg3, arg4);
     } else {
-        func_0031F700(&unit->channels[channel], arg2, arg3, arg4);
+        func_0031F700(&unit->channels[channel], color, arg3, arg4);
     }
 }
 
+#ifdef NON_MATCHING
+/* Sets the alpha of one channel's colour, or of all four when `channel` is negative. */
+void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
+    if (channel < 0) {
+        UnkColor colors[4];
+        s32 i;
+
+        for (i = 0; i < 4; i++) {
+            colors[i].r = unit->channels[i].color.r;
+            colors[i].g = unit->channels[i].color.g;
+            colors[i].b = unit->channels[i].color.b;
+            colors[i].a = unit->channels[i].color.a;
+            colors[i].a = alpha;
+        }
+        func_0031FC20(unit->channels, colors, arg3, arg4);
+    } else {
+        UnkColor color;
+
+        color.r = unit->channels[channel].color.r;
+        color.g = unit->channels[channel].color.g;
+        color.b = unit->channels[channel].color.b;
+        color.a = unit->channels[channel].color.a;
+        color.a = alpha;
+        func_0031F700(&unit->channels[channel], &color, arg3, arg4);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CE10);
+#endif
 
 /* Sets unkC2 to `value`, or to the record's default when `value` is negative. */
 void func_0031CEE0(UnkUnit *unit, s32 value) {
@@ -984,9 +1121,37 @@ void func_0031CEE0(UnkUnit *unit, s32 value) {
     unit->unkC2 = value;
 }
 
+#ifdef NON_MATCHING
+/* Animates the unit's u scroll towards `target`, kept in [0, 1]. */
+void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&unit->scrollU, &target, arg1, 7, arg2);
+    func_002B6360(&unit->scrollU, func_0031D510, unit);
+    while (unit->scrollU < 0.0f) {
+        unit->scrollU += 1.0f;
+    }
+    while (unit->scrollU > 1.0f) {
+        unit->scrollU -= 1.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CF30);
+#endif
 
+#ifdef NON_MATCHING
+/* Animates the unit's v scroll towards `target`, kept in [0, 1]. */
+void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&unit->scrollV, &target, arg1, 7, arg2);
+    func_002B6360(&unit->scrollV, func_0031D510, unit);
+    while (unit->scrollV < 0.0f) {
+        unit->scrollV += 1.0f;
+    }
+    while (unit->scrollV > 1.0f) {
+        unit->scrollV -= 1.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CFF0);
+#endif
 
 #ifdef NON_MATCHING
 /* Moves the unit's offset to `offset` now, or animates it there over `frames` frames; the low
@@ -1044,9 +1209,60 @@ void func_0031D1F0(UnkUnit *unit, UnkVec4 *out) {
     out[3].w = unit->corners[3].w;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D2A0);
+#ifdef NON_MATCHING
+/* The unit's record corners through its matrix, less half a pixel. */
+void func_0031D2A0(UnkUnit *unit, UnkVec4 *out) {
+    igMatrix44f world;
+    UnkModel *model;
+    UnkVec4 *row;
+    UnkVec4 t;
+    s32 i;
 
+    func_001D9A20(&world);
+    func_002AFDA0(unit, &world);
+    model = D_004FE0D0->models[unit->model];
+    for (i = 0; i < 4; i++) {
+        out[i].x = model->records[unit->record].pos[i].x;
+        out[i].y = model->records[unit->record].pos[i].y;
+        out[i].z = model->records[unit->record].pos[i].z;
+        out[i].w = model->records[unit->record].pos[i].w;
+    }
+    row = (UnkVec4 *)world.m[3];
+    t.x = row->x - 0.5f;
+    t.y = row->y - 0.5f;
+    t.z = row->z;
+    t.w = row->w;
+    row->x = t.x;
+    row->y = t.y;
+    row->z = t.z;
+    row->w = t.w;
+    func_001DB8C0(&world, out, out, 4);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D2A0);
+#endif
+
+#ifdef NON_MATCHING
+/* The mean alpha of one channel, or of all four when `channel` is out of range (the count
+ * starts at one). */
+u8 func_0031D3A0(UnkUnit *unit, s32 channel) {
+    UnkColor color;
+    s32 first = (channel >= 0 && channel < 4) ? channel : 0;
+    s32 last = (channel >= 0 && channel < 4) ? channel : 3;
+    u32 sum = 0;
+    u32 count = 1;
+    s32 i;
+
+    for (i = first; i <= last; i++) {
+        func_0031F830(&unit->channels[i], &color);
+        sum += unit->channels[i].color.a;
+        count++;
+    }
+    return sum / count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D3A0);
+#endif
 
 void func_0031D490(UnkUnit *unit, s32 on) {
     if (on) {
@@ -1060,21 +1276,89 @@ void func_0031D4C0(UnkUnit *unit, u8 type) {
     unit->flags &= ~0x70;
     unit->flags |= 0x20;
     unit->type = type;
-    unit->typeData = D_004FDFD0->entries[type] + 0x40;
+    unit->parent = (UnkUnit *)(D_004FDFD0->entries[type] + 0x40);
 }
 
+#ifdef NON_MATCHING
+/* The scroll animations' callback: keeps the value in [0, 1]. */
+void func_0031D510(UnkAnimRef *anim, UnkUnit *unit) {
+    f32 *value = anim->value;
+
+    while (*value < 0.0f) {
+        *value += 1.0f;
+    }
+    while (*value > 1.0f) {
+        *value -= 1.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D510);
+#endif
 
+#ifdef NON_MATCHING
+/* UnkModelSet's constructor: no units, no models. */
+UnkModelSet *func_0031D580(UnkModelSet *set) {
+    s32 i;
+
+    set->count = 0;
+    for (i = 0; i < 0x500; i++) {
+        set->units[i] = NULL;
+    }
+    for (i = 0; i < 0x140; i++) {
+        set->models[i] = NULL;
+    }
+    return set;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D580);
+#endif
 
+#ifdef NON_MATCHING
+/* UnkModelSet's deleting destructor: frees every unit and model. */
+UnkModelSet *func_0031D610(UnkModelSet *set, s32 flags) {
+    s32 i;
+
+    if (set) {
+        for (i = 0; i < 0x500; i++) {
+            if (set->units[i] != NULL) {
+                func_0031D990(set, i);
+            }
+        }
+        for (i = 0; i < 0x140; i++) {
+            if (set->models[i] != NULL) {
+                func_0031BCC0(set->models[i], 1);
+            }
+        }
+        if ((s16)flags > 0) {
+            func_0014F780(set);
+        }
+    }
+    return set;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D610);
+#endif
 
+#ifdef NON_MATCHING
+/* Whether a model is marked for release (state 0x2000). */
+s32 func_0031D6D0(UnkModelSet *set) {
+    s32 i;
+
+    for (i = 0; i < 0x140; i++) {
+        if (set->models[i] != NULL && (set->models[i]->flags & 0x2000)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D6D0);
+#endif
 
 #ifdef NON_MATCHING
 /* Drops a reference to model `index` of the set: returns -1 for no model, 0 once it is marked
  * for release (state 0x2000), 1 when it is still used or was freed (states above 0x4000). */
-s32 func_0031D720(UnkModelSet *set, s32 index) {
+inline s32 func_0031D720(UnkModelSet *set, s32 index) {
     if (index < 0x140) {
         UnkModel **slot = &set->models[index];
 
@@ -1108,7 +1392,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D720);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D7E0);
 
+#ifdef NON_MATCHING
+/* Frees unit `index` of the set and drops its model; -1 when there is no unit. */
+s32 func_0031D990(UnkModelSet *set, s32 index) {
+    UnkUnit **slot = &set->units[index];
+    UnkUnit *unit;
+    s32 model;
+
+    if (*slot != NULL) {
+        func_00304940(index);
+        if ((*slot)->unkDC) {
+            func_0031F010((*slot)->unkDC, 1);
+        }
+        unit = *slot;
+        model = unit->model;
+        if (unit) {
+            if (unit) {
+                func_002B03F0(unit, &unit->pos, 0, 0);
+                func_002AFF50(unit, &unit->scale, 0, 0);
+                func_002B6000((u32)unit, (u32)&unit->unkDC);
+            }
+            func_0014F780(unit);
+        }
+        *slot = NULL;
+        func_0031D720(set, model);
+        set->count--;
+        return 1;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D990);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DAF0);
 
