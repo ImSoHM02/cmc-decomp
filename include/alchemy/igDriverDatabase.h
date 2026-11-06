@@ -23,15 +23,15 @@ public:
         IGNORE_SETTING = 1,
     };
     IG_DECLARE_META(igDriverDatabase)
-    igStringObjList* _currentProperties; /* 0x08 igObjectRefMetaField */
-    igStringRefListList* _subPropertyNames; /* 0x0C igObjectRefMetaField */
-    igStringRefListList* _subPropertyValues; /* 0x10 igObjectRefMetaField */
-    igRegistry* _overrideSource; /* 0x14 igObjectRefMetaField */
+    igRef<igStringObjList> _currentProperties; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringRefListList> _subPropertyNames; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringRefListList> _subPropertyValues; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igRegistry> _overrideSource; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     int _overrideSourceSection; /* 0x18 igIntMetaField */
     SECTION_OVERRIDE_MODE _overrideMode; /* 0x1C igEnumMetaField enum SECTION_OVERRIDE_MODE */
-    igFile* _databaseFile; /* 0x20 igObjectRefMetaField */
-    igStringObj* _databaseFileName; /* 0x24 igObjectRefMetaField */
-    igStringObj* _rawDatabase; /* 0x28 igObjectRefMetaField */
+    igRef<igFile> _databaseFile; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringObj> _databaseFileName; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringObj> _rawDatabase; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
     int _currentLine; /* 0x2C igIntMetaField */
     bool _verbose; /* 0x30 igBoolMetaField */
     void* _dbIndex; /* 0x34 igRawRefMetaField */

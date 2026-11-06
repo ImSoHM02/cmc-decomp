@@ -14,6 +14,7 @@
 class igUnsignedLongMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igUnsignedLongMetaField)
+    igUnsignedLongMetaField(); /* 0x117410, out of line (hand: twins1) */
 };
 
 #endif

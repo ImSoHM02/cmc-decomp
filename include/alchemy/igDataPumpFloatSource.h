@@ -15,7 +15,7 @@ class igFloatList;
 class igDataPumpFloatSource : public igDataPumpSource {
 public:
     IG_DECLARE_META(igDataPumpFloatSource)
-    igFloatList* _floatList; /* 0x30 igObjectRefMetaField */
+    igRef<igFloatList> _floatList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _pad34[0x4]; /* 0x34 not in the metadata */
 };
 

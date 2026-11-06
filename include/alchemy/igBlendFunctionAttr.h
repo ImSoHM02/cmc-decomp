@@ -30,7 +30,7 @@ public:
     IG_GFX_BLENDING_FUNCTION _src; /* 0x0C igEnumMetaField enum IG_GFX_BLENDING_FUNCTION */
     IG_GFX_BLENDING_FUNCTION _dst; /* 0x10 igEnumMetaField enum IG_GFX_BLENDING_FUNCTION */
     int _eq; /* 0x14 igEnumMetaField */
-    igBlendEquationExt* _blendEquationExt; /* 0x18 igObjectRefMetaField */
+    igRef<igBlendEquationExt> _blendEquationExt; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _blendConstant; /* 0x1C igUnsignedCharMetaField */
     short _blendStage; /* 0x1E igShortMetaField */
     float _blendConstantFloat; /* 0x20 igFloatMetaField */

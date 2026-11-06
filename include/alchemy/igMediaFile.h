@@ -19,6 +19,11 @@ class igMedia;
 class igMediaFile : public igFile {
 public:
     IG_DECLARE_META(igMediaFile)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0014DFC0) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0014E430) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0014E4F0) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0014E740) */
+    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0014E7E0) */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
@@ -41,7 +46,7 @@ public:
     int _fileSize; /* 0x34 igIntMetaField */
     int _bufPos; /* 0x38 igIntMetaField */
     unsigned char* _fBuf; /* 0x3C igMemoryRefMetaField of igUnsignedCharMetaField */
-    igMedia* _media; /* 0x40 igObjectRefMetaField */
+    igRef<igMedia> _media; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

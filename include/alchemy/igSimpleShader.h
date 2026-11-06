@@ -20,6 +20,7 @@ class igShaderProcessor;
 class igSimpleShader : public igShader2 {
 public:
     IG_DECLARE_META(igSimpleShader)
+    virtual void vfunc90(); /* 0x90 hand: twins1, the class's vtable fills this slot (func_002274D0) */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
@@ -27,10 +28,10 @@ public:
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    igShaderData* _shaderData; /* 0x24 igObjectRefMetaField */
-    igShaderProcessor* _processor; /* 0x28 igObjectRefMetaField */
-    igBitMask* _passMask; /* 0x2C igObjectRefMetaField */
-    igDataPumpManager* _dataPumpManager; /* 0x30 igObjectRefMetaField */
+    igRef<igShaderData> _shaderData; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igShaderProcessor> _processor; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igBitMask> _passMask; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igDataPumpManager> _dataPumpManager; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

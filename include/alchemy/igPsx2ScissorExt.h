@@ -16,6 +16,12 @@ class igPsx2VisualContext;
 class igPsx2ScissorExt : public igScissorExt {
 public:
     IG_DECLARE_META(igPsx2ScissorExt)
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0013A2C0) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B8E10) */
+    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B8E20) */
+    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B8ED0) */
+    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001B8EE0) */
+    virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_001B8F10) */
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
     bool _scissorEnable; /* 0x18 igBoolMetaField */
     int _scissorOrgX; /* 0x1C igIntMetaField */

@@ -16,7 +16,7 @@ class igTextureInfo : public igInfo {
 public:
     IG_DECLARE_META(igTextureInfo)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    igTextureList* _textureList; /* 0x14 igObjectRefMetaField */
+    igRef<igTextureList> _textureList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

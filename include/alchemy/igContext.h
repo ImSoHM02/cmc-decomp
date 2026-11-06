@@ -24,9 +24,9 @@ public:
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
-    igContextExtInfoList* _pExtList; /* 0x08 igObjectRefMetaField */
+    igRef<igContextExtInfoList> _pExtList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     int _iNumExts; /* 0x0C igIntMetaField */
-    igContextExtList* _pExtInstances; /* 0x10 igObjectRefMetaField */
+    igRef<igContextExtList> _pExtInstances; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

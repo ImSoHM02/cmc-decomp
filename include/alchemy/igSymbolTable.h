@@ -34,10 +34,10 @@ public:
     unsigned int _lowAddress; /* 0x10 igUnsignedIntMetaField */
     unsigned int _highAddress; /* 0x14 igUnsignedIntMetaField */
     unsigned int _hashIncrement; /* 0x18 igUnsignedIntMetaField */
-    igUnsignedIntListNoClean* _symbols; /* 0x1C igObjectRefMetaField */
-    igIntListNoClean* _hashIndex; /* 0x20 igObjectRefMetaField */
-    igStringTable* _symbolNames; /* 0x24 igObjectRefMetaField */
-    igStringTable* _sourceFileNames; /* 0x28 igObjectRefMetaField */
+    igRef<igUnsignedIntListNoClean> _symbols; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _symbolNames; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _sourceFileNames; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

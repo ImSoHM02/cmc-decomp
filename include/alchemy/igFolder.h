@@ -18,7 +18,7 @@ public:
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    const char* _folderName; /* 0x08 igStringMetaField */
+    igStringRef _folderName; /* 0x08 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif

@@ -29,7 +29,7 @@ public:
     int _y; /* 0x10 igIntMetaField */
     int _w; /* 0x14 igIntMetaField */
     int _h; /* 0x18 igIntMetaField */
-    igScissorExt* _scissorExt; /* 0x1C igObjectRefMetaField */
+    igRef<igScissorExt> _scissorExt; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     float _nearZ; /* 0x20 igFloatMetaField */
     float _farZ; /* 0x24 igFloatMetaField */
 };

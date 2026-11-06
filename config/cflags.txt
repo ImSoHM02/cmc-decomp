@@ -61,3 +61,14 @@ src/game/game_3D4F40.c       2.3-991202-ra_sd    -O4,p -sdatathreshold 1 -lang c
 # release helper (include/alchemy/igObject.h); level=3 leaves release out of line in
 # instantiateVtable__25igDefaultInterfaceManagerFv and __23igPsx2ControllerManagerFv (unify1).
 src/alchemy/alchemy_18D5C0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+# Alchemy units written by lane twins1 (the per-class twins, tools/alchemy_twins.py): the same
+# build and flags as alchemy_18D5C0, whose twins they are; every twin exact under them is the
+# evidence. -sdatathreshold 2: alchemy_1027D0 keeps a short (0x46E804, lh/sh) and bytes in .sbss
+# through $gp and its 4-byte _Meta pointers absolute in .bss (2 or 3); the other units keep only
+# bytes in .sbss (1 to 3), and 2 is the Alchemy-wide value.
+src/alchemy/alchemy_1027D0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1169E0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1911B0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off

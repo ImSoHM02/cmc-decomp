@@ -16,8 +16,8 @@ class igNode;
 class igSkin : public igNamedObject {
 public:
     IG_DECLARE_META(igSkin)
-    igNode* _skinnedGraph; /* 0x0C igObjectRefMetaField */
-    igAABox* _bound; /* 0x10 igObjectRefMetaField */
+    igRef<igNode> _skinnedGraph; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAABox> _bound; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

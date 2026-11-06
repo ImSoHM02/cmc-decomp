@@ -21,10 +21,10 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    igAttrListList* _attrPushLists; /* 0x08 igObjectRefMetaField */
-    igAttrListList* _attrPopLists; /* 0x0C igObjectRefMetaField */
-    igDataPumpInfo* _dataPumps; /* 0x10 igObjectRefMetaField */
-    igNodeListList* _childLists; /* 0x14 igObjectRefMetaField */
+    igRef<igAttrListList> _attrPushLists; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAttrListList> _attrPopLists; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igDataPumpInfo> _dataPumps; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNodeListList> _childLists; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

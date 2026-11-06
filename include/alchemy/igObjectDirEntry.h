@@ -18,8 +18,8 @@ class igMetaObject;
 class igObjectDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igObjectDirEntry)
-    igMetaObject* _typeMeta; /* 0x1C igObjectRefMetaField */
-    const char* _typeMetaName; /* 0x20 igStringMetaField */
+    igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igStringRef _typeMetaName; /* 0x20 igStringMetaField (hand: twins1, counted string) */
     int _majorVersion; /* 0x24 igIntMetaField */
     int _minorVersion; /* 0x28 igIntMetaField */
     int _typeMetaIndex; /* 0x2C igIntMetaField */

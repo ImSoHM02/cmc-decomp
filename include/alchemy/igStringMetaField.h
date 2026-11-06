@@ -20,6 +20,7 @@
 class igStringMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igStringMetaField)
+    igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     bool _refCounted; /* 0x38 igBoolMetaField */
     unsigned char _pad39[0x3]; /* 0x39 not in the metadata */
 };

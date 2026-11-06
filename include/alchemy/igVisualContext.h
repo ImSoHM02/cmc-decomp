@@ -33,6 +33,7 @@ struct igRenderDestinationFormat {
 class igVisualContext : public igContext {
 public:
     IG_DECLARE_META(igVisualContext) /* hand edit, alch1 */
+    igVisualContext(); /* 0x199A20, out of line (hand: twins1) */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */

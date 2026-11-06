@@ -63,7 +63,7 @@ public:
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
     virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
-    igVertexArray2* _vertexArray; /* 0x0C igObjectRefMetaField */
+    igRef<igVertexArray2> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

@@ -18,8 +18,8 @@ class igAnimationTransitionDefinition : public igObject {
 public:
     IG_DECLARE_META(igAnimationTransitionDefinition)
     igAnimation* _baseAnimation; /* 0x08 igObjectRefMetaField */
-    igAnimationTransitionPointList* _transitionPointList; /* 0x0C igObjectRefMetaField */
-    igAnimationTransitionParams* _params; /* 0x10 igObjectRefMetaField */
+    igRef<igAnimationTransitionPointList> _transitionPointList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationTransitionParams> _params; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

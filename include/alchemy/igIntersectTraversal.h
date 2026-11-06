@@ -20,13 +20,13 @@ class igVolumeList;
 class igIntersectTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igIntersectTraversal)
-    igMatrixStack* _matStack; /* 0x20 igObjectRefMetaField */
-    igNodeList* _nodeStack; /* 0x24 igObjectRefMetaField */
-    igProbe* _probe; /* 0x28 igObjectRefMetaField */
+    igRef<igMatrixStack> _matStack; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNodeList> _nodeStack; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igProbe> _probe; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
     int _mode; /* 0x2C igIntMetaField */
     void* _hitProc; /* 0x30 igRawRefMetaField */
-    igVolumeList* _volumes; /* 0x34 igObjectRefMetaField */
-    igRay* _ray; /* 0x38 igObjectRefMetaField */
+    igRef<igVolumeList> _volumes; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igRay> _ray; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _pad3C[0x4]; /* 0x3C not in the metadata */
 };
 

@@ -13,7 +13,7 @@
 class igNamedObject : public igObject {
 public:
     IG_DECLARE_META(igNamedObject)
-    const char* _name; /* 0x08 igStringMetaField */
+    igStringRef _name; /* 0x08 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif

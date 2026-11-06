@@ -35,6 +35,9 @@ class igSemaphore;
 class igAliasMemoryPool : public igMemoryPool {
 public:
     IG_DECLARE_META(igAliasMemoryPool)
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00133F20) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00133F30) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00133F10) */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
@@ -109,18 +112,18 @@ public:
     virtual void vfunc180(); /* 0x180 placeholder, signature unknown */
     bool _isActive; /* 0x08 igBoolMetaField */
     bool _isReassignable; /* 0x09 igBoolMetaField */
-    igSemaphore* _allocationLock; /* 0x0C igObjectRefMetaField */
+    igRef<igSemaphore> _allocationLock; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _poolIndex; /* 0x10 igIntMetaField */
     unsigned long _allocedBytes; /* 0x18 igUnsignedLongMetaField */
     int _nAllocs; /* 0x20 igIntMetaField */
     int _nFrees; /* 0x24 igIntMetaField */
     unsigned long _maxSize; /* 0x28 igUnsignedLongMetaField */
-    igEventTracker* _eventTracker; /* 0x30 igObjectRefMetaField */
+    igRef<igEventTracker> _eventTracker; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned long _allocedBytesHigh; /* 0x38 igUnsignedLongMetaField */
     int _netAllocsHigh; /* 0x40 igIntMetaField */
     unsigned int _elementSize; /* 0x44 igUnsignedIntMetaField */
     unsigned short _alignment; /* 0x48 igUnsignedShortMetaField */
-    igMemoryPool* _aliasedMemoryPool; /* 0x4C igObjectRefMetaField */
+    igRef<igMemoryPool> _aliasedMemoryPool; /* 0x4C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

@@ -18,12 +18,12 @@ class igModelViewMatrixAttrList;
 class igShader : public igGroup {
 public:
     IG_DECLARE_META(igShader)
-    igAttrListList* _attrLists; /* 0x20 igObjectRefMetaField */
+    igRef<igAttrListList> _attrLists; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     int _defaultPass; /* 0x24 igIntMetaField */
     bool _passInherit; /* 0x28 igBoolMetaField */
-    igMatrix44fList* _transformList; /* 0x2C igObjectRefMetaField */
-    igModelViewMatrixAttrList* _mvmList; /* 0x30 igObjectRefMetaField */
-    igBitMask* _passMask; /* 0x34 igObjectRefMetaField */
+    igRef<igMatrix44fList> _transformList; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igBitMask> _passMask; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
     int _childMode; /* 0x38 igEnumMetaField */
 };
 

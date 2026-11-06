@@ -18,15 +18,15 @@ class igVertexArray;
 class igGeometryAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igGeometryAttr)
-    igVertexArray* _vertexArray; /* 0x0C igObjectRefMetaField */
-    igIndexArray* _indexArray; /* 0x10 igObjectRefMetaField */
+    igRef<igVertexArray> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIndexArray> _indexArray; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     IG_GFX_DRAW _primType; /* 0x14 igEnumMetaField enum IG_GFX_DRAW */
     unsigned int _numPrims; /* 0x18 igUnsignedIntMetaField */
     unsigned int _offset; /* 0x1C igUnsignedIntMetaField */
-    igUnsignedIntList* _primLengths; /* 0x20 igObjectRefMetaField */
+    igRef<igUnsignedIntList> _primLengths; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     int _handle; /* 0x24 igIntMetaField */
-    igVec3fList* _dPds; /* 0x28 igObjectRefMetaField */
-    igVec3fList* _dPdt; /* 0x2C igObjectRefMetaField */
+    igRef<igVec3fList> _dPds; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVec3fList> _dPdt; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

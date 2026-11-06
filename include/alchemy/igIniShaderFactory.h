@@ -19,15 +19,15 @@ class igRegistry;
 class igIniShaderFactory : public igShaderFactory {
 public:
     IG_DECLARE_META(igIniShaderFactory)
-    const char* _implementationName; /* 0x18 igStringMetaField */
-    igRegistry* _implementation; /* 0x1C igObjectRefMetaField */
-    igRegistry* _interface; /* 0x20 igObjectRefMetaField */
-    const char* _interfaceFileName; /* 0x24 igStringMetaField */
+    igStringRef _implementationName; /* 0x18 igStringMetaField (hand: twins1, counted string) */
+    igRef<igRegistry> _implementation; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igRegistry> _interface; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igStringRef _interfaceFileName; /* 0x24 igStringMetaField (hand: twins1, counted string) */
     int _interfaceSection; /* 0x28 igIntMetaField */
-    igMemoryPool* _mp; /* 0x2C igObjectRefMetaField */
-    igInterpretedShaderData* _data; /* 0x30 igObjectRefMetaField */
-    igObjectStringMap* _cachedObjects; /* 0x34 igObjectRefMetaField */
-    igObjectStringMap* _fileCache; /* 0x38 igObjectRefMetaField */
+    igRef<igMemoryPool> _mp; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igInterpretedShaderData> _data; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igObjectStringMap> _cachedObjects; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igObjectStringMap> _fileCache; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

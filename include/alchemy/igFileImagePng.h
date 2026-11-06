@@ -16,7 +16,8 @@ class igFile;
 class igFileImagePng : public igFileImage {
 public:
     IG_DECLARE_META(igFileImagePng)
-    igFile* _file; /* 0x5C igObjectRefMetaField */
+    virtual void vfuncAC(); /* 0xAC hand: twins1, the class's vtable fills this slot (func_001B1340) */
+    igRef<igFile> _file; /* 0x5C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

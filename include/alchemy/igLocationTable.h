@@ -31,10 +31,10 @@ public:
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
-    igUnsignedIntListNoClean* _locations; /* 0x10 igObjectRefMetaField */
-    igIntListNoClean* _hashIndex; /* 0x14 igObjectRefMetaField */
-    igStringTable* _symbolNames; /* 0x18 igObjectRefMetaField */
-    igStringTable* _sourceFileNames; /* 0x1C igObjectRefMetaField */
+    igRef<igUnsignedIntListNoClean> _locations; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _symbolNames; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _sourceFileNames; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif
