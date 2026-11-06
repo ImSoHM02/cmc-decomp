@@ -520,18 +520,18 @@ s32 func_0035A3A0(UnkPacket *pkt, UnkPacket *text) {
     u16 width1;
     u16 width2;
     s32 width;
-    s32 boxWidth;
+    s32 box;
 
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
     id = D_0048FDB4;
-    width1 = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 6, 0x402, 0), 0);
-    width2 = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 2, id, 0), 0);
-    width2 = (u16)(width2 + (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 6, 0x404, 0), 0));
+    width1 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 6, 0x402, 0), 0);
+    width2 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 2, id, 0), 0);
+    width2 = width2 + (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 6, 0x404, 0), 0);
     width = width2 < width1 ? width1 : width2;
-    boxWidth = (width + 0x47) / 8 * 8;
-    func_00349E60(pkt, 0x140 - boxWidth / 2, 0, boxWidth, 0x50);
+    box = (width + 0x47) / 8 * 8;
+    func_00349E60(pkt, 0x140 - box / 2, 0, box, 0x50);
     func_0030A2E0(pkt, 0x140 - width1 / 2);
     func_0030B830(text, 2, id, 0);
     func_0030A2E0(pkt, 0x140 - width2 / 2);
