@@ -7,27 +7,127 @@ mwccps2 wants the MWCIncludes environment variable, which ninja cannot set on
 Windows, hence this wrapper. --base compiles the file alone for objdiff
 (NON_MATCHING defined, INCLUDE_ASM functions left out), without mwccgap, and gives the
 data its functions use the original's names where the contents match (name_data_refs).
+mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
+can block retry for RETRY_SECONDS (retry, retry_tool).
 """
 import io
 import os
+import pathlib
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
-from pathlib import Path
+
+# Windows can hold a just-written or just-closed file for a moment (a virus scan): opening,
+# writing, reading or deleting it then fails with a PermissionError (WinError 32 or 5), and
+# mwccps2 stops with "Could not load file ... (OS error 32)". Each such step is retried for
+# RETRY_SECONDS before the error is let through.
+RETRY_SECONDS = 5.0
+
+
+def retry(fn, *args, **kw):
+    """fn(*args, **kw), again every 0.05 s while it raises PermissionError, for RETRY_SECONDS."""
+    end = time.monotonic() + RETRY_SECONDS
+    while True:
+        try:
+            return fn(*args, **kw)
+        except PermissionError:
+            if time.monotonic() > end:
+                raise
+            time.sleep(0.05)
+
+
+def _retrying(method):
+    def call(self, *a, **kw):
+        return retry(method, self, *a, **kw)
+    call.__name__, call.__doc__ = method.__name__, method.__doc__
+    return call
+
+
+# Every pathlib file step in this process retries, mwccgap's included: read_bytes,
+# write_bytes, read_text and write_text all go through open().
+for _name in ("open", "unlink", "replace", "rename"):
+    setattr(pathlib.Path, _name, _retrying(getattr(pathlib.Path, _name)))
+Path = pathlib.Path
+
 
 ROOT = Path(__file__).resolve().parent.parent
 MWCCGAP = ROOT / "build" / "tools-shared" / "mwccgap" / "mwccgap.py"
+# mwccgap writes the copies it compiles next to the source; they go here instead, under the
+# same relative folder (CCTMP/src/game/...), so a failed run leaves nothing in src/. The
+# compiler gets the source's folder as its first -I (temp_include_flag), where it would
+# otherwise find the file's own headers; the objects stay the same (the build checks it).
+CCTMP = ROOT / "build" / "cctmp"
+
+
+def temp_dir_for(d):
+    """The folder for a temporary copy of a file in folder d: a source folder maps to CCTMP."""
+    if d is None:
+        return None
+    p = Path(d).resolve()
+    try:
+        rel = p.relative_to(ROOT / "src")
+    except ValueError:
+        return str(p)
+    out = CCTMP / "src" / rel
+    out.mkdir(parents=True, exist_ok=True)
+    return str(out)
+
+
+def temp_include_flag(c_file):
+    """["-I<source folder>"] for a copy under CCTMP, else []."""
+    try:
+        rel = Path(c_file).resolve().parent.relative_to(CCTMP)
+    except ValueError:
+        return []
+    return [f"-I{rel.as_posix()}"]
+
+
+class RetryTemporaryDirectory(tempfile.TemporaryDirectory):
+    """tempfile.TemporaryDirectory whose clean-up retries (retry()); a folder still held
+    after that is left in the system temp folder rather than failing the build."""
+
+    def cleanup(self):
+        if self._finalizer.detach() or os.path.exists(self.name):
+            try:
+                retry(shutil.rmtree, self.name)
+            except PermissionError:
+                pass
+
+
+def retry_tool(run):
+    """run() (a compile or assemble step) again while its output says a file was held by
+    another process, for RETRY_SECONDS; the step's output is passed on once, at the end."""
+    end = time.monotonic() + RETRY_SECONDS
+    while True:
+        saved, sys.stderr = sys.stderr, io.StringIO()
+        err = result = None
+        try:
+            result = run()
+        except Exception as e:  # mwccgap raises plain Exceptions for a failed step
+            err = e
+        finally:
+            text, sys.stderr = sys.stderr.getvalue(), saved
+        held = re.search(r"OS error (32|5)\b|being used by another process|Permission denied", text)
+        if held and time.monotonic() < end:
+            time.sleep(0.1)
+            continue
+        sys.stderr.write(text)
+        if err is not None:
+            raise err
+        return result
 
 
 class ClosedTempFile:
     """Stand-in for tempfile.NamedTemporaryFile: buffers writes, writes and closes the
-    file on flush(), and deletes it when the with-block ends."""
+    file on flush(), and deletes it when the with-block ends. A copy meant for a source
+    folder is made under CCTMP (temp_dir_for); each file step retries (retry())."""
 
     def __init__(self, suffix="", dir=None, **_):
-        fd, self.name = tempfile.mkstemp(suffix=suffix, dir=dir)
+        fd, self.name = retry(tempfile.mkstemp, suffix=suffix, dir=temp_dir_for(dir))
         os.close(fd)
         self.data = bytearray()
 
@@ -51,14 +151,6 @@ class ClosedTempFile:
         return self
 
     def __exit__(self, *exc):
-        # Windows can hold a just-closed file for a moment (a virus scan): an unlink that
-        # failed once stopped a build and left a tmpXXXX.c in src/.
-        for _ in range(50):
-            try:
-                Path(self.name).unlink(missing_ok=True)
-                return
-            except PermissionError:
-                time.sleep(0.1)
         Path(self.name).unlink(missing_ok=True)
 
 
@@ -87,15 +179,29 @@ def main():
     os.environ["MWCIncludes"] = env["MWCIncludes"]
     os.chdir(ROOT)
     tempfile.NamedTemporaryFile = ClosedTempFile
+    tempfile.TemporaryDirectory = RetryTemporaryDirectory
     sys.path.insert(0, str(MWCCGAP.parent))
     count_weak_functions()
     import mwccgap.mwccgap as gap
     gap.replace_sinit = replace_sinit
     # mwccgap first compiles the file as it is (the INCLUDE_ASM functions absent), then again
     # with an asm stub per INCLUDE_ASM function; keep the first object (plain_c_codegen).
+    # A compile or assemble that found its file held is run again (retry_tool); a copy under
+    # CCTMP gets its source folder's -I.
     compiled = []
     compile_file = gap.Compiler.compile_file
-    gap.Compiler.compile_file = lambda self, path: compiled.append(compile_file(self, path)) or compiled[-1]
+
+    def compile_copy(self, path):
+        flags = self.c_flags
+        self.c_flags = [*temp_include_flag(path), *flags]
+        try:
+            compiled.append(retry_tool(lambda: compile_file(self, path)))
+        finally:
+            self.c_flags = flags
+        return compiled[-1]
+    gap.Compiler.compile_file = compile_copy
+    assemble_file = gap.Assembler.assemble_file
+    gap.Assembler.assemble_file = lambda self, path: retry_tool(lambda: assemble_file(self, path))
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
     prepared = inline_refs(src)
     sys.argv = [str(MWCCGAP), prepared or src, out, "--mwcc-path", mwcc, "--as-path", as_,
@@ -338,7 +444,7 @@ def inline_refs(src):
             added = True
     if not added:
         return None
-    prepared = path.parent / f".cc_{path.stem}_{os.getpid()}.c"
+    prepared = Path(temp_dir_for(path.parent)) / f".cc_{path.stem}_{os.getpid()}.c"
     prepared.write_text("\n".join(out), encoding="utf-8")
     return str(prepared)
 
