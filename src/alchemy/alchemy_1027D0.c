@@ -251,7 +251,12 @@ igVertexBlendMatrixListAttr* igVertexBlendMatrixListAttr::instantiateFromPool(ig
     return (igVertexBlendMatrixListAttr*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__27igVertexBlendMatrixListAttrFv);
+void* igVertexBlendMatrixListAttr::instantiateVtable() {
+    igVertexBlendMatrixListAttr* object = new (NULL) igVertexBlendMatrixListAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVertexBlendMatrixListAttr::registerClass() {
     func_0015E780(arkRegister);
@@ -287,7 +292,12 @@ igVertexBlendMatrixAttr* igVertexBlendMatrixAttr::instantiateFromPool(igMemoryPo
     return (igVertexBlendMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__23igVertexBlendMatrixAttrFv);
+void* igVertexBlendMatrixAttr::instantiateVtable() {
+    igVertexBlendMatrixAttr* object = new (NULL) igVertexBlendMatrixAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVertexBlendMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
@@ -457,7 +467,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igTe
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104510);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igTextureMatrixAttrFv);
+void* igTextureMatrixAttr::instantiateVtable() {
+    igTextureMatrixAttr* object = new (NULL) igTextureMatrixAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTextureMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
@@ -757,7 +772,12 @@ igTexGenMatrixAttr* igTexGenMatrixAttr::instantiateFromPool(igMemoryPool* pool) 
     return (igTexGenMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igTexGenMatrixAttrFv);
+void* igTexGenMatrixAttr::instantiateVtable() {
+    igTexGenMatrixAttr* object = new (NULL) igTexGenMatrixAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTexGenMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
@@ -930,7 +950,12 @@ igProjectionMatrixAttr* igProjectionMatrixAttr::instantiateFromPool(igMemoryPool
     return (igProjectionMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__22igProjectionMatrixAttrFv);
+void* igProjectionMatrixAttr::instantiateVtable() {
+    igProjectionMatrixAttr* object = new (NULL) igProjectionMatrixAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igProjectionMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
@@ -1106,7 +1131,12 @@ igModelViewMatrixAttr* igModelViewMatrixAttr::instantiateFromPool(igMemoryPool* 
     return (igModelViewMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__21igModelViewMatrixAttrFv);
+void* igModelViewMatrixAttr::instantiateVtable() {
+    igModelViewMatrixAttr* object = new (NULL) igModelViewMatrixAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igModelViewMatrixAttr::registerClass() {
     func_0015E780(arkRegister);

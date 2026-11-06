@@ -77,8 +77,6 @@ SIGNATURE = {  # extern "C" spelling of a role reached by its func_ name
 OUT_OF_LINE = "member igRef destructors called out of line (the 128-byte E0002 copies)"
 CTOR_OUT_OF_LINE = "the class's constructor is called out of line (a user-declared constructor)"
 MEMBERS = "constructor or destructor differs: members the generated header does not have"
-MATRIX = ("an igMatrix44f member's constructor calls 0x1D9A20 (identity); exact with that "
-          "constructor in igTypes.h, which clashes with the game's own func_001D9A20 prototypes")
 SKIP = {
     "instantiateVtable__17igTextureCubeAttrFv": OUT_OF_LINE,  # alchemy_1027D0
     "instantiateVtable__13igTextureAttrFv": OUT_OF_LINE,  # alchemy_1027D0
@@ -163,13 +161,6 @@ SKIP = {
     "instantiateVtable__18igCompileTraversalFv": MEMBERS,  # alchemy_1DDC30 50.4%
     "instantiateVtable__17igCommonTraversalFv": MEMBERS,  # alchemy_1DDC30 19.2%
     "instantiateVtable__26igPsx2EnvironmentMapShaderFv": MEMBERS,  # alchemy_1DDC30 45.8%
-    "instantiateVtable__27igVertexBlendMatrixListAttrFv": MATRIX,  # alchemy_1027D0 93.0%
-    "instantiateVtable__23igVertexBlendMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__19igTextureMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__18igTexGenMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__22igProjectionMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__21igModelViewMatrixAttrFv": MATRIX,  # alchemy_1027D0 94.1%
-    "instantiateVtable__14igMatrixObjectFv": MATRIX,  # alchemy_238790 92.5%
 }
 
 

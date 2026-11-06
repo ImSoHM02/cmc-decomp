@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "alchemy/igTypes.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -83,11 +84,6 @@ struct UnkNode {
     /* 0x08 */ const char *name;
 };
 
-/* A 0x40-byte matrix of the Alchemy math library. */
-typedef struct UnkMatrix {
-    f32 m[16];
-} UnkMatrix;
-
 extern "C" {
 
 extern UnkCamOwner *D_004877F0;
@@ -124,17 +120,15 @@ void *func_0036EA00(s32 index);
 UnkCamEntry *func_0036EAF0(UnkCamEntry *entry);
 void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles);
 
-extern UnkMatrix D_004FE090;
+extern igMatrix44f D_004FE090;
 
-void func_001D9A20(UnkMatrix *m);
-void func_001D9B90(UnkMatrix *out, UnkMatrix *a, UnkMatrix *b);
-void func_001D9F90(UnkMatrix *out, UnkMatrix *in);
-void func_001DA0D0(UnkMatrix *m, UnkVec3 *out);
-void func_001DD370(UnkVec3 *out, UnkMatrix *a, UnkMatrix *b);
-void func_002AFDA0(void *entry, UnkMatrix *out);
+void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
+void func_001DA0D0(igMatrix44f *m, UnkVec3 *out);
+void func_001DD370(UnkVec3 *out, igMatrix44f *a, igMatrix44f *b);
+void func_002AFDA0(void *entry, igMatrix44f *out);
 void func_00312240(UnkVec3 *out, UnkVec3 *in);
 UnkNode *func_003175F0(s32 list, const char *name);
-void func_00317CB0(UnkMatrix *out, UnkNode *node, s32 time);
+igMatrix44f func_00317CB0(UnkNode *node, s32 time);
 
 }
 
@@ -345,11 +339,6 @@ s32 func_0036E500(void *object, void **out) {
 void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles) {
     UnkNode *found = NULL;
     char name[0x100];
-    UnkMatrix m;
-    UnkMatrix rel0;
-    UnkMatrix rel1;
-    UnkMatrix anim0;
-    UnkMatrix anim1;
     UnkVec3 v;
     s32 id = D_005033B0[D_004877F0->index].slots[slot].id;
     UnkStageRecord *rec;
@@ -386,14 +375,12 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles) {
     if (node == NULL) {
         return;
     }
-    func_001D9A20(&m);
+    igMatrix44f m;
     index = D_004877F8->unk2C0.index;
-    func_00317CB0(&anim0, node,
-                  (f32)(D_005033B0[D_004877F0->index].time * 3 / 12500) / 4000.0f);
-    func_001D9F90(&m, &anim0);
+    m = func_00317CB0(node, (f32)(D_005033B0[D_004877F0->index].time * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
         entry = D_004869B0->entries[index];
-        func_001D9A20(&rel0);
+        igMatrix44f rel0;
         func_002AFDA0(entry, &rel0);
         func_001D9B90(&m, &m, &rel0);
     }
@@ -401,12 +388,10 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles) {
     pos->x = v.x;
     pos->y = v.y;
     pos->z = v.z;
-    func_00317CB0(&anim1, found,
-                  (f32)(D_005033B0[D_004877F0->index].time * 3 / 12500) / 4000.0f);
-    func_001D9F90(&m, &anim1);
+    m = func_00317CB0(found, (f32)(D_005033B0[D_004877F0->index].time * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
         entry = D_004869B0->entries[index];
-        func_001D9A20(&rel1);
+        igMatrix44f rel1;
         func_002AFDA0(entry, &rel1);
         func_001D9B90(&m, &m, &rel1);
     }
