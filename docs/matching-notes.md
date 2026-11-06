@@ -138,6 +138,9 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A 4-byte class returned by value is copied with `lwc1`/`swc1` unless it has a copy constructor (`igResult`). (log: alch1)
 - `if (p) { ...; return true; } return false;` and `if (!p) return false; ...` give different block orders; `setVisualContext` uses the first. (log: alch1)
 - Counted-string assignment is `igStringRef::operator=(const char*)` (pool on first use, copy, release, store); base calls to igObject's unnamed virtual functions are `extern "C"` `func_` calls until named. (log: alch2)
+- Per-class twins come from `tools/alchemy_twins.py` (`--names`, then `--unit U`): the alch1 bodies with the class's names, 2,180 exact in six units under `alchemy_18D5C0`'s flags. Measure on the objdiff base before linking: a linked twin that is not exact shifts the whole image (the link then fails as "small-data section exceeds 64KB" on the `$gp` loads after it). (log: twins1)
+- Counted members follow the code, not the field type: an `instantiateVtable` constructor zeroes each `igRef<T>`/`igStringRef` member and its destructor releases it; members it leaves alone stay raw pointers (`igInfo::_directory`, `igObjectRefMetaField::_metaObject`). (log: twins1)
+- A constructor is declared out of line only when the class's own `instantiateVtable` calls it (or the class has none): `igTraversal`'s inlines its constructor while a subclass's calls a copy, and declaring it broke the exact one. (log: twins1)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.

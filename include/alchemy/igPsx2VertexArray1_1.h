@@ -27,6 +27,8 @@ class igPsx2LongList;
 class igPsx2VertexArray1_1 : public igVertexArray1_1 {
 public:
     IG_DECLARE_META(igPsx2VertexArray1_1)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001A76A0) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001C58D0) */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
@@ -66,9 +68,9 @@ public:
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
     virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
-    igPointerList* _pBlendedVertsList; /* 0x30 igObjectRefMetaField */
-    igPointerList* _pBlendedNormsList; /* 0x34 igObjectRefMetaField */
-    igPsx2LongList* _pWaitSeqList; /* 0x38 igObjectRefMetaField */
+    igRef<igPointerList> _pBlendedVertsList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPointerList> _pBlendedNormsList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPsx2LongList> _pWaitSeqList; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
     int _lastArrayUsed; /* 0x3C igIntMetaField */
     long _lSequence; /* 0x40 igLongMetaField */
     int _textureCoordCompiled[16]; /* 0x48 igIntArrayMetaField */

@@ -31,9 +31,9 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    igVisualContext* _vc; /* 0x0C igObjectRefMetaField */
+    igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _renderListHandle; /* 0x10 igIntMetaField */
-    igGeometryAttrList* _geometryAttrList; /* 0x14 igObjectRefMetaField */
+    igRef<igGeometryAttrList> _geometryAttrList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     ATTR_FLAGS _renderListState; /* 0x18 igEnumMetaField enum ATTR_FLAGS */
     bool _drawState; /* 0x1C igBoolMetaField */
     unsigned char _pad1D[0x3]; /* 0x1D not in the metadata */

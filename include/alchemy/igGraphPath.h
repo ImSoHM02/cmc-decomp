@@ -15,7 +15,7 @@ class igNodeList;
 class igGraphPath : public igObject {
 public:
     IG_DECLARE_META(igGraphPath)
-    igNodeList* _path; /* 0x08 igObjectRefMetaField */
+    igRef<igNodeList> _path; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igVec3f _center; /* 0x0C igVec3fMetaField */
     float _length; /* 0x18 igFloatMetaField */
 };

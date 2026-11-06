@@ -23,8 +23,8 @@ public:
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     igMatrix44f _m; /* 0x20 igMatrix44fMetaField */
     int _target; /* 0x60 igIntMetaField */
-    igVisualAttribute* _mvm; /* 0x64 igObjectRefMetaField */
-    igTransformSource* _transformInput; /* 0x68 igObjectRefMetaField */
+    igRef<igVisualAttribute> _mvm; /* 0x64 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igTransformSource> _transformInput; /* 0x68 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

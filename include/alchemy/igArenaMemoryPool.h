@@ -43,6 +43,9 @@ public:
         kHeavyChecking = 3,
     };
     IG_DECLARE_META(igArenaMemoryPool)
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0017BF40) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0017BEA0) */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
@@ -126,7 +129,7 @@ public:
     void* _highestAddress; /* 0x08 igRawRefMetaField */
     unsigned char _arenaState[4]; /* 0x0C igStructMetaField */
     bool _isActive; /* 0x10 igBoolMetaField */
-    igSemaphore* _allocationLock; /* 0x14 igObjectRefMetaField */
+    igRef<igSemaphore> _allocationLock; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     void* _rawMemory; /* 0x18 igRawRefMetaField */
     bool _isAlchemyMemory; /* 0x1C igBoolMetaField */
     unsigned long _allocedBytes; /* 0x20 igUnsignedLongMetaField */
@@ -139,7 +142,7 @@ public:
     unsigned long _size; /* 0x50 igUnsignedLongMetaField */
     unsigned int _preSize; /* 0x58 igUnsignedIntMetaField */
     unsigned short _alignment; /* 0x5C igUnsignedShortMetaField */
-    igEventTracker* _eventTracker; /* 0x60 igObjectRefMetaField */
+    igRef<igEventTracker> _eventTracker; /* 0x60 igObjectRefMetaField (hand: twins1, counted reference) */
     int _poolIndex; /* 0x64 igIntMetaField */
     HeapIntegrityCheckLevel _heapIntegrityCheckLevel; /* 0x68 igEnumMetaField enum HeapIntegrityCheckLevel */
     MessageLevel _messageLevel; /* 0x6C igEnumMetaField enum MessageLevel */

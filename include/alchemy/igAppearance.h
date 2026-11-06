@@ -19,11 +19,11 @@ class igStringObjList;
 class igAppearance : public igNamedObject {
 public:
     IG_DECLARE_META(igAppearance)
-    igSkin* _skin; /* 0x0C igObjectRefMetaField */
-    igSkinList* _attachedSkins; /* 0x10 igObjectRefMetaField */
-    igModelViewMatrixBoneSelectList* _attachedGraphs; /* 0x14 igObjectRefMetaField */
-    igStringObjList* _segmentOverrideNameList; /* 0x18 igObjectRefMetaField */
-    igNodeList* _segmentOverrideGraphList; /* 0x1C igObjectRefMetaField */
+    igRef<igSkin> _skin; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igSkinList> _attachedSkins; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igModelViewMatrixBoneSelectList> _attachedGraphs; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringObjList> _segmentOverrideNameList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNodeList> _segmentOverrideGraphList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

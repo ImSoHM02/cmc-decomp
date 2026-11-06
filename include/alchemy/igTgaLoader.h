@@ -15,7 +15,8 @@ class igFile;
 class igTgaLoader : public igImageLoader {
 public:
     IG_DECLARE_META(igTgaLoader)
-    igFile* _file; /* 0x08 igObjectRefMetaField */
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001B1760) */
+    igRef<igFile> _file; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char* _palette; /* 0x0C igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned char* _tempMap; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned char* _tempRow; /* 0x14 igMemoryRefMetaField of igUnsignedCharMetaField */

@@ -21,11 +21,11 @@ public:
     long _time; /* 0x08 igLongMetaField */
     bool _useWholeAnimation; /* 0x10 igBoolMetaField */
     bool _setBoundingBoxes; /* 0x11 igBoolMetaField */
-    igAABox* _skinnedBox; /* 0x14 igObjectRefMetaField */
-    igObjectStringMap* _bboxList; /* 0x18 igObjectRefMetaField */
+    igRef<igAABox> _skinnedBox; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igObjectStringMap> _bboxList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _preserveActorBoxes; /* 0x1C igBoolMetaField */
-    igStringObj* _exclusionList; /* 0x20 igObjectRefMetaField */
-    igMetaObjectList* _metaObjectList; /* 0x24 igObjectRefMetaField */
+    igRef<igStringObj> _exclusionList; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMetaObjectList> _metaObjectList; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

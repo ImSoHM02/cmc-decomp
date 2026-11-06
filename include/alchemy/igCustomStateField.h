@@ -16,7 +16,7 @@ class igCustomStateField : public igNamedObject {
 public:
     IG_DECLARE_META(igCustomStateField)
     unsigned int _stateCollectionHandle; /* 0x0C igUnsignedIntMetaField */
-    igMetaField* _stateField; /* 0x10 igObjectRefMetaField */
+    igRef<igMetaField> _stateField; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

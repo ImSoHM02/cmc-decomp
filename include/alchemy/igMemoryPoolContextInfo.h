@@ -18,7 +18,7 @@ public:
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    igMemoryPoolInfoList* _memoryPoolInfos; /* 0x14 igObjectRefMetaField */
+    igRef<igMemoryPoolInfoList> _memoryPoolInfos; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

@@ -32,7 +32,7 @@ public:
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    igMemoryPool* _memPool; /* 0x08 igObjectRefMetaField */
+    igRef<igMemoryPool> _memPool; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char* _indexData; /* 0x0C igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned int _numIndices; /* 0x10 igUnsignedIntMetaField */
     IG_GFX_INDEX_DATA_SIZE _dataSize; /* 0x14 igEnumMetaField enum IG_GFX_INDEX_DATA_SIZE */

@@ -29,8 +29,8 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
-    igUnsignedIntListNoClean* _callStacks; /* 0x10 igObjectRefMetaField */
-    igIntListNoClean* _hashIndex; /* 0x14 igObjectRefMetaField */
+    igRef<igUnsignedIntListNoClean> _callStacks; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

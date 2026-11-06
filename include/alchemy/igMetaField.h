@@ -24,6 +24,7 @@ class igMetaObject;
 class igMetaField : public igObject {
 public:
     IG_DECLARE_META(igMetaField)
+    igMetaField(); /* 0x120B90, out of line (hand: twins1) */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
@@ -62,7 +63,7 @@ public:
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
     int _offset; /* 0x08 igIntMetaField */
-    const char* _fieldName; /* 0x0C igStringMetaField */
+    igStringRef _fieldName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     short _typeIndex; /* 0x10 igShortMetaField */
     short _internalIndex; /* 0x12 igShortMetaField */
     unsigned short _size; /* 0x14 igUnsignedShortMetaField */

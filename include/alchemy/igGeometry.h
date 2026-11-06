@@ -18,7 +18,7 @@ class igGeometry : public igAttrSet {
 public:
     IG_DECLARE_META(igGeometry)
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    igRenderListAttr* _renderList; /* 0x28 igObjectRefMetaField */
+    igRef<igRenderListAttr> _renderList; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

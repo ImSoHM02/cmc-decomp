@@ -56,7 +56,7 @@ public:
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    igSemaphore* _lock; /* 0x08 igObjectRefMetaField */
+    igRef<igSemaphore> _lock; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     int _flags; /* 0x0C igIntMetaField */
     unsigned int _eventTypeFilterFlags; /* 0x10 igUnsignedIntMetaField */
     unsigned int _markerTypeFilterFlags; /* 0x14 igUnsignedIntMetaField */
@@ -65,18 +65,18 @@ public:
     int _capacity; /* 0x20 igIntMetaField */
     int _count; /* 0x24 igIntMetaField */
     int _detachAllocationsCounter; /* 0x28 igIntMetaField */
-    igStringTable* _names; /* 0x2C igObjectRefMetaField */
-    igStringTable* _groups; /* 0x30 igObjectRefMetaField */
-    igStringTable* _classNames; /* 0x34 igObjectRefMetaField */
-    igStringTable* _memberNames; /* 0x38 igObjectRefMetaField */
-    igStringTable* _annotations; /* 0x3C igObjectRefMetaField */
-    igStringTable* _sourceFileNames; /* 0x40 igObjectRefMetaField */
-    igCallStackTable* _callStacks; /* 0x44 igObjectRefMetaField */
-    igLocationTable* _locations; /* 0x48 igObjectRefMetaField */
-    igCharListNoClean* _eventRecords; /* 0x4C igObjectRefMetaField */
-    igIntListNoClean* _hashIndex; /* 0x50 igObjectRefMetaField */
+    igRef<igStringTable> _names; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _groups; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _classNames; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _memberNames; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _annotations; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _sourceFileNames; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igCallStackTable> _callStacks; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igLocationTable> _locations; /* 0x48 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igCharListNoClean> _eventRecords; /* 0x4C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x50 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _codeReferenceAddress; /* 0x54 igUnsignedIntMetaField */
-    igCallStackTracer* _callStackTracer; /* 0x58 igObjectRefMetaField */
+    igRef<igCallStackTracer> _callStackTracer; /* 0x58 igObjectRefMetaField (hand: twins1, counted reference) */
     int _eventFormatOffsets[32]; /* 0x5C igIntArrayMetaField */
     const char* _defaultMemoryEventFormat; /* 0xDC igStringMetaField */
     int _eventTypeNameOffsets[32]; /* 0xE0 igIntArrayMetaField */

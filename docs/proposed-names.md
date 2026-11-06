@@ -150,3 +150,15 @@ Rules:
 | `func_002AD130` | `__ct__7igAABoxFv` | function | `igAABox`'s constructor (out-of-line inline copy): `igObject` constructor, `igVolume` then `igAABox` vtable | game8 |
 | `D_00468B00` | `__vt__8igVolume` | data | `igVolume`'s vtable (`include/alchemy/igVolume.h`), stored first by `func_002AD130` | game8 |
 | `D_00467B40` | `__vt__7igAABox` | data | `igAABox`'s vtable (`include/alchemy/igAABox.h`) | game8 |
+
+
+## twins1, 2026-11-06
+
+The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__` names their C needs are already in `config/symbol_addrs.txt` (block "Alchemy per-class twins"). Proposed, not applied:
+
+| Old | Proposed | Kind | Evidence | Lane |
+|---|---|---|---|---|
+| `__vt__` at `0x45E210` and the 60-odd like it | a template class between `igDataList` and `igObjectList` (name to rule) | data | Every typed list's inlined constructor stores it after `igDataList`'s vtable and before `igObjectList`'s | twins1 |
+| `__vt__` at `0x45E0F0` and the like | a template class between `igObjectList` and each typed list (`igImageMipMapList`...) | data | Stored between `igObjectList`'s vtable and the class's own | twins1 |
+| `func_001D9A20` | `makeIdentity__11igMatrix44fFv`, one shared prototype for `game_2AB7A0`, `game_36DCC0` and `igTypes.h` | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
+| `func_00125350` and the 13 like it | `<class>` instance function (role name to rule) | function | The register routine's `instanceFunction` for the core meta-field classes; builds an instance through the class's out-of-line constructor | twins1 |

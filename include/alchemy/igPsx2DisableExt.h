@@ -15,6 +15,9 @@ class igPsx2VisualContext;
 class igPsx2DisableExt : public igDisableExt {
 public:
     IG_DECLARE_META(igPsx2DisableExt)
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0013A2C0) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B5B30) */
+    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B5BD0) */
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
 };
 

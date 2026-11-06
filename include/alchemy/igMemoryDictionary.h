@@ -32,7 +32,7 @@ public:
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     int _capacity; /* 0x08 igIntMetaField */
     int _count; /* 0x0C igIntMetaField */
-    igUnsignedIntListNoClean* _memoryEntries; /* 0x10 igObjectRefMetaField */
+    igRef<igUnsignedIntListNoClean> _memoryEntries; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     int _cachedIndex; /* 0x14 igIntMetaField */
 };
 

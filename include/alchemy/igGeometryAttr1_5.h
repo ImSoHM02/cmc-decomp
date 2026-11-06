@@ -39,7 +39,7 @@ public:
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    igPrimLengthArray* _stripLengths; /* 0x30 igObjectRefMetaField */
+    igRef<igPrimLengthArray> _stripLengths; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

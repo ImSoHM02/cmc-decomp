@@ -16,12 +16,12 @@ class igRenderPackageList;
 class igRenderPackage : public igObject {
 public:
     IG_DECLARE_META(igRenderPackage)
-    igNonRefCountedAttrList* _stateAttrs; /* 0x08 igObjectRefMetaField */
+    igRef<igNonRefCountedAttrList> _stateAttrs; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igNonRefCountedAttrList* _cachedStateAttrs; /* 0x0C igObjectRefMetaField */
-    igNonRefCountedAttrList* _geomAttrs; /* 0x10 igObjectRefMetaField */
+    igRef<igNonRefCountedAttrList> _geomAttrs; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     void* _sortingCache; /* 0x14 igRawRefMetaField */
     float _distance; /* 0x18 igFloatMetaField */
-    igRenderPackageList* _theMass; /* 0x1C igObjectRefMetaField */
+    igRef<igRenderPackageList> _theMass; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

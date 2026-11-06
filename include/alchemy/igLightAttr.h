@@ -48,7 +48,7 @@ public:
     float _shininess; /* 0x70 igFloatMetaField */
     igVec3f _cachedPosition; /* 0x74 igVec3fMetaField */
     igVec3f _cachedDirection; /* 0x80 igVec3fMetaField */
-    igVisualContext* _vc; /* 0x8C igObjectRefMetaField */
+    igRef<igVisualContext> _vc; /* 0x8C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _changed; /* 0x90 igBoolMetaField */
     bool _cacheable; /* 0x91 igBoolMetaField */
     unsigned char _pad92[0x2]; /* 0x92 not in the metadata */

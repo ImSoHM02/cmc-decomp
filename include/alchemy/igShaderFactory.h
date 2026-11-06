@@ -27,8 +27,8 @@ public:
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    igNamedObjectList* _attrNames; /* 0x0C igObjectRefMetaField */
-    igNamedObjectList* _attrTypes; /* 0x10 igObjectRefMetaField */
+    igRef<igNamedObjectList> _attrNames; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNamedObjectList> _attrTypes; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     FILE_CACHING_MODE _fileCachingMode; /* 0x14 igEnumMetaField enum FILE_CACHING_MODE */
 };
 

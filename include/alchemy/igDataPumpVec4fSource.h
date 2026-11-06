@@ -15,7 +15,7 @@ class igVec4fList;
 class igDataPumpVec4fSource : public igDataPumpSource {
 public:
     IG_DECLARE_META(igDataPumpVec4fSource)
-    igVec4fList* _v4fList; /* 0x30 igObjectRefMetaField */
+    igRef<igVec4fList> _v4fList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _pad34[0x4]; /* 0x34 not in the metadata */
 };
 

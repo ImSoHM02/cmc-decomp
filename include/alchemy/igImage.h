@@ -59,12 +59,12 @@ public:
     char* _pName; /* 0x38 igMemoryRefMetaField of igCharMetaField */
     bool _localImage; /* 0x3C igBoolMetaField */
     unsigned int _bitsInt; /* 0x40 igUnsignedIntMetaField */
-    igClut* _pClut; /* 0x44 igObjectRefMetaField */
+    igRef<igClut> _pClut; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _bitsIdx; /* 0x48 igUnsignedIntMetaField */
     int _bytesPerRow; /* 0x4C igIntMetaField */
     bool _compressed; /* 0x50 igBoolMetaField */
     unsigned int _bitsDepth; /* 0x54 igUnsignedIntMetaField */
-    const char* _pNameString; /* 0x58 igStringMetaField */
+    igStringRef _pNameString; /* 0x58 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif
