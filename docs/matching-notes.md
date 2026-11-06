@@ -95,6 +95,10 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
 - An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
 - Not reachable in 2.3 (new, game8): the game masks a low half with `ori 0xFFFF; and` (2.3 always `andi`; only a 64-bit mask gives `and`), and its loops get unrolled (by 8 in `func_002AB8F0`, fully for 8 stores in `func_002AF270`).
+- A parameter passed on to a call and also used after it (`memset(p, 0, size)`) is a second local made before the call: `void *p; u32 n = size; p = f(size, align); memset(p, 0, n);` gives the game's `a1 = a2` straight copy (`func_00319640`, `func_003196E0`). (log: game11)
+- An inline setter on the owning class (`holder->setPool(p)`) gives the game's base+offset stores (`lw a0, 0x38(s0)`); `holder->ref = p` through `igRef::operator=` takes the member's address first. (log: game11)
+- A store the game schedules early in a run of member stores moves with its statement: put it where the game's store is (`rec->unk58` between the uv pairs, `func_0031B470`). (log: game11)
+- Not reachable in 2.3 (new, game11): `a || b` as a value lowered `sltu; bnel; andi 0xFF` per operand; recursion inlined 5-6 levels (`func_0031C840`, `func_0031C9C0`); the original instruction kept after a branch-likely delay-slot fill (`func_0031B560`). (log: game11)
 
 ### Alchemy, 3.0b52
 - Calibration (alch1, `alchemy_18D5C0`): 98 of the 100 functions written exact; the misses were `readPad` (register numbering) and `getPressureIndex` (exact since 3.0b52). (log: alch1, unify1)

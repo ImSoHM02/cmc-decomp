@@ -275,7 +275,7 @@ extern "C" {
 
 /* Bit masks 1 << n for n = 0..7. */
 extern u8 D_00441978[8];
-/* The game's flags, one bit each (0x9A bytes). */
+/* The game's flags, one bit each (more than the 0x9A bytes the split gives: flags up to 0xA00). */
 extern u8 D_0048FDE4[];
 /* The same flags addressed from the object they sit in (+4), as the counter functions do. */
 extern u8 D_0048FDE0[];
@@ -293,7 +293,7 @@ extern igMetaObject *D_00473740; /* igAttrSet::_Meta */
 extern UnkRenderer *D_00486518;
 int printf(const char *fmt, ...);
 extern void *D_00470AA0;
-/* The byte after the game flags; bit 2 picks the pool in func_00319760. */
+/* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in func_00319760), split off by splat. */
 extern u8 D_0048FE7E[];
 extern UnkSlotSet *D_004FE0B8;
 extern UnkPoolHolder *D_00470910;
@@ -831,7 +831,7 @@ s32 func_003196E0(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
 }
 
 #ifdef NON_MATCHING
-/* Makes `pool` (or slot 2 of D_004FE0B8 while bit 2 of D_0048FE7E is set) the pool of both
+/* Makes `pool` (or slot 2 of D_004FE0B8 while game flag 0x4D2 is set) the pool of both
  * of D_00470910's references. */
 void func_00319760(igObject *pool) {
     if ((D_0048FE7E[0] & D_00441978[2]) ? 1 : 0) {
@@ -1143,7 +1143,7 @@ void func_0031C830(igMatrix44f *m, igMatrix44f *other) {
 }
 
 #ifdef NON_MATCHING
-/* The unit's matrix times its parents' (z of each parent's translation dropped). */
+/* The unit's matrix times its parent's world matrix, the unit's translation z dropped first. */
 void func_0031C840(UnkUnit *unit, igMatrix44f *out) {
     func_002AFDA0(unit, out);
     if (unit->parent) {
