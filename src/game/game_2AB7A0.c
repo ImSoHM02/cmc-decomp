@@ -427,7 +427,9 @@ void func_0033A910(UnkStageEntry *entry, UnkMatrix44 *out, s32 node);
 s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src);
 s32 func_002AE8D0(UnkStageEntry *entry, s32 slot);
 s32 func_002AEA30(UnkStageEntry *entry, s32 pair);
+s32 func_002AEBA0(UnkStageEntry *entry, s32 packed);
 s32 func_002AEF30(UnkStageEntry *entry);
+f32 sqrtf(f32 x);
 s32 func_002AEFE0(UnkStageEntry *entry);
 s32 func_002AF070(UnkStageEntry *entry, u32 pair);
 s32 func_002AF0F0(UnkStageEntry *entry, s32 pair);
@@ -863,6 +865,15 @@ static inline void UnkTransform_copy(UnkTransform *dst, UnkTransform *src) {
     dst->v[10] = src->v[10];
     dst->v[11] = src->v[11];
     dst->flags = src->flags;
+}
+
+/* Scales a vector to length 1 (twice in func_002AEBA0). */
+static inline void UnkVec3_normalize(UnkVec3 *v) {
+    f32 inv = 1.0f / sqrtf(v->v[0] * v->v[0] + v->v[1] * v->v[1] + v->v[2] * v->v[2]);
+
+    v->v[0] *= inv;
+    v->v[1] *= inv;
+    v->v[2] *= inv;
 }
 
 /* A little-endian word of a packed clip set (four copies). */
@@ -1694,7 +1705,79 @@ s32 func_002AEA30(UnkStageEntry *entry, s32 pair) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AEA30);
 #endif
 
+/* Places `entry` in front of the camera: `packed` holds four signed bytes, the x, y and z
+ * offsets in the camera's frame and a scale change in percent; the entry gets the camera's
+ * matrix turned by pi, moved by the offset, with its axes scaled. */
+#ifdef NON_MATCHING
+s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
+    UnkMatrix44 matrix;
+    UnkVec4 offset;
+    UnkVec4 moved;
+    UnkVec3 axis;
+    UnkVec4 *row;
+    f32 scale;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+    s32 i;
+    u16 lo;
+    u16 hi;
+
+    func_001D9A20(&matrix);
+    offset.v[0] = 0;
+    offset.v[1] = 0;
+    offset.v[2] = 0;
+    offset.v[3] = 0;
+    lo = packed & 0xFFFF;
+    hi = (packed >> 16) & 0xFFFF;
+    offset.v[0] += (s8)(lo & 0xFF);
+    offset.v[1] += (s8)((lo >> 8) & 0xFF);
+    offset.v[2] += (s8)(hi & 0xFF);
+    scale = 1.0f + (s8)((hi >> 8) & 0xFF) / 100.0f;
+    func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->m);
+    row = &matrix.row[3];
+    x = row->v[0];
+    y = row->v[1];
+    z = row->v[2];
+    w = row->v[3];
+    func_001DD370(&offset, &offset, &matrix);
+    row = &matrix.row[1];
+    axis.v[0] = row->v[0];
+    axis.v[1] = row->v[1];
+    axis.v[2] = row->v[2];
+    UnkVec3_normalize(&axis);
+    func_001DA850(&matrix, &axis, 3.141592f);
+    moved.v[0] = offset.v[0] + x;
+    moved.v[1] = offset.v[1] + y;
+    moved.v[2] = offset.v[2] + z;
+    moved.v[3] = offset.v[3] + w;
+    row = &matrix.row[3];
+    row->v[0] = moved.v[0];
+    row->v[1] = moved.v[1];
+    row->v[2] = moved.v[2];
+    row->v[3] = moved.v[3];
+    for (i = 0; i < 3; i++) {
+        row = &matrix.row[i];
+        axis.v[0] = row->v[0];
+        axis.v[1] = row->v[1];
+        axis.v[2] = row->v[2];
+        UnkVec3_normalize(&axis);
+        if (scale != 0.0f) {
+            axis.v[0] *= scale;
+            axis.v[1] *= scale;
+            axis.v[2] *= scale;
+        }
+        row->v[0] = axis.v[0];
+        row->v[1] = axis.v[1];
+        row->v[2] = axis.v[2];
+    }
+    func_001D9F90(&entry->pose.m, &matrix);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AEBA0);
+#endif
 
 /* Turns `entry` to face the camera. */
 s32 func_002AEF30(UnkStageEntry *entry) {
