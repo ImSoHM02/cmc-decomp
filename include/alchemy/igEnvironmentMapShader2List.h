@@ -3,15 +3,17 @@
 #define ALCHEMY_IGENVIRONMENTMAPSHADER2LIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igEnvironmentMapShader2;
 
 /* igEnvironmentMapShader2List: meta 0x004731C0, size 0x14, registered by func_001EFFC0.
    vtable 0x0046BA80 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046BAE0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igEnvironmentMapShader2> (vtable 0x0046BAE0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00238070
 */
-class igEnvironmentMapShader2List : public igObjectList {
+class igEnvironmentMapShader2List : public igTObjectList<igEnvironmentMapShader2> {
 public:
     IG_DECLARE_META(igEnvironmentMapShader2List)
 };

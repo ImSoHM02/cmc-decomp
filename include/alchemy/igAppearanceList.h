@@ -3,15 +3,17 @@
 #define ALCHEMY_IGAPPEARANCELIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igAppearance;
 
 /* igAppearanceList: meta 0x00473758, size 0x14, registered by func_001F5A70.
    vtable 0x0046B260 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046B2C0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igAppearance> (vtable 0x0046B2C0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00237F60
 */
-class igAppearanceList : public igObjectList {
+class igAppearanceList : public igTObjectList<igAppearance> {
 public:
     IG_DECLARE_META(igAppearanceList)
 };

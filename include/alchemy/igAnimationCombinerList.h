@@ -3,15 +3,17 @@
 #define ALCHEMY_IGANIMATIONCOMBINERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igAnimationCombiner;
 
 /* igAnimationCombinerList: meta 0x00473968, size 0x14, registered by func_001F86B0.
    vtable 0x0046ABA0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046AC00 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igAnimationCombiner> (vtable 0x0046AC00) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00237EA0
 */
-class igAnimationCombinerList : public igObjectList {
+class igAnimationCombinerList : public igTObjectList<igAnimationCombiner> {
 public:
     IG_DECLARE_META(igAnimationCombinerList)
 };

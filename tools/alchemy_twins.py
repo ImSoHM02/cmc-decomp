@@ -206,7 +206,7 @@ def units():
 def symbols():
     by_addr, by_name = {}, {}
     for line in SYMS.read_text().splitlines():
-        m = re.match(r"\s*([\w.$]+)\s*=\s*0x([0-9A-Fa-f]+);", line)
+        m = re.match(r"\s*([\w.$<>*,]+)\s*=\s*0x([0-9A-Fa-f]+);", line)  # template names have <>
         if m:
             a = int(m.group(2), 16)
             by_addr.setdefault(a, m.group(1))
@@ -260,6 +260,13 @@ class Model:
                         if re.fullmatch(r"[A-Za-z_]\w*", c["name"])}
         self.by_meta = {c["meta"]: n for n, c in self.classes.items()}
         self.by_vtable = {c["vtable"]: n for n, c in self.classes.items() if c.get("vtable")}
+        # The typed lists' template instances (alchemy_meta.template_base, lane alch4):
+        # vtable -> instance; a constructor chain may store these besides registered vtables.
+        self.templates = {}
+        for c in self.classes.values():
+            t = am.template_base(self.an, c, self.by_meta.get)
+            if t:
+                self.templates[t["vtable"]] = t
         # role -> {class: address}, and address -> (class, role)
         self.addr = defaultdict(dict)
         self.role_of = {}
@@ -405,6 +412,14 @@ class Namer:
             v = c.get("vtable")
             if v and v in stored and v not in self.by_addr and v not in self.foreign:
                 self.new[v] = (f"__vt__{mangle_cls(n)}", "u32")
+        # Template instances: their vtables, and the members in their own slots (functions
+        # named after them keep their func_ file names and INCLUDE_ASM lines: tools/split.py).
+        for v, t in self.m.templates.items():
+            if v in stored and v not in self.by_addr and v not in self.foreign:
+                self.new[v] = (f"__vt__{t['cls']}", "u32")
+            for slot, f in t["members"].items():
+                if f not in self.by_addr and f not in self.foreign and f not in self.new:
+                    self.new[f] = (f"vfunc{slot:02X}__{t['cls']}Fv", "func")
 
 
 # --------------------------------------------------------------------------- C
@@ -467,16 +482,21 @@ class Writer:
                     f"    {rc}();", f"    return ({cls}*)func_0015D620(_Meta, pool);", "}"]
         if role == "instantiateVtable":
             chain = m.ctor_vtables(c)
-            if not chain or any(v not in m.by_vtable for v in chain):
+            if not chain or any(v not in m.by_vtable and v not in m.templates for v in chain):
                 self.why_not[m.addr[role][cls]] = "constructor stores the vtable of an unregistered base"
                 return None
             if chain[-1] != c.get("vtable"):
                 return None
+            elems = []
             for v in chain:
-                k = m.by_vtable[v]
-                if self.nm.data_name(v, f"__vt__{mangle_cls(k)}") != f"__vt__{mangle_cls(k)}":
+                want = f"__vt__{mangle_cls(m.by_vtable[v])}" if v in m.by_vtable \
+                    else f"__vt__{m.templates[v]['cls']}"
+                if self.nm.data_name(v, want) != want:
                     self.why_not[m.addr[role][cls]] = "a vtable another file names by address"
                     return None
+                t = m.templates.get(v)      # a typed object list's element class: complete
+                if t and t["elem"] and (ROOT / "include" / "alchemy" / f"{t['elem']}.h").exists():
+                    elems.append(t["elem"])  # where the instance's vfunc58 is emitted
             ct = m.addr["ctor"].get(cls)
             if ct is not None:          # an out-of-line constructor: named and declared
                 hdr = (ROOT / "include" / "alchemy" / f"{cls}.h").read_text()
@@ -491,6 +511,7 @@ class Writer:
                         if (ROOT / "include" / "alchemy" / f"{t}.h").exists():
                             self.headers.add(t)
                 k = m.classes[k].get("parent")
+            self.headers.update(elems)
             return [f"void* {cls}::instantiateVtable() {{",
                     f"    {cls}* object = new (NULL) {cls};",
                     "    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);",
@@ -585,6 +606,8 @@ def rename_lines(path, namer, by_name):
     n = 0
     for i, name, a in unit_functions(path, by_name):
         want = namer.new[a][0] if a in namer.new else namer.by_addr.get(a)
+        if want and "<" in want:        # the file keeps its func_ name (tools/split.py)
+            continue
         if want and want != name:
             lines[i] = lines[i].replace(f", {name});", f", {want});")
             n += 1

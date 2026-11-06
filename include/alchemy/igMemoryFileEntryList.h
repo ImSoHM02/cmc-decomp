@@ -3,15 +3,17 @@
 #define ALCHEMY_IGMEMORYFILEENTRYLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igMemoryFileEntry;
 
 /* igMemoryFileEntryList: meta 0x0046FB20, size 0x14, registered by func_00122C80.
    vtable 0x00463EE0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00463F40 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igMemoryFileEntry> (vtable 0x00463F40) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_0018D090
 */
-class igMemoryFileEntryList : public igObjectList {
+class igMemoryFileEntryList : public igTObjectList<igMemoryFileEntry> {
 public:
     IG_DECLARE_META(igMemoryFileEntryList)
 };

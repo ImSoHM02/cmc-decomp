@@ -3,15 +3,17 @@
 #define ALCHEMY_IGANIMATIONTRANSITIONDEFINITIONLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igAnimationTransitionDefinition;
 
 /* igAnimationTransitionDefinitionList: meta 0x00473A50, size 0x14, registered by func_001F9BC0.
    vtable 0x0046A880 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046A8E0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igAnimationTransitionDefinition> (vtable 0x0046A8E0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00237E40
 */
-class igAnimationTransitionDefinitionList : public igObjectList {
+class igAnimationTransitionDefinitionList : public igTObjectList<igAnimationTransitionDefinition> {
 public:
     IG_DECLARE_META(igAnimationTransitionDefinitionList)
 };

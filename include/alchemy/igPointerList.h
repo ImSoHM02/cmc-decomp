@@ -3,16 +3,16 @@
 #define ALCHEMY_IGPOINTERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igDataList.h"
+#include "alchemy/igTDataList.h"
 
 /* igPointerList: meta 0x00470310, size 0x14, registered by func_0012BEC0.
    vtable 0x00463610 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00463670 between it and igDataList (probably a template instance).
+   Its base igTDataList<void*> (vtable 0x00463670) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_0018CFC0
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igPointerList : public igDataList {
+class igPointerList : public igTDataList<void*> {
 public:
     IG_DECLARE_META(igPointerList)
 };

@@ -3,15 +3,17 @@
 #define ALCHEMY_IGGRAPHPATHLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igGraphPath;
 
 /* igGraphPathList: meta 0x00473138, size 0x14, registered by func_001EDE80.
    vtable 0x0046BC60 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046BCC0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igGraphPath> (vtable 0x0046BCC0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_002380A0
 */
-class igGraphPathList : public igObjectList {
+class igGraphPathList : public igTObjectList<igGraphPath> {
 public:
     IG_DECLARE_META(igGraphPathList)
 };

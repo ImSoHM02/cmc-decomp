@@ -3,15 +3,17 @@
 #define ALCHEMY_IGINTLISTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igIntList;
 
 /* igIntListList: meta 0x004702F8, size 0x14, registered by func_0012B8A0.
    vtable 0x00463850 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x004638B0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igIntList> (vtable 0x004638B0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_0018CFF0
 */
-class igIntListList : public igObjectList {
+class igIntListList : public igTObjectList<igIntList> {
 public:
     IG_DECLARE_META(igIntListList)
 };

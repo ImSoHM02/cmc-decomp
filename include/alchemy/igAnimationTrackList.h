@@ -3,15 +3,17 @@
 #define ALCHEMY_IGANIMATIONTRACKLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igAnimationTrack;
 
 /* igAnimationTrackList: meta 0x00473AC0, size 0x14, registered by func_001FA800.
    vtable 0x0046A5E0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046A640 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igAnimationTrack> (vtable 0x0046A640) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00237DF0
 */
-class igAnimationTrackList : public igObjectList {
+class igAnimationTrackList : public igTObjectList<igAnimationTrack> {
 public:
     IG_DECLARE_META(igAnimationTrackList)
 };

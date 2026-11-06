@@ -3,16 +3,16 @@
 #define ALCHEMY_IGUNSIGNEDSHORTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igDataList.h"
+#include "alchemy/igTDataList.h"
 
 /* igUnsignedShortList: meta 0x00470368, size 0x14, registered by func_0012CF00.
    vtable 0x00463190 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x004631F0 between it and igDataList (probably a template instance).
+   Its base igTDataList<unsigned short> (vtable 0x004631F0) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_0018CF60
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igUnsignedShortList : public igDataList {
+class igUnsignedShortList : public igTDataList<unsigned short> {
 public:
     IG_DECLARE_META(igUnsignedShortList)
 };

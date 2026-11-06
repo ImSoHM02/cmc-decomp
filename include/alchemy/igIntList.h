@@ -3,16 +3,16 @@
 #define ALCHEMY_IGINTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igDataList.h"
+#include "alchemy/igTDataList.h"
 
 /* igIntList: meta 0x004703A8, size 0x14, registered by func_0012DB80.
    vtable 0x00462EF0 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00462F50 between it and igDataList (probably a template instance).
+   Its base igTDataList<int> (vtable 0x00462F50) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_0018CF20
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igIntList : public igDataList {
+class igIntList : public igTDataList<int> {
 public:
     IG_DECLARE_META(igIntList)
 };

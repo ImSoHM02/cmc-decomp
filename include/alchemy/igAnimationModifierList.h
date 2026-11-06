@@ -3,15 +3,17 @@
 #define ALCHEMY_IGANIMATIONMODIFIERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igAnimationModifier;
 
 /* igAnimationModifierList: meta 0x004738A8, size 0x14, registered by func_001F70E0.
    vtable 0x0046AF60 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046AFC0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igAnimationModifier> (vtable 0x0046AFC0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00237F10
 */
-class igAnimationModifierList : public igObjectList {
+class igAnimationModifierList : public igTObjectList<igAnimationModifier> {
 public:
     IG_DECLARE_META(igAnimationModifierList)
 };

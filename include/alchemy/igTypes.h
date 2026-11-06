@@ -8,6 +8,7 @@ struct igVec2f { float x, y; };
 struct igVec3f { float x, y, z; };
 struct igVec4f { float x, y, z, w; };
 struct igVec4uc { unsigned char x, y, z, w; };
+struct igQuaternionf { float x, y, z, w; }; /* hand: alch4 (igQuaternionfList's element; layout inferred) */
 /* hand: alchfix1. The default constructor sets the identity through 0x1D9A20 (its only code:
    1.0f on the diagonal, zeros elsewhere; Alchemy's makeIdentity, unnamed here). Every
    instantiateVtable of a class with a matrix member calls it, and the game calls it right

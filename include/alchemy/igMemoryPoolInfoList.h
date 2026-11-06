@@ -3,15 +3,17 @@
 #define ALCHEMY_IGMEMORYPOOLINFOLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igMemoryPoolInfo;
 
 /* igMemoryPoolInfoList: meta 0x0046FA50, size 0x14, registered by func_00121DA0.
    vtable 0x00463FA0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00464000 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igMemoryPoolInfo> (vtable 0x00464000) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_0018D0A0
 */
-class igMemoryPoolInfoList : public igObjectList {
+class igMemoryPoolInfoList : public igTObjectList<igMemoryPoolInfo> {
 public:
     IG_DECLARE_META(igMemoryPoolInfoList)
 };

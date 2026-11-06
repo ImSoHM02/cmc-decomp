@@ -936,9 +936,64 @@ def layout(c, parent_size, notes=False):
     return lines, problems
 
 
+# The typed lists' template bases (lane alch4; include/alchemy/igTDataList.h, igTObjectList.h;
+# the class names are invented, twins1 ruling). The template instance between a class and its
+# parent is c["intermediate"] (an unregistered vtable in the constructor chain).
+# - igTDataList<T> between igDataList and a typed data list: its slots 0x44 and 0x54 (the element
+#   size) are the instance's. T is the element type; the field setup gives only the meta-field
+#   (igVec4fList and igQuaternionfList share igVec4fMetaField but not the instance), so T is
+#   by class name here, checked against slot 0x54's size. The function lists (igIntersection-
+#   FunctionList...) are left out: their function types are not known.
+# - igTObjectList<T> between igObjectList and a typed object list: slot 0x58 returns T::_Meta.
+DATA_LIST_ELEMENT = {  # class: (C++ type, mangled, size)
+    "igObjectList": ("igObject*", "P8igObject", 4),
+    "igNonRefCountedObjectList": ("igObject*", "P8igObject", 4),
+    "igCharList": ("char", "c", 1), "igUnsignedCharList": ("unsigned char", "Uc", 1),
+    "igShortList": ("short", "s", 2), "igUnsignedShortList": ("unsigned short", "Us", 2),
+    "igIntList": ("int", "i", 4), "igUnsignedIntList": ("unsigned int", "Ui", 4),
+    "igLongList": ("long", "l", 8), "igPsx2LongList": ("long", "l", 8),
+    "igFloatList": ("float", "f", 4), "igDoubleList": ("double", "d", 8),
+    "igPointerList": ("void*", "Pv", 4), "igStringRefList": ("igStringRef", "11igStringRef", 4),
+    "igVec2fList": ("igVec2f", "7igVec2f", 8), "igVec3fList": ("igVec3f", "7igVec3f", 12),
+    "igVec4fList": ("igVec4f", "7igVec4f", 16), "igVec4ucList": ("igVec4uc", "8igVec4uc", 4),
+    "igQuaternionfList": ("igQuaternionf", "13igQuaternionf", 16),
+    "igMatrix44fList": ("igMatrix44f", "11igMatrix44f", 64),
+}
+
+
+def template_base(an, c, meta_class):
+    """The template instance between class c and its parent, when the code shows its argument:
+    dict(template, arg (C++), marg (mangled), cls (the instance's mangled class name),
+    vtable, members {slot: function}, elem (a class whose header the instance needs)), or None.
+    meta_class maps a meta global to its class name."""
+    iv, p = c.get("intermediate"), c.get("parent")
+    if not iv:
+        return None
+    if p == "igObjectList":
+        x = meta_class(an.returned_global(an.img.word(iv + 0x58)))
+        if not x or x == "igObject":
+            return None
+        t = dict(template="igTObjectList", arg=x, marg=f"{len(x)}{x}", members={0x58: an.img.word(iv + 0x58)},
+                 elem=x)
+    elif p == "igDataList" and c["name"] in DATA_LIST_ELEMENT:
+        arg, marg, size = DATA_LIST_ELEMENT[c["name"]]
+        f54 = an.img.word(iv + 0x54)
+        if an.img.word(f54 + 4) != 0x24020000 | size:          # addiu v0, zero, size
+            return None
+        t = dict(template="igTDataList", arg=arg, marg=marg,
+                 members={0x44: an.img.word(iv + 0x44), 0x54: f54}, elem=None)
+    else:
+        return None
+    s = f"{t['template']}<{t['marg']}>"
+    t["cls"], t["vtable"] = f"{len(s)}{s}", iv
+    t["spelling"] = f"{t['template']}<{t['arg']}>"
+    return t
+
+
 def write_outputs(model, an, notes=False, force=False):
     classes = model["classes"]
     by_name = {c["name"]: c for c in classes}
+    meta_class = {c["meta"]: c["name"] for c in classes}
     inc = OUT / "include" / "alchemy"
     inc.mkdir(parents=True, exist_ok=True)
     gen = GENERATED
@@ -948,6 +1003,7 @@ def write_outputs(model, an, notes=False, force=False):
                   "   are inferred from the sizes the field offsets show. */",
                   "struct igVec2f { float x, y; };", "struct igVec3f { float x, y, z; };",
                   "struct igVec4f { float x, y, z, w; };", "struct igVec4uc { unsigned char x, y, z, w; };",
+                  "struct igQuaternionf { float x, y, z, w; };",
                   "struct igMatrix44f { float m[4][4]; };", "",
                   "class igMetaObject;", "class igMetaField;", ""]
     enum_lines.append("/* Global enums (the IG_* ones), from each enum field's getMetaEnum function: name,")
@@ -972,9 +1028,13 @@ def write_outputs(model, an, notes=False, force=False):
             problems_all[n] = probs
         guard = "ALCHEMY_" + re.sub(r"\W", "_", n).upper() + "_H"
         L = [gen, f"#ifndef {guard}", f"#define {guard}", "", '#include "alchemy/igTypes.h"']
-        if p:
+        tb = template_base(an, c, meta_class.get)
+        if tb:
+            L.append(f'#include "alchemy/{tb["template"]}.h"')
+        elif p:
             L.append(f'#include "alchemy/{p["name"]}.h"')
-        refs = sorted({f["ref"] for f in c["fields"] if f.get("ref") and f["ref"] != n})
+        refs = sorted({f["ref"] for f in c["fields"] if f.get("ref") and f["ref"] != n}
+                      | ({tb["elem"]} if tb and tb["elem"] else set()))
         if refs:
             L.append("")
             L += [f"class {r};" for r in refs]
@@ -984,7 +1044,10 @@ def write_outputs(model, an, notes=False, force=False):
                  + (f", registered by func_{c['register']:08X}" if c.get("register") else "") + ".")
         if c.get("vtable"):
             L.append(f"   vtable 0x{c['vtable']:08X} ({len(c['slots'])} slots; from {c['vtable_how']}).")
-            if c.get("intermediate"):
+            if tb:
+                L.append(f"   Its base {tb['spelling']} (vtable 0x{c['intermediate']:08X}) is the template instance"
+                         f" between it and {c.get('parent')}.")
+            elif c.get("intermediate"):
                 L.append(f"   Its constructor goes through an unregistered base with vtable 0x{c['intermediate']:08X}"
                          f" between it and {c.get('parent')} (probably a template instance).")
             own = slot_list(c)
@@ -997,7 +1060,7 @@ def write_outputs(model, an, notes=False, force=False):
         for nm, x in c.get("overrides", {}).items():
             L.append(f"   Overrides the inherited field {nm} (re-typed by the field setup).")
         L.append("*/")
-        base = f" : public {p['name']}" if p else ""
+        base = f" : public {tb['spelling']}" if tb else f" : public {p['name']}" if p else ""
         L.append(f"class {n}{base} {{")
         L.append("public:")
         for e in model["enum_list"]:

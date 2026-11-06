@@ -3,15 +3,17 @@
 #define ALCHEMY_IGBLENDLISTRECORDLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igBlendListRecord;
 
 /* igBlendListRecordList: meta 0x00473368, size 0x14, registered by func_001F1570.
    vtable 0x0046B960 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046B9C0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igBlendListRecord> (vtable 0x0046B9C0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00238050
 */
-class igBlendListRecordList : public igObjectList {
+class igBlendListRecordList : public igTObjectList<igBlendListRecord> {
 public:
     IG_DECLARE_META(igBlendListRecordList)
 };

@@ -3,16 +3,16 @@
 #define ALCHEMY_IGMATRIX44FLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igDataList.h"
+#include "alchemy/igTDataList.h"
 
 /* igMatrix44fList: meta 0x004726B0, size 0x14, registered by func_001D2AD0.
    vtable 0x00467F60 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00467FC0 between it and igDataList (probably a template instance).
+   Its base igTDataList<igMatrix44f> (vtable 0x00467FC0) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_001DD680
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igMatrix44fList : public igDataList {
+class igMatrix44fList : public igTDataList<igMatrix44f> {
 public:
     IG_DECLARE_META(igMatrix44fList)
 };

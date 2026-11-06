@@ -3,15 +3,17 @@
 #define ALCHEMY_IGSHORTLISTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igShortList;
 
 /* igShortListList: meta 0x00470350, size 0x14, registered by func_0012CA20.
    vtable 0x00463310 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00463370 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igShortList> (vtable 0x00463370) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_0018CF80
 */
-class igShortListList : public igObjectList {
+class igShortListList : public igTObjectList<igShortList> {
 public:
     IG_DECLARE_META(igShortListList)
 };

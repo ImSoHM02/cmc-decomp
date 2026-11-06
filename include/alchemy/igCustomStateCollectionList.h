@@ -3,15 +3,17 @@
 #define ALCHEMY_IGCUSTOMSTATECOLLECTIONLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igCustomStateCollection;
 
 /* igCustomStateCollectionList: meta 0x00471500, size 0x14, registered by func_00197500.
    vtable 0x00467020 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00467080 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igCustomStateCollection> (vtable 0x00467080) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_001C9730
 */
-class igCustomStateCollectionList : public igObjectList {
+class igCustomStateCollectionList : public igTObjectList<igCustomStateCollection> {
 public:
     IG_DECLARE_META(igCustomStateCollectionList)
 };

@@ -3,15 +3,17 @@
 #define ALCHEMY_IGPLUGINREPOSITORYLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igPluginRepository;
 
 /* igPluginRepositoryList: meta 0x0046F750, size 0x14, registered by func_0011E4A0.
    vtable 0x00464240 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x004642A0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igPluginRepository> (vtable 0x004642A0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_0018D0F0
 */
-class igPluginRepositoryList : public igObjectList {
+class igPluginRepositoryList : public igTObjectList<igPluginRepository> {
 public:
     IG_DECLARE_META(igPluginRepositoryList)
 };

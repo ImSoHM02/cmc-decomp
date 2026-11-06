@@ -3,16 +3,16 @@
 #define ALCHEMY_IGVEC3FLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igDataList.h"
+#include "alchemy/igTDataList.h"
 
 /* igVec3fList: meta 0x00472700, size 0x14, registered by func_001D37F0.
    vtable 0x0045DFD0 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0045E030 between it and igDataList (probably a template instance).
+   Its base igTDataList<igVec3f> (vtable 0x0045E030) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_00116400
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igVec3fList : public igDataList {
+class igVec3fList : public igTDataList<igVec3f> {
 public:
     IG_DECLARE_META(igVec3fList)
 };

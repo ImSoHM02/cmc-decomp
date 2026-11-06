@@ -3,15 +3,17 @@
 #define ALCHEMY_IGANIMATIONBINDINGLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+
+class igAnimationBinding;
 
 /* igAnimationBindingList: meta 0x004739C8, size 0x14, registered by func_001F8FA0.
    vtable 0x0046AA60 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046AAC0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igAnimationBinding> (vtable 0x0046AAC0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00237E70
 */
-class igAnimationBindingList : public igObjectList {
+class igAnimationBindingList : public igTObjectList<igAnimationBinding> {
 public:
     IG_DECLARE_META(igAnimationBindingList)
 };
