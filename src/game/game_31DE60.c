@@ -330,6 +330,14 @@ public:
     virtual void vfunc58(u32 *format, s32 count, s32 access, UnkRenderer *context);
 };
 
+/* The scene's double-buffered vertex arrays (UnkScene 0x18448; func_00321470 destroys the
+ * members in reverse order, the two arrays with different element destructors). */
+typedef struct UnkVertexBuffers {
+    /* 0x00 */ igRef<UnkVertexArray> arrays1[2];
+    /* 0x08 */ igRef<UnkVertexArray> arrays0[2];
+    /* 0x10 */ igRef<UnkVertexArray> vertices;
+} UnkVertexBuffers;
+
 /* A draw command (0x30 bytes; UnkScene keeps them from 0x43C, func_00322640 makes one,
  * func_0031FDC0 draws one). */
 typedef struct UnkDrawState {
@@ -376,17 +384,19 @@ public:
 typedef struct UnkScene {
     /* 0x00000 */ char matrix00[0x40];
     /* 0x00040 */ char matrix40[0x40];
-    /* 0x00080 */ char unk80[0x14];
-    /* 0x00094 */ UnkRenderer *renderer;
-    /* 0x00098 */ char pad00098[4];
+    /* 0x00080 */ char unk80[0x10];
+    /* 0x00090 */ igObjectRef ref90;
+    /* 0x00094 */ igRef<UnkRenderer> renderer;
+    /* 0x00098 */ igObject *obj98;
     /* 0x0009C */ igRef<igAttrSet> attrSets[11];
     /* 0x000C8 */ igRef<UnkAttr> attrs[11];
     /* 0x000F4 */ char pad000F4[4];
     /* 0x000F8 */ s32 unkF8[11];
-    /* 0x00124 */ char pad00124[8];
-    /* 0x0012C */ void *unk12C;
-    /* 0x00130 */ void *unk130;
-    /* 0x00134 */ void *unk134;
+    /* 0x00124 */ igObjectRef ref124;
+    /* 0x00128 */ igObjectRef ref128;
+    /* 0x0012C */ igObjectRef unk12C;
+    /* 0x00130 */ igObjectRef unk130;
+    /* 0x00134 */ igObjectRef unk134;
     /* 0x00138 */ u8 unk138;
     /* 0x00139 */ char pad00139[3];
     /* 0x0013C */ UnkDrawState *others[64];
@@ -398,12 +408,10 @@ typedef struct UnkScene {
     /* 0x18440 */ igRef<UnkVertexArray> vertices1;
     /* 0x18444 */ u16 count1;
     /* 0x18446 */ char pad18446[2];
-    /* 0x18448 */ igRef<UnkVertexArray> arrays1[2];
-    /* 0x18450 */ igRef<UnkVertexArray> arrays0[2];
-    /* 0x18458 */ igRef<UnkVertexArray> vertices;
+    /* 0x18448 */ UnkVertexBuffers buffers;
     /* 0x1845C */ u16 buffer;
     /* 0x1845E */ u16 vertexCount;
-    /* 0x18460 */ void *screenVertices;
+    /* 0x18460 */ igRef<UnkVertexArray> screenVertices;
     /* 0x18464 */ u16 lightMask;
     /* 0x18466 */ char pad18466[2];
     /* 0x18468 */ u32 flags18468; /* bit 31: the clear colour is animating */
@@ -501,6 +509,8 @@ void func_00161B00(void *list, void *item);
 void func_00213830(UnkAttr *attr, f32 value);
 void func_00213880(UnkAttr *attr, f32 value);
 void func_001EA350(void);
+void func_0010A3D0(void);
+void func_00227E90(void);
 void func_00100270(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
 void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void func_00100200(void *array, void (*dtor)(void), u32 size, u32 count);
@@ -606,6 +616,7 @@ UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg);
 u16 func_00322090(UnkScene *scene, s32 light);
 void func_0031DED0(UnkUnitMgr *mgr, UnkUnit **units, s32 count, s32 sort);
 void func_00322340(UnkScene *scene);
+UnkScene *func_00321470(UnkScene *scene, s32 flags);
 /* unit prototypes end */
 
 }
@@ -638,7 +649,7 @@ void func_0031DED0(UnkUnitMgr *mgr, UnkUnit **units, s32 count, s32 sort) {
         func_0031DC70(mgr, units, count);
     }
     renderer = D_00486518->renderer;
-    renderer->vfuncE4(D_00486518->vertices);
+    renderer->vfuncE4(D_00486518->buffers.vertices);
     base = mgr->unk1902;
     prev = NULL;
     start = 0;
@@ -650,7 +661,7 @@ void func_0031DED0(UnkUnitMgr *mgr, UnkUnit **units, s32 count, s32 sort) {
         }
         prev = unit;
     }
-    renderer->vfuncE4(D_00486518->vertices);
+    renderer->vfuncE4(D_00486518->buffers.vertices);
     func_0031E0E0(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
     mgr->unk1902 += count;
 }
@@ -1193,7 +1204,39 @@ UnkSlot4 *func_00321460(UnkSlot4 *slot) {
     return slot;
 }
 
+/* @func_00321470 */
+#ifdef NON_MATCHING
+UnkScene *func_00321470(UnkScene *scene, s32 flags) {
+    s32 i;
+    if (scene) {
+        igObjectRef::release(scene->obj98);
+        for (i = 0; i < 2; i++) {
+            scene->buffers.arrays1[i] = NULL;
+            scene->buffers.arrays0[i] = NULL;
+        }
+        scene->screenVertices.~igRef();
+        scene->buffers.vertices.~igRef();
+        func_00100200(scene->buffers.arrays0, func_00106D50, 4, 2);
+        func_00100200(scene->buffers.arrays1, func_0010A3D0, 4, 2);
+        scene->vertices1.~igRef();
+        scene->unk134.~igRef();
+        scene->unk130.~igRef();
+        scene->unk12C.~igRef();
+        scene->ref128.~igRef();
+        scene->ref124.~igRef();
+        func_00100200(scene->attrs, (void (*)(void))func_003213D0, 4, 11);
+        func_00100200(scene->attrSets, func_00227E90, 4, 11);
+        scene->renderer.~igRef();
+        scene->ref90.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(scene);
+        }
+    }
+    return scene;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321470);
+#endif
 
 void func_00321910(UnkScene *scene) {
     UnkRenderer *renderer = scene->renderer;
@@ -1377,7 +1420,7 @@ void func_00321F60(UnkScene *scene, u32 bits) {
 #ifdef NON_MATCHING
 u16 func_00322090(UnkScene *scene, s32 light) {
     s32 i;
-    scene->renderer->vfuncE4(scene->vertices);
+    scene->renderer->vfuncE4(scene->buffers.vertices);
     scene->renderer->vfuncF4(scene->vertices1);
     D_004FE0D8 = 0;
     for (i = 0; i < 64; i++) {
@@ -1394,10 +1437,10 @@ u16 func_00322090(UnkScene *scene, s32 light) {
     }
     if (light == -1) {
         scene->buffer = scene->buffer ? 0 : 1;
-        scene->vertices = scene->arrays0[scene->buffer];
+        scene->buffers.vertices = scene->buffers.arrays0[scene->buffer];
         scene->vertexCount = 0;
-        scene->renderer->vfuncE4(scene->vertices);
-        scene->vertices1 = scene->arrays1[scene->buffer];
+        scene->renderer->vfuncE4(scene->buffers.vertices);
+        scene->vertices1 = scene->buffers.arrays1[scene->buffer];
         scene->count1 = 0;
         scene->renderer->vfuncF4(scene->vertices1);
         scene->cmdCount = 0;
@@ -1501,7 +1544,7 @@ void func_00322590(UnkScene *scene, s32 list, UnkDrawState *cmd) {
 
 #ifdef NON_MATCHING
 UnkDrawState *func_00322640(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z) {
-    void *vertices = scene->vertices;
+    void *vertices = scene->buffers.vertices;
     UnkDrawState *cmd = &scene->cmds[scene->cmdCount++];
     u16 start;
     f32 rect[4];
