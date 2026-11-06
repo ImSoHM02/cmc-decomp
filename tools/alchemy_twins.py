@@ -162,6 +162,8 @@ SKIP = {
     "instantiateVtable__18igCompileTraversalFv": MEMBERS,  # alchemy_1DDC30 50.4%
     "instantiateVtable__17igCommonTraversalFv": MEMBERS,  # alchemy_1DDC30 19.2%
     "instantiateVtable__26igPsx2EnvironmentMapShaderFv": MEMBERS,  # alchemy_1DDC30 45.8%
+    "instantiateVtable__23igCustomStateCollectionFv": MEMBERS,  # alchemy_1911B0 93.3% (alch4)
+    "instantiateVtable__11igDirectoryFv": OUT_OF_LINE,  # alchemy_1169E0 0.0% (alch4)
 }
 
 
