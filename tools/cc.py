@@ -15,6 +15,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +51,14 @@ class ClosedTempFile:
         return self
 
     def __exit__(self, *exc):
+        # Windows can hold a just-closed file for a moment (a virus scan): an unlink that
+        # failed once stopped a build and left a tmpXXXX.c in src/.
+        for _ in range(50):
+            try:
+                Path(self.name).unlink(missing_ok=True)
+                return
+            except PermissionError:
+                time.sleep(0.1)
         Path(self.name).unlink(missing_ok=True)
 
 
