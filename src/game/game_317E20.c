@@ -390,7 +390,7 @@ typedef struct UnkChannel {
  * 0xDC bytes are the range func_002B5EE0 and func_002B6000 take. */
 typedef struct UnkUnit {
     /* 0x00 */ UnkVec4 pos;
-    /* 0x10 */ char pad10[0x10];
+    /* 0x10 */ UnkVec4 rot;
     /* 0x20 */ UnkVec4 scale;
     /* 0x30 */ u32 dirty;
     /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
@@ -503,6 +503,8 @@ void func_0031DAF0(UnkModelSet *set);
 void func_0031DC70(void *arg0, UnkUnit **units, s32 count);
 void func_0031DD80(UnkModelSet *set);
 void func_002AFD20(UnkUnit *unit);
+void func_0031FDB0(s32 *node, s32 key);
+UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other);
 void func_00319910(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
 void func_00319980(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
 void func_0031BF50(UnkModel *model, s32 arg1);
@@ -1349,7 +1351,78 @@ UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BFF0);
 #endif
 
+#ifdef NON_MATCHING
+/* UnkUnit's copy constructor: the other unit's model, flags (bits 3-7 and 16-30), layer, key,
+ * scroll, offset, colours, pose, change bits (marked changed) and parent. */
+UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        unit->channels[i].color.r = 0xCD;
+        unit->channels[i].color.g = 0xCD;
+        unit->channels[i].color.b = 0xCD;
+        unit->channels[i].color.a = 0x80;
+        unit->channels[i].bits = 0;
+        unit->channels[i].unk8 = 0;
+    }
+    unit->flags = other->flags & 0x7FFF00F8;
+    unit->layer = other->layer;
+    unit->unk40 = 0;
+    unit->self = unit;
+    unit->key = -1;
+    func_0031FDB0(&unit->key, other->key);
+    unit->model = other->model;
+    unit->record = other->record;
+    unit->unkC2 = other->unkC2;
+    unit->type = other->type;
+    unit->type = other->type;
+    unit->scrollU = other->scrollU;
+    unit->scrollV = other->scrollV;
+    unit->offset.x = other->offset.x;
+    unit->offset.y = other->offset.y;
+    unit->channels[0].color.r = other->channels[0].color.r;
+    unit->channels[0].color.g = other->channels[0].color.g;
+    unit->channels[0].color.b = other->channels[0].color.b;
+    unit->channels[0].color.a = other->channels[0].color.a;
+    unit->channels[0].bits |= 1;
+    unit->channels[1].color.r = other->channels[1].color.r;
+    unit->channels[1].color.g = other->channels[1].color.g;
+    unit->channels[1].color.b = other->channels[1].color.b;
+    unit->channels[1].color.a = other->channels[1].color.a;
+    unit->channels[1].bits |= 1;
+    unit->channels[2].color.r = other->channels[2].color.r;
+    unit->channels[2].color.g = other->channels[2].color.g;
+    unit->channels[2].color.b = other->channels[2].color.b;
+    unit->channels[2].color.a = other->channels[2].color.a;
+    unit->channels[2].bits |= 1;
+    unit->channels[3].color.r = other->channels[3].color.r;
+    unit->channels[3].color.g = other->channels[3].color.g;
+    unit->channels[3].color.b = other->channels[3].color.b;
+    unit->channels[3].color.a = other->channels[3].color.a;
+    unit->channels[3].bits |= 1;
+    func_002AFD20(unit);
+    unit->pos.z = 318.0f;
+    unit->parent = NULL;
+    unit->pos.x = other->pos.x;
+    unit->pos.y = other->pos.y;
+    unit->pos.z = other->pos.z;
+    unit->pos.w = other->pos.w;
+    unit->rot.x = other->rot.x;
+    unit->rot.y = other->rot.y;
+    unit->rot.z = other->rot.z;
+    unit->rot.w = other->rot.w;
+    unit->scale.x = other->scale.x;
+    unit->scale.y = other->scale.y;
+    unit->scale.z = other->scale.z;
+    unit->scale.w = other->scale.w;
+    unit->dirty = other->dirty;
+    unit->dirty |= 3;
+    unit->parent = other->parent;
+    return unit;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C120);
+#endif
 
 /* UnkUnit's deleting destructor. */
 UnkUnit *func_0031C370(UnkUnit *unit, s32 flags) {
