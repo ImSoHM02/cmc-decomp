@@ -85,3 +85,14 @@ Rules:
 | `func_0011F6F0`, `func_00103700` | `igObjectList::arkRegister`, `igObjectList::getStaticMeta` | function | Parent pair of the typed lists | alch1 |
 | `func_00191EC0` | `igVisualContext::registerClass` | function | igPsx2Window's dependency | alch1 |
 | `func_0018D5C0` | module init of `alchemy_18D5C0` | function | Sets the `.sbss` flag `0x46E9D0`; every `arkRegister` of the file calls it first | alch1 |
+
+## twins1, 2026-11-06
+
+The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__` names their C needs are already in `config/symbol_addrs.txt` (block "Alchemy per-class twins"). Proposed, not applied:
+
+| Old | Proposed | Kind | Evidence | Lane |
+|---|---|---|---|---|
+| `__vt__` at `0x45E210` and the 60-odd like it | a template class between `igDataList` and `igObjectList` (name to rule) | data | Every typed list's inlined constructor stores it after `igDataList`'s vtable and before `igObjectList`'s | twins1 |
+| `__vt__` at `0x45E0F0` and the like | a template class between `igObjectList` and each typed list (`igImageMipMapList`...) | data | Stored between `igObjectList`'s vtable and the class's own | twins1 |
+| `func_001D9A20` | `makeIdentity__11igMatrix44fFv` (or keep extern "C" while `game_36DCC0` names it) | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
+| `func_00125350` and the 13 like it | `<class>` instance function (role name to rule) | function | The register routine's `instanceFunction` for the core meta-field classes; builds an instance through the class's out-of-line constructor | twins1 |
