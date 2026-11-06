@@ -1061,8 +1061,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320430);
 
 #ifdef NON_MATCHING
 void func_003204E0(s32 index, u32 bits) {
-    UnkScene *scene = D_00486518;
-    UnkLight *light = &scene->lights.lights[index];
+    UnkLight *light = &D_00486518->lights.lights[index];
     light->flags = (light->flags & 0x9FFFFFFF) | bits;
 }
 #else

@@ -29,7 +29,7 @@ SPLAT_CFG = "config/main.yaml"
 TARGET = "SLUS_209.40"
 TARGET_SHA1 = "7e40ec73e5d6c3f7712c144f50c2f37a44166cce"
 SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt",
-                "orig/" + TARGET]
+                "config/ignored_addrs.txt", "tools/split.py", "orig/" + TARGET]
 SPLIT_STAMP = ROOT / "build" / "split.stamp"
 
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
@@ -90,7 +90,7 @@ def run_split():
     log.parent.mkdir(parents=True, exist_ok=True)
     print("splitting (about a minute)...")
     with open(log, "w") as f:
-        r = subprocess.run([str(VENV_PY), "-m", "splat", "split", SPLAT_CFG], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
+        r = subprocess.run([str(VENV_PY), "tools/split.py", SPLAT_CFG], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
     if r.returncode:
         sys.exit(f"split failed, see {p(log.relative_to(ROOT))}")
     subprocess.run([sys.executable, "tools/fix_asm.py"], cwd=ROOT, check=True)
@@ -155,9 +155,13 @@ def write_ninja():
     w("rule cc")
     w("  command = $python tools/cc.py --end $unit_end $mwcc $as $in $out $mwccflags")
     w("  description = CC $in")
+    w("  depfile = $out.d")  # tools/cc.py writes the included headers (mwcc -M)
+    w("  deps = gcc")
     w("rule cc_base")
     w("  command = $python tools/cc.py --base $mwcc $as $in $out $mwccflags")
     w("  description = CC (objdiff base) $in")
+    w("  depfile = $out.d")
+    w("  deps = gcc")
     w("rule expected")
     w("  command = $python tools/expected.py $as $unit $out")
     w("  description = EXPECTED $unit")

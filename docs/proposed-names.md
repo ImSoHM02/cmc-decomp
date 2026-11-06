@@ -119,6 +119,15 @@ Rules:
 | `func_00161B00` | (igObjectList append) | function | `(list, object)`: adds a controller to `_controllers`, a device to `_devices` | alch2 |
 | `func_0014F610` | (block free) | function | frees the pad DMA buffer from `func_0014F460(0x100, 0x40)` | alch2 |
 | `D_00470A60` | (the counted-string pool) | data | created on first use by `igStringRef::operator=` (`0x14D240(0x10)`, `0x14D040`), passed to `0x14D190` | alch2 |
+| `D_005033A0` | `g_board` | data | the board object: recreated by `func_0035A5E0`, used by every function of `game_35A270` from 0x35A5E0 | game9 |
+| `func_0035A690` | `Board_ctor` | function | the board's inline constructor (0x500 bytes, called after `func_0014F420(0x500)`) | game9 |
+| `func_0035AB40` | `Board_dtor` | function | deleting destructor: `func_0035CD70(board, 1)`, the members' destructors, `func_0014F780` | game9 |
+| `func_0035CD70` | `Board_clear` | function | releases the board's lists, entries, grids and references | game9 |
+| `func_0035CB90` | `Board_load` | function | builds the board from a file of four blocks | game9 |
+| `func_0035E3E0` | `Board_setGrid` | function | copies grid `n`'s cells and stores `n` at 0x24 | game9 |
+| `func_0035E500` | `Board_setFlags` | function | set / add / clear by the sign of `mode` (also called from `game_3A63C0`) | game9 |
+| `func_0035E540` | `Board_show` | function | sets flag 2 and calls `func_00338EA0` on every entry | game9 |
+| `func_003618A0` | `BoardGrid_dtor` | function | the 0x58-byte grid's deleting destructor | game9 |
 | `D_004869B0` | `g_stage` | data | The stage object (0x7634 bytes) that `func_002AB7A0` creates and `func_002AB860` deletes: 320 clips, 256 entries, 256 links | game8 |
 | `D_004869D0` | `g_memory_files` | data | 32 slots of 0x30 bytes: name, data, file, saved `igFile` proxy, loaded bit (`func_002AC070`, `func_002AC200`, `func_002AC2E0`) | game8 |
 | `func_002AB7A0` | `game_objects_create` | function | Creates the stage, the camera nodes `D_004877F0` and the object `D_004869B8`, then selects camera node 0 | game8 |

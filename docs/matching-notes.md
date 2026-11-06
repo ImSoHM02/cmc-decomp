@@ -87,6 +87,9 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - Globals that are really one struct (stores kept in source order, a reload after a neighbour's indexed store) need a struct view, which objdiff scores as a miss until the unit's data moves. (log: game7)
 - `r != 0 ? -2 : 1` gives `li -2; li 1; movz`, `r == 0 ? 1 : -2` gives `movn`; `if (a == 0 || b == 1) return 1; return 0;` gives `beqz`/`bne` then `li v0,1`. (log: game7)
 - 2.3 emits a jump table only with about 3/4 of the range labelled. (log: game7)
+- A materialised `slt; xori; beqz` chain repeated across a file is a `bool` inline helper (`Board_isValid`); `idx*4 + base` (index first) for a global table is an inline accessor (`Stage_entry`), `base + idx*4` the written-out expression. (log: game9)
+- A by-value byte struct copied into a member byte by byte from its stack slot is a field-by-field copy; a struct assignment loads all bytes through an address first. (log: game9)
+- A struct copied member by member with its padding skipped is written-out member assignments; 2.3 copies a struct assignment in a halfword-pair loop, padding included. (log: game9)
 - Not reachable in 2.3: `game_32E630`'s constructors keep `this` in a stack slot; an address-taken `s8` parameter is stored `sw` and read `lb`. (log: game5)
 - Struct copies the game does member by member (`lwc1`/`swc1` pairs through one register, the source in a pointer) are element-wise assignments from a pointer; a struct assignment gives a word-copy loop or four loads then four stores (`func_002AEF30`, `func_002AEFE0`, `func_002AE8D0`). (game8)
 - The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
@@ -138,7 +141,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A class returned by value goes through a hidden pointer in `a0` and returns `v0 = 0`; `igObjectRef list = f(...); return list;` gives the original's copy then destroy. (log: alch1)
 - `instantiateVtable` is `new (NULL) T`, the vtable read at `_vTablePointerOffset`, `delete`; counted members give the inlined destructor chain. (log: alch1)
 - MWCC emits a vtable where the class's first declared virtual function is defined (everywhere needed if none); `getMeta` is first, so its copies wait behind `NON_MATCHING` with the unit's `.vtables`. A header change does not rebuild the unit: touch the `.c`. (log: alch1)
-- Zeros after `getMeta` in a vtable are pure virtual slots: declare them `= 0` in the class that introduces them. `tools/alchemy_meta.py` emits them and `IG_DECLARE_META`; it rewrites every header, so use `--out DIR` and merge the hand edits. (log: alch1, unify1)
+- Zeros after `getMeta` in a vtable are pure virtual slots: declare them `= 0` in the class that introduces them. `tools/alchemy_meta.py` emits them and `IG_DECLARE_META`; a plain run keeps hand-marked headers (`/* hand: <lane> */`; `docs/building.md` "Alchemy headers"). (log: alch1, unify1)
 - A 4-byte class returned by value is copied with `lwc1`/`swc1` unless it has a copy constructor (`igResult`). (log: alch1)
 - `if (p) { ...; return true; } return false;` and `if (!p) return false; ...` give different block orders; `setVisualContext` uses the first. (log: alch1)
 - Counted-string assignment is `igStringRef::operator=(const char*)` (pool on first use, copy, release, store); base calls to igObject's unnamed virtual functions are `extern "C"` `func_` calls until named. (log: alch2)
