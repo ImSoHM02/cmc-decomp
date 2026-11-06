@@ -186,3 +186,14 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0031FDC0` | `scene_draw_command` | function | Applies a command's blend, texture and draws its primitives | game10 |
 | `func_00322760` | `scene_new_vertex_array` | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
 | `func_00322BC0` | `sprite_set_size` | function | Corners, centre and power-of-two texture size from a width and height | game10 |
+| `D_004FE0D0` | `g_layer2d` | data | The 2D layer every unit function indexes (`models[unit->model]`), constructed by `func_0031D580` | game11 |
+| `D_004FE0B8` | `g_pool_set` | data | Four memory pools and a default; `func_003196A0` makes one current (`D_00470A98`) | game11 |
+| `D_00470A98` | `g_current_mem_pool` | data | Printed as `currentMemPool` by `func_00318DD0`; set by `func_003196A0` | game11 |
+| `D_00470AA0` | `g_default_mem_pool` | data | Printed as `defaultMemPool` by `func_00318DD0`; stored as the pool set's default by `func_00318E30` | game11 |
+| `func_00319A60` | `image_load` | function | Dispatches on `q_`/`Q_`, `BM` and PNG magic to the loaders | game11 |
+| `func_0031A830` | `image_load_bmp` | function | Called for the `BM` magic | game11 |
+| `func_003182B0` | `scene_prefix_textures` | function | Its warning string `>> prefixTextures : warning : igSceneInfo is NULL` | game11 |
+| `func_003189D0`, `func_003188D0` | `flag_get_number`, `flag_set_number` | function | Read and write a number in a run of game flags | game11 |
+| `func_00318A60`, `func_00318C00` | `flag_inc_number`, `flag_dec_number` | function | Add or take one from such a number | game11 |
+| `func_0031D7E0`, `func_0031D990` | `layer2d_unit_create`, `layer2d_unit_free` | function | Create and free a unit of the 2D layer | game11 |
+| `func_0031DAF0`, `func_0031DD80` | `layer2d_update`, `layer2d_draw` | function | The layer's frame and its hand-off to the renderer's lists | game11 |
