@@ -71,4 +71,4 @@ src/alchemy/alchemy_1169E0.c 3.0b52-030722     -O4,s -inline level=4 -flag expli
 src/alchemy/alchemy_1911B0.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=4 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=5 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off

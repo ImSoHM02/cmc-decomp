@@ -12,10 +12,17 @@
      0x34: func_00116360  0x50: func_00116370  0x58: func_00116380
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igNonRefCountedObjectList : public igDataList {
+class igNonRefCountedObjectList : public igTDataList<igObject*> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igNonRefCountedObjectList)
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual igMetaObject* vfunc58(); /* 0x58 hand: alch3, the element class's meta (func_00116380) */
+};
+
+/* hand: alch3. Invented template between igNonRefCountedObjectList and a typed list (twins1
+   ruling): slot 0x58 gives the element class's meta (igNonRefCountedMatrixObjectList). */
+template <class T> class igTNonRefCountedObjectList : public igNonRefCountedObjectList {
+public:
+    virtual igMetaObject* vfunc58() { return T::_Meta; }
 };
 
 #endif

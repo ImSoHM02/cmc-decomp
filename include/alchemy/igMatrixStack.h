@@ -12,7 +12,7 @@
      0x50: func_0023DB70
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igMatrixStack : public igDataList {
+class igMatrixStack : public igTDataStack<igMatrix44f> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igMatrixStack)
 };

@@ -12,7 +12,7 @@
      0x50: func_00191130
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igNonRefCountedObjectStack : public igDataList {
+class igNonRefCountedObjectStack : public igTDataStack<igObject*> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igNonRefCountedObjectStack) /* hand edit, alch1 */
 };

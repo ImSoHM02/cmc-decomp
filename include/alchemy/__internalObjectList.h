@@ -16,6 +16,19 @@ public:
     __internalObjectList(); /* 0x124F90, out of line (hand: twins1) */
     igObject** _data; /* 0x08 igMemoryRefMetaField of igObjectRefMetaField */
     int _count; /* 0x0C igIntMetaField */
+    /* hand: alch3. Index of an object in the list, -1 if absent (inlined in the typed lists'
+       arkRegisterFields, alchemy_238790). */
+    int indexOf(igObject* object) {
+        igObject** data = _data;
+        int count = _count;
+        int i;
+        for (i = 0; i < count; i++) {
+            if (data[i] == object) {
+                return i;
+            }
+        }
+        return -1;
+    }
 };
 
 #endif
