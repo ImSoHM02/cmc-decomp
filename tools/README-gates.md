@@ -92,7 +92,9 @@ gate (`equiv`, `behav`, `defuse`, `data`), `unit:function` (data_check: the unit
 fingerprint, date, and the reason, which is the proof in one line. Every failing line a
 gate prints carries its fingerprint, `WARN unit func 75.9% [fp bdb9801c5815]: ...`: twelve
 hex digits of a SHA-1 over the finding's failing items (`WARN` or `HIT` texts, not the
-`NOTE`s) and, for the function gates, our function's bytes and relocations. Then:
+`NOTE`s) and, for the function gates, our function's bytes and relocations. The compiler's
+numbered anonymous labels (`@131`) count by the bytes they label, not their number, so a
+header edit that only renumbers them keeps every fingerprint (toolsfix3). Then:
 
 | Line | Meaning |
 |---|---|
