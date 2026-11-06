@@ -84,6 +84,19 @@ public:
             addRef(_ptr);
         }
     }
+    /* hand: game5fix. Adds the new reference before releasing the old one (game_32E630's
+       setters, after game5). */
+    igRef& operator=(const igRef& other) {
+        T* object = other._ptr;
+        if (object) {
+            addRef(object);
+        }
+        if (_ptr) {
+            release(_ptr);
+        }
+        _ptr = object;
+        return *this;
+    }
     static void addRef(igObject* object) { object->_refCount++; }
     static void release(igObject* object) {
         object->_refCount--;
@@ -106,6 +119,7 @@ typedef igRef<igObject> igObjectRef;
 class igResult {
 public:
     igResult(const igResult& other) : _code(other._code) {}
+    bool operator==(const igResult& other) const { return _code == other._code; } /* hand: alch2 */
     int _code;
 };
 extern "C" const igResult D_0042B270;
@@ -117,6 +131,13 @@ extern "C" void func_0016BEE0(void* owner, void* block);
 
 /* Counted string (igStringMetaField members). The characters follow an 8-byte header: a
    word passed to func_0016BEE0 on release, then the count. Every use is inlined. */
+/* The counted strings' pool (0x10 bytes; class name unknown), created on first use: operator new
+   0x14D240, constructor 0x14D040; 0x14D190 returns a counted copy of a string. */ /* hand: alch2 */
+extern "C" void* func_0014D240(size_t size); /* hand: alch2 */
+extern "C" void* func_0014D040(void* pool); /* hand: alch2 */
+extern "C" char* func_0014D190(void* pool, const char* string); /* hand: alch2 */
+extern "C" void* D_00470A60; /* hand: alch2 */
+
 class igStringRef {
 public:
     igStringRef() : _string(NULL) {}
@@ -127,6 +148,25 @@ public:
                 func_0016BEE0((void*)header[0], header);
             }
         }
+    }
+    /* Takes a counted copy from the pool, then releases the old string (alch2). */ /* hand: alch2 */
+    igStringRef& operator=(const char* string) {
+        if (!D_00470A60) {
+            void* pool = func_0014D240(0x10);
+            if (pool) {
+                pool = func_0014D040(pool);
+            }
+            D_00470A60 = pool;
+        }
+        char* copy = func_0014D190(D_00470A60, string);
+        if (_string) {
+            int* header = (int*)_string - 2;
+            if (--header[1] == 0) {
+                func_0016BEE0((void*)header[0], header);
+            }
+        }
+        _string = copy;
+        return *this;
     }
     char* _string;
 };

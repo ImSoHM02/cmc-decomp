@@ -10,6 +10,8 @@
    Slots this class sets (offset: function):
      0x24: func_001907C0  0x50: func_00190E80  0x58: func_00190380  0x5C: func_00190790
 */
+class igWindow; /* hand: alch2 */
+
 class igPsx2ControllerManager : public igControllerManager {
 public:
     IG_DECLARE_META(igPsx2ControllerManager) /* hand edit, alch1 */
@@ -20,8 +22,9 @@ public:
         PORT1 = 2,
         ALL = 65535,
     };
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    void vfunc24(); /* 0x24 igObject's: clears the file's initialised flag of a valid manager */ /* hand: alch2 */
+    virtual void init(igWindow* window); /* 0x58: loads the IRXs, opens the multitap and every pad port */ /* hand: alch2 */
+    virtual int getMaxControllers(); /* 0x5C: 2, 5 with one multitap, 8 with both */ /* hand: alch2 */
     MultitapPort _multitap; /* 0x0C igEnumMetaField enum MultitapPort */
     bool _validControllerManager; /* 0x10 igBoolMetaField */
     bool _loadIRXs; /* 0x11 igBoolMetaField */

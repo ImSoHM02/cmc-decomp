@@ -10,9 +10,26 @@
    Slots this class sets (offset: function):
      0x50: func_00191100
 */
+class igWindow; /* hand: alch2 */
+
 class igController : public igEventProducer {
 public:
     IG_DECLARE_META(igController) /* hand edit, alch1 */
+    /* 0x54 update is igEventProducer's; 0x58-0x8C are pure here (0 in the vtable). */ /* hand: alch2 */
+    virtual int getButtonCount() = 0; /* 0x58 */ /* hand: alch2 */
+    virtual void setButtonCount(int count) = 0; /* 0x5C */ /* hand: alch2 */
+    virtual unsigned short getJoystickCount() = 0; /* 0x60 */ /* hand: alch2 */
+    virtual void setJoystickCount(unsigned short count) = 0; /* 0x64 */ /* hand: alch2 */
+    virtual bool getButton(int button) = 0; /* 0x68 */ /* hand: alch2 */
+    virtual float getButtonPressure(int button) = 0; /* 0x6C */ /* hand: alch2 */
+    virtual unsigned short getButtons() = 0; /* 0x70 */ /* hand: alch2 */
+    virtual void getJoystick(unsigned short index, float* x, float* y) = 0; /* 0x74 */ /* hand: alch2 */
+    virtual unsigned short getId() = 0; /* 0x78 */ /* hand: alch2 */
+    virtual void setId(unsigned short id) = 0; /* 0x7C */ /* hand: alch2 */
+    virtual bool isConnected() = 0; /* 0x80 */ /* hand: alch2 */
+    virtual igWindow* getAttachedWindow() = 0; /* 0x84 */ /* hand: alch2 */
+    virtual void setAttachedWindow(igWindow* window) = 0; /* 0x88 */ /* hand: alch2 */
+    virtual void setActuatorLevel(int index, float level) = 0; /* 0x8C */ /* hand: alch2 */
     int getButtonMapping(int button); /* alch1: _buttonMap[button] */
     int findButtonMapping(int mapped); /* alch1: index of a value in _buttonMap[32], or -1 */
     int* _buttonMap; /* 0x08 igMemoryRefMetaField of igIntMetaField */

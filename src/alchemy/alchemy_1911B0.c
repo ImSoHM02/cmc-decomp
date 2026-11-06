@@ -206,10 +206,7 @@ igMetaObject* igVisualContextList::getClassMeta() {
     return _Meta;
 }
 
-igVisualContext* igVisualContext::instantiateFromPool(igMemoryPool* pool) {
-    func_00191EC0();
-    return (igVisualContext*)func_0015D620(_Meta, pool);
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00191E80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00191EC0);
 

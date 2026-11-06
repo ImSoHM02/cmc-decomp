@@ -64,7 +64,6 @@
 #include "alchemy/igMemoryDescriptorMetaField.h"
 #include "alchemy/igMemoryDictionary.h"
 #include "alchemy/igMemoryDirEntry.h"
-#include "alchemy/igMemoryFile.h"
 #include "alchemy/igMemoryFileEntry.h"
 #include "alchemy/igMemoryFileEntryList.h"
 #include "alchemy/igMemoryPool.h"
@@ -162,7 +161,6 @@ extern "C" void func_0011DB70();
 extern "C" void func_0011F590();
 extern "C" igObjectRef func_0011F6F0();
 extern "C" void func_00121C60();
-extern "C" void func_00122B70();
 extern "C" void func_00123E70();
 extern "C" void func_001242F0();
 extern "C" void func_00124640();
@@ -869,10 +867,7 @@ igMetaObject* igStringObjList::getClassMeta() {
     return _Meta;
 }
 
-igStringObj* igStringObj::instantiateFromPool(igMemoryPool* pool) {
-    registerClass();
-    return (igStringObj*)func_0015D620(_Meta, pool);
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011A840);
 
 void* igStringObj::instantiateVtable() {
     igStringObj* object = new (NULL) igStringObj;
@@ -1311,10 +1306,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegisterFields__22igRa
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011DB70);
 
-igQueue* igQueue::instantiateFromPool(igMemoryPool* pool) {
-    registerClass();
-    return (igQueue*)func_0015D620(_Meta, pool);
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011DC00);
 
 void igQueue::registerClass() {
     func_0015E780(arkRegister);
@@ -1969,50 +1961,23 @@ igMetaObject* igArenaMemoryPool::getClassMeta() {
     return _Meta;
 }
 
-igMemoryFile* igMemoryFile::instantiateFromPool(igMemoryPool* pool) {
-    registerClass();
-    return (igMemoryFile*)func_0015D620(_Meta, pool);
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateFromPool__12igMemoryFileFP12igMemoryPool);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__12igMemoryFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00122840);
 
-void igMemoryFile::registerClass() {
-    func_0015E780(arkRegister);
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", registerClass__12igMemoryFileFv);
 
-#ifdef NON_MATCHING
-igObjectRef igMemoryFile::arkRegister() {
-    func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, igFile::arkRegister, igFile::getStaticMeta,
-                                     getClassMeta, "igMemoryFile", 0x3C, instantiateVtable, NULL,
-                                     arkRegisterFields, func_00122B70, NULL);
-    return list;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__12igMemoryFileFv);
-#endif
 
-igMetaObject* igMemoryFile::getClassMeta() {
-    if (!_Meta || !_Meta->isRegistered()) {
-        registerClass();
-    }
-    return _Meta;
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getClassMeta__12igMemoryFileFv);
 
-igMetaObject* igFile::getStaticMeta() {
-    return _Meta;
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getStaticMeta__6igFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegisterFields__12igMemoryFileFv);
 
-igMetaObject* igFile::getClassMeta() {
-    if (!_Meta || !_Meta->isRegistered()) {
-        registerClass();
-    }
-    return _Meta;
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getClassMeta__6igFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00122B70);
 
@@ -2810,26 +2775,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00127670);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001276D0);
 
-igFile* igFile::instantiateFromPool(igMemoryPool* pool) {
-    registerClass();
-    return (igFile*)func_0015D620(_Meta, pool);
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateFromPool__6igFileFP12igMemoryPool);
 
-void igFile::registerClass() {
-    func_0015E780(arkRegister);
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", registerClass__6igFileFv);
 
-#ifdef NON_MATCHING
-igObjectRef igFile::arkRegister() {
-    func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, igNamedObject::arkRegister,
-                                     igNamedObject::getStaticMeta, getClassMeta, "igFile", 0x2C,
-                                     NULL, NULL, arkRegisterFields, NULL, NULL);
-    return list;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__6igFileFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegisterFields__6igFileFv);
 
@@ -8681,13 +8631,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__23igMemoryPoolCo
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018CAD0);
 
-#ifdef NON_MATCHING
-igMetaObject* igMemoryFile::getMeta() {
-    return _Meta;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__12igMemoryFileFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igMemoryDictionary::getMeta() {
@@ -8799,13 +8743,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__21igFloatArrayMe
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018CC50);
 
-#ifdef NON_MATCHING
-igMetaObject* igFile::getMeta() {
-    return _Meta;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__6igFileFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igExternalInfoEntry::getMeta() {

@@ -85,6 +85,72 @@ Rules:
 | `func_0011F6F0`, `func_00103700` | `igObjectList::arkRegister`, `igObjectList::getStaticMeta` | function | Parent pair of the typed lists | alch1 |
 | `func_00191EC0` | `igVisualContext::registerClass` | function | igPsx2Window's dependency | alch1 |
 | `func_0018D5C0` | module init of `alchemy_18D5C0` | function | Sets the `.sbss` flag `0x46E9D0`; every `arkRegister` of the file calls it first | alch1 |
+| `D_004FEA30` | `g_board_actors` | data | 32 actors of 0x240 bytes, initialised by `func_0032D1A0`, spawned by `func_0032D420` | game5 |
+| `func_0032B1C0` | `actor_effect_add` | function | Fills a free effect slot (0x218) with `func_0033ADA0`'s object for an id from the actor's tables | game5 |
+| `func_0032B350` | `actor_effect_remove` | function | Finds the slot holding the id, hands it to `func_0033AEB0` and clears it | game5 |
+| `func_0032D1A0` | `actors_init` | function | Clears the actor block and resets all 32 actors | game5 |
+| `func_0032D2F0` | `actor_reset` | function | `memset` of one actor, ids to 0xFF, its info record from `D_0048FDE0 + 0x3A0` | game5 |
+| `func_0032D420` | `actor_spawn` | function | Takes slot `n` or the first free, binds it to a stage entry and side, returns the slot | game5 |
+| `func_0032DE30` | `actor_remove` | function | Clears flag 1 and releases the entry, the four objects, every id and the handle | game5 |
+| `func_0032DAA0` | `actor_facing_snap` | function | Returns 0, pi/2, -pi/2 or pi for the quadrant of the actor's y angle | game5 |
+| `func_0032E030` | `actor_find_free` | function | First actor from `start` without flag 1, else -1 | game5 |
+| `func_0032E090` | `actor_find_by_owner` | function | First active actor from `start` whose owner (0x76) matches, else -1 | game5 |
+| `func_0032E310` | `actor_resolve_code` | function | Maps a script actor code to a slot (direct, by owner, or a special) | game5 |
+| `func_0032E440` | `actors_update` | function | Bob/rise update, then per active actor the transform copy and the two update calls | game5 |
+| `func_0032E790` | `refarray_clear` | function | Releases every element, frees the data, releases the owner | game5 |
+| `func_0032E8A0` | `refarray_set` | function | Grows the array in steps of 4 and stores a counted reference | game5 |
+| `func_0032F440` | `track_set_frame` | function | Time = frames x 1,000,000,000 / 60 (vtable slot 0x10 of all three track classes) | game5 |
+| `func_00331920` | `track_pause` | function | Sets flag 8 (vtable 0x28 of `D_0046E270`) | game5 |
+| `func_00331930` | `track_resume` | function | Rebases the time on `D_00493380`, hands it to the target, clears flag 8 | game5 |
+| `func_00332E20` | `clip_tick` | function | Counts the wait at 0x28 down; at zero sets the finished flag 0x800 | game5 |
+| `func_00332E60` | `clip_release` | function | Unless waiting or locked, drops every reference and deletes the array | game5 |
+| `func_00336060` | `scene_unlink` | function | Takes the object out of its list at 0x124/0x128 | game5 |
+| `func_003D3290`, `func_003D37F0`, `func_003D33C0`, `func_003D4D00`, `func_003D4DA0`, `func_003D4F10` | `memcard_init`, `memcard_update`, `memcard_poll_sync`, `memcard_queue`, `memcard_is_idle`, `memcard_queue_clear` | function | Handbook 3.10: module loads, `mcSync` polling, the 32-command ring | game7 |
+| `func_003D4B80`, `func_003D4E10` | `memcard_sum_write`, `memcard_sum_check` | function | 16-bit halfword sum and its complement in a file's first 4 bytes (3.10) | game7 |
+| `func_002B1F70` | `iop_load_module` | function | Retries `SifLoadModule(path, strlen(args), args)` until it succeeds | game7 |
+| `D_00509930`, `D_0050A240`, `D_00424E60` | `g_save_image`, `g_memcard_buffer`, `g_memcard_handlers` | data | The 0x908-byte save image, the 0x7940-byte file buffer, the 13 command handlers (3.10) | game7 |
+| `func_003C6EB0` | `board_square_colour` | function | 1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board | game7 |
+| `func_0028EBE8` | `padInfoMode` | function | libpad call `(port, slot, term, offset)`: term 1 gives the current id, 2 the extended id (`igPsx2Controller::update`) | alch2 |
+| `func_0028E9A8` | `padInfoAct` | function | libpad call `(port, slot, -1, 0)` returning the actuator count before `padSetActAlign` (`igPsx2Controller::update`) | alch2 |
+| `func_00291070` | `sceMtapInit` | function | called once before `sceMtapPortOpen(0/1)` after `mtapman.irx` loads (`igPsx2ControllerManager::init`) | alch2 |
+| `func_00188C40` | (an Alchemy IRX loader) | function | `(result, "sio2man.irx", 1, 0, 0)`, returns an igResult by value compared with `D_0042B270` | alch2 |
+| `func_0011A840` | `instantiateFromPool__11igStringObjFP12igMemoryPool` | function | called with NULL, result kept in an `igRef<igStringObj>` whose `_buffer` is read (`init`) | alch2 |
+| `func_00191E80` | `instantiateFromPool__15igVisualContextFP12igMemoryPool` | function | registers igVisualContext (`0x191EC0`), then `0x15D620(_Meta, pool)` | alch2 |
+| `func_00161B00` | (igObjectList append) | function | `(list, object)`: adds a controller to `_controllers`, a device to `_devices` | alch2 |
+| `func_0014F610` | (block free) | function | frees the pad DMA buffer from `func_0014F460(0x100, 0x40)` | alch2 |
+| `D_00470A60` | (the counted-string pool) | data | created on first use by `igStringRef::operator=` (`0x14D240(0x10)`, `0x14D040`), passed to `0x14D190` | alch2 |
+| `D_004869B0` | `g_stage` | data | The stage object (0x7634 bytes) that `func_002AB7A0` creates and `func_002AB860` deletes: 320 clips, 256 entries, 256 links | game8 |
+| `D_004869D0` | `g_memory_files` | data | 32 slots of 0x30 bytes: name, data, file, saved `igFile` proxy, loaded bit (`func_002AC070`, `func_002AC200`, `func_002AC2E0`) | game8 |
+| `func_002AB7A0` | `game_objects_create` | function | Creates the stage, the camera nodes `D_004877F0` and the object `D_004869B8`, then selects camera node 0 | game8 |
+| `func_002AB860` | `game_objects_delete` | function | Deletes the three objects `func_002AB7A0` creates | game8 |
+| `func_002AB8E0` | `memfile_get_meta` | function | Returns `igMemoryFile`'s meta (`D_0046FAF8`); installed as `igFile`'s abstract proxy by `func_002AC070` | game8 |
+| `func_002AB8F0` | `stage_construct` | function | Stage constructor: 320 clips through `__construct_array`, clears the entry and link tables, makes the renderer and its helpers | game8 |
+| `func_002ABCC0` | `stage_delete` | function | Stage deleting destructor | game8 |
+| `func_002ABFC0` | `stage_find_entry` | function | Slot of an entry pointer in the stage, or -1 | game8 |
+| `func_002AC000` | `stage_find_id` | function | First slot from `start` whose entry has the `u16` id, or -1 | game8 |
+| `func_002AC070` | `memfile_add` | function | Registers a memory file (name, data, size) through `func_00151B50` and opens it | game8 |
+| `func_002AC200` | `memfile_free` | function | Frees the memory file of a name | game8 |
+| `func_002AC2E0` | `memfile_close` | function | Closes a memory file, restores `igFile`'s proxy | game8 |
+| `func_002AC3B0` | `stage_update` | function | Per-frame stage update (clips, entries, faders, links, waiting entries) | game8 |
+| `func_002AC6D0` | `stage_find_clip` | function | Clip owned by an id that is in use and free to start, or 320 | game8 |
+| `func_002AC7A0` | `stage_start_clip` | function | Gets a clip for an owner and queues its load (up to 4) | game8 |
+| `func_002ACCB0` | `stage_load_queued_clip` | function | Two-step load of the first queued clip | game8 |
+| `func_002ACDF0` | `stage_entry_create` | function | Creates a stage entry with a clip for an owner | game8 |
+| `func_002ADB90` | `stage_entry_remove` | function | Removes an entry and leaves a link that plays its clip out | game8 |
+| `func_002ADCC0` | `stage_entry_stop` | function | Sets the stop flag and finishes the clip at its next wait | game8 |
+| `func_002ADF00` | `stage_entry_create_parts` | function | One entry per part of a packed clip set, chained to the first | game8 |
+| `func_002AE340` | `stage_entry_stop_chain` | function | Stops an entry and the entries chained after it | game8 |
+| `func_002AE5A0` | `pose_follow` | function | Copies a leader entry's pose (the follow callback at 0x118) | game8 |
+| `func_002AE6C0` | `stage_clips_loading` | function | 1 while a clip in use has flag 4 | game8 |
+| `func_002AEBA0` | `entry_place_at_camera` | function | Puts an entry in front of the camera with byte offsets and a scale | game8 |
+| `func_002AEF30` | `entry_face_camera` | function | Turns an entry to face the camera | game8 |
+| `func_002AF270` | `fader_construct` | function | `UnkFader`'s constructor | game8 |
+| `func_002AF2D0` | `fader_delete` | function | `UnkFader`'s deleting destructor; stops the live copies | game8 |
+| `func_002AF410` | `fader_spawn` | function | Makes one fading copy of the fader's target entry | game8 |
+| `func_002AD130` | `__ct__7igAABoxFv` | function | `igAABox`'s constructor (out-of-line inline copy): `igObject` constructor, `igVolume` then `igAABox` vtable | game8 |
+| `D_00468B00` | `__vt__8igVolume` | data | `igVolume`'s vtable (`include/alchemy/igVolume.h`), stored first by `func_002AD130` | game8 |
+| `D_00467B40` | `__vt__7igAABox` | data | `igAABox`'s vtable (`include/alchemy/igAABox.h`) | game8 |
+
 
 ## twins1, 2026-11-06
 
@@ -94,5 +160,5 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 |---|---|---|---|---|
 | `__vt__` at `0x45E210` and the 60-odd like it | a template class between `igDataList` and `igObjectList` (name to rule) | data | Every typed list's inlined constructor stores it after `igDataList`'s vtable and before `igObjectList`'s | twins1 |
 | `__vt__` at `0x45E0F0` and the like | a template class between `igObjectList` and each typed list (`igImageMipMapList`...) | data | Stored between `igObjectList`'s vtable and the class's own | twins1 |
-| `func_001D9A20` | `makeIdentity__11igMatrix44fFv` (or keep extern "C" while `game_36DCC0` names it) | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
+| `func_001D9A20` | `makeIdentity__11igMatrix44fFv`, one shared prototype for `game_2AB7A0`, `game_36DCC0` and `igTypes.h` | function | Writes 1.0 to the diagonal and 0 elsewhere; every class with an `igMatrix44f` member calls it from its constructor | twins1 |
 | `func_00125350` and the 13 like it | `<class>` instance function (role name to rule) | function | The register routine's `instanceFunction` for the core meta-field classes; builds an instance through the class's out-of-line constructor | twins1 |
