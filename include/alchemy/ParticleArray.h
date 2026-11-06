@@ -12,8 +12,8 @@
 */
 class ParticleArray : public igParticleArray {
 public:
-    static igMetaObject* _Meta; /* 0x0050A9E0 (game3) */
-    virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5EF0 (game3) */
+    static igMetaObject* _Meta; /* 0x0050A9E0 (game3) */ /* hand: game3 */
+    virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5EF0 (game3) */ /* hand: game3 */
     float _xImageCount; /* 0x50 igFloatMetaField */
     float _yImageCount; /* 0x54 igFloatMetaField */
     bool _loopTime; /* 0x58 igBoolMetaField */

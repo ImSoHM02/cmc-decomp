@@ -134,7 +134,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A class returned by value goes through a hidden pointer in `a0` and returns `v0 = 0`; `igObjectRef list = f(...); return list;` gives the original's copy then destroy. (log: alch1)
 - `instantiateVtable` is `new (NULL) T`, the vtable read at `_vTablePointerOffset`, `delete`; counted members give the inlined destructor chain. (log: alch1)
 - MWCC emits a vtable where the class's first declared virtual function is defined (everywhere needed if none); `getMeta` is first, so its copies wait behind `NON_MATCHING` with the unit's `.vtables`. A header change does not rebuild the unit: touch the `.c`. (log: alch1)
-- Zeros after `getMeta` in a vtable are pure virtual slots: declare them `= 0` in the class that introduces them. `tools/alchemy_meta.py` emits them and `IG_DECLARE_META`; it rewrites every header, so use `--out DIR` and merge the hand edits. (log: alch1, unify1)
+- Zeros after `getMeta` in a vtable are pure virtual slots: declare them `= 0` in the class that introduces them. `tools/alchemy_meta.py` emits them and `IG_DECLARE_META`; a plain run keeps hand-marked headers (`/* hand: <lane> */`; `docs/building.md` "Alchemy headers"). (log: alch1, unify1)
 - A 4-byte class returned by value is copied with `lwc1`/`swc1` unless it has a copy constructor (`igResult`). (log: alch1)
 - `if (p) { ...; return true; } return false;` and `if (!p) return false; ...` give different block orders; `setVisualContext` uses the first. (log: alch1)
 - Counted-string assignment is `igStringRef::operator=(const char*)` (pool on first use, copy, release, store); base calls to igObject's unnamed virtual functions are `extern "C"` `func_` calls until named. (log: alch2)

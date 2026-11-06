@@ -14,8 +14,8 @@ class igImage;
 */
 class ParticleInfo : public igSceneInfo {
 public:
-    static igMetaObject* _Meta; /* 0x0050AA40 (game3) */
-    virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5DC0 (game3) */
+    static igMetaObject* _Meta; /* 0x0050AA40 (game3) */ /* hand: game3 */
+    virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5DC0 (game3) */ /* hand: game3 */
     float _points[192]; /* 0x40 igFloatArrayMetaField */
     int _numControls[32]; /* 0x340 igIntArrayMetaField */
     float _lifetime; /* 0x3C0 igFloatMetaField */
