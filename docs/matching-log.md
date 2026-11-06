@@ -195,6 +195,14 @@ Entries moved word for word from the digest by docs2.
 - `r != 0 ? -2 : 1` gives the game's `li -2; li 1; movz`; `r == 0 ? 1 : -2` gives `movn` with the constants swapped (`func_003D3A90`). `if (a == 0 || b == 1) return 1; return 0;` gives the game's `beqz`/`bne` pair with `li v0,1` after it (`func_003D4DA0`). (game7)
 - 2.3 emits a jump table only with about 3/4 of the range labelled (16 labels over 0-20, not 15); the game's 21-entry table in `func_003D33C0` has 10 real cases. (game7)
 
+## game9, 2026-11-06
+
+- A materialised bool chain repeated in many functions (`slt v1,i,0; xori; beqz` → `slt v1,i,count; beqz` → `slt; xori` on `ids[i]`, then one `beqz`) is a `bool` inline helper: `Board_isValid(board, i)` returning `i >= 0 && i < board->idCount && board->ids[i] >= 0`. A plain `if (a && b && c)` branches per test instead. Ten functions of `game_35A270` use it; `func_0035EB20` and `func_0035EBB0` are exact with it.
+- The address order of an indexed global array tells an inline accessor from the plain expression: `D_004869B0->entries[id]` written out gives `addu v1, stage, idx*4`, while `func_0035E0B0`, `func_0035E540` and their siblings have `addu v1, idx*4, stage`, which `static inline UnkStageEntry *Stage_entry(s32 id) { return D_004869B0->entries[id]; }` reproduces (`func_0035E0B0` 3 words to exact). Functions with the stage-first order (`func_0035DFA0`, `func_00360D70`) index directly.
+- A 4-byte byte struct (`UnkColor`) passed by value and copied into a member is copied field by field in the game (`lbu v1,108(sp); sb v1,80(a1)` per byte, straight from the parameter's stack slot); a struct assignment loads all four bytes through an address register first (`func_00361A70`: 25 words to 2).
+- A null reference copied into a hidden return slot (`sw zero,0(s1); lw a0,0(s1); if (a0) addRef`) and no `v0`: `func_0035ED20`; `return UnkObjRef();` gives the store without the dead re-read and sets `v0`, a local `UnkObjRef result; return result;` keeps a stack copy. Neither is the game's.
+- Some game `for` loops whose bound is re-read each iteration (`board->idCount`) are emitted the 2.3 way (`b` to one bottom test) and differ only in the loop compare's register (`$v1` against 2.3's `$at`); loops over the grid (`w * h` re-read) are tested before entry and at the bottom in the game.
+
 ## previous project (GC), 2026-11-06
 
 *(GC)* entries moved from the digest by docs1. The `.rodata` order entry is dropped from the digest: zlib1 found that MWCC PS2 gives every function and data object its own section in source order (log: zlib1). The `.bss` entry stays in the digest marked as a conflict: its reverse definition order contradicts zlib1's source order for every data object, and nobody has checked `.bss` on PS2 yet.
