@@ -168,9 +168,9 @@ s32 func_0032B350(UnkActor *actor, s32 kind, s32 index);
 f32 func_0032B480(UnkActor *actor, s32 index);
 s32 func_0032B590(UnkActor *actor);
 s32 func_0032B5F0(UnkActor *actor);
-void func_0032B620(UnkActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4, s16 x, s16 z);
+void func_0032B620(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4, s16 x, s16 z);
 void func_0032BFF0(UnkSlotState *state, UnkActor *actor);
-void func_0032C250(UnkActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4);
+void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4);
 void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other);
 void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other);
 s32 func_0032C5C0(void);
@@ -377,8 +377,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032BFF0);
 #endif
 
 #ifdef NON_MATCHING
-void func_0032C250(UnkActor *actor, UnkVec4 *pos, s32 arg2, s32 arg3, s32 arg4) {
-    func_0032B620(actor, pos, arg2, arg3, arg4, pos->v[0] / 10.0f, pos->v[2] / 10.0f);
+void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4) {
+    func_0032B620(state, actor, target, arg3, arg4, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C250);

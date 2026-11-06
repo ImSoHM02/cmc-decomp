@@ -36,13 +36,14 @@ typedef struct UnkAI {
     /* 0x2FCC */ s16 unk2FCC;
 } UnkAI;
 
-/* What func_0032B620 computes for an attack (game_32B1C0's UnkSlotState). */
-typedef struct UnkHit {
+/* What func_0032B620 computes for an attack, the damage at 0x06 (game_32B1C0 has a fuller view
+ * of the same block). */
+typedef struct UnkSlotState {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ char pad02[4];
     /* 0x06 */ s16 damage;
     /* 0x08 */ char pad08[0x10];
-} UnkHit;
+} UnkSlotState;
 
 /* A 16-byte cell of the board grid. */
 typedef struct UnkCell {
@@ -107,7 +108,7 @@ s16 func_003BE560(UnkAI *ai);
 void func_003BC9F0(UnkAI *ai, s32 arg1);
 void func_003BE380(UnkAI *ai, s32 arg1);
 void func_003C1000(UnkAI *ai, s32 criterion, s32 weight);
-void func_0032B620(UnkHit *hit, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4, s16 x, s16 z);
+void func_0032B620(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4, s16 x, s16 z);
 
 s32 func_003C2C10(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 func_003C2C90(UnkAI *ai, UnkActor *actor);
