@@ -190,7 +190,7 @@ typedef struct UnkModelRecord {
 
 typedef struct UnkModel {
     /* 0x00 */ u32 flags; /* 0xE000: the release state (func_0031D720) */
-    /* 0x04 */ char pad04[4];
+    /* 0x04 */ s32 key; /* -1: none (func_0031D7E0 looks models up by it) */
     /* 0x08 */ s32 refs;
     /* 0x0C */ char pad0C[0x18];
     /* 0x24 */ UnkModelRecord *records;
@@ -207,6 +207,7 @@ typedef struct UnkModelSet {
     /* 0x0000 */ struct UnkUnit *units[0x500];
     /* 0x1400 */ UnkModel *models[0x140];
     /* 0x1900 */ u16 count;
+    /* 0x1902 */ u16 unk1902;
 } UnkModelSet;
 
 typedef struct UnkTypeTable {
@@ -236,8 +237,11 @@ typedef struct UnkUnit {
     /* 0x20 */ UnkVec4 scale;
     /* 0x30 */ u32 dirty;
     /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
-    /* 0x38 */ char pad38[0x10];
-    /* 0x48 */ u32 flags;
+    /* 0x38 */ s32 key; /* sort key, -1 when new; the renderer's list node starts here */
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ struct UnkUnit *self;
+    /* 0x48 */ u32 flags; /* 0x8 shown, 0x80 updated, 0xE000 release state, 20-23 alignment */
     /* 0x4C */ UnkVec4 corners[4];
     /* 0x8C */ UnkChannel channels[4];
     /* 0xBC */ u16 model;
@@ -273,6 +277,12 @@ extern "C" {
 extern u8 D_00441978[8];
 /* The game's flags, one bit each (0x9A bytes). */
 extern u8 D_0048FDE4[];
+/* The same flags addressed from the object they sit in (+4), as the counter functions do. */
+extern u8 D_0048FDE0[];
+void func_003188D0(u16 first, u16 count, u16 value);
+u16 func_003189D0(u16 first, u16 count);
+void func_00318A60(u16 first, u16 count);
+void func_00318C00(u16 first, u16 count);
 extern igObject *D_00470A98;
 extern UnkTypeTable *D_004FDFD0;
 extern UnkModelSet *D_004FE0D0;
@@ -325,6 +335,14 @@ UnkModelSet *func_0031D580(UnkModelSet *set);
 UnkModelSet *func_0031D610(UnkModelSet *set, s32 flags);
 s32 func_0031D6D0(UnkModelSet *set);
 s32 func_0031D990(UnkModelSet *set, s32 index);
+void *func_0014F420(u32 size);
+UnkModel *func_0031B730(void *mem, void *data, s32 *key, u32 flags);
+UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags);
+void func_00322590(UnkRenderer *renderer, u16 layer, s32 *node);
+s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, void *data, u32 flags);
+void func_0031DAF0(UnkModelSet *set);
+void func_0031DC70(void *arg0, UnkUnit **units, s32 count);
+void func_0031DD80(UnkModelSet *set);
 /* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
 void func_002B6360(void *value, void (*callback)(UnkAnimRef *, UnkUnit *), UnkUnit *arg);
 void func_002B6000(u32 start, u32 end);
@@ -579,13 +597,147 @@ s32 func_00318890(u16 flag) {
     return (D_0048FDE4[flag >> 3] & D_00441978[flag & 7]) != 0;
 }
 
+#ifdef NON_MATCHING
+/* Stores `value` (clamped to `count` bits) in the `count` game flags from `first`, low bit
+ * first; nothing when the range passes flag 0xA00 or is wider than 16. */
+void func_003188D0(u16 first, u16 count, u16 value) {
+    u16 max;
+    u16 bit;
+    s32 i;
+
+    if (first + count < 0xA00 && count <= 16) {
+        bit = 1;
+        max = (1 << count) - 1;
+        if (value > max) {
+            value = max;
+        }
+        for (i = 0; i < count; i++) {
+            if (value & bit) {
+                D_0048FDE0[(first >> 3) + 4] |= D_00441978[first & 7];
+            } else {
+                D_0048FDE0[(first >> 3) + 4] &= ~(s8)D_00441978[first & 7];
+            }
+            first++;
+            bit <<= 1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003188D0);
+#endif
 
+#ifdef NON_MATCHING
+/* Reads the `count` game flags from `first` as a number, low bit first (0 out of range). */
+u16 func_003189D0(u16 first, u16 count) {
+    u16 value = 0;
+    u16 bit;
+    s32 i;
+
+    if (first + count < 0xA00 && count <= 16) {
+        bit = 1;
+        for (i = 0; i < count; i++) {
+            if (D_0048FDE0[(first >> 3) + 4] & D_00441978[first & 7]) {
+                value |= bit;
+            }
+            first++;
+            bit <<= 1;
+        }
+    }
+    return value;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003189D0);
+#endif
 
+#ifdef NON_MATCHING
+/* Adds one to the number in the `count` game flags from `first`, unless it is at its maximum. */
+void func_00318A60(u16 first, u16 count) {
+    u16 value = 0;
+    u16 next;
+    u16 flag;
+    u16 bit;
+    u16 max;
+    s32 i;
+
+    if (first + count < 0xA00 && count <= 16) {
+        flag = first;
+        bit = 1;
+        for (i = 0; i < count; i++) {
+            if (D_0048FDE0[(flag >> 3) + 4] & D_00441978[flag & 7]) {
+                value |= bit;
+            }
+            flag++;
+            bit <<= 1;
+        }
+    }
+    if (value < (1 << count) - 1) {
+        next = value + 1;
+        if (first + count < 0xA00 && count <= 16) {
+            bit = 1;
+            max = (1 << count) - 1;
+            if (next > max) {
+                next = max;
+            }
+            for (i = 0; i < count; i++) {
+                if (next & bit) {
+                    D_0048FDE0[(first >> 3) + 4] |= D_00441978[first & 7];
+                } else {
+                    D_0048FDE0[(first >> 3) + 4] &= ~(s8)D_00441978[first & 7];
+                }
+                first++;
+                bit <<= 1;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318A60);
+#endif
 
+#ifdef NON_MATCHING
+/* Takes one from the number in the `count` game flags from `first`, unless it is 0. */
+void func_00318C00(u16 first, u16 count) {
+    u16 value = 0;
+    u16 next;
+    u16 flag;
+    u16 bit;
+    u16 max;
+    s32 i;
+
+    if (first + count < 0xA00 && count <= 16) {
+        flag = first;
+        bit = 1;
+        for (i = 0; i < count; i++) {
+            if (D_0048FDE0[(flag >> 3) + 4] & D_00441978[flag & 7]) {
+                value |= bit;
+            }
+            flag++;
+            bit <<= 1;
+        }
+    }
+    if (value != 0) {
+        next = (s16)value - 1;
+        if (first + count < 0xA00 && count <= 16) {
+            bit = 1;
+            max = (1 << count) - 1;
+            if (next > max) {
+                next = max;
+            }
+            for (i = 0; i < count; i++) {
+                if (next & bit) {
+                    D_0048FDE0[(first >> 3) + 4] |= D_00441978[first & 7];
+                } else {
+                    D_0048FDE0[(first >> 3) + 4] &= ~(s8)D_00441978[first & 7];
+                }
+                first++;
+                bit <<= 1;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318C00);
+#endif
 
 s32 func_00318DA0(u8 *bits, u16 bit) {
     return (D_00441978[bit & 7] & bits[bit >> 3]) != 0;
@@ -1390,7 +1542,52 @@ inline s32 func_0031D720(UnkModelSet *set, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D720);
 #endif
 
+#ifdef NON_MATCHING
+/* Creates unit `index` on the model whose key is `*key`, loading the model from `data` into a
+ * free slot when none has it; 1 when the unit exists or nothing could be made, else 0. */
+s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, void *data, u32 flags) {
+    UnkUnit **slot = &set->units[index];
+    UnkUnit *unit;
+    void *mem;
+    s32 i;
+
+    if (*slot != NULL) {
+        return 1;
+    }
+    for (i = 0; i < 0x140; i++) {
+        if (set->models[i] != NULL && set->models[i]->key == *key && set->models[i]->key != -1) {
+            break;
+        }
+    }
+    if (i == 0x140) {
+        for (i = 0; i < 0x140; i++) {
+            if (set->models[i] == NULL) {
+                break;
+            }
+        }
+        if (i >= 0x140 || data == NULL) {
+            return 1;
+        }
+        mem = func_0014F420(0x58);
+        if (mem) {
+            mem = func_0031B730(mem, data, key, flags);
+        }
+        set->models[i] = (UnkModel *)mem;
+    }
+    unit = (UnkUnit *)func_0014F420(0xE0);
+    if (unit) {
+        unit = func_0031BFF0(unit, i, flags);
+    }
+    *slot = unit;
+    (*slot)->unkDC = NULL;
+    set->models[i]->refs++;
+    set->models[i]->flags &= ~0xE000;
+    set->count++;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D7E0);
+#endif
 
 #ifdef NON_MATCHING
 /* Frees unit `index` of the set and drops its model; -1 when there is no unit. */
@@ -1425,8 +1622,100 @@ s32 func_0031D990(UnkModelSet *set, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D990);
 #endif
 
+#ifdef NON_MATCHING
+/* The layer's frame: updates every unit, frees units being released (state above 0x4000) or
+ * whose update failed, then frees the models being released. */
+void func_0031DAF0(UnkModelSet *set) {
+    s32 left = set->count;
+    s32 i;
+
+    for (i = 0; left != 0; i++) {
+        UnkUnit *unit = set->units[i];
+
+        if (unit != NULL) {
+            u32 state = unit->flags & 0xE000;
+
+            if (state > 0x4000) {
+                func_0031D990(set, i);
+            } else if (state == 0 && func_0031C5A0(unit) < 0) {
+                func_0031D990(set, i);
+            }
+            left--;
+        }
+    }
+    for (i = 0; i < 0x140; i++) {
+        if (set->models[i] != NULL && (set->models[i]->flags & 0xE000) > 0x4000) {
+            func_0031D720(set, i);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DAF0);
+#endif
 
+#ifdef NON_MATCHING
+/* Bubble-sorts `count` units: by model, then key (0x38), then for one model by record value
+ * and flag bits 28-30. */
+void func_0031DC70(void *arg0, UnkUnit **units, s32 count) {
+    s32 limit = count - 1;
+    s32 passes = limit;
+    s32 last;
+    s32 swap;
+    s32 i;
+
+    if (limit > 0) {
+        do {
+            last = 0;
+            for (i = 0; i < limit; i++) {
+                UnkUnit *a = units[i];
+                UnkUnit *b = units[i + 1];
+
+                swap = 0;
+                if (b->model < a->model || b->key < a->key) {
+                    swap = 1;
+                } else if (a->model == b->model) {
+                    if (b->unkC2 < a->unkC2) {
+                        swap = 1;
+                    } else if ((b->flags & 0x60000000) < (a->flags & 0x60000000)) {
+                        swap = 1;
+                    } else if ((b->flags & 0x10000000) < (a->flags & 0x10000000)) {
+                        swap = 1;
+                    }
+                }
+                if (swap) {
+                    units[i] = b;
+                    units[i + 1] = a;
+                    last = i + 1;
+                }
+            }
+            limit = last;
+        } while (--passes > 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DC70);
+#endif
 
+#ifdef NON_MATCHING
+/* Hands every shown unit (flag 8, state 0, a non-zero scale, flag 27 clear) to the renderer's
+ * layer list. */
+void func_0031DD80(UnkModelSet *set) {
+    s32 left = set->count;
+    s32 i;
+
+    for (i = 0; left != 0; i++) {
+        UnkUnit *unit = set->units[i];
+
+        if (unit != NULL) {
+            if ((unit->flags & 8) && !(unit->flags & 0xE000) && unit->scale.x != 0.0f &&
+                unit->scale.y != 0.0f && !(unit->flags & 0x8000000)) {
+                func_00322590(D_00486518, unit->layer, &unit->key);
+            }
+            left--;
+        }
+    }
+    set->unk1902 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DD80);
+#endif
