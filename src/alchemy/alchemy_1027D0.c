@@ -3474,7 +3474,9 @@ igMetaObject* igAttrList::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igAttrListFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116330);
+void igObjectList::vfunc34() {
+    vfunc44();
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igObjectList::getMeta() {
@@ -3492,7 +3494,9 @@ igMetaObject* igNonRefCountedAttrList::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__23igNonRefCountedAttrListFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116360);
+void igNonRefCountedObjectList::vfunc34() {
+    vfunc44();
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igNonRefCountedObjectList::getMeta() {
@@ -3502,7 +3506,9 @@ igMetaObject* igNonRefCountedObjectList::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__25igNonRefCountedObjectListFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116380);
+igMetaObject* igNonRefCountedObjectList::vfunc58() {
+    return igObject::_Meta;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igAttrListList::getMeta() {
@@ -3592,7 +3598,9 @@ igMetaObject* igNamedObject::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igNamedObjectFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116440);
+igMetaObject* igObjectList::vfunc58() {
+    return igObject::_Meta;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igVisualAttribute::getMeta() {
