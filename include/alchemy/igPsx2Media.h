@@ -20,13 +20,23 @@ class igStringObj;
 class igPsx2Media : public igMedia {
 public:
     IG_DECLARE_META(igPsx2Media)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00189980) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00189AC0) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00189F30) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018A0F0) */
+    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018A180) */
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A470) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018A520) */
+    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018A5D0) */
+    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A6A0) */
+    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018A750) */
     unsigned char* _headAndTailBuffer; /* 0x08 igMemoryRefMetaField of igUnsignedCharMetaField */
-    igPsx2IopRpcConnection* _connection; /* 0x0C igObjectRefMetaField */
-    igSemaphore* _sema; /* 0x10 igObjectRefMetaField */
+    igRef<igPsx2IopRpcConnection> _connection; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igSemaphore> _sema; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char* _commandBuffer; /* 0x14 igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned char* _writeBuffer; /* 0x18 igMemoryRefMetaField of igUnsignedCharMetaField */
     void* _handlePool; /* 0x1C igRawRefMetaField */
-    igStringObj* _conversionString; /* 0x20 igObjectRefMetaField */
+    igRef<igStringObj> _conversionString; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _initialized; /* 0x24 igBoolMetaField */
     unsigned char _pad25[0x3]; /* 0x25 not in the metadata */
 };

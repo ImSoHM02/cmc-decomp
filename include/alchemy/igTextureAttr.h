@@ -36,7 +36,7 @@ public:
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    igVisualContext* _vc; /* 0x0C igObjectRefMetaField */
+    igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _bColor; /* 0x10 igUnsignedIntMetaField */
     IG_GFX_TEXTURE_FILTER _magFilter; /* 0x14 igEnumMetaField enum IG_GFX_TEXTURE_FILTER */
     IG_GFX_TEXTURE_FILTER _minFilter; /* 0x18 igEnumMetaField enum IG_GFX_TEXTURE_FILTER */
@@ -45,11 +45,11 @@ public:
     int _texId; /* 0x24 igIntMetaField */
     IG_GFX_TEXTURE_MODE _mipmapMode; /* 0x28 igEnumMetaField enum IG_GFX_TEXTURE_MODE */
     IG_GFX_TEXTURE_SOURCE _source; /* 0x2C igEnumMetaField enum IG_GFX_TEXTURE_SOURCE */
-    igImage* _image; /* 0x30 igObjectRefMetaField */
+    igRef<igImage> _image; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _paging; /* 0x34 igBoolMetaField */
-    igTextureUnloadAttr* _tu; /* 0x38 igObjectRefMetaField */
+    igRef<igTextureUnloadAttr> _tu; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
     int _imageCount; /* 0x3C igIntMetaField */
-    igImageMipMapList* _imageMipMaps; /* 0x40 igObjectRefMetaField */
+    igRef<igImageMipMapList> _imageMipMaps; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
     void* _videoBuffer; /* 0x44 igRawRefMetaField */
 };
 

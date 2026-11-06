@@ -18,7 +18,7 @@ public:
         APPLICATION_BASE = 2,
     };
     IG_DECLARE_META(igPluginRepository)
-    const char* _location; /* 0x0C igStringMetaField */
+    igStringRef _location; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     LOCATION_TYPE _locationType; /* 0x10 igEnumMetaField enum LOCATION_TYPE */
 };
 

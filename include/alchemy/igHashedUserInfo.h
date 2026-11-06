@@ -15,7 +15,10 @@ class igProperty;
 class igHashedUserInfo : public igUserInfo {
 public:
     IG_DECLARE_META(igHashedUserInfo)
-    igProperty* _searchProperty; /* 0x24 igObjectRefMetaField */
+    virtual void vfunc8C(); /* 0x8C hand: twins1, the class's vtable fills this slot (func_002149C0) */
+    virtual void vfunc90(); /* 0x90 hand: twins1, the class's vtable fills this slot (func_00214A90) */
+    virtual void vfunc94(); /* 0x94 hand: twins1, the class's vtable fills this slot (func_00214BD0) */
+    igRef<igProperty> _searchProperty; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

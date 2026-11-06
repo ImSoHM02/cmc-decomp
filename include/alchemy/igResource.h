@@ -21,20 +21,20 @@ class igThread;
 class igResource : public igObject {
 public:
     IG_DECLARE_META(igResource)
-    igDirectory* _imageDirectory; /* 0x08 igObjectRefMetaField */
-    igDirectoryList* _directoryList; /* 0x0C igObjectRefMetaField */
-    const char* _relativeFilePath; /* 0x10 igStringMetaField */
-    const char* _absoluteFilePath; /* 0x14 igStringMetaField */
+    igRef<igDirectory> _imageDirectory; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igDirectoryList> _directoryList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igStringRef _relativeFilePath; /* 0x10 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _absoluteFilePath; /* 0x14 igStringMetaField (hand: twins1, counted string) */
     bool _asyncLoadState; /* 0x18 igBoolMetaField */
-    igQueue* _loadQueue; /* 0x1C igObjectRefMetaField */
-    igThread* _loadThread; /* 0x20 igObjectRefMetaField */
+    igRef<igQueue> _loadQueue; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igThread> _loadThread; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _autoCompatibility; /* 0x24 igBoolMetaField */
-    igStringObjList* _alignmentStrings; /* 0x28 igObjectRefMetaField */
-    igIntList* _alignmentValues; /* 0x2C igObjectRefMetaField */
+    igRef<igStringObjList> _alignmentStrings; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntList> _alignmentValues; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _postProcessAsyncronousFilesState; /* 0x30 igBoolMetaField */
-    igMemoryPool* _temporaryMemoryPool; /* 0x34 igObjectRefMetaField */
-    igMemoryPool* _dataMemoryPool; /* 0x38 igObjectRefMetaField */
-    igMemoryPool* _objectMemoryPool; /* 0x3C igObjectRefMetaField */
+    igRef<igMemoryPool> _temporaryMemoryPool; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMemoryPool> _dataMemoryPool; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMemoryPool> _objectMemoryPool; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _IGBSharingState; /* 0x40 igBoolMetaField */
     int _IGBChunkSize; /* 0x44 igIntMetaField */
 };

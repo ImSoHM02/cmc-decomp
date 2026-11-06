@@ -26,7 +26,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    igTextureAttr* _texture; /* 0x0C igObjectRefMetaField */
+    igRef<igTextureAttr> _texture; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _unitID; /* 0x10 igIntMetaField */
 };
 

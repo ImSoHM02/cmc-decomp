@@ -17,11 +17,11 @@ class igIntList;
 class igAnimationBinding : public igObject {
 public:
     IG_DECLARE_META(igAnimationBinding)
-    igAnimationHierarchy* _hierarchy; /* 0x08 igObjectRefMetaField */
+    igRef<igAnimationHierarchy> _hierarchy; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     int* _boneTrackIdxArray; /* 0x0C igMemoryRefMetaField of igIntMetaField */
     int _bindCount; /* 0x10 igIntMetaField */
-    igIntList* _chainSwapList; /* 0x14 igObjectRefMetaField */
-    igBitMask* _reflectTrack; /* 0x18 igObjectRefMetaField */
+    igRef<igIntList> _chainSwapList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igBitMask> _reflectTrack; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

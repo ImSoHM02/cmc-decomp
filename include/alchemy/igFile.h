@@ -34,14 +34,14 @@ public:
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
-    const char* _fileName; /* 0x0C igStringMetaField */
+    igStringRef _fileName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     ReadMode _readMode; /* 0x10 igEnumMetaField enum ReadMode */
     OpenMode _openMode; /* 0x14 igEnumMetaField enum OpenMode */
     void* _fileHandle; /* 0x18 igRawRefMetaField */
     int _optimalReadChunkSize; /* 0x1C igIntMetaField */
     int _optimalWriteChunkSize; /* 0x20 igIntMetaField */
     int _pageSize; /* 0x24 igIntMetaField */
-    const char* _completeFilename; /* 0x28 igStringMetaField */
+    igStringRef _completeFilename; /* 0x28 igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif

@@ -18,13 +18,13 @@ class igTextureList;
 class igSceneInfo : public igInfo {
 public:
     IG_DECLARE_META(igSceneInfo)
-    igNode* _sceneGraph; /* 0x14 igObjectRefMetaField */
-    igTextureList* _textures; /* 0x18 igObjectRefMetaField */
-    igGraphPathList* _cameras; /* 0x1C igObjectRefMetaField */
+    igRef<igNode> _sceneGraph; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igTextureList> _textures; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igGraphPathList> _cameras; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     long _animationBegin; /* 0x20 igLongMetaField */
     long _animationEnd; /* 0x28 igLongMetaField */
     igVec3f _upVector; /* 0x30 igVec3fMetaField */
-    igNodeList* _sceneGraphList; /* 0x3C igObjectRefMetaField */
+    igRef<igNodeList> _sceneGraphList; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

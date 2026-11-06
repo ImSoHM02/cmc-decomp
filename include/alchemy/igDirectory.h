@@ -21,20 +21,20 @@ class igDirectory : public igObjectList {
 public:
     IG_DECLARE_META(igDirectory)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    const char* _name; /* 0x14 igStringMetaField */
-    igDirectoryList* _externalDirectoryList; /* 0x18 igObjectRefMetaField */
-    igInfoList* _infoList; /* 0x1C igObjectRefMetaField */
+    igStringRef _name; /* 0x14 igStringMetaField (hand: twins1, counted string) */
+    igRef<igDirectoryList> _externalDirectoryList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igInfoList> _infoList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     igResource* _managingResource; /* 0x20 igObjectRefMetaField */
     bool _sharingState; /* 0x24 igBoolMetaField */
     bool _trackUniqueEntries; /* 0x25 igBoolMetaField */
-    igDirectory* _uniqueEntryList; /* 0x28 igObjectRefMetaField */
-    igPointerList* _refList; /* 0x2C igObjectRefMetaField */
+    igRef<igDirectory> _uniqueEntryList; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPointerList> _refList; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _loadPendingState; /* 0x30 igBoolMetaField */
     bool _validState; /* 0x31 igBoolMetaField */
     bool _compatibleState; /* 0x32 igBoolMetaField */
     int _loadedRefCount; /* 0x34 igIntMetaField */
     bool _concreteState; /* 0x38 igBoolMetaField */
-    igShortListList* _metaFieldPerObjectIndices; /* 0x3C igObjectRefMetaField */
+    igRef<igShortListList> _metaFieldPerObjectIndices; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _autoWriteFilePreProcessState; /* 0x40 igBoolMetaField */
     unsigned char _pad41[0x3]; /* 0x41 not in the metadata */
 };

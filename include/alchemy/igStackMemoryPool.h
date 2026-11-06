@@ -32,6 +32,9 @@ class igEventTracker;
 class igStackMemoryPool : public igMemoryPool {
 public:
     IG_DECLARE_META(igStackMemoryPool)
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00184370) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0018C5D0) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_001843B0) */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
@@ -108,7 +111,7 @@ public:
     bool _isActive; /* 0x24 igBoolMetaField */
     bool _isAlchemyMemory; /* 0x25 igBoolMetaField */
     int _poolIndex; /* 0x28 igIntMetaField */
-    igEventTracker* _eventTracker; /* 0x2C igObjectRefMetaField */
+    igRef<igEventTracker> _eventTracker; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

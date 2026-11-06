@@ -16,21 +16,21 @@ public:
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    const char* _handleName; /* 0x14 igStringMetaField */
-    const char* _aliasedTo; /* 0x18 igStringMetaField */
+    igStringRef _handleName; /* 0x14 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _aliasedTo; /* 0x18 igStringMetaField (hand: twins1, counted string) */
     int _size; /* 0x1C igIntMetaField */
     int _maxSize; /* 0x20 igIntMetaField */
     int _address; /* 0x24 igIntMetaField */
-    const char* _class; /* 0x28 igStringMetaField */
-    const char* _arenaType; /* 0x2C igStringMetaField */
-    const char* _source; /* 0x30 igStringMetaField */
-    const char* _scope; /* 0x34 igStringMetaField */
-    const char* _debugOptions; /* 0x38 igStringMetaField */
-    const char* _releaseOptions; /* 0x3C igStringMetaField */
-    const char* _debugChecking; /* 0x40 igStringMetaField */
-    const char* _releaseChecking; /* 0x44 igStringMetaField */
-    const char* _debugMessages; /* 0x48 igStringMetaField */
-    const char* _releaseMessages; /* 0x4C igStringMetaField */
+    igStringRef _class; /* 0x28 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _arenaType; /* 0x2C igStringMetaField (hand: twins1, counted string) */
+    igStringRef _source; /* 0x30 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _scope; /* 0x34 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _debugOptions; /* 0x38 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _releaseOptions; /* 0x3C igStringMetaField (hand: twins1, counted string) */
+    igStringRef _debugChecking; /* 0x40 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _releaseChecking; /* 0x44 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _debugMessages; /* 0x48 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _releaseMessages; /* 0x4C igStringMetaField (hand: twins1, counted string) */
 };
 
 #endif

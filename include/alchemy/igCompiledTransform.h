@@ -17,10 +17,10 @@ class igCompiledTransform : public igObject {
 public:
     IG_DECLARE_META(igCompiledTransform)
     int _parentIdx; /* 0x08 igIntMetaField */
-    igTransformSource* _source; /* 0x0C igObjectRefMetaField */
+    igRef<igTransformSource> _source; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _moIdx; /* 0x10 igIntMetaField */
     void* _invJoint; /* 0x14 igRawRefMetaField */
-    igStringObj* _name; /* 0x18 igObjectRefMetaField */
+    igRef<igStringObj> _name; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     bool _isNode; /* 0x1C igBoolMetaField */
     bool _isJointChainStart; /* 0x1D igBoolMetaField */
     int _boneIndex; /* 0x20 igIntMetaField */

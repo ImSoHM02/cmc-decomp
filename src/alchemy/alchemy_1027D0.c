@@ -1,144 +1,496 @@
 #include "common.h"
+/* tools/alchemy_twins.py: begin */
+#include "alchemy/igArkCore.h"
+#include "alchemy/igAlphaFunctionAttr.h"
+#include "alchemy/igAlphaStateAttr.h"
+#include "alchemy/igAttr.h"
+#include "alchemy/igAttrDefaultManager.h"
+#include "alchemy/igAttrList.h"
+#include "alchemy/igAttrListList.h"
+#include "alchemy/igAttrPool.h"
+#include "alchemy/igBlendMatricesAttr.h"
+#include "alchemy/igBlendMatrixPaletteAttr.h"
+#include "alchemy/igBlendMatrixPaletteAttrList.h"
+#include "alchemy/igBlendStateAttr.h"
+#include "alchemy/igClearAttr.h"
+#include "alchemy/igClippingStateAttr.h"
+#include "alchemy/igColorAttr.h"
+#include "alchemy/igColorMaskAttr.h"
+#include "alchemy/igCullFaceAttr.h"
+#include "alchemy/igDataList.h"
+#include "alchemy/igDepthStateAttr.h"
+#include "alchemy/igDepthWriteStateAttr.h"
+#include "alchemy/igDisplayListAttr.h"
+#include "alchemy/igFogAttr.h"
+#include "alchemy/igFogStateAttr.h"
+#include "alchemy/igGenericAttrDefaultManager.h"
+#include "alchemy/igGeometryAttr.h"
+#include "alchemy/igGeometryAttr1_5.h"
+#include "alchemy/igGeometryAttrList.h"
+#include "alchemy/igGeometryMaskAttr.h"
+#include "alchemy/igGeometrySetAttr.h"
+#include "alchemy/igImage.h"
+#include "alchemy/igImageMipMapList.h"
+#include "alchemy/igIndexArray.h"
+#include "alchemy/igInfo.h"
+#include "alchemy/igLightAttr.h"
+#include "alchemy/igLightList.h"
+#include "alchemy/igLightStateAttr.h"
+#include "alchemy/igLightStateAttrList.h"
+#include "alchemy/igLightingStateAttr.h"
+#include "alchemy/igMaterialModeAttr.h"
+#include "alchemy/igMatrixObjectList.h"
+#include "alchemy/igMatrixOptStateAttr.h"
+#include "alchemy/igMetaObjectList.h"
+#include "alchemy/igModelViewMatrixAttr.h"
+#include "alchemy/igModelViewMatrixAttrList.h"
+#include "alchemy/igMultiPassStateAttr.h"
+#include "alchemy/igNamedObject.h"
+#include "alchemy/igNonRefCountedAttrList.h"
+#include "alchemy/igNonRefCountedObjectList.h"
+#include "alchemy/igNormalizeNormalsStateAttr.h"
+#include "alchemy/igObject.h"
+#include "alchemy/igObjectList.h"
+#include "alchemy/igPixelPipelineModeAttr.h"
+#include "alchemy/igPrimLengthArray.h"
+#include "alchemy/igProjectionMatrixAttr.h"
+#include "alchemy/igRenderListAttr.h"
+#include "alchemy/igScissorExt.h"
+#include "alchemy/igShadeModelAttr.h"
+#include "alchemy/igStencilFunctionAttr.h"
+#include "alchemy/igStencilStateAttr.h"
+#include "alchemy/igTexGenMatrixAttr.h"
+#include "alchemy/igTextureAttr.h"
+#include "alchemy/igTextureBindAttr.h"
+#include "alchemy/igTextureCoordSourceAttr.h"
+#include "alchemy/igTextureCubeAttr.h"
+#include "alchemy/igTextureFunctionAttr.h"
+#include "alchemy/igTextureInfo.h"
+#include "alchemy/igTextureList.h"
+#include "alchemy/igTextureMatrixAttr.h"
+#include "alchemy/igTextureMatrixStateAttr.h"
+#include "alchemy/igTextureStateAttr.h"
+#include "alchemy/igTextureUnloadAttr.h"
+#include "alchemy/igTimeAttr.h"
+#include "alchemy/igUnsignedIntList.h"
+#include "alchemy/igVec3fList.h"
+#include "alchemy/igVertexArray.h"
+#include "alchemy/igVertexBlendMatrixAttr.h"
+#include "alchemy/igVertexBlendMatrixListAttr.h"
+#include "alchemy/igVertexBlendStateAttr.h"
+#include "alchemy/igViewportAttr.h"
+#include "alchemy/igVisualAttribute.h"
+#include "alchemy/igVisualContext.h"
+#include "alchemy/igVisualContextAttrDefaultManager.h"
+
+/* Functions another file names by address, and the module-init function. */
+extern "C" void func_001027D0();
+extern "C" igMetaObject* func_00103700();
+extern "C" void func_00105090();
+extern "C" void func_00105D40();
+extern "C" igMetaObject* func_00107F30();
+extern "C" void func_00108430();
+extern "C" void func_0010E2C0();
+extern "C" void func_0010EBE0();
+extern "C" igObjectRef func_0011F6F0();
+extern "C" igObjectRef func_0015F280();
+extern "C" void func_00191EC0();
+/* tools/alchemy_twins.py: end */
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001027D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001027F0);
+igVisualContextAttrDefaultManager* igVisualContextAttrDefaultManager::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igVisualContextAttrDefaultManager*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102830);
+void* igVisualContextAttrDefaultManager::instantiateVtable() {
+    igVisualContextAttrDefaultManager* object = new (NULL) igVisualContextAttrDefaultManager;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102900);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102980);
+void igVisualContextAttrDefaultManager::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102990);
+#ifdef NON_MATCHING
+igObjectRef igVisualContextAttrDefaultManager::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igAttrDefaultManager::arkRegister,
+                                     igAttrDefaultManager::getStaticMeta, getClassMeta,
+                                     "igVisualContextAttrDefaultManager", 0xC, instantiateVtable,
+                                     NULL, arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__33igVisualContextAttrDefaultManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102A70);
+igMetaObject* igVisualContextAttrDefaultManager::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102AC0);
+igMetaObject* igAttrDefaultManager::getStaticMeta() {
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102AD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__33igVisualContextAttrDefaultManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102BA0);
+void igVisualAttribute::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102BB0);
+#ifdef NON_MATCHING
+igObjectRef igVisualAttribute::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(true, &_Meta, igAttr::arkRegister, igAttr::getStaticMeta,
+                                     getClassMeta, "igVisualAttribute", 0xC, NULL, NULL, NULL,
+                                     NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igVisualAttributeFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102C80);
+igMetaObject* igVisualAttribute::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102CD0);
+igMetaObject* igAttr::getStaticMeta() {
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102CE0);
+void* igViewportAttr::instantiateVtable() {
+    igViewportAttr* object = new (NULL) igViewportAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102DC0);
+void igViewportAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102DD0);
+#ifdef NON_MATCHING
+igObjectRef igViewportAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igScissorExt::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igViewportAttr", 0x28, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igViewportAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102EB0);
+igMetaObject* igViewportAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102F00);
+igMetaObject* igVisualAttribute::getStaticMeta() {
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102F10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igViewportAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103040);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001030C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103140);
+void* igVertexBlendStateAttr::instantiateVtable() {
+    igVertexBlendStateAttr* object = new (NULL) igVertexBlendStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001031C0);
+void igVertexBlendStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001031D0);
+#ifdef NON_MATCHING
+igObjectRef igVertexBlendStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igVertexBlendStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__22igVertexBlendStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001032B0);
+igMetaObject* igVertexBlendStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103300);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__22igVertexBlendStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103370);
+igVertexBlendMatrixListAttr* igVertexBlendMatrixListAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igVertexBlendMatrixListAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001033B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__27igVertexBlendMatrixListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001034A0);
+void igVertexBlendMatrixListAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001034B0);
+#ifdef NON_MATCHING
+igObjectRef igVertexBlendMatrixListAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igMatrixObjectList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igVertexBlendMatrixListAttr", 0x9C, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__27igVertexBlendMatrixListAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103590);
+igMetaObject* igVertexBlendMatrixListAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001035E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__27igVertexBlendMatrixListAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103700);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103710);
+igVertexBlendMatrixAttr* igVertexBlendMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igVertexBlendMatrixAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103750);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__23igVertexBlendMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001037E0);
+void igVertexBlendMatrixAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001037F0);
+#ifdef NON_MATCHING
+igObjectRef igVertexBlendMatrixAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igVertexBlendMatrixAttr", 0x50, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__23igVertexBlendMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001038D0);
+igMetaObject* igVertexBlendMatrixAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103920);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__23igVertexBlendMatrixAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103A30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103AC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103B00);
+void* igTimeAttr::instantiateVtable() {
+    igTimeAttr* object = new (NULL) igTimeAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103B80);
+void igTimeAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103B90);
+#ifdef NON_MATCHING
+igObjectRef igTimeAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta, "igTimeAttr",
+                                     0x18, instantiateVtable, NULL, arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__10igTimeAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103C70);
+igMetaObject* igTimeAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103CC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__10igTimeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103D50);
+void* igTextureUnloadAttr::instantiateVtable() {
+    igTextureUnloadAttr* object = new (NULL) igTextureUnloadAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103DD0);
+void igTextureUnloadAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103DE0);
+#ifdef NON_MATCHING
+igObjectRef igTextureUnloadAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureUnloadAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igTextureUnloadAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103EC0);
+igMetaObject* igTextureUnloadAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103F10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igTextureUnloadAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103FF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104030);
+void* igTextureStateAttr::instantiateVtable() {
+    igTextureStateAttr* object = new (NULL) igTextureStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001040B0);
+void igTextureStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001040C0);
+#ifdef NON_MATCHING
+igObjectRef igTextureStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureStateAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igTextureStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001041A0);
+igMetaObject* igTextureStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001041F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igTextureStateAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104280);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001042C0);
+void* igTextureMatrixStateAttr::instantiateVtable() {
+    igTextureMatrixStateAttr* object = new (NULL) igTextureMatrixStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104340);
+void igTextureMatrixStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104350);
+#ifdef NON_MATCHING
+igObjectRef igTextureMatrixStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureMatrixStateAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__24igTextureMatrixStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104430);
+igMetaObject* igTextureMatrixStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104480);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igTextureMatrixStateAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104510);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104550);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001045E0);
+void igTextureMatrixAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001045F0);
+#ifdef NON_MATCHING
+igObjectRef igTextureMatrixAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureMatrixAttr", 0x54, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igTextureMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001046D0);
+igMetaObject* igTextureMatrixAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104720);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igTextureMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104840);
+void* igTextureInfo::instantiateVtable() {
+    igTextureInfo* object = new (NULL) igTextureInfo;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104970);
 
@@ -146,33 +498,79 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001049F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104A90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104B20);
+void igTextureInfo::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104B30);
+#ifdef NON_MATCHING
+igObjectRef igTextureInfo::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igTextureList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igInfo::arkRegister, igInfo::getStaticMeta,
+                                     getClassMeta, "igTextureInfo", 0x18, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__13igTextureInfoFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104C10);
+igMetaObject* igTextureInfo::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104C60);
+igMetaObject* igInfo::getStaticMeta() {
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104C70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__13igTextureInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104D40);
+igTextureFunctionAttr* igTextureFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igTextureFunctionAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104D80);
+void* igTextureFunctionAttr::instantiateVtable() {
+    igTextureFunctionAttr* object = new (NULL) igTextureFunctionAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104E00);
+void igTextureFunctionAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104E10);
+#ifdef NON_MATCHING
+igObjectRef igTextureFunctionAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureFunctionAttr", 0x28, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00105090, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igTextureFunctionAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104EF0);
+igMetaObject* igTextureFunctionAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104F40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igTextureFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105090);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001050A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105100);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igTextureCubeAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105200);
 
@@ -184,163 +582,490 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105460);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001054E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001054F0);
+void igTextureCubeAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105500);
+#ifdef NON_MATCHING
+igObjectRef igTextureCubeAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igImage::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igTextureAttr::arkRegister,
+                                     igTextureAttr::getStaticMeta, getClassMeta,
+                                     "igTextureCubeAttr", 0x68, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igTextureCubeAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001055E0);
+igMetaObject* igTextureCubeAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105630);
+igMetaObject* igTextureAttr::getStaticMeta() {
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105640);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igTextureCubeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105730);
+igTextureCoordSourceAttr* igTextureCoordSourceAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igTextureCoordSourceAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105770);
+void* igTextureCoordSourceAttr::instantiateVtable() {
+    igTextureCoordSourceAttr* object = new (NULL) igTextureCoordSourceAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001057F0);
+void igTextureCoordSourceAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105800);
+#ifdef NON_MATCHING
+igObjectRef igTextureCoordSourceAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureCoordSourceAttr", 0x18, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__24igTextureCoordSourceAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001058E0);
+igMetaObject* igTextureCoordSourceAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105930);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igTextureCoordSourceAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001059F0);
+igTextureBindAttr* igTextureBindAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igTextureBindAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105A30);
+void* igTextureBindAttr::instantiateVtable() {
+    igTextureBindAttr* object = new (NULL) igTextureBindAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105B10);
+void igTextureBindAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105B20);
+#ifdef NON_MATCHING
+igObjectRef igTextureBindAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureBindAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00105D40, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igTextureBindAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105C10);
+igMetaObject* igTextureBindAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105C60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igTextureBindAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105D40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105D50);
+igTextureAttr* igTextureAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igTextureAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105D90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105E70);
+void igTextureAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105E80);
+#ifdef NON_MATCHING
+igObjectRef igTextureAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igImage::registerClass, igTextureUnloadAttr::registerClass, igImageMipMapList::registerClass, func_00191EC0, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTextureAttr", 0x48, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__13igTextureAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105F60);
+igMetaObject* igTextureAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105FB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__13igTextureAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001062C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igImageMipMapListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106360);
+void igImageMipMapList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106370);
+#ifdef NON_MATCHING
+igObjectRef igImageMipMapList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igImage::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igImageMipMapList", 0x14, instantiateVtable, NULL, NULL,
+                                     NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igImageMipMapListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106450);
+igMetaObject* igImageMipMapList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001064A0);
+igTexGenMatrixAttr* igTexGenMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igTexGenMatrixAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001064E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igTexGenMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106570);
+void igTexGenMatrixAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106580);
+#ifdef NON_MATCHING
+igObjectRef igTexGenMatrixAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igTexGenMatrixAttr", 0x50, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igTexGenMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106660);
+igMetaObject* igTexGenMatrixAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001066B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igTexGenMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001067C0);
+void* igStencilStateAttr::instantiateVtable() {
+    igStencilStateAttr* object = new (NULL) igStencilStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106840);
+void igStencilStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106850);
+#ifdef NON_MATCHING
+igObjectRef igStencilStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igStencilStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igStencilStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106930);
+igMetaObject* igStencilStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106980);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igStencilStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001069F0);
+igStencilFunctionAttr* igStencilFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igStencilFunctionAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106A30);
+void* igStencilFunctionAttr::instantiateVtable() {
+    igStencilFunctionAttr* object = new (NULL) igStencilFunctionAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106AB0);
+void igStencilFunctionAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106AC0);
+#ifdef NON_MATCHING
+igObjectRef igStencilFunctionAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igStencilFunctionAttr", 0x28, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igStencilFunctionAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106BA0);
+igMetaObject* igStencilFunctionAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106BF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igStencilFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106D50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106DD0);
+void* igShadeModelAttr::instantiateVtable() {
+    igShadeModelAttr* object = new (NULL) igShadeModelAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106E50);
+void igShadeModelAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106E60);
+#ifdef NON_MATCHING
+igObjectRef igShadeModelAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igShadeModelAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igShadeModelAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106F40);
+igMetaObject* igShadeModelAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106F90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igShadeModelAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107040);
+void* igRenderListAttr::instantiateVtable() {
+    igRenderListAttr* object = new (NULL) igRenderListAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107120);
+void igRenderListAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107130);
+#ifdef NON_MATCHING
+igObjectRef igRenderListAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igRenderListAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igRenderListAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107210);
+igMetaObject* igRenderListAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107260);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igRenderListAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107360);
+igProjectionMatrixAttr* igProjectionMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igProjectionMatrixAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001073A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107430);
+void igProjectionMatrixAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107440);
+#ifdef NON_MATCHING
+igObjectRef igProjectionMatrixAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igProjectionMatrixAttr", 0x4C, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__22igProjectionMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107520);
+igMetaObject* igProjectionMatrixAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107570);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__22igProjectionMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107660);
+igPixelPipelineModeAttr* igPixelPipelineModeAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igPixelPipelineModeAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001076A0);
+void* igPixelPipelineModeAttr::instantiateVtable() {
+    igPixelPipelineModeAttr* object = new (NULL) igPixelPipelineModeAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107720);
+void igPixelPipelineModeAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107730);
+#ifdef NON_MATCHING
+igObjectRef igPixelPipelineModeAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igPixelPipelineModeAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__23igPixelPipelineModeAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107810);
+igMetaObject* igPixelPipelineModeAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107860);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__23igPixelPipelineModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107910);
+void* igNormalizeNormalsStateAttr::instantiateVtable() {
+    igNormalizeNormalsStateAttr* object = new (NULL) igNormalizeNormalsStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107990);
+void igNormalizeNormalsStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001079A0);
+#ifdef NON_MATCHING
+igObjectRef igNormalizeNormalsStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igNormalizeNormalsStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__27igNormalizeNormalsStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107A80);
+igMetaObject* igNormalizeNormalsStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107AD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__27igNormalizeNormalsStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107B40);
+igMultiPassStateAttr* igMultiPassStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igMultiPassStateAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107B80);
+void* igMultiPassStateAttr::instantiateVtable() {
+    igMultiPassStateAttr* object = new (NULL) igMultiPassStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107C00);
+void igMultiPassStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107C10);
+#ifdef NON_MATCHING
+igObjectRef igMultiPassStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igMultiPassStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igMultiPassStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107CF0);
+igMetaObject* igMultiPassStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107D40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__20igMultiPassStateAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107DB0);
 
@@ -350,143 +1075,397 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107EB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107F30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107F40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__25igModelViewMatrixAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107FE0);
+void igModelViewMatrixAttrList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107FF0);
+#ifdef NON_MATCHING
+igObjectRef igModelViewMatrixAttrList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igModelViewMatrixAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igModelViewMatrixAttrList", 0x14, instantiateVtable, NULL,
+                                     NULL, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__25igModelViewMatrixAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001080D0);
+igMetaObject* igModelViewMatrixAttrList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108120);
+igModelViewMatrixAttr* igModelViewMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igModelViewMatrixAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108160);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__21igModelViewMatrixAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001081F0);
+void igModelViewMatrixAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108200);
+#ifdef NON_MATCHING
+igObjectRef igModelViewMatrixAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igModelViewMatrixAttr", 0x4C, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00108430, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igModelViewMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001082E0);
+igMetaObject* igModelViewMatrixAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108330);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igModelViewMatrixAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108430);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108440);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108450);
+igMatrixOptStateAttr* igMatrixOptStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igMatrixOptStateAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108490);
+void* igMatrixOptStateAttr::instantiateVtable() {
+    igMatrixOptStateAttr* object = new (NULL) igMatrixOptStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108510);
+void igMatrixOptStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108520);
+#ifdef NON_MATCHING
+igObjectRef igMatrixOptStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igMatrixOptStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igMatrixOptStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108600);
+igMetaObject* igMatrixOptStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108650);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__20igMatrixOptStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001086E0);
+igMaterialModeAttr* igMaterialModeAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igMaterialModeAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108720);
+void* igMaterialModeAttr::instantiateVtable() {
+    igMaterialModeAttr* object = new (NULL) igMaterialModeAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001087A0);
+void igMaterialModeAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001087B0);
+#ifdef NON_MATCHING
+igObjectRef igMaterialModeAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igMaterialModeAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igMaterialModeAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108890);
+igMetaObject* igMaterialModeAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001088E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igMaterialModeAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108990);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__14igMaterialAttrFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001089D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igMaterialAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108A50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108A60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igMaterialAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108B40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__14igMaterialAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108B90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igMaterialAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108CB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108CF0);
+void* igLightingStateAttr::instantiateVtable() {
+    igLightingStateAttr* object = new (NULL) igLightingStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108D70);
+void igLightingStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108D80);
+#ifdef NON_MATCHING
+igObjectRef igLightingStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igLightingStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igLightingStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108E60);
+igMetaObject* igLightingStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108EB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igLightingStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108F20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__20igLightStateAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108FC0);
+void igLightStateAttrList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00108FD0);
+#ifdef NON_MATCHING
+igObjectRef igLightStateAttrList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igLightStateAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igLightStateAttrList", 0x14, instantiateVtable, NULL, NULL,
+                                     NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igLightStateAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001090B0);
+igMetaObject* igLightStateAttrList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109100);
+igLightStateAttr* igLightStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igLightStateAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109140);
+void* igLightStateAttr::instantiateVtable() {
+    igLightStateAttr* object = new (NULL) igLightStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109260);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001092E0);
+void igLightStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001092F0);
+#ifdef NON_MATCHING
+igObjectRef igLightStateAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igLightAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igLightStateAttr", 0x18, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igLightStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001093D0);
+igMetaObject* igLightStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109420);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igLightStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109510);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__11igLightListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001095B0);
+void igLightList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001095C0);
+#ifdef NON_MATCHING
+igObjectRef igLightList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igLightAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igLightList", 0x14, instantiateVtable, NULL, NULL, NULL,
+                                     dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igLightListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001096A0);
+igMetaObject* igLightList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001096F0);
+igLightAttr* igLightAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igLightAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109730);
+void* igLightAttr::instantiateVtable() {
+    igLightAttr* object = new (NULL) igLightAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109810);
+void igLightAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109820);
+#ifdef NON_MATCHING
+igObjectRef igLightAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta, "igLightAttr",
+                                     0x94, instantiateVtable, NULL, arkRegisterFields, NULL,
+                                     dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igLightAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109900);
+igMetaObject* igLightAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109950);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igLightAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109CE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109D40);
+void* igGeometrySetAttr::instantiateVtable() {
+    igGeometrySetAttr* object = new (NULL) igGeometrySetAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109E60);
+void igGeometrySetAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109E70);
+#ifdef NON_MATCHING
+igObjectRef igGeometrySetAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {func_00191EC0, igGeometryAttrList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igGeometrySetAttr", 0x20, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igGeometrySetAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109F50);
+igMetaObject* igGeometrySetAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109FA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igGeometrySetAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A140);
+igGeometryMaskAttr* igGeometryMaskAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igGeometryMaskAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A180);
+void* igGeometryMaskAttr::instantiateVtable() {
+    igGeometryMaskAttr* object = new (NULL) igGeometryMaskAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A200);
+void igGeometryMaskAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A210);
+#ifdef NON_MATCHING
+igObjectRef igGeometryMaskAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igGeometryMaskAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igGeometryMaskAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A2F0);
+igMetaObject* igGeometryMaskAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A340);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igGeometryMaskAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A3D0);
 
@@ -494,319 +1473,942 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A450);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A4D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A550);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igGeometryAttr1_5Fv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A620);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A6A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A840);
+void igGeometryAttr1_5::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A850);
+#ifdef NON_MATCHING
+igObjectRef igGeometryAttr1_5::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igPrimLengthArray::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igGeometryAttr::arkRegister,
+                                     igGeometryAttr::getStaticMeta, getClassMeta,
+                                     "igGeometryAttr1_5", 0x34, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igGeometryAttr1_5Fv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A930);
+igMetaObject* igGeometryAttr1_5::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A980);
+igMetaObject* igGeometryAttr::getStaticMeta() {
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A990);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AA50);
+igGeometryAttr* igGeometryAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igGeometryAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AA90);
+void igGeometryAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AAA0);
+#ifdef NON_MATCHING
+igObjectRef igGeometryAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igVertexArray::registerClass, igIndexArray::registerClass, igUnsignedIntList::registerClass, igVec3fList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(true, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igGeometryAttr", 0x30, NULL, NULL, arkRegisterFields, NULL,
+                                     dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igGeometryAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AB80);
+igMetaObject* igGeometryAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ABD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igGeometryAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ADE0);
+igGenericAttrDefaultManager* igGenericAttrDefaultManager::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igGenericAttrDefaultManager*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AE20);
+void* igGenericAttrDefaultManager::instantiateVtable() {
+    igGenericAttrDefaultManager* object = new (NULL) igGenericAttrDefaultManager;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AEA0);
+void igGenericAttrDefaultManager::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AEB0);
+#ifdef NON_MATCHING
+igObjectRef igGenericAttrDefaultManager::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igAttrDefaultManager::arkRegister,
+                                     igAttrDefaultManager::getStaticMeta, getClassMeta,
+                                     "igGenericAttrDefaultManager", 0x8, instantiateVtable, NULL,
+                                     NULL, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__27igGenericAttrDefaultManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AF80);
+igMetaObject* igGenericAttrDefaultManager::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010AFD0);
+igFogStateAttr* igFogStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igFogStateAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B010);
+void* igFogStateAttr::instantiateVtable() {
+    igFogStateAttr* object = new (NULL) igFogStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B090);
+void igFogStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B0A0);
+#ifdef NON_MATCHING
+igObjectRef igFogStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igFogStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igFogStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B180);
+igMetaObject* igFogStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B1D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igFogStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B240);
+igFogAttr* igFogAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igFogAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B280);
+void* igFogAttr::instantiateVtable() {
+    igFogAttr* object = new (NULL) igFogAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B300);
+void igFogAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B310);
+#ifdef NON_MATCHING
+igObjectRef igFogAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta, "igFogAttr",
+                                     0x2C, instantiateVtable, NULL, arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__9igFogAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B3F0);
+igMetaObject* igFogAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B440);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__9igFogAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B530);
+void* igDisplayListAttr::instantiateVtable() {
+    igDisplayListAttr* object = new (NULL) igDisplayListAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B680);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B690);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B770);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B7C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B890);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B8D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B950);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B960);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BA40);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BA90);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BB20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BB60);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BBE0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BBF0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BCD0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BD20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BDB0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BDF0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BE70);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BE80);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BF60);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010BFB0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C060);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C0A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C120);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C130);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C210);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C260);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C330);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C370);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C3F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C400);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C4E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C530);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C610);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C690);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C6A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C780);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C7D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C860);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C8E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C8F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010C9D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CA20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CB50);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CB90);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CC10);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CC20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CD00);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CD50);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CDC0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CE60);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CE70);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CF50);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CFA0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010CFE0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D060);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D070);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D150);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D1A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D2A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D2E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D360);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D370);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D450);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D4A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D560);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D5A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D680);
+void igDisplayListAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igDisplayListAttr::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igNonRefCountedAttrList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igAttr::arkRegister, igAttr::getStaticMeta,
+                                     getClassMeta, "igDisplayListAttr", 0x10, instantiateVtable,
+                                     NULL, arkRegisterFields, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__17igDisplayListAttrFv);
+#endif
+
+igMetaObject* igDisplayListAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igDisplayListAttrFv);
+
+igDepthWriteStateAttr* igDepthWriteStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igDepthWriteStateAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igDepthWriteStateAttr::instantiateVtable() {
+    igDepthWriteStateAttr* object = new (NULL) igDepthWriteStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igDepthWriteStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igDepthWriteStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igDepthWriteStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__21igDepthWriteStateAttrFv);
+#endif
+
+igMetaObject* igDepthWriteStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igDepthWriteStateAttrFv);
+
+igDepthStateAttr* igDepthStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igDepthStateAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igDepthStateAttr::instantiateVtable() {
+    igDepthStateAttr* object = new (NULL) igDepthStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igDepthStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igDepthStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igDepthStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igDepthStateAttrFv);
+#endif
+
+igMetaObject* igDepthStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igDepthStateAttrFv);
+
+igCullFaceAttr* igCullFaceAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igCullFaceAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igCullFaceAttr::instantiateVtable() {
+    igCullFaceAttr* object = new (NULL) igCullFaceAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igCullFaceAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igCullFaceAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igCullFaceAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igCullFaceAttrFv);
+#endif
+
+igMetaObject* igCullFaceAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igCullFaceAttrFv);
+
+igColorMaskAttr* igColorMaskAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igColorMaskAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igColorMaskAttr::instantiateVtable() {
+    igColorMaskAttr* object = new (NULL) igColorMaskAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igColorMaskAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igColorMaskAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igColorMaskAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__15igColorMaskAttrFv);
+#endif
+
+igMetaObject* igColorMaskAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__15igColorMaskAttrFv);
+
+igColorAttr* igColorAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igColorAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igColorAttr::instantiateVtable() {
+    igColorAttr* object = new (NULL) igColorAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igColorAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igColorAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta, "igColorAttr",
+                                     0x20, instantiateVtable, NULL, arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igColorAttrFv);
+#endif
+
+igMetaObject* igColorAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igColorAttrFv);
+
+void* igClippingStateAttr::instantiateVtable() {
+    igClippingStateAttr* object = new (NULL) igClippingStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igClippingStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igClippingStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igClippingStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igClippingStateAttrFv);
+#endif
+
+igMetaObject* igClippingStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igClippingStateAttrFv);
+
+void* igClearAttr::instantiateVtable() {
+    igClearAttr* object = new (NULL) igClearAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igClearAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igClearAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta, "igClearAttr",
+                                     0x48, instantiateVtable, NULL, arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__11igClearAttrFv);
+#endif
+
+igMetaObject* igClearAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igClearAttrFv);
+
+igBlendStateAttr* igBlendStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igBlendStateAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igBlendStateAttr::instantiateVtable() {
+    igBlendStateAttr* object = new (NULL) igBlendStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igBlendStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igBlendStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igBlendStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igBlendStateAttrFv);
+#endif
+
+igMetaObject* igBlendStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igBlendStateAttrFv);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__28igBlendMatrixPaletteAttrListFv);
+
+void igBlendMatrixPaletteAttrList::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igBlendMatrixPaletteAttrList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igBlendMatrixPaletteAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igBlendMatrixPaletteAttrList", 0x14, instantiateVtable, NULL,
+                                     NULL, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__28igBlendMatrixPaletteAttrListFv);
+#endif
+
+igMetaObject* igBlendMatrixPaletteAttrList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+igBlendMatrixPaletteAttr* igBlendMatrixPaletteAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igBlendMatrixPaletteAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igBlendMatrixPaletteAttr::instantiateVtable() {
+    igBlendMatrixPaletteAttr* object = new (NULL) igBlendMatrixPaletteAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igBlendMatrixPaletteAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igBlendMatrixPaletteAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igBlendMatrixPaletteAttr", 0x1C, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__24igBlendMatrixPaletteAttrFv);
+#endif
+
+igMetaObject* igBlendMatrixPaletteAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igBlendMatrixPaletteAttrFv);
+
+igBlendMatricesAttr* igBlendMatricesAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igBlendMatricesAttr*)func_0015D620(_Meta, pool);
+}
+
+void* igBlendMatricesAttr::instantiateVtable() {
+    igBlendMatricesAttr* object = new (NULL) igBlendMatricesAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+
+void igBlendMatricesAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
+
+#ifdef NON_MATCHING
+igObjectRef igBlendMatricesAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igBlendMatricesAttr", 0x18, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igBlendMatricesAttrFv);
+#endif
+
+igMetaObject* igBlendMatricesAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igBlendMatricesAttrFv);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateFromPool__19igBlendFunctionAttrFP12igMemoryPool);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igBlendFunctionAttrFv);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", registerClass__19igBlendFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D690);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D770);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getClassMeta__19igBlendFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D7C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igBlendFunctionAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010D970);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__13igTextureListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DA10);
+void igTextureList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DA20);
+#ifdef NON_MATCHING
+igObjectRef igTextureList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igTextureList", 0x14, instantiateVtable, NULL, NULL, NULL,
+                                     dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__13igTextureListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DB00);
+igMetaObject* igTextureList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DB50);
+igGeometryAttrList* igGeometryAttrList::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igGeometryAttrList*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DB90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__18igGeometryAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DC30);
+void igGeometryAttrList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DC40);
+#ifdef NON_MATCHING
+igObjectRef igGeometryAttrList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igGeometryAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igGeometryAttrList", 0x14, instantiateVtable, NULL, NULL,
+                                     NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__18igGeometryAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DD20);
+igMetaObject* igGeometryAttrList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DD70);
+igAttrPool* igAttrPool::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igAttrPool*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DDB0);
+void* igAttrPool::instantiateVtable() {
+    igAttrPool* object = new (NULL) igAttrPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DF00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DF80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E000);
+void igAttrPool::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E010);
+#ifdef NON_MATCHING
+igObjectRef igAttrPool::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igMetaObjectList::registerClass, igAttrListList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igAttrPool", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, func_0010E2C0, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__10igAttrPoolFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E100);
+igMetaObject* igAttrPool::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E150);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__10igAttrPoolFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2E0);
+void igAttrDefaultManager::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E2F0);
+#ifdef NON_MATCHING
+igObjectRef igAttrDefaultManager::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igAttrDefaultManager", 0x8, NULL, NULL, NULL, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__20igAttrDefaultManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E3C0);
+igMetaObject* igAttrDefaultManager::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E410);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igAttrListListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E4B0);
+void igAttrListList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E4C0);
+#ifdef NON_MATCHING
+igObjectRef igAttrListList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igAttrList::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igAttrListList", 0x14, instantiateVtable, NULL, NULL, NULL,
+                                     dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__14igAttrListListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E5A0);
+igMetaObject* igAttrListList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E5F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__23igNonRefCountedAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E690);
+void igNonRefCountedAttrList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E6A0);
+#ifdef NON_MATCHING
+igObjectRef igNonRefCountedAttrList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igNonRefCountedObjectList::arkRegister,
+                                     igNonRefCountedObjectList::getStaticMeta, getClassMeta,
+                                     "igNonRefCountedAttrList", 0x14, instantiateVtable, NULL,
+                                     NULL, NULL, dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__23igNonRefCountedAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E780);
+igMetaObject* igNonRefCountedAttrList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E7D0);
+igMetaObject* igNonRefCountedObjectList::getStaticMeta() {
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E7E0);
+igAttrList* igAttrList::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igAttrList*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E820);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__10igAttrListFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E8C0);
+void igAttrList::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E8D0);
+#ifdef NON_MATCHING
+igObjectRef igAttrList::arkRegister() {
+    static igRegisterClassFunction dependencies[] = {igAttr::registerClass, NULL};
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+                                     "igAttrList", 0x14, instantiateVtable, NULL, NULL, NULL,
+                                     dependencies);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__10igAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010E9B0);
+igMetaObject* igAttrList::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EA00);
+void igAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EA10);
+#ifdef NON_MATCHING
+igObjectRef igAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+                                     "igAttr", 0xC, NULL, NULL, arkRegisterFields, func_0010EBE0,
+                                     NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__6igAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EAF0);
+igMetaObject* igAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EB40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__6igAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EBE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EC10);
+igAlphaStateAttr* igAlphaStateAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igAlphaStateAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EC50);
+void* igAlphaStateAttr::instantiateVtable() {
+    igAlphaStateAttr* object = new (NULL) igAlphaStateAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ECD0);
+void igAlphaStateAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010ECE0);
+#ifdef NON_MATCHING
+igObjectRef igAlphaStateAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igAlphaStateAttr", 0x10, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__16igAlphaStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EDC0);
+igMetaObject* igAlphaStateAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EE10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igAlphaStateAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EE80);
+igAlphaFunctionAttr* igAlphaFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igAlphaFunctionAttr*)func_0015D620(_Meta, pool);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EEC0);
+void* igAlphaFunctionAttr::instantiateVtable() {
+    igAlphaFunctionAttr* object = new (NULL) igAlphaFunctionAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EF40);
+void igAlphaFunctionAttr::registerClass() {
+    func_0015E780(arkRegister);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EF50);
+#ifdef NON_MATCHING
+igObjectRef igAlphaFunctionAttr::arkRegister() {
+    func_001027D0();
+    igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
+                                     igVisualAttribute::getStaticMeta, getClassMeta,
+                                     "igAlphaFunctionAttr", 0x14, instantiateVtable, NULL,
+                                     arkRegisterFields, NULL, NULL);
+    return list;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegister__19igAlphaFunctionAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F030);
+igMetaObject* igAlphaFunctionAttr::getClassMeta() {
+    if (!_Meta || !_Meta->isRegistered()) {
+        registerClass();
+    }
+    return _Meta;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F080);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igAlphaFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F130);
 
@@ -828,7 +2430,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2F0);
+#ifdef NON_MATCHING
+igMetaObject* igAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__6igAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F300);
 
@@ -854,7 +2462,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC60);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FDB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igBlendFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE10);
 
@@ -1234,7 +2842,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114540);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114580);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001145D0);
+#ifdef NON_MATCHING
+igMetaObject* igTextureFunctionAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igTextureFunctionAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001145E0);
 
@@ -1340,9 +2954,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001159D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115B70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115B80);
+#ifdef NON_MATCHING
+igMetaObject* igVisualContextAttrDefaultManager::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__33igVisualContextAttrDefaultManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115B90);
+#ifdef NON_MATCHING
+igMetaObject* igViewportAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igViewportAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115BA0);
 
@@ -1356,25 +2982,79 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115BF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C00);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C10);
+#ifdef NON_MATCHING
+igMetaObject* igVertexBlendStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__22igVertexBlendStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C20);
+#ifdef NON_MATCHING
+igMetaObject* igVertexBlendMatrixListAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__27igVertexBlendMatrixListAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C30);
+#ifdef NON_MATCHING
+igMetaObject* igVertexBlendMatrixAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__23igVertexBlendMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C40);
+#ifdef NON_MATCHING
+igMetaObject* igTimeAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igTimeAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C50);
+#ifdef NON_MATCHING
+igMetaObject* igTextureUnloadAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igTextureUnloadAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C70);
+#ifdef NON_MATCHING
+igMetaObject* igTextureStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igTextureStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C80);
+#ifdef NON_MATCHING
+igMetaObject* igTextureMatrixStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__24igTextureMatrixStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115C90);
+#ifdef NON_MATCHING
+igMetaObject* igTextureMatrixAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igTextureMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CA0);
+#ifdef NON_MATCHING
+igMetaObject* igTextureInfo::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureInfoFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CB0);
 
@@ -1382,7 +3062,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CE0);
+#ifdef NON_MATCHING
+igMetaObject* igTextureCubeAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igTextureCubeAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115CF0);
 
@@ -1394,25 +3080,61 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115D20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115D30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DB0);
+#ifdef NON_MATCHING
+igMetaObject* igTextureCoordSourceAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__24igTextureCoordSourceAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DE0);
+#ifdef NON_MATCHING
+igMetaObject* igTextureBindAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igTextureBindAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115DF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115E70);
+#ifdef NON_MATCHING
+igMetaObject* igTextureAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115E80);
+#ifdef NON_MATCHING
+igMetaObject* igTexGenMatrixAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igTexGenMatrixAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115E90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115EA0);
+#ifdef NON_MATCHING
+igMetaObject* igStencilStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igStencilStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115EB0);
+#ifdef NON_MATCHING
+igMetaObject* igStencilFunctionAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igStencilFunctionAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115EC0);
 
@@ -1424,131 +3146,431 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F20);
+#ifdef NON_MATCHING
+igMetaObject* igShadeModelAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igShadeModelAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F30);
+#ifdef NON_MATCHING
+igMetaObject* igRenderListAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igRenderListAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115F40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FC0);
+#ifdef NON_MATCHING
+igMetaObject* igProjectionMatrixAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__22igProjectionMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FD0);
+#ifdef NON_MATCHING
+igMetaObject* igPixelPipelineModeAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__23igPixelPipelineModeAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FE0);
+#ifdef NON_MATCHING
+igMetaObject* igNormalizeNormalsStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__27igNormalizeNormalsStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115FF0);
+#ifdef NON_MATCHING
+igMetaObject* igMultiPassStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igMultiPassStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116000);
+#ifdef NON_MATCHING
+igMetaObject* igModelViewMatrixAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igModelViewMatrixAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116010);
+#ifdef NON_MATCHING
+igMetaObject* igMatrixOptStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igMatrixOptStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116020);
+#ifdef NON_MATCHING
+igMetaObject* igMaterialModeAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igMaterialModeAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116030);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igMaterialAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116040);
+#ifdef NON_MATCHING
+igMetaObject* igLightingStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igLightingStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116050);
+#ifdef NON_MATCHING
+igMetaObject* igLightStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igLightStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116060);
+#ifdef NON_MATCHING
+igMetaObject* igLightAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igLightAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116070);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001160F0);
+#ifdef NON_MATCHING
+igMetaObject* igGeometrySetAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igGeometrySetAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116100);
+#ifdef NON_MATCHING
+igMetaObject* igGeometryMaskAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igGeometryMaskAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116110);
+#ifdef NON_MATCHING
+igMetaObject* igGeometryAttr1_5::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igGeometryAttr1_5Fv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116120);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116150);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116170);
+#ifdef NON_MATCHING
+igMetaObject* igGeometryAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igGeometryAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116180);
+#ifdef NON_MATCHING
+igMetaObject* igGenericAttrDefaultManager::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__27igGenericAttrDefaultManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116190);
+#ifdef NON_MATCHING
+igMetaObject* igFogStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igFogStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161A0);
+#ifdef NON_MATCHING
+igMetaObject* igFogAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__9igFogAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161B0);
+#ifdef NON_MATCHING
+igMetaObject* igDisplayListAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igDisplayListAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161D0);
+#ifdef NON_MATCHING
+igMetaObject* igDepthWriteStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igDepthWriteStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161E0);
+#ifdef NON_MATCHING
+igMetaObject* igDepthStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igDepthStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001161F0);
+#ifdef NON_MATCHING
+igMetaObject* igCullFaceAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igCullFaceAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116200);
+#ifdef NON_MATCHING
+igMetaObject* igColorMaskAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__15igColorMaskAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116210);
+#ifdef NON_MATCHING
+igMetaObject* igColorAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igColorAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116220);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116250);
+#ifdef NON_MATCHING
+igMetaObject* igClippingStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igClippingStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116260);
+#ifdef NON_MATCHING
+igMetaObject* igClearAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igClearAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116270);
+#ifdef NON_MATCHING
+igMetaObject* igBlendStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igBlendStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116280);
+#ifdef NON_MATCHING
+igMetaObject* igBlendMatrixPaletteAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__24igBlendMatrixPaletteAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116290);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162B0);
+#ifdef NON_MATCHING
+igMetaObject* igBlendMatricesAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igBlendMatricesAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162E0);
+#ifdef NON_MATCHING
+igMetaObject* igAttrPool::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igAttrPoolFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001162F0);
+#ifdef NON_MATCHING
+igMetaObject* igAttrDefaultManager::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igAttrDefaultManagerFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116300);
+#ifdef NON_MATCHING
+igMetaObject* igAlphaStateAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igAlphaStateAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116310);
+#ifdef NON_MATCHING
+igMetaObject* igAlphaFunctionAttr::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igAlphaFunctionAttrFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116320);
+#ifdef NON_MATCHING
+igMetaObject* igAttrList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igAttrListFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116330);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116340);
+#ifdef NON_MATCHING
+igMetaObject* igObjectList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__12igObjectListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116350);
+#ifdef NON_MATCHING
+igMetaObject* igNonRefCountedAttrList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__23igNonRefCountedAttrListFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116360);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116370);
+#ifdef NON_MATCHING
+igMetaObject* igNonRefCountedObjectList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__25igNonRefCountedObjectListFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116380);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116390);
+#ifdef NON_MATCHING
+igMetaObject* igAttrListList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igAttrListListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163A0);
+#ifdef NON_MATCHING
+igMetaObject* igGeometryAttrList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__18igGeometryAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163B0);
+#ifdef NON_MATCHING
+igMetaObject* igTextureList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163C0);
+#ifdef NON_MATCHING
+igMetaObject* igBlendMatrixPaletteAttrList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__28igBlendMatrixPaletteAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163D0);
+#ifdef NON_MATCHING
+igMetaObject* igLightList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igLightListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163E0);
+#ifdef NON_MATCHING
+igMetaObject* igLightStateAttrList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__20igLightStateAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001163F0);
+#ifdef NON_MATCHING
+igMetaObject* igModelViewMatrixAttrList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__25igModelViewMatrixAttrListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116400);
+#ifdef NON_MATCHING
+igMetaObject* igVec3fList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igVec3fListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116410);
+#ifdef NON_MATCHING
+igMetaObject* igDataList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__10igDataListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116420);
+#ifdef NON_MATCHING
+igMetaObject* igImageMipMapList::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igImageMipMapListFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116430);
+#ifdef NON_MATCHING
+igMetaObject* igNamedObject::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igNamedObjectFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116440);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116450);
+#ifdef NON_MATCHING
+igMetaObject* igVisualAttribute::getMeta() {
+    return _Meta;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igVisualAttributeFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116460);
 
@@ -1588,7 +3610,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116770);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001167F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116870);
+igMetaObject* igDataList::getStaticMeta() {
+    return _Meta;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116880);
 

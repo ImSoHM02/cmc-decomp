@@ -16,8 +16,8 @@ class igShaderFactory;
 class igInterpretedShaderData : public igTransientShaderData {
 public:
     IG_DECLARE_META(igInterpretedShaderData)
-    igShaderFactory* _factory; /* 0x18 igObjectRefMetaField */
-    igObjectStringMap* _objectMappings; /* 0x1C igObjectRefMetaField */
+    igRef<igShaderFactory> _factory; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igObjectStringMap> _objectMappings; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

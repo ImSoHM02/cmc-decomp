@@ -26,7 +26,7 @@ public:
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
     virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */
-    igThreadList* _serviceThreads; /* 0x08 igObjectRefMetaField */
+    igRef<igThreadList> _serviceThreads; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

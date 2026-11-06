@@ -30,6 +30,7 @@ class igVec3fList;
 class igTransformSequence1_5 : public igTransformSequence {
 public:
     IG_DECLARE_META(igTransformSequence1_5)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0022D8E0) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
@@ -76,15 +77,15 @@ public:
     virtual void vfunc104(); /* 0x104 placeholder, signature unknown */
     virtual void vfunc108(); /* 0x108 placeholder, signature unknown */
     virtual void vfunc10C(); /* 0x10C placeholder, signature unknown */
-    igLongList* _timeListLong; /* 0x38 igObjectRefMetaField */
-    igVec3fList* _interpolationDataTranslation; /* 0x3C igObjectRefMetaField */
-    igVec3fList* _interpolationDataRotation; /* 0x40 igObjectRefMetaField */
-    igVec3fList* _interpolationDataScale; /* 0x44 igObjectRefMetaField */
+    igRef<igLongList> _timeListLong; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVec3fList> _interpolationDataTranslation; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVec3fList> _interpolationDataRotation; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVec3fList> _interpolationDataScale; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _drivenChannels; /* 0x48 igUnsignedCharMetaField */
     unsigned char _interpolationMethod[3]; /* 0x49 igUnsignedCharArrayMetaField */
     long _keyframeTimeOffset; /* 0x50 igLongMetaField */
     long _animationDuration; /* 0x58 igLongMetaField */
-    igCompressedTransformSequence1_5Data* _compressedDataObject; /* 0x60 igObjectRefMetaField */
+    igRef<igCompressedTransformSequence1_5Data> _compressedDataObject; /* 0x60 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned char _pad64[0x4]; /* 0x64 not in the metadata */
 };
 

@@ -16,6 +16,18 @@
 class igPsx2ImageConvert : public igImageConvert {
 public:
     IG_DECLARE_META(igPsx2ImageConvert)
+    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001B8290) */
+    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001B7F70) */
+    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_001B7C40) */
+    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_001B7C50) */
+    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_001B7C60) */
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001B7D60) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B7E50) */
+    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B7EB0) */
+    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B7EC0) */
+    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001B7ED0) */
+    virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_001B7EE0) */
+    virtual void vfunc80(); /* 0x80 hand: twins1, the class's vtable fills this slot (func_001B7F20) */
 };
 
 #endif

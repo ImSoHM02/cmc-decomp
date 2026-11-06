@@ -10,6 +10,7 @@
 */
 class igLibraryLoader : public igObject {
 public:
+    IG_DECLARE_META(igLibraryLoader) /* hand: twins1 */
 };
 
 #endif

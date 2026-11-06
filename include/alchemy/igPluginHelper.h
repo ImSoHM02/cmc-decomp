@@ -17,10 +17,10 @@ class igPluginRepositoryList;
 class igPluginHelper : public igObject {
 public:
     IG_DECLARE_META(igPluginHelper)
-    const char* _pluginExtension; /* 0x08 igStringMetaField */
-    igPluginRepositoryList* _repositoryList; /* 0x0C igObjectRefMetaField */
-    igLibraryLoader* _libraryLoader; /* 0x10 igObjectRefMetaField */
-    igLibraryList* _loadedPlugins; /* 0x14 igObjectRefMetaField */
+    igStringRef _pluginExtension; /* 0x08 igStringMetaField (hand: twins1, counted string) */
+    igRef<igPluginRepositoryList> _repositoryList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igLibraryLoader> _libraryLoader; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igLibraryList> _loadedPlugins; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

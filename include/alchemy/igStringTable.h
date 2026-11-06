@@ -21,8 +21,8 @@ public:
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
-    igCharListNoClean* _strings; /* 0x10 igObjectRefMetaField */
-    igIntListNoClean* _hashIndex; /* 0x14 igObjectRefMetaField */
+    igRef<igCharListNoClean> _strings; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

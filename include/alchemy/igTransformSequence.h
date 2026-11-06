@@ -17,10 +17,10 @@ class igVec3fList;
 class igTransformSequence : public igTransformSource {
 public:
     IG_DECLARE_META(igTransformSequence)
-    igVec3fList* _xlateList; /* 0x08 igObjectRefMetaField */
-    igQuaternionfList* _quatList; /* 0x0C igObjectRefMetaField */
-    igVec3fList* _scaleList; /* 0x10 igObjectRefMetaField */
-    igDoubleList* _timeList; /* 0x14 igObjectRefMetaField */
+    igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igDoubleList> _timeList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     double _startTime; /* 0x18 igDoubleMetaField */
     bool _uniformTimeEnabled; /* 0x20 igBoolMetaField */
     int _playMode; /* 0x24 igEnumMetaField */

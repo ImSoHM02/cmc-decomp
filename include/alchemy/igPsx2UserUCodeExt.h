@@ -17,9 +17,11 @@ class igRawRefMetaField;
 class igPsx2UserUCodeExt : public igUserUCodeExt {
 public:
     IG_DECLARE_META(igPsx2UserUCodeExt)
+    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0013A2C0) */
+    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001C5700) */
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
-    igIntMetaField* _currentDListHandle; /* 0x18 igObjectRefMetaField */
-    igRawRefMetaField* _pDLists; /* 0x1C igObjectRefMetaField */
+    igRef<igIntMetaField> _currentDListHandle; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igRawRefMetaField> _pDLists; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _bCompiling; /* 0x20 igBoolMetaField */
     unsigned char _pad21[0x3]; /* 0x21 not in the metadata */
 };

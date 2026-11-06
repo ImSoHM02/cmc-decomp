@@ -22,7 +22,7 @@ public:
     };
     IG_DECLARE_META(igAnimationModifier)
     int _boneIndex; /* 0x08 igIntMetaField */
-    igTransform* _transform; /* 0x0C igObjectRefMetaField */
+    igRef<igTransform> _transform; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     ModifierType _type; /* 0x10 igEnumMetaField enum ModifierType */
 };
 

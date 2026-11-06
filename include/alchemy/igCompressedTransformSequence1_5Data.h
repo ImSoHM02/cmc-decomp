@@ -15,10 +15,10 @@ class igUnsignedShortList;
 class igCompressedTransformSequence1_5Data : public igObject {
 public:
     IG_DECLARE_META(igCompressedTransformSequence1_5Data)
-    igUnsignedShortList* _compressedTranslationList; /* 0x08 igObjectRefMetaField */
-    igUnsignedShortList* _compressedQuatList; /* 0x0C igObjectRefMetaField */
-    igUnsignedShortList* _compressedScaleList; /* 0x10 igObjectRefMetaField */
-    igUnsignedShortList* _compressedTimeList; /* 0x14 igObjectRefMetaField */
+    igRef<igUnsignedShortList> _compressedTranslationList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igUnsignedShortList> _compressedQuatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igUnsignedShortList> _compressedScaleList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igUnsignedShortList> _compressedTimeList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     float _translationBase; /* 0x18 igFloatMetaField */
     float _translationRange; /* 0x1C igFloatMetaField */
     float _quatBase; /* 0x20 igFloatMetaField */

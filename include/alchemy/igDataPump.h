@@ -17,11 +17,11 @@ class igObject;
 class igDataPump : public igObject {
 public:
     IG_DECLARE_META(igDataPump)
-    igObject* _destObj; /* 0x08 igObjectRefMetaField */
-    igMetaField* _destMeta; /* 0x0C igObjectRefMetaField */
-    const char* _destMetaClassName; /* 0x10 igStringMetaField */
-    const char* _destMetaFieldName; /* 0x14 igStringMetaField */
-    igDataPumpInterface* _dpi; /* 0x18 igObjectRefMetaField */
+    igRef<igObject> _destObj; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMetaField> _destMeta; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igStringRef _destMetaClassName; /* 0x10 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _destMetaFieldName; /* 0x14 igStringMetaField (hand: twins1, counted string) */
+    igRef<igDataPumpInterface> _dpi; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
 #endif

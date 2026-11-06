@@ -28,7 +28,7 @@ public:
     bool _isSkeletonTransformSet; /* 0x0D igBoolMetaField */
     void* _matrixCache; /* 0x10 igRawRefMetaField */
     int _currentMatrixCount; /* 0x14 igIntMetaField */
-    igMatrixObjectList* _matrixList; /* 0x18 igObjectRefMetaField */
+    igRef<igMatrixObjectList> _matrixList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f _skeletonTransform; /* 0x1C igMatrix44fMetaField */
     igMatrix44f _skeletonInverseTransform; /* 0x5C igMatrix44fMetaField */
 };

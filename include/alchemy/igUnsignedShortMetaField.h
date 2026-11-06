@@ -14,6 +14,7 @@
 class igUnsignedShortMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igUnsignedShortMetaField)
+    igUnsignedShortMetaField(); /* 0x116D30, out of line (hand: twins1) */
 };
 
 #endif
