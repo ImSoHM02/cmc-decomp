@@ -10,7 +10,12 @@ void *realloc(void *p, size_t size);
 void free(void *p);
 void abort(void);
 void exit(int status);
+#ifdef __cplusplus
+/* MSL's C++ form: abs() is an inline over the compiler intrinsic (inline neg/movz). */
+inline int abs(int x) { return __abs(x); }
+#else
 int abs(int x);
+#endif
 long labs(long x);
 int atoi(const char *s);
 double atof(const char *s);

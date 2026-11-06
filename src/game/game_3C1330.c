@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/actor.h"
+#include <stdlib.h>
 
 /* Scoring handlers of the battle AI: for each criterion k, D_00424BD0[k] reads a value from an
  * actor and D_00424CD0[k] scores it (func_003C1000 calls them for every actor;
@@ -376,6 +377,7 @@ s32 func_003C1900(UnkAI *ai, UnkActor *actor) {
 }
 
 s32 func_003C1910(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
+    /* Both paths return 5, but the game keeps the compare. */
     if (ai->unk2FCA > ai->unk2FCC) {
         return 5;
     }
@@ -597,12 +599,15 @@ s32 func_003C2050(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
             UnkActor *target = &D_004FEA30[move->target];
             s8 tx, tz;
 
-            if (target->info->id == 0x115) {
+            /* The game compares the card id with 0: its compiler kept 0x115 in v0, which the
+             * loop branch's delay slot clears (paddub v0, the return value) before every test,
+             * so the source very likely said 0x115. */
+            if (target->info->id == 0) {
                 return 0;
             }
             tx = target->cur.pos.x / 10.0f;
             tz = target->cur.pos.z / 10.0f;
-            if (__abs(tx - x) < __abs(dx) && __abs(tz - z) < __abs(dz)) {
+            if (abs(tx - x) < abs(dx) && abs(tz - z) < abs(dz)) {
                 return 10;
             }
         }
@@ -772,8 +777,8 @@ s32 func_003C28A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     count = 0;
     for (other = &D_004FEA30[i]; i < end; i++, other++) {
         s16 reach = func_003C5980(ai, other);
-        if (reach < __abs((s32)(actor->cur.pos.x / 10.0f) - (s32)(other->cur.pos.x / 10.0f)) +
-                        __abs((s32)(actor->cur.pos.z / 10.0f) - (s32)(other->cur.pos.z / 10.0f))) {
+        if (reach < abs((s32)(actor->cur.pos.x / 10.0f) - (s32)(other->cur.pos.x / 10.0f)) +
+                        abs((s32)(actor->cur.pos.z / 10.0f) - (s32)(other->cur.pos.z / 10.0f))) {
             continue;
         }
         move = ai->moves;
