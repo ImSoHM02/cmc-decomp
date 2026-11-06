@@ -32,10 +32,18 @@ extern "C" void func_0013AA20(igDataList* list, int index);
    igTDataList<T> sets slots 0x44 and 0x54 (igObjectList's base, 0x0045E210: func_0010FC20 and
    func_00116480); igTDataStack<T> sets slot 0x44 only, which trims the capacity to the count
    (igLongStack, igMatrixStack, igNonRefCountedObjectStack). */
+/* hand: alch4. The members: 0x44 trims the capacity to the count, 0x54 the element size
+   (0x10FC20 and 0x116480 exact for igObject*). MWCC emits an instance's members and vtable,
+   weak, after a file's functions, in every file that needs them; the original linker kept
+   the first copy (docs/game-engine.md 2.1). */
 template <class T> class igTDataList : public igDataList {
 public:
-    virtual void vfunc44(); /* 0x44 */
-    virtual int vfunc54(); /* 0x54 */
+    virtual void vfunc44() { /* 0x44 */
+        if (_count < _capacity) {
+            func_0013A370(this, _count, sizeof(T));
+        }
+    }
+    virtual int vfunc54() { return sizeof(T); } /* 0x54 */
 };
 
 template <class T> class igTDataStack : public igDataList {

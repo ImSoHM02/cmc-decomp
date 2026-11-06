@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
 
+class igModelViewMatrixBoneSelect;
+
 /* igModelViewMatrixBoneSelectList: meta 0x00472FC0, size 0x14, registered by func_001EAEE0.
    vtable 0x0046BED0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046BF30 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igModelViewMatrixBoneSelect> (vtable 0x0046BF30) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_002380F0
 */
-class igModelViewMatrixBoneSelectList : public igObjectList {
+class igModelViewMatrixBoneSelectList : public igTObjectList<igModelViewMatrixBoneSelect> {
 public:
     IG_DECLARE_META(igModelViewMatrixBoneSelectList)
 };

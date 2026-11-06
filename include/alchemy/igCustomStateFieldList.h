@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
 
+class igCustomStateField;
+
 /* igCustomStateFieldList: meta 0x004714E0, size 0x14, registered by func_00196FB0.
    vtable 0x00467140 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x004671A0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igCustomStateField> (vtable 0x004671A0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_001C9750
 */
-class igCustomStateFieldList : public igObjectList {
+class igCustomStateFieldList : public igTObjectList<igCustomStateField> {
 public:
     IG_DECLARE_META(igCustomStateFieldList)
 };

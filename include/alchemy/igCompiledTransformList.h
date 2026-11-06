@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
 
+class igCompiledTransform;
+
 /* igCompiledTransformList: meta 0x004733F0, size 0x14, registered by func_001F2140.
    vtable 0x0046B840 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046B8A0 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igCompiledTransform> (vtable 0x0046B8A0) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_00238030
 */
-class igCompiledTransformList : public igObjectList {
+class igCompiledTransformList : public igTObjectList<igCompiledTransform> {
 public:
     IG_DECLARE_META(igCompiledTransformList)
 };

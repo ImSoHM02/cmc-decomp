@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
 
+class igBlendMatrixPaletteAttr;
+
 /* igBlendMatrixPaletteAttrList: meta 0x0046F188, size 0x14, registered by func_0010CE70.
    vtable 0x0045DCD0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0045DD30 between it and igObjectList (probably a template instance).
+   Its base igTObjectList<igBlendMatrixPaletteAttr> (vtable 0x0045DD30) is the template instance between it and igObjectList.
    Slots this class sets (offset: function):
      0x50: func_001163C0
 */
-class igBlendMatrixPaletteAttrList : public igObjectList {
+class igBlendMatrixPaletteAttrList : public igTObjectList<igBlendMatrixPaletteAttr> {
 public:
     IG_DECLARE_META(igBlendMatrixPaletteAttrList)
 };
