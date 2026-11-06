@@ -15,6 +15,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +51,14 @@ class ClosedTempFile:
         return self
 
     def __exit__(self, *exc):
+        # Windows can hold a just-closed file for a moment (a virus scan): an unlink that
+        # failed once stopped a build and left a tmpXXXX.c in src/.
+        for _ in range(50):
+            try:
+                Path(self.name).unlink(missing_ok=True)
+                return
+            except PermissionError:
+                time.sleep(0.1)
         Path(self.name).unlink(missing_ok=True)
 
 
@@ -69,7 +78,9 @@ def main():
                            stdin=subprocess.DEVNULL)
         if r.returncode == 0:
             sys.path.insert(0, str(MWCCGAP.parent))
+            count_weak_functions()
             name_data_refs(Path(out), src)
+            write_depfile(mwcc, [*flags, "-DNON_MATCHING"], src, out, env)
         sys.exit(r.returncode)
     # mwccgap runs in this process. It hands the compiler a NamedTemporaryFile that is
     # still open, which mwccps2 cannot read on Windows; ClosedTempFile closes it on flush.
@@ -77,6 +88,7 @@ def main():
     os.chdir(ROOT)
     tempfile.NamedTemporaryFile = ClosedTempFile
     sys.path.insert(0, str(MWCCGAP.parent))
+    count_weak_functions()
     import mwccgap.mwccgap as gap
     gap.replace_sinit = replace_sinit
     # mwccgap first compiles the file as it is (the INCLUDE_ASM functions absent), then again
@@ -104,6 +116,46 @@ def main():
         dead_strip(Path(out), src)
     if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
         align_data(Path(out))
+    write_depfile(mwcc, flags, src, out, env)
+
+
+def write_depfile(mwcc, flags, src, out, env):
+    """Write OUT.d, the headers `src` includes, for ninja (`deps = gcc` in build.ninja).
+
+    MWCC's -M scans the file with the compile's own flags (its -D and -I) and prints a make
+    rule, with absolute Windows paths, instead of an object; the 2.3 and the 3.0 builds both
+    have it. Paths inside the repository are written relative to it with forward slashes."""
+    r = subprocess.run([mwcc, *flags, "-M", src], cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                       capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"{src}: dependency scan (mwcc -M) failed\n{r.stdout}{r.stderr}")
+    deps = []
+    for word in r.stdout.split()[1:]:  # after the target "x.o:"
+        if word == "\\":
+            continue
+        dep = Path(word) if Path(word).is_absolute() else ROOT / word
+        try:
+            dep = dep.resolve().relative_to(ROOT.resolve())
+        except ValueError:
+            pass
+        deps.append(dep.as_posix().replace(" ", "\\ "))
+    Path(out + ".d").write_text(f"{out}: {' '.join(deps)}\n", encoding="utf-8")
+
+
+def count_weak_functions():
+    """Make mwccgap's Elf count WEAK functions when it pairs .text sections with names.
+
+    mwccgap.elf.Elf names each .text section after a function symbol, in section order, taken
+    from the GLOBAL, LOCAL and binding-13 functions only. MWCC 3.0b38/b52 binds an out-of-line
+    inline copy or a template member WEAK, so an object with one in a .text section has more
+    sections than names: the names after it shift, and an object whose kept functions include
+    one (a template member written in C, which dead_strip() keeps) fails to load with an
+    IndexError. Weak functions count too here. (dead_strip() makes the functions it drops weak
+    in sections it renames .dead, so names after them still shift there; nothing reads the
+    names of a stripped object.)"""
+    import mwccgap.elf as gap_elf
+    if 0x22 not in gap_elf.FUNCTION_ST_INFOS:  # STB_WEAK << 4 | STT_FUNC
+        gap_elf.FUNCTION_ST_INFOS = (*gap_elf.FUNCTION_ST_INFOS, 0x22)
 
 
 def plain_c_codegen(path, plain_bytes):
@@ -219,6 +271,29 @@ INCLUDE_ASM_LINE = re.compile(r'^INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
 INLINE_REFS_COPY = re.compile(r"^\.cc_(.+)_\d+\.c$")
 
 
+GLABEL = re.compile(r'^glabel\s+("[^"]+"|[^\s,]+)')
+
+
+def unit_functions(unit):
+    """The names of a C unit's original functions: the symbol each of its function files in
+    asm/nonmatchings/UNIT and asm/matchings/UNIT defines (its `glabel` line, unquoted), and
+    each file's stem. splat names a file after its symbol, except a name that cannot be a file
+    name, such as a C++ template member's mangled name with `<>`: that file is named after
+    its address (func_XXXXXXXX.s, tools/split.py), and the INCLUDE_ASM stub mwccgap compiles
+    for it carries the stem as a second name."""
+    names = set()
+    for d in ("nonmatchings", "matchings"):
+        for f in (ROOT / "asm" / d / unit).glob("*.s"):
+            names.add(f.stem)
+            with f.open(encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    m = GLABEL.match(line)
+                    if m:
+                        names.add(m.group(1).strip('"'))
+                        break
+    return names
+
+
 def inline_refs(src):
     """Make MWCC emit the out-of-line copy of an inline function that an INCLUDE_ASM function
     calls; return the path of a prepared copy of `src`, or None when nothing is needed.
@@ -241,7 +316,7 @@ def inline_refs(src):
     if "inline" not in text:
         return None
     unit = path.as_posix()[len("src/"):].rsplit(".", 1)[0]
-    unit_funcs = {f.stem for d in ("nonmatchings", "matchings") for f in (ROOT / "asm" / d / unit).glob("*.s")}
+    unit_funcs = unit_functions(unit)
     inline = {m.group(1) for m in INLINE_DEF.finditer(text)} & unit_funcs
     if not inline:
         return None
@@ -293,6 +368,7 @@ def dead_strip(path, src):
     needs its name in config/symbol_addrs.txt; until then a reference to it fails the link
     with "defined in discarded section"."""
     from mwccgap.elf import Elf, RelocationRecord
+    count_weak_functions()
 
     names = set()
     for line in SYMBOL_ADDRS.read_text().splitlines():
@@ -300,7 +376,7 @@ def dead_strip(path, src):
         if "=" in line:
             names.add(line.split("=")[0].strip())
     unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
-    unit_funcs = {f.stem for d in ("nonmatchings", "matchings") for f in (ROOT / "asm" / d / unit).glob("*.s")}
+    unit_funcs = unit_functions(unit)
 
     elf = Elf(path.read_bytes())
     secs = elf.sections
@@ -405,7 +481,7 @@ IMAGE_DATA = (0x100000, 0x46E800)  # vram of the loaded bytes; .sbss and .bss fo
 IMAGE_BSS = (0x46E800, 0x50AB80)
 NAME_ADDR = re.compile(r"^(?:D|func|jtbl|jlabel|lbl)_([0-9A-F]{6,8})$")
 ASM_INSN = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]{8} \*/\s+(.*)")
-ASM_REF = re.compile(r"%(hi|lo|gp_rel)\(([\w.$@]+)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?\)")
+ASM_REF = re.compile(r"%(hi|lo|gp_rel)\((\"[^\"]+\"|[\w.$@]+)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?\)")
 R_MIPS_32, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16 = 2, 5, 6, 7
 ASM_KIND = {"hi": R_MIPS_HI16, "lo": R_MIPS_LO16, "gp_rel": R_MIPS_GPREL16}
 
@@ -417,7 +493,7 @@ def symbol_addresses():
         p = ROOT / "config" / f
         if p.exists():
             for line in p.read_text().splitlines():
-                m = re.match(r"\s*([\w.$@]+)\s*=\s*(0x[0-9A-Fa-f]+)", line)
+                m = re.match(r"\s*([^\s=]+)\s*=\s*(0x[0-9A-Fa-f]+)", line)
                 if m:
                     addrs[m.group(1)] = int(m.group(2), 16)
     return addrs
@@ -440,7 +516,7 @@ def asm_refs(unit, func):
         vram = int(m.group(1), 16)
         start = vram if start is None else start
         for kind, name, add in ASM_REF.findall(m.group(2)):
-            refs.append((vram - start, ASM_KIND[kind], name, int(add, 0) if add else 0))
+            refs.append((vram - start, ASM_KIND[kind], name.strip('"'), int(add, 0) if add else 0))
     return refs
 
 
@@ -614,7 +690,7 @@ def pad_text_sections(path, src=None, end=None):
     last = None
     if end is not None and src is not None:
         unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
-        unit_funcs = {f.stem for d in ("nonmatchings", "matchings") for f in (ROOT / "asm" / d / unit).glob("*.s")}
+        unit_funcs = unit_functions(unit)
         addrs = symbol_addresses()
 
         def addr(name):
