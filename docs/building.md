@@ -51,6 +51,17 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   from `config/vu1_symbols.txt` (`tools/vu1_symbols.py`); both are generated from the original
   and hold addresses and names only. `docs/units.md` lists the units and the evidence for each
   cut.
+- **Names that cannot be file names.** splat runs through `tools/split.py`, which lets
+  `config/symbol_addrs.txt` hold a name with a character Windows forbids in file names, such
+  as a C++ template member's mangled name (`getMeta__29igTObjectList<12igController>Fv =
+  0x00191160; // type:func`), without a `filename:` attribute: the function's file is named
+  after its address (`func_00191160.s`, `D_XXXXXXXX.s` for data), and its `INCLUDE_ASM` line
+  uses that file name. Give such a function `type:func`. spimdisasm writes the name quoted
+  in every `.s` file (`glabel "..."`, `.word "..."`, `%hi("...")`), which GNU as accepts.
+  `tools/cc.py` takes a unit's function names from each file's `glabel` line, so the member
+  written in C is kept by dead-stripping. 3.0b38 and b52 bind a template member WEAK; that is
+  fine, the unit has it. Tried on `0x191160` written as a member of a template class with an
+  explicit instantiation: the build stayed byte-identical and objdiff scored it 100%.
 - **Assembly units** (`asm` in the yaml: the CodeWarrior runtime, libpng, zlib, the Sony SDK
   and the game code) assemble with GNU as from `asm/`.
 - **C units** (`c` in the yaml: Alchemy in 13 units, zlib, libpng and the game units being decompiled) compile from `src/` with `tools/cc.py`, which
