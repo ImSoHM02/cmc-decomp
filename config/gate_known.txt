@@ -104,3 +104,5 @@ equiv  game/game_31DE60:func_00322340  98631f68f41f  2026-11-06  loop form; fram
 equiv  game/game_31DE60:func_003229E0  a7e6d9a9f3c8  2026-11-06  the original keeps two empty loops (compiled-out element constructors) (game10)
 equiv  game/game_31DE60:func_00322DA0  e564e94abd04  2026-11-06  loop form (game10)
 behav  game/game_31DE60:func_00322640  56ba73e55d6f  2026-11-06  dead t1-t3 at func_00316CA0, which takes 5 int arguments plus f12 and writes t1-t3 before reading them (game10)
+equiv  alchemy/alchemy_238790:update__10igDataPumpFl  b26d48e546eb  2026-11-06  the original materialises the negated test of func_0015DE80 (sltu; xori 1; beqz), ours branches on the bool (andi 0xFF; bnez); same test (orchestrator ruling 6 to alch3)
+behav  alchemy/alchemy_238790:removeDataPump__14igDataPumpInfoFP10igDataPump  51f6aa8bb846  2026-11-06  a2/a3 at func_0015F5D0 are the original's stale loop registers; func_0015F5D0 takes one argument (igObject*) (orchestrator ruling 6 to alch3)

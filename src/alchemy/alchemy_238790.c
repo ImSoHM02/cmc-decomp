@@ -71,6 +71,8 @@ extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field)
 extern "C" igMetaField* D_0046FC30;
 extern "C" igMetaField* D_0046F798;
 extern "C" igMetaField* D_00472648;
+/* Whether a meta derives from another (0x15DE80, name unknown). */
+extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
 /* include/stdio.h has no extern "C" guard. */
 extern "C" int printf(const char* format, ...);
 /* A registered class's meta by name (0x15E060). */
@@ -78,10 +80,10 @@ extern "C" igMetaObject* func_0015E060(const char* name);
 /* Appends an object to an igObjectList (0x161B00). */
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 /* The interfaces' _tmp field slots (set by func_0015DBF0, read by vfunc54). */
-extern int igDataPumpVec4fLinearInterface_k_tmp;
-extern int igDataPumpVec4fBezierInterface_k_tmp;
-extern int igDataPumpVec3fLinearInterface_k_tmp;
-extern int igDataPumpFloatLinearInterface_k_tmp;
+extern igMetaField* igDataPumpVec4fLinearInterface_k_tmp;
+extern igMetaField* igDataPumpVec4fBezierInterface_k_tmp;
+extern igMetaField* igDataPumpVec3fLinearInterface_k_tmp;
+extern igMetaField* igDataPumpFloatLinearInterface_k_tmp;
 /* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
 extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
                                      int count);
@@ -134,7 +136,7 @@ igMetaObject* igLongStack::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igLongStack_k_data;
+igMetaField* igLongStack_k_data;
 
 void igLongStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
@@ -190,7 +192,7 @@ igMetaObject* igNonRefCountedObjectStack::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igNonRefCountedObjectStack_k_data;
+igMetaField* igNonRefCountedObjectStack_k_data;
 
 void igNonRefCountedObjectStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
@@ -246,7 +248,7 @@ igMetaObject* igMatrixStack::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igMatrixStack_k_data;
+igMetaField* igMatrixStack_k_data;
 
 void igMatrixStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
@@ -373,13 +375,13 @@ igMetaObject* igMatrixObject::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igMatrixObject_k_m;
+igMetaField* igMatrixObject_k_m;
 
 void igMatrixObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
     static const char* names[] = {"_m"};
-    static int* slots[] = {&igMatrixObject_k_m};
+    static igMetaField** slots[] = {&igMatrixObject_k_m};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -422,12 +424,12 @@ igMetaObject* igIntObject::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igIntObject_k_value;
+igMetaField* igIntObject_k_value;
 
 void igIntObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_value"};
-    static int* slots[] = {&igIntObject_k_value};
+    static igMetaField** slots[] = {&igIntObject_k_value};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -470,12 +472,12 @@ igMetaObject* igFloatObject::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igFloatObject_k_value;
+igMetaField* igFloatObject_k_value;
 
 void igFloatObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00127010};
     static const char* names[] = {"_value"};
-    static int* slots[] = {&igFloatObject_k_value};
+    static igMetaField** slots[] = {&igFloatObject_k_value};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -524,12 +526,12 @@ igMetaObject* igDataPumpSource::getStaticMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpVec4fSource_k_v4fList;
+igMetaField* igDataPumpVec4fSource_k_v4fList;
 
 void igDataPumpVec4fSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_v4fList"};
-    static int* slots[] = {&igDataPumpVec4fSource_k_v4fList};
+    static igMetaField** slots[] = {&igDataPumpVec4fSource_k_v4fList};
     static int offsets[] = {0x30};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -589,14 +591,14 @@ igMetaObject* igDataPumpInterface::getStaticMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpVec4fLinearInterface_k_tmp;
-int igDataPumpVec4fLinearInterface_k_source;
+igMetaField* igDataPumpVec4fLinearInterface_k_tmp;
+igMetaField* igDataPumpVec4fLinearInterface_k_source;
 
 void igDataPumpVec4fLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_tmp", "_source"};
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igDataPumpVec4fLinearInterface_k_tmp,
         &igDataPumpVec4fLinearInterface_k_source,
     };
@@ -655,14 +657,14 @@ igMetaObject* igDataPumpVec4fBezierInterface::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpVec4fBezierInterface_k_tmp;
-int igDataPumpVec4fBezierInterface_k_source;
+igMetaField* igDataPumpVec4fBezierInterface_k_tmp;
+igMetaField* igDataPumpVec4fBezierInterface_k_source;
 
 void igDataPumpVec4fBezierInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_tmp", "_source"};
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igDataPumpVec4fBezierInterface_k_tmp,
         &igDataPumpVec4fBezierInterface_k_source,
     };
@@ -716,12 +718,12 @@ igMetaObject* igDataPumpVec3fSource::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpVec3fSource_k_v3fList;
+igMetaField* igDataPumpVec3fSource_k_v3fList;
 
 void igDataPumpVec3fSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_v3fList"};
-    static int* slots[] = {&igDataPumpVec3fSource_k_v3fList};
+    static igMetaField** slots[] = {&igDataPumpVec3fSource_k_v3fList};
     static int offsets[] = {0x30};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -777,14 +779,14 @@ igMetaObject* igDataPumpVec3fLinearInterface::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpVec3fLinearInterface_k_tmp;
-int igDataPumpVec3fLinearInterface_k_source;
+igMetaField* igDataPumpVec3fLinearInterface_k_tmp;
+igMetaField* igDataPumpVec3fLinearInterface_k_source;
 
 void igDataPumpVec3fLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_tmp", "_source"};
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igDataPumpVec3fLinearInterface_k_tmp,
         &igDataPumpVec3fLinearInterface_k_source,
     };
@@ -853,11 +855,11 @@ igMetaObject* igDataPumpSource::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpSource_k_timeList;
-int igDataPumpSource_k_timeDuration;
-int igDataPumpSource_k_timeMode;
-int igDataPumpSource_k_timeStart;
-int igDataPumpSource_k_sourceCount;
+igMetaField* igDataPumpSource_k_timeList;
+igMetaField* igDataPumpSource_k_timeDuration;
+igMetaField* igDataPumpSource_k_timeMode;
+igMetaField* igDataPumpSource_k_timeStart;
+igMetaField* igDataPumpSource_k_sourceCount;
 
 void igDataPumpSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
@@ -867,7 +869,7 @@ void igDataPumpSource::arkRegisterFields() {
     static const char* names[] = {
         "_timeList", "_timeDuration", "_timeMode", "_timeStart", "_sourceCount",
     };
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igDataPumpSource_k_timeList,  &igDataPumpSource_k_timeDuration,
         &igDataPumpSource_k_timeMode,  &igDataPumpSource_k_timeStart,
         &igDataPumpSource_k_sourceCount,
@@ -932,12 +934,12 @@ igMetaObject* igDataPumpManager::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpManager_k_dataPumpList;
+igMetaField* igDataPumpManager_k_dataPumpList;
 
 void igDataPumpManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_dataPumpList"};
-    static int* slots[] = {&igDataPumpManager_k_dataPumpList};
+    static igMetaField** slots[] = {&igDataPumpManager_k_dataPumpList};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -1051,12 +1053,12 @@ igMetaObject* igDataPumpInfo::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpInfo_k_dataPumpList;
+igMetaField* igDataPumpInfo_k_dataPumpList;
 
 void igDataPumpInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_dataPumpList"};
-    static int* slots[] = {&igDataPumpInfo_k_dataPumpList};
+    static igMetaField** slots[] = {&igDataPumpInfo_k_dataPumpList};
     static int offsets[] = {0x14};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -1108,12 +1110,12 @@ igMetaObject* igDataPumpFloatSource::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpFloatSource_k_floatList;
+igMetaField* igDataPumpFloatSource_k_floatList;
 
 void igDataPumpFloatSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_floatList"};
-    static int* slots[] = {&igDataPumpFloatSource_k_floatList};
+    static igMetaField** slots[] = {&igDataPumpFloatSource_k_floatList};
     static int offsets[] = {0x30};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -1169,13 +1171,13 @@ igMetaObject* igDataPumpFloatLinearInterface::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPumpFloatLinearInterface_k_tmp;
-int igDataPumpFloatLinearInterface_k_source;
+igMetaField* igDataPumpFloatLinearInterface_k_tmp;
+igMetaField* igDataPumpFloatLinearInterface_k_source;
 
 void igDataPumpFloatLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00127010, func_0011EDB0};
     static const char* names[] = {"_tmp", "_source"};
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igDataPumpFloatLinearInterface_k_tmp,
         &igDataPumpFloatLinearInterface_k_source,
     };
@@ -1228,11 +1230,11 @@ igMetaObject* igDataPump::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igDataPump_k_destObj;
-int igDataPump_k_destMeta;
-int igDataPump_k_destMetaClassName;
-int igDataPump_k_destMetaFieldName;
-int igDataPump_k_dpi;
+igMetaField* igDataPump_k_destObj;
+igMetaField* igDataPump_k_destMeta;
+igMetaField* igDataPump_k_destMetaClassName;
+igMetaField* igDataPump_k_destMetaFieldName;
+igMetaField* igDataPump_k_dpi;
 
 void igDataPump::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
@@ -1241,7 +1243,7 @@ void igDataPump::arkRegisterFields() {
     static const char* names[] = {
         "_destObj", "_destMeta", "_destMetaClassName", "_destMetaFieldName", "_dpi",
     };
-    static int* slots[] = {
+    static igMetaField** slots[] = {
         &igDataPump_k_destObj,           &igDataPump_k_destMeta,
         &igDataPump_k_destMetaClassName, &igDataPump_k_destMetaFieldName,
         &igDataPump_k_dpi,
@@ -1303,12 +1305,12 @@ igMetaObject* igBoolObject::getClassMeta() {
 }
 
 #ifdef NON_MATCHING
-int igBoolObject_k_value;
+igMetaField* igBoolObject_k_value;
 
 void igBoolObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_value"};
-    static int* slots[] = {&igBoolObject_k_value};
+    static igMetaField** slots[] = {&igBoolObject_k_value};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -1331,7 +1333,33 @@ void igDataPump::setInterface(const igRef<igDataPumpInterface>& dpi) {
     _dpi = dpi;
 }
 
+#ifdef NON_MATCHING
+static igMetaField* sInvarianceField;
+
+bool igDataPump::update(long time) {
+    igRef<igMetaField> field = _dpi->vfunc54();
+    if (field) {
+        igRef<igMetaField>::addRef(field);
+    }
+    igMetaObject* destMeta = _destMeta->getMeta();
+    if (func_0015DE80(field->getMeta(), destMeta) == false) {
+        return false;
+    }
+    _dpi->vfunc58(time);
+    _destMeta->vfunc58(_destObj, (char*)(igDataPumpInterface*)_dpi + field->_offset);
+    if (!sInvarianceField) {
+        sInvarianceField = func_0015DB50(igMetaField::_Meta, "_invarianceFunction");
+    }
+    void (*invariance)(igObject*) =
+        *(void (**)(igObject*))((char*)(igMetaField*)_destMeta + sInvarianceField->_offset);
+    if (invariance) {
+        invariance(_destObj);
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", update__10igDataPumpFl);
+#endif
 
 void igDataPump::vfunc40() {
     igRef<igMetaObject> meta;
@@ -1345,7 +1373,7 @@ void igDataPump::vfunc34() {
 }
 
 igMetaField* igDataPumpFloatLinearInterface::vfunc54() {
-    return (igMetaField*)igDataPumpFloatLinearInterface_k_tmp;
+    return igDataPumpFloatLinearInterface_k_tmp;
 }
 
 void igDataPumpFloatLinearInterface::setSource(const igRef<igDataPumpFloatSource>& source) {
@@ -1383,7 +1411,18 @@ bool igDataPumpInfo::addDataPump(igDataPump* pump) {
     return true;
 }
 
+#ifdef NON_MATCHING
+bool igDataPumpInfo::removeDataPump(igDataPump* pump) {
+    int index = _dataPumpList->find(pump);
+    if (index != -1) {
+        _dataPumpList->removeAt(index);
+        return true;
+    }
+    return false;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", removeDataPump__14igDataPumpInfoFP10igDataPump);
+#endif
 
 bool igDataPumpInfo::addDataPumps(igDataPumpList* list) {
     int i;
@@ -1565,7 +1604,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getKeys__16igDataPumpSour
 #endif
 
 igMetaField* igDataPumpVec3fLinearInterface::vfunc54() {
-    return (igMetaField*)igDataPumpVec3fLinearInterface_k_tmp;
+    return igDataPumpVec3fLinearInterface_k_tmp;
 }
 
 void igDataPumpVec3fLinearInterface::setSource(const igRef<igDataPumpVec3fSource>& source) {
@@ -1600,17 +1639,12 @@ bool igDataPumpVec3fLinearInterface::vfunc58(long time) {
     return true;
 }
 
-#ifdef NON_MATCHING
-/* Register-order miss: the original copies the floats one by one (see docs/hard-functions.md). */
 igVec3f igDataPumpVec3fSource::getValue(int index) {
     return ((igVec3f*)_v3fList->_data)[index];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getValue__21igDataPumpVec3fSourceFi);
-#endif
 
 igMetaField* igDataPumpVec4fBezierInterface::vfunc54() {
-    return (igMetaField*)igDataPumpVec4fBezierInterface_k_tmp;
+    return igDataPumpVec4fBezierInterface_k_tmp;
 }
 
 void igDataPumpVec4fBezierInterface::setSource(const igRef<igDataPumpVec4fSource>& source) {
@@ -1656,7 +1690,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", vfunc58__30igDataPumpVec4
 #endif
 
 igMetaField* igDataPumpVec4fLinearInterface::vfunc54() {
-    return (igMetaField*)igDataPumpVec4fLinearInterface_k_tmp;
+    return igDataPumpVec4fLinearInterface_k_tmp;
 }
 
 void igDataPumpVec4fLinearInterface::setSource(const igRef<igDataPumpVec4fSource>& source) {
@@ -1693,14 +1727,9 @@ bool igDataPumpVec4fLinearInterface::vfunc58(long time) {
     return true;
 }
 
-#ifdef NON_MATCHING
-/* Register-order miss: the original copies the floats one by one (see docs/hard-functions.md). */
 igVec4f igDataPumpVec4fSource::getValue(int index) {
     return ((igVec4f*)_v4fList->_data)[index];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getValue__21igDataPumpVec4fSourceFi);
-#endif
 
 igVec4f* igDataPumpVec4fSource::getValues(int index) {
     return &((igVec4f*)_v4fList->_data)[_sourceCount * index];

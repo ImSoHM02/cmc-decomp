@@ -77,16 +77,16 @@ void func_00341AA0(void);
 /* The four classes' _Meta and the index storage of their fields. */
 extern "C" {
 igMetaObject *D_00503300;
-int D_00503308;
-int D_00503310;
-int D_00503318;
+igMetaField* D_00503308;
+igMetaField* D_00503310;
+igMetaField* D_00503318;
 igMetaObject *D_00503320;
-int D_00503328;
+igMetaField* D_00503328;
 igMetaObject *D_00503330;
 igMetaObject *D_00503338;
-int D_00503340;
-int D_00503348;
-int D_00503350;
+igMetaField* D_00503340;
+igMetaField* D_00503348;
+igMetaField* D_00503350;
 }
 
 /* Called by func_002A76A0: queues the four registrations. */
@@ -134,7 +134,7 @@ igMetaObject *func_00340DD0(void) {
 void func_00340E20(void) {
     static igMetaFieldFactory types[] = { func_00127010, func_00127010, func_00127010 };
     static const char *names[] = { "_bias", "_scale", "_duration" };
-    static int *indices[] = { &D_00503308, &D_00503310, &D_00503318 };
+    static igMetaField **indices[] = { &D_00503308, &D_00503310, &D_00503318 };
     static int offsets[] = { 0x20, 0x24, 0x28 };
     igMetaObject *meta = D_00503300;
     int base = func_0015E070(D_00503300);
@@ -173,7 +173,7 @@ igMetaObject *func_00341120(void) {
 void func_00341130(void) {
     static igMetaFieldFactory types[] = { func_0012FF10 };
     static const char *names[] = { "_haveVertexColor" };
-    static int *indices[] = { &D_00503328 };
+    static igMetaField **indices[] = { &D_00503328 };
     static int offsets[] = { 0x24 };
     igMetaObject *meta = D_00503320;
     int base = func_0015E070(D_00503320);
@@ -257,7 +257,7 @@ igMetaObject *func_003418D0(void) {
 void func_00341920(void) {
     static igMetaFieldFactory types[] = { func_00127010, func_0012FF10, func_0011EDB0 };
     static const char *names[] = { "_alpha", "_haveVertexColor", "_linkMaterial" };
-    static int *indices[] = { &D_00503340, &D_00503348, &D_00503350 };
+    static igMetaField **indices[] = { &D_00503340, &D_00503348, &D_00503350 };
     static int offsets[] = { 0x24, 0x28, 0x2C };
     igMetaObject *meta = D_00503338;
     int base = func_0015E070(D_00503338);

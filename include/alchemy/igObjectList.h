@@ -26,6 +26,26 @@ public:
 template <class T> class igTObjectList : public igObjectList {
 public:
     virtual igMetaObject* vfunc58() { return T::_Meta; }
+    /* Index of an element, -1 if absent (igDataPumpInfo::removeDataPump, NON_MATCHING). */
+    int find(igObject* const& item) {
+        int count = _count;
+        int i;
+        for (i = 0; i < count; i++) {
+            if (((igObject**)_data)[i] == item) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    /* Releases and removes an element; the freed last slot is cleared. */
+    void removeAt(int index) {
+        igObject* object = ((igObject**)_data)[index];
+        if (object) {
+            igObjectRef::release(object);
+        }
+        func_0013AA20(this, index);
+        ((igObject**)_data)[_count] = NULL;
+    }
 };
 
 #endif

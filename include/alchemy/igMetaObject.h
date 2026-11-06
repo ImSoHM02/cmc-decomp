@@ -80,7 +80,7 @@ extern "C" igObjectRef func_0015E830(bool abstractState, igMetaObject** meta,
 extern "C" int func_0015E070(igMetaObject* meta);
 extern "C" void func_0015DB70(igMetaObject* meta, igMetaFieldFactory* factories, int count);
 extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index);
-extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, int** slots, int* offsets,
+extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, igMetaField*** slots, int* offsets,
                               int first);
 /* Runs a registration function and then the functions in the list it returns (0x15E780). */
 extern "C" void func_0015E780(igArkRegisterFunction registerFunction);
