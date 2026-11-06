@@ -95,6 +95,10 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - The game's `sltu`/`beqzl`/`andi 0xFF` test is an inline `bool` (`a && !b`) stored in a `u8` local; testing the call directly drops the `andi` (`UnkStageClip_shown`, game8).
 - An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
 - Not reachable in 2.3 (new, game8): the game masks a low half with `ori 0xFFFF; and` (2.3 always `andi`; only a 64-bit mask gives `and`), and its loops get unrolled (by 8 in `func_002AB8F0`, fully for 8 stores in `func_002AF270`).
+- A `u16` mode OR'd into a call without `andi` means an `s32` parameter; a table value landing in the index's register is the parameter reused (`index = table[index]`). (log: game10)
+- `s32 bit = (u16)(1 << i); field |= bit;` keeps the game's `andi` (2.3 drops a cast inside the OR). `if (m != 2)` first gave `func_00321F60`'s block order. (log: game10)
+- A counting `igRef` from a pointer (store, reload, add one) is `igObjectRef r = p; if (r._ptr) igObjectRef::addRef(r._ptr);` (ruling pending). (log: game10)
+- Not reachable in 2.3 (game10): byte-struct copies loading bytes 3..0; a recursion inlined once with only the inner constructor called. (log: game10)
 
 ### Alchemy, 3.0b52
 - Calibration (alch1, `alchemy_18D5C0`): 98 of the 100 functions written exact; the misses were `readPad` (register numbering) and `getPressureIndex` (exact since 3.0b52). (log: alch1, unify1)
