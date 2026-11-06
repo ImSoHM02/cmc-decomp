@@ -223,22 +223,33 @@ typedef struct UnkActorInfo {
     /* 0x02 */ u16 id;
     /* 0x04 */ u8 owner;
     /* 0x05 */ u8 level;
+    /* 0x06 */ char pad06[0xA];
+    /* 0x10 */ UnkOptionBits bits10;
 } UnkActorInfo;
 
 /* The 0x240-byte battle actors at D_004FEA30 (UnkRecord240 / UnkSlotActor elsewhere). */
 typedef struct UnkActor {
-    /* 0x000 */ char pad000[0x130];
+    /* 0x000 */ UnkVec4 pos;
+    /* 0x010 */ char pad010[0x68];
+    /* 0x078 */ u32 flags;
+    /* 0x07C */ char pad07C[0xB4];
     /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134[2];
+    /* 0x134 */ char pad134;
+    /* 0x135 */ u8 unk135;
     /* 0x136 */ u8 unk136;
-    /* 0x137 */ char pad137[0x109];
+    /* 0x137 */ char pad137[0x1E];
+    /* 0x155 */ UnkOptionBits bits155;
+    /* 0x156 */ char pad156[0xEA];
 } UnkActor;
 
 /* The 14-byte card records of D_0041AB90: a 3-bit kind at bits 12-14 of the first halfword. */
 typedef struct UnkCardDef {
     /* 0x00 */ u16 unk00 : 12;
     /* 0x00 */ u16 kind : 3;
-    /* 0x02 */ char pad02[0xC];
+    /* 0x02 */ u8 flags02;
+    /* 0x03 */ char pad03[3];
+    /* 0x06 */ u8 type : 5;
+    /* 0x07 */ char pad07[7];
 } UnkCardDef;
 
 typedef void (*UnkActorStep1)(UnkActor *actor);
@@ -392,11 +403,18 @@ void func_00361900(UnkSize *size, s32 arg1);
 void func_00361A70(UnkBoard *board, UnkColor color, s32 arg2, s32 arg3);
 void func_00325D30(void *arg0, s32 arg1, void *arg2, void *arg3);
 void func_0033B490(UnkStageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
-void func_00363B20(void);
+void func_00363B20(UnkActor *actor, s32 arg1);
+void func_003631A0(UnkActor *actor, s32 arg1);
+void func_00364ED0(UnkActor *actor);
 void func_00364820(u8 index, s32 arg1);
 void func_00364D50(u8 index);
 void func_003646D0(u8 index);
 void func_00364D60(u8 index);
+void func_003651C0(u8 index, s32 mode);
+void func_00362BF0(UnkActor *actor);
+void *func_002C26B0(UnkVec4 *out, UnkVec4 *pos);
+s32 func_002C2630(UnkBoard *board, void *pos);
+s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
 void func_00363BD0(UnkActor *actor, s32 arg1);
 extern UnkActor D_004FEA30[];
@@ -439,6 +457,30 @@ static inline UnkStageEntry *Stage_entry(s32 id) {
  * eight more test it as a materialised bool). */
 static inline bool Board_isValid(UnkBoard *board, s32 i) {
     return i >= 0 && i < board->idCount && board->ids[i] >= 0;
+}
+
+/* The card record of an actor: its card id, or for card 0x115 the record
+ * 0x136 + 4 * actor[0x136] + rank, the rank from its level (func_00364D60 and twice in
+ * func_00364ED0; func_00349300 in game_341B00 has the same block). */
+static inline u16 Actor_cardId(UnkActor *actor) {
+    u16 id = actor->info->id;
+    s32 level;
+    u8 rank;
+
+    if (id == 0x115) {
+        level = actor->info->level;
+        if (level < 3) {
+            rank = 0;
+        } else if (level < 6) {
+            rank = 1;
+        } else if (level < 8) {
+            rank = 2;
+        } else {
+            rank = 3;
+        }
+        id = rank + (actor->unk136 * 4 + 0x136);
+    }
+    return id;
 }
 
 /* The board's buffer free: the null test is part of it (func_0035CD70, func_003618A0). */
@@ -1476,7 +1518,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_003631A0);
 
 /* Sets cell flag 0x40 on every cell of the current grid whose id func_0036BE80 counts. */
 #ifdef NON_MATCHING
-void func_00363B20(void) {
+void func_00363B20(UnkActor *actor, s32 arg1) {
     UnkCell *cell = D_005033A0->cells;
     s32 i;
 
@@ -1539,9 +1581,6 @@ void func_00364D60(u8 index) {
     UnkActorStep steps[1] = { func_00363BD0 };
     UnkCell *cell = D_005033A0->cells;
     s32 i;
-    u16 id;
-    s32 level;
-    u8 rank;
     u16 kind;
 
     for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
@@ -1549,21 +1588,7 @@ void func_00364D60(u8 index) {
         cell->flags &= ~0x80;
         cell++;
     }
-    id = actor->info->id;
-    if (id == 0x115) {
-        level = actor->info->level;
-        if (level < 3) {
-            rank = 0;
-        } else if (level < 6) {
-            rank = 1;
-        } else if (level < 8) {
-            rank = 2;
-        } else {
-            rank = 3;
-        }
-        id = rank + (actor->unk136 * 4 + 0x136);
-    }
-    kind = D_0041AB90[id].kind;
+    kind = D_0041AB90[Actor_cardId(actor)].kind;
     if (kind == 3) {
         steps[0](actor, 0);
         steps[0](actor, 1);
@@ -1573,6 +1598,101 @@ void func_00364D60(u8 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00364D60);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00364ED0);
+/* Clears cell flags 0x40 and 0x80 and every cell's mark, then runs the actor's step: the
+ * second of the template D_00417168 once for a card of type 0x15, else the first with 0 and 1;
+ * a card with flag 0x10 also clears flags 0x40/0x80 on the actor's own cell. */
+#ifdef NON_MATCHING
+void func_00364ED0(UnkActor *actor) {
+    UnkActorStep steps[2] = { func_003631A0, func_00363B20 };
+    UnkCell *cell = D_005033A0->cells;
+    s32 i;
+    s32 x;
+    s32 z;
 
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+         i++) {
+        cell->flags &= ~0xC0;
+        cell++;
+    }
+    cell = D_005033A0->cells;
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+         i++) {
+        cell->unk04 = 0xFF;
+        cell->bits.bit0 = 0;
+        cell->bits.bit1 = 0;
+        cell++;
+    }
+    if (D_0041AB90[Actor_cardId(actor)].type == 0x15) {
+        steps[1](actor, 0);
+    } else {
+        steps[0](actor, 0);
+        steps[0](actor, 1);
+    }
+    if (D_0041AB90[Actor_cardId(actor)].flags02 & 0x10) {
+        x = actor->pos.x / 10.0f;
+        z = actor->pos.z / 10.0f;
+        D_005033A0->cells[x + z * D_005033A0->sizes[D_005033A0->size]->w].flags &= ~0xC0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00364ED0);
+#endif
+
+/* Clears cell flag 0x10 and, unless the actor's card has bit 3 of 0x10 set (mode 2 ignores
+ * it) or byte 0x135 is 0, resets every cell's byte 0x05 to 0xFF and bits 0-1, runs
+ * func_00362BF0 on the actor and sets bit 0 of 0x155 when an active actor of another side (or
+ * any side with game flag 0x43D) stands on a cell with flag 0x10, or func_003A4EF0 reports
+ * one. */
+#ifdef NON_MATCHING
+void func_003651C0(u8 index, s32 mode) {
+    UnkActor *actor = &D_004FEA30[index];
+    UnkActorStep1 steps[1] = { func_00362BF0 };
+    UnkCell *cell = D_005033A0->cells;
+    UnkActor *other;
+    UnkBoard *board;
+    UnkVec4 pos;
+    UnkVec4 out;
+    s32 i;
+
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+         i++) {
+        cell->flags &= ~0x10;
+        cell++;
+    }
+    if ((u8)mode != 2 && actor->info->bits10.bit3) {
+        return;
+    }
+    if (actor->unk135 == 0) {
+        return;
+    }
+    cell = D_005033A0->cells;
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+         i++) {
+        cell->unk05 = 0xFF;
+        cell->bits.bit0 = 0;
+        cell->bits.bit1 = 0;
+        cell++;
+    }
+    steps[0](actor);
+    actor->bits155.bit0 = 0;
+    for (i = 0; i < 32; i++) {
+        other = &D_004FEA30[i];
+        if (!(other->flags & 1)) {
+            continue;
+        }
+        if (actor->info->owner != other->info->owner || func_00318890(0x43D)) {
+            pos = other->pos;
+            board = D_005033A0;
+            if (board->cells[func_002C2630(board, func_002C26B0(&out, &pos))].flags & 0x10) {
+                actor->bits155.bit0 = 1;
+                break;
+            }
+        }
+    }
+    if (!actor->bits155.bit0 && D_005055B8 != NULL && func_003A4EF0(D_005055B8) > 0) {
+        actor->bits155.bit0 = 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_003651C0);
+#endif
