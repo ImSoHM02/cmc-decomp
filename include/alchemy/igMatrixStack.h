@@ -5,6 +5,14 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igDataList.h"
 
+/* hand: alch3. igMatrix44f routines (0x1D9xxx, alchemy_1C9820; names unknown): copy, multiply in
+   place by another matrix, and out = a * b. Grows a list's capacity to hold count elements of
+   elementSize bytes (0x13A480). */
+extern "C" void func_001D9F90(igMatrix44f* dst, const igMatrix44f* src);
+extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
+extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
+
 /* igMatrixStack: meta 0x00474158, size 0x14, registered by func_00238D80.
    vtable 0x0046E0B0 (20 slots; from factory + getMeta slot).
    Its constructor goes through an unregistered base with vtable 0x0046E110 between it and igDataList (probably a template instance).
@@ -15,6 +23,38 @@
 class igMatrixStack : public igTDataStack<igMatrix44f> { /* hand: alch3, template base */
 public:
     IG_DECLARE_META(igMatrixStack)
+    /* hand: alch3. Role names (the original's are unknown); the matrices are igMatrix44f
+       elements of _data, the top one last. */
+    igMatrix44f* getTop() { return &((igMatrix44f*)_data)[_count - 1]; }
+    /* Pushes a copy of m; returns its index. */
+    int push(const igMatrix44f* m) {
+        int index = _count;
+        if (_count < _capacity) {
+            _count++;
+        } else {
+            func_0013A480(this, _count + 1, sizeof(igMatrix44f));
+        }
+        func_001D9F90(&((igMatrix44f*)_data)[index], m);
+        return index;
+    }
+    /* Pushes a copy of the top; returns its index (0 on an empty stack, which stays empty). */
+    int pushTop() {
+        if (_count == 0) {
+            return 0;
+        }
+        int index = _count;
+        if (_count < _capacity) {
+            _count++;
+        } else {
+            func_0013A480(this, _count + 1, sizeof(igMatrix44f));
+        }
+        func_001D9F90(&((igMatrix44f*)_data)[index], &((igMatrix44f*)_data)[index - 1]);
+        return index;
+    }
+    void preMultiplyTop(const igMatrix44f* m); /* 0x23D9D0 */
+    void postMultiplyTop(const igMatrix44f* m); /* 0x23D9F0 */
+    int pushPreMultiply(const igMatrix44f* m); /* 0x23D7D0 */
+    int pushPostMultiply(const igMatrix44f* m); /* 0x23D8D0 */
 };
 
 #endif
