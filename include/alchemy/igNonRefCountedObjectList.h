@@ -3,7 +3,7 @@
 #define ALCHEMY_IGNONREFCOUNTEDOBJECTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igDataList.h"
+#include "alchemy/igTDataList.h"
 
 /* igNonRefCountedObjectList: meta 0x0046F818, size 0x14, registered by func_0011FED0.
    vtable 0x0045DA30 (21 slots; from factory + getMeta slot).
@@ -12,7 +12,7 @@
      0x34: func_00116360  0x50: func_00116370  0x58: func_00116380
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igNonRefCountedObjectList : public igDataList {
+class igNonRefCountedObjectList : public igTDataList<igObject*> { /* hand: alch4 (template base) */
 public:
     IG_DECLARE_META(igNonRefCountedObjectList)
     /* hand: alchfix1. As igObjectList: 0x58 the elements' class, 0x34 forwards to 0x44. */

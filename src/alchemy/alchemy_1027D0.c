@@ -2484,6 +2484,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FBB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC10);
 
+/* igTDataList<igObject*>::vfunc44 (include/alchemy/igTDataList.h): MWCC emits template members
+   after the file's functions, the original has it here (end of an original file). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC50);

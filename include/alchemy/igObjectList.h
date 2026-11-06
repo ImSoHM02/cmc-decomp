@@ -3,7 +3,7 @@
 #define ALCHEMY_IGOBJECTLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igDataList.h"
+#include "alchemy/igTDataList.h"
 
 /* igObjectList: meta 0x0046F7D0, size 0x14, registered by func_0011F6F0.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).
@@ -12,7 +12,7 @@
      0x34: func_00116330  0x50: func_00116340  0x58: func_00116440
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igObjectList : public igDataList {
+class igObjectList : public igTDataList<igObject*> { /* hand: alch4 (template base) */
 public:
     IG_DECLARE_META(igObjectList)
     /* hand: alchfix1. 0x58: the elements' class (igObject's meta here; the typed lists'

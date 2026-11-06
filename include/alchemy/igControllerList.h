@@ -3,7 +3,8 @@
 #define ALCHEMY_IGCONTROLLERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+#include "alchemy/igController.h" /* hand: alch4 */
 
 /* igControllerList: meta 0x00470CF8, size 0x14, registered by func_0018DE10.
    vtable 0x00464BA0 (21 slots; from factory + getMeta slot).
@@ -11,7 +12,7 @@
    Slots this class sets (offset: function):
      0x50: func_00191120
 */
-class igControllerList : public igObjectList {
+class igControllerList : public igTObjectList<igController> { /* hand: alch4 */
 public:
     IG_DECLARE_META(igControllerList) /* hand edit, alch1 */
 };

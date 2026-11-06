@@ -3,7 +3,8 @@
 #define ALCHEMY_IGEVENTPRODUCERLIST_H
 
 #include "alchemy/igTypes.h"
-#include "alchemy/igObjectList.h"
+#include "alchemy/igTObjectList.h"
+#include "alchemy/igEventProducer.h" /* hand: alch4 */
 
 /* igEventProducerList: meta 0x00470CE8, size 0x14, registered by func_0018DAF0.
    vtable 0x00464D20 (21 slots; from factory + getMeta slot).
@@ -11,7 +12,7 @@
    Slots this class sets (offset: function):
      0x50: func_00191140
 */
-class igEventProducerList : public igObjectList {
+class igEventProducerList : public igTObjectList<igEventProducer> { /* hand: alch4 */
 public:
     IG_DECLARE_META(igEventProducerList) /* hand edit, alch1 */
 };

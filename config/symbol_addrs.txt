@@ -4711,3 +4711,14 @@ vfunc34__25igNonRefCountedObjectListFv = 0x00116360; // type:func
 vfunc58__25igNonRefCountedObjectListFv = 0x00116380; // type:func
 vfunc58__12igObjectListFv = 0x00116440; // type:func
 vfunc54__10igDataListFv = 0x0013A360; // type:func
+// The typed lists' template bases (lane alch4): invented class names igTDataList<T> and
+// igTObjectList<T> (include/alchemy/igTDataList.h, igTObjectList.h), slot-numbered members.
+__vt__23igTDataList<P8igObject> = 0x0045E210; // type:u32
+vfunc44__23igTDataList<P8igObject>Fv = 0x0010FC20; // type:func
+vfunc54__23igTDataList<P8igObject>Fv = 0x00116480; // type:func
+__vt__16igControllerList = 0x00464BA0; // type:u32
+__vt__29igTObjectList<12igController> = 0x00464C00; // type:u32
+__vt__19igEventProducerList = 0x00464D20; // type:u32
+__vt__32igTObjectList<15igEventProducer> = 0x00464D80; // type:u32
+vfunc58__29igTObjectList<12igController>Fv = 0x00191160; // type:func
+vfunc58__32igTObjectList<15igEventProducer>Fv = 0x00191170; // type:func
