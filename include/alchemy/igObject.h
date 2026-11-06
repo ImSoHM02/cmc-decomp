@@ -17,19 +17,23 @@ class igMetaEnum;
      0x38: func_0015EEE0  0x3C: func_0015EF00  0x40: func_0015EEF0  0x44: func_0015EF10
      0x48: func_0015EF20  0x4C: func_0015EF30  0x50: func_0013B7B0
 */
+/* hand: alchfix1. The slot functions are igObject's own (0x15EE20-0x15EF30 in alchemy_1169E0,
+   named vfuncXX__8igObject...): all empty but 0x18 and 0x1C. */
 class igObject {
 public:
     virtual void vfunc08(); /* 0x08 placeholder, signature unknown */
     virtual void vfunc0C(); /* 0x0C placeholder, signature unknown */
     virtual void vfunc10(); /* 0x10 placeholder, signature unknown */
     virtual void vfunc14(); /* 0x14 placeholder, signature unknown */
-    virtual void vfunc18(); /* 0x18 placeholder, signature unknown */
-    virtual void vfunc1C(); /* 0x1C placeholder, signature unknown */
+    virtual bool vfunc18(); /* 0x18 placeholder; returns true (hand: alchfix1) */
+    virtual bool vfunc1C(); /* 0x1C placeholder; returns true (hand: alchfix1) */
     virtual void vfunc20(); /* 0x20 placeholder, signature unknown */
     virtual void vfunc24(); /* 0x24 placeholder, signature unknown */
     virtual void vfunc28(); /* 0x28 placeholder, signature unknown */
     virtual void vfunc2C(); /* 0x2C placeholder, signature unknown */
-    virtual void vfunc30(); /* 0x30 placeholder, signature unknown */
+    /* 0x30 placeholder: ParticleInfo's override clears its curves when `reset` is set and calls
+       this one first (hand: alchfix1) */
+    virtual void vfunc30(bool reset);
     virtual void vfunc34(); /* 0x34 placeholder, signature unknown */
     virtual void vfunc38(); /* 0x38 placeholder, signature unknown */
     virtual void vfunc3C(); /* 0x3C placeholder, signature unknown */
@@ -52,6 +56,9 @@ public:
 /* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
 extern "C" void func_0015F5D0(igObject* object);
 
+/* hand: alchfix1. Empty tag of igRef's taking constructor (alch2's proposal). */
+struct igTakeReference {};
+
 /* Counted reference to an igObject, for Alchemy and the game alike. Every use is inlined: the
    copy adds one to the count at +4, the destructor takes one off and frees the object when the
    low 23 bits reach zero (dsll32/dsrl32 by 9).
@@ -65,8 +72,10 @@ extern "C" void func_0015F5D0(igObject* object);
 template <class T> class igRef {
 public:
     igRef() : _ptr(NULL) {}
-    /* Takes over a reference the caller already holds (func_003D5E40). */
-    igRef(T* object) : _ptr(object) {}
+    /* Takes over a reference the caller already holds (func_003D5E40). hand: alchfix1: the
+       empty tag argument is the zero byte every Alchemy call stores to a stack temporary in its
+       delay slot before an igRef is initialised from a pointer (alch2). */
+    igRef(T* object, igTakeReference = igTakeReference()) : _ptr(object) {}
     T* operator->() const { return _ptr; }
     operator T*() const { return _ptr; }
     igRef& operator=(T* object) {

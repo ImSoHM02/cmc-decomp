@@ -13,7 +13,9 @@
 class igDataList : public igObject {
 public:
     IG_DECLARE_META(igDataList)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    /* 0x54 placeholder: -1 here, 4 in the typed lists' template base (an element size?)
+       (hand: alchfix1) */
+    virtual int vfunc54();
     int _count; /* 0x08 igIntMetaField */
     int _capacity; /* 0x0C igIntMetaField */
     unsigned char* _data; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */

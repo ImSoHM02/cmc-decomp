@@ -15,7 +15,10 @@
 class igObjectList : public igDataList {
 public:
     IG_DECLARE_META(igObjectList)
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    /* hand: alchfix1. 0x58: the elements' class (igObject's meta here; the typed lists'
+       template returns T::_Meta). 0x34: forwards to slot 0x44. */
+    virtual igMetaObject* vfunc58();
+    void vfunc34();
 };
 
 #endif

@@ -8,7 +8,22 @@ struct igVec2f { float x, y; };
 struct igVec3f { float x, y, z; };
 struct igVec4f { float x, y, z, w; };
 struct igVec4uc { unsigned char x, y, z, w; };
-struct igMatrix44f { float m[4][4]; };
+/* hand: alchfix1. The default constructor sets the identity through 0x1D9A20 (its only code:
+   1.0f on the diagonal, zeros elsewhere; Alchemy's makeIdentity, unnamed here). Every
+   instantiateVtable of a class with a matrix member calls it, and the game calls it right
+   where each of its matrix locals is declared. */
+struct igMatrix44f;
+extern "C" void func_001D9A20(igMatrix44f* matrix);
+extern "C" void func_001D9F90(igMatrix44f* matrix, const igMatrix44f* other);
+struct igMatrix44f {
+    float m[4][4];
+    igMatrix44f() { func_001D9A20(this); }
+    igMatrix44f(const igMatrix44f& other) { func_001D9F90(this, &other); }
+    igMatrix44f& operator=(const igMatrix44f& other) {
+        func_001D9F90(this, &other);
+        return *this;
+    }
+};
 
 class igMetaObject;
 class igMetaField;
