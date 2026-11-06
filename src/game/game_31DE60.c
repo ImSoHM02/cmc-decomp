@@ -1,6 +1,9 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igPsx2VisualContext.h"
+#include "alchemy/igVertexArray.h"
+#include "alchemy/igAttrSet.h"
+#include "alchemy/igFrustCullTraversal.h"
 #include "game/anim.h"
 
 /* The unit manager D_004FE0D0 (0x1904 bytes: 0x500 unit pointers, 0x140 model pointers,
@@ -40,10 +43,15 @@ typedef struct UnkUnit {
     /* 0x3C */ char pad3C[4];
     /* 0x40 */ s32 unk40;
     /* 0x44 */ struct UnkUnit *self;
-    /* 0x48 */ char pad48[0x74];
+    /* 0x48 */ u32 flags48;
+    /* 0x4C */ char pad4C[0x70];
     /* 0xBC */ u16 model;
     /* 0xBE */ u16 unkBE;
-    /* 0xC0 */ char padC0[0x1C];
+    /* 0xC0 */ u16 unkC0;
+    /* 0xC2 */ u16 unkC2;
+    /* 0xC4 */ char padC4[0x10];
+    /* 0xD4 */ s32 unkD4;
+    /* 0xD8 */ char padD8[4];
     /* 0xDC */ UnkUnitBlock *block;
 } UnkUnit;
 
@@ -114,7 +122,7 @@ public:
     virtual void vfuncE8(s32 arg);
     virtual void vfuncEC();
     virtual void vfuncF0();
-    virtual void vfuncF4(s32 arg);
+    virtual void vfuncF4(void *vertices);
     virtual void vfuncF8();
     virtual void vfuncFC();
     virtual void vfunc100();
@@ -314,6 +322,14 @@ public:
     virtual void vfunc408(s32 arg1, s32 arg2);
 };
 
+/* A view of igVertexArray with the one virtual function used here (slot 0x58: sets the
+ * vertex format, the vertex count, an access mode and the visual context). */
+class UnkVertexArray : public igObject {
+public:
+    virtual void vfunc54();
+    virtual void vfunc58(u32 *format, s32 count, s32 access, UnkRenderer *context);
+};
+
 /* A draw command (0x30 bytes; UnkScene keeps them from 0x43C, func_00322640 makes one,
  * func_0031FDC0 draws one). */
 typedef struct UnkDrawState {
@@ -341,11 +357,19 @@ typedef struct UnkAttrState {
     /* 0x4C */ s32 mode;
 } UnkAttrState;
 
-/* The scene's attribute objects (UnkScene 0xC8, 11 of them). */
+/* A view of the scene's 11 igFrustCullTraversal objects (UnkScene 0xC8). */
 class UnkAttr : public igObject {
 public:
+    virtual void vfunc54();
+    virtual void vfunc58();
+    virtual void vfunc5C();
+    virtual void vfunc60();
+    virtual void vfunc64();
+    virtual void vfunc68(UnkRenderer *context);
     /* 0x08 */ char pad08[0x3C];
     /* 0x44 */ UnkAttrState *state;
+    /* 0x48 */ char pad48[0x9C];
+    /* 0xE4 */ u32 flagsE4;
 };
 
 /* The scene object D_00486518 (size unknown; offsets above 0x18000). */
@@ -355,9 +379,14 @@ typedef struct UnkScene {
     /* 0x00080 */ char unk80[0x14];
     /* 0x00094 */ UnkRenderer *renderer;
     /* 0x00098 */ char pad00098[4];
-    /* 0x0009C */ void *objs9C[11];
+    /* 0x0009C */ igRef<igAttrSet> attrSets[11];
     /* 0x000C8 */ igRef<UnkAttr> attrs[11];
-    /* 0x000F4 */ char pad000F4[0x44];
+    /* 0x000F4 */ char pad000F4[4];
+    /* 0x000F8 */ s32 unkF8[11];
+    /* 0x00124 */ char pad00124[8];
+    /* 0x0012C */ void *unk12C;
+    /* 0x00130 */ void *unk130;
+    /* 0x00134 */ void *unk134;
     /* 0x00138 */ u8 unk138;
     /* 0x00139 */ char pad00139[3];
     /* 0x0013C */ UnkDrawState *others[64];
@@ -365,9 +394,14 @@ typedef struct UnkScene {
     /* 0x0033C */ UnkDrawState *tails[64];
     /* 0x0043C */ UnkDrawState cmds[0x800];
     /* 0x1843C */ u16 cmdCount;
-    /* 0x1843E */ char pad1843E[0x1A];
-    /* 0x18458 */ void *vertices;
-    /* 0x1845C */ u16 unk1845C;
+    /* 0x1843E */ char pad1843E[2];
+    /* 0x18440 */ igRef<UnkVertexArray> vertices1;
+    /* 0x18444 */ u16 count1;
+    /* 0x18446 */ char pad18446[2];
+    /* 0x18448 */ igRef<UnkVertexArray> arrays1[2];
+    /* 0x18450 */ igRef<UnkVertexArray> arrays0[2];
+    /* 0x18458 */ igRef<UnkVertexArray> vertices;
+    /* 0x1845C */ u16 buffer;
     /* 0x1845E */ u16 vertexCount;
     /* 0x18460 */ void *screenVertices;
     /* 0x18464 */ u16 lightMask;
@@ -386,7 +420,10 @@ typedef struct UnkVec4f {
 } UnkVec4f;
 
 typedef struct UnkSprite {
-    /* 0x00 */ char pad00[0x38];
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ f32 unk08;
+    /* 0x0C */ char pad0C[0x28];
+    /* 0x34 */ s32 unk34;
     /* 0x38 */ UnkVec4f corners[4];
     /* 0x78 */ UnkVec4f center;
     /* 0x88 */ u16 width;
@@ -394,10 +431,17 @@ typedef struct UnkSprite {
     /* 0x8C */ u16 texWidth;
     /* 0x8E */ u16 texHeight;
     /* 0x90 */ UnkRGBA colors[4];
-    /* 0xA0 */ void *refsA0[2];
-    /* 0xA8 */ char padA8[4];
+    /* 0xA0 */ igRef<UnkVertexArray> refs[2];
+    /* 0xA8 */ u16 unkA8;
+    /* 0xAA */ char padAA[2];
     /* 0xAC */ s32 unkAC;
 } UnkSprite;
+
+/* The global at D_004FE0B8: the memory pool new scene objects come from at 0x44. */
+typedef struct UnkPoolHolder {
+    /* 0x00 */ char pad00[0x44];
+    /* 0x44 */ igMemoryPool *pool;
+} UnkPoolHolder;
 
 /* One counted reference (func_003213D0 is its deleting destructor). */
 typedef struct UnkRefHolder {
@@ -411,12 +455,48 @@ typedef struct UnkSlot4 {
 extern "C" {
 
 extern UnkScene *D_00486518;
+void func_0031DC70(UnkUnitMgr *mgr, UnkUnit **units, s32 count);
+void func_0031E0E0(UnkUnitMgr *mgr, UnkUnit **units, u16 base, u16 first, s32 count);
+}
+
+/* Whether two units need separate draw batches (their 0xD4, 0xC2, 0x38 or flag bits 28-30
+ * differ); inlined in func_0031DED0. */
+static inline bool UnkUnit_newBatch(UnkUnit *a, UnkUnit *b) {
+    if (a->unkD4 == b->unkD4) {
+        if (a->unkC2 == b->unkC2 && a->unk38 == b->unk38) {
+            if (((a->flags48 ^ b->flags48) & 0x70000000) == 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return true;
+}
+
+/* Takes `count` vertices from the scene's vertex counter and returns the first (both of
+ * func_0031DED0's batch calls). */
+static inline u16 UnkScene_takeVertices(u16 count) {
+    u16 *counter = &D_00486518->vertexCount;
+    u16 first = *counter;
+    *counter = first + count;
+    return first;
+}
+
+extern "C" {
 extern u32 D_004FE0D8;
+extern UnkPoolHolder *D_004FE0B8;
 void func_001004F0(void *p);
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_001B3F80(igObject *context, s32 arg);
 void func_00321F60(UnkScene *scene, u32 bits);
 s32 func_002B76A0(s32 n);
+void func_002AFD20(void *pose);
+
+void func_00161B00(void *list, void *item);
+void func_00213830(UnkAttr *attr, f32 value);
+void func_00213880(UnkAttr *attr, f32 value);
+void func_001EA350(void);
+void func_00100270(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
 void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void func_00100200(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
@@ -516,6 +596,10 @@ void func_0031FA20(UnkColorNode *nodes, UnkRGBA *color, s32 frames, s32 packed);
 void func_0031FC20(UnkColorNode *nodes, UnkRGBA *colors, s32 frames, s32 packed);
 void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
 void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
+igRef<UnkVertexArray> func_00322760(UnkScene *scene, u32 flags, s32 count);
+UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg);
+u16 func_00322090(UnkScene *scene, s32 light);
+void func_0031DED0(UnkUnitMgr *mgr, UnkUnit **units, s32 count, s32 sort);
 /* unit prototypes end */
 
 }
@@ -537,7 +621,36 @@ void func_0031DE60(UnkUnitMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DE60);
 #endif
 
+#ifdef NON_MATCHING
+void func_0031DED0(UnkUnitMgr *mgr, UnkUnit **units, s32 count, s32 sort) {
+    UnkRenderer *renderer;
+    u16 base;
+    UnkUnit *prev;
+    s32 start;
+    s32 i;
+    if (sort) {
+        func_0031DC70(mgr, units, count);
+    }
+    renderer = D_00486518->renderer;
+    renderer->vfuncE4(D_00486518->vertices);
+    base = mgr->unk1902;
+    prev = NULL;
+    start = 0;
+    for (i = 0; i < count; i++) {
+        UnkUnit *unit = units[i];
+        if (prev && UnkUnit_newBatch(prev, unit)) {
+            func_0031E0E0(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
+            start = i;
+        }
+        prev = unit;
+    }
+    renderer->vfuncE4(D_00486518->vertices);
+    func_0031E0E0(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
+    mgr->unk1902 += count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DED0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E0E0);
 
@@ -1080,7 +1193,7 @@ void func_00321910(UnkScene *scene) {
     UnkRenderer *renderer = scene->renderer;
     renderer->vfuncE4(NULL);
     renderer->vfunc408(0, 0);
-    renderer->vfuncF4(0);
+    renderer->vfuncF4(NULL);
     renderer->vfuncE8(0);
 }
 
@@ -1090,7 +1203,48 @@ void func_00321990(UnkScene *scene) {
     scene->unk138 = 0;
 }
 
+#ifdef NON_MATCHING
+void func_003219C0(UnkScene *scene) {
+    s32 i;
+    for (i = 0; i < 11; i++) {
+        if (scene->attrSets[i] == NULL) {
+            igMemoryPool *pool = D_004FE0B8->pool;
+            if (scene->attrSets[i]._ptr) {
+                igObjectRef::release(scene->attrSets[i]._ptr);
+            }
+            scene->attrSets[i]._ptr = igAttrSet::instantiateFromPool(pool);
+            func_00161B00(scene->attrSets[i]->_attributes, scene->unk130);
+            func_00161B00(scene->attrSets[i]->_attributes, scene->unk12C);
+            func_00161B00(scene->attrSets[i]->_attributes, scene->unk134);
+        }
+        if (scene->attrs[i] == NULL) {
+            igMemoryPool *pool = D_004FE0B8->pool;
+            UnkAttrState *state;
+            u32 mask;
+            if (scene->attrs[i]._ptr) {
+                igObjectRef::release(scene->attrs[i]._ptr);
+            }
+            scene->attrs[i]._ptr = (UnkAttr *)igFrustCullTraversal::instantiateFromPool(pool);
+            scene->attrs[i]->vfunc68(scene->renderer);
+            func_00213830(scene->attrs[i], 1.2f);
+            func_00213880(scene->attrs[i], 1.2f);
+            scene->attrs[i]->flagsE4 |= 0x200;
+            state = scene->attrs[i]->state;
+            mask = D_00441A00[i];
+            if (mask) {
+                state->flags |= mask;
+                state->mode = 1;
+            } else {
+                state->flags &= ~1;
+            }
+        }
+        scene->unkF8[i] = 0;
+    }
+    func_00321CF0(scene);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003219C0);
+#endif
 
 #ifdef NON_MATCHING
 void func_00321BA0(UnkScene *scene) {
@@ -1185,11 +1339,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321DB0);
 #endif
 
 void func_00321EC0(UnkScene *scene, s32 index, s32 arg) {
-    func_00214250(scene->objs9C[index], arg);
+    func_00214250(scene->attrSets[index], arg);
 }
 
 void func_00321EE0(UnkScene *scene, s32 index, s32 arg) {
-    func_00214590(scene->objs9C[index], arg);
+    func_00214590(scene->attrSets[index], arg);
 }
 
 void func_00321F00(UnkScene *scene, UnkRGBA *target, s32 arg2, s32 arg4) {
@@ -1218,7 +1372,41 @@ void func_00321F60(UnkScene *scene, u32 bits) {
     }
 }
 
+#ifdef NON_MATCHING
+u16 func_00322090(UnkScene *scene, s32 light) {
+    s32 i;
+    scene->renderer->vfuncE4(scene->vertices);
+    scene->renderer->vfuncF4(scene->vertices1);
+    D_004FE0D8 = 0;
+    for (i = 0; i < 64; i++) {
+        UnkDrawState *cmd;
+        for (cmd = scene->heads[i]; cmd; cmd = cmd->next) {
+            if (light == cmd->index) {
+                func_0031FDC0(cmd);
+                cmd->flags &= ~0x1000000;
+            }
+        }
+        if (light == -1) {
+            scene->heads[i] = NULL;
+        }
+    }
+    if (light == -1) {
+        scene->buffer = scene->buffer ? 0 : 1;
+        scene->vertices = scene->arrays0[scene->buffer];
+        scene->vertexCount = 0;
+        scene->renderer->vfuncE4(scene->vertices);
+        scene->vertices1 = scene->arrays1[scene->buffer];
+        scene->count1 = 0;
+        scene->renderer->vfuncF4(scene->vertices1);
+        scene->cmdCount = 0;
+        scene->lightMask = 0;
+        scene->vertexCount = 0;
+    }
+    return scene->buffer;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322090);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322340);
 
@@ -1303,7 +1491,40 @@ UnkDrawState *func_00322640(UnkScene *scene, u32 list, s32 index, UnkRGBA *color
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322640);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322760);
+igRef<UnkVertexArray> func_00322760(UnkScene *scene, u32 flags, s32 count) {
+    igRef<UnkVertexArray> array;
+    u32 format = 0;
+    igMemoryPool *pool;
+    bool on;
+    on = (flags & 1) ? true : false;
+    if (on) {
+        format |= 1;
+    } else {
+        format &= ~1;
+    }
+    on = (flags & 2) ? true : false;
+    if (on) {
+        format |= 4;
+    } else {
+        format &= ~4;
+    }
+    on = (flags & 4) ? true : false;
+    if (on) {
+        format |= 2;
+    } else {
+        format &= ~2;
+    }
+    format &= 0xFFF0FFFF;
+    on = (flags & 8) ? true : false;
+    format |= (u8)on << 16;
+    pool = D_004FE0B8->pool;
+    if (array._ptr) {
+        igObjectRef::release(array._ptr);
+    }
+    array._ptr = (UnkVertexArray *)igVertexArray::instantiateFromPool(pool);
+    array->vfunc58(&format, count, 6, scene->renderer);
+    return array;
+}
 
 #ifdef NON_MATCHING
 void func_00322940(UnkScene *scene, UnkRGBA *colors) {
@@ -1322,12 +1543,20 @@ void func_00322940(UnkScene *scene, UnkRGBA *colors) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322940);
 #endif
 
+#ifdef NON_MATCHING
+UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg) {
+    func_00100270(sprite->refs, func_001EA350, func_00106D50, 4, 2);
+    func_00322DA0(sprite, arg);
+    return sprite;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003229E0);
+#endif
 
 UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags) {
     if (sprite) {
         func_00322F80(sprite, 1);
-        func_00100200(sprite->refsA0, func_00106D50, 4, 2);
+        func_00100200(sprite->refs, func_00106D50, 4, 2);
         if ((s16)flags > 0) {
             func_0014F780(sprite);
         }
@@ -1406,7 +1635,58 @@ void func_00322BC0(UnkSprite *sprite, u32 width, u32 height) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322BC0);
 #endif
 
+#ifdef NON_MATCHING
+void func_00322DA0(UnkSprite *sprite, s32 arg) {
+    s32 i;
+    sprite->width = 0;
+    sprite->height = 0;
+    sprite->texWidth = 0;
+    sprite->texHeight = 0;
+    sprite->unkA8 = 0;
+    sprite->corners[0].x = 0.0f;
+    sprite->corners[0].y = sprite->corners[0].x;
+    sprite->corners[0].z = sprite->corners[0].x;
+    sprite->corners[0].w = 1.0f;
+    sprite->corners[1].x = 0.0f;
+    sprite->corners[1].y = sprite->corners[1].x;
+    sprite->corners[1].z = sprite->corners[1].x;
+    sprite->corners[1].w = 1.0f;
+    sprite->corners[2].x = 0.0f;
+    sprite->corners[2].y = sprite->corners[2].x;
+    sprite->corners[2].z = sprite->corners[2].x;
+    sprite->corners[2].w = 1.0f;
+    sprite->corners[3].x = 0.0f;
+    sprite->corners[3].y = sprite->corners[3].x;
+    sprite->corners[3].z = sprite->corners[3].x;
+    sprite->corners[3].w = 1.0f;
+    sprite->colors[0].r = 0xFF;
+    sprite->colors[0].g = 0xFF;
+    sprite->colors[0].b = 0xFF;
+    sprite->colors[0].a = 0;
+    sprite->colors[1].r = 0xFF;
+    sprite->colors[1].g = 0xFF;
+    sprite->colors[1].b = 0xFF;
+    sprite->colors[1].a = 0;
+    sprite->colors[2].r = 0xFF;
+    sprite->colors[2].g = 0xFF;
+    sprite->colors[2].b = 0xFF;
+    sprite->colors[2].a = 0;
+    sprite->colors[3].r = 0xFF;
+    sprite->colors[3].g = 0xFF;
+    sprite->colors[3].b = 0xFF;
+    sprite->colors[3].a = 0;
+    func_002AFD20(sprite);
+    sprite->unk08 = 318.0f;
+    sprite->unk34 = 0;
+    if (sprite->refs[0] == NULL) {
+        for (i = 0; i < 2; i++) {
+            sprite->refs[i] = func_00322760(D_00486518, 0xB, 4);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322DA0);
+#endif
 
 void func_00322F80(UnkSprite *sprite, s32 arg) {
     func_002B6000((u32)sprite, (u32)&sprite->unkAC);
