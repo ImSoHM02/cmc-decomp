@@ -24,6 +24,7 @@ Per-region and per-file flags: the box at the top of `docs/compiler-id.md`.
 - Double-precision arithmetic calls Metrowerks runtime routines (`dpadd`, `dpmul`, `fptodp`...), named in `config/symbol_addrs.txt`. (log: zlib1)
 - Alchemy's own code (`alchemy_18D5C0`) is `-O4,s -inline level=4 -flag explicit_zero_data`, not zlib's `-O4,p` (`explicit_zero_data` puts `static int x = 0;` in `.data`); check the other Alchemy files. Its switches subtract the case base with `addiu`, which 3.0b38 never emits: Alchemy builds with 3.0b52 (ruled 2026-11-06; b50 gives identical objects), zlib and libpng with 3.0b38. (log: alch1, unify1)
 - Imported library code: compile the official file whole; find its configuration from struct offsets, missing functions and the string set, never by editing code. (log: zlib1)
+- Game inline setting: the default; on all 441 exact game functions `-inline level=2` to `level=8` give the same objects and every other inline or `-O4,s` setting loses functions, none gains. `-inline level=4` is free and is what game2's destructor chains need (`docs/compiler-id.md` "Inline settings (compid3)"). (log: compid3)
 
 ## 3. Data and pool layout
 - *(GC)* Definition position decides addressing: three or more objects of one section defined earlier in the unit share one base anchor; others use their own symbol.
