@@ -43,11 +43,13 @@ typedef struct UnkActorInfo {
     /* 0x05 */ u8 level;
     /* 0x06 */ char pad06[2];
     /* 0x08 */ u16 unk08;
-    /* 0x0A */ char pad0A[6];
+    /* 0x0A */ char pad0A[4];
+    /* 0x0E */ u16 unk0E;
     /* 0x10 */ UnkBits8 bits10;
     /* 0x11 */ UnkBits8 bits11;
     /* 0x12 */ s16 unk12;
-    /* 0x14 */ char pad14[0x14];
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ char pad15[0x13];
 } UnkActorInfo;
 
 /* One of the 32 battle actors at D_004FEA30. */
@@ -74,9 +76,18 @@ typedef struct UnkActor {
     /* 0x136 */ u8 unk136;
     /* 0x137 */ u8 unk137;
     /* 0x138 */ u16 unk138;
-    /* 0x13A */ char pad13A[0x1B];
+    /* 0x13A */ char pad13A[4];
+    /* 0x13E */ u16 unk13E;
+    /* 0x140 */ s16 unk140;
+    /* 0x142 */ s16 unk142;
+    /* 0x144 */ u16 unk144;
+    /* 0x146 */ char pad146[0xC];
+    /* 0x152 */ u8 unk152;
+    /* 0x153 */ char pad153[2];
     /* 0x155 */ UnkBits8 bits155;
-    /* 0x156 */ char pad156[0x22];
+    /* 0x156 */ char pad156[4];
+    /* 0x15A */ s16 unk15A;
+    /* 0x15C */ char pad15C[0x1C];
     /* 0x178 */ char unk178[0x40];
     /* 0x1B8 */ s32 unk1B8;
     /* 0x1BC */ s32 unk1BC;
