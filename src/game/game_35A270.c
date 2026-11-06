@@ -116,18 +116,27 @@ typedef struct UnkSize {
     /* 0x54 */ char pad54[4];
 } UnkSize;
 
+/* The cell's bit byte at 0x0E (func_003646D0 sets bit 0 and bit 1; game_32B1C0 reads a 2-bit
+ * kind at bits 2-3). Copied as one byte. */
+typedef struct UnkCellBits {
+    u8 bit0 : 1;
+    u8 bit1 : 1;
+    u8 kind : 2;
+} UnkCellBits;
+
 /* A 16-byte cell of the board grid. */
 typedef struct UnkCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
-    /* 0x04 */ char pad04[2];
+    /* 0x04 */ u8 unk04;
+    /* 0x05 */ u8 unk05;
     /* 0x06 */ u16 unk06;
-    /* 0x08 */ char pad08[4];
+    /* 0x08 */ u16 unk08;
+    /* 0x0A */ u16 unk0A;
     /* 0x0C */ s8 height;
-    /* 0x0D */ char pad0D;
-    /* 0x0E */ u8 bit0E_0 : 2;
-    /* 0x0E */ u8 kind : 2;
-    /* 0x0F */ char pad0F;
+    /* 0x0D */ u8 unk0D;
+    /* 0x0E */ UnkCellBits bits;
+    /* 0x0F: padding, not copied with the cell (func_00361920) */
 } UnkCell;
 
 /* 8-byte entries of the board's table at 0xFE. */
@@ -362,6 +371,7 @@ void func_00364D50(u8 index);
 s32 func_0036BE80(UnkBoard *board, u16 id);
 UnkSize *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
 UnkSize *func_00360E80(void *mem, u8 *data);
+void func_00361920(UnkSize *size, s32 w, s32 h);
 void func_0035F770(UnkBoard *board);
 void func_00326870(void *arg0, UnkColor color);
 void func_00379360(UnkView *view, UnkVec4 *range, s32 arg2, s32 arg3);
@@ -1362,7 +1372,40 @@ void func_00361900(UnkSize *size, s32 arg1) {
     func_00325D30(D_004869B8, arg1, &size->unk0C, &size->unk08);
 }
 
+/* Resizes a grid to w x h, keeping the cells that still fit. */
+#ifdef NON_MATCHING
+void func_00361920(UnkSize *size, s32 w, s32 h) {
+    UnkCell *cells = (UnkCell *)func_00319640(D_004FE0B8, -2, h * (w * 16), 0x10);
+    s32 x;
+    s32 y;
+
+    for (y = 0; y < size->h; y++) {
+        for (x = 0; x < size->w; x++) {
+            if (x < w && y < h) {
+                UnkCell *dst = &cells[x + y * w];
+                UnkCell *src = &((UnkCell *)size->data)[x + y * size->w];
+
+                dst->id = src->id;
+                dst->flags = src->flags;
+                dst->unk04 = src->unk04;
+                dst->unk05 = src->unk05;
+                dst->unk06 = src->unk06;
+                dst->unk08 = src->unk08;
+                dst->unk0A = src->unk0A;
+                dst->height = src->height;
+                dst->unk0D = src->unk0D;
+                dst->bits = src->bits;
+            }
+        }
+    }
+    Board_free(size->data);
+    size->data = cells;
+    size->w = w;
+    size->h = h;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A270", func_00361920);
+#endif
 
 /* Sets the current grid's colour and the colour of the board's stage entry and of every entry
  * it made. */

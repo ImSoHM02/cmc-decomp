@@ -211,6 +211,7 @@ Unit `game_2AB7A0` (the stage, 63 functions) turned to C: 27 exact and linked (t
 - A 4-byte byte struct (`UnkColor`) passed by value and copied into a member is copied field by field in the game (`lbu v1,108(sp); sb v1,80(a1)` per byte, straight from the parameter's stack slot); a struct assignment loads all four bytes through an address register first (`func_00361A70`: 25 words to 2).
 - A null reference copied into a hidden return slot (`sw zero,0(s1); lw a0,0(s1); if (a0) addRef`) and no `v0`: `func_0035ED20`; `return UnkObjRef();` gives the store without the dead re-read and sets `v0`, a local `UnkObjRef result; return result;` keeps a stack copy. Neither is the game's.
 - Some game `for` loops whose bound is re-read each iteration (`board->idCount`) are emitted the 2.3 way (`b` to one bottom test) and differ only in the loop compare's register (`$v1` against 2.3's `$at`); loops over the grid (`w * h` re-read) are tested before entry and at the bottom in the game.
+- A 16-byte struct copied member by member (`lhu/sh`, `lbu/sb` per field, the padding byte skipped) is written-out member assignments: 2.3 copies a struct assignment in a loop of halfword pairs, padding included (`func_00361920`). A byte of bit fields copied whole is a one-byte bit-field struct member assigned as a unit.
 
 ## previous project (GC), 2026-11-06
 
