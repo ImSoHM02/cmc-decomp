@@ -6780,41 +6780,65 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015ED30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015ED70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE20);
+#ifdef NON_MATCHING
+void igObject::vfunc08() {
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__8igObjectFv);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE30);
+void igObject::vfunc0C() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE40);
+void igObject::vfunc10() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE50);
+void igObject::vfunc20() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE60);
+void igObject::vfunc24() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE70);
+void igObject::vfunc14() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE80);
+bool igObject::vfunc18() {
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EE90);
+bool igObject::vfunc1C() {
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EEA0);
+void igObject::vfunc30(bool reset) {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EEB0);
+void igObject::vfunc28() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EEC0);
+void igObject::vfunc2C() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EED0);
+void igObject::vfunc34() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EEE0);
+void igObject::vfunc38() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EEF0);
+void igObject::vfunc40() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF00);
+void igObject::vfunc3C() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF10);
+void igObject::vfunc44() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF20);
+void igObject::vfunc48() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF30);
+void igObject::vfunc4C() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF40);
 

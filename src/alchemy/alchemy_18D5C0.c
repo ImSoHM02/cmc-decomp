@@ -65,9 +65,6 @@ extern "C" int func_0028EBE8(int port, int slot, int term, int offset); /* padIn
 extern "C" int func_0028E9A8(int port, int slot, int actuator, int term); /* padInfoAct */
 extern "C" int sceMtapPortOpen(int port);
 extern "C" int func_00291070(); /* sceMtapInit? */
-/* igObject's virtual functions at slots 0x28 and 0x2C, called as the base class's. */
-extern "C" void func_0015EEB0(igObject* object);
-extern "C" void func_0015EEC0(igObject* object);
 /* Memory: an aligned block and its release. */
 extern "C" void* func_0014F460(int size, int align);
 extern "C" void func_0014F610(void* block);
@@ -963,7 +960,7 @@ void igPsx2Controller::resetState() {
 }
 
 void igPsx2Controller::vfunc28() {
-    func_0015EEB0(this);
+    igController::vfunc28();
     resetState();
 }
 
@@ -972,7 +969,7 @@ void igPsx2Controller::vfunc2C() {
     if (_dmaBuffer) {
         func_0014F610(_dmaBuffer);
     }
-    func_0015EEC0(this);
+    igController::vfunc2C();
 }
 
 void igPsx2Controller::getJoystick(unsigned short index, float* x, float* y) {

@@ -106,7 +106,6 @@ igObjectRef func_001E7040(void);
 igObjectRef func_001EE610(void);
 igMetaObject *func_0019C990(void);
 igMetaObject *func_001E9670(void);
-void func_0015EEA0(igObject *self, bool arg);
 void func_001A5B30(ParticleArray *self);
 UnkTraversalHolder *func_001F2690(int arg);
 void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
@@ -343,7 +342,7 @@ igMetaObject *ParticleInfo::getMeta() {
 /* ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the
  * control counts. */
 void func_003D5DD0(ParticleInfo *self, bool reset) {
-    func_0015EEA0(self, reset);
+    self->igSceneInfo::vfunc30(reset);
     if (reset) {
         memset(self->_points, 0, sizeof(self->_points));
         memset(self->_numControls, 0, sizeof(self->_numControls));
