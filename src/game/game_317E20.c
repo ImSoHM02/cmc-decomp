@@ -42,6 +42,125 @@ typedef struct UnkRenderer {
     /* 0x94 */ igVisualContext *context;
 } UnkRenderer;
 
+/* The renderer's visual context (an igPsx2VisualContext) with its slot 0x214 named; a
+ * placeholder in the generated header. */
+class UnkVisualContext : public igObject {
+public:
+    virtual void unk054();
+    virtual void unk058();
+    virtual void unk05C();
+    virtual void unk060();
+    virtual void unk064();
+    virtual void unk068();
+    virtual void unk06C();
+    virtual void unk070();
+    virtual void unk074();
+    virtual void unk078();
+    virtual void unk07C();
+    virtual void unk080();
+    virtual void unk084();
+    virtual void unk088();
+    virtual void unk08C();
+    virtual void unk090();
+    virtual void unk094();
+    virtual void unk098();
+    virtual void unk09C();
+    virtual void unk0A0();
+    virtual void unk0A4();
+    virtual void unk0A8();
+    virtual void unk0AC();
+    virtual void unk0B0();
+    virtual void unk0B4();
+    virtual void unk0B8();
+    virtual void unk0BC();
+    virtual void unk0C0();
+    virtual void unk0C4();
+    virtual void unk0C8();
+    virtual void unk0CC();
+    virtual void unk0D0();
+    virtual void unk0D4();
+    virtual void unk0D8();
+    virtual void unk0DC();
+    virtual void unk0E0();
+    virtual void unk0E4();
+    virtual void unk0E8();
+    virtual void unk0EC();
+    virtual void unk0F0();
+    virtual void unk0F4();
+    virtual void unk0F8();
+    virtual void unk0FC();
+    virtual void unk100();
+    virtual void unk104();
+    virtual void unk108();
+    virtual void unk10C();
+    virtual void unk110();
+    virtual void unk114();
+    virtual void unk118();
+    virtual void unk11C();
+    virtual void unk120();
+    virtual void unk124();
+    virtual void unk128();
+    virtual void unk12C();
+    virtual void unk130();
+    virtual void unk134();
+    virtual void unk138();
+    virtual void unk13C();
+    virtual void unk140();
+    virtual void unk144();
+    virtual void unk148();
+    virtual void unk14C();
+    virtual void unk150();
+    virtual void unk154();
+    virtual void unk158();
+    virtual void unk15C();
+    virtual void unk160();
+    virtual void unk164();
+    virtual void unk168();
+    virtual void unk16C();
+    virtual void unk170();
+    virtual void unk174();
+    virtual void unk178();
+    virtual void unk17C();
+    virtual void unk180();
+    virtual void unk184();
+    virtual void unk188();
+    virtual void unk18C();
+    virtual void unk190();
+    virtual void unk194();
+    virtual void unk198();
+    virtual void unk19C();
+    virtual void unk1A0();
+    virtual void unk1A4();
+    virtual void unk1A8();
+    virtual void unk1AC();
+    virtual void unk1B0();
+    virtual void unk1B4();
+    virtual void unk1B8();
+    virtual void unk1BC();
+    virtual void unk1C0();
+    virtual void unk1C4();
+    virtual void unk1C8();
+    virtual void unk1CC();
+    virtual void unk1D0();
+    virtual void unk1D4();
+    virtual void unk1D8();
+    virtual void unk1DC();
+    virtual void unk1E0();
+    virtual void unk1E4();
+    virtual void unk1E8();
+    virtual void unk1EC();
+    virtual void unk1F0();
+    virtual void unk1F4();
+    virtual void unk1F8();
+    virtual void unk1FC();
+    virtual void unk200();
+    virtual void unk204();
+    virtual void unk208();
+    virtual void unk20C();
+    virtual void unk210();
+    virtual void unk214(s32 texture, s32 arg1, s32 arg2); /* 0x214 */
+};
+
 /* igDepthStateAttr with its slot 0x78 (func_001105B0) named; a placeholder in the generated
  * header. */
 class UnkDepthStateAttr : public igObject {
@@ -231,8 +350,9 @@ typedef struct UnkModel {
     /* 0x08 */ s32 refs;
     /* 0x0C */ char pad0C[0x18];
     /* 0x24 */ UnkModelRecord *records;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ s32 values[4];
+    /* 0x28 */ char pad28[4];
+    /* 0x2C */ s32 textureCount;
+    /* 0x30 */ s32 values[4]; /* the textures' handles in the visual context */
     /* 0x40 */ u16 unk40;
     /* 0x42 */ u16 recordCount;
 } UnkModel;
@@ -382,6 +502,10 @@ s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, void *data, u32 flags);
 void func_0031DAF0(UnkModelSet *set);
 void func_0031DC70(void *arg0, UnkUnit **units, s32 count);
 void func_0031DD80(UnkModelSet *set);
+void func_002AFD20(UnkUnit *unit);
+void func_00319910(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
+void func_00319980(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
+void func_0031BF50(UnkModel *model, s32 arg1);
 /* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
 void func_002B6360(void *value, void (*callback)(UnkAnimRef *, UnkUnit *), UnkUnit *arg);
 void func_002B6000(u32 start, u32 end);
@@ -982,9 +1106,45 @@ void func_00319760(igObject *pool) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319760);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319910);
+#ifdef NON_MATCHING
+/* Copies a width x height block of 4-bit pixels (two per byte) from `src` to (x, y) of a page
+ * `stride` pixels wide. */
+void func_00319910(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height) {
+    s32 skip;
+    s32 row;
+    s32 i;
 
+    dst += (x + y * stride) >> 1;
+    skip = (stride - width) >> 1;
+    for (row = 0; row < height; row++) {
+        for (i = 0; i < width; i += 2) {
+            *dst++ = *src++;
+        }
+        dst += skip;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319910);
+#endif
+
+#ifdef NON_MATCHING
+/* Copies a width x height block of 8-bit pixels from `src` to (x, y) of a page `stride` pixels
+ * wide. */
+void func_00319980(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height) {
+    s32 row;
+    s32 i;
+
+    dst += x + y * stride;
+    for (row = 0; row < height; row++) {
+        for (i = 0; i < width; i++) {
+            *dst++ = *src++;
+        }
+        dst += stride - width;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319980);
+#endif
 
 /* Loads an image by its magic: "q_"/"Q_" through func_00319B00, "BM" through func_0031A830;
  * PNG is recognised but not loaded. */
@@ -1133,9 +1293,61 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B730);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BCC0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BF50);
+#ifdef NON_MATCHING
+/* Passes each of the model's textures to the renderer's visual context (slot 0x214). */
+void func_0031BF50(UnkModel *model, s32 arg1) {
+    UnkVisualContext *context = (UnkVisualContext *)D_00486518->context;
+    s32 i;
 
+    for (i = 0; i < model->textureCount; i++) {
+        context->unk214(model->values[i], arg1, arg1);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BF50);
+#endif
+
+#ifdef NON_MATCHING
+/* UnkUnit's constructor: on model `model` with `flags`, white-grey channels, no parent. */
+UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        unit->channels[i].color.r = 0xCD;
+        unit->channels[i].color.g = 0xCD;
+        unit->channels[i].color.b = 0xCD;
+        unit->channels[i].color.a = 0x80;
+        unit->channels[i].bits = 0;
+        unit->channels[i].unk8 = 0;
+    }
+    unit->model = model;
+    unit->flags = flags;
+    unit->layer = 0;
+    unit->record = 0;
+    unit->unkC2 = 0;
+    unit->scrollU = 0.0f;
+    unit->scrollV = 0.0f;
+    unit->offset.x = 1.0f;
+    unit->offset.y = 1.0f;
+    unit->unk40 = 0;
+    unit->self = unit;
+    unit->key = -1;
+    for (i = 0; i < 4; i++) {
+        unit->channels[i].color.r = 0xCD;
+        unit->channels[i].color.g = 0xCD;
+        unit->channels[i].color.b = 0xCD;
+        unit->channels[i].color.a = 0x80;
+        unit->channels[i].bits = 0;
+        unit->channels[i].unk8 = 0;
+    }
+    func_002AFD20(unit);
+    unit->pos.z = 318.0f;
+    unit->parent = NULL;
+    return unit;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BFF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C120);
 

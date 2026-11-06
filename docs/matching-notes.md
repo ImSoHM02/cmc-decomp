@@ -98,6 +98,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A parameter passed on to a call and also used after it (`memset(p, 0, size)`) is a second local made before the call: `void *p; u32 n = size; p = f(size, align); memset(p, 0, n);` gives the game's `a1 = a2` straight copy (`func_00319640`, `func_003196E0`). (log: game11)
 - An inline setter on the owning class (`holder->setPool(p)`) gives the game's base+offset stores (`lw a0, 0x38(s0)`); `holder->ref = p` through `igRef::operator=` takes the member's address first. (log: game11)
 - A store the game schedules early in a run of member stores moves with its statement: put it where the game's store is (`rec->unk58` between the uv pairs, `func_0031B470`). (log: game11)
+- A counted member released before the call that makes its replacement, with `&member` kept across the call, is a module-local inline taking the member's address (`UnkAllocator_create(&set->arena48)`); read the old pointer into a local before the release, and give each repeated block its own locals (`func_00318E30`, 4 words from exact). (log: game11)
 - Not reachable in 2.3 (new, game11): `a || b` as a value lowered `sltu; bnel; andi 0xFF` per operand; recursion inlined 5-6 levels (`func_0031C840`, `func_0031C9C0`); the original instruction kept after a branch-likely delay-slot fill (`func_0031B560`). (log: game11)
 
 ### Alchemy, 3.0b52
