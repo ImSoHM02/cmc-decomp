@@ -163,6 +163,7 @@ A unit's data stays in assembly pieces until the whole unit is C; then the piece
 - A prototype's types change callers' code. Change a shared prototype only with the orchestrator, and re-check the dependents.
 - Use the array shapes the code shows. A value used both as an integer and as a struct is a union.
 - `igMatrix44f` has a constructor (identity, `0x1D9A20`), a copy constructor and `operator=` (both `0x1D9F90`): a matrix local is declared where the original's identity call is, `m = f(...)` for a by-value return then copy (`func_0036E510`); a matrix local with no identity call is copy-constructed (`func_002AF410`). (log: alchfix1)
+- `igRef(T*)` adds a reference; `igRef(T*, igTakeReference())` takes one over and is written out where the original stores no count: a local set from a creating call (`instantiateFromPool`, `0x11A840`, `0x1F2690`) is never counted (3.0b52 stores the tag's zero byte in the call's delay slot; 2.3 nothing), one set from a getter or cast is counted with no zero byte. (log: igref1)
 - Alchemy's reflection strings give class and field names (457 classes, about 1,260 fields); asserts and file names in data give original identifiers.
 
 ## 7. Tools and workspace
