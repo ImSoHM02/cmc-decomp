@@ -21,6 +21,7 @@ public:
         TIME_MODE_LOOP = 3,
     };
     IG_DECLARE_META(igDataPumpSource)
+    void getKeys(long time, long* t, int* i0, long* t0, int* i1, long* t1); /* 0x23CBF0: the time in the key range and the keys around it */ /* hand: alch3 */
     static igMetaEnum* getTimeModeMetaEnum(); /* 0x23A980 (hand: alch3) */
     igRef<igLongList> _timeList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     long _timeDuration; /* 0x10 igLongMetaField */

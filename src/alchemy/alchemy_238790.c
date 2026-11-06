@@ -71,6 +71,15 @@ extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field)
 extern "C" igMetaField* D_0046FC30;
 extern "C" igMetaField* D_0046F798;
 extern "C" igMetaField* D_00472648;
+/* A registered class's meta by name (0x15E060). */
+extern "C" igMetaObject* func_0015E060(const char* name);
+/* Appends an object to an igObjectList (0x161B00). */
+extern "C" void func_00161B00(igObjectList* list, igObject* object);
+/* The interfaces' _tmp field slots (set by func_0015DBF0, read by vfunc54). */
+extern int igDataPumpVec4fLinearInterface_k_tmp;
+extern int igDataPumpVec4fBezierInterface_k_tmp;
+extern int igDataPumpVec3fLinearInterface_k_tmp;
+extern int igDataPumpFloatLinearInterface_k_tmp;
 /* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
 extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
                                      int count);
@@ -1306,61 +1315,203 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", arkRegisterFields__12igBo
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C250);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C430);
+void igDataPump::setInterface(const igRef<igDataPumpInterface>& dpi) {
+    _dpi = dpi;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C4B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", update__10igDataPumpFl);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C660);
+void igDataPump::vfunc40() {
+    igRef<igMetaObject> meta;
+    meta = func_0015E060(_destMetaClassName._string);
+    if (meta) {
+        _destMeta = func_0015DB50(meta, _destMetaFieldName._string);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C780);
+void igDataPump::vfunc34() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C790);
+igMetaField* igDataPumpFloatLinearInterface::vfunc54() {
+    return (igMetaField*)igDataPumpFloatLinearInterface_k_tmp;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C7A0);
+void igDataPumpFloatLinearInterface::setSource(const igRef<igDataPumpFloatSource>& source) {
+    _source = source;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C820);
+bool igDataPumpFloatLinearInterface::vfunc58(long time) {
+    long t0;
+    long t1;
+    long t;
+    int i0;
+    int i1;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C8F0);
+    if (!_source) {
+        return false;
+    }
+    _source->getKeys(time, &t, &i0, &t0, &i1, &t1);
+    float v0 = _source->getValue(i0);
+    float v1 = _source->getValue(i1);
+    float f = (float)(t - t0) / (float)(t1 - t0);
+    _tmp = v0 + f * (v1 - v0);
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C910);
+float igDataPumpFloatSource::getValue(int index) {
+    return ((float*)_floatList->_data)[index];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C920);
+igDataPumpList* igDataPumpInfo::getDataPumpList() {
+    return _dataPumpList;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023C940);
+bool igDataPumpInfo::addDataPump(igDataPump* pump) {
+    func_00161B00(_dataPumpList, pump);
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023CA30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", removeDataPump__14igDataPumpInfoFP10igDataPump);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023CAB0);
+bool igDataPumpInfo::addDataPumps(igDataPumpList* list) {
+    int i;
+    int count = list->_count;
+    for (i = 0; i < count; i++) {
+        func_00161B00(_dataPumpList, ((igObject**)list->_data)[i]);
+    }
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023CB30);
+bool igDataPumpManager::update(long time) {
+    int i;
+    int count = _dataPumpList->_count;
+    for (i = 0; i < count; i++) {
+        ((igDataPump**)_dataPumpList->_data)[i]->update(time);
+    }
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023CBB0);
+bool igDataPumpManager::addDataPumps(igDataPumpList* list) {
+    int i;
+    int count = list->_count;
+    for (i = 0; i < count; i++) {
+        func_00161B00(_dataPumpList, ((igObject**)list->_data)[i]);
+    }
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023CBF0);
+bool igDataPumpManager::addInfo(igDataPumpInfo* info) {
+    addDataPumps(info->getDataPumpList());
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D0D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getKeys__16igDataPumpSourceFlPlPiPlPiPl);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D0E0);
+igMetaField* igDataPumpVec3fLinearInterface::vfunc54() {
+    return (igMetaField*)igDataPumpVec3fLinearInterface_k_tmp;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D160);
+void igDataPumpVec3fLinearInterface::setSource(const igRef<igDataPumpVec3fSource>& source) {
+    _source = source;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D2A0);
+bool igDataPumpVec3fLinearInterface::vfunc58(long time) {
+    long t0;
+    long t1;
+    long t;
+    int i0;
+    int i1;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D2E0);
+    if (!_source) {
+        return false;
+    }
+    _source->getKeys(time, &t, &i0, &t0, &i1, &t1);
+    igVec3f v0;
+    igVec3f v1;
+    v0 = _source->getValue(i0);
+    v1 = _source->getValue(i1);
+    if (t0 == t1) {
+        _tmp.x = v0.x;
+        _tmp.y = v0.y;
+        _tmp.z = v0.z;
+    } else {
+        float f = (float)(t - t0) / (float)(t1 - t0);
+        _tmp.x = v0.x + f * (v1.x - v0.x);
+        _tmp.y = v0.y + f * (v1.y - v0.y);
+        _tmp.z = v0.z + f * (v1.z - v0.z);
+    }
+    return true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D2F0);
+#ifdef NON_MATCHING
+/* Register-order miss: the original copies the floats one by one (see docs/hard-functions.md). */
+igVec3f igDataPumpVec3fSource::getValue(int index) {
+    return ((igVec3f*)_v3fList->_data)[index];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getValue__21igDataPumpVec3fSourceFi);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D370);
+igMetaField* igDataPumpVec4fBezierInterface::vfunc54() {
+    return (igMetaField*)igDataPumpVec4fBezierInterface_k_tmp;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D570);
+void igDataPumpVec4fBezierInterface::setSource(const igRef<igDataPumpVec4fSource>& source) {
+    _source = source;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D580);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", vfunc58__30igDataPumpVec4fBezierInterfaceFl);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D600);
+igMetaField* igDataPumpVec4fLinearInterface::vfunc54() {
+    return (igMetaField*)igDataPumpVec4fLinearInterface_k_tmp;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D770);
+void igDataPumpVec4fLinearInterface::setSource(const igRef<igDataPumpVec4fSource>& source) {
+    _source = source;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D7B0);
+bool igDataPumpVec4fLinearInterface::vfunc58(long time) {
+    long t0;
+    long t1;
+    long t;
+    int i0;
+    int i1;
+
+    if (!_source) {
+        return false;
+    }
+    _source->getKeys(time, &t, &i0, &t0, &i1, &t1);
+    igVec4f v0;
+    igVec4f v1;
+    v0 = _source->getValue(i0);
+    v1 = _source->getValue(i1);
+    if (t0 == t1) {
+        _tmp.x = v0.x;
+        _tmp.y = v0.y;
+        _tmp.z = v0.z;
+        _tmp.w = v0.w;
+    } else {
+        float f = (float)(t - t0) / (float)(t1 - t0);
+        _tmp.x = v0.x + f * (v1.x - v0.x);
+        _tmp.y = v0.y + f * (v1.y - v0.y);
+        _tmp.z = v0.z + f * (v1.z - v0.z);
+        _tmp.w = v0.w + f * (v1.w - v0.w);
+    }
+    return true;
+}
+
+#ifdef NON_MATCHING
+/* Register-order miss: the original copies the floats one by one (see docs/hard-functions.md). */
+igVec4f igDataPumpVec4fSource::getValue(int index) {
+    return ((igVec4f*)_v4fList->_data)[index];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getValue__21igDataPumpVec4fSourceFi);
+#endif
+
+igVec4f* igDataPumpVec4fSource::getValues(int index) {
+    return &((igVec4f*)_v4fList->_data)[_sourceCount * index];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023D7D0);
 
