@@ -4394,7 +4394,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC1C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC1D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC1E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__23igEnvironmentMapShader2Fv);
 
 void igPsx2EnvironmentMapShader::registerClass() {
     func_0015E780(arkRegister);

@@ -49,12 +49,14 @@ SKIP_UNITS = {"alchemy_18D5C0"}          # lane alch2
 REG_ROUTINE = 0x15E780                    # runs a registration function (func_0015E780)
 INSTANTIATE = 0x15D620
 JR_RA = 0x03E00008
+OP_NEW = 0x15F4F0                         # igObject::operator new(size_t, igMemoryPool*)
+OBJECT_CTOR = 0x15ED10                    # igObject::igObject()
 
 BEGIN = "/* tools/alchemy_twins.py: begin */"
 END = "/* tools/alchemy_twins.py: end */"
 
 ROLES = ("registerClass", "getClassMeta", "getStaticMeta", "getMeta", "instantiateFromPool",
-         "instantiateVtable", "arkRegister", "arkRegisterFields")
+         "instantiateVtable", "arkRegister", "arkRegisterFields", "ctor")
 # Roles whose C owns data: behind NON_MATCHING until the unit's data moves.
 OWNS_DATA = {"arkRegister", "getMeta"}
 # Roles the script writes C for (arkRegisterFields is only named).
@@ -79,70 +81,26 @@ SKIP = {
     "instantiateVtable__17igTextureCubeAttrFv": OUT_OF_LINE,  # alchemy_1027D0
     "instantiateVtable__13igTextureAttrFv": OUT_OF_LINE,  # alchemy_1027D0
     "instantiateVtable__17igGeometryAttr1_5Fv": OUT_OF_LINE,  # alchemy_1027D0
-    "instantiateVtable__23igVirtualCFuncMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
-    "instantiateVtable__24igUnsignedShortMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__29igUnsignedShortArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
-    "instantiateVtable__23igUnsignedLongMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__28igUnsignedLongArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
-    "instantiateVtable__22igUnsignedIntMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__27igUnsignedIntArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
-    "instantiateVtable__23igUnsignedCharMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
-    "instantiateVtable__28igUnsignedCharArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
     "instantiateVtable__13igSymbolTableFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__17igStructMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
-    "instantiateVtable__17igStringMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 22.4%
-    "instantiateVtable__22igStringArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 21.0%
-    "instantiateVtable__16igShortMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__21igShortArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
     "instantiateVtable__10igResourceFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__17igRawRefMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 22.4%
-    "instantiateVtable__22igRawRefArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 21.0%
     "instantiateVtable__14igPluginHelperFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__20igObjectRefMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 17.8%
-    "instantiateVtable__25igObjectRefArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 17.0%
     "instantiateVtable__16igObjectDirEntryFv": OUT_OF_LINE,  # alchemy_1169E0 11.3%
-    "instantiateVtable__12igMetaObjectFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 31.1%
-    "instantiateVtable__20igMemoryRefMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
-    "instantiateVtable__25igMemoryRefArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 33.1%
     "instantiateVtable__16igMemoryPoolInfoFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
     "instantiateVtable__12igMemoryFileFv": MEMBERS,  # alchemy_1169E0 0.0%
     "instantiateVtable__11igMediaFileFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__15igLongMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
-    "instantiateVtable__20igLongArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
     "instantiateVtable__15igLocationTableFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__14igIntMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__19igIntArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
-    "instantiateVtable__9igIGBFileFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__16igFloatMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
-    "instantiateVtable__21igFloatArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
     "instantiateVtable__19igExternalInfoEntryFv": OUT_OF_LINE,  # alchemy_1169E0 14.3%
     "instantiateVtable__22igExternalIndexedEntryFv": OUT_OF_LINE,  # alchemy_1169E0 2.3%
     "instantiateVtable__18igExternalDirEntryFv": OUT_OF_LINE,  # alchemy_1169E0 1.5%
     "instantiateVtable__14igEventTrackerFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__15igEnumMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__20igEnumArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
     "instantiateVtable__16igDriverDatabaseFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
-    "instantiateVtable__17igDoubleMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
-    "instantiateVtable__22igDoubleArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 37.2%
-    "instantiateVtable__21igDependencyMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 69.9%
-    "instantiateVtable__15igCharMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__20igCharArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
-    "instantiateVtable__15igBoolMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 30.6%
-    "instantiateVtable__20igBoolArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 28.2%
-    "instantiateVtable__17igAliasMemoryPoolFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 91.4%
-    "instantiateVtable__17igArenaMemoryPoolFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 89.2%
-    "instantiateVtable__17igStackMemoryPoolFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 85.2%
-    "instantiateVtable__18igMallocMemoryPoolFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 89.2%
-    "instantiateVtable__27igMemoryDescriptorMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1169E0 69.9%
     "instantiateVtable__15igStandardQueueFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
     "instantiateVtable__10igPsx2FileFv": OUT_OF_LINE,  # alchemy_1169E0 0.0%
     "instantiateVtable__14igVertexArray2Fv": OUT_OF_LINE,  # alchemy_1911B0 0.0%
     "instantiateVtable__16igPointSpriteExtFv": OUT_OF_LINE,  # alchemy_1911B0 36.2%
     "instantiateVtable__15igParticleArrayFv": OUT_OF_LINE,  # alchemy_1911B0 0.0%
-    "instantiateVtable__25igTrackedElementMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1911B0 69.9%
     "instantiateVtable__20igExternalImageEntryFv": MEMBERS,  # alchemy_1911B0 0.0%
     "instantiateVtable__14igFileImagePngFv": OUT_OF_LINE,  # alchemy_1911B0 8.3%
-    "instantiateVtable__19igPsx2VisualContextFv": CTOR_OUT_OF_LINE,  # alchemy_1911B0 25.8%
     "instantiateVtable__18igPsx2VertexArray2Fv": MEMBERS,  # alchemy_1911B0 0.0%
     "instantiateVtable__20igPsx2VertexArray1_1Fv": OUT_OF_LINE,  # alchemy_1911B0 0.0%
     "instantiateVtable__18igPsx2UserUCodeExtFv": OUT_OF_LINE,  # alchemy_1911B0 0.0%
@@ -154,12 +112,6 @@ SKIP = {
     "instantiateVtable__16igPsx2DisableExtFv": MEMBERS,  # alchemy_1911B0 53.1%
     "instantiateVtable__14igPsx2DecalExtFv": MEMBERS,  # alchemy_1911B0 53.1%
     "instantiateVtable__22igPsx2BlendEquationExtFv": MEMBERS,  # alchemy_1911B0 53.1%
-    "instantiateVtable__17igVec4ucMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1C9820 37.2%
-    "instantiateVtable__16igVec4fMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1C9820 37.2%
-    "instantiateVtable__21igVec4fArrayMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1C9820 37.2%
-    "instantiateVtable__16igVec3fMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1C9820 37.2%
-    "instantiateVtable__16igVec2fMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1C9820 37.2%
-    "instantiateVtable__20igMatrix44fMetaFieldFv": CTOR_OUT_OF_LINE,  # alchemy_1C9820 37.2%
     "instantiateVtable__21igTransientShaderDataFv": MEMBERS,  # alchemy_1DDC30 0.0%
     "instantiateVtable__22igTransformSequence1_5Fv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__19igTransformRecorderFv": MEMBERS,  # alchemy_1DDC30 0.0%
@@ -169,10 +121,8 @@ SKIP = {
     "instantiateVtable__14igSimpleShaderFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__12igShaderDataFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__8igShaderFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
-    "instantiateVtable__20igPlanarShadowShaderFv": CTOR_OUT_OF_LINE,  # alchemy_1DDC30 36.8%
     "instantiateVtable__17igOverrideAttrSetFv": MEMBERS,  # alchemy_1DDC30 0.0%
     "instantiateVtable__20igMultiTextureShaderFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
-    "instantiateVtable__15igMorphInstanceFv": CTOR_OUT_OF_LINE,  # alchemy_1DDC30 30.7%
     "instantiateVtable__11igMorphBaseFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__27igModelViewMatrixBoneSelectFv": MEMBERS,  # alchemy_1DDC30 0.0%
     "instantiateVtable__20igIntersectTraversalFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
@@ -181,11 +131,7 @@ SKIP = {
     "instantiateVtable__18igIniShaderFactoryFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__16igHashedUserInfoFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__10igGeometryFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
-    "instantiateVtable__20igFrustCullTraversalFv": CTOR_OUT_OF_LINE,  # alchemy_1DDC30 44.0%
     "instantiateVtable__36igCompressedTransformSequence1_5DataFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
-    "instantiateVtable__15igCompiledGraphFv": CTOR_OUT_OF_LINE,  # alchemy_1DDC30 27.3%
-    "instantiateVtable__18igCompileTraversalFv": CTOR_OUT_OF_LINE,  # alchemy_1DDC30 50.4%
-    "instantiateVtable__17igCommonTraversalFv": CTOR_OUT_OF_LINE,  # alchemy_1DDC30 19.2%
     "instantiateVtable__20igBoundingBoxesMakerFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__19igBlendMatrixSelectFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__11igBillboardFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
@@ -196,8 +142,25 @@ SKIP = {
     "instantiateVtable__11igAnimationFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__11igActorInfoFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
     "instantiateVtable__7igActorFv": OUT_OF_LINE,  # alchemy_1DDC30 0.0%
-    "instantiateVtable__26igPsx2EnvironmentMapShaderFv": CTOR_OUT_OF_LINE,  # alchemy_1DDC30 40.0%
     "instantiateVtable__10igDataPumpFv": OUT_OF_LINE,  # alchemy_238790 0.0%
+    "instantiateVtable__22igStringArrayMetaFieldFv": MEMBERS,  # alchemy_1169E0 80.1%
+    "instantiateVtable__22igRawRefArrayMetaFieldFv": MEMBERS,  # alchemy_1169E0 80.1%
+    "instantiateVtable__25igObjectRefArrayMetaFieldFv": MEMBERS,  # alchemy_1169E0 85.6%
+    "instantiateVtable__20igMemoryRefMetaFieldFv": MEMBERS,  # alchemy_1169E0 57.6%
+    "instantiateVtable__25igMemoryRefArrayMetaFieldFv": MEMBERS,  # alchemy_1169E0 56.9%
+    "instantiateVtable__9igIGBFileFv": MEMBERS,  # alchemy_1169E0 0.0%
+    "instantiateVtable__17igAliasMemoryPoolFv": MEMBERS,  # alchemy_1169E0 91.4%
+    "instantiateVtable__17igArenaMemoryPoolFv": MEMBERS,  # alchemy_1169E0 89.2%
+    "instantiateVtable__17igStackMemoryPoolFv": MEMBERS,  # alchemy_1169E0 85.2%
+    "instantiateVtable__18igMallocMemoryPoolFv": MEMBERS,  # alchemy_1169E0 89.2%
+    "instantiateVtable__19igPsx2VisualContextFv": MEMBERS,  # alchemy_1911B0 22.9%
+    "instantiateVtable__20igPlanarShadowShaderFv": MEMBERS,  # alchemy_1DDC30 36.8%
+    "instantiateVtable__15igMorphInstanceFv": MEMBERS,  # alchemy_1DDC30 30.7%
+    "instantiateVtable__20igFrustCullTraversalFv": MEMBERS,  # alchemy_1DDC30 44.0%
+    "instantiateVtable__15igCompiledGraphFv": MEMBERS,  # alchemy_1DDC30 27.3%
+    "instantiateVtable__18igCompileTraversalFv": MEMBERS,  # alchemy_1DDC30 50.4%
+    "instantiateVtable__17igCommonTraversalFv": MEMBERS,  # alchemy_1DDC30 19.2%
+    "instantiateVtable__26igPsx2EnvironmentMapShaderFv": MEMBERS,  # alchemy_1DDC30 45.8%
 }
 
 
@@ -206,6 +169,8 @@ def mangle_cls(n):
 
 
 def mangled(cls, role):
+    if role == "ctor":
+        return f"__ct__{mangle_cls(cls)}Fv"
     if role == "instantiateFromPool":
         return f"instantiateFromPool__{mangle_cls(cls)}FP12igMemoryPool"
     return f"{role}__{mangle_cls(cls)}Fv"
@@ -314,6 +279,18 @@ class Model:
                 t = ((w0 & 0xFFFF) << 16) + s16(w2 & 0xFFFF)
                 if t in by_ark:
                     self._set(by_ark[t], "registerClass", a)
+        for n, c in self.classes.items():                  # out-of-line constructors
+            f = c.get("factory")
+            calls = [jtarget(self.img.word(f + k), f + k) for k in range(0, 0x30, 4)
+                     if f and self.img.word(f + k) >> 26 == 3]
+            if len(calls) > 1 and calls[0] == OP_NEW and calls[1] != OBJECT_CTOR:
+                owner = self.ctor_owner(calls[1])     # the last vtable it stores
+                # Out of line by declaration only where no instantiateVtable of the owner
+                # inlines it (igTraversal's own inlines its constructor, a subclass's calls a
+                # copy: that is MWCC's inliner, not a declared constructor).
+                of = self.classes.get(owner, {}).get("factory")
+                if owner and (owner == n or not of):
+                    self._set(owner, "ctor", calls[1])
         by_regc = {a: n for n, a in self.addr["registerClass"].items()}
         for a in range(am.BASE, am.TEXT_END - 52, 4):     # instantiateFromPool
             w3, w7, w11 = self.img.word(a + 12), self.img.word(a + 28), self.img.word(a + 44)
@@ -335,6 +312,21 @@ class Model:
         if w0 >> 26 == 0x0F and w1 == JR_RA and w2 >> 26 == 0x23:
             return ((w0 & 0xFFFF) << 16) + s16(w2 & 0xFFFF)
         return None
+
+    def ctor_owner(self, a):
+        """The class of a constructor: the last registered vtable it builds with lui/addiu."""
+        hi, last = {}, None
+        for k in range(0, 0x400, 4):
+            w = self.img.word(a + k)
+            if w >> 26 == 0x0F:
+                hi[(w >> 16) & 31] = (w & 0xFFFF) << 16
+            elif w >> 26 == 0x09 and (w >> 21) & 31 in hi:
+                v = hi[(w >> 21) & 31] + s16(w & 0xFFFF)
+                if v in self.by_vtable:
+                    last = self.by_vtable[v]
+            if w == JR_RA:
+                break
+        return last
 
     def first_jal(self, a):
         for k in range(0, 0x40, 4):
@@ -400,11 +392,17 @@ class Namer:
             if any(self.owned(a) for a in (self.m.addr[r].get(n) for r in ROLES) if a):
                 if c["meta"] not in self.by_addr and c["meta"] not in self.foreign:
                     self.new[c["meta"]] = (f"_Meta__{mangle_cls(n)}", "u32")
+        stored = set()          # vtables an inlined constructor or destructor may store
+        for k in self.m.classes.values():
+            if k.get("factory") and self.owned(k["factory"]):
+                stored.update(self.m.ctor_vtables(k))
+                p = k["name"]
+                while p in self.m.classes:
+                    stored.add(self.m.classes[p].get("vtable"))
+                    p = self.m.classes[p].get("parent")
         for n, c in self.m.classes.items():
             v = c.get("vtable")
-            if v and v not in self.by_addr and v not in self.foreign and \
-                    any(v in self.m.ctor_vtables(k) for k in self.m.classes.values()
-                        if k.get("factory") and self.owned(k["factory"])):
+            if v and v in stored and v not in self.by_addr and v not in self.foreign:
                 self.new[v] = (f"__vt__{mangle_cls(n)}", "u32")
 
 
@@ -477,6 +475,12 @@ class Writer:
                 k = m.by_vtable[v]
                 if self.nm.data_name(v, f"__vt__{mangle_cls(k)}") != f"__vt__{mangle_cls(k)}":
                     self.why_not[m.addr[role][cls]] = "a vtable another file names by address"
+                    return None
+            ct = m.addr["ctor"].get(cls)
+            if ct is not None:          # an out-of-line constructor: named and declared
+                hdr = (ROOT / "include" / "alchemy" / f"{cls}.h").read_text()
+                if self.nm.func_name(ct) != mangled(cls, "ctor") or f"    {cls}();" not in hdr:
+                    self.why_not[m.addr[role][cls]] = "out-of-line constructor not declared"
                     return None
             k = cls                     # counted members' classes must be complete here
             while k in m.classes:
@@ -576,8 +580,9 @@ def rename_lines(path, namer, by_name):
     lines = path.read_text().split("\n")
     n = 0
     for i, name, a in unit_functions(path, by_name):
-        if a in namer.new and namer.new[a][0] != name:
-            lines[i] = lines[i].replace(f", {name});", f", {namer.new[a][0]});")
+        want = namer.new[a][0] if a in namer.new else namer.by_addr.get(a)
+        if want and want != name:
+            lines[i] = lines[i].replace(f", {name});", f", {want});")
             n += 1
     path.write_text("\n".join(lines), newline="\n")
     return n

@@ -32,6 +32,7 @@
 #include "alchemy/igMemoryImage.h"
 #include "alchemy/igMemoryPool.h"
 #include "alchemy/igMetaField.h"
+#include "alchemy/igMetaFieldList.h"
 #include "alchemy/igMultiTextureExt.h"
 #include "alchemy/igNamedObject.h"
 #include "alchemy/igNonRefCountedObjectList.h"
@@ -1019,7 +1020,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00196850);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00196860);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__25igTrackedElementMetaFieldFv);
+void* igTrackedElementMetaField::instantiateVtable() {
+    igTrackedElementMetaField* object = new (NULL) igTrackedElementMetaField;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTrackedElementMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -1550,7 +1556,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001999E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001999F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199A20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__15igVisualContextFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199AD0);
 

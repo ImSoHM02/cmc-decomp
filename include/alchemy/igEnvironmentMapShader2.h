@@ -26,6 +26,7 @@ class igTextureFunctionAttr;
 class igEnvironmentMapShader2 : public igGroup {
 public:
     IG_DECLARE_META(igEnvironmentMapShader2)
+    igEnvironmentMapShader2(); /* 0x1FC1E0, out of line (hand: twins1) */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */

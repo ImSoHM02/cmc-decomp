@@ -281,7 +281,12 @@ igMetaObject* igVectorBlending::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF880);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__17igVec4ucMetaFieldFv);
+void* igVec4ucMetaField::instantiateVtable() {
+    igVec4ucMetaField* object = new (NULL) igVec4ucMetaField;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVec4ucMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -314,7 +319,12 @@ igVec4fMetaField* igVec4fMetaField::instantiateFromPool(igMemoryPool* pool) {
     return (igVec4fMetaField*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__16igVec4fMetaFieldFv);
+void* igVec4fMetaField::instantiateVtable() {
+    igVec4fMetaField* object = new (NULL) igVec4fMetaField;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVec4fMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -342,7 +352,12 @@ igMetaObject* igVec4fMetaField::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CFD60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__21igVec4fArrayMetaFieldFv);
+void* igVec4fArrayMetaField::instantiateVtable() {
+    igVec4fArrayMetaField* object = new (NULL) igVec4fArrayMetaField;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVec4fArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -382,7 +397,12 @@ igVec3fMetaField* igVec3fMetaField::instantiateFromPool(igMemoryPool* pool) {
     return (igVec3fMetaField*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__16igVec3fMetaFieldFv);
+void* igVec3fMetaField::instantiateVtable() {
+    igVec3fMetaField* object = new (NULL) igVec3fMetaField;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVec3fMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -410,7 +430,12 @@ igMetaObject* igVec3fMetaField::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D0380);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__16igVec2fMetaFieldFv);
+void* igVec2fMetaField::instantiateVtable() {
+    igVec2fMetaField* object = new (NULL) igVec2fMetaField;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igVec2fMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -578,7 +603,12 @@ igMatrix44fMetaField* igMatrix44fMetaField::instantiateFromPool(igMemoryPool* po
     return (igMatrix44fMetaField*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__20igMatrix44fMetaFieldFv);
+void* igMatrix44fMetaField::instantiateVtable() {
+    igMatrix44fMetaField* object = new (NULL) igMatrix44fMetaField;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMatrix44fMetaField::registerClass() {
     func_0015E780(arkRegister);

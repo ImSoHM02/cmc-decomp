@@ -16,6 +16,7 @@ class igObject;
 class igMetaObject : public igObject {
 public:
     IG_DECLARE_META(igMetaObject) /* hand: twins1 */
+    igMetaObject(); /* 0x1205F0, out of line (hand: twins1) */
 public:
     int _id; /* 0x08 igIntMetaField */
     int _index; /* 0x0C igIntMetaField */
@@ -24,7 +25,7 @@ public:
     bool _volatile; /* 0x18 igBoolMetaField */
     bool _persistent; /* 0x19 igBoolMetaField */
     bool _abstractState; /* 0x1A igBoolMetaField */
-    const char* _name; /* 0x1C igStringMetaField */
+    igStringRef _name; /* 0x1C igStringMetaField (hand: twins1, counted string) */
     int _runTimeSize; /* 0x20 igIntMetaField */
     int _validity; /* 0x24 igIntMetaField */
     __internalObjectList* _metaFields; /* 0x28 igObjectRefMetaField */
@@ -42,7 +43,7 @@ public:
     void* _getMetaObjectFunction; /* 0x58 igRawRefMetaField */
     unsigned short _requiredAlignment; /* 0x5C igUnsignedShortMetaField */
     void* _vTablePointer; /* 0x60 igRawRefMetaField */
-    const char* _poolName; /* 0x64 igStringMetaField */
+    igStringRef _poolName; /* 0x64 igStringMetaField (hand: twins1, counted string) */
 
     /* Hand edits (lane alch1). */
     bool isRegistered() { return (_validity & 4) ? true : false; }
