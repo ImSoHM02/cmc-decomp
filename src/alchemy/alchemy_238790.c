@@ -1412,7 +1412,152 @@ bool igDataPumpManager::addInfo(igDataPumpInfo* info) {
     return true;
 }
 
+#ifdef NON_MATCHING
+void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, long* t1) {
+    bool exact = false;
+    igLongList* list = _timeList;
+    bool backward = false;
+    int count = list->_count;
+    long key = ((long*)list->_data)[0];
+    int index = 0;
+
+    if (_timeMode == TIME_MODE_CLAMP) {
+        if (_timeDuration < time) {
+            *t = _timeDuration;
+        }
+        if (time < _timeStart) {
+            *t = _timeStart;
+        } else {
+            *t = time;
+        }
+    } else if (_timeMode == TIME_MODE_BOUNCE) {
+        long range = _timeDuration - _timeStart;
+        *t = time - _timeStart;
+        if (*t < 0) {
+            *t = -*t;
+        }
+        backward = ((*t / range) & 1) == 1;
+        *t = *t % range;
+        if (backward) {
+            *t = _timeStart + (range - *t);
+        } else {
+            *t = *t + _timeStart;
+        }
+    } else if (_timeMode == TIME_MODE_LOOP) {
+        long range = _timeDuration - _timeStart;
+        *t = time - _timeStart;
+        *t = *t % range;
+        if (*t < 0) {
+            *t = *t + range;
+        }
+        *t = *t + _timeStart;
+    } else {
+        long range = _timeDuration - _timeStart + 1;
+        *t = time - _timeStart;
+        *t = *t % range;
+        if (*t < 0) {
+            *t = *t + range;
+        }
+        *t = *t + _timeStart;
+    }
+
+    bool found = false;
+    long target = *t;
+    int low = 0;
+    int high = count - 1;
+    while (!found && low < high) {
+        index = (high + low) / 2;
+        key = ((long*)_timeList->_data)[index];
+        if (target == key) {
+            exact = found = true;
+        } else if (target < key) {
+            high = index - 1;
+        } else if (key < target) {
+            low = index + 1;
+        }
+    }
+    if (!found) {
+        long* data = (long*)_timeList->_data;
+        key = data[high];
+        index = high;
+        if (target == key) {
+            exact = true;
+        } else {
+            exact = false;
+            if (target < key && high > 0) {
+                index = high - 1;
+                key = data[index];
+            }
+        }
+    }
+
+    switch (_timeMode) {
+    case TIME_MODE_REPEAT:
+        *i0 = index;
+        *t0 = key;
+        if (exact) {
+            *i1 = index;
+            *t1 = key;
+        } else {
+            *i1 = (index + 1) % count;
+            *t1 = ((long*)_timeList->_data)[*i1];
+        }
+        break;
+    case TIME_MODE_CLAMP:
+        *i0 = index;
+        *t0 = key;
+        if (index + 1 < count) {
+            index++;
+        }
+        *i1 = index;
+        *t1 = ((long*)_timeList->_data)[*i1];
+        break;
+    case TIME_MODE_BOUNCE:
+        if (exact) {
+            *i0 = index;
+            *t0 = key;
+            *i1 = index;
+            *t1 = key;
+        } else if (backward) {
+            *i0 = index;
+            *t0 = key;
+            if (index + 1 < count) {
+                *i1 = index + 1;
+                *t1 = ((long*)_timeList->_data)[*i1];
+            } else {
+                *i1 = index;
+                *t1 = _timeDuration;
+            }
+        } else {
+            *i0 = index;
+            *t0 = key;
+            int next = index + 1;
+            if (next >= count) {
+                next = index - 1;
+            }
+            *i1 = next;
+            *t1 = ((long*)_timeList->_data)[*i1];
+        }
+        break;
+    case TIME_MODE_LOOP:
+        *i0 = index;
+        *t0 = key;
+        if (exact) {
+            *i1 = index;
+            *t1 = key;
+        } else if (index == count - 1) {
+            *i1 = 0;
+            *t1 = _timeDuration;
+        } else {
+            *i1 = index + 1;
+            *t1 = ((long*)_timeList->_data)[*i1];
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getKeys__16igDataPumpSourceFlPlPiPlPiPl);
+#endif
 
 igMetaField* igDataPumpVec3fLinearInterface::vfunc54() {
     return (igMetaField*)igDataPumpVec3fLinearInterface_k_tmp;
