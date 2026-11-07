@@ -46,6 +46,7 @@ public:
     static igMetaObject* _Meta; /* 0x00470AF8 */
     igObject(); /* 0x15ED10 */
     static void* operator new(size_t size, igMemoryPool* pool); /* 0x15F4F0 */
+    static void* operator new(size_t size, int extra, igMemoryPool* pool); /* 0x15F4A0: extra bytes before the object (hand: alch11) */
     static void operator delete(void* object); /* 0x15F530 */
     /* vptr at 0x00 */
     int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */
