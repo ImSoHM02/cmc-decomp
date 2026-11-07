@@ -20,7 +20,6 @@ typedef struct UnkMotionArgs {
 extern "C" {
 
 extern u8 D_00493670;
-extern u8 D_0050323B;
 
 s32 func_002DE5B0(s32 arg0, s32 arg1);
 void func_00377CB0(UnkActor *actor, UnkMotionArgs *args, u16 time, u16 mode);
@@ -338,7 +337,7 @@ s32 func_002D02F0(void) {
         n++;
     }
     for (i = 0; i < n; i++, op += 3) {
-        if (D_0050323B == *op) {
+        if (D_00503230.current == *op) {
             return func_002DE5B0(0, (s16)(i * 3 + 3));
         }
     }
@@ -676,7 +675,7 @@ s32 func_002D1620(void) {
     if (op[0] != 0xFF) {
         actor = &D_004FEA30[op[0]];
     } else {
-        actor = &D_004FEA30[D_0050323B];
+        actor = &D_004FEA30[D_00503230.current];
     }
     if (actor->flags & 1) {
         func_00377C00(actor, (s16)((op[2] << 8) | op[1]) * 255 / 100, 0, 0);

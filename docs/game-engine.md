@@ -358,3 +358,9 @@ A card part record (`UnkBattlePart`, 0x578 of them at state + 0xF08, five per ca
 - `func_002D5520` sorts `D_004933B0` by Manhattan distance on the board from an actor (`func_00377AD0` gives the cell).
 - The camera's chained animations (`func_0036D560`): when a non-looping clip ends and no next clip exists, the game does `flags &= 8`, which clears everything but the chain bit. The code reads like a typo for `~8`, and it stays that way here.
 - A packed camera clip word holds the stage clip number in its low 32 bits and the frame set in its high 32 bits; -1 is free.
+
+## Attack block and battle sound (views1)
+
+The attack in progress is one object at `D_004FE0E0` (`UnkAttack`, `game/battle.h`): attacker, target and two more actors (script codes 0xFC/0xFB), then a 0x1C-byte state per side at +0x2C and +0x48 (damage at +6 of each), a timer at +0x64 and the flag bytes at +0x68. Bank 0xFE of the script's sound commands reads `D_0049BF58` (`UnkBattleSound`): `func_002E2CB0` and `func_002E2E00` set it to bank 0x83 with the actor's id as the sound. The movie player's sort table and stream source are separate objects at `D_0050AAD0` and `D_0050AAE0`.
+
+The 0x18 bytes right after the 32 actors, cleared with them by `func_0032D1A0`, hold the saved attacker and target (`func_003856A0` saves the attack's pair there, `func_003856D0` restores it) and the current and selected actor indices (`D_00503230`, `UnkActorBlock`). The shop and menu state at `D_004934D0` (`UnkMenuState`, `game/shop.h`) has the list position, its scroll top and count, a 64-bit amount and six small values read one by one or by index. The player's 0x54-byte record holds a timer word at +0x18, bits at +0x1C, two settings at +0x1E/+0x20 and the money at +0x28, capped at 99999 by its adder in `game_385700`.

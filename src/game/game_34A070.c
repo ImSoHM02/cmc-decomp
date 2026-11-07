@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/battle.h"
 #include "game/actor.h"
 #include "game/cardman.h"
@@ -59,12 +60,6 @@ extern UnkCardStats D_00417800[];
 extern UnkShopStats *D_004934B4;
 extern UnkShopItem *D_004934B0;
 extern u8 D_004933B0[];
-extern u16 D_004934D2;
-extern u16 D_004934D6;
-extern s64 D_004934D8;
-extern u8 D_004934E6;
-extern u8 D_004934E7;
-extern u8 D_004934EA;
 extern UnkBattleBitsED D_004934ED;
 extern u8 D_00490680[];
 extern u8 D_00416BC0[];
@@ -87,7 +82,6 @@ extern u16 D_004906A8;
 extern u16 D_004906AA;
 extern u16 D_004906AC;
 extern u8 D_004906B9;
-extern u32 D_004906D0;
 
 s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text);
 s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text);
@@ -146,7 +140,7 @@ s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text) {
     s32 width;
     s32 box;
 
-    actor = D_004FE0E0;
+    actor = D_004FE0E0.attacker;
     mem = (UnkTextWindow *)func_0014F420(0x1A64);
     font = mem;
     if (mem != NULL) {
@@ -194,7 +188,7 @@ s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text) {
     s32 width;
     s32 box;
 
-    actor = D_004FE0E4;
+    actor = D_004FE0E0.target;
     mem = (UnkTextWindow *)func_0014F420(0x1A64);
     font = mem;
     if (mem != NULL) {
@@ -232,7 +226,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A210);
 #endif
 
 s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkActor *actor = D_004FE0E4;
+    UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
     s32 msg;
@@ -255,7 +249,7 @@ s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
 
 #ifdef NON_MATCHING
 s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkActor *actor = D_004FE0E4;
+    UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
     u16 msg;
@@ -320,7 +314,7 @@ s32 func_0034C2E0(UnkTextBuf *pkt, UnkTextBuf *text) {
         font = func_0030C410(mem, 0x280, 0x28);
     }
     width = (u16)func_0030EBA0(font, name, 0);
-    if (width < 0x108 && D_004934EA == 0) {
+    if (width < 0x108 && D_004934D0.values[5] == 0) {
         pkt->data[pkt->writePos++] = 0x2D;
         func_0030A2E0(pkt, width + 0x28);
     } else {
@@ -334,8 +328,8 @@ s32 func_0034C2E0(UnkTextBuf *pkt, UnkTextBuf *text) {
 }
 
 s32 func_0034C400(UnkTextBuf *pkt) {
-    s32 col = D_004934E6;
-    s32 row = D_004934E7;
+    s32 col = D_004934D0.values[1];
+    s32 row = D_004934D0.values[2];
     if (*(D_00416BC0 + col + row * 0x11) == 0x20) {
         pkt->data[pkt->writePos++] = 0x31;
         func_0030A2E0(pkt, 0x202);
@@ -509,7 +503,7 @@ s32 func_0034F850(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
 s32 func_0034FF70(UnkTextBuf *pkt) {
-    s32 count = D_004934D6;
+    s32 count = D_004934D0.count;
     if (count >= 4) {
         func_0030A2E0(pkt, 0x1A0);
     } else {
@@ -590,7 +584,7 @@ s32 func_00351D60(UnkTextBuf *pkt) {
 #ifdef NON_MATCHING
 s32 func_00351DC0(UnkTextBuf *pkt) {
     UnkCardStats *card;
-    u16 id = D_004934B0[D_004933B0[D_004934D2]].id;
+    u16 id = D_004934B0[D_004933B0[D_004934D0.index]].id;
     pkt->data[pkt->writePos++] = 0;
     card = &D_00417800[id];
     {
@@ -630,7 +624,7 @@ s32 func_003524A0(UnkTextBuf *pkt) {
     }
     pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
     pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
-    func_0030A380(pkt, 9, D_004906D0, 5);
+    func_0030A380(pkt, 9, D_0048FDE0.players[0].money, 5);
     return 1;
 }
 #else
@@ -687,7 +681,7 @@ s32 func_00353000(UnkTextBuf *pkt) {
     }
     pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
     pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
-    func_00352EF0(pkt, D_004906D0 - D_004934D8);
+    func_00352EF0(pkt, D_0048FDE0.players[0].money - D_004934D0.amount);
     return 1;
 }
 
@@ -708,6 +702,6 @@ s32 func_00353B10(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
     pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
     pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
-    func_00352EF0(pkt, D_004906D0 + D_004934D8);
+    func_00352EF0(pkt, D_0048FDE0.players[0].money + D_004934D0.amount);
     return 1;
 }

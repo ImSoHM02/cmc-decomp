@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/scriptstate.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -96,9 +97,6 @@ extern s32 *D_00415178;
 extern UnkScriptThreads *D_00493880;
 extern char D_00493890[];
 extern char D_0049A890[];
-extern u8 D_004934EF;
-extern u8 D_004934F0;
-extern u8 D_0050323B;
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -227,19 +225,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002D9B10);
 #ifdef NON_MATCHING
 /* Stores the cursor in the player's stat op[0]. */
 s32 func_002DA1B0(void) {
-    u8 player = D_0048FF30;
+    u8 player = D_0048FDE0.vars.side;
     u8 code = D_0048FD40.code[D_0048FD40.pos];
     s8 value = D_004FDFD0->cursor->sindex;
 
     if (code == 0) {
         D_0048FDE0.players[player].unk13 = value;
-        D_0050323B = value;
+        D_00503230.current = value;
     } else if (code == 1) {
         D_0048FDE0.players[player].unk11 = value;
-        D_0050323B = value + 10;
+        D_00503230.current = value + 10;
     } else if (code == 2) {
         D_0048FDE0.players[player].unk12 = value;
-        D_0050323B = value + 20;
+        D_00503230.current = value + 20;
     }
     D_0048FD40.pos += 1;
     return 1;
@@ -251,7 +249,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DA1B0);
 /* Sets the cursor to the player's stat op[0]. */
 s32 func_002DA2D0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    u8 player = D_0048FF30;
+    u8 player = D_0048FDE0.vars.side;
     UnkBattleCursor *cursor = D_004FDFD0->cursor;
 
     D_0048FD40.regs[0] = 1;
@@ -268,7 +266,7 @@ s32 func_002DA2D0(void) {
 
 s32 func_002DA3C0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    u8 player = D_0048FF30;
+    u8 player = D_0048FDE0.vars.side;
 
     D_0048FD40.regs[0] = 1;
     D_0048FD40.regs[1] = 0x180;
@@ -282,7 +280,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DA450);
 
 #ifdef NON_MATCHING
 s32 func_002DA8E0(void) {
-    u8 side = (s8)D_0048FF30 & 1;
+    u8 side = (s8)D_0048FDE0.vars.side & 1;
     f32 angle = 90.0f;
     u8 moving = 0;
     s32 i;
@@ -340,7 +338,7 @@ s32 func_002DAB00(void) {
     if (func_00318890(0x43A) != 0) {
         D_0048FD40.regs[0] = op[0];
         D_0048FD40.regs[2] = actor->info->owner;
-        if (actor == D_004FE0E0) {
+        if (actor == D_004FE0E0.attacker) {
             D_0048FD40.regs[1] = D_00504090.unk2;
         } else {
             UnkActorInfo *info = actor->info;
@@ -366,7 +364,7 @@ s32 func_002DAB00(void) {
         } else if (info->id == 0x115) {
             D_0048FD40.regs[1] = (record[1] & 0xF) + 0x180;
         } else if (D_0048FD40.regs[0] == 10) {
-            if (actor == D_004FE0E0) {
+            if (actor == D_004FE0E0.attacker) {
                 if (func_00318890(0x481) != 0) {
                     D_00504090.unk2 = func_0039BA60(actor->info->id);
                 } else {
@@ -408,8 +406,8 @@ s32 func_002DADA0(void) {
         D_0048FDE0.cards[(u8)i].flags = 1;
         D_0048FDE0.cards[(u8)i].id = id;
     }
-    D_0050323B = i;
-    D_0048FD40.regs[2] = D_0048FF30;
+    D_00503230.current = i;
+    D_0048FD40.regs[2] = D_0048FDE0.vars.side;
     D_0048FD40.regs[3] = (u8)i;
     D_0048FD40.pos += 4;
     return 1;
@@ -425,7 +423,7 @@ s32 func_002DAF30(void) {
     s32 last = 0x10;
     s32 i;
 
-    if (D_0048FF30 == 1) {
+    if (D_0048FDE0.vars.side == 1) {
         first += 0x10;
         last += 0x10;
     }
@@ -492,9 +490,10 @@ s32 func_002DB9F0(void) {
 }
 
 s32 func_002DBAB0(void) {
-    u8 player = D_0048FF30;
+    u8 player;
 
     D_0048FD40.regs[0] = 1;
+    player = D_0048FDE0.vars.side;
     D_0048FD40.regs[1] = D_0048FDE0.players[player].unk13 + 0x190;
     D_0048FD40.regs[2] = player;
     return 1;
@@ -599,12 +598,12 @@ s32 func_002DC490(void) {
     u8 i = 0;
     UnkActor *actor;
 
-    if (D_0048FF30 != 0) {
+    if (D_0048FDE0.vars.side != 0) {
         i += 0x10;
     }
     actor = &D_004FEA30[i];
-    D_004934EF = actor->cur.pos.x / 10.0f;
-    D_004934F0 = actor->cur.pos.z / 10.0f;
+    D_004934D0.unk1F = actor->cur.pos.x / 10.0f;
+    D_004934D0.unk20 = actor->cur.pos.z / 10.0f;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -705,7 +704,7 @@ s32 func_002DCB40(void) {
     u8 side = id / 16;
 
     D_0048FD40.regs[0] = 1;
-    D_0048FD40.regs[2] = D_0048FF30;
+    D_0048FD40.regs[2] = D_0048FDE0.vars.side;
     if (id == 0 || id == 0x10) {
         D_0048FD40.regs[1] = (D_004906BB[side][0] << 3) + 0x400 + D_004906BA[side][0];
     } else {
@@ -810,7 +809,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DD020);
 
 #ifdef NON_MATCHING
 s32 func_002DD1C0(void) {
-    u8 side = (s8)D_0048FF30 & 1;
+    u8 side = (s8)D_0048FDE0.vars.side & 1;
     f32 angle = 90.0f;
     u8 moving = 0;
     s32 i;

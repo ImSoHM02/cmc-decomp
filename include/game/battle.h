@@ -24,7 +24,7 @@ typedef struct UnkSlotState {
     /* 0x0C */ char pad0C[2];
     /* 0x0E */ u16 unk0E;
     /* 0x10 */ u16 unk10;
-    /* 0x12 */ char pad12[2];
+    /* 0x12 */ u16 unk12;
     /* 0x14 */ u8 bit14_0 : 1;
     /* 0x14 */ u8 bit14_1 : 1;
     /* 0x14 */ u8 bit14_2 : 1;
@@ -59,7 +59,12 @@ typedef struct UnkPlayer {
     /* 0x14 */ char pad14[4];
     /* 0x18 */ u32 unk18;
     /* 0x1C */ UnkBits8 bits1C;
-    /* 0x1D */ char pad1D[0x37];
+    /* 0x1D */ s8 unk1D;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ char pad22[6];
+    /* 0x28 */ u32 money;
+    /* 0x2C */ char pad2C[0x28];
 } UnkPlayer;
 
 /* The AI settings from 0x948: 0x80 bytes into the player records, so the second player's
@@ -246,24 +251,36 @@ extern "C" {
 extern UnkBattleMgr *D_004FDFD0;
 
 extern UnkBattleState D_0048FDE0;
-extern u8 D_0048FF30;
 
-/* The attack in progress: attacker, target and two more actors (func_0032E310 codes 0xFC/0xFB). */
-extern UnkActor *D_004FE0E0;
-extern UnkActor *D_004FE0E4;
-extern UnkActor *D_004FE0E8;
-extern UnkActor *D_004FE0EC;
+/* The battle's sound (script bank 0xFE; func_002E2CB0 and func_002E2E00 set it). One object:
+ * func_002E2CB0 stores 0x83 before its zero, in statement order. */
+typedef struct UnkBattleSound {
+    /* 0x0 */ u8 bank;
+    /* 0x1 */ u8 alt;
+    /* 0x2 */ s16 sound;
+} UnkBattleSound;
 
-extern UnkSlotState D_004FE10C;
-extern s16 D_004FE112;
-extern u16 D_004FE11E;
-extern UnkBits8 D_004FE120;
-extern UnkSlotState D_004FE128;
-extern u16 D_004FE13A;
-extern UnkBits8 D_004FE13C;
-extern UnkAttackFlags D_004FE148;
-extern UnkBits8 D_004FE149;
-extern u8 D_004FE14A;
+extern UnkBattleSound D_0049BF58;
+
+/* The attack in progress, one object: attacker, target and two more actors (func_0032E310 codes
+ * 0xFC/0xFB), a state block per side, the flags. func_002E2FE0 stores the four actors in order
+ * and func_002E31B0 swaps them pair by pair, which separate globals do not give. */
+typedef struct UnkAttack {
+    /* 0x00 */ UnkActor *attacker;
+    /* 0x04 */ UnkActor *target;
+    /* 0x08 */ UnkActor *attacker2;
+    /* 0x0C */ UnkActor *target2;
+    /* 0x10 */ char pad10[0x1C];
+    /* 0x2C */ UnkSlotState attackerState;
+    /* 0x48 */ UnkSlotState targetState;
+    /* 0x64 */ s32 timer;
+    /* 0x68 */ UnkAttackFlags flags;
+    /* 0x69 */ UnkBits8 flags2;
+    /* 0x6A */ u8 unk6A;
+} UnkAttack;
+
+extern UnkAttack D_004FE0E0;
+
 
 /* Computes an attack of `actor` on `target` from cell (x, z) into `state`. */
 void func_0032B620(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4, s16 x,

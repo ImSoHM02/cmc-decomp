@@ -557,7 +557,7 @@ s32 func_002F9890(void) {
     switch (D_0048FD90) {
     case 0:
         D_0049BB58 = 0;
-        if (D_0048FF30 == 0) {
+        if (D_0048FDE0.vars.side == 0) {
             D_0049BB60 = 0;
         } else {
             D_0049BB60 = 16;

@@ -530,7 +530,7 @@ void func_00396940(UnkActor *actor) {
     color[2] = 0xFF;
     color[3] = 0x80;
     if (actor->flags & 1) {
-        s32 player = D_0048FF30;
+        s32 player = D_0048FDE0.vars.side;
 
         if ((u8)player == actor->info->owner && !(actor->flags & 0x8000) && func_00396AC0(actor) == 0) {
             actor->info->bits11.bit2 = 1;
@@ -655,7 +655,7 @@ void func_0039B130(s32 index) {
 
 #ifdef NON_MATCHING
 void func_0039B190(s32 index) {
-    u8 player = D_0048FF30;
+    u8 player = D_0048FDE0.vars.side;
     UnkBattleItem *item;
 
     if ((u16)func_003189D0(0x445, 2) == 2) {
@@ -678,7 +678,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B190);
 
 #ifdef NON_MATCHING
 void func_0039B2B0(s32 index) {
-    u8 player = D_0048FF30;
+    u8 player = D_0048FDE0.vars.side;
     UnkBattlePart *part;
 
     if ((u16)func_003189D0(0x445, 2) == 2) {

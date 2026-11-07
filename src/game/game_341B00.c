@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -66,12 +67,10 @@ extern const s8 D_00424270[];
 extern u8 D_0048FF28;
 extern u8 D_0048FF2E;
 extern u8 D_0048FF2F;
-extern u8 D_0048FF30;
 extern u8 D_00490680[];
 extern u8 D_004906B9;
 extern u8 D_004906D4[];
 extern u8 D_0049070D;
-extern u8 D_004934D6;
 /* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
 extern u16 D_004906AA[][0x2A];
 extern u16 D_004906B4;
@@ -79,7 +78,6 @@ extern u8 D_004906B6;
 extern u8 D_004906BC[][0x54];
 extern u16 D_004FE920;
 extern u16 D_004FE922;
-extern u8 D_0050323B;
 extern void *D_005033A0;
 extern UnkSlotTable D_00509930;
 
@@ -300,7 +298,7 @@ void func_00341FF0(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342090);
 
 void func_00342700(UnkTextBuf *pkt) {
-    if (D_0048FF30 == 0) {
+    if (D_0048FDE0.vars.side == 0) {
         func_0030A2E0(pkt, 0x40);
     } else {
         func_0030A2E0(pkt, 0x41);
@@ -324,7 +322,7 @@ void func_003427A0(UnkTextBuf *pkt) {
 
 #ifdef NON_MATCHING
 void func_003427C0(UnkTextBuf *pkt) {
-    UnkActor *state = D_004FE0E4;
+    UnkActor *state = D_004FE0E0.target;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -341,7 +339,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003427C0);
 
 #ifdef NON_MATCHING
 void func_00342890(UnkTextBuf *pkt) {
-    UnkActor *state = D_004FE0E0;
+    UnkActor *state = D_004FE0E0.attacker;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -388,10 +386,10 @@ void func_00342A90(UnkTextBuf *pkt) {
 }
 
 void func_00342AD0(UnkTextBuf *pkt) {
-    s32 player = D_0050323B == 0 ? 0 : 1;
+    s32 player = D_00503230.current == 0 ? 0 : 1;
     UnkActor *rec;
 
-    if (D_0050323B == 0) {
+    if (D_00503230.current == 0) {
         rec = &D_004FEA30[func_0032E310(0, 0)];
     } else {
         rec = &D_004FEA30[func_0032E310(0x10, 0)];
@@ -407,7 +405,7 @@ void func_00342BC0(UnkTextBuf *pkt) {
 }
 
 void func_00342C10(UnkTextBuf *pkt) {
-    func_0030A320(pkt, D_004906AA[D_0048FF30][0]);
+    func_0030A320(pkt, D_004906AA[D_0048FDE0.vars.side][0]);
 }
 
 #ifdef NON_MATCHING
@@ -568,7 +566,7 @@ s32 func_00343AF0(UnkTextBuf *pkt, UnkTextBuf *text) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x28);
     }
-    if (D_0048FF30 == 0) {
+    if (D_0048FDE0.vars.side == 0) {
         len = (u16)func_0030EBA0(font, D_00490680, 0);
         width = len < 0x74 ? 0x10 : (u16)(len - 0x64);
         func_0030A2E0(pkt, width * 16);
@@ -753,7 +751,7 @@ s32 func_00344510(UnkTextBuf *pkt) {
 }
 
 s32 func_00344530(UnkTextBuf *pkt) {
-    s32 n = D_004934D6;
+    s32 n = D_004934D0.countByte;
 
     if (n < 6) {
         func_0030A2E0(pkt, n * 56 + 0x5C);
@@ -770,7 +768,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344CB0);
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345060);
 
 s32 func_00345340(UnkTextBuf *pkt) {
-    func_0030A380(pkt, 0x70, D_004906AA[D_0048FF30][0], 3);
+    func_0030A380(pkt, 0x70, D_004906AA[D_0048FDE0.vars.side][0], 3);
     return 1;
 }
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "game/shop.h"
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/board.h"
@@ -67,17 +68,8 @@ extern u8 *D_004934B0;
 extern u8 *D_004934B4;
 extern u8 *D_004934B8;
 extern u8 *D_004934BC;
-extern u8 D_004934E5;
-extern u8 D_004934E6;
-extern u8 D_004934E7;
-extern u8 D_004934E8;
-extern u8 D_004934E9;
-extern u8 D_004934EA;
 extern s32 D_0048FDB4;
 extern s32 D_004FE87C;
-extern UnkActor *D_00503230;
-extern UnkActor *D_00503234;
-extern u8 D_0050323B;
 extern u16 D_00504092;
 extern u8 D_005051CD;
 extern UnkBits8 D_005051D1;
@@ -126,7 +118,7 @@ static inline void Mem_free(void *p) {
 
 #ifdef NON_MATCHING
 s32 func_0037E970(void) {
-    u8 side = D_0048FF30;
+    u8 side = D_0048FDE0.vars.side;
     UnkBoardView *board = D_005033A0;
     if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x200) && side != 0) {
         D_0048FF6A.bit1 += 1;
@@ -195,7 +187,7 @@ s32 func_0037ED30(void) {
 #ifdef NON_MATCHING
 s32 func_0037EDB0(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    u8 side = D_0048FF30;
+    u8 side = D_0048FDE0.vars.side;
     UnkBoardView *board = D_005033A0;
     if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x400) && side != 0) {
         D_0048FD9C += (s16)((op[1] << 8) | op[0]);
@@ -222,12 +214,12 @@ s32 func_0037EEE0(void) {
 }
 
 s32 func_0037EF50(void) {
-    D_004934E5 = 0;
-    D_004934E6 = 0;
-    D_004934E7 = 0;
-    D_004934E8 = 0;
-    D_004934E9 = 0;
-    D_004934EA = D_0048FD40[D_0048FD9C];
+    D_004934D0.values[0] = 0;
+    D_004934D0.values[1] = 0;
+    D_004934D0.values[2] = 0;
+    D_004934D0.values[3] = 0;
+    D_004934D0.values[4] = 0;
+    D_004934D0.values[5] = D_0048FD40[D_0048FD9C];
     D_0048FD9C += 1;
     return 1;
 }
@@ -343,7 +335,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381270);
 
 #ifdef NON_MATCHING
 s32 func_003813A0(void) {
-    s32 side = D_0048FF30;
+    s32 side = D_0048FDE0.vars.side;
     switch (D_0048FD40[D_0048FD9C]) {
     case 3:
         memcpy((u8 *)&D_0048FDE0 + side * 0xA0 + 0x198, D_00493350.cur[side] + 0x198, 0x140);
@@ -400,7 +392,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003817E0);
 #endif
 
 s32 func_003818C0(void) {
-    D_00493350.ids[D_0048FF30] = 0xFFFF;
+    D_00493350.ids[D_0048FDE0.vars.side] = 0xFFFF;
     return 1;
 }
 
@@ -546,7 +538,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003842E0);
 s32 func_00384360(void) {
     s8 side = D_0048FD40[D_0048FD9C];
     D_0048FD9C += 1;
-    D_0048FF30 = side & 1;
+    D_0048FDE0.vars.side = side & 1;
     return 1;
 }
 
@@ -570,7 +562,7 @@ s32 func_003843A0(void) {
 
 s32 func_00384490(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    u8 mine = D_0048FF30 == D_0048FF6A.bit0 ? 1 : 0;
+    u8 mine = D_0048FDE0.vars.side == D_0048FF6A.bit0 ? 1 : 0;
     if (op[0] == 0) {
         if (mine != 0) {
             D_0048FD9C += 1;
@@ -589,7 +581,7 @@ s32 func_00384490(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003845A0);
 
 s32 func_003847F0(void) {
-    func_00364420(D_0050323B);
+    func_00364420(D_00503230.current);
     return 1;
 }
 
@@ -648,13 +640,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003855F0);
 #endif
 
 s32 func_003856A0(void) {
-    D_00503230 = D_004FE0E0;
-    D_00503234 = D_004FE0E4;
+    D_00503230.savedAttacker = D_004FE0E0.attacker;
+    D_00503230.savedTarget = D_004FE0E0.target;
     return 1;
 }
 
 s32 func_003856D0(void) {
-    D_004FE0E0 = D_00503230;
-    D_004FE0E4 = D_00503234;
+    D_004FE0E0.attacker = D_00503230.savedAttacker;
+    D_004FE0E0.target = D_00503230.savedTarget;
     return 1;
 }

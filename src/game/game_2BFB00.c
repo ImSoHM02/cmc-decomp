@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/battle.h"
 
 /* Event-script opcode handlers for the camera nodes D_004877F0/D_004877F8: placing, turning and
  * zooming the current camera, switching nodes and the camera states of game_36DCC0
@@ -149,8 +150,6 @@ UnkCamPreset *func_0036EA00(s32 slot);
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
 s32 func_0032E310(s32 code, s32 start);
-extern UnkActor *D_004FE0E0;
-extern UnkActor *D_004FE0E4;
 void func_002BFC30(UnkCamState *dst, UnkCamState *src);
 UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
 UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
@@ -481,12 +480,12 @@ void func_002C1730(u8 code) {
         D_004877F8->unk2C1 = 0xFF;
         break;
     case 0xC1:
-        D_004877F8->unk2C0 = D_004FE0E0->entry;
-        D_004877F8->unk2C1 = D_004FE0E4->entry;
+        D_004877F8->unk2C0 = D_004FE0E0.attacker->entry;
+        D_004877F8->unk2C1 = D_004FE0E0.target->entry;
         break;
     case 0xC2:
-        D_004877F8->unk2C1 = D_004FE0E0->entry;
-        D_004877F8->unk2C0 = D_004FE0E4->entry;
+        D_004877F8->unk2C1 = D_004FE0E0.attacker->entry;
+        D_004877F8->unk2C0 = D_004FE0E0.target->entry;
         break;
     default:
         UnkActor *actor = &D_004FEA30[(u8)func_0032E310(code, 0)];
