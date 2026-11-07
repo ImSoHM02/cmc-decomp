@@ -58,6 +58,10 @@ extern "C" void func_001D1020();
 extern "C" void func_001D1270();
 extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
+#include "alchemy/igMetaObject.h" /* hand: alch19 */
+/* hand: alch19. Module functions of this unit named by address; signatures read from the code. */
+extern "C" void func_001D9840(igVolume* volume, const igVec3f* point);
+/* hand: alch19 end */
 #include "alchemy/__internalObjectList.h" /* hand: alch6 */
 #include "alchemy/igEnumMetaField.h" /* hand: alch6 */
 #include "alchemy/igFloatMetaField.h" /* hand: alch6 */
@@ -1551,7 +1555,39 @@ igMetaObject* igAABox::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igAABox_k_min;
+igMetaField* igAABox_k_max;
+
+void igAABox::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool,
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool};
+    static const char* names[] = {"_min", "_max"};
+    static igMetaField** slots[] = {&igAABox_k_min, &igAABox_k_max};
+    static int offsets[] = {0x8, 0x14};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 2);
+    field = func_0015DB30(meta, first);
+    igVec3f min;
+    min.x = 3.4028235e+38f;
+    min.y = 3.4028235e+38f;
+    min.z = 3.4028235e+38f;
+    func_001D7C70(field, &min);
+    field = func_0015DB30(meta, first + 1);
+    igVec3f max;
+    max.x = -3.4028235e+38f;
+    max.y = -3.4028235e+38f;
+    max.z = -3.4028235e+38f;
+    func_001D7C70(field, &max);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__7igAABoxFv);
+#endif
 
 extern "C" void func_001D3FA0() {
     func_001D3FB0();
@@ -1565,7 +1601,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4290);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D43A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D46C0);
+/* Box against sphere: the squared distance from the centre to the box within the radius. */
+extern "C" bool func_001D46C0(igVolume* a, igVolume* b) {
+    igAABox* box = (igAABox*)a;
+    igSphere* sphere = (igSphere*)b;
+    if (box->_min.x > box->_max.x || sphere->_radius < 0.0f) {
+        return false;
+    }
+    float distance = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        if (sphere->_center[i] < box->_min[i]) {
+            distance += (sphere->_center[i] - box->_min[i]) * (sphere->_center[i] - box->_min[i]);
+        } else if (box->_max[i] < sphere->_center[i]) {
+            distance += (sphere->_center[i] - box->_max[i]) * (sphere->_center[i] - box->_max[i]);
+        }
+    }
+    return distance <= sphere->_radius * sphere->_radius;
+}
 
 /* Box against box: true when they overlap on every axis. */
 extern "C" bool func_001D4770(igAABox* a, igAABox* b) {
@@ -1602,7 +1654,17 @@ extern "C" int func_001D4D50(igAABox* box, const igVec3f* point) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4DD0);
+/* Extends the box by a ray: its origin and its end point. */
+extern "C" void func_001D4DD0(igVolume* volume, igRay* ray) {
+    igAABox* box = (igAABox*)volume;
+    func_001D4FB0(box, &ray->_pos);
+    float len = ray->_len;
+    igVec3f end;
+    end.x = ray->_pos.x + len * ray->_dir.x;
+    end.y = ray->_pos.y + len * ray->_dir.y;
+    end.z = ray->_pos.z + len * ray->_dir.z;
+    func_001D4FB0(box, &end);
+}
 
 /* Extends the box by another box. */
 extern "C" void func_001D4E50(igAABox* box, igAABox* other) {
@@ -1686,7 +1748,16 @@ extern "C" void func_001D5050(igAABox* box, const igMatrix44f* matrix) {
     func_001D43A0(box, matrix);
 }
 
+#ifdef NON_MATCHING
+/* Makes the box empty: the minimum at FLT_MAX and the maximum at -FLT_MAX. */
+extern "C" void func_001D5060(igVolume* volume) {
+    igAABox* box = (igAABox*)volume;
+    box->_min.x = box->_min.y = box->_min.z = 3.4028235e+38f;
+    box->_max.x = box->_max.y = box->_max.z = -3.4028235e+38f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5060);
+#endif
 
 /* Box is empty. */
 extern "C" bool func_001D5090(igAABox* box) {
@@ -1877,7 +1948,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6C10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6E20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6EF0);
+/* Sphere against box: the squared distance from the centre to the box within the radius. */
+extern "C" bool func_001D6EF0(igVolume* a, igVolume* b) {
+    igSphere* sphere = (igSphere*)a;
+    igAABox* box = (igAABox*)b;
+    if (box->_min.x > box->_max.x || sphere->_radius < 0.0f) {
+        return false;
+    }
+    float distance = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        if (sphere->_center[i] < box->_min[i]) {
+            distance += (sphere->_center[i] - box->_min[i]) * (sphere->_center[i] - box->_min[i]);
+        } else if (sphere->_center[i] > box->_max[i]) {
+            distance += (sphere->_center[i] - box->_max[i]) * (sphere->_center[i] - box->_max[i]);
+        }
+    }
+    return distance <= sphere->_radius * sphere->_radius;
+}
 
 /* Sphere against plane. */
 extern "C" bool func_001D6FA0(igSphere* sphere, igPlane* plane) {
@@ -1890,7 +1977,23 @@ extern "C" bool func_001D6FA0(igSphere* sphere, igPlane* plane) {
                         sphere->_center.z * plane->_norm.z);
 }
 
+#ifdef NON_MATCHING
+/* Sphere against sphere: the centres closer than the sum of the radii. */
+extern "C" bool func_001D7010(igVolume* a, igVolume* b) {
+    igSphere* sphere = (igSphere*)a;
+    igSphere* other = (igSphere*)b;
+    if (sphere->_radius < 0.0f || other->_radius < 0.0f) {
+        return false;
+    }
+    float sum = sphere->_radius + other->_radius;
+    float dx = sphere->_center.x - other->_center.x;
+    float dy = sphere->_center.y - other->_center.y;
+    float dz = sphere->_center.z - other->_center.z;
+    return dx * dx + dy * dy + dz * dz <= sum * sum;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7010);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D70A0);
 
@@ -1898,17 +2001,70 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D71A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D71F0);
 
+#ifdef NON_MATCHING
+/* Sphere contains sphere: 2 inside, 1 overlapping, 0 outside. */
+extern "C" int func_001D7310(igVolume* a, igVolume* b) {
+    igSphere* sphere = (igSphere*)a;
+    igSphere* other = (igSphere*)b;
+    if (sphere->_radius < 0.0f) {
+        return 0;
+    }
+    float dx = sphere->_center.x - other->_center.x;
+    float dy = sphere->_center.y - other->_center.y;
+    float dz = sphere->_center.z - other->_center.z;
+    float distance = dx * dx + dy * dy + dz * dz;
+    if (other->_radius <= sphere->_radius) {
+        float inner = sphere->_radius - other->_radius;
+        if (distance <= inner * inner) {
+            return 2;
+        }
+    }
+    float outer = sphere->_radius + other->_radius;
+    if (distance <= outer * outer) {
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7310);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D73B0);
 
+#ifdef NON_MATCHING
+/* Sphere contains point: 2 inside, 0 outside. */
+extern "C" int func_001D74A0(igVolume* volume, const igVec3f* point) {
+    igSphere* sphere = (igSphere*)volume;
+    if (sphere->_radius < 0.0f) {
+        return 0;
+    }
+    float dx = sphere->_center.x - point->x;
+    float dy = sphere->_center.y - point->y;
+    float dz = sphere->_center.z - point->z;
+    if (dx * dx + dy * dy + dz * dz <= sphere->_radius * sphere->_radius) {
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D74A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7510);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D77B0);
+/* Extends the sphere by a ray: its origin and its end point. */
+extern "C" void func_001D77B0(igVolume* volume, igRay* ray) {
+    igSphere* sphere = (igSphere*)volume;
+    func_001D9840(sphere, &ray->_pos);
+    float len = ray->_len;
+    igVec3f end;
+    end.x = ray->_pos.x + len * ray->_dir.x;
+    end.y = ray->_pos.y + len * ray->_dir.y;
+    end.z = ray->_pos.z + len * ray->_dir.z;
+    func_001D9840(sphere, &end);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7830);
 
