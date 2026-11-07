@@ -341,3 +341,10 @@ Allocator, scheduler, pools, stack, inlining, and so on. Each rule has its evide
 - Six archives named in the ELF are not on the disc (section 4).
 
 Battle card data and script steps (game26; `game_38C400`, `game_39B9F0`): `func_0038C420`, `func_0038C470` and `func_0038C4C0` return a record of the tables `D_00417640` (31 of 14 bytes), `D_00417800` (313 of 0x1C bytes) and `D_00419A40` (277 of 16 bytes), or NULL when out of range. `func_0038D180(actor, card, mode)` sets an actor's card and scale; `func_0038D3B0` clamps the actor's stats and its current HP to its maximum. `func_00393710`, `func_003937C0`, `func_003938E0` and `func_00393950` compute a sound id from the card and HP percent, adding to it below 50% and, in `func_00393950`, below 20%. `func_00391660` tests a player's `u16` at `D_004906A8` against the card's cost (0x0A of `D_00417800`). The 4-byte records at 0x2D8 of the battle state (`UnkBattleItem`) and the 2-byte records at 0xF08 (`UnkBattlePart`, five per card) have per-player copies through `D_00493350`, used when game flags 0x445-0x446 read 2. `func_0039BAB0` and `func_003A55B0` are step dispatchers on `D_0048FDA1` over `jtbl_00424320` and `jtbl_004243C0`; `D_0048FD4C` is a stack of script addresses, its depth in `D_0048FD8C` (`func_0039DAE0` pops it).
+
+## Notes from the script handlers and camera animation (game23b)
+
+- Script handler `func_002D5080` lists actors for a sort: operand bit 0 drops actors `func_0032B590` accepts, bit 1 keeps only those `func_0032B5F0` accepts; the list is 32 bytes (0xFF is empty) sorted with `qsort`.
+- `func_002D5520` sorts `D_004933B0` by Manhattan distance on the board from an actor (`func_00377AD0` gives the cell).
+- The camera's chained animations (`func_0036D560`): when a non-looping clip ends and no next clip exists, the game does `flags &= 8`, which clears everything but the chain bit. The code reads like a typo for `~8`, and it stays that way here.
+- A packed camera clip word holds the stage clip number in its low 32 bits and the frame set in its high 32 bits; -1 is free.
