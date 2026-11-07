@@ -1,7 +1,4 @@
 #include "common.h"
-#include "alchemy/__internalObjectList.h" /* hand: alch6 */
-#include "alchemy/igEnumMetaField.h" /* hand: alch6 */
-#include "alchemy/igFloatMetaField.h" /* hand: alch6 */
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igAABox.h"
@@ -61,6 +58,9 @@ extern "C" void func_001D1020();
 extern "C" void func_001D1270();
 extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
+#include "alchemy/__internalObjectList.h" /* hand: alch6 */
+#include "alchemy/igEnumMetaField.h" /* hand: alch6 */
+#include "alchemy/igFloatMetaField.h" /* hand: alch6 */
 extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix);
 extern "C" void func_001D6E20(igSphere* sphere, const igMatrix44f* matrix);
 /* hand: alch6. The volume function tables (created by func_001D8400): one entry per volume
@@ -1030,7 +1030,12 @@ igGetCenterFunctionList* igGetCenterFunctionList::instantiateFromPool(igMemoryPo
     return (igGetCenterFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__23igGetCenterFunctionListFv);
+void* igGetCenterFunctionList::instantiateVtable() {
+    igGetCenterFunctionList* object = new (NULL) igGetCenterFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igGetCenterFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1061,7 +1066,12 @@ igIsEmptyFunctionList* igIsEmptyFunctionList::instantiateFromPool(igMemoryPool* 
     return (igIsEmptyFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__21igIsEmptyFunctionListFv);
+void* igIsEmptyFunctionList::instantiateVtable() {
+    igIsEmptyFunctionList* object = new (NULL) igIsEmptyFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igIsEmptyFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1092,7 +1102,12 @@ igEmptyFunctionList* igEmptyFunctionList::instantiateFromPool(igMemoryPool* pool
     return (igEmptyFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__19igEmptyFunctionListFv);
+void* igEmptyFunctionList::instantiateVtable() {
+    igEmptyFunctionList* object = new (NULL) igEmptyFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igEmptyFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1123,7 +1138,12 @@ igTransformFunctionList* igTransformFunctionList::instantiateFromPool(igMemoryPo
     return (igTransformFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__23igTransformFunctionListFv);
+void* igTransformFunctionList::instantiateVtable() {
+    igTransformFunctionList* object = new (NULL) igTransformFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTransformFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1154,7 +1174,12 @@ igContainsVecFunctionList* igContainsVecFunctionList::instantiateFromPool(igMemo
     return (igContainsVecFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__25igContainsVecFunctionListFv);
+void* igContainsVecFunctionList::instantiateVtable() {
+    igContainsVecFunctionList* object = new (NULL) igContainsVecFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igContainsVecFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1185,7 +1210,12 @@ igExtendByVecFunctionList* igExtendByVecFunctionList::instantiateFromPool(igMemo
     return (igExtendByVecFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__25igExtendByVecFunctionListFv);
+void* igExtendByVecFunctionList::instantiateVtable() {
+    igExtendByVecFunctionList* object = new (NULL) igExtendByVecFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igExtendByVecFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1216,7 +1246,12 @@ igContainsRayFunctionList* igContainsRayFunctionList::instantiateFromPool(igMemo
     return (igContainsRayFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__25igContainsRayFunctionListFv);
+void* igContainsRayFunctionList::instantiateVtable() {
+    igContainsRayFunctionList* object = new (NULL) igContainsRayFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igContainsRayFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1247,7 +1282,12 @@ igExtendByRayFunctionList* igExtendByRayFunctionList::instantiateFromPool(igMemo
     return (igExtendByRayFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__25igExtendByRayFunctionListFv);
+void* igExtendByRayFunctionList::instantiateVtable() {
+    igExtendByRayFunctionList* object = new (NULL) igExtendByRayFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igExtendByRayFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1278,7 +1318,12 @@ igRayIntersectionFunctionList* igRayIntersectionFunctionList::instantiateFromPoo
     return (igRayIntersectionFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__29igRayIntersectionFunctionListFv);
+void* igRayIntersectionFunctionList::instantiateVtable() {
+    igRayIntersectionFunctionList* object = new (NULL) igRayIntersectionFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igRayIntersectionFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1309,7 +1354,12 @@ igContainsFunctionList* igContainsFunctionList::instantiateFromPool(igMemoryPool
     return (igContainsFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__22igContainsFunctionListFv);
+void* igContainsFunctionList::instantiateVtable() {
+    igContainsFunctionList* object = new (NULL) igContainsFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igContainsFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1340,7 +1390,12 @@ igExtendByFunctionList* igExtendByFunctionList::instantiateFromPool(igMemoryPool
     return (igExtendByFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__22igExtendByFunctionListFv);
+void* igExtendByFunctionList::instantiateVtable() {
+    igExtendByFunctionList* object = new (NULL) igExtendByFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igExtendByFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -1371,7 +1426,12 @@ igIntersectionFunctionList* igIntersectionFunctionList::instantiateFromPool(igMe
     return (igIntersectionFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", instantiateVtable__26igIntersectionFunctionListFv);
+void* igIntersectionFunctionList::instantiateVtable() {
+    igIntersectionFunctionList* object = new (NULL) igIntersectionFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igIntersectionFunctionList::registerClass() {
     func_0015E780(arkRegister);
