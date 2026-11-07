@@ -1278,7 +1278,8 @@ Lever for the PS2 layer's loops under 3.0.3 -O4,s: **declaration order picks the
 (`Ps2Slot64q* slot; int i;`, `char** p; int i;`) or the result before the index (`int found = -1; int i;`).
 - Exact: `func_00241840` (strcmp over the record names at +0x2C, `break` with `found`), `func_002418C0`
   (98.2 -> 100, also `id == slot->_00` for the `bne` operand order), `func_002419A0` (frees the names),
-  `func_00246040` (moves a channel's links to the free list `D_0047A860`, locals declared `next`, `l`, `c`).
+  `func_00246040` (moves a channel's links to the free list `D_0047A860`, locals declared `next`, `l`, `c`),
+  `func_0024E590` (99.2 -> 100, `int* used;` declared before `Ps2Res** slot;`).
 - Types: `Ps2Slot64q` (in `alchemy_241750`) names the record's `char* _2C`; `Ps2Item` is
   `{ s64 _00; int _08; Ps2Item* _0C; int (*_10)(s64); }`; `D_0047A860` is `Ps2Link*`.
 - Wrapped with rows: `func_00241930` 93.9, `func_00245ED0` 96.9. Both miss one `nop` 3.0.3 puts after a load

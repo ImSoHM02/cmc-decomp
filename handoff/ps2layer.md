@@ -1,6 +1,6 @@
 # PS2 layer hand-off (alch29; units `alchemy_23DC20` to `alchemy_261EF0`)
 
-Done: 106 bodies exact under 3.0.3-020716 -O4,s (the six units' own lines in `config/cflags.txt`), 17 behind `NON_MATCHING`.
+Done: 107 bodies exact under 3.0.3-020716 -O4,s (the six units' own lines in `config/cflags.txt`), 16 behind `NON_MATCHING`.
 Read `docs/matching-log.md` "## alch29" and the rows for `func_00241930`, `func_00245ED0`, `func_00241250` in `docs/hard-functions.md`.
 
 ## Compiler and flags (settled)
@@ -21,7 +21,7 @@ Read `docs/matching-log.md` "## alch29" and the rows for `func_00241930`, `func_
    and the declaration-order lever.
 3. Bodies of 27-40 instructions: `python build/alch29/surv.py 40 17`; unwritten non-loop ones: `func_0025BED0`,
    `func_00244120`, `func_00241AD0`, `func_00261340`, `func_0024E480`, `func_00260840`, `func_00261B10`.
-4. Wrapped and close: `func_0024E590` 99.2, `func_002464A0` 98.2, `func_00242000` 97.3 (lh/lw, proposed as known),
+4. Wrapped and close: `func_002464A0` 98.2 (declaration order tried, no change), `func_00242000` 97.3 (lh/lw, proposed as known),
    `func_0024A060` 96.2, `func_0024A0A0` 83.9. Retry them with the declaration-order lever.
 5. `func_00241250` (89.5): the game's relocations name `D_00474438`/`D_0047443C`/`D_00474448` separately, so one
    struct over 0x474420 is out; only the refused byte-offset spelling matches. Leave unless a new idea.

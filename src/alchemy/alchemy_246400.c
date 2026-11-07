@@ -320,11 +320,12 @@ extern "C" void func_0024E510(int i)
     D_003F94D8 |= 0x84;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0024E590(int i)
 {
-    Ps2Res** slot = &D_0047C5E0[i];
-    int* used = &(*slot)->_80;
+    int* used;
+    Ps2Res** slot;
+    slot = &D_0047C5E0[i];
+    used = &(*slot)->_80;
     if (*used) {
         *used = 0;
         D_0047C590--;
@@ -334,9 +335,6 @@ extern "C" void func_0024E590(int i)
     D_0047C5C0++;
     D_003F94D8 |= 0x84;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E590);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E610);
 
