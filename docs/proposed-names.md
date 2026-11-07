@@ -332,3 +332,9 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002E6FD0` | `script_op_ai_add_order` | function | Appends an 8-byte order to `D_005097C0` | game19 |
 | `func_002E7950` | `script_op_ai_list_add` | function | Adds to an actor's order lists | game19 |
 | `func_002CF4B0` | `Actor_stageEntry` | function | The stage entry of an actor | game19 |
+| `func_00378140` | `BattleSide_setupList` | function | Sets up a side's list: count, rows, columns, position | game21 |
+| `func_00378280` | `BattleSide_clear` | function | Clears a side's 0x78-byte record | game21 |
+| `func_003794F0` | `Fade_apply` | function | Copies a fade's colour and position to its node when ready | game21 |
+| `func_003B8540` | `Loader_ctor` | function | Clears the 0x30-byte loader at `D_005056F0` | game21 |
+| `D_005051D0` | `g_chance` | data | Two seven-bit chances with a failure bit (`func_0037D650`) | game21 |
+| `D_004906D0` | `g_money` | data | The player's money, capped at 99999 (`func_003B2DF0`); part of the battle state's records | game21 |

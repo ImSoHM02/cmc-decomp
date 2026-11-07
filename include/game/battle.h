@@ -106,6 +106,10 @@ typedef struct UnkBattleObj {
     /* 0x13B0 */ s8 kind;
     /* 0x13B1 */ char pad13B1[3];
     /* 0x13B4 */ char sub[4];
+    /* 0x13B8 */ char pad13B8[0xAC];
+    /* 0x1464 */ u8 unk1464;
+    /* 0x1465 */ u8 unk1465;
+    /* 0x1466 */ u8 unk1466;
 } UnkBattleObj;
 
 /* An 8-byte entry of a side's record; its assignment is the out-of-line func_002F8DE0
@@ -156,6 +160,14 @@ typedef struct UnkBattleSide {
     /* 0x66 */ char pad66[2];
     /* 0x68 */ s32 unk68;
     /* 0x6C */ s16 unk6C[5];
+
+    /* The first visible row's offset of the cursor at 0x0A in a list scrolled to 0x0E. */
+    s32 pageBase() {
+        if (unk0A < unk0E) {
+            return unk0A + ((unk02 + unk06 - 1) / unk06) * unk06 - unk0E;
+        }
+        return unk0A - unk0E;
+    }
 } UnkBattleSide;
 
 /* A cursor of the manager: its position at 0x0A. */

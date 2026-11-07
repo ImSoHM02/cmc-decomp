@@ -41,12 +41,20 @@ typedef struct UnkActorInfo {
     /* 0x02 */ u16 id;
     /* 0x04 */ u8 owner;
     /* 0x05 */ u8 level;
-    /* 0x06 */ char pad06[2];
+    /* 0x06 */ u8 exp; /* 100 of these make a level (func_003B1960) */
+    /* 0x07 */ u8 unk07;
     /* 0x08 */ u16 unk08;
     /* 0x0A */ char pad0A[4];
     /* 0x0E */ u16 unk0E;
     /* 0x10 */ UnkBits8 bits10;
-    /* 0x11 */ UnkBits8 bits11;
+    /* 0x11 */ union {
+        UnkBits8 bits11;
+        struct {
+            u8 : 3;
+            u8 state : 2;
+            u8 : 3;
+        } fields11;
+    };
     /* 0x12 */ s16 unk12;
     /* 0x14 */ u8 unk14;
     /* 0x15 */ char pad15[0x13];
