@@ -22,6 +22,7 @@ class igVisualContext;
 class igTextureAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureAttr)
+    igImage* getImage(int level); /* 0x113E80: _image for level 0, else a mipmap */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
     virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */

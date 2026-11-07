@@ -3038,7 +3038,13 @@ void igBlendStateAttr::setEnabled(bool enabled) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001100F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110160);
+void igClearAttr::vfunc60(igVisualContext* context) {
+    _stencil = context->vfunc2D4();
+    float depth = context->vfunc2CC();
+    _depth = depth;
+    _depthF = depth;
+    _colorPacked = context->vfunc2C4();
+}
 
 void igClearAttr::vfunc28() {
     igObject::vfunc28();
@@ -3157,7 +3163,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110730);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110740);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001107B0);
+void igFogAttr::vfunc60(igVisualContext* context) {
+    _mode = context->vfunc3CC();
+    _density = context->vfunc3C4();
+    igVec4f color;
+    context->vfunc3D4(color);
+    _color = color;
+    float farVal = context->vfunc3E4();
+    _nearVal = context->vfunc3DC();
+    _farVal = farVal;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110870);
 
@@ -3525,7 +3540,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113B50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113D50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113E80);
+igImage* igTextureAttr::getImage(int level) {
+    if (level == 0) {
+        return _image;
+    }
+    return ((igImage**)_imageMipMaps->_data)[level - 1];
+}
 
 void igTextureAttr::vfunc2C() {
     vfunc68();
@@ -3591,7 +3611,13 @@ void igTextureCoordSourceAttr::vfunc5C(short unitID) {
     igAttr::vfunc5C(unitID);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001142A0);
+void igTextureCoordSourceAttr::vfunc60(igVisualContext* context) {
+    IG_GFX_TEXTURE_COORD_SOURCE mode = _mode;
+    int texCoordIndex;
+    context->vfunc250(_unitID, &mode, &texCoordIndex);
+    _mode = mode;
+    _texCoordIndex = texCoordIndex;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114300);
 
@@ -3773,7 +3799,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115310);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115730);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115870);
+void igVertexBlendMatrixListAttr::vfunc60(igVisualContext* context) {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115880);
 
@@ -3789,7 +3816,17 @@ void igVertexBlendStateAttr::setEnabled(bool enabled) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115920);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115950);
+void igViewportAttr::vfunc60(igVisualContext* context) {
+    int x, y, w, h;
+    float nearZ, farZ;
+    context->vfunc2E0(&x, &y, &w, &h, &nearZ, &farZ);
+    _x = x;
+    _y = y;
+    _w = w;
+    _h = h;
+    _nearZ = nearZ;
+    _farZ = farZ;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001159D0);
 
