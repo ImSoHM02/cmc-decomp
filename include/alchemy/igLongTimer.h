@@ -16,6 +16,7 @@
 class igLongTimer : public igTimer {
 public:
     IG_DECLARE_META(igLongTimer)
+    virtual bool vfunc88(); /* 0x88 override; signature from igTimer */
     long _startTime; /* 0x08 igLongMetaField */
     long _additionalTime; /* 0x10 igLongMetaField */
     long _resetTime; /* 0x18 igLongMetaField */

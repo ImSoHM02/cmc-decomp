@@ -22,7 +22,7 @@ public:
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
+    virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch10 */
 };
 
 #endif

@@ -17,7 +17,7 @@ class igPsx2LongTimer : public igLongTimer {
 public:
     IG_DECLARE_META(igPsx2LongTimer)
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018C0B0) */
-    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00189580) */
+    virtual int vfunc58(); /* 0x58 override; signature from igTimer */ /* hand: alch10 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
@@ -29,7 +29,7 @@ public:
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual bool vfunc88(); /* 0x88 override; signature from igTimer */ /* hand: alch10 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
 };
 

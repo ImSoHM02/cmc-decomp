@@ -28,7 +28,7 @@ public:
     virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 hand: alch3, sets the field of object from value (igDataPump::update) */
     virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual unsigned short vfunc60(); /* 0x60 */ /* hand: alch10 */
     virtual int vfunc64(); /* 0x64 */ /* hand: alch6 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
@@ -50,7 +50,7 @@ public:
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
+    virtual int vfuncB8(); /* 0xB8 */ /* hand: alch10 */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
     virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
