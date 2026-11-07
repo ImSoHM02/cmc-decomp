@@ -218,6 +218,8 @@ extern "C" void func_001F2050();
 extern "C" void func_001F36F0();
 extern "C" void func_001F5080();
 /* tools/alchemy_twins.py: end */
+#include "alchemy/igUnsignedCharMetaField.h" /* hand: alch16 */
+#include "alchemy/igUnsignedCharArrayMetaField.h" /* hand: alch16 */
 #include "alchemy/igRenderListAttr.h" /* hand: alch16 */
 #include "alchemy/__internalObjectList.h" /* hand: alch16 */
 #include "alchemy/igVisualContext.h" /* hand: alch16 */
@@ -304,8 +306,8 @@ extern "C" void func_0016A420(igMetaField* field, const char* value);
 extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
 extern "C" igMetaField* func_0011D500();
 extern "C" void func_0014DDE0(igMetaField* field, long value);
-extern "C" void func_00103A30(float* out, const igVec4f* row0, const igVec4f* row1, const igVec4f* row2, const igVec4f* row3);
-extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f* value);
+extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
+extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value);
 extern "C" void func_001465F0(igMetaField* field, float value);
 extern "C" void func_0013C700(igMetaField* field, double value);
 extern igMetaField* D_00472648;
@@ -335,6 +337,10 @@ extern igMetaObject* D_0046F1D8;
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
+extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
+extern "C" igMetaField* func_00118480();
+extern "C" igMetaEnum* func_001F39F0();
+extern igMetaField* D_004725A0;
 /* hand: alch14 end */
 
 /* hand: alch9. Unnamed non-virtual routines of this unit, called on the object they take. */
@@ -671,7 +677,74 @@ igMetaObject* igTransformSequence::getStaticMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igTransformSequence1_5_k_timeListLong;
+igMetaField* igTransformSequence1_5_k_interpolationDataTranslation;
+igMetaField* igTransformSequence1_5_k_interpolationDataRotation;
+igMetaField* igTransformSequence1_5_k_interpolationDataScale;
+igMetaField* igTransformSequence1_5_k_drivenChannels;
+igMetaField* igTransformSequence1_5_k_interpolationMethod;
+igMetaField* igTransformSequence1_5_k_keyframeTimeOffset;
+igMetaField* igTransformSequence1_5_k_animationDuration;
+igMetaField* igTransformSequence1_5_k_compressedDataObject;
+
+igMetaField* D_00472840;
+void igTransformSequence1_5::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, func_00118480, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0011EDB0};
+    static const char* names[] = {"_timeListLong", "_interpolationDataTranslation", "_interpolationDataRotation", "_interpolationDataScale", "_drivenChannels", "_interpolationMethod", "_keyframeTimeOffset", "_animationDuration", "_compressedDataObject"};
+    static igMetaField** slots[] = {&igTransformSequence1_5_k_timeListLong, &igTransformSequence1_5_k_interpolationDataTranslation, &igTransformSequence1_5_k_interpolationDataRotation, &igTransformSequence1_5_k_interpolationDataScale, &igTransformSequence1_5_k_drivenChannels, &igTransformSequence1_5_k_interpolationMethod, &igTransformSequence1_5_k_keyframeTimeOffset, &igTransformSequence1_5_k_animationDuration, &igTransformSequence1_5_k_compressedDataObject};
+    static int offsets[] = {0x38, 0x3C, 0x40, 0x44, 0x48, 0x49, 0x50, 0x58, 0x60};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 9);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igLongList::_Meta) {
+        igLongList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igLongList::_Meta;
+    field->_construct = true;
+    {
+    igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB50(meta, "_timeList");
+    int index = meta->_metaFields->indexOf(field);
+    field = (igObjectRefMetaField*)func_00160A90(field, true);
+    func_00163120(field, NULL);
+    field->_construct = false;
+    field->_externalEnumStorage = &D_00472840;
+    func_0015DAA0(meta, index, field);
+    }
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igVec3fList::_Meta) {
+        igVec3fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVec3fList::_Meta;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    if (!igVec3fList::_Meta) {
+        igVec3fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVec3fList::_Meta;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+    if (!igVec3fList::_Meta) {
+        igVec3fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVec3fList::_Meta;
+    func_0016DD70(func_0015DB30(meta, first + 4), 11);
+    {
+    igUnsignedCharArrayMetaField* arrayField = (igUnsignedCharArrayMetaField*)func_0015DB30(meta, first + 5);
+    arrayField->_num = 3;
+    }
+    func_0014DDE0(func_0015DB30(meta, first + 7), -1);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    if (!igCompressedTransformSequence1_5Data::_Meta) {
+        igCompressedTransformSequence1_5Data::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igCompressedTransformSequence1_5Data::_Meta;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__22igTransformSequence1_5Fv);
+#endif
 
 void func_001DF3F0() {
     func_0022C600();
@@ -953,29 +1026,7 @@ void igTransform::arkRegisterFields() {
     func_0015DB70(meta, factories, 4);
     baseField = func_0015DB30(meta, first);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     func_0014CB20(func_0015DB30(meta, first + 1), 0);
     field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
@@ -2771,7 +2822,68 @@ igMetaObject* igSceneInfo::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igSceneInfo_k_sceneGraph;
+igMetaField* igSceneInfo_k_textures;
+igMetaField* igSceneInfo_k_cameras;
+igMetaField* igSceneInfo_k_animationBegin;
+igMetaField* igSceneInfo_k_animationEnd;
+igMetaField* igSceneInfo_k_upVector;
+igMetaField* igSceneInfo_k_sceneGraphList;
+
+void igSceneInfo::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0};
+    static const char* names[] = {"_sceneGraph", "_textures", "_cameras", "_animationBegin", "_animationEnd", "_upVector", "_sceneGraphList"};
+    static igMetaField** slots[] = {&igSceneInfo_k_sceneGraph, &igSceneInfo_k_textures, &igSceneInfo_k_cameras, &igSceneInfo_k_animationBegin, &igSceneInfo_k_animationEnd, &igSceneInfo_k_upVector, &igSceneInfo_k_sceneGraphList};
+    static int offsets[] = {0x14, 0x18, 0x1C, 0x20, 0x28, 0x30, 0x3C};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+
+    func_0015DB70(meta, factories, 7);
+    {
+    igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igNode::_Meta) {
+        igNode::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igNode::_Meta;
+    }
+    {
+    igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igTextureList::_Meta) {
+        igTextureList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igTextureList::_Meta;
+    field->_construct = true;
+    }
+    {
+    igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    if (!igGraphPathList::_Meta) {
+        igGraphPathList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igGraphPathList::_Meta;
+    field->_construct = true;
+    }
+    {
+    igMetaField* baseField = func_0015DB30(meta, first + 5);
+    igVec3f defaultValue1;
+    defaultValue1.x = 0.0f;
+    defaultValue1.y = 1.0f;
+    defaultValue1.z = 0.0f;
+    func_001D7C70(baseField, &defaultValue1);
+    }
+    {
+    igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
+    if (!igNodeList::_Meta) {
+        igNodeList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igNodeList::_Meta;
+    field->_construct = true;
+    }
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__11igSceneInfoFv);
+#endif
 
 void igPropertyValue::registerClass() {
     func_0015E780(arkRegister);
@@ -4855,29 +4967,7 @@ void igFrustCullTraversal::arkRegisterFields() {
     func_0015DB70(meta, factories, 7);
     baseField = func_0015DB30(meta, first);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
     if (!igClippingStateAttr::_Meta) {
@@ -5925,57 +6015,13 @@ void igCommonTraversal::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 14);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     }
     {
     igMetaField* baseField = func_0015DB30(meta, first + 15);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     }
     {
@@ -6074,29 +6120,7 @@ void igCommonTraversal::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 29);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     }
     {
@@ -6111,58 +6135,14 @@ void igCommonTraversal::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 32);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     baseField->_persistent = false;
     }
     {
     igMetaField* baseField = func_0015DB30(meta, first + 33);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     baseField->_persistent = false;
     func_0015DB30(meta, first + 34)->_persistent = false;
@@ -6208,7 +6188,35 @@ igMetaObject* igCamera::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igCamera_k_cameraType;
+igMetaField* igCamera_k_horizontalFieldOfView;
+igMetaField* igCamera_k_nearPlane;
+igMetaField* igCamera_k_farPlane;
+igMetaField* igCamera_k_deadfield1;
+igMetaField* igCamera_k_deadfield2;
+igMetaField* igCamera_k_deadfield3;
+
+void igCamera::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_00128E30, func_00127010, func_00127010, func_00127010, func_0012FF10, func_00127010, func_00127010};
+    static const char* names[] = {"_cameraType", "_horizontalFieldOfView", "_nearPlane", "_farPlane", "_deadfield1", "_deadfield2", "_deadfield3"};
+    static igMetaField** slots[] = {&igCamera_k_cameraType, &igCamera_k_horizontalFieldOfView, &igCamera_k_nearPlane, &igCamera_k_farPlane, &igCamera_k_deadfield1, &igCamera_k_deadfield2, &igCamera_k_deadfield3};
+    static int offsets[] = {0x1C, 0x2C, 0x30, 0x34, 0x20, 0x24, 0x28};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igEnumMetaField* enumField;
+
+    func_0015DB70(meta, factories, 7);
+    enumField = (igEnumMetaField*)func_0015DB30(meta, first);
+    static int defaultValue1 = 0;
+    func_0013F9F0(enumField, &defaultValue1);
+    enumField->_getMetaEnumFunction = func_001F39F0;
+    func_001465F0(func_0015DB30(meta, first + 1), 45.0f);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__8igCameraFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F39F0);
 
@@ -6530,7 +6538,114 @@ igMetaObject* igAttrStackManager::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igAttrStackManager_k_numAttrStacks;
+igMetaField* igAttrStackManager_k_attrStacks;
+igMetaField* igAttrStackManager_k_attrDefaults;
+igMetaField* igAttrStackManager_k_attrIncrementalUpdateList;
+igMetaField* igAttrStackManager_k_attrRootUpdateList;
+igMetaField* igAttrStackManager_k_nextAttrUpdateList;
+igMetaField* igAttrStackManager_k_lightAttrAddrs;
+igMetaField* igAttrStackManager_k_lightAttrStackAddrs;
+igMetaField* igAttrStackManager_k_updateLightAttrs;
+igMetaField* igAttrStackManager_k_popProcData;
+igMetaField* igAttrStackManager_k_capabilityManager;
+igMetaField* igAttrStackManager_k_defaultManager;
+igMetaField* igAttrStackManager_k_simpleLightMgr;
+igMetaField* igAttrStackManager_k_lightDisableAttrPool;
+igMetaField* igAttrStackManager_k_stackChanged;
+igMetaField* igAttrStackManager_k_attrStackIndexTable;
+igMetaField* igAttrStackManager_k_attrStackIndexTableSize;
+
+void igAttrStackManager::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0012FF10, func_00121250, func_001252B0};
+    static const char* names[] = {"_numAttrStacks", "_attrStacks", "_attrDefaults", "_attrIncrementalUpdateList", "_attrRootUpdateList", "_nextAttrUpdateList", "_lightAttrAddrs", "_lightAttrStackAddrs", "_updateLightAttrs", "_popProcData", "_capabilityManager", "_defaultManager", "_simpleLightMgr", "_lightDisableAttrPool", "_stackChanged", "_attrStackIndexTable", "_attrStackIndexTableSize"};
+    static igMetaField** slots[] = {&igAttrStackManager_k_numAttrStacks, &igAttrStackManager_k_attrStacks, &igAttrStackManager_k_attrDefaults, &igAttrStackManager_k_attrIncrementalUpdateList, &igAttrStackManager_k_attrRootUpdateList, &igAttrStackManager_k_nextAttrUpdateList, &igAttrStackManager_k_lightAttrAddrs, &igAttrStackManager_k_lightAttrStackAddrs, &igAttrStackManager_k_updateLightAttrs, &igAttrStackManager_k_popProcData, &igAttrStackManager_k_capabilityManager, &igAttrStackManager_k_defaultManager, &igAttrStackManager_k_simpleLightMgr, &igAttrStackManager_k_lightDisableAttrPool, &igAttrStackManager_k_stackChanged, &igAttrStackManager_k_attrStackIndexTable, &igAttrStackManager_k_attrStackIndexTableSize};
+    static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x8, 0x44, 0x48};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+    igMemoryRefMetaField* memField;
+
+    func_0015DB70(meta, factories, 17);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igAttrStackList::_Meta) {
+        igAttrStackList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igAttrStackList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    if (!igAttrList::_Meta) {
+        igAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igAttrList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+    if (!igIntList::_Meta) {
+        igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igIntList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 4);
+    if (!igIntList::_Meta) {
+        igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igIntList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 5);
+    if (!igIntList::_Meta) {
+        igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igIntList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
+    if (!igNonRefCountedAttrList::_Meta) {
+        igNonRefCountedAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igNonRefCountedAttrList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 7);
+    if (!igIntList::_Meta) {
+        igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igIntList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    if (!igNonRefCountedAttrList::_Meta) {
+        igNonRefCountedAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igNonRefCountedAttrList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 10);
+    if (!igCapabilityManager::_Meta) {
+        igCapabilityManager::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igCapabilityManager::_Meta;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 11);
+    if (!igAttrDefaultManager::_Meta) {
+        igAttrDefaultManager::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igAttrDefaultManager::_Meta;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 13);
+    if (!igLightStateAttrPool::_Meta) {
+        igLightStateAttrPool::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igLightStateAttrPool::_Meta;
+    field->_construct = true;
+    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 15);
+    if (!D_0046FCC8) {
+        func_001254C0();
+    }
+    memField->_memType = D_0046FCC8;
+    memField->_destruct = true;
+    memField->_releaseOnCopy = true;
+    memField->_releaseOnReset = true;
+    func_0015DBF0(meta, names, slots, offsets, first);
+    func_0015E080(func_001F5090);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__18igAttrStackManagerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F5080);
 
@@ -7552,7 +7667,86 @@ igMetaObject* igAnimationSystem::getStaticMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igAnimationCombiner_k_boneInfoListList;
+igMetaField* igAnimationCombiner_k_boneInfoListBase;
+igMetaField* igAnimationCombiner_k_animationStateList;
+igMetaField* igAnimationCombiner_k_resultQuaternionArray;
+igMetaField* igAnimationCombiner_k_animationCacheMatrixArray;
+igMetaField* igAnimationCombiner_k_cacheTime;
+igMetaField* igAnimationCombiner_k_cacheValid;
+igMetaField* igAnimationCombiner_k_hierarchyUpdated;
+igMetaField* igAnimationCombiner_k_boneMatrixArray;
+igMetaField* igAnimationCombiner_k_blendMatrixArray;
+
+void igAnimationCombiner::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00121250, func_00121250, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10, func_0012FF10, func_00121250, func_00121250};
+    static const char* names[] = {"_boneInfoListList", "_boneInfoListBase", "_animationStateList", "_resultQuaternionArray", "_animationCacheMatrixArray", "_cacheTime", "_cacheValid", "_hierarchyUpdated", "_boneMatrixArray", "_blendMatrixArray"};
+    static igMetaField** slots[] = {&igAnimationCombiner_k_boneInfoListList, &igAnimationCombiner_k_boneInfoListBase, &igAnimationCombiner_k_animationStateList, &igAnimationCombiner_k_resultQuaternionArray, &igAnimationCombiner_k_animationCacheMatrixArray, &igAnimationCombiner_k_cacheTime, &igAnimationCombiner_k_cacheValid, &igAnimationCombiner_k_hierarchyUpdated, &igAnimationCombiner_k_boneMatrixArray, &igAnimationCombiner_k_blendMatrixArray};
+    static int offsets[] = {0x10, 0x14, 0x18, 0x1C, 0x20, 0x28, 0x30, 0x31, 0x34, 0x38};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+    igMemoryRefMetaField* memField;
+
+    func_0015DB70(meta, factories, 10);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igAnimationCombinerBoneInfoListList::_Meta) {
+        igAnimationCombinerBoneInfoListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igAnimationCombinerBoneInfoListList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igIntList::_Meta) {
+        igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igIntList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    if (!igAnimationStateList::_Meta) {
+        igAnimationStateList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igAnimationStateList::_Meta;
+    field->_construct = true;
+    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 3);
+    if (!D_004725A0) {
+        igVec4fMetaField::registerClass();
+    }
+    memField->_memType = D_004725A0;
+    memField->_destruct = true;
+    memField->_releaseOnCopy = true;
+    memField->_releaseOnReset = true;
+    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 4);
+    if (!D_00472648) {
+        igMatrix44fMetaField::registerClass();
+    }
+    memField->_memType = D_00472648;
+    memField->_destruct = true;
+    memField->_releaseOnCopy = true;
+    memField->_releaseOnReset = true;
+    func_0015DB30(meta, first + 7)->_persistent = false;
+    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 8);
+    if (!D_00472648) {
+        igMatrix44fMetaField::registerClass();
+    }
+    memField->_memType = D_00472648;
+    memField->_destruct = true;
+    memField->_releaseOnCopy = true;
+    memField->_releaseOnReset = true;
+    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 9);
+    if (!D_00472648) {
+        igMatrix44fMetaField::registerClass();
+    }
+    memField->_memType = D_00472648;
+    memField->_destruct = true;
+    memField->_releaseOnCopy = true;
+    memField->_releaseOnReset = true;
+    func_0015DBF0(meta, names, slots, offsets, first);
+    func_0015E080(func_001F8EE0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", arkRegisterFields__19igAnimationCombinerFv);
+#endif
 
 void func_001F8ED0() {
     func_001FCAC0();
@@ -8342,29 +8536,7 @@ void igActor::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 6);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     func_0015DB30(meta, first + 7)->_persistent = false;
     func_0015DB30(meta, first + 8)->_persistent = false;
@@ -8372,58 +8544,14 @@ void igActor::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 9);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     baseField->_persistent = false;
     }
     {
     igMetaField* baseField = func_0015DB30(meta, first + 10);
     {
-    float matrix[16];
-    igVec4f row0;
-    igVec4f row1;
-    igVec4f row2;
-    igVec4f row3;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row2.z = 1.0f;
-    row2.w = 0.0f;
-    row1.x = 0.0f;
-    row1.y = 1.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    func_00103A30(matrix, &row0, &row1, &row2, &row3);
-    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     baseField->_persistent = false;
     }
