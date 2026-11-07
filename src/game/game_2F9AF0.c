@@ -133,7 +133,6 @@ extern s32 (*jtbl_004162D0[])(void);
 
 extern UnkBattleMgr *D_004FDFD0;
 extern UnkGame *D_00486518;
-extern u16 D_0048FD90;
 extern s16 D_0048FF24;
 extern u16 D_0048FF2E[];
 extern UnkOptions D_00493370;
@@ -145,8 +144,6 @@ extern u32 D_0049BD90[];
 extern u32 D_0049BE90[];
 /* The script's variables. */
 extern s32 *D_004935B0;
-/* The script's timer. */
-extern f32 D_0048FD98;
 extern f32 D_0049BB78;
 extern f32 D_0049339C;
 extern u16 D_00486672;

@@ -125,7 +125,6 @@ extern "C" {
 
 extern UnkBattleMgr *D_004FDFD0;
 extern UnkGameState D_0048FDE0;
-extern u16 D_0048FD90;
 extern s32 D_0048FDB4;
 extern u8 D_0048FF30;
 extern u8 D_0049BB58;
