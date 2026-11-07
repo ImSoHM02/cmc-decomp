@@ -125,7 +125,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258310);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258890);
 
-#ifdef NON_MATCHING
 extern "C" void func_00258D40(int which)
 {
     switch (which) {
@@ -140,9 +139,6 @@ extern "C" void func_00258D40(int which)
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258D40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258D90);
 

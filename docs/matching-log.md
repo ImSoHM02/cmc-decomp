@@ -1255,6 +1255,22 @@ Levers: computing a return value into a local before an unrelated store (`func_0
 (`func_0025BC90`, also cleared a behav_check HIT); `printf(fmt, mode)` where the switch copies `mode` into `a1`; `D_0047D778` declared `u64` (`func_00260E70` reads it with `ld`; `func_00260E50` stays exact with `(int)D_0047D778`).
 Tools: `build/alch27/redo.py` (replace written bodies), `hoist.py` (move a struct to the top of a unit), `altall.sh`.
 
+## alch28, 2026-11-08
+
+The PS2 layer's six units moved to 3.0.3-020716 (ruling after alch27), with their own lines in `config/cflags.txt`.
+Under -O4,p the switch made twelve wrapped bodies exact (`func_0023DC20`, `0023FD90`, `00244CB0`, `00245E80`,
+`0024D240`, `0024E510`, `0024E6D0`, `0024E780`, `00258D40`, `0025BE10`, `0025BE80`, `0025C1C0`; unwrapped with
+`build/alch28/keep.py`, which keeps the C) and lost `func_00241250` (100 -> 89.5, behind `NON_MATCHING` with a row;
+only a byte-offset spelling matches, held for a ruling). Also up, still wrapped: `func_00242000` 83.4 -> 97.3,
+`0024A060` 68.4 -> 96.2, `0024E590` 80.5 -> 99.2, `00259550` 64.1 -> 85.6, `00257CF0` 49.3 -> 69.3.
+`func_00242000` now has an equiv_check WARN: 3.0.3 loads the `int` with `lh` where the game has `lw`, to feed an `sh`
+(equivalent on little-endian; proposed in `handoff/alch28-gate-proposals.txt`).
+Loops: on one counted loop (`func_002418C0`) 3.0.3 -O4,p strength-reduces the 64-byte index to `addiu 64` and pads a
+`nop`; `-O4,s` gives the game's shape (`b` to the bottom test, `sll` in its delay slot). `-opt nostrength`, `noloop`,
+`nounroll`, `noloopinvariants`, `nolifetimes` are not accepted spellings for this build (usage warning, no change);
+-O3,p is the same as -O4,p and -O2,p adds `nop`s. Under -O4,s all six units keep the same 102 exact bodies and
+`func_0024A0A0` goes 65.3 -> 83.9, so the units now use `-O4,s`. `func_002418C0` is written at 98.2% (`t0`/`t1` swapped).
+Tools: `build/alch28/keep.py`, `moved.py` (score moves between two reports), `alt2.sh COMPILER OPT`, `lpall.sh`, `ins.py`.
 ## views2 (2026-11-08): the script state as one object everywhere
 `game/scriptstate.h`'s `UnkScriptState` moved into `game/script.h`; `scriptstate.h` now only
 includes it. One mechanical rewrite (`build/views2/fold.py`, comments skipped) put the 23 units

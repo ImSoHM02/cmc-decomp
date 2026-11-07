@@ -1,0 +1,1 @@
+equiv  alchemy/alchemy_241750:func_00242000  889bce430a01  2026-11-08  3.0.3 loads the int D_003F8C90 with lh at +0 where the game uses lw, to feed sh D_0047A49C: little-endian, lh +0 reads the low half that sh stores, so the stored value is the same (two other spellings, a local and an if-chain, keep lh)

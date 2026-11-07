@@ -53,7 +53,6 @@ extern int D_0047DC18;
 extern "C" void func_00260F10(int usec);
 extern "C" int SignalSema(int sema);
 
-#ifdef NON_MATCHING
 extern "C" void func_0025BE10()
 {
     Ps2SemaParam st;
@@ -64,11 +63,7 @@ extern "C" void func_0025BE10()
         iSignalSema(D_0047D550);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BE10);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0025BE80()
 {
     Ps2Sched* s = D_0047A5A4;
@@ -76,9 +71,6 @@ extern "C" void func_0025BE80()
         func_00244ED0(1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BE80);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BED0);
 
@@ -102,16 +94,12 @@ extern "C" void func_0025C020(Ps2Thread* t)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C070);
 
-#ifdef NON_MATCHING
 extern "C" void func_0025C1C0(Ps2Thread* t)
 {
     if (t->_state == 4 && func_002464F0(1, t->_08)) {
         t->_state = 5;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C1C0);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0025C230(Ps2Thread* thread)
