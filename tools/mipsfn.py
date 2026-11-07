@@ -535,7 +535,7 @@ def _x_op(name, args):
             if a[1] is None and b[1] is None:
                 return _x_new(None, a[2] + b[2], a[3] + b[3])  # 4i + i
             # an inner index on an outer walk: the steps it takes are the inner ones
-            return _x_new(a[1] if a[1] is not None else b[1], a[2] + b[2], math.gcd(a[3], b[3]))
+            return _x_new(a[1] if a[1] is not None else b[1], a[2] + b[2], b[3] if a[1] is not None else a[3])
         base = b if a[1] is None else mkop("add", (a[1], b))
         return None if base is None else _x_new(base, a[2], a[3])
     if a[0] != "x":

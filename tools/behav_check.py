@@ -16,7 +16,10 @@ compared by evaluating both expressions on random leaf values, so `x * 4` and `x
 exactly the registers its callee reads, and a return counts when a caller reads it
 (tools/argmap.py, from the original's objects). Stores to stack locals compare slot by slot
 when the layouts agree, else as counts per value. Also which arithmetic operations each side
-uses, and a store or load off the stack on the other side of a call. One line per function:
+uses, and a store or load off the stack on the other side of a call. A value in a loop or
+after a merge stays comparable (a walk, a loop's value or a set; mipsfn._join), and a filter
+per form takes the other shapes of one correct loop out: unrolled copies, loop tests, a walk's
+offset (README-gates.md, "Values in loops and merges"). One line per function:
 
     OK    every paired value is the same
     SOFT  differences that cannot change behaviour, or that the analysis cannot decide:

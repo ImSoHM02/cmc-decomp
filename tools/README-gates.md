@@ -258,7 +258,7 @@ original's a2`: the store's address, then ours, then the original's.
 - **A walk's offset:** a uniform shift over all accesses of a base, or accesses of a base that
   agree in less than half, read as another split between the walk's start and its offsets
   (`SOFT`), which also hides a really shifted loop. A first trip peeled off can read the other
-  way, as a `HIT`: 30 of the 76 corpus `HIT`s outside `wrong data symbol` are two libpng
+  way, as a `HIT`: 16 of the 67 corpus `HIT`s outside `wrong data symbol` are two libpng
   functions of that kind.
 - **If/else arms swapped** read the same to `?alt`, which is a set. `defuse_check` sees it
   when it can compare the function.
@@ -385,7 +385,7 @@ false. Measured on 2,976 exact functions whose bytes change (`gates3b`, 2026-11-
 | Check | `HIT`/`WARN` | `SOFT` |
 |---|---|---|
 | Operations | 1 (`sub.s` of an inline float to unsigned against 2.3's call) | |
-| Values, all other checks, on the `gates3c` decoder over 3,296 such functions | 76 outside `wrong data symbol` (61 before, on a decoder that lost most of these values); by function 2,441 `OK` and 461 `SOFT` against 1,439 and 1,447 | 4,211 items against 4,539 |
+| Values, all other checks, on the `gates3c` decoder over 3,296 such functions | 67 outside `wrong data symbol` (store 36, compare 14, call 12, other 5; 44 of them through a walk, 5 from the merge rule, 0 from the unrolled-copy and element-size rules). Before `gates3c`, on a decoder that lost most of these values: 61 (42, 11, 5, 3). By function 2,441 `OK` and 461 `SOFT` against 1,439 and 1,447 | 4,222 items against 4,539 |
 | Stack, same slot | 260, all a section's address (below) | 2 |
 | Stack, counts | 0 | 14 |
 | Store across a call | | 0 |
