@@ -1,0 +1,15 @@
+# Proposed config/gate_known.txt entries from game25b. I read the assembly behind each reason.
+# Remove: config/gate_known.txt:264 equiv game/game_385700:func_00389040 (exact now).
+equiv  game/game_2D9980:func_002DA8E0  25ea5fb94b1a  2026-11-08  mechanism 3: ours starts the loop at the address of actor 20 (D_00501730), the game adds D_004FEA30 per pass; 0x81 is in both, the game's in a delay slot (game25b)
+equiv  game/game_2D9980:func_002DD1C0  25ea5fb94b1a  2026-11-08  same body as func_002DA8E0 (game25b)
+equiv  game/game_2D9980:func_002DC2C0  4bc483616624  2026-11-08  known difference 1: id is masked to a byte, lt against ltu 0x10 (game25b)
+equiv  game/game_2D9980:func_002DC920  e95d84e0d6b9  2026-11-08  known difference 1 on the byte op[1]; the game masks the u16 entry at the call, ours has it from lhu; ours re-masks the byte (game25b)
+equiv  game/game_2D9980:func_002DCF00  730b7716a42d  2026-11-08  mechanism 3 on the actor base; frame 0x60 against 0x70 holds the same local table (game25b)
+equiv  game/game_385700:func_00386CA0  7a03bae146c7  2026-11-08  mechanism 3: base of the state block taken once by ours, per pass by the game (game25b)
+equiv  game/game_385700:func_00387010  2722f69e4bf9  2026-11-08  mechanism 3; x > 99999 is sltu 99999, x in the game and x < 100000 inverted in ours (game25b)
+behav  game/game_385700:func_00387010  2b7ae9532c35  2026-11-08  same compare: the game skips the clamp unless 99999 < x, ours skips it when x < 100000 (game25b)
+equiv  game/game_385700:func_003872C0  e416a23b2763  2026-11-08  mechanism 3 on the state block's base (game25b)
+equiv  game/game_385700:func_003874A0  76f43c7229af  2026-11-08  mechanism 3 on the state block's base (game25b)
+equiv  game/game_385700:func_00389900  2cf78d6210df  2026-11-08  mechanism 3 on the actor base (game25b)
+equiv  game/game_385700:func_00388150  7a4dc6bea3bf  2026-11-08  ours masks the byte op[4] with 0xFF before and 0x80 (game25b)
+equiv  game/game_385700:func_0038A990  a8bd1ac79192  2026-11-08  known difference 1: lt against ltu on two zero-extended bytes (game25b)
