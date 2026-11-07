@@ -178,7 +178,6 @@ equiv  game/game_2F5850:func_002F7F90  a9ce377aaf0f  2026-11-07  andi 0xFF/0xFFF
 equiv  game/game_2F5850:func_002F82B0  44a6b85261f0  2026-11-07  the test of op[1] against 0xFF is on both sides; the original tests andi(s1, 0xFF) of the same byte (game16)
 equiv  game/game_2F5850:func_002F8470  9a64cb2cd286  2026-11-07  known difference 1 on an lbu byte; the op[0] == 0 test is on both sides (game16)
 equiv  alchemy/alchemy_1DDC30:vfunc60__17igCommonTraversalFv  cf30fd80991a  2026-11-08  the same stack top: the game keeps count - 1 in v1 and loads 0 off data + (count-1)*8; ours folds it to -8 off data + count*8 (alch9, row in hard-functions.md)
-defuse  game/game_2B7750:func_002B8680  e4cd305d050c  2026-11-08  the compare reads the zero-extended byte in the original and its s16 copy in ours: a value in 0..255 is the same in both (game17)
 equiv  game/game_2B7750:func_002B8F80  4dbd742df6d7  2026-11-08  known difference 20: the alpha byte zero-extended to 64 bits and masked with 0xFF before use; same value (game17)
 equiv  game/game_2B7750:func_002B9100  dded1187d112  2026-11-08  known difference 20: the alpha byte zero-extended to 64 bits and masked with 0xFF; same value (game17)
 equiv  game/game_2B7750:func_002B9300  2ae4f93d1a99  2026-11-08  known difference 1: the game re-masks the loaded byte (lbu, andi 0xFF) before the sh; same value (game17)
