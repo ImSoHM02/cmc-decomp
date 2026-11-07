@@ -20,8 +20,8 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void apply(igNode* node); /* 0x5C */ /* hand: igref1 */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual long vfunc60(); /* 0x60 */ /* hand: alch9 */
+    virtual void vfunc64(long time); /* 0x64 */ /* hand: alch9 */
     bool _nodeSelectProcEnabled; /* 0x08 igBoolMetaField */
     void* _nodeSelectProc; /* 0x0C igRawRefMetaField */
     long _timeLong; /* 0x10 igLongMetaField */

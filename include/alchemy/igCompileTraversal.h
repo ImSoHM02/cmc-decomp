@@ -22,6 +22,7 @@ class igNonRefCountedTransformList;
 class igCompileTraversal : public igCommonTraversal {
 public:
     IG_DECLARE_META(igCompileTraversal)
+    virtual void vfunc24(); /* 0x24 override; signature from igCommonTraversal */
     igModelViewMatrixAttrList* _mvmList; /* 0x1D8 igObjectRefMetaField */
     igCompiledTransformList* _xformInfoList; /* 0x1DC igObjectRefMetaField */
     igNonRefCountedMatrixObjectList* _moList; /* 0x1E0 igObjectRefMetaField */

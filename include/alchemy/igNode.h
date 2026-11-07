@@ -20,19 +20,20 @@ class igVolume;
 class igNode : public igNamedObject {
 public:
     IG_DECLARE_META(igNode)
+    virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual int vfunc54(); /* 0x54 */ /* hand: alch9 */
+    virtual igNode* vfunc58(int index); /* 0x58 */ /* hand: alch9 */
+    virtual bool vfunc5C(); /* 0x5C */ /* hand: alch9 */
+    virtual bool vfunc60(); /* 0x60 */ /* hand: alch9 */
+    virtual void vfunc64(const igMatrix44f* m); /* 0x64 */ /* hand: alch9 */
+    virtual void vfunc68(int flags, bool on); /* 0x68 */ /* hand: alch9 */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual void vfunc74(); /* 0x74 */ /* hand: alch9 */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual bool vfunc7C(igNode* parent); /* 0x7C */ /* hand: alch9 */
+    virtual bool vfunc80(igNode* parent); /* 0x80 */ /* hand: alch9 */
     igRef<igVolume> _bound; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igNonRefCountedNodeList> _parentList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     int _flags; /* 0x14 igIntMetaField */

@@ -17,6 +17,7 @@ public:
         CameraTarget = 1,
     };
     IG_DECLARE_META(igCamera)
+    virtual bool vfunc60(); /* 0x60 override; signature from igNode */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     CameraType _cameraType; /* 0x1C igEnumMetaField enum CameraType */

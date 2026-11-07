@@ -14,9 +14,9 @@
 class igTimeTransform1_5 : public igTimeTransform {
 public:
     IG_DECLARE_META(igTimeTransform1_5)
-    virtual void vfunc8C(); /* 0x8C hand: twins1, the class's vtable fills this slot (func_002376F0) */
-    virtual void vfunc90(); /* 0x90 hand: twins1, the class's vtable fills this slot (func_00237700) */
-    virtual void vfunc94(); /* 0x94 hand: twins1, the class's vtable fills this slot (func_002376D0) */
+    virtual void vfunc8C(float scale); /* 0x8C */ /* hand: alch9 */
+    virtual float vfunc90(); /* 0x90 */ /* hand: alch9 */
+    virtual void vfunc94(long bias); /* 0x94 */ /* hand: alch9 */
     virtual void vfunc98(); /* 0x98 hand: twins1, the class's vtable fills this slot (func_002376E0) */
     virtual void vfunc9C(); /* 0x9C hand: twins1, the class's vtable fills this slot (func_0022B500) */
     float _scaleFloat; /* 0x30 igFloatMetaField */

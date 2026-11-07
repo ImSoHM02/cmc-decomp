@@ -14,6 +14,7 @@
 class igInterpretedShader : public igSimpleShader {
 public:
     IG_DECLARE_META(igInterpretedShader)
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */
 };
 
 #endif

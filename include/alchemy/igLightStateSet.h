@@ -15,6 +15,7 @@ class igLightStateAttrList;
 class igLightStateSet : public igGroup {
 public:
     IG_DECLARE_META(igLightStateSet)
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     igRef<igLightStateAttrList> _lightEnables; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

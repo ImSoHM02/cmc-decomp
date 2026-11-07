@@ -14,11 +14,11 @@ class igAnimationHierarchy : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimationHierarchy)
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual int vfunc58() = 0; /* 0x58 */ /* hand: alch9 */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual int vfunc68(int index) = 0; /* 0x68 */ /* hand: alch9 */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */

@@ -21,7 +21,7 @@ class igNonRefCountedAttrList;
 class igAttrStackManager : public igObject {
 public:
     IG_DECLARE_META(igAttrStackManager)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc54(); /* 0x54 */ /* hand: alch9 */
     bool _stackChanged; /* 0x08 igBoolMetaField */
     int _numAttrStacks; /* 0x0C igIntMetaField */
     igRef<igAttrStackList> _attrStacks; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

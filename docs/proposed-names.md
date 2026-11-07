@@ -315,3 +315,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002B4AB0` | `camera_nodes_get` | function | Returns node `index` of the six, NULL from 6 | types4 |
 | `func_002B4B50` | `camera_nodes_find` | function | Returns the slot holding a node, or -1 | types4 |
 | `func_002B7480` | `igObject_release` | function | `igRef::release` written out: drops the count at 0x04 and frees the object at zero | types4 |
+| `D_00470B38` | `g_systemTimer` | data | The `igTimer*` created in `func_00135790`; igTraversal's time getter reads it | alch9 |
+| `func_00200290` | `igAttrStack::reset` | function | Empties the stack and clears its flush state; called per stack by `igAttrStackManager::vfunc54` | alch9 |
+| `func_001DBAC0` | `igQuaternionf::setMatrix` | function | Quaternion from a matrix, used by igTransformSource's getters | alch9 |
+| `func_0013A800` | `igDataList::insert` | function | Inserts count elements from items at index | alch9 |
+| `func_00222830` | `igNode::propagateFlags` | function | Merges masked flags into a node and recurses through its parents | alch9 |

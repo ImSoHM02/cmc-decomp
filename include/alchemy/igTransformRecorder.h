@@ -13,8 +13,8 @@
 class igTransformRecorder : public igGroup {
 public:
     IG_DECLARE_META(igTransformRecorder)
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void setM(const igMatrix44f& m); /* 0x8C */ /* hand: alch9 */
+    virtual void setMvm(const igMatrix44f& mvm); /* 0x90 */ /* hand: alch9 */
     igMatrix44f _m; /* 0x20 igMatrix44fMetaField */
     igMatrix44f _mvm; /* 0x60 igMatrix44fMetaField */
 };
