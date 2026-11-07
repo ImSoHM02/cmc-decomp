@@ -15,6 +15,7 @@
 class igShader2 : public igGroup {
 public:
     IG_DECLARE_META(igShader2)
+    virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     virtual bool vfunc8C(); /* 0x8C */ /* hand: alch9 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
