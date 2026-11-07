@@ -1,0 +1,883 @@
+#include "common.h"
+#include "game/script.h"
+#include "game/actor.h"
+
+/* Event-script opcode handlers for the camera nodes D_004877F0/D_004877F8: placing, turning and
+ * zooming the current camera, switching nodes and the camera states of game_36DCC0
+ * (docs/game-engine.md, "Event scripts" and "Camera states"). Compiled as C++, so the
+ * func_XXXXXXXX names are declared extern "C" below. */
+
+/* The camera nodes D_004877F0 (view, as game_2AB7A0's): the current node's number at 0x18.
+ * Until types4's stage.h. */
+typedef struct UnkCamSlots {
+    /* 0x00 */ char pad00[0x18];
+    /* 0x18 */ u16 current;
+} UnkCamSlots;
+
+/* A 4-float vector (Alchemy's igVec4f shape, with its inline setter). */
+struct UnkCamVec {
+    void set(f32 x_, f32 y_, f32 z_, f32 w_) {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
+    }
+    f32 x, y, z, w;
+};
+
+/* The current camera D_004877F8 (view; game_36DCC0's UnkCam). */
+/* A camera's pose, position and zoom (0x88): the current one at 0x000, a saved copy at 0x234
+ * (func_002BFC30 copies one to the other). */
+typedef struct UnkCamState {
+    /* 0x00 */ f32 t[12]; /* position, rotation, scale (game_2AB7A0's UnkPose) */
+    /* 0x30 */ u32 flags;
+    /* 0x34 */ igMatrix44f m;
+    /* 0x74 */ UnkCamVec pos;
+    /* 0x84 */ f32 unk84;
+} UnkCamState;
+
+typedef struct UnkCam {
+    /* 0x000 */ UnkCamState cur;
+    /* 0x088 */ char pad088[0xC0];
+    /* 0x148 */ s32 mode;
+    /* 0x14C */ u32 bits;
+    /* 0x150 */ char pad150[0x40];
+    /* 0x190 */ f32 unk190[3];
+    /* 0x19C */ f32 unk19C[3];
+    /* 0x1A8 */ f32 unk1A8;
+    /* 0x1AC */ char pad1AC[0x88];
+    /* 0x234 */ UnkCamState saved;
+    /* 0x2BC */ char pad2BC[4];
+    /* 0x2C0 */ u8 unk2C0;
+    /* 0x2C1 */ u8 unk2C1;
+} UnkCam;
+
+/* An entry of the static array D_005033B0 (0x118 bytes, one per camera node; handbook 3.6). */
+typedef struct UnkCamEntry {
+    /* 0x000 */ char pad000[4];
+    /* 0x004 */ s32 unk04;
+    /* 0x008 */ char pad008[0x88];
+    /* 0x090 */ s64 unk90;
+    /* 0x098 */ char pad098[0x10];
+    /* 0x0A8 */ s64 unkA8;
+    /* 0x0B0 */ UnkCamVec unkB0;
+    /* 0x0C0 */ UnkCamVec unkC0;
+    /* 0x0D0 */ char pad0D0[0x48];
+} UnkCamEntry;
+
+/* A board size (view): its width in cells. */
+typedef struct UnkSize {
+    /* 0x0 */ u8 width;
+} UnkSize;
+
+/* The board D_005033A0 (view, as game_2E1850's UnkBoard): the current cell at 0x40, two
+ * camera modes at 0x45/0x46. */
+typedef struct UnkBoard {
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ UnkSize *sizes[8];
+    /* 0x24 */ s32 size;
+    /* 0x28 */ char pad28[0x18];
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ char pad44[1];
+    /* 0x45 */ u8 unk45;
+    /* 0x46 */ u8 unk46;
+} UnkBoard;
+
+/* A camera preset (func_0036EA00, handbook 3.6): an angle in degrees and two zoom values. */
+typedef struct UnkCamPreset {
+    /* 0x00 */ char pad00[0x2C];
+    /* 0x2C */ f32 angle;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ f32 unk34;
+} UnkCamPreset;
+
+/* The script registers D_0048FDB4-D_0048FDD0 (32-bit; func_0030A0A0 returns them for the
+ * object references 0xF0-0xF7). Opcodes read them whole or by their low byte or halfword. */
+typedef union UnkScriptReg {
+    s32 w;
+    s16 h;
+    u16 hu;
+    u8 b;
+} UnkScriptReg;
+
+extern "C" {
+
+extern UnkCamSlots *D_004877F0;
+extern UnkCam *D_004877F8;
+extern void **D_004869B8;
+extern UnkCamEntry D_005033B0[6];
+extern UnkBoard *D_005033A0;
+extern UnkScriptReg D_0048FDB4;
+extern UnkScriptReg D_0048FDB8;
+
+extern s32 (*jtbl_004153F0[])(void);
+extern s32 (*jtbl_00415410[])(void);
+
+void func_002B4920(UnkCam *cam);
+UnkCam *func_002B4AB0(UnkCamSlots *slots, s32 index);
+void func_002B4B90(UnkCamSlots *slots, s32 index);
+void func_002B2810(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
+void func_002B2860(UnkCam *cam, u16 time, u16 mode, f32 value);
+void func_002B28A0(UnkCam *cam, u16 time, u16 mode, f32 value);
+void func_002B2B40(UnkCam *cam, s32 on);
+void func_002B2B70(UnkCam *cam, u32 bits, s32 mask);
+void func_002B2C00(UnkCam *cam, u16 time, u16 mode, f32 angle);
+void func_002B2C70(UnkCam *cam, f32 value);
+void func_002B2C90(UnkCam *cam, f32 value);
+void func_002B2CB0(UnkCam *cam, f32 *xy, u16 time, u16 mode);
+void func_002B30C0(UnkCam *cam, s32 value);
+void func_002B3E70(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
+void func_002B4C10(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
+void func_002B4C20(UnkCam *cam, s32 value, s32 arg2, s32 arg3);
+void func_0036CF60(u32 value, s32 arg1);
+void func_0036D0E0(s32 value);
+void func_0036DCC0(s32 mode, s32 index);
+void func_00326140(void **set, s32 index);
+/* An RGBA colour passed by value (a 4-byte class, as game_309F50's UnkMsgInfo). */
+struct UnkColor {
+    UnkColor() {}
+    u8 r, g, b, a;
+};
+void func_00326870(void **set, UnkColor color);
+void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
+void func_002B31D0(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
+UnkCamVec *func_002B0730(void *pose);
+void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u32 mode);
+void func_002B2850(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
+void func_0036CFD0(f32 value);
+UnkCamPreset *func_0036EA00(s32 slot);
+void *func_0014F420(u32 size);
+void func_0014F610(void *p);
+s32 func_0032E310(s32 code, s32 start);
+extern UnkActor *D_004FE0E0;
+extern UnkActor *D_004FE0E4;
+void func_002BFC30(UnkCamState *dst, UnkCamState *src);
+UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
+UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
+s32 func_002C2630(UnkBoard *board, UnkCamVec *pos);
+UnkCamVec *func_002C26B0(UnkCamVec *dst, UnkCamVec *src);
+void func_002C1730(u8 code);
+s32 func_002BFB00(void); s32 func_002BFD50(void); s32 func_002BFDC0(void); s32 func_002BFEA0(void);
+s32 func_002C0040(void); s32 func_002C0050(void); s32 func_002C0060(void); s32 func_002C0070(void);
+s32 func_002C0080(void); s32 func_002C07A0(void); s32 func_002C0830(void); s32 func_002C0880(void);
+s32 func_002C0900(void); s32 func_002C0910(void); s32 func_002C0920(void); s32 func_002C0A10(void);
+s32 func_002C0E80(void); s32 func_002C0F20(void); s32 func_002C0FE0(void); s32 func_002C1010(void);
+s32 func_002C1340(void); s32 func_002C1410(void); s32 func_002C1500(void); s32 func_002C1600(void);
+s32 func_002C1690(void); s32 func_002C1840(void); s32 func_002C1980(void); s32 func_002C19C0(void);
+s32 func_002C1A30(void); s32 func_002C1B50(void); s32 func_002C1CA0(void); s32 func_002C21E0(void);
+s32 func_002C22E0(void); s32 func_002C2420(void); s32 func_002C24B0(void); s32 func_002C25C0(void);
+s32 func_002C26E0(void); s32 func_002C2710(void); s32 func_002C27E0(void); s32 func_002C2840(void);
+s32 func_002C2990(void); s32 func_002C2A30(void); s32 func_002C2AB0(void); s32 func_002C2B50(void);
+s32 func_002C2C20(void); s32 func_002C3210(void); s32 func_002C3240(void); s32 func_002C3250(void);
+s32 func_002C3270(void); s32 func_002C3290(void); s32 func_002C32B0(void); s32 func_002C32D0(void);
+s32 func_002C32F0(void); s32 func_002C3390(void); s32 func_002C3400(void); s32 func_002C34A0(void);
+s32 func_002C34C0(void); s32 func_002C34E0(void);
+}
+
+#ifdef NON_MATCHING
+s32 func_002BFB00(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 parts = op[0];
+    u16 time = op[1] | (op[2] << 8);
+    u16 mode = op[3] | (op[4] << 8);
+
+    if (parts == 0xFF && time == 0) {
+        func_002BFC30(&D_004877F8->cur, &D_004877F8->saved);
+    } else {
+        if (parts & 1) {
+            func_002B0870(D_004877F8, func_002B0730(&D_004877F8->saved), time, mode);
+        }
+        if (parts & 2) {
+            func_002B2850(D_004877F8, &D_004877F8->saved.pos, time, mode);
+        }
+        if (parts & 4) {
+            func_002B2860(D_004877F8, time, mode, D_004877F8->saved.unk84);
+        }
+    }
+    D_0048FD9C += 5;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002BFB00);
+#endif
+
+void func_002BFC30(UnkCamState *dst, UnkCamState *src) {
+    func_002BFCB0(dst, src);
+    func_002BFC80(&dst->pos, &src->pos);
+    dst->unk84 = src->unk84;
+}
+
+UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = src->w;
+    return dst;
+}
+
+UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src) {
+    dst->t[0] = src->t[0];
+    dst->t[1] = src->t[1];
+    dst->t[2] = src->t[2];
+    dst->t[3] = src->t[3];
+    dst->t[4] = src->t[4];
+    dst->t[5] = src->t[5];
+    dst->t[6] = src->t[6];
+    dst->t[7] = src->t[7];
+    dst->t[8] = src->t[8];
+    dst->t[9] = src->t[9];
+    dst->t[10] = src->t[10];
+    dst->t[11] = src->t[11];
+    dst->flags = src->flags;
+    func_001D9F90(&dst->m, &src->m);
+    return dst;
+}
+
+s32 func_002BFD50(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    func_0036CF60(op[0] | op[1] << 8 | op[2] << 16 | op[3] << 24, (s8)op[4]);
+    D_0048FD9C += 5;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002BFDC0(void) {
+    s32 count = D_0048FD40[D_0048FD9C];
+    if (D_0048FD90 <= 0) {
+        D_0048FDB4.w = D_004877F0->current;
+        D_0048FD90++;
+    } else {
+        func_002B4B90(D_004877F0, D_0048FDB4.w);
+    }
+    if (D_005033B0[D_004877F0->current].unk04 < count) {
+        return 0x80;
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002BFDC0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002BFEA0(void) {
+    u8 corner;
+    UnkCamVec rot;
+
+    if (D_0048FD90 == 1) {
+        D_004877F8->mode = 11;
+        D_0048FD9C += 1;
+        return 0x81;
+    }
+    corner = D_0048FD40[D_0048FD9C];
+    if (D_0048FD90 != 0) {
+        return 0x80;
+    }
+    if (corner == 0) {
+        D_0048FD9C += 1;
+        D_004877F8->mode = 11;
+        return 0x81;
+    }
+    rot.x = func_002B0730(D_004877F8)->x;
+    rot.y = func_002B0730(D_004877F8)->y;
+    rot.z = func_002B0730(D_004877F8)->z;
+    if (corner == 0x10) {
+        rot.y = -2.356194f;
+    } else if (corner == 0x20) {
+        rot.y = -3.92699f;
+    } else if (corner == 0x40) {
+        rot.y = -5.497786f;
+    } else {
+        rot.y = -0.785398f;
+    }
+    D_004877F8->mode = 5;
+    rot.w = 1.0f;
+    func_002B0870(D_004877F8, &rot, 60, 4);
+    D_0048FD90++;
+    return 0x80;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002BFEA0);
+#endif
+
+s32 func_002C0040(void) {
+    return 1;
+}
+
+s32 func_002C0050(void) {
+    return 1;
+}
+
+s32 func_002C0060(void) {
+    return 1;
+}
+
+s32 func_002C0070(void) {
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0080);
+
+s32 func_002C07A0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 value;
+    s32 current = D_004877F0->current;
+    value = op[1];
+    func_002B4B90(D_004877F0, op[0]);
+    func_002B30C0(D_004877F8, value);
+    func_002B4B90(D_004877F0, current);
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_002C0830(void) {
+    func_002B4B90(D_004877F0, D_0048FD40[D_0048FD9C]);
+    D_0048FD9C += 1;
+    return 1;
+}
+
+s32 func_002C0880(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 value;
+    s32 current = D_004877F0->current;
+    value = op[1];
+    func_002B4B90(D_004877F0, op[0]);
+    func_0036D0E0(value);
+    func_002B4B90(D_004877F0, current);
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_002C0900(void) {
+    return 1;
+}
+
+s32 func_002C0910(void) {
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002C0920(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkCamVec pos;
+    pos.x = (s16)((op[1] << 8) | op[0]);
+    pos.y = (s16)((op[3] << 8) | op[2]);
+    pos.z = (s16)((op[5] << 8) | op[4]);
+    func_002B2810(D_004877F8, &pos, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+    D_0048FD9C += 10;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0920);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0A10);
+
+s32 func_002C0E80(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    func_002B2860(D_004877F8, (op[3] << 8) | op[2], (op[5] << 8) | op[4], (s16)((op[1] << 8) | op[0]));
+    D_0048FD9C += 6;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002C0F20(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    func_002B2C00(D_004877F8, (op[3] << 8) | op[2], (op[5] << 8) | op[4],
+                  3.141592f * (s16)((op[1] << 8) | op[0]) / 180.0f);
+    D_0048FD9C += 6;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0F20);
+#endif
+
+s32 func_002C0FE0(void) {
+    func_002B4920(D_004877F8);
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1010);
+
+#ifdef NON_MATCHING
+s32 func_002C1340(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkCamEntry *entry = &D_005033B0[D_004877F0->current];
+    f32 x = (s16)(op[0] | (op[1] << 8));
+    f32 y = (s16)(op[2] | (op[3] << 8));
+    f32 z = (s16)(op[4] | (op[5] << 8));
+    entry->unkB0.x = x;
+    entry->unkB0.y = y;
+    entry->unkB0.z = z;
+    entry->unkB0.w = 0.0f;
+    D_0048FD9C += 6;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1340);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002C1410(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkCamEntry *entry = &D_005033B0[D_004877F0->current];
+    entry->unkC0.set((s16)(op[0] | (op[1] << 8)) / 1000.0f, (s16)(op[2] | (op[3] << 8)) / 1000.0f,
+                     (s16)(op[4] | (op[5] << 8)) / 1000.0f, 0.0f);
+    D_0048FD9C += 6;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1410);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002C1500(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s16 value = op[1] | (op[2] << 8);
+    f32 f = value;
+
+    switch (op[0]) {
+    case 0:
+        D_005033B0[D_004877F0->current].unk90 = (s64)(s32)f * 1000000000 / 60;
+        break;
+    case 1:
+        func_0036CFD0(f);
+        break;
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1500);
+#endif
+
+s32 func_002C1600(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    D_005033B0[D_004877F0->current].unkA8 = (s16)(op[0] | (op[1] << 8)) * 10;
+    D_0048FD9C += 2;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002C1690(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    f32 value = (s16)((op[1] << 8) | op[0]) / 10.0f;
+    if (op[2] != 0) {
+        func_002B2C90(D_004877F8, value);
+    } else {
+        func_002B2C70(D_004877F8, value);
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1690);
+#endif
+
+void func_002C1730(u8 code) {
+    switch (code) {
+    case 0xC0:
+        D_004877F8->unk2C0 = 0xFF;
+        D_004877F8->unk2C1 = 0xFF;
+        break;
+    case 0xC1:
+        D_004877F8->unk2C0 = D_004FE0E0->entry;
+        D_004877F8->unk2C1 = D_004FE0E4->entry;
+        break;
+    case 0xC2:
+        D_004877F8->unk2C1 = D_004FE0E0->entry;
+        D_004877F8->unk2C0 = D_004FE0E4->entry;
+        break;
+    default:
+        UnkActor *actor = &D_004FEA30[(u8)func_0032E310(code, 0)];
+        D_004877F8->unk2C0 = actor->entry;
+        D_004877F8->unk2C1 = 0xFF;
+        break;
+    }
+}
+
+#ifdef NON_MATCHING
+s32 func_002C1840(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkCamVec pos;
+    pos.x = 0.1f * (s16)((op[1] << 8) | op[0]);
+    pos.y = 0.1f * (s16)((op[3] << 8) | op[2]);
+    pos.z = 0.1f * (s16)((op[5] << 8) | op[4]);
+    pos.x += D_004877F8->cur.pos.x;
+    pos.y += D_004877F8->cur.pos.y;
+    pos.z += D_004877F8->cur.pos.z;
+    func_002B2810(D_004877F8, &pos, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+    D_0048FD9C += 10;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1840);
+#endif
+
+s32 func_002C1980(void) {
+    D_005033A0->unk46 = D_0048FD40[D_0048FD9C];
+    D_0048FD9C += 1;
+    return 1;
+}
+
+s32 func_002C19C0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    D_005033A0->unk45 = D_005033A0->unk46;
+    if (op[0] != 0) {
+        func_0036DCC0(D_005033A0->unk45, 0);
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002C1A30(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 value = 0;
+    u8 what = op[1];
+    s32 *var = &D_004935B0[op[0]];
+    UnkCam *cam = func_002B4AB0(D_004877F0, op[2]);
+    f32 angle;
+
+    switch (what) {
+    case 1:
+        angle = func_002B0730(cam)->y;
+        while (angle < 0.0f) {
+            angle += 6.283184f;
+        }
+        value = 1000.0f * angle;
+        break;
+    case 0:
+        value = cam->cur.unk84;
+        break;
+    }
+    *var = value;
+    D_0048FD9C += 3;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1A30);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002C1B50(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
+    UnkCamVec pos;
+
+    pos.x = (s16)((op[2] << 8) | op[1]) + actor->cur.pos.x;
+    pos.y = (s16)((op[4] << 8) | op[3]) + actor->cur.pos.y;
+    pos.z = (s16)((op[6] << 8) | op[5]) + actor->cur.pos.z;
+    pos.y += 0.4f;
+    func_002B2810(D_004877F8, &pos, (op[8] << 8) | op[7], (op[10] << 8) | op[9]);
+    D_0048FD9C += 11;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1B50);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1CA0);
+
+#ifdef NON_MATCHING
+s32 func_002C21E0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkCamPreset *preset = func_0036EA00(op[0]);
+
+    if (preset != NULL) {
+        if (op[1] & 1) {
+            func_002B2C00(D_004877F8, 0, 0, 3.141592f * preset->angle / 180.0f);
+        }
+        if (op[1] & 2) {
+            func_002B2C70(D_004877F8, preset->unk30);
+        }
+        if (op[1] & 4) {
+            func_002B2C90(D_004877F8, preset->unk34);
+        }
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C21E0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002C22E0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 side = op[0];
+    u16 time = (op[2] << 8) | op[1];
+    u16 mode = (op[4] << 8) | op[3];
+    UnkCamVec rot = *func_002B0730(D_004877F8);
+
+    switch (side) {
+    case 0:
+        rot.y = -2.356194f;
+        break;
+    case 1:
+        rot.y = 2.356194f;
+        break;
+    case 2:
+        rot.y = 0.785398f;
+        break;
+    case 3:
+        rot.y = -0.785398f;
+        break;
+    }
+    rot.w = 0.0f;
+    func_002B0870(D_004877F8, &rot, time, mode);
+    D_0048FD9C += 5;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C22E0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002C2420(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    func_002B28A0(D_004877F8, op[2] + (op[3] << 8), op[4] + (op[5] << 8), (s16)(op[0] + (op[1] << 8)));
+    D_0048FD9C = 8;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2420);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C24B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C25C0);
+
+#ifdef NON_MATCHING
+s32 func_002C2630(UnkBoard *board, UnkCamVec *pos) {
+    s32 x = pos->x;
+    s32 z = pos->z;
+    return x / 10 + z / 10 * board->sizes[board->size]->width;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2630);
+#endif
+
+UnkCamVec *func_002C26B0(UnkCamVec *dst, UnkCamVec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = src->w;
+    return dst;
+}
+
+s32 func_002C26E0(void) {
+    return jtbl_004153F0[D_0048FDA1]();
+}
+
+#ifdef NON_MATCHING
+s32 func_002C2710(void) {
+    s32 current = D_004877F0->current;
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        func_002B4B90(D_004877F0, i);
+        func_002B31D0(D_004877F8, 0, 0, 0, 0);
+        func_002B2B70(D_004877F8, 0x10000, -1);
+        func_002B2B40(D_004877F8, i != 0 ? 0 : 1);
+        if (i != 0) {
+            func_0036DCC0(5, 0);
+        }
+    }
+    func_002B4B90(D_004877F0, current);
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2710);
+#endif
+
+s32 func_002C27E0(void) {
+    func_002B2B40(D_004877F8, (u8)(D_0048FD40[D_0048FD9C] != 0 ? 1 : 0));
+    D_0048FD9C += 1;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002C2840(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 count = op[0];
+    u8 *src = op + 5;
+    u16 time = ((op[2] << 8) | op[1]);
+    u16 mode = ((op[4] << 8) | op[3]);
+    f32 *points = (f32 *)func_0014F420(count * 8);
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        points[i * 2] = (s16)((src[1] << 8) | src[0]);
+        points[i * 2 + 1] = (s16)((src[3] << 8) | src[2]);
+        src += 4;
+    }
+    func_002B31D0(D_004877F8, points, count, time, mode);
+    if (points != NULL) {
+        func_0014F610(points);
+    }
+    D_0048FD9C += count * 4 + 5;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2840);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002C2990(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u32 bits = D_004877F8->bits;
+    u32 mask = ((op[1] << 8) | op[0]) << 16;
+    if ((u8)(op[2] != 0 ? 1 : 0)) {
+        func_002B2B70(D_004877F8, bits | mask, -1);
+    } else {
+        func_002B2B70(D_004877F8, bits & ~mask, -1);
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2990);
+#endif
+
+s32 func_002C2A30(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 color[4];
+    color[0] = op[0];
+    color[1] = op[1];
+    color[2] = op[2];
+    color[3] = 0xFF;
+    func_002B3E70(D_004877F8, color, 0, 0);
+    D_0048FD9C += 3;
+    return 1;
+}
+
+s32 func_002C2AB0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 color[4];
+    s32 value;
+    color[0] = op[0];
+    color[1] = op[1];
+    color[2] = op[2];
+    color[3] = 0xFF;
+    value = op[3];
+    func_002B4C10(D_004877F8, color, 0, 0);
+    func_002B4C20(D_004877F8, value, 0, 0);
+    D_0048FD9C += 4;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002C2B50(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    f32 xy[2];
+    xy[0] = (s16)((op[1] << 8) | op[0]);
+    xy[1] = (s16)((op[3] << 8) | op[2]);
+    func_002B2CB0(D_004877F8, xy, (op[5] << 8) | op[4], (op[7] << 8) | op[6]);
+    D_0048FD9C += 8;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2B50);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2C20);
+
+s32 func_002C3210(void) {
+    return jtbl_00415410[D_0048FDA1]();
+}
+
+s32 func_002C3240(void) {
+    return 0x80;
+}
+
+s32 func_002C3250(void) {
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_002C3270(void) {
+    D_0048FD9C += 1;
+    return 1;
+}
+
+s32 func_002C3290(void) {
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_002C32B0(void) {
+    D_0048FD9C += 4;
+    return 1;
+}
+
+s32 func_002C32D0(void) {
+    D_0048FD9C += 12;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002C32F0(void) {
+    s32 index = D_0048FD40[D_0048FD9C];
+    s32 i = 0;
+    if (index != 0xFF) {
+        func_00326140(D_004869B8, index);
+    } else {
+        do {
+            if (i != D_005033A0->unk40) {
+                func_00326140(D_004869B8, i);
+            }
+            i++;
+        } while (i < 0x40);
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C32F0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002C3390(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkColor color;
+    color.r = op[0];
+    color.g = op[1];
+    color.b = op[2];
+    color.a = 0xFF;
+    func_00326870(D_004869B8, color);
+    D_0048FD9C += 3;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C3390);
+#endif
+
+s32 func_002C3400(void) {
+    void *obj = D_004869B8[D_005033A0->unk40];
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 color[4];
+    color[0] = op[0];
+    color[1] = op[1];
+    color[2] = op[2];
+    color[3] = 0xFF;
+    if (obj != NULL) {
+        func_003255E0(obj, color, 0, 0);
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+
+s32 func_002C34A0(void) {
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_002C34C0(void) {
+    D_0048FD9C += 6;
+    return 1;
+}
+
+s32 func_002C34E0(void) {
+    D_0048FD9C += 13;
+    return 1;
+}

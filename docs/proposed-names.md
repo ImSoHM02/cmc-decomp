@@ -320,3 +320,9 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_001DBAC0` | `igQuaternionf::setMatrix` | function | Quaternion from a matrix, used by igTransformSource's getters | alch9 |
 | `func_0013A800` | `igDataList::insert` | function | Inserts count elements from items at index | alch9 |
 | `func_00222830` | `igNode::propagateFlags` | function | Merges masked flags into a node and recurses through its parents | alch9 |
+| `D_005032D0` | `g_bank` (provisional) | data | 24 entries of 0xA8 bytes from 0x0C: poses, channels and a script position (`func_002B9630`, `func_002BABB0`) | game17 |
+| `D_004877F8` | `g_camera` | data | The current camera every opcode of `game_2BFB00` acts on; `func_002B4B90` changes it | game17 |
+| `func_002B79E0` | `heap_alloc` | function | Takes an aligned block from the table of 8-byte blocks; errors in `D_0048FD30` (draft) | game17 |
+| `func_002B7E00` | `heap_free` | function | Clears a block found by address (draft) | game17 |
+| `func_002BFB00` | `script_op_camera_restore` | function | Restores the saved state at 0x234, whole or by bits | game17 |
+| `func_002C07A0` | `script_op_camera_set_on_node` | function | Selects a node for one call to `func_002B30C0`, then goes back | game17 |
