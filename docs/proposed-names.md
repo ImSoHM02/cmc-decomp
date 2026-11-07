@@ -119,7 +119,7 @@ Rules:
 | `func_00161B00` | (igObjectList append) | function | `(list, object)`: adds a controller to `_controllers`, a device to `_devices` | alch2 |
 | `func_0014F610` | (block free) | function | frees the pad DMA buffer from `func_0014F460(0x100, 0x40)` | alch2 |
 | `D_00470A60` | (the counted-string pool) | data | created on first use by `igStringRef::operator=` (`0x14D240(0x10)`, `0x14D040`), passed to `0x14D190` | alch2 |
-| `D_005033A0` | `g_board` | data | the board object: recreated by `func_0035A5E0`, used by every function of `game_35A270` from 0x35A5E0 | game9 |
+| `D_005033A0` | `g_board` | data | the board object: recreated by `func_0035A5E0`, used by every function of `game_35A5E0` | game9 |
 | `func_0035A690` | `Board_ctor` | function | the board's inline constructor (0x500 bytes, called after `func_0014F420(0x500)`) | game9 |
 | `func_0035AB40` | `Board_dtor` | function | deleting destructor: `func_0035CD70(board, 1)`, the members' destructors, `func_0014F780` | game9 |
 | `func_0035CD70` | `Board_clear` | function | releases the board's lists, entries, grids and references | game9 |

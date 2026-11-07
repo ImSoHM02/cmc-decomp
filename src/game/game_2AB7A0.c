@@ -50,7 +50,7 @@ typedef struct UnkTime {
     f32 value;
 } UnkTime;
 
-/* A ring of up to 8 fading copies of a stage entry (game_2AF500's UnkFader). */
+/* A ring of up to 8 fading copies of a stage entry (func_002AF500). */
 typedef struct UnkFadeSlot {
     /* 0x00 */ s32 entry;
     /* 0x04 */ f32 alpha;
@@ -235,9 +235,47 @@ public:
     virtual igResult vfuncD8(s32 arg);
 };
 
+/* The object at D_00470B30 and the chain to a drawable with a virtual setter at 0x5C
+ * (func_002AF8A0). */
+typedef struct UnkColorResult {
+    s32 value;
+} UnkColorResult;
+
+class UnkDrawable {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void unk54();
+    virtual void unk58();
+    virtual UnkColorResult unk5C(u32 color);
+};
+
+typedef struct UnkDrawableList {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ UnkDrawable **data;
+} UnkDrawableList;
+
 class UnkGfxManager : public igObject {
 public:
     virtual UnkGfxContext *vfunc54();
+    /* 0x08 */ UnkDrawableList *list;
 };
 
 typedef struct UnkStage {
@@ -302,7 +340,7 @@ s32 func_00164AE0(UnkStageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(UnkStageRenderer *renderer);
 void *func_001689F0(void *core, const char *name);
 UnkEntryObj *func_001E0130(s32 pool);
-void func_002AF500(UnkFader *fader);
+s32 func_002AF500(UnkFader *fader);
 s32 func_002AF8A0(UnkStage *stage);
 void func_002B2B40(UnkPose *node, s32 on);
 UnkCamSlots *func_002B4960(UnkCamSlots *mem);
@@ -433,6 +471,26 @@ UnkFader *func_002AF2D0(UnkFader *fader, s32 flags);
 void func_002AF3E0(UnkFader *fader, s32 target);
 void func_002AF3F0(UnkFader *fader);
 s32 func_002AF410(UnkFader *fader);
+
+/* Used by the fader and the slot functions at the end of the file. */
+extern s64 D_004933A8;
+extern s32 D_0048FDB4;
+extern s32 D_0048FDB8;
+extern s32 D_0048FDBC;
+extern s32 D_0048FDC0;
+extern s32 D_0048FDC4;
+extern s32 D_0048FDC8;
+extern s32 D_0048FDCC;
+extern s32 D_0048FDD0;
+
+u16 func_002AF9B0(u16 id);
+void func_002AFAA0(u16 id, u16 slot);
+void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+void func_0033A190(UnkStageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void func_0033AC60(UnkStageEntry *entry, s32 target);
+u16 func_002AF930(void);
+s32 func_00318890(u16 flag);
+u8 *func_002AFC00(u8 *obj);
 UnkEntryNode *func_001F7270(s32 pool);
 s32 func_0033A8F0(UnkStageEntry *entry, void *arg1);
 
@@ -1933,3 +1991,216 @@ s32 func_002AF410(UnkFader *fader) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF410);
 #endif
 
+/* Misses on the div hazard nops and branch-likely choices (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* Releases an entry: clears its 0x10000000 flag and marks its record (state 1) with 0x400. */
+static inline void releaseEntry(s32 id) {
+    if (id >= 0) {
+        UnkStageEntry *entry = D_004869B0->entries[id];
+
+        if (entry != NULL) {
+            UnkStageClip *record;
+
+            func_00338610(entry, 0x10000000, 1);
+            record = &D_004869B0->clips[entry->clip];
+            if (record->wait == 1) {
+                record->flags |= 0x400;
+            }
+        }
+    }
+}
+
+s32 func_002AF500(UnkFader *fader) {
+    s32 i;
+
+    if (fader->on) {
+        if (fader->timer > D_004933A8) {
+            fader->timer -= D_004933A8;
+        } else {
+            s32 next;
+
+            fader->timer = 0;
+            next = (fader->tail + 1) % fader->count;
+            if (next != fader->head) {
+                UnkFadeSlot *slot = &fader->slots[next];
+                UnkStageEntry *entry;
+                UnkStageEntry *target;
+
+                if (slot->entry >= 0) {
+                    releaseEntry(slot->entry);
+                }
+                slot->entry = func_002AF410(fader);
+                fader->slots[next].alpha = 1.0f;
+                entry = D_004869B0->entries[slot->entry];
+                target = D_004869B0->entries[fader->target];
+                if (entry != NULL && target != NULL) {
+                    u8 color[4];
+
+                    func_0033AC60(entry, fader->target);
+                    func_00338EA0(entry, 1);
+                    func_002B03F0(&entry->pose, target, 0, 0);
+                    func_002B0870(&entry->pose, func_002B0730(&target->pose), 0, 0);
+                    func_002AFF50(&entry->pose, &target->pose.t.v[8], 0, 0);
+                    func_00339940(entry, 0x40000000);
+                    color[0] = 0x40;
+                    color[1] = 0x80;
+                    color[2] = 0xFF;
+                    color[3] = 128.0f;
+                    func_00339E10(entry, color, 0, 0);
+                    fader->tail = next;
+                }
+            }
+            fader->timer = fader->interval;
+        }
+    }
+
+    for (i = fader->head;; i++) {
+        s32 count = fader->count;
+        UnkFadeSlot *slot;
+
+        i %= count;
+        slot = &fader->slots[i];
+        if (slot->entry >= 0) {
+            UnkStageEntry *entry = D_004869B0->entries[slot->entry];
+
+            if (entry != NULL) {
+                f32 step = 1.0f * D_004933A8;
+                f32 alpha = slot->alpha - step / fader->duration;
+
+                if (alpha <= 0.0f) {
+                    fader->head = (fader->head + 1) % count;
+                    releaseEntry(slot->entry);
+                    slot->entry = -1;
+                } else {
+                    slot->alpha = alpha;
+                    func_0033A190(entry, (s32)(128.0f * alpha), 0, 0);
+                }
+            }
+        }
+        if (i == fader->tail) {
+            break;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF500);
+#endif
+
+/* Sets the color of the scene's first drawable from game flag 0x454. */
+s32 func_002AF8A0(UnkStage *stage) {
+    if (stage->unk7618) {
+        if (func_00318890(0x454)) {
+            D_00470B30->list->data[0]->unk5C(0xCB7355);
+        } else {
+            D_00470B30->list->data[0]->unk5C(0x3F940A);
+        }
+    }
+    return 0;
+}
+
+/* Misses on the loop induction variable and short-loop padding (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* Returns the first id in 0xE000..0xEFFF that no entry uses, or 0xFFFF. */
+u16 func_002AF930(void) {
+    s32 id;
+    s32 i;
+
+    for (id = 0xE000; id < 0xF000; id++) {
+        for (i = 0; i < 256; i++) {
+            UnkStageEntry *entry = D_004869B0->entries[i];
+
+            if (entry != NULL && entry->id == id) {
+                break;
+            }
+        }
+        if (i == 256) {
+            return id;
+        }
+    }
+    return 0xFFFF;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF930);
+#endif
+
+/* The game's compiler compares the u16 with slt and biases the switch with lui/ori/add;
+ * 2.3-991202 uses sltu and two addi (mechanism 1, docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* The id of one of eight slots (0xF000-0xF007); other ids below 0xE000 pass through and
+ * 0xE000-0xEFFF give 0xFFFF. */
+u16 func_002AF9B0(u16 id) {
+    if (id < 0xE000) {
+        return id;
+    }
+    if (id < 0xF000) {
+        return 0xFFFF;
+    }
+    switch (id) {
+    case 0xF000:
+        return D_0048FDB4;
+    case 0xF001:
+        return D_0048FDB8;
+    case 0xF002:
+        return D_0048FDBC;
+    case 0xF003:
+        return D_0048FDC0;
+    case 0xF004:
+        return D_0048FDC4;
+    case 0xF005:
+        return D_0048FDC8;
+    case 0xF006:
+        return D_0048FDCC;
+    case 0xF007:
+        return D_0048FDD0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF9B0);
+#endif
+
+/* Mechanism 1 as func_002AF9B0. */
+#ifdef NON_MATCHING
+/* Stores an id of 0xE000-0xEFFF in one of the eight slots. */
+void func_002AFAA0(u16 id, u16 slot) {
+    if (id >= 0xE000 && id < 0xF000) {
+        switch (slot) {
+        case 0xF000:
+            D_0048FDB4 = id;
+            break;
+        case 0xF001:
+            D_0048FDB8 = id;
+            break;
+        case 0xF002:
+            D_0048FDBC = id;
+            break;
+        case 0xF003:
+            D_0048FDC0 = id;
+            break;
+        case 0xF004:
+            D_0048FDC4 = id;
+            break;
+        case 0xF005:
+            D_0048FDC8 = id;
+            break;
+        case 0xF006:
+            D_0048FDCC = id;
+            break;
+        case 0xF007:
+            D_0048FDD0 = id;
+            break;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFAA0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFB60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFB80);
+
+u8 *func_002AFC00(u8 *obj) {
+    *obj = 0;
+    return obj;
+}
