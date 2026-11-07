@@ -104,7 +104,8 @@ typedef struct UnkActor {
     /* 0x1BC */ s32 unk1BC;
     /* 0x1C0 */ s32 unk1C0;
     /* 0x1C4 */ u8 unk1C4; /* the index in skills of the attack being used (func_002E1080) */
-    /* 0x1C5 */ char pad1C5[3];
+    /* 0x1C5 */ u8 unk1C5;
+    /* 0x1C6 */ char pad1C6[2];
     /* 0x1C8 */ s32 unk1C8;
     /* 0x1CC */ char pad1CC[8];
     /* 0x1D4 */ u8 ids0[1];

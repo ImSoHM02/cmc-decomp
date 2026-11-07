@@ -1,0 +1,1037 @@
+#include "common.h"
+#include "game/script.h"
+#include "game/actor.h"
+#include "game/ai.h"
+#include "game/battle.h"
+
+/* Event-script opcode handlers: attack setup, jumps on the attack result and the actors' AI
+ * settings (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names
+ * are declared extern "C" below. */
+
+/* A board size: its width and height in cells (view, as game_2E1850). */
+typedef struct UnkSize {
+    /* 0x0 */ s8 x;
+    /* 0x1 */ s8 z;
+} UnkSize;
+
+/* The board at D_005033A0 (view, as game_2E1850). */
+typedef struct UnkBoard {
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ UnkSize *sizes[8];
+    /* 0x24 */ s32 size;
+} UnkBoard;
+
+extern "C" {
+
+extern s32 (*jtbl_00415E10[])(void);
+extern s32 (*jtbl_00415E80[])(void);
+
+extern u8 *D_0048FD4C[];
+extern u16 D_0048FD8C;
+extern u8 D_0048FF66;
+extern u8 D_0048FF67;
+extern u16 D_00486650;
+extern u8 D_004906B7;
+extern u8 D_0049070B;
+extern u8 D_00490728[][0x2E];
+extern u8 D_00490729[][0x2E];
+extern u8 D_0049072A[][0x2E];
+extern u8 D_0049072C[][0x2E];
+extern u8 D_0049072D[][0x2E];
+extern s8 D_0049072E[][0x2E];
+extern s8 D_0049072F[][0x2E];
+extern u8 D_0049072B[][0x2E];
+extern u8 D_00490731[][0x2E];
+extern u8 D_00490732[][0x2E];
+extern u8 D_0049073A[][0x2E];
+extern u8 D_00490742[][0x2E];
+extern u8 D_0049074A[][0x2E];
+extern u8 D_00490752[][0x2E];
+extern u8 D_00490753[][0x2E];
+extern u8 D_00490754[][0x2E];
+extern u8 D_00490755[][0x2E];
+extern u8 D_0049BF58;
+extern u8 D_0049BF59;
+extern s16 D_0049BF5A;
+extern s32 D_004FE144;
+extern u16 D_004FE966;
+extern u16 D_004FE968;
+extern u32 D_004FEAA8[];
+extern UnkActor D_00502DB0;
+extern u8 D_0050323B;
+extern s16 D_00504090;
+extern UnkBoard *D_005033A0;
+extern UnkAI *D_005097B0;
+extern u8 D_005097C0[];
+extern u8 D_005097C1[];
+extern u8 D_005097C2[];
+extern u8 D_005097C3[];
+extern u16 D_005097C4[];
+extern u16 D_005097C6[];
+extern u16 D_00509840;
+extern u16 D_00509842;
+extern u16 D_00509844;
+extern u16 D_00509846;
+extern u16 D_00509848;
+extern u16 D_0050984A;
+extern u8 D_005098AC;
+extern u8 D_005098AD;
+extern u8 D_005098EE;
+extern u8 D_005098EF;
+extern u8 D_005098F0;
+
+s32 func_00318890(u16 flag);
+void func_00326970(void);
+void func_00326A50(void);
+s32 func_0032C5C0(u16 id, s32 arg1);
+s32 func_0032D150(UnkActor *actor, UnkActor *target);
+s32 func_0032DE20(s32 arg0);
+void func_0032DE30(s32 arg0);
+s32 func_0032E310(s32 code, s32 start);
+s32 func_003BEF40(UnkAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
+void func_002FED90(s32 arg0, s32 arg1);
+
+s32 func_002E2C60(void); s32 func_002E2C70(void); s32 func_002E2C90(void); s32 func_002E2CB0(void);
+s32 func_002E2D50(void); s32 func_002E2E00(void); s32 func_002E2EA0(void); s32 func_002E2EB0(void);
+s32 func_002E2EC0(void); s32 func_002E2ED0(void); s32 func_002E2EE0(void); s32 func_002E2EF0(void);
+s32 func_002E2F00(void); s32 func_002E2F10(void); s32 func_002E2FB0(void); s32 func_002E2FE0(void);
+s32 func_002E3150(void); s32 func_002E3160(void); s32 func_002E3170(void); s32 func_002E3180(void);
+s32 func_002E3190(void); s32 func_002E31B0(void); s32 func_002E3300(void); s32 func_002E3480(void);
+s32 func_002E34A0(void); s32 func_002E3E10(void); s32 func_002E43B0(void); s32 func_002E4430(void);
+s32 func_002E44A0(void); s32 func_002E44B0(void); s32 func_002E44F0(void); s32 func_002E4500(void);
+s32 func_002E4510(void); s32 func_002E4520(void); s32 func_002E4530(void); s32 func_002E4670(void);
+s32 func_002E4680(void); s32 func_002E4B40(void); s32 func_002E4C00(void); s32 func_002E4C80(void);
+s32 func_002E4CA0(void); s32 func_002E4CE0(void); s32 func_002E4D10(void); s32 func_002E6000(void);
+s32 func_002E61A0(void); s32 func_002E6270(void); s32 func_002E6330(void); s32 func_002E63E0(void);
+s32 func_002E6470(void); s32 func_002E6560(void); s32 func_002E6610(void); s32 func_002E6A30(void);
+s32 func_002E6F20(void); s32 func_002E6FD0(void); s32 func_002E71B0(void); s32 func_002E7280(void);
+s32 func_002E7400(void); s32 func_002E7580(void); s32 func_002E77A0(void); s32 func_002E7950(void);
+s32 func_002E7AC0(void); s32 func_002E7C00(void); s32 func_002E7C10(void); s32 func_002E7CA0(void);
+}
+
+s32 func_002E2C60(void) {
+    return 1;
+}
+
+s32 func_002E2C70(void) {
+    D_0048FD9C += 1;
+    return 1;
+}
+
+s32 func_002E2C90(void) {
+    D_0048FD9C += 2;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002E2CB0(void) {
+    D_0049BF58 = 0x83;
+    D_0049BF59 = 0;
+    if (func_00318890(0x43A)) {
+        D_0049BF5A = (D_00504090 & 0x3FF) + 0x100;
+    } else {
+        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x100;
+    }
+    if (func_00318890(0x481)) {
+        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x22C;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2CB0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002E2D50(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
+    s32 id = (u16)((op[2] << 8) | op[1]);
+
+    if (id == actor->info->id) {
+        D_0048FD9C = (s16)((op[4] << 8) | op[3]);
+    }
+    D_0048FD9C += 5;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2D50);
+#endif
+
+s32 func_002E2E00(void) {
+    D_0049BF58 = 0x83;
+    D_0049BF59 = 1;
+    if (func_00318890(0x43A)) {
+        D_0049BF5A = (D_00504090 & 0x3FF) + 0x100;
+    } else {
+        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x100;
+    }
+    if (func_00318890(0x481)) {
+        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x22C;
+    }
+    return 1;
+}
+
+s32 func_002E2EA0(void) {
+    return 1;
+}
+
+s32 func_002E2EB0(void) {
+    return 1;
+}
+
+s32 func_002E2EC0(void) {
+    return 1;
+}
+
+s32 func_002E2ED0(void) {
+    return 1;
+}
+
+s32 func_002E2EE0(void) {
+    return 1;
+}
+
+s32 func_002E2EF0(void) {
+    return 1;
+}
+
+s32 func_002E2F00(void) {
+    return 1;
+}
+
+#ifdef NON_MATCHING
+/* Counts the live actors of each side into the player records. */
+s32 func_002E2F10(void) {
+    u8 count = 0;
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        if (D_004FEA30[i].flags & 1) {
+            count++;
+        }
+    }
+    D_004906B7 = count;
+    count = 0;
+    for (i = 16; i < 32; i++) {
+        if (D_004FEA30[i].flags & 1) {
+            count++;
+        }
+    }
+    D_0049070B = count;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2F10);
+#endif
+
+s32 func_002E2FB0(void) {
+    return jtbl_00415E10[D_0048FDA1]();
+}
+
+#ifdef NON_MATCHING
+s32 func_002E2FE0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 a = func_0032E310(op[0], 0);
+    s32 b = func_0032E310(op[1], 0);
+    u8 attack = op[2];
+    s32 counter = op[3];
+    UnkActor *attacker = &D_004FEA30[a];
+    UnkActor *target;
+
+    D_004FE0E0 = attacker;
+    target = &D_004FEA30[b];
+    D_004FE0E4 = target;
+    D_004FE0E8 = attacker;
+    D_004FE0EC = target;
+    attacker->unk1C4 = attack;
+    target->unk1C4 = counter;
+    func_00326970();
+    D_004FE148.side = func_0032D150(attacker, target);
+    attacker->unk1C5 = 0;
+    target->unk1C5 = D_004FE148.side;
+    if (counter < 0xFF) {
+        D_004FE148.mode = 0;
+    } else {
+        D_004FE148.mode = 2;
+    }
+    D_0048FD9C += 4;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2FE0);
+#endif
+
+s32 func_002E3150(void) {
+    return 1;
+}
+
+s32 func_002E3160(void) {
+    return 1;
+}
+
+s32 func_002E3170(void) {
+    return 0x80;
+}
+
+s32 func_002E3180(void) {
+    return 1;
+}
+
+s32 func_002E3190(void) {
+    D_0048FD9C += 2;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002E31B0(void) {
+    UnkActor *a;
+    UnkActor *b;
+
+    switch (D_0048FD40[D_0048FD9C]) {
+    case 0:
+        if (D_004FE968 != 0xFFFF) {
+            D_004FE0E4 = &D_004FEA30[D_004FE966];
+        } else {
+            D_004FE0E4 = &D_00502DB0;
+        }
+        break;
+    case 1:
+        D_004FE0E0 = &D_004FEA30[D_0050323B];
+        break;
+    case 2:
+        a = D_004FE0E0;
+        b = D_004FE0E4;
+        D_004FE0E0 = b;
+        D_004FE0E4 = a;
+        a = D_004FE0E8;
+        b = D_004FE0EC;
+        D_004FE0E8 = b;
+        D_004FE0EC = a;
+        break;
+    case 3:
+        break;
+    case 4:
+        D_004FE0E4 = &D_004FEA30[D_004FE966];
+        break;
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E31B0);
+#endif
+
+#ifdef NON_MATCHING
+/* Jumps by the entry of a count-terminated table for op[0]'s actor. */
+s32 func_002E3300(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u32 index;
+    s32 count;
+    s32 i;
+
+    if (op[0]) {
+        index = ((u32)D_004FE0E0 - (u32)D_004FEA30) / sizeof(UnkActor);
+    } else {
+        index = ((u32)D_004FE0E4 - (u32)D_004FEA30) / sizeof(UnkActor);
+    }
+    count = 0;
+    i = 0;
+    for (;;) {
+        if (op[i + 1] == 0xFF && op[i + 2] == 0xFF) {
+            break;
+        }
+        i += 2;
+        count++;
+    }
+    if (D_004FE112 < D_004FE0E0->info->unk08) {
+        s32 next = index * 2;
+
+        D_0048FD4C[D_0048FD8C++] = op + (count + 1) * 2 + 1;
+        D_0048FD9C += next + (((s16)(op[next + 2] << 8)) | op[next + 1]) + 1;
+    } else {
+        D_0048FD9C += (count + 1) * 2 + 1;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E3300);
+#endif
+
+s32 func_002E3480(void) {
+    func_00326A50();
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E34A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E3E10);
+
+s32 func_002E43B0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+
+    if (op[0]) {
+        if (D_004FE144 < (u16)((op[2] << 8) | op[1])) {
+            return 0x80;
+        }
+        D_0048FD9C += 3;
+        return 1;
+    }
+    D_0048FD9C += 1;
+    D_004FE144 = 0;
+    return 1;
+}
+
+s32 func_002E4430(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+
+    if (D_004FE148.bit0) {
+        D_0048FD9C += ((s16)op[1] << 8) | op[0];
+        return 1;
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_002E44A0(void) {
+    return 0x80;
+}
+
+s32 func_002E44B0(void) {
+    return func_0032DE20((u8)(D_004FE0E4->entry - 0x10)) != 0 ? 0x81 : 0x80;
+}
+
+s32 func_002E44F0(void) {
+    return 0x80;
+}
+
+s32 func_002E4500(void) {
+    return 0x80;
+}
+
+s32 func_002E4510(void) {
+    return 0x80;
+}
+
+s32 func_002E4520(void) {
+    return 0x80;
+}
+
+#ifdef NON_MATCHING
+s32 func_002E4530(void) {
+    s32 i = D_0048FD40[D_0048FD9C];
+    UnkActor *actor;
+
+    if (i == 0xFF) {
+        actor = D_004FE0E4;
+        i = ((u32)actor - (u32)D_004FEA30) / sizeof(UnkActor);
+    } else {
+        actor = &D_004FEA30[i];
+    }
+    if (actor->info->owner == 3) {
+        func_0032DE30((u8)i);
+        D_0048FD9C += 1;
+        return 1;
+    }
+    if (D_0048FD90 != 0) {
+        return 0x80;
+    }
+    if (!(D_004FEAA8[i * 0x90] & 1)) {
+        D_0048FD9C += 1;
+        return 1;
+    }
+    func_002FED90(0x201, 0x78);
+    func_0032DE30((u8)i);
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4530);
+#endif
+
+s32 func_002E4670(void) {
+    return 0x80;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4680);
+
+s32 func_002E4B40(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkActor *actor = &D_004FEA30[D_0050323B];
+    s32 n = (u16)func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11) * 2;
+
+    D_0048FD9C += ((s16)op[n + 1] << 8) | op[n];
+    D_0048FD9C += n;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002E4C00(void) {
+    UnkSlotState *state = &D_004FE10C;
+    u8 *op = D_0048FD40 + D_0048FD9C;
+
+    if (state->unk0A == 0 || !state->bit14_0) {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4C00);
+#endif
+
+s32 func_002E4C80(void) {
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_002E4CA0(void) {
+    if (D_0048FDA1 != 0xFF) {
+        D_0048FF66 = D_0048FDA1;
+    }
+    if (D_0048FDA2 != 0xFF) {
+        D_0048FF67 = D_0048FDA2;
+    }
+    return 1;
+}
+
+s32 func_002E4CE0(void) {
+    return jtbl_00415E80[D_0048FDA1]();
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4D10);
+
+#ifdef NON_MATCHING
+/* Sets an actor's AI kind op[1]. Kinds above 0x14 use byte 1 and clear byte 5; kind 3 takes the
+ * actor's cell as the anchor unless the old kind was 10-15. */
+s32 func_002E6000(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i = op[0];
+    u8 kind = op[1];
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            s32 k = kind;
+
+            if (k >= 0x15) {
+                D_00490729[i][0] = kind;
+                D_0049072D[i][0] = 0xFF;
+            } else {
+                if (k == 3) {
+                    u8 old = D_00490728[i][0];
+
+                    if (old < 10 || old >= 0x10) {
+                        f32 ten = 10.0f;
+
+                        D_0049072E[i][0] = actor->cur.pos.x / ten;
+                        D_0049072F[i][0] = actor->cur.pos.z / ten;
+                    }
+                }
+                D_00490728[i][0] = kind;
+                D_0049072C[i][0] = 0xFF;
+            }
+        }
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6000);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_002E61A0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i = op[0];
+    s32 z = (s8)op[3];
+    u8 kind = op[1];
+    s32 x = (s8)op[2];
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            D_00490728[i][0] = kind;
+            D_0049072E[i][0] = x;
+            D_0049072F[i][0] = z;
+        }
+    }
+    D_0048FD9C += 4;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E61A0);
+#endif
+
+s32 func_002E6270(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i = op[0];
+    u8 kind = op[1];
+    u8 arg = op[2];
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            D_00490728[i][0] = kind;
+            D_0049072C[i][0] = arg;
+        }
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+
+/* Sets an actor's AI byte 2 to op[1]. */
+s32 func_002E6330(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i = op[0];
+    u8 value = op[1];
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            D_0049072A[i][0] = value;
+        }
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002E63E0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i = op[2];
+    s32 kind = op[3];
+
+    if (D_00490728[i][0] == kind) {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD9C += 4;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E63E0);
+#endif
+
+#ifdef NON_MATCHING
+/* Resets every actor's AI settings and the order list. */
+s32 func_002E6470(void) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        UnkAIParam *param = &D_0048FDE0.ai.params[i];
+
+        param->kind = 0;
+        param->byte1 = 0;
+        param->byte2 = 0;
+        param->level = 6;
+        param->arg = 0;
+        param->byte5 = 0;
+        param->x = 0;
+        param->z = 0;
+        param->counts = 0;
+        param->byte9 = 0;
+        param->orderA = 0xFF;
+        param->orderB = 0xFF;
+        param->valueA = 0;
+        param->valueB = 0;
+        D_005097C0[i + 0x8C] = 0;
+        D_005097C0[i + 0xAC] = 0;
+        D_005097C0[i + 0xCC] = 0xFF;
+    }
+    D_00509844 = 100;
+    D_00509846 = 100;
+    D_00509848 = 100;
+    D_0050984A = 100;
+    D_005098AD = 99;
+    D_005098AC = 0;
+    D_005098F0 = 0xFF;
+    D_005098EF = 0xFF;
+    D_005098EE = 0xFF;
+    D_00509840 = 0;
+    D_00509842 = 0;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6470);
+#endif
+
+#ifdef NON_MATCHING
+/* Moves each actor's pending order count (low nibble) to the running one (high nibble). */
+s32 func_002E6560(void) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        D_0048FDE0.ai.params[i].counts <<= 4;
+    }
+    D_005098AD = D_005098AC;
+    D_005098AC = 0;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6560);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6610);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6A30);
+
+/* Sets an actor's AI byte 3 to op[1]. */
+s32 func_002E6F20(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i = op[0];
+    u8 value = op[1];
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            D_0049072B[i][0] = value;
+        }
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+/* Appends an order to the AI's list: actor op[0], kind op[1], arguments op[2..4]. */
+s32 func_002E6FD0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 actor = op[0];
+    u8 a = op[2];
+    u8 b = op[3];
+    u8 c = op[4];
+    s32 kind = op[1];
+
+    if (actor < 0x20) {
+        u16 n = D_00509842;
+
+        D_005097C0[n * 8] = actor;
+        D_005097C1[n * 8] = a;
+        D_005097C2[n * 8] = b;
+        D_005097C3[n * 8] = c;
+        switch (kind) {
+        case 0:
+            D_005097C4[n * 4] = 0x21;
+            D_005097C6[n * 4] = 1;
+            break;
+        case 1:
+            D_005097C4[n * 4] = 0x25;
+            D_005097C6[n * 4] = 2;
+            break;
+        case 2:
+            D_005097C4[n * 4] = 0x23;
+            D_005097C6[n * 4] = 3;
+            break;
+        case 3:
+            D_005097C4[n * 4] = 0x29;
+            D_005097C6[n * 4] = 4;
+            break;
+        case 4:
+            D_005097C4[n * 4] = 0x21;
+            D_005097C6[n * 4] = 5;
+            break;
+        case 5:
+            D_005097C4[n * 4] = 0x21;
+            D_005097C6[n * 4] = 6;
+            break;
+        }
+        D_00509842++;
+    }
+    D_0048FD9C += 5;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6FD0);
+#endif
+
+/* Jumps by op[2..3] when func_003BEF40 finds something for op[0..2] on the whole board. */
+s32 func_002E71B0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkBoard *board = D_005033A0;
+    UnkSize *size = board->sizes[board->size];
+
+    if (func_003BEF40(D_005097B0, op[0], op[1], op[2], 0, 0, size->x, size->z)) {
+        D_0048FD9C = (s16)((op[3] << 8) | op[2]);
+        D_0048FD9C += 4;
+        return 1;
+    }
+    D_0048FD9C += 5;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+/* The same on the cell op[5], op[6] clamped to the board. */
+s32 func_002E7280(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkBoard *board = D_005033A0;
+    s8 x = op[5];
+    s8 z = op[6];
+    UnkSize *size = board->sizes[board->size];
+    s8 w = size->x;
+    s8 h = size->z;
+    s8 x2 = x + 1;
+    s8 z2 = z + 1;
+
+    if (x < 0) {
+        x = 0;
+    }
+    if (z < 0) {
+        z = 0;
+    }
+    if (x > w - 1) {
+        x = w - 1;
+    }
+    if (z > h - 1) {
+        z = h - 1;
+    }
+    if (x2 > w) {
+        x2 = w;
+    }
+    if (z2 > h) {
+        z2 = h;
+    }
+    if (func_003BEF40(D_005097B0, op[0], op[1], op[2], x, z, x2, z2)) {
+        D_0048FD9C = (s16)((op[4] << 8) | op[3]);
+        D_0048FD9C += 5;
+        return 1;
+    }
+    D_0048FD9C += 7;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7280);
+#endif
+
+#ifdef NON_MATCHING
+/* The same on the rectangle op[5..8] clamped to the board. */
+s32 func_002E7400(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkBoard *board = D_005033A0;
+    s8 x = op[5];
+    s8 z = op[6];
+    s8 x2 = (s8)op[7] + 1;
+    s8 z2 = (s8)op[8] + 1;
+    UnkSize *size = board->sizes[board->size];
+    s8 w = size->x;
+    s8 h = size->z;
+
+    if (x < 0) {
+        x = 0;
+    }
+    if (z < 0) {
+        z = 0;
+    }
+    if (x > w - 1) {
+        x = w - 1;
+    }
+    if (z > h - 1) {
+        z = h - 1;
+    }
+    if (x2 > w) {
+        x2 = w;
+    }
+    if (z2 > h) {
+        z2 = h;
+    }
+    if (func_003BEF40(D_005097B0, op[0], op[1], op[2], x, z, x2, z2)) {
+        D_0048FD9C = (s16)((op[4] << 8) | op[3]);
+        D_0048FD9C += 5;
+        return 1;
+    }
+    D_0048FD9C += 9;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7400);
+#endif
+
+#ifdef NON_MATCHING
+/* The same around actor op[5] within op[6] cells; the actor must be live and not bit 4. */
+s32 func_002E7580(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    UnkBoard *board = D_005033A0;
+    s32 i = op[5];
+    s32 range = op[6];
+    UnkSize *size = board->sizes[board->size];
+    s8 w = size->x;
+    s8 h = size->z;
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            f32 ten = 10.0f;
+            s8 cx = actor->cur.pos.x / ten;
+            s8 cz = actor->cur.pos.z / ten;
+            s8 x = cx - (u8)range;
+            s8 x2 = (u8)range + cx + 1;
+            s8 z = cz - (u8)range;
+            s8 z2 = (u8)range + cz + 1;
+
+            if (x < 0) {
+                x = 0;
+            }
+            if (z < 0) {
+                z = 0;
+            }
+            if (x > w - 1) {
+                x = w - 1;
+            }
+            if (z > h - 1) {
+                z = h - 1;
+            }
+            if (x2 > w) {
+                x2 = w;
+            }
+            if (z2 > h) {
+                z2 = h;
+            }
+            if (func_003BEF40(D_005097B0, op[0], op[1], op[2], x, z, x2, z2)) {
+                D_0048FD9C = (s16)((op[4] << 8) | op[3]);
+                D_0048FD9C += 5;
+                return 1;
+            }
+        }
+    }
+    D_0048FD9C += 7;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7580);
+#endif
+
+#ifdef NON_MATCHING
+/* Clears an actor's two order lists. */
+s32 func_002E77A0(void) {
+    s32 i = D_0048FD40[D_0048FD9C];
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            s32 j;
+
+            D_00490731[i][0] = 0;
+            D_00490752[i][0] = 0xFF;
+            D_00490753[i][0] = 0xFF;
+            D_00490754[i][0] = 0;
+            D_00490755[i][0] = 0;
+            for (j = 0; j < 8; j++) {
+                D_00490732[i][j] = 0xFF;
+                D_0049073A[i][j] = 0xFF;
+                D_00490742[i][j] = 0;
+                D_0049074A[i][j] = 0;
+            }
+        }
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E77A0);
+#endif
+
+#ifdef NON_MATCHING
+/* Adds (op[1], op[2]) to an actor's first order list, or to its second with bit 7 of op[0]. */
+s32 func_002E7950(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 code = op[0];
+    u8 order = op[1];
+    u8 value = op[2];
+    s32 i = code & 0x7F;
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            if (code < 0x80) {
+                s32 n = D_00490731[i][0] & 0xF;
+
+                if (n < 8) {
+                    D_00490732[i][n] = order;
+                    D_00490742[i][n] = value;
+                    D_00490731[i][0]++;
+                }
+            } else {
+                s32 n = D_00490731[i][0] >> 4;
+
+                if (n < 8) {
+                    D_0049073A[i][n] = order;
+                    D_0049074A[i][n] = value;
+                    D_00490731[i][0] += 0x10;
+                }
+            }
+        }
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7950);
+#endif
+
+/* Sets the end values of an actor's first order list, or of its second when op[1] has bit 7. */
+s32 func_002E7AC0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 order = op[1];
+    u8 value = op[2];
+    s32 i = op[0] & 0x7F;
+
+    if (i < 0x20) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            s32 o = order;
+
+            if (o < 0x80) {
+                if ((D_00490731[i][0] & 0xF) > 0) {
+                    D_00490752[i][0] = value;
+                    D_00490754[i][0] = order;
+                }
+            } else {
+                if ((D_00490731[i][0] & 0xF0) > 0) {
+                    D_00490753[i][0] = value;
+                    D_00490755[i][0] = order;
+                }
+            }
+        }
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+
+s32 func_002E7C00(void) {
+    return 1;
+}
+
+s32 func_002E7C10(void) {
+    if (D_00486650 & 1) {
+        if (func_00318890((u16)((D_0048FDA4 << 8) | D_0048FDA3))) {
+            D_0048FD9C = (s16)((D_0048FDA2 << 8) | D_0048FDA1);
+            D_0048FD9C += 1;
+        }
+    }
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_002E7CA0(void) {
+    if (func_00318890((u16)((D_0048FDA4 << 8) | D_0048FDA3))) {
+        s32 mask = (u16)((D_0048FDA6 << 8) | D_0048FDA5);
+
+        if ((mask & D_00486650) == mask) {
+            D_0048FD9C = (s16)((D_0048FDA2 << 8) | D_0048FDA1);
+            D_0048FD9C += 1;
+        }
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7CA0);
+#endif
+
