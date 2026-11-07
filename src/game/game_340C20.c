@@ -98,7 +98,6 @@ void func_00340C20(void) {
 }
 
 /* Module init; each registration calls it first. */
-#ifdef NON_MATCHING
 void func_00340C60(void) {
     static bool initialized = false;
 
@@ -106,9 +105,6 @@ void func_00340C60(void) {
         initialized = true;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_340C20", func_00340C60);
-#endif
 
 /* ssTimeTransform (abstract, an igGroup) */
 

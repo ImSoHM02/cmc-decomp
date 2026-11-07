@@ -661,6 +661,8 @@ R_MIPS_32, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16 = 2, 5, 6, 7
 ASM_KIND = {"hi": R_MIPS_HI16, "lo": R_MIPS_LO16, "gp_rel": R_MIPS_GPREL16}
 R_MIPS_LITERAL = 8
 LIT_KINDS = (".lit4", ".lit8")  # MWCC's $gp float literals, one section per literal (lane place2)
+SHARED_DATA_UNITS = ("game/",)  # data in shared pieces asm/data/data_XXXXXX (place_data)
+SHARED_KINDS = (".data", ".rodata", ".bss", ".sdata", ".sbss")
 
 
 def asm_kind(rel):
@@ -921,9 +923,13 @@ def place_data(path, src):
                  for f in (ROOT / "asm" / "data").glob(unit + "_*.s")}
     elf = Elf(path.read_bytes())
     # $gp float literals live in the program's one literal pool, an assembly piece shared by
-    # all units (asm/data/data_46E620...): placed there too, whatever the unit (lane place2).
+    # all units (asm/data/data_46E620...): placed there too, whatever the unit. A game unit
+    # with no data pieces of its own has its data in the shared pieces (asm/data/data_XXXXXX,
+    # bss_XXXXXX): every kept data section of it is placed (lane place2).
+    shared = not asm_kinds and unit.startswith(SHARED_DATA_UNITS)
     wanted = [i for i, s in enumerate(elf.sections) if s.sh_flags & 2 and not s.sh_flags & 4
-              and (s.name in asm_kinds or s.name in LIT_KINDS) and s.sh_size]
+              and (s.name in asm_kinds or s.name in LIT_KINDS or (shared and s.name in SHARED_KINDS))
+              and s.sh_size]
     if not wanted:
         return
     placement = {}

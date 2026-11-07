@@ -196,7 +196,12 @@ def carve_object(piece, out):
         off = len(body)
         if not nobits:
             body += content[lo:hi]
-        headers.append(struct.pack("<10I", name(cname), data["type"], data["flags"], 0, off, hi - lo, 0, 0, 1, 0))
+        # The first chunk keeps the piece's alignment: a shared piece can follow a C object's
+        # data that ends unaligned (data_43DB24 after zlib's inftrees.c, lane place2); the
+        # later chunks follow the C sections cut out in front of them.
+        align = max(data.get("align", 1), 1) if k == 0 else 1
+        headers.append(struct.pack("<10I", name(cname), data["type"], data["flags"], 0, off, hi - lo, 0, 0,
+                                   align, 0))
     for k, rel in enumerate(rels):
         while len(body) % 4:
             body.append(0)

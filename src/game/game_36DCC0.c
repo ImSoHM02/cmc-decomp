@@ -89,7 +89,6 @@ igMatrix44f func_00317CB0(UnkNode *node, s32 time);
 
 }
 
-#ifdef NON_MATCHING
 /* Sets the camera's mode (0-5) or its state handler (6 and up). */
 void func_0036DCC0(s32 mode, u8 index) {
     switch (mode) {
@@ -160,9 +159,6 @@ void func_0036DCC0(s32 mode, u8 index) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036DCC0);
-#endif
 
 s32 func_0036DEF0(UnkCamNode *cam) {
     func_002B3100(cam, func_002B4AB0(D_004877F0, cam->unk2C0.index));

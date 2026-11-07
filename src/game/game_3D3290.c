@@ -130,7 +130,6 @@ extern u8 *D_0050A8D8;
 
 }
 
-#ifdef NON_MATCHING
 /* Loads the card modules (func_002B1F70 retries SifLoadModule), starts libmc and resets the
  * manager. */
 void func_003D3290(void) {
@@ -151,9 +150,6 @@ void func_003D3290(void) {
     func_003D4F10();
     func_003D4C70();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3290);
-#endif
 
 /* Allocates the 0x7940-byte card buffer once. */
 void func_003D3340(void) {

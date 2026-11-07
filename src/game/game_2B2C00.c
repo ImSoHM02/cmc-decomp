@@ -183,7 +183,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4CC0);
 
 /* Matches, but its jump table is in the data the image keeps as assembly
  * (jtbl_00440CF0); it links from C once this unit's .rodata is split. */
-#ifdef NON_MATCHING
 /* Reads a value of type `type` into a 32-bit slot; types without a case are copied whole,
  * with their size from D_00440CD8. */
 void func_002B4DA0(s32 *dst, void *src, s32 type) {
@@ -212,9 +211,6 @@ void func_002B4DA0(s32 *dst, void *src, s32 type) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4DA0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4E30);
 
