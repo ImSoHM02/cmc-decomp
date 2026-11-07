@@ -1,5 +1,0 @@
-# gates3b: config/gate_known.txt proposals. No existing entry moves or goes.
-## REMOVE
-## REPLACE
-## ADD
-behav  game/game_2E1850:func_002E1860  ef861f67beb2  2026-11-08  operation check: the sub.s only the game has is its dead store of the lowered y to a stack copy of the position (the only use of 1.0f; equiv entry, hard-functions row, game15); 2.3 drops it

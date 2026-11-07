@@ -220,3 +220,5 @@ equiv  game/game_3B1960:func_003B2DF0  806eee934019  2026-11-08  x > 99999 writt
 behav  game/game_3B1960:func_003B2DF0  feb417f35c55  2026-11-08  x > 99999 written x < 100000 unsigned: same test; the game keeps 99999 in a register (game21)
 equiv  game/game_3B1960:func_003B3A80  a8b69772c70c  2026-11-08  mechanism 1: ltu against lt on zero-extended bytes (game21)
 equiv  game/game_3B1960:func_003B4720  4b46ff09011c  2026-11-08  mechanism 1: u8 > 0 as beqz against blez on a zero-extended byte (game21)
+behav  game/game_2E1850:func_002E1860  ef861f67beb2  2026-11-08  operation check: the sub.s only the game has is its dead store of the lowered y to a stack copy of the position (the only use of 1.0f; equiv entry, hard-functions row, game15); 2.3 drops it (gates3b)
+behav  game/game_378090:func_0037AD60  c8831ee78a9c  2026-11-08  operation check: u16 % u16 is divu in the game and div after 2.3's promotion to int; both operands are zero-extended halfwords, so the same value (mechanism 1's family; orchestrator read the asm) (game21, gates3b)
