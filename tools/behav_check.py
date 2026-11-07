@@ -741,13 +741,28 @@ OP_CLASSES = {
 }
 
 
+def _unroll_count(ins, i):
+    """`subu n, end, p`, perhaps rounded and scaled, then `slti at, n, 9`: the trip count the
+    compiler works out to unroll a pointer loop, no subtraction of the source's."""
+    n = mipsfn._r(ins[i], "rd")
+    for y in ins[i + 1:i + 4]:
+        name = y.getOpcodeName()
+        if name == "slti" and mipsfn._r(y, "rs") == n:
+            return y.getProcessedImmediate() == 9
+        src = mipsfn._r(y, "rs") if name == "addiu" else mipsfn._r(y, "rt") if name in ("sra", "srl") else None
+        if src != n:
+            return False
+    return False
+
+
 def op_classes(func):
     """The arithmetic operations a function uses that no other form of the same C replaces.
     `subu x, $zero, y` is a negation, `add` is left out (index against pointer loops)."""
     out = set()
-    for x in mipsfn.decode(func):
+    ins = mipsfn.decode(func)
+    for i, x in enumerate(ins):
         name = x.getOpcodeName()
-        if name in ("subu", "dsubu", "sub", "dsub") and mipsfn._r(x, "rs") == 0:
+        if name in ("subu", "dsubu", "sub", "dsub") and (mipsfn._r(x, "rs") == 0 or _unroll_count(ins, i)):
             continue
         out.update(OP_CLASSES.get(name, ()))
     return out
@@ -1385,7 +1400,18 @@ def _op_selftest(kit):
     got, want = op_classes(kit.func(kit.assemble(fused), "ours")), op_classes(kit.func(kit.assemble(plain), "orig"))
     ok = got == want == {"mul.s", "add.s"}
     print(f"selftest {'ok  ' if ok else 'FAIL'} fused multiply-adds count as mul.s and add.s: {sorted(got)}, {sorted(want)}")
-    return 0 if ok else 1, 1
+    failed = 0 if ok else 1
+    tail = "\n slti $v0, $v1, {}\n jr $ra\n nop\n"
+    count = "subu $v1, $a1, $a0\n addiu $v1, $v1, 15\n sra $v1, $v1, 4"
+    for name, src, classes in (
+            ("an unrolled pointer loop's trip count is no subtraction", count + tail.format(9), set()),
+            ("one of bytes, not scaled", "subu $v1, $a1, $a0" + tail.format(9), set()),
+            ("another test of a difference is", count + tail.format(5), {"sub"})):
+        got = op_classes(kit.func(kit.assemble(src), "ours"))
+        ok = got == classes
+        failed += not ok
+        print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {sorted(got)}")
+    return failed, 4
 
 
 LOCAL_CASES = [

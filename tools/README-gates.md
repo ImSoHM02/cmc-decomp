@@ -218,8 +218,9 @@ function or decide its path, from `mipsfn` (`Facts.stores`, `cmpvals`, `returns`
   its bytes, relocated words included (zero in the original's `.bss`), and a wider load
   stored narrower is the narrow load (`lhu` then `sb` is `lbu` then `sb`);
 - the **operations** each side uses: `sub`, `div`, `divu`, `add.s`, `sub.s`, `mul.s`, `div.s`
-  (a fused `madd.s` or `mula.s` counts as its parts, `subu x, $zero, y` as nothing, and `add`
-  not at all, because index and pointer loops differ there). One only one side uses is a
+  (a fused `madd.s` or `mula.s` counts as its parts; `subu x, $zero, y` and the trip count of
+  an unrolled pointer loop, `subu` then `slti at, n, 9`, count as nothing, and `add` not at
+  all, because index and pointer loops differ there). One only one side uses is a
   `HIT`: `operations differ: only ours uses sub`. This catches `-=` for `+=` in a loop, where
   the values are lost;
 - with the same calls in address order, a **store or load off the stack on the other side of
@@ -329,7 +330,7 @@ false. Measured on 2,976 exact functions whose bytes change (`gates3b`, 2026-11-
 
 | Check | `HIT`/`WARN` | `SOFT` |
 |---|---|---|
-| Operations | 2 | |
+| Operations | 1 (`sub.s` of an inline float to unsigned against 2.3's call) | |
 | Stack, same slot | 260, all a section's address (below) | 2 |
 | Stack, counts | 0 | 14 |
 | Store across a call | | 0 |
