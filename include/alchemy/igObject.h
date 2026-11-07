@@ -105,7 +105,7 @@ public:
     /* hand: igref2. Releases the held object, then holds a new instance from the pool without
        counting it (the creating call hands over its reference). The original releases before
        the creating call, after the pool argument is computed, then stores the result: 70 such
-       sites in Alchemy and 27 in the game (23 instantiateFromPool, 4 func_00341600, the game's
+       sites in Alchemy and 27 in the game (23 instantiateFromPool, 4 ssBlendFunctionAttr::instantiateFromPool (0x341600), the game's
        ssBlendFunctionAttr one), build/tools-shared/worker_tools/igref2/survey_rel.py. An
        assignment cannot give that order: its argument, the creating call, would run first. */
     void instantiate(igMemoryPool* pool) {
