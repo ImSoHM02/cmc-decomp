@@ -1,23 +1,14 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igMetaObject.h"
+#include "game/stage.h"
 
 /* The stage (D_004869B0, 0x7634 bytes; func_002AB7A0 creates it): 320 clips, 256 stage
  * entries and 256 links, and the scene objects it draws with. Also the table of memory
- * files at D_004869D0. Compiled as C++ (configure.py), so functions that keep their
- * func_XXXXXXXX names are declared extern "C". */
+ * files at D_004869D0. Its types are in game/stage.h. Compiled as C++ (configure.py), so
+ * functions that keep their func_XXXXXXXX names are declared extern "C". */
 
 typedef igRef<igObject> UnkObjRef;
-
-/* A list object: its count at virtual 0x54, an item at 0x58; the entries' object at 0xB4
- * (its word at 0x34 is the list func_00161B00 adds nodes to). */
-class UnkObjList : public igObject {
-public:
-    virtual s32 count();
-    virtual void *get(s32 index);
-    char pad08[0x2C];
-    void *unk34;
-};
 
 typedef struct UnkVec3 {
     f32 v[3];
@@ -27,175 +18,9 @@ typedef struct UnkVec4 {
     f32 v[4];
 } UnkVec4;
 
-/* Position, rotation and scale with a flag word (bits 0, 1 and 3 say which are set). */
-typedef struct UnkTransform {
-    /* 0x00 */ f32 v[12];
-    /* 0x30 */ u32 flags;
-} UnkTransform;
-
-/* A transform and the matrix built from it (func_002AFDA0): the start of every stage entry
- * and camera node. */
-typedef struct UnkPose {
-    /* 0x00 */ UnkTransform t;
-    /* 0x34 */ igMatrix44f m;
-} UnkPose;
-
-/* The camera nodes at D_004877F0: the current one's number at 0x18. */
-typedef struct UnkCamSlots {
-    /* 0x00 */ char pad00[0x18];
-    /* 0x18 */ u16 current;
-} UnkCamSlots;
-
 typedef struct UnkTime {
     f32 value;
 } UnkTime;
-
-/* A ring of up to 8 fading copies of a stage entry (func_002AF500). */
-typedef struct UnkFadeSlot {
-    /* 0x00 */ s32 entry;
-    /* 0x04 */ f32 alpha;
-} UnkFadeSlot;
-
-typedef struct UnkFader {
-    /* 0x00 */ UnkFadeSlot slots[8];
-    /* 0x40 */ s32 target;
-    /* 0x44 */ char pad44[4];
-    /* 0x48 */ s64 interval;
-    /* 0x50 */ s64 duration;
-    /* 0x58 */ s64 timer;
-    /* 0x60 */ u8 on : 1;
-    /* 0x64 */ s32 count;
-    /* 0x68 */ s32 head;
-    /* 0x6C */ s32 tail;
-} UnkFader;
-
-/* game_32E630's UnkRefArray: the clip's reference array, with an owner reference. */
-typedef struct UnkRefArray {
-    /* 0x00 */ void *data;
-    /* 0x04 */ s32 count;
-    /* 0x08 */ igRef<UnkObjList> owner;
-    UnkRefArray();
-} UnkRefArray;
-
-/* A clip (game_32E630's UnkClip, 0x58 bytes; func_00332A90 constructs it, func_00332AD0
- * destroys it): only the fields this file reads. */
-typedef struct UnkStageClip {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ u32 flags;
-    /* 0x24 */ u32 owner;
-    /* 0x28 */ u16 wait;
-    /* 0x2A */ char pad2A[0x1E];
-    /* 0x48 */ UnkRefArray *refs;
-    /* 0x4C */ char pad4C[8];
-    /* 0x54 */ void *data;
-} UnkStageClip;
-
-class UnkEntryObj : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C();
-    virtual void vfunc60();
-    virtual void vfunc64();
-    virtual void vfunc68();
-    virtual void vfunc6C();
-    virtual void vfunc70();
-    virtual void vfunc74();
-    virtual void vfunc78();
-    virtual void vfunc7C();
-    virtual void vfunc80();
-    virtual void vfunc84();
-    virtual void vfunc88();
-    virtual void vfunc8C(igMatrix44f *matrix);
-    char pad08[0x18];
-    igMatrix44f m;
-};
-
-/* The entry's node (made by func_001F7270), holding its object. */
-class UnkEntryNode : public igObject {
-public:
-    s32 unk08;
-    igRef<UnkEntryObj> object;
-    s32 unk10;
-};
-
-/* A stage entry (a scene object, 0x188 bytes; func_00335790 constructs its base): flags at
- * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. */
-typedef struct UnkStageEntry {
-    /* 0x000 */ UnkPose pose;
-    /* 0x074 */ char pad074[0x40];
-    /* 0x0B4 */ UnkObjList *unkB4;
-    /* 0x0B8 */ char pad0B8[8];
-    /* 0x0C0 */ void *unkC0;
-    /* 0x0C4 */ char pad0C4[8];
-    /* 0x0CC */ void *unkCC;
-    /* 0x0D0 */ char pad0D0[0x20];
-    /* 0x0F0 */ u32 flags;
-    /* 0x0F4 */ u16 id;
-    /* 0x0F6 */ u16 slot;
-    /* 0x0F8 */ u16 clip;
-    /* 0x0FA */ u16 unkFA;
-    /* 0x0FC */ char pad0FC[0x10];
-    /* 0x10C */ void *unk10C;
-    /* 0x110 */ char pad110[8];
-    /* 0x118 */ s32 (*follow)(UnkPose *pose, UnkStageEntry *leader);
-    /* 0x11C */ void *unk11C;
-    /* 0x120 */ char pad120[4];
-    /* 0x124 */ UnkStageEntry *unk124;
-    /* 0x128 */ UnkStageEntry *next;
-    /* 0x12C */ UnkStageEntry *leader;
-    /* 0x130 */ char pad130[0xC];
-    /* 0x13C */ igRef<UnkEntryNode> node;
-    /* 0x140 */ igRef<UnkEntryObj> object;
-    /* 0x144 */ UnkFader *fader;
-    /* 0x148 */ u8 unk148;
-    /* 0x14C */ u32 box[8];
-    /* 0x16C */ s32 unk16C;
-    /* 0x170 */ s32 unk170;
-    /* 0x174 */ char pad174[0x10];
-    /* 0x184 */ s32 unk184;
-    /* 0x188 */ char end[1];
-    UnkStageEntry();
-} UnkStageEntry;
-
-/* A link: flags at 0x14, clip number at 0x08. */
-typedef struct UnkStageLink {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 clip;
-    /* 0x0C */ char pad0C[8];
-    /* 0x14 */ u32 flags;
-} UnkStageLink;
-
-class UnkStageObj : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C(s32 arg);
-    virtual void vfunc60();
-    virtual void vfunc64();
-    virtual void vfunc68();
-    virtual void vfunc6C();
-    virtual void vfunc70();
-    virtual void vfunc74();
-    virtual void vfunc78(s32 arg);
-};
-
-/* The stage's renderer (made by func_0011DC00). */
-class UnkStageRenderer : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C();
-    virtual igResult vfunc60(s32 arg1, s32 arg2);
-    virtual void vfunc64();
-    virtual void vfunc68();
-    virtual void vfunc6C();
-    virtual igResult vfunc70(s32 arg);
-    virtual void vfunc74();
-    virtual igResult vfunc78(s32 arg);
-};
 
 /* What D_00470B30's slot 0x54 returns; only slots 0x58 and 0xD8 are used, the others are
  * placeholders. It is not an igVisualContext: its 0xD8 returns an igResult through a hidden
@@ -282,49 +107,15 @@ public:
     /* 0x08 */ UnkDrawableList *list;
 };
 
-typedef struct UnkStage {
-    /* 0x0000 */ UnkStageClip clips[320];
-    /* 0x6E00 */ UnkStageEntry *entries[256];
-    /* 0x7200 */ UnkStageLink *links[256];
-    /* 0x7600 */ s32 load;
-    /* 0x7604 */ u16 pending[4];
-    /* 0x760C */ u16 pendingCount;
-    /* 0x760E */ u16 loadStep;
-    /* 0x7610 */ igRef<UnkStageRenderer> renderer;
-    /* 0x7614 */ s32 unk7614;
-    /* 0x7618 */ u8 unk7618;
-    /* 0x7619 */ u8 paused : 1;
-    /* 0x761C */ UnkStageObj *obj761C;
-    /* 0x7620 */ UnkStageObj *obj7620;
-    /* 0x7624 */ UnkObjRef ref7624;
-    /* 0x7628 */ igObject *obj7628;
-    /* 0x762C */ igRef<UnkStageObj> ref762C;
-    /* 0x7630 */ igRef<UnkStageObj> ref7630;
-    UnkStage();
-} UnkStage;
-
-/* A memory file slot of D_004869D0 (32 of them). */
-typedef struct UnkMemFile {
-    /* 0x00 */ char name[0x20];
-    /* 0x20 */ void *data;
-    /* 0x24 */ void *file;
-    /* 0x28 */ void *proxy;
-    /* 0x2C */ u8 loaded : 1;
-} UnkMemFile;
-
 extern "C" {
 
-extern UnkStage *D_004869B0;
 extern void *D_004869B8;
-extern UnkCamSlots *D_004877F0;
-extern UnkPose *D_004877F8;
 extern const UnkVec4 D_00437420;
 extern const UnkTime D_00415170;
 extern igMetaObject *D_0046FAF8;
 extern igMetaObject *D_0046FF58;
 extern UnkGfxManager *D_00470B30;
 extern void *D_00470910;
-extern UnkMemFile D_004869D0[32];
 
 int strncmp(const char *a, const char *b, u32 n);
 char *strncpy(char *dst, const char *src, u32 n);
@@ -346,10 +137,10 @@ void *func_001689F0(void *core, const char *name);
 UnkEntryObj *func_001E0130(s32 pool);
 s32 func_002AF500(UnkFader *fader);
 s32 func_002AF8A0(UnkStage *stage);
-void func_002B2B40(UnkPose *node, s32 on);
+void func_002B2B40(UnkCamNode *node, s32 on);
 UnkCamSlots *func_002B4960(UnkCamSlots *mem);
 void func_002B49A0(UnkCamSlots *slots, s32 flags);
-UnkPose *func_002B4AB0(UnkCamSlots *slots, s32 index);
+UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
 void func_002B4AE0(UnkCamSlots *slots, s32 index);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 void func_003250B0(void *p);
@@ -907,18 +698,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC3B0);
 
 /* Copies a transform member by member (func_002AE5A0, func_002AE8D0). */
 static inline void UnkTransform_copy(UnkTransform *dst, UnkTransform *src) {
-    dst->v[0] = src->v[0];
-    dst->v[1] = src->v[1];
-    dst->v[2] = src->v[2];
-    dst->v[3] = src->v[3];
-    dst->v[4] = src->v[4];
-    dst->v[5] = src->v[5];
-    dst->v[6] = src->v[6];
-    dst->v[7] = src->v[7];
-    dst->v[8] = src->v[8];
-    dst->v[9] = src->v[9];
-    dst->v[10] = src->v[10];
-    dst->v[11] = src->v[11];
+    dst->pos.x = src->pos.x;
+    dst->pos.y = src->pos.y;
+    dst->pos.z = src->pos.z;
+    dst->pos.w = src->pos.w;
+    dst->rot.x = src->rot.x;
+    dst->rot.y = src->rot.y;
+    dst->rot.z = src->rot.z;
+    dst->rot.w = src->rot.w;
+    dst->scale.x = src->scale.x;
+    dst->scale.y = src->scale.y;
+    dst->scale.z = src->scale.z;
+    dst->scale.w = src->scale.w;
     dst->flags = src->flags;
 }
 
@@ -1738,10 +1529,10 @@ s32 func_002AEA30(UnkStageEntry *entry, s32 pair) {
     if (!(a->pose.t.flags & 0xB) && !(b->pose.t.flags & 0xB) && !(entry->pose.t.flags & 0xB)) {
         return -1;
     }
-    dir.v[0] = b->pose.t.v[0] - a->pose.t.v[0];
-    dir.v[1] = b->pose.t.v[1] - a->pose.t.v[1];
-    dir.v[2] = b->pose.t.v[2] - a->pose.t.v[2];
-    dir.v[3] = b->pose.t.v[3] - a->pose.t.v[3];
+    dir.v[0] = b->pose.t.pos.x - a->pose.t.pos.x;
+    dir.v[1] = b->pose.t.pos.y - a->pose.t.pos.y;
+    dir.v[2] = b->pose.t.pos.z - a->pose.t.pos.z;
+    dir.v[3] = b->pose.t.pos.w - a->pose.t.pos.w;
     dir.v[1] = 0;
     func_002AFD20(&pose);
     func_002B03F0(&pose, a, 0, 0);
@@ -1784,7 +1575,7 @@ s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
     offset.v[1] += (s8)((lo >> 8) & 0xFF);
     offset.v[2] += (s8)(hi & 0xFF);
     scale = 1.0f + (s8)((hi >> 8) & 0xFF) / 100.0f;
-    func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->m);
+    func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->pose.m);
     row = (UnkVec4 *)matrix.m[3];
     x = row->v[0];
     y = row->v[1];
@@ -1835,7 +1626,7 @@ s32 func_002AEF30(UnkStageEntry *entry) {
     UnkVec3 axis;
     UnkVec4 *row;
 
-    func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->m);
+    func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->pose.m);
     row = (UnkVec4 *)matrix.m[1];
     axis.v[0] = row->v[0];
     axis.v[1] = row->v[1];
@@ -1848,7 +1639,7 @@ s32 func_002AEF30(UnkStageEntry *entry) {
 
 /* Gives `entry` the camera's heading turned by pi. */
 s32 func_002AEFE0(UnkStageEntry *entry) {
-    f32 heading = func_002B0730(D_004877F8)->v[1];
+    f32 heading = func_002B0730(&D_004877F8->pose)->v[1];
     UnkVec4 *src = func_002B0730(&entry->pose);
     UnkVec4 angles;
 
@@ -2044,7 +1835,7 @@ s32 func_002AF500(UnkFader *fader) {
                     func_00338EA0(entry, 1);
                     func_002B03F0(&entry->pose, target, 0, 0);
                     func_002B0870(&entry->pose, func_002B0730(&target->pose), 0, 0);
-                    func_002AFF50(&entry->pose, &target->pose.t.v[8], 0, 0);
+                    func_002AFF50(&entry->pose, &target->pose.t.scale.x, 0, 0);
                     func_00339940(entry, 0x40000000);
                     color[0] = 0x40;
                     color[1] = 0x80;
