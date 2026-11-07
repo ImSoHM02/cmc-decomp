@@ -1234,8 +1234,8 @@ s32 func_002D7320(void) {
         }
         if (*op == 0) {
             D_004934D0.index = 0;
-        }
-        if (D_004934D0.index >= count) {
+            D_004934D0.unk04 = 0;
+        } else if (D_004934D0.index >= count) {
             D_004934D0.index = count - 1;
             if (D_004934D0.unk04 + 4 > D_004934D0.index) {
                 if (D_004934D0.index >= 5) {

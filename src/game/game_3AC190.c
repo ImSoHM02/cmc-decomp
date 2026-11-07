@@ -626,7 +626,6 @@ s32 func_003B1040(void) {
     return jtbl_00424660[D_0048FDA1]();
 }
 
-#ifdef NON_MATCHING
 s32 func_003B1070(void) {
     UnkSlotState *state = &D_004FE0E0.attackerState;
     D_004FE0E0.attacker = &D_004FEA30[0];
@@ -642,9 +641,6 @@ s32 func_003B1070(void) {
     D_0048FDE0.players[1].unk20 = 1000;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1070);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1110);
 

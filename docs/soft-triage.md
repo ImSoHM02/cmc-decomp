@@ -1,0 +1,98 @@
+# Triage of the gates' SOFT findings
+
+`behav_check` prints `SOFT` when it cannot decide. Each line below is a finding someone read
+against both the C and the assembly, so a later lane can skip it while the finding and the
+code stay as they are. One line per function or shape: `func  shape  verdict  why`.
+A verdict of `real, fixed` keeps its line because the rest of that function's `SOFT` items are
+still printed.
+
+## Shapes accepted so far
+
+These are the shapes every function read in this table turned out to be, once the operands were
+checked. They are candidates for a list, not a licence to skip reading a new function.
+
+| Shape | What it is |
+|---|---|
+| across a call, exclusive paths | The load and the call sit in different branches; no path has both. |
+| leftover argument register | `a1`..`a7` not set for the callee; every caller leaves it unset and the callee reads no such argument. |
+| stack addresses differ | Frame layout only; the same local reaches the same call. |
+| stack stores, width | A word against four bytes, or `sq` against four floats, of the same value. |
+| stack stores, spill | The game spills an inlined constructor's `this` (`0x8C($sp)`); not a local. |
+| narrow parameter compare | `u8`/`u16` parameter: the game re-masks and uses `slt`, 2.3 trusts it and uses `sltu` (known difference 1). Callers narrow too. |
+| mask's place | The same narrowing, on an argument or a compare, on one side only, of a value already narrow. |
+| `?loop` float compare | `while (a < 0) a += 2pi` rotated: ours adds a guard, the game enters at the test. |
+| `f0` at return | A float temporary in a function that returns no float. |
+| return by `movn`/`movz` | Same two values, chosen by a branch in the game and a conditional move in ours. |
+
+## Functions read
+
+| Function | Shape | Verdict | Why |
+|---|---|---|---|
+| `func_002D62F0` | `v0` at return | real, fixed | At step 5 the game advances the script and returns 1 without counting; otherwise counts and returns 0x80. Ours counted always and returned 0. |
+| `func_002D7320` | store only in the original | real, fixed | `*op == 0` also clears `unk04` and skips the range test; ours left `unk04` and with `count == 0` set `index` to 0xFFFF. |
+| `func_0038D180` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
+| `func_003B1070` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
+| `func_002D1800` | load across a call | real, fixed | Script bytes read after `func_002CF4B0` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
+| `func_002F8C10` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
+| `func_002BFEA0` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
+| `func_002C1A30` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
+| `func_002F7480` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
+| `func_002CD400` | leftover `a1` | fine | `func_0032F510` takes one argument and its callers leave `a1` unset (`func_002C4420`, `func_00378090`). |
+| `func_0036D560` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
+| `func_002D8660` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
+| `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `func_0015F5D0` is a release: `this` only, its one virtual is the meta getter. |
+| `func_00333900` | leftover `a1` | fine | The same release. |
+| `func_0036E510` | leftover `a4` at `func_003170D0` | fine | `func_003170D0` never reads `t0`; its callback `func_0036E500` takes two arguments. |
+| `func_002AEA30` | stack addresses; four stack stores | fine | `dir` at another slot; the four differences and `dir.v[1] = 0` are the game's, operand for operand. |
+| `func_002AEBA0` | stack; spill of `a0`; lost track | fine | The whole body read: same offsets, `scale`, and the normalise inlined. |
+| `func_002DDAD0`, `func_002DDCF0` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
+| `func_002FC610` | stack bytes against a word | fine | Ours copies the colour as a word, then sets `a`; the game copies four bytes. |
+| `func_00331060` | stack `sw` against `sb` | fine | The callee reads one byte (type 1) at that address: the low byte of `alpha` either way. |
+| `func_002CD540` | `sq` against four floats | fine | 16 bytes of `D_00493650`. |
+| `func_0032D6F0` | stack store; `v0` | fine | All four neighbours and `dist` staying at 2.56e10 read and equal. |
+| `func_00325D30` | stack spill; lost track | fine | The spill is the inlined `made`; `c.w` goes through the stack in the game. |
+| `func_002AD630` | stack spill | fine | Inlined constructor's `this`. |
+| `func_003188D0`, `func_003189D0`, `func_00318A60`, `func_00318C00` | narrow parameter | fine | `u16` count. `max` fits in 16 bits for `count <= 16`. |
+| `func_0030A0A0` | switch bias | fine | Jump table in order; `arg` returned unmasked in both. |
+| `func_003C6EB0` | narrow parameter | fine | `x`, `y` are `u8`. |
+| `func_0032D420` and its callers `func_002CE5B0`, `func_002D2730`, `func_002D57F0` | mask's place | fine | `u8` parameter. |
+| `func_0032BFF0` | `0 < bit` against `bit == 0` | fine | A one-bit field. |
+| `func_00396F00` | return by `movz` | fine | `mask & (1 << x)`, operands the same. |
+| `func_00379760` | lost track | fine | `pageBase` inlined; every mode read. |
+| `func_002E77A0` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
+| `func_002E7580` | lost track | fine | Clamps and bounds in the game's order. |
+| `func_002CE980` | boolean | fine | `movz` against a compare. |
+| `func_00393950` | `v0` one side | fine | `u16` return, both paths equal. |
+| `func_002DA8E0`, `func_002DD1C0` | `?alt`; `v0` | fine | `moving` and the return values read. |
+| `func_0038DE80` | `v0` | fine | Both returns multiply by `scale`. |
+| `func_0032E310` | `v0` | fine | The game inlines `func_0032E090`; its asm is the same loop. |
+| `func_003C1980` | `v0` | fine | `best` is an `s16`, always sign-extended. |
+| `func_003C1750`, `func_003C2790`, `func_003C2F20`, `func_003C3730` | `v0` by `movn` | fine | 0 or the score, by the same compare. `func_003C2F20` and `func_003C3730` by shape only. |
+| `func_002D2630` | `?loop` float | fine | The same wrap as `func_002C1A30`. |
+| `func_002FC3D0` | `-1 <u x` | fine | Always false; ours folds the game's dead clamp. |
+| `func_002FE770`, `func_003D7DF0` | `?loop` against `or` | fine | `core | 0xB80`; the second by shape only. |
+| `func_002D8430` | loop `u8` | fine | Counter and bound. |
+| `func_002D9120` | narrow compare | fine | `value >= 4` wraps to 0, `0` wraps to 4. |
+| `func_002FFA10`, `func_002FA000` | loop | fine | Ring walk, the same stride and wrap. |
+| `func_002BB860` | boolean | fine | `movz`, then the same two tests. |
+| `func_002D5CA0` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
+| `func_002D5B20` | walk | fine | All `continue` paths read. |
+| `func_002E2F10` | `?loop` | fine | A `u8` count. |
+| `func_003330F0` | stores only in the original | fine | The game inlines `func_00332E20` (row in `hard-functions.md`); ours calls it. |
+| `func_0031C120` | store only in the original | fine | The game stores the byte at 0xD8 twice; once is the same. |
+| `func_0035ED20` | store only in the original | fine | `return UnkObjRef()`: the increment sits behind a test of a null it just stored. |
+| `func_003D33C0` | store only in ours | fine | Every case read against `jtbl_00459D20`. |
+| `func_003C4080` | store only in the original | fine | The game unrolls by 8 and finishes by 1: 0x10..0x1E. |
+| `func_00342ED0` | walk one side | fine | The null branch is unrolled in the game. |
+| `func_00321470` | compare only in the original | fine | An empty counting loop the game kept. |
+| `func_002AE180` | `end - start` | fine | The `for (;;)` is the game's: `beq` back to the top. |
+| `func_002AF500` | lost track | fine | The game keeps the `1.0f *`. |
+| `func_00322340` | store through a walk | fine | `units[n++]`. |
+| `func_003D7B40` | `sll 10` | fine | `space / 1024 * 1024`. |
+| `getKeys__16igDataPumpSourceFlPlPiPlPiPl` | store to `a5` | fine | Clamp stores in each arm in the game, once after in ours. |
+| `func_003C1CE0` | `sra` of a merge | fine | `Element_affinity`'s `s16` return (C and the finding read, not the whole assembly). |
+| `func_003C39D0` | compare only in the original | fine | The game unrolls the clearing of 53 scores; the two counts are the same. |
+| `func_003229E0` | compares only in the original | fine | Two empty loops the game kept (constructors with nothing to do); `func_00100270` gets `sprite + 0xA0`. |
+
+`func_002FA000` and `func_002DD1C0` were read in the C and their branch skeleton, with their
+twins (`func_002FFA10`, `func_002DA8E0`) read in full.

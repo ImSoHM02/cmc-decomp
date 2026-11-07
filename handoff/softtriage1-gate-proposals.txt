@@ -1,0 +1,13 @@
+## REMOVE
+# softtriage1: the gate passes after the read-order fix
+equiv  game/game_2CF6A0:func_002D1800  41f8520a90ac  2026-11-07  andi 0xFF/0xFFFF on an lbu/lhu value: no effect (game16)
+
+## REPLACE
+# was: equiv  game/game_3654B0:func_0036D560  777f6774e959  2026-11-08  provisional: one more read of anim->flags in ours, no store seen between the reads; which load it is wasn't pinned down, softtriage1 re-checks it (game23b)
+equiv  game/game_3654B0:func_0036D560  777f6774e959  2026-11-08  the extra read of anim->flags is one load duplicated into both arms of the merge after the NULL/array choice: each path reads it once (softtriage1 read both sides)
+# was: equiv  game/game_2D2310:func_002D7320  af2691b22ca7  2026-11-08  known difference 1: lt on loaded u8 and u16 values against our ltu; &D_004933B0 hoisted in the loop; the 0xFFFF mask is on a 9-bit field (game23b, views1)
+equiv  game/game_2D2310:func_002D7320  5d1eae86b134  2026-11-08  known difference 1: lt on loaded u8 and u16 values against our ltu; &D_004933B0 hoisted in the loop; the 0xFFFF mask is on a 9-bit field; the *op == 0 branch now clears index and unk04 and skips the range test as the game does (softtriage1)
+# was: equiv  game/game_2D2310:func_002D8660  8d9bbb4a02ac  2026-11-08  as func_002D7320 (game23b, views1; the 0xFFFF mask not re-read after the view)
+equiv  game/game_2D2310:func_002D8660  8d9bbb4a02ac  2026-11-08  as func_002D7320: known difference 1, &D_004933B0 hoisted in the loop, the 0xFFFF mask is on a 9-bit field (lbu/lhu dsll32 18, dsrl32 23); every call's operands read (softtriage1)
+# was: equiv  game/game_2F8650:func_002F8C10  3c00fb36ad5e  2026-11-07  difference 16 (unrolling): 2.3 unrolls the implicit operator='s loop of eight __as__11UnkSideCellFRC11UnkSideCell calls and copies the s16[5] tail with word moves; the game keeps both loops; same bytes copied (game13)
+equiv  game/game_2F8650:func_002F8C10  79769657741d  2026-11-08  difference 16 (unrolling): 2.3 unrolls the implicit operator='s loop of eight __as__11UnkSideCellFRC11UnkSideCell calls and copies the s16[5] tail with word moves; the game keeps both loops; same bytes copied (game13); 0x66 is natural padding now, skipped by both copies (softtriage1)
