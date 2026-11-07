@@ -4318,7 +4318,7 @@ unsigned int igParticleArray::vfunc74() {
     return _maxNum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A5A90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2C__15igParticleArrayFv);
 
 void igParticleArray::vfunc30(bool reset) {
     _updateFunction = 0;
@@ -6121,7 +6121,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C79D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2VertexArray2Fv);
 
 void igPsx2VertexArray2::vfunc2C() {
     vfunc58();

@@ -24,6 +24,7 @@ public:
     virtual void vfunc54(); /* hand: alch18 */
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void vfunc20(int arg); /* 20: func_0021CE30 (vtab1) */
     igRef<igMatrixStack> _matStack; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igNodeList> _nodeStack; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igProbe> _probe; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */

@@ -28,6 +28,7 @@ public:
     virtual igMatrix44f* vfunc68(int index); /* 0x68 */ /* hand: alch9 */
     virtual igMatrix44f* vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00237D80) */
     virtual igMatrix44f* vfunc70(int index); /* 0x70 */ /* hand: alch9 */
+    virtual void vfunc40(); /* 40: func_001FE1D0 (vtab1) */
     igRef<igAnimationCombinerBoneInfoListList> _boneInfoListList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igIntList> _boneInfoListBase; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAnimationStateList> _animationStateList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */

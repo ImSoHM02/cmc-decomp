@@ -8202,7 +8202,7 @@ long igTraversal::vfunc60() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDFB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE1D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__19igAnimationCombinerFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE350);
 
@@ -9085,7 +9085,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CA90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igInterpretedShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CD30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShader);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CE00);
 
@@ -9093,7 +9093,7 @@ void func_0021CE20(igMetaObject* meta) {
     func_0021CF50(D_00473DA0, meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CE30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__20igIntersectTraversalFi);
 
 void igIntersectTraversal::vfunc24() {
     igTraversal::vfunc24();
@@ -9315,7 +9315,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224930);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224A60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224B10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__11igSceneInfoFv);
 
 long igTransformSource::vfunc78() {
     return 0;
@@ -9505,7 +9505,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228D00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228DB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228ED0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__8igSorterFP18igAttrStackManager);
 
@@ -9684,7 +9684,7 @@ void func_0022E830(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022E840);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022E920);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__11igTraversalFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022E9B0);
 

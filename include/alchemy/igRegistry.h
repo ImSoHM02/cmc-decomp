@@ -17,6 +17,7 @@ class igStringObjList;
 class igRegistry : public igObject {
 public:
     IG_DECLARE_META(igRegistry)
+    virtual void vfunc28(); /* 28: func_00165810 (vtab1) */
     igRef<igRegistryValueList> _valueTable; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igFile> _registryFile; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igStringObjList> _additionalSectionNames; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

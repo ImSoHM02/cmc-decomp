@@ -13,6 +13,7 @@
 class igInterpretedShaderProcessor : public igShaderProcessor {
 public:
     IG_DECLARE_META(igInterpretedShaderProcessor)
+    virtual bool vfunc58(igSimpleShader* shader); /* 58: func_0021CD30 (vtab1) */
 };
 
 #endif

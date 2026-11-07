@@ -21,6 +21,7 @@ class igThread;
 class igResource : public igObject {
 public:
     IG_DECLARE_META(igResource)
+    virtual void vfunc2C(); /* 2C: func_00168670 (vtab1) */
     igRef<igDirectory> _imageDirectory; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igDirectoryList> _directoryList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igStringRef _relativeFilePath; /* 0x10 igStringMetaField (hand: twins1, counted string) */

@@ -22,6 +22,7 @@ public:
     virtual void apply(igNode* node); /* 0x5C */ /* hand: igref1 */
     virtual long vfunc60(); /* 0x60 */ /* hand: alch9 */
     virtual void vfunc64(long time); /* 0x64 */ /* hand: alch9 */
+    virtual void vfunc20(int arg); /* 20: func_0022E920 (vtab1) */
     bool _nodeSelectProcEnabled; /* 0x08 igBoolMetaField */
     void* _nodeSelectProc; /* 0x0C igRawRefMetaField */
     long _timeLong; /* 0x10 igLongMetaField */
