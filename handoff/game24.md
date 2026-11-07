@@ -10,7 +10,7 @@ Both units are C in `config/main.yaml`; every function not listed exact is `INCL
    `func_002FD1B0`, `func_002FD830`, `func_002FDDB0`, `func_002FED90`, `func_002FFC60`, `func_00300430`;
    `func_002FD6E0` is the DMA ring copy with a loop.
 2. `game_3239B0`, not written: `func_003239B0`, `func_00323E30` (constructor, known difference 11),
-   `func_003240D0`, `func_00324990`, `func_003259B0`, `func_00325B90`, `func_00326210`, `func_003270B0`,
+   `func_003240D0`, `func_00324990`, `func_00324DA0`, `func_00324E50`, `func_00324F70`, `func_003259B0`, `func_00325B90`, `func_00326210`, `func_003270B0`,
    `func_00328830`, `func_00328AE0`, `func_00328E70`, `func_00328FD0`, `func_0032A8F0`, `func_0032ACF0`,
    `func_0032B020`; large `func_00327370`, `func_00329340`.
 3. Rows `open (game24)`, quickest first: restore `func_002FF9E0`'s first spelling (row); `func_002FDBD0`
@@ -38,6 +38,8 @@ Both units are C in `config/main.yaml`; every function not listed exact is `INCL
 ## Half-done work
 - The sound tables at `D_0049BB80` want one object (row); this should clear five data-symbol findings.
 - `func_00326970`'s body is the local-zero spelling for a ruling.
+- `func_002FE6B0`: the operation gate shows ours with one more 0x2850 and one fewer 0x1428; read its ternaries against the asm before accepting the proposal.
+- `func_002CE5B0` (`game_2CB350`, not this lane) warns on a changed fingerprint: see the report.
 
 ## Rows and files
 - `docs/hard-functions.md`: rows marked `open (game24)`.
