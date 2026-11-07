@@ -1144,9 +1144,10 @@ s32 func_002D62F0(void) {
     }
     if (D_0048FD90 == 5) {
         D_0048FD9C++;
+        return 1;
     }
     D_0048FD90++;
-    return 0;
+    return 0x80;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D62F0);
@@ -1233,8 +1234,8 @@ s32 func_002D7320(void) {
         }
         if (*op == 0) {
             D_004934D0.index = 0;
-        }
-        if (D_004934D0.index >= count) {
+            D_004934D0.unk04 = 0;
+        } else if (D_004934D0.index >= count) {
             D_004934D0.index = count - 1;
             if (D_004934D0.unk04 + 4 > D_004934D0.index) {
                 if (D_004934D0.index >= 5) {

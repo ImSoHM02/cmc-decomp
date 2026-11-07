@@ -721,7 +721,9 @@ s32 func_002D1800(void) {
     UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
 
     if (actor->entry != 0xFFFF) {
-        func_002C53C0(func_002CF4B0(actor), op[2], (s16)((op[2] << 8) | op[1]) / 100.0f);
+        s32 handle = func_002CF4B0(actor);
+
+        func_002C53C0(handle, op[2], (s16)((op[2] << 8) | op[1]) / 100.0f);
     }
     D_0048FD9C += 3;
     return 1;

@@ -107,7 +107,7 @@ void func_003A4CC0(UnkPanelList *list, u8 a, u8 b, u8 *script);
 s32 func_003A4E30(UnkPanelList *list, u8 a, s32 *out);
 s32 func_003A4EA0(UnkPanelList *list, u8 a, s32 *out);
 void func_003D6D90(u8 *area, s32 x, s32 y, s32 w, s32 h, s32 arg);
-void func_003B1070(void);
+s32 func_003B1070(void);
 s32 func_003AC190(void); s32 func_003AC1A0(void); s32 func_003AC1B0(void); s32 func_003AC1C0(void);
 s32 func_003AC240(void); s32 func_003AC280(void); s32 func_003AC870(void); s32 func_003ACB10(void);
 s32 func_003ACF90(void); s32 func_003AD2C0(void); s32 func_003AD4D0(void); s32 func_003AD4E0(void);
@@ -626,8 +626,7 @@ s32 func_003B1040(void) {
     return jtbl_00424660[D_0048FDA1]();
 }
 
-#ifdef NON_MATCHING
-void func_003B1070(void) {
+s32 func_003B1070(void) {
     UnkSlotState *state = &D_004FE0E0.attackerState;
     D_004FE0E0.attacker = &D_004FEA30[0];
     D_004FE0E0.target = &D_004FEA30[1];
@@ -640,10 +639,8 @@ void func_003B1070(void) {
     D_0048FDE0.players[1].unk1D = 50;
     D_0048FDE0.players[1].unk1E = 100;
     D_0048FDE0.players[1].unk20 = 1000;
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1070);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1110);
 

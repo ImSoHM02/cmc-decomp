@@ -208,7 +208,7 @@ typedef struct UnkBattleSide {
     /* 0x24 */ u8 unk24;
     /* 0x25 */ u8 unk25;
     /* 0x26 */ UnkSideCell cells[8];
-    /* 0x66 */ char pad66[2];
+    /* 0x66: two bytes of padding; the struct copy in func_002F8C10 skips them */
     /* 0x68 */ s32 unk68;
     /* 0x6C */ s16 unk6C[5];
 
