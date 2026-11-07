@@ -1293,3 +1293,48 @@ are `.regs[n].b/.hu/.h` in `game_2B7750`, `2BB7A0`, `2BFB00`, `2F5850`, `35A270`
   units (`plfold.py`; `game_353BD0` keeps `D_004906B9` for its pointer arithmetic). `u8`
   `D_0048FF29`/`2E`/`2F` are `vars.unk149`/`unk14E`/`round` in nine units (`scfold.py`).
 - Tool note: `sc.sh` scores stale objects when a unit fails to compile; grep its log for `FAILED`.
+
+## unguard1 (2026-11-08): data placement across the big Alchemy units, vtable slot names
+Applied data1's placement to six units, one commit each (`bash tools/unguard_loop.sh UNIT
+REPORT`, each built byte-identical with clean gates), then named vtable slot functions and
+unguarded again, which linked 38 `getMeta`s whose vtables now match. Against `d36a410`, by real
+name (`build/unguard1/measure2.py`):
+| Unit | Linked | Bytes | Still guarded |
+| `alchemy_1027D0` | 155 | 19,540 | 18: vtables differ (the `getMeta` and users of 16 sections) |
+| `alchemy_1C9820` | 73 | 9,180 | 6: meta-field vtables differ |
+| `alchemy_238790` | 70 | 9,888 | 5, not exact (`update`, `removeDataPump`, `getKeys`, `pushPreMultiply`, `pushPostMultiply`) |
+| `alchemy_1911B0` | 148 | 24,536 | 35: 34 vtables or sections without an address, 1 not exact |
+| `alchemy_1DDC30` | 295 | 63,680 | 52: 49 vtables or sections without an address, 3 not exact |
+| `alchemy_1169E0` | 325 | 62,240 | 76: vtables or sections without an address |
+| all six | 1,066 | 189,064 | progress.py's linked figure 18.89% (12.40% before, on the corrected count) |
+Main's "about 390 more exact functions" did not show: the guarded exact counts were data1's.
+Vtables (`build/unguard1/vtfix.py`, from data1's `vtdiag.py`): 682 `config/symbol_addrs.txt`
+lines ("Vtable slot names") and their `INCLUDE_ASM` renames, where every differing slot holding
+a `func_` has the C name the same member of the vtable's own class, or of the base class of all
+the classes naming it (a function in a class's vtable and its subclasses' is the base's), the
+`func_` is an `INCLUDE_ASM` of these units and no C names it. Same vtables: 233 of 456 before,
+275 after. data1's classifier read the class with `__\d+(\w+?)F`, which cuts `igMetaField` to
+`igMeta`, so most meta-field slots counted as overrides; the class is read by its mangled length
+now. A split `D_` label inside a vtable (code using a slot's address) cut the assembly's vtable
+short in the diagnosis: it continues across them now. The 181 left are in `handoff/vtables.md`
+by class: 631 slots need an override the header lacks, 197 an override taken out, 64 a name
+this lane could not give (called as `func_` from C, in a PS2-layer unit, or a pure base), 34
+pure against defined, 30 other.
+Tools that read placed units:
+- `tools/mipsfn.py` `section_addrs()` (behav, defuse, equiv, struct_diag with map locals) gave
+  no address to any `.cplace` section: ld wraps the long names onto their own map line and the
+  map lists them in address order. It reads them from the linked object now, pairing each base
+  section by a shared name, else size and bytes (relocated words masked); a `.bss` section with
+  neither only when one candidate is left. Checked by `build/unguard1/secaddr_check.py`: all
+  placed sections hold the original's bytes. It also passed `src/X.c.o` to `kept_sections()`,
+  so `dead_strip()` looked for the unit `X.c` and kept the wrong set for every unit; fixed.
+  Gate summaries did not move.
+- `tools/progress.py` counted a template member still included as `func_XXXXXXXX.s` as linked
+  (the report names it by its mangled name): 146 functions, 4,212 bytes too many. It reads the
+  file's `glabel` now.
+- objdiff's report (base objects, no placement) and `tools/data_check.py` (C-data units only)
+  are not affected; struct_diag ran on `alchemy_1DDC30` and its selftest passed.
+`tools/unguard_loop.sh` is data1's loop as a tracked tool; each round restores the source from a
+copy taken at the start, not from git. `game/game_2D2310` `func_002D2730` showed 89.16% to
+91.17% in one gate run after a naming pass and 0 better in the next ones, with no source change
+in that unit: not traced.

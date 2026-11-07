@@ -39,8 +39,26 @@ CHUNK_KB = 8
 
 
 def asm_names(source):
+    """The functions a C file still includes as assembly: each INCLUDE_ASM file's stem and the
+    name its glabel line defines (a template member's file is func_XXXXXXXX.s, named after its
+    address, and defines the mangled name the report uses)."""
     p = ROOT / source
-    return set(INCLUDE_ASM.findall(p.read_text(errors="replace"))) if p.exists() else set()
+    if not p.exists():
+        return set()
+    stems = set(INCLUDE_ASM.findall(p.read_text(errors="replace")))
+    unit = source[len("src/"):].rsplit(".", 1)[0] if source.startswith("src/") else None
+    names = set(stems)
+    for stem in stems if unit else ():
+        for d in ("nonmatchings", "matchings"):
+            f = ROOT / "asm" / d / unit / f"{stem}.s"
+            if f.exists():
+                with f.open(encoding="utf-8", errors="replace") as fh:
+                    for line in fh:
+                        if line.startswith("glabel "):
+                            names.add(line.split()[1].strip('"').rstrip(","))
+                            break
+                break
+    return names
 
 
 def measure(report, config):
