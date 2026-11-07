@@ -9,24 +9,7 @@
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 /* The record D_004934B4 points to (game_34A070's UnkShopStats). */
-typedef struct UnkShopCounts {
-    /* 0x00 */ u8 bytes[8];
-    /* 0x08 */ u16 shorts[8];
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ char pad19;
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ u16 unk1C;
-} UnkShopCounts;
-
 typedef struct UnkFlagsObj UnkFlagsObj;
-
-/* An entry of the 0x578 at D_004934BC, one per card part. */
-typedef struct UnkShopEntry {
-    /* 0x0 */ char pad0[2];
-    /* 0x2 */ u8 bit0 : 1;
-    /* 0x2 */ u8 bit1 : 1;
-    /* 0x3 */ char pad3[3];
-} UnkShopEntry;
 
 /* The pad state D_00486810 points to (view): buttons pressed at 0x102. */
 typedef struct UnkPadState {
@@ -39,9 +22,6 @@ extern "C" {
 extern s32 (*jtbl_00459650[])(void);
 extern s32 D_004FE87C;
 extern void *D_004934B0;
-extern UnkShopCounts *D_004934B4;
-extern u16 *D_004934B8;
-extern UnkShopEntry *D_004934BC;
 /* A set of actors, one bit each (the bits above 31 stay clear). */
 extern s64 D_004934C8;
 extern char D_004900B8[];
@@ -147,7 +127,7 @@ s32 func_00385AC0(void) {
     }
     D_004934B0 = func_0014F420(0x5A0);
     memset(D_004934B0, 0, 0x5A0);
-    D_004934B4 = (UnkShopCounts *)func_0014F420(0x22);
+    D_004934B4 = (UnkShopStats *)func_0014F420(0x22);
     memset(D_004934B4, 0, 0x22);
     D_004934B8 = (u16 *)func_0014F420(0xAF0);
     memset(D_004934B8, 0, 0xAF0);
@@ -294,7 +274,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003872C0);
 #endif
 
 s32 func_00387380(void) {
-    D_004934B4 = (UnkShopCounts *)func_0014F420(0x22);
+    D_004934B4 = (UnkShopStats *)func_0014F420(0x22);
     memset(D_004934B4, 0, 0x22);
     D_004934B8 = (u16 *)func_0014F420(0xAF0);
     memset(D_004934B8, 0, 0xAF0);
@@ -335,10 +315,10 @@ s32 func_003874A0(void) {
             u8 *record = D_00417800[i / 5];
 
             if (D_0048FDE0.parts[i].flag12) {
-                D_004934B4->bytes[record[1] & 0xF]++;
+                D_004934B4->unk00[record[1] & 0xF]++;
                 D_004934B4->unk18++;
             } else {
-                D_004934B4->shorts[record[1] & 0xF]++;
+                D_004934B4->unk08[record[1] & 0xF]++;
                 D_004934B4->unk1A++;
             }
         }

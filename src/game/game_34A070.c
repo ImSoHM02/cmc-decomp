@@ -23,18 +23,6 @@ typedef struct UnkCardStats {
     /* 0x12 */ char pad12[0xA];
 } UnkCardStats;
 
-/* The record D_004934B4 points to (func_003524A0). */
-typedef struct UnkShopStats {
-    /* 0x00 */ u8 unk00[8];
-    /* 0x08 */ u16 unk08[8];
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ char pad19;
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ u16 unk1C;
-    /* 0x1E */ u16 unk1E;
-    /* 0x20 */ u16 unk20;
-} UnkShopStats;
-
 typedef struct UnkShopItem {
     /* 0x0 */ u16 id;
     /* 0x2 */ char pad2[4];
@@ -57,7 +45,6 @@ void *func_0014F420(u32 size);
 void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 extern UnkCardStats D_00417800[];
-extern UnkShopStats *D_004934B4;
 extern UnkShopItem *D_004934B0;
 extern u8 D_004933B0[];
 extern UnkBattleBitsED D_004934ED;

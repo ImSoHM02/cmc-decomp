@@ -23,6 +23,30 @@ typedef struct UnkMenuState {
     /* 0x20 */ u8 unk20;
 } UnkMenuState;
 
+/* The shop's counts (0x22 bytes, made by game_385700 at D_004934B4): eight byte counts and eight
+ * u16 counts, one per kind, then the totals. */
+typedef struct UnkShopStats {
+    /* 0x00 */ u8 unk00[8];
+    /* 0x08 */ u16 unk08[8];
+    /* 0x18 */ u8 unk18;
+    /* 0x19 */ char pad19;
+    /* 0x1A */ u16 unk1A;
+    /* 0x1C */ u16 unk1C;
+    /* 0x1E */ u16 unk1E;
+    /* 0x20 */ u16 unk20;
+} UnkShopStats;
+
+/* An entry of the 0x578 at D_004934BC, one per card part. */
+typedef struct UnkShopEntry {
+    /* 0x0 */ char pad0[2];
+    /* 0x2 */ u8 bit0 : 1;
+    /* 0x2 */ u8 bit1 : 1;
+    /* 0x3 */ char pad3[3];
+} UnkShopEntry;
+
+extern UnkShopStats *D_004934B4;
+extern u16 *D_004934B8;
+extern UnkShopEntry *D_004934BC;
 extern UnkMenuState D_004934D0;
 
 #endif

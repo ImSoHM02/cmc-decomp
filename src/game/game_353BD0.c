@@ -21,7 +21,6 @@ s32 func_00318890(u16 flag);
 
 extern u8 D_004933B0[];
 extern u8 *D_004934B0;
-extern u16 *D_004934B8;
 extern UnkBits8 D_00492640;
 extern u16 D_00493364;
 extern u8 D_0042416A[];
@@ -29,18 +28,6 @@ extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
 extern u16 D_0050984A;
-/* What D_004934B4 points to (func_00353C80). */
-typedef struct UnkShopStats {
-    /* 0x00 */ u8 unk00[8];
-    /* 0x08 */ u16 unk08[8];
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ char pad19;
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ u16 unk1C;
-    /* 0x1E */ u16 unk1E;
-    /* 0x20 */ u16 unk20;
-} UnkShopStats;
-extern UnkShopStats *D_004934B4;
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ u16 unk04;
