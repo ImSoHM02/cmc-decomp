@@ -3171,7 +3171,7 @@ void igGeometryAttr::setIndexArray(igIndexArray* indexArray) {
 void igGeometryAttr::vfunc60(igVisualContext* context) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110A20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc84__14igGeometryAttrFv);
 
 void igGeometryAttr1_5::vfunc68() {
     if (_vertexArray) {
@@ -4517,8 +4517,8 @@ igMetaObject* igDataList::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116880);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc84__8igThreadFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001168F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__8igThreadFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116960);
