@@ -12522,13 +12522,9 @@ igMetaObject* igProgramFile::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igMallocMemoryPool::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__18igMallocMemoryPoolFv);
-#endif
 
 void igMallocMemoryPool::vfunc28() {
     D_0046E9C4++;

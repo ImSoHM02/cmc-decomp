@@ -6368,13 +6368,9 @@ igMetaObject* igPrimLengthArray::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVisualContextCapabilityManager::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__32igVisualContextCapabilityManagerFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igVisualContext::getMeta() {
@@ -6445,13 +6441,9 @@ igMetaObject* igIndexArray::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igGenericCapabilityManager::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__26igGenericCapabilityManagerFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igExternalImageEntry::getMeta() {
