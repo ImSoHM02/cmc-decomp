@@ -1,38 +1,36 @@
-# views hand-off (after views3)
+# views hand-off (after views4)
 
-## Done in views3
-- `UnkScriptReg` is in `include/game/script.h`; `regs` is `UnkScriptReg regs[8]` (`.regs[n].w`
-  for words, `.b`/`.hu`/`.h` for the narrow reads). All narrow register labels are folded except
-  `game_2CB350` (reverted: `func_002CE5B0` 93.68 -> 92.63 under the union).
-- Exact: `func_002BE520`, `func_002BFDC0` (local for the call argument; `(s32)step <= 0`);
-  `func_002F6D40` 100% but behind `NON_MATCHING` until `jtbl_00441450` is C data.
-- `UnkPlayer` fields at 0x04-0x14 and 0x2C; `D_004906A8`..`D_0049070D` folded (neutral).
-  `D_0048FF29/2E/2F` (u8) are `vars.unk149/unk14E/round` (neutral). `D_0048FD4C` extern gone.
-- Gate proposal: `handoff/views3-gate-proposals.txt` (remove line 110, `func_002BFDC0` exact).
+## Done in views4
+- Checks: argument load order varies in the game (exact functions: `a0` first 15, `a1` first 31;
+  both plain globals, all functions: 17/18), so the views3 locals are ordinary C (for a ruling).
+  `step` (0x50) is only ever `lhu`/`sh`; `step < 1`/`<= 0` give `bnez` (game `bgtz`): the cast stays.
+- `func_002BE5A0` 93.88% (two returns). `func_002E63E0` exact (unwrapped) with the 0x2E-stride
+  labels as `D_0048FDE0.ai.params[i]` fields; `func_002E77A0` keeps its labels (57.6 folded).
+- `vars` fields 0x144-0x187, `unk190` now `s16[2]`, `UnkBattleCard.unk2..unk4`; labels folded in
+  12 units (neutral).
 
 ## Open, in order
-1. `game_2CB350` `func_002CE5B0`: the game re-masks `id` (`andi v1,s3,0xffff`) and `arg` before
-   the compares; try the union with `id`/`arg` declared wider (s32/u32 locals) before folding.
-2. `func_002BE5A0` 89.02%: `cur` kept in `s0`, the product recomputed per row (row in
-   hard-functions.md, game_2BB7A0).
-3. The rest of the battle labels `D_0048FF24`..`D_0048FFF6`: types disagree between units
-   (`D_0048FF28` s8/u8, `D_0048FF2E` u8/u16[], `D_0048FF78` four types); unify the types first,
-   then add `vars` fields. `D_004900B8`, `D_00490680`, `D_004906B9` in `game_353BD0` (pointer
-   arithmetic: `D_004906B9 + who * 0x54` and `+ who`, read the assembly first).
-4. The 0x2E-stride group `D_00490728`..`D_00490755` (`game_2E2C60`).
-5. Shop state `D_004934B0`..`BC`, `D_004934C8`, `D_004934ED`: unify per-unit types first.
-6. `D_00493350`..`D_004933B0` near options: untested.
+1. Battle labels still on their own: `D_0048FF28` (5 `lb`, 15 `lbu`; `s8 stage` against `u8`
+   readers in `game_2F5850`, `game_341B00`, `game_378090`), `D_0048FF2E[]` (`u16` store indexed
+   from 0x14E in `game_2F9AF0`), the card labels in `game_38C400` (folding breaks exact
+   `func_0039B130`: the game addresses `&D_0048FF78[i].flags` from the label) and `game_39B9F0`
+   (`D_0048FFE9/EC/F3/F6` = `cards[11]`/`cards[12]` bytes 3 and 6; `UnkCardWord` view).
+   `D_004900B8`, `D_00490680`, `D_004906B9` in `game_353BD0` (read the assembly first).
+2. Shop state `D_004934B0`..`BC`, `D_004934C8`, `D_004934ED`: unify per-unit types first.
+3. `D_00493350`..`D_004933B0` near options: untested.
+4. `func_002BE5A0`: the product `cur * 0x118` kept across the calls (game recomputes); dump tools.
+5. `func_002BE740` (same unit, `INCLUDE_ASM`, 134 instructions): the sibling of `func_002BE5A0`,
+   same `a1`-first call.
+6. `func_002CE5B0`: leave on its labels (mechanism 1, callee-extends; row updated).
 
 ## What worked
-- `build/views3/regfold.py` (script regs), `plfold.py` (player records: `LABEL[i][0]` ->
-  `players[i].f`), `scfold.py` (scalar label -> member only where the extern type matches),
-  `unwrap.py FILE FUNC` (drop a `NON_MATCHING` wrapper), `sc.sh`, `odiff.py`.
-- **`sc.sh` scores stale objects when a unit fails to compile**: `grep FAILED build/views3/sc.log`
-  after every run (a fold needs `game/battle.h` in units that only had the label).
-- A local read before a call (`s32 index = reg; f(a, index);`) gave the game's second-argument-
-  first load twice; it is open for a ruling.
-- Unwrapping an exact function with a switch breaks the image while its table is assembly data.
+- Scripts in `build/views4/`: `argorder.py` (argument load order counts), `bfold.py` (battle
+  labels -> `vars` where the extern type matches), `aifold.py` (2-D labels -> struct fields),
+  `keepfunc.py FILE FUNC REF` (put one function back on its labels), `sc.sh`, `odiff.py`.
+- `grep FAILED build/views4/sc.log` after each run (`SLUS_209.40.ok` failing only means not
+  byte-identical yet).
+- Unwrap with views3's `unwrap.py FILE FUNC`.
 
-## Near misses (rows in docs/hard-functions.md)
-- `func_002FB520` 98.78%, `func_002D8550` 95.23% (known difference 9), `func_0039DAE0` 91.38%,
-  `func_002E3300` 84.89%, `func_002D57F0` 97.87% (register colouring).
+## Avoid
+- Folding a label that an exact function addresses directly as a pointer base (`func_0039B130`).
+- Widening `id`/`arg` in `func_002CE5B0` (not equivalent: `id += 0x200` stops wrapping).

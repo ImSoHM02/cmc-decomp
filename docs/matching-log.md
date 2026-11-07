@@ -1307,3 +1307,8 @@ are `.regs[n].b/.hu/.h` in `game_2B7750`, `2BB7A0`, `2BFB00`, `2F5850`, `35A270`
   users of `D_0048FF78`. Still on labels: `D_0048FF28` (5 `lb`, 15 `lbu`: `s8 stage` and `u8`
   readers), `D_0048FF2E[]` (a `u16` store indexed from 0x14E in `game_2F9AF0`, over `unk14E` and
   `round`), the card labels in `game_38C400`/`game_39B9F0`.
+- Exact: `func_002E63E0` (96.62 -> 100, unwrapped): the 0x2E-stride labels `D_00490728`..`D_00490755`
+  are `D_0048FDE0.ai.params[i]` fields in `game_2E2C60` and `game_3BC880` (`build/views4/aifold.py`).
+  `func_002E77A0` keeps its labels (`build/views4/keepfunc.py`): folded it drops 63.18 -> 57.60,
+  since the game addresses each field from its own label there. One unit with both spellings is
+  open for a ruling.
