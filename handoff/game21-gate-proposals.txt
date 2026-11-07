@@ -1,8 +1,0 @@
-equiv  game/game_378090:func_00379760  39201e236fb4  2026-11-08  mechanism 1: lt against ltu on zero-extended halfwords, and the inline's one store site for two (behaviour same)
-equiv  game/game_378090:func_00379990  c8534ca817f1  2026-11-08  known difference 24: constant 1 from the compare's register where ours folds to 0x10
-equiv  game/game_378090:func_0037AD60  64f8498f8e5e  2026-11-08  mechanism 1: lt against ltu on zero-extended halfwords; loop shape (known 3, 4)
-equiv  game/game_378090:func_0037AF40  e17d6e8dddb3  2026-11-08  same address: D_004FE112 is D_004FE10C+6 named by cc.py; known difference 9 on the compare
-equiv  game/game_3B1960:func_003B2DF0  806eee934019  2026-11-08  x > 99999 written x < 100000 unsigned: same test; the game keeps 99999 in a register
-behav  game/game_3B1960:func_003B2DF0  feb417f35c55  2026-11-08  x > 99999 written x < 100000 unsigned: same test; the game keeps 99999 in a register
-equiv  game/game_3B1960:func_003B3A80  a8b69772c70c  2026-11-08  mechanism 1: ltu against lt on zero-extended bytes
-equiv  game/game_3B1960:func_003B4720  4b46ff09011c  2026-11-08  mechanism 1: u8 > 0 as beqz against blez on a zero-extended byte
