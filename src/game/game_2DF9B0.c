@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/options.h"
 
 /* Event-script opcode handlers for the battle actors (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
@@ -16,14 +17,6 @@ typedef struct UnkPadState {
     /* 0x102 */ u16 pressed;
 } UnkPadState;
 
-/* Option bits at D_00493370 (view). */
-typedef struct UnkOptions {
-    /* 0x0 */ u8 unk0_0 : 2;
-    /* 0x0 */ u8 skipWait : 1;
-    /* 0x0 */ u8 unk0_3 : 5;
-} UnkOptions;
-
-
 extern "C" {
 
 extern s32 (*jtbl_00415DF0[])(void);
@@ -32,7 +25,6 @@ extern s32 (*jtbl_004410D0[])(void);
 
 extern UnkFlagsObj D_00486550;
 extern UnkPadState *D_00486810;
-extern UnkOptions D_00493370;
 extern f32 D_0049339C;
 extern u16 D_0048FF2C;
 extern u8 D_0048FF2F;

@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/battle.h"
 #include "string.h"
+#include "game/options.h"
 
 /* Event-script opcode handlers for the battle screen's message panels and sounds
  * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
@@ -31,19 +32,6 @@ typedef struct UnkGame {
     /* 0x18474 */ s32 unk18474;
 } UnkGame;
 
-/* Option bits at D_00493370 (view). */
-typedef struct UnkOptions {
-    /* 0x0 */ u8 unk0_0 : 2;
-    /* 0x0 */ u8 skipWait : 1;
-    /* 0x0 */ u8 unk0_3 : 5;
-    /* 0x1 */ u8 unk1_0 : 3;
-    /* 0x1 */ u8 unk1_3 : 1;
-    /* 0x1 */ u8 unk1_4 : 1;
-    /* 0x1 */ u8 skipText : 1;
-    /* 0x1 */ u8 unk1_6 : 1;
-    /* 0x1 */ u8 unk1_7 : 1;
-} UnkOptions;
-
 /* A message file's key, passed by value: group and flag bits over the file number (game_309F50
  * takes it as its UnkMsgInfo). */
 typedef union UnkMsgKey {
@@ -67,7 +55,6 @@ extern s32 (*jtbl_004162D0[])(void);
 extern UnkGame *D_00486518;
 extern s16 D_0048FF24;
 extern u16 D_0048FF2E[];
-extern UnkOptions D_00493370;
 extern s32 D_0049BB70;
 /* A ring of 64 queued commands (D_0049BD90 to D_0049BE90): count and read pointer. */
 extern u8 D_0049BD87;

@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/options.h"
 
 /* The board at D_005033A0 (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
  * deleting destructor; func_0035A5E0 recreates it).
@@ -188,9 +189,6 @@ typedef struct UnkBoardData {
     /* 0x00 */ s32 offsets[4];
 } UnkBoardData;
 
-/* The option byte D_00492640: func_0035EFE0 tests bits 4 and 5 together. */
-typedef UnkBits8 UnkOptionBits;
-
 /* The 14-byte card records of D_0041AB90: a 3-bit kind at bits 12-14 of the first halfword. */
 typedef struct UnkCardDef {
     /* 0x00 */ u16 unk00 : 12;
@@ -332,7 +330,6 @@ void func_00321EC0(void *arg0, s32 kind, igObject *object);
 void func_0035EFE0(UnkBoard *board);
 void func_0035F250(UnkBoard *board, s32 show);
 UnkObjRef func_00369D30(UnkBoard *board, s32 arg1, s32 arg2, f32 arg3);
-extern UnkOptionBits D_00492640;
 void func_00360D70(UnkBoard *board);
 void func_00360DF0(UnkBoard *board);
 void func_00361900(UnkSize *size, s32 arg1);

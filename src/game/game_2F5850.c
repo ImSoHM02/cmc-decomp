@@ -1,30 +1,11 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/battle.h"
+#include "game/options.h"
 
 /* Event-script opcode handlers: the script variables (D_004935B0), the event windows of the
  * object at D_00493880 and the battle screen's start (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
-
-/* Option bits at D_00493370 (view, as game_2F9AF0's). */
-typedef struct UnkOptions {
-    /* 0x0 */ u8 unk0_0 : 2;
-    /* 0x0 */ u8 skipWait : 1;
-    /* 0x0 */ u8 unk0_3 : 5;
-    /* 0x1 */ u8 unk1_0 : 3;
-    /* 0x1 */ u8 unk1_3 : 1;
-    /* 0x1 */ u8 unk1_4 : 1;
-    /* 0x1 */ u8 skipText : 1;
-    /* 0x1 */ u8 unk1_6 : 1;
-    /* 0x1 */ u8 unk1_7 : 1;
-} UnkOptions;
-
-/* Settings byte at D_00492640 (view). */
-typedef struct UnkSettings {
-    /* 0x0 */ u8 unk0_0 : 1;
-    /* 0x0 */ u8 unk0_1 : 1;
-    /* 0x0 */ u8 unk0_2 : 6;
-} UnkSettings;
 
 /* The sound driver's state at D_0049BB80 (view): the sound on each of five channels (bit 15: a
  * streamed one). */
@@ -41,8 +22,6 @@ typedef struct UnkSong {
 
 extern "C" {
 
-extern UnkOptions D_00493370;
-extern UnkSettings D_00492640;
 extern UnkSoundState D_0049BB80;
 extern UnkSong *D_0049BF34;
 extern u16 D_0049BF46;
@@ -966,7 +945,7 @@ s32 func_002F75C0(void) {
 s32 func_002F75E0(void) {
     s32 id = (u16)((D_0048FD40[D_0048FD9C + 1] << 8) | D_0048FD40[D_0048FD9C]);
 
-    if (id != 0xFFFF && D_00492640.unk0_1 == 1) {
+    if (id != 0xFFFF && D_00492640.bit1 == 1) {
         if (func_002FE610() <= 0) {
             return 0x80;
         }
@@ -991,7 +970,7 @@ s32 func_002F76B0(void) {
         D_0048FD9C += 2;
         return 1;
     }
-    if (id != 0xFFFF && D_00492640.unk0_1 == 1) {
+    if (id != 0xFFFF && D_00492640.bit1 == 1) {
         if (func_002FE610() <= 0) {
             return 0x80;
         }
@@ -1217,7 +1196,7 @@ s32 func_002F80B0(void) {
     switch (D_0048FD90) {
     case 0:
         func_002FE590((u8)channel + 0x18000000);
-        func_002FE590((D_00492640.unk0_0 << 8) + 0x15000000);
+        func_002FE590((D_00492640.bit0 << 8) + 0x15000000);
         D_0048FD90++;
     case 1:
         if ((wait ? 1 : 0) && D_0049BD87 != 0) {
@@ -1264,7 +1243,7 @@ s32 func_002F8260(void) {
 }
 
 s32 func_002F8270(void) {
-    func_002FE590((D_00492640.unk0_0 << 8) + 0x15000000);
+    func_002FE590((D_00492640.bit0 << 8) + 0x15000000);
     return 1;
 }
 
