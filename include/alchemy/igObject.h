@@ -27,7 +27,7 @@ public:
     virtual void vfunc14(); /* 0x14 placeholder, signature unknown */
     virtual bool vfunc18(); /* 0x18 placeholder; returns true (hand: alchfix1) */
     virtual bool vfunc1C(); /* 0x1C placeholder; returns true (hand: alchfix1) */
-    virtual void vfunc20(); /* 0x20 placeholder, signature unknown */
+    virtual void vfunc20(int arg); /* 0x20 */ /* hand: alch23, igNode's override passes a1 on and tests it */
     virtual void vfunc24(); /* 0x24 placeholder, signature unknown */
     virtual void vfunc28(); /* 0x28 placeholder, signature unknown */
     virtual void vfunc2C(); /* 0x2C placeholder, signature unknown */

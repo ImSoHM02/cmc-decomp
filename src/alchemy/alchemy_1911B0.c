@@ -5069,7 +5069,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AFAF0);
 void igVisualContext::vfunc70() {
 }
 
-void igVisualContext::vfunc6C() {
+void igVisualContext::vfunc6C(igVisualContext* context) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AFD10);

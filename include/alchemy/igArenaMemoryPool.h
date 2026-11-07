@@ -128,7 +128,7 @@ public:
     virtual void vfunc19C(); /* 0x19C placeholder, signature unknown */
     virtual void vfunc1A0(); /* 0x1A0 placeholder, signature unknown */
     void* _highestAddress; /* 0x08 igRawRefMetaField */
-    unsigned char _arenaState[4]; /* 0x0C igStructMetaField */
+    struct igArenaState* _arenaState; /* 0x0C igStructMetaField (hand: alch23, a pointer to the arena state: reads at 0x7EC, 0x7F0, 0x808) */
     bool _isActive; /* 0x10 igBoolMetaField */
     igRef<igSemaphore> _allocationLock; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     void* _rawMemory; /* 0x18 igRawRefMetaField */
