@@ -1,7 +1,24 @@
 #include "common.h"
 
+struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
+struct Ps2DrawMode { char _00[0xD8]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
+extern Ps2DrawMode* D_0047C420;
+extern int D_003F94D8;
+extern s64 D_0047C4E8;
+extern int D_0047D5F0;
+extern int D_0047D590;
+extern int D_0047D550;
+extern "C" s64 func_0024DD50(int size);
+extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
+extern "C" int iSignalSema(int sema);
+
+extern "C" int func_002464F0(int i, s64 value);
 struct Ps2Thread {
-    char _00[0x20];
+    s64 _00;
+    s64 _08;
+    char _10[8];
+    Ps2Thread* _18;
+    int _1C;
     Ps2Thread* _next;
     int _24;
     char _28[8];
@@ -13,13 +30,22 @@ struct Ps2Thread {
     signed char _flag : 1;
     signed char _count;
 };
+
+struct Ps2Sched { char _00[0x20]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
+extern Ps2Sched* D_0047A5A4;
+extern int D_0047D660;
+extern Ps2Thread* D_0047D6B8;
+extern int D_0047A9D0;
+extern int D_0047C6C8;
+extern "C" void func_00244ED0(int a);
+
 extern int D_0047D890;
 extern "C" void func_00260900();
 extern "C" void func_00260840();
 
 extern int D_0047D718;
 extern int D_0047D720;
-extern int D_0047D778;
+extern u64 D_0047D778;
 extern int D_0047D8A0;
 extern int D_0047D8F8;
 extern int D_0047DC10;
@@ -27,9 +53,32 @@ extern int D_0047DC18;
 extern "C" void func_00260F10(int usec);
 extern "C" int SignalSema(int sema);
 
+#ifdef NON_MATCHING
+extern "C" void func_0025BE10()
+{
+    Ps2SemaParam st;
+    D_0047D5F0++;
+    D_0047D590 = func_0024DD50(0x48);
+    iReferSemaStatus(D_0047D550, &st);
+    if (st.count != st.max_count) {
+        iSignalSema(D_0047D550);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BE10);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0025BE80()
+{
+    Ps2Sched* s = D_0047A5A4;
+    if (s->_20 != s->_30 || s->_40b1) {
+        func_00244ED0(1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BE80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BED0);
 
@@ -40,11 +89,29 @@ extern "C" unsigned short func_0025BF60(unsigned short* p)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BF70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C020);
+extern "C" void func_0025C020(Ps2Thread* t)
+{
+    D_0047D660--;
+    t->_state = 0;
+    t->_08 = 0;
+    t->_00 = 0;
+    t->_18 = D_0047D6B8;
+    t->_1C = 0;
+    D_0047D6B8 = t;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C070);
 
+#ifdef NON_MATCHING
+extern "C" void func_0025C1C0(Ps2Thread* t)
+{
+    if (t->_state == 4 && func_002464F0(1, t->_08)) {
+        t->_state = 5;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C1C0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0025C230(Ps2Thread* thread)
@@ -61,7 +128,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C270);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C5C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CCB0);
+extern "C" void func_0025CCB0(int v)
+{
+    int sh = D_0047A9D0 * 2;
+    D_0047C6C8 &= ~(3 << sh);
+    D_0047C6C8 |= (v & 3) << sh;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CD00);
 
@@ -73,7 +145,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D250);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D3E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D510);
+extern "C" void func_0025D510(char a, char b, int c)
+{
+    D_0047C420->_D8 = a;
+    D_0047C420->_DC = b;
+    D_0047C420->_D9b7 = c;
+    D_003F94D8 |= 0x40;
+    D_0047C4E8 |= 0x8000000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D580);
 
@@ -176,10 +255,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260C20);
 
 extern "C" void func_00260E50(int* out)
 {
-    *out = *(volatile int*)0x10000800 | (D_0047D778 << 16);
+    *out = *(volatile int*)0x10000800 | ((int)D_0047D778 << 16);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260E70);
+extern "C" void func_00260E70(u64* out)
+{
+    *out = ((*(volatile unsigned int*)0x10000800 | (D_0047D778 << 16)) * 1000000000) / 9216000;
+}
 
 extern "C" void func_00260EF0(int msec)
 {

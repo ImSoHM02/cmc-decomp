@@ -1,30 +1,32 @@
-# PS2 layer hand-off (alch26; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (alch27; units `alchemy_23DC20` to `alchemy_261EF0`)
 
-Done: 73 exact (all bodies of 3-16 instructions but the rows), 12 behind `NON_MATCHING`, 3 back to `INCLUDE_ASM`.
-Read `docs/matching-log.md` "## alch26", `docs/game-engine.md` 2.9 and the seven alch26 rows in `docs/hard-functions.md`.
+Done: 91 exact under the configured 3.0b52 (73 from alch26, 18 from alch27), 26 behind `NON_MATCHING`, 3 back to `INCLUDE_ASM`.
+Read `docs/matching-log.md` "## alch26" and "## alch27", and the alch26/alch27 rows in `docs/hard-functions.md`.
 
-## Open question first: the compiler
-- The layer is plain C (no vtables, no class members); everything is `extern "C" func_XXXXXXXX`.
-- Scored under other builds with `build/alch26/alt.sh BUILD` (compiles the six units into the objdiff paths, scores, then deletes those objects so ninja rebuilds them): 3.0.3-020716 gives 75 exact, the configured 3.0b52 73, 3.0b38 73, 3.0-011126 / 3.0.1-020123 61, 2.x 46.
-- 3.0.3 matches `func_0023DC20` and `func_0024D240` (b52 adds a `nop` after a delay-slot store before a label) and loses none.
-- Neither gives the original's loops exactly: the original enters loops by `b` to a bottom test and pads short loops with three `nop`s.
-- Proposal (needs the orchestrator; config is not ours): per-file `config/cflags.txt` lines for the six units with 3.0.3-020716 and the region flags `-O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off`. Before that, test a larger sample (batch 3, 17-40 instructions) under both builds.
+## The compiler (waiting on the orchestrator's ruling)
+- No ee-gcc exists in the project, so the GCC idea for the loops is untested.
+- Same sources, 116 bodies written: 3.0.3-020716 gives 100 exact, 3.0b52 89 (now 90). 3.0.3 wins 12 (all single-`nop`
+  or delay-slot differences) and loses `func_00241250` (89.5%). 3.0b50 = b52; 3.0.1 b44-b103 give about 20 of 85.
+- If the ruling gives 3.0.3: run `bash build/alch27/alt.sh 3.0.3-020716` after the config change, unwrap every
+  `NON_MATCHING` body that scores 100, and give `func_00241250` a row (or a new spelling).
 
 ## Open targets, in order
-1. Settle the compiler (above). Then retry the rows, the loops first.
-2. Bodies of 17-40 instructions: `python build/alch26/surv.py 40 17` (lists unwritten functions with size, calls, data); `show.py MAX MIN` prints compact bodies.
-3. `func_00246520` (the only module init): a bitfield set in byte 0x40 of `*D_0047A5A4` and a 64-bit load returned; not written.
-4. `func_002468E0` is hand-written (`bc0f` loop): leave it as assembly.
-5. `func_00251D90` is a float determinant-like `madd`/`msub` chain with a stack argument: later.
+1. Bodies of 27-40 instructions: `python build/alch27/surv.py 40 17` (lists unwritten functions; includes wrapped ones).
+   Not yet written, non-loop: `func_0025BED0`, `func_00244120`, `func_00241AD0`, `func_00261340`,
+   `func_0024E480`, `func_00260840`, `func_00261B10`, `func_0023DFE0` (two counted loops).
+2. Loops (`b` to a bottom test): `func_00246040`, `func_002418C0`, `func_00241930`, `func_002419A0`, `func_00241840`,
+   `func_00241F60`, `func_00245ED0`, `func_00246400`, `func_00257D30`, `func_00258290`. Wait for the compiler ruling.
+3. gp-relative data (`%gp_rel(D_0046EA94)` etc.): `func_0024E610`, `func_0024E660`. The units build with
+   `-sdatathreshold 0`, so a plain extern is not gp-relative; find out how the original placed these first.
+4. `func_002454F0` has `sync`/`ei`: hand-written or inline asm in the original; leave it.
 
 ## Method that worked
-- Write `bN.c` with `//@ func_X` blocks and `//@decl alchemy_UNIT` blocks; `python build/alch26/put.py bN.c`; `bash build/alch26/chk.sh` (builds the six objdiff objects, prints misses); `dis.sh UNIT FUNC` for our code; `cc1.sh FILE BUILD` to try one file under another build.
-- Misses: `wrap.py FUNC...` wraps them in `NON_MATCHING`; `unwrap.py` puts the plain `INCLUDE_ASM` back.
-- Data: declare each `D_` symbol the asm names (arrays of 64-byte records are declared once per field address so relocations name the right symbol).
+- `bN.c` with `//@ func_X` and `//@decl alchemy_UNIT` blocks; `put.py bN.c` puts them in place of `INCLUDE_ASM`.
+  A `//@decl` block goes right after `#include`, so a struct it names must be above it: `hoist.py UNIT STRUCT` moves it.
+- `redo.py FIX.c` replaces an already-written body. `wrap.py` wraps misses; `unwrap.py` restores plain `INCLUDE_ASM`
+  (it drops the C, so re-`put` a body that became exact inside `NON_MATCHING`).
+- A wrapped function called from C needs a prototype in the unit (gates failed on `func_00244CB0`).
+- behav_check catches missing call arguments: `printf(fmt, mode)` in `func_00242000`.
 
 ## Avoid
-- Rotated `while` loops: equiv_check WARNs on them (`func_00244D50`, `func_0025DA50`, `func_00260350`); they are back to assembly.
-- Don't leave objects built by `alt.sh` in place: it deletes them; if it is interrupted, delete `build/objdiff/src/alchemy/alchemy_2*.c.o` by hand.
-
-## Unit boundaries
-- No doubt found yet: `0x47A9D0` (context index) and `0x3F94D8` (dirty word) are used from `alchemy_23DC20`, `alchemy_246400` and `alchemy_251940`, so these may be one file, as `docs/units.md` already says.
+- Rotated `while` loops (equiv_check WARN). Don't leave `alt.sh` objects behind (it deletes them itself).

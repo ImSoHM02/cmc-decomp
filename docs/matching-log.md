@@ -1237,6 +1237,18 @@ smallest first: 88 bodies, 73 exact under the configured 3.0b52-030722; 12 more 
 two b52-only misses (`func_0023DC20`, `func_0024D240`) differ by one `nop` after a delay-slot store; 3.0.3 matches them
 but loses nothing b52 had. Tools: `build/alch26/surv.py`, `show.py`, `put.py`, `chk.sh`, `score.py`, `alt.sh`, `cc1.sh`, `wrap.py`, `unwrap.py`.
 
+## alch27, 2026-11-08
+
+Second pass on the PS2 layer. The brief asked for the project's ee-gcc: the project has none (no gcc in
+`build/tools-shared`, `docs/compiler-id.md` lists the Sony block's compiler as "not examined"), so the GCC question is
+open. Instead the six MWCC builds alch26 had not tried were scored on the same sources (`build/alch27/altall.sh`):
+3.0b50 equals 3.0b52 (73 of 85), the 3.0.1 builds b44, b51, b74, b95, b103 give 19-20. After this lane's bodies (116
+written) 3.0b52 gives 89 exact and 3.0.3-020716 100; 3.0.3 loses only `func_00241250` (89.5%), and wins 12, every one
+a single-`nop` or delay-slot difference. 32 bodies written, 18 exact under b52, 14 behind `NON_MATCHING` with rows.
+Levers: computing a return value into a local before an unrelated store (`func_00241A80`); `++x` inside the store
+(`func_0025BC90`, also cleared a behav_check HIT); `printf(fmt, mode)` where the switch copies `mode` into `a1`; `D_0047D778` declared `u64` (`func_00260E70` reads it with `ld`; `func_00260E50` stays exact with `(int)D_0047D778`).
+Tools: `build/alch27/redo.py` (replace written bodies), `hoist.py` (move a struct to the top of a unit), `altall.sh`.
+
 ## views2 (2026-11-08): the script state as one object everywhere
 `game/scriptstate.h`'s `UnkScriptState` moved into `game/script.h`; `scriptstate.h` now only
 includes it. One mechanical rewrite (`build/views2/fold.py`, comments skipped) put the 23 units
