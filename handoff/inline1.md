@@ -1,34 +1,35 @@
-# inline1 / ivt1 / ivt2 / deadcopy1 hand-off (writing `instantiateVtable` bodies)
+# inline1 hand-off after ivt3 (writing `instantiateVtable` bodies)
 
 Settings are fixed (inline2): `-inline level=8,bottomup` plus `config/alchemy_prefix.h`. Never add pragmas.
-Standard form: `T* object = new (NULL) T; void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset); delete object; return vtable;`
-Scripts in `build/deadcopy1/`: `conv.py UNIT CLASS... rm=func_X`, `syms.py NAME=ADDR`, `b.sh` (full build, OK line),
-`mapcmp.py` (first symbol whose map address differs), `jmap.py UNIT FUNC...` (our jal targets vs the original's: names copies),
-`bdiff.py` (first differing words of the image).
+Standard form and scripts: as before, copies in `build/ivt3/` (`conv.py`, `syms.py`, `mapcmp.py`, `b.sh`, `jmap.py`,
+`bdiff.py`, plus `rep.py REPORT UNIT...` listing non-100 ivt/dtor functions). ivt3 committed no code: two blockers.
 
-## Copies (deadcopy1 tool change)
-- Original first user of the copy is in C: name the copy (`syms.py`), drop its INCLUDE_ASM (`rm=`), `touch config/symbol_addrs.txt`.
-- First user still asm, or the copy sits in another unit: name it and keep its INCLUDE_ASM under the new name (a template
-  name keeps the `func_` file name). `tools/cc.py` drops MWCC's duplicate weak copy and checks its bytes against the image.
-- Callees come out first (ivt2): a copy's own copies go before it.
+## Blocker 1: the 1027D0 batch breaks game_31DE60's link (do this first)
+- Converting igBlendFunctionAttr, igGeometryAttr1_5, igMaterialAttr, igTextureAttr (with `__dt__14igGeometryAttrFv`
+  =0x10A6A0 from C, `__dt__15igRef<7igImage>Fv`=0x105460 kept as asm) compiles, but the link then fails:
+  `game_31DE60.c.o: undefined reference to func_00106D50` (and func_0010A3D0). The bodies alone do it, without any
+  symbol change: mwccgap no longer gives the template stubs their `func_` second symbol once the C has weak copies.
+- The planned cleanup (callers onto mangled names) cannot be spelled in C: `__dt__22igRef<13igVertexArray>Fv` is not
+  an identifier. game_31DE60's `func_00100200(arr, func_00106D50, 4, 2)` / `func_00100270(...)` are MWCC's array
+  destroy/construct helpers, so the natural source is an `igRef<igVertexArray> x[2]` member array; rewriting those
+  functions is a game-unit job. Short of that, `tools/cc.py` must keep the `func_` alias (asm_stub_aliases) always:
+  a tool change for lane place2 / the orchestrator. Until one lands, 1027D0's bodies stay asm.
+- jmap results to reuse: igGeometryAttr1_5 calls 0x10A6A0 (`__dt__14igGeometryAttrFv`, first user in C, drop its
+  INCLUDE_ASM; 0x10A620 `igRef<igVec3fList>` copy sits between); igTextureAttr calls 0x105460 `__dt__15igRef<7igImage>Fv`
+  (first user igTextureCubeAttr is asm; game_317E20 also uses func_00105460 by name: same alias problem).
+  igBlendFunctionAttr and igMaterialAttr need no copies.
 
-## Done in alchemy_1DDC30
-All 58 but the 23 below: ivt1, ivt2 and deadcopy1 (26 bodies, logs "## deadcopy1").
-Still asm (inline1): 15 template-base bodies (12 pools, igTransformStack, igAttrStack, igTraversalFunctionList),
-igSorter, igCommonTraversal, igCompiledGraph, igMorphInstance, igPlanarShadowShader, igPsx2EnvironmentMapShader,
-igFrustCullTraversal, igCompileTraversal. Lane alch32 owns the unit's other functions.
+## Blocker 2: 238790's last body (igDataPump) and 1911B0's igVertexArray2
+- 238790 has only `instantiateVtable__10igDataPumpFv` left (not 7). The original calls 0x109260 for `_destObj`
+  (igRef<igObject>, offset 0x08); igVertexArray2 calls it for `_internalBuffer` (igRef<igObject>, 0x0C). 0x109260 is
+  named `__dt__20igRef<11igLightAttr>Fv` (names1), emitted from C after igLightStateAttr::instantiateVtable. Without
+  code folding, two igRef<igObject> users reaching it means it is really `__dt__16igRef<8igObject>Fv`. Next: rename
+  it, then find why 1027D0's C emits igRef<igLightAttr>'s copy there and an igRef<igObject> copy early (.dead).
 
-## Open targets
-1. 238790 (7, all). 1027D0 (4): igBlendFunctionAttr igGeometryAttr1_5 igMaterialAttr igTextureAttr.
-   1911B0 (7): igExternalImageEntry igFileImagePng igParticleArray igPsx2Image igPsx2ParticleArray igPsx2VertexArray2
-   igVertexArray2 (*Ext classes need the igContextExtInfoList include).
-   1169E0 (21): __internalObjectList igDriverDatabase igEventTracker igExternalDirEntry igExternalIndexedEntry
-   igExternalInfoEntry igLocationTable igMediaFile igMemoryFile igMemoryPoolInfo igMemoryRefArrayMetaField
-   igMemoryRefMetaField igObjectDirEntry igObjectRefArrayMetaField igPluginHelper igPsx2File igRawRefArrayMetaField
-   igResource igStandardQueue igStringArrayMetaField igSymbolTable.
-2. Per batch: add bodies, compile the unit, `jmap.py` to name each `func_` copy, check each copy's first caller by address
-   (`grep -rl "func_X" asm/nonmatchings/...`), then a full build.
-3. Gate proposals pending: `handoff/deadcopy1-gate-proposals.txt` (two game_31DE60 entries refreshed by the naming).
+## Open targets (unchanged)
+1027D0 (4, above). 1911B0 (7): igExternalImageEntry igFileImagePng igParticleArray igPsx2Image igPsx2ParticleArray
+igPsx2VertexArray2 igVertexArray2 (+9 *Ext classes needing igContextExtInfoList). 1169E0 (21): see "## ivt3" list.
+Do 1911B0/1169E0 bodies with no game-file alias users first (grep each copy's func_ name in src/game).
 
 ## Rows to read
-matching-log "## deadcopy1", "## ivt2", "## ivt1"; hard-functions twins1 rows (template bases).
+matching-log "## ivt3", "## deadcopy1"; contributing rulings ivt1, ivt2, deadcopy1.
