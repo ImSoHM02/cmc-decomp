@@ -142,6 +142,8 @@ def print_vreg(passes, refs_by_cls, want):
         if not g or want >= len(g["nodes"]):
             continue
         n = g["nodes"][want]
+        if not n["neighbours"] and want not in refs_by_cls.get(cls, {}):
+            continue
         order = [x["virtual_register"] for x in p["nodes"]]
         pos = order.index(want) if want in order else None
         print(f"{cls} v{want}: register {reg_name(cls, n['color'])}, colouring position {pos} of {len(order)}, "
@@ -156,10 +158,13 @@ def print_sched(d):
     p = d.dir / "scheduler.json"
     if not p.is_file():
         return print("no scheduler picks")
+    current = None
     for e in json.loads(p.read_text(encoding="utf-8")):
         ready = e["ready"]
-        if e["selected_index"] is None:
-            print(f"{e['sequence']:5d} {e['function']}: none of {len(ready)} can start, next cycle")
+        if e["function"] != current:
+            current = e["function"]
+            print(f"== {current}")
+        if e["selected_index"] is None:  # nothing can start: the next cycle
             continue
         n = ready[e["selected_index"]]
 

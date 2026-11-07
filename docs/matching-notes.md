@@ -140,8 +140,8 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - Simplify sweeps the virtual registers upward and pushes each with fewer than `k` neighbours left; a stuck sweep pushes the cheapest (weight / degree). The last pushed is coloured first, so in one sweep **the higher number is coloured first and gets the lower register.**
 - A register with `k` or more neighbours waits for a later sweep and so is coloured before everything the first sweep pushed. **One neighbour more or less can swap two registers** (`func_0032E6F0`).
 - Select takes the lowest free volatile register. With none free it opens the next saved one (`s0`, `s1`, ...), so saved registers go out in colouring order.
-- `k` is 26 in `2.3-991202-ra_sd` (`ra` allocatable) and 25 in `3.0b52-030722` (`ra` reserved). Neighbours count physical registers (argument and call clobbers).
-- Numbers: arguments, then named locals in declaration order, inner blocks later, then the frontend's temporaries; copy propagation removes a plain `T *p = arg;` before the backend (object unchanged), so it is no lever.
+- `k` is 26 in `2.3-991202-ra_sd` (`ra` allocatable) and 25 in `3.0b52-030722` (`ra` reserved); the game's own compiler looks like 25 (`docs/compiler-id.md`, "Allocator facts"), so try `--sim --k 25` on a game function. Neighbours count physical registers (argument and call clobbers).
+- Numbers, as seen in `readPad`: arguments, then named locals in declaration order, inner blocks later, then the frontend's temporaries and split webs. Copy propagation removes a plain `T *p = arg;` before the backend (object unchanged), so it is no lever.
 
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`; a shared tail a `goto`. Probe shapes in a ten-line file.
