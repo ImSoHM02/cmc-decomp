@@ -31,6 +31,10 @@ order of independent instructions:
                Call.args holds each call's argument values (the registers written since
                the previous call), Call.regs every argument register's value at the call
     stores     value-level stores off the stack: (offset, base, imm, width, value)
+    stackstores value-level stores to the stack: (offset, slot, width, value); slot counts
+               from the entry $sp, a register save's value is None (not tracked)
+    loads      loads off the stack: (offset, base, imm, width)
+    stackloads the stack slots a load reads back
     cmpvals    value-level compares: (offset, kind, left, right); kind lt, ltu, eq (either
                order), or f<cond> for c.cond.fmt; a branch on an slt result is the slt's
     returns    per return: (offset, v0, f0), the values after the delay slot
@@ -191,6 +195,14 @@ class Image:
             if s.type != SHT_NOBITS and s.flags & 2 and s.addr <= addr and addr + n <= s.addr + s.size:
                 return s.data[addr - s.addr:addr - s.addr + n]
         return None
+
+    def is_zero_init(self, addr, n):
+        """True if [addr, addr + n) lies in a section with no bytes in the file (.bss)."""
+        self._load()
+        if self._elf is None:
+            return False
+        return any(s.type == SHT_NOBITS and s.flags & 2 and s.addr <= addr and addr + n <= s.addr + s.size
+                   for s in self._elf.sections)
 
     def map_entries(self):
         """{object path: [(section name, address, size)]} from build/main.map (the
@@ -496,6 +508,9 @@ class Facts:
         self.refvals = Counter()     # (data name, width, hex) for every load from data
         self.values = {}             # offset -> (reads, writes) for later gates
         self.stores = []             # (offset, base, imm, width, value) off the stack
+        self.stackstores = []        # (offset, slot, width, value) on the stack
+        self.loads = []              # (offset, base, imm, width) off the stack
+        self.stackloads = set()      # stack slots read back
         self.cmpvals = []            # (offset, kind, left, right) with values
         self.returns = []            # (offset, v0, f0) after the return's delay slot
         self.unknown = []            # instructions the decoder did not know
@@ -874,6 +889,12 @@ def analyze(func, ctx):
             f.values[rec["off"]] = (rec.get("reads"), rec.get("writes"))
             if "store" in rec:
                 f.stores.append((rec["off"],) + rec["store"])
+            if "stackslot" in rec:
+                f.stackstores.append((rec["off"],) + rec["stackslot"])
+            if "load" in rec:
+                f.loads.append((rec["off"],) + rec["load"])
+            if "stackload" in rec:
+                f.stackloads.add(rec["stackload"])
             if "cmpv" in rec:
                 f.cmpvals.append((rec["off"],) + rec["cmpv"])
             if "ret" in rec:
@@ -882,6 +903,12 @@ def analyze(func, ctx):
             if slot is not None:
                 if "store" in slot:
                     f.stores.append((slot["off"],) + slot["store"])
+                if "stackslot" in slot:
+                    f.stackstores.append((slot["off"],) + slot["stackslot"])
+                if "load" in slot:
+                    f.loads.append((slot["off"],) + slot["load"])
+                if "stackload" in slot:
+                    f.stackloads.add(slot["stackload"])
                 if "cmpv" in slot:
                     f.cmpvals.append((slot["off"],) + slot["cmpv"])
             for kind, item in rec.get("facts", []):
@@ -899,7 +926,7 @@ def analyze(func, ctx):
             if not f.consts[c]:
                 del f.consts[c]
     call_sites.sort(key=lambda c: c[0])
-    for lst in (f.stores, f.cmpvals, f.returns):
+    for lst in (f.stores, f.stackstores, f.loads, f.cmpvals, f.returns):
         lst.sort(key=lambda t: t[0])
     for k, (_, c) in enumerate(call_sites):
         c.idx = k
@@ -1231,8 +1258,10 @@ def _step(func, ctx, ins, i, st):
             if x.doesStore():
                 st[slot] = _store_value(x, st, g, fp)
                 rec["stackstore"] = (width, st[slot])
+                rec["stackslot"] = (base[1] + imm, width, st[slot])
             else:
                 _set_load_dest(x, st, setg, setf, st.get(slot))
+                rec["stackload"] = base[1] + imm
             rec["reads"] = (base,)
             return rec
         bdesc = describe(base, 2)
@@ -1254,6 +1283,7 @@ def _step(func, ctx, ins, i, st):
                     facts.append(("literals", (width, lit.hex())))
             _set_load_dest(x, st, setg, setf, val)
             rec["reads"] = (base,)
+            rec["load"] = (base, imm, width)
         else:
             sv = _store_value(x, st, g, fp)
             use_const(sv)

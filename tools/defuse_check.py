@@ -267,7 +267,9 @@ def compare(ours, orig, ctx=None, amap=None):
             if i in tainted:
                 continue
             for _, d in rd:
-                src = next((tainted[x] for x in a.canon(d) if isinstance(x, int) and x in tainted), None)
+                # the raw definitions, not canon(): a move that reads another value is a
+                # definition of its own, and the value it carries stays tainted
+                src = next((tainted[x] for x in d if isinstance(x, int) and x in tainted), None)
                 if src is not None:
                     tainted[i] = src
                     changed = True
@@ -277,7 +279,8 @@ def compare(ours, orig, ctx=None, amap=None):
         root = tainted.get(i)
         return bad.get(root, "") if root is not None else ""
 
-    # sinks: stores off the stack, compares and branches, call arguments, returns
+    # sinks: stores, also to the stack (a register save reads its register's entry value,
+    # one wildcard on both sides), compares and branches, call arguments, returns
     consumed = set()
     for i, x in enumerate(b.ins):
         if i in b.reads and (x.doesStore() or x.isBranch() or _is_compare(x)):
@@ -287,8 +290,7 @@ def compare(ours, orig, ctx=None, amap=None):
         for d in regs.values():
             consumed |= {y for y in b.canon(d) if isinstance(y, int)}
     for i, x in enumerate(a.ins):
-        stack = a.ud[i][2]
-        kind = "store" if x.doesStore() and not stack else \
+        kind = "store" if x.doesStore() else \
             "compare" if x.isBranch() or _is_compare(x) else None
         if kind and i in tainted:
             out.append(("WARN", f"{kind} at {i * 4:#x} (`{dis(a, i)}`) reads another value: {why(i)}"))
@@ -307,7 +309,7 @@ def compare(ours, orig, ctx=None, amap=None):
             if callee is not None and name not in callee.reads and name not in callee.maybe:
                 continue
             da, db = a.canon(aa[r]), b.canon(bb[r])
-            taint = next((tainted[x] for x in da if isinstance(x, int) and x in tainted and x not in a.calls), None)
+            taint = next((tainted[x] for x in aa[r] if isinstance(x, int) and x in tainted and x not in a.calls), None)
             if da == db and taint is None:
                 continue
             idx = k if k < 8 else k - 8
@@ -329,7 +331,7 @@ def compare(ours, orig, ctx=None, amap=None):
     for r in sorted(set(a.rets) & set(b.rets)):
         for reg, name in ((("g", 2), "v0"), (("f", 0), "f0")):
             da, db = a.canon(a.rets[r][reg]), b.canon(b.rets[r][reg])
-            taint = next((tainted[x] for x in da if isinstance(x, int) and x in tainted), None)
+            taint = next((tainted[x] for x in a.rets[r][reg] if isinstance(x, int) and x in tainted), None)
             if da == db and taint is None:
                 continue
             status = me.returns(name) if me is not None else "unknown"
@@ -425,6 +427,40 @@ C_CASES = [
      "extern \"C\" int t(int x) { return x + 2; }", "SKIP", "not register-only"),
 ]
 
+_ARMS = """
+    beqz  $a1, 1f
+    nop
+    b     2f
+    move  {2}, {0}
+1:  move  {2}, {1}
+2:  jr    $ra
+    sw    {2}, 0($a0)
+"""
+_ARMS_CALL = """
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    beqz  $a1, 1f
+    nop
+    b     2f
+    move  $a0, {0}
+1:  move  $a0, {1}
+2:  jal   fa
+    nop
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+"""
+_STACK = """
+    addiu $sp, $sp, -32
+    sd    $ra, 0($sp)
+    move  {1}, {0}
+    sw    {1}, 16($sp)
+    jal   fa
+    addiu $a0, $sp, 16
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 32
+"""
 ASM_CASES = [
     ("other registers, same flow",
      """
@@ -534,6 +570,41 @@ ASM_CASES = [
     jr    $ra
     nop
 """, "WARN", "v0 at return"),
+    ("if/else arms swapped, the merged value stored",
+     _ARMS.format("$a2", "$a3", "$v1"), _ARMS.format("$a3", "$a2", "$v1"), "WARN", "store at"),
+    ("if/else arms the same, the merged value in another register",
+     _ARMS.format("$a2", "$a3", "$v1"), _ARMS.format("$a2", "$a3", "$t0"), "OK", ""),
+    ("if/else arms swapped, the merged value passed to a call",
+     _ARMS_CALL.format("$a3", "$a2"), _ARMS_CALL.format("$a2", "$a3"), "WARN", "argument a0"),
+    ("if/else arms the same, the merged value passed to a call",
+     _ARMS_CALL.format("$a3", "$a2"), _ARMS_CALL.format("$a3", "$a2"), "OK", ""),
+    ("wrong value into a stack slot", _STACK.format("$a1", "$s0"), _STACK.format("$a2", "$s0"), "WARN", "store at"),
+    ("a stack slot written from another register, the same value",
+     _STACK.format("$a1", "$s0"), _STACK.format("$a1", "$s1"), "OK", ""),
+    ("register saves in another order",
+     """
+    addiu $sp, $sp, -32
+    sd    $s0, 0($sp)
+    sd    $s1, 8($sp)
+    move  $s0, $a0
+    move  $s1, $a1
+    sw    $s1, 0($s0)
+    ld    $s0, 0($sp)
+    ld    $s1, 8($sp)
+    jr    $ra
+    addiu $sp, $sp, 32
+""", """
+    addiu $sp, $sp, -32
+    sd    $s1, 0($sp)
+    sd    $s0, 8($sp)
+    move  $s1, $a0
+    move  $s0, $a1
+    sw    $s0, 0($s1)
+    ld    $s1, 0($sp)
+    ld    $s0, 8($sp)
+    jr    $ra
+    addiu $sp, $sp, 32
+""", "OK", ""),
     ("value read before the delay slot overwrites it",
      """
     lw    $14, 0($a0)
