@@ -8850,13 +8850,9 @@ int igContext::vfunc58() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00139D80);
 
-#ifdef NON_MATCHING
 igMetaObject* igContext::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__9igContextFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__9igContextFv);
 
@@ -12480,13 +12476,9 @@ bool igPsx2Semaphore::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__15igPsx2SemaphoreFv);
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2Media::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__11igPsx2MediaFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igPsx2LongTimer::getMeta() {
@@ -12531,21 +12523,13 @@ bool igLongTimer::vfunc88() {
     return _isStopped;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2IopRpcConnection::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__22igPsx2IopRpcConnectionFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2Folder::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__12igPsx2FolderFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igPsx2File::getMeta() {
@@ -12568,13 +12552,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__21igPsx2CallStac
 void igUnsignedIntListNoClean::vfunc44() {
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igStandardQueue::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__15igStandardQueueFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igStackMemoryPool::getMeta() {
@@ -12649,13 +12629,9 @@ int igMallocMemoryPool::vfunc138() {
     return 1;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igElfFile::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__9igElfFileFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igArenaMemoryPool::getMeta() {
@@ -12941,13 +12917,9 @@ igMetaField* igObjectRefArrayMetaField::vfunc54() {
     return D_0046F7C0;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igMetaObject::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__12igMetaObjectFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igMemoryRefMetaField::getMeta() {
@@ -13025,13 +12997,9 @@ igMetaObject* igLocationTable::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* __internalObjectList::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__20__internalObjectListFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igIntMetaField::getMeta() {
@@ -13147,13 +13115,9 @@ igMetaField* igEnumArrayMetaField::vfunc54() {
     return D_00470158;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igDriverDatabase::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__16igDriverDatabaseFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igDoubleMetaField::getMeta() {

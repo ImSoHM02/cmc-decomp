@@ -4053,13 +4053,9 @@ igMetaObject* igTextureMatrixAttr::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTextureInfo::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureInfoFv);
-#endif
 
 igTextureFunctionAttr::TEXTURE_STAGE_TYPE igTextureFunctionAttr::vfunc7C() {
     return _type;

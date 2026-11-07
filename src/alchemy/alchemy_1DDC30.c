@@ -10119,13 +10119,9 @@ bool igSimpleShader::vfunc8C() {
     return igShader2::vfunc8C() || _processor->vfunc54(this);
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igShaderInfo::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__12igShaderInfoFv);
-#endif
 
 igMetaObject* igShaderFactory::getMeta() {
     return _Meta;
@@ -10234,13 +10230,9 @@ igMetaObject* igInterpretedShader::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igInterpretedShaderFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igIniShaderFactory::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__18igIniShaderFactoryFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igHashedUserInfo::getMeta() {
@@ -10290,13 +10282,9 @@ igMetaObject* igCompiledGraph::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__15igCompiledGraphFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igCompileTraversal::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__18igCompileTraversalFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igCommonTraversal::getMeta() {
@@ -10310,13 +10298,9 @@ bool igCamera::vfunc60() {
     return false;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igAttrStackManager::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__18igAttrStackManagerFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igAttrSet::getMeta() {
@@ -10326,13 +10310,9 @@ igMetaObject* igAttrSet::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__9igAttrSetFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igAnimationDatabase::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igAnimationDatabaseFv);
-#endif
 
 igMetaObject* igAnimationCombiner::getMeta() {
     return _Meta;
