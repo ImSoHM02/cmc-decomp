@@ -90,7 +90,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_00322340` | store through a walk | fine | `units[n++]`. |
 | `func_003D7B40` | `sll 10` | fine | `space / 1024 * 1024`. |
 | `getKeys__16igDataPumpSourceFlPlPiPlPiPl` | store to `a5` | fine | Clamp stores in each arm in the game, once after in ours. |
-| `func_003C1CE0` | `sra` of a merge | fine | `Element_affinity`'s `s16` return (C and the finding read, not the whole assembly). |
+| `func_003C1CE0` | `sra` of a merge | fine | `Element_affinity`'s `s16` return (read in full against the assembly). |
 | `func_003C39D0` | compare only in the original | fine | The game unrolls the clearing of 53 scores; the two counts are the same. |
 | `func_003229E0` | compares only in the original | fine | Two empty loops the game kept (constructors with nothing to do); `func_00100270` gets `sprite + 0xA0`. |
 | `func_0030F440` | compares through `?loop` | fine | Every case read against `jtbl_00441860`. The `0x16` loop keeps its test-first shape: the game spins on it too if the word isn't 0xFFFF. |
@@ -121,9 +121,9 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_002ADF00` | `?alt` | fine | The same masked id on both sides. |
 | `func_00316EE0`, `func_00317000` | ternary count | fine | Assembly's branch is our `movz`. |
 | `func_0031C6E0` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
-| `func_0036F750`, `func_003701D0` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. |
-| `func_00316710`, `func_003168A0`, `func_00316CA0` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments. |
-| `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one. |
+| `func_0036F750`, `func_003701D0` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. `func_0036F750` read in full; `func_0036FD50`'s cases read against its calls and loads; `func_003701D0` only `case 15`. |
+| `func_00316710`, `func_003168A0`, `func_00316CA0` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`func_003168A0` by the finding and its twin). |
+| `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`func_00364ED0` by the finding and its twin). |
 | `func_002AC000`, `func_002AE340`, `func_002AE5A0`, `func_002B76A0` | a compare on one side | fine | Loop shape only; `func_002AE340` read in full (14 calls on both sides). |
 | `func_002B8BC0`, `func_002B8CA0`, `func_002B8DE0`, `func_002C1410`, `func_002FC750`, `func_002FC860`, `func_003C17F0`, `func_003C2690`, `func_003C3030`, `func_003C3130` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
 | `func_002C2840` | a2 at `func_0014F420` | fine | A leftover register. |
@@ -138,5 +138,11 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `init__23igPsx2ControllerManagerFP8igWindow` | stack address | fine | Two locals in swapped slots. |
 | `func_002F8E10` | `lt` against `ltu`, `?loop` | real, fixed | The game's loop counter is an `s32` that indexes through a `u8`: with `last` 0xFF ours never ended. Other items: `fptosi` calls. |
 
-`func_002FA000` and `func_002DD1C0` were read in the C and their branch skeleton, with their
-twins (`func_002FFA10`, `func_002DA8E0`) read in full.
+`func_002FA000` and `func_002DD1C0` are now read against the whole assembly (softtriage2): every return status, the
+ring-buffer walk and the actor offsets agree.
+
+Struct copies through a type with a `padNN` member (softtriage2): a heuristic over every `char pad` type and every by-value
+assignment in `src/game` found no copy besides `UnkBattleSide`, already fixed; the other hits are scalars with the same name.
+
+`u8` counters in inclusive loops (softtriage2): `func_002F8E10` was the only one; the other 12 `i <= last` loops in
+`src/game` count in `s32`.

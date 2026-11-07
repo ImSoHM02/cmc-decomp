@@ -1,47 +1,43 @@
-# softtriage1 hand-off
+# softtriage hand-off (written by softtriage2)
 
 Verdicts are in `docs/soft-triage.md`: skip what it lists while the finding and the code stay.
+Every name in the current `SOFT` list (150 lines) now appears there.
 
 ## Done
-- Group 1, loads and stores across a call: all four. `func_002D1800` fixed (read order).
-- Group 2, provisional entries and one-sided indirect reads: all fine. Proposed reasons are in
-  `handoff/softtriage1-gate-proposals.txt`.
-- Group 3, stack counts: every function the group listed, `func_002AEA30` included.
-- Group 4, narrow-parameter compares and `?loop` float compares: all read; no bug there.
-- Today's units: everything but the `lost track` items listed below.
+- softtriage1: stack counts, loads and stores across a call, indirect reads, narrow-parameter
+  compares, today's units.
+- softtriage2: every group the first hand-off left:
+  1. `v0 at return` and stores on one side (9 functions).
+  2. Compares on one side (13).
+  3. Number formatters (5): the digit loop is rotated; both inlines read in full.
+  4. `?alt` arguments (16).
+  5. Argument order at an indirect call (5): all leftover registers.
+  6. Others (22), plus 7 more names no list had.
+  Also read against the whole assembly: `func_002FA000`, `func_002DD1C0`, `func_003C1CE0`,
+  `func_0036F750`; second readings of `func_003C3730`, `func_003C2790` agreed with their rows.
+- Sweeps: struct copies through a `padNN` type (only `UnkBattleSide`, already fixed); `u8`
+  counters in inclusive loops (only `func_002F8E10`, fixed).
 
 ## What found bugs
-Read these shapes first, in this order: `v0 at return`, then `store ... only in the original`
-beside a non-loop store. Five of the six real differences came from them. `?alt` and `?loop`
-"lost track" lines, stack addresses and leftover registers were never a bug here.
+softtriage1: `v0 at return`, `store ... only in the original`.
+softtriage2: one, a `compare ... lt` against `lt and(0xff, ...)` only in one side:
+a `u8` counter where the game counts in `s32` and masks only at the index.
+Leftover registers at an indirect call, `f0 at return` on integer handlers, `ltu` against `lt`
+on zero-extended values and masks' places were never a bug.
 
 ## Left, in order
-1. `v0 at return` or stores only in one side: `func_0030F440`, `func_0030F7B0` (31 items),
-   `func_00319980`, `func_0032D2F0`, `func_0032D1A0`, `func_0032E440` (struct copy in a loop,
-   C read only), `func_0031D7E0` (does the constructor return `this`?), `func_003D4B80`,
-   `func_003D4E10`.
-2. Compares only in one side: `func_002E0310` (C read only), `func_002F8E10`, `func_00320430`,
-   `func_00322AF0`, `func_002FAE70`, `func_002F6FB0`, `func_002F8190`, `func_003C2050`,
-   `func_003C31E0`, `func_00373130`, `func_003731F0`, `func_00391510`, `func_00349300`.
-3. Number formatters: `func_0030A380`, `func_0030A570`, `func_0030A800`, `func_0030A9E0`,
-   `func_0030AC60` (`ret(__udivdi3) eq 0` only in the original; digit loop rotated?).
-4. `?alt` arguments: `func_002D42D0`, `func_002D4DB0`, `func_002D5220`, `func_002F6E00`,
-   `func_002F71B0`, `func_002F72B0`, `func_002F82B0`, `func_002F9B30`, `func_002B8350`,
-   `func_002AF930`-style masks in `func_002ADF00`, `func_0036F750`, `func_0036FD50`,
-   `func_003701D0`, `func_0031C6E0`, `func_00316EE0`, `func_00317000`.
-5. Argument order at an indirect call: `func_00316710`, `func_003168A0`, `func_00316CA0`,
-   `func_003646D0`, `func_00364ED0`.
-6. Others: `func_002AC000`, `func_002AE340`, `func_002AE5A0`, `func_002B76A0`, `func_002B8BC0`,
-   `func_002B8CA0`, `func_002B8DE0`, `func_002C1410`, `func_002C2840`, `func_002DFBE0`,
-   `func_002E0C80`, `func_00309F50`, `func_00331F40`, `func_00361920`, `func_0037F1B0`,
-   `func_003C17F0`, `func_003C2690`, `func_003C3030`, `func_003C3130`, `func_0032F440`,
-   `init__23igPsx2ControllerManagerFP8igWindow`, `func_00367350` (lane fix3).
+1. Nothing is left from the lists. A new `SOFT` line after a merge: read it as above.
+2. By the finding and a twin only, if a second reading is wanted: `func_003168A0`,
+   `func_00364ED0`. `func_003701D0`: only `case 15` was read by hand.
 
 ## Real differences not fixed
-None known. Struct copies with an explicit `padNN` member write the padding, as
-`func_002F8C10` did: worth a grep when a `*dst = *src` shows extra stores.
+None known.
+
+## Gates
+`handoff/softtriage2-gate-proposals.txt` has one `## REPLACE`: `func_002F8E10`'s new fingerprint.
+Until it is applied the gate shows one `WARN`.
 
 ## Tools
-`build/softtriage1/`: `view.py UNIT FUNC [c|a]`, `raw.py FUNC`, `ours.py UNIT FUNC`,
-`items.py FILE REGEX`, `byunit.py FILE W UNITS` (skips the names in `done.txt`),
-`chk.sh UNIT FUNC`. They are gitignored: copy them from this worktree or rewrite them.
+`build/softtriage2/`: `view.py UNIT FUNC [c|a]`, `raw.py FUNC`, `ours.py UNIT FUNC`,
+`items.py FILE REGEX`, `chk.sh UNIT FUNC`, `left.py` (SOFT names not in the doc), `padcopy.py`,
+`incl.py`. They are gitignored. Run them with the venv's `python.exe`.
