@@ -207,7 +207,24 @@ function or decide its path, from `mipsfn` (`Facts.stores`, `cmpvals`, `returns`
   many registers agree, the nearest on a tie, so a call missing on one side no longer shifts
   the rest;
 - every **compare** (`slt`, `slti`, branch conditions, `c.cond.s`), with operand order;
-- **v0 and f0 at each return**, after the delay slot.
+- **v0 and f0 at each return**, after the delay slot;
+- every **store to a stack local** (register saves have no tracked value and drop out). With
+  one layout (the same frame, at least 85% of the slots, the same stack addresses passed to
+  the calls) each slot's values are compared with the original's: `stack local sp-0x10:w:
+  wrong constant ...`. With another layout, one count per stored value and width: `stack
+  stores of width w: ours has more {...}, the original {...}`. It is a `HIT` when both sides
+  have the same number of stores of that width and some differ, `SOFT` when a side only has
+  more, since that can be a spill. Our local template against the original's label counts by
+  its bytes, relocated words included (zero in the original's `.bss`), and a wider load
+  stored narrower is the narrow load (`lhu` then `sb` is `lbu` then `sb`);
+- the **operations** each side uses: `sub`, `div`, `divu`, `add.s`, `sub.s`, `mul.s`, `div.s`
+  (a fused `madd.s` or `mula.s` counts as its parts; `subu x, $zero, y` and the trip count of
+  an unrolled pointer loop, `subu` then `slti at, n, 9`, count as nothing, and `add` not at
+  all, because index and pointer loops differ there). One only one side uses is a
+  `HIT`: `operations differ: only ours uses sub`. This catches `-=` for `+=` in a loop, where
+  the values are lost;
+- with the same calls in address order, a **store or load off the stack on the other side of
+  a call**: `SOFT`, `store to a0:w after fa in ours: the original has it across a call`.
 
 Two values are the same when they evaluate the same on six sets of random inputs: each
 leaf (argument, field at an evaluated address, data symbol, call result) gets a value from
@@ -243,13 +260,23 @@ original's a2`: the store's address, then ours, then the original's.
   function also stores or passes, or that is a call's result, makes a difference `SOFT`.
 - **Memory between stores and loads** is not modelled: a load after a store reads a fresh
   field value, so a store and reload that our code does in another order is not noticed.
+- **Order against calls** goes by address, not by path, so `case` bodies laid out in another
+  order read as moved (the one `store` line on main, `func_002BFEA0`, is that). Loads really
+  do move between two compilers on the same C (7 in the corpus below). Both stay `SOFT`.
 - **Two calls to the same function** give the same `ret(f)`. Pairing by agreement can match
   a wrong call with its neighbour's arguments when a call is missing; equiv_check's call
   counts see that.
 - **Floats** are uninterpreted, so `x * 0.5f` and `x / 2.0f` are a `HIT`. The original's
   float data are treated as constants (their bytes), integer data as variables.
-- **Stores to the stack** are frame layout and not compared, so a local struct filled in
-  and passed by address is only checked through what the callee receives (its address).
+- **Stack locals:** two scalars with their slots the other way round are `SOFT` (`another
+  slot order?`) when a side reads the slot back, since those reads are compared as values; a
+  slot at or above an address passed on, or one neither side reads (an outgoing argument),
+  is a `HIT`. A store only one side has is `SOFT`, so a field of a local never filled is not
+  a `HIT`. A stack value holding the address of a local section our object places elsewhere
+  reads as `wrong data symbol`, as an argument or a heap store does. A lost value (`?`) is
+  not compared.
+- **The operation check is a set,** per function: `-=` for `+=` passes if the function has
+  another `subu` elsewhere.
 
 ## defuse_check
 
@@ -267,9 +294,12 @@ the VU0 accumulator and stack slots (`$sp` plus offset); a call defines the call
 registers; a branch reads its operands before its delay slot runs, while a call's
 arguments and a return's v0/f0 are read after it; in a branch-likely the slot reaches only
 the taken side. A move (`move`, `or`/`addu` with `$zero`, `paddub` with `$zero`, `mov.s`)
-is followed to the value it copies. An instruction whose operands come from other
-defining instructions than the original's is followed through the def-use chains to what
-matters: stores off the stack, compares and branches, call arguments, v0/f0 at a return.
+is followed to the value it copies when two operands are compared. An instruction whose
+operands come from other defining instructions than the original's is followed through the
+def-use chains, through moves too (swapped if/else arms differ only at their moves), to what
+matters: stores, also to the stack, compares and branches, call arguments, v0/f0 at a return.
+A register save reads the entry value of a callee-saved register, one wildcard for all of
+them, so saves in another order stay quiet.
 
 | Line | Meaning |
 |---|---|
@@ -290,6 +320,29 @@ matters: stores off the stack, compares and branches, call arguments, v0/f0 at a
 - **Memory** other than stack slots is not a definition: two loads of the same field are
   two values, which is right for register-only code, since the loads are in the same
   places.
+
+## How often the new checks are wrong
+
+Comparing exact functions proves nothing: both sides are the same bytes. So the corpus
+compiles every unit with exact functions with another compiler build (game: 3.0b38 for
+2.3-ra_sd; zlib, libpng, Alchemy: 2.3-ra_sd), where the C is the same and every finding is
+false. Measured on 2,976 exact functions whose bytes change (`gates3b`, 2026-11-08):
+
+| Check | `HIT`/`WARN` | `SOFT` |
+|---|---|---|
+| Operations | 1 (`sub.s` of an inline float to unsigned against 2.3's call) | |
+| Stack, same slot | 260, all a section's address (below) | 2 |
+| Stack, counts | 0 | 14 |
+| Store across a call | | 0 |
+| Load across a call | | 7 |
+| defuse, stores to the stack and taint (31 functions in reach) | 0 | |
+
+The 260 are `dependencies$N` against `D_003EC748` and so on in `arkRegister` functions: the
+address of a local section stored for an outgoing argument, where the other compiler's data
+does not sit at the original's address. The older store and argument checks report 294
+`wrong data symbol` `HIT`s in this corpus (and 58 others, most a narrow load against a wide
+one). On main `pair_locals` places such sections; the few it cannot are `gate_known` entries,
+and no stack slot shows this.
 
 ## The callee-reads map
 

@@ -6,32 +6,37 @@
 
 For every function below 100% in the objdiff report (default: the newest
 build/*/report.json) that our objdiff base object defines, this takes the values that leave
-the function or decide its path (tools/mipsfn.py): every store off the stack, every compare,
-every call's argument registers and the return registers. Each value is an expression over
+the function or decide its path (tools/mipsfn.py): every store, every compare, every call's
+argument registers and the return registers. Each value is an expression over
 leaves: an argument, a constant, a field (base, offset, width), a stack address, a data
 symbol or literal, a call's return. The two sides' values are paired by where they go (the
 store's address, the call to the same target whose arguments agree most, the compare) and
 compared by evaluating both expressions on random leaf values, so `x * 4` and `x << 2` or
 `a + b` and `b + a` are the same value while `a - b` and `b - a` are not. A call compares
 exactly the registers its callee reads, and a return counts when a caller reads it
-(tools/argmap.py, from the original's objects). One line per function:
+(tools/argmap.py, from the original's objects). Stores to stack locals compare slot by slot
+when the layouts agree, else as counts per value. Also which arithmetic operations each side
+uses, and a store or load off the stack on the other side of a call. One line per function:
 
     OK    every paired value is the same
     SOFT  differences that cannot change behaviour, or that the analysis cannot decide:
           a stack slot's address, a value it lost track of, a store or compare only one
           side has (equiv_check's domain), a register only an indirect call in the callee
-          could read, set on one side, v0 that no caller reads
+          could read, set on one side, v0 that no caller reads, a stack store on one side
+          only, two stack locals the other way round, a store or load across a call
     HIT   a register the callee reads, set wrongly or on one side only (even a value it lost
           track of); v0 a caller reads and ours does not set; a value from a wrong field,
           base, constant, argument, data symbol or call; a store
           of the right value to the wrong place; reversed compare operands (a < b against
-          b < a); a different expression over the same leaves
+          b < a); a different expression over the same leaves; another value in a stack local;
+          an arithmetic operation only one side uses
 
 --no-detail prints the HIT and KNOWN lines and the summary only. The exit code is 1 on
 any HIT that config/gate_known.txt does not list (a listed one prints as KNOWN).
 """
 import argparse
 import hashlib
+import struct
 import sys
 from collections import Counter
 from pathlib import Path
@@ -179,6 +184,10 @@ class Evaluator:
             return vals[0] if vals[1] == 0 else vals[1]  # MWCC's `paddub rd, rs, $zero` move
         if len(vals) == 1 and name == "neg":
             return -vals[0]
+        if len(vals) == 1 and name == "cvt.w.s":
+            f = struct.unpack("<f", (vals[0] & M).to_bytes(4, "little"))[0]
+            if f == f and abs(f) < 2147483648.0:
+                return int(f)  # truncates, as the EE does
         if name in mipsfn.COMMUTATIVE:
             vals = sorted(vals)
         return self.h(("op", name, tuple(vals)))  # an uninterpreted operation
@@ -383,6 +392,10 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
     for y in rest_g:
         add("SOFT", f"store to {y[3]} ({show(y[1])}) only in the original")
 
+    _compare_stack(ours, orig, so, sg, add)
+    _compare_order(ours, orig, so, sg, add)
+    _compare_ops(ours, orig, add)
+
     # ---- calls to each target, paired by what their arguments agree on; the registers the
     # callee reads (argmap), or for a varargs callee or an unknown one what the sides set
     def by_target(f):
@@ -516,6 +529,254 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
     out = _uniq(out)
     verdict = "HIT" if any(l == "HIT" for l, _ in out) else "SOFT" if out else "OK"
     return verdict, out
+
+
+# ---------------------------------------------------------------- stack locals
+
+def _kept(val, width):
+    """A stored value as the bytes it keeps. A wider load stored narrower is the narrow load
+    at the same address (little-endian): a byte store of lhu or lbu of one field."""
+    if width not in mipsfn.WIDTH_MASK or val is None:
+        return val
+    if val[0] == "load" and width in ("b", "h") and val[3] in ("h", "w") and val[3] != width:
+        val = ("load", val[1], val[2], width, True)
+    return ("op", "and", (val, ("const", mipsfn.WIDTH_MASK[width])), None)
+
+
+def _lost(v):
+    return v is None or ("?", "?") in leaves(simplify(v))
+
+
+def _definite(v):
+    """A value both sides can name: nothing lost, no stack address (frames differ)."""
+    return not _lost(v) and not any(k == "stack" for k, _ in leaves(simplify(v)))
+
+
+def _data_ref(ctx, func, v):
+    """(context, function, key, size) of a plain load from data, else None."""
+    if v is None or v[0] != "load" or v[1] is None or v[1][0] != "ref" or v[2]:
+        return None
+    n, key = mipsfn.NBYTES.get(v[3]), v[1][2]
+    return (ctx, func, key, n) if n and key[0] in ("local", "abs") else None
+
+
+def _same_stored(x, y):
+    """One stack store's width and value. Our local template against the image's data (their
+    sections are not placed at one address) counts by its bytes, relocated words included."""
+    if x[1] != y[1]:
+        return False
+    if x[3] == y[3]:
+        return True
+    a, b = x[4], y[4]
+    if a is None or b is None or a[2][0] != "local":
+        return False
+    ctx, func, key, n = a
+    if b[2][0] == "abs":
+        return ctx.local_is_image(func, key, n, b[2][1])
+    mine, other = ctx.local_bytes(func, key, n), b[0].local_bytes(b[1], b[2], n)
+    return mine is not None and mine == other
+
+
+def _sp_leaves(v, out):
+    if v is None:
+        return
+    if v[0] == "sp":
+        out.add(v[1])
+    elif v[0] == "op":
+        for a in v[2]:
+            _sp_leaves(a, out)
+    elif v[0] == "load":
+        _sp_leaves(v[1], out)
+
+
+def _escapes(f):
+    """Stack offsets whose address leaves the function's registers: passed to a call or
+    stored. A slot at or above one may be part of a local the callee sees."""
+    out = set()
+    for c in f.calls:
+        for v in c.args.values():
+            _sp_leaves(v, out)
+    for st in f.stores:
+        _sp_leaves(st[4], out)
+    for st in f.stackstores:
+        _sp_leaves(st[3], out)
+    return out
+
+
+def _addresses_passed(f):
+    """Per call in address order, the stack addresses it is given."""
+    out = []
+    for c in f.calls:
+        got = set()
+        for v in c.args.values():
+            _sp_leaves(v, got)
+        out.append(tuple(sorted(got)))
+    return out
+
+
+def _compare_stack(ours, orig, so, sg, add):
+    """Stores to stack locals. A register save's value is not tracked, so saves drop out here.
+    One layout (same frame, at least 85% of the slots, the same addresses passed to the
+    calls): each slot's values against the original's. Else one count per stored value and
+    width."""
+    def items(f, side):
+        ctx = side.evs[0].ctx
+        return [(slot, width, val, side.sig(_kept(val, width)), _data_ref(ctx, f.func, val))
+                for _, slot, width, val in f.stackstores]
+
+    io, ig = items(ours, so), items(orig, sg)
+    lay_o, lay_g = {(i[0], i[1]) for i in io}, {(i[0], i[1]) for i in ig}
+    if [c.target for c in ours.calls] == [c.target for c in orig.calls]:
+        passed = _addresses_passed(ours) == _addresses_passed(orig)
+    else:
+        passed = set(_addresses_passed(ours)) == set(_addresses_passed(orig))
+    if ours.frame and ours.frame == orig.frame and lay_o and passed and \
+            len(lay_o & lay_g) >= 0.85 * len(lay_o | lay_g):
+        _same_slots(ours, orig, io, ig, add)
+    else:
+        _value_counts(io, ig, add)
+
+
+def _same_slots(ours, orig, io, ig, add):
+    def by_slot(xs):
+        d = {}
+        for it in xs:
+            if not _lost(it[2]):
+                d.setdefault(it[0], []).append(it)
+        return d
+
+    do, dg = by_slot(io), by_slot(ig)
+    all_o = {(i[1], i[3]) for i in io}
+    all_g = {(i[1], i[3]) for i in ig}
+    esc = _escapes(ours) | _escapes(orig)
+    for slot in sorted(set(do) & set(dg)):
+        pairs, _, _ = _pair_lists(do[slot], dg[slot], _same_stored,
+                                  lambda x, y: _sim(x[2], y[2]) if x[1] == y[1] else -1)
+        for x, y in pairs:
+            where = f"stack local sp{slot:+#x}:{x[1]}"
+            lvl, why = classify(x[2], y[2])
+            # each value is stored by the other side too, in another slot: two locals laid out
+            # the other way round, if a side reads the slot back (those reads are compared as
+            # values) and its address is not passed on. A slot neither side reads is an outgoing
+            # argument or a local a callee sees.
+            if lvl == "HIT" and (x[1], x[3]) in all_g and (y[1], y[3]) in all_o \
+                    and (slot in ours.stackloads or slot in orig.stackloads) \
+                    and not any(k <= slot for k in esc):
+                lvl, why = "SOFT", "another slot order? " + why
+            add(lvl, f"{where}: {why}")
+
+
+def _value_counts(io, ig, add):
+    for width in sorted({i[1] for i in io} | {i[1] for i in ig}):
+        wo = [i for i in io if i[1] == width]
+        wg = [i for i in ig if i[1] == width]
+        _, up_o, up_g = _pair_lists([i for i in wo if _definite(i[2])], [i for i in wg if _definite(i[2])],
+                                    _same_stored, lambda x, y: -1)
+        if not up_o and not up_g:
+            continue
+        names = lambda xs: ", ".join(sorted({show(i[2]) for i in xs}))
+        # the same number of stores with some other value: a value replaced. A store on one
+        # side only can be a spill.
+        lvl = "HIT" if up_o and up_g and len(wo) == len(wg) else "SOFT"
+        add(lvl, f"stack stores of width {width}: ours has more {{{names(up_o)}}}, "
+                 f"the original {{{names(up_g)}}}")
+
+
+# ---------------------------------------------------------------- order against calls
+
+def _compare_order(ours, orig, so, sg, add):
+    """With the same calls in address order: a store or a load off the stack on the other side
+    of a call. Address order, so a branch's arms laid out the other way can show here: SOFT."""
+    targets = [c.target for c in ours.calls]
+    if not targets or targets != [c.target for c in orig.calls]:
+        return
+
+    def gaps(f, side, keys):
+        offs = [c.offset for c in f.calls]
+        out = [Counter() for _ in range(len(offs) + 1)]
+        for off, key in keys(f, side):
+            if key is not None:
+                out[sum(1 for o in offs if o + 4 < off)][key] += 1
+        return out
+
+    def store_keys(f, side):
+        for off, base, imm, width, val in f.stores:
+            a = side.sig(("op", "add", (base, ("const", imm)), None)) if base is not None else None
+            v = side.sig(_kept(val, width))
+            ok = a is not None and a[0] != "lost" and v[0] != "lost"
+            yield off, ((a, width, v), _where(base, imm, width)) if ok else None
+
+    def load_keys(f, side):
+        for off, base, imm, width in f.loads:
+            a = side.sig(("op", "add", (base, ("const", imm)), None)) if base is not None else None
+            ok = a is not None and a[0] != "lost"
+            yield off, ((a, width), _where(base, imm, width)) if ok else None
+
+    for what, keys in (("store to", store_keys), ("load from", load_keys)):
+        go, gg = gaps(ours, so, keys), gaps(orig, sg, keys)
+        # the description is not part of a pairing: other spellings of one address are equal
+        def plain(g):
+            return [Counter({k[0]: n for k, n in c.items()}) for c in g]
+        pgo, pgg = plain(go), plain(gg)
+        all_o, all_g = sum(pgo, Counter()), sum(pgg, Counter())
+        names = {k[0]: k[1] for c in go for k in c}
+        for k, (x, y) in enumerate(zip(pgo, pgg)):
+            for key in x - y:
+                if all_o[key] == all_g[key]:
+                    after = targets[k - 1] if k else "the function's start"
+                    add("SOFT", f"{what} {names[key]} after {after} in ours: the original has it "
+                                f"across a call")
+
+
+# ---------------------------------------------------------------- operations
+
+# one name per operation; EE fused forms count as their parts
+OP_CLASSES = {
+    "sub": ("sub",), "subu": ("sub",), "dsub": ("sub",), "dsubu": ("sub",),
+    "div": ("div",), "divu": ("divu",), "div1": ("div",), "divu1": ("divu",),
+    "add.s": ("add.s",), "sub.s": ("sub.s",), "mul.s": ("mul.s",), "div.s": ("div.s",),
+    "adda.s": ("add.s",), "suba.s": ("sub.s",), "mula.s": ("mul.s",),
+    "madd.s": ("mul.s", "add.s"), "msub.s": ("mul.s", "sub.s"),
+    "madda.s": ("mul.s", "add.s"), "msuba.s": ("mul.s", "sub.s"),
+}
+
+
+def _unroll_count(ins, i):
+    """`subu n, end, p`, perhaps rounded and scaled, then `slti at, n, 9`: the trip count the
+    compiler works out to unroll a pointer loop, no subtraction of the source's."""
+    n = mipsfn._r(ins[i], "rd")
+    for y in ins[i + 1:i + 4]:
+        name = y.getOpcodeName()
+        if name == "slti" and mipsfn._r(y, "rs") == n:
+            return y.getProcessedImmediate() == 9
+        src = mipsfn._r(y, "rs") if name == "addiu" else mipsfn._r(y, "rt") if name in ("sra", "srl") else None
+        if src != n:
+            return False
+    return False
+
+
+def op_classes(func):
+    """The arithmetic operations a function uses that no other form of the same C replaces.
+    `subu x, $zero, y` is a negation, `add` is left out (index against pointer loops)."""
+    out = set()
+    ins = mipsfn.decode(func)
+    for i, x in enumerate(ins):
+        name = x.getOpcodeName()
+        if name in ("subu", "dsubu", "sub", "dsub") and (mipsfn._r(x, "rs") == 0 or _unroll_count(ins, i)):
+            continue
+        out.update(OP_CLASSES.get(name, ()))
+    return out
+
+
+def _compare_ops(ours, orig, add):
+    co, cg = op_classes(ours.func), op_classes(orig.func)
+    if co != cg:
+        parts = []
+        if co - cg:
+            parts.append(f"only ours uses {', '.join(sorted(co - cg))}")
+        if cg - co:
+            parts.append(f"only the original uses {', '.join(sorted(cg - co))}")
+        add("HIT", "operations differ: " + "; ".join(parts))
 
 
 def _where(base, imm, width):
@@ -1015,6 +1276,144 @@ def _arg_selftest(kit):
     return failed, total
 
 
+def _frame(body, size=32):
+    return f"""
+    addiu $sp, $sp, -{size}
+    sd    $ra, 0($sp)
+    sd    $s0, 8($sp)
+    {body}
+    ld    $s0, 8($sp)
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, {size}
+"""
+
+
+def _local(first, second, slots=(16, 20), size=32):
+    """Two words stored to a local whose address goes to a call."""
+    return _frame(f"""li    $v0, {first}
+    sw    $v0, {slots[0]}($sp)
+    li    $v1, {second}
+    sw    $v1, {slots[1]}($sp)
+    jal   fa
+    addiu $a0, $sp, {slots[0]}""", size)
+
+
+def _scalars(first, second, back=(16, 20)):
+    """Two words stored and read back, no address taken."""
+    return _frame(f"""sw    {first}, 16($sp)
+    sw    {second}, 20($sp)
+    jal   fa
+    nop
+    lw    $v0, {back[0]}($sp)
+    lw    $v1, {back[1]}($sp)""")
+
+
+_LOOP = """
+    move  $v0, $zero
+1:  lw    $v1, 0($a0)
+    addiu $a0, $a0, 4
+    addiu $a1, $a1, -1
+    bnez  $a1, 1b
+    {} $v0, $v0, $v1
+    jr    $ra
+    nop
+"""
+# (name, original, ours, verdict, words): stack locals, operations, order against calls
+GAP_CASES = [
+    ("stack local: wrong constant", _local(1, 2), _local(1, 3), "HIT", "stack local sp-0xc:w: wrong constant"),
+    ("stack local: two constants swapped", _local(1, 2), _local(2, 1), "HIT", "stack local sp-0x10:w: wrong constant"),
+    ("stack local: same values through other registers", _local(1, 2),
+     _local(1, 2).replace("$v1", "$v0"), "OK", ""),
+    ("stack local: wrong argument",
+     _frame("sw $a1, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     _frame("sw $a2, 16($sp)\n jal fa\n addiu $a0, $sp, 16"), "HIT", "wrong argument"),
+    ("stack local: an outgoing argument, never read back, swapped",
+     _frame("sw $a0, 16($sp)\n sw $a1, 20($sp)\n jal fa\n nop"),
+     _frame("sw $a1, 16($sp)\n sw $a0, 20($sp)\n jal fa\n nop"), "HIT", "wrong argument"),
+    ("stack local: two scalars read back in another slot order", _scalars("$a0", "$a1"), _scalars("$a1", "$a0", (20, 16)),
+     "SOFT", "another slot order"),
+    ("stack local: register saves in another order are not compared", _frame("nop"),
+     _frame("nop").replace("$s0", "$s1"), "OK", ""),
+    ("stack local: a constant against the same float converted",
+     _frame("li $v0, 0x80\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     _frame("lui $v0, 0x4300\n mtc1 $v0, $f0\n .word 0x46000024\n mfc1 $v0, $f0\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     "OK", ""),
+    ("stack local: a constant against another float converted",
+     _frame("li $v0, 0x80\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     _frame("lui $v0, 0x4310\n mtc1 $v0, $f0\n .word 0x46000024\n mfc1 $v0, $f0\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     "HIT", "stack local"),
+    ("stack, another frame: a constant replaced", _local(1, 2), _local(1, 3, (32, 36), 48), "HIT", "stack stores of width w"),
+    ("stack, another frame: the same constants", _local(1, 2), _local(2, 1, (32, 36), 48), "OK", ""),
+    ("stack, another frame: a spill on one side only", _frame("sw $a0, 16($sp)\n jal fa\n nop"),
+     _frame("sw $a0, 32($sp)\n sw $a1, 36($sp)\n jal fa\n nop", 48), "SOFT", "stack stores of width w"),
+    ("operation: subu for addu in a loop", _LOOP.format("addu"), _LOOP.format("subu"), "HIT", "only ours uses sub"),
+    ("operation: the same subu", _LOOP.format("subu"), _LOOP.format("subu").replace("$v1", "$t0"), "OK", ""),
+    ("operation: a negation is no subtraction",
+     "subu $v0, $zero, $a0\n jr $ra\n sw $v0, 0($a1)\n", "nor $v0, $zero, $a0\n addiu $v0, $v0, 1\n jr $ra\n sw $v0, 0($a1)\n",
+     "OK", ""),
+    ("operation: div.s for mul.s",
+     "mul.s $f0, $f12, $f13\n jr $ra\n swc1 $f0, 0($a0)\n", "div.s $f0, $f12, $f13\n jr $ra\n swc1 $f0, 0($a0)\n",
+     "HIT", "only ours uses div.s"),
+    ("order: a store moved across a call",
+     _frame("move $s0, $a0\n li $v0, 1\n sw $v0, 0($s0)\n jal fa\n nop"),
+     _frame("move $s0, $a0\n jal fa\n nop\n li $v0, 1\n sw $v0, 0($s0)"), "SOFT", "store to a0:w after fa in ours"),
+    ("order: a store in the call's delay slot is before the call",
+     _frame("move $s0, $a0\n li $v0, 1\n sw $v0, 0($s0)\n jal fa\n nop"),
+     _frame("move $s0, $a0\n li $v0, 1\n jal fa\n sw $v0, 0($s0)"), "OK", ""),
+    ("order: a load moved across a call",
+     _frame("move $s0, $a0\n lw $s1, 4($s0)\n jal fa\n nop\n sw $s1, 8($s0)"),
+     _frame("move $s0, $a0\n jal fa\n nop\n lw $s1, 4($s0)\n sw $s1, 8($s0)"), "SOFT", "load from a0+0x4:w after fa in ours"),
+]
+
+
+def _unit_selftest():
+    """Failures of the small rules no pair of functions shows without game data."""
+    class Stub:
+        def local_is_image(self, func, key, n, addr):
+            return func == "same"
+
+    ctx = Stub()
+    local = lambda func: (0, "q", None, ("a",), (ctx, func, ("local", ".data", 0), 16))
+    label = (0, "q", None, ("b",), (ctx, None, ("abs", 0x400000), 16))
+    label2 = (0, "q", None, ("c",), (ctx, None, ("abs", 0x400010), 16))
+    load = lambda width: ("load", ("arg", "a0"), 0, width, True)
+    cases = [
+        ("a local template with the image's bytes is the original's label", _same_stored(local("same"), label), True),
+        ("a local template with other bytes is not", _same_stored(local("other"), label), False),
+        ("two labels stay two values, whatever their bytes", _same_stored(label2, label), False),
+        ("a byte store of lhu is a byte store of lbu", _kept(load("h"), "b") == _kept(load("b"), "b"), True),
+        ("a word store of lw stays a word", _kept(load("w"), "w")[2][0] == load("w"), True),
+    ]
+    failed = 0
+    for name, got, want in cases:
+        ok = got == want
+        failed += not ok
+        print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {got}")
+    return failed, len(cases)
+
+
+def _op_selftest(kit):
+    """The fused forms count as their parts."""
+    fused = "mula.s $f12, $f13\n madda.s $f14, $f15\n madd.s $f0, $f16, $f17\n jr $ra\n nop\n"
+    plain = "mul.s $f0, $f12, $f13\n add.s $f0, $f0, $f14\n jr $ra\n nop\n"
+    got, want = op_classes(kit.func(kit.assemble(fused), "ours")), op_classes(kit.func(kit.assemble(plain), "orig"))
+    ok = got == want == {"mul.s", "add.s"}
+    print(f"selftest {'ok  ' if ok else 'FAIL'} fused multiply-adds count as mul.s and add.s: {sorted(got)}, {sorted(want)}")
+    failed = 0 if ok else 1
+    tail = "\n slti $v0, $v1, {}\n jr $ra\n nop\n"
+    count = "subu $v1, $a1, $a0\n addiu $v1, $v1, 15\n sra $v1, $v1, 4"
+    for name, src, classes in (
+            ("an unrolled pointer loop's trip count is no subtraction", count + tail.format(9), set()),
+            ("one of bytes, not scaled", "subu $v1, $a1, $a0" + tail.format(9), set()),
+            ("another test of a difference is", count + tail.format(5), {"sub"})):
+        got = op_classes(kit.func(kit.assemble(src), "ours"))
+        ok = got == classes
+        failed += not ok
+        print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {sorted(got)}")
+    return failed, 4
+
+
 LOCAL_CASES = [
     ("our .data at the original's label (same bytes)", LOCAL_ORIG, LOCAL_OURS, "OK", ""),
     ("our .data with other bytes", LOCAL_ORIG, LOCAL_OURS.replace("0x3DCCCCCD", "0x3DCCCCCE"), "HIT", "wrong data symbol"),
@@ -1030,7 +1429,7 @@ def selftest():
     with kit:
         local = mipsfn.Context(kit.ctx.image, map_locals=True)
         cases = [(n, a, b, v, w, kit.compile_c, kit.ctx) for n, a, b, v, w in C_CASES] + \
-                [(n, a, b, v, w, kit.assemble, kit.ctx) for n, a, b, v, w in ASM_CASES] + \
+                [(n, a, b, v, w, kit.assemble, kit.ctx) for n, a, b, v, w in ASM_CASES + GAP_CASES] + \
                 [(n, a, b, v, w, kit.assemble, local) for n, a, b, v, w in LOCAL_CASES]
         for name, ref, new, want, words, build, ctx in cases:
             try:
@@ -1050,8 +1449,11 @@ def selftest():
             print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
                   + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
         arg_failed, arg_total = _arg_selftest(kit)
-    failed += arg_failed
-    print(f"selftest: {len(cases) + arg_total - failed}/{len(cases) + arg_total} passed")
+        op_failed, op_total = _op_selftest(kit)
+    unit_failed, unit_total = _unit_selftest()
+    failed += arg_failed + op_failed + unit_failed
+    total = len(cases) + arg_total + op_total + unit_total
+    print(f"selftest: {total - failed}/{total} passed")
     return 1 if failed else 0
 
 
