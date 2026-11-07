@@ -222,3 +222,4 @@ equiv  game/game_3B1960:func_003B3A80  a8b69772c70c  2026-11-08  mechanism 1: lt
 equiv  game/game_3B1960:func_003B4720  4b46ff09011c  2026-11-08  mechanism 1: u8 > 0 as beqz against blez on a zero-extended byte (game21)
 behav  game/game_2E1850:func_002E1860  ef861f67beb2  2026-11-08  operation check: the sub.s only the game has is its dead store of the lowered y to a stack copy of the position (the only use of 1.0f; equiv entry, hard-functions row, game15); 2.3 drops it (gates3b)
 behav  game/game_378090:func_0037AD60  c8831ee78a9c  2026-11-08  operation check: u16 % u16 is divu in the game and div after 2.3's promotion to int; both operands are zero-extended halfwords, so the same value (mechanism 1's family; orchestrator read the asm) (game21, gates3b)
+equiv  game/game_2BB7A0:func_002BF760  0167b032dfed  2026-11-08  same value: the game reads 0.5f from the pool word D_004153E0 into f1, ours lui/mtc1; literal by ruling (game20), 2.3 has no pool for it (game20b)
