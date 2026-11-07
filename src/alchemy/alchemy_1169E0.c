@@ -9632,7 +9632,7 @@ void igMediaFile::vfunc60() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014E750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFPvii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFv);
 
@@ -9811,7 +9811,22 @@ void igMemoryFile::vfunc60() {
     vfunc58();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151EC0);
+int igMemoryFile::vfunc64(void* buffer, int size, int count) {
+    if (!_bIsOpen) {
+        return -1;
+    }
+    int bytes = size * count;
+    int available = _iBufferSize - _iSeekPosition;
+    if (available < bytes) {
+        bytes = available;
+    }
+    if (bytes <= 0) {
+        return 0;
+    }
+    memcpy(buffer, (char*)_buffer + _iSeekPosition, bytes);
+    _iSeekPosition += bytes;
+    return bytes / size;
+}
 
 int igMemoryFile::vfunc6C() {
     return -1;
@@ -11870,7 +11885,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igProgramFileF
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__13igProgramFileFv);
 
-igResult igProgramFile::vfunc64() {
+igResult igProgramFile::vfunc64(void* buffer, int size, int count) {
     return D_0042B278;
 }
 
@@ -12147,7 +12162,7 @@ void igPsx2File::vfunc60() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001873A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__10igPsx2FileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__10igPsx2FileFPvii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__10igPsx2FileFv);
 
