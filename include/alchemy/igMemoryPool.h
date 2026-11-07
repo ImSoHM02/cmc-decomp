@@ -52,8 +52,8 @@ public:
     virtual void* vfuncC0() = 0; /* 0xC0 */ /* hand: alch20 */
     virtual void* vfuncC4(unsigned int size) = 0; /* 0xC4 */ /* hand: alch20 */
     virtual void* alloc(unsigned int size, unsigned short align) = 0; /* 0xC8 */ /* hand: igref1 */
-    virtual void vfuncCC() = 0; /* 0xCC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfuncD0() = 0; /* 0xD0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void* vfuncCC(unsigned int count, unsigned int size) = 0; /* 0xCC zeroed array */ /* hand: igref1, alch33 */
+    virtual void* vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 zeroed aligned array */ /* hand: igref1, alch33 */
     virtual void* vfuncD4(void* block, unsigned int size) = 0; /* 0xD4 */ /* hand: alch20 */
     virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 */ /* hand: alch20 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown (func_00152A50) */ /* hand: igref1 */

@@ -19,7 +19,7 @@ class igUnsignedIntListNoClean;
 class igLocationTable : public igObject {
 public:
     IG_DECLARE_META(igLocationTable)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual int vfunc54(); /* 0x54 location count (5 words per entry in _locations) */ /* hand: alch33 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
