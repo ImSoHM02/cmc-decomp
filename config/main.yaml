@@ -116,7 +116,7 @@ segments:
       - [0x1D9A00, asm, game/game_2D9980]
       - [0x1DFA30, c, game/game_2DF9B0]
       - [0x1E18D0, c, game/game_2E1850]
-      - [0x1E2CE0, asm, game/game_2E2C60]
+      - [0x1E2CE0, c, game/game_2E2C60]
       - [0x1E7DD0, c, game/game_2E7D50]
       - [0x1F58D0, c, game/game_2F5850]
       - [0x1F86D0, c, game/game_2F8650]
