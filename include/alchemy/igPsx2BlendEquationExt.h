@@ -16,7 +16,7 @@ class igPsx2BlendEquationExt : public igBlendEquationExt {
 public:
     IG_DECLARE_META(igPsx2BlendEquationExt)
     virtual int vfunc68(); /* 0x68 override; signature from igContext */ /* hand: alch10 */
-    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B6EB0) */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B6EB0) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B6ED0) */
     igPsx2VisualContext* _context; /* 0x18 igObjectRefMetaField */
 };

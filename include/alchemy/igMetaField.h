@@ -56,7 +56,7 @@ public:
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
     virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
     virtual void vfuncC8(void* data, int count); /* 0xC8 */ /* hand: alch6 */
-    virtual void vfuncCC(); /* 0xCC */ /* hand: alch20 */
+    virtual void vfuncCC(igObject* object); /* 0xCC */ /* hand: alch23 */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 */ /* hand: alch6 */
