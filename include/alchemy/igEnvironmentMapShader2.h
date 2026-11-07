@@ -37,10 +37,10 @@ public:
     virtual void setGlossTextureCoordIndex(int glossTextureCoordIndex); /* 0x9C */ /* hand: alch9 */
     virtual void setReflectionAmount(float reflectionAmount); /* 0xA0 */ /* hand: alch9 */
     virtual void setIsTransparent(bool isTransparent); /* 0xA4 */ /* hand: alch9 */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual void vfuncA8(igTraversal* traversal); /* 0xA8 */ /* hand: alch14 */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual void vfuncB0(int mode); /* 0xB0 */ /* hand: alch14 */
+    virtual int vfuncB4(); /* 0xB4 */ /* hand: alch14 */
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */

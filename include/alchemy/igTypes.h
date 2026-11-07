@@ -18,6 +18,7 @@ struct igVec3f {
 struct igVec4f {
     float x, y, z, w;
     igVec4f() {}
+    igVec4f(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
     igVec4f(const igVec4f& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
 };
 struct igVec4uc { unsigned char x, y, z, w; };

@@ -19,8 +19,8 @@ public:
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
     virtual int vfunc68(int index) = 0; /* 0x68 */ /* hand: alch9 */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
+    virtual int vfunc6C(int index, int* iterator) = 0; /* 0x6C */ /* hand: alch14 */
+    virtual int vfunc70(int index) = 0; /* 0x70 */ /* hand: alch14 */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     igVec3f* _boneTranslationArray; /* 0x0C igMemoryRefMetaField of igVec3fMetaField */
 };

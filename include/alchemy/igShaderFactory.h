@@ -24,7 +24,7 @@ public:
     IG_DECLARE_META(igShaderFactory)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc5C(FILE_CACHING_MODE mode); /* 0x5C */ /* hand: alch14 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     igRef<igNamedObjectList> _attrNames; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

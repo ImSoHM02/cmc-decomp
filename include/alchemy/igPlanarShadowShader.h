@@ -23,8 +23,8 @@ class igPlanarShadowShader : public igAttrSet {
 public:
     IG_DECLARE_META(igPlanarShadowShader)
     virtual void vfunc24(); /* 0x24 override; signature from igGroup */
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void vfunc74(); /* 0x74 */ /* hand: alch14 */
+    virtual void vfunc94(igObject* geom, igObject* mat, igObject* blendMat); /* 0x94 */ /* hand: alch14 */
     igLightList* _lights; /* 0x28 igObjectRefMetaField */
     igModelViewMatrixAttrList* _mvmList; /* 0x2C igObjectRefMetaField */
     igVec4f _shadowPlane; /* 0x30 igVec4fMetaField */

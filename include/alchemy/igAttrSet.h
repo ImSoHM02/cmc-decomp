@@ -15,7 +15,7 @@ class igAttrList;
 class igAttrSet : public igGroup {
 public:
     IG_DECLARE_META(igAttrSet)
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
+    virtual void vfunc74(); /* 0x74 */ /* hand: alch14 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void setTrigger(bool trigger); /* 0x90 */ /* hand: alch9 */
     igRef<igAttrList> _attributes; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */

@@ -20,6 +20,7 @@ class igVertexArray;
 class igMorphInstance : public igGeometry {
 public:
     IG_DECLARE_META(igMorphInstance)
+    virtual void vfunc40(); /* hand: alch18 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 override; signature from igNode */
     igMorphBase* _base; /* 0x2C igObjectRefMetaField */
     igFloatList* _coef; /* 0x30 igObjectRefMetaField */

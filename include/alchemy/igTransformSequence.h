@@ -26,32 +26,32 @@ public:
     virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch9 */
-    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc98(int index, const igVec3f& value) = 0; /* 0x98 */ /* hand: alch14 */
     virtual int vfunc9C() = 0; /* 0x9C */ /* hand: alch9 */
     virtual igVec3f* vfuncA0(int index) = 0; /* 0xA0 */ /* hand: alch9 */
-    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual igVec3fList* vfuncA4() = 0; /* 0xA4 */ /* hand: alch14 */
+    virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8 */ /* hand: alch14 */
     virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC */ /* hand: alch9 */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual igQuaternionfList* vfuncB0(); /* 0xB0 */ /* hand: alch14 */
     virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand: alch9 */
-    virtual void vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC */ /* hand: alch14 */
     virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0 */ /* hand: alch9 */
     virtual igVec3fList* vfuncC4(); /* 0xC4 */ /* hand: alch14 */
     virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand: alch9 */
     virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */ /* hand: toolsfix4 */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */ /* hand: toolsfix4 */
-    virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncD4(int index, long time) = 0; /* 0xD4 */ /* hand: alch14 */
     virtual long vfuncD8(int index) = 0; /* 0xD8 */ /* hand: alch9 */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncE0() = 0; /* 0xE0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual int vfuncE4(int channel) = 0; /* 0xE4 */ /* hand: alch14 */
     virtual unsigned char vfuncE8() = 0; /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncF0(long offset) = 0; /* 0xF0 */ /* hand: alch9 */
     virtual long vfuncF4() = 0; /* 0xF4 */ /* hand: alch9 */
     virtual void vfuncF8(long duration) = 0; /* 0xF8 */ /* hand: alch9 */
-    virtual void vfuncFC() = 0; /* 0xFC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual long vfuncFC() = 0; /* 0xFC */ /* hand: alch14 */
     igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

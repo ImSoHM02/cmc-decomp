@@ -19,7 +19,7 @@ class igShaderData : public igObject {
 public:
     IG_DECLARE_META(igShaderData)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc58(igObject* push, igObject* pop, igObject* child); /* 0x58 */ /* hand: alch14 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     igRef<igAttrListList> _attrPushLists; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAttrListList> _attrPopLists; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

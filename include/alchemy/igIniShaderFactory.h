@@ -19,6 +19,9 @@ class igRegistry;
 class igIniShaderFactory : public igShaderFactory {
 public:
     IG_DECLARE_META(igIniShaderFactory)
+    virtual void vfunc44(); /* hand: alch18 */
+    virtual void vfunc40(); /* hand: alch18 */
+    virtual void vfunc60(); /* hand: alch18 */
     igStringRef _implementationName; /* 0x18 igStringMetaField (hand: twins1, counted string) */
     igRef<igRegistry> _implementation; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igRegistry> _interface; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */

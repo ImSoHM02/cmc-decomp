@@ -19,8 +19,8 @@
 class igVertexArrayHelper : public igObject {
 public:
     IG_DECLARE_META(igVertexArrayHelper)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc54(int arg, int limit); /* 0x54 */ /* hand: alch14 */
+    virtual void vfunc58(int arg); /* 0x58 */ /* hand: alch14 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
