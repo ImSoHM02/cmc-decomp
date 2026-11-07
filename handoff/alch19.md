@@ -1,27 +1,24 @@
 # alch19 chain hand-off (alchemy_1911B0)
 
-Done: alch19 106, alch21 58, alch24 18 exact (igImage setup, slots 0x290/0x298 renamed, vertex-array slots, six module functions). Read `docs/matching-log.md` "## alch24" and "## alch21".
+Done: alch19 106, alch21 58, alch24 18, alch31 11 exact (extension setters 0x6C, `_vertexFormat` as `unsigned int`, vfunc434, igImage 0x2C and its overrides, igPsx2Image 0x48/0x4C). Read `docs/matching-log.md` "## alch31" and "## alch24".
 
 ## Open targets, in order
-1. Small slots, by `python build/alch24/lsown.py 32 160 P2V` (and `ig`, `-`): igPointSpriteExt 0x88..0xA8 (call `_vertexArray` slots 0x9C..0xD4, signatures unknown: read igPsx2VertexArray1_1's own 0x9C..0xC8 first), igPsx2Image 0x48/0x4C/0x54, igFileImagePng 0x54, igVertexArray1_1 0x30/0x54 (0x54 builds a format with `func_001A75C0(&format, a1)` and calls 0x58), `19F450` (igVisualContext 0x420, two-level custom-state lookup), `1B0230` (0x350, matrix temp), `1B8B30` (own data: `NON_MATCHING`).
-2. `vfunc434__15igVisualContextFi` (row): one register left.
-3. igImage's other slots: 0x2C `func_001A2750` (calls `func_00160D80(this, _pName)`), 0x90, 0xA0..0xA8.
-4. Pixel converters `1B8690`..`1B8A90`, `1B7E50`: module functions.
-5. Field setups left: `igVisualContext` (store 0x44), `igPrimLengthArray1_1` (`func_0015AEA0`), `igPsx2VisualContext` (`func_0014C990`), `igPsx2VertexArray1_1` (name table).
-6. Rows: `func_001A3680`, `func_001A8090`, `func_001A4030`.
-7. Untried: `gen_inst.py`, `gen105.py`, `gen106.py`, `ct3.py` (they rewrite symbols and headers: read first).
+1. PNG read callback `0x1B03B0`: needs igFile slot 0x64 as `(void* buffer, int size, int count)`. That changes `vfunc64()` in igFile, igMemoryFile and igProgramFile (alch30's unit), so it waits for the orchestrator. An overloaded second virtual would add a slot: never.
+2. Slot 0x54 of igImage is a copy, `vfunc54(igImage* other, bool ...)` (`0x19FC70`: `if (other == this)` makes the pixels local, else copies fields). Giving it parameters renames `vfunc54__7igImageFv` and every override in the igImage family; then igFileImagePng 0x54 (`0x1B0440`) and igPsx2Image 0x54 (`0x1B7080`) are `parent::vfunc54(other, ...); other->vfunc50();`.
+3. igPsx2PointSpriteExt 0x88..0xA8 (`0x1BF410`..`0x1BF780`): `if (_vertexArray->_usageFlags & 0x10) _vertexArray->vfuncXX(...); else igPointSpriteExt::vfuncYY(...);`. Arguments pass through untouched, so the signatures of igVertexArray 0x6C/0x70/0x9C..0xA8/0xC4 and igPointSpriteExt 0x88..0xA8 must be read first (igPsx2VertexArray1_1's own bodies).
+4. By size, `python build/alch31/lsown.py 8 160 P2` (and `ig`, `-`). Owner-less (`-`) small bodies are mostly non-virtual helpers without names.
+5. Earlier rows: `func_001A3680`, `func_001A8090`, `func_001A4030`; field setups for igVisualContext, igPrimLengthArray1_1, igPsx2VisualContext, igPsx2VertexArray1_1.
 
 ## What worked
-- Copy alch21's tools into `build/<lane>/` and repoint paths with `sed -e 's#build/alch21/#build/<lane>/#g' -- *.py *.sh t/*.py t/*.sh`; rebuild `targets.txt` with `t/targets.py 100000`.
-- `lsown.py`, then `rN.c`/`rN.decl`/`rN.sig`, `t/sig.py rN.sig`, `try1.sh rN.c rN.decl`, `repl.py fix.c rN.c`, `t/applysyms.py syms_rN.txt`, copy the unit to `clean.c`, gates.
-- A NON_MATCHING miss: `#nm` as the block's first line; after `applysyms.py`, change its `INCLUDE_ASM` to the mangled name by hand.
-- A member loaded before a virtual call wants a local captured first (`float* weights = _blendWeights;`).
-- Module functions get `extern "C"` prototypes in `rN.decl` (inserted into the unit's hand block).
+- Copy `build/alch31/` into `build/<lane>/` (but keep the lane's own `gates.sh` and `report_start.json`: copying over them breaks the baseline; rerun `gates.sh --baseline` if it happens), repoint with sed, refresh `clean.c` from the unit and `targets.txt` with `t/targets.py 100000`.
+- `rN.c`/`rN.decl`, `try1.sh rN.c rN.decl`, `t/applysyms.py syms_rN.txt`, copy the unit to `clean.c`, gates.
+- A guarded function already in the unit: edit it in place and score with `t434.sh BLOCKS` (a blocks file naming it).
+- Renaming a `func_` that other C in the unit calls by name: applysyms does not warn for the same unit; grep the unit and replace those calls (here `func_001A2750()` became `igFileImage::vfunc2C()`), and drop the old `extern "C"` lines.
+- Early `return` beat the flag-return form for vfunc434.
 
 ## Avoid
-- `getMeta` in C outside `NON_MATCHING` (emits the vtable). Slot 0x6C setters wait for alch23; slot 0x20 and `igRef<T>` destructor copies stay.
-- `igFile::vfunc64()` has no parameters yet: the PNG read callback `0x1B03B0` needs it as `(void* buffer, int size, int count)`; that header is igFile's (ask first).
+- `getMeta` in C outside `NON_MATCHING`; the instantiateVtable bodies (lane ivt2).
 - Never run gates while editing the unit.
 
 ## Half-done
-Nothing uncommitted. `handoff/alch24-gate-proposals.txt`: `game_2D2310:func_002D2730` (score moved with no change in its object).
+Nothing uncommitted. No gate proposals this lane.
