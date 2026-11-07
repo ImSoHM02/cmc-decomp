@@ -66,7 +66,6 @@ extern const s8 D_00424270[];
 extern u8 D_0048FF28;
 extern u8 D_0048FF2E;
 extern u8 D_0048FF2F;
-extern u8 D_0048FF30;
 extern u8 D_00490680[];
 extern u8 D_004906B9;
 extern u8 D_004906D4[];
@@ -300,7 +299,7 @@ void func_00341FF0(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342090);
 
 void func_00342700(UnkTextBuf *pkt) {
-    if (D_0048FF30 == 0) {
+    if (D_0048FDE0.vars.side == 0) {
         func_0030A2E0(pkt, 0x40);
     } else {
         func_0030A2E0(pkt, 0x41);
@@ -407,7 +406,7 @@ void func_00342BC0(UnkTextBuf *pkt) {
 }
 
 void func_00342C10(UnkTextBuf *pkt) {
-    func_0030A320(pkt, D_004906AA[D_0048FF30][0]);
+    func_0030A320(pkt, D_004906AA[D_0048FDE0.vars.side][0]);
 }
 
 #ifdef NON_MATCHING
@@ -568,7 +567,7 @@ s32 func_00343AF0(UnkTextBuf *pkt, UnkTextBuf *text) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x28);
     }
-    if (D_0048FF30 == 0) {
+    if (D_0048FDE0.vars.side == 0) {
         len = (u16)func_0030EBA0(font, D_00490680, 0);
         width = len < 0x74 ? 0x10 : (u16)(len - 0x64);
         func_0030A2E0(pkt, width * 16);
@@ -770,7 +769,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344CB0);
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345060);
 
 s32 func_00345340(UnkTextBuf *pkt) {
-    func_0030A380(pkt, 0x70, D_004906AA[D_0048FF30][0], 3);
+    func_0030A380(pkt, 0x70, D_004906AA[D_0048FDE0.vars.side][0], 3);
     return 1;
 }
 

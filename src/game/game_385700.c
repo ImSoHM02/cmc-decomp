@@ -54,7 +54,6 @@ extern char D_00490CE8[];
 extern char D_00492650[];
 extern char D_00492790[];
 extern char D_00492858[];
-extern u32 D_004906D0;
 extern u8 D_0050323D;
 
 void *func_0014F420(u32 size);
@@ -158,7 +157,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00385A90);
 
 s32 func_00385AC0(void) {
     if (func_00318890(0x492) != 0) {
-        D_004906D0 = 0x1F4;
+        D_0048FDE0.players[0].money = 0x1F4;
     }
     D_004934B0 = func_0014F420(0x5A0);
     memset(D_004934B0, 0, 0x5A0);
@@ -251,9 +250,9 @@ s32 func_00387010(void) {
             D_0048FDE0.parts[i].flag12 = 0;
         }
     }
-    D_004906D0 += D_004934D8;
-    if (99999 < D_004906D0) {
-        D_004906D0 = 99999;
+    D_0048FDE0.players[0].money += D_004934D8;
+    if (99999 < D_0048FDE0.players[0].money) {
+        D_0048FDE0.players[0].money = 99999;
     }
     return 1;
 }
@@ -617,7 +616,7 @@ s32 func_00389040(void) {
     if (id != 0xFFFF) {
         D_0048FD40.regs[0] = op[0];
         D_0048FD40.regs[1] = id;
-        D_0048FD40.regs[2] = D_0048FF30;
+        D_0048FD40.regs[2] = D_0048FDE0.vars.side;
     } else {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
@@ -661,12 +660,12 @@ s32 func_00389CB0(void) {
     UnkSlotState *side = &D_004FE0E0.attackerState;
     u8 kind = op[0];
 
-    if (kind == 0 && D_0048FF30 == 0 && side->unk15 != 0 && target->info->id == 0x115) {
+    if (kind == 0 && D_0048FDE0.vars.side == 0 && side->unk15 != 0 && target->info->id == 0x115) {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
     }
-    if (kind == 0x81 && (u16)func_003189D0(0x445, 2) == 2 && D_0048FF30 == 1 && side->unk15 != 0 && target->info->id == 0x115) {
+    if (kind == 0x81 && (u16)func_003189D0(0x445, 2) == 2 && D_0048FDE0.vars.side == 1 && side->unk15 != 0 && target->info->id == 0x115) {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -706,7 +705,7 @@ s32 func_0038A0B0(void) {
 s32 func_0038A160(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    switch (D_004906B8[D_0048FF30][0]) {
+    switch (D_004906B8[D_0048FDE0.vars.side][0]) {
     case 1:
         switch (D_005051AA) {
         case 2:
@@ -763,7 +762,7 @@ s32 func_0038A160(void) {
 s32 func_0038A4E0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    switch (D_004906B8[D_0048FF30][0]) {
+    switch (D_004906B8[D_0048FDE0.vars.side][0]) {
     case 1:
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -943,13 +942,13 @@ s32 func_0038AE90(void) {
     } else if (kind == 1) {
         D_004934C8 &= 0xFFFF;
     } else if (kind == 0xFF) {
-        if (D_0048FF30 != 0) {
+        if (D_0048FDE0.vars.side != 0) {
             D_004934C8 &= 0xFFFF;
         } else {
             D_004934C8 &= 0xFFFF0000;
         }
     } else if (kind == 0xFE) {
-        if (D_0048FF30 != 0) {
+        if (D_0048FDE0.vars.side != 0) {
             D_004934C8 &= 0xFFFF0000;
         } else {
             D_004934C8 &= 0xFFFF;

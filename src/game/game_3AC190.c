@@ -58,12 +58,6 @@ extern s32 (*jtbl_00424660[])(void);
 extern u8 *D_0048FD4C[];
 extern u16 D_0048FD8C;
 extern s32 D_0048FDB4;
-extern s8 D_004906C5;
-extern s16 D_004906C6;
-extern s16 D_004906C8;
-extern s8 D_00490719;
-extern s16 D_0049071A;
-extern s16 D_0049071C;
 extern u8 D_004934C8[];
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
@@ -642,12 +636,12 @@ void func_003B1070(void) {
     D_004FE966 = 1;
     state->bit14_0 = 1;
     state->damage = 10;
-    D_004906C5 = 50;
-    D_004906C6 = 100;
-    D_004906C8 = 1000;
-    D_00490719 = 50;
-    D_0049071A = 100;
-    D_0049071C = 1000;
+    D_0048FDE0.players[0].unk1D = 50;
+    D_0048FDE0.players[0].unk1E = 100;
+    D_0048FDE0.players[0].unk20 = 1000;
+    D_0048FDE0.players[1].unk1D = 50;
+    D_0048FDE0.players[1].unk1E = 100;
+    D_0048FDE0.players[1].unk20 = 1000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1070);

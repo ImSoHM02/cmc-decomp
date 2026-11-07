@@ -1225,7 +1225,7 @@ s32 func_002D7320(void) {
         u8 end = 16;
 
         i = 0;
-        if (D_0048FF30 == 1) {
+        if (D_0048FDE0.vars.side == 1) {
             i = 16;
             end = 32;
         }
@@ -1255,7 +1255,7 @@ s32 func_002D7320(void) {
         u8 slot = D_004933B0[i];
 
         actor->info->level = D_0048FDE0.cards[slot].unk6_0 & 0xF;
-        actor->info->owner = D_0048FF30;
+        actor->info->owner = D_0048FDE0.vars.side;
         actor->info->bits10.bit3 = 0;
         func_0038D180(actor, D_0048FDE0.cards[slot].id, 0);
         func_0038DF20(actor, D_0048FF2E, 0);
@@ -1360,7 +1360,7 @@ s32 func_002D7870(void) {
     }
     D_0050323B = slot;
     D_0048FDC0 = (u8)slot;
-    D_0048FDBC = D_0048FF30;
+    D_0048FDBC = D_0048FDE0.vars.side;
     return 1;
 }
 #else
@@ -1383,7 +1383,7 @@ s32 func_002D8430(void) {
     u8 i = 0;
     u8 end = 16;
 
-    if (D_0048FF30 == 1) {
+    if (D_0048FDE0.vars.side == 1) {
         i = 16;
         end = 32;
     }
@@ -1453,7 +1453,7 @@ s32 func_002D8660(void) {
         u8 slot = D_004933B0[i];
 
         actor->info->level = D_0048FDE0.items[slot].level;
-        actor->info->owner = D_0048FF30;
+        actor->info->owner = D_0048FDE0.vars.side;
         actor->info->bits10.bit3 = 0;
         func_0038D180(actor, D_0048FDE0.items[slot].id, 0);
         func_0038DF20(actor, D_0048FF2E, 0);

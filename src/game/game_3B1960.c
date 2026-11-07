@@ -67,7 +67,6 @@ extern UnkShopState D_00504170;
 extern u16 D_00504190;
 extern u8 D_00504192;
 extern u8 D_00504193;
-extern UnkScriptRecord D_004906C0;
 extern UnkScreenEntry D_00486672[2];
 extern u8 D_004934E5;
 extern u8 D_004934E6;
@@ -200,9 +199,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2CF0);
 #ifdef NON_MATCHING
 s32 func_003B2DF0(void) {
     u32 limit = 99999;
-    D_004906C0.money += D_00504190;
-    if (D_004906C0.money > limit) {
-        D_004906C0.money = limit;
+    D_0048FDE0.players[0].money += D_00504190;
+    if (D_0048FDE0.players[0].money > limit) {
+        D_0048FDE0.players[0].money = limit;
     }
     return 1;
 }
@@ -340,7 +339,7 @@ s32 func_003B62F0(void) {
     D_00504170.unk02 = 0;
     D_00504170.unk00 = 0;
     D_00504170.unk0C = 0;
-    D_004906C0.money = 0x190;
+    D_0048FDE0.players[0].money = 0x190;
     D_00504170.unk10 = 0xC8;
     D_00504170.unk0E = 0;
     D_00504170.unk13 = 0;
@@ -357,13 +356,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B63A0);
 
 s32 func_003B6D80(void) {
     s32 v;
-    D_004906C0.unk06 = D_00504170.unk0A + D_00504170.unk02;
-    D_004906C0.unk08 = D_00504170.unk08 + D_00504170.unk00;
+    D_0048FDE0.players[0].unk1E = D_00504170.unk0A + D_00504170.unk02;
+    D_0048FDE0.players[0].unk20 = D_00504170.unk08 + D_00504170.unk00;
     v = D_00504170.unk04 + 400;
     if (v < 999) {
-        D_004906C0.money = v;
+        D_0048FDE0.players[0].money = v;
     } else {
-        D_004906C0.money = 999;
+        D_0048FDE0.players[0].money = 999;
     }
     return 1;
 }
@@ -401,7 +400,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B6F00);
 s32 func_003B7660(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     u8 side = 0;
-    if (D_0048FF30 != 0) {
+    if (D_0048FDE0.vars.side != 0) {
         side += 0x10;
     }
     UnkActor *actor = &D_004FEA30[side];

@@ -59,7 +59,12 @@ typedef struct UnkPlayer {
     /* 0x14 */ char pad14[4];
     /* 0x18 */ u32 unk18;
     /* 0x1C */ UnkBits8 bits1C;
-    /* 0x1D */ char pad1D[0x37];
+    /* 0x1D */ s8 unk1D;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ char pad22[6];
+    /* 0x28 */ u32 money;
+    /* 0x2C */ char pad2C[0x28];
 } UnkPlayer;
 
 /* The AI settings from 0x948: 0x80 bytes into the player records, so the second player's
@@ -246,7 +251,6 @@ extern "C" {
 extern UnkBattleMgr *D_004FDFD0;
 
 extern UnkBattleState D_0048FDE0;
-extern u8 D_0048FF30;
 
 /* The battle's sound (script bank 0xFE; func_002E2CB0 and func_002E2E00 set it). One object:
  * func_002E2CB0 stores 0x83 before its zero, in statement order. */

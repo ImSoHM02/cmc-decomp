@@ -87,7 +87,6 @@ extern u16 D_004906A8;
 extern u16 D_004906AA;
 extern u16 D_004906AC;
 extern u8 D_004906B9;
-extern u32 D_004906D0;
 
 s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text);
 s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text);
@@ -630,7 +629,7 @@ s32 func_003524A0(UnkTextBuf *pkt) {
     }
     pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
     pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
-    func_0030A380(pkt, 9, D_004906D0, 5);
+    func_0030A380(pkt, 9, D_0048FDE0.players[0].money, 5);
     return 1;
 }
 #else
@@ -687,7 +686,7 @@ s32 func_00353000(UnkTextBuf *pkt) {
     }
     pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
     pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
-    func_00352EF0(pkt, D_004906D0 - D_004934D8);
+    func_00352EF0(pkt, D_0048FDE0.players[0].money - D_004934D8);
     return 1;
 }
 
@@ -708,6 +707,6 @@ s32 func_00353B10(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
     pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
     pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
-    func_00352EF0(pkt, D_004906D0 + D_004934D8);
+    func_00352EF0(pkt, D_0048FDE0.players[0].money + D_004934D8);
     return 1;
 }

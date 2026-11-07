@@ -29,7 +29,6 @@ extern f32 D_0049339C;
 extern u16 D_0048FF2C;
 extern u8 D_0048FF2F;
 extern u16 D_004906A8;
-extern u32 D_004906C0[][0x15];
 extern u16 D_004906FC;
 extern u8 D_00492458;
 extern u8 D_00492459;
@@ -232,7 +231,7 @@ s32 func_002E0110(void) {
     u16 i;
 
     D_0048FF2F = 0;
-    D_0048FF30 = 0;
+    D_0048FDE0.vars.side = 0;
     func_00318810(0x452);
     for (i = 0x180; i < 0x200; i++) {
         func_00318810(i);
@@ -289,7 +288,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E0230);
 #endif
 
 s32 func_002E02F0(void) {
-    D_0048FF30++;
+    D_0048FDE0.vars.side++;
     return 1;
 }
 
@@ -418,15 +417,15 @@ s32 func_002E06D0(void) {
         D_0048FD9C += 1;
         return 1;
     }
-    D_004906C0[D_0048FF30][0] = 0;
-    D_0048FDE0.players[D_0048FF30].bits1C.bit1 = 0;
+    D_0048FDE0.players[D_0048FDE0.vars.side].unk18 = 0;
+    D_0048FDE0.players[D_0048FDE0.vars.side].bits1C.bit1 = 0;
     func_003916E0(actor, 1);
     if (actor->info->bits11.bit0) {
         s32 i = 0;
         s32 end = 16;
         UnkActor *other;
 
-        if (D_0048FF30 != 0) {
+        if (D_0048FDE0.vars.side != 0) {
             i += 16;
             end += 16;
         }

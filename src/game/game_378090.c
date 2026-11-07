@@ -117,7 +117,6 @@ extern u8 D_004934E7;
 extern u8 D_004933B0[];
 extern u8 D_0050323B;
 extern UnkActor D_004FEA30[];
-extern UnkScriptTimer D_004906C0[2];
 extern UnkBits8 D_0048FF6A;
 extern u8 D_005051B0[];
 extern u8 D_005051C0;
@@ -458,18 +457,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037A230);
 s32 func_0037A8F0(void) {
     switch (D_0048FD40[D_0048FD9C]) {
     case 0:
-        D_004906C0[0].bits.bit0 = 1;
-        D_004906C0[0].bits.bit1 = 0;
-        D_004906C0[0].value = 0;
+        D_0048FDE0.players[0].bits1C.bit0 = 1;
+        D_0048FDE0.players[0].bits1C.bit1 = 0;
+        D_0048FDE0.players[0].unk18 = 0;
         break;
     default:
     case 1:
-        D_004906C0[0].bits.bit0 = 0;
-        D_004906C0[0].bits.bit1 = 0;
-        D_004906C0[0].value = 0;
-        D_004906C0[1].bits.bit0 = 0;
-        D_004906C0[1].bits.bit1 = 0;
-        D_004906C0[1].value = 0;
+        D_0048FDE0.players[0].bits1C.bit0 = 0;
+        D_0048FDE0.players[0].bits1C.bit1 = 0;
+        D_0048FDE0.players[0].unk18 = 0;
+        D_0048FDE0.players[1].bits1C.bit0 = 0;
+        D_0048FDE0.players[1].bits1C.bit1 = 0;
+        D_0048FDE0.players[1].unk18 = 0;
         break;
     }
     D_0048FD9C += 1;
@@ -550,7 +549,7 @@ s32 func_0037AF40(void) {
     UnkSlotState *state = &D_004FE0E0.attackerState;
     if (state->damage * 100 >= D_004FE0E0.target->unk138 * 50 && state->unk15 == 0) {
         UnkActorInfo *info = D_004FE0E0.target->info;
-        if (D_0048FF30 != info->owner) {
+        if (D_0048FDE0.vars.side != info->owner) {
             if (info->id == 0x115) {
                 func_003187D0(0x4D0);
             } else {
@@ -560,7 +559,7 @@ s32 func_0037AF40(void) {
     }
     if (state->unk15 != 0) {
         UnkActorInfo *info = D_004FE0E0.target->info;
-        if (D_0048FF30 != info->owner) {
+        if (D_0048FDE0.vars.side != info->owner) {
             if (info->id == 0x115) {
                 func_003187D0(0x4CE);
             } else {

@@ -318,11 +318,11 @@ s32 func_002E20B0(void) {
     u8 player = op[2] & 3;
 
     if (op[2] & 0x80) {
-        if ((D_0048FF30 & 3) != player) {
+        if ((D_0048FDE0.vars.side & 3) != player) {
             D_0048FD9C += (s16)((op[1] << 8) | op[0]);
             return 1;
         }
-    } else if ((D_0048FF30 & 3) == player) {
+    } else if ((D_0048FDE0.vars.side & 3) == player) {
         D_0048FD9C += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -363,9 +363,9 @@ s32 func_002E2220(void) {
 
 #ifdef NON_MATCHING
 s32 func_002E2230(void) {
-    if (D_0048FF30 < 2) {
+    if (D_0048FDE0.vars.side < 2) {
         UnkActor *actor = D_004FEA30;
-        UnkPlayer *player = &D_0048FDE0.players[D_0048FF30];
+        UnkPlayer *player = &D_0048FDE0.players[D_0048FDE0.vars.side];
         s32 i;
 
         for (i = 0; i < 32; i++, actor++) {
@@ -375,12 +375,12 @@ s32 func_002E2230(void) {
                 continue;
             }
             info = actor->info;
-            if (D_0048FF30 != info->owner || info->bits10.bit3) {
+            if (D_0048FDE0.vars.side != info->owner || info->bits10.bit3) {
                 continue;
             }
             player->unk00 += D_00417800[info->id].unk0C;
             if (!(player->unk00 < player->unk02)) {
-                D_004906A8[D_0048FF30][0] = D_004906AA[D_0048FF30][0];
+                D_004906A8[D_0048FDE0.vars.side][0] = D_004906AA[D_0048FDE0.vars.side][0];
                 break;
             }
         }

@@ -70,6 +70,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 
 - **One-object views** (ruling: `contributing.md`, "levers1"; steps: log). One `extern` struct at the object's first symbol in a shared header, `D_` offsets as members, the separate externs gone from every unit using the words. A function taking the address shows the start. An exact function lost in `tools/score.py` means a wrong boundary. If `tools/cc.py`'s address naming moves a fingerprint, say so in the proposal.
 - Views, views1: `UnkBattleSound` `D_0049BF58` (4 bytes; signed `sound`, a `u16` member gives `lhu`); `UnkAttack` `D_004FE0E0`..`D_004FE14A` (the four actors, both side states, timer, flags); in `game_3D6B00.c`, `UnkSortTable` `D_0050AAD0` and `UnkStreamSource` `D_0050AAE0`.
+- The battle state view: `D_0048FF30` is `D_0048FDE0.vars.side`, the 0x54 records' labels `D_004906C0`.. are `players[n]` members. A member load is not copied forward over a store like a plain global: `func_002DBAB0` needed its `player = side` after the store (views1).
 
 ### Working in a big unit (every Alchemy lane)
 A unit's data stays in assembly pieces until the whole unit is C (`docs/building.md` "C++ sections"):
