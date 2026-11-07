@@ -25,10 +25,10 @@ class igVertexArray2Helper : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexArray2Helper)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual int vfunc58(); /* 0x58 */ /* hand: alch19 */
+    virtual int vfunc5C(); /* 0x5C */ /* hand: alch19 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual int vfunc64(); /* 0x64 */ /* hand: alch19 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
@@ -58,7 +58,7 @@ public:
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
-    virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
+    virtual int vfuncDC(); /* 0xDC */ /* hand: alch19 */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
     virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */

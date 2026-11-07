@@ -1,24 +1,23 @@
 # alch19 chain hand-off (alchemy_1911B0)
 
-Done: alch19 106 exact (20 field setups, 86 slot and module functions), 2 misses with rows. Read `docs/matching-log.md` "## alch19".
+Done: alch19 106 exact, alch21 58 more (gate 5619 -> 5677). Read `docs/matching-log.md` "## alch21" and "## alch19".
 
 ## Open targets, in order
-1. Light getters at `_pLightList` (0x1BA0A0-0x1BA1A0, vec3 and vec4 copies): same `at` form as 0x1B9780, members of `igPsx2LightEntry`.
-2. igPsx2VisualContext's other slots, by size: `python build/alch19/lssm.py 80 128`. Then `igPointSpriteExt`, `igVertexArray2Helper` (member at 0xC is unnamed in its header), `igPsx2Image` slots.
-3. Field setups left: `igVisualContext` (rerun `gen2.py`), `igPrimLengthArray1_1` (`func_0015AEA0`), `igPsx2VisualContext` (`func_0014C990`), `igPsx2VertexArray1_1` (name table: teach `string()`).
-4. Rows: `func_001A3680`, `func_001A8090`.
-5. 9 exact bodies are waiting on the rename pass: list in the log, bodies in `build/alch19/h1.c` and `h2.c`.
-6. M0009 `igRef<T>` copies: only those `dtsolve.py` marks `L`. instantiateVtable (18) not tried.
+1. `igImage::arkRegisterFields` (`gen2.py`: its `_Meta` is named now). igImage's other slots: 0x2C `func_001A2750` (declared `extern "C"` without arguments in the unit), 0x90 `vfunc90__7igImageFv`, 0xA0..0xA8.
+2. Small slots left, by `python build/alch21/lsown.py 32 128 P2V` (and `ig`, `-` for module functions): igPointSpriteExt 0x88..0xA8 (calls into `_vertexArray` slots 0x9C..0xD4, signatures unknown), igPsx2VertexArray1_1 0xD4/0xD8/0xE8/0xEC, igPsx2Image 0x48/0x4C/0xAC, `1B0230` (slot 0x350, matrix temp), `19F450`/`19FB90` (0x420, 0x434), `1B8B30` (table `D_004356C0`, own data: `NON_MATCHING`).
+3. Pixel converters `1B8690`..`1B8A90`, `1B7E50` (loops over bytes, no class): module functions.
+4. Field setups left: `igVisualContext`, `igPrimLengthArray1_1`, `igPsx2VisualContext`, `igPsx2VertexArray1_1`.
+5. Rows: `func_001A3680`, `func_001A8090`.
 
 ## What worked
-- `lssm.py MIN MAX`, read 30-60 bodies, write `hN.c`, `hN.decl`, `hN.sig`. `t/sig.py hN.sig` sets the slot in a class and its subclasses (`t/sigbase.py` sets only the named class: a mismatch with the subclass's line shows as "redeclared"). `try1.sh hN.c hN.decl` restores `clean.c`, inserts, compiles and scores in 20 s. 96 of 98 ended exact.
-- Check a slot's header line first: some are named already (0xCC is `getRenderDestinationSize`).
-- After a clean score: `addsyms.py` for field slot globals, `t/applysyms.py syms_hN.txt` for names, `cp` the unit to `clean.c`, gates.
+- `lsown.py MIN MAX CLASS` lists owned bodies a C file does not call by name; read 30-60, write `rN.c`, `rN.decl`, `rN.sig` (`t/sig.py`; a 4th field `add` declares an override in one class). `try1.sh rN.c rN.decl` scores in 20 s; `repl.py fix.c rN.c` swaps blocks for retries. 54 of 57 first-pass or second-pass exact.
+- Then `t/applysyms.py syms_rN.txt` (read every line), copy the unit to `clean.c`, gates.
 
 ## Avoid
-- `applysyms.py` prints `SKIP used ...` when a C file uses the `func_` name. Read all of its output (no `tail`), and turn the block back into `INCLUDE_ASM` with `revert_skipped.py`, or the link fails on undefined `func_` names. Check with `grep -n func_XXXX src/alchemy/alchemy_1027D0.c` before writing a slot: its applies call about thirty slots by address.
-- A block that was built once moves its `.s` to `asm/matchings/`; to restore `INCLUDE_ASM`, move it back (the script does).
+- Never define `getMeta` in C outside `NON_MATCHING`: it emits the class's vtable (`multiple definition of __vt__`). Defining a slot makes the vtable reference every slot: name the placeholders (see `build/alch21/fiximg.py`).
+- `applysyms.py` SKIP lines: turn those blocks back to `INCLUDE_ASM` (`build/alch21/revert1.py` shows how) or the link fails.
+- The extensions' `vfunc6C(context)` setters need `igContextExt::vfunc6C()` in `alchemy_1169E0.c` changed first (not this unit's).
 - Never run gates while editing the unit.
 
 ## Half-done
-Nothing uncommitted. `handoff/alch19-gate-proposals.txt` not written: no proposals needed.
+Nothing uncommitted. `handoff/alch21-gate-proposals.txt`: one unconfirmed line for `game_2D2310:func_002D4DB0`, whose score moved without a change in its file.

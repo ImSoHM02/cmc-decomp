@@ -23,8 +23,9 @@ class igVisualContext;
 class igParticleArray : public igObject {
 public:
     IG_DECLARE_META(igParticleArray)
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch19 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end); /* 0x54 */ /* hand: alch19 */
     virtual unsigned int vfunc58(void* data); /* 0x58 */ /* hand: alch19 */
     virtual void vfunc5C(void* data, unsigned int count); /* 0x5C */ /* hand: alch19 */
     virtual float* vfunc60(unsigned int index); /* 0x60 */ /* hand: alch19 */

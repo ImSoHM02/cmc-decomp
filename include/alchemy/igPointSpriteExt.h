@@ -37,7 +37,7 @@ public:
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    virtual bool vfuncAC(); /* 0xAC */ /* hand: alch19 */
     igVisualContext* _context; /* 0x14 igObjectRefMetaField */
     igRef<igVertexArray> _vertexArray; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     float _spriteSize; /* 0x1C igFloatMetaField */

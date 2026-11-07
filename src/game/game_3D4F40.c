@@ -89,7 +89,7 @@ extern int D_0045A1A0[];
 extern const char *D_00424F70[];
 extern void *D_00424F90[];
 
-extern igMetaObject *D_00471418; /* igImage */
+extern igMetaObject *_Meta__7igImage; /* igImage */
 extern const char D_00459F20[];
 extern const char D_00459F60[];
 extern const char D_0045A1C0[];
@@ -106,7 +106,7 @@ igObjectRef arkRegister__11igSceneInfoFv(void);
 igObjectRef func_001EE610(void);
 igMetaObject *func_0019C990(void);
 igMetaObject *func_001E9670(void);
-void func_001A5B30(ParticleArray *self);
+void vfunc30__15igParticleArrayFb(ParticleArray *self);
 UnkTraversalHolder *func_001F2690(int arg);
 void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
 void func_00201B60(igAttrStackManager *stack, igTimeAttr *attr);
@@ -313,10 +313,10 @@ void func_003D5B90(void) {
     func_001465F0(func_0015DB30(meta, base + 2), 10.0f);
     func_0014CB20(func_0015DB30(meta, base + 3), 10);
     field = func_0015DB30(meta, base + 4);
-    if (D_00471418 == NULL) {
-        D_00471418 = func_00120590(D_00470908->_metaObjectPool);
+    if (_Meta__7igImage == NULL) {
+        _Meta__7igImage = func_00120590(D_00470908->_metaObjectPool);
     }
-    ((igObjectRefMetaField *)field)->_metaObject = D_00471418;
+    ((igObjectRefMetaField *)field)->_metaObject = _Meta__7igImage;
     field = func_0015DB30(meta, base + 5);
     func_0013F9F0(field, D_004250E8);
     ((igEnumMetaField *)field)->_getMetaEnumFunction = (void *)func_003D56A0;
@@ -369,7 +369,7 @@ igMetaObject *ParticleArray::getMeta() {
 
 /* ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes). */
 void func_003D5F00(ParticleArray *self) {
-    func_001A5B30(self);
+    vfunc30__15igParticleArrayFb(self);
     self->_particleDataSize = 0xA0;
 }
 

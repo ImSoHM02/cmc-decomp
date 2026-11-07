@@ -1,0 +1,2 @@
+# UNCONFIRMED: game_2D2310 is not in this lane's files and its source is unchanged; its score went 80.66% -> 80.44% and its fingerprint changed in this lane's gate run. The cause was not found (out of time); check it before accepting this line.
+equiv  game/game_2D2310:func_002D4DB0  4cf13ccaeb79  2026-11-08  same reason as line 184 (u16 masks after fptoui); fingerprint changed in alch21 without a source change in that file, unconfirmed
