@@ -75,7 +75,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 
 ### Working in a big unit (every Alchemy lane)
 A unit's data is assembly pieces until the whole unit is C; C data objects are placed inside them (`docs/building.md` "Data placement"):
-- An exact function links from C with its own data (data1): `python tools/unguard.py UNIT REPORT` drops its guard. A data section with no proved address stops the build ("no address in the original ... used by"): rerun on the guarded source with `--log` (its users stay guarded; a vtable that differs keeps its class's `getMeta`). A static shared with a guarded function goes outside the guard. Non-exact code: C in `#ifdef NON_MATCHING`, `#else` the `INCLUDE_ASM`. Not yet in game units (log: data1).
+- An exact function links from C with its own data (data1): `python tools/unguard.py UNIT REPORT` drops its guard. A data section with no proved address stops the build ("no address in the original ... used by"): rerun on the guarded source with `--log` (its users stay guarded; a vtable that differs keeps its class's `getMeta`); `bash tools/unguard_loop.sh UNIT REPORT` runs those rounds and the check. Vtables still differing, by class: `handoff/vtables.md` (unguard1). A static shared with a guarded function goes outside the guard. Non-exact code: C in `#ifdef NON_MATCHING`, `#else` the `INCLUDE_ASM`. Not yet in game units (log: data1).
 - A constructor scores 100% only with every virtual of its vtable in `config/symbol_addrs.txt` under the C's name; so does an inline's out-of-line copy the original has.
 - With the last `INCLUDE_ASM` gone, one lane moves the data and drops `NON_MATCHING`.
 
