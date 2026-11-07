@@ -40,6 +40,20 @@ extern u8 D_0048FDAB;
 /* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *D_004935B0;
+/* One object in the game (its stores keep source order, which separate globals do not). Words 0
+ * and 4 are set together by the voice opcodes (func_002F75E0, func_002F76B0, func_002F77D0,
+ * func_002FA000) and read by func_00301DB0; the floats are written there and read by
+ * func_00304A20. The two bytes are the battle's own song, which song 0xFF/0xFF plays. */
+typedef struct UnkSceneAudio {
+    /* 0x00 */ s32 unk00;
+    /* 0x04 */ s32 unk04;
+    /* 0x08 */ f32 unk08;
+    /* 0x0C */ f32 unk0C;
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u8 songGroup;
+    /* 0x13 */ u8 song;
+} UnkSceneAudio;
+extern UnkSceneAudio D_0049D6A8;
 
 #ifdef __cplusplus
 }

@@ -29,10 +29,6 @@ extern u8 D_0049BF58;
 extern u8 D_0049BF59;
 extern u16 D_0049BF5A;
 extern u16 D_0049C02A[5];
-extern u8 D_0049D6BA;
-extern u8 D_0049D6BB;
-extern s32 D_0049D6A8;
-extern s32 D_0049D6AC;
 extern u8 D_0049BD87;
 extern u32 *D_0049BD8C;
 extern u32 D_0049BD90[];
@@ -716,7 +712,7 @@ s32 func_002F6DD0(void) {
 }
 
 #ifdef NON_MATCHING
-/* Starts a song: op[0] the group (0xFF with op[1] 0xFF: the battle's own, D_0049D6BA/BB), op[1]
+/* Starts a song: op[0] the group (0xFF with op[1] 0xFF: the battle's own, D_0049D6A8.songGroup/song), op[1]
  * the song, op[2] the volume; sets its heard flag 0x980 + group. */
 s32 func_002F6E00(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
@@ -729,8 +725,8 @@ s32 func_002F6E00(void) {
         return 1;
     }
     if ((group | 0x80) == 0xFF && song == 0xFF) {
-        group = D_0049D6BA;
-        song = D_0049D6BB;
+        group = D_0049D6A8.songGroup;
+        song = D_0049D6A8.song;
     }
     D_0048FF40 = (group << 8) | song;
     if (group < 0x80) {
@@ -799,8 +795,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7050);
 s32 func_002F70C0(void) {
     switch (D_0048FD40[D_0048FD9C]) {
     case 0:
-        if ((D_0049D6BA < 0x80 && D_0049BF34->unk0E == 0x84) ||
-            (!(D_0049D6BA < 0x80) && D_0049BF46 == 0x84)) {
+        if ((D_0049D6A8.songGroup < 0x80 && D_0049BF34->unk0E == 0x84) ||
+            (!(D_0049D6A8.songGroup < 0x80) && D_0049BF46 == 0x84)) {
             func_002FE590(0x05000003);
         } else {
             func_002FE590(0x05000002);
@@ -950,8 +946,8 @@ s32 func_002F75E0(void) {
             return 0x80;
         }
         func_002FE590((u16)(((id << 1) & 0xFF00) + (id & 0x7F)) + 0x0C000000);
-        D_0049D6A8 = 0;
-        D_0049D6AC = 0;
+        D_0049D6A8.unk00 = 0;
+        D_0049D6A8.unk04 = 0;
     }
     D_0048FD9C += 2;
     return 1;
@@ -975,8 +971,8 @@ s32 func_002F76B0(void) {
             return 0x80;
         }
         func_002FE590((u16)(((id << 1) & 0xFF00) + (id & 0x7F)) + 0x0C000000);
-        D_0049D6A8 = 1;
-        D_0049D6AC = 0;
+        D_0049D6A8.unk00 = 1;
+        D_0049D6A8.unk04 = 0;
     }
     D_0048FD9C += 2;
     return 1;
@@ -985,18 +981,14 @@ s32 func_002F76B0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F76B0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002F77D0(void) {
-    D_0049D6A8 = 1;
-    D_0049D6AC = 0;
+    D_0049D6A8.unk00 = 1;
+    D_0049D6A8.unk04 = 0;
     if (D_0049BD87 != 0) {
         return 0x80;
     }
     return func_002FF960() != 0 ? 0x80 : 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F77D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7830);
 
@@ -1260,8 +1252,8 @@ s32 func_002F82B0(void) {
         return 1;
     }
     if ((group | 0x80) == 0xFF && song == 0xFF) {
-        group = D_0049D6BA;
-        song = D_0049D6BB;
+        group = D_0049D6A8.songGroup;
+        song = D_0049D6A8.song;
     }
     D_0048FF40 = (group << 8) | song;
     if (group < 0x80) {
