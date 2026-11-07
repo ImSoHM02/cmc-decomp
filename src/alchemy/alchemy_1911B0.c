@@ -145,11 +145,9 @@ extern "C" void func_001AE1B0();
 extern "C" void func_001AED90();
 extern "C" void func_0024D430();
 extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
-extern "C" void func_00139D60();
 extern "C" void func_001B5B20();
 extern "C" void func_001B41C0();
 extern "C" int func_001C30F0(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
-extern "C" void func_001C9420();
 extern "C" void func_002400B0(int flags, unsigned int color, unsigned int depth);
 extern "C" void func_0023FE00(void* data, int count);
 extern "C" int func_0025BC90(int arg);
@@ -4014,7 +4012,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FBC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FC00);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__7igImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__7igImageFP7igImageb);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFv);
 
@@ -4798,7 +4796,10 @@ void igFileImagePng::vfunc2C() {
     igFileImage::vfunc2C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0440);
+void igFileImagePng::vfunc54(igImage* other, bool flag) {
+    igFileImage::vfunc54(other, flag);
+    other->getMeta();
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igImage::getMeta() {
@@ -5154,7 +5155,10 @@ void igPsx2Image::vfunc2C() {
     igMemoryImage::vfunc2C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B7080);
+void igPsx2Image::vfunc54(igImage* other, bool flag) {
+    igMemoryImage::vfunc54(other, flag);
+    other->getMeta();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B70C0);
 
@@ -6362,8 +6366,8 @@ bool igPsx2VisualContext::vfunc33C(int unitID) {
     return _textureMatrixState != 0;
 }
 
-extern "C" void func_001C9420() {
-    func_00139D60();
+bool igVisualContext::vfunc54(int capability) {
+    return igContext::vfunc54(capability);
 }
 
 int igVisualContext::vfunc58() {

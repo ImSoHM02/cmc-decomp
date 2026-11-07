@@ -17,6 +17,7 @@ class igFileImagePng : public igFileImage {
 public:
     IG_DECLARE_META(igFileImagePng)
     virtual void vfunc2C(); /* 0x2C override; signature from igObject (func_001B0430) */ /* hand: alch31 */
+    virtual void vfunc54(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B0440) */ /* hand: alch34 */
     virtual int vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
     igRef<igFile> _file; /* 0x5C igObjectRefMetaField (hand: twins1, counted reference) */
 };
