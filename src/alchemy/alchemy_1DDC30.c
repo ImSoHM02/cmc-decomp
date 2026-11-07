@@ -6946,7 +6946,7 @@ void igAttrStackManager::arkRegisterFields() {
     field->_construct = true;
     memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 15);
     if (!D_0046FCC8) {
-        func_001254C0();
+        igIntMetaField::registerClass();
     }
     memField->_memType = D_0046FCC8;
     memField->_destruct = true;
