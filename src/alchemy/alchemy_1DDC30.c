@@ -9408,13 +9408,34 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AA80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AB40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AC60);
+extern "C" int func_0020AC60(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igNode* node = (igNode*)o;
+    func_00201D50(traversal->_attrStack, traversal->_matrixOptimization);
+    func_00204AB0(node, traversal);
+    func_00201E30(traversal->_attrStack, traversal->_matrixOptimization);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020ACC0);
+extern "C" int func_0020ACC0(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igNode* node = (igNode*)o;
+    func_00201A90(traversal->_attrStack, traversal->_matrixOptimization);
+    func_00205700(node, traversal);
+    func_00201B60(traversal->_attrStack, traversal->_matrixOptimization);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AD20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B110);
+extern "C" int func_0020B110(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igNode* node = (igNode*)o;
+    func_00201A90(traversal->_attrStack, traversal->_matrixOptimization);
+    func_00223150(node, traversal);
+    func_00201B60(traversal->_attrStack, traversal->_matrixOptimization);
+    return 0;
+}
 
 extern "C" int func_0020B170(igObject* a, igObject* b) {
     func_00224A60(b, a);
