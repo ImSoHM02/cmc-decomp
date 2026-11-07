@@ -768,6 +768,9 @@ getMeta__13ParticleArrayFv = 0x003D5EF0; // type:func
 _Meta__13ParticleArray = 0x0050A9E0; // type:u32
 _Meta__13ParticleTimer = 0x0050AA00; // type:u32
 _Meta__12ParticleInfo = 0x0050AA40; // type:u32
+
+// The battle side record's cell assignment (game_2F8650, lane game13)
+__as__11UnkSideCellFRC11UnkSideCell = 0x002F8DE0; // type:func
 // Alchemy, src/alchemy/alchemy_18D5C0.c (lane alch1). Role names: the original member names are
 // not in the binary (docs/alchemy-classes.md). MWCC mangles static members without "S".
 instantiateFromPool__8igWindowFP12igMemoryPool = 0x0018D5E0; // type:func

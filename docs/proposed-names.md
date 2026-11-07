@@ -217,3 +217,13 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_003C1000` | `ai_eval_criterion` | function | Calls `D_00424BD0[k]` for every actor, then `D_00424CD0[k]` with each actor's rank; `(ai, k, flags)` | game12 |
 | `func_003C39D0` | `ai_reset` | function | Clears the per-actor values and scores, fills the summary halfwords at 0x2FC4-0x2FCC | game12 |
 | `func_003C3C10` | `ai_weigh_criteria` | function | `func_003C1000(ai, k, w)` for criteria 0-15, then clears the scores the actors' settings rule out | game12 |
+| `D_0048FD90` | `g_script_step` | data | `u16` step of the battle opcodes' multi-step handlers (`func_002F9890`, `func_002F9B30`, `func_002FA000`) | game13 |
+| `D_0048FD98` | `g_script_timer` | data | `f32` set, tested and randomised by `func_002FB390`-`func_002FB520` | game13 |
+| `D_004935B0` | `g_script_vars` | data | `s32 *` script variables (`func_002FAE70`) | game13 |
+| `D_00493370` | `g_script_options` | data | Bit fields that skip waits and message text (handbook 3.1) | game13 |
+| `func_0030A0A0` | `script_resolve_ref` | function | Turns an object-reference byte into an id, 0xF0-0xF7 through `D_0048FDB4`-`D_0048FDD0` | game13 |
+| `func_002F9B00`, `func_002FA6D0`, `func_002FB070`, `func_002FB5F0`, `func_002FBB20`, `func_002FBD00` | `script_op_msg`, `script_op_side`, `script_op_timer`, `script_op_text`, `script_op_options`, `script_op_fade` | function | Sub-opcode dispatchers by `D_0048FDA1` (handbook 3.1) | game13 |
+| `func_002FB390`, `func_002FB3E0`, `func_002FB520` | `script_timer_set`, `script_timer_wait`, `script_timer_random` | function | The timer handlers | game13 |
+| `func_0030A220`, `func_0030A2A0`, `func_0030A2E0`, `func_0030A320` | `text_buf_init`, `text_buf_clear`, `text_buf_add_u16`, `text_buf_add_u32` | function | The 0x1210-byte text buffers of the battle manager (handbook 3.1) | game13 |
+| `func_002B75F0` | `rand_n` | function | Random number below its argument (`func_002FB520`) | game13 |
+| `D_0049BD90`, `D_0049BD87`, `D_0049BD8C` | `g_cmd_ring`, `g_cmd_count`, `g_cmd_read` | data | Ring of 64 queued command words (`func_002FA000`) | game13 |
