@@ -1,5 +1,15 @@
 #include "common.h"
 
+struct Ps2DrawFrame { char _00[0x1A8]; int _1A8; int _1AC; };
+extern Ps2DrawFrame* D_0047C420;
+extern int D_0047D588;
+extern int D_0047D5A8;
+extern "C" void func_0024D400(int value);
+
+extern int D_0047D060;
+extern int D_0047D064;
+extern int D_0047D068;
+
 struct Ps2Slot64q { s64 _00; int _pad[14]; };
 struct Ps2Buffer { int _00[3]; int _0C; int _10; Ps2Buffer* _next; };
 extern Ps2Slot64q D_00474420[];
@@ -115,7 +125,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258310);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258890);
 
+#ifdef NON_MATCHING
+extern "C" void func_00258D40(int which)
+{
+    switch (which) {
+    case 0:
+        D_0047D060 = 0;
+        break;
+    case 1:
+        D_0047D064 = 0;
+        break;
+    case 2:
+        D_0047D068 = 0;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258D40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258D90);
 
@@ -195,6 +222,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BAB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BBC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BC90);
+extern "C" int func_0025BC90(int flag)
+{
+    D_0047C420->_1A8 = ++D_0047D588;
+    D_0047C420->_1AC = -1;
+    D_0047D5A8++;
+    if (flag) {
+        func_0024D400(0x35);
+    }
+    return D_0047D588;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BD00);
