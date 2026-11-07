@@ -582,7 +582,8 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
             add(lvl, f"store to {y[3]}: {why}")
         rest_o += lo
         rest_g += lg
-    _drop_unrolled(rest_o, rest_g, so_st, sg_st, so, sg)
+    _drop_unrolled(rest_o, rest_g, so_st, sg_st, so, sg, add)
+    _compare_strides(ours, orig, add)
 
     # the same value stored somewhere else: a wrong field or base on the store's side
     def lost(item):  # the address is not known, or rests on a merge
@@ -773,7 +774,8 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
         for va, vb in zip(_dedup(mo or ro, so), _dedup(mg or rg, sg)):
             scratch = (so.sig(va) in used_o or sg.sig(vb) in used_g
                        or va[0] == "ret" or vb[0] == "ret")
-            lvl, why = judge(va, vb) if status == "yes" else classify(va, vb, _anchored(va, anchors))
+            # f0 at a return is often only a call's leftover
+            lvl, why = judge(va, vb) if status == "yes" or reg == "v0" else classify(va, vb, _anchored(va, anchors))
             if status == "void":
                 continue  # no caller reads it
             if lvl == "HIT" and scratch and status != "yes":
@@ -928,10 +930,18 @@ def _drop_guards(io, ig):
         if b is not None:
             bounds.setdefault(b[0], set()).add(b[1])
 
+    def main_bound(x, items):
+        """The unroller's main loop stops some trips early: i < n - k beside i < n."""
+        if x[1] is None or x[1][0] != "x" or x[2] is None or x[2][0] != "op" or x[2][1] != "add":
+            return False
+        c, q = x[2][2] if x[2][2][0][0] == "const" else x[2][2][::-1]
+        return c[0] == "const" and c[1] < 0 and any(
+            y[0] == x[0] and y[2] == q and y[1] is not None and y[1][0] == "x" for y in items)
+
     def keep(items):
         out, seen = [], set()
         for x in items:
-            if guard(x, bounds):
+            if guard(x, bounds) or main_bound(x, items):
                 continue
             if bound(x) is not None:
                 if x[5] in seen:
@@ -989,7 +999,8 @@ def _anchor(side, item):
 def _copy_of(y, sy, x, sx):
     """Is store y a copy of x's loop body on a later trip? x walks with a smaller stride than y
     (the same loop unrolled by another factor, or written out with no loop at all), the two
-    addresses a whole number of x's strides apart and y's value x's on that trip."""
+    addresses a whole number of x's strides apart and y's value x's on that trip. None when y is
+    at such a place with another value."""
     if x[4] is None or x[4][0] != "x" or not x[4][3] or x[0][1] != y[0][1]:
         return False
     stride = x[4][3]
@@ -1007,26 +1018,62 @@ def _copy_of(y, sy, x, sx):
         return False
     j = d // stride
     val = _at_trip(x[1], j, walk)
-    return sx.sig(_kept(val, x[0][1])) == y[2]
+    if sx.sig(_kept(val, x[0][1])) == y[2]:
+        return True
+    return None if j and _definite(x[1]) and _definite(y[1]) else False
 
 
-def _drop_unrolled(rest_o, rest_g, all_o, all_g, so, sg):
+def _drop_unrolled(rest_o, rest_g, all_o, all_g, so, sg, add):
     """Stores left without a partner that are one loop's body on a later trip (known
-    difference 16). A loop written out with no partner left of its own goes too."""
-    def run(rest, sy, others, sx):
+    difference 16). A loop written out with no partner left of its own goes too. One at such
+    a place with a value the loop's body would not store there is a wrong copy."""
+    def run(rest, sy, others, sx, side):
         hit = set()
         for y in list(rest):
+            if y[4] is not None and y[4][0] == "x" and any(x[0] == y[0] and x[2] == y[2] for x in others):
+                rest.remove(y)  # the rest of an unrolled loop stores it again, in a loop of its own
+                continue
+            wrong = []
             for x in others:
-                if _copy_of(y, sy, x, sx):
+                r = _copy_of(y, sy, x, sx)
+                if r:
                     rest.remove(y)
                     hit.add(id(x))
+                    wrong = []
                     break
+                if r is None:
+                    wrong.append(x)
+            if len(wrong) == 1:  # with more, more loops write there and any may be the one
+                wrong = wrong[0]
+                rest.remove(y)
+                add("HIT", f"store to {y[3]} in {side} is a later trip's copy of {wrong[3]} with "
+                           f"another value: {show(y[1])} from {show(wrong[1])}")
         return hit
 
-    used_g = run(rest_o, so, all_g, sg)
-    used_o = run(rest_g, sg, all_o, so)
+    used_g = run(rest_o, so, all_g, sg, "ours")
+    used_o = run(rest_g, sg, all_o, so, "the original")
     rest_o[:] = [x for x in rest_o if id(x) not in used_o]
     rest_g[:] = [x for x in rest_g if id(x) not in used_g]
+
+
+def _strides(f):
+    """{walk base's description: its strides} of every memory access through a walk."""
+    out = {}
+    for row in list(f.stores) + list(f.loads):
+        base = row[1]
+        if base is not None and base[0] == "x" and base[3] and not _local_array(base):
+            out.setdefault(describe(base[1], 6), set()).add(base[3])
+    return out
+
+
+def _compare_strides(ours, orig, add):
+    """Walks of one base go by a multiple of each other (unrolled by another factor), or the
+    element's size is wrong."""
+    so, sg = _strides(ours), _strides(orig)
+    for b in sorted(set(so) & set(sg)):
+        if not any(x % y == 0 or y % x == 0 for x in so[b] for y in sg[b]):
+            add("HIT", f"walk of {b or 'an index'} by {sorted(so[b])} against the original's {sorted(sg[b])}: "
+                       "another element size")
 
 
 # ---------------------------------------------------------------- stack locals
@@ -1921,6 +1968,129 @@ def _op_selftest(kit):
     return failed, 4
 
 
+def _loop(body, setup="", step="addiu $s1, $s1, 1\n slt $at, $s1, $a2\n bnez $at, 1b\n nop\n"):
+    return f"daddu $s1, $zero, $zero\n {setup}\n1:\n {body}\n {step}\n jr $ra\n nop\n"
+
+
+def _index_loop(u=0, v=4, dst="$a0", src="$a1", size=4):
+    """x[i].a = p[i].u; x[i].b = p[i].v, by a scaled index."""
+    return _loop(f"sll $t0, $s1, {size}\n addu $t1, {src}, $t0\n lw $t2, {u}($t1)\n lw $t3, {v}($t1)\n"
+                 f" addu $t4, {dst}, $t0\n sw $t2, 0($t4)\n sw $t3, 4($t4)")
+
+
+def _pointer_loop(u=0, v=4, dst="$a0", src="$a1", size=16):
+    """The same over two walked pointers."""
+    return _loop(f"lw $t2, {u}($t1)\n lw $t3, {v}($t1)\n sw $t2, 0($t4)\n sw $t3, 4($t4)\n"
+                 f" addiu $t1, $t1, {size}\n addiu $t4, $t4, {size}",
+                 f"daddu $t1, {src}, $zero\n daddu $t4, {dst}, $zero")
+
+
+def _offset_loop():
+    """Known difference 3: a byte offset added in the loop."""
+    return _loop("addu $t1, $a1, $t0\n lw $t2, 0($t1)\n lw $t3, 4($t1)\n addu $t4, $a0, $t0\n"
+                 " sw $t2, 0($t4)\n sw $t3, 4($t4)\n addiu $t0, $t0, 16", "daddu $t0, $zero, $zero")
+
+
+def _unrolled_loop(second=16):
+    """Known difference 16: two copies per trip and a loop for the rest."""
+    return f"""daddu $t6, $zero, $zero
+    daddu $t1, $a1, $zero
+    daddu $t4, $a0, $zero
+    addiu $t5, $a2, -2
+1:  lw $t2, 0($t1)
+    lw $t3, 4($t1)
+    sw $t2, 0($t4)
+    sw $t3, 4($t4)
+    lw $t2, {second}($t1)
+    lw $t3, 20($t1)
+    sw $t2, 16($t4)
+    sw $t3, 20($t4)
+    addiu $t1, $t1, 32
+    addiu $t4, $t4, 32
+    addiu $t6, $t6, 2
+    slt $at, $t6, $t5
+    bnez $at, 1b
+    nop
+    slt $at, $t6, $a2
+    beqz $at, 3f
+    nop
+2:  lw $t2, 0($t1)
+    lw $t3, 4($t1)
+    sw $t2, 0($t4)
+    sw $t3, 4($t4)
+    addiu $t1, $t1, 16
+    addiu $t4, $t4, 16
+    addiu $t6, $t6, 1
+    slt $at, $t6, $a2
+    bnez $at, 2b
+    nop
+3:  jr $ra
+    nop
+"""
+
+
+def _sum_loop(op="addu", src="$a0"):
+    return _loop(f"sll $t0, $s1, 4\n addu $t1, {src}, $t0\n lw $t2, 4($t1)\n {op} $t3, $t3, $t2",
+                 "daddu $t3, $zero, $zero",
+                 "addiu $s1, $s1, 1\n slt $at, $s1, $a2\n bnez $at, 1b\n nop\n daddu $v0, $t3, $zero")
+
+
+def _call_loop(first=0, second=4):
+    return _loop(f"sll $t0, $s1, 4\n addu $t1, $s0, $t0\n lw $a0, {first}($t1)\n jal callee\n"
+                 f" lw $a1, {second}($t1)", "daddu $s0, $a1, $zero",
+                 "addiu $s1, $s1, 1\n slti $at, $s1, 8\n bnez $at, 1b\n nop")
+
+
+def _float_loop(op="mul.s"):
+    return _loop(f"sll $t0, $s1, 2\n addu $t1, $a1, $t0\n lwc1 $f0, 0($t1)\n {op} $f0, $f0, $f12\n"
+                 " addu $t4, $a0, $t0\n swc1 $f0, 0($t4)")
+
+
+def _bound_loop(reg="$a2"):
+    return _loop("sll $t0, $s1, 2\n addu $t1, $a0, $t0\n sw $zero, 0($t1)",
+                 step=f"addiu $s1, $s1, 1\n slt $at, $s1, {reg}\n bnez $at, 1b\n nop")
+
+
+def _list_loop(field=0):
+    """A value a loop changes in no linear way: p = p->next."""
+    return f"""daddu $t1, $a0, $zero
+1:  lw $t1, {field}($t1)
+    sw $zero, 8($t1)
+    bnez $t1, 1b
+    nop
+    jr $ra
+    nop
+"""
+
+
+LOOP_CASES = [
+    # the audit's probes: wrong code against the loop it should be, and correct forms of that loop
+    ("loop: fields swapped, index form", _index_loop(), _index_loop(4, 0), "HIT", "wrong field"),
+    ("loop: fields swapped, pointer form", _pointer_loop(), _pointer_loop(4, 0), "HIT", "wrong field"),
+    ("loop: fields swapped, index against pointer", _index_loop(), _pointer_loop(4, 0), "HIT", "wrong field"),
+    ("loop: a pointer walk is the index loop", _index_loop(), _pointer_loop(), "OK", ""),
+    ("loop: a byte offset is the index loop (known difference 3)", _index_loop(), _offset_loop(), "OK", ""),
+    ("loop: the same, a pointer walk", _pointer_loop(), _offset_loop(), "OK", ""),
+    ("loop: unrolled by 2 is the plain loop (known difference 16)", _index_loop(), _unrolled_loop(), "OK", ""),
+    ("loop: an unrolled copy with the wrong field", _index_loop(), _unrolled_loop(20), "HIT", "later trip's copy"),
+    ("loop: store through the wrong base, index form", _index_loop(), _index_loop(dst="$a2"), "HIT", "stores"),
+    ("loop: store through the wrong base, pointer form", _pointer_loop(), _pointer_loop(dst="$a3"), "HIT", "stores"),
+    ("loop: load from the wrong base, index form", _index_loop(), _index_loop(src="$a3"), "HIT", "wrong field"),
+    ("loop: load from the wrong base, pointer form", _pointer_loop(), _pointer_loop(src="$a3"), "HIT", "wrong field"),
+    ("loop: another element size", _index_loop(), _pointer_loop(size=12), "HIT", "element size"),
+    ("loop: an element size that divides is an unroll's", _index_loop(), _pointer_loop(size=32), "OK", ""),
+    ("loop: arguments swapped", _call_loop(), _call_loop(4, 0), "HIT", "wrong field"),
+    ("loop: arguments as they were", _call_loop(), _call_loop(), "OK", ""),
+    ("loop: / k for * k", _float_loop(), _float_loop("div.s"), "HIT", "div.s"),
+    ("loop: sum -= for +=", _sum_loop(), _sum_loop("subu"), "HIT", ""),
+    ("loop: sum over the wrong base", _sum_loop(), _sum_loop(src="$a1"), "HIT", ""),
+    ("loop: sum as it was", _sum_loop(), _sum_loop(), "OK", ""),
+    ("loop: another bound", _bound_loop(), _bound_loop("$a3"), "HIT", "wrong argument"),
+    ("loop: a list walk by another field", _list_loop(), _list_loop(4), "HIT", "merge"),
+    ("loop: a list walk as it was", _list_loop(), _list_loop(), "OK", ""),
+]
+
+
 LOCAL_CASES = [
     ("our .data at the original's label (same bytes)", LOCAL_ORIG, LOCAL_OURS, "OK", ""),
     ("our .data with other bytes", LOCAL_ORIG, LOCAL_OURS.replace("0x3DCCCCCD", "0x3DCCCCCE"), "HIT", "wrong data symbol"),
@@ -1936,7 +2106,7 @@ def selftest():
     with kit:
         local = mipsfn.Context(kit.ctx.image, map_locals=True)
         cases = [(n, a, b, v, w, kit.compile_c, kit.ctx) for n, a, b, v, w in C_CASES] + \
-                [(n, a, b, v, w, kit.assemble, kit.ctx) for n, a, b, v, w in ASM_CASES + GAP_CASES] + \
+                [(n, a, b, v, w, kit.assemble, kit.ctx) for n, a, b, v, w in ASM_CASES + GAP_CASES + LOOP_CASES] + \
                 [(n, a, b, v, w, kit.assemble, local) for n, a, b, v, w in LOCAL_CASES]
         for name, ref, new, want, words, build, ctx in cases:
             try:

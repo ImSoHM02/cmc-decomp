@@ -656,7 +656,10 @@ def _join(a, b, back, t, key, phis):
         return a
     if a[0] == "x" and b[0] == "x" and a[1] == b[1]:
         s = math.gcd(a[3], b[3], abs(b[2] - a[2]))
-        return a if s == a[3] else ("x", a[1], a[2], s)
+        # a second loop goes on from where a first walk stopped: whole trips of that walk say
+        # nothing about the element, the index counts them
+        k = a[2] % a[3] if back and a[3] and s != a[3] else a[2]
+        return a if s == a[3] and k == a[2] else ("x", a[1], k, s)
     if back and a[0] != "x" and b[0] == "x" and _same_walk(a, b):
         # the walk comes back a trip on: it starts at what entered
         ka, kb = _split(a)[1], b[2]
