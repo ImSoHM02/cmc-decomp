@@ -13,8 +13,9 @@ both sides (registers, HI/LO, the FPU condition, the VU0 accumulator and stack s
 call defines the caller-saved registers; a branch's delay slot runs before the call or the
 return it belongs to) and checks that each instruction reads its operands from the same
 defining instructions as the original. A mismatch is followed through the def-use chains
-to the values that matter: stores, compares and branches, the arguments a callee reads
-and the returned v0/f0. One line per function:
+(through moves too: swapped if/else arms differ only at their moves) to the values that
+matter: stores, also to the stack, compares and branches, the arguments a callee reads and
+the returned v0/f0. One line per function:
 
     OK    every instruction reads what the original's reads
     NOTE  only differences that cannot change behaviour: commuted operands of a

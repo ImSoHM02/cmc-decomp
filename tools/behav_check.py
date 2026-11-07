@@ -6,26 +6,30 @@
 
 For every function below 100% in the objdiff report (default: the newest
 build/*/report.json) that our objdiff base object defines, this takes the values that leave
-the function or decide its path (tools/mipsfn.py): every store off the stack, every compare,
-every call's argument registers and the return registers. Each value is an expression over
+the function or decide its path (tools/mipsfn.py): every store, every compare, every call's
+argument registers and the return registers. Each value is an expression over
 leaves: an argument, a constant, a field (base, offset, width), a stack address, a data
 symbol or literal, a call's return. The two sides' values are paired by where they go (the
 store's address, the call to the same target whose arguments agree most, the compare) and
 compared by evaluating both expressions on random leaf values, so `x * 4` and `x << 2` or
 `a + b` and `b + a` are the same value while `a - b` and `b - a` are not. A call compares
 exactly the registers its callee reads, and a return counts when a caller reads it
-(tools/argmap.py, from the original's objects). One line per function:
+(tools/argmap.py, from the original's objects). Stores to stack locals compare slot by slot
+when the layouts agree, else as counts per value. Also which arithmetic operations each side
+uses, and a store or load off the stack on the other side of a call. One line per function:
 
     OK    every paired value is the same
     SOFT  differences that cannot change behaviour, or that the analysis cannot decide:
           a stack slot's address, a value it lost track of, a store or compare only one
           side has (equiv_check's domain), a register only an indirect call in the callee
-          could read, set on one side, v0 that no caller reads
+          could read, set on one side, v0 that no caller reads, a stack store on one side
+          only, two stack locals the other way round, a store or load across a call
     HIT   a register the callee reads, set wrongly or on one side only (even a value it lost
           track of); v0 a caller reads and ours does not set; a value from a wrong field,
           base, constant, argument, data symbol or call; a store
           of the right value to the wrong place; reversed compare operands (a < b against
-          b < a); a different expression over the same leaves
+          b < a); a different expression over the same leaves; another value in a stack local;
+          an arithmetic operation only one side uses
 
 --no-detail prints the HIT and KNOWN lines and the summary only. The exit code is 1 on
 any HIT that config/gate_known.txt does not list (a listed one prints as KNOWN).
@@ -530,9 +534,12 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
 # ---------------------------------------------------------------- stack locals
 
 def _kept(val, width):
-    """A stored value as the bytes it keeps."""
+    """A stored value as the bytes it keeps. A wider load stored narrower is the narrow load
+    at the same address (little-endian): a byte store of lhu or lbu of one field."""
     if width not in mipsfn.WIDTH_MASK or val is None:
         return val
+    if val[0] == "load" and width in ("b", "h") and val[3] in ("h", "w") and val[3] != width:
+        val = ("load", val[1], val[2], width, True)
     return ("op", "and", (val, ("const", mipsfn.WIDTH_MASK[width])), None)
 
 
@@ -545,29 +552,29 @@ def _definite(v):
     return not _lost(v) and not any(k == "stack" for k, _ in leaves(simplify(v)))
 
 
-def _data_bytes(side, func, v):
-    """(where, bytes) of a plain load from data: "local" for our own data, "abs" for the
-    linked image's."""
+def _data_ref(ctx, func, v):
+    """(context, function, key, size) of a plain load from data, else None."""
     if v is None or v[0] != "load" or v[1] is None or v[1][0] != "ref" or v[2]:
         return None
-    n, key, ctx = mipsfn.NBYTES.get(v[3]), v[1][2], side.evs[0].ctx
-    if not n or key[0] not in ("local", "abs"):
-        return None
-    raw = ctx.local_bytes(func, key, n) if key[0] == "local" else ctx.image.read(key[1], n)
-    if raw is None and key[0] == "abs" and ctx.image.is_zero_init(key[1], n):
-        raw = bytes(n)  # an all-zero template the original keeps in .bss
-    return (key[0], raw) if raw is not None else None
+    n, key = mipsfn.NBYTES.get(v[3]), v[1][2]
+    return (ctx, func, key, n) if n and key[0] in ("local", "abs") else None
 
 
 def _same_stored(x, y):
-    """One stack store's width and value. Our local template against the original's label
-    (their sections are not placed at one address) counts by its bytes."""
+    """One stack store's width and value. Our local template against the image's data (their
+    sections are not placed at one address) counts by its bytes, relocated words included."""
     if x[1] != y[1]:
         return False
     if x[3] == y[3]:
         return True
-    return x[4] is not None and y[4] is not None and x[4][0] == "local" and y[4][0] == "abs" \
-        and x[4][1] == y[4][1]
+    a, b = x[4], y[4]
+    if a is None or b is None or a[2][0] != "local":
+        return False
+    ctx, func, key, n = a
+    if b[2][0] == "abs":
+        return ctx.local_is_image(func, key, n, b[2][1])
+    mine, other = ctx.local_bytes(func, key, n), b[0].local_bytes(b[1], b[2], n)
+    return mine is not None and mine == other
 
 
 def _sp_leaves(v, out):
@@ -596,17 +603,34 @@ def _escapes(f):
     return out
 
 
+def _addresses_passed(f):
+    """Per call in address order, the stack addresses it is given."""
+    out = []
+    for c in f.calls:
+        got = set()
+        for v in c.args.values():
+            _sp_leaves(v, got)
+        out.append(tuple(sorted(got)))
+    return out
+
+
 def _compare_stack(ours, orig, so, sg, add):
     """Stores to stack locals. A register save's value is not tracked, so saves drop out here.
-    Same frame and at least 85% of the slots: each slot's values against the original's.
-    Else one count per stored value and width."""
+    One layout (same frame, at least 85% of the slots, the same addresses passed to the
+    calls): each slot's values against the original's. Else one count per stored value and
+    width."""
     def items(f, side):
-        return [(slot, width, val, side.sig(_kept(val, width)), _data_bytes(side, f.func, val))
+        ctx = side.evs[0].ctx
+        return [(slot, width, val, side.sig(_kept(val, width)), _data_ref(ctx, f.func, val))
                 for _, slot, width, val in f.stackstores]
 
     io, ig = items(ours, so), items(orig, sg)
     lay_o, lay_g = {(i[0], i[1]) for i in io}, {(i[0], i[1]) for i in ig}
-    if ours.frame and ours.frame == orig.frame and lay_o and \
+    if [c.target for c in ours.calls] == [c.target for c in orig.calls]:
+        passed = _addresses_passed(ours) == _addresses_passed(orig)
+    else:
+        passed = set(_addresses_passed(ours)) == set(_addresses_passed(orig))
+    if ours.frame and ours.frame == orig.frame and lay_o and passed and \
             len(lay_o & lay_g) >= 0.85 * len(lay_o | lay_g):
         _same_slots(ours, orig, io, ig, add)
     else:
@@ -632,11 +656,11 @@ def _same_slots(ours, orig, io, ig, add):
             where = f"stack local sp{slot:+#x}:{x[1]}"
             lvl, why = classify(x[2], y[2])
             # each value is stored by the other side too, in another slot: two locals laid out
-            # the other way round, if both sides read the slot back (those reads are compared
-            # as values) and its address is not passed on. A slot never read is an outgoing
+            # the other way round, if a side reads the slot back (those reads are compared as
+            # values) and its address is not passed on. A slot neither side reads is an outgoing
             # argument or a local a callee sees.
             if lvl == "HIT" and (x[1], x[3]) in all_g and (y[1], y[3]) in all_o \
-                    and slot in ours.stackloads and slot in orig.stackloads \
+                    and (slot in ours.stackloads or slot in orig.stackloads) \
                     and not any(k <= slot for k in esc):
                 lvl, why = "SOFT", "another slot order? " + why
             add(lvl, f"{where}: {why}")
@@ -1296,6 +1320,14 @@ GAP_CASES = [
      "SOFT", "another slot order"),
     ("stack local: register saves in another order are not compared", _frame("nop"),
      _frame("nop").replace("$s0", "$s1"), "OK", ""),
+    ("stack local: a constant against the same float converted",
+     _frame("li $v0, 0x80\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     _frame("lui $v0, 0x4300\n mtc1 $v0, $f0\n cvt.w.s $f0, $f0\n mfc1 $v0, $f0\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     "OK", ""),
+    ("stack local: a constant against another float converted",
+     _frame("li $v0, 0x80\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     _frame("lui $v0, 0x4310\n mtc1 $v0, $f0\n cvt.w.s $f0, $f0\n mfc1 $v0, $f0\n sb $v0, 16($sp)\n jal fa\n addiu $a0, $sp, 16"),
+     "HIT", "stack local"),
     ("stack, another frame: a constant replaced", _local(1, 2), _local(1, 3, (32, 36), 48), "HIT", "stack stores of width w"),
     ("stack, another frame: the same constants", _local(1, 2), _local(2, 1, (32, 36), 48), "OK", ""),
     ("stack, another frame: a spill on one side only", _frame("sw $a0, 16($sp)\n jal fa\n nop"),
@@ -1322,15 +1354,21 @@ GAP_CASES = [
 
 def _unit_selftest():
     """Failures of the small rules no pair of functions shows without game data."""
-    zero = bytes(16)
-    other = b"x" + bytes(15)
+    class Stub:
+        def local_is_image(self, func, key, n, addr):
+            return func == "same"
+
+    ctx = Stub()
+    local = lambda func: (0, "q", None, ("a",), (ctx, func, ("local", ".data", 0), 16))
+    label = (0, "q", None, ("b",), (ctx, None, ("abs", 0x400000), 16))
+    label2 = (0, "q", None, ("c",), (ctx, None, ("abs", 0x400010), 16))
+    load = lambda width: ("load", ("arg", "a0"), 0, width, True)
     cases = [
-        ("a local template against the original's label, same bytes",
-         _same_stored((0, "q", None, ("a",), ("local", zero)), (0, "q", None, ("b",), ("abs", zero))), True),
-        ("a local template against the original's label, other bytes",
-         _same_stored((0, "q", None, ("a",), ("local", other)), (0, "q", None, ("b",), ("abs", zero))), False),
-        ("two labels with the same bytes stay two values",
-         _same_stored((0, "q", None, ("a",), ("abs", zero)), (0, "q", None, ("b",), ("abs", zero))), False),
+        ("a local template with the image's bytes is the original's label", _same_stored(local("same"), label), True),
+        ("a local template with other bytes is not", _same_stored(local("other"), label), False),
+        ("two labels stay two values, whatever their bytes", _same_stored(label2, label), False),
+        ("a byte store of lhu is a byte store of lbu", _kept(load("h"), "b") == _kept(load("b"), "b"), True),
+        ("a word store of lw stays a word", _kept(load("w"), "w")[2][0] == load("w"), True),
     ]
     failed = 0
     for name, got, want in cases:

@@ -592,6 +592,35 @@ class Context:
                 mine[o:o + 4] = img[o:o + 4]
         return bytes(mine) == img
 
+    def local_is_image(self, func, key, n, addr):
+        """Are n bytes of our local data at key the image's at addr (zero in .bss), relocated
+        words included? For a template our object places elsewhere than the original's."""
+        if key[0] != "local":
+            return False
+        img = self.image.read(addr, n)
+        if img is None and self.image.is_zero_init(addr, n):
+            img = bytes(n)
+        if img is None:
+            return False
+        elf, start = func.elf, key[2]
+        for sec in _key_sections(elf, key):
+            if sec.type == SHT_NOBITS or start + n > sec.size:
+                continue
+            mine = bytearray(elf.section_bytes(sec.idx, start, n))
+            for o, lst in elf.relocs.get(sec.idx, {}).items():
+                if not start <= o < start + n:
+                    continue
+                for t, sym, add in lst:
+                    i = o - start
+                    if t != R_MIPS_32 or i + 4 > n:
+                        return False
+                    add = add if add is not None else int.from_bytes(mine[i:i + 4], "little")
+                    if self._abs_of(elf, sym, add, sec.idx, addr - start) != int.from_bytes(img[i:i + 4], "little"):
+                        return False
+                    mine[i:i + 4] = img[i:i + 4]
+            return bytes(mine) == img
+        return False
+
     def _abs_of(self, elf, sym, add, shndx, base):
         """The image address of our symbol + addend, or None: a name main.elf has, a place
         in one of our functions (through that function's name), or this same section."""
