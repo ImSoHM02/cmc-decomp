@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/options.h"
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/message.h"
@@ -58,20 +59,7 @@ typedef struct UnkPadView {
     /* 0x102 */ u16 pressed;
 } UnkPadView;
 
-/* A byte of option bits (D_00493371); bits 4 and 5 make text windows skip their wait. */
-typedef struct UnkOptionBits {
-    /* 0x0 */ u8 bit0 : 1;
-    /* 0x0 */ u8 bit1 : 1;
-    /* 0x0 */ u8 bit2 : 1;
-    /* 0x0 */ u8 bit3 : 1;
-    /* 0x0 */ u8 bit4 : 1;
-    /* 0x0 */ u8 bit5 : 1;
-    /* 0x0 */ u8 bit6 : 1;
-    /* 0x0 */ u8 bit7 : 1;
-} UnkOptionBits;
-
 extern UnkPadView *D_00486810;
-extern UnkOptionBits D_00493371;
 extern f32 D_0049339C;
 extern char D_00486550[];
 
@@ -766,7 +754,7 @@ s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
     }
     func_002AB330(D_00486550, 0x12);
     func_00318810(0x4B4);
-    if ((win->flags & 0x400000) || D_00493371.bit5 || D_00493371.bit4 ||
+    if ((win->flags & 0x400000) || D_00493370.skipText || D_00493370.unk1_4 ||
         ((D_00486810->held & 0x800) && win->timer >= 30.0f) ||
         ((D_00486810->pressed & 0x4000) && win->timer >= D_0049339C)) {
         win->bit0 = 0;
