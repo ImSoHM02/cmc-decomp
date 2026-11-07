@@ -13,7 +13,7 @@
 class igDecalExt : public igContextExt {
 public:
     IG_DECLARE_META(igDecalExt)
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
+    virtual void vfunc70(unsigned int offset) = 0; /* 0x70 */ /* hand: alch8 */
     unsigned int _decalOffset; /* 0x14 igUnsignedIntMetaField */
 };
 

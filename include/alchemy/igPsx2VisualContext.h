@@ -110,8 +110,8 @@ public:
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
     virtual void vfuncE4(igVertexArray* array); /* 0xE4 sets _pVertexArray in igPsx2VisualContext (func_001B5ED0) */ /* hand: igref1 */
     virtual void vfuncE8(int arg); /* 0xE8 */ /* hand: igref1 */
-    virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
-    virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
+    virtual igVertexArray* vfuncEC(); /* 0xEC override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual igIndexArray* vfuncF0(); /* 0xF0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfuncF4(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
     virtual void vfuncF8(); /* 0xF8 placeholder, signature unknown */
     virtual void vfuncFC(); /* 0xFC placeholder, signature unknown */
@@ -159,7 +159,7 @@ public:
     virtual void vfunc1A4(); /* 0x1A4 placeholder, signature unknown */
     virtual void vfunc1A8(); /* 0x1A8 placeholder, signature unknown */
     virtual void vfunc1AC(); /* 0x1AC placeholder, signature unknown */
-    virtual void vfunc1B0(); /* 0x1B0 placeholder, signature unknown */
+    virtual bool vfunc1B0(); /* 0x1B0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc1B4(); /* 0x1B4 placeholder, signature unknown */
     virtual void vfunc1B8(); /* 0x1B8 placeholder, signature unknown */
     virtual bool vfunc1BC(); /* 0x1BC */ /* hand: alch5 */
@@ -177,7 +177,7 @@ public:
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
     virtual void vfunc1F0(int texture, int arg2); /* 0x1F0 */ /* hand: igref1 */
     virtual void vfunc1F4(); /* 0x1F4 placeholder, signature unknown */
-    virtual void vfunc1F8(); /* 0x1F8 placeholder, signature unknown */
+    virtual int vfunc1F8(); /* 0x1F8 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc1FC(); /* 0x1FC placeholder, signature unknown */
     virtual void freeTexture(int texture); /* 0x200 */ /* hand: igref1 */
     virtual void loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
@@ -216,9 +216,9 @@ public:
     virtual void vfunc288(); /* 0x288 placeholder, signature unknown */
     virtual void vfunc28C(); /* 0x28C placeholder, signature unknown */
     virtual void vfunc290(); /* 0x290 placeholder, signature unknown */
-    virtual void vfunc294(); /* 0x294 placeholder, signature unknown */
+    virtual int vfunc294(); /* 0x294 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc298(); /* 0x298 placeholder, signature unknown */
-    virtual void vfunc29C(); /* 0x29C placeholder, signature unknown */
+    virtual int vfunc29C(); /* 0x29C override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc2A0(); /* 0x2A0 placeholder, signature unknown */
     virtual void vfunc2A4(); /* 0x2A4 placeholder, signature unknown */
     virtual void vfunc2A8(); /* 0x2A8 placeholder, signature unknown */
@@ -231,14 +231,14 @@ public:
     virtual unsigned int vfunc2C4(); /* 0x2C4 */ /* hand: alch5 */
     virtual void vfunc2C8(); /* 0x2C8 placeholder, signature unknown */
     virtual float vfunc2CC(); /* 0x2CC */ /* hand: alch5 */
-    virtual void vfunc2D0(); /* 0x2D0 placeholder, signature unknown */
+    virtual void vfunc2D0(unsigned int arg); /* 0x2D0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual unsigned int vfunc2D4(); /* 0x2D4 */ /* hand: alch5 */
     virtual void vfunc2D8(); /* 0x2D8 placeholder, signature unknown */
-    virtual void vfunc2DC(); /* 0x2DC placeholder, signature unknown */
+    virtual void vfunc2DC(int* x, int* y, int* w, int* h); /* 0x2DC override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ); /* 0x2E0 */ /* hand: alch5 */
-    virtual void vfunc2E4(); /* 0x2E4 placeholder, signature unknown */
-    virtual void vfunc2E8(); /* 0x2E8 placeholder, signature unknown */
-    virtual void vfunc2EC(); /* 0x2EC placeholder, signature unknown */
+    virtual void vfunc2E4(int x, int y, int w, int h); /* 0x2E4 override; signature from igVisualContext */ /* hand: alch8 */
+    virtual void vfunc2E8(int* x, int* y, int* w, int* h); /* 0x2E8 override; signature from igVisualContext */ /* hand: alch8 */
+    virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type); /* 0x2EC override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc2F0(); /* 0x2F0 placeholder, signature unknown */
     virtual void vfunc2F4(); /* 0x2F4 placeholder, signature unknown */
     virtual void vfunc2F8(int handle); /* 0x2F8 */ /* hand: alch5 */
@@ -246,7 +246,7 @@ public:
     virtual void vfunc300(); /* 0x300 placeholder, signature unknown */
     virtual void vfunc304(); /* 0x304 placeholder, signature unknown */
     virtual void vfunc308(); /* 0x308 placeholder, signature unknown */
-    virtual void vfunc30C(); /* 0x30C placeholder, signature unknown */
+    virtual int vfunc30C(); /* 0x30C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc310(); /* 0x310 placeholder, signature unknown */
     virtual void vfunc314(); /* 0x314 placeholder, signature unknown */
     virtual void vfunc318(); /* 0x318 placeholder, signature unknown */
@@ -261,8 +261,8 @@ public:
     virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
     virtual void vfunc340(int begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
     virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
-    virtual void vfunc348(); /* 0x348 placeholder, signature unknown */
-    virtual void vfunc34C(); /* 0x34C placeholder, signature unknown */
+    virtual void vfunc348(const igMatrix44f& m); /* 0x348 override; signature from igVisualContext */ /* hand: alch8 */
+    virtual void vfunc34C(igMatrix44f& m); /* 0x34C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc350(); /* 0x350 placeholder, signature unknown */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown */
     virtual void vfunc358(int arg); /* 0x358 */ /* hand: igref1 */
@@ -284,11 +284,11 @@ public:
     virtual void vfunc398(); /* 0x398 placeholder, signature unknown */
     virtual bool vfunc39C(); /* 0x39C */ /* hand: alch5 */
     virtual void vfunc3A0(); /* 0x3A0 placeholder, signature unknown */
-    virtual void vfunc3A4(); /* 0x3A4 placeholder, signature unknown */
+    virtual int vfunc3A4(); /* 0x3A4 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc3A8(); /* 0x3A8 placeholder, signature unknown */
     virtual bool vfunc3AC(); /* 0x3AC */ /* hand: alch5 */
     virtual void vfunc3B0(); /* 0x3B0 placeholder, signature unknown */
-    virtual void vfunc3B4(); /* 0x3B4 placeholder, signature unknown */
+    virtual int vfunc3B4(); /* 0x3B4 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc3B8(); /* 0x3B8 placeholder, signature unknown */
     virtual bool vfunc3BC(); /* 0x3BC */ /* hand: alch5 */
     virtual void vfunc3C0(); /* 0x3C0 placeholder, signature unknown */
@@ -310,10 +310,10 @@ public:
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
     virtual void vfunc404(); /* 0x404 placeholder, signature unknown */
     virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
-    virtual void vfunc40C(); /* 0x40C placeholder, signature unknown */
+    virtual igVertexArray2* vfunc40C(int index); /* 0x40C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown */
-    virtual void vfunc414(); /* 0x414 placeholder, signature unknown */
-    virtual void vfunc418(); /* 0x418 placeholder, signature unknown */
+    virtual int vfunc414(); /* 0x414 override; signature from igVisualContext */ /* hand: alch8 */
+    virtual int vfunc418(); /* 0x418 override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc41C(); /* 0x41C placeholder, signature unknown */
     virtual void vfunc420(); /* 0x420 placeholder, signature unknown */
     virtual void vfunc424(); /* 0x424 placeholder, signature unknown */
@@ -388,7 +388,7 @@ public:
     bool _bVertexBlendingEnabled; /* 0x3FC igBoolMetaField */
     bool _edgeAntiAliasEnable; /* 0x3FD igBoolMetaField */
     bool _alphaEnable; /* 0x3FE igBoolMetaField */
-    int _alphaFunc; /* 0x400 igEnumMetaField */
+    IG_GFX_ALPHA_FUNCTION _alphaFunc; /* 0x400 igEnumMetaField enum IG_GFX_ALPHA_FUNCTION (hand: alch8, the getter's type) */
     float _alphaVal; /* 0x404 igFloatMetaField */
     bool _bBlendingEnabled; /* 0x408 igBoolMetaField */
     int _blendSrcMode[16]; /* 0x40C igEnumArrayMetaField */
@@ -404,11 +404,11 @@ public:
     bool _colorMaskG; /* 0x4E5 igBoolMetaField */
     bool _colorMaskB; /* 0x4E6 igBoolMetaField */
     bool _colorMaskA; /* 0x4E7 igBoolMetaField */
-    int _shadingMode; /* 0x4E8 igEnumMetaField */
+    IG_GFX_SHADING_MODE _shadingMode; /* 0x4E8 igEnumMetaField enum IG_GFX_SHADING_MODE (hand: alch8, the getter's type) */
     int _stencilState; /* 0x4EC igEnumMetaField */
     int _stencilRefVal; /* 0x4F0 igIntMetaField */
     bool _cullFaceEnable; /* 0x4F4 igBoolMetaField */
-    int _cullFaceMode; /* 0x4F8 igEnumMetaField */
+    IG_GFX_CULL_FACE_MODE _cullFaceMode; /* 0x4F8 igEnumMetaField enum IG_GFX_CULL_FACE_MODE (hand: alch8, the getter's type) */
     bool _bDepthWrite; /* 0x4FC igBoolMetaField */
     bool _depthTestEnable; /* 0x4FD igBoolMetaField */
     int _depthTestFunc; /* 0x500 igEnumMetaField */
@@ -418,7 +418,7 @@ public:
     int _renderSides; /* 0x510 igEnumMetaField */
     bool _fogEnable; /* 0x514 igBoolMetaField */
     float _fogDensity; /* 0x518 igFloatMetaField */
-    int _fogMode; /* 0x51C igEnumMetaField */
+    IG_GFX_FOG_MODE _fogMode; /* 0x51C igEnumMetaField enum IG_GFX_FOG_MODE (hand: alch8, the getter's type) */
     igVec4f _fogColor; /* 0x520 igVec4fMetaField */
     float _fogNear; /* 0x530 igFloatMetaField */
     float _fogFar; /* 0x534 igFloatMetaField */

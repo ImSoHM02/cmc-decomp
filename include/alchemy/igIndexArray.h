@@ -20,16 +20,16 @@ public:
     IG_DECLARE_META(igIndexArray)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual unsigned short* vfunc5C(int mode, unsigned int index); /* 0x5C */ /* hand: alch8 */
+    virtual unsigned int* vfunc60(int mode, unsigned int index); /* 0x60 */ /* hand: alch8 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc6C(unsigned int index, unsigned short value); /* 0x6C */ /* hand: alch8 */
+    virtual void vfunc70(unsigned int index, unsigned int value); /* 0x70 */ /* hand: alch8 */
+    virtual void vfunc74(unsigned int index, unsigned int value); /* 0x74 */ /* hand: alch8 */
+    virtual unsigned short vfunc78(unsigned int index); /* 0x78 */ /* hand: alch8 */
+    virtual unsigned int vfunc7C(unsigned int index); /* 0x7C */ /* hand: alch8 */
+    virtual unsigned int vfunc80(unsigned int index); /* 0x80 */ /* hand: alch8 */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     igRef<igMemoryPool> _memPool; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */

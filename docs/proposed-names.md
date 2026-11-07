@@ -300,3 +300,12 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002F5D50` | `script_op_var_compare` | function | Compares a script variable with an operand and jumps on a match | game16 |
 | `func_002F6060` | `script_op_var_random` | function | Sets a variable to `lo + func_002B75F0(hi - lo + 1)` | game16 |
 | `func_002CFE70` | `script_op_count_actors` | function | Counts the live actors of owners 0-2 and jumps when owner op[0] has at most op[1] | game16 |
+| `func_00191E80` | `igVisualContext::instantiateFromPool` | function | registerClass (`func_00191EC0`) then `func_0015D620(igVisualContext::_Meta, pool)`, the twins' instantiateFromPool shape; `alchemy_18D5C0` calls it by address | alch8 |
+| `func_00191EC0` | `igVisualContext::registerClass` | function | `func_0015E780(igVisualContext::arkRegister)`; listed as a dependency by five `alchemy_1027D0` classes | alch8 |
+| `func_0019C990` | `igParticleArray::getStaticMeta` | function | returns `igParticleArray::_Meta`; igPsx2ParticleArray's arkRegister passes it as the parent's meta getter | alch8 |
+| `func_001918D0` | module init of `alchemy_1911B0` | function | `.sbss` flag `0x46E9D8`, then the eight context extensions' registerClass | alch8 |
+| `func_001A3380` | `igImage` format from component count | function | 1-4 components to `L_8`, `LA_88_16`, `RGB_888_24`, `RGBA_8888_32`, else `INVALID` | alch8 |
+| `func_001A33F0` | `igImage` is-CLUT-format | function | true for `X_8`, `X_4`, `XA_88_16` | alch8 |
+| `func_001A3680` | `igImage` format-has-alpha | function | bit test over the alpha formats (handbook 2.7) | alch8 |
+| `func_001A4290` | file-name extension finder | function | last `.` of the name or NULL; igClut 0x54 compares the result with a string | alch8 |
+| `func_001B34C0` | `igPsx2VisualContext` hardware-scissor update | function | called after the scissor box or type changes (0x2E4, 0x2EC) | alch8 |

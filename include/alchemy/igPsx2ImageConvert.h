@@ -26,7 +26,7 @@ public:
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B7EB0) */
     virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B7EC0) */
     virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001B7ED0) */
-    virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_001B7EE0) */
+    virtual void vfunc7C(unsigned char* data, int count); /* 0x7C override; signature from igImageConvert */ /* hand: alch8 */
     virtual void vfunc80(); /* 0x80 hand: twins1, the class's vtable fills this slot (func_001B7F20) */
 };
 

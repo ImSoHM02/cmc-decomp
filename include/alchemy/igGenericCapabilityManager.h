@@ -13,7 +13,7 @@
 class igGenericCapabilityManager : public igCapabilityManager {
 public:
     IG_DECLARE_META(igGenericCapabilityManager)
-    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0019EC20) */
+    virtual int vfunc54(); /* 0x54 override; signature from igCapabilityManager */ /* hand: alch8 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
 };
 

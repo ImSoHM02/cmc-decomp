@@ -15,10 +15,10 @@ class igPrimLengthArray : public igObject {
 public:
     IG_DECLARE_META(igPrimLengthArray)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual unsigned int* vfunc58(int mode, unsigned int index); /* 0x58 */ /* hand: alch8 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual void vfunc60(unsigned int index, unsigned int length); /* 0x60 */ /* hand: alch8 */
+    virtual unsigned int vfunc64(unsigned int index); /* 0x64 */ /* hand: alch8 */
     unsigned char* _lengthData; /* 0x08 igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned int _numStrips; /* 0x0C igUnsignedIntMetaField */
     unsigned int _dataSize; /* 0x10 igUnsignedIntMetaField */

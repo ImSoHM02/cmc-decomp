@@ -13,7 +13,7 @@
 class igCapabilityManager : public igObject {
 public:
     IG_DECLARE_META(igCapabilityManager)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual int vfunc54() = 0; /* 0x54 */ /* hand: alch8 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
 };
 
