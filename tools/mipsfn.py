@@ -386,7 +386,7 @@ GPR_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "a4", "a5", "a6",
              "t5", "t6", "t7", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9",
              "k0", "k1", "gp", "sp", "fp", "ra"]
 SP = ("g", 29)
-MAX_DEPTH = 12
+MAX_DEPTH = 16
 FACT_DEPTH = 4  # a value deeper than this is "?" in equiv_check's text facts
 
 # Runtime conversions MWCC 2.3-991202 calls where the game's compiler has the instruction
@@ -421,6 +421,11 @@ OPNORM = {"addiu": "add", "daddiu": "add", "addu": "add", "daddu": "add", "dadd"
           "trunc.w.s": "cvt.w.s"}  # the EE FPU rounds toward zero only
 
 
+FOLDS = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "and": lambda a, b: a & b,
+         "or": lambda a, b: a | b, "xor": lambda a, b: a ^ b, "mult": lambda a, b: a * b,
+         "sll": lambda a, b: a << b if 0 <= b < 32 else 0}
+
+
 def depth(v):
     """Nesting depth of a symbolic value."""
     if v is None or v[0] in ("const", "arg", "ref", "sp", "ret", "hi"):
@@ -452,8 +457,24 @@ def mkop(name, args, imm=None):
         v = _x_op(name, tuple(args))
         if v is not None:
             return v
+    if len(args) == 2 and args[0][0] == "const" and args[1][0] == "const" and name in FOLDS:
+        return ("const", _sx32(FOLDS[name](args[0][1], args[1][1])))  # a counter's first trip
+    if name in ("sra", "srl") and len(args) == 2 and args[1][0] == "const" and args[0][0] == "op" \
+            and args[0][1] == "sll" and args[0][2][1:] == (args[1],) and args[0][2][0] is not None \
+            and args[0][2][0][0] == "x":
+        return args[0][2][0]  # dsll32 and dsra32 of an `s16` counter
+    if name == "sub" and len(args) == 2 and args[0][0] == "op" and args[0][1] == "add" and args[1] in args[0][2] \
+            and len(args[0][2]) == 2:
+        return args[0][2][0] if args[0][2][1] == args[1] else args[0][2][1]  # end - start of a pointer loop
+    if name == "sra" and len(args) == 2 and args[1][0] == "const" and args[0][0] == "op" and args[0][1] == "add" \
+            and len(args[0][2]) == 2:
+        # (n << k) + (1 << k) - 1 >> k: the same pointer loop's trip count, rounded
+        for c, q in (args[0][2], args[0][2][::-1]):
+            if c[0] == "const" and 0 <= c[1] < (1 << args[1][1]) and q[0] == "op" and q[1] == "sll" \
+                    and q[2][1:] == (args[1],):
+                return q[2][0]
     if name == "add" and len(args) == 2 and ("const", 0) in args and args[0][0] != args[1][0]:
-        return args[0] if args[1] == ("const", 0) else args[1]  # a counter's first trip
+        return args[0] if args[1] == ("const", 0) else args[1]
     if name in COMMUTATIVE:
         args = sorted(args, key=repr)
     v = ("op", name, tuple(args), None)
@@ -519,6 +540,11 @@ def _x_op(name, args):
         return None
     if b[0] != "const" or (a[1] is not None and name != "sll"):
         return None
+    if name == "and" and a[1] is None and b[1] in (0xFF, 0xFFFF):
+        return a  # a `u8` or `u16` counter
+    if name in ("sra", "srl") and a[1] is None and 0 <= b[1] < 32 \
+            and not (a[2] & ((1 << b[1]) - 1) or a[3] & ((1 << b[1]) - 1)):
+        return _x_new(None, a[2] >> b[1], a[3] >> b[1])  # after the sll of an `s16` counter
     if name == "sll" and 0 <= b[1] < 32:
         base = None if a[1] is None else mkop("sll", (a[1], b))
         if a[1] is not None and base is None:
@@ -585,7 +611,26 @@ def _alt(a, b):
     if len(vs) > ALT_MAX:
         return None
     v = ("alt", tuple(sorted(vs, key=repr)))
-    return v if depth(v) <= MAX_DEPTH + 1 else None
+    return v if depth(v) <= MAX_DEPTH and not _too_big(v, 400) else None
+
+
+def _too_big(v, n):
+    """Does v have more than n nodes? Merges in a row double a value's tree."""
+    stack = [v]
+    while stack:
+        x = stack.pop()
+        n -= 1
+        if n < 0:
+            return True
+        if x is None:
+            continue
+        if x[0] == "load" or x[0] == "x":
+            stack.append(x[1])
+        elif x[0] == "op":
+            stack.extend(x[2])
+        elif x[0] == "alt":
+            stack.extend(x[1])
+    return False
 
 
 def _join(a, b, back, t, key, phis):
@@ -605,6 +650,12 @@ def _join(a, b, back, t, key, phis):
     if a[0] == "x" and b[0] == "x" and a[1] == b[1]:
         s = math.gcd(a[3], b[3], abs(b[2] - a[2]))
         return a if s == a[3] else ("x", a[1], a[2], s)
+    if back and a[0] != "x" and b[0] == "x" and _same_walk(a, b):
+        # the walk comes back a trip on: it starts at what entered
+        ka, kb = _split(a)[1], b[2]
+        if b[1] is not None and _split(b[1])[0] != b[1]:  # a data or stack address as the base
+            return ("x", a, 0, math.gcd(b[3], abs(kb)))
+        return ("x", b[1], _sx32(ka), math.gcd(b[3], abs(kb - ka)))
     if back and a[0] != "x" and b[0] != "x":
         ba, ka = _split(a)
         bb, kb = _split(b)
@@ -1947,8 +1998,10 @@ def _branch_fact(x, uid, g, st, facts):
         cmp = ("f" + cmp[0][2:-2],) + cmp[1:] if cmp[0].startswith("c.") else cmp
         return cmp, u == "bc1t"  # the c.cond.fmt before it recorded the compare
     a = g(_r(x, "rs"))
+    if u in ("beqz", "bnez"):  # their own instruction ids, without an rt
+        u = u[:-1]
     if u in ("beq", "bne"):
-        b = g(_r(x, "rt"))
+        b = g(_r(x, "rt")) if _r(x, "rt") is not None else ("const", 0)
         for v, w in ((a, b), (b, a)):
             if w == ("const", 0) and v is not None and v[0] == "op" and v[1] in ("slt", "sltu"):
                 # the slt recorded the compare; beqz takes the branch when it is false
@@ -1980,6 +2033,8 @@ def _branch_values(uid, a, b):
     if u.endswith("l") and u != "bal":
         u = u[:-1]
     zero = ("const", 0)
+    if u in ("beqz", "bnez"):  # their own instruction ids, without an rt
+        u, b = u[:-1], zero
     if u in ("beq", "bne"):
         for v, w in ((a, b), (b, a)):
             if w == zero and v is not None and v[0] == "op" and v[1] in ("slt", "sltu"):
