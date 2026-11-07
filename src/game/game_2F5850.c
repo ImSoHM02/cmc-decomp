@@ -31,7 +31,6 @@ extern u32 *D_0049BD8C;
 extern u32 D_0049BD90[];
 extern u32 D_0049BE90[];
 extern u16 D_00486650;
-extern u8 D_0048FF28;
 
 extern s32 (*jtbl_00416070[])(void);
 extern s32 (*jtbl_004160F0[])(void);
@@ -1291,7 +1290,7 @@ s32 func_002F8470(void) {
         } else {
             group = 0x30;
         }
-    } else if (D_0048FF28 < 5) {
+    } else if (D_0048FDE0.vars.stage < 5) {
         if (D_004FE0E0.attacker->info->owner != 0) {
             group = 0x2F;
         } else {

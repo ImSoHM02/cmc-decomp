@@ -127,7 +127,7 @@ typedef struct UnkBattleState {
             /* 0x0004 */ char pad0004[0x140];
             /* 0x0144 */ s16 unk144;
             /* 0x0146 */ u16 unk146;
-            /* 0x0148 */ s8 stage;
+            /* 0x0148 */ u8 stage;
             /* 0x0149 */ u8 unk149;
             /* 0x014A */ u8 unk14A;
             /* 0x014B */ char pad014B;

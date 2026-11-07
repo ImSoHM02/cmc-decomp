@@ -64,7 +64,6 @@ extern const u8 D_00424258[];
 extern const u8 D_00424260[];
 extern const u8 D_004242A0[];
 extern const s8 D_00424270[];
-extern u8 D_0048FF28;
 extern u8 D_00490680[];
 /* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
 extern u16 D_004FE920;
@@ -618,14 +617,14 @@ s32 func_00343D10(UnkTextBuf *pkt) {
 s32 func_00343DB0(UnkTextBuf *pkt) {
     s32 value = D_004FDFD0->cursor2->value;
 
-    pkt->data[pkt->writePos++] = value + D_0048FF28 * 5 - 5;
+    pkt->data[pkt->writePos++] = value + D_0048FDE0.vars.stage * 5 - 5;
     return 1;
 }
 
 s32 func_00343E00(UnkTextBuf *pkt) {
     u16 value = D_004FDFD0->cursor2->value;
 
-    if (func_00318890(value + D_0048FF28 * 5 + 0x31C) && (u16)func_003189D0(0x445, 2) == 0) {
+    if (func_00318890(value + D_0048FDE0.vars.stage * 5 + 0x31C) && (u16)func_003189D0(0x445, 2) == 0) {
         pkt->data[pkt->writePos++] = 1;
     } else {
         pkt->data[pkt->writePos++] = 0;
@@ -670,7 +669,7 @@ s32 func_00343F60(UnkTextBuf *pkt, UnkTextBuf *text) {
 #ifdef NON_MATCHING
 s32 func_00344110(UnkTextBuf *pkt) {
     s32 index = D_004FDFD0->cursor2->value % 5;
-    s32 flag = index + D_0048FF28 * 5 - 5;
+    s32 flag = index + D_0048FDE0.vars.stage * 5 - 5;
 
     if ((u16)func_003189D0(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 0;
@@ -703,7 +702,7 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x28);
     }
-    card = D_004242A0[(u8)(cursor->value % 5 + (D_0048FF28 * 5 - 5))];
+    card = D_004242A0[(u8)(cursor->value % 5 + (D_0048FDE0.vars.stage * 5 - 5))];
     if ((u16)func_003189D0(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[1].unk11];
         pkt->data[pkt->writePos++] = D_00424260[D_0048FDE0.players[1].unk11];
