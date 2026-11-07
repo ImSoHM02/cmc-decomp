@@ -16,6 +16,7 @@ class igLightList;
 class igLightSet : public igNode {
 public:
     IG_DECLARE_META(igLightSet)
+    virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual int vfunc70(); /* hand: alch18 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */

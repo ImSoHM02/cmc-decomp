@@ -18,6 +18,7 @@ class igModelViewMatrixAttrList;
 class igShader : public igGroup {
 public:
     IG_DECLARE_META(igShader)
+    virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual int vfunc88(); /* hand: alch18 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     igRef<igAttrListList> _attrLists; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
