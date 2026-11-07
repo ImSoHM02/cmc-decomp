@@ -5,13 +5,13 @@
 # the orchestrator accepts it at the merge. See tools/README-gates.md, "Known findings".
 #
 # GATE  UNIT:FUNCTION  FINGERPRINT  DATE  REASON
-equiv  game/game_2AF500:func_002AF930  bdb9801c5815  2026-11-06  index loop (i, sll 2) against our pointer loop (+4) over the same entries[0..255] at 0x6E00; the andi 0xFFFF on a u16 id in 0xE000..0xEFFF changes nothing
+equiv  game/game_2AB7A0:func_002AF930  bdb9801c5815  2026-11-06  index loop (i, sll 2) against our pointer loop (+4) over the same entries[0..255] at 0x6E00; the andi 0xFFFF on a u16 id in 0xE000..0xEFFF changes nothing
 equiv  game/game_2B2C00:func_002B76A0  1e4d90daad96  2026-11-06  unrotated loop tests 1 < n on entry, ours guards with n < 2 and skips: the same test; the loop's own slt p, n is the same
 behav  game/game_2B2C00:func_002B76A0  1d7ed76bac4c  2026-11-06  entry test 1 < n against our guard n < 2 with the branch inverted: same for every n
 equiv  game/game_317E20:func_00318810  5286d9d122c6  2026-11-06  lb, xori 0xFF, andi 0xFF against lbu, nor: the low byte is ~mask either way, and only that byte is stored (and with an lbu byte, sb)
-equiv  game/game_2AF500:func_002AF500  927683c852d1  2026-11-06  the store goes to slot+4 on both sides, the original computes the address in a delay slot (game2; the fptosi part is read by the gates since toolsfix1)
-equiv  game/game_2AF500:func_002AF9B0  865559ee0728  2026-11-06  compiler mechanism 1: -0x7008-0x7FF8 = -0xF000 (the original's 0xFFFF1000); for a u16 argument the original's andi+slt and our sltu agree on 0..0xFFFF (game2)
-equiv  game/game_2AF500:func_002AFAA0  9c60006f23df  2026-11-06  compiler mechanism 1, same as func_002AF9B0 (game2)
+equiv  game/game_2AB7A0:func_002AF500  927683c852d1  2026-11-06  the store goes to slot+4 on both sides, the original computes the address in a delay slot (game2; the fptosi part is read by the gates since toolsfix1)
+equiv  game/game_2AB7A0:func_002AF9B0  865559ee0728  2026-11-06  compiler mechanism 1: -0x7008-0x7FF8 = -0xF000 (the original's 0xFFFF1000); for a u16 argument the original's andi+slt and our sltu agree on 0..0xFFFF (game2)
+equiv  game/game_2AB7A0:func_002AFAA0  9c60006f23df  2026-11-06  compiler mechanism 1, same as func_002AF9B0 (game2)
 data  game/game_340C20  7e56caafc7d8  2026-11-06  our .data is 0xa4 with the 2 bytes of padding the original leaves before data_416BB4 (0x416BB2-0x416BB4); bytes and order otherwise equal, build byte-identical (orchestrator, game2 data move)
 equiv  game/game_36DCC0:func_0036E510  6fa9e729cac7  2026-11-06  a frame-size offset resolving to the same stack slot; literal symbols (game4; the fptosi part is read by the gates since toolsfix1)
 equiv  game/game_36DCC0:func_0036EA00  a6c79e21ebf0  2026-11-06  lw of the low word against the game ld+mask, plus our string literals in local data (game4)

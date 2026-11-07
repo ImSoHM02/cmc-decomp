@@ -104,7 +104,6 @@ segments:
       # Game: docs/units.md "Game translation units" marks which cuts are proven; the rest are guesses.
       - [0x1A72F0, c, game/game_2A7270]
       - [0x1AB820, c, game/game_2AB7A0]
-      - [0x1AF580, c, game/game_2AF500]
       - [0x1AFC90, c, game/game_2AFC10]
       - [0x1B2C80, c, game/game_2B2C00]
       - [0x1B77D0, asm, game/game_2B7750]
