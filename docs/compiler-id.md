@@ -361,6 +361,29 @@ The pattern fits a mainline build from between 2.3-991202 and 3.0, the announced
 2. **If none turns up, the owner decides** whether to use 2.3-991202 + `ra_sd` for the game code anyway. It matched 32 of 50 sampled functions byte for byte. Functions with loops or narrow unsigned compares would stay `NonMatching` (functionally equivalent and checked). That is likely a third or more of the game. Any such use needs the owner's ruling on a modified compiler.
 3. Write candidates for longer game functions (the sample is mostly under 60 instructions) before relying on the per-mechanism counts. The call does not depend on them.
 
+## Allocator facts (dumps1)
+
+Dumps of `2.3-991202-ra_sd` and `3.0b52-030722` (`tools/mwdump.py`, `tools/mwdump_profiles/README.md` for layouts) show the same simplify and select code in both builds. The replay in `tools/mwdump_read.py --sim` reproduced the colouring order and every register on `func_0032E6F0` (14 nodes), `func_00332AD0` (76) and `readPad` (153).
+
+The builds differ in the reserved registers, which set `k`, the number of registers simplify allows:
+
+| Build | Reserved GPRs | `k` | `ra` in the volatile list |
+|---|---|---|---|
+| `2.3-991202-ra_sd` | `zero at k0 k1 gp sp` | 26 | yes, last |
+| `2.4-001213` | `zero at k0 k1 gp sp` | 26 | yes, last |
+| `3.0b52-030722` | `zero at k0 k1 gp sp ra` | 25 | no |
+
+**The game's compiler looks like `k` = 25.** The experiment compiled all 1,415 written game functions under GDB with `ra` marked reserved in memory at each `CodeGen` entry, changing no file, and compared mnemonics and registers with the expected objects (`worker_tools/dumps1/kexp.py`):
+
+| Change | Functions changed | Of the 950 that already agree | Newly agree |
+|---|---|---|---|
+| `ra` reserved (`k` = 25) | 69 | 0 | 7 |
+| `ra` only taken out of the volatile list (`k` = 26) | 1 | 0 | 0 |
+
+The 7: `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`, all listed as register rows in `hard-functions.md`. Changing 69 of the 465 functions that disagree and none of the 950 that agree is hard to explain if the game's `k` were 26. It also fits `ra_sd`: both separate `ra` from the other registers, and 3.0 has both. At word level, 6 of the 7 are identical to the expected object and `func_00319760` differs in one relocated word (relocation names not compared). No byte patch exists yet, and adopting one is the owner's decision.
+
+In `2.3-991202-ra_sd`, `k` is computed at `0x491E30` from the reserved table at `0x508798` (32 bytes per class) and read at `0x4A4865` (scheduler), `0x4A593E` (simplify) and `0x4E7CA4`. A patch would have to reserve `$ra` when the table is filled, as `0x491DF0` does for the others.
+
 ## Inline settings (compid3)
 
 Every game C unit (26 files, 1,454 functions in their objdiff objects, 441 exact at `37098ac`) was built with the region flags plus one inline setting, scored with objdiff and linked (scripts: `build/tools-shared/worker_tools/compid3/`, `inline_probe.py`). The CW runtime has no C yet, so it is not in the count. "Same objects" means every linked game object was byte-identical to the default build's.

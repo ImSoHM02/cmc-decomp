@@ -18,6 +18,10 @@ Installs:
                  ra_sd patch from tools/mwcc_patch (docs/compiler-id.md). Made
                  locally by patch.py; its SHA-256 is checked below.
 
+  gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
+                 program on PATH to unpack
+  mwccps2-debugger/  Raikaru/mwccps2-debugger at a pinned commit (tools/mwdump.py)
+
 Every archive is checked against its SHA-256 below. Archives are kept in
 build/tools-shared/downloads/; --cache DIR is searched first (by file name), so
 a machine that already holds the archives does not download them again.
@@ -93,6 +97,13 @@ MWCCGAP_COMMIT = "147598b36b198f267e80adbe04dd5804d070dbb3"
 MWCCGAP = (f"mwccgap-{MWCCGAP_COMMIT[:12]}.tar.gz",
            f"https://codeload.github.com/mkst/mwccgap/tar.gz/{MWCCGAP_COMMIT}",
            None)
+GDB = ("gdb-16.3.90.20250511-x86_64-python.7z",
+       GH + "/ssbssa/gdb/releases/download/gdb-16.3.90.20250511/gdb-16.3.90.20250511-x86_64-python.7z",
+       "9fd8203bd34e92d8ffee723962bebfd584aafcc97741968a43555cc379908082")
+MWDEBUGGER_COMMIT = "5ea1631d07e62d1aa48cf28b373a1c6315be665b"
+MWDEBUGGER = (f"mwccps2-debugger-{MWDEBUGGER_COMMIT[:12]}.tar.gz",
+              f"https://codeload.github.com/Raikaru/mwccps2-debugger/tar.gz/{MWDEBUGGER_COMMIT}",
+              "750a2989ffd6806706496d41c59b3c1a1f88c41bd817b12a621623e737466f0d")
 PIP_PACKAGES = ["splat64[mips]==0.50.1", "ninja==1.13.0"]
 
 
@@ -273,12 +284,41 @@ def install_mwcps2(args):
         mark(d)
 
 
+def install_mwdump(args):
+    """GDB and the debugger's scripts for tools/mwdump.py. Nothing runs from the archives here."""
+    d = TOOLS / "gdb-16.3.90"
+    if not done(d):
+        p = fetch(*GDB, args.cache)
+        seven = shutil.which("7z")
+        if not seven:
+            sys.exit(f"error: unpack {p} into {d} with 7-Zip: no 7z on PATH")
+        d.mkdir(parents=True, exist_ok=True)
+        subprocess.run([seven, "x", "-y", "-bso0", "-bsp0", f"-o{d}", str(p)], check=True, stdin=subprocess.DEVNULL)
+        mark(d)
+    d = TOOLS / "mwccps2-debugger"
+    if not done(d):
+        p = fetch(*MWDEBUGGER, args.cache)
+        if d.exists():
+            shutil.rmtree(d)
+        tmp = TOOLS / "mwccps2-debugger.tmp"
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        tmp.mkdir(parents=True)
+        with tarfile.open(p) as tf:
+            tf.extractall(tmp, members=list(safe_members(tf, tmp)))
+        (top,) = list(tmp.iterdir())
+        top.rename(d)
+        tmp.rmdir()
+        mark(d)
+
+
 STEPS = {
     "venv": install_venv,
     "binutils": install_binutils,
     "objdiff": install_objdiff,
     "mwccgap": install_mwccgap,
     "mwcps2": install_mwcps2,
+    "mwdump": install_mwdump,
 }
 
 

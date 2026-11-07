@@ -134,6 +134,15 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - A zero byte stored in a call's delay slot is the `igTakeReference` tag (section 6). (log: alch2, igref1)
 - Interpolation factors are named locals; by-value vector results stay in FP registers when declared, then assigned. (log: alch3)
 
+### Reading a dump (dumps1)
+
+`tools/mwdump_read.py` shows the colouring order, first coloured first. The allocator (the same code in `2.3-991202-ra_sd` and `3.0b52-030722`; `--sim` reproduced every order and register on the functions tried):
+- Simplify sweeps the virtual registers upward and pushes each with fewer than `k` neighbours left; a stuck sweep pushes the cheapest (weight / degree). The last pushed is coloured first, so in one sweep **the higher number is coloured first and gets the lower register.**
+- A register with `k` or more neighbours waits for a later sweep and so is coloured before everything the first sweep pushed. **One neighbour more or less can swap two registers** (`func_0032E6F0`).
+- Select takes the lowest free volatile register. With none free it opens the next saved one (`s0`, `s1`, ...), so saved registers go out in colouring order.
+- `k` is 26 in `2.3-991202-ra_sd` (`ra` allocatable) and 25 in `3.0b52-030722` (`ra` reserved); the game's own compiler looks like 25 (`docs/compiler-id.md`, "Allocator facts"), so try `--sim --k 25` on a game function. Neighbours count physical registers (argument and call clobbers).
+- Numbers, as seen in `readPad`: arguments, then named locals in declaration order, inner blocks later, then the frontend's temporaries and split webs. Copy propagation removes a plain `T *p = arg;` before the backend (object unchanged), so it is no lever.
+
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`; a shared tail a `goto`. Probe shapes in a ten-line file.
 - `switch`: few cases a compare tree, ranges a range tree, dense cases a jump table; bodies in source order.
@@ -186,5 +195,6 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - **Known findings** (`config/gate_known.txt`) print `KNOWN`; a changed C or finding fails again. A lane proposes `[fp ...]` with proof and a section 2 number. Literals, tables, strings pair by label, not `@NNN`. (log: toolsfix5)
 - **Diagnosis tools:** `build/tools-shared/worker_tools/`, each with a README; `toolsfix4/vslots.py` checks Alchemy header slots.
 - **Alchemy slot signatures:** in the base header, rerun `tools/alchemy_meta.py`, then `worker_tools/toolsfix6/merge_overrides.py` (`docs/building.md`). (log: toolsfix6)
+- **Allocator and scheduler dumps:** `python tools/mwdump.py SRC FUNC [--src-override FILE]` (from a worktree root; about 3 s for a unit; it checks the object is the same as a direct compile), then `python tools/mwdump_read.py DUMP` for each virtual register's register, neighbours and colouring order, `--stage before-register` for PCode, `--sched` for scheduler picks, `--sim --what renum:v32:v33 --target v32=s0,v33=s1` for what-ifs. How to read them: section 4 "Reading a dump". A dump holds the C body behind `NON_MATCHING`, so a function needs one (a scratch file with `--src-override` is enough). Builds with a profile: `3.0b52-030722`, `2.3-991202-ra_sd`. (log: dumps1)
 - **Workspace:** copy tool folders, never link them. Scripts in files (`python -` hangs on stdin), sources with `newline=""`, no stdlib-like script names, short paths.
 - **Refused shortcuts:** compiler forks, register pins, toolchain changes, junk statements. Output-neutral instrumentation is fine.
