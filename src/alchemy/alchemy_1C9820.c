@@ -2808,73 +2808,49 @@ extern "C" void func_001DD4B0(igVec4f* out, const igVec3f* v, const igMatrix44f*
     out->w = matrix->m[3][3] + (x * matrix->m[0][3] + y * matrix->m[1][3] + z * matrix->m[2][3]);
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVec4ucMetaField::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__17igVec4ucMetaFieldFv);
-#endif
 
 igMetaField* igVec4ucMetaField::vfunc54() {
     return D_00472590;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVec4fMetaField::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__16igVec4fMetaFieldFv);
-#endif
 
 igMetaField* igVec4fMetaField::vfunc54() {
     return D_004725A0;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVec4fArrayMetaField::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__21igVec4fArrayMetaFieldFv);
-#endif
 
 igMetaField* igVec4fArrayMetaField::vfunc54() {
     return D_004725B0;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVec3fMetaField::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__16igVec3fMetaFieldFv);
-#endif
 
 igMetaField* igVec3fMetaField::vfunc54() {
     return D_004725C8;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVec2fMetaField::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__16igVec2fMetaFieldFv);
-#endif
 
 igMetaField* igVec2fMetaField::vfunc54() {
     return D_004725D8;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igMatrix44fMetaField::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__20igMatrix44fMetaFieldFv);
-#endif
 
 igMetaField* igMatrix44fMetaField::vfunc54() {
     return D_00472648;

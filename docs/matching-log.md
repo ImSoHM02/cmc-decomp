@@ -1446,6 +1446,18 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `tools/unguard_loop.sh` then linked 27 functions, 324 bytes (`build/vtab1/measure2.py`
   against `89daeae`): `alchemy_1027D0` 11, `1169E0` 6, `1911B0` 4, `1DDC30` 6.
 
+## vtab2 (2026-11-08): more header overrides against the original vtables
+Same vtables 310 -> 358 of 456 (`build/vtab2/vtfix.py diag`); every batch byte-identical, gates
+clean, no score move anywhere.
+- Declared with the base's signature (`addover.py`, arguments from `genargs.py`): 54 overrides
+  in 18 classes whose `func_` sits only in that class's vtable (`igTextureInfo`, `igMetaObject`,
+  `igStandardQueue`, `igDriverDatabase`, `igElfFile` 9, `igPsx2ParticleArray` 9, ...).
+- Shared slots named in the common base: `igMetaField::vfunc3C` (`func_0015D290`, 46 vtables) and
+  `igMetaField::vfunc94` (`func_0015CAC0`: its exact `extern "C"` body, called by nobody, is now
+  the member, for a ruling); 0xDC overrides of 20 meta-field classes, inherited by the Array ones.
+- `tools/unguard_loop.sh` then linked 56 functions, 672 bytes (`measure2.py`): `alchemy_1027D0`
+  1, `1169E0` 35, `1911B0` 9, `1DDC30` 5, `1C9820` 6.
+
 ## views5 (2026-11-08): label types unified, more labels folded
 - `D_0048FF28` is `D_0048FDE0.vars.stage`, now `u8`: the game reads it 15 times with `lbu` and 5
   with `lb` (`func_0037C9F0`, `func_0037CDC0`, `func_0037CFF0`, `func_0037D170`, `func_0037F1B0`),
