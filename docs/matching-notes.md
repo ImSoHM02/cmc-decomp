@@ -49,7 +49,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 19. The original instruction kept after a branch-likely slot fill (`func_0031B560`). (game11)
 20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use (`func_002F8A50`, `func_0031C4C0`). (game13)
 21. `nop`s after `mtc1` and between `div.s` and a call (`func_002F8950`). (game13) `func_002FB390`'s `nop` wasn't this: it comes out by itself under a one-object view, so recheck `func_002F8950`. (levers1)
-22. `div1`/`mflo1` (`func_002F9210`). (game13)
+22. `div1`/`mflo1` (`func_002F9210`). (game13) Also `mult1` (`func_0036A820`, `func_0036A8B0`). (game23)
 23. **Not a compiler difference:** `D_0048FD98` and `D_0048FD9C` are one object; a real struct gives the order (`func_002FB390`). (game13, levers1)
 24. A constant reused from a case compare's register (`andi a0, v1, 1`, `func_002E2440`). (game15) Tried without success: `bool`, a named `1`, the switch value, an `if` chain. (levers1)
 25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `func_002DFF50`). (game15) Tried without success: a named zero, `0.0`, `0`, a cast, swapped operands, a ternary, assignment in the test, a temporary. (levers1)
