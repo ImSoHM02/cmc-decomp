@@ -21,6 +21,7 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(igObject* push, igObject* pop, igObject* child); /* 0x58 */ /* hand: alch14 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc40(); /* 40: func_00226D90 (vtab2) */
     igRef<igAttrListList> _attrPushLists; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAttrListList> _attrPopLists; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igDataPumpInfo> _dataPumps; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

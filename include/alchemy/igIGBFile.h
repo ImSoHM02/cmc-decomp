@@ -36,6 +36,7 @@ public:
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc0C(); /* 0C: func_0014B660 (vtab2) */
     int _majorVersion; /* 0x44 igIntMetaField */
     int _minorVersion; /* 0x48 igIntMetaField */
     int _chunkPlace; /* 0x4C igIntMetaField */

@@ -22,6 +22,12 @@ public:
     virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfuncB0(int mode); /* 0xB0 */ /* hand: alch14 */
     virtual void vfunc24(); /* 0x24 override; signature from igGroup */
+    virtual void vfuncBC(); /* BC: func_00235200 (vtab2) */
+    virtual void vfuncC0(); /* C0: func_00235850 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_00235B40 (vtab2) */
+    virtual void vfuncC8(); /* C8: func_00235D20 (vtab2) */
+    virtual void vfuncAC(); /* AC: func_00235DF0 (vtab2) */
+    virtual void vfuncB8(); /* B8: func_00235EA0 (vtab2) */
     igBlendFunctionAttr* _envMapBlendFunc; /* 0x70 igObjectRefMetaField */
     igTexGenMatrixAttr* _envMapTexGenMatrix; /* 0x74 igObjectRefMetaField */
     igMultiPassStateAttr* _multiPassEnable; /* 0x78 igObjectRefMetaField */

@@ -31,6 +31,8 @@ public:
     virtual void vfuncAC(); /* AC: func_0015B9F0 (vtab2) */
     virtual void vfuncB0(); /* B0: func_0015BA10 (vtab2) */
     virtual void vfuncB4(); /* B4: func_0015BC10 (vtab2) */
+    virtual void vfuncA0(); /* A0: func_0015B560 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_0015BB30 (vtab2) */
     igMemoryRefMetaField(); /* 0x1212B0, out of line (hand: twins1) */
     igMemoryRefMetaField(igMetaObject* meta, int flag); /* 0x15BCE0 (hand: alch13) */
     int _memSize; /* 0x38 igIntMetaField */

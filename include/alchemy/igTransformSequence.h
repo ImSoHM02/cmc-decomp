@@ -52,6 +52,7 @@ public:
     virtual long vfuncF4() = 0; /* 0xF4 */ /* hand: alch9 */
     virtual void vfuncF8(long duration) = 0; /* 0xF8 */ /* hand: alch9 */
     virtual long vfuncFC() = 0; /* 0xFC */ /* hand: alch14 */
+    virtual void vfunc60(); /* 60: func_00237630 (vtab2) */
     igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

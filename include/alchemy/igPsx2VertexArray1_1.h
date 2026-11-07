@@ -69,6 +69,9 @@ public:
     virtual void vfuncEC(); /* 0xEC */ /* hand: alch19 */
     virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
+    virtual void vfunc2C(); /* 2C: func_001C5840 (vtab2) */
+    virtual void vfunc48(); /* 48: func_001C6400 (vtab2) */
+    virtual void vfunc4C(); /* 4C: func_001C64B0 (vtab2) */
     igRef<igPointerList> _pBlendedVertsList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igPointerList> _pBlendedNormsList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igPsx2LongList> _pWaitSeqList; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */

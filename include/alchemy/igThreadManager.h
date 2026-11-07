@@ -20,6 +20,7 @@ public:
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc28(); /* 28: func_0016DA70 (vtab2) */
     igNonRefCountedThreadList* _threadList; /* 0x08 igObjectRefMetaField */
     igSemaphore* _sema; /* 0x0C igObjectRefMetaField */
 };

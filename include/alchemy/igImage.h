@@ -46,6 +46,7 @@ public:
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual int vfuncAC() = 0; /* 0xAC */ /* hand: alch8 */
+    virtual void vfunc40(); /* 40: func_001A34B0 (vtab2) */
     unsigned int _px; /* 0x08 igUnsignedIntMetaField */
     unsigned int _py; /* 0x0C igUnsignedIntMetaField */
     unsigned int _pz; /* 0x10 igUnsignedIntMetaField */

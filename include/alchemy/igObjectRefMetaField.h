@@ -29,6 +29,18 @@ public:
     virtual void vfunc2C(); /* 2C: func_00162FE0 (vtab2) */
     virtual void vfunc28(); /* 28: func_00163010 (vtab2) */
     virtual void vfunc9C(); /* 9C: func_00163650 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_001631A0 (vtab2) */
+    virtual void vfunc74(); /* 74: func_00163200 (vtab2) */
+    virtual void vfunc78(); /* 78: func_001632E0 (vtab2) */
+    virtual void vfunc80(); /* 80: func_00163340 (vtab2) */
+    virtual void vfunc68(igObject* object); /* 68: func_001633C0 (vtab2) */
+    virtual void vfunc88(igObject* object, void* source); /* 88: func_00163410 (vtab2) */
+    virtual void vfunc90(igObject* object, void* source); /* 90: func_00163530 (vtab2) */
+    virtual void vfunc94(); /* 94: func_00163620 (vtab2) */
+    virtual void vfuncA0(); /* A0: func_001636E0 (vtab2) */
+    virtual void vfuncAC(); /* AC: func_00163740 (vtab2) */
+    virtual void vfuncB0(); /* B0: func_001637A0 (vtab2) */
+    virtual void vfuncB4(); /* B4: func_00163800 (vtab2) */
     igObjectRefMetaField(); /* 0x11EE10, out of line (hand: twins1) */
     igObjectRefMetaField(igMetaObject* meta, int flag); /* 0x163860 (hand: alch13) */
     igMetaObject* _metaObject; /* 0x38 igObjectRefMetaField */

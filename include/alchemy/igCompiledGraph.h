@@ -37,6 +37,7 @@ public:
     IG_DECLARE_META(igCompiledGraph)
     virtual void vfunc24(); /* 0x24 override; signature from igGroup */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */
+    virtual void vfunc28(); /* 28: func_0020DC00 (vtab2) */
     igNonRefCountedAttrList* _compiledList; /* 0x20 igObjectRefMetaField */
     igIntList* _srcMvmAttrIdx; /* 0x24 igObjectRefMetaField */
     igNonRefCountedAttrList* _destMvmAttrPtr; /* 0x28 igObjectRefMetaField */

@@ -38,6 +38,9 @@ public:
     virtual void vfuncAC(); /* AC: func_0016AAD0 (vtab2) */
     virtual void vfuncB0(); /* B0: func_0016AB30 (vtab2) */
     virtual void vfuncB4(); /* B4: func_0016AB90 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_0016A530 (vtab2) */
+    virtual void vfuncC0(); /* C0: func_0016A780 (vtab2) */
+    virtual void vfunc78(); /* 78: func_0016AA80 (vtab2) */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     igStringMetaField(igMetaObject* meta, int flag); /* 0x16ABF0 (hand: alch13) */
     bool _refCounted; /* 0x38 igBoolMetaField */

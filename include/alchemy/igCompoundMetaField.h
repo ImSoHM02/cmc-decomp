@@ -51,6 +51,7 @@ public:
     virtual void vfuncC0(); /* C0: func_001396C0 (vtab2) */
     virtual void vfuncC4(); /* C4: func_001397A0 (vtab2) */
     virtual void vfuncCC(igObject* object); /* CC: func_00139960 (vtab2) */
+    virtual void vfunc28(); /* 28: func_0012F210 (vtab2) */
     igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

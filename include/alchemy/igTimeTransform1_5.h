@@ -19,6 +19,7 @@ public:
     virtual void vfunc94(long bias); /* 0x94 */ /* hand: alch9 */
     virtual long vfunc98(); /* 0x98 */ /* hand: alch14 */
     virtual long vfunc9C(long time); /* 0x9C */ /* hand: alch14 */
+    virtual void vfunc4C(); /* 4C: func_0022B4A0 (vtab2) */
     float _scaleFloat; /* 0x30 igFloatMetaField */
     long _biasLong; /* 0x38 igLongMetaField */
 };
