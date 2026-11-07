@@ -13,13 +13,14 @@ both sides (registers, HI/LO, the FPU condition, the VU0 accumulator and stack s
 call defines the caller-saved registers; a branch's delay slot runs before the call or the
 return it belongs to) and checks that each instruction reads its operands from the same
 defining instructions as the original. A mismatch is followed through the def-use chains
-to the values that matter: stores, compares and branches, call arguments and the returned
-v0/f0. One line per function:
+to the values that matter: stores, compares and branches, the arguments a callee reads
+and the returned v0/f0. One line per function:
 
     OK    every instruction reads what the original's reads
     NOTE  only differences that cannot change behaviour: commuted operands of a
-          commutative operation, a register set before a call that the original does not
-          pass, v0 at return in what looks like a void function
+          commutative operation, a register only an indirect call in the callee could read
+          (a varargs or unknown callee: one the original does not pass), v0 at return that
+          no caller reads (tools/argmap.py), or in what looks like a void function
     WARN  a store, compare, call argument or returned value reads another definition than
           the original (named with the instruction that first differs)
     SKIP  (detail only) not a register-only near-miss; equiv_check and behav_check cover it
@@ -34,7 +35,9 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import argmap  # noqa: E402
 import mipsfn  # noqa: E402
+from argmap import uses_defs  # noqa: E402
 
 GPR = mipsfn.GPR_NAMES
 CALLER_SAVED = [("g", r) for r in sorted(mipsfn.CALLER_SAVED_GPR)] + \
@@ -48,12 +51,6 @@ COMMUTATIVE = {"addu", "add", "daddu", "dadd", "and", "or", "xor", "nor", "mult"
                "beql", "bnel", "paddw", "paddh", "paddb", "pand", "por", "pxor", "pnor",
                "madd", "maddu", "madd1", "maddu1", "adda.s", "mula.s"}
 MOVES = {"move", "or", "addu", "daddu", "paddub", "padduw", "por", "mov.s"}
-HILO_DEF = {"mult", "multu", "div", "divu", "mult1", "multu1", "div1", "divu1", "madd",
-            "maddu", "madd1", "maddu1", "mthi", "mtlo", "mthi1", "mtlo1", "dmult", "dmultu",
-            "ddiv", "ddivu"}
-HILO_USE = {"mfhi", "mflo", "mfhi1", "mflo1", "madd", "maddu", "madd1", "maddu1"}
-ACC_DEF = {"adda.s", "suba.s", "mula.s", "madda.s", "msuba.s"}
-ACC_USE = {"madd.s", "msub.s", "madda.s", "msuba.s"}
 SPECIAL_REGS = ("zero", "sp", "ra", "gp")
 REGTOK = re.compile(r"\$(\w+)")
 
@@ -97,67 +94,6 @@ def shapes(func, ins, ctx, targets):
 
 
 # ---------------------------------------------------------------- reaching definitions
-
-def _reg(r, kind):
-    if r is None:
-        return None
-    if kind == "g":
-        return None if r.value == 0 else ("g", r.value)
-    return ("f", r.value)
-
-
-def uses_defs(x):
-    """(uses [(role, reg)], defs [reg], stack) for one instruction; stack is
-    ("load"|"store", offset) for an access through $sp. Calls and returns are handled by
-    the walker."""
-    name = x.getOpcodeName()
-    uses, defs = [], []
-    is_fpu_mem = x.uniqueId.name in ("cpu_lwc1", "cpu_swc1", "cpu_ldc1", "cpu_sdc1")
-    for field, kind, rd_, wr_ in (("rs", "g", "readsRs", "modifiesRs"), ("rt", "g", "readsRt", "modifiesRt"),
-                                  ("rd", "g", "readsRd", "modifiesRd"), ("fs", "f", "readsFs", "modifiesFs"),
-                                  ("ft", "f", "readsFt", "modifiesFt"), ("fd", "f", "readsFd", "modifiesFd")):
-        if is_fpu_mem and field == "rt":
-            continue
-        try:
-            reads, writes = getattr(x, rd_)(), getattr(x, wr_)()
-        except AttributeError:
-            continue
-        if not reads and not writes:
-            continue
-        r = _reg(_r(x, field), kind)
-        if r is None:
-            continue
-        if reads:
-            uses.append((field, r))
-        if writes:
-            defs.append(r)
-    if is_fpu_mem:
-        ft = _reg(_r(x, "ft"), "f")
-        if x.doesStore():
-            uses.append(("ft", ft))
-        else:
-            defs.append(ft)
-    if name in ("movz", "movn") and not any(f == "rd" for f, _ in uses):
-        rd = _reg(_r(x, "rd"), "g")
-        if rd is not None:
-            uses.append(("rd", rd))
-    if name in HILO_USE:
-        uses += [("hi", "hi"), ("lo", "lo")]
-    if name in HILO_DEF:
-        defs += ["hi", "lo"]
-    if name.startswith("c.") and name[-2:] in (".s", ".d"):
-        defs.append("fcc")
-    if name in ("bc1t", "bc1f", "bc1tl", "bc1fl"):
-        uses.append(("fcc", "fcc"))
-    if name in ACC_USE:
-        uses.append(("acc", "acc"))
-    if name in ACC_DEF:
-        defs.append("acc")
-    stack = None
-    if (x.doesLoad() or x.doesStore()) and _r(x, "rs") is not None and _r(x, "rs").value == 29:
-        stack = ("load" if x.doesLoad() else "store", mipsfn._sx16(x.getRaw() & 0xFFFF))
-    return uses, defs, stack
-
 
 class Side:
     """Reaching definitions for one side. A definition is an instruction index, or
@@ -290,8 +226,10 @@ class Side:
 
 # ---------------------------------------------------------------- comparing
 
-def compare(ours, orig, ctx=None):
-    """(verdict, [(level, text)]) for two Funcs: SKIP when not register-only."""
+def compare(ours, orig, ctx=None, amap=None):
+    """(verdict, [(level, text)]) for two Funcs: SKIP when not register-only. amap
+    (argmap.ArgMap) says which registers a callee reads and whether callers read this
+    function's return."""
     ctx = ctx or mipsfn.Context(map_locals=True)
     a, b = Side(ours, ctx), Side(orig, ctx)
     if len(a.ins) != len(b.ins):
@@ -358,31 +296,49 @@ def compare(ours, orig, ctx=None):
         aa, bb = a.callargs[c], b.callargs[c]
         top = max((k for k, r in enumerate(ARGS[:8]) if _written(b, bb[r], c)), default=-1)
         topf = max((k for k, r in enumerate(ARGS[8:]) if _written(b, bb[r], c)), default=-1)
+        callee = None
+        if amap is not None:
+            t = mipsfn.call_target(ours, ctx, a.ins[c], c)
+            callee = amap.lookup(t) if t is not None else None
+            if callee is not None and callee.varargs:
+                callee = None
         for k, r in enumerate(ARGS):
+            name = GPR[r[1]] if r[0] == "g" else f"f{r[1]}"
+            if callee is not None and name not in callee.reads and name not in callee.maybe:
+                continue
             da, db = a.canon(aa[r]), b.canon(bb[r])
             taint = next((tainted[x] for x in da if isinstance(x, int) and x in tainted and x not in a.calls), None)
             if da == db and taint is None:
                 continue
-            name = GPR[r[1]] if r[0] == "g" else f"f{r[1]}"
             idx = k if k < 8 else k - 8
             wa, wb = _written(a, aa[r], c), _written(b, bb[r], c)
-            if not wa and not wb:
+            read = callee is not None and name in callee.reads
+            if not wa and not wb and not read:
                 continue
-            if wa and not wb and idx > (top if k < 8 else topf):
+            if callee is not None and not read and wa != wb:
+                out.append(("NOTE", f"call at {c * 4:#x}: {name} is set on one side, and only an "
+                                    f"indirect call in the callee could read it"))
+                continue
+            if wa and not wb and idx > (top if k < 8 else topf) and not read:
                 out.append(("NOTE", f"call at {c * 4:#x}: ours sets {name}, the original does not"))
                 continue
             root = bad.get(taint, "") if taint is not None else ""
             out.append(("WARN", f"call at {c * 4:#x} (`{dis(a, c)}`) argument {name} reads another value"
                                 + (f": {root}" if root else "")))
+    me = amap.lookup(orig.name) if amap is not None else None
     for r in sorted(set(a.rets) & set(b.rets)):
         for reg, name in ((("g", 2), "v0"), (("f", 0), "f0")):
             da, db = a.canon(a.rets[r][reg]), b.canon(b.rets[r][reg])
             taint = next((tainted[x] for x in da if isinstance(x, int) and x in tainted), None)
             if da == db and taint is None:
                 continue
+            status = me.returns(name) if me is not None else "unknown"
             real_b = {x for x in db if isinstance(x, int) and x not in b.calls}
-            if not real_b or real_b & consumed or (da != db and not any(isinstance(x, int) for x in da)
-                                                    and not real_b):
+            if status == "void":
+                out.append(("NOTE", f"{name} at return {r * 4:#x} differs (no caller reads it)"))
+                continue
+            if status != "yes" and (not real_b or real_b & consumed or (
+                    da != db and not any(isinstance(x, int) for x in da) and not real_b)):
                 out.append(("NOTE", f"{name} at return {r * 4:#x} differs (a void function?)"))
                 continue
             root = bad.get(taint, "") if taint is not None else ""
@@ -419,10 +375,11 @@ def run(args):
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
     known = mipsfn.KnownFindings("defuse", complete=not (args.unit or args.function))
+    amap = argmap.load(ctx)
     for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts):
         try:
             ctx.pair_locals(mine, orig)
-            verdict, items = compare(mine, orig, ctx)
+            verdict, items = compare(mine, orig, ctx, amap)
         except Exception as e:  # one bad function must not hide the rest
             verdict, items = "WARN", [("WARN", f"analysis failed: {type(e).__name__}: {e}")]
         verdict, tag = known.judge(verdict, "WARN", f"{uname}:{name}", items, mipsfn.code_of(mine))
@@ -596,6 +553,109 @@ ASM_CASES = [
 ]
 
 
+# Callee-reads map: reads2 reads a0 and a1, reads1 reads a0 only, gives returns v0 to a caller
+# that reads it, novalue's v0 nobody reads, indirect reads a0 and could forward the rest.
+ARG_CALLEES = """
+.set noreorder
+.set noat
+.text
+.globl reads2
+.type reads2, @function
+reads2:
+    jr    $ra
+    sw    $a1, 4($a0)
+.size reads2, .-reads2
+.globl reads1
+.type reads1, @function
+reads1:
+    jr    $ra
+    sw    $a0, 4($a0)
+.size reads1, .-reads1
+.globl gives
+.type gives, @function
+gives:
+    jr    $ra
+    lw    $v0, 0($a0)
+.size gives, .-gives
+.globl novalue
+.type novalue, @function
+novalue:
+    lw    $v0, 0($a0)
+    jr    $ra
+    sw    $v0, 4($a0)
+.size novalue, .-novalue
+.globl reader
+.type reader, @function
+reader:
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    jal   gives
+    nop
+    jal   novalue
+    sw    $v0, 8($sp)
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+.size reader, .-reader
+.globl indirect
+.type indirect, @function
+indirect:
+    lw    $t9, 0($a0)
+    jr    $t9
+    nop
+.size indirect, .-indirect
+"""
+
+
+def _call(callee, reg, slot="nop"):
+    return f"""
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    lw    {reg}, 4($a0)
+    jal   {callee}
+    {slot}
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+"""
+
+
+# (name, original, ours, verdict, words, the map entry t takes or None)
+ARG_CASES = [
+    ("a register the callee reads is missing", _call("reads2", "$a1"), _call("reads2", "$a2"),
+     "WARN", "argument a1", None),
+    ("a register the callee does not read differs", _call("reads1", "$a1"), _call("reads1", "$a2"), "OK", "", None),
+    ("a set register in the callee's unread high half", _call("reads1", "$t0"), _call("reads1", "$a1"), "OK", "", None),
+    ("the delay slot sets the read register", _call("reads2", "$v0", "move $a1, $v0"), _call("reads2", "$v0", "move $a2, $v0"),
+     "WARN", "argument a1", None),
+    ("only an indirect call could read it, one side sets it", _call("indirect", "$a1"), _call("indirect", "$a2"),
+     "NOTE", "only an", None),
+    ("a returned value a caller reads", "lw $v0, 0($a0)\n jr $ra\n nop\n", "lw $v1, 0($a0)\n jr $ra\n nop\n",
+     "WARN", "v0 at return", "gives"),
+    ("v0 no caller reads", "lw $v0, 0($a0)\n jr $ra\n nop\n", "lw $v1, 0($a0)\n jr $ra\n nop\n",
+     "NOTE", "no caller reads it", "novalue"),
+]
+
+
+def _arg_selftest(kit):
+    failed = 0
+    amap = argmap.ArgMap(argmap.from_functions(mipsfn.load_functions(kit.assemble(ARG_CALLEES, wrap=False), "orig")), None)
+    for name, ref, new, want, words, who in ARG_CASES:
+        m = amap
+        if who:
+            m = argmap.ArgMap({}, None)
+            m.by_name["t"] = amap.lookup(who)
+        ref_f, new_f = kit.func(kit.assemble(ref), "orig"), kit.func(kit.assemble(new), "ours")
+        same = compare(ref_f, ref_f, kit.ctx, m)[0]
+        verdict, items = compare(new_f, ref_f, kit.ctx, m)
+        text = "; ".join(t for _, t in items)
+        ok = verdict == want and words in text and same == "OK"
+        failed += not ok
+        print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
+              + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
+    return failed, len(ARG_CASES)
+
+
 def selftest():
     kit = mipsfn.SelftestKit(C_PRELUDE)
     if kit.missing():
@@ -620,7 +680,9 @@ def selftest():
             failed += not ok
             print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
                   + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
-    print(f"selftest: {len(cases) - failed}/{len(cases)} passed")
+        arg_failed, arg_total = _arg_selftest(kit)
+    failed += arg_failed
+    print(f"selftest: {len(cases) + arg_total - failed}/{len(cases) + arg_total} passed")
     return 1 if failed else 0
 
 

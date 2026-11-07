@@ -202,7 +202,10 @@ function or decide its path, from `mipsfn` (`Facts.stores`, `cmpvals`, `returns`
 - every **store** off the stack: the value, paired with the original's store to the same
   address (evaluated, so `p->8` with `p = a0 + 4` is the same address as `a0->0xc`) and
   width; a value stored at another address is paired by value;
-- every **call's argument registers**, for the k-th call to each target;
+- every **call's argument registers**: exactly the ones the callee reads (see "The
+  callee-reads map"). Calls to one target pair in order when all of them agree, else by how
+  many registers agree, the nearest on a tie, so a call missing on one side no longer shifts
+  the rest;
 - every **compare** (`slt`, `slti`, branch conditions, `c.cond.s`), with operand order;
 - **v0 and f0 at each return**, after the delay slot.
 
@@ -217,8 +220,8 @@ conversions) are uninterpreted functions, commutative where they are. So `x * 4`
 | Line | Meaning |
 |---|---|
 | `OK unit func 92.9%` | every paired value is the same |
-| `SOFT unit func ...` | differences that cannot change behaviour or that it cannot decide: `stack address` (frame layout), `lost track` (a value merged from several paths, `?`), a store or compare only one side has (equiv_check's domain), `ours also sets a5` (a register the original does not pass: a temporary or an extra argument), `v0 at return ... (a void function?)` |
-| `HIT unit func ...` | `wrong field`, `wrong argument`, `wrong constant`, `wrong data symbol`, `wrong call result` (the leaves only one side has), `expression differs` (same leaves, another value), `stores X to A, the original to B`, `compare operands reversed` |
+| `SOFT unit func ...` | differences that cannot change behaviour or that it cannot decide: `stack address` (frame layout), `lost track` (a value merged from several paths, `?`, in a register both sides set), a store or compare only one side has (equiv_check's domain), `only an indirect call in the callee could read it`, `ours also sets a5` (a varargs or unknown callee: a temporary or an extra argument), `v0 at return ...; no caller reads it`, `(a void function?)` when no direct caller is known |
+| `HIT unit func ...` | `wrong field`, `wrong argument`, `wrong constant`, `wrong data symbol`, `wrong call result` (the leaves only one side has), `expression differs` (same leaves, another value), `only ours sets it` or `only the original sets it` (a register the callee reads, even with a lost value), `v0 at return ... only in the original, and a caller reads it`, `stores X to A, the original to B`, `compare operands reversed` |
 
 Text reads as `store to [D_004864D0->0x0:w]+0x4:w: wrong argument: a1 against the
 original's a2`: the store's address, then ours, then the original's.
@@ -227,18 +230,22 @@ original's a2`: the store's address, then ours, then the original's.
 
 - **Lost values** (`?`) only pair when both sides describe them the same; a difference
   inside a loop variable or a value merged from both arms of an if is `SOFT`.
-- **Arguments a function passes through unchanged** are compared only when one side writes
-  the register before the call. A register only we write is `SOFT` when the original has
-  no value in it or it is `a4`–`a7` (`t0`–`t3` under EABI) above the last one the original
-  sets; otherwise `HIT`, so a temporary we leave in `a0`–`a3` before a call that takes fewer
-  arguments is a false `HIT`.
-- **Return values:** without the prototype it cannot tell a void function from one that
-  returns. v0 that the function also stores or passes, or that is a call's result, makes a
-  difference `SOFT`.
+- **A read register with a lost value, set on both sides,** stays `SOFT` (`lost track`): the
+  decoder cannot say the two differ. Set on one side only, it is a `HIT`.
+- **A register only an indirect call could read:** set on one side, `SOFT`, so a missing
+  argument to a thunk that forwards it through `jalr` is not a `HIT`. Set on both sides and
+  different, it is compared as usual.
+- **Varargs callees** (and calls with no known callee, `call ?`) keep the rule without the
+  map: a register only we write is `SOFT` when the original has no value in it or it is
+  `a4`–`a7` above the last one the original sets; otherwise `HIT`, so a temporary we leave
+  in `a0`–`a3` before such a call is a false `HIT`.
+- **Return values with no direct caller,** or whose address is taken: as before, v0 that the
+  function also stores or passes, or that is a call's result, makes a difference `SOFT`.
 - **Memory between stores and loads** is not modelled: a load after a store reads a fresh
   field value, so a store and reload that our code does in another order is not noticed.
-- **Two calls to the same function** give the same `ret(f)`; pairing calls by occurrence
-  shifts when a call is missing on one side.
+- **Two calls to the same function** give the same `ret(f)`. Pairing by agreement can match
+  a wrong call with its neighbour's arguments when a call is missing; equiv_check's call
+  counts see that.
 - **Floats** are uninterpreted, so `x * 0.5f` and `x / 2.0f` are a `HIT`. The original's
   float data are treated as constants (their bytes), integer data as variables.
 - **Stores to the stack** are frame layout and not compared, so a local struct filled in
@@ -267,20 +274,50 @@ matters: stores off the stack, compares and branches, call arguments, v0/f0 at a
 | Line | Meaning |
 |---|---|
 | `OK unit func 99.1%` | every instruction reads what the original's reads: a pure register-allocation miss |
-| `NOTE unit func ...` | `commuted operands` of a commutative operation; `ours sets a5, the original does not` before a call; `v0 at return ... differs (a void function?)`; instructions that read other definitions with no store, compare, argument or return depending on them |
+| `NOTE unit func ...` | `commuted operands` of a commutative operation; `ours sets a5, the original does not` before a varargs or unknown call; a register `only an indirect call in the callee could read`, set on one side; `v0 at return ... differs (no caller reads it)`, or `(a void function?)` when no direct caller is known; instructions that read other definitions with no store, compare, argument or return depending on them |
 | `WARN unit func ...` | `store at 0x8 (...)`, `compare at 0x54 (...)`, `call at ... argument a1`, `v0 at return ...` reads another value, with the first instruction that differs, ours against the original's |
 | `SKIP unit func ...` | not register-only (detail only) |
 
 ### Blind spots
 
 - **Only register-only functions:** one extra or moved instruction makes it `SKIP`.
-- **Arity:** as in behav_check, an argument register only we set above the last one the
+- **Arity:** a call compares the registers its callee reads. For a varargs or unknown
+  callee, as in behav_check, an argument register only we set above the last one the
   original sets is a `NOTE`; one the original sets is compared.
-- **Void functions:** a v0 the original sets and also stores, passes or compares is taken
-  as a temporary (`NOTE`); a v0 the original sets and never uses must match.
+- **Void functions:** with no direct caller known, a v0 the original sets and also stores,
+  passes or compares is taken as a temporary (`NOTE`); a v0 the original sets and never uses
+  must match.
 - **Memory** other than stack slots is not a definition: two loads of the same field are
   two values, which is right for register-only code, since the loads are in the same
   places.
+
+## The callee-reads map
+
+`tools/argmap.py` tells behav_check and defuse_check which argument registers each original
+function reads and whether its callers read its return. It is backward liveness over the
+original's objects (`build/expected`, `build/asm`), to a fixpoint over the call graph, on
+`a0`–`a7`, `f12`–`f19`, `v0` and `f0`. The first gate to need it builds it (about 7 s) and
+caches it in `build/argmap.json`, keyed by a hash of the objects and of argmap.py. The cache
+comes from the owner's binary, so it stays in `build/`.
+`python tools/argmap.py NAME` prints a function's entry; `--rebuild` ignores the cache.
+
+- **A delay slot runs before the callee's reads,** so `jal f; move a1, s0` does not make the
+  caller read `a1`. A likely branch's slot runs on the taken edge only.
+- **A call or tail call reads what its callee reads.** A call then defines the caller-saved
+  registers; through a tail call, `v0` stays live for the caller's caller.
+- **`maybe`:** registers still holding the caller's value at a `jalr`, a `jr` through a
+  register, a `syscall` or a name no object defines. They pass up through tail calls only;
+  through ordinary calls they would soon cover most of the game (f13-f19 and a4-a7 are hardly
+  ever written).
+- **Varargs:** the entry block saves all of `a4`–`a7` to the stack (printf, sceSdRemote; 18
+  functions). The saved registers don't count as reads for a caller, and calls to such a
+  function keep the rule without the map.
+- **Returns,** for `v0` and `f0`: `yes`, a direct caller reads it after the call, or returns it
+  to one that does; `void`, direct callers exist, none reads it, and nothing takes the
+  address (a `%hi`/`%lo` in code, a relocation or a word in data); else `unknown`.
+
+A register the callee reads and the two sides differ on is a finding. One it doesn't read is
+not, and needs no `gate_known` entry.
 
 ## data_check
 

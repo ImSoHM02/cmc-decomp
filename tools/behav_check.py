@@ -10,16 +10,20 @@ the function or decide its path (tools/mipsfn.py): every store off the stack, ev
 every call's argument registers and the return registers. Each value is an expression over
 leaves: an argument, a constant, a field (base, offset, width), a stack address, a data
 symbol or literal, a call's return. The two sides' values are paired by where they go (the
-store's address, the k-th call to the same target, the compare) and compared by evaluating
-both expressions on random leaf values, so `x * 4` and `x << 2` or `a + b` and `b + a` are
-the same value while `a - b` and `b - a` are not. One line per function:
+store's address, the call to the same target whose arguments agree most, the compare) and
+compared by evaluating both expressions on random leaf values, so `x * 4` and `x << 2` or
+`a + b` and `b + a` are the same value while `a - b` and `b - a` are not. A call compares
+exactly the registers its callee reads, and a return counts when a caller reads it
+(tools/argmap.py, from the original's objects). One line per function:
 
     OK    every paired value is the same
     SOFT  differences that cannot change behaviour, or that the analysis cannot decide:
           a stack slot's address, a value it lost track of, a store or compare only one
-          side has (equiv_check's domain), a register set before a call that the original
-          does not pass, v0 in what looks like a void function
-    HIT   a value from a wrong field, base, constant, argument, data symbol or call; a store
+          side has (equiv_check's domain), a register only an indirect call in the callee
+          could read, set on one side, v0 that no caller reads
+    HIT   a register the callee reads, set wrongly or on one side only (even a value it lost
+          track of); v0 a caller reads and ours does not set; a value from a wrong field,
+          base, constant, argument, data symbol or call; a store
           of the right value to the wrong place; reversed compare operands (a < b against
           b < a); a different expression over the same leaves
 
@@ -33,6 +37,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import argmap  # noqa: E402
 import mipsfn  # noqa: E402
 from mipsfn import describe  # noqa: E402
 
@@ -95,7 +100,8 @@ class Evaluator:
             key = v[2]
             return key[1] if key[0] == "abs" else self.h(("ref", key))
         if k == "sp":
-            return self.h(("sp", v[1]))
+            # the frame's base plus the offset: sp-0x60 + 0x21 and sp-0x40 + 1 are one address
+            return (self.h(("sp",)) + v[1]) & M
         if k == "ret":
             return self.h(("ret", v[1]))
         if k == "hi":
@@ -308,8 +314,10 @@ def _sim(a, b):
     return sum((la & lb).values())
 
 
-def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
-    """(verdict, [(level, text)]) for two Facts."""
+def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
+    """(verdict, [(level, text)]) for two Facts. amap (argmap.ArgMap) says which registers a
+    callee reads and whether callers read this function's return; without it every register
+    a side sets is compared and return values go by the temporary rule."""
     ctx = ctx or mipsfn.Context()
     so, sg = Sides(ctx, ours.func), Sides(ctx, orig.func)
     out = []
@@ -375,7 +383,8 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
     for y in rest_g:
         add("SOFT", f"store to {y[3]} ({show(y[1])}) only in the original")
 
-    # ---- calls: the k-th call to each target; argument registers
+    # ---- calls to each target, paired by what their arguments agree on; the registers the
+    # callee reads (argmap), or for a varargs callee or an unknown one what the sides set
     def by_target(f):
         d = {}
         for c in f.calls:
@@ -384,20 +393,43 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
 
     co, cg = by_target(ours), by_target(orig)
     for target in sorted(set(co) & set(cg)):
-        for k, (a, b) in enumerate(zip(co[target], cg[target])):
+        callee = amap.lookup(target) if amap is not None else None
+        if callee is not None and callee.varargs:
+            callee = None
+        for k, a, b in _pair_calls(co[target], cg[target], so, sg, callee):
+            nth = f" (call {k + 1})" if len(co[target]) > 1 else ""
             gw = [r for r in b.args]
             top_g = max((_argidx(r) for r in gw if _argidx(r)[0] == 0), default=(0, -1))[1]
             top_f = max((_argidx(r) for r in gw if _argidx(r)[0] == 1), default=(1, -1))[1]
-            regs = sorted(set(a.args) | set(b.args), key=_argidx)
-            for r in regs:
+            regs = set(a.args) | set(b.args)
+            if callee is not None:
+                regs = (regs & callee.maybe) | callee.reads
+            for r in sorted(regs, key=_argidx):
                 va = a.args[r] if r in a.args else a.regs.get(r)
                 vb = b.args[r] if r in b.args else b.regs.get(r)
                 sa, sb = so.sig(va), sg.sig(vb)
                 if sa is not None and sa == sb:
                     continue
+                if callee is not None and r in callee.reads:
+                    wa, wb = r in a.args, r in b.args
+                    if va is None and vb is None and not wa and not wb:
+                        continue  # neither side sets it: the callee reads what is left there
+                    lvl, why = classify(va, vb)
+                    # set on one side only and read: a lost value can't excuse that
+                    if lvl == "SOFT" and wa != wb and why.startswith("lost track"):
+                        lvl, why = "HIT", f"only {'ours' if wa else 'the original'} sets it " \
+                                          f"({show(va)} against the original's {show(vb)})"
+                    add(lvl, f"call {target}{nth} argument {r}: {why}")
+                    continue
+                # the callee has an indirect call this register might reach: set on one side
+                # only, it could be either a forwarded argument or a leftover
+                if callee is not None and (r in a.args) != (r in b.args):
+                    add("SOFT", f"call {target}{nth}: {r} is {show(va)} against the original's "
+                                f"{show(vb)}, set on one side, and only an indirect call in the "
+                                f"callee could read it")
+                    continue
                 fam, idx = _argidx(r)
                 top = top_g if fam == 0 else top_f
-                nth = f" (call {k + 1})" if len(co[target]) > 1 else ""
                 # A register only we set before the call: an argument the original passes
                 # through unchanged (its own a0-a3 or f12-f15), or a temporary the original
                 # keeps elsewhere when the original has no value there or it is a4-a7
@@ -449,7 +481,9 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
 
     # ---- returns: v0 and f0 after the delay slot
     used_o, used_g = consumed(ours, so), consumed(orig, sg)
+    me = amap.lookup(orig.func.name) if amap is not None else None
     for reg, idx in (("v0", 1), ("f0", 2)):
+        status = me.returns(reg) if me is not None else "unknown"
         ro = [r[idx] for r in ours.returns if r[idx] is not None]
         rg = [r[idx] for r in orig.returns if r[idx] is not None]
         if not ro and not rg:
@@ -462,6 +496,10 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
             continue
         if not ro or not rg:
             v = (mo or mg)[0]
+            if status == "yes":
+                add("SOFT" if mo else "HIT", f"{reg} at return is {show(v)} only in "
+                    f"{'ours' if mo else 'the original'}, and a caller reads it")
+                continue
             add("SOFT", f"{reg} at return is {show(v)} only in {'ours' if mo else 'the original'}"
                         " (a void function?)")
             continue
@@ -469,7 +507,9 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None):
             scratch = (so.sig(va) in used_o or sg.sig(vb) in used_g
                        or va[0] == "ret" or vb[0] == "ret")
             lvl, why = classify(va, vb)
-            if lvl == "HIT" and scratch:
+            if status == "void":
+                lvl, why = "SOFT", why + "; no caller reads it"
+            elif lvl == "HIT" and scratch and status != "yes":
                 lvl, why = "SOFT", why + "; a temporary in a void function?"
             add(lvl, f"{reg} at return: {why}")
 
@@ -505,6 +545,33 @@ def _uniq(items):
     return out
 
 
+def _pair_calls(xs, ys, so, sg, callee):
+    """[(k, ours' k-th call, its original)]: in order when every pair agrees on the registers
+    compared; else, since calls to one target can be reordered, inlined or duplicated, each
+    pair chosen by how many registers agree, the nearest on a tie."""
+    def regs(a, b):
+        return callee.reads if callee is not None else set(a.args) | set(b.args)
+
+    def agree(a, b):
+        n = 0
+        for r in regs(a, b):
+            sa = so.sig(a.args[r] if r in a.args else a.regs.get(r))
+            n += sa is not None and sa == sg.sig(b.args[r] if r in b.args else b.regs.get(r))
+        return n
+
+    if len(xs) == len(ys) and all(agree(a, b) == len(regs(a, b)) for a, b in zip(xs, ys)):
+        return [(k, a, b) for k, (a, b) in enumerate(zip(xs, ys))]
+    left, rest, out = list(range(len(xs))), list(range(len(ys))), []
+    scores = {(i, j): agree(xs[i], ys[j]) for i in left for j in rest}
+    while left and rest:
+        i, j = max(((i, j) for i in left for j in rest),
+                   key=lambda p: (scores[p], -abs(p[0] - p[1]), -p[0]))
+        out.append((i, xs[i], ys[j]))
+        left.remove(i)
+        rest.remove(j)
+    return sorted(out, key=lambda t: t[0])
+
+
 def _argidx(r):
     """(0, n) for a0..a7, (1, n) for f12..f19."""
     if r.startswith("f"):
@@ -519,10 +586,11 @@ def run(args):
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
     known = mipsfn.KnownFindings("behav", complete=not (args.unit or args.function))
+    amap = argmap.load(ctx)
     for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts):
         try:
             ctx.pair_locals(mine, orig)
-            verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig, ctx), ctx=ctx)
+            verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig, ctx), ctx=ctx, amap=amap)
         except Exception as e:  # one bad function must not hide the rest
             verdict, items = "HIT", [("HIT", f"analysis failed: {type(e).__name__}: {e}")]
         verdict, tag = known.judge(verdict, "HIT", f"{uname}:{name}", items, mipsfn.code_of(mine))
@@ -699,6 +767,254 @@ LOCAL_OURS = """
 .Ltab: .word 0x3DCCCCCD
     .popsection
 """
+# Callee-reads map. Callees shared by the cases: reads2 reads a0 and a1; reads1 reads a0 only;
+# fwd forwards a1 by a tail call; slot sets a1 in the slot before calling reads2; indirect calls
+# through a0 with a1 untouched; pf is a varargs prologue; gives returns v0 to a caller that reads
+# it; hands returns it through a tail call.
+ARG_CALLEES = """
+.set noreorder
+.set noat
+.text
+.globl reads2
+.type reads2, @function
+reads2:
+    lw    $v0, 0($a0)
+    jr    $ra
+    sw    $a1, 4($a0)
+.size reads2, .-reads2
+.globl reads1
+.type reads1, @function
+reads1:
+    move  $a1, $a0
+    lw    $a2, 0($a1)
+    jr    $ra
+    sw    $a2, 4($a1)
+.size reads1, .-reads1
+.globl fwd
+.type fwd, @function
+fwd:
+    lw    $v0, 0($a0)
+    j     reads2
+    nop
+.size fwd, .-fwd
+.globl reads5
+.type reads5, @function
+reads5:
+    jr    $ra
+    sw    $t1, 0($a0)
+.size reads5, .-reads5
+.globl slot
+.type slot, @function
+slot:
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    jal   reads2
+    li    $a1, 3
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+.size slot, .-slot
+.globl tailslot
+.type tailslot, @function
+tailslot:
+    j     reads2
+    li    $a1, 3
+.size tailslot, .-tailslot
+.globl indirect
+.type indirect, @function
+indirect:
+    lw    $t9, 0($a0)
+    jr    $t9
+    nop
+.size indirect, .-indirect
+.globl pf
+.type pf, @function
+pf:
+    addiu $sp, $sp, -64
+    sd    $a1, 8($sp)
+    sd    $a2, 16($sp)
+    sd    $a3, 24($sp)
+    sd    $t0, 32($sp)
+    sd    $t1, 40($sp)
+    sd    $t2, 48($sp)
+    sd    $t3, 56($sp)
+    lw    $v0, 0($a0)
+    jr    $ra
+    addiu $sp, $sp, 64
+.size pf, .-pf
+.globl callspf
+.type callspf, @function
+callspf:
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    jal   pf
+    move  $a0, $zero
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+.size callspf, .-callspf
+.globl gives
+.type gives, @function
+gives:
+    jr    $ra
+    lw    $v0, 0($a0)
+.size gives, .-gives
+.globl hands
+.type hands, @function
+hands:
+    j     gives
+    nop
+.size hands, .-hands
+.globl novalue
+.type novalue, @function
+novalue:
+    lw    $v0, 0($a0)
+    jr    $ra
+    sw    $v0, 4($a0)
+.size novalue, .-novalue
+.globl reader
+.type reader, @function
+reader:
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    jal   hands
+    nop
+    jal   novalue
+    sw    $v0, 8($sp)
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+.size reader, .-reader
+"""
+
+# (function, reads, maybe, varargs, v0 status)
+ARG_MAP_CASES = [
+    ("reads2", {"a0", "a1"}, set(), False, "void"),
+    ("reads1", {"a0"}, set(), False, "unknown"),
+    ("fwd", {"a0", "a1"}, set(), False, "unknown"),
+    ("slot", {"a0"}, set(), False, "unknown"),        # the delay slot sets a1 before the callee
+    ("tailslot", {"a0"}, set(), False, "unknown"),    # the same in a tail call's slot
+    ("callspf", set(), set(), False, "unknown"),      # a varargs prologue's saves are not reads
+    ("gives", {"a0"}, set(), False, "yes"),           # through hands' tail call to reader
+    ("hands", {"a0"}, set(), False, "yes"),
+    ("novalue", {"a0"}, set(), False, "void"),
+]
+
+
+def _call(callee, setup="", slot="nop", after=""):
+    return f"""
+    addiu $sp, $sp, -16
+    sd    $ra, 0($sp)
+    {setup}
+    jal   {callee}
+    {slot}
+    {after}
+    ld    $ra, 0($sp)
+    jr    $ra
+    addiu $sp, $sp, 16
+"""
+
+
+ARG_MERGE = """
+    beqz  $a0, 1f
+    li    $a1, 1
+    li    $a1, 2
+1:
+"""
+ARG_CASES = [
+    ("a missing argument the callee reads", _call("reads2", "lw $a1, 4($a0)"), _call("reads2"),
+     "HIT", "argument a1"),
+    ("a missing argument after an earlier call",
+     _call("reads1", after="li $a0, 7\n li $a1, 5\n jal reads2\n nop"), _call("reads1", after="li $a0, 7\n jal reads2\n nop"),
+     "HIT", "only the original sets it"),
+    ("a t1 (a5) argument missing in ours", _call("reads5", "li $t1, 1"), _call("reads5"), "HIT", "argument a5"),
+    ("a t1 (a5) argument only in ours", _call("reads5"), _call("reads5", "li $t1, 1"), "HIT", "argument a5"),
+    ("a clobbered argument: the original passes its own a1, ours overwrites it with a lost value",
+     _call("reads2"), _call("reads2", ARG_MERGE), "HIT", "only ours sets it"),
+    ("a wrong value in a register the callee reads", _call("reads2", "li $a1, 1"), _call("reads2", "li $a1, 2"),
+     "HIT", "argument a1"),
+    ("an unread register differs on both sides", _call("reads1", "li $a1, 1"), _call("reads1", "li $a1, 2"),
+     "OK", ""),
+    ("an unread register set by the original only", _call("reads1", "lw $a2, 4($a0)"), _call("reads1"), "OK", ""),
+    ("a0-a3 leftover of ours at an unread register", _call("reads1"), _call("reads1", "lw $a1, 4($a0)"), "OK", ""),
+    ("the delay slot sets the read register", _call("reads2", slot="li $a1, 1"), _call("reads2", slot="li $a1, 2"),
+     "HIT", "argument a1"),
+    ("a register set only before the slot overwrites it", _call("reads2", "li $a1, 2", "li $a1, 1"),
+     _call("reads2", "li $a1, 1"), "OK", ""),
+    ("a callee that sets a1 in its own delay slot", _call("slot", "li $a1, 1"), _call("slot", "li $a1, 2"), "OK", ""),
+    ("a register forwarded by a tail call", _call("fwd", "li $a1, 1"), _call("fwd"), "HIT", "argument a1"),
+    ("a varargs callee keeps the old rule", _call("pf", "li $a1, 1"), _call("pf", "li $a1, 2"), "HIT", "argument a1"),
+    ("only an indirect call could read it, one side sets it", _call("indirect", "li $a1, 1"), _call("indirect"),
+     "SOFT", "only an indirect call"),
+    ("only an indirect call could read it, both sides set it", _call("indirect", "li $a1, 1"), _call("indirect", "li $a1, 2"),
+     "HIT", "argument a1"),
+    ("an unknown callee keeps the old rule", _call("elsewhere", "li $a1, 1"), _call("elsewhere", "li $a1, 2"),
+     "HIT", "argument a1"),
+    ("one stack address spelled from two bases", _call("reads1", "addu $v0, $sp, $a1\n addiu $a0, $v0, 0x21"),
+     _call("reads1", "addiu $v0, $sp, 0x20\n addu $v0, $v0, $a1\n addiu $a0, $v0, 1"), "OK", ""),
+    ("two calls in another order pair by their arguments",
+     _call("reads2", "li $a0, 7\n li $a1, 1", after="li $a0, 7\n jal reads2\n li $a1, 2"),
+     _call("reads2", "li $a0, 7\n li $a1, 2", after="li $a0, 7\n jal reads2\n li $a1, 1"), "OK", ""),
+    ("a call missing on one side does not shift the pairing",
+     _call("reads2", "li $a0, 7\n li $a1, 1",
+           after="li $a0, 7\n jal reads2\n li $a1, 2\n li $a0, 7\n jal reads2\n li $a1, 3"),
+     _call("reads2", "li $a0, 7\n li $a1, 1", after="li $a0, 7\n jal reads2\n li $a1, 3"), "OK", ""),
+]
+ARG_RET_CASES = [
+    # a function whose callers read v0, or whom none does: the name decides
+    ("a returned value a caller reads", "gives", "lw $v0, 0($a0)", "lw $v1, 0($a0)", "HIT", "a caller reads it"),
+    ("v0 no caller reads", "novalue", "lw $v0, 0($a0)", "lw $v1, 0($a0)", "SOFT", "only in the original"),
+]
+
+
+def _arg_selftest(kit):
+    """Failures of the callee-reads cases, printed as the other cases are."""
+    failed = total = 0
+    obj = kit.assemble(ARG_CALLEES, wrap=False)
+    funcs = mipsfn.load_functions(obj, "orig")
+    amap = argmap.ArgMap(argmap.from_functions(funcs), None)
+    for name, reads, maybe, varargs, ret in ARG_MAP_CASES:
+        c = amap.lookup(name)
+        total += 1
+        got = (set(c.reads), set(c.maybe), c.varargs, c.returns("v0"))
+        ok = got == (reads, maybe, varargs, ret)
+        failed += not ok
+        print(f"selftest {'ok  ' if ok else 'FAIL'} map {name}: reads {sorted(c.reads)}, v0 {c.returns('v0')}"
+              + ("" if ok else f" [wanted {sorted(reads)}, {ret}; got {got}]"))
+    c = amap.lookup("indirect")
+    total += 1
+    ok = set(c.reads) == {"a0"} and "a1" in c.maybe
+    failed += not ok
+    print(f"selftest {'ok  ' if ok else 'FAIL'} map indirect: reads {sorted(c.reads)}, maybe has a1 {'a1' in c.maybe}")
+    c = amap.lookup("pf")
+    total += 1
+    ok = c.varargs
+    failed += not ok
+    print(f"selftest {'ok  ' if ok else 'FAIL'} map pf: varargs {c.varargs}")
+
+    def check(name, ref, new, want, words, m):
+        ref_f, new_f = kit.func(kit.assemble(ref), "orig"), kit.func(kit.assemble(new), "ours")
+        fr = mipsfn.analyze(ref_f, kit.ctx)
+        same = compare(fr, fr, ctx=kit.ctx, amap=m)[0]
+        verdict, items = compare(mipsfn.analyze(new_f, kit.ctx), fr, ctx=kit.ctx, amap=m)
+        text = "; ".join(t for _, t in items)
+        ok = verdict == want and words in text and same == "OK"
+        print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
+              + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
+        return not ok
+
+    for name, ref, new, want, words in ARG_CASES:
+        total += 1
+        failed += check(name, ref, new, want, words, amap)
+    for name, who, ref, new, want, words in ARG_RET_CASES:
+        total += 1
+        # the function under test takes the map entry of `who`
+        m = argmap.ArgMap({}, None)
+        m.by_name["t"] = amap.lookup(who)
+        failed += check(name, f"{ref}\n jr $ra\n nop\n", f"{new}\n jr $ra\n nop\n", want, words, m)
+    return failed, total
+
+
 LOCAL_CASES = [
     ("our .data at the original's label (same bytes)", LOCAL_ORIG, LOCAL_OURS, "OK", ""),
     ("our .data with other bytes", LOCAL_ORIG, LOCAL_OURS.replace("0x3DCCCCCD", "0x3DCCCCCE"), "HIT", "wrong data symbol"),
@@ -733,7 +1049,9 @@ def selftest():
             failed += not ok
             print(f"selftest {'ok  ' if ok else 'FAIL'} {name}: {verdict}" + (f" ({text})" if text else "")
                   + ("" if ok else f" [wanted {want} with '{words}'; self-compare {same}]"))
-    print(f"selftest: {len(cases) - failed}/{len(cases)} passed")
+        arg_failed, arg_total = _arg_selftest(kit)
+    failed += arg_failed
+    print(f"selftest: {len(cases) + arg_total - failed}/{len(cases) + arg_total} passed")
     return 1 if failed else 0
 
 
