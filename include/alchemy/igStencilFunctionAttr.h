@@ -18,12 +18,12 @@ public:
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void setRefVal(unsigned int refVal); /* 0x78 */ /* hand: alch5 */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual unsigned int getRefVal(); /* 0x7C */ /* hand: alch12 */
     virtual void setFunc(IG_GFX_STENCIL_FUNCTION func); /* 0x80 */ /* hand: alch5 */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_STENCIL_OPERATION stenPassZPassOp, IG_GFX_STENCIL_OPERATION stenPassZFailOp); /* 0x84 */ /* hand: alch12 */
+    virtual void vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX_STENCIL_OPERATION* stenPassZPassOp, IG_GFX_STENCIL_OPERATION* stenPassZFailOp); /* 0x88 */ /* hand: alch12 */
+    virtual void vfunc8C(unsigned int arg); /* 0x8C */ /* hand: alch12 */
+    virtual void vfunc90(unsigned int arg); /* 0x90 */ /* hand: alch12 */
     unsigned int _refVal; /* 0x0C igUnsignedIntMetaField */
     IG_GFX_STENCIL_FUNCTION _func; /* 0x10 igEnumMetaField enum IG_GFX_STENCIL_FUNCTION */
     unsigned int _writeMask; /* 0x14 igUnsignedIntMetaField */

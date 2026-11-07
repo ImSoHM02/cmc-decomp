@@ -38,9 +38,9 @@ public:
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual unsigned int vfunc9C(unsigned int index); /* 0x9C override; signature from igGeometryAttr */ /* hand: alch12 */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual igRef<igPrimLengthArray> vfuncA4(); /* 0xA4 override; signature from igGeometryAttr */ /* hand: alch12 */
     igRef<igPrimLengthArray> _stripLengths; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

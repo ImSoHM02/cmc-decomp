@@ -38,7 +38,7 @@ public:
     virtual void vfunc80(float arg); /* 0x80 */ /* hand: alch8 */
     virtual void vfunc84(float arg); /* 0x84 */ /* hand: alch8 */
     virtual float vfunc88(); /* 0x88 */ /* hand: alch8 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual float vfunc8C(); /* 0x8C */ /* hand: alch12 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     igRef<igParticleFormat> _particleFormat; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _maxNum; /* 0x0C igUnsignedIntMetaField */

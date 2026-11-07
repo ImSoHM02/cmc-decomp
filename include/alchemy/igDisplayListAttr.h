@@ -15,6 +15,7 @@ class igNonRefCountedAttrList;
 class igDisplayListAttr : public igAttr {
 public:
     IG_DECLARE_META(igDisplayListAttr)
+    virtual void vfunc68(); /* 0x68 */ /* hand: alch12 */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch5 */
     igRef<igNonRefCountedAttrList> _contents; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

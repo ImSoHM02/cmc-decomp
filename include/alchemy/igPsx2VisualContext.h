@@ -239,7 +239,7 @@ public:
     virtual void vfunc2E4(int x, int y, int w, int h); /* 0x2E4 override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc2E8(int* x, int* y, int* w, int* h); /* 0x2E8 override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type); /* 0x2EC override; signature from igVisualContext */ /* hand: alch8 */
-    virtual void vfunc2F0(); /* 0x2F0 placeholder, signature unknown */
+    virtual IG_GFX_SCISSOR_TYPE vfunc2F0(); /* 0x2F0 override; signature from igVisualContext */ /* hand: alch12 */
     virtual void vfunc2F4(); /* 0x2F4 placeholder, signature unknown */
     virtual void vfunc2F8(int handle); /* 0x2F8 */ /* hand: alch5 */
     virtual void vfunc2FC(); /* 0x2FC placeholder, signature unknown */

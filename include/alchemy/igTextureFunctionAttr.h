@@ -40,9 +40,9 @@ public:
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void setType(TEXTURE_STAGE_TYPE type); /* 0x78 */ /* hand: alch5 */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual TEXTURE_STAGE_TYPE vfunc7C(); /* 0x7C */ /* hand: alch12 */
+    virtual void vfunc80(TEXTURE_FUNCTION_TYPE arg); /* 0x80 */ /* hand: alch12 */
+    virtual TEXTURE_FUNCTION_TYPE vfunc84(); /* 0x84 */ /* hand: alch12 */
     int _mode; /* 0x0C igEnumMetaField */
     int _unitID; /* 0x10 igIntMetaField */
     TEXTURE_ARGUMENT _arg0; /* 0x14 igEnumMetaField enum TEXTURE_ARGUMENT */
