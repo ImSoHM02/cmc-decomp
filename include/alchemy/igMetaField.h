@@ -25,11 +25,11 @@ class igMetaField : public igObject {
 public:
     IG_DECLARE_META(igMetaField)
     igMetaField(); /* 0x120B90, out of line (hand: twins1) */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 hand: alch3, sets the field of object from value (igDataPump::update) */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual int vfunc64(); /* 0x64 */ /* hand: alch6 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
@@ -37,7 +37,7 @@ public:
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc84(const void* value); /* 0x84 */ /* hand: alch6 */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
@@ -54,11 +54,11 @@ public:
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
     virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
-    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
+    virtual void vfuncC8(void* data, int count); /* 0xC8 */ /* hand: alch6 */
     virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
+    virtual int vfuncD8(void* value, const char* string); /* 0xD8 */ /* hand: alch6 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */

@@ -14,6 +14,11 @@
 class igMatrix44fMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igMatrix44fMetaField)
+    virtual int vfuncD8(void* value, const char* string); /* 0xD8 */ /* hand: alch6 */
+    virtual void vfuncC8(void* data, int count); /* 0xC8 */ /* hand: alch6 */
+    virtual int vfunc64(); /* 0x64 */ /* hand: alch6 */
+    virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */
+    virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
 };
 
 #endif

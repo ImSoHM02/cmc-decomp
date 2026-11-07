@@ -1,6 +1,7 @@
 #include "common.h"
 #include "alchemy/__internalObjectList.h" /* hand: alch6 */
 #include "alchemy/igEnumMetaField.h" /* hand: alch6 */
+#include "alchemy/igFloatMetaField.h" /* hand: alch6 */
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igAABox.h"
@@ -60,6 +61,11 @@ extern "C" void func_001D1020();
 extern "C" void func_001D1270();
 extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
+/* igFloatMetaField's instance (alchemy_1169E0), made by its registerClass. */
+extern "C" igMetaField* D_0046FF28;
+/* Parses count components of elementSize bytes (floats or bytes) from a string; the count read. */
+extern "C" int func_001D55A0(const char* string, void* values, int count, int elementSize,
+                             bool isFloat);
 /* The volume functions the function lists hold (0x1D4290-0x1D9000). */
 extern "C" void func_001D4290(igAABox* box, int region, igVec3f* corner);
 extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix);
@@ -1780,17 +1786,34 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5100);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D55A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5AE0);
+/* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
+void igMatrix44fMetaField::vfuncC8(void* data, int count) {
+    unsigned int floats = _size / sizeof(float);
+    if (!D_0046FF28) {
+        igFloatMetaField::registerClass();
+    }
+    D_0046FF28->vfuncC8(data, count * floats);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5B50);
+/* Reads the value from a string (0x1D55A0 parses the components). */
+int igMatrix44fMetaField::vfuncD8(void* value, const char* string) {
+    return func_001D55A0(string, value, 0x10, 4, true);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5B70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5D60);
+unsigned short igMatrix44fMetaField::vfunc5C() {
+    return 0x40;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5D70);
+/* Sets an igMatrix44fMetaField's default value (slot 0x84 copies it). */
+extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f* value) {
+    field->vfunc84(value);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5D80);
+int igMatrix44fMetaField::vfunc64() {
+    return 0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5D90);
 
@@ -1874,51 +1897,114 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7950);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7980);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D79A0);
+/* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
+void igVec2fMetaField::vfuncC8(void* data, int count) {
+    unsigned int floats = _size / sizeof(float);
+    if (!D_0046FF28) {
+        igFloatMetaField::registerClass();
+    }
+    D_0046FF28->vfuncC8(data, count * floats);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7A10);
+/* Reads the value from a string (0x1D55A0 parses the components). */
+int igVec2fMetaField::vfuncD8(void* value, const char* string) {
+    return func_001D55A0(string, value, 2, 4, true);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7A30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7AE0);
+unsigned short igVec2fMetaField::vfunc5C() {
+    return 0x8;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7AF0);
+int igVec2fMetaField::vfunc64() {
+    return 0x10;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7B00);
+/* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
+void igVec3fMetaField::vfuncC8(void* data, int count) {
+    unsigned int floats = _size / sizeof(float);
+    if (!D_0046FF28) {
+        igFloatMetaField::registerClass();
+    }
+    D_0046FF28->vfuncC8(data, count * floats);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7B70);
+/* Reads the value from a string (0x1D55A0 parses the components). */
+int igVec3fMetaField::vfuncD8(void* value, const char* string) {
+    return func_001D55A0(string, value, 3, 4, true);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7B90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7C60);
+unsigned short igVec3fMetaField::vfunc5C() {
+    return 0xC;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7C70);
+/* Sets an igVec3fMetaField's default value. */
+extern "C" void func_001D7C70(igMetaField* field, const igVec3f* value) {
+    field->vfunc84(value);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7C80);
+int igVec3fMetaField::vfunc64() {
+    return 0x10;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7C90);
+void igVec4fArrayMetaField::vfuncC8(void* data, int count) {
+    int num = _num;
+    if (!D_004725A0) {
+        igVec4fMetaField::registerClass();
+    }
+    D_004725A0->vfuncC8(data, count * num);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7D00);
+unsigned short igVec4fArrayMetaField::vfunc5C() {
+    return _num * sizeof(igVec4f);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7D10);
+/* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
+void igVec4fMetaField::vfuncC8(void* data, int count) {
+    unsigned int floats = _size / sizeof(float);
+    if (!D_0046FF28) {
+        igFloatMetaField::registerClass();
+    }
+    D_0046FF28->vfuncC8(data, count * floats);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7D80);
+/* Reads the value from a string (0x1D55A0 parses the components). */
+int igVec4fMetaField::vfuncD8(void* value, const char* string) {
+    return func_001D55A0(string, value, 4, 4, true);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7DA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7E80);
+unsigned short igVec4fMetaField::vfunc5C() {
+    return 0x10;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7E90);
+/* Sets an igVec4fMetaField's default value. */
+extern "C" void func_001D7E90(igMetaField* field, const igVec4f* value) {
+    field->vfunc84(value);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7EA0);
+int igVec4fMetaField::vfunc64() {
+    return 0x10;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7EB0);
+/* Reads the value from a string (0x1D55A0 parses the components). */
+int igVec4ucMetaField::vfuncD8(void* value, const char* string) {
+    return func_001D55A0(string, value, 4, 1, false);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7ED0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7F70);
+unsigned short igVec4ucMetaField::vfunc5C() {
+    return 0x4;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7F80);
+int igVec4ucMetaField::vfunc64() {
+    return 0x1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7F90);
 
@@ -2152,7 +2238,9 @@ igMetaObject* igVec4ucMetaField::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__17igVec4ucMetaFieldFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD570);
+igMetaField* igVec4ucMetaField::vfunc54() {
+    return D_00472590;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igVec4fMetaField::getMeta() {
@@ -2162,7 +2250,9 @@ igMetaObject* igVec4fMetaField::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__16igVec4fMetaFieldFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD590);
+igMetaField* igVec4fMetaField::vfunc54() {
+    return D_004725A0;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igVec4fArrayMetaField::getMeta() {
@@ -2172,7 +2262,9 @@ igMetaObject* igVec4fArrayMetaField::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__21igVec4fArrayMetaFieldFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD5B0);
+igMetaField* igVec4fArrayMetaField::vfunc54() {
+    return D_004725B0;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igVec3fMetaField::getMeta() {
@@ -2182,7 +2274,9 @@ igMetaObject* igVec3fMetaField::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__16igVec3fMetaFieldFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD5D0);
+igMetaField* igVec3fMetaField::vfunc54() {
+    return D_004725C8;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igVec2fMetaField::getMeta() {
@@ -2192,7 +2286,9 @@ igMetaObject* igVec2fMetaField::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__16igVec2fMetaFieldFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD5F0);
+igMetaField* igVec2fMetaField::vfunc54() {
+    return D_004725D8;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igMatrix44fMetaField::getMeta() {
@@ -2202,7 +2298,9 @@ igMetaObject* igMatrix44fMetaField::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", getMeta__20igMatrix44fMetaFieldFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD610);
+igMetaField* igMatrix44fMetaField::vfunc54() {
+    return D_00472648;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igAABox::getMeta() {
