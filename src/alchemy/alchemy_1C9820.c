@@ -1601,7 +1601,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4290);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D43A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D46C0);
+/* Box against sphere: the squared distance from the centre to the box within the radius. */
+extern "C" bool func_001D46C0(igVolume* a, igVolume* b) {
+    igAABox* box = (igAABox*)a;
+    igSphere* sphere = (igSphere*)b;
+    if (box->_min.x > box->_max.x || sphere->_radius < 0.0f) {
+        return false;
+    }
+    float distance = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        if (sphere->_center[i] < box->_min[i]) {
+            distance += (sphere->_center[i] - box->_min[i]) * (sphere->_center[i] - box->_min[i]);
+        } else if (box->_max[i] < sphere->_center[i]) {
+            distance += (sphere->_center[i] - box->_max[i]) * (sphere->_center[i] - box->_max[i]);
+        }
+    }
+    return distance <= sphere->_radius * sphere->_radius;
+}
 
 /* Box against box: true when they overlap on every axis. */
 extern "C" bool func_001D4770(igAABox* a, igAABox* b) {
@@ -1932,7 +1948,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6C10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6E20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6EF0);
+/* Sphere against box: the squared distance from the centre to the box within the radius. */
+extern "C" bool func_001D6EF0(igVolume* a, igVolume* b) {
+    igSphere* sphere = (igSphere*)a;
+    igAABox* box = (igAABox*)b;
+    if (box->_min.x > box->_max.x || sphere->_radius < 0.0f) {
+        return false;
+    }
+    float distance = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        if (sphere->_center[i] < box->_min[i]) {
+            distance += (sphere->_center[i] - box->_min[i]) * (sphere->_center[i] - box->_min[i]);
+        } else if (sphere->_center[i] > box->_max[i]) {
+            distance += (sphere->_center[i] - box->_max[i]) * (sphere->_center[i] - box->_max[i]);
+        }
+    }
+    return distance <= sphere->_radius * sphere->_radius;
+}
 
 /* Sphere against plane. */
 extern "C" bool func_001D6FA0(igSphere* sphere, igPlane* plane) {
