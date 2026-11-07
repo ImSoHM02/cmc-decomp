@@ -10025,13 +10025,9 @@ igMetaObject* igShaderInfo::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__12igShaderInfoFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igShaderFactory::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__15igShaderFactoryFv);
-#endif
 
 void igShaderFactory::vfunc64() {
 }

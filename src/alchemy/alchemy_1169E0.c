@@ -12518,13 +12518,9 @@ int igStackMemoryPool::vfunc138() {
     return 1;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igProgramFile::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__13igProgramFileFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igMallocMemoryPool::getMeta() {
@@ -13003,13 +12999,9 @@ igMetaObject* igIGBFile::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__9igIGBFileFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igFolder::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__8igFolderFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__8igFolderFv);
 

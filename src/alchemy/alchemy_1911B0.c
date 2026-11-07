@@ -6469,13 +6469,9 @@ igMetaObject* igClut::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igCapabilityManager::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__19igCapabilityManagerFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igBlendEquationExt::getMeta() {
