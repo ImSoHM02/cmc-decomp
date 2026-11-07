@@ -13,7 +13,7 @@
 class igMatrixOptStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igMatrixOptStateAttr)
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void setEnabled(bool enabled); /* 0x78 */ /* hand: alch5 */
     bool _enabled; /* 0x0C igBoolMetaField */
     unsigned char _pad0D[0x3]; /* 0x0D not in the metadata */
 };

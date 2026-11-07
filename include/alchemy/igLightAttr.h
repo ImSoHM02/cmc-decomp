@@ -19,21 +19,22 @@ class igVisualContext;
 class igLightAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igLightAttr)
+    virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
     virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void setDiffuse(const igVec4f& diffuse); /* 0x78 */ /* hand: alch5 */
+    virtual void setAmbient(const igVec4f& ambient); /* 0x7C */ /* hand: alch5 */
+    virtual void setSpecular(const igVec4f& specular); /* 0x80 */ /* hand: alch5 */
+    virtual void setPosition(const igVec3f& position); /* 0x84 */ /* hand: alch5 */
+    virtual void setDirection(const igVec3f& direction); /* 0x88 */ /* hand: alch5 */
+    virtual void setCutoff(float cutoff); /* 0x8C */ /* hand: alch5 */
+    virtual void setFalloff(float falloff); /* 0x90 */ /* hand: alch5 */
+    virtual void setAttenuation(const igVec3f& attenuation); /* 0x94 */ /* hand: alch5 */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     IG_GFX_LIGHT_TYPE _lightType; /* 0x0C igEnumMetaField enum IG_GFX_LIGHT_TYPE */
     int _lightId; /* 0x10 igIntMetaField */

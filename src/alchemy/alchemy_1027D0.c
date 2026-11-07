@@ -99,6 +99,7 @@ extern "C" void func_00191EC0();
 
 /* alch5 */
 #include "alchemy/igBlendFunctionAttr.h"
+#include "alchemy/igMaterialAttr.h"
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001027D0);
 
@@ -2778,53 +2779,112 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112360);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112430);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112470);
+void igGeometrySetAttr::vfunc2C() {
+    vfunc68();
+    igObject::vfunc2C();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001124B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112590);
+void igGeometrySetAttr::vfunc60(igVisualContext* context) {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001125A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112770);
+void igLightAttr::vfunc68() {
+    if (_lightId != -1 && _vc) {
+        _vc->vfunc12C(_lightId);
+    }
+    _lightId = -1;
+    _vc = NULL;
+    _changed = true;
+    _cacheable = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112810);
+void igLightAttr::vfunc2C() {
+    vfunc68();
+    igObject::vfunc2C();
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112850);
+void igLightAttr::vfunc60(igVisualContext* context) {
+    _lightId = -1;
+    _changed = true;
+    _cacheable = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112870);
+void igLightAttr::setDiffuse(const igVec4f& diffuse) {
+    _diffuse = diffuse;
+    _changed = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001128A0);
+void igLightAttr::setAmbient(const igVec4f& ambient) {
+    _ambient = ambient;
+    _changed = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001128D0);
+void igLightAttr::setSpecular(const igVec4f& specular) {
+    _specular = specular;
+    _changed = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112900);
+void igLightAttr::setPosition(const igVec3f& position) {
+    _position = position;
+    _changed = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112930);
+void igLightAttr::setDirection(const igVec3f& direction) {
+    _direction = direction;
+    _changed = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112960);
+void igLightAttr::setCutoff(float cutoff) {
+    _cutoff = cutoff;
+    _changed = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112970);
+void igLightAttr::setFalloff(float falloff) {
+    _falloff = falloff;
+    _changed = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112980);
+void igLightAttr::setAttenuation(const igVec3f& attenuation) {
+    _attenuation = attenuation;
+    _changed = true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001129B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001129C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112A30);
+void igLightStateAttr::vfunc60(igVisualContext* context) {
+    if (_light) {
+        setEnabled(context->vfunc134(_light->_lightId));
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112A80);
+void igLightStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112A90);
+void igLightStateAttr::vfunc6C(igVisualContext* context) {
+    if (_light) {
+        _light->vfunc6C(context);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112AC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112AD0);
+void igLightingStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc124());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112B20);
+void igLightingStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112B30);
+void igMaterialAttr::setShininess(float shininess) {
+    _shininess = shininess;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112B40);
 
@@ -2840,13 +2900,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112FA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113090);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001130A0);
+void igMaterialModeAttr::vfunc60(igVisualContext* context) {
+    _mode = context->vfunc188();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001130E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001130F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113130);
+void igMatrixOptStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113140);
 
@@ -2858,7 +2922,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001131F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113250);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001132B0);
+void igModelViewMatrixAttr::setM(const igMatrix44f& m) {
+    _m = m;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001132C0);
 
@@ -2866,17 +2932,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001132D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001132E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113300);
+void igMultiPassStateAttr::setNumPasses(int numPasses) {
+    _numPasses = numPasses;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113310);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113320);
+void igNormalizeNormalsStateAttr::vfunc60(igVisualContext* context) {
+    _enabled = context->vfunc1BC();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113360);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113370);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113380);
+void igPixelPipelineModeAttr::vfunc60(igVisualContext* context) {
+    _pipelineMode = context->vfunc240();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001133C0);
 
@@ -2884,47 +2956,80 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001133D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001133E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113440);
+void igProjectionMatrixAttr::setM(const igMatrix44f& m) {
+    _m = m;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113450);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113460);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113490);
+void igRenderListAttr::vfunc60(igVisualContext* context) {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001134A0);
+void igRenderListAttr::vfunc2C() {
+    vfunc68();
+    igObject::vfunc2C();
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001134E0);
+void igRenderListAttr::vfunc68() {
+    if (_handle != -1) {
+        _vc->vfunc2F8(_handle);
+    }
+    _handle = -1;
+    _vc = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113560);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113570);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113580);
+void igShadeModelAttr::vfunc60(igVisualContext* context) {
+    setMode(context->vfunc384());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001135D0);
+void igShadeModelAttr::setMode(IG_GFX_SHADING_MODE mode) {
+    _mode = mode;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001135E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001135F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113660);
+void igStencilFunctionAttr::vfunc60(igVisualContext* context) {
+    setRefVal(context->vfunc27C());
+    setFunc(context->vfunc284());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001136E0);
+void igStencilFunctionAttr::setFunc(IG_GFX_STENCIL_FUNCTION func) {
+    _func = func;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001136F0);
+void igStencilFunctionAttr::setRefVal(unsigned int refVal) {
+    _refVal = refVal;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113700);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113710);
+void igStencilStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc274());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113760);
+void igStencilStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113770);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113780);
+void igTexGenMatrixAttr::vfunc5C(short unitID) {
+    _unitID = unitID;
+    igAttr::vfunc5C(unitID);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113790);
+void igTexGenMatrixAttr::vfunc40() {
+    igAttr::vfunc40();
+    igAttr::vfunc5C(_unitID);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001137C0);
 
@@ -2936,9 +3041,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113890);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001139C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113B20);
+void igTextureAttr::vfunc60(igVisualContext* context) {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113B30);
+void igTextureAttr::vfunc40() {
+    if (!_imageCount) {
+        _imageCount = 1;
+    }
+    igAttr::vfunc40();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113B50);
 
@@ -2946,17 +3057,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113D50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113E80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113EB0);
+void igTextureAttr::vfunc2C() {
+    vfunc68();
+    igObject::vfunc2C();
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113EF0);
+void igTextureAttr::vfunc68() {
+    if (_texId != -1 && _vc) {
+        _vc->freeTexture(_texId);
+    }
+    _texId = -1;
+    _vc = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113F80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113FA0);
+void igTextureBindAttr::vfunc60(igVisualContext* context) {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113FB0);
+void igTextureBindAttr::vfunc68() {
+    if (_texture) {
+        _texture->vfunc68();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113FE0);
+void igTextureBindAttr::vfunc6C(igVisualContext* context) {
+    if (_texture) {
+        _texture->vfunc6C(context);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114010);
 
@@ -2964,9 +3093,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114040);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001140C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001140D0);
+void igTextureBindAttr::vfunc40() {
+    igAttr::vfunc40();
+    igAttr::vfunc5C(_unitID);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114100);
+void igTextureBindAttr::vfunc5C(short unitID) {
+    _unitID = unitID;
+    igAttr::vfunc5C(unitID);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114110);
 

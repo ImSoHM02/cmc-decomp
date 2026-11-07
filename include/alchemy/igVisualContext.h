@@ -86,11 +86,11 @@ public:
     virtual void vfunc118(); /* 0x118 placeholder, signature unknown (func_001AFD10) */ /* hand: igref1 */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4) = 0; /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg) = 0; /* 0x120 */ /* hand: igref1 */
-    virtual void vfunc124() = 0; /* 0x124 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc124() = 0; /* 0x124 */ /* hand: alch5 */
     virtual void vfunc128() = 0; /* 0x128 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc12C() = 0; /* 0x12C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc12C(int lightId) = 0; /* 0x12C */ /* hand: alch5 */
     virtual void vfunc130() = 0; /* 0x130 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc134() = 0; /* 0x134 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc134(int lightId) = 0; /* 0x134 */ /* hand: alch5 */
     virtual void vfunc138() = 0; /* 0x138 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc13C() = 0; /* 0x13C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc140() = 0; /* 0x140 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -111,7 +111,7 @@ public:
     virtual void vfunc17C() = 0; /* 0x17C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc180() = 0; /* 0x180 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc184() = 0; /* 0x184 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc188() = 0; /* 0x188 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual IG_GFX_MATERIAL_COMPONENT vfunc188() = 0; /* 0x188 */ /* hand: alch5 */
     virtual void vfunc18C() = 0; /* 0x18C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc190() = 0; /* 0x190 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc194() = 0; /* 0x194 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -124,7 +124,7 @@ public:
     virtual void vfunc1B0() = 0; /* 0x1B0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc1B4() = 0; /* 0x1B4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc1B8() = 0; /* 0x1B8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc1BC() = 0; /* 0x1BC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc1BC() = 0; /* 0x1BC */ /* hand: alch5 */
     virtual void vfunc1C0(void* arg) = 0; /* 0x1C0 */ /* hand: igref1 */
     virtual void vfunc1C4() = 0; /* 0x1C4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc1C8(int arg1, int arg2) = 0; /* 0x1C8 */ /* hand: igref1 */
@@ -157,7 +157,7 @@ public:
     virtual void vfunc234(); /* 0x234 placeholder, signature unknown (func_001B0020) */ /* hand: igref1 */
     virtual void vfunc238(); /* 0x238 placeholder, signature unknown (func_001AFAE0) */ /* hand: igref1 */
     virtual void vfunc23C(); /* 0x23C placeholder, signature unknown (func_001B0030) */ /* hand: igref1 */
-    virtual void vfunc240(); /* 0x240 placeholder, signature unknown (func_001B0040) */ /* hand: igref1 */
+    virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand: alch5 */
     virtual void vfunc244() = 0; /* 0x244 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc248() = 0; /* 0x248 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc24C() = 0; /* 0x24C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -170,11 +170,11 @@ public:
     virtual void vfunc268() = 0; /* 0x268 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc26C() = 0; /* 0x26C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc270() = 0; /* 0x270 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc274() = 0; /* 0x274 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc274() = 0; /* 0x274 */ /* hand: alch5 */
     virtual void vfunc278() = 0; /* 0x278 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc27C() = 0; /* 0x27C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual unsigned int vfunc27C() = 0; /* 0x27C */ /* hand: alch5 */
     virtual void vfunc280() = 0; /* 0x280 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc284() = 0; /* 0x284 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual IG_GFX_STENCIL_FUNCTION vfunc284() = 0; /* 0x284 */ /* hand: alch5 */
     virtual void vfunc288() = 0; /* 0x288 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc28C() = 0; /* 0x28C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc290() = 0; /* 0x290 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -203,7 +203,7 @@ public:
     virtual void vfunc2EC() = 0; /* 0x2EC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2F0(); /* 0x2F0 placeholder, signature unknown (func_00113560) */ /* hand: igref1 */
     virtual void vfunc2F4() = 0; /* 0x2F4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc2F8() = 0; /* 0x2F8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc2F8(int handle) = 0; /* 0x2F8 */ /* hand: alch5 */
     virtual void vfunc2FC() = 0; /* 0x2FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc300() = 0; /* 0x300 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc304() = 0; /* 0x304 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -238,7 +238,7 @@ public:
     virtual void vfunc378() = 0; /* 0x378 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc37C(bool* red, bool* green, bool* blue, bool* alpha) = 0; /* 0x37C */ /* hand: alch5 */
     virtual void vfunc380() = 0; /* 0x380 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc384() = 0; /* 0x384 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual IG_GFX_SHADING_MODE vfunc384() = 0; /* 0x384 */ /* hand: alch5 */
     virtual void vfunc388() = 0; /* 0x388 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc38C() = 0; /* 0x38C */ /* hand: alch5 */
     virtual void vfunc390() = 0; /* 0x390 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
