@@ -1,0 +1,3 @@
+# Lane matrix1: replace config/gate_known.txt line 111 with this line.
+equiv  game/game_317E20:func_0031C840  b9efad7cc2e1  2026-11-08  every word equal; the innermost call is the compiler's __ct__11igMatrix44fFv against func_001999F0, the same constructor under its unnamed symbol, until the rename (matrix1)
+# Line 120 (behav, func_0031C840) described the old recursive body; the lane's gates passed with it left in place. Drop it if behav_check no longer reports the function.

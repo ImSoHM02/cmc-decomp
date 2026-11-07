@@ -1487,20 +1487,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C6E0);
 #endif
 
 /* m = m * other. */
+#ifdef NON_MATCHING
+/* matrix1: the recursion below inlines this helper. Both become plain `inline` once func_001999F0 is renamed __ct__11igMatrix44fFv (row in hard-functions.md). */
+inline
+#endif
 void func_0031C830(igMatrix44f *m, igMatrix44f *other) {
     func_001D9B90(m, m, other);
 }
 
 #ifdef NON_MATCHING
 /* The unit's matrix times its parent's world matrix, the unit's translation z dropped first. */
-void func_0031C840(UnkUnit *unit, igMatrix44f *out) {
+inline void func_0031C840(UnkUnit *unit, igMatrix44f *out) {
     func_002AFDA0(unit, out);
     if (unit->parent) {
         igMatrix44f parent;
 
         func_0031C840(unit->parent, &parent);
         out->m[3][2] = 0.0f;
-        func_001D9B90(out, out, &parent);
+        func_0031C830(out, &parent);
     }
 }
 #else
