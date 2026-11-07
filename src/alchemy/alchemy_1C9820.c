@@ -2469,9 +2469,29 @@ extern "C" void func_001D99C0(double* m) {
     m[15] = 1.0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9A10);
+/* Called last by the module init; empty. */
+extern "C" void func_001D9A10() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9A20);
+/* igMatrix44f identity (its default constructor). */
+extern "C" void func_001D9A20(igMatrix44f* matrix) {
+    matrix->m[0][0] = 1.0f;
+    matrix->m[0][1] = 0.0f;
+    matrix->m[0][2] = 0.0f;
+    matrix->m[0][3] = 0.0f;
+    matrix->m[1][0] = 0.0f;
+    matrix->m[1][1] = 1.0f;
+    matrix->m[1][2] = 0.0f;
+    matrix->m[1][3] = 0.0f;
+    matrix->m[2][0] = 0.0f;
+    matrix->m[2][1] = 0.0f;
+    matrix->m[2][2] = 1.0f;
+    matrix->m[2][3] = 0.0f;
+    matrix->m[3][0] = 0.0f;
+    matrix->m[3][1] = 0.0f;
+    matrix->m[3][2] = 0.0f;
+    matrix->m[3][3] = 1.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9A70);
 
@@ -2483,17 +2503,56 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9D70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9F90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA050);
+/* Translation matrix. */
+extern "C" void func_001DA050(igMatrix44f* matrix, const igVec3f* translation) {
+    matrix->m[0][0] = 1.0f;
+    matrix->m[0][1] = 0.0f;
+    matrix->m[0][2] = 0.0f;
+    matrix->m[0][3] = 0.0f;
+    matrix->m[1][0] = 0.0f;
+    matrix->m[1][1] = 1.0f;
+    matrix->m[1][2] = 0.0f;
+    matrix->m[1][3] = 0.0f;
+    matrix->m[2][0] = 0.0f;
+    matrix->m[2][1] = 0.0f;
+    matrix->m[2][2] = 1.0f;
+    matrix->m[2][3] = 0.0f;
+    matrix->m[3][0] = translation->x;
+    matrix->m[3][1] = translation->y;
+    matrix->m[3][2] = translation->z;
+    matrix->m[3][3] = 1.0f;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA0B0);
+/* Sets the translation row. */
+extern "C" void func_001DA0B0(igMatrix44f* matrix, const igVec3f* translation) {
+    matrix->m[3][0] = translation->x;
+    matrix->m[3][1] = translation->y;
+    matrix->m[3][2] = translation->z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA0D0);
+/* Gets the translation row. */
+extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation) {
+    translation->x = matrix->m[3][0];
+    translation->y = matrix->m[3][1];
+    translation->z = matrix->m[3][2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA0F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA220);
+/* Scale matrix. */
+extern "C" void func_001DA220(igMatrix44f* matrix, const igVec3f* scale) {
+    func_001D9A20(matrix);
+    matrix->m[0][0] = scale->x;
+    matrix->m[1][1] = scale->y;
+    matrix->m[2][2] = scale->z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA270);
+/* Sets the diagonal scale. */
+extern "C" void func_001DA270(igMatrix44f* matrix, const igVec3f* scale) {
+    matrix->m[0][0] = scale->x;
+    matrix->m[1][1] = scale->y;
+    matrix->m[2][2] = scale->z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA290);
 
@@ -2555,31 +2614,96 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC2B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC3C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC4A0);
+/* igVec2f interpolation: a + t * (b - a). */
+extern "C" void func_001DC4A0(igVec2f* out, const igVec2f* a, const igVec2f* b, float t) {
+    out->x = a->x + t * (b->x - a->x);
+    out->y = a->y + t * (b->y - a->y);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC4E0);
+/* igVec3f cross product. */
+extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b) {
+    float x = a->y * b->z - a->z * b->y;
+    float y = a->z * b->x - a->x * b->z;
+    float z = a->x * b->y - a->y * b->x;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC520);
+/* The octant a vector points into. */
+extern "C" IG_MATH_SPATIAL_REGION func_001DC520(const igVec3f* v) {
+    if (v->x < 0.0f) {
+        if (v->y < 0.0f) {
+            return v->z < 0.0f ? IG_MATH_SPATIAL_REGION_XN_YN_ZN : IG_MATH_SPATIAL_REGION_XN_YN_ZP;
+        }
+        return v->z < 0.0f ? IG_MATH_SPATIAL_REGION_XN_YP_ZN : IG_MATH_SPATIAL_REGION_XN_YP_ZP;
+    }
+    if (v->y < 0.0f) {
+        return v->z < 0.0f ? IG_MATH_SPATIAL_REGION_XP_YN_ZN : IG_MATH_SPATIAL_REGION_XP_YN_ZP;
+    }
+    return v->z < 0.0f ? IG_MATH_SPATIAL_REGION_XP_YP_ZN : IG_MATH_SPATIAL_REGION_XP_YP_ZP;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC5D0);
+/* igVec3f interpolation: a + t * (b - a). */
+extern "C" void func_001DC5D0(igVec3f* out, const igVec3f* a, const igVec3f* b, float t) {
+    out->x = a->x + t * (b->x - a->x);
+    out->y = a->y + t * (b->y - a->y);
+    out->z = a->z + t * (b->z - a->z);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC620);
+/* igVec3f times the matrix's upper 3x3 (a direction). */
+extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix) {
+    float x = v->x, y = v->y, z = v->z;
+    out->x = x * matrix->m[0][0] + y * matrix->m[1][0] + z * matrix->m[2][0];
+    out->y = x * matrix->m[0][1] + y * matrix->m[1][1] + z * matrix->m[2][1];
+    out->z = x * matrix->m[0][2] + y * matrix->m[1][2] + z * matrix->m[2][2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC690);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC7C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC880);
+/* Cross product into an igVec4f with w = 1. */
+extern "C" void func_001DC880(igVec4f* out, const igVec3f* a, const igVec3f* b) {
+    float x = a->y * b->z - a->z * b->y;
+    float y = a->z * b->x - a->x * b->z;
+    float z = a->x * b->y - a->y * b->x;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = 1.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC8D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DCC60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD370);
+/* igVec4f's xyz times the upper 3x3, w copied. */
+extern "C" void func_001DD370(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {
+    float x = v->x, y = v->y, z = v->z;
+    out->x = x * matrix->m[0][0] + y * matrix->m[1][0] + z * matrix->m[2][0];
+    out->y = x * matrix->m[0][1] + y * matrix->m[1][1] + z * matrix->m[2][1];
+    out->z = x * matrix->m[0][2] + y * matrix->m[1][2] + z * matrix->m[2][2];
+    out->w = v->w;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD3F0);
+/* igVec4f times the matrix. */
+extern "C" void func_001DD3F0(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {
+    float x = v->x, y = v->y, z = v->z, w = v->w;
+    out->x = x * matrix->m[0][0] + y * matrix->m[1][0] + z * matrix->m[2][0] + w * matrix->m[3][0];
+    out->y = x * matrix->m[0][1] + y * matrix->m[1][1] + z * matrix->m[2][1] + w * matrix->m[3][1];
+    out->z = x * matrix->m[0][2] + y * matrix->m[1][2] + z * matrix->m[2][2] + w * matrix->m[3][2];
+    out->w = x * matrix->m[0][3] + y * matrix->m[1][3] + z * matrix->m[2][3] + w * matrix->m[3][3];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD4B0);
+/* A point (w = 1) times the matrix, into an igVec4f. */
+extern "C" void func_001DD4B0(igVec4f* out, const igVec3f* v, const igMatrix44f* matrix) {
+    float x = v->x, y = v->y, z = v->z;
+    out->x = matrix->m[3][0] + (x * matrix->m[0][0] + y * matrix->m[1][0] + z * matrix->m[2][0]);
+    out->y = matrix->m[3][1] + (x * matrix->m[0][1] + y * matrix->m[1][1] + z * matrix->m[2][1]);
+    out->z = matrix->m[3][2] + (x * matrix->m[0][2] + y * matrix->m[1][2] + z * matrix->m[2][2]);
+    out->w = matrix->m[3][3] + (x * matrix->m[0][3] + y * matrix->m[1][3] + z * matrix->m[2][3]);
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igVec4ucMetaField::getMeta() {
