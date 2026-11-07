@@ -25,7 +25,7 @@ The class of a function:
   structural structure and no known difference: the functions worth another attempt
 
 Usage (after a build, repository root; the gates' Python, with rabbitizer):
-  python tools/struct_diag.py --out build/diag      # index.md, summary.md, index.tsv, funcs/
+  python tools/struct_diag.py --out build/diag      # index.md, summary.md, index.tsv, check_rows.tsv, funcs/
   python tools/struct_diag.py --function NAME       # one diagnosis with the aligned rows
   python tools/struct_diag.py --selftest            # synthetic instruction lists only
   python tools/struct_diag.py --check-rows          # detectors against docs/hard-functions.md
@@ -310,6 +310,8 @@ def _addr_key(func, ctx, t, sym, off, full, m):
             tt, ss, add = full[o]
             if o > off and tt == m.R_MIPS_LO16 and ss is sym:
                 key, nm = ctx.resolve(func, sym, add)
+                if ctx.is_jumptable(func, key, nm):
+                    return "%hi(jtbl)", "hi"
                 return "%hi(" + _hi_part(key, nm) + ")", "hi"
         key, nm = ctx.resolve(func, sym, 0)
         return "%hi(" + _hi_part(key, nm) + ")", "hi"
@@ -775,7 +777,8 @@ def det_3(K):
         hit = None
         for k in tl:
             r = T.rows[k]
-            if k in K.lt and r.op in ("addu", "daddu") and r.dst and any(s in tiv or s in scaled for s in r.srcs):
+            if (k in K.lt or K.D.match.get(k) not in cl) and r.op in ("addu", "daddu") and r.dst \
+                    and any(s in tiv or s in scaled for s in r.srcs):
                 # the base itself, or an addiu of it (the stack base plus a byte offset)
                 bases_t = {r.dst} | {T.rows[j].dst for j in tl if T.rows[j].op in ("addiu", "daddiu") and T.rows[j].srcs == [r.dst]}
                 if any(T.rows[j].base in bases_t and T.rows[j].is_mem for j in tl):
@@ -935,14 +938,13 @@ def det_9(K):
 
 def det_10(K):
     """A switch: the game leaves the compare's slot empty where 2.3 hoists the target's first
-    instruction into it (through a `b` as well), and sets a `default: return` block after the
-    cases, jumped over by a `b`."""
+    instruction into it, and sets a `default: return` block after the cases, jumped over by a
+    `b`. The hoist through that `b` proves it alone; a plain hoist counts in a switch, or
+    beside that proof."""
     T, C = K.T, K.C
-    switchy = any(r.op == "jr" and r.srcs != ["$ra"] for r in T.rows) or \
-        sum(1 for r in T.rows if r.op in ("beq", "bne") and "$zero" not in r.srcs) >= 2
-    if not switchy:
-        return
-    for t, c in K.D.match.items():
+    plain = []
+    proved = False
+    for t, c in sorted(K.D.match.items()):
         a = T.rows[t]
         if a.op not in ("beq", "bne", "beqz", "bnez", "b") or t + 1 >= len(T.rows) or c + 1 >= len(C.rows):
             continue
@@ -951,11 +953,19 @@ def det_10(K):
             continue
         tg = a.target
         if T.rows[tg].tok == d.tok:
-            K.claim(10, [t + 1, tg], [c + 1], "%04x slot nop; ours hoists %s" % (a.off, d.text))
-        elif T.rows[tg].op == "b" and tg + 1 < len(T.rows) and T.rows[tg + 1].tok == d.tok:
+            plain.append(([t + 1, tg], [c + 1], "%04x slot nop; ours hoists %s" % (a.off, d.text)))
+        elif t + 2 < len(T.rows) and T.rows[t + 2].tok == d.tok:
+            plain.append(([t + 1, t + 2], [c + 1], "%04x slot nop; ours hoists the next row, %s" % (a.off, d.text)))
+        elif T.rows[tg].op == "b" and tg + 1 < len(T.rows) and T.rows[tg + 1].tok == d.tok and _is_epilogue(T.rows[tg + 1]):
+            proved = True
             K.claim(10, [t + 1, tg, tg + 1], [c + 1], "%04x slot nop; ours hoists %s through a b" % (a.off, d.text))
             if tg >= 2 and T.rows[tg - 2].op == "b" and T.rows[tg - 2].target is not None and T.rows[tg - 2].target > tg:
                 K.claim(10, [k for k in (tg - 2, tg - 1) if k in K.lt])
+    tree = sum(1 for r in T.rows if r.op in ("beq", "bne") and "$zero" not in r.srcs and r.i > 0
+               and T.rows[r.i - 1].li_value() is not None and T.rows[r.i - 1].dst in r.srcs)
+    if proved or tree >= 2 or any(r.op == "jr" and r.srcs != ["$ra"] for r in T.rows):
+        for t, c, note in plain:
+            K.claim(10, t, c, note)
 
 
 def det_11(K):
@@ -1180,6 +1190,9 @@ def det_19(K):
             continue
         k = r.target - 1
         if 18 in K.claims and k in K.claims[18][0]:
+            continue
+        c = K.D.match.get(t)
+        if c is None or K.C.rows[c].op not in LIKELY:  # ours has no such slot fill to compare with
             continue
         if k in K.lt and k > t + 1 and T.rows[k].text == T.rows[t + 1].text:
             K.claim(19, [k], note="%04x %s kept before the target of %04x" % (T.rows[k].off, T.rows[k].text, r.off))
@@ -1422,8 +1435,17 @@ def classify(D, K=None):
             lc.remove(k)
         F.append(Finding(kind, text, len(trows) + len(crows)))
 
-    # frame
+    # frame (a fptosi call or a home for `this` changes it by itself: knock-on of 7 and 11)
     ft, fc = frame_info(T), frame_info(C)
+    if K and (7 in K.claims or 11 in K.claims):
+        for side, S, rows in (("t", T, lt), ("c", C, lc)):
+            for k in list(rows):
+                r = S.rows[k]
+                if r.base == "$sp" and r.op in ("sq", "sd", "lq", "ld") and ((r.srcs and r.srcs[0] in SAVED_GPR) or r.dst in SAVED_GPR):
+                    rows.remove(k)
+                elif r.dst == "$sp" and r.op in ("addiu", "daddiu"):
+                    rows.remove(k)
+        ft = fc
     if ft[0] != fc[0]:
         F.append(Finding("frame/size", "frame 0x%x in the original, 0x%x in ours" % (ft[0], fc[0])))
     if ft[1] != fc[1] or ft[2] != fc[2]:
@@ -1435,7 +1457,7 @@ def classify(D, K=None):
             [k for k in lc if C.rows[k].base == "$sp" and C.rows[k].op in ("sq", "sd", "lq", "ld", "swc1", "lwc1")
              and ((C.rows[k].srcs and C.rows[k].srcs[0] in SAVED_GPR) or C.rows[k].dst in SAVED_GPR)])
     slots = D.stack_diffs()
-    if slots:
+    if slots and ft is not fc:
         F.append(Finding("frame/slots", "%d stack accesses at other offsets" % len(slots), 0))
     # moved blocks
     if D.moved or D.block_order_changed():
@@ -1805,7 +1827,7 @@ def write_out(out, results, errors, report, elapsed):
     for r in rows:
         kinds = ",".join("%s=%d" % (k, r.kinds[k]) for k in PRIORITY if k in r.kinds)
         idx.append("| %s | %s | %.2f | %d | %s | %s | %s (%d) | %s |" % (
-            r.unit, r.name, r.fuzzy, r.size, r.klass, ",".join(map(str, r.known)), r.primary, r.kinds[r.primary], lever_refs(r)))
+            r.unit, r.name, r.fuzzy, r.size, r.klass, ",".join(map(str, r.known)), r.primary, r.regs if r.primary == "register" else r.kinds[r.primary], lever_refs(r)))
         tsv.append("%s\t%s\t%.4f\t%d\t%s\t%s\t%s\t%s\t%d" % (
             r.unit, r.name, r.fuzzy, r.size, r.klass, ",".join(map(str, r.known)), r.primary, kinds, r.regs))
         d = out / "funcs" / r.unit.replace("/", "_")
@@ -2004,6 +2026,7 @@ def main():
         print("\n".join(check_rows(results)))
     if args.out:
         write_out(args.out, results, errors, report.as_posix(), time.time() - t0)
+        (Path(args.out) / "check_rows.tsv").write_text("\n".join(check_rows(results)) + "\n", encoding="utf-8")
         print("struct_diag: %d functions, %.0f s, %s/index.md" % (len(results), time.time() - t0, args.out))
     if not (args.out or args.function or args.check_rows):
         ap.print_help()

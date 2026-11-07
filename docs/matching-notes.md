@@ -185,6 +185,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - **Gates:** `tools/equiv_check.py`, `behav_check.py`, `defuse_check.py`, `data_check.py` after the build, from the repository root; a merge adds no `WARN` or `HIT` (`tools/README-gates.md`). (log: gates2)
 - **Known findings** (`config/gate_known.txt`) print `KNOWN`; a changed C or finding fails again. A lane proposes `[fp ...]` with proof and a section 2 number. Literals, tables, strings pair by label, not `@NNN`. (log: toolsfix5)
 - **Diagnosis tools:** `build/tools-shared/worker_tools/`, each with a README; `toolsfix4/vslots.py` checks Alchemy header slots.
+- **Near-miss diagnosis:** `python tools/struct_diag.py --out build/diag` (`--function NAME`, `--selftest`): `index.md` gives each function's class, known numbers (section 2) and levers. Skip functions in the `known` classes (no C spelling fixes them); start from `register only` and `structural`. Its detectors read the assembly, not `hard-functions.md`; `check_rows.tsv` compares the two. Never a gate.
 - **Alchemy slot signatures:** in the base header, rerun `tools/alchemy_meta.py`, then `worker_tools/toolsfix6/merge_overrides.py` (`docs/building.md`). (log: toolsfix6)
 - **Workspace:** copy tool folders, never link them. Scripts in files (`python -` hangs on stdin), sources with `newline=""`, no stdlib-like script names, short paths.
 - **Refused shortcuts:** compiler forks, register pins, toolchain changes, junk statements. Output-neutral instrumentation is fine.
