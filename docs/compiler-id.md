@@ -439,3 +439,9 @@ The same C compiled on three PS2 builds and five GameCube builds, compared with 
 A sweep of every pragma on 2.4 (108 names) and 3.0 (111 names) found only `conditional_move off` on 2.4 worth more than 3 exact. 3.0 has no branch-likely (the game has 1,789), and 233 of 2.3's exact functions come out only reordered on it, so it isn't a usable base. `conditional_move off` on 2.3 loses 21.
 
 Open: which build first has bottom-up on by default (3.0.1-020123, 3.0.3-020716, 3.0b38 and 3.0b50 have the pragma strings and weren't run), and whether Alchemy's `-inline level=8` ruling is really bottom-up.
+
+## Alchemy's inliner (inline1, inline2, 2026-11-08)
+
+Alchemy's own units (the seven on 3.0b52 in `config/cflags.txt`; not the PS2 layer `alchemy_23DC20` to `alchemy_261EF0`, zlib or libpng) build with `-inline level=8,bottomup` and `-prefix config/alchemy_prefix.h`, which holds only `#pragma inline_max_size(240)`. The size limit has no command-line form; a prefix file is how a CodeWarrior project would have set it. `-prefix` gives objects byte-identical to the pragma written at the top of the unit (`build/inline2/prefix_test.py`), and ninja tracks the file through the depfile.
+
+The window, from every `INCLUDE_ASM` `instantiateVtable` written in the standard form (`build/inline2/ivtsweep.py`, `jal` targets masked): `alchemy_1169E0` needs 220 or more for `igObjectRefArrayMetaField` and 232 or more for `igMemoryPoolInfo`, and loses `igExternalIndexedEntry` at 246 and five more at 247; `alchemy_1DDC30` loses a destructor copy below 220 and `igCamera` at 246; `alchemy_1027D0`, `alchemy_1911B0` and `alchemy_238790` give the same set at every value tried from 220 to 245 (`igTextureAttr` needs a limit; `igFileImagePng` is lost at 248). So N is 232 to 245; 240 is inside it. With the settings adopted every exact function stays exact and the image stays byte-identical.
