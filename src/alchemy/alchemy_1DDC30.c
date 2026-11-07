@@ -8425,7 +8425,14 @@ void func_00207360(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207370);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207610);
+void igCommonTraversal::vfunc20(int arg) {
+    igTraversal::vfunc20(arg);
+    if (!arg) {
+        _travProcs = D_00473CB0;
+        _matrixOptimization->setEnabled(false);
+        _normalizeNormalsEnable->_enabled = true;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002076C0);
 
@@ -8640,7 +8647,12 @@ void func_0020BD00() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020BD50);
+void igCompileTraversal::vfunc20(int arg) {
+    igCommonTraversal::vfunc20(arg);
+    if (!arg) {
+        _travProcs = D_00473CB8;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020BDE0);
 
@@ -8878,7 +8890,14 @@ void igFrustCullTraversal::vfunc74() {
     _curProjectionMat = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212CD0);
+void igFrustCullTraversal::vfunc20(int arg) {
+    igCommonTraversal::vfunc20(arg);
+    if (!arg) {
+        _travProcs = D_00473D70;
+        _modeMask |= 0x200;
+        _cd->setEnabled(false);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212D80);
 
@@ -9095,7 +9114,12 @@ void func_0021CE20(igMetaObject* meta) {
     func_0021CF50(D_00473DA0, meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__20igIntersectTraversalFi);
+void igIntersectTraversal::vfunc20(int arg) {
+    igTraversal::vfunc20(arg);
+    if (!arg) {
+        _travProcs = D_00473DA0;
+    }
+}
 
 void igIntersectTraversal::vfunc24() {
     igTraversal::vfunc24();
@@ -9711,7 +9735,12 @@ void func_0022E830(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022E840);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__11igTraversalFi);
+void igTraversal::vfunc20(int arg) {
+    igObject::vfunc20(arg);
+    if (!arg) {
+        _travProcs = D_00473FF8;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022E9B0);
 
