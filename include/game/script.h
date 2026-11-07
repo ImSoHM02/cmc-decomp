@@ -48,8 +48,6 @@ extern "C" {
 #endif
 
 extern UnkScriptState D_0048FD40;
-/* The stack's address under its own label: the game's code adds the base before indexing. */
-extern u8 *D_0048FD4C[16];
 /* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *D_004935B0;
