@@ -8850,13 +8850,9 @@ int igContext::vfunc58() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00139D80);
 
-#ifdef NON_MATCHING
 igMetaObject* igContext::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__9igContextFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__9igContextFv);
 

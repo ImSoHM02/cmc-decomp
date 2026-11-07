@@ -6487,33 +6487,21 @@ igMetaObject* igCapabilityManager::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igBlendEquationExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igBlendEquationExtFv);
-#endif
 
 igMetaObject* igPsx2Clut::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igDecalExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__10igDecalExtFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igDisableExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__12igDisableExtFv);
-#endif
 
 int igDisableExt::vfunc70() {
     return -1;
@@ -6535,29 +6523,17 @@ igMetaObject* igPsx2IndexArray::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igMultiTextureExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__17igMultiTextureExtFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igScissorExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__12igScissorExtFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igUserUCodeExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__14igUserUCodeExtFv);
-#endif
 
 igMetaObject* igPsx2LongList::getMeta() {
     return _Meta;
@@ -6621,13 +6597,9 @@ igMetaObject* igParticleFormat::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igContextExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__12igContextExtFv);
-#endif
 
 igMetaObject* igVertexData::getMeta() {
     return _Meta;
