@@ -189,7 +189,6 @@ s32 func_002BB9A0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002BBA20(void) {
     UnkLayerVec4 pos;
     u8 *op = D_0048FD40 + D_0048FD9C;
@@ -208,11 +207,7 @@ s32 func_002BBA20(void) {
     D_0048FD9C += 9;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BBA20);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_002BBB10(void) {
     UnkLayerVec4 scale;
     u8 *op = D_0048FD40 + D_0048FD9C;
@@ -230,11 +225,7 @@ s32 func_002BBB10(void) {
     D_0048FD9C += 11;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BBB10);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_002BBC40(void) {
     UnkLayerVec4 angles;
     u8 *op = D_0048FD40 + D_0048FD9C;
@@ -250,9 +241,6 @@ s32 func_002BBC40(void) {
     D_0048FD9C += 7;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BBC40);
-#endif
 
 s32 func_002BBD10(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
