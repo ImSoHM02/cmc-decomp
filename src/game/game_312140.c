@@ -91,29 +91,10 @@ typedef struct UnkHolder {
     /* 0x54 */ UnkLock colorLock;
 } UnkHolder;
 
-/* A reference-counted Alchemy object (made by func_00103FF0, freed by func_0015F5D0): the
- * count is the low 23 bits of the word at 0x04. */
-class UnkRefObject {
+/* A reference-counted Alchemy object (made by func_00103FF0, freed by func_0015F5D0) with
+ * the slots after igObject's that this unit calls; held through igRef. */
+class UnkRefObject : public igObject {
 public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void *getMeta(); /* 0x50 */
     virtual s32 unk54(); /* a node's parent count */
     virtual UnkRefObject *unk58(s32 index); /* a node's parent */
     virtual s32 unk5C();
@@ -125,8 +106,6 @@ public:
     virtual void unk74();
     virtual void unk78(s32 arg);
     virtual void unk7C(void *arg);
-
-    /* 0x04 */ s32 refCount;
 };
 
 /* The attributes func_00315BC0 and func_00315FF0 set a field of (views). */
@@ -265,52 +244,13 @@ public:
     /* 0x0C */ s32 mode;
 };
 
-/* A smart pointer holding one reference; its inlined destructor drops it. */
-class UnkRef {
-public:
-    UnkRefObject *object;
-
-    UnkRef() : object(NULL) {}
-    UnkRef(UnkRefObject *o) : object(o) {}
-    UnkRef(const UnkRef &other) : object(other.object) {
-        if (object != NULL) {
-            object->refCount++;
-        }
-    }
-    UnkRef &operator=(UnkRefObject *o) {
-        if (o != NULL) {
-            o->refCount++;
-        }
-        UnkRefObject *old = object;
-
-        if (old != NULL) {
-            old->refCount--;
-            if ((old->refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0((igObject *)old);
-            }
-        }
-        object = o;
-        return *this;
-    }
-    ~UnkRef() {
-        UnkRefObject *o = object;
-
-        if (o != NULL) {
-            o->refCount--;
-            if ((o->refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0((igObject *)o);
-            }
-        }
-    }
-};
-
 /* ssBlendFunctionAttr with its counted material reference at 0x2C (func_00312F30), a view. */
 class UnkBlendFunctionView : public UnkRefObject {
 public:
     /* 0x08 */ char pad08[0x20];
     /* 0x28 */ u8 unk28;
     /* 0x29 */ char pad29[3];
-    /* 0x2C */ UnkRef material;
+    /* 0x2C */ igRef<UnkRefObject> material;
 };
 
 typedef struct UnkOwner {
@@ -440,13 +380,13 @@ void func_003155B0(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors,
 void func_00315B30(UnkOwner *owner, s32 arg);
 UnkRefObject *func_00108CB0(void *pool);
 UnkRefObject *func_00341600(void *pool);
-UnkRef func_00315820(UnkOwner *owner, s32 flags, u32 mode);
+igRef<UnkRefObject> func_00315820(UnkOwner *owner, s32 flags, u32 mode);
 UnkLock *func_001A6FF0(UnkLock *lock);
 s32 func_00316CA0(UnkDevice *vertices, s32 start, f32 *rect, UnkVtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
 void func_00214250(void *group, UnkRefObject *child);
 void func_00214590(void *group, UnkRefObject *child);
-UnkRef func_002143F0(UnkGroupView *group, s32 index);
+igRef<UnkRefObject> func_002143F0(UnkGroupView *group, s32 index);
 s32 func_00316080(UnkListOwner *owner, void *meta);
 UnkRefObject *func_00316140(UnkListOwner *owner, void *meta);
 UnkRefObject *func_00316EE0(UnkRefObject *node, UnkRefObject *target);
@@ -460,15 +400,15 @@ void func_00316710(UnkDevice *vertices, s32 start, UnkVtxUv *points, UnkVtxColor
 void func_003168A0(UnkDevice *vertices, s32 start, UnkVtxPos *points, UnkVtxColor *colors, u32 count,
                    s32 step);
 void func_00312140(void);
-UnkRef func_00315A60(UnkOwner *owner, s32 mode);
-UnkRef func_00315BC0(UnkOwner *owner, s32 image);
+igRef<UnkRefObject> func_00315A60(UnkOwner *owner, s32 mode);
+igRef<UnkRefObject> func_00315BC0(UnkOwner *owner, s32 image);
 void func_00315D10(UnkOwner *owner, s32 value);
-UnkRef func_00315DB0(UnkOwner *owner, s32 enabled);
+igRef<UnkRefObject> func_00315DB0(UnkOwner *owner, s32 enabled);
 void func_00315E80(UnkOwner *owner, s32 enabled);
-UnkRef func_00315F20(UnkOwner *owner);
+igRef<UnkRefObject> func_00315F20(UnkOwner *owner);
 void func_00315FF0(UnkOwner *owner, s32 mode);
 s32 func_00316530(void *a, void *b);
-UnkRef func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags);
+igRef<UnkRefObject> func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags);
 void *func_003174A0(void **p);
 void *func_003174B0(void **p);
 void *func_00317880(void **p);
@@ -679,36 +619,35 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003155B0);
 #endif
 
 #ifdef NON_MATCHING
-UnkRef func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
-    UnkRef function(func_00341600(NULL));
+igRef<UnkRefObject> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
+    igRef<UnkRefObject> function(func_00341600(NULL), igTakeReference());
 
     if (flags & 0x60000000) {
         s32 index = ((flags & 0x60000000) >> 29) - 1;
         UnkRefObject *old;
 
         if (mode & 1) {
-            UnkRef blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL));
+            igRef<UnkRefObject> blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
+                                      igTakeReference());
 
-            blend.object->unk78(1);
-            func_00161B00(owner->unk20, blend.object);
+            blend->unk78(1);
+            func_00161B00(owner->unk20, blend._ptr);
         }
-        old = function.object;
+        old = function._ptr;
         if (old != NULL) {
-            old->refCount--;
-            if ((old->refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0((igObject *)old);
-            }
+            igRef<UnkRefObject>::release(old);
         }
-        function.object = func_00341600(NULL);
-        function.object->unk78(D_004419E0[index * 2]);
-        ((UnkValueAttr *)function.object)->unk7C(D_004419E4[index * 2]);
-        ((UnkBlendFunctionAttr *)function.object)->unk28 = 0;
-        func_00161B00(owner->unk20, function.object);
+        function._ptr = func_00341600(NULL);
+        function->unk78(D_004419E0[index * 2]);
+        ((UnkValueAttr *)function._ptr)->unk7C(D_004419E4[index * 2]);
+        ((UnkBlendFunctionAttr *)function._ptr)->unk28 = 0;
+        func_00161B00(owner->unk20, function._ptr);
     } else if (mode & 1) {
-        UnkRef blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL));
+        igRef<UnkRefObject> blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
+                                  igTakeReference());
 
-        blend.object->unk78(0);
-        func_00161B00(owner->unk20, blend.object);
+        blend->unk78(0);
+        func_00161B00(owner->unk20, blend._ptr);
     }
     return function;
 }
@@ -716,94 +655,98 @@ UnkRef func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00315820);
 #endif
 
-UnkRef func_00315A60(UnkOwner *owner, s32 mode) {
-    UnkRef attr((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL));
+igRef<UnkRefObject> func_00315A60(UnkOwner *owner, s32 mode) {
+    igRef<UnkRefObject> attr((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
+                             igTakeReference());
 
-    attr.object->unk78(mode);
+    attr->unk78(mode);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr.object);
+        func_00161B00(owner->unk20, attr._ptr);
     }
     return attr;
 }
 
-/* The compiler also emits UnkRef's destructor out of line (__dt__6UnkRefFv, which calls
- * operator delete); the original linker dead-stripped it, and tools/cc.py does too. */
+/* The compiler also emits igRef<UnkRefObject>'s destructor out of line
+ * (__dt__21igRef<12UnkRefObject>Fv); the original linker dead-stripped it, and tools/cc.py
+ * does too. */
 void func_00315B30(UnkOwner *owner, s32 arg) {
-    UnkRef ref(func_00103FF0(0));
+    igRef<UnkRefObject> ref(func_00103FF0(0), igTakeReference());
 
-    ref.object->unk78(arg);
-    func_00161B00(owner->unk20, ref.object);
+    ref->unk78(arg);
+    func_00161B00(owner->unk20, ref._ptr);
 }
 
-UnkRef func_00315BC0(UnkOwner *owner, s32 image) {
-    UnkRef texture(NULL);
+igRef<UnkRefObject> func_00315BC0(UnkOwner *owner, s32 image) {
+    igRef<UnkRefObject> texture;
 
     if (image != -1) {
-        UnkRefObject *old = texture.object;
+        UnkRefObject *old = texture._ptr;
 
         if (old != NULL) {
-            old->refCount--;
-            if ((old->refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0((igObject *)old);
-            }
+            igRef<UnkRefObject>::release(old);
         }
-        texture.object = (UnkRefObject *)igTextureAttr::instantiateFromPool(NULL);
-        ((UnkTextureAttr *)texture.object)->image = image;
+        texture._ptr = (UnkRefObject *)igTextureAttr::instantiateFromPool(NULL);
+        ((UnkTextureAttr *)texture._ptr)->image = image;
         {
-            UnkRef bind((UnkRefObject *)igTextureBindAttr::instantiateFromPool(NULL));
+            igRef<UnkRefObject> bind((UnkRefObject *)igTextureBindAttr::instantiateFromPool(NULL),
+                                     igTakeReference());
 
-            bind.object->unk7C(texture.object);
-            func_00161B00(owner->unk20, bind.object);
+            bind->unk7C(texture._ptr);
+            func_00161B00(owner->unk20, bind._ptr);
         }
     }
     return texture;
 }
 
 void func_00315D10(UnkOwner *owner, s32 value) {
-    UnkRef attr(func_00108CB0(NULL));
+    igRef<UnkRefObject> attr(func_00108CB0(NULL), igTakeReference());
 
-    attr.object->unk78(value);
+    attr->unk78(value);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr.object);
+        func_00161B00(owner->unk20, attr._ptr);
     }
 }
 
-UnkRef func_00315DB0(UnkOwner *owner, s32 enabled) {
-    UnkRef attr((UnkRefObject *)igDepthWriteStateAttr::instantiateFromPool(NULL));
+igRef<UnkRefObject> func_00315DB0(UnkOwner *owner, s32 enabled) {
+    igRef<UnkRefObject> attr((UnkRefObject *)igDepthWriteStateAttr::instantiateFromPool(NULL),
+                             igTakeReference());
 
-    attr.object->unk78(enabled);
+    attr->unk78(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr.object);
+        func_00161B00(owner->unk20, attr._ptr);
     }
     return attr;
 }
 
 void func_00315E80(UnkOwner *owner, s32 enabled) {
-    UnkRef attr((UnkRefObject *)igDepthStateAttr::instantiateFromPool(NULL));
+    igRef<UnkRefObject> attr((UnkRefObject *)igDepthStateAttr::instantiateFromPool(NULL),
+                             igTakeReference());
 
-    attr.object->unk78(enabled);
+    attr->unk78(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr.object);
+        func_00161B00(owner->unk20, attr._ptr);
     }
 }
 
-UnkRef func_00315F20(UnkOwner *owner) {
-    UnkRef attr((UnkRefObject *)igCullFaceAttr::instantiateFromPool(NULL));
+igRef<UnkRefObject> func_00315F20(UnkOwner *owner) {
+    igRef<UnkRefObject> attr((UnkRefObject *)igCullFaceAttr::instantiateFromPool(NULL),
+                             igTakeReference());
 
-    ((UnkValueAttr *)attr.object)->unk7C(1);
-    attr.object->unk78(0);
+    ((UnkValueAttr *)attr._ptr)->unk7C(1);
+    attr->unk78(0);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr.object);
+        func_00161B00(owner->unk20, attr._ptr);
     }
     return attr;
 }
 
 void func_00315FF0(UnkOwner *owner, s32 mode) {
-    UnkRef attr((UnkRefObject *)igMaterialModeAttr::instantiateFromPool(NULL));
+    igRef<UnkRefObject> attr((UnkRefObject *)igMaterialModeAttr::instantiateFromPool(NULL),
+                             igTakeReference());
 
-    ((UnkMaterialModeAttr *)attr.object)->mode = mode;
+    ((UnkMaterialModeAttr *)attr._ptr)->mode = mode;
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr.object);
+        func_00161B00(owner->unk20, attr._ptr);
     }
 }
 
@@ -852,8 +795,9 @@ s32 func_00316530(void *a, void *b) {
     return b == a;
 }
 
-UnkRef func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
-    UnkRef attr((UnkRefObject *)igGeometryAttr::instantiateFromPool(NULL));
+igRef<UnkRefObject> func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
+    igRef<UnkRefObject> attr((UnkRefObject *)igGeometryAttr::instantiateFromPool(NULL),
+                             igTakeReference());
     UnkVertexFormat format;
 
     format.value = 0;
@@ -861,8 +805,8 @@ UnkRef func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
     format.setColors((flags & 2) ? true : false);
     format.setNormals((flags & 4) ? true : false);
     format.setUvSets((flags & 8) ? 1 : 0);
-    ((UnkGeometryAttr *)attr.object)->configure(&format, vertexCount, 4, D_00486518->context);
-    ((UnkGeometryAttr *)attr.object)->setPrimitives(primitive, count, 0);
+    ((UnkGeometryAttr *)attr._ptr)->configure(&format, vertexCount, 4, D_00486518->context);
+    ((UnkGeometryAttr *)attr._ptr)->setPrimitives(primitive, count, 0);
     return attr;
 }
 
