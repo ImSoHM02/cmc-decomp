@@ -1,21 +1,12 @@
 #include "common.h"
 #include "string.h"
+#include "game/cardman.h"
 
 /* The memory card manager (0x3D3290-0x3D4F40, docs/units.md): a queue of up to 32 card commands
  * (func_003D4D00), run one step per call by func_003D37F0. Each command handler is a small
- * state machine over D_0050A29C: issue the libmc call, then poll mcSync (func_003D33C0), and
+ * state machine over D_0050A250.step: issue the libmc call, then poll mcSync (func_003D33C0), and
  * return 2 when done, 1 to wait, -1 or -2 on an error. The save image at D_00509930 (0x908
  * bytes) and the 0x7940-byte buffer at D_0050A240 carry a 16-bit checksum header. */
-
-/* The card state from 0x50A250, as func_003D3A90 addresses it: per-port card type, free
- * space and format words after the port and slot. The other words keep their own names. */
-typedef struct UnkMcCard {
-    /* 0x00 */ s32 port;
-    /* 0x04 */ char pad04[0x2C];
-    /* 0x30 */ s32 type[2];
-    /* 0x38 */ s32 free[2];
-    /* 0x40 */ s32 format[2];
-} UnkMcCard;
 
 /* A 16-bit sum of the data after it and its complement (func_003D4B80, func_003D4E10). */
 typedef struct UnkSaveSum {
@@ -120,29 +111,6 @@ extern u8 D_0048FF65;
 extern s64 D_00493380;
 extern UnkSave D_00509930;
 extern u16 D_00509932;
-extern UnkCardFile *D_0050A240;
-extern char D_0050A3C3[];
-extern void *D_0050A404;
-extern s32 D_0050A408;
-extern UnkMcCard D_0050A250;
-extern s32 D_0050A254;
-extern s32 D_0050A258;
-extern s32 D_0050A25C;
-extern s32 D_0050A264;
-extern s32 D_0050A268;
-extern s32 D_0050A26C;
-extern s32 D_0050A270;
-extern s32 D_0050A274;
-extern s32 D_0050A278;
-extern s32 D_0050A27C;
-extern s32 D_0050A280[2];
-extern s32 D_0050A290[2];
-extern s32 D_0050A298;
-extern s32 D_0050A29C;
-extern s32 D_0050A2A0;
-extern s32 D_0050A2A4;
-extern s32 D_0050A2A8[32];
-extern s32 D_0050A328[32];
 extern s32 (*D_00424E60[])(void);
 extern s32 D_00424E10[16];
 extern char *D_00424E50[3];
@@ -173,16 +141,16 @@ void func_003D3290(void) {
     func_002B1F70("cdrom0:\\IRX\\MCSERV.IRX;1", NULL);
     mcInit();
     mcChangeThreadPriority(100);
-    mcSync(0, NULL, &D_0050A268);
+    mcSync(0, NULL, &D_0050A250.lastResult);
     D_0050A240 = NULL;
-    D_0050A26C = -1;
+    D_0050A250.fd = -1;
     D_0050A250.port = -1;
-    D_0050A258 = 0;
-    D_0050A25C = 0;
-    D_0050A274 = 0;
-    D_0050A270 = 0;
-    D_0050A278 = 0;
-    D_0050A27C = 0;
+    D_0050A250.state = 0;
+    D_0050A250.saveSlot = 0;
+    D_0050A250.error = 0;
+    D_0050A250.unk020 = 0;
+    D_0050A250.retry0 = 0;
+    D_0050A250.retry1 = 0;
     func_003D4F10();
     func_003D4C70();
 }
@@ -209,10 +177,10 @@ void func_003D3380(void) {
 
 #ifdef NON_MATCHING
 /* Polls the running libmc call: 0 while it runs, 1 when none was started; when it has
- * finished, turns its result into an error code in D_0050A274 (or keeps the opened file in
- * D_0050A26C) and returns -1 on an error, 1 otherwise. */
+ * finished, turns its result into an error code in D_0050A250.error (or keeps the opened file in
+ * D_0050A250.fd) and returns -1 on an error, 1 otherwise. */
 s32 func_003D33C0(void) {
-    s32 done = mcSync(1, &D_0050A264, &D_0050A268);
+    s32 done = mcSync(1, &D_0050A250.lastCmd, &D_0050A250.lastResult);
 
     if (done == 0) {
         return 0;
@@ -220,99 +188,99 @@ s32 func_003D33C0(void) {
     if (done == -1) {
         return 1;
     }
-    switch (D_0050A264) {
+    switch (D_0050A250.lastCmd) {
     case 1:
-        if (D_0050A280[D_0050A250.port] == 0 || D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A280[D_0050A250.port] != 2) {
-            D_0050A274 = 9;
-        } else if (D_0050A268 == -1) {
-            D_0050A274 = 1;
-        } else if (D_0050A290[D_0050A250.port] == 0 || D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.type[D_0050A250.port] == 0 || D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.type[D_0050A250.port] != 2) {
+            D_0050A250.error = 9;
+        } else if (D_0050A250.lastResult == -1) {
+            D_0050A250.error = 1;
+        } else if (D_0050A250.format[D_0050A250.port] == 0 || D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 16:
     case 17:
-        if (D_0050A268 != 0) {
-            D_0050A274 = 12;
+        if (D_0050A250.lastResult != 0) {
+            D_0050A250.error = 12;
         }
         break;
     case 13:
-        if (D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A268 == -4 || D_0050A268 == 0) {
-            D_0050A274 = 6;
-        } else if (D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.lastResult == -4 || D_0050A250.lastResult == 0) {
+            D_0050A250.error = 6;
+        } else if (D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 11:
-        if (D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A268 == -3) {
-            D_0050A274 = 8;
-        } else if (D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.lastResult == -3) {
+            D_0050A250.error = 8;
+        } else if (D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 2:
-        if (D_0050A268 >= 0) {
-            D_0050A26C = D_0050A268;
-        } else if (D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A268 == -4) {
-            D_0050A274 = 6;
-        } else if (D_0050A268 == -3) {
-            D_0050A274 = 8;
-        } else if (D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.lastResult >= 0) {
+            D_0050A250.fd = D_0050A250.lastResult;
+        } else if (D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.lastResult == -4) {
+            D_0050A250.error = 6;
+        } else if (D_0050A250.lastResult == -3) {
+            D_0050A250.error = 8;
+        } else if (D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 3:
-        if (D_0050A268 == 0) {
-            D_0050A26C = -1;
-        } else if (D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A268 == -4) {
-            D_0050A274 = 6;
-        } else if (D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.lastResult == 0) {
+            D_0050A250.fd = -1;
+        } else if (D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.lastResult == -4) {
+            D_0050A250.error = 6;
+        } else if (D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 6:
-        if (D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A268 == -8) {
-            D_0050A274 = 3;
-        } else if (D_0050A268 == -4) {
-            D_0050A274 = 6;
-        } else if (D_0050A268 == -3) {
-            D_0050A274 = 8;
-        } else if (D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.lastResult == -8) {
+            D_0050A250.error = 3;
+        } else if (D_0050A250.lastResult == -4) {
+            D_0050A250.error = 6;
+        } else if (D_0050A250.lastResult == -3) {
+            D_0050A250.error = 8;
+        } else if (D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 5:
-        if (D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A268 == -4) {
-            D_0050A274 = 6;
-        } else if (D_0050A268 == -3) {
-            D_0050A274 = 5;
-        } else if (D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.lastResult == -4) {
+            D_0050A250.error = 6;
+        } else if (D_0050A250.lastResult == -3) {
+            D_0050A250.error = 5;
+        } else if (D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 15:
-        if (D_0050A268 < -10) {
-            D_0050A274 = 10;
-        } else if (D_0050A268 == -4) {
-            D_0050A274 = 6;
-        } else if (D_0050A268 == -5) {
-            D_0050A274 = 6;
-        } else if (D_0050A268 == -2) {
-            D_0050A274 = 7;
+        if (D_0050A250.lastResult < -10) {
+            D_0050A250.error = 10;
+        } else if (D_0050A250.lastResult == -4) {
+            D_0050A250.error = 6;
+        } else if (D_0050A250.lastResult == -5) {
+            D_0050A250.error = 6;
+        } else if (D_0050A250.lastResult == -2) {
+            D_0050A250.error = 7;
         }
         break;
     case 0:
@@ -322,7 +290,7 @@ s32 func_003D33C0(void) {
     case 20:
         break;
     }
-    return D_0050A274 == 0 ? 1 : -1;
+    return D_0050A250.error == 0 ? 1 : -1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D33C0);
@@ -336,61 +304,61 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D33C0);
 void func_003D37F0(void) {
     s32 result;
 
-    switch (D_0050A258) {
+    switch (D_0050A250.state) {
     case 0:
-        if (D_0050A298 == 0) {
+        if (D_0050A250.count == 0) {
             if (D_0050A250.port >= 0) {
                 func_003D4D00(2, 0);
             }
             break;
         }
-        if (D_0050A29C == 0) {
-            result = mcSync(1, &D_0050A264, &D_0050A268);
+        if (D_0050A250.step == 0) {
+            result = mcSync(1, &D_0050A250.lastCmd, &D_0050A250.lastResult);
             if (result == 0) {
                 break;
             }
         }
-        switch (D_00424E60[D_0050A2A8[D_0050A2A4]]()) {
+        switch (D_00424E60[D_0050A250.cmds[D_0050A250.head]]()) {
         case 2:
-            D_0050A298--;
-            D_0050A2A4++;
-            if (D_0050A2A4 >= 32) {
-                D_0050A2A4 = 0;
+            D_0050A250.count--;
+            D_0050A250.head++;
+            if (D_0050A250.head >= 32) {
+                D_0050A250.head = 0;
             }
-            D_0050A29C = 0;
+            D_0050A250.step = 0;
             break;
         case 1:
-            D_0050A29C++;
+            D_0050A250.step++;
             break;
         case 0:
             break;
         case -2:
-            if (D_0050A278 < 60) {
-                D_0050A278++;
-                D_0050A29C = 0;
+            if (D_0050A250.retry0 < 60) {
+                D_0050A250.retry0++;
+                D_0050A250.step = 0;
                 break;
             }
-            D_0050A274 = 11;
+            D_0050A250.error = 11;
             /* fall through */
         case -1:
-            if (D_0050A274 == 10 && D_0050A27C < 7) {
-                D_0050A27C++;
-                D_0050A29C = 0;
-                D_0050A274 = 0;
+            if (D_0050A250.error == 10 && D_0050A250.retry1 < 7) {
+                D_0050A250.retry1++;
+                D_0050A250.step = 0;
+                D_0050A250.error = 0;
                 break;
             }
             func_003D4F10();
-            D_0050A258++;
-            if (D_0050A26C >= 0) {
-                mcClose(D_0050A26C);
+            D_0050A250.state++;
+            if (D_0050A250.fd >= 0) {
+                mcClose(D_0050A250.fd);
                 mcSync(0, NULL, &result);
             }
             break;
         }
         break;
     case 1:
-        if (D_0050A274 == 0) {
-            D_0050A258--;
+        if (D_0050A250.error == 0) {
+            D_0050A250.state--;
         }
         break;
     }
@@ -401,31 +369,27 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D37F0);
 
 /* Command 0: select the port given as the command's argument. */
 s32 func_003D3A30(void) {
-    D_0050A250.port = D_0050A328[D_0050A2A4];
-    D_0050A254 = 0;
+    D_0050A250.port = D_0050A250.args[D_0050A250.head];
+    D_0050A250.slot = 0;
     return 2;
 }
 
 /* Command 1: no port. */
-#ifdef NON_MATCHING
 s32 func_003D3A70(void) {
-    D_0050A254 = 0;
     D_0050A250.port = -1;
+    D_0050A250.slot = 0;
     return 2;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3A70);
-#endif
 
 /* Command 2: read the card's type, free space and format. */
 #ifdef NON_MATCHING
 s32 func_003D3A90(void) {
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        return mcGetInfo(D_0050A250.port, D_0050A254, &D_0050A250.type[D_0050A250.port],
+        return mcGetInfo(D_0050A250.port, D_0050A250.slot, &D_0050A250.type[D_0050A250.port],
                          &D_0050A250.free[D_0050A250.port], &D_0050A250.format[D_0050A250.port]) != 0
                    ? -2
                    : 1;
@@ -442,12 +406,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3A90);
 /* Formats the card. */
 #ifdef NON_MATCHING
 s32 func_003D3B40(void) {
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        return mcFormat(D_0050A250.port, D_0050A254) != 0 ? -2 : 1;
+        return mcFormat(D_0050A250.port, D_0050A250.slot) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
@@ -463,12 +427,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3B40);
 s32 func_003D3BD0(void) {
     s32 result;
 
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        result = mcUnformat(D_0050A250.port, D_0050A254);
+        result = mcUnformat(D_0050A250.port, D_0050A250.slot);
         mcSync(0, NULL, &result);
         return result != 0 ? -2 : 1;
     case 1:
@@ -487,7 +451,7 @@ s32 func_003D3C80(void) {
     char path[64] = {0};
     s32 len;
 
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
@@ -495,15 +459,15 @@ s32 func_003D3C80(void) {
         len = strlen("/BASLUS-20940");
         strcpy(path, "/BASLUS-20940/");
         strcpy(path + len + 1, "BASLUS-20940");
-        return mcOpen(D_0050A250.port, D_0050A254, path, 0x203) != 0 ? -2 : 1;
+        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
-        return mcWrite(D_0050A26C, &D_00509930, sizeof(UnkSave)) != 0 ? -2 : 1;
+        return mcWrite(D_0050A250.fd, &D_00509930, sizeof(UnkSave)) != 0 ? -2 : 1;
     case 3:
         return func_003D33C0();
     case 4:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 5:
         return func_003D33C0();
     case 6:
@@ -520,7 +484,7 @@ s32 func_003D3E00(void) {
     char path[64] = {0};
     s32 len;
 
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
@@ -528,22 +492,22 @@ s32 func_003D3E00(void) {
         len = strlen("/BASLUS-20940");
         strcpy(path, "/BASLUS-20940/");
         strcpy(path + len + 1, "BASLUS-20940");
-        return mcOpen(D_0050A250.port, D_0050A254, path, 3) != 0 ? -2 : 1;
+        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 3) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
         D_00509930.sum.sum = 0x9999;
         D_00509932 = 0x9999;
-        return mcRead(D_0050A26C, &D_00509930, sizeof(UnkSave)) != 0 ? -2 : 1;
+        return mcRead(D_0050A250.fd, &D_00509930, sizeof(UnkSave)) != 0 ? -2 : 1;
     case 3:
         return func_003D33C0();
     case 4:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 5:
         return func_003D33C0();
     case 6:
         if (!func_003D4E10(&D_00509930.sum, (u16 *)&D_00509930, sizeof(UnkSave))) {
-            D_0050A274 = 2;
+            D_0050A250.error = 2;
             return -1;
         }
         return 2;
@@ -564,19 +528,19 @@ s32 func_003D3FC0(void) {
     u8 *p;
     u32 start;
 
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
         D_0050A8D0 = 0;
-        D_0050A8D8 = func_002B1EA0(D_0050A328[D_0050A2A4]);
-        return mcMkDir(D_0050A250.port, D_0050A254, "/BASLUS-20940") != 0 ? -2 : 1;
+        D_0050A8D8 = func_002B1EA0(D_0050A250.args[D_0050A250.head]);
+        return mcMkDir(D_0050A250.port, D_0050A250.slot, "/BASLUS-20940") != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
         strcpy(path, "/BASLUS-20940/icon.sys");
-        return mcOpen(D_0050A250.port, D_0050A254, path, 0x203) != 0 ? -2 : 1;
+        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
     case 3:
         return func_003D33C0();
     case 4:
@@ -595,36 +559,36 @@ s32 func_003D3FC0(void) {
         strcpy(D_0050A584, D_00424E50[0]);
         strcpy(D_0050A5C4, D_00424E50[1]);
         strcpy(D_0050A604, D_00424E50[2]);
-        return mcWrite(D_0050A26C, D_0050A480, 0x3C4) != 0 ? -2 : 1;
+        return mcWrite(D_0050A250.fd, D_0050A480, 0x3C4) != 0 ? -2 : 1;
     case 5:
         return func_003D33C0();
     case 6:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 7:
         return func_003D33C0();
     case 8:
         len = strlen("/BASLUS-20940");
         strcpy(path, "/BASLUS-20940/");
         strcpy(path + len + 1, D_00424E50[D_0050A8D0]);
-        return mcOpen(D_0050A250.port, D_0050A254, path, 0x203) != 0 ? -2 : 1;
+        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
     case 9:
         return func_003D33C0();
     case 10:
         p = D_0050A8D8;
         start = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
-        return mcWrite(D_0050A26C, p + start,
+        return mcWrite(D_0050A250.fd, p + start,
                        (p[4] | (p[5] << 8) | (p[6] << 16) | (p[7] << 24)) - start + 4) != 0
                    ? -2
                    : 1;
     case 11:
         return func_003D33C0();
     case 12:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 13:
         return func_003D33C0();
     case 14:
         if (++D_0050A8D0 < 3) {
-            D_0050A29C -= 6;
+            D_0050A250.step -= 6;
             D_0050A8D8 += 4;
             return 0;
         }
@@ -640,31 +604,31 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3FC0);
 s32 func_003D4410(void) {
     char path[64] = {0};
 
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A328[D_0050A2A4] / 3);
+        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A250.args[D_0050A250.head] / 3);
         D_0050A240->sum.sum = 0x9999;
         D_0050A240->sum.check = 0x9999;
         D_0050A240->records[0].unk153 = 0xFF;
         D_0050A240->records[1].unk153 = 0xFF;
         D_0050A240->records[2].unk153 = 0xFF;
-        return mcOpen(D_0050A250.port, D_0050A254, path, 3) != 0 ? -2 : 1;
+        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 3) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
-        return mcRead(D_0050A26C, D_0050A240, sizeof(UnkCardFile)) != 0 ? -2 : 1;
+        return mcRead(D_0050A250.fd, D_0050A240, sizeof(UnkCardFile)) != 0 ? -2 : 1;
     case 3:
         return func_003D33C0();
     case 4:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 5:
         return func_003D33C0();
     case 6:
         if (!func_003D4E10(&D_0050A240->sum, (u16 *)D_0050A240, sizeof(UnkCardFile))) {
-            D_0050A274 = 2;
+            D_0050A250.error = 2;
             return -1;
         }
         return 2;
@@ -679,21 +643,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4410);
 s32 func_003D4610(void) {
     char path[64] = {0};
 
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A328[D_0050A2A4] / 3);
-        return mcOpen(D_0050A250.port, D_0050A254, path, 0x203) != 0 ? -2 : 1;
+        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A250.args[D_0050A250.head] / 3);
+        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
-        return mcWrite(D_0050A26C, D_0050A240, sizeof(UnkCardFile)) != 0 ? -2 : 1;
+        return mcWrite(D_0050A250.fd, D_0050A240, sizeof(UnkCardFile)) != 0 ? -2 : 1;
     case 3:
         return func_003D33C0();
     case 4:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 5:
         return func_003D33C0();
     case 6:
@@ -705,22 +669,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4610);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 10: reads D_0050A408 bytes of the file named at D_0050A3C3 into D_0050A404. */
+/* Command 10: reads D_0050A250.size bytes of the file named at D_0050A250.fileName into D_0050A250.data. */
 s32 func_003D4790(void) {
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        return mcOpen(D_0050A250.port, D_0050A254, D_0050A3C3, 3) != 0 ? -2 : 1;
+        return mcOpen(D_0050A250.port, D_0050A250.slot, D_0050A250.fileName, 3) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
-        return mcRead(D_0050A26C, D_0050A404, D_0050A408) != 0 ? -2 : 1;
+        return mcRead(D_0050A250.fd, D_0050A250.data, D_0050A250.size) != 0 ? -2 : 1;
     case 3:
         return func_003D33C0();
     case 4:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 5:
         return func_003D33C0();
     case 6:
@@ -732,22 +696,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4790);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 11: writes D_0050A408 bytes at D_0050A404 to the file named at D_0050A3C3. */
+/* Command 11: writes D_0050A250.size bytes at D_0050A250.data to the file named at D_0050A250.fileName. */
 s32 func_003D48A0(void) {
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        return mcOpen(D_0050A250.port, D_0050A254, D_0050A3C3, 0x203) != 0 ? -2 : 1;
+        return mcOpen(D_0050A250.port, D_0050A250.slot, D_0050A250.fileName, 0x203) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
-        return mcWrite(D_0050A26C, D_0050A404, D_0050A408) != 0 ? -2 : 1;
+        return mcWrite(D_0050A250.fd, D_0050A250.data, D_0050A250.size) != 0 ? -2 : 1;
     case 3:
         return func_003D33C0();
     case 4:
-        return mcClose(D_0050A26C) != 0 ? -2 : 1;
+        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
     case 5:
         return func_003D33C0();
     case 6:
@@ -763,13 +727,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D48A0);
 s32 func_003D49B0(void) {
     char path[64] = {0};
 
-    switch (D_0050A29C) {
+    switch (D_0050A250.step) {
     case 0:
         if (D_0050A250.port < 0) {
             return 2;
         }
-        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A328[D_0050A2A4] / 3);
-        return mcDelete(D_0050A250.port, D_0050A254, path) != 0 ? -2 : 1;
+        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A250.args[D_0050A250.head] / 3);
+        return mcDelete(D_0050A250.port, D_0050A250.slot, path) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();
     case 2:
@@ -875,15 +839,15 @@ s32 func_003D4CF0(void) {
 /* Queues card command `cmd` with its argument; 0 when the queue is full. */
 #ifdef NON_MATCHING
 s32 func_003D4D00(s32 cmd, s32 arg) {
-    if (D_0050A298 >= 32) {
+    if (D_0050A250.count >= 32) {
         return 0;
     }
-    D_0050A2A8[D_0050A2A0] = cmd;
-    D_0050A328[D_0050A2A0] = arg;
-    D_0050A298++;
-    D_0050A2A0++;
-    if (D_0050A2A0 >= 32) {
-        D_0050A2A0 = 0;
+    D_0050A250.cmds[D_0050A250.tail] = cmd;
+    D_0050A250.args[D_0050A250.tail] = arg;
+    D_0050A250.count++;
+    D_0050A250.tail++;
+    if (D_0050A250.tail >= 32) {
+        D_0050A250.tail = 0;
     }
     return 1;
 }
@@ -893,7 +857,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4D00);
 
 /* 1 when the queue is empty or the manager has stopped. */
 s32 func_003D4DA0(void) {
-    if (D_0050A298 == 0 || D_0050A258 == 1) {
+    if (D_0050A250.count == 0 || D_0050A250.state == 1) {
         return 1;
     }
     return 0;
@@ -901,9 +865,9 @@ s32 func_003D4DA0(void) {
 
 void func_003D4DD0(void) {
     func_003D4F10();
-    D_0050A274 = 0;
-    D_0050A278 = 0;
-    D_0050A27C = 0;
+    D_0050A250.error = 0;
+    D_0050A250.retry0 = 0;
+    D_0050A250.retry1 = 0;
 }
 
 /* 1 when the sum header matches the `size` bytes at `data`. */
@@ -923,8 +887,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4E10);
 #endif
 
 void func_003D4F10(void) {
-    D_0050A298 = 0;
-    D_0050A29C = 0;
-    D_0050A2A0 = 0;
-    D_0050A2A4 = 0;
+    D_0050A250.count = 0;
+    D_0050A250.step = 0;
+    D_0050A250.tail = 0;
+    D_0050A250.head = 0;
 }

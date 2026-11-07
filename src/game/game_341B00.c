@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/cardman.h"
 
 /* Battle-screen file: an int list (func_00341B00-func_00341D70), then the builders of the
  * command packets the battle screens send (func_00341DC0 on). A packet is a text buffer
@@ -81,8 +82,6 @@ extern u16 D_004FE922;
 extern u8 D_0050323B;
 extern void *D_005033A0;
 extern UnkSlotTable D_00509930;
-extern s32 D_0050A250;
-extern s32 D_0050A25C;
 
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
@@ -263,7 +262,7 @@ void func_00341E40(UnkTextBuf *pkt) {
     s32 value;
 
     func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
-    base = D_004FDFD0->sides[side]->base + D_0050A25C * 3;
+    base = D_004FDFD0->sides[side]->base + D_0050A250.saveSlot * 3;
     for (i = 0; i < 4; i++) {
         func_0030A320(pkt, base + 1 + i);
         state = D_00509930.slots[base + i].state;
@@ -531,22 +530,22 @@ void func_003431A0(UnkTextBuf *pkt) {
         func_0030A2E0(pkt, 0x233);
         func_0030A2E0(pkt, 0xFFD0);
     }
-    if (D_0050A250 == 0) {
+    if (D_0050A250.port == 0) {
         func_0030A2E0(pkt, 0x201);
         func_0030A2E0(pkt, 0x18);
-    } else if (D_0050A250 == 1) {
+    } else if (D_0050A250.port == 1) {
         func_0030A2E0(pkt, 0x202);
         func_0030A2E0(pkt, 0x18);
     } else {
         func_0030A2E0(pkt, 0x201);
         func_0030A2E0(pkt, 0xFFE8);
     }
-    func_0030A2E0(pkt, D_0050A25C + 0x220);
+    func_0030A2E0(pkt, D_0050A250.saveSlot + 0x220);
     func_0030A2E0(pkt, 0x228);
-    if (D_0050A25C == 0) {
+    if (D_0050A250.saveSlot == 0) {
         func_0030A2E0(pkt, 0xFFBC);
         func_0030A2E0(pkt, 0x44);
-    } else if (D_0050A25C == 8) {
+    } else if (D_0050A250.saveSlot == 8) {
         func_0030A2E0(pkt, 0x44);
         func_0030A2E0(pkt, 0xFFBC);
     } else {
