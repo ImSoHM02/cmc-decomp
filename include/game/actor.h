@@ -41,7 +41,8 @@ typedef struct UnkActorInfo {
     /* 0x02 */ u16 id;
     /* 0x04 */ u8 owner;
     /* 0x05 */ u8 level;
-    /* 0x06 */ char pad06[2];
+    /* 0x06 */ u8 unk06;
+    /* 0x07 */ char pad07;
     /* 0x08 */ u16 unk08;
     /* 0x0A */ char pad0A[4];
     /* 0x0E */ u16 unk0E;
@@ -97,7 +98,8 @@ typedef struct UnkActor {
     /* 0x155 */ UnkBits8 bits155;
     /* 0x156 */ char pad156[4];
     /* 0x15A */ s16 unk15A;
-    /* 0x15C */ char pad15C[0x14];
+    /* 0x15C */ u8 unk15C;
+    /* 0x15D */ char pad15D[0x13];
     /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ char unk178[0x40];
     /* 0x1B8 */ s32 unk1B8;
