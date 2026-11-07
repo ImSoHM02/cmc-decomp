@@ -27,7 +27,6 @@ extern UnkFlagsObj D_00486550;
 extern UnkPadState *D_00486810;
 extern f32 D_0049339C;
 extern u16 D_0048FF2C;
-extern u8 D_0048FF2F;
 extern u8 D_00492458;
 extern u8 D_00492459;
 extern u8 D_0049245A;
@@ -226,7 +225,7 @@ s32 func_002E00E0(void) {
 s32 func_002E0110(void) {
     u16 i;
 
-    D_0048FF2F = 0;
+    D_0048FDE0.vars.round = 0;
     D_0048FDE0.vars.side = 0;
     func_00318810(0x452);
     for (i = 0x180; i < 0x200; i++) {
@@ -271,11 +270,11 @@ s32 func_002E0230(void) {
         }
     }
     func_0032C5D0();
-    if (D_0048FF2F < 99) {
-        if (D_0048FF2F != 0 && D_0048FF2C < 9999) {
+    if (D_0048FDE0.vars.round < 99) {
+        if (D_0048FDE0.vars.round != 0 && D_0048FF2C < 9999) {
             D_0048FF2C++;
         }
-        D_0048FF2F++;
+        D_0048FDE0.vars.round++;
     }
     return 1;
 }
@@ -290,7 +289,7 @@ s32 func_002E02F0(void) {
 
 #ifdef NON_MATCHING
 s32 func_002E0310(void) {
-    u8 turn = D_0048FF2F;
+    u8 turn = D_0048FDE0.vars.round;
 
     for (;;) {
         u8 *op = D_0048FD40.code + D_0048FD40.pos;
@@ -351,17 +350,17 @@ s32 func_002E0540(void) {
 
     switch (op[2]) {
     case 0:
-        if (D_0048FF2F == op[3]) {
+        if (D_0048FDE0.vars.round == op[3]) {
             ok = 1;
         }
         break;
     case 1:
-        if (op[3] >= D_0048FF2F) {
+        if (op[3] >= D_0048FDE0.vars.round) {
             ok = 1;
         }
         break;
     case 2:
-        if (D_0048FF2F >= op[3]) {
+        if (D_0048FDE0.vars.round >= op[3]) {
             ok = 1;
         }
         break;

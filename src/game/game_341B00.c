@@ -65,8 +65,6 @@ extern const u8 D_00424260[];
 extern const u8 D_004242A0[];
 extern const s8 D_00424270[];
 extern u8 D_0048FF28;
-extern u8 D_0048FF2E;
-extern u8 D_0048FF2F;
 extern u8 D_00490680[];
 /* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
 extern u16 D_004FE920;
@@ -353,7 +351,7 @@ void func_00342960(UnkTextBuf *pkt) {
 
     for (i = 0; i < 8; i++) {
         pkt->data[pkt->writePos++] = D_00424258[i];
-        func_0030A800(pkt, D_004206D0[D_0048FF2E][i], 3);
+        func_0030A800(pkt, D_004206D0[D_0048FDE0.vars.unk14E][i], 3);
     }
 }
 #else
@@ -766,7 +764,7 @@ s32 func_00345340(UnkTextBuf *pkt) {
 }
 
 s32 func_00345390(UnkTextBuf *pkt) {
-    func_0030AC60(pkt, D_0048FF2F, 2);
+    func_0030AC60(pkt, D_0048FDE0.vars.round, 2);
     return 1;
 }
 

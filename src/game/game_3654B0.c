@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/battle.h"
 #include "game/board.h"
 #include "game/stage.h"
 
@@ -94,7 +95,6 @@ s32 func_0036CED0(void);
 void func_0036CF60(u32 value, s32 mode);
 void func_0036D0E0(void);
 
-extern u8 D_0048FF2E;
 
 s32 func_00365C60(void);
 s32 func_003674E0(void); s32 func_00367E90(void); s32 func_003687C0(void); s32 func_00369D30(void);
@@ -656,7 +656,7 @@ s32 func_0036AA20(void *self, s32 tile, s32 side) {
 }
 
 s32 func_0036AA70(void *self, s32 side) {
-    s32 base = D_004206D0[D_0048FF2E][side];
+    s32 base = D_004206D0[D_0048FDE0.vars.unk14E][side];
     s32 value;
 
     if (base == 0) {

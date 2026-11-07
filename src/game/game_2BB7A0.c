@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/battle.h"
 #include "game/stage.h"
 #include "game/layer2d.h"
 #include "game/keymgr.h"
@@ -53,7 +54,6 @@ extern s32 (*jtbl_004152E0[])(void);
 extern s32 (*jtbl_004152F0[])(void);
 extern s32 (*jtbl_00415300[])(void);
 
-extern u8 D_0048FF2F;
 extern UnkOptionBits D_00493371;
 extern f32 D_004FE940;
 extern f32 D_004FE944;
@@ -649,7 +649,7 @@ s32 func_002BD3B0(void) {
 s32 func_002BD3E0(void) {
     UnkUnit *unit = D_004FE0D0->units[(u16)(D_0048FD40.code[2] + 0x20)];
     if (unit != NULL ? true : false) {
-        unit->record = D_0048FF2F - 1;
+        unit->record = D_0048FDE0.vars.round - 1;
         unit->dirty |= 3;
     }
     D_0048FD40.pos += 1;

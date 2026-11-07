@@ -48,9 +48,6 @@ extern u8 D_00504128;
 extern u8 D_00504130;
 extern u8 D_005051CC;
 extern s8 D_0048FF28;
-extern u8 D_0048FF29;
-extern u8 D_0048FF2E;
-extern u8 D_0048FF2F;
 extern UnkBits8 D_0048FF6A;
 extern u8 D_0048FF6B[];
 extern u8 D_0048FF6D[];
@@ -360,7 +357,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381500);
 
 s32 func_00381760(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    if (D_0048FF29 + 1 == op[0]) {
+    if (D_0048FDE0.vars.unk149 + 1 == op[0]) {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -428,7 +425,7 @@ s32 func_00381960(void) {
 
 s32 func_00381A30(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    D_0048FF2E = *op;
+    D_0048FDE0.vars.unk14E = *op;
     if (*op == 0) {
         D_00492458[0] = 0;
         D_00492458[1] = 0;

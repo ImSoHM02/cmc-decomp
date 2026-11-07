@@ -25,7 +25,6 @@ extern u16 *D_004934B8;
 extern UnkBits8 D_00492640;
 extern u16 D_00493364;
 extern u8 D_0042416A[];
-extern u8 D_0048FF29;
 extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
@@ -54,7 +53,6 @@ typedef struct UnkCardStats {
     /* 0x12 */ char pad12[0xA];
 } UnkCardStats;
 extern UnkCardStats D_00417800[];
-extern u8 D_0048FF2E;
 void func_0038D180(UnkActor *actor, u16 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
@@ -337,7 +335,7 @@ void func_003572C0(UnkTextBuf *pkt, s32 which, s32 value) {
         low = 0x64;
     } else {
         low = 1;
-        high = D_0042416A[D_0048FF29 * 6];
+        high = D_0042416A[D_0048FDE0.vars.unk149 * 6];
     }
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == which) {
@@ -649,7 +647,7 @@ s32 func_00359940(UnkTextBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         func_0038D180(actor, (u16)id, 0);
-        func_0038DF20(actor, D_0048FF2E, 1);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);
@@ -695,7 +693,7 @@ s32 func_00359B50(UnkTextBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         func_0038D180(actor, id, 0);
-        func_0038DF20(actor, D_0048FF2E, 1);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);
@@ -708,7 +706,7 @@ s32 func_00359B50(UnkTextBuf *pkt) {
     } else {
         UnkCardStats *card = &D_00417800[D_00417800[id].unk11 + 0x116];
         func_0038D180(actor, id, 0);
-        func_0038DF20(actor, D_0048FF2E, 1);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);

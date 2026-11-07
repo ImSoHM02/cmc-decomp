@@ -91,7 +91,6 @@ s32 func_002DE550(s32 n);
 extern u16 D_00486652;
 extern u16 D_004FE920;
 extern u16 D_004FE922;
-extern u8 D_0048FF2E;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
@@ -1246,7 +1245,7 @@ s32 func_002D7320(void) {
         actor->info->owner = D_0048FDE0.vars.side;
         actor->info->bits10.bit3 = 0;
         func_0038D180(actor, D_0048FDE0.cards[slot].id, 0);
-        func_0038DF20(actor, D_0048FF2E, 0);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 0);
         func_0038FC80(actor, 0, D_004FE920, D_004FE922, 0);
         switch (D_004934ED.value) {
         case 0:
@@ -1444,7 +1443,7 @@ s32 func_002D8660(void) {
         actor->info->owner = D_0048FDE0.vars.side;
         actor->info->bits10.bit3 = 0;
         func_0038D180(actor, D_0048FDE0.items[slot].id, 0);
-        func_0038DF20(actor, D_0048FF2E, 0);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 0);
         switch (D_004934ED.value) {
         case 0:
             func_003D70F0(slot, actor->unk158, actor->info->id, actor->info->level);
