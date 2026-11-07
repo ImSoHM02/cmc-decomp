@@ -200,6 +200,16 @@ links from C while the rest of its unit's data is still assembly (lane data1):
   becomes `PROVIDE(label = address)`, so assembly that names it still resolves.
 - The C supplies those bytes; the build check proves the result. Weak template members still
   stay guarded: MWCC emits them after the file's functions.
+- `$gp` float literals (lane place2): MWCC gives each literal its own `.lit4`/`.lit8` section
+  and marks its load `R_MIPS_LITERAL`, where the disassembly writes `%gp_rel`. `name_data_refs`
+  pairs the two (`asm_kind`), `place_data` places a literal section in any unit at the address
+  proved in the program's one literal pool (the shared piece `data_46E620`), and `align_data`
+  treats it as small data (4-aligned, the pool's spacing). Two C units using the same pooled
+  literal would both claim its address: `data_place` stops with "overlaps" (not met yet).
+- Game units (lane place2): a game unit with no data pieces of its own has its data in the
+  shared pieces (`asm/data/data_XXXXXX`, `bss_XXXXXX`); `place_data` places every kept data
+  section of such a unit there. `data_place.py` keeps a piece's alignment on its first chunk
+  (`data_43DB24` follows zlib's `inftrees.c` data, which ends unaligned).
 
 ## Targets
 
