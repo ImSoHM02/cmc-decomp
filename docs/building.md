@@ -119,6 +119,10 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   original has but under a name the split does not know (an inline copy that survived, a
   function given a new name in C) is reported by the link as "defined in discarded section":
   give it its name in `config/symbol_addrs.txt`.
+  A weak copy whose name the unit still defines through `INCLUDE_ASM` (its original first user
+  is assembly) is dropped too, and its symbol made an undefined reference to the assembly
+  copy. Before any weak copy is dropped, its bytes with relocated fields masked are compared
+  with the original's at its name's address; a difference stops the build (lane deadcopy1).
 - **Inline functions.** MWCC 2.3-991202 binds an out-of-line inline copy with ELF binding 13
   (processor-specific), which GNU ld reads as GLOBAL; `tools/cc.py` makes it WEAK, the
   Metrowerks linker's one-copy rule, before dead-stripping. A function the original defines
