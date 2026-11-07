@@ -70,7 +70,10 @@ extern "C" int func_001D55A0(const char* string, void* values, int count, int el
 extern "C" void func_001D4290(igAABox* box, int region, igVec3f* corner);
 extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix);
 extern "C" void func_001D4FB0(igAABox* box, const igVec3f* point);
-extern "C" bool func_001D60B0(igVolume* volume, igAABox* box);
+extern "C" bool func_001D60B0(igPlane* plane, igAABox* box);
+extern "C" void func_001D41C0(igAABox* box, igVec3f* corners);
+extern "C" void func_001D6840(igPlane* plane, const igVec3f* point);
+extern "C" void func_001D9890(igPlane* plane, const igVec3f* points, int count);
 extern "C" int func_001D67F0(igPlane* plane, const igVec3f* point);
 /* Meta-field factories and default setters (alchemy_1169E0). */
 extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
@@ -1819,13 +1822,40 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5D90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5FB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D60B0);
+/* Plane against box: the box corner opposite the plane's octant, classified by the plane. */
+extern "C" bool func_001D60B0(igPlane* plane, igAABox* box) {
+    if (box->_min.x > box->_max.x) {
+        return false;
+    }
+    igVec3f corner;
+    func_001D4290(box, ~plane->_octant & 7, &corner);
+    return func_001D67F0(plane, &corner) == 2;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6120);
+/* Plane against sphere: the centre's signed distance within the radius. */
+extern "C" bool func_001D6120(igPlane* plane, igSphere* sphere) {
+    float radius = sphere->_radius;
+    if (radius < 0.0f) {
+        return false;
+    }
+    return plane->_norm.x * sphere->_center.x + plane->_norm.y * sphere->_center.y +
+               plane->_norm.z * sphere->_center.z - plane->_offset <=
+           radius;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6190);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6210);
+/* Plane against ray: the start or the end point on the inner side. */
+extern "C" bool func_001D6210(igPlane* plane, igRay* ray) {
+    float distance = plane->_norm.x * ray->_pos.x + plane->_norm.y * ray->_pos.y +
+                     plane->_norm.z * ray->_pos.z - plane->_offset;
+    if (distance <= 0.0f) {
+        return true;
+    }
+    return distance + ray->_len * (plane->_norm.x * ray->_dir.x + plane->_norm.y * ray->_dir.y +
+                                   plane->_norm.z * ray->_dir.z) <=
+           0.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D62A0);
 
@@ -1835,25 +1865,76 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D66B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6740);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D67F0);
+/* Plane contains point: 2 on the inner side, 0 outside. */
+extern "C" int func_001D67F0(igPlane* plane, const igVec3f* point) {
+    if (plane->_norm.x * point->x + plane->_norm.y * point->y + plane->_norm.z * point->z -
+            plane->_offset <=
+        0.0f) {
+        return 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6840);
+/* Extends the plane by a point: moves the offset out to it. */
+extern "C" void func_001D6840(igPlane* plane, const igVec3f* point) {
+    float distance = point->x * plane->_norm.x + point->y * plane->_norm.y + point->z * plane->_norm.z;
+    if (plane->_offset < distance) {
+        plane->_offset = distance;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6890);
+extern "C" void func_001D6890() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D68A0);
+/* Extends the plane by a box's eight corners. */
+extern "C" void func_001D68A0(igPlane* plane, igAABox* box) {
+    if (box->_min.x <= box->_max.x) {
+        igVec3f corners[8];
+        func_001D41C0(box, corners);
+        func_001D9890(plane, corners, 8);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D68F0);
+/* Extends the plane by a sphere: its furthest point along the normal. */
+extern "C" void func_001D68F0(igPlane* plane, igSphere* sphere) {
+    float radius = sphere->_radius;
+    if (radius < 0.0f) {
+        return;
+    }
+    igVec3f point;
+    point.x = sphere->_center.x + radius * plane->_norm.x;
+    point.y = sphere->_center.y + radius * plane->_norm.y;
+    point.z = sphere->_center.z + radius * plane->_norm.z;
+    func_001D6840(plane, &point);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6960);
+/* Extends the plane by a ray's start and end points. */
+extern "C" void func_001D6960(igPlane* plane, igRay* ray) {
+    igVec3f end;
+    float len = ray->_len;
+    end.x = ray->_pos.x + len * ray->_dir.x;
+    end.y = ray->_pos.y + len * ray->_dir.y;
+    end.z = ray->_pos.z + len * ray->_dir.z;
+    func_001D6840(plane, &ray->_pos);
+    func_001D6840(plane, &end);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D69E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D69F0);
+extern "C" void func_001D69F0() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6A00);
+extern "C" bool func_001D6A00() {
+    return false;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6A10);
+/* Plane centre: the normal scaled by the offset. */
+extern "C" void func_001D6A10(igPlane* plane, igVec3f* center) {
+    float offset = plane->_offset;
+    center->x = offset * plane->_norm.x;
+    center->y = offset * plane->_norm.y;
+    center->z = offset * plane->_norm.z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6A40);
 
@@ -1865,7 +1946,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6E20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6EF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6FA0);
+/* Sphere against plane. */
+extern "C" bool func_001D6FA0(igSphere* sphere, igPlane* plane) {
+    float radius = sphere->_radius;
+    if (radius < 0.0f) {
+        return false;
+    }
+    return 0.0f <= radius + plane->_offset -
+                       (sphere->_center.x * plane->_norm.x + sphere->_center.y * plane->_norm.y +
+                        sphere->_center.z * plane->_norm.z);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7010);
 
