@@ -198,6 +198,8 @@ extern "C" void* func_001B0390(void* png, unsigned int size);
 extern "C" void func_001B03A0(void* png, void* data);
 extern "C" void func_001B0400();
 extern "C" void func_001B0410();
+extern "C" void func_001A37D0(igImage* image);
+extern "C" void func_001A3B40(igImage* image);
 /* hand: alch19 end */
 #include "alchemy/igTextureFunctionAttr.h" /* hand: alch8 (its enums' meta getters are here) */
 #include "alchemy/igObjectRefMetaField.h" /* hand: alch8 */
@@ -5129,9 +5131,20 @@ void igPsx2DecalExt::vfunc70(unsigned int offset) {
     func_002614B0(offset * _offsetUnits);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6FB0);
+void igPsx2Image::vfunc48() {
+    func_001A37D0(this);
+    if (_order == 0x66) {
+        vfunc80();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B7000);
+void igPsx2Image::vfunc4C() {
+    if (_order == 0x64 || _order == 0) {
+        _order = 0x64;
+        vfunc80();
+    }
+    func_001A3B40(this);
+}
 
 void igPsx2Image::vfunc28() {
     igObject::vfunc28();
