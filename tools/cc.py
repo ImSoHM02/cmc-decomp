@@ -189,6 +189,24 @@ def main():
     count_weak_functions()
     import mwccgap.mwccgap as gap
     gap.replace_sinit = replace_sinit
+    # mwccgap skips an INCLUDE_ASM file whose name its first compile defines, taking it for a
+    # function written in C. A weak function there (binding WEAK, or 13 as 3.0b52 binds a
+    # destructor copy) is only MWCC's out-of-line copy of an inline function the unit still
+    # has as INCLUDE_ASM (lane deadcopy1): the assembly is spliced in as usual, and
+    # dead_strip() drops the copy.
+    class Elf(gap.Elf):
+        def __init__(self, data):
+            super().__init__(data)
+            self.first_compile = len(compiled) == 1 and data is compiled[0]
+
+        def get_functions(self):
+            functions = super().get_functions()
+            if not self.first_compile:
+                return functions
+            weak = {s.name for s in self.symtab.symbols
+                    if s.type == 2 and s.bind in (STB_WEAK, STB_MW_INLINE)}
+            return [f for f in functions if f.function_name not in weak]
+    gap.Elf = Elf
     # mwccgap first compiles the file as it is (the INCLUDE_ASM functions absent), then again
     # with an asm stub per INCLUDE_ASM function; keep the first object (plain_c_codegen).
     # A compile or assemble that found its file held is run again (retry_tool); a copy under
@@ -547,6 +565,13 @@ def dead_strip(path, src):
     by_stem = {stem: g for g, stem in asm_stub_aliases(unit).items()}
     stub_names = {s.name for s in syms if s.st_shndx in code and s.bind == 1 and s.type == 2}
     dup = {g for stem, g in by_stem.items() if stem in stub_names}
+    # A weak copy whose name an INCLUDE_ASM stub of this unit defines (GLOBAL) duplicates
+    # that stub: MWCC emits its own copy after the first C caller while the original's copy
+    # (first user still assembly) stays INCLUDE_ASM. The Metrowerks linker kept one copy; this
+    # one is dropped and its symbol made an undefined reference to the stub, so the C callers'
+    # relocations reach the assembly copy (lane deadcopy1).
+    dup |= {s.name for s in syms if s.st_shndx in code and s.bind == STB_WEAK and s.type == 2
+            and s.name in stub_names}
     for s in syms:
         if s.st_shndx in code and s.bind == 1 and s.type == 2 and s.name in by_stem \
                 and by_stem[s.name] not in stub_names:
@@ -580,6 +605,7 @@ def dead_strip(path, src):
             keep.add(target)
             todo.append(target)
 
+    check_dropped_copies(src, secs, syms, relocs, code - keep, by_stem)
     dead_name = elf.add_sh_symbol(".dead")
     for i in alloc:
         if i not in keep:
@@ -594,6 +620,55 @@ def dead_strip(path, src):
             if s.name in dup:            # the stub of that name defines it
                 s.st_shndx, s.st_value, s.st_size = 0, 0, 0
     path.write_bytes(elf.pack())
+
+
+RELOC_FIELD = {4: 0x03FFFFFF, 5: 0xFFFF, 6: 0xFFFF, 7: 0xFFFF}  # R_MIPS_26, HI16, LO16, GPREL16
+GAME_TEXT_START = 0x2A7270  # the game's own code; below it the runtime, libraries and SDK
+
+
+def check_dropped_copies(src, secs, syms, relocs, dropped, by_stem):
+    """Stop the build when dead_strip() drops a weak function copy that is not a true duplicate.
+
+    A dropped copy stands for the original's copy at the address its name has (config/
+    symbol_addrs.txt, or the func_XXXXXXXX stem of the INCLUDE_ASM stub it duplicates): this
+    unit's assembly or an earlier unit's. Its bytes, with each relocated field masked (the
+    jal target, %hi/%lo/%gp_rel, a whole word otherwise), must equal the original's there.
+    A copy whose name has no address (nothing references it, or the link fails) is skipped,
+    and so is a game unit's copy of a library inline kept below the game's code
+    (GAME_TEXT_START): the game's compiler (2.3) emits other code for it than the library's,
+    and the linker kept the library's copy anyway (game_317E20's `__ct__11igMatrix44fFv`,
+    0x1999F0, differs at +0x10)."""
+    if not IMAGE.exists():
+        return
+    game = Path(src).as_posix().startswith("src/game/")
+    stem_of = {g: stem for stem, g in by_stem.items()}
+    addrs, image = None, None
+    for s in syms:
+        if s.st_shndx not in dropped or s.bind != STB_WEAK or s.type != 2 or not s.st_size:
+            continue
+        if addrs is None:
+            addrs, image = symbol_addresses(), IMAGE.read_bytes()
+        vram = addrs.get(s.name)
+        if vram is None and s.name in stem_of:
+            m = NAME_ADDR.match(stem_of[s.name])
+            vram = int(m.group(1), 16) if m else None
+        if vram is None or not (IMAGE_DATA[0] <= vram and vram + s.st_size <= IMAGE_DATA[1]) \
+                or (game and vram < GAME_TEXT_START):
+            continue
+        ours = bytearray(secs[s.st_shndx].data[s.st_value:s.st_value + s.st_size])
+        orig = bytearray(image[vram - 0x100000 + 0x80:][:s.st_size])
+        for rel in relocs.get(s.st_shndx, ()):
+            off = rel.r_offset - s.st_value
+            if 0 <= off < len(ours) - 3:
+                keep = ~RELOC_FIELD.get(rel.reloc_type, 0xFFFFFFFF) & 0xFFFFFFFF
+                for buf in (ours, orig):
+                    word = int.from_bytes(buf[off:off + 4], "little") & keep
+                    buf[off:off + 4] = word.to_bytes(4, "little")
+        if ours != orig:
+            off = next(i for i in range(len(ours)) if ours[i] != orig[i]) & ~3
+            raise SystemExit(f"{src}: weak copy {s.name} is dropped as a duplicate of the original's"
+                             f" copy at 0x{vram:X}, but its code differs at +0x{off:X} (relocations"
+                             f" masked). Not a true duplicate: give it its own address or fix the C.")
 
 
 STB_WEAK = 2
