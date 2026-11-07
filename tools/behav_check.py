@@ -73,6 +73,7 @@ class Evaluator:
     def __init__(self, ctx, func, seed):
         self.ctx, self.func, self.seed = ctx, func, seed
         self.memo = {}
+        self.active = ()
 
     def h(self, key):
         d = hashlib.blake2b(repr(key).encode(), digest_size=4,
@@ -82,15 +83,16 @@ class Evaluator:
     def ev(self, v):
         if v is None:
             raise Unknown
+        key = (v, self.active) if self.active else v
         try:
-            r = self.memo.get(v)
+            r = self.memo.get(key)
         except TypeError:
             r = None
         if r is not None:
             return r
         r = self._ev(v) & M
         try:
-            self.memo[v] = r
+            self.memo[key] = r
         except TypeError:
             pass
         return r
@@ -103,6 +105,8 @@ class Evaluator:
             return self.h(("arg", v[1]))
         if k == "ref":
             key = v[2]
+            if key[0] == "local" and isinstance(key[2], int):  # an offset adds, as for abs
+                return self.h(("ref", key[:2] + (0,) + key[3:])) + key[2]
             return key[1] if key[0] == "abs" else self.h(("ref", key))
         if k == "sp":
             # the frame's base plus the offset: sp-0x60 + 0x21 and sp-0x40 + 1 are one address
@@ -115,7 +119,29 @@ class Evaluator:
             return self._load(v)
         if k == "op":
             return self._op(v[1], v[2])
+        if k == "x":  # the index and the stride are one number: a walk reads the same at any
+            # factor, so a loop unrolled by another one or a pointer loop compares with an
+            # index loop (the stride is compared on its own)
+            return (self.ev(v[1]) if v[1] is not None else 0) + self.h(("index",)) + v[2]
+        if k == "alt":
+            return self.h(("alt", tuple(sorted(self.ev(a) for a in v[1]))))
+        if k == "phi":
+            return self._phi(v)
         raise Unknown
+
+    def _phi(self, v):
+        """A value a loop changes: its entry value and the step in terms of itself. Depth 2
+        at most, so coupled ones end; the outer one reads as a marker."""
+        eq = getattr(self.func, "_phis", {}).get(v)
+        if eq is None:
+            raise Unknown
+        if v in self.active or len(self.active) >= 2:
+            return self.h(("self",))
+        self.active = self.active + (v,)
+        try:
+            return self.h(("phi", self.ev(eq[0]), self.ev(eq[1])))
+        finally:
+            self.active = self.active[:-1]
 
     def literal(self, v):
         """The bytes a load from data reads when they are a constant: our own read-only
@@ -154,6 +180,9 @@ class Evaluator:
                 return self.h((name, inner[1], a, b))
             return lo if name == "mflo" else hi
         vals = [self.ev(a) for a in args]
+        if name in ("movz", "movn") and len(vals) == 3:
+            # the condition is a number on both sides, so `x ? a : b` reads the same either way
+            return vals[1] if (vals[2] == 0) == (name == "movz") else vals[0]
         if name in ("mult", "multu") and len(vals) == 2:
             return _muldiv(name, *vals)[0]
         if len(vals) == 2:
@@ -255,11 +284,40 @@ def leaves(v, out=None):
         if v[1] is None:
             out[("?", "?")] += 1
         kind = "data symbol" if v[1] is not None and v[1][0] == "ref" else "field"
+        sp = set()
+        _sp_leaves(v[1], sp)
+        if sp:  # a local array's element: where the frame puts it is no difference
+            kind = "stack"
         out[(kind, describe(v, 8))] += 1
+        if v[1] is not None and _merged(v[1]):
+            out[("?", "?")] += 1
     elif k == "op":
         for a in v[2]:
             leaves(a, out)
+    elif k == "x":
+        out[("index", describe(v, 8))] += 1
+        if v[1] is not None:
+            leaves(v[1], out)
+    elif k == "phi":
+        out[("?", "?")] += 1
+    elif k == "alt":
+        out[("?", "?")] += 1
+        for a in v[1]:
+            leaves(a, out)
     return out
+
+
+def _merged(v):
+    """Does this value rest on something lost, or a loop's or an if/else's merge?"""
+    if v is None or v[0] in ("phi", "alt"):
+        return True
+    if v[0] == "op":
+        return any(_merged(a) for a in v[2])
+    if v[0] == "load":
+        return _merged(v[1])
+    if v[0] == "x":
+        return v[1] is not None and _merged(v[1])
+    return False
 
 
 def simplify(v):
@@ -273,6 +331,8 @@ def simplify(v):
         return ("op", v[1], args, v[3])
     if v[0] == "load":
         return ("load", simplify(v[1])) + tuple(v[2:])
+    if v[0] == "x":
+        return ("x", simplify(v[1])) + tuple(v[2:])
     return v
 
 
@@ -354,12 +414,14 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
         for off, base, imm, width, val in f.stores:
             a = side.sig(("op", "add", (base, ("const", imm)), None)) if base is not None else None
             key = (a, width) if a is not None else (("?", describe(base, 4), imm), width)
+            if _local_array(base):  # where the frame puts it is no difference
+                key = (("?", "sp[?]"), width)
             where = _where(base, imm, width)
             # a store keeps only its width's low bits: lb or lbu, sra or srl before an sb
             # store the same byte (mipsfn._demand_facts does the same for equiv_check)
             kept = val if width not in mipsfn.WIDTH_MASK or val is None else \
                 ("op", "and", (val, ("const", mipsfn.WIDTH_MASK[width])), None)
-            items.append((key, val, side.sig(kept), where))
+            items.append((key, val, side.sig(kept), where, base, imm))
         return items
 
     so_st, sg_st = store_items(ours, so), store_items(orig, sg)
@@ -375,9 +437,11 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
             add(lvl, f"store to {y[3]}: {why}")
         rest_o += lo
         rest_g += lg
+    _drop_unrolled(rest_o, rest_g, so_st, sg_st, so, sg)
+
     # the same value stored somewhere else: a wrong field or base on the store's side
-    def lost(item):  # the address is not known (keyed by its description)
-        return isinstance(item[0][0][0], str)
+    def lost(item):  # the address is not known, or rests on a merge
+        return isinstance(item[0][0][0], str) or _merged(item[4])
 
     for x in list(rest_o):
         y = next((y for y in rest_g if not isinstance(x[2][0], str) and y[2] == x[2] and y[0][1] == x[0][1]), None)
@@ -458,21 +522,34 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
     def cmp_items(f, side):
         items = []
         for off, kind, a, b in f.cmpvals:
+            # a loop's test on the walk itself: which trip's value it reads depends on where
+            # the test is placed (a guard above, the bottom after the step)
+            a, b = _test_form(a), _test_form(b)
             sa, sb = side.sig(a), side.sig(b)
             key = None if sa is None or sb is None else \
                 (kind,) + (tuple(sorted((sa, sb), key=repr)) if kind in ("eq", "feq") else (sa, sb))
             items.append((kind, a, b, sa, sb, key))
         return items
 
-    io, ig = cmp_items(ours, so), cmp_items(orig, sg)
+    io, ig = _drop_guards(cmp_items(ours, so), cmp_items(orig, sg))
 
     def cscore(x, y):
         if x[0] != y[0]:
+            return -1
+        # a counter's test against a walked pointer's: two forms of one loop
+        if _test_kind(x) != _test_kind(y):
             return -1
         s = (x[3] is not None and x[3] in (y[3], y[4])) + (x[4] is not None and x[4] in (y[3], y[4]))
         return 10 * s + _sim(x[1], y[1]) + _sim(x[2], y[2])
 
     pairs, lo, lg = _pair_lists(io, ig, lambda x, y: x[5] is not None and x[5] == y[5], cscore)
+    fo, fg = _forwards(ours, so), _forwards(orig, sg)
+
+    def forwarded(v, sb, fw, side):
+        """A field just stored, read back on one side, is the stored value the other side uses."""
+        return v is not None and v[0] == "load" and sb in fw.get((side.sig(
+            ("op", "add", (v[1], ("const", v[2])), None)), v[3]), ())
+
     for x, y in pairs:
         txt = f"{show(x[1])} {x[0]} {show(x[2])}"
         orig_txt = f"{show(y[1])} {y[0]} {show(y[2])}"
@@ -483,10 +560,19 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
         for va, vb, sa, sb in ((x[1], y[1], x[3], y[3]), (x[2], y[2], x[4], y[4])):
             if sa is not None and sa == sb:
                 continue
+            if forwarded(va, sb, fo, so) or forwarded(vb, sa, fg, sg):
+                continue
             levels.append(classify(va, vb))
+        if not levels:
+            continue
         lvl = "HIT" if any(l == "HIT" for l, _ in levels) else "SOFT"
         add(lvl, f"compare {txt} against the original's {orig_txt}"
                  + (f" ({levels[0][1].split(':')[0]})" if levels else ""))
+    if any(_test_kind(x) for x in lo) and any(_test_kind(y) for y in lg):
+        # both sides have loop tests the other has not: another form of the same loop
+        # (a counter against a pointer, or a bound the unroller moved)
+        lo = [x for x in lo if not _test_kind(x)]
+        lg = [y for y in lg if not _test_kind(y)]
     for x in lo:
         add("SOFT", f"compare {show(x[1])} {x[0]} {show(x[2])} only in ours")
     for y in lg:
@@ -529,6 +615,152 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
     out = _uniq(out)
     verdict = "HIT" if any(l == "HIT" for l, _ in out) else "SOFT" if out else "OK"
     return verdict, out
+
+
+# ---------------------------------------------------------------- loops
+
+def _local_array(base):
+    return base is not None and base[0] == "x" and base[1] is not None and base[1][0] == "sp"
+
+
+def _test_form(v):
+    """A loop's test reads the walk at any trip: a bare walk with its first trip's value gone."""
+    return ("x", v[1], 0, v[3]) if v is not None and v[0] == "x" else v
+
+
+def _test_kind(item):
+    """What kind of walk a compare item tests: 1 a counter, 2 a walked pointer, 0 neither."""
+    for v in item[1:3]:
+        if v is not None and v[0] == "x":
+            return 1 if v[1] is None else 2
+    return 0
+
+
+def _drop_guards(io, ig):
+    """Loop tests against one bound count once, and a guard above the loop (`0 < n`, the first
+    trip's test written out) goes with them; each loop form has its own number of them."""
+    bounds = {}
+
+    def bound(x):
+        if x[1] is not None and x[1][0] == "x":
+            return (x[0], x[4]), x[1][1]
+        if x[2] is not None and x[2][0] == "x":
+            return (x[0], "r", x[3]), x[2][1]
+        return None
+
+    def guard(x, bases):
+        # a counter's first value, or a walked pointer's start
+        if x[1] is not None and x[1][0] != "x" and (x[1][0] == "const" or x[1] in bases.get((x[0], x[4]), ())):
+            return (x[0], x[4]) in bases
+        if x[2] is not None and x[2][0] != "x" and (x[2][0] == "const" or x[2] in bases.get((x[0], "r", x[3]), ())):
+            return (x[0], "r", x[3]) in bases
+        return False
+
+    for x in list(io) + list(ig):
+        b = bound(x)
+        if b is not None:
+            bounds.setdefault(b[0], set()).add(b[1])
+
+    def keep(items):
+        out, seen = [], set()
+        for x in items:
+            if guard(x, bounds):
+                continue
+            if bound(x) is not None:
+                if x[5] in seen:
+                    continue
+                seen.add(x[5])
+            out.append(x)
+        return out
+
+    return keep(io), keep(ig)
+
+
+def _forwards(f, side):
+    """(address, width) -> what the function stores there."""
+    out = {}
+    for _, base, imm, width, val in f.stores:
+        if base is not None and val is not None:
+            a = side.sig(("op", "add", (base, ("const", imm)), None))
+            out.setdefault((a, width), set()).add(side.sig(val))
+    return out
+
+
+def _at_trip(v, j, walk):
+    """Value v on the trip j after the one it was written for: each walk moved on by j trips,
+    as a walk (walk) or, when the other side has no loop, as the plain value."""
+    if v is None:
+        return None
+    k = v[0]
+    if k == "x":
+        n = mipsfn._sx32(v[2] + j * v[3])
+        if walk:
+            return ("x", v[1], n, v[3])
+        return ("const", n) if v[1] is None else ("op", "add", (v[1], ("const", n)), None)
+    if k == "load":
+        return ("load", _at_trip(v[1], j, walk)) + tuple(v[2:])
+    if k == "op":
+        return ("op", v[1], tuple(_at_trip(a, j, walk) for a in v[2]), v[3])
+    return v
+
+
+def _anchor(side, item):
+    """An address without its index: the seeds' values of base + offset."""
+    base, imm = item[4], item[5]
+    if base is None:
+        return None
+    if base[0] == "x":
+        v = ("const", imm + base[2]) if base[1] is None else ("op", "add", (base[1], ("const", imm + base[2])), None)
+    else:
+        v = ("op", "add", (base, ("const", imm)), None)
+    sig = side.sig(v)
+    return None if sig[0] == "lost" else sig
+
+
+def _copy_of(y, sy, x, sx):
+    """Is store y a copy of x's loop body on a later trip? x walks with a smaller stride than y
+    (the same loop unrolled by another factor, or written out with no loop at all), the two
+    addresses a whole number of x's strides apart and y's value x's on that trip."""
+    if x[4] is None or x[4][0] != "x" or not x[4][3] or x[0][1] != y[0][1]:
+        return False
+    stride = x[4][3]
+    walk = y[4] is not None and y[4][0] == "x"
+    if walk and y[4][3] <= stride:
+        return False
+    ax, ay = _anchor(sx, x), _anchor(sy, y)
+    if ax is None or ay is None:
+        return False
+    deltas = {(b - a) & mipsfn.FULL & M for a, b in zip(ax, ay)}
+    if len(deltas) != 1:
+        return False
+    d = mipsfn._sx32(deltas.pop())
+    if d % stride or abs(d // stride) > 256:
+        return False
+    j = d // stride
+    val = _at_trip(x[1], j, walk)
+    width = x[0][1]
+    kept = val if width not in mipsfn.WIDTH_MASK or val is None else \
+        ("op", "and", (val, ("const", mipsfn.WIDTH_MASK[width])), None)
+    return sx.sig(kept) == y[2]
+
+
+def _drop_unrolled(rest_o, rest_g, all_o, all_g, so, sg):
+    """Stores left without a partner that are one loop's body on a later trip (known
+    difference 16). A loop written out with no partner left of its own goes too."""
+    def run(rest, sy, others, sx):
+        hit = set()
+        for y in list(rest):
+            for x in others:
+                if _copy_of(y, sy, x, sx):
+                    rest.remove(y)
+                    hit.add(id(x))
+                    break
+        return hit
+
+    used_g = run(rest_o, so, all_g, sg)
+    used_o = run(rest_g, sg, all_o, so)
+    rest_o[:] = [x for x in rest_o if id(x) not in used_o]
+    rest_g[:] = [x for x in rest_g if id(x) not in used_g]
 
 
 # ---------------------------------------------------------------- stack locals
@@ -585,8 +817,11 @@ def _sp_leaves(v, out):
     elif v[0] == "op":
         for a in v[2]:
             _sp_leaves(a, out)
-    elif v[0] == "load":
+    elif v[0] in ("load", "x"):
         _sp_leaves(v[1], out)
+    elif v[0] == "alt":
+        for a in v[1]:
+            _sp_leaves(a, out)
 
 
 def _escapes(f):

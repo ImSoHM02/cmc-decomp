@@ -261,6 +261,9 @@ def _pair_mem(sa, sb, warn, note):
             if x[0] == y[0] and x[1] == y[1] and x[2] == y[2]:
                 if x[3] != y[3]:
                     warn(f"{x[0]} width differs at {x[1]}{x[2]:+#x}: original {x[3]}, ours {y[3]}")
+                elif x[4] != y[4] and x[3] == "w":
+                    # both `lw`, one read in full: the sign only shows above bit 31
+                    note(f"word load at {x[1]}{x[2]:+#x} read in full on one side only")
                 elif x[4] != y[4]:
                     warn(f"load signedness differs at {x[1]}{x[2]:+#x}:{x[3]}: original "
                          f"{'signed' if x[4] else 'unsigned'}, ours {'signed' if y[4] else 'unsigned'}")
