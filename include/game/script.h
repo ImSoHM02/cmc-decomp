@@ -29,8 +29,7 @@ typedef struct UnkScriptState {
     /* 0x70 */ u8 unk70;
     /* 0x71 */ u8 unk71;
     /* 0x72 */ char pad72[2];
-    /* 0x74 */ s32 regs[4];
-    /* 0x84 */ char pad84[0x10];
+    /* 0x74 */ s32 regs[8];
     /* 0x94 */ s32 unk94;
     /* 0x98 */ u8 owner;
 } UnkScriptState;

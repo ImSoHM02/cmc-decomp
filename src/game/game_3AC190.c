@@ -55,9 +55,6 @@ extern s32 (*jtbl_00424610[])(void);
 extern s32 (*jtbl_00424640[])(void);
 extern s32 (*jtbl_00424660[])(void);
 
-extern u8 *D_0048FD4C[];
-extern u16 D_0048FD8C;
-extern s32 D_0048FDB4;
 extern u8 D_004934C8[];
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
@@ -142,7 +139,7 @@ s32 func_003AC1B0(void) {
 s32 func_003AC1C0(void) {
     u8 *msg = func_0030BEF0(D_004FDFD0->msgs, 11, 2, 0);
     UnkActor *actor = &D_004FEA30[D_00503230.current];
-    D_0048FDB4 = msg[actor->info->id * 2 + 1] + 0x120;
+    D_0048FD40.regs[0] = msg[actor->info->id * 2 + 1] + 0x120;
     return 1;
 }
 
@@ -431,21 +428,17 @@ s32 func_003AE3E0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_003AE470(void) {
     UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
     if (item != NULL) {
         if (item->script != NULL) {
-            D_0048FD4C[D_0048FD8C++] = D_0048FD40.code + D_0048FD40.pos;
+            D_0048FD40.stack[D_0048FD40.depth++] = D_0048FD40.code + D_0048FD40.pos;
             D_0048FD40.code = item->script;
             D_0048FD40.pos = 0;
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE470);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_003AE500(void) {

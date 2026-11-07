@@ -26,8 +26,6 @@ extern "C" {
 extern s32 (*jtbl_00415E10[])(void);
 extern s32 (*jtbl_00415E80[])(void);
 
-extern u8 *D_0048FD4C[];
-extern u16 D_0048FD8C;
 extern u8 D_0048FF66;
 extern u8 D_0048FF67;
 extern u16 D_00486650;
@@ -329,7 +327,7 @@ s32 func_002E3300(void) {
     if (D_004FE0E0.attackerState.damage < D_004FE0E0.attacker->info->unk08) {
         s32 next = index * 2;
 
-        D_0048FD4C[D_0048FD8C++] = op + (count + 1) * 2 + 1;
+        D_0048FD40.stack[D_0048FD40.depth++] = op + (count + 1) * 2 + 1;
         D_0048FD40.pos += next + (((s16)(op[next + 2] << 8)) | op[next + 1]) + 1;
     } else {
         D_0048FD40.pos += (count + 1) * 2 + 1;

@@ -68,7 +68,6 @@ extern u8 *D_004934B0;
 extern u8 *D_004934B4;
 extern u8 *D_004934B8;
 extern u8 *D_004934BC;
-extern s32 D_0048FDB4;
 extern s32 D_004FE87C;
 extern u16 D_00504092;
 extern u8 D_005051CD;
@@ -601,9 +600,9 @@ s32 func_00384820(void) {
     stats = &D_00417800[actor->info->id];
     value = stats->unk1B;
     if (value == 0) {
-        D_0048FDB4 = 0xB0;
+        D_0048FD40.regs[0] = 0xB0;
     } else {
-        D_0048FDB4 = value + 0xAF;
+        D_0048FD40.regs[0] = value + 0xAF;
     }
     D_0048FD40.pos += 1;
     return 1;

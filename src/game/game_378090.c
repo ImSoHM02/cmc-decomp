@@ -105,7 +105,6 @@ extern UnkBits8 D_00505221;
 extern UnkByteFields D_00493372;
 extern u8 D_00505386;
 extern char D_00505380[];
-extern s32 D_0048FDD0;
 extern u8 D_0048FF28;
 extern u8 D_0048FF29;
 extern u8 D_005051C4;
@@ -613,8 +612,8 @@ s32 func_0037B1A0(void) {
 
 s32 func_0037B1D0(void) {
     s32 id;
-    D_0048FDD0 = D_0048FD40.code[D_0048FD40.pos];
-    id = D_0048FDD0;
+    D_0048FD40.regs[7] = D_0048FD40.code[D_0048FD40.pos];
+    id = D_0048FD40.regs[7];
     D_004FDFD0->sides[0]->unk0A = id;
     D_004FDFD0->sides[0]->base = id;
     func_003063C0(D_004FDFD0->objs[0], 0x31F);
