@@ -6605,7 +6605,7 @@ igMetaObject* igTrackedElementMetaField::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__25igTrackedElementMetaFieldFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C9770);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__25igTrackedElementMetaFieldFv);
 
 igMetaObject* igParticleFormat::getMeta() {
     return _Meta;
