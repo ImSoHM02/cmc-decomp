@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/script.h"
+#include "game/layer2d.h"
 
 /* Event-script opcode handlers for the battle screen's objects (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
@@ -113,14 +114,6 @@ typedef struct UnkGameState {
     /* 0x198 */ UnkCardRecord cards[32];
 } UnkGameState;
 
-typedef struct UnkModel UnkModel;
-
-/* The 2D layer's units and models at D_004FE0D0 (view; game_317E20 has the full one). */
-typedef struct UnkModelSet {
-    /* 0x0000 */ void *units[0x500];
-    /* 0x1400 */ UnkModel *models[0x140];
-} UnkModelSet;
-
 extern "C" {
 
 extern UnkBattleMgr *D_004FDFD0;
@@ -130,7 +123,6 @@ extern u8 D_0048FF30;
 extern u8 D_0049BB58;
 extern u8 D_0049BB60;
 extern u16 D_0049BB68;
-extern UnkModelSet *D_004FE0D0;
 s32 func_002F8650(void); s32 func_002F8760(void); s32 func_002F8870(void); s32 func_002F88F0(void);
 s32 func_002F8950(void); s32 func_002F8A50(void); s32 func_002F8B20(void); s32 func_002F8B90(void);
 s32 func_002F8C10(void); s32 func_002F8E10(void); s32 func_002F8F60(void); s32 func_002F9020(void);
@@ -151,9 +143,9 @@ s32 func_002F9870(void); s32 func_002F9880(void); s32 func_002F9890(void);
 void func_0014F610(void *p);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
+s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, void *data, u32 flags);
+s32 func_0031D990(UnkLayer2D *set, s32 index);
 s32 func_002B1F30(s32 handle);
-s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, void *data, u32 flags);
-s32 func_0031D990(UnkModelSet *set, s32 index);
 void func_002B03F0(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
 UnkBattleObj *func_00305BF0(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void func_00305D00(UnkBattleMgr *mgr, u8 side);

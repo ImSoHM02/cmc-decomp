@@ -180,32 +180,22 @@ void func_0031B560(UnkModelRecord *rec, UnkLayerVec4 *out, s32 alignX, s32 align
 void func_002B03F0(UnkUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
 void func_002AFF50(UnkUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
 s32 func_0031CBB0(UnkUnit *unit);
-void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy);
-void func_0031CDB0(UnkUnit *unit, s32 channel, UnkRGBA *color, s32 arg3, s32 arg4);
-void func_0031F700(UnkChannel *channel, UnkRGBA *color, s32 arg2, s32 arg3);
-void func_0031FA20(UnkChannel *channels, UnkRGBA *color, s32 arg2, s32 arg3);
-void func_0031FC20(UnkChannel *channels, UnkRGBA *colors, s32 arg2, s32 arg3);
-void func_0031F830(UnkChannel *channel, UnkRGBA *out);
-void func_0031F010(void *arg0, s32 arg1);
 void func_00304940(s32 index);
-void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4);
-void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_0031D2A0(UnkUnit *unit, UnkLayerVec4 *out);
 u8 func_0031D3A0(UnkUnit *unit, s32 channel);
 void func_0031D510(UnkAnimRef *anim, UnkUnit *unit);
-UnkLayer2D *func_0031D580(UnkLayer2D *set);
-UnkLayer2D *func_0031D610(UnkLayer2D *set, s32 flags);
 s32 func_0031D6D0(UnkLayer2D *set);
 s32 func_0031D990(UnkLayer2D *set, s32 index);
+s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
+/* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
+ * declares count and mode u16; the callers here pass them unmasked). */
+void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
+                   f32 time);
 void *func_0014F420(u32 size);
 UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags);
 UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags);
 void func_00322590(UnkRenderer *renderer, u16 layer, s32 *node);
-s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
 void func_0031DAF0(UnkLayer2D *set);
-void func_0031DC70(void *arg0, UnkUnit **units, s32 count);
 void func_0031DD80(UnkLayer2D *set);
 void func_002AFD20(UnkUnit *unit);
 /* Out-of-line copies of Alchemy inlines placed after zlib (0x278FA0-0x2790A0). */
@@ -233,7 +223,6 @@ void func_00105460(igObjectRef *ref);
 void func_001054E0(igObjectRef *ref);
 igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
 void func_001B3E20(igPsx2VisualContext *context, igObject *object, igClut *clut);
-void func_0031FDB0(s32 *node, s32 key);
 UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other);
 void func_00319910(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
 void func_00319980(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
@@ -241,22 +230,16 @@ void func_0031BF50(UnkModel *model, s32 arg1);
 /* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
 void func_002B6360(void *value, void (*callback)(UnkAnimRef *, UnkUnit *), UnkUnit *arg);
 void func_002B6000(u32 start, u32 end);
-/* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
- * declares count and mode u16; the callers here pass them unmasked). */
-void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
-                   f32 time);
 UnkModel *func_0031BCC0(UnkModel *model, s32 flags);
 void func_0031D0B0(UnkUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed);
 void func_0031D190(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
 void func_0031D1C0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_0031D1F0(UnkUnit *unit, UnkLayerVec4 *out);
 void func_002B02D0(UnkUnit *unit, u32 on);
 void func_002B0360(UnkUnit *unit, u32 on);
 void func_0014F780(void *p);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 UnkUnit *func_0031C370(UnkUnit *unit, s32 flags);
 void func_0031C3F0(UnkUnit *unit, u16 model);
-void func_0031C4C0(UnkUnit *unit, u32 bits, s32 mode);
 s32 func_0031C5A0(UnkUnit *unit);
 void func_0031C6E0(UnkUnit *unit);
 void func_0031C830(igMatrix44f *m, igMatrix44f *other);
@@ -294,8 +277,6 @@ void *func_00319600(UnkSlotSet *set, s32 index);
 void *func_00319640(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align);
 void func_003196A0(UnkSlotSet *set, s32 index);
 s32 func_0031C470(UnkUnit *unit);
-void func_0031CEE0(UnkUnit *unit, s32 value);
-void func_0031D490(UnkUnit *unit, s32 on);
 void func_0031D4C0(UnkUnit *unit, u8 type);
 
 }
@@ -2028,7 +2009,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DAF0);
 #ifdef NON_MATCHING
 /* Bubble-sorts `count` units: by model, then key (0x38), then for one model by record value
  * and flag bits 28-30. */
-void func_0031DC70(void *arg0, UnkUnit **units, s32 count) {
+void func_0031DC70(UnkLayer2D *set, UnkUnit **units, s32 count) {
     s32 limit = count - 1;
     s32 passes = limit;
     s32 last;

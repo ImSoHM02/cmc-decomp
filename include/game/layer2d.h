@@ -120,6 +120,34 @@ extern "C" {
 
 extern UnkLayer2D *D_004FE0D0;
 
+/* Units (game_317E20). */
+void func_0031C4C0(UnkUnit *unit, u32 bits, s32 mode);
+void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
+void func_0031CDB0(UnkUnit *unit, s32 channel, UnkRGBA *color, s32 frames, s32 packed);
+void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 frames, s32 packed);
+void func_0031CEE0(UnkUnit *unit, s32 value);
+void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
+void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
+void func_0031D1F0(UnkUnit *unit, UnkLayerVec4 *out);
+void func_0031D2A0(UnkUnit *unit, UnkLayerVec4 *out);
+void func_0031D490(UnkUnit *unit, s32 on);
+
+/* The layer (game_317E20, game_31DE60). func_0031D7E0 and func_0031D990 stay declared in
+ * their units (docs/matching-log.md, protos1). */
+UnkLayer2D *func_0031D580(UnkLayer2D *set);
+UnkLayer2D *func_0031D610(UnkLayer2D *set, s32 flags);
+void func_0031DC70(UnkLayer2D *set, UnkUnit **units, s32 count);
+s32 func_0031EAB0(UnkLayer2D *set);
+
+/* Value blocks and colour channels (game_31DE60). */
+UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags);
+void func_0031F700(UnkChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
+void func_0031F830(UnkChannel *channel, UnkRGBA *out);
+void func_0031FA20(UnkChannel *channels, UnkRGBA *color, s32 frames, s32 packed);
+void func_0031FC20(UnkChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
+/* Stores `value` at `slot` (a unit's key, a channel word). */
+void func_0031FDB0(s32 *slot, s32 value);
+
 }
 
 #endif

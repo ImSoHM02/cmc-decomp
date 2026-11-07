@@ -162,7 +162,6 @@ typedef struct UnkSlot4 {
 extern "C" {
 
 extern UnkScene *D_00486518;
-void func_0031DC70(UnkLayer2D *mgr, UnkUnit **units, s32 count);
 void func_0031E0E0(UnkLayer2D *mgr, UnkUnit **units, u16 base, u16 first, s32 count);
 }
 
@@ -253,25 +252,18 @@ void func_002B6000(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
 void func_002B4E30(void *value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void func_002B6360(void *value, void (*callback)(void *, UnkChannel *), void *arg);
-UnkLayer2D *func_0031D580(UnkLayer2D *mgr);
-void func_0031D610(UnkLayer2D *mgr, s32 flags);
 
 void func_0031DE60(UnkLayer2D *mgr);
 s32 func_0031EA60(UnkLayer2D *mgr, s32 count);
-s32 func_0031EAB0(UnkLayer2D *mgr);
 void func_0031EB70(void);
 void func_0031EBB0(void);
 UnkUnitBlock *func_0031EC00(UnkUnit *unit);
 UnkUnitBlock *func_0031EFE0(UnkUnitBlock *block);
-UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags);
 void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
 void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
-void func_0031F700(UnkChannel *node, UnkRGBA *color, s32 frames, s32 packed);
 void func_0031F820(void *value, UnkChannel *node);
-void func_0031F830(UnkChannel *node, UnkRGBA *out);
 UnkRGBA *func_0031FA10(UnkRGBA *color);
 void func_0031FD70(void *value, UnkChannel *nodes);
-void func_0031FDB0(void **slot, void *value);
 void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed);
 void func_00320430(s32 index, u8 alpha, s32 frames, s32 packed);
 void func_003204E0(s32 index, u32 bits);
@@ -305,8 +297,6 @@ s32 func_00322FC0(UnkDrawState *state);
 void func_00322BC0(UnkSprite *sprite, u32 width, u32 height);
 UnkUnit *func_0031E9E0(UnkLayer2D *mgr, s32 id);
 s32 func_0031EAF0(UnkLayer2D *mgr, s32 id);
-void func_0031FA20(UnkChannel *nodes, UnkRGBA *color, s32 frames, s32 packed);
-void func_0031FC20(UnkChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed);
 void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
 void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
 igRef<igVertexArray> func_00322760(UnkScene *scene, u32 flags, s32 count);
@@ -624,7 +614,7 @@ void func_0031FD70(void *value, UnkChannel *nodes) {
     nodes[3].bits |= 1;
 }
 
-void func_0031FDB0(void **slot, void *value) {
+void func_0031FDB0(s32 *slot, s32 value) {
     *slot = value;
 }
 
