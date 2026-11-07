@@ -69,7 +69,11 @@ typedef struct UnkActorInfo {
     /* 0x1A */ u16 unk1A;
     /* 0x1C */ u8 unk1C;
     /* 0x1D */ u8 unk1D;
-    /* 0x1E */ char pad1E[0xA];
+    /* 0x1E */ u8 x; /* the board position, cells of ten units (func_00389900) */
+    /* 0x1F */ u8 z;
+    /* 0x20 */ u16 unk20;
+    /* 0x22 */ u16 unk22;
+    /* 0x24 */ char pad24[4];
 } UnkActorInfo;
 
 /* An 8-byte attack record of an actor (0x170): its id and a flag byte (bit 0 set: in use). */
@@ -119,7 +123,14 @@ typedef struct UnkActor {
     /* 0x152 */ u8 unk152;
     /* 0x153 */ u8 unk153;
     /* 0x154 */ char pad154;
-    /* 0x155 */ UnkBits8 bits155;
+    /* 0x155 */ union {
+        UnkBits8 bits155;
+        struct {
+            u8 : 1;
+            u8 mode : 3;
+            u8 : 4;
+        } fields155;
+    };
     /* 0x156 */ char pad156[4];
     /* 0x15A */ s16 unk15A;
     /* 0x15C */ u8 unk15C;

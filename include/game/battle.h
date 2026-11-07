@@ -86,7 +86,8 @@ typedef struct UnkBattleItem {
     /* 0x0 */ u16 flag1 : 1;
     /* 0x0 */ u16 sub : 3;
     /* 0x0 */ u16 id : 9;
-    /* 0x0 */ u16 unk0_14 : 2;
+    /* 0x0 */ u16 unk0_14 : 1;
+    /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u8 level : 4;
     /* 0x2 */ u8 unk2_4 : 4;
     /* 0x3 */ char pad3;
@@ -95,7 +96,8 @@ typedef struct UnkBattleItem {
 /* A 2-byte record of the battle state (0xF08, five per card; func_0039B2B0). */
 typedef struct UnkBattlePart {
     /* 0x0 */ u16 present : 1;
-    /* 0x0 */ u16 unk0_1 : 12;
+    /* 0x0 */ u16 unk0_1 : 11;
+    /* 0x0 */ u16 flag12 : 1;
     /* 0x0 */ u16 flag13 : 1;
     /* 0x0 */ u16 unk0_14 : 2;
 } UnkBattlePart;
