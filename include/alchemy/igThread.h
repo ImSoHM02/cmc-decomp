@@ -42,7 +42,7 @@ public:
         kSystem = 1,
     };
     IG_DECLARE_META(igThread)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual bool vfunc54(igThread* other) = 0; /* 0x54 */ /* hand: alch20 */
     virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
@@ -69,11 +69,11 @@ public:
     virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */
     virtual void vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */
     virtual void vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
-    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+    virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand: alch20 */
+    virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand: alch20 */
+    virtual igResult vfuncC8(); /* 0xC8 */ /* hand: alch20 */
+    virtual igResult vfuncCC(); /* 0xCC */ /* hand: alch20 */
+    virtual igResult vfuncD0(); /* 0xD0 */ /* hand: alch20 */
     virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */
     virtual void vfuncD8() = 0; /* 0xD8 placeholder, pure (0 in the vtable) */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */

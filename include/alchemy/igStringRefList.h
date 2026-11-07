@@ -15,6 +15,7 @@
 class igStringRefList : public igTDataList<igStringRef> {
 public:
     IG_DECLARE_META(igStringRefList)
+    virtual void vfunc34(); /* 0x34 */ /* hand: alch20 */
 };
 
 #endif

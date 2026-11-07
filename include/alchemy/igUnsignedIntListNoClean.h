@@ -13,6 +13,7 @@
 class igUnsignedIntListNoClean : public igUnsignedIntList {
 public:
     IG_DECLARE_META(igUnsignedIntListNoClean)
+    virtual void vfunc44(); /* 0x44 */ /* hand: alch20 */
 };
 
 #endif

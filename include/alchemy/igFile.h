@@ -33,16 +33,16 @@ public:
     virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual igResult vfunc64() = 0; /* 0x64 */ /* hand: alch20 */
+    virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
     virtual int vfunc6C() = 0; /* 0x6C */ /* hand: alch10 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch20 */
     virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int vfunc80() = 0; /* 0x80 */ /* hand: alch10 */
     virtual int vfunc84() = 0; /* 0x84 */ /* hand: alch10 */
-    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual int vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
     virtual int vfunc8C() = 0; /* 0x8C */ /* hand: alch10 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch10 */

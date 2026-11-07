@@ -23,11 +23,11 @@ public:
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
-    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */
+    virtual void vfunc7C(long value) = 0; /* 0x7C */ /* hand: alch20 */
     virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */
-    virtual void vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */
+    virtual long vfunc84() = 0; /* 0x84 */ /* hand: alch20 */
     virtual bool vfunc88() = 0; /* 0x88 */ /* hand: alch10 */
-    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
+    virtual long vfunc8C() = 0; /* 0x8C */ /* hand: alch20 */
 };
 
 /* hand: alch9. The system timer, created by func_00135790 (igLongTimer); igTraversal's

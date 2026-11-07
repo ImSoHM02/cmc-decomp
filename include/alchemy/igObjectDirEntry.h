@@ -18,6 +18,7 @@ class igMetaObject;
 class igObjectDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igObjectDirEntry)
+    virtual void vfunc84(); /* 0x84 */ /* hand: alch20 */
     virtual void vfunc54(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand: toolsfix6 */
     igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     igStringRef _typeMetaName; /* 0x20 igStringMetaField (hand: twins1, counted string) */

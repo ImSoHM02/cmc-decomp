@@ -47,43 +47,43 @@ public:
     virtual igResult init(void* block, unsigned int size, int arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */ /* hand: igref1 */
     virtual bool vfunc5C(); /* 0x5C override; signature from igMemoryPool */ /* hand: alch10 */
     virtual void* vfunc60(); /* 0x60 override; signature from igMemoryPool */ /* hand: alch10 */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual int vfunc64(); /* 0x64 */ /* hand: alch20 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual int vfunc6C(); /* 0x6C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual bool vfunc7C(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual igResult vfunc84(unsigned int size); /* 0x84 */ /* hand: igref1 */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual igResult vfunc80(); /* 0x80 */ /* hand: alch20 */
+    virtual igResult vfunc84(unsigned long size); /* 0x84 */ /* hand: alch20 */
+    virtual unsigned long vfunc88(); /* 0x88 */ /* hand: alch20 */
+    virtual igResult vfunc8C(unsigned short alignment); /* 0x8C */ /* hand: alch20 */
     virtual unsigned short vfunc90(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual igResult vfunc94(unsigned int elementSize); /* 0x94 */ /* hand: alch20 */
     virtual unsigned int vfunc98(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual igResult vfunc9C(unsigned int size); /* 0x9C */ /* hand: igref1 */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual igResult vfunc9C(unsigned long size); /* 0x9C */ /* hand: alch20 */
+    virtual unsigned long vfuncA0(); /* 0xA0 */ /* hand: alch20 */
     virtual igResult vfuncA4(unsigned int size); /* 0xA4 */ /* hand: igref1 */
     virtual unsigned int vfuncA8(); /* 0xA8 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
+    virtual unsigned long vfuncB0(); /* 0xB0 */ /* hand: alch20 */
+    virtual unsigned long vfuncB4(); /* 0xB4 */ /* hand: alch20 */
+    virtual unsigned long vfuncB8(); /* 0xB8 */ /* hand: alch20 */
+    virtual unsigned long vfuncBC(); /* 0xBC */ /* hand: alch20 */
+    virtual void* vfuncC0(); /* 0xC0 */ /* hand: alch20 */
+    virtual void* vfuncC4(unsigned int size); /* 0xC4 */ /* hand: alch20 */
     virtual void* alloc(unsigned int size, unsigned short align); /* 0xC8 */ /* hand: igref1 */
     virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
-    virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
+    virtual void* vfuncD4(void* block, unsigned int size); /* 0xD4 */ /* hand: alch20 */
+    virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment); /* 0xD8 */ /* hand: alch20 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
-    virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */
+    virtual igResult vfuncE8(); /* 0xE8 */ /* hand: alch20 */
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
-    virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
-    virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
+    virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand: alch20 */
+    virtual void vfuncF4(void* block); /* 0xF4 */ /* hand: alch20 */
     virtual void vfuncF8(); /* 0xF8 placeholder, signature unknown */
     virtual void vfuncFC(); /* 0xFC placeholder, signature unknown */
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
@@ -109,17 +109,17 @@ public:
     virtual void vfunc150(); /* 0x150 placeholder, signature unknown */
     virtual int vfunc154(); /* 0x154 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc158(int arg); /* 0x158 override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual void vfunc15C(); /* 0x15C placeholder, signature unknown */
-    virtual void vfunc160(); /* 0x160 placeholder, signature unknown */
-    virtual void vfunc164(); /* 0x164 placeholder, signature unknown */
+    virtual igResult vfunc15C(); /* 0x15C */ /* hand: alch20 */
+    virtual int vfunc160(); /* 0x160 */ /* hand: alch20 */
+    virtual int vfunc164(); /* 0x164 */ /* hand: alch20 */
     virtual void vfunc168(); /* 0x168 placeholder, signature unknown */
     virtual void vfunc16C(); /* 0x16C placeholder, signature unknown */
-    virtual void vfunc170(); /* 0x170 placeholder, signature unknown */
-    virtual void vfunc174(); /* 0x174 placeholder, signature unknown */
-    virtual void vfunc178(); /* 0x178 placeholder, signature unknown */
+    virtual unsigned long vfunc170(); /* 0x170 */ /* hand: alch20 */
+    virtual unsigned long vfunc174(); /* 0x174 */ /* hand: alch20 */
+    virtual unsigned long vfunc178(); /* 0x178 */ /* hand: alch20 */
     virtual void vfunc17C(); /* 0x17C placeholder, signature unknown */
     virtual void vfunc180(); /* 0x180 placeholder, signature unknown */
-    virtual void vfunc184(); /* 0x184 placeholder, signature unknown */
+    virtual void* vfunc184(void* block, unsigned int size, unsigned short alignment); /* 0x184 */ /* hand: alch20 */
     virtual void vfunc188(); /* 0x188 placeholder, signature unknown */
     virtual void vfunc18C(); /* 0x18C placeholder, signature unknown */
     virtual void vfunc190(); /* 0x190 placeholder, signature unknown */

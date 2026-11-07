@@ -16,6 +16,8 @@
 class igRefMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igRefMetaField)
+    virtual int vfuncA8(igObject* object1, igObject* object2); /* 0xA8 */ /* hand: alch20 */
+    virtual igObjectRef vfuncDC(); /* 0xDC */ /* hand: alch20 */
     igRefMetaField(); /* 0x11D2C0, out of line (hand: alch13) */
     igRefMetaField(igMetaObject* meta, int flag); /* 0x1657B0 (hand: alch13) */
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */

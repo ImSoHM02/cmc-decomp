@@ -17,6 +17,8 @@ class igMetaField;
 class igMemoryDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igMemoryDirEntry)
+    virtual void vfunc74(); /* 0x74 */ /* hand: alch20 */
+    virtual igObject* vfunc98(); /* 0x98 */ /* hand: alch20 */
     virtual void vfunc80(); /* 0x80 */ /* hand: alch10 */
     int _memSize; /* 0x1C igIntMetaField */
     int _memTypeSize; /* 0x20 igIntMetaField */

@@ -18,13 +18,13 @@ class igUnsignedIntListNoClean;
 class igMemoryDictionary : public igObject {
 public:
     IG_DECLARE_META(igMemoryDictionary)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual int vfunc54(); /* 0x54 */ /* hand: alch20 */
+    virtual void vfunc58(int capacity); /* 0x58 */ /* hand: alch20 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual bool vfunc68(); /* 0x68 */ /* hand: alch20 */
+    virtual int vfunc6C(); /* 0x6C */ /* hand: alch20 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
