@@ -14,11 +14,12 @@
 class igColorAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igColorAttr)
+    static void colorInvariance(igColorAttr* attr); /* field callback of _color (igMetaField 0x30) */ /* hand: alch12 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc28(); /* 0x28 */ /* hand: alch5 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void setColor(const igVec4f& color); /* 0x78 */ /* hand: alch12 */
     igVec4f _color; /* 0x0C igVec4fMetaField */
     unsigned int _colorPacked; /* 0x1C igUnsignedIntMetaField */
 };

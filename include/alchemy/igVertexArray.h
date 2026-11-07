@@ -17,7 +17,7 @@ public:
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1 */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc60(unsigned int arg); /* 0x60 */ /* hand: alch12 */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */

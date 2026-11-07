@@ -25,7 +25,7 @@ public:
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(int x, int y, int w, int h, float nearZ, float farZ); /* 0x78 */ /* hand: alch12 */
     int _x; /* 0x0C igIntMetaField */
     int _y; /* 0x10 igIntMetaField */
     int _w; /* 0x14 igIntMetaField */

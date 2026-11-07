@@ -204,7 +204,7 @@ public:
     virtual void vfunc2E4(int x, int y, int w, int h) = 0; /* 0x2E4 */ /* hand: alch8 */
     virtual void vfunc2E8(int* x, int* y, int* w, int* h) = 0; /* 0x2E8 */ /* hand: alch8 */
     virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type) = 0; /* 0x2EC */ /* hand: alch8 */
-    virtual void vfunc2F0(); /* 0x2F0 placeholder, signature unknown (func_00113560) */ /* hand: igref1 */
+    virtual IG_GFX_SCISSOR_TYPE vfunc2F0(); /* 0x2F0 */ /* hand: alch12 */
     virtual void vfunc2F4() = 0; /* 0x2F4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2F8(int handle) = 0; /* 0x2F8 */ /* hand: alch5 */
     virtual void vfunc2FC() = 0; /* 0x2FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */

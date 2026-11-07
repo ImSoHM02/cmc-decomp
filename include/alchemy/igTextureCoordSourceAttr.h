@@ -20,8 +20,8 @@ public:
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void setMode(IG_GFX_TEXTURE_COORD_SOURCE mode); /* 0x78 */ /* hand: alch12 */
+    virtual void vfunc7C(int arg); /* 0x7C */ /* hand: alch12 */
     IG_GFX_TEXTURE_COORD_SOURCE _mode; /* 0x0C igEnumMetaField enum IG_GFX_TEXTURE_COORD_SOURCE */
     int _texCoordIndex; /* 0x10 igIntMetaField */
     int _unitID; /* 0x14 igIntMetaField */
