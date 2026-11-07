@@ -165,7 +165,7 @@ public:
     virtual void vfunc1C0(void* arg); /* 0x1C0 */ /* hand: igref1 */
     virtual void vfunc1C4(); /* 0x1C4 placeholder, signature unknown */
     virtual void vfunc1C8(int arg1, int arg2); /* 0x1C8 */ /* hand: igref1 */
-    virtual void vfunc1CC(); /* 0x1CC placeholder, signature unknown */
+    virtual bool vfunc1CC(int unitID); /* 0x1CC */ /* hand: alch5 */
     virtual void vfunc1D0(); /* 0x1D0 placeholder, signature unknown */
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4); /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8(); /* 0x1D8 placeholder, signature unknown */
@@ -255,11 +255,11 @@ public:
     virtual void vfunc328(); /* 0x328 placeholder, signature unknown */
     virtual void vfunc32C(); /* 0x32C placeholder, signature unknown */
     virtual void vfunc330(); /* 0x330 placeholder, signature unknown */
-    virtual void vfunc334(); /* 0x334 placeholder, signature unknown */
+    virtual void vfunc334(int index, igMatrix44f& matrix); /* 0x334 */ /* hand: alch5 */
     virtual void vfunc338(); /* 0x338 placeholder, signature unknown */
-    virtual void vfunc33C(); /* 0x33C placeholder, signature unknown */
+    virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
     virtual void vfunc340(int begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
-    virtual void vfunc344(); /* 0x344 placeholder, signature unknown */
+    virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
     virtual void vfunc348(); /* 0x348 placeholder, signature unknown */
     virtual void vfunc34C(); /* 0x34C placeholder, signature unknown */
     virtual void vfunc350(); /* 0x350 placeholder, signature unknown */

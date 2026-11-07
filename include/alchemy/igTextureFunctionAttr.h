@@ -31,7 +31,10 @@ public:
         IG_MULTITEXTURE_STAGE_COMBINE2 = 2,
     };
     IG_DECLARE_META(igTextureFunctionAttr)
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc28(); /* 0x28 */ /* hand: alch5 */
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
+    virtual void setType(TEXTURE_STAGE_TYPE type); /* 0x78 */ /* hand: alch5 */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */

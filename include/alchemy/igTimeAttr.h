@@ -13,6 +13,8 @@
 class igTimeAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTimeAttr)
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch5 */
     long _time; /* 0x10 igLongMetaField */
 };
 
