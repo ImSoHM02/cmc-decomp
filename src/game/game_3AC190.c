@@ -55,7 +55,7 @@ extern s32 (*jtbl_00424610[])(void);
 extern s32 (*jtbl_00424640[])(void);
 extern s32 (*jtbl_00424660[])(void);
 
-extern u8 D_004934C8[];
+extern s64 D_004934C8;
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
 extern UnkBoardView *D_005033A0;
@@ -103,7 +103,7 @@ void func_003A4BC0(UnkPanelList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g
 void func_003A4CC0(UnkPanelList *list, u8 a, u8 b, u8 *script);
 s32 func_003A4E30(UnkPanelList *list, u8 a, s32 *out);
 s32 func_003A4EA0(UnkPanelList *list, u8 a, s32 *out);
-void func_003D6D90(u8 *area, s32 x, s32 y, s32 w, s32 h, s32 arg);
+void func_003D6D90(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 func_003B1070(void);
 s32 func_003AC190(void); s32 func_003AC1A0(void); s32 func_003AC1B0(void); s32 func_003AC1C0(void);
 s32 func_003AC240(void); s32 func_003AC280(void); s32 func_003AC870(void); s32 func_003ACB10(void);
@@ -413,7 +413,7 @@ s32 func_003AE2E0(void) {
     if (y1 >= size[1]) {
         y1 = size[1] - 1;
     }
-    func_003D6D90(D_004934C8, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
+    func_003D6D90(&D_004934C8, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
     D_0048FD40.pos += 1;
     return 1;
 }

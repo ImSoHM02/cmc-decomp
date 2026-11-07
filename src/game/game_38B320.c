@@ -6,7 +6,7 @@
 
 extern "C" {
 
-extern s32 D_004934C8;
+extern s64 D_004934C8;
 /* Handlers of func_0038C100, one per state. */
 extern s32 (*jtbl_00459710[])(void);
 

@@ -49,4 +49,12 @@ extern u16 *D_004934B8;
 extern UnkShopEntry *D_004934BC;
 extern UnkMenuState D_004934D0;
 
+/* A flag byte with a four-bit field from bit 1 (D_004934ED; func_0034F850 sends it). */
+typedef struct UnkBoardMode {
+    /* 0x0 */ u8 bit0 : 1;
+    /* 0x0 */ u8 value : 4;
+} UnkBoardMode;
+
+extern UnkBoardMode D_004934ED;
+
 #endif
