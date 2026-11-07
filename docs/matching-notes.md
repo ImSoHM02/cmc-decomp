@@ -202,7 +202,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - Cross-file prototypes come from the defining unit's header; local copies drift.
 - A prototype's types change callers' code: change a shared one only with the orchestrator; re-check dependents.
 - Use the array shapes the code shows; a value used as integer and struct is a union.
-- `igMatrix44f`: identity constructor (`0x1D9A20`), copy constructor and `operator=` (`0x1D9F90`); declare a local at the identity call; `m = f()` for a by-value return. (log: alchfix1)
+- `igMatrix44f`: identity constructor (`0x1D9A20`), copy constructor and `operator=` (`0x1D9F90`); declare a local at the identity call; `m = f()` for a by-value return. (log: alchfix1) `func_001999F0` is that constructor out of line (matrix1). A local with no identity call is raw storage, `float m[4][4]` with a cast (the igTransformSource getters); a stack actor calls the actor's own out-of-line constructor (`func_002D77C0`).
 - `igRef(T*)` counts; `igRef(T*, igTakeReference())` takes over (a local from a creating call; 3.0b52 stores the tag's zero byte); getters and casts count. (log: igref1)
 - Release, create, store uncounted: `ref.instantiate(pool)`; counted assignment from an untagged temporary: `igTakeReference take;` (ruling pending). (log: igref2)
 - Reflection strings give class and field names (457 classes, ~1,260 fields); asserts and file names give identifiers.

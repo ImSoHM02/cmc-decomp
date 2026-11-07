@@ -4638,15 +4638,42 @@ void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
     _hierarchyUpdated = hierarchyUpdated;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDDE0);
+/* igTransformSource's quaternion getters (slots 0x5C..0x68). The matrix local has no identity
+   call, so it is raw storage and not a default-constructed igMatrix44f. */
+extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m);
+extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDE50);
+extern "C" bool func_001FDDE0(igTransformSource* self, igQuaternionf* q, igVec3f* t, long time) {
+    float m[4][4];
+    bool ok = self->vfunc54(*(igMatrix44f*)m, time);
+    func_001DBAC0(q, (const igMatrix44f*)m);
+    func_001DA0D0((const igMatrix44f*)m, t);
+    return ok;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDEA0);
+extern "C" bool func_001FDE50(igTransformSource* self, igQuaternionf* q, long time) {
+    float m[4][4];
+    bool ok = self->vfunc54(*(igMatrix44f*)m, time);
+    func_001DBAC0(q, (const igMatrix44f*)m);
+    return ok;
+}
+
+extern "C" bool func_001FDEA0(igTransformSource* self, igQuaternionf* q, igVec3f* t, long time, int extra, int extra2) {
+    float m[4][4];
+    bool ok = self->vfunc58(*(igMatrix44f*)m, time, extra, extra2);
+    func_001DBAC0(q, (const igMatrix44f*)m);
+    func_001DA0D0((const igMatrix44f*)m, t);
+    return ok;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDF10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDF20);
+extern "C" bool func_001FDF20(igTransformSource* self, igQuaternionf* q, long time, int extra, int extra2) {
+    float m[4][4];
+    bool ok = self->vfunc58(*(igMatrix44f*)m, time, extra, extra2);
+    func_001DBAC0(q, (const igMatrix44f*)m);
+    return ok;
+}
 
 long igTraversal::vfunc60() {
     if (_userTimeState) {
