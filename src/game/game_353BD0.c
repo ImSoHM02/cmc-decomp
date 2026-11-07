@@ -412,7 +412,6 @@ void func_003572C0(UnkTextBuf *pkt, s32 which, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003572C0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_003575E0(UnkTextBuf *pkt) {
     s32 value;
     func_00357130(pkt, 0);
@@ -441,9 +440,6 @@ s32 func_003575E0(UnkTextBuf *pkt) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003575E0);
-#endif
 
 s32 func_00357730(UnkTextBuf *pkt) {
     func_00357130(pkt, 1);
