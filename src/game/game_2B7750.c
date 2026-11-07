@@ -720,10 +720,11 @@ s32 func_002BA690(void) {
     s16 y = op[3] | (op[4] << 8);
     UnkLayerVec4 pos;
 
-    if (x == -1) {
+    /* A sign-extended s16 never equals 0xFFFF, so these overrides never run. */
+    if (x == 0xFFFF) {
         x = D_0048FDB4.h;
     }
-    if (y == -1) {
+    if (y == 0xFFFF) {
         y = D_0048FDB8.h;
     }
     pos.x = x;

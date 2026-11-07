@@ -42,7 +42,13 @@ typedef struct UnkKeyItem {
     /* 0x110 */ struct UnkSoundGroup *groups;
 } UnkKeyItem;
 
-typedef UnkKeyItem UnkKeyTarget;
+/* The part of an item a key's target is read as (func_0036F660, func_00372060). */
+typedef struct UnkKeyTarget {
+    /* 0x000 */ char pad00[0x38];
+    /* 0x038 */ u32 flags;
+    /* 0x03C */ char pad3C[0x94];
+    /* 0x0D0 */ s32 *data;
+} UnkKeyTarget;
 
 /* A member of a sound group: the index of a sound in the item's array, and a byte the first
  * member passes to the bank entry at 0xBE. */
@@ -1627,12 +1633,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371F40);
 #ifdef NON_MATCHING
 u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
     f32 value;
+    UnkKeyItem *item;
     u8 ok;
 
     if (!(key->mode & 1)) {
         return 1;
     }
     value = key->value;
+    item = (UnkKeyItem *)target;
     if (target->flags & 0x8000) {
         UnkKey_Stop(key);
         UnkKey_Clear(key);
@@ -1640,8 +1648,8 @@ u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
     }
     ok = 1;
     if (key->state <= 0) {
-        if (value != 0.0f) {
-            value = (1.0f + value) * (60.0f / target->rate * target->unkA0);
+        if (value) {
+            value = (1.0f + value) * (60.0f / item->rate * item->unkA0);
         }
         ok = func_0036F660(target, key->type, &key->arg, key->state, value);
         if (ok) {
@@ -1657,7 +1665,7 @@ u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
             UnkKey_Stop(key);
             UnkKey_Clear(key);
         } else {
-            key->value -= target->unkA0 * (D_0049339C / (60.0f / target->rate));
+            key->value -= item->unkA0 * (D_0049339C / (60.0f / item->rate));
         }
     }
     return ok;
