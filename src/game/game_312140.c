@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/igBlendStateAttr.h"
+#include "alchemy/ssBlendFunctionAttr.h"
 #include "alchemy/igDepthWriteStateAttr.h"
 #include "alchemy/igDepthStateAttr.h"
 #include "alchemy/igCullFaceAttr.h"
@@ -224,13 +225,6 @@ typedef struct UnkSceneView {
     /* 0x94 */ void *context;
 } UnkSceneView;
 
-/* The game's ssBlendFunctionAttr (func_00341600 makes one): a byte at 0x28. */
-class UnkBlendFunctionAttr : public UnkRefObject {
-public:
-    /* 0x08 */ char pad08[0x20];
-    /* 0x28 */ u8 unk28;
-};
-
 /* The attribute func_00315FF0 sets the mode of (a view). */
 class UnkMaterialModeAttr : public UnkRefObject {
 public:
@@ -373,8 +367,7 @@ void func_00315520(UnkHolder *holder);
 void func_003155B0(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors, UnkVtxUv *uvs);
 void func_00315B30(UnkOwner *owner, s32 arg);
 UnkRefObject *func_00108CB0(void *pool);
-UnkRefObject *func_00341600(void *pool);
-igRef<UnkRefObject> func_00315820(UnkOwner *owner, s32 flags, u32 mode);
+igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode);
 UnkLock *func_001A6FF0(UnkLock *lock);
 s32 func_00316CA0(UnkDevice *vertices, s32 start, f32 *rect, UnkVtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
@@ -613,12 +606,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003155B0);
 #endif
 
 #ifdef NON_MATCHING
-igRef<UnkRefObject> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
-    igRef<UnkRefObject> function(func_00341600(NULL), igTakeReference());
+igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
+    igRef<ssBlendFunctionAttr> function(ssBlendFunctionAttr::instantiateFromPool(NULL),
+                                        igTakeReference());
 
     if (flags & 0x60000000) {
         s32 index = ((flags & 0x60000000) >> 29) - 1;
-        UnkRefObject *old;
 
         if (mode & 1) {
             igRef<UnkRefObject> blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
@@ -627,15 +620,11 @@ igRef<UnkRefObject> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
             blend->unk78(1);
             func_00161B00(owner->unk20, blend._ptr);
         }
-        old = function._ptr;
-        if (old != NULL) {
-            igRef<UnkRefObject>::release(old);
-        }
-        function._ptr = func_00341600(NULL);
-        function->unk78(D_004419E0[index * 2]);
+        function.instantiate(NULL);
+        ((UnkRefObject *)function._ptr)->unk78(D_004419E0[index * 2]);
         ((UnkValueAttr *)function._ptr)->unk7C(D_004419E4[index * 2]);
-        ((UnkBlendFunctionAttr *)function._ptr)->unk28 = 0;
-        func_00161B00(owner->unk20, function._ptr);
+        function->_haveVertexColor = false;
+        func_00161B00(owner->unk20, (UnkRefObject *)function._ptr);
     } else if (mode & 1) {
         igRef<UnkRefObject> blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
                                   igTakeReference());

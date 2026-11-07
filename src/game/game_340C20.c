@@ -3,6 +3,7 @@
 #include "alchemy/igMetaField.h"
 #include "alchemy/igArkCore.h"
 #include "alchemy/igObjectRefMetaField.h"
+#include "alchemy/ssBlendFunctionAttr.h"
 
 /* The game's module file: it registers the game's four Alchemy classes (ssTimeTransform,
  * ssExBlendFunctionAttr, ssCustomAnimationCombiner, ssBlendFunctionAttr) with the ark core.
@@ -62,7 +63,6 @@ igMetaObject *func_003415B0(void);
 void func_003415C0(void);
 void func_003415E0(void);
 void func_003415F0(void);
-void func_00341600(igMemoryPool *pool);
 void *func_00341640(void);
 void func_00341780(void);
 igObjectRef func_00341790(void);
@@ -224,9 +224,9 @@ void func_003415F0(void) {
     func_00341AA0();
 }
 
-void func_00341600(igMemoryPool *pool) {
+ssBlendFunctionAttr *ssBlendFunctionAttr::instantiateFromPool(igMemoryPool *pool) {
     func_00341780();
-    func_0015D620(D_00503338, pool);
+    return (ssBlendFunctionAttr *)func_0015D620(D_00503338, pool);
 }
 
 /* ssBlendFunctionAttr (an igBlendFunctionAttr) */

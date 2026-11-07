@@ -43,12 +43,6 @@ typedef struct UnkAIParam {
     /* 0x05 */ char pad05[0x29];
 } UnkAIParam;
 
-/* The battle state at D_0048FDE0; D_0049072B is the level byte of the first actor's record. */
-typedef struct UnkBattle {
-    /* 0x000 */ char pad000[0x948];
-    /* 0x948 */ UnkAIParam params[32];
-} UnkBattle;
-
 #ifdef __cplusplus
 extern "C" {
 #endif
