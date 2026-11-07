@@ -208,13 +208,13 @@ s32 func_002F8E10(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
     s32 c = (u16)(op[6] | (op[7] << 8));
     u8 last = op[1];
-    u8 i = op[0];
+    s32 i = op[0];
     s32 dx = (s16)(op[2] | (op[3] << 8));
     s32 dy = (s16)(op[4] | (op[5] << 8));
     s32 d = (u16)(op[8] | (op[9] << 8));
 
     for (; i <= last; i++) {
-        UnkBattleObj *obj = D_004FDFD0->objs[i];
+        UnkBattleObj *obj = D_004FDFD0->objs[(u8)i];
 
         if (obj != NULL) {
             func_003061A0(obj, dx + obj->x, dy + obj->y, c, d);

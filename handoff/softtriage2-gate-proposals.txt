@@ -1,0 +1,3 @@
+## REPLACE
+# was: equiv  game/game_2F8650:func_002F8E10  7dcaa36eeaf9  2026-11-07  mechanism 1: the u8 loop bound compared slt in the game, sltu in ours on zero-extended bytes; plus the game's inline cvt.w.s against our fptosi call (game13)
+equiv  game/game_2F8650:func_002F8E10  510d99a78558  2026-11-08  the loop counter is now the game's s32 with a u8 index (same slt and andi as the assembly); left: the first test sits at the top in the game and at the bottom in ours, and the game's inline cvt.w.s against our fptosi calls, which take two more saved registers (softtriage2)
