@@ -1271,6 +1271,20 @@ Loops: on one counted loop (`func_002418C0`) 3.0.3 -O4,p strength-reduces the 64
 -O3,p is the same as -O4,p and -O2,p adds `nop`s. Under -O4,s all six units keep the same 102 exact bodies and
 `func_0024A0A0` goes 65.3 -> 83.9, so the units now use `-O4,s`. `func_002418C0` is written at 98.2% (`t0`/`t1` swapped).
 Tools: `build/alch28/keep.py`, `moved.py` (score moves between two reports), `alt2.sh COMPILER OPT`, `lpall.sh`, `ins.py`.
+## alch29, 2026-11-08
+
+Lever for the PS2 layer's loops under 3.0.3 -O4,s: **declaration order picks the register order.** The game's
+`t0`/`t1` and `s0`/`s1` swaps in the 64-byte record loops went away by declaring the pointer local before the index
+(`Ps2Slot64q* slot; int i;`, `char** p; int i;`) or the result before the index (`int found = -1; int i;`).
+- Exact: `func_00241840` (strcmp over the record names at +0x2C, `break` with `found`), `func_002418C0`
+  (98.2 -> 100, also `id == slot->_00` for the `bne` operand order), `func_002419A0` (frees the names),
+  `func_00246040` (moves a channel's links to the free list `D_0047A860`, locals declared `next`, `l`, `c`).
+- Types: `Ps2Slot64q` (in `alchemy_241750`) names the record's `char* _2C`; `Ps2Item` is
+  `{ s64 _00; int _08; Ps2Item* _0C; int (*_10)(s64); }`; `D_0047A860` is `Ps2Link*`.
+- Wrapped with rows: `func_00241930` 93.9, `func_00245ED0` 96.9. Both miss one `nop` 3.0.3 puts after a load
+  that sits just before a loop-head label; the game has none.
+- `func_00241250`: the game's relocations name `D_00474438`, `D_0047443C`, `D_00474448` separately, so a single
+  struct over 0x474420 would change them; it stays at 89.5.
 ## views2 (2026-11-08): the script state as one object everywhere
 `game/scriptstate.h`'s `UnkScriptState` moved into `game/script.h`; `scriptstate.h` now only
 includes it. One mechanical rewrite (`build/views2/fold.py`, comments skipped) put the 23 units
