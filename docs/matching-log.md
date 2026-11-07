@@ -20,6 +20,9 @@ Entries moved word for word from the digest by docs1.
   - MWCC gives every function and data object its own section, in source order (strings and jump tables after their function). The original linker dead-stripped unreferenced ones; `tools/cc.py` does it from `config/symbol_addrs.txt`. (log: zlib1)
   - Every data object is at least 8-aligned (16 for 16 bytes or more) and ends unpadded; the next unit's start shows the gap. Game data too. (log: zlib1, game2)
   - C units' `.rodata` goes in the yaml as `{ type: .rodata, linker_section_order: .data }` at its image position, since the image has one merged section. (zlib1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Double arithmetic calls Metrowerks routines (`dpadd`, `dpmul`, `fptodp`...), named in `config/symbol_addrs.txt`. (log: zlib1)
+  - Library code: compile the official file whole; its configuration comes from struct offsets, missing functions and strings, never code edits. (log: zlib1)
 
 ## alchinfra1, 2026-11-06
 
@@ -39,6 +42,8 @@ More entries moved word for word from the digest by docs2.
   - Small data is per file (`config/cflags.txt`): most game code is `$gp`-free, but `game_340C20` and `func_003D4F70` read byte statics through `$gp` (`-sdatathreshold 1`); Alchemy files read their module-init flag through `$gp` yet keep 4-byte `_Meta` pointers in `.bss`. (log: alchinfra1, game1, game2)
   - Data of its own (literal, switch table, static, table, vtable, a `D_` symbol the C defines): C behind `#ifdef NON_MATCHING`, `#else` the `INCLUDE_ASM` line; linked, its data would shift the unit's assembly piece. It counts as matched when code and data both match. Game units too. (log: alchinfra1, game1)
   - mwccgap's asm stubs no longer change the C functions' code (`tools/cc.py`); the build's check, not objdiff alone, is the gate. An out-of-line inline copy the original lacks is dead-stripped; one it has needs its name in `config/symbol_addrs.txt`. (log: alchinfra1, game1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Small data per file (`config/cflags.txt`): game code is `$gp`-free but `game_340C20`, `func_003D4F70` (`-sdatathreshold 1`); Alchemy reads its init flag via `$gp`, keeps `_Meta` pointers in `.bss`. (log: alchinfra1, game2)
 
 ## game1, 2026-11-06
 
@@ -82,6 +87,18 @@ Entries moved word for word from the digest by docs1 (the `func_002A8120` stub e
   - `new`/`delete` of game classes are explicit calls with `func_` names (`func_0014F420` is operator new; a deleting destructor takes `(p, 1)`). Ruling pending. (log: game1)
   - A struct returned by value: `*out = func(...)`. (log: game1)
   - Script step tables: `return table[i]();` is a tail call; a local array of function names is copied from a data template. (log: game1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Calibration: 105 of 114 exact; misses were known differences and register ties. (log: game1)
+  - Integer address arguments (`(u32)&o->a`) compute the offset first and move the next argument's setup into an earlier slot; a function name cast to the parameter type sets `a1` first. (log: game1, game5)
+  - Narrow values: a byte load before a byte store, small-constant test or mask RMW is an `s32` local; a value the game re-masks (`andi`) is an `s32` narrowed at the use (`(u16)id == 0x115`); `u16` returned with no caller `andi`: the accessor returns `s32`. (log: game1, game6, game8)
+  - A loaded value used twice keeps its register only as a local; stored and passed in one register: `f(x, h->cb = g)`. (log: game1)
+  - Lookup returning the table value or the argument: two `return`s, `int` argument. A constant in `a3` before a virtual call is a fourth argument. (log: game1)
+  - Store order follows statements: `a = b = x` stores `b` first; put a statement where the game's store is (`func_0031B470`); operands in locals give loads-then-stores; one-store set-or-mask: `mask |= p->flags; p->flags = mask;`. (log: game1, game11, game13)
+  - `func_` names in an `extern "C" { }` block atop the unit; shared prototypes in `include/game/*.h` with `__cplusplus` guards. (log: game1)
+  - Inlined counting: `refCount--` at 0x04, a low-23-bit test before `func_0015F5D0`. A class with a destructor used as a local gets an out-of-line destructor to dead-strip. (log: game1)
+  - `new`/`delete` of game classes: explicit `func_` calls (`func_0014F420`; deleting destructor `(p, 1)`). (log: game1)
+  - A struct returned by value: `*out = func(...)`. (log: game1)
+  - Step tables: `return table[i]();` is a tail call; a local array of function names is copied from a template. (log: game1)
 
 ## game2, 2026-11-06
 
@@ -110,6 +127,12 @@ More entries moved word for word from the digest by docs2.
   - A materialised bool test (`li v0, 1; movz; bnez`, or `sltu` before `bnez`) is a boolean ternary: lazy `getClassMeta` getters (now `igMetaObject::isRegistered()`) are `inline bool` with `(_validity & 4) ? true : false`; `!= 0` and plain `& 4` drop it. (log: game2, game3, alch1)
   - A smart-pointer assignment whose release comes before the call making the new object is written out; `operator=` evaluates the call first. (log: game2)
   - 2.3 guards every function-local static at run time with a guard byte, even a constant-initialised one; that is the game's module init, and with `-sdatathreshold 1` both bytes are `$gp`-relative. (log: game2, game3)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - A switch's default block after the cases with a `nop` slot, and a trailing `default: return` block (2.4 gives both). (game2/game4)
+  - Game data in C needs `tools/cc.py` to raise alignment; asm after C data starts at the padding; an asm `.sbss` after C small data loses its 4-alignment. (log: game2)
+  - A global kept and passed to the first call: `meta = G; f(G);` (load `a0`, copy `s0`). (log: game2)
+  - A release before the call making the new object is written out (`operator=` calls first); `operator=` adds before releasing; `return obj->ref;` is the copy getter. (log: game2, game5)
+  - 2.3 guards every function-local static with a guard byte (the game's module init); `-sdatathreshold 1` makes both `$gp`-relative. (log: game2)
 
 ## game3, 2026-11-06
 
@@ -124,6 +147,9 @@ Entries moved word for word from the digest by docs1.
 - Lazy meta getters (`getClassMeta`) need `inline bool` with a ternary for the `movz`: `(meta->_validity & 4) ? true : false` (`func_003D5190`, the compid `3d54d0` miss). Mark the getter `inline` so `func_003D5E40` inlines it while its address still makes the out-of-line copy. (game3)
 - **Digest wording before docs3 (2026-11-07)**, kept here when the digest was cut to one short line per lever:
   - 64-bit values split into words: `lo = v & 0xFFFFFFFF`, `hi = v >> 32`; OR chains keep their order, so write GS/DMA/GIF fields in the game's order. (log: game3)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - 64-bit: `lo = v & 0xFFFFFFFF`, `hi = v >> 32`; OR chains keep their order (GS/DMA/GIF fields). To a 64-bit parameter, `dsrl32` is `(u32)(...)`, `dsra32` plain `int`. (log: game3, game13)
+  - One `igRef<T>` (`include/alchemy/igObject.h`; `igObjectRef` = `igRef<igObject>`): static `addRef`/`release`, destructor `if (_ptr) release(_ptr);`, giving both compilers' destructor shapes. `igObjectRef ref = f(...); return ref;` keeps temporary, copy, `v0 = 0`. (log: game3, unify1)
 
 ## game4, 2026-11-06
 
@@ -149,6 +175,11 @@ More entries moved word for word from the digest by docs2.
   - Booleans: `u8 has = p->type ? 1 : 0;` gives `li 1; movz` plus `andi 0xFF`; `x == 0 ? 0 : 1` gives `li 0; li 1; movn`; `x != 0` gives `sltu`. (log: game4, game6)
   - A callee inlined in later functions of its file but called from earlier ones was `inline` and defined after its first use; 2.3's out-of-line copy has ELF binding 13, which the link rejects, so callers stay `NON_MATCHING` until `tools/cc.py` rebinds it. The game has no `-inline auto`. (log: game4)
   - A `return 0` block after the last case is `break` plus one `return 0` after the switch; two success paths sharing a `return 1` are an if/else with the `return 1` after it. (log: game4)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Branches: `x ? p->count : 0` or two `return`s give `beqzl`, a local set in an `if` `beqz`; `u8 has = p->type ? 1 : 0;` gives `li 1; movz; andi`; `x == 0 ? 0 : 1` `movn`; `x != 0` `sltu`; `r != 0 ? -2 : 1` `movz`. (log: game4, game6, game7)
+  - A local unset on some switch paths takes the parameter register it replaces; an unread parameter in `a1` is passed on. No invented initialisers. (log: game4)
+  - Inlined later, called earlier: `inline` defined after first use; its copy (ELF binding 13) keeps callers `NON_MATCHING` until `tools/cc.py` rebinds it. No `-inline auto`. (log: game4)
+  - A `return 0` block after the last case: `break` and one `return 0` after; two paths sharing `return 1`: if/else, then the return. (log: game4)
 
 ## game6, 2026-11-06
 
@@ -166,6 +197,8 @@ Entries moved word for word from the digest by docs1.
   - A narrow field or global loaded with `lb`/`lhu` before a byte store or small-constant test goes through an `s32` local. (log: game6)
   - A callee result or parameter masked again (`andi 0xFFFF`) is an `s32` narrowed at the use: `(u16)id == 0x115`. (log: game6)
   - `daddiu reg, zero, imm` for a small constant is a constant assigned to a `u8`/`u16` local in an if/else chain; a ternary gives `li`. (log: game6)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - `daddiu reg, zero, imm`: a constant assigned to a `u8`/`u16` local in an if/else chain (a ternary gives `li`). (log: game6)
 
 ## gates2, 2026-11-06
 
@@ -199,6 +232,8 @@ More entries moved word for word from the digest by docs2.
   - A bit test of an `unsigned short` field with `srlv` (not `srav`) reads it into an `unsigned int` local first (`getButton`). (log: alch2)
   - Every Alchemy call whose result initialises an `igRef` from a pointer stores a zero byte to a stack temporary in its delay slot; an empty-class default argument of `igRef(T*)` reproduces it: `igRef(T* object, igTakeReference = igTakeReference())` in `igObject.h`. (log: alch2, alchfix1)
   - Counted-string assignment is `igStringRef::operator=(const char*)` (pool on first use, copy, release, store); base calls to igObject's unnamed virtual functions are `extern "C"` `func_` calls until named. (log: alch2)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - `igStringRef::operator=(const char*)` is counted-string assignment; unnamed igObject slots are called as `extern "C"` `func_`s. (log: alch2)
 
 ## alch1, 2026-11-06
 
@@ -235,6 +270,15 @@ Entries moved word for word from the digest by docs2.
   - Zeros after `getMeta` in a vtable are pure virtual slots: declare them `= 0` in the class that introduces them. `tools/alchemy_meta.py` emits them and `IG_DECLARE_META`; a plain run keeps hand-marked headers (`/* hand: <lane> */`; `docs/building.md` "Alchemy headers"). (log: alch1, unify1)
   - A 4-byte class returned by value is copied with `lwc1`/`swc1` unless it has a copy constructor (`igResult`). (log: alch1)
   - `if (p) { ...; return true; } return false;` and `if (!p) return false; ...` give different block orders; `setVisualContext` uses the first. (log: alch1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Alchemy: 3.0b52 (`addiu` case base, never in 3.0b38), `-O4,s -inline level=8 -flag explicit_zero_data` (`static int x = 0;` in `.data`); zlib, libpng: 3.0b38 `-O4,p`. (log: alch1, alch4)
+  - Calibration: 98 of 100 exact in `alchemy_18D5C0` (`readPad`; `getPressureIndex` exact since b52). (log: alch1, unify1)
+  - Function-scope locals number in reverse declaration order (`readPad`). (log: alch1)
+  - Field setup reuses one `igMetaField *field`; several fixed-up fields take one typed local each. (log: alch1, alch3)
+  - A call taking the header's first word and the header: counted-string release has two arguments. (log: alch1)
+  - Per class: `registerClass`, `arkRegister`, `getClassMeta`, `getStaticMeta`, `arkRegisterFields`, `instantiateVtable`, `instantiateFromPool`; statics from `IG_DECLARE_META`. Static members mangle without `S`. (log: alch1)
+  - By-value class return: hidden pointer in `a0`, `v0 = 0`; a 4-byte one copies via `lwc1`/`swc1` unless it has a copy constructor (`igResult`). (log: alch1)
+  - A vtable goes where the first declared virtual is defined (everywhere if none): `getMeta` copies wait in `NON_MATCHING`. Header edits don't rebuild: touch the `.c`. (log: alch1)
 
 ## unify1, 2026-11-06
 
@@ -242,6 +286,8 @@ Entries moved word for word from the digest by docs2.
 
 - Alchemy smart pointers (now `include/alchemy/igObject.h`, unify1): with the reference count changed through static inline helpers taking the object, MWCC re-reads the pointer of a temporary whose address escaped and keeps a local's in a register, as the game does; a body that reads `_ptr` directly re-reads both. A class registration `igMetaObjectRef ref(register(...)); return ref;` gives the game's temporary, copy and `v0 = 0`; `return register(...);` elides the copy. (game2)
 - One smart pointer for Alchemy and the game (`include/alchemy/igObject.h`): `igRef<T>` changes the count through static `addRef(igObject *)`/`release(igObject *)` helpers and its destructor is `if (_ptr) release(_ptr);`. Under 2.3 and 3.0b52 alike this re-reads the pointer of a temporary whose address escaped (the register routine's result in every registration function, game and Alchemy) and keeps a local's in a register (`arkRegister`'s copy, `func_003D5E40`). A destructor that caches `_ptr` in a local caches both (game3's second class was for that); one that uses `_ptr` directly re-reads both. `igObjectRef` is `igRef<igObject>`; registration functions return it (`func_0015E780` takes `igObjectRef (*)()`), and 2.3 does not elide `igObjectRef meta = func_0015E830(...)`, so the game's temporary and copy stay. The helper is one more inline level: Alchemy's `instantiateVtable` chain (delete, class destructor, member `igRef`, `release`) needs `-inline level=4`; level 3 leaves `release__...` out of line. That matches game2's finding that the game's copies of these chains inline four deep. (unify1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Zeros after `getMeta` are pure virtuals (`= 0`); `tools/alchemy_meta.py` keeps `/* hand: <lane> */` headers. (log: unify1)
 
 ## game5, 2026-11-06
 
@@ -266,6 +312,12 @@ Entries moved word for word from the digest by docs2.
   - Compiler-generated deleting destructors (`addiu v0, this, off; beqz v0` before each member's release, in reverse member order) match with an explicit `obj->ref.~igRef();` per member, behind `NON_MATCHING` until a ruling. A struct holding an `igRef` needs a declared constructor under 2.3. (log: game5)
   - `igRef::operator=(const igRef &)` adds the new reference before releasing the old one; `return obj->ref;` of a by-value `igRef` is the game's copy getter. (log: game5)
   - Float constants are the game's short decimals: its pi is `3.141592f` (0x40490FD8). (log: game5)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Constructors keeping `this` in a stack slot, reloaded per member access (`game_32E630`). (game5)
+  - `bool`: returned `!busy` is `sltu; xori`, a `bool x = !field;` local adds `andi 0xFF`; `sltu/beqzl/andi` is an inline `bool` (`a && !b`) in a `u8` local (a direct test drops the `andi`); `!(p == NULL)` is `xor; sltiu; xori`. (log: game5, game8, game14)
+  - Early returns: `if ((x & m) == 0) return 0;` gives `bnez`; `beqz` to the exit with the value in its slot: nested `if`s; `b`/`nop` before a shared `return 1`: if/else whose `else` returns; `if (!(f < 0.0f))`, `if (m != 2)` keep the game's order. (log: game5, game10, game13)
+  - Stack order "result temp, then the rest in reverse": declare so, the returned struct first. (log: game5)
+  - Generated deleting destructors (`addiu v0, this, off; beqz v0` per member, reverse order): `obj->ref.~igRef();` per member. A struct holding an `igRef` needs a declared constructor. (log: game5)
 
 ## game7, 2026-11-06
 
@@ -284,6 +336,11 @@ Entries moved word for word from the digest by docs2.
   - Globals that are really one struct (stores kept in source order, a reload after a neighbour's indexed store) need a struct view, which objdiff scores as a miss until the unit's data moves. (log: game7)
   - `r != 0 ? -2 : 1` gives `li -2; li 1; movz`, `r == 0 ? 1 : -2` gives `movn`; `if (a == 0 || b == 1) return 1; return 0;` gives `beqz`/`bne` then `li v0,1`. (log: game7)
   - 2.3 emits a jump table only with about 3/4 of the range labelled. (log: game7)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Floats: `if (f)` gives `c.eq.s f, 0`, `f != 0.0f` `c.eq.s 0, f`; decode integers, convert after (`s32 ox = ...; f32 x = ox;`). (log: game7, game13)
+  - A parameter copied to its `$s` only after an early return: a local cast from another type (a same-type copy is propagated). (log: game7)
+  - Inline evidence: an argument loaded ahead of tests it plays no part in; a repeated `slt; xori; beqz` chain (`Board_isValid`); `idx*4 + base` on a global table (`Stage_entry`). (log: game7, game9)
+  - Globals that are one struct need a struct view; objdiff scores it a miss until the data moves. (log: game7)
 ## game8, 2026-11-06
 Unit `game_2AB7A0` (the stage, 63 functions) turned to C: 27 exact and linked (the unit has no data of its own, so none waits behind `NON_MATCHING`), 35 written as `NON_MATCHING`, one (`func_002AD130`) left in assembly.
 - **Member-wise copies.** The game copies vectors and transforms with one `lwc1`/`swc1` pair per member, the source address in a register. In 2.3 that comes from element-wise assignments read through a pointer (`row = &matrix.row[1]; axis.v[0] = row->v[0]; ...`); a struct assignment gives a 13-word copy loop (`UnkTransform`) or four loads then four stores (`UnkVec4`). With the inline `UnkTransform_copy` helper `func_002AE8D0` became exact (87 words). `func_002AEFE0` copies a `UnkVec4` member-wise and then overwrites `v[1]`: the game stores both values, so the C has the overwritten store (flagged for a ruling: probably the original's inline copy followed by a member change).
@@ -296,6 +353,9 @@ Unit `game_2AB7A0` (the stage, 63 functions) turned to C: 27 exact and linked (t
 - **Digest wording before docs3 (2026-11-07)**, kept here when the digest was cut to one short line per lever:
   - Struct copies the game does member by member (`lwc1`/`swc1` pairs through one register, the source in a pointer) are element-wise assignments from a pointer; a struct assignment gives a word-copy loop or four loads then four stores (`func_002AEF30`, `func_002AEFE0`, `func_002AE8D0`). (game8)
   - An accessor's `u16` field returned without the caller's `andi 0xFFFF` means the accessor returns `s32` (`func_002AE540`, `func_002AE570`); a `u16` parameter the callee masks again is an `s32` narrowed at the uses (`func_002AC000`). (game8)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Unrolling: the game unrolls loops 2.3 keeps (by 8 in `func_002AB8F0`, `func_003C22A0`; `func_002AF270` written as 8 statements), 2.3 unrolls one the game keeps (`func_002F8C10`). (game8, game12, game13)
+  - Struct copies: member by member (bytes from a stack slot, `lwc1`/`swc1` pairs, padding skipped) is written-out member assignments; a struct assignment is a halfword or word loop or loads then stores. `lbu` 1, 2, 3, 0, `or`s, one `sw`: `r | g << 8 | b << 16 | a << 24`. (log: game8, game9, game14)
 
 ## game9, 2026-11-06
 
@@ -332,6 +392,9 @@ Unit `game_2AB7A0` (the stage, 63 functions) turned to C: 27 exact and linked (t
   - A store the game schedules early in a run of member stores moves with its statement: put it where the game's store is (`rec->unk58` between the uv pairs, `func_0031B470`). (log: game11)
   - A counted member released before the call that makes its replacement, with `&member` kept across the call, is a module-local inline taking the member's address (`UnkAllocator_create(&set->arena48)`); read the old pointer into a local before the release, and give each repeated block its own locals (`func_00318E30`, 4 words from exact). (log: game11)
   - Not reachable in 2.3 (new, game11): `a || b` as a value lowered `sltu; bnel; andi 0xFF` per operand; recursion inlined 5-6 levels (`func_0031C840`, `func_0031C9C0`); the original instruction kept after a branch-likely delay-slot fill (`func_0031B560`). (log: game11)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Passed to a call and used after: a second local first, `u32 n = size; p = f(size, a); memset(p, 0, n);`. (log: game11)
+  - An inline setter on the owner gives base+offset stores, `holder->ref = p` takes the address first; a counted member released before its replacement's call is a module-local inline on `&member` (`UnkAllocator_create`), own locals per repeat. (log: game11)
 
 ## previous project (GC), 2026-11-06
 
@@ -355,6 +418,10 @@ The per-class twins of alch1's bodies, written by `tools/alchemy_twins.py` into 
   - Per-class twins come from `tools/alchemy_twins.py` (`--names`, then `--unit U`): the alch1 bodies with the class's names, 2,180 exact in six units under `alchemy_18D5C0`'s flags. Measure on the objdiff base before linking: a linked twin that is not exact shifts the whole image (the link then fails as "small-data section exceeds 64KB" on the `$gp` loads after it). (log: twins1)
   - Counted members follow the code, not the field type: an `instantiateVtable` constructor zeroes each `igRef<T>`/`igStringRef` member and its destructor releases it; members it leaves alone stay raw pointers (`igInfo::_directory`, `igObjectRefMetaField::_metaObject`). (log: twins1)
   - A constructor is declared out of line only when the class's own `instantiateVtable` calls it (or the class has none): `igTraversal`'s inlines its constructor while a subclass's calls a copy, and declaring it broke the exact one. (log: twins1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Twins: `tools/alchemy_twins.py`; measure on the objdiff base first, a linked non-exact twin shifts the image ("small-data section exceeds 64KB"). (log: twins1)
+  - Counted members follow the code: those an `instantiateVtable` constructor zeroes and the destructor releases; others stay raw pointers. (log: twins1)
+  - A constructor is out of line only when the class's own `instantiateVtable` calls it (or it has none). (log: twins1)
 
 ## alch3, 2026-11-06
 
@@ -384,6 +451,8 @@ The per-class twins of alch1's bodies, written by `tools/alchemy_twins.py` into 
 - Template probe (scratch `worker_tools/alchfix1/probe_t1.c`, 3.0b52 with `alchemy_18D5C0`'s flags): `template <class T> class igTDataList : public igDataList` with an in-class `void vfunc44() { if (_count < _capacity) func_0013A370(this, _count, sizeof(T)); }` compiles to `0x10FC20`'s 12 words exactly, as the weak `vfunc44__23igTDataList<P8igObject>Fv`; the vtables come out as `__vt__23igTDataList<P8igObject>` and `__vt__32igTObjectList<15igEventProducer>` (class names invented). `vfunc54() { return sizeof(T); }` is the template's `return 4;` (`0x116480`). Still to do for `alchemy_18D5C0`'s vtables: put igObjectList and igNonRefCountedObjectList on `igTDataList<igObject*>` (both constructors store `0x45E210`), the typed lists on a `T::_Meta` template over igObjectList (`0x191160`/`0x191170`), name the instantiations in `config/symbol_addrs.txt`, and write the two typed-list `instantiateVtable`s; the data move then still waits on `readPad` (99.86%) and `init` (98.87%).
 - **Digest wording before docs3 (2026-11-07)**, kept here when the digest was cut to one short line per lever:
   - `igMatrix44f` has a constructor (identity, `0x1D9A20`), a copy constructor and `operator=` (both `0x1D9F90`): a matrix local is declared where the original's identity call is, `m = f(...)` for a by-value return then copy (`func_0036E510`); a matrix local with no identity call is copy-constructed (`func_002AF410`). (log: alchfix1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - `igMatrix44f`: identity constructor (`0x1D9A20`), copy constructor and `operator=` (`0x1D9F90`); declare a local where the identity call is, `m = f()` for a by-value return. (log: alchfix1)
 
 ## game10, 2026-11-06
 Unit `game_31DE60` (the unit manager `D_004FE0D0`, the colour nodes, and the scene renderer `D_00486518` with its lights and draw lists; 69 functions) turned to C: 30 exact and linked (the unit has no data of its own; `func_00322340`'s jump table is the one exception, so it waits behind `NON_MATCHING`), 33 written as `NON_MATCHING`, six left in assembly (`docs/hard-functions.md`, game10 rows).
@@ -414,6 +483,8 @@ Inline-setting probe over every game C unit at `37098ac` (441 exact functions), 
 - **`-inline auto` as a pointer.** It lifts `func_003330F0` (34.7 to 87.0) and `func_0032E310` (47.3 to 86.2) by inlining the callees their rows name; the inline-after-use route stays the fix.
 - **Digest wording before docs3 (2026-11-07)**, kept here when the digest was cut to one short line per lever:
   - Game inline setting: the default; on all 441 exact game functions `-inline level=2` to `level=8` give the same objects and every other inline or `-O4,s` setting loses functions, none gains. `-inline level=4` is free and is what game2's destructor chains need (`docs/compiler-id.md` "Inline settings (compid3)"). (log: compid3)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Game inline setting: the default; `level=2..8` give the same objects, every other setting loses functions; `level=4` is free and game2's chains need it. (log: compid3)
 
 ## game12: one actor type, the battle AI handlers
 
@@ -426,6 +497,10 @@ Inline-setting probe over every game C unit at `37098ac` (441 exact functions), 
 - **`func_0032B620`'s prototype.** It takes the result block first: `(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32, s32, s16 x, s16 z)` (it writes bits at state+0x14 and reads `actor->info`; `func_003C1980` passes a stack block, the attacker and the target). `game_32B1C0` declared `(actor, pos, ...)`; its prototype and `func_0032C250` (which passes the attacker's own cell) now say the same as `game_3C1330`.
 - **Digest wording before docs3 (2026-11-07)**, kept here when the digest was cut to one short line per lever:
   - A handler that returns a computed `s16` the game sign-extends (`dsll32`/`dsra32` 16) while constants go out plain returns `s32` with a cast on the computed value: `return (s16)(11 - rank);`; an `s16` argument the game re-extends at its use is an `s32` narrowed there (`(s16)value`). An unsigned pointer difference (`multu`, `srl`) is `((u32)p - (u32)base) / sizeof(T)`; `abs()` gives the game's inline `neg`/`movz` (`include/stdlib.h` defines it in C++ as MSL's inline over `__abs`). A loop helper called from another inline helper may stay out of line whatever the inline level (`Bonus_best`): call both from the function. (log: game12)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - `s16` sign-extended into fresh registers: `s32` parameters, `s16` locals; a computed `s16` return: `s32` with `return (s16)(...)`; `u8` masked then compared signed: `s32 id = (u8)arg;`. (log: game12, game14)
+  - `multu`/`srl` pointer difference: `((u32)p - (u32)base) / sizeof(T)`; `abs()` from `stdlib.h` gives `neg`/`movz`; a ninth argument is `sd` at `0($sp)`. (log: game12, game13)
+  - A loop helper called from another inline helper stays out of line (`Bonus_best`): call both from the function. (log: game12)
 ## alch4, 2026-11-06
 - The typed lists' templates (alch3's `igTDataList<T>`, `igTDataStack<T>`, `igTObjectList<T>`, `igTNonRefCountedObjectList<T>`) now come from the generator: `template_base()` in `tools/alchemy_meta.py` picks the template from the parent and the instance's own slots, T from slot 0x58's `T::_Meta` (object lists) or, for data lists and stacks, by class name checked against slot 0x54's or 0x44's size (`DATA_LIST_ELEMENT`, `DATA_STACK_ELEMENT`; `igVec4fList` and `igQuaternionfList` share a meta-field type but not an instance, so `igQuaternionf` is a new type in `igTypes.h`). 81 generated headers moved onto the templates; `igTDataList<T>`'s members are defined in `igDataList.h` (`0x10FC20`, `0x116480` exact).
 - `tools/alchemy_twins.py` reads `<>` names, names template vtables and their own-slot members (`vfuncXX__<instance>Fv`, 191 names), leaves their INCLUDE_ASM lines alone (the files keep `func_` names), and accepts template vtables in a constructor chain (adding T's header: MWCC instantiates at the end of the file, so a forward declaration in the list's header is enough). 97 typed-list `instantiateVtable`s linked and exact; `igCustomStateCollection` (93.3%) and `igDirectory` (0%, member destructors out of line) in SKIP. Members whose `T::_Meta` another file names `D_` (`igImage`, `igAnimationCombiner`) are left unnamed: their relocation could not match.
@@ -436,6 +511,8 @@ Inline-setting probe over every game C unit at `37098ac` (441 exact functions), 
 - **Digest wording before docs3 (2026-11-07)**, kept here when the digest was cut to one short line per lever:
   - Inline depth: Alchemy's constructor chains inline up to six constructors deep (`igPsx2CallStackTracer`: `igDataList`, `igTDataList<unsigned int>`, `igUnsignedIntList`, `igCallStackTracer`, own); every Alchemy unit is `-inline level=8`, the compiler's maximum (9 clips to 8), with no function lower than at 4. (log: alch4)
   - Emission order: MWCC emits template instances (vtables and members, weak) after all of a file's functions, in reverse order of first use. A member the original has mid-unit (`0x10FC20`, end of an original file) or in another order stays INCLUDE_ASM; `tools/cc.py` drops the C's weak copy and the template vtables the assembly supplies, and the member counts as matched through the objdiff base (ruling to alch4). (log: alch4)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Template instances come after a file's functions in reverse order of first use; one mid-unit in the original stays `INCLUDE_ASM` (`tools/cc.py` drops the C's weak copies). (log: alch4)
 
 ## igref1, 2026-11-06
 - Survey (`build/tools-shared/worker_tools/igref1/survey_ref.py`, `survey_inst.py` over `asm/`): 57 calls store a zero byte to the stack in their delay slot; in Alchemy every one is a creating call whose result initialises an `igRef` without a count (25 of the 513 `instantiateFromPool` calls, 5 `0x11A840`); the game's 2.3 zero bytes are colour bytes, unrelated. 1,368 inline `+1`s; none follows a zero-byte call on the same object. Counted initialisations follow getters (virtual slots 0x50-0x60, `update`'s 0x54) and casts (`0x160B00`).
@@ -445,6 +522,8 @@ Inline-setting probe over every game C unit at `37098ac` (441 exact functions), 
 - Headers: `igVisualContext` slots 0xD0-0x438 and `igMemoryPool` slots 0x64-0x16C from their vtables (the generator stopped early), signatures from game10 and game11 in both base and subclasses (`build/tools-shared/worker_tools/igref1/slots.py`, `slots_mem.py`). `alloc` takes an `unsigned short` align (`func_00319640`'s `andi 0xFFFF`). Views removed: `UnkRenderer`, `UnkVertexArray` (`game_31DE60`), `UnkApplyTraversal`, `UnkVisualContext`, `UnkDepthStateAttr`, `UnkAllocator`, `UnkRootPool`, `UnkTexture` (`game_317E20`; `igAttr` slot 0x58 takes the context, `slots_attr.py`); byte-identical, no score change.
 - **Digest wording before docs3 (2026-11-07)**, kept here when the digest was cut to one short line per lever:
   - `igRef(T*)` adds a reference; `igRef(T*, igTakeReference())` takes one over and is written out where the original stores no count: a local set from a creating call (`instantiateFromPool`, `0x11A840`, `0x1F2690`) is never counted (3.0b52 stores the tag's zero byte in the call's delay slot; 2.3 nothing), one set from a getter or cast is counted with no zero byte. (log: igref1)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - `igRef(T*)` counts; `igRef(T*, igTakeReference())` takes over, for a local set from a creating call (`instantiateFromPool`; 3.0b52 stores the tag's zero byte, 2.3 nothing); getters and casts are counted. (log: igref1)
 
 ## game13, 2026-11-07
 `game_2F8650` and `game_2F9AF0` (64 functions each, battle-screen script opcodes) turned to C. `game_2F8650`: 57 exact and linked (30 stubs), 7 `NON_MATCHING`. `game_2F9AF0`: 43 exact and linked, 2 exact behind `NON_MATCHING` for their handler-table templates (`func_002FA6D0`, `func_002FB070`), 17 `NON_MATCHING`, 2 left in assembly (`func_002FA910`, a 236-word input handler, and `func_002FB0C0`, a 180-word choice loop). Rows in `docs/hard-functions.md`.
@@ -466,6 +545,12 @@ Inline-setting probe over every game C unit at `37098ac` (441 exact functions), 
   - A 32-bit value passed to a 64-bit parameter: `dsrl32` means an unsigned argument (`(u32)(...)`, `func_002F9EE0`), `dsra32` a plain `int` (`func_002FB9F0`). Bitfields fill from bit 0 (`u16 lo:6, id:9, hi:1` reads bits 6-14). (log: game13)
   - An out-of-line `operator=` that a class's implicit assignment calls is a member function defined after its first use, named in `config/symbol_addrs.txt` (`__as__11UnkSideCellFRC11UnkSideCell`, `func_002F8C10`). (log: game13)
   - Not reachable in 2.3 (new, game13): a loaded byte zero-extended to 64 bits (`dsll32/dsrl32 0`) before use (`func_002F8A50`, `func_002FBDC0`, as game11's `func_0031C4C0`); `nop`s after `mtc1` and between `div.s` and a call (`func_002F8950`, `func_002FB390`); `div1`/`mflo1` (`func_002F9210`). (log: game13)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Saved registers follow declaration order: assigned first, declared last takes the highest `$s` (`func_002F93C0`). Long straight-line builders still come out reversed. (log: game13, game6)
+  - Bitfields fill from bit 0 (`u16 lo:6, id:9, hi:1`). Read `lhu`, written `sw -1`: a union; a handle used as an index without `andi`: a `u32` local. (log: game13, game4)
+  - Script operands: an `s32` local holding `(u16)(...)` masks at the definition and again at a narrow parameter; `(u8)` on an `s32` index gives `andi 0xFF`. (log: game13)
+  - Get-or-create with the create block branched over: an inline with an early `return` (`UnkBattleMgr_text`). (log: game13)
+  - An out-of-line `operator=` called by an implicit assignment: a member defined after its first use, named in `config/symbol_addrs.txt`. (log: game13)
 
 ## game14, 2026-11-07
 `game_309F50` turned into C (yaml `asm` to `c`, `configure.py --split`), and more of `game_312140`.
@@ -480,6 +565,9 @@ Inline-setting probe over every game C unit at `37098ac` (441 exact functions), 
   - An Alchemy bit setter that materialises a bool (`li 1; movz; beqz`) and read-modify-writes a stack word is an inline `void set(bool on) { if (on) v |= m; else v &= ~m; }` called with `(flags & m) ? true : false`; a multi-bit field is two statements, `v &= mask; v |= n << 16;` (`func_00316540`). (log: game14)
   - A type test the game repeats inline reads the class's meta after the null test: one inline per class (`UnkGroup_cast`); a helper taking the meta as an argument loads it first. A smart pointer returned by value gets the game's hidden-pointer copy from a copy constructor `object(other.object) { if (object) object->refCount++; }` (`func_00315A60` and its twins). (log: game14)
   - Words packed from bytes (`lbu` 1, 2, 3, 0, then `or` chains and one `sw`) are an explicit `r | g << 8 | b << 16 | a << 24` into a `u32`, not a struct copy (`func_003155B0`). (log: game14)
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - A 5th argument spilled and copied `lw`/`sw`: a 4-byte class by value; a member copy keeps the word copy (`func_0030BE00`). (log: game14)
+  - Inline type tests read the meta after the null test: one inline per class (`UnkGroup_cast`); a helper taking the meta loads it first. Smart pointer by value: copy constructor with `if (object) object->refCount++;`. (log: game14)
 
 ## types2, 2026-11-07
 One header for the 2D layer, and `game_312140` on the shared `igRef`.
@@ -499,6 +587,13 @@ One header for the 2D layer, and `game_312140` on the shared `igRef`.
 - **Known mechanisms that remain.** `multu`/`mfhi` without `nop`s (`func_002E0390`, `func_002E0470`, `func_002E1680`, `func_002E1E80`; `div`/`mflo` in `func_002E1C80`), inline `cvt.w.s` (`func_002DFBE0`, `func_002E1860`), narrow unsigned compares and loops tested at the top with `slti` on a masked counter (`func_002E0110`, `func_002E0230`, `func_002E0540`, `func_002E0C80`, `func_002E1B00`, `func_002E2230`). New, with no spelling found: a case constant's register reused for `= 1` (`func_002E2440`, `func_002E0540`, `func_002E0DA0`), 0.0f stored from the live compare register (`func_002DFF50`, `func_002DFBE0`), and `D_0048FF30` reloaded after a word store to `D_004906C0` (`func_002E06D0`).
 - **Prototype.** `func_0032C290` is called with five arguments (`a3` the attack id, `t0` 0) where `game_32B1C0` defines three; the units declare five locally. The behav HIT on `func_002E1080` is `$t1` at `func_0032C250`, a leftover of the bitfield stores (the callee reads only `$a1`).
 - **Tools.** `build/game15/repl.py FRAG BLOCK` replaces whole `//@` sections of a fragment from a block file; `setnm.py FRAG UNIT` marks every non-exact section ` nm` after a build; `vary.py` now retries its restore when Windows holds the file. Copies in `build/tools-shared/worker_tools/game15/` with game13's `gen.py`, `fdiff.py`, `vary.py`.
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - A constant reused from the register of a case compare (`andi a0, v1, 1` for `= 1`, `func_002E2440`, `func_002E0540`, `func_002E0DA0`). (game15)
+  - A float 0.0f stored from the live compare register (`swc1 $f0` where 2.3 stores `sw zero`, `func_002DFF50`). (game15)
+  - A handler whose `li v0, 1` sits inside each branch returns in each branch (`if (c) { ...; return 1; } ...; return 1;`); an if/else with one `return 1` after it puts the `li` in the final delay slot. Most of `game_2DF9B0`'s jumps needed it. (log: game15)
+  - A field read through an array element whose offset is not folded into the address (`addiu base` then `lw 0x130(reg)`) is a pointer local: `UnkActor *actor = &D_004FEA30[i]; actor->info->...` (`func_002E0630`, `func_002E2340`, `func_002E25E0`); `D_004FEA30[i].info` folds 0x130 into the `%lo`. (log: game15)
+  - Arguments the game loads into saved registers before an inlined 64-bit division (`__divdi3`) are locals assigned first: `u8 a = D_0048FDA3; UnkFlagsObj *obj = &D_00486550; f(obj, a, Script_frameTime(x), b);` (`func_002DFB40`); written in the call, 2.3 evaluates the division first. (log: game15)
+  - A byte tested with `& 0x80` and used as `& 0x7F` without `andi 0xFF` is an `s32` local (`s32 code = *op;`, `func_002E0CD0`); a switch on `code & 0x7F` scheduled before the other operand's test takes an `s32 kind = code & 0x7F;` declared before it (`func_002E2710`, `func_002E2860`). A `beq` to a block with a `b` over it to the rest is a one-case `switch` (`func_002E1A70`, `func_002E2710`; accepted, game15 ruling). (log: game15)
 
 ## igref2, 2026-11-07
 The shared `igRef`'s open cases (short lane).
@@ -507,6 +602,8 @@ The shared `igRef`'s open cases (short lane).
 - **Third shape.** A member set through a counted assignment from an untagged take-over temporary (`func_00146750`, `func_00110C20`: `sw v0, T(sp); lw s0, T(sp); +1; release old; store; release T`) comes from a take-over temporary whose tag is *default-initialised*: `igTakeReference take; _file = igRef<igFile>(igFile::instantiateFromPool(pool), take);`. The zero byte of the other 25 Alchemy sites is the value-initialisation of `igTakeReference()`. A named static tag also gives no byte at the call (and adds a static initialiser); a by-value inline return (`makeRef`) is not inlined under 3.0b52. A probe of all of `func_00146750` (`p2.c`, a stand-in owner with `igRef<F>` at 0x64 and the pool at 0x114, the unit's flags) equals the original, 147 of 147 words (`cmpasm.py`). Not applied: it needs a ruling and `igIGBFile::_file` as an `igRef` in the generated header.
 - **`func_00110C20`** (in `alchemy_1027D0`, alch5's, not touched): it releases `_member` at 0x30 without clearing it, then computes the pool (`func_00160E30(this)`), creates an `igPrimLengthArray`, and assigns it through the third shape, which releases the same old object again (a double release of the old array, if the counts are as read).
 - **`update__10igDataPumpFl`**: the ruled `bool mismatch = !func_0015DE80(...); if (mismatch) return false;`, 99.06%; known entry refreshed (`f48fa1f2715d`).
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - "Release the held object, then call the creator, then store" (no count, pool argument computed first) is `ref.instantiate(pool)` on an `igRef<T>` of the created class: 70 Alchemy sites, 27 game ones. A counted member assignment from an untagged temporary (`sw; lw s0; +1; release; store; release temp`) is a take-over temporary with a default-initialised tag (`igTakeReference take;`, no zero byte), pending a ruling. (log: igref2)
 
 ## types3, 2026-11-07
 One `include/game/battle.h` for the battle's shared state replaces the local views of eight units (`game_2DF9B0`, `game_2E1850`, `game_2F9AF0`, `game_32B1C0`, `game_341B00`, `game_35A270`, `game_35A5E0`, `game_3BC880`). Every exact function stayed exact (score 0 worse).
@@ -570,6 +667,8 @@ One header for the messages, byte streams, text windows and glyph sets (`include
 - Field callbacks are static members taking their class pointer (no cast), named after the field; they must stay global while the asm field setups reach them by name (`unitIDInvariance__17igTextureBindAttrFP17igTextureBindAttr`...). The path helper is global `getFileName(const char*)` for the same reason.
 - Field setups: a store into the result of `func_0015DB30` is written through a local (`field = func_0015DB30(meta, first + 1); field->_invarianceFunction = ...;`); written straight into the call's result, the callback's address is loaded into a saved register before the call.
 - Renaming a `NON_MATCHING` function's symbol needs its `#else INCLUDE_ASM` line renamed too, and a re-split (`touch config/symbol_addrs.txt`) before the build finds the new `.s`.
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - A tail call's argument loaded into a temporary before `move a0, a1` (from `a0`) is a converted argument: the parameter's type differs from the field's (enum to `unsigned int`, `short` to `int`); a same-type one is loaded last from the copied `this`. Register order of address arguments follows the parameter list (a float parameter's position moves them). (log: alch7)
 
 ## game16, 2026-11-07
 `game_2F5850` and `game_2CF6A0` (64 functions each) turned to C. `game_2F5850` (script variables, event windows, songs and sounds): 31 exact and linked, 1 exact behind `NON_MATCHING` for its handler-table template (`func_002F6640`, a local copy of `D_00416040`), 31 `NON_MATCHING`, 1 left in assembly (`func_002F7830`). `game_2CF6A0` (the actors' models): 39 exact and linked, 19 `NON_MATCHING`, 6 left in assembly. Rows in `docs/hard-functions.md`; the opcodes in the handbook (3.1, and section 7).
@@ -582,3 +681,41 @@ One header for the messages, byte streams, text windows and glyph sets (`include
 - **Known mechanisms that remain.** `divu`/`mflo` `nop`s (`func_002F59A0`), `mult`/`mfhi` (`func_002D1620`), `mtc1`/`div.s` `nop`s (`func_002F7B00`, `func_002F7C10`, `func_002D1800`), narrow compares with `sltiu` (`func_002F6FB0`, `func_002F7050`, `func_002F70C0`, `func_002F8190`, `func_002D03E0`, `func_002D2170`), a byte zero-extended to 64 bits (`func_002CF6A0`, `func_002CF820`), loops (the actor-code loop of `game_2CF6A0`, the channel and list loops of `game_2F5850`). New, with no spelling found: 2.3 stores `D_0049D6AC = 0` before `D_0049D6A8 = 1` in either statement order (`func_002F77D0`). The 0.1f literals of `func_002CF970`/`func_002CFC50` are the unit's `.data` (`D_00415740`, `D_00415748`), so those two stay `NON_MATCHING` until the data moves.
 - **Headers.** `script.h` gains `D_0048FDA6`-`D_0048FDAB` and `D_004935B0` (`s32 *`, as game_2F9AF0 declares it); `actor.h` the byte 0x1F6 (`unk1F6`). Local views: the option bits (as game_2F9AF0's `UnkOptions`), the sound state `D_0049BB80` (channels at 0x4AA), the stage `D_004869B0` with its entries (as game_32B1C0's), and a second copy of game15's `UnkActor_copyPose`, which cannot move to `actor.h` without editing game_2E1850.
 - **Tools.** game15's set in `build/tools-shared/worker_tools/game16/` with `fps.py` (lists every HIT/WARN with its fingerprint) and `insdoc.py` (inserts a file after a bullet run of a doc).
+- **Digest wording before docs4 (2026-11-07)**, kept here when the digest was trimmed under 22 KB:
+  - Script operands with `D_0048FD9C` loaded before `D_0048FD40` (`addu off, base`): index the script directly, `D_0048FD40[D_0048FD9C + n]`, not through an `op` pointer (`func_002F79D0`, `func_002F75E0`); operand bytes loaded in the game's order before a call: one local each in that order (`s32 first = op[0]; s32 code = op[1];`, `func_002CFB30`). (log: game16)
+  - A global compared with a call result and loaded after the call: the result in a local, the global on the left (`u8 now = f(...); if (D_00493670 != now)`, `func_002D1200`). `dsll32 9; dsrl32 9` is `& 0x7FFFFF`; an `lb` operand byte is an `s8` local (`func_002F8020`); the unsigned-to-float pattern on a halfword is an `f32` local from `(u16)(...)` (`func_002D1A60`). (log: game16)
+
+## docs4, 2026-11-07
+Digest trim (docs only). Digest lines shortened or merged whose lane has no log section, kept verbatim:
+- Matched only when the unit is marked matching and the build prints the OK line from a fresh marker. A possibly stale hash proves nothing.
+- objdiff pairs functions by name: per-function 100% can still link in the wrong order. Compare symbol order first.
+- Masked pool and relocation fields hide wrong literals: compare the literal bytes too.
+- Register-only diffs can hide behaviour differences (`a < b` and `b < a` can share instructions): run the checkers (section 7).
+- m2c (`mipsee-mwcc-c++`) gets control flow right, types and grouping wrong, and lacks VU0/COP2 and EE FPU extras (`madd.s`, `adda.s`, `min.s`). Read the disassembly.
+- Three toolchains: game and CW runtime (`paddub` moves, `sq` saves, `sd $ra`), Alchemy and zlib/libpng (`daddu` moves, `sq` saves), Sony's ee-gcc (`sd` saves). (`docs/recon.md`)
+- Flags differ per file; *(GC)* the inline mode showed in the order of read-only literal pools. Once proven, stop trying flags: none closes a game-code blocker.
+- *(GC)* Include traps: a math header made a call mangled C++; a missing varargs prototype dropped an instruction. Declare prototypes before use.
+- Narrow unsigned compares: 2.3 `sltu`/`sltiu` on a zero-extended `u8`/`u16` plus an `andi`, the game `slt`/`slti` with one extension (and re-masks `u8`/`s8` parameters); a switch bias as two `addi` against `lui`/`ori`/`add`. (compid2)
+- Loop induction: 2.3 walks a pointer (or starts an offset with `sll r, zero, 2`); the game adds the base to a byte offset inside the loop. (compid2)
+- Short-loop padding: the game pads short loops with `nop`s and leaves the loop branch's slot empty; loop guards differ with it. (compid2)
+- No own data: replace the `INCLUDE_ASM` line with the C and link it.
+- Own data (literal, switch table, static, vtable, a `D_` the C defines): C in `#ifdef NON_MATCHING`, `#else` the `INCLUDE_ASM`; matched when code and data match. Game units too.
+- A constructor scores 100% only when every virtual in its vtable is in `config/symbol_addrs.txt` under the C's name.
+- The build's check is the gate. An inline's out-of-line copy the original lacks is dead-stripped; one it has needs its name in `config/symbol_addrs.txt`.
+- With the last `INCLUDE_ASM` gone, one lane moves the data: drop `NON_MATCHING`, delete the yaml's data pieces, get the OK line; static initialisers and module init go with it.
+- Dump the compiler's internals for register puzzles (`Raikaru/mwccps2-debugger`).
+- What moves registers: declaration order, point, initialiser and scope; reused or fresh local; named local or expression; field re-read or cached; loop form; counter or derived index; operand order; store order; callee prototypes; local types.
+- An unused stack slot is the unused end of a real object: map every offset to an object first. Never-read stores are array elements or struct temps.
+- An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`; a shared tail is a `goto`. Probe shapes in a ten-line file.
+- Inline helpers show as repeated blocks, fresh global address loads mid-function, or temps numbered as a helper's. Write a module-local helper only with that evidence.
+- A prototype's types change callers' code: change a shared one only with the orchestrator, and re-check dependents.
+- **Gates** (after the build, from the repository root; a merge adds no `WARN` or `HIT`; log: gates2; blind spots `tools/README-gates.md`): `tools/equiv_check.py` (calls, data, constants, accesses, compares, ignoring registers and order); `tools/behav_check.py` (value sources on random inputs: wrong field, argument, constant or swapped operands); `tools/defuse_check.py` (register near-misses: a `WARN` computes something else); `tools/data_check.py` (zlib/libpng data bytes).
+- **Known findings** (`config/gate_known.txt`) print `KNOWN`; a changed C or finding fails again. A lane proposes its `[fp ...]` with proof and a section 2 number; the orchestrator accepts it at merge. `@NNN` label numbers don't count (toolsfix3). Each `.lit4`/`.lit8` literal pairs by its own label, not the section name (toolsfix5); so does each `.data`/`.rodata` table or string (`@185`, `@207+0x10`; gatesfix3).
+- **Diagnosis tools:** `build/tools-shared/worker_tools/`, each with a README; `toolsfix4/vslots.py` checks Alchemy header slots. (log: toolsfix4)
+- **Alchemy slot signatures:** give a base slot its signature in the base header and rerun `tools/alchemy_meta.py`: overrides below it follow (no `sig.py`); then `worker_tools/toolsfix6/merge_overrides.py` for the kept headers (docs/building.md "Alchemy headers"). (toolsfix6)
+- **Workspace:** copy tool folders, never junction or symlink them. Scripts in files (`python -` hangs on stdin), sources with `newline=""`, no stdlib-like script names, short paths.
+- Intro paragraphs before docs4:
+  - Levers for matching work, one line each, pointing to `docs/matching-log.md` ("log: <lane>"). The digest wins over an old log section. **Keep it under about 22 KB:** a short line here, the detail in the log.
+  - *(GC)*: a rule from the owner's GameCube project (CodeWarrior PowerPC), unproven for MWCC PS2. Replace or delete it once checked.
+  - No C spelling gives these: a function missing only on them goes `NonMatching`, its row and any `gate_known.txt` entry citing the number. 1-6 are `docs/compiler-id.md` "Remaining differences"; rulings in `docs/contributing.md` "Rulings" under the lane named.
+  - A unit's data stays in assembly pieces until the whole unit is C, then the C supplies its sections (`docs/building.md` "C++ sections"). Until then (log: alchinfra1):
