@@ -47,7 +47,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
 
 - **Split.** `config/main.yaml` is the splat config (`platform: ps2`, `compiler: MWCCPS2` set
   by hand). Function starts that splat cannot find by itself come from
-  `config/functions_seed.txt` (`tools/find_functions.py`) and the VU1 microcode's entry points
+  `config/functions_seed.txt` (`tools/find_functions.py`: jal targets, data and `lui`/`addiu` pointers into code, tail-call followers) and the VU1 microcode's entry points
   from `config/vu1_symbols.txt` (`tools/vu1_symbols.py`); both are generated from the original
   and hold addresses and names only. `config/ignored_addrs.txt` bans address ranges splat
   would otherwise read as symbols: everything below the load address `0x100000`, so the word

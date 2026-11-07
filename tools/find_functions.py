@@ -14,7 +14,10 @@ a target as a function start when
   * the code before it ends with `jr $ra` or a `j`, with only nops between,
 
 which leaves out switch cases (they follow a branch or a `jr $reg`). Calls (`jal`)
-add their targets too. Only addresses go into the output, no code bytes.
+add their targets too, and so do code addresses the code itself builds with
+`lui`/`addiu` (`code_ref`: function pointers stored at run time, such as the field
+invariance callbacks at 0x114250, which follow a `jr $t9` and which splat labels `D_`),
+under the same tests. Only addresses go into the output, no code bytes.
 """
 import struct
 from bisect import bisect_right
@@ -92,7 +95,9 @@ def main():
     # Switch tables: data addresses the code builds with lui/addiu (or lui/lw) shortly
     # after a bounds check (sltiu). Their entries are case labels, never functions.
     # A dispatch through a function-pointer table (state machines) has no bounds check.
-    referenced, switch_tables = set(), set()
+    # Code addresses the code builds with lui/addiu are function pointers stored at run
+    # time (field metadata callbacks such as 0x114250): collect them as pointer targets too.
+    referenced, switch_tables, code_literals = set(), set(), set()
     hi = {}
     for a in range(BASE, TEXT_END, 4):
         w = word(a)
@@ -101,6 +106,8 @@ def main():
             hi[rt] = (imm << 16, a)
         elif op in (0x09, 0x23) and rs in hi and a - hi[rs][1] <= 24:  # addiu, lw
             t = (hi[rs][0] + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF
+            if op == 0x09 and BASE <= t < TEXT_END:
+                code_literals.add(t)
             if DATA_START <= t < IMAGE_END:
                 referenced.add(t)
                 if any((word(b) >> 26) == 0x0B for b in range(a - 40, a, 4)):  # sltiu nearby
@@ -118,14 +125,18 @@ def main():
             if (has_prologue(v) or (after_return(v) and not in_switch_table(a))
                     or VTABLES[0] <= a < VTABLES[1]):
                 seeds[v] = "pointer"
+    for v in sorted(code_literals):
+        aligned = v % 8 == 0 if is_gcc(v) else v % 16 == 0
+        if aligned and word(v) != 0 and v not in seeds and (has_prologue(v) or after_return(v)):
+            seeds[v] = "code_ref"
 
     lines = ["// Function starts for splat, written by tools/find_functions.py from the original.",
              "// call = jal target; pointer = reached only through data (vtables, handler tables);",
-             "// after_jr = follows a tail call through a register."]
+             "// after_jr = follows a tail call through a register; code_ref = address built in code (lui/addiu)."]
     for v in sorted(seeds):
         lines.append(f"func_{v:08X} = 0x{v:08X}; // type:func  {seeds[v]}")
     OUT.write_text("\n".join(lines) + "\n", newline="\n")
-    kinds = {k: sum(1 for x in seeds.values() if x == k) for k in ("call", "pointer", "after_jr")}
+    kinds = {k: sum(1 for x in seeds.values() if x == k) for k in ("call", "pointer", "after_jr", "code_ref")}
     print(f"{OUT.relative_to(ROOT).as_posix()}: {len(seeds)} starts {kinds}")
 
 

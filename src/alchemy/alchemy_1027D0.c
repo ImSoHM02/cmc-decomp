@@ -3636,6 +3636,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114210);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114230);
 
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114250);
+
 void igTextureCoordSourceAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::vfunc5C(_unitID);
@@ -3754,6 +3756,8 @@ void igTextureMatrixAttr::setM(const igMatrix44f& m) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114F20);
 
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114F40);
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114F50);
 
 void igTextureMatrixStateAttr::vfunc40() {
@@ -3775,6 +3779,8 @@ void igTextureMatrixStateAttr::setEnabled(bool enabled) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115010);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115030);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115040);
 
