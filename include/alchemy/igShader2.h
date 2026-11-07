@@ -6,15 +6,24 @@
 #include "alchemy/igGroup.h"
 
 /* igShader2: meta 0x00472C28, size 0x24, abstract, registered by func_001E5300.
-   vtable 0x004695C0 (34 slots; from getMeta slot).
+   vtable 0x004695C0 (40 slots; from getMeta slot).
    Slots this class sets (offset: function):
      0x20: func_00226730  0x50: func_00237860  0x74: func_002267A0  0x8C: func_002267B0
+     0x90: pure  0x94: func_0020B6F0  0x98: pure  0x9C: func_00226770
+     0xA0: func_00226780  0xA4: func_00226790
 */
 class igShader2 : public igGroup {
 public:
     IG_DECLARE_META(igShader2)
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
+    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */
+    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */
+    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
     bool _isTransparent; /* 0x20 igBoolMetaField */
     bool _configured; /* 0x21 igBoolMetaField */
     bool _useRenderPackage; /* 0x22 igBoolMetaField */

@@ -6,9 +6,9 @@
 #include "alchemy/igAttr.h"
 
 /* igVisualAttribute: meta 0x0046EB18, size 0xC, abstract, registered by func_00102BB0.
-   vtable 0x0045E270 (20 slots; from getMeta slot).
+   vtable 0x0045E270 (28 slots; from getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_00116450
+     0x50: func_00116450  0x58: pure  0x60: pure
 */
 class igVisualAttribute : public igAttr {
 public:

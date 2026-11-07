@@ -6,14 +6,26 @@
 #include "alchemy/igObject.h"
 
 /* igTransformSource: meta 0x00472828, size 0x8, abstract, registered by func_001DEB60.
-   vtable 0x0046D790 (19 slots; from getMeta slot).
+   vtable 0x0046D790 (30 slots; from getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_00226540
+     0x50: func_00226540  0x54: pure  0x58: func_001FDF10  0x5C: func_001FDE50
+     0x60: func_001FDF20  0x64: func_001FDDE0  0x68: func_001FDEA0  0x6C: func_0022B630
+     0x70: func_0022B690  0x74: func_00224B70  0x78: func_00224B60  0x7C: func_0022B700
 */
 class igTransformSource : public igObject {
 public:
     IG_DECLARE_META(igTransformSource)
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
 };
 
 #endif

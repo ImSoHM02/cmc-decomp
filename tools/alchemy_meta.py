@@ -132,6 +132,25 @@ def load_function_starts(img):
     return sorted(x for x in starts if BASE <= x < TEXT_END)
 
 
+def load_code_data_refs(img):
+    """Data addresses from VT_LO on that the code builds with lui/addiu and that open with two
+    zero words, like a vtable header: the starts of the
+    vtables (the constructors store them) and of other tables. Data words are left out: some
+    are values that happen to look like addresses (0x466000 lies inside a vtable)."""
+    refs = set()
+    hi = {}
+    for a in range(BASE, TEXT_END, 4):
+        w = img.word(a)
+        op = w >> 26
+        if op == 0x0F:
+            hi[(w >> 16) & 31] = (a, (w & 0xFFFF) << 16)
+        elif op == 0x09 and (w >> 21) & 31 in hi and a - hi[(w >> 21) & 31][0] <= 48:
+            t = (hi[(w >> 21) & 31][1] + s16(w & 0xFFFF)) & 0xFFFFFFFF
+            if VT_LO <= t < DATA_END and img.word(t) == 0 and img.word(t + 4) == 0:
+                refs.add(t)
+    return sorted(refs)
+
+
 def s16(x):
     return x - 0x10000 if x & 0x8000 else x
 
@@ -323,6 +342,7 @@ class Analyzer:
     def __init__(self):
         self.img = Image(ELF)
         self.starts = load_function_starts(self.img)
+        self.data_refs = load_code_data_refs(self.img)
         self.bounds = func_bounds(self.starts)
         self._ev = {}
 
@@ -500,12 +520,32 @@ class Analyzer:
         i = bisect.bisect_right(self.starts, f)
         return self.starts[i] if i < len(self.starts) else TEXT_END
 
-    def vtable_slots(self, v):
+    vt_starts = []       # every vtable found, sorted (build sets it before reading slots)
+
+    def vtable_slots(self, v, pure=True):
+        """The slots of the vtable at v, up to its last code pointer: words that are code or 0
+        (a pure virtual), up to the next vtable, the next data address the code builds (the
+        vtables of classes with no meta-object and other tables) or the first word that is
+        neither. A 0 between code pointers is a pure slot and stays in the list as 0; the zeros
+        after the last code pointer are left to pure_slots (they may pad the vtable to the next
+        16-byte one). pure=False (a concrete class, which has no pure slots) stops at the
+        first 0: ParticleArray's vtable is followed by zeros and the word 0x100000."""
+        import bisect
+        nxt = DATA_END
+        for bounds in (self.vt_starts, self.data_refs):
+            i = bisect.bisect_right(bounds, v)
+            if i < len(bounds):
+                nxt = min(nxt, bounds[i])
         out = []
         a = v + 8
-        while a < DATA_END and self.img.is_text(self.img.word(a)):
-            out.append(self.img.word(a))
+        while a < nxt:
+            w = self.img.word(a)
+            if not (self.img.is_text(w) or (pure and w == 0)):
+                break
+            out.append(w)
             a += 4
+        while out and out[-1] == 0:
+            out.pop()
         return out
 
 
@@ -687,9 +727,10 @@ def build(an):
         for v in vs:
             if v not in owner and v not in extra:
                 extra[v] = set()
+    an.vt_starts = sorted(set(owner) | set(extra))
     for c in classes:
         if c.get("vtable"):
-            c["slots"] = an.vtable_slots(c["vtable"])
+            c["slots"] = an.vtable_slots(c["vtable"], pure=bool(c.get("abstract")))
     for c in classes:
         p = by_name.get(c["parent"]) if c.get("parent") else None
         # the vtable just before the own one in the constructor chain is the direct base
@@ -707,9 +748,9 @@ def build(an):
 
 
 def pure_slots(an, classes, by_name, vt_starts):
-    """c["pure"]: the pure virtual slots after the class's last code pointer. vtable_slots stops
-    at the first word that is not code, so a class whose last slots are pure (0 in its vtable)
-    loses them. A concrete class's vtable is all code, so its slot count is exact, and every
+    """c["pure"]: the pure virtual slots after the class's last code pointer. vtable_slots keeps
+    the pure slots between code pointers (as 0) but stops at the last code pointer, so a class
+    whose last slots are pure (0 in its vtable) loses them. A concrete class's vtable is all code, so its slot count is exact, and every
     descendant has at least its ancestors' slots: the zeros that follow an abstract class's last
     code pointer, up to the smallest slot count among its concrete descendants and before the
     next vtable, are pure slots. The bound keeps out the zeros that pad a vtable to the next
@@ -730,6 +771,15 @@ def pure_slots(an, classes, by_name, vt_starts):
         if not c.get("vtable"):
             continue
         own = len(c["slots"])
+        # no class has more slots than a concrete descendant: past that, vtable_slots read into
+        # a table that follows the vtable (igTransformSource: the one at 0x46D800, which only
+        # the data points at)
+        cap = min(concrete_counts(c["name"]), default=None)
+        if cap is not None and own > cap:
+            c["slots"] = c["slots"][:cap]
+            while c["slots"] and c["slots"][-1] == 0:
+                c["slots"].pop()
+            own = len(c["slots"])
         bound = min(concrete_counts(c["name"]), default=own) if c.get("abstract") else own
         v = c["vtable"]
         nxt = next((s for s in vt_starts if s > v), DATA_END)
@@ -1141,7 +1191,7 @@ def slot_list(c):
     for i, f in enumerate(c["slots"]):
         if i < len(c["base_slots"]) and c["base_slots"][i] == f:
             continue
-        out.append(f"0x{8 + 4 * i:02X}: func_{f:08X}")
+        out.append(f"0x{8 + 4 * i:02X}: func_{f:08X}" if f else f"0x{8 + 4 * i:02X}: pure")
     return out
 
 
@@ -1162,7 +1212,7 @@ def virtual_decls(c, p):
         out.append(f"    IG_DECLARE_META({c['name']})")
     for i in range(start, len(c["slots"]) + c.get("pure", 0)):
         off = 8 + 4 * i
-        if i >= len(c["slots"]):
+        if i >= len(c["slots"]) or c["slots"][i] == 0:
             out.append(f"    virtual void vfunc{off:02X}() = 0; /* 0x{off:02X} placeholder, pure (0 in the vtable) */")
         elif off == GETMETA_SLOT:
             out.append(f"    virtual igMetaObject* getMeta(); /* 0x{off:02X} */")
@@ -1258,6 +1308,13 @@ from reading the calls that build them, with a linear register tracker over each
   pointers up to 0x50, belongs to that class. Where a class has several such vtables (the typed
   lists inherit their base's getMeta), the factory decides: it builds a temporary instance
   (inlined constructors store each base's vtable in turn) and returns the word at the vptr.
+- **Vtable ends.** A vtable runs to the next vtable found, or the next data address the code
+  builds with lui/addiu whose first two words are 0 (the vtables of classes with no
+  meta-object), or the first word that is neither code nor 0. An abstract class's 0 words
+  between code pointers are pure slots (`igVisualContext` has 208 of its 269); a concrete class
+  stops at its first 0. Zeros after the last code pointer count as pure only up to the smallest
+  slot count among the concrete descendants, and no class keeps more slots than that count
+  (toolsfix4; until then a vtable stopped at its first 0, so `igVisualContext` had 28 slots).
 - **Layouts.** `python tools/alchemy_meta.py --layout-test F.cpp` writes 2,025 compile-time
   checks (each class's sizeof, each field's offset); the Alchemy compiler (3.0b38-030307,
   `-lang c++`) compiles them all with the generated headers. A wrong size or offset fails as an

@@ -11,19 +11,11 @@ class igTextureAttr;
    vtable 0x0045BF30 (29 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x40: func_00115170  0x50: func_00115C50  0x58: func_00115120  0x5C: func_001151A0
-     0x60: func_001151B0  0x64: func_00115BD0  0x68: func_00115BE0  0x6C: func_00110730
-     0x70: func_00115BF0  0x74: func_001151C0  0x78: func_00115C60
+     0x60: func_001151B0  0x74: func_001151C0  0x78: func_00115C60
 */
 class igTextureUnloadAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureUnloadAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     igTextureAttr* _texture; /* 0x0C igObjectRefMetaField */
     int _unitID; /* 0x10 igIntMetaField */

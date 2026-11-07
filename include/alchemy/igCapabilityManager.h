@@ -6,14 +6,15 @@
 #include "alchemy/igObject.h"
 
 /* igCapabilityManager: meta 0x00471590, size 0x8, abstract, registered by func_001986F0.
-   vtable 0x00466720 (19 slots; from getMeta slot).
+   vtable 0x00466720 (21 slots; from getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_001C9610
+     0x50: func_001C9610  0x54: pure  0x58: func_0019E170
 */
 class igCapabilityManager : public igObject {
 public:
     IG_DECLARE_META(igCapabilityManager)
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
 };
 
 #endif

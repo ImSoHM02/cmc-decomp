@@ -17,6 +17,38 @@ class igVec3fList;
 class igTransformSequence : public igTransformSource {
 public:
     IG_DECLARE_META(igTransformSequence)
+    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncC0() = 0; /* 0xC0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncD8() = 0; /* 0xD8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE0() = 0; /* 0xE0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE8() = 0; /* 0xE8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncF0() = 0; /* 0xF0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncF4() = 0; /* 0xF4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncF8() = 0; /* 0xF8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncFC() = 0; /* 0xFC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

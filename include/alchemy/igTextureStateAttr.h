@@ -9,19 +9,11 @@
    vtable 0x0045BFB0 (29 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x40: func_00115060  0x50: func_00115C70  0x58: func_00115040  0x5C: func_00115090
-     0x60: func_001150A0  0x64: func_00115BD0  0x68: func_00115BE0  0x6C: func_00110730
-     0x70: func_00115BF0  0x74: func_00115100  0x78: func_001150F0
+     0x60: func_001150A0  0x74: func_00115100  0x78: func_001150F0
 */
 class igTextureStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureStateAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     bool _enabled; /* 0x0C igBoolMetaField */
     int _unitID; /* 0x10 igIntMetaField */

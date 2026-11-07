@@ -17,6 +17,42 @@ public:
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1 */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncC0() = 0; /* 0xC0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncC4() = 0; /* 0xC4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncC8() = 0; /* 0xC8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncCC() = 0; /* 0xCC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncD0() = 0; /* 0xD0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncD8() = 0; /* 0xD8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE0() = 0; /* 0xE0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE8() = 0; /* 0xE8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     void** _vdata; /* 0x08 igMemoryRefMetaField of igMemoryRefMetaField */
     unsigned int _numVerts; /* 0x0C igUnsignedIntMetaField */
     unsigned int _vtype; /* 0x10 igUnsignedIntMetaField */

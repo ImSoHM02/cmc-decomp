@@ -8,20 +8,11 @@
 /* igClippingStateAttr: meta 0x0046F128, size 0x10, registered by func_0010C6A0.
    vtable 0x0045D370 (29 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_00116250  0x58: func_00110260  0x5C: func_0010F2A0  0x60: func_00110270
-     0x64: func_00115BD0  0x68: func_00115BE0  0x6C: func_00110730  0x70: func_00115BF0
-     0x74: func_00115C00  0x78: func_001102C0
+     0x50: func_00116250  0x58: func_00110260  0x60: func_00110270  0x78: func_001102C0
 */
 class igClippingStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igClippingStateAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     bool _enabled; /* 0x0C igBoolMetaField */
     unsigned char _pad0D[0x3]; /* 0x0D not in the metadata */

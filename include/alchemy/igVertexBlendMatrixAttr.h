@@ -9,19 +9,11 @@
    vtable 0x0045BE30 (29 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x40: func_00115240  0x50: func_00115C30  0x58: func_00115200  0x5C: func_00115230
-     0x60: func_00115270  0x64: func_00115BD0  0x68: func_00115BE0  0x6C: func_00110730
-     0x70: func_00115BF0  0x74: func_001152F0  0x78: func_001152E0
+     0x60: func_00115270  0x74: func_001152F0  0x78: func_001152E0
 */
 class igVertexBlendMatrixAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igVertexBlendMatrixAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     igMatrix44f _m; /* 0x0C igMatrix44fMetaField */
     unsigned short _blendMatID; /* 0x4C igUnsignedShortMetaField */

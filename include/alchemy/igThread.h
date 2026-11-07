@@ -6,9 +6,17 @@
 #include "alchemy/igNamedObject.h"
 
 /* igThread: meta 0x0046F450, size 0x30, abstract, registered by func_00118EF0.
-   vtable 0x0045F7D0 (19 slots; from getMeta slot).
+   vtable 0x0045F7D0 (51 slots; from getMeta slot).
    Slots this class sets (offset: function):
-     0x28: func_0018C840  0x2C: func_0018BEA0  0x50: func_0018C830
+     0x28: func_0018C840  0x2C: func_0018BEA0  0x50: func_0018C830  0x54: pure
+     0x58: pure  0x5C: pure  0x60: pure  0x64: pure
+     0x68: pure  0x6C: pure  0x70: pure  0x74: pure
+     0x78: pure  0x7C: func_001168F0  0x80: func_0018BEE0  0x84: func_00116880
+     0x88: func_0018BEF0  0x8C: func_0018BF00  0x90: func_0018BFC0  0x94: func_00164BD0
+     0x98: func_0018BFD0  0x9C: pure  0xA0: pure  0xA4: pure
+     0xA8: pure  0xAC: pure  0xB0: pure  0xB4: pure
+     0xB8: pure  0xBC: pure  0xC0: func_0016D8C0  0xC4: func_0016D8E0
+     0xC8: func_0018BFE0  0xCC: func_0018BFF0  0xD0: func_0018C000
 */
 class igThread : public igNamedObject {
 public:
@@ -44,6 +52,31 @@ public:
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
+    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */
+    virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */
+    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */
+    virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */
+    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
+    virtual void vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */
+    virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */
+    virtual void vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */
+    virtual void vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */
+    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
+    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
+    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
+    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
+    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+    virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */
+    virtual void vfuncD8() = 0; /* 0xD8 placeholder, pure (0 in the vtable) */
+    virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */
     Type _type; /* 0x0C igEnumMetaField enum Type */
     Scope _scope; /* 0x10 igEnumMetaField enum Scope */
     State _state; /* 0x14 igEnumMetaField enum State */
