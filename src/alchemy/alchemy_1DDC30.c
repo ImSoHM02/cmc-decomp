@@ -8801,17 +8801,17 @@ igMetaObject* igEnvironmentMapShader2::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__23igEnvironmentMapShader2Fv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00210560);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__23igEnvironmentMapShader2Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002106D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__23igEnvironmentMapShader2Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002107F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__23igEnvironmentMapShader2Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00210FC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC8__23igEnvironmentMapShader2Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211320);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__23igEnvironmentMapShader2FP11igTraversal);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002115F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__23igEnvironmentMapShader2Fv);
 
 void igEnvironmentMapShader2::setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind) {
     _diffuseTextureBind = diffuseTextureBind;
@@ -8843,7 +8843,7 @@ void igEnvironmentMapShader2::setIsTransparent(bool isTransparent) {
     _configured = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002117D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__23igEnvironmentMapShader2Fv);
 
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
