@@ -1,16 +1,15 @@
 #include "common.h"
+#include "game/actor.h"
+#include "game/stage.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-typedef struct UnkActor {
+/* A key item of D_00503A40 (view, as game_36EB00's UnkKeyItem): flags at 0x38. */
+typedef struct UnkKeyItem {
     /* 0x00 */ char pad00[0x38];
     /* 0x38 */ u32 flags;
-    /* 0x3C */ char pad3C[0x38];
-    /* 0x74 */ u16 entryIndex;
-    /* 0x76 */ char pad76[2];
-    /* 0x78 */ u32 flags78;
-} UnkActor;
+} UnkKeyItem;
 
 typedef struct UnkShort3 {
     s16 x, y, z;
@@ -20,20 +19,14 @@ typedef struct UnkVec3 {
     f32 x, y, z;
 } UnkVec3;
 
-typedef struct UnkEntryTable {
-    /* 0x0000 */ char pad0000[0x6E00];
-    /* 0x6E00 */ void *entries[256];
-} UnkEntryTable;
-
 extern "C" {
 
-extern UnkEntryTable *D_004869B0;
 extern s32 D_005056F0;
 
 UnkShort3 func_00326BD0(f32 x, f32 z);
 void func_00339E10(void *entry);
 void func_0033A190(void *entry);
-void func_00373860(UnkActor *actor, s32 on);
+void func_00373860(UnkKeyItem *item, s32 on);
 s32 func_00377660(void);
 void func_003777B0(UnkActor *actor, u32 mask, s32 mode);
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos);
@@ -43,11 +36,11 @@ s32 func_003B8580(s32 handle, s32 mask, s32 arg2);
 
 }
 
-void func_00373860(UnkActor *actor, s32 on) {
+void func_00373860(UnkKeyItem *item, s32 on) {
     if (on) {
-        actor->flags |= 2;
+        item->flags |= 2;
     } else {
-        actor->flags &= ~2;
+        item->flags &= ~2;
     }
 }
 
@@ -153,11 +146,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003777A0);
  * (mode 0). */
 void func_003777B0(UnkActor *actor, u32 mask, s32 mode) {
     if (mode < 0) {
-        actor->flags78 = mask;
+        actor->flags = mask;
     } else if (mode != 0) {
-        actor->flags78 |= mask;
+        actor->flags |= mask;
     } else {
-        actor->flags78 &= ~mask;
+        actor->flags &= ~mask;
     }
 }
 
@@ -178,13 +171,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B20);
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B90);
 
 void func_00377C00(UnkActor *actor) {
-    func_0033A190(D_004869B0->entries[actor->entryIndex]);
+    func_0033A190(D_004869B0->entries[actor->entry]);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377C20);
 
 void func_00377CB0(UnkActor *actor) {
-    func_00339E10(D_004869B0->entries[actor->entryIndex]);
+    func_00339E10(D_004869B0->entries[actor->entry]);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377CD0);

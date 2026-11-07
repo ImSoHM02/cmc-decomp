@@ -586,24 +586,6 @@ s32 func_002E2860(void) {
     return 1;
 }
 
-/* Copies an actor's transform and matrix to another actor. */
-inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
-    dst->cur.pos.x = src->cur.pos.x;
-    dst->cur.pos.y = src->cur.pos.y;
-    dst->cur.pos.z = src->cur.pos.z;
-    dst->cur.pos.w = src->cur.pos.w;
-    dst->cur.rot.x = src->cur.rot.x;
-    dst->cur.rot.y = src->cur.rot.y;
-    dst->cur.rot.z = src->cur.rot.z;
-    dst->cur.rot.w = src->cur.rot.w;
-    dst->cur.scale.x = src->cur.scale.x;
-    dst->cur.scale.y = src->cur.scale.y;
-    dst->cur.scale.z = src->cur.scale.z;
-    dst->cur.scale.w = src->cur.scale.w;
-    dst->cur.flags = src->cur.flags;
-    dst->matrix = src->matrix;
-}
-
 s32 func_002E2970(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     u8 kind = op[0];

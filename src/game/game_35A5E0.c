@@ -3,6 +3,8 @@
 #include <string.h>
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/options.h"
+#include "game/stage.h"
 
 /* The board at D_005033A0 (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
  * deleting destructor; func_0035A5E0 recreates it).
@@ -164,32 +166,10 @@ typedef struct UnkEntryLink {
     /* 0x120 */ char unk120[4];
 } UnkEntryLink;
 
-/* A stage entry (D_004869B0->entries): only the members this file uses. */
-typedef struct UnkStageEntry {
-    /* 0x000 */ char pad000[0xCC];
-    /* 0x0CC */ UnkEntryTrack *track;
-    /* 0x0D0 */ char padD0[0x24];
-    /* 0x0F4 */ u16 unkF4;
-    /* 0x0F6 */ char padF6[0x2A];
-    /* 0x120 */ char unk120[4];
-    /* 0x124 */ struct UnkStageEntry *prev;
-    /* 0x128 */ struct UnkStageEntry *next;
-    /* 0x12C */ char pad12C[0x44];
-    /* 0x170 */ UnkIntList *unk170;
-} UnkStageEntry;
-
-typedef struct UnkStage {
-    /* 0x0000 */ char pad0000[0x6E00];
-    /* 0x6E00 */ UnkStageEntry *entries[256];
-} UnkStage;
-
 /* A board file: offsets of its blocks. */
 typedef struct UnkBoardData {
     /* 0x00 */ s32 offsets[4];
 } UnkBoardData;
-
-/* The option byte D_00492640: func_0035EFE0 tests bits 4 and 5 together. */
-typedef UnkBits8 UnkOptionBits;
 
 /* The 14-byte card records of D_0041AB90: a 3-bit kind at bits 12-14 of the first halfword. */
 typedef struct UnkCardDef {
@@ -275,7 +255,6 @@ void func_0030A2E0(UnkTextBuf *buf, u16 value);
 extern u16 D_0048FDB4;
 extern UnkBoard *D_005033A0;
 extern void *D_005055C0;
-extern UnkStage *D_004869B0;
 extern void *D_004869B8;
 extern void *D_00486518;
 extern UnkObj3A4780 **D_005055B8;
@@ -332,7 +311,6 @@ void func_00321EC0(void *arg0, s32 kind, igObject *object);
 void func_0035EFE0(UnkBoard *board);
 void func_0035F250(UnkBoard *board, s32 show);
 UnkObjRef func_00369D30(UnkBoard *board, s32 arg1, s32 arg2, f32 arg3);
-extern UnkOptionBits D_00492640;
 void func_00360D70(UnkBoard *board);
 void func_00360DF0(UnkBoard *board);
 void func_00361900(UnkSize *size, s32 arg1);
@@ -800,7 +778,7 @@ void func_0035DFA0(UnkBoard *board, u16 id, s32 index) {
     }
     entry->prev = parent;
     parent->next = entry;
-    entry->unkF4 = id;
+    entry->id = id;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035DFA0);

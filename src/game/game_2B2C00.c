@@ -1,47 +1,16 @@
 #include "common.h"
 #include <string.h>
 #include "game/anim.h"
+#include "game/stage.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* An animated node: flags at 0x14C, animated values from 0x154. */
-typedef struct UnkNode {
-    /* 0x000 */ char pad000[0x14C];
-    /* 0x14C */ u32 flags;
-    /* 0x150 */ char pad150[4];
-    /* 0x154 */ f32 unk154;
-    /* 0x158 */ f32 unk158;
-    /* 0x15C */ char pad15C[4];
-    /* 0x160 */ f32 unk160;
-    /* 0x164 */ char pad164[0x24];
-    /* 0x188 */ s32 unk188;
-    /* 0x18C */ s32 unk18C;
-    /* 0x190 */ char pad190[0x140];
-} UnkNode;
-
-/* A node with more data after the 0x2D0-byte base. */
+/* A camera node (game/stage.h) with more data after the 0x2D0-byte base. */
 typedef struct UnkNodeEx {
-    /* 0x000 */ UnkNode base;
+    /* 0x000 */ UnkCamNode base;
     /* 0x2D0 */ char unk2D0[0x10];
 } UnkNodeEx;
-
-/* A reference-counted Alchemy object: the count is the low 23 bits of the word at 0x04. */
-typedef struct UnkRefObject {
-    /* 0x00 */ void *vtable;
-    /* 0x04 */ s32 refCount;
-} UnkRefObject;
-
-/* Six slots of four bytes. */
-typedef struct UnkSlots6 {
-    s32 slots[6];
-} UnkSlots6;
-
-typedef struct UnkRecord {
-    /* 0x00 */ s32 unk00[6];
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u8 flag : 1;
-} UnkRecord;
 
 typedef struct UnkPair {
     /* 0x00 */ char pad00[0x1C];
@@ -51,27 +20,24 @@ typedef struct UnkPair {
 
 extern "C" {
 
-extern UnkSlots6 *D_004877F0;
-
 void *func_0014F420(u32 size);
-void func_0015F5D0(UnkRefObject *object);
-void func_002AFD20(UnkNode *node);
-UnkNode *func_002B28F0(UnkNode *node);
-void func_002B2A60(UnkNode *node, s32 flags);
-void func_002B30C0(UnkNode *node, s32 index);
-void func_002B3100(UnkNode *node, s32 value);
+void func_002AFD20(UnkCamNode *node);
+UnkCamNode *func_002B28F0(UnkCamNode *node);
+void func_002B2A60(UnkCamNode *node, s32 flags);
+void func_002B30C0(UnkCamNode *node, s32 index);
+void func_002B3100(UnkCamNode *node, UnkCamNode *other);
 void func_002B4920(UnkNodeEx *node);
-UnkNode *func_002B4AE0(UnkNode **slots, s32 index);
+UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index);
 void func_002B6000(void *obj, void *arg1);
-void func_002B7480(UnkRefObject *object);
-void func_002B2C70(UnkNode *node, f32 value);
-void func_002B2C90(UnkNode *node, f32 value);
-void func_002B2D90(UnkNode *node, s32 arg1, s32 arg2, f32 target);
-UnkRecord *func_002B4960(UnkRecord *record);
-s32 func_002B4AB0(UnkSlots6 *slots, s32 index);
-s32 func_002B4B50(UnkSlots6 *slots, s32 value);
-void func_002B4C10(UnkNode *node, const void *target, s32 arg2, s32 arg3);
-void func_002B4C20(UnkNode *node, s32 target, s32 arg2, s32 arg3);
+void func_002B7480(igObject *object);
+void func_002B2C70(UnkCamNode *node, f32 value);
+void func_002B2C90(UnkCamNode *node, f32 value);
+void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target);
+UnkCamSlots *func_002B4960(UnkCamSlots *slots);
+UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node);
+void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3);
+void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3);
 void func_002B6340(UnkPair *pair, s32 a, s32 b);
 s32 func_002B76A0(s32 n);
 
@@ -79,19 +45,19 @@ s32 func_002B76A0(s32 n);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2C00);
 
-void func_002B2C70(UnkNode *node, f32 value) {
+void func_002B2C70(UnkCamNode *node, f32 value) {
     node->unk154 = value;
     node->flags |= 8;
 }
 
-void func_002B2C90(UnkNode *node, f32 value) {
+void func_002B2C90(UnkCamNode *node, f32 value) {
     node->unk158 = value;
     node->flags |= 8;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2CB0);
 
-void func_002B2D90(UnkNode *node, s32 arg1, s32 arg2, f32 target) {
+void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     func_002B61D0(&node->unk160, &target, arg1, 7, arg2);
 }
 
@@ -107,7 +73,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3030);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3060);
 
-void func_002B30C0(UnkNode *node, s32 index) {
+void func_002B30C0(UnkCamNode *node, s32 index) {
     func_002B3100(node, func_002B4AB0(D_004877F0, index));
 }
 
@@ -144,39 +110,39 @@ void func_002B4920(UnkNodeEx *node) {
     node->base.flags &= ~0x102;
 }
 
-UnkRecord *func_002B4960(UnkRecord *record) {
-    record->unk18 = 0xFFFF;
-    record->unk00[0] = 0;
-    record->unk00[1] = 0;
-    record->unk00[2] = 0;
-    record->unk00[3] = 0;
-    record->unk00[4] = 0;
-    record->unk00[5] = 0;
-    record->flag = 0;
-    return record;
+UnkCamSlots *func_002B4960(UnkCamSlots *slots) {
+    slots->current = 0xFFFF;
+    slots->nodes[0] = NULL;
+    slots->nodes[1] = NULL;
+    slots->nodes[2] = NULL;
+    slots->nodes[3] = NULL;
+    slots->nodes[4] = NULL;
+    slots->nodes[5] = NULL;
+    slots->flag = 0;
+    return slots;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B49A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4A40);
 
-s32 func_002B4AB0(UnkSlots6 *slots, s32 index) {
+UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index) {
     if (index < 6) {
-        return slots->slots[index];
+        return slots->nodes[index];
     }
-    return 0;
+    return NULL;
 }
 
 /* Replaces the node in slot `index` with a new one (`delete slots[i]; slots[i] = new Node;`
  * written out with the calls the compiler makes) and returns it. */
-UnkNode *func_002B4AE0(UnkNode **slots, s32 index) {
-    UnkNode **slot = &slots[index];
-    UnkNode *node;
+UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index) {
+    UnkCamNode **slot = &slots[index];
+    UnkCamNode *node;
 
     if (*slot != NULL) {
         func_002B2A60(*slot, 1);
     }
-    node = (UnkNode *)func_0014F420(sizeof(UnkNode));
+    node = (UnkCamNode *)func_0014F420(sizeof(UnkCamNode));
     if (node != NULL) {
         node = func_002B28F0(node);
     }
@@ -187,11 +153,11 @@ UnkNode *func_002B4AE0(UnkNode **slots, s32 index) {
 
 /* Misses on the loop induction variable (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-s32 func_002B4B50(UnkSlots6 *slots, s32 value) {
+s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        if (slots->slots[i] == value) {
+        if (slots->nodes[i] == node) {
             return i;
         }
     }
@@ -203,11 +169,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4B50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4B90);
 
-void func_002B4C10(UnkNode *node, const void *target, s32 arg2, s32 arg3) {
+void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3) {
     func_002B61D0(&node->unk188, target, arg2, 2, arg3);
 }
 
-void func_002B4C20(UnkNode *node, s32 target, s32 arg2, s32 arg3) {
+void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3) {
     func_002B61D0(&node->unk18C, &target, arg2, 5, arg3);
 }
 
@@ -292,9 +258,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6C80);
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", main);
 
 /* Drops a reference to an Alchemy object. */
-void func_002B7480(UnkRefObject *object) {
-    object->refCount--;
-    if ((object->refCount & 0x7FFFFF) == 0) {
+void func_002B7480(igObject *object) {
+    object->_refCount--;
+    if ((object->_refCount & 0x7FFFFF) == 0) {
         func_0015F5D0(object);
     }
 }

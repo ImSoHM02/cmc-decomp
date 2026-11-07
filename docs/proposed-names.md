@@ -309,3 +309,9 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_001A3680` | `igImage` format-has-alpha | function | bit test over the alpha formats (handbook 2.7) | alch8 |
 | `func_001A4290` | file-name extension finder | function | last `.` of the name or NULL; igClut 0x54 compares the result with a string | alch8 |
 | `func_001B34C0` | `igPsx2VisualContext` hardware-scissor update | function | called after the scissor box or type changes (0x2E4, 0x2EC) | alch8 |
+| `D_004877F0` | `g_camera_nodes` | data | Six camera nodes and the current one's number at 0x18 (`UnkCamSlots`; `func_002AB7A0` makes it, `func_002B4AB0` returns a node) | types4 |
+| `D_00492640` | `g_settings` | data | Settings bits: bit 0 the stereo bit of sound command 0x15, bit 1 the voice opcodes' switch (`func_002F80B0`, `func_002F75E0`) | types4 |
+| `func_002B4960` | `camera_nodes_init` | function | Clears the six node slots and sets the current number to 0xFFFF | types4 |
+| `func_002B4AB0` | `camera_nodes_get` | function | Returns node `index` of the six, NULL from 6 | types4 |
+| `func_002B4B50` | `camera_nodes_find` | function | Returns the slot holding a node, or -1 | types4 |
+| `func_002B7480` | `igObject_release` | function | `igRef::release` written out: drops the count at 0x04 and frees the object at zero | types4 |

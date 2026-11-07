@@ -3,28 +3,11 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "string.h"
+#include "game/stage.h"
 
 /* Event-script opcode handlers for the battle actors' models: placement, motion, animation and
  * the stage entries they are drawn with (docs/game-engine.md, "Event scripts"). Compiled as
  * C++, so the func_XXXXXXXX names are declared extern "C" below. */
-
-/* A stage entry (view; docs/game-engine.md 3.12). */
-typedef struct UnkStageEntry {
-    /* 0x000 */ char pad000[0xB4];
-    /* 0x0B4 */ s32 unkB4;
-    /* 0x0B8 */ char pad0B8[8];
-    /* 0x0C0 */ s32 unkC0;
-    /* 0x0C4 */ char pad0C4[8];
-    /* 0x0CC */ s32 unkCC;
-    /* 0x0D0 */ char pad0D0[0x28];
-    /* 0x0F8 */ u16 clip;
-} UnkStageEntry;
-
-/* The stage D_004869B0 (view, as game_32B1C0's): 320 clips of 0x58 bytes, then the entries. */
-typedef struct UnkStage {
-    /* 0x0000 */ s32 clips[320][0x16];
-    /* 0x6E00 */ UnkStageEntry *entries[256];
-} UnkStage;
 
 /* Four bytes a motion opcode passes by address (func_00377CB0, func_00339770). */
 typedef struct UnkMotionArgs {
@@ -34,27 +17,8 @@ typedef struct UnkMotionArgs {
     /* 0x3 */ s8 d;
 } UnkMotionArgs;
 
-/* Copies an actor's transform and matrix to another actor (as game_2E1850's). */
-inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
-    dst->cur.pos.x = src->cur.pos.x;
-    dst->cur.pos.y = src->cur.pos.y;
-    dst->cur.pos.z = src->cur.pos.z;
-    dst->cur.pos.w = src->cur.pos.w;
-    dst->cur.rot.x = src->cur.rot.x;
-    dst->cur.rot.y = src->cur.rot.y;
-    dst->cur.rot.z = src->cur.rot.z;
-    dst->cur.rot.w = src->cur.rot.w;
-    dst->cur.scale.x = src->cur.scale.x;
-    dst->cur.scale.y = src->cur.scale.y;
-    dst->cur.scale.z = src->cur.scale.z;
-    dst->cur.scale.w = src->cur.scale.w;
-    dst->cur.flags = src->cur.flags;
-    dst->matrix = src->matrix;
-}
-
 extern "C" {
 
-extern UnkStage *D_004869B0;
 extern u8 D_00493670;
 extern u8 D_0050323B;
 
@@ -80,7 +44,7 @@ void func_0032E6C0(u8 code);
 void func_002C53C0(s32 handle, u8 arg1, f32 value);
 s32 func_002CF4B0(UnkActor *actor);
 void func_0032E430(UnkActor *actor);
-s32 func_0032F4B0(s32 anim, u8 arg1, f32 frame);
+s32 func_0032F4B0(void *anim, u8 arg1, f32 frame);
 void func_0032DE10(UnkActor *actor, s32 a, s32 b, s32 c);
 void func_00339030(UnkStageEntry *entry, u8 part);
 void func_003391A0(UnkStageEntry *entry, u8 part);
@@ -812,7 +776,7 @@ s32 func_002D1A60(void) {
     u8 index = op[0];
     UnkActor *actor = &D_004FEA30[index];
 
-    if (func_0032F4B0(D_004869B0->entries[actor->entry]->unkCC, index, frame)) {
+    if (func_0032F4B0(D_004869B0->entries[actor->entry]->track, index, frame)) {
         D_0048FD9C = (s16)((op[4] << 8) | op[3]) + 5;
     } else {
         D_0048FD9C += 5;

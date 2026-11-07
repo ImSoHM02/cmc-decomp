@@ -2,6 +2,7 @@
 #include "alchemy/igObject.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/stage.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -9,21 +10,6 @@
 typedef struct UnkVec4 {
     f32 v[4];
 } UnkVec4;
-
-typedef struct UnkStageRecord {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ char pad08[0x50];
-} UnkStageRecord;
-
-typedef struct UnkStageEntry {
-    /* 0x000 */ char pad00[0xF8];
-    /* 0x0F8 */ u16 record;
-    /* 0x0FA */ char padFA[0x32];
-    /* 0x12C */ s32 slot;
-    /* 0x130 */ char pad130[0x58];
-    /* 0x188 */ char unk188[1];
-} UnkStageEntry;
 
 /* A 16-byte cell of the board grid at D_005033A0->cells. */
 typedef struct UnkCell {
@@ -52,29 +38,14 @@ typedef struct UnkBoard {
     /* 0xD0 */ s32 unkD0;
 } UnkBoard;
 
-typedef struct UnkStage {
-    /* 0x0000 */ UnkStageRecord records[320];
-    /* 0x6E00 */ UnkStageEntry *entries[256];
-} UnkStage;
-
-typedef struct UnkSlots6 UnkSlots6;
-
 /* D_005097C0: a byte per actor at 0x10E, the lowest wins (func_0032E100 code 0xDF). */
 typedef struct UnkRanks {
     /* 0x000 */ char pad000[0x10E];
     /* 0x10E */ u8 ranks[16];
 } UnkRanks;
 
-/* A node of the six slots at D_004877F0 (func_002B4AB0). */
-typedef struct UnkNode {
-    /* 0x00 */ char pad00[0xC8];
-    /* 0xC8 */ igMatrix44f matrix;
-} UnkNode;
-
 extern "C" {
 
-extern UnkStage *D_004869B0;
-extern UnkSlots6 *D_004877F0;
 extern UnkVec4 D_004372F8;
 extern f32 D_00437420;
 extern f32 D_00437424;
@@ -98,8 +69,8 @@ extern UnkRanks D_005097C0;
 void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
 void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
 UnkVec4 *func_002B0730(UnkActor *actor);
-igMatrix44f *func_002B3060(UnkNode *node);
-UnkNode *func_002B4AB0(UnkSlots6 *slots, s32 index);
+igMatrix44f *func_002B3060(UnkCamNode *node);
+UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
 UnkVec4 func_00312240(UnkVec4 *v);
 igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 arg1, s32 arg2, u8 id);
 void func_0033AEB0(UnkStageEntry *entry, igObject *effect);
@@ -209,7 +180,7 @@ s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     entry = D_004869B0->entries[id];
     actor->effectIds[i] = id;
     actor->effects[i] = func_0033ADA0(D_004869B0->entries[actor->entry], arg3,
-                                      D_004869B0->records[entry->record].unk04, id)._ptr;
+                                      D_004869B0->clips[entry->clip].unk04, id)._ptr;
     return i;
 }
 #else
@@ -245,7 +216,7 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
     UnkVec4 result;
     UnkVec4 v;
     UnkVec4 pos;
-    UnkNode *node;
+    UnkCamNode *node;
 
     pos.v[0] = D_00437420;
     pos.v[1] = D_00437424;
@@ -540,14 +511,14 @@ u8 func_0032D420(u8 slot, s32 entryIndex, s8 flags) {
     if (!keep) {
         func_0032D2F0(actor);
     }
-    entry->slot = slot;
+    entry->actor = slot;
     actor->entry = entryIndex;
     actor->flags = 1;
     actor->unk1C8 = 0;
     actor->info->owner = flags & 0x7F;
     actor->unk137 = 3;
     actor->info->unk12 = 100;
-    actor->unk108[0] = &D_004869B0->records[entry->record];
+    actor->unk108[0] = &D_004869B0->clips[entry->clip];
     actor->unk11C = 0;
     actor->unk120 = 0;
     actor->unk124 = -1;
@@ -909,7 +880,7 @@ bool func_0032E3D0(UnkActor *actor) {
 
     busy = 0;
     busy |= func_002B13B0(actor);
-    busy |= func_002B5EE0((u32)entry, (u32)entry->unk188);
+    busy |= func_002B5EE0((u32)entry, (u32)entry->end);
     return !busy;
 }
 

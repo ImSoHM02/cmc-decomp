@@ -1,13 +1,13 @@
 #include "common.h"
 #include <string.h>
 #include "game/script.h"
+#include "game/stage.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 extern "C" {
 
-extern void *D_004869B0;
 /* Handlers of func_002C7CA0, one per state. */
 extern s32 (*jtbl_00415500[])(void);
 
