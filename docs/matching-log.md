@@ -1255,3 +1255,23 @@ became `.stack[.depth++]` in `game_2E2C60`, `game_39B9F0`, `game_3AC190`.
 - Left on separate labels: the narrow register views (`u8`/`u16 D_0048FDB4`, `UnkScriptReg`) in
   `game_2B7750`, `2BB7A0`, `2BFB00`, `2CB350`, `2F5850`, `35A270`, `35A5E0`, and `D_0048FDB1`;
   `game_2D9980` moved to `.stack[.depth++]` too, with no score change; no unit uses the label `D_0048FD4C` now.
+
+## views3 (2026-11-08): the script registers as unions, player and turn labels on the battle state
+`UnkScriptReg` (`w`/`h`/`hu`/`b`) moved from three units into `game/script.h`, and `regs` became
+`UnkScriptReg regs[8]`: every `.regs[n]` is `.regs[n].w` (`build/views3/regfold.py`), and the narrow
+labels (`u8`/`u16 D_0048FDB4`, `u16 D_0048FDB8`, `u8 D_0048FDBC`, `UnkScriptReg D_0048FDB4/B8`)
+are `.regs[n].b/.hu/.h` in `game_2B7750`, `2BB7A0`, `2BFB00`, `2F5850`, `35A270`, `35A5E0`;
+`D_0048FDB1` is `.unk71`. The unused `D_0048FD4C` extern left `script.h` (no score moved).
+- Exact: `func_002BE520` (84.48) and `func_002BFDC0` (90.56) with the register read into a local
+  before the call (`s32 index = D_0048FD40.regs[0].w; func_002B4B90(D_004877F0, index);`: the game
+  loads the second argument first), and `(s32)D_0048FD40.step <= 0` in `func_002BFDC0` as in
+  `game_2BB7A0`. `func_002F6D40` 70.43 -> 100 in objdiff, but it stays behind `NON_MATCHING`:
+  its switch table `jtbl_00441450` is assembly data (unwrapped, the image is not byte-identical).
+- Up: `func_002BE5A0` 84.65 -> 89.02.
+- Reverted: `game_2CB350` stays on its own labels: `func_002CE5B0` went 93.68 -> 92.63 under the
+  union (the game re-masks `id` and `arg` with `andi` before the compares; ours keeps them masked).
+- Neutral, kept: `UnkPlayer` gained `unk04`, `unk0C`, `unk0E`, `unk0F`, `unk10`, `unk14`, `unk2C[0x28]`
+  (a string), and the labels `D_004906A8`..`D_0049070D` are `D_0048FDE0.players[n].field` in ten
+  units (`plfold.py`; `game_353BD0` keeps `D_004906B9` for its pointer arithmetic). `u8`
+  `D_0048FF29`/`2E`/`2F` are `vars.unk149`/`unk14E`/`round` in nine units (`scfold.py`).
+- Tool note: `sc.sh` scores stale objects when a unit fails to compile; grep its log for `FAILED`.
