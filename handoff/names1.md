@@ -8,7 +8,7 @@ Open targets, in order:
 ## Done
 - `func_001004F0` is `__dl__FPv`, as its own commit. Gates clean, no fingerprint moved.
 - 13 copies exact and linked from C: alch12's eight, then `func_0011A070`, `func_0011C9E0`, `func_0011EAE0`, `func_001E2F50`, `func_001E2FD0`.
-- 126 copies named from their call sites, still `INCLUDE_ASM`, file names unchanged. 11 of them score exact in objdiff through their C copy.
+- 125 copies named from their call sites, still `INCLUDE_ASM`, file names unchanged. 11 of them score exact in objdiff through their C copy.
 - `vfunc44__21igTDataList<7igVec3f>Fv` and `INCLUDE_ASM(func_001165C0)` are consistent, no change. `tools/split.py` keeps the address as the file name for a symbol with `<`.
 
 ## Method
@@ -22,7 +22,7 @@ Open targets, in order:
 
 ## Needs a ruling or a tool
 - `func_00105460`, `func_00106D50`, `func_0010A3D0` have known T (`igImage`, `igVertexArray`, `igPrimLengthArray`), but game C files use them and C cannot spell `<`. They stay `func_` unless those game files get a C++ declaration or a linker-level alias.
-- Why many kept copies sit just before the next class's `instantiateVtable` (`func_001030C0`, `func_00107DB0`..) rather than after their first user is not worked out. It looks like a file boundary or the "after the file's functions" template rule. Working it out is what would link the 126 from C.
+- Why many kept copies sit just before the next class's `instantiateVtable` (`func_001030C0`, `func_00107DB0`..) rather than after their first user is not worked out. It looks like a file boundary or the "after the file's functions" template rule. Working it out is what would link the 125 from C.
 
 ## Other lanes
 `alch13` and `alch14` work in `alchemy_1169E0` and `alchemy_1DDC30`. At merge: any C they added calling a `func_` this lane renamed must use the new name (`grep -F` `build/names1/solve_*_[LN].txt`), and the five dropped `INCLUDE_ASM` lines are one-line deletions.
