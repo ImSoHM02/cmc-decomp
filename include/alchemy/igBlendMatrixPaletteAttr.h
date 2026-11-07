@@ -13,6 +13,7 @@
 class igBlendMatrixPaletteAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igBlendMatrixPaletteAttr)
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     igMatrix44f* _matrixCache; /* 0x0C igMemoryRefMetaField of igMatrix44fMetaField */
     unsigned int* _matrixIndices; /* 0x10 igMemoryRefMetaField of igUnsignedIntMetaField */
     unsigned int _currentMatrixCount; /* 0x14 igUnsignedIntMetaField */

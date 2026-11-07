@@ -97,6 +97,9 @@ extern "C" igObjectRef func_0015F280();
 extern "C" void func_00191EC0();
 /* tools/alchemy_twins.py: end */
 
+/* alch5 */
+#include "alchemy/igBlendFunctionAttr.h"
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001027D0);
 
 igVisualContextAttrDefaultManager* igVisualContextAttrDefaultManager::instantiateFromPool(igMemoryPool* pool) {
@@ -2492,23 +2495,40 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igAl
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F130);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F180);
+void igAlphaFunctionAttr::vfunc60(igVisualContext* context) {
+    setFunc(context->vfunc364());
+    setRefValue(context->vfunc36C());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F200);
+void igAlphaFunctionAttr::setRefValue(float refValue) {
+    _refValue = refValue;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F210);
+void igAlphaFunctionAttr::setFunc(IG_GFX_ALPHA_FUNCTION func) {
+    _func = func;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F220);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F230);
+void igAlphaStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc35C());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F280);
+void igAlphaStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F290);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2A0);
+void igAttr::vfunc5C(short unitID) {
+    _cachedUnitID = unitID;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F2B0);
+void igAttr::vfunc40() {
+    igObject::vfunc40();
+    _cachedUnitID = 0;
+    _cachedAttrIndex = getMeta()->_id;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igAttr::getMeta() {
@@ -2518,7 +2538,10 @@ igMetaObject* igAttr::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__6igAttrFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F300);
+void igAttr::vfunc30(bool reset) {
+    igObject::vfunc30(reset);
+    _cachedAttrIndex = getMeta()->_id;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F340);
 
@@ -2550,15 +2573,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FF30);
+void igBlendFunctionAttr::setDst(IG_GFX_BLENDING_FUNCTION dst) {
+    _dst = dst;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FF40);
+void igBlendFunctionAttr::setSrc(IG_GFX_BLENDING_FUNCTION src) {
+    _src = src;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FF50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FF60);
+void igBlendFunctionAttr::vfunc5C(short unitID) {
+    _blendStage = unitID;
+    igAttr::vfunc5C(unitID);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FF70);
+void igBlendFunctionAttr::vfunc40() {
+    igAttr::vfunc40();
+    igAttr::vfunc5C(_blendStage);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FFA0);
 
@@ -2566,17 +2599,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110000);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110020);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110040);
+void igBlendMatricesAttr::vfunc60(igVisualContext* context) {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110050);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110070);
+void igBlendMatrixPaletteAttr::vfunc60(igVisualContext* context) {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110080);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110090);
+void igBlendStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc258());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001100E0);
+void igBlendStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001100F0);
 
@@ -2588,9 +2627,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110220);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110260);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110270);
+void igClippingStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc374());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001102C0);
+void igClippingStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001102D0);
 
@@ -2598,35 +2641,64 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110310);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110350);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110360);
+void igColorAttr::vfunc60(igVisualContext* context) {
+    _colorPacked = context->vfunc104();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001103A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001103D0);
+void igColorMaskAttr::vfunc78(bool red, bool green, bool blue, bool alpha) {
+    _red = red;
+    _green = green;
+    _blue = blue;
+    _alpha = alpha;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001103F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110410);
+void igColorMaskAttr::vfunc60(igVisualContext* context) {
+    bool red, green, blue, alpha;
+    context->vfunc37C(&red, &green, &blue, &alpha);
+    _red = red;
+    _green = green;
+    _blue = blue;
+    _alpha = alpha;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110470);
+void igCullFaceAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc38C());
+    setMode(context->vfunc394());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001104F0);
+void igCullFaceAttr::setMode(IG_GFX_CULL_FACE_MODE mode) {
+    _mode = mode;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110500);
+void igCullFaceAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110510);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110560);
+void igDepthStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc39C());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001105B0);
+void igDepthStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001105C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001105D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001105E0);
+void igDepthWriteStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc3AC());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110630);
+void igDepthWriteStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110640);
 
@@ -2642,9 +2714,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001107B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110870);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110880);
+void igFogStateAttr::vfunc60(igVisualContext* context) {
+    setEnabled(context->vfunc3BC());
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001108D0);
+void igFogStateAttr::setEnabled(bool enabled) {
+    _enabled = enabled;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001108E0);
 
