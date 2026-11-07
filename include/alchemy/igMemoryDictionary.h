@@ -28,7 +28,7 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual unsigned int vfunc7C(unsigned int key); /* 0x7C hash bucket: key % _capacity, 0 when empty */ /* hand: alch39 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     int _capacity; /* 0x08 igIntMetaField */
     int _count; /* 0x0C igIntMetaField */
