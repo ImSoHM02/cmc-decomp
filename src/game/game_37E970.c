@@ -47,7 +47,6 @@ extern u16 D_004FE922;
 extern u8 D_00504128;
 extern u8 D_00504130;
 extern u8 D_005051CC;
-extern s8 D_0048FF28;
 extern u8 D_004900B8[];
 extern u8 D_00490CE8[];
 extern u8 D_00492650[];
@@ -55,9 +54,6 @@ extern u8 D_00492790[];
 extern u8 D_00492858[];
 extern UnkSavedState D_00493350;
 extern u8 *D_004934B0;
-extern u8 *D_004934B4;
-extern u8 *D_004934B8;
-extern u8 *D_004934BC;
 extern s32 D_004FE87C;
 extern u16 D_00504092;
 extern u8 D_005051CD;
@@ -239,7 +235,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F120);
 #ifdef NON_MATCHING
 s32 func_0037F1B0(void) {
     s32 i = 0;
-    u8 id = (D_0048FF28 - 1) * 5;
+    u8 id = ((s8)D_0048FDE0.vars.stage - 1) * 5;
     do {
         func_00318810((u8)id + 0x320);
         id++;

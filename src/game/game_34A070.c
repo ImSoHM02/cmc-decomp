@@ -23,28 +23,10 @@ typedef struct UnkCardStats {
     /* 0x12 */ char pad12[0xA];
 } UnkCardStats;
 
-/* The record D_004934B4 points to (func_003524A0). */
-typedef struct UnkShopStats {
-    /* 0x00 */ u8 unk00[8];
-    /* 0x08 */ u16 unk08[8];
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ char pad19;
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ u16 unk1C;
-    /* 0x1E */ u16 unk1E;
-    /* 0x20 */ u16 unk20;
-} UnkShopStats;
-
 typedef struct UnkShopItem {
     /* 0x0 */ u16 id;
     /* 0x2 */ char pad2[4];
 } UnkShopItem;
-
-/* The byte at D_004934ED: a 4-bit field from bit 1 (func_0034F850). */
-typedef struct UnkBattleBitsED {
-    /* 0x0 */ u8 bit0 : 1;
-    /* 0x0 */ u8 kind : 4;
-} UnkBattleBitsED;
 
 extern "C" {
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
@@ -57,10 +39,8 @@ void *func_0014F420(u32 size);
 void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 extern UnkCardStats D_00417800[];
-extern UnkShopStats *D_004934B4;
 extern UnkShopItem *D_004934B0;
 extern u8 D_004933B0[];
-extern UnkBattleBitsED D_004934ED;
 extern u8 D_00490680[];
 extern u8 D_00416BC0[];
 extern u8 D_00416CB0[];
@@ -491,7 +471,7 @@ s32 func_0034F850(UnkTextBuf *pkt) {
         pkt->data[pkt->writePos++] = 5;
         return 1;
     } else {
-        pkt->data[pkt->writePos++] = D_004934ED.kind;
+        pkt->data[pkt->writePos++] = D_004934ED.value;
         return 1;
     }
 }

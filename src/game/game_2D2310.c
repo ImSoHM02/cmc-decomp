@@ -33,12 +33,6 @@ typedef struct UnkVec3f {
     f32 z;
 } UnkVec3f;
 
-/* A flag byte with a four-bit field (D_004934ED). */
-typedef struct UnkBoardMode {
-    u8 bit0 : 1;
-    u8 value : 4;
-} UnkBoardMode;
-
 extern "C" {
 /* The dispatchers' handler tables. */
 extern s32 (*jtbl_00415750[])(void);
@@ -49,7 +43,6 @@ extern f32 D_0049339C;
 
 /* The script's result registers. */
 extern u8 D_004933B0[];
-extern UnkBoardMode D_004934ED;
 
 s32 func_0032E310(s32 code, s32 start);
 f32 func_0032B480(UnkActor *actor, s32 index);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/options.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -9,18 +10,6 @@
 /* Event-script opcode handlers for the sound objects of D_00503A40, the board's view mode and the
  * camera (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
  * declared extern "C" below. */
-
-/* A byte of option bits (D_00493371): bits 4 and 5 make text windows skip their wait. */
-typedef struct UnkOptionBits {
-    /* 0x0 */ u8 bit0 : 1;
-    /* 0x0 */ u8 bit1 : 1;
-    /* 0x0 */ u8 bit2 : 1;
-    /* 0x0 */ u8 bit3 : 1;
-    /* 0x0 */ u8 bit4 : 1;
-    /* 0x0 */ u8 bit5 : 1;
-    /* 0x0 */ u8 bit6 : 1;
-    /* 0x0 */ u8 bit7 : 1;
-} UnkOptionBits;
 
 typedef struct UnkBankView {
     /* 0x0 */ void **items;
@@ -54,7 +43,6 @@ extern s32 (*jtbl_004152E0[])(void);
 extern s32 (*jtbl_004152F0[])(void);
 extern s32 (*jtbl_00415300[])(void);
 
-extern UnkOptionBits D_00493371;
 extern f32 D_004FE940;
 extern f32 D_004FE944;
 extern f32 D_004FE948;
@@ -115,7 +103,7 @@ s32 func_002BF900(void); s32 func_002BF990(void); s32 func_002BFA00(void); s32 f
 #ifdef NON_MATCHING
 s32 func_002BB7A0(void) {
     u8 index = D_0048FD40.code[D_0048FD40.pos];
-    if (D_00493371.bit5) {
+    if (D_00493370.skipText) {
         D_0048FD40.pos += 1;
         return 1;
     }

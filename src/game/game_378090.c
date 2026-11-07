@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/options.h"
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -20,12 +21,6 @@ typedef struct UnkMenuFlags {
     u8 bit6 : 1;
     u8 bit7 : 1;
 } UnkMenuFlags;
-
-/* Two bit fields of one byte (view of D_00493372). */
-typedef struct UnkByteFields {
-    u8 low : 5;
-    u8 high : 3;
-} UnkByteFields;
 
 /* Two records of 0x54 bytes (one object with the battle state; game_2E2C60's D_004906C0). */
 typedef struct UnkScriptTimer {
@@ -102,10 +97,8 @@ inline s32 randomBelow(s32 range) {
 extern "C" {
 extern UnkMenuFlags D_00505222;
 extern UnkBits8 D_00505221;
-extern UnkByteFields D_00493372;
 extern u8 D_00505386;
 extern char D_00505380[];
-extern u8 D_0048FF28;
 extern u8 D_005051C4;
 extern UnkChance D_005051D0[2];
 extern u8 D_004933B0[];
@@ -519,7 +512,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AD60);
 #endif
 
 s32 func_0037AE80(void) {
-    D_00493372.low = D_0048FD40.code[D_0048FD40.pos];
+    D_00493370.unk2_0 = D_0048FD40.code[D_0048FD40.pos];
     func_003187D0(0x4B5);
     D_0048FD40.pos += 1;
     return 1;
@@ -529,7 +522,7 @@ s32 func_0037AE80(void) {
 s32 func_0037AEF0(void) {
     u8 op = D_0048FD40.code[D_0048FD40.pos];
     D_0048FD40.pos += 1;
-    D_00493372.high = op;
+    D_00493370.unk2_5 = op;
     return 1;
 }
 #else
@@ -641,8 +634,8 @@ s32 func_0037C950(void) {
 
 s32 func_0037C980(void) {
     UnkBattleSide *s = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]];
-    s->unk0A = D_0048FF28;
-    s->base = D_0048FF28;
+    s->unk0A = D_0048FDE0.vars.stage;
+    s->base = D_0048FDE0.vars.stage;
     s->unk02 = 5;
     s->unk04 = 5;
     D_0048FD40.pos += 1;
@@ -651,15 +644,15 @@ s32 func_0037C980(void) {
 
 s32 func_0037C9F0(void) {
     s8 page;
-    D_0048FF28 = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->unk0A;
+    D_0048FDE0.vars.stage = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->unk0A;
     D_0048FD40.pos += 1;
-    page = D_0048FF28;
+    page = D_0048FDE0.vars.stage;
     D_0048FDE0.vars.unk149 = page * 5 - 5;
     return 1;
 }
 
 s32 func_0037CA60(void) {
-    D_0048FF28 = D_0048FD40.code[D_0048FD40.pos];
+    D_0048FDE0.vars.stage = D_0048FD40.code[D_0048FD40.pos];
     D_0048FD40.pos += 1;
     return 1;
 }
@@ -671,7 +664,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037CDC0);
 #ifdef NON_MATCHING
 s32 func_0037CFF0(void) {
     u8 op = D_0048FD40.code[D_0048FD40.pos];
-    s32 base = (s8)D_0048FF28 * 5;
+    s32 base = (s8)D_0048FDE0.vars.stage * 5;
     s8 row = D_004FDFD0->sides[op]->unk0A;
     D_0048FD40.pos += 1;
     D_0048FDE0.vars.unk149 = row + base - 5;
@@ -711,7 +704,7 @@ s32 func_0037D5A0(void) {
 #ifdef NON_MATCHING
 s32 func_0037D5E0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 i = D_0048FF28 * 2;
+    s32 i = D_0048FDE0.vars.stage * 2;
     D_0048FD40.pos += i;
     op += i;
     D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);

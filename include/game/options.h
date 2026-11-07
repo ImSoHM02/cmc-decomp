@@ -13,10 +13,12 @@ typedef struct UnkOptions {
     /* 0x0 */ u8 unk0_3 : 5;
     /* 0x1 */ u8 unk1_0 : 3;
     /* 0x1 */ u8 unk1_3 : 1;
-    /* 0x1 */ u8 unk1_4 : 1;
+    /* 0x1 */ u8 unk1_4 : 1; /* with skipText, text windows skip their wait (game_309F50) */
     /* 0x1 */ u8 skipText : 1;
     /* 0x1 */ u8 unk1_6 : 1;
     /* 0x1 */ u8 unk1_7 : 1;
+    /* 0x2 */ u8 unk2_0 : 5; /* set by func_0037AE80 */
+    /* 0x2 */ u8 unk2_5 : 3;
 } UnkOptions;
 
 /* The settings byte at D_00492640: bit 0 is the stereo bit of sound command 0x15 and bit 1
