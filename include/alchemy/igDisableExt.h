@@ -13,7 +13,7 @@
 class igDisableExt : public igContextExt {
 public:
     IG_DECLARE_META(igDisableExt)
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual int vfunc70(); /* 0x70 */ /* hand: alch8 */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
 };
 
