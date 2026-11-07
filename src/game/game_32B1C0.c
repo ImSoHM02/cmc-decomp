@@ -129,7 +129,7 @@ s32 func_0032DE20(void);
 void func_0032DE30(u8 slot);
 void func_0032DFD0(void);
 void func_0032DFF0(void);
-void func_0032E000(s32 slot, s32 from, s32 to);
+s32 func_0032E000(s32 slot, s32 from, s32 to);
 s32 func_0032E030(s32 start);
 s32 func_0032E090(s32 owner, s32 start);
 s32 func_0032E100(s32 code);
@@ -759,17 +759,15 @@ void func_0032DFD0(void) {
 void func_0032DFF0(void) {
 }
 
-#ifdef NON_MATCHING
-void func_0032E000(s32 slot, s32 from, s32 to) {
+s32 func_0032E000(s32 slot, s32 from, s32 to) {
     UnkActor *actor = &D_004FEA30[slot];
+    s32 owner = actor->owner;
 
-    if (actor->owner == from) {
+    if (owner == from) {
         actor->owner = to;
     }
+    return owner;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E000);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_0032E030(s32 start) {

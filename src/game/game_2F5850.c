@@ -1074,17 +1074,15 @@ s32 func_002F7C10(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7C10);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002F7D10(void) {
-    u32 sound = ((D_0048FD40[2] | (D_0048FD40[3] << 8)) << 8) | D_0048FD40[4];
+    u32 sound = D_0048FD40[3] << 8;
+    sound = D_0048FD40[2] | sound;
+    sound = (sound << 8) | D_0048FD40[4];
 
     D_0048FD9C = 5;
     func_00303C40(sound);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7D10);
-#endif
 
 #ifdef NON_MATCHING
 /* Plays the sound on channel op[1] (bank op[0]) at volume op[2]. */
