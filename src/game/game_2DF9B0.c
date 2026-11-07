@@ -350,10 +350,11 @@ s32 func_002E0310(void) {
 
         if (turn == op[2] || op[2] == 0xFF) {
             D_0048FD9C = (s16)(D_0048FD9C + ((D_0048FD40[D_0048FD9C + 1] << 8) | D_0048FD40[D_0048FD9C]));
-            return 1;
+            break;
         }
         D_0048FD9C += 3;
     }
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E0310);

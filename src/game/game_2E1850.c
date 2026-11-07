@@ -184,12 +184,12 @@ s32 func_002E1A60(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002E1A70(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     UnkActor *actor = &D_004FEA30[op[0]];
 
-    if (op[1] == 0x1E) {
+    switch (op[1]) {
+    case 0x1E:
         actor->info->unk12 = (op[3] << 8) | op[2];
         D_0048FD9C += 4;
         return 1;
@@ -197,9 +197,6 @@ s32 func_002E1A70(void) {
     D_0048FD9C += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", func_002E1A70);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002E1B00(void) {
