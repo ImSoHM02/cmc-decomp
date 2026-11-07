@@ -1789,7 +1789,7 @@ int igMatrix44fMetaField::vfuncD8(void* value, const char* string) {
     return func_001D55A0(string, value, 0x10, 4, true);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5B70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__20igMatrix44fMetaFieldFv);
 
 unsigned short igMatrix44fMetaField::vfunc5C() {
     return 0x40;
@@ -2104,7 +2104,7 @@ int igVec2fMetaField::vfuncD8(void* value, const char* string) {
     return func_001D55A0(string, value, 2, 4, true);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7A30);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__16igVec2fMetaFieldFv);
 
 unsigned short igVec2fMetaField::vfunc5C() {
     return 0x8;
@@ -2128,7 +2128,7 @@ int igVec3fMetaField::vfuncD8(void* value, const char* string) {
     return func_001D55A0(string, value, 3, 4, true);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7B90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__16igVec3fMetaFieldFv);
 
 unsigned short igVec3fMetaField::vfunc5C() {
     return 0xC;
@@ -2169,7 +2169,7 @@ int igVec4fMetaField::vfuncD8(void* value, const char* string) {
     return func_001D55A0(string, value, 4, 4, true);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7DA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__16igVec4fMetaFieldFv);
 
 unsigned short igVec4fMetaField::vfunc5C() {
     return 0x10;
@@ -2189,7 +2189,7 @@ int igVec4ucMetaField::vfuncD8(void* value, const char* string) {
     return func_001D55A0(string, value, 4, 1, false);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7ED0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__17igVec4ucMetaFieldFv);
 
 unsigned short igVec4ucMetaField::vfunc5C() {
     return 0x4;
