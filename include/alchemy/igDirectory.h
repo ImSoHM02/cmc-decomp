@@ -21,6 +21,7 @@ class igDirectory : public igObjectList {
 public:
     IG_DECLARE_META(igDirectory)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc2C(); /* 2C: func_0013B150 (vtab2) */
     igStringRef _name; /* 0x14 igStringMetaField (hand: twins1, counted string) */
     igRef<igDirectoryList> _externalDirectoryList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igInfoList> _infoList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */

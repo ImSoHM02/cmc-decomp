@@ -1446,6 +1446,22 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `tools/unguard_loop.sh` then linked 27 functions, 324 bytes (`build/vtab1/measure2.py`
   against `89daeae`): `alchemy_1027D0` 11, `1169E0` 6, `1911B0` 4, `1DDC30` 6.
 
+## vtab3 (2026-11-08): shared slots named in the holders' common base
+Same vtables 358 -> 405 of 456 (`build/vtab3/vtfix.py diag`); every batch byte-identical, gates
+clean, no score move anywhere.
+- `build/vtab3/shared.py` finds, for each original `func_` slot, the deepest common ancestor of
+  every vtable holding it and declares the override there (`addover.py`), when no other
+  descendant would inherit it. Two rounds: 172 overrides, among them the meta fields
+  (`igObjectRef*`, `igString*`, `igMemoryRef*`, `igRawRef*`, `igRefMetaField` 0x7C/0xE0/0xE4),
+  `igGroup` 0x40 (23 vtables), `igImage` 0x40, `igShaderData` 0x40, `igPsx2VisualContext`,
+  `igPsx2PointSpriteExt`, `igPsx2EnvironmentMapShader`.
+- `func_00222A90` is `igNode::vfunc30` (28 vtables); `game_3D4F40.c` calls it by that name.
+- Exact `extern "C"` bodies called by nobody became the members (vtab2 ruling):
+  `igPsx2CallStackTracer::vfunc5C`, `igTraversalFunctionList::vfunc54`,
+  `igPsx2VisualContext::vfunc08` (the last one is outside the brief's list, same pattern).
+- `tools/unguard_loop.sh` then linked 47 functions, 564 bytes (`measure2.py` against `c81791f`):
+  `1169E0` 8, `1911B0` 7, `1DDC30` 32, `1027D0` 0.
+
 ## vtab2 (2026-11-08): more header overrides against the original vtables
 Same vtables 310 -> 358 of 456 (`build/vtab2/vtfix.py diag`); every batch byte-identical, gates
 clean, no score move anywhere.

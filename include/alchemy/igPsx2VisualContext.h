@@ -82,6 +82,7 @@ class igPsx2VisualContext : public igVisualContext {
 public:
     IG_DECLARE_META(igPsx2VisualContext)
     virtual igResult vfunc78(); /* 0x78 override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual void vfunc08(); /* 08: func_001B41C0 (vtab3) */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
@@ -322,6 +323,9 @@ public:
     virtual void vfunc430(); /* 0x430 placeholder, signature unknown */
     virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown */
+    virtual void vfunc20(int arg); /* 20: func_001B41D0 (vtab2) */
+    virtual void vfunc24(); /* 24: func_001B47A0 (vtab2) */
+    virtual void vfunc64(); /* 64: func_001B5A80 (vtab2) */
     bool _bTextureColorComponent; /* 0x140 igBoolMetaField */
     bool _current; /* 0x141 igBoolMetaField */
     bool _iContextOpen; /* 0x142 igBoolMetaField */

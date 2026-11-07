@@ -37,6 +37,7 @@ public:
     virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual void vfunc28(); /* 28: func_0018C4F0 (vtab2) */
     unsigned char* _fBuf; /* 0x2C igMemoryRefMetaField of igUnsignedCharMetaField */
     int _bufSize; /* 0x30 igIntMetaField */
     int _bufPos; /* 0x34 igIntMetaField */

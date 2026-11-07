@@ -111,7 +111,7 @@ UnkTraversalHolder *func_001F2690(int arg);
 void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
 void func_00201B60(igAttrStackManager *stack, igTimeAttr *attr);
 int func_00209FF0(UnkTimeTraversal *traversal, ParticleTimer *timer);
-void func_00222A90(ParticleTimer *self);
+void vfunc30__6igNodeFb(ParticleTimer *self);
 void func_0022AF20(igObjectPool *pool, igObject *(*instantiate)(void *memoryPool));
 void func_0022EC60(igTraversalFunctionList *list, igMetaObject *meta,
                    int (*function)(UnkTimeTraversal *, ParticleTimer *));
@@ -352,7 +352,7 @@ igMetaObject *ParticleTimer::getMeta() {
 /* ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function
  * func_003D69C0 for ParticleTimer with the traversal func_001F2690 returns. */
 void func_003D5E40(ParticleTimer *self) {
-    func_00222A90(self);
+    vfunc30__6igNodeFb(self);
     igRef<UnkTraversalHolder> traversal(func_001F2690(0), igTakeReference());
     igTraversalFunctionList *list = traversal._ptr->_travProcs;
 

@@ -22,6 +22,19 @@ public:
     virtual void vfunc7C(float arg); /* 0x7C */ /* hand: alch19 */
     virtual bool vfuncAC(); /* 0xAC */ /* hand: alch19 */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C override; signature from igPointSpriteExt */
+    virtual void vfunc78(); /* 78: func_001BF060 (vtab2) */
+    virtual void vfunc70(); /* 70: func_001BF180 (vtab2) */
+    virtual void vfunc74(); /* 74: func_001BF250 (vtab2) */
+    virtual void vfunc84(); /* 84: func_001BF2B0 (vtab2) */
+    virtual void vfunc88(); /* 88: func_001BF410 (vtab2) */
+    virtual void vfunc8C(); /* 8C: func_001BF460 (vtab2) */
+    virtual void vfunc90(); /* 90: func_001BF4B0 (vtab2) */
+    virtual void vfunc94(); /* 94: func_001BF500 (vtab2) */
+    virtual void vfunc98(); /* 98: func_001BF550 (vtab2) */
+    virtual void vfunc9C(); /* 9C: func_001BF5A0 (vtab2) */
+    virtual void vfuncA0(); /* A0: func_001BF5F0 (vtab2) */
+    virtual void vfuncA4(); /* A4: func_001BF730 (vtab2) */
+    virtual void vfuncA8(); /* A8: func_001BF780 (vtab2) */
     igPsx2VisualContext* _context; /* 0x188 igObjectRefMetaField */
 };
 

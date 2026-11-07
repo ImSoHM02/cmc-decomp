@@ -4351,7 +4351,7 @@ void igGeometryAttr1_5::vfunc60(igVisualContext* context) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc78__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00110C20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc4C__17igGeometryAttr1_5Fv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
 

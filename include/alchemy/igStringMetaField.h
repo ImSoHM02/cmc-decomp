@@ -27,6 +27,20 @@ public:
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual void vfunc2C(); /* 2C: func_0016A180 (vtab2) */
+    virtual void vfunc28(); /* 28: func_0016A1B0 (vtab2) */
+    virtual igObjectRef vfuncDC(); /* DC: func_0016A3E0 (vtab2) */
+    virtual void vfuncBC(); /* BC: func_0016A4C0 (vtab2) */
+    virtual void vfunc68(igObject* object); /* 68: func_0016A870 (vtab2) */
+    virtual void vfunc88(igObject* object, void* source); /* 88: func_0016A940 (vtab2) */
+    virtual void vfunc90(igObject* object, void* source); /* 90: func_0016A9B0 (vtab2) */
+    virtual int vfuncA8(igObject* object1, igObject* object2); /* A8: func_0016AA20 (vtab2) */
+    virtual void vfuncAC(); /* AC: func_0016AAD0 (vtab2) */
+    virtual void vfuncB0(); /* B0: func_0016AB30 (vtab2) */
+    virtual void vfuncB4(); /* B4: func_0016AB90 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_0016A530 (vtab2) */
+    virtual void vfuncC0(); /* C0: func_0016A780 (vtab2) */
+    virtual void vfunc78(); /* 78: func_0016AA80 (vtab2) */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     igStringMetaField(igMetaObject* meta, int flag); /* 0x16ABF0 (hand: alch13) */
     bool _refCounted; /* 0x38 igBoolMetaField */

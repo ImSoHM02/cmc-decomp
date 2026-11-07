@@ -24,6 +24,9 @@ public:
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */
+    virtual void vfunc7C(); /* 7C: func_00165120 (vtab2) */
+    virtual void vfuncE0(); /* E0: func_00165430 (vtab2) */
+    virtual void vfuncE4(); /* E4: func_00165660 (vtab2) */
     bool _construct; /* 0x34 igBoolMetaField */
     bool _destruct; /* 0x35 igBoolMetaField */
     unsigned char _pad36[0x2]; /* 0x36 not in the metadata */

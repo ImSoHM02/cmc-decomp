@@ -15,6 +15,7 @@ class igMetaObject;
 class igExternalIndexedEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igExternalIndexedEntry)
+    virtual void vfunc70(); /* 70: func_00145A40 (vtab2) */
     int _directoryIndex; /* 0x1C igIntMetaField */
     int _entryIndex; /* 0x20 igIntMetaField */
     igRef<igMetaObject> _entryType; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */

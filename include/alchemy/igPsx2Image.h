@@ -22,6 +22,12 @@ public:
     virtual void vfunc4C(); /* 0x4C override; signature from igObject (func_001B7000) */ /* hand: alch31 */
     virtual void vfunc54(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B7080) */ /* hand: alch34 */
     virtual int vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
+    virtual int vfuncA0(); /* A0: func_001B70C0 (vtab2) */
+    virtual int vfunc94(); /* 94: func_001B7340 (vtab2) */
+    virtual int vfunc98(); /* 98: func_001B75D0 (vtab2) */
+    virtual int vfunc9C(); /* 9C: func_001B7790 (vtab2) */
+    virtual void vfuncA8(); /* A8: func_001B79C0 (vtab2) */
+    virtual void vfunc8C(); /* 8C: func_001B7B80 (vtab2) */
 };
 
 #endif

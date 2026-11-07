@@ -15,6 +15,7 @@ public:
     IG_DECLARE_META(igPsx2CallStackTracer)
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc58(); /* 58: func_00186CC0 (vtab2) */
+    virtual void vfunc5C(); /* 5C: func_00186D30 (vtab3) */
 };
 
 #endif

@@ -17,6 +17,8 @@ public:
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */
+    virtual void vfuncC4(); /* C4: func_00164EC0 (vtab2) */
+    virtual void vfuncC0(); /* C0: func_00164F60 (vtab2) */
     int _num; /* 0x38 igIntMetaField */
 };
 

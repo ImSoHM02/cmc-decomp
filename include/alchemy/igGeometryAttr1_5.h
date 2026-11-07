@@ -41,6 +41,7 @@ public:
     virtual unsigned int vfunc9C(unsigned int index); /* 0x9C override; signature from igGeometryAttr */ /* hand: alch12 */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual igRef<igPrimLengthArray> vfuncA4(); /* 0xA4 override; signature from igGeometryAttr */ /* hand: alch12 */
+    virtual void vfunc4C(); /* 4C: func_00110C20 (vtab2) */
     igRef<igPrimLengthArray> _stripLengths; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

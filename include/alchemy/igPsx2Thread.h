@@ -59,6 +59,7 @@ public:
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
+    virtual void vfunc28(); /* 28: func_0018AED0 (vtab2) */
     igRef<igSemaphore> _threadDoneSema; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
     void* _result; /* 0x34 igRawRefMetaField */
     bool _isDeferred; /* 0x38 igBoolMetaField */

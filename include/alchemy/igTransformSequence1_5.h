@@ -78,6 +78,7 @@ public:
     virtual void vfunc104(); /* 0x104 */ /* hand: alch9 */
     virtual void vfunc108(); /* 0x108 */ /* hand: alch9 */
     virtual int vfunc10C(); /* 0x10C */ /* hand: alch9 */
+    virtual void vfunc4C(); /* 4C: func_0022BCF0 (vtab2) */
     igRef<igLongList> _timeListLong; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igVec3fList> _interpolationDataTranslation; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igVec3fList> _interpolationDataRotation; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */

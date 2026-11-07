@@ -21,6 +21,18 @@ public:
     IG_DECLARE_META(igMemoryRefMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual void vfunc74(); /* 74: func_0015AED0 (vtab2) */
+    virtual void vfunc78(); /* 78: func_0015AFA0 (vtab2) */
+    virtual void vfunc68(igObject* object); /* 68: func_0015B180 (vtab2) */
+    virtual void vfunc88(igObject* object, void* source); /* 88: func_0015B210 (vtab2) */
+    virtual void vfunc90(igObject* object, void* source); /* 90: func_0015B3C0 (vtab2) */
+    virtual void vfunc9C(); /* 9C: func_0015B460 (vtab2) */
+    virtual void vfuncA4(); /* A4: func_0015B880 (vtab2) */
+    virtual void vfuncAC(); /* AC: func_0015B9F0 (vtab2) */
+    virtual void vfuncB0(); /* B0: func_0015BA10 (vtab2) */
+    virtual void vfuncB4(); /* B4: func_0015BC10 (vtab2) */
+    virtual void vfuncA0(); /* A0: func_0015B560 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_0015BB30 (vtab2) */
     igMemoryRefMetaField(); /* 0x1212B0, out of line (hand: twins1) */
     igMemoryRefMetaField(igMetaObject* meta, int flag); /* 0x15BCE0 (hand: alch13) */
     int _memSize; /* 0x38 igIntMetaField */

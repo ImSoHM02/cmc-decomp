@@ -137,6 +137,8 @@ public:
     virtual void vfunc198(); /* 0x198 placeholder, signature unknown */
     virtual void vfunc19C(); /* 0x19C placeholder, signature unknown */
     virtual void vfunc1A0(); /* 0x1A0 placeholder, signature unknown */
+    virtual void vfunc08(); /* 08: func_0017E200 (vtab2) */
+    virtual void vfunc0C(); /* 0C: func_0017E320 (vtab2) */
     void* _highestAddress; /* 0x08 igRawRefMetaField */
     struct igArenaState* _arenaState; /* 0x0C igStructMetaField (hand: alch23, a pointer to the arena state: reads at 0x7EC, 0x7F0, 0x808) */
     bool _isActive; /* 0x10 igBoolMetaField */
