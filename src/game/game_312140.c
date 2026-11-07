@@ -455,6 +455,10 @@ UnkRefObject *func_003161F0(UnkListOwner *owner, void *meta);
 void func_00312F30(UnkRefObject *node);
 s32 func_003132A0(UnkRefObject *node, s32 depth);
 void func_00317CB0(igMatrix44f *out, UnkRefObject *node, s64 frame);
+void func_00316710(UnkDevice *vertices, s32 start, UnkVtxUv *points, UnkVtxColor *colors, u32 count,
+                   s32 step, f32 z);
+void func_003168A0(UnkDevice *vertices, s32 start, UnkVtxPos *points, UnkVtxColor *colors, u32 count,
+                   s32 step);
 void func_00312140(void);
 UnkRef func_00315A60(UnkOwner *owner, s32 mode);
 UnkRef func_00315BC0(UnkOwner *owner, s32 image);
@@ -862,9 +866,90 @@ UnkRef func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
     return attr;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316710);
+#ifdef NON_MATCHING
+void func_00316710(UnkDevice *vertices, s32 start, UnkVtxUv *points, UnkVtxColor *colors, u32 count,
+                   s32 step, f32 z) {
+    UnkLock positionLock;
+    UnkLock colorLock;
+    u8 *p;
+    s32 stride;
+    u8 *c;
+    s32 colorStride;
+    u32 i;
 
+    func_001A6FF0(&positionLock);
+    func_001A6FF0(&colorLock);
+    positionLock.first = start;
+    positionLock.count = count;
+    positionLock.type = 0;
+    positionLock.unk00 = 0;
+    vertices->lock(&positionLock, 1);
+    colorLock.first = start;
+    colorLock.count = count;
+    colorLock.type = 2;
+    colorLock.unk00 = 0;
+    p = positionLock.data;
+    stride = positionLock.stride;
+    vertices->lock(&colorLock, 1);
+    c = colorLock.data;
+    colorStride = colorLock.stride;
+    for (i = 0; i < count; i++) {
+        *(UnkVtxUv *)p = *points;
+        ((f32 *)p)[2] = z;
+        *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
+        points++;
+        p += stride;
+        colors += step;
+        c += colorStride;
+    }
+    vertices->unk68(&positionLock, 0);
+    vertices->unk68(&colorLock, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316710);
+#endif
+
+#ifdef NON_MATCHING
+void func_003168A0(UnkDevice *vertices, s32 start, UnkVtxPos *points, UnkVtxColor *colors, u32 count,
+                   s32 step) {
+    UnkLock positionLock;
+    UnkLock colorLock;
+    u8 *p;
+    s32 stride;
+    u8 *c;
+    s32 colorStride;
+    u32 i;
+
+    func_001A6FF0(&positionLock);
+    func_001A6FF0(&colorLock);
+    positionLock.first = start;
+    positionLock.count = count;
+    positionLock.type = 0;
+    positionLock.unk00 = 0;
+    vertices->lock(&positionLock, 1);
+    colorLock.first = start;
+    colorLock.count = count;
+    colorLock.type = 2;
+    colorLock.unk00 = 0;
+    p = positionLock.data;
+    stride = positionLock.stride;
+    vertices->lock(&colorLock, 1);
+    c = colorLock.data;
+    colorStride = colorLock.stride;
+    for (i = 0; i < count; i++) {
+        *(UnkVtxPos *)p = *points;
+        *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
+        points++;
+        p += stride;
+        colors += step;
+        c += colorStride;
+    }
+    vertices->unk68(&positionLock, 0);
+    vertices->unk68(&colorLock, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003168A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316A20);
 

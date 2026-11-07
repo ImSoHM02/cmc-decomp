@@ -57,7 +57,7 @@ typedef struct UnkTextWindow {
     /* 0x1A32 */ u16 unk1A32;
     /* 0x1A34 */ f32 unk1A34;
     /* 0x1A38 */ f32 unk1A38;
-    /* 0x1A3C */ s32 unk1A3C;
+    /* 0x1A3C */ f32 timer; /* func_0030E8B0 advances it by the frame time */
     /* 0x1A40 */ f32 unk1A40;
     /* 0x1A44 */ s16 unk1A44;
     /* 0x1A46 */ char pad1A46[6];
@@ -204,6 +204,7 @@ u16 func_0030B240(UnkTextBuf *buf);
 void func_0030B790(UnkTextBuf *buf, u8 *src);
 void func_0030B830(UnkTextBuf *buf, s32 group, s32 n);
 void func_0030B8F0(UnkTextBuf *buf, s32 xArg, s32 yArg);
+void func_0030B980(UnkTextBuf *buf, u16 style);
 void func_0030BB00(UnkTextBuf *buf);
 u8 *func_0030BB20(UnkTextBuf *buf);
 UnkMsgTable *func_0030BBE0(UnkMsgTable *table);
@@ -244,6 +245,37 @@ void func_00311EB0(UnkLayerUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4)
 void func_003120B0(UnkTextWindow *win);
 
 extern UnkLayer *D_004FE0D0;
+
+/* The pad state (D_00486810): held buttons at 0x100, newly pressed ones at 0x102. */
+typedef struct UnkPadView {
+    /* 0x000 */ char pad000[0x100];
+    /* 0x100 */ u16 held;
+    /* 0x102 */ u16 pressed;
+} UnkPadView;
+
+/* A byte of option bits (D_00493371); bits 4 and 5 make text windows skip their wait. */
+typedef struct UnkOptionBits {
+    /* 0x0 */ u8 bit0 : 1;
+    /* 0x0 */ u8 bit1 : 1;
+    /* 0x0 */ u8 bit2 : 1;
+    /* 0x0 */ u8 bit3 : 1;
+    /* 0x0 */ u8 bit4 : 1;
+    /* 0x0 */ u8 bit5 : 1;
+    /* 0x0 */ u8 bit6 : 1;
+    /* 0x0 */ u8 bit7 : 1;
+} UnkOptionBits;
+
+extern UnkPadView *D_00486810;
+extern UnkOptionBits D_00493371;
+extern f32 D_0049339C;
+extern char D_00486550[];
+
+void func_002AB330(void *arg0, s32 arg1);
+void func_002FFA10(void);
+s32 func_002FF960(void);
+void func_002FFAC0(void);
+void func_00318810(u16 flag);
+s32 func_0030E8B0(UnkTextWindow *win, s32 reset);
 
 int rand(void);
 void srand(unsigned int seed);
@@ -618,7 +650,58 @@ void func_0030B8F0(UnkTextBuf *buf, s32 xArg, s32 yArg) {
     buf->data[buf->writePos++] = y >> 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030B980);
+/* Puts a style code (0x18, a mask of the fields set, their values). The 0x200 test is made
+ * twice, so the value bit 0x80 is never set (the original probably meant 0x400 there). */
+void func_0030B980(UnkTextBuf *buf, u16 style) {
+    u8 mask = 0xFF;
+    u8 bits = 0;
+
+    buf->data[buf->writePos++] = 0x18;
+    switch (style & 7) {
+    case 1:
+        mask ^= 3;
+        break;
+    case 2:
+        mask ^= 3;
+        bits |= 1;
+        break;
+    case 4:
+        mask ^= 3;
+        bits |= 2;
+        break;
+    }
+    switch ((style >> 3) & 0xF) {
+    case 1:
+        mask ^= 0x1C;
+        break;
+    case 2:
+        mask ^= 0x1C;
+        bits |= 4;
+        break;
+    case 4:
+        mask ^= 0x1C;
+        bits |= 8;
+        break;
+    case 8:
+        mask ^= 0x1C;
+        bits |= 0xC;
+        break;
+    }
+    if (style & 0x80) {
+        mask ^= 0x40;
+    } else if (style & 0x100) {
+        mask ^= 0x40;
+        bits |= 0x40;
+    }
+    if (style & 0x200) {
+        mask ^= 0x80;
+    } else if (style & 0x200) {
+        mask ^= 0x80;
+        bits |= 0x80;
+    }
+    buf->data[buf->writePos++] = mask;
+    buf->data[buf->writePos++] = bits;
+}
 
 void func_0030BB00(UnkTextBuf *buf) {
     buf->data[buf->writePos++] = 0x1F;
@@ -842,7 +925,7 @@ void func_0030C5D0(UnkTextWindow *win, u8 *text) {
         win->unk1A2A = func_0030F600(win);
     }
     win->bit0 = 0;
-    win->unk1A3C = 0;
+    win->timer = 0.0f;
     win->b54_1 = 0;
     win->unk1A40 = 60.0f + (f32)(win->glyphs->unk18 << 3);
 }
@@ -867,7 +950,58 @@ s32 func_0030E880(UnkTextWindow *win) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
+    UnkBattleMgr *mgr = D_004FDFD0;
+    UnkMsgTable *msgs = mgr->msgs;
+    UnkTextObj *owner;
+    s32 i = 0;
+
+    while (msgs->windows[i] != win) {
+        i++;
+    }
+    owner = (UnkTextObj *)mgr->owners[(u8)i];
+    if (!(win->flags & 0x400000) && win->line2.data[win->line2.start] != 0x1F) {
+        return 0;
+    }
+    func_002AB330(D_00486550, 0x12);
+    func_00318810(0x4B4);
+    if ((win->flags & 0x400000) || D_00493371.bit5 || D_00493371.bit4 ||
+        ((D_00486810->held & 0x800) && win->timer >= 30.0f) ||
+        ((D_00486810->pressed & 0x4000) && win->timer >= D_0049339C)) {
+        win->bit0 = 0;
+        if (reset) {
+            win->unk1A28 = 0;
+            win->unk1A2A = 0;
+            win->unk1A38 = 1.0f;
+            win->unk1A34 = 1.0f;
+            win->unk1A44 = 0;
+            func_0030F770(&win->line);
+            func_0030F770(&win->line2);
+            func_00311D40(win->glyphs);
+        }
+        if (func_0030EB60(win) && func_0030EB80(win)) {
+            win->bit7 = 0;
+            owner->flags |= 4;
+        }
+        func_002FFA10();
+        if (func_002FF960()) {
+            func_002FFAC0();
+        }
+        return 1;
+    }
+    if (win->timer < win->unk1A40 || win->timer < 30.0f) {
+        win->timer += D_0049339C;
+    }
+    if (func_0030EB60(win) && !func_0030EB80(win)) {
+        win->bit7 = 1;
+        owner->flags |= 4;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030E8B0);
+#endif
 
 s32 func_0030EB60(UnkTextWindow *win) {
     return win->bit6 != 0;
