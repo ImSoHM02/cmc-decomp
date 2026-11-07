@@ -34,6 +34,20 @@ public:
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
+    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */ /* hand: toolsfix4 */
     igStringRef _fileName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     ReadMode _readMode; /* 0x10 igEnumMetaField enum ReadMode */
     OpenMode _openMode; /* 0x14 igEnumMetaField enum OpenMode */

@@ -8,21 +8,13 @@
 /* igStencilFunctionAttr: meta 0x0046EDA8, size 0x28, registered by func_00106AC0.
    vtable 0x0045C560 (35 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_00115EB0  0x58: func_001135F0  0x5C: func_0010F2A0  0x60: func_00113660
-     0x64: func_00115BD0  0x68: func_00115BE0  0x6C: func_00110730  0x70: func_00115BF0
-     0x74: func_00115C00  0x78: func_001136F0  0x7C: func_00115EC0  0x80: func_001136E0
-     0x84: func_00115ED0  0x88: func_00115EE0  0x8C: func_00115F00  0x90: func_00115F10
+     0x50: func_00115EB0  0x58: func_001135F0  0x60: func_00113660  0x78: func_001136F0
+     0x7C: func_00115EC0  0x80: func_001136E0  0x84: func_00115ED0  0x88: func_00115EE0
+     0x8C: func_00115F00  0x90: func_00115F10
 */
 class igStencilFunctionAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igStencilFunctionAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */

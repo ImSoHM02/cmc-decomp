@@ -8,20 +8,11 @@
 /* igFogAttr: meta 0x0046F068, size 0x2C, registered by func_0010B310.
    vtable 0x0045CFF0 (28 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_001161A0  0x58: func_00110740  0x5C: func_0010F2A0  0x60: func_001107B0
-     0x64: func_00115BD0  0x68: func_00115BE0  0x6C: func_00110730  0x70: func_00115BF0
-     0x74: func_00115C00
+     0x50: func_001161A0  0x58: func_00110740  0x60: func_001107B0
 */
 class igFogAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igFogAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     IG_GFX_FOG_MODE _mode; /* 0x0C igEnumMetaField enum IG_GFX_FOG_MODE */
     float _nearVal; /* 0x10 igFloatMetaField */
     float _farVal; /* 0x14 igFloatMetaField */

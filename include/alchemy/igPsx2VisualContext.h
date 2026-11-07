@@ -94,14 +94,14 @@ public:
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual int createRenderDestination(igRenderDestinationFormat* format); /* 0xB0 (hand: toolsfix4, was vfuncB0: a new slot past the base's) */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
+    virtual int getRenderDestination(); /* 0xC0 (hand: toolsfix4, was vfuncC0) */
     virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
     virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
+    virtual void getRenderDestinationSize(int handle, int* width, int* height); /* 0xCC (hand: toolsfix4, was vfuncCC) */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */

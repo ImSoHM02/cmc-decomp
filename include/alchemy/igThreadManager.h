@@ -9,14 +9,17 @@ class igNonRefCountedThreadList;
 class igSemaphore;
 
 /* igThreadManager: meta 0x0046F418, size 0x10, abstract, registered by func_00118A40.
-   vtable 0x0045F770 (19 slots; from getMeta slot).
+   vtable 0x0045F770 (22 slots; from getMeta slot).
    Slots this class sets (offset: function):
-     0x28: func_0016DA70  0x50: func_0018C820
+     0x28: func_0016DA70  0x50: func_0018C820  0x54: pure  0x58: func_0016D900
+     0x5C: func_0016D9C0
 */
 class igThreadManager : public igObject {
 public:
     IG_DECLARE_META(igThreadManager)
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     igNonRefCountedThreadList* _threadList; /* 0x08 igObjectRefMetaField */
     igSemaphore* _sema; /* 0x0C igObjectRefMetaField */
 };

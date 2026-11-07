@@ -6,9 +6,12 @@
 #include "alchemy/igTimer.h"
 
 /* igLongTimer: meta 0x0046FC00, size 0x28, abstract, registered by func_00123EE0.
-   vtable 0x004626C0 (20 slots; from getMeta slot).
+   vtable 0x004626C0 (33 slots; from getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_0018CE10  0x54: func_0018C0B0
+     0x50: func_0018CE10  0x54: func_0018C0B0  0x58: pure  0x5C: func_0018C1A0
+     0x60: func_0018C150  0x64: func_0018C240  0x68: func_0018C280  0x6C: func_0018C2E0
+     0x70: func_0018C330  0x74: func_0018C350  0x78: func_0018C390  0x7C: func_0018C3F0
+     0x80: func_0018C410  0x84: func_0018C400  0x88: func_0018C4B0
 */
 class igLongTimer : public igTimer {
 public:

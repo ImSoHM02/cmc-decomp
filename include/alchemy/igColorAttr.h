@@ -9,19 +9,11 @@
    vtable 0x0045D2F0 (29 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x28: func_001102D0  0x40: func_00110310  0x50: func_00116210  0x58: func_00110350
-     0x5C: func_0010F2A0  0x60: func_00110360  0x64: func_00115BD0  0x68: func_00115BE0
-     0x6C: func_00110730  0x70: func_00115BF0  0x74: func_00115C00  0x78: func_00116220
+     0x60: func_00110360  0x78: func_00116220
 */
 class igColorAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igColorAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     igVec4f _color; /* 0x0C igVec4fMetaField */
     unsigned int _colorPacked; /* 0x1C igUnsignedIntMetaField */

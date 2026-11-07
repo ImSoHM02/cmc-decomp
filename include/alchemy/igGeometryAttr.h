@@ -18,6 +18,18 @@ class igVertexArray;
 class igGeometryAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igGeometryAttr)
+    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     igRef<igVertexArray> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igIndexArray> _indexArray; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     IG_GFX_DRAW _primType; /* 0x14 igEnumMetaField enum IG_GFX_DRAW */
