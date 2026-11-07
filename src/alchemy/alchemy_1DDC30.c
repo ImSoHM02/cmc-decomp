@@ -3563,7 +3563,12 @@ igMorphBase* igMorphBase::instantiateFromPool(igMemoryPool* pool) {
     return (igMorphBase*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__11igMorphBaseFv);
+void* igMorphBase::instantiateVtable() {
+    igMorphBase* object = new (NULL) igMorphBase;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA9A0);
 
