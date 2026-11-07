@@ -122,10 +122,10 @@ char *strncpy(char *dst, const char *src, u32 n);
 
 void func_00100200(void *array, void *dtor, u32 size, u32 count);
 void func_00100270(void *array, void *ctor, void *dtor, u32 size, u32 count);
-UnkStageObj *func_00103FF0(s32 pool);
-UnkStageObj *func_00104280(s32 pool);
-UnkStageObj *func_00104510(s32 pool);
-UnkStageObj *func_00108CB0(s32 pool);
+UnkStageObj *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 pool);
+UnkStageObj *instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(s32 pool);
+UnkStageObj *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
+UnkStageObj *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(s32 pool);
 UnkStageRenderer *func_0011DC00(s32 pool);
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -427,8 +427,8 @@ UnkStage *func_002AB8F0(UnkStage *stage) {
         stage->links[i] = NULL;
     }
     stage->paused = 0;
-    stage->obj761C = func_00104510(0);
-    stage->obj7620 = func_00104280(0);
+    stage->obj761C = instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(0);
+    stage->obj7620 = instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(0);
     stage->obj761C->vfunc5C(0);
     stage->obj7620->vfunc78(1);
     stage->obj7620->vfunc5C(0);
@@ -446,12 +446,12 @@ UnkStage *func_002AB8F0(UnkStage *stage) {
     if (stage->ref762C) {
         igObjectRef::release(stage->ref762C);
     }
-    stage->ref762C._ptr = func_00108CB0(0);
+    stage->ref762C._ptr = instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(0);
     stage->ref762C->vfunc78(0);
     if (stage->ref7630) {
         igObjectRef::release(stage->ref7630);
     }
-    stage->ref7630._ptr = func_00103FF0(0);
+    stage->ref7630._ptr = instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0);
     stage->ref7630->vfunc78(0);
     return stage;
 }

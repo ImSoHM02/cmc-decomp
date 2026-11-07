@@ -92,7 +92,7 @@ typedef struct UnkHolder {
     /* 0x54 */ UnkLock colorLock;
 } UnkHolder;
 
-/* A reference-counted Alchemy object (made by func_00103FF0, freed by func_0015F5D0) with
+/* A reference-counted Alchemy object (made by instantiateFromPool__18igTextureStateAttrFP12igMemoryPool, freed by func_0015F5D0) with
  * the slots after igObject's that this unit calls; held through igRef. */
 class UnkRefObject : public igObject {
 public:
@@ -349,12 +349,12 @@ extern "C" {
 extern void *_Meta__7igGroup;
 extern void *_Meta__9igAttrSet;
 extern void *D_00503338;
-extern void *D_0046EEA0;
+extern void *_Meta__14igMaterialAttr;
 extern UnkSceneView *D_00486518;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];
 
-UnkRefObject *func_00103FF0(s32 arg);
+UnkRefObject *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 arg);
 s32 func_00160B00(UnkRefObject *object, void *meta);
 UnkRefObject *func_00316510(UnkListOwner *owner, s32 index);
 UnkRefObject *func_003173F0(UnkListOwner *owner, s32 index);
@@ -366,7 +366,7 @@ void func_003153E0(UnkHolder *holder, UnkDevice *device, u32 flags, s32 first, s
 void func_00315520(UnkHolder *holder);
 void func_003155B0(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors, UnkVtxUv *uvs);
 void func_00315B30(UnkOwner *owner, s32 arg);
-UnkRefObject *func_00108CB0(void *pool);
+UnkRefObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode);
 UnkLock *func_001A6FF0(UnkLock *lock);
 s32 func_00316CA0(UnkDevice *vertices, s32 start, f32 *rect, UnkVtxColor *colors, s32 step, f32 z);
@@ -456,7 +456,7 @@ void func_00312F30(UnkRefObject *node) {
         UnkBlendFunctionView *attr = (UnkBlendFunctionView *)func_00316140(set, D_00503338);
 
         if (attr != NULL && attr->unk28) {
-            UnkRefObject *material = func_003161F0(set, D_0046EEA0);
+            UnkRefObject *material = func_003161F0(set, _Meta__14igMaterialAttr);
 
             if (material != NULL) {
                 attr->material = material;
@@ -653,7 +653,7 @@ igRef<UnkRefObject> func_00315A60(UnkOwner *owner, s32 mode) {
  * (__dt__21igRef<12UnkRefObject>Fv); the original linker dead-stripped it, and tools/cc.py
  * does too. */
 void func_00315B30(UnkOwner *owner, s32 arg) {
-    igRef<UnkRefObject> ref(func_00103FF0(0), igTakeReference());
+    igRef<UnkRefObject> ref(instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0), igTakeReference());
 
     ref->unk78(arg);
     func_00161B00(owner->unk20, ref._ptr);
@@ -677,7 +677,7 @@ igRef<igTextureAttr> func_00315BC0(UnkOwner *owner, s32 image) {
 }
 
 void func_00315D10(UnkOwner *owner, s32 value) {
-    igRef<UnkRefObject> attr(func_00108CB0(NULL), igTakeReference());
+    igRef<UnkRefObject> attr(instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(NULL), igTakeReference());
 
     attr->unk78(value);
     if (owner != NULL) {
