@@ -246,16 +246,12 @@ extern "C" int func_0024D220(s64 value)
     return D_0047C4D8 >= value;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0024D240(s64* p)
 {
     if (p[1] > D_0047C4D8) {
         D_0047C4D8 = p[1];
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D240);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D270);
 
@@ -312,7 +308,6 @@ extern "C" void func_0024E440(int on)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E480);
 
-#ifdef NON_MATCHING
 extern "C" void func_0024E510(int i)
 {
     int* used = &D_0047C5E0[i]->_80;
@@ -324,9 +319,6 @@ extern "C" void func_0024E510(int i)
     D_0047C5C0++;
     D_003F94D8 |= 0x84;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E510);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0024E590(int i)
@@ -350,7 +342,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E610);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E660);
 
-#ifdef NON_MATCHING
 extern "C" void func_0024E6D0(int i, Ps2Res* r)
 {
     if (r->_7C & 8) {
@@ -361,9 +352,6 @@ extern "C" void func_0024E6D0(int i, Ps2Res* r)
     D_0047C5E0[i] = r;
     D_003F94D8 |= 4;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E6D0);
-#endif
 
 extern "C" void func_0024E740(void* data)
 {
@@ -371,7 +359,6 @@ extern "C" void func_0024E740(void* data)
     D_003F94D8 |= 4;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0024E780(int i, Ps2Res2* r)
 {
     D_0047C5A8++;
@@ -382,9 +369,6 @@ extern "C" void func_0024E780(int i, Ps2Res2* r)
     D_0047C600[i] = r;
     D_003F94D8 |= 4;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E780);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E7F0);
 

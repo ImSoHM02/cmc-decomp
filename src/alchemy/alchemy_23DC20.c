@@ -36,7 +36,6 @@ extern Ps2Slot64 D_00474440[];
 extern "C" void func_0023E060(int state, int on);
 extern "C" void func_00258E80(int id, void* arg);
 
-#ifdef NON_MATCHING
 extern "C" void func_0023DC20(int state)
 {
     unsigned int* flags = &D_004742F0[D_0047A9D0];
@@ -46,9 +45,6 @@ extern "C" void func_0023DC20(int state)
         func_0023E060(state, 1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023DC20);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0023DC70(int state)
@@ -146,7 +142,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FC10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FCC0);
 
-#ifdef NON_MATCHING
 extern "C" void func_0023FD90(int a, int b)
 {
     if (D_003F6CE0 != a || D_003F6CE8 != b) {
@@ -155,9 +150,6 @@ extern "C" void func_0023FD90(int a, int b)
     D_003F6CE0 = a;
     D_003F6CE8 = b;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FD90);
-#endif
 
 extern "C" void func_0023FDE0(int value)
 {
@@ -231,12 +223,16 @@ extern "C" int func_00241230(int i)
     return D_00474440[i]._00;
 }
 
+#ifdef NON_MATCHING
 extern "C" void func_00241250(int a, int b)
 {
     D_00474438[a]._00 = (int)&D_00474420[b];
     D_0047443C[a]._00 = 0;
     D_00474448[a]._00 |= 2;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00241250);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002412A0);
 
