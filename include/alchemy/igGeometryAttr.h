@@ -18,6 +18,8 @@ class igVertexArray;
 class igGeometryAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igGeometryAttr)
+    void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand: alch5 */
+    unsigned int getPrimLength(int index); /* 0x110AD0 */ /* hand: alch5 */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */

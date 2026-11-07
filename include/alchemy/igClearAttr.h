@@ -14,6 +14,8 @@
 class igClearAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igClearAttr)
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void vfunc28(); /* 0x28 */ /* hand: alch5 */
     unsigned int _clearMode; /* 0x0C igUnsignedIntMetaField */
     igVec4f _color; /* 0x10 igVec4fMetaField */
     igVec4f _accum; /* 0x20 igVec4fMetaField */
