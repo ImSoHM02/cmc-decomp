@@ -47,8 +47,6 @@ equiv  game/game_35A5E0:func_0035F770  f2baa8666c3e  2026-11-06  D_x+6 against t
 equiv  game/game_35A5E0:func_00364ED0  9e7cddba13d0  2026-11-06  D_0041AB90+2 against the base plus 2: the same address; frame and loop guard (game9)
 behav  game/game_35A5E0:func_00364D60  ad711feae008  2026-11-06  same: a dead argument register at a shorter call (game9)
 behav  game/game_35A5E0:func_003651C0  55bdd70761bc  2026-11-06  same: a dead argument register at a shorter call (game9)
-equiv  game/game_31DE60:func_00321470  d298f0b3e92c  2026-11-06  loop form (game10)
-equiv  game/game_31DE60:func_003229E0  a7e6d9a9f3c8  2026-11-06  the original keeps two empty loops (compiled-out element constructors) (game10)
 equiv  game/game_317E20:func_00317FB0  8d2fe81df53f  2026-11-06  our string literal @185 in .data (the bytes of D_00441910) against D_004418F0/D_00441910 (data not split); the game keeps `(u8)r < 0` (never true) where 2.3 folds it and drops the dead printf calls (mechanism 1); `> 0` on a u8 as `!= 0` (game11)
 equiv  game/game_317E20:func_003188D0  28070a6c03bd  2026-11-06  mechanism 1: u16 compares as slt after andi in the game, sltu in ours (same for values below 2^16); 0xff is the game's lb/xori/andi mask inversion (func_00318810's row) (game11)
 equiv  game/game_317E20:func_003189D0  ee5f6519c853  2026-11-06  mechanism 1: `count <= 16` on a u16 as slt in the game, sltu in ours (game11)
@@ -203,3 +201,5 @@ equiv  game/game_2BFB00:func_002BFEA0  35705ea05121  2026-11-08  same finding as
 equiv  game/game_2D2310:func_002D4DB0  3d4518599b19  2026-11-08  same finding as e3bf4ea18418, fingerprint moved by the script state view (views2): the game's andi 0xFFFF after fptoui on both u16 conversions; the C has the u16 masks
 equiv  game/game_2F5850:func_002F7B00  a83fc28d675b  2026-11-08  same finding as 5f7d69129390, fingerprint moved by the script state view (views2): target 0xb8 andi v0,v0,0xff on v0 = lbu 4(t0) (op[4]), no effect
 equiv  alchemy/alchemy_241750:func_00242000  889bce430a01  2026-11-08  3.0.3 loads the int D_003F8C90 with lh at +0 where the game uses lw, to feed sh D_0047A49C: little-endian, lh +0 reads the low half that sh stores, so the stored value is the same (two other spellings, a local and an if-chain, keep lh) (alch28)
+equiv  game/game_31DE60:func_00321470  b90dfed03275  2026-11-08  loop form (game10); refreshed: 0x10A3D0/0x106D50 now named __dt__26igRef<17igPrimLengthArray>Fv/__dt__22igRef<13igVertexArray>Fv in the original's asm (deadcopy1)
+equiv  game/game_31DE60:func_003229E0  4028a281523b  2026-11-08  the original keeps two empty loops (compiled-out element constructors) (game10); refreshed: 0x106D50 now named __dt__22igRef<13igVertexArray>Fv in the original's asm (deadcopy1)

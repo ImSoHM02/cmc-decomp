@@ -1,2 +1,0 @@
-equiv  game/game_31DE60:func_00321470  b90dfed03275  2026-11-08  loop form (game10); refreshed: 0x10A3D0/0x106D50 now named __dt__26igRef<17igPrimLengthArray>Fv/__dt__22igRef<13igVertexArray>Fv in the original's asm (deadcopy1)
-equiv  game/game_31DE60:func_003229E0  4028a281523b  2026-11-08  the original keeps two empty loops (compiled-out element constructors) (game10); refreshed: 0x106D50 now named __dt__22igRef<13igVertexArray>Fv in the original's asm (deadcopy1)
