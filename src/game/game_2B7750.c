@@ -715,9 +715,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BA5B0);
 #ifdef NON_MATCHING
 s32 func_002BA690(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    u8 index = op[0];
     s16 x = op[1] | (op[2] << 8);
     s16 y = op[3] | (op[4] << 8);
+    u16 time = op[5] | (op[6] << 8);
+    u16 mode = op[7] | (op[8] << 8);
+    u8 index = op[0];
     UnkLayerVec4 pos;
 
     /* A sign-extended s16 never equals 0xFFFF, so these overrides never run. */
@@ -731,8 +733,7 @@ s32 func_002BA690(void) {
     pos.y = y;
     pos.z = 318.0f;
     pos.w = 1.0f;
-    func_002B03F0(&D_005032D0->entries[index], &pos, op[5] | (op[6] << 8),
-                  (u16)(op[7] | (op[8] << 8)));
+    func_002B03F0(&D_005032D0->entries[index], &pos, time, mode);
     D_0048FD9C += 9;
     return 1;
 }
