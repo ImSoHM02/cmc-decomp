@@ -122,6 +122,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - Arguments in saved registers before an inlined `__divdi3`: locals assigned first. (log: game15)
 - A byte tested `& 0x80`, used `& 0x7F`, no `andi 0xFF`: `s32 code = *op;`; a switch on it scheduled early: `s32 kind = code & 0x7F;` first; a `beq` to a block a `b` skips: one-case `switch`. (log: game15)
 - A global loaded after the call it is compared with: `u8 now = f(); if (G != now)`; `dsll32 9; dsrl32 9`: `& 0x7FFFFF`; an `lb` operand: `s8`; halfword to float: `f32` of `(u16)`. (log: game16)
+- `D_0048FD40` loaded before `D_0048FD9C`: `u8 *op = D_0048FD40 + D_0048FD9C;` first; a `u16` field passed on unmasked: `s32` local; unfolded `+ 0x20`: `s32 slot = (u16)(...) + 0x20;`. (log: game17)
 
 ### Alchemy, 3.0b52
 - Function-scope locals number in reverse declaration order. (log: alch1)

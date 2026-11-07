@@ -300,3 +300,9 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002F5D50` | `script_op_var_compare` | function | Compares a script variable with an operand and jumps on a match | game16 |
 | `func_002F6060` | `script_op_var_random` | function | Sets a variable to `lo + func_002B75F0(hi - lo + 1)` | game16 |
 | `func_002CFE70` | `script_op_count_actors` | function | Counts the live actors of owners 0-2 and jumps when owner op[0] has at most op[1] | game16 |
+| `D_005032D0` | `g_bank` (provisional) | data | 24 entries of 0xA8 bytes from 0x0C: poses, channels and a script position (`func_002B9630`, `func_002BABB0`) | game17 |
+| `D_004877F8` | `g_camera` | data | The current camera every opcode of `game_2BFB00` acts on; `func_002B4B90` changes it | game17 |
+| `func_002B79E0` | `heap_alloc` | function | Takes an aligned block from the table of 8-byte blocks; errors in `D_0048FD30` (draft) | game17 |
+| `func_002B7E00` | `heap_free` | function | Clears a block found by address (draft) | game17 |
+| `func_002BFB00` | `script_op_camera_restore` | function | Restores the saved state at 0x234, whole or by bits | game17 |
+| `func_002C07A0` | `script_op_camera_set_on_node` | function | Selects a node for one call to `func_002B30C0`, then goes back | game17 |
