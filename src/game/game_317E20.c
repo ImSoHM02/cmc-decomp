@@ -22,6 +22,7 @@
 #include "alchemy/igImage.h"
 #include "alchemy/igClut.h"
 #include "game/layer2d.h"
+#include "game/battle.h"
 
 /* The game's renderer (D_00486518); only its visual context is known. */
 typedef struct UnkRenderer {
@@ -98,10 +99,6 @@ typedef struct UnkAllocOwner {
     /* 0x40 */ igMemoryPool *allocator;
 } UnkAllocOwner;
 
-typedef struct UnkTypeTable {
-    /* 0x00 */ u8 *entries[1];
-} UnkTypeTable;
-
 /* A geometry's render list as func_00317FB0 builds it. */
 typedef struct UnkRenderList {
     /* 0x00 */ char pad00[0x10];
@@ -140,14 +137,11 @@ extern "C" {
 extern u8 D_00441978[8];
 /* The game's flags, one bit each (more than the 0x9A bytes the split gives: flags up to 0xA00). */
 extern u8 D_0048FDE4[];
-/* The same flags addressed from the object they sit in (+4), as the counter functions do. */
-extern u8 D_0048FDE0[];
 void func_003188D0(u16 first, u16 count, u16 value);
 u16 func_003189D0(u16 first, u16 count);
 void func_00318A60(u16 first, u16 count);
 void func_00318C00(u16 first, u16 count);
 extern igObject *D_00470A98;
-extern UnkTypeTable *D_004FDFD0;
 /* The geometry func_00317E90 collects (static initialiser #12). */
 extern igRef<igGeometryList> D_004FE0B0;
 
@@ -565,9 +559,9 @@ void func_003188D0(u16 first, u16 count, u16 value) {
         }
         for (i = 0; i < count; i++) {
             if (value & bit) {
-                D_0048FDE0[(first >> 3) + 4] |= D_00441978[first & 7];
+                D_0048FDE0.flags[first >> 3] |= D_00441978[first & 7];
             } else {
-                D_0048FDE0[(first >> 3) + 4] &= ~(s8)D_00441978[first & 7];
+                D_0048FDE0.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
             }
             first++;
             bit <<= 1;
@@ -588,7 +582,7 @@ u16 func_003189D0(u16 first, u16 count) {
     if (first + count < 0xA00 && count <= 16) {
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0[(first >> 3) + 4] & D_00441978[first & 7]) {
+            if (D_0048FDE0.flags[first >> 3] & D_00441978[first & 7]) {
                 value |= bit;
             }
             first++;
@@ -615,7 +609,7 @@ void func_00318A60(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0[(flag >> 3) + 4] & D_00441978[flag & 7]) {
+            if (D_0048FDE0.flags[flag >> 3] & D_00441978[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -632,9 +626,9 @@ void func_00318A60(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0[(first >> 3) + 4] |= D_00441978[first & 7];
+                    D_0048FDE0.flags[first >> 3] |= D_00441978[first & 7];
                 } else {
-                    D_0048FDE0[(first >> 3) + 4] &= ~(s8)D_00441978[first & 7];
+                    D_0048FDE0.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
                 }
                 first++;
                 bit <<= 1;
@@ -660,7 +654,7 @@ void func_00318C00(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0[(flag >> 3) + 4] & D_00441978[flag & 7]) {
+            if (D_0048FDE0.flags[flag >> 3] & D_00441978[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -677,9 +671,9 @@ void func_00318C00(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0[(first >> 3) + 4] |= D_00441978[first & 7];
+                    D_0048FDE0.flags[first >> 3] |= D_00441978[first & 7];
                 } else {
-                    D_0048FDE0[(first >> 3) + 4] &= ~(s8)D_00441978[first & 7];
+                    D_0048FDE0.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
                 }
                 first++;
                 bit <<= 1;
@@ -1781,7 +1775,7 @@ void func_0031D4C0(UnkUnit *unit, u8 type) {
     unit->flags &= ~0x70;
     unit->flags |= 0x20;
     unit->type = type;
-    unit->parent = (UnkUnit *)(D_004FDFD0->entries[type] + 0x40);
+    unit->parent = (UnkUnit *)D_004FDFD0->objs[type]->unit;
 }
 
 #ifdef NON_MATCHING

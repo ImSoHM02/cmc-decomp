@@ -31,11 +31,6 @@ typedef struct UnkGame {
     /* 0x18474 */ s32 unk18474;
 } UnkGame;
 
-/* A message file's key, passed by value: group and flag bits over the file number. */
-typedef union UnkMsgKey {
-    u32 value;
-} UnkMsgKey;
-
 /* Option bits at D_00493370 (view). */
 typedef struct UnkOptions {
     /* 0x0 */ u8 unk0_0 : 2;
@@ -49,7 +44,19 @@ typedef struct UnkOptions {
     /* 0x1 */ u8 unk1_7 : 1;
 } UnkOptions;
 
+/* A message file's key, passed by value: group and flag bits over the file number (game_309F50
+ * takes it as its UnkMsgInfo). */
+typedef union UnkMsgKey {
+    u32 value;
+} UnkMsgKey;
+
 extern "C" {
+/* Views of game/message.h functions (protos1 ruling): game_309F50 defines func_0030BE00 with
+ * (UnkMsgTable *, s32, void *, u32, UnkMsgInfo) and func_0030BEF0 with an s32 `n`. */
+void func_0030BE00(UnkMsgTable *msgs, u8 page, void *data, s32 size, UnkMsgKey key);
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
+/* View: game_309F50 defines it with an s32 value (protos1 ruling). */
+void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 /* Handlers of the multi-step opcodes, one per step (D_0048FDA1). */
 extern s32 (*jtbl_00416200[])(void);
@@ -101,16 +108,6 @@ s32 func_002B16C0(s32 group, s32 file);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
-void func_0030A2A0(UnkPanelText *text);
-void func_0030A2E0(UnkPanelText *text, u16 value);
-void func_0030A320(UnkPanelText *text, u64 value);
-void func_0030BE00(UnkBattleMsgs *msgs, u8 page, void *data, s32 size, UnkMsgKey key);
-char *func_0030BEF0(void *table, s32 group, u16 n, s32 *len);
-void func_0030C5D0(UnkBattlePanel *panel, char *text);
-void func_0030BEA0(UnkBattleMsgs *msgs, u8 page);
-void func_0030C580(UnkBattlePanel *panel);
-s32 func_0030C740(UnkBattlePanel *panel);
-s32 func_0030E8B0(UnkBattlePanel *panel, s32 arg1);
 s32 func_002FF960(void);
 void func_002FFAC0(void);
 s32 func_00318890(u16 flag);
@@ -122,7 +119,6 @@ void func_00378280(u8 side);
 s32 func_002B75F0(s32 range);
 s32 func_002DE5B0(s32 arg0, s32 arg1);
 void *func_0014F420(u32 size);
-UnkPanelText *func_0030A220(UnkPanelText *text);
 void func_00306350(UnkBattleObj *obj);
 void func_002A9A00(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
@@ -138,13 +134,13 @@ void func_0036EB50(void);
 }
 
 /* Side i's text buffer, created on first use (`new` written out, game1 ruling). */
-inline UnkPanelText *UnkBattleMgr_text(s32 i) {
-    UnkPanelText *text = D_004FDFD0->texts[i];
+inline UnkTextBuf *UnkBattleMgr_text(s32 i) {
+    UnkTextBuf *text = D_004FDFD0->texts[i];
 
     if (text != NULL) {
         return text;
     }
-    text = (UnkPanelText *)func_0014F420(0x1210);
+    text = (UnkTextBuf *)func_0014F420(0x1210);
     if (text != NULL) {
         text = func_0030A220(text);
     }
@@ -220,13 +216,13 @@ s32 func_002F9D20(void) {
     s32 speed = op[7];
     s32 flags = (u16)(op[8] | (op[9] << 8));
     s32 idx = op[0];
-    UnkBattlePanel *panel;
+    UnkTextWindow *panel;
 
     if (D_00493370.skipText) {
         D_0048FD9C += 10;
         return 1;
     }
-    panel = D_004FDFD0->msgs->panels[idx];
+    panel = D_004FDFD0->msgs->windows[idx];
     panel->x = x;
     panel->y = y;
     if (!(panel->flags & 0x800000)) {
@@ -242,7 +238,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002F9D20);
 #endif
 
 s32 func_002F9E70(void) {
-    func_0030A2A0(&D_004FDFD0->msgs->panels[D_0048FD40[D_0048FD9C]]->text);
+    func_0030A2A0(&D_004FDFD0->msgs->windows[D_0048FD40[D_0048FD9C]]->buf);
     D_0048FD9C += 1;
     return 1;
 }
@@ -250,19 +246,19 @@ s32 func_002F9E70(void) {
 /* Adds to panel op[0]'s text: a byte (op[1] 0), a 16-bit value (1) or a 32-bit value (2). */
 s32 func_002F9EE0(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
-    UnkBattlePanel *panel = D_004FDFD0->msgs->panels[op[0]];
+    UnkTextWindow *panel = D_004FDFD0->msgs->windows[op[0]];
 
     switch (op[1]) {
     case 0:
-        panel->text.buf[panel->text.count++] = op[2];
+        panel->buf.data[panel->buf.writePos++] = op[2];
         D_0048FD9C += 3;
         break;
     case 1:
-        func_0030A2E0(&panel->text, (op[3] << 8) | op[2]);
+        func_0030A2E0(&panel->buf, (op[3] << 8) | op[2]);
         D_0048FD9C += 4;
         break;
     case 2:
-        func_0030A320(&panel->text, (u32)((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2]));
+        func_0030A320(&panel->buf, (u32)((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2]));
         D_0048FD9C += 6;
         break;
     }
@@ -276,7 +272,7 @@ s32 func_002F9EE0(void) {
  * the panel's 0x1A3C is above 190. Step 1 waits until no 0x0C command is queued. Returns 0x81
  * when done. */
 s32 func_002FA000(void) {
-    UnkBattlePanel *panel = D_004FDFD0->msgs->panels[D_0048FD40[D_0048FD9C]];
+    UnkTextWindow *panel = D_004FDFD0->msgs->windows[D_0048FD40[D_0048FD9C]];
     u32 *p;
     s32 i;
     s32 n;
@@ -287,7 +283,7 @@ s32 func_002FA000(void) {
             D_0048FD9C++;
             return 1;
         }
-        if (func_0030C740(panel)) {
+        if (func_0030C740(panel->line.data)) {
             D_0048FD9C++;
             return 0x81;
         }
@@ -312,8 +308,8 @@ s32 func_002FA000(void) {
             func_002FFAC0();
             D_0048FD90++;
         }
-        if (func_00318890(0x48C) && !func_002FF960() && !(panel->unk1A3C <= 190.0f)) {
-            panel->unk1A54_0 = 1;
+        if (func_00318890(0x48C) && !func_002FF960() && !(panel->timer <= 190.0f)) {
+            panel->b54_0 = 1;
         }
         break;
     case 1:
@@ -347,7 +343,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA000);
 /* Sets (op[1] != 0) or masks (op[1] == 0) panel op[0]'s flags with the 32-bit op[2..5]. */
 s32 func_002FA2B0(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
-    UnkBattlePanel *panel = D_004FDFD0->msgs->panels[op[0]];
+    UnkTextWindow *panel = D_004FDFD0->msgs->windows[op[0]];
     u32 mask = op[2] | ((op[3] << 8) | ((op[5] << 24) | (op[4] << 16)));
 
     if (op[1] != 0) {
@@ -363,7 +359,7 @@ s32 func_002FA2B0(void) {
 /* Moves panel op[0] to (op[2..1], op[4..3]). */
 s32 func_002FA350(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
-    UnkBattlePanel *panel = D_004FDFD0->msgs->panels[op[0]];
+    UnkTextWindow *panel = D_004FDFD0->msgs->windows[op[0]];
     s16 x = (op[2] << 8) | op[1];
     s16 y = (op[4] << 8) | op[3];
 
@@ -374,7 +370,7 @@ s32 func_002FA350(void) {
 }
 
 s32 func_002FA3D0(void) {
-    func_0030C580(D_004FDFD0->msgs->panels[D_0048FD40[D_0048FD9C]]);
+    func_0030C580(D_004FDFD0->msgs->windows[D_0048FD40[D_0048FD9C]]);
     D_0048FD9C += 1;
     return 1;
 }
@@ -411,7 +407,7 @@ s32 func_002FA4D0(void) {
  * cursor and sets bit 2 of object op[0]'s flags. Skipped when bit 2 of D_00493370 is set. */
 s32 func_002FA4E0(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
-    UnkBattlePanel *panel = D_004FDFD0->msgs->panels[op[0]];
+    UnkTextWindow *panel = D_004FDFD0->msgs->windows[op[0]];
     UnkBattleObj *obj = D_004FDFD0->objs[op[0]];
     u8 c;
 
@@ -421,7 +417,7 @@ s32 func_002FA4E0(void) {
             D_0048FD9C += 3;
             return 1;
         }
-        c = panel->chars[panel->pos];
+        c = panel->line2.data[panel->line2.start];
         if (c == 0x1F || c == 0x1E) {
             D_0049BB78 = (s16)((op[2] << 8) | op[1]);
             func_00318810(0x4B4);
@@ -434,7 +430,7 @@ s32 func_002FA4E0(void) {
             return 1;
         }
         if (D_0049BB78 < 0.0f) {
-            panel->cursor = 0;
+            panel->bit7 = 0;
             obj->flags |= 4;
             D_0048FD90++;
         }
@@ -705,10 +701,10 @@ s32 func_002FB5F0(void) {
 s32 func_002FB620(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
     s32 i = op[0];
-    UnkPanelText *text;
+    UnkTextBuf *text;
 
     if (D_004FDFD0->texts[i] == NULL) {
-        text = (UnkPanelText *)func_0014F420(0x1210);
+        text = (UnkTextBuf *)func_0014F420(0x1210);
         if (text != NULL) {
             text = func_0030A220(text);
         }
@@ -717,7 +713,7 @@ s32 func_002FB620(void) {
         func_0030A2A0(D_004FDFD0->texts[i]);
     }
     if (D_004FDFD0->texts2[i] == NULL) {
-        text = (UnkPanelText *)func_0014F420(0x1210);
+        text = (UnkTextBuf *)func_0014F420(0x1210);
         if (text != NULL) {
             text = func_0030A220(text);
         }
@@ -770,9 +766,9 @@ s32 func_002FB860(void) {
 /* Adds the byte op[1] to side op[0]'s text. */
 s32 func_002FB870(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
-    UnkPanelText *text = UnkBattleMgr_text(op[0]);
+    UnkTextBuf *text = UnkBattleMgr_text(op[0]);
 
-    text->buf[text->count++] = op[1];
+    text->data[text->writePos++] = op[1];
     D_0048FD9C += 2;
     return 1;
 }
@@ -783,7 +779,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FB870);
 #ifdef NON_MATCHING
 s32 func_002FB930(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
-    UnkPanelText *text = UnkBattleMgr_text(op[0]);
+    UnkTextBuf *text = UnkBattleMgr_text(op[0]);
 
     func_0030A2E0(text, (op[2] << 8) | op[1]);
     D_0048FD9C += 3;
@@ -796,7 +792,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FB930);
 #ifdef NON_MATCHING
 s32 func_002FB9F0(void) {
     u8 *op = &D_0048FD40[D_0048FD9C];
-    UnkPanelText *text = UnkBattleMgr_text(op[0]);
+    UnkTextBuf *text = UnkBattleMgr_text(op[0]);
 
     func_0030A320(text, (op[4] << 24) | (op[3] << 16) | (op[2] << 8) | op[1]);
     D_0048FD9C += 5;

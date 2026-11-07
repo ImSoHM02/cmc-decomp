@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/layer2d.h"
+#include "game/battle.h"
 
 /* Event-script opcode handlers for the battle screen's objects (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
@@ -12,114 +13,15 @@ typedef struct UnkVec4 {
     /* 0x0C */ f32 w;
 } UnkVec4;
 
-/* An object of the battle manager's table (view). */
-typedef struct UnkBattleObj {
-    /* 0x0000 */ f32 x;
-    /* 0x0004 */ f32 y;
-    /* 0x0008 */ char pad0008[0x2C];
-    /* 0x0034 */ struct UnkBattleObj *base;
-    /* 0x0038 */ s32 flags;
-    /* 0x003C */ char pad003C[0x1374];
-    /* 0x13B0 */ s8 kind;
-    /* 0x13B1 */ char pad13B1[3];
-    /* 0x13B4 */ char sub[4];
-} UnkBattleObj;
-
-/* A text panel of the manager's message table (view). */
-typedef struct UnkBattlePanel {
-    /* 0x0000 */ char pad0000[0x1A20];
-    /* 0x1A20 */ s16 unk1A20;
-    /* 0x1A22 */ s16 unk1A22;
-    /* 0x1A24 */ char pad1A24[0xC];
-    /* 0x1A30 */ u16 unk1A30;
-    /* 0x1A32 */ u16 unk1A32;
-} UnkBattlePanel;
-
-/* The manager's message table at 0x3884 (view). */
-typedef struct UnkBattleMsgs {
-    /* 0x000 */ char pad000[0x200];
-    /* 0x200 */ UnkBattlePanel *panels[1];
-} UnkBattleMsgs;
-
-/* An 8-byte entry of a side's record; its assignment is the out-of-line func_002F8DE0. */
-struct UnkSideCell {
-    /* 0x0 */ u8 a;
-    /* 0x1 */ u8 b;
-    /* 0x2 */ u16 c;
-    /* 0x4 */ u16 d;
-    /* 0x6 */ s16 e;
-
-    UnkSideCell &operator=(const UnkSideCell &o);
-};
-
-typedef struct UnkBytes4 {
-    u8 b[4];
-} UnkBytes4;
-
-typedef struct UnkBytes2 {
-    u8 b[2];
-} UnkBytes2;
-
-/* A side's 0x78-byte record (view). */
-struct UnkBattleSide {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ u8 unk07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u16 unk0A;
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ u16 unk0E;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ u16 unk14;
-    /* 0x16 */ u16 unk16;
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ UnkBytes4 unk1C;
-    /* 0x20 */ u8 unk20;
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ UnkBytes2 unk22;
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ u8 unk25;
-    /* 0x26 */ UnkSideCell cells[8];
-    /* 0x66 */ char pad66[2];
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s16 unk6C[5];
-};
-
-/* The 0x3A88-byte battle manager at D_004FDFD0 (view; game_341B00 has another). */
-typedef struct UnkBattleMgr {
-    /* 0x0000 */ UnkBattleObj *objs[84];
-    /* 0x0150 */ UnkBattleSide *sides[3];
-    /* 0x015C */ char pad015C[0x3728];
-    /* 0x3884 */ void *unk3884;
-} UnkBattleMgr;
-
-/* A 10-byte card record of the game state (view). */
-typedef struct UnkCardRecord {
-    /* 0x0 */ u16 flags; /* bit 0: present */
-    /* 0x2 */ char pad2[4];
-    /* 0x6 */ u16 unk6_0 : 6;
-    /* 0x6 */ u16 id : 9;
-    /* 0x6 */ u16 unk6_15 : 1;
-    /* 0x8 */ char pad8[2];
-} UnkCardRecord;
-
-/* The game state at D_0048FDE0 (view; game_317E20 reads its flag bits at 0x4). */
-typedef struct UnkGameState {
-    /* 0x000 */ char pad000[0x198];
-    /* 0x198 */ UnkCardRecord cards[32];
-} UnkGameState;
-
 extern "C" {
+/* Views of game_309F50 functions (game/message.h says why): the definitions take s32
+ * arguments and return a u8 from func_0030A050. */
+s32 func_0030A050(void);
+s32 func_0030A0A0(u8 ref);
+void func_0030A170(s32 arg0, u8 arg1);
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
 
-extern UnkBattleMgr *D_004FDFD0;
-extern UnkGameState D_0048FDE0;
 extern s32 D_0048FDB4;
-extern u8 D_0048FF30;
 extern u8 D_0049BB58;
 extern u8 D_0049BB60;
 extern u16 D_0049BB68;
@@ -152,7 +54,7 @@ void func_00305D00(UnkBattleMgr *mgr, u8 side);
 s32 func_00305E40(UnkBattleMgr *mgr, UnkBattleObj *obj);
 void func_003060A0(UnkBattleObj *obj, u8 a);
 void func_003061A0(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void func_00306310(UnkBattleObj *obj, char *text, s32 len);
+void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
 void func_003066B0(UnkBattleObj *obj);
 void func_00309B60(UnkBattleObj *obj, u8 a);
 void func_00309BE0(UnkBattleObj *obj, u16 a, s32 b, f32 x, f32 y);
@@ -161,14 +63,6 @@ void func_00309C80(UnkBattleObj *obj, u8 a, u16 b, u16 c);
 f32 func_00309D50(UnkBattleObj *obj);
 f32 func_00309DE0(UnkBattleObj *obj);
 f32 func_00309E70(UnkBattleObj *obj);
-f32 func_00309F50(UnkBattleObj *obj);
-s32 func_0030A050(void);
-s32 func_0030A0A0(u8 ref);
-void func_0030A170(s32 arg0, u8 arg1);
-char *func_0030BEF0(void *table, s32 group, u16 n, s32 *len);
-s32 func_0030EFB0(UnkBattlePanel *panel, UnkBattlePanel *arg1);
-s32 func_0030F040(UnkBattlePanel *panel, UnkBattlePanel *arg1);
-void func_0030F660(UnkBattlePanel *panel, s32 x, s32 y);
 s32 func_0032E310(u8 arg0, s32 arg1);
 
 }
@@ -178,11 +72,11 @@ s32 func_002F8650(void) {
     s32 a = (u16)((op[2] << 8) | op[1]);
     s32 b = (u16)((op[4] << 8) | op[3]);
     UnkBattleObj *obj;
-    char *text;
+    u8 *text;
     s32 len;
 
     obj = func_00305BF0(D_004FDFD0, func_0030A0A0(op[0]), a, b, (op[6] << 8) | op[5]);
-    text = func_0030BEF0(D_004FDFD0->unk3884, 0xF, (op[6] << 8) | op[5], &len);
+    text = func_0030BEF0(D_004FDFD0->msgs, 0xF, (op[6] << 8) | op[5], &len);
     if (obj != NULL) {
         func_00306310(obj, text, len);
         obj->flags |= 2;
@@ -400,9 +294,9 @@ s32 func_002F9210(void) {
     UnkBattleObj *obj = D_004FDFD0->objs[(u8)func_0030A0A0(op[0])];
 
     if (obj != NULL) {
-        UnkBattlePanel *panel = ((UnkBattleMsgs *)D_004FDFD0->unk3884)->panels[func_00305E40(D_004FDFD0, obj)];
-        s32 x = func_0030EFB0(panel, panel);
-        s32 y = func_0030F040(panel, panel);
+        UnkTextWindow *panel = D_004FDFD0->msgs->windows[func_00305E40(D_004FDFD0, obj)];
+        s32 x = func_0030EFB0(panel, panel->line.data);
+        s32 y = func_0030F040(panel, panel->line.data);
 
         if (x < minX) {
             x = minX;
@@ -410,8 +304,8 @@ s32 func_002F9210(void) {
         if (y < minY) {
             y = minY;
         }
-        func_0030F660(panel, x + (panel->unk1A20 << 8) / panel->unk1A30,
-                      y + (panel->unk1A22 << 8) / panel->unk1A32 + 1);
+        func_0030F660(panel, x + (panel->x << 8) / panel->scaleX,
+                      y + (panel->y << 8) / panel->scaleY + 1);
     }
     D_0048FD9C += 5;
     return 1;

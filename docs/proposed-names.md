@@ -233,6 +233,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0030A320` | `textbuf_put_u32` | function | Appends four bytes, low first | game14 |
 | `func_0030B240` | `textbuf_get_u16` | function | Reads two bytes, low first, at the read position 0x00 | game14 |
 | `func_0030BB00` | `textbuf_put_end` | function | Appends the end code 0x1F | game14 |
+| `UnkTextBuf`, `UnkTextWindow`, `UnkMsgTable` | `TextBuf`, `TextWindow`, `MsgTable` | type | One type each in `include/game/message.h`; the packets of game_341B00 are text buffers too, so game6's `packet_put_*` and game13's `text_buf_add_*` rows above name the same functions as the `textbuf_*` rows (keep `textbuf_*`) | msgs1 |
 | `func_0030BD40` | `msgtable_window_create` | function | Deletes window `i` of the message table and makes a new 0x1A64-byte one | game14 |
 | `func_0030C5D0` | `textwin_layout` | function | Resets the lines, compiles the text and lays it out (`func_0030FB00`, `func_0030C750`) | game14 |
 | `func_00311C20` | `glyphset_unit_create` | function | Makes a 2D-layer unit for a glyph (`func_0031D7E0`) and adds it to the set's list | game14 |
