@@ -243,32 +243,26 @@ s32 func_002B8350(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B8350);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002B85F0(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     UnkUnit *unit = D_004FE0D0->units[(u16)(op[0] + 0x20)];
-    func_0031C4C0(unit, unit->flags | ((op[2] << 8 | op[1]) << 16),
-                  (s8)op[3]);
+    u32 bits = unit->flags;
+    bits |= (op[2] << 8 | op[1]) << 16;
+    func_0031C4C0(unit, bits, (s8)op[3]);
     D_0048FD9C += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B85F0);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_002B8680(void) {
-    s16 index = D_0048FD40[2];
+    u8 raw = D_0048FD40[2];
+    s16 index = raw;
     u16 slot = index + 0x20;
-    if (index != 0xFF) {
+    if (raw != 0xFF) {
         func_0031D990(D_004FE0D0, slot);
     }
     D_0048FD9C += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B8680);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B86E0);
 
