@@ -782,7 +782,6 @@ s32 func_002BE5A0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 limit = (u32)(u16)(op[0] | (op[1] << 8));
     f32 a;
-    s32 result;
     u16 cur;
     if ((s32)D_0048FD40.step <= 0) {
         D_0048FD40.regs[0].w = D_004877F0->current;
@@ -793,12 +792,11 @@ s32 func_002BE5A0(void) {
     }
     cur = D_004877F0->current;
     a = (f32)(D_00503450[cur].value * 3 / 12500) / 4000.0f;
-    result = 0x80;
     if (a - (f32)(D_00503440[cur].value * 3 / 12500) / 4000.0f <= limit) {
-        result = 1;
         D_0048FD40.pos += 2;
+        return 1;
     }
-    return result;
+    return 0x80;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BE5A0);
