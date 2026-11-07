@@ -350,3 +350,10 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_003B8540` | `Loader_ctor` | function | Clears the 0x30-byte loader at `D_005056F0` | game21 |
 | `D_005051D0` | `g_chance` | data | Two seven-bit chances with a failure bit (`func_0037D650`) | game21 |
 | `D_004906D0` | `g_money` | data | The player's money, capped at 99999 (`func_003B2DF0`); part of the battle state's records | game21 |
+| `D_00421610` | `g_tile_set_first` | data | First tile number per tile set; `tileIndex` adds the low byte of a cell id (`func_0036A5B0`) | game23 |
+| `D_00421630` | `g_tile_defs` | data | 4-byte tile records read by `func_0036BE80`-`func_0036C180` | game23 |
+| `D_005033B0` | `g_cam_anims` | data | One animation per camera node (`func_0036D760`, `func_0036CED0`) | game23 |
+| `D_004917D8` | `g_cell_bonus` | data | Per-cell values added to the tile's (`func_0036A6A0`) | game23 |
+| `func_0036CED0` | `camAnim_isDone` | function | Tests position against the end for the speed's sign | game23 |
+| `func_0036D760` | `camAnim_play` | function | Starts a clip with a speed and flags on the current node | game23 |
+| `func_00366F30` | `board_sortCellsByHeight` | function | Bubble sort of a cell list | game23 |
