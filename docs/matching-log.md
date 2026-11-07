@@ -1454,3 +1454,11 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `func_00152580` and `func_0014F6B0` now return `igMemoryPool*` (were `void`; `func_0014F6B0` stays exact with `return`), which gives `func_0014F3E0`/`func_0014F790` (`->vfuncF4(block)`).
 - Module functions with guessed pointer types: `func_00134C90`, `func_00151AD0`, `func_0015E2B0`, `func_00144F60` (clear a 0x90 block, return it), `func_00144F90` (copy 0x90 bytes).
 - Scripts: `build/alch30/` (alch23's set re-pathed), `doc30.py`.
+
+## alch33, 2026-11-08
+`alchemy_1169E0`. 6 exact, all bare: 6177 -> 6183, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- **igFile slot 0x64** is `int vfunc64(void* buffer, int size, int count)` (ruled): a read returning items read, -1 when closed. igFile, igMemoryFile, igMediaFile and igPsx2File return `int` (igMemoryFile's body returns the count in `$v0` with `this` in `$a0`, so not the class `igResult`). igProgramFile (derived from igObject, not igFile) keeps `igResult` and takes the new parameters. Symbols: `vfunc64__12igMemoryFileFPvii` (was `func_00151EC0`, now exact), `vfunc64__11igMediaFileFPvii`, `vfunc64__10igPsx2FileFPvii`, `vfunc64__13igProgramFileFPvii`.
+- **igMemoryPool slots 0xCC/0xD0** are `void* vfuncCC(unsigned int count, unsigned int size)` and `void* vfuncD0(unsigned int count, unsigned int size, unsigned short alignment)`: zeroed array allocations (igAliasMemoryPool's bodies call its slot 0x180 with `NULL`, the product and `_alignment` or the given alignment, then `memset`). Overrides renamed `FUiUi`/`FUiUiUs` in all four pool classes; the igAliasMemoryPool pair is exact.
+- `func_0014F460`/`490`/`4C0` (alloc, CC, D0 on `D_00470AA0`) are exact as `extern "C"` wrappers; game units call them by those names.
+- Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
+- Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
