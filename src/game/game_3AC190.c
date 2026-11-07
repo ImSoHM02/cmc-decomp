@@ -520,7 +520,7 @@ s32 func_003B1780(void) {
         break;
     }
     actor = &D_004FEA30[D_004FE966];
-    if (actor->info->unk06 < 100) {
+    if (actor->info->exp < 100) {
         D_0048FD9C += (s16)((op[2] << 8) | op[1]);
         D_0048FD9C += 1;
     } else {
@@ -546,7 +546,7 @@ s32 func_003B18C0(void) {
         actor = &D_004FEA30[D_004FE966];
         break;
     }
-    actor->info->unk06 += actor->unk15C;
+    actor->info->exp += actor->unk15C;
     actor->unk15C = 0;
     D_0048FD9C += 1;
     return 1;

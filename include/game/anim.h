@@ -18,7 +18,7 @@ extern u8 D_00440CD8[];
 /* Reads a value of type `type` at `src` into `dst`. */
 void func_002B4DA0(s32 *dst, void *src, s32 type);
 /* Starts animating the value at `value` towards `*target`; `type` is a value type. */
-void func_002B61D0(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
+s32 func_002B61D0(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
 /* Finds an active animation whose target address lies in [start, end). */
 s32 func_002B5EE0(u32 start, u32 end);
 
