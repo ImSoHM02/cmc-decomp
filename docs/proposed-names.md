@@ -367,3 +367,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00325D30` | `setLightSlot` | function | stage lights | game24 |
 | `func_00326CB0` | `cellIndex` | function |  | game24 |
 | `func_00326C60` | `setCell` | function |  | game24 |
+| `func_002DDF90` | `script_start` | function | Starts a script of the file by number, with an empty call stack | game25 |
+| `func_002DEC90` | `script_thread_new` | function | Makes a saved interpreter state in a thread slot | game25 |
+| `D_00493880` | `g_script_threads` | data | The thread table | game25 |
+| `D_00415178` | `g_script_var_blocks` | data | Pointer to the four variable blocks | game25 |
+| `D_004934C8` | `g_actor_set` | data | 64-bit set of actors or cells used by the shop and deck opcodes | game25 |
