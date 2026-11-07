@@ -93,6 +93,50 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_003C1CE0` | `sra` of a merge | fine | `Element_affinity`'s `s16` return (C and the finding read, not the whole assembly). |
 | `func_003C39D0` | compare only in the original | fine | The game unrolls the clearing of 53 scores; the two counts are the same. |
 | `func_003229E0` | compares only in the original | fine | Two empty loops the game kept (constructors with nothing to do); `func_00100270` gets `sprite + 0xA0`. |
+| `func_0030F440` | compares through `?loop` | fine | Every case read against `jtbl_00441860`. The `0x16` loop keeps its test-first shape: the game spins on it too if the word isn't 0xFFFF. |
+| `func_0030F7B0` | 31 lost-track items | fine | Every arm read: the game's `if` chain is our `switch`, with the same lengths (0x10 and 0x18 add 2 to `len` and 3 to `dst` in both). |
+| `func_00319980` | stores only in the original | fine | The game unrolls the row copy by 8. |
+| `func_0032D2F0`, `func_0032D1A0` | stores or a compare only in ours | fine | The game unrolls the 8-entry clears; every offset read. |
+| `func_0032E440` | stores only in the original | fine | Our struct copy loops by word, the game copies the 12 floats and the flags: the same 0x34 bytes. |
+| `func_0031D7E0` | `*slot` lost track | fine | The game keeps the allocation and ours stores the constructor's return, but `func_0031BFF0` returns `this`. |
+| `func_003D4B80`, `func_003D4E10` | `?loop`, `?alt` | fine | Sum loop unrolled by 8; the sign-extended `xor` and the 0/1 return read. |
+| `func_002E0310` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
+| `func_002F6FB0`, `func_002F8190` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
+| `func_002FAE70` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
+| `func_00320430`, `func_00331F40`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
+| `func_00322AF0` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
+| `func_00349300` | a mask's place | fine | `text` is `u16`; masked at the merge in ours, at the compare in the game. |
+| `func_00373130`, `func_003731F0` | `ltu` against `lt` | fine | Two `u16`s: the game's `slt` on zero-extended values, our compiler's `sltu`. |
+| `func_00391510` | `ltu` against `lt` | fine | A byte against a 4-bit field. |
+| `func_003C2050` | one compare only in ours | fine | The compare against 0 is the game's own (comment in the C); both `abs` tests read. |
+| `func_003C31E0` | `sra` of a merge, `[?]` compare | fine | `Element_affinity`'s `s16` return and the `Bonus_best` loop, read in full. |
+| `func_0030A380`, `func_0030A800`, `func_0030AC60` | `ret(__udivdi3) eq 0` only in the original | fine | The digit loop is rotated in the game; `UnkTextBuf_putNumber` read in full. The template `D_004FDFD8` is `.bss` and no code writes it, so `{0}` is right. |
+| `func_0030A570`, `func_0030A9E0` | the same | fine | `UnkTextBuf_putMarkedNumber` read in full, the mark's two bytes included. |
+| `func_002D42D0` | lost track | fine | Both switches and the loop tail read. |
+| `func_002D4DB0` | a mask's place | fine | `u16` compares of `fptoui`. |
+| `func_002D5220` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
+| `func_002F6E00`, `func_002F82B0` | `?alt` | fine | All five `func_002FE590` calls read; ours has the same values in the same order. |
+| `func_002F71B0` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
+| `func_002F72B0`, `func_002F9B30`, `func_002B8350` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
+| `func_002ADF00` | `?alt` | fine | The same masked id on both sides. |
+| `func_00316EE0`, `func_00317000` | ternary count | fine | Assembly's branch is our `movz`. |
+| `func_0031C6E0` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
+| `func_0036F750`, `func_003701D0` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. |
+| `func_00316710`, `func_003168A0`, `func_00316CA0` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments. |
+| `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one. |
+| `func_002AC000`, `func_002AE340`, `func_002AE5A0`, `func_002B76A0` | a compare on one side | fine | Loop shape only; `func_002AE340` read in full (14 calls on both sides). |
+| `func_002B8BC0`, `func_002B8CA0`, `func_002B8DE0`, `func_002C1410`, `func_002FC750`, `func_002FC860`, `func_003C17F0`, `func_003C2690`, `func_003C3030`, `func_003C3130` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
+| `func_002C2840` | a2 at `func_0014F420` | fine | A leftover register. |
+| `func_002C1500`, `func_0032F440` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
+| `func_002CDC00`, `func_00309F50` | `f0 at return` | fine | Assembly read; `func_00309F50` really returns the float. |
+| `func_002DFBE0` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
+| `func_002E0C80` | `f0 at return` | fine | Status 0x81 on both sides. |
+| `func_00361920` | stores through a walk | fine | Field copies, same offsets. |
+| `func_0037F1B0` | `and(0xff)` at an argument | fine | The game's `s1` is a `u8` too. |
+| `func_002AF9B0`, `func_002AFAA0` | `lt` against `ltu` | fine | The game's `u16` compares are signed on a zero-extended value. |
+| `func_002FDBD0` | store across a call | fine | The store is before `sceSifCallRpc` on both sides, only in another block order. |
+| `init__23igPsx2ControllerManagerFP8igWindow` | stack address | fine | Two locals in swapped slots. |
+| `func_002F8E10` | `lt` against `ltu`, `?loop` | real, fixed | The game's loop counter is an `s32` that indexes through a `u8`: with `last` 0xFF ours never ended. Other items: `fptosi` calls. |
 
 `func_002FA000` and `func_002DD1C0` were read in the C and their branch skeleton, with their
 twins (`func_002FFA10`, `func_002DA8E0`) read in full.
