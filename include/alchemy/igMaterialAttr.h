@@ -14,7 +14,7 @@
 class igMaterialAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igMaterialAttr)
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void setShininess(float shininess); /* 0x78 */ /* hand: alch5 */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */

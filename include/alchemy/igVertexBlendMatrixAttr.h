@@ -14,7 +14,10 @@
 class igVertexBlendMatrixAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igVertexBlendMatrixAttr)
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
+    virtual void setM(const igMatrix44f& m); /* 0x78 */ /* hand: alch5 */
     igMatrix44f _m; /* 0x0C igMatrix44fMetaField */
     unsigned short _blendMatID; /* 0x4C igUnsignedShortMetaField */
     unsigned char _pad4E[0x2]; /* 0x4E not in the metadata */

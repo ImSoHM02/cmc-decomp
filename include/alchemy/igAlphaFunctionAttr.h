@@ -14,8 +14,9 @@
 class igAlphaFunctionAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igAlphaFunctionAttr)
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void setFunc(IG_GFX_ALPHA_FUNCTION func); /* 0x78 */ /* hand: alch5 */
+    virtual void setRefValue(float refValue); /* 0x7C */ /* hand: alch5 */
     IG_GFX_ALPHA_FUNCTION _func; /* 0x0C igEnumMetaField enum IG_GFX_ALPHA_FUNCTION */
     float _refValue; /* 0x10 igFloatMetaField */
 };

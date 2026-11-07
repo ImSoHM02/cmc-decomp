@@ -18,15 +18,17 @@ class igBlendEquationExt;
 class igBlendFunctionAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igBlendFunctionAttr)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void setSrc(IG_GFX_BLENDING_FUNCTION src); /* 0x78 */ /* hand: alch5 */
+    virtual void setDst(IG_GFX_BLENDING_FUNCTION dst); /* 0x7C */ /* hand: alch5 */
     IG_GFX_BLENDING_FUNCTION _src; /* 0x0C igEnumMetaField enum IG_GFX_BLENDING_FUNCTION */
     IG_GFX_BLENDING_FUNCTION _dst; /* 0x10 igEnumMetaField enum IG_GFX_BLENDING_FUNCTION */
     int _eq; /* 0x14 igEnumMetaField */

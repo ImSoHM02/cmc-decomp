@@ -16,6 +16,9 @@ class igTextureAttr;
 class igTextureUnloadAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureUnloadAttr)
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     igTextureAttr* _texture; /* 0x0C igObjectRefMetaField */
     int _unitID; /* 0x10 igIntMetaField */

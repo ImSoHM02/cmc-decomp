@@ -14,6 +14,9 @@
 class igColorAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igColorAttr)
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void vfunc28(); /* 0x28 */ /* hand: alch5 */
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     igVec4f _color; /* 0x0C igVec4fMetaField */
     unsigned int _colorPacked; /* 0x1C igUnsignedIntMetaField */
