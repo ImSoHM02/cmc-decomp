@@ -1,5 +1,12 @@
 #include "common.h"
 
+struct Ps2Slot64q { s64 _00; int _pad[14]; };
+struct Ps2Buffer { int _00[3]; int _0C; int _10; Ps2Buffer* _next; };
+extern Ps2Slot64q D_00474420[];
+struct Ps2Slot64c { int _00; int _pad[15]; };
+extern Ps2Slot64c D_00474444[];
+extern Ps2Slot64c D_00474448[];
+
 struct Ps2Slot64b { int _00; int _pad[15]; };
 struct Ps2Node18 { int _00[5]; Ps2Node18* _next; int _18; };
 extern Ps2Slot64b D_0047444C[];
@@ -22,7 +29,12 @@ extern "C" int func_002417C0(int i)
     return D_0047444C[i]._00;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002417E0);
+extern "C" void func_002417E0(int i, s64 a, int b, int c)
+{
+    D_00474420[i]._00 = a;
+    D_00474444[i]._00 = b;
+    D_00474448[i]._00 = c;
+}
 
 extern "C" int func_00241820(int i)
 {

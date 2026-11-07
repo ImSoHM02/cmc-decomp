@@ -1,5 +1,22 @@
 #include "common.h"
 
+struct Ps2Thread {
+    char _00[0x20];
+    Ps2Thread* _next;
+    int _24;
+    char _28[8];
+    int _30;
+    char _34[10];
+    unsigned short _3E;
+    char _40[6];
+    signed char _state : 7;
+    signed char _flag : 1;
+    signed char _count;
+};
+extern int D_0047D890;
+extern "C" void func_00260900();
+extern "C" void func_00260840();
+
 extern int D_0047D718;
 extern int D_0047D720;
 extern int D_0047D778;
@@ -29,7 +46,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C070);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C1C0);
 
+#ifdef NON_MATCHING
+extern "C" void func_0025C230(Ps2Thread* thread)
+{
+    if (thread->_state == 2) {
+        thread->_state = 3;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C230);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C270);
 
@@ -51,14 +77,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D510);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D580);
 
-extern "C" int func_0025DA50(int value)
-{
-    int bits = 0;
-    while ((value >>= 1) != 0) {
-        bits++;
-    }
-    return bits;
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025DA50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025DA80);
 
@@ -94,9 +113,28 @@ extern "C" void func_00260390(int* p, int value)
     p[9] = value;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002603A0(Ps2Thread* thread)
+{
+    if (thread->_state != 1) {
+        thread->_state = 6;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002603A0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_002603E0(Ps2Thread* thread, int value)
+{
+    if (thread->_state != 1) {
+        thread->_state = 6;
+    }
+    thread->_30 = value;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002603E0);
+#endif
 
 extern "C" void func_00260420(int bit)
 {
@@ -114,11 +152,21 @@ extern "C" void func_00260580(int value)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260590);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260800);
+extern "C" void func_00260800()
+{
+    if (D_0047D890++ == 0) {
+        func_00260900();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260840);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002608C0);
+extern "C" void func_002608C0()
+{
+    if (--D_0047D890 == 0) {
+        func_00260840();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260900);
 

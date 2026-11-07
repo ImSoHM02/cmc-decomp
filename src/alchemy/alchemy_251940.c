@@ -1,5 +1,13 @@
 #include "common.h"
 
+struct Ps2Slot64q { s64 _00; int _pad[14]; };
+struct Ps2Buffer { int _00[3]; int _0C; int _10; Ps2Buffer* _next; };
+extern Ps2Slot64q D_00474420[];
+extern int D_003F94D8;
+extern int D_0047C6F8;
+extern int D_0047D088;
+extern int D_0047D090;
+
 extern s64 D_0047D4C0;
 extern s64 D_0047D4C8;
 extern s64 D_0047D4D0;
@@ -17,7 +25,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251BA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251D90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251DD0);
+extern "C" void func_00251DD0(int count)
+{
+    D_0047C6F8 = count - 1 > 0 ? count - 1 : 0;
+    D_003F94D8 |= 0x191;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251E10);
 
@@ -79,7 +91,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002570B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257BB0);
 
+#ifdef NON_MATCHING
+extern "C" Ps2Buffer* func_00257CF0(Ps2Buffer* node, s64 key)
+{
+    for (; node != 0; node = node->_next) {
+        if (key == D_00474420[node->_10]._00) {
+            return node;
+        }
+    }
+    return node;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257CF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257D30);
 
@@ -99,7 +123,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258E80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259480);
 
+#ifdef NON_MATCHING
+extern "C" void func_00259550(int which)
+{
+    switch (which) {
+    case 2:
+        D_0047D090 = 1;
+        break;
+    case 1:
+        D_0047D088 = 1;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259550);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259590);
 

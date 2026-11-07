@@ -1220,3 +1220,12 @@ Not adopted, for a ruling only: dropping C data whose bytes match the assembly's
 the code at the original's label (what `name_data_refs` does for objdiff, done to the linked
 object). It would link the vtable-blocked `getMeta`s too (about 12 bytes each), but the data
 would stay assembly; placement makes it unnecessary elsewhere.
+
+## alch26, 2026-11-08
+
+First pass on the PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`, 330 functions, all plain C). Written by hand
+smallest first: 88 bodies, 73 exact under the configured 3.0b52-030722; 12 more behind `NON_MATCHING` with rows,
+3 loops back to `INCLUDE_ASM` (equiv_check flagged the rotated loop). Scoring the same sources under other builds
+(`build/alch26/alt.sh`): 3.0.3-020716 75 exact, 3.0-011126 and 3.0.1-020123 61, 3.0b38 73, 2.3.3/2.4 46. The
+two b52-only misses (`func_0023DC20`, `func_0024D240`) differ by one `nop` after a delay-slot store; 3.0.3 matches them
+but loses nothing b52 had. Tools: `build/alch26/surv.py`, `show.py`, `put.py`, `chk.sh`, `score.py`, `alt.sh`, `cc1.sh`, `wrap.py`, `unwrap.py`.

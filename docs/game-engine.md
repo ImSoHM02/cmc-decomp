@@ -108,6 +108,15 @@ Read from the code; the slots keep numbers, and roles here are inferred.
 - igTransformSequence1_5: `_drivenChannels` bits gate the lists (1 translation, 2 and 4 rotation, 8 scale); 0xA0, 0xC0, 0xAC and 0xB8 return `NULL` for an undriven channel.
 - igEnvironmentMapShader2: each parameter setter also clears `_configured`; igShader2's 0x74 clears its own flag and 0x8C asks whether it is unconfigured.
 
+### 2.9 The PS2 layer: GS state cache, packet lists, threads (`alchemy_23DC20`-`alchemy_261EF0`, lane alch26)
+- Plain C, no classes: the 330 functions take no `this` with a vtable and use flat globals; 64-bit `ld`/`sd` on counters and masks (`s64`).
+- Render-state cache: `0x23DC20`/`0x23DC70` set and clear bit `state` in a per-context word (`0x4742F0[context]`, context index `0x47A9D0`) and call `0x23E060(state, on)` only when the bit changes; `0x23DCD0` tests the bit. `0x24D190(count)` stores the context count and points the current context (`0x47C420`) at entry `count - 1` of a 0x1C0-byte array at `0x47A9E0`.
+- Dirty flags: setters store a value and OR bits into the word `0x3F94D8` (0xA0, 0x11, 0x19, 0x40, 0x84, 0x05, 0x04, 0x191); some also bump the 64-bit counter `0x47C5B0`.
+- `0x258E80(id, &head)` registers a list head (ids 3, 8, 13 for the heads at `0x474408`, `0x47A860`, `0x47A4D8`); `0x240CE0`/`0x244100` push a node on them.
+- `0x24A0A0` pads a packet cursor to 16 bytes with the word at `0x43B3B0`. `0x260E50` reads Timer 1's count (`0x10000800`) with an overflow count in the top half; `0x260EF0` multiplies by 1000 before `0x260F10` (probably milliseconds to microseconds). `0x261B90` and `0x246510` signal semaphores (`SignalSema`, `iSignalSema`); `0x260800`/`0x2608C0` count nested calls on `0x47D890`.
+- Records of 0x48 bytes in `alchemy_25BE10` (probably threads or alarms) keep a 7-bit signed state in byte 0x46 (2 becomes 3; anything but 1 becomes 6), a next pointer at 0x20 and a count byte at 0x47 on the list head.
+- Compiler (probably): 3.0.3-020716 matches 75 of 88 written bodies, the configured 3.0b52 73; b52 adds a `nop` before a label that follows a delay-slot store (`func_0023DC20`, `func_0024D240`), 3.0.3 does not. Loops there are not rotated and short loops carry `nop` padding, which no tried build gives exactly.
+
 ## 3. Systems
 
 ### 3.1 Event scripts
