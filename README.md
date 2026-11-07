@@ -34,10 +34,10 @@ apart.
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 5.38% (986) | 5.71% (1,003) |
+| Game | 1,201 KB | 3,310 | 5.39% (988) | 5.73% (1,006) |
 | CodeWarrior runtime | 10 KB | 45 | 0.00% (0) | 0.00% (0) |
-| Total | 1,211 KB | 3,355 | 5.33% (986) | 5.66% (1,003) |
+| Total | 1,211 KB | 3,355 | 5.34% (988) | 5.68% (1,006) |
 
-All code: 2,847 KB in 11,962 functions, 9.85% linked (3,504) and 14.19% matched one by one (4,549).
+All code: 2,847 KB in 11,962 functions, 9.85% linked (3,506) and 14.20% matched one by one (4,552).
 
 <!-- progress:end -->

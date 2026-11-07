@@ -118,7 +118,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - A parameter copied to its `$s` after an early return: a local cast from another type (same-type copies propagate). (log: game7)
 - Passed to a call and used after: a second local first (`u32 n = size; p = f(size, a); memset(p, 0, n);`). (log: game11)
 - Inline evidence: an argument loaded ahead of tests it has no part in; a repeated `slt; xori; beqz` chain (`Board_isValid`); `idx*4 + base` on a global table. (log: game7, game9)
-- Globals that are one struct need a struct view; objdiff scores a miss until the data moves. (log: game7)
+- Globals that are one struct need a struct view: see section 3. (log: game7, views0)
 - 2.3 emits a jump table only with about 3/4 of the range labelled. (log: game7)
 - Struct copies member by member (stack bytes, `lwc1`/`swc1` pairs, no padding): member assignments; struct assignment: word loop or loads then stores; `lbu` 1, 2, 3, 0, `or`s, `sw`: `r | g << 8 | b << 16 | a << 24`. (log: game8, game14)
 - A 5th argument spilled, copied `lw`/`sw`: a 4-byte class by value; a member copy keeps the word copy. (log: game14)

@@ -1,9 +1,0 @@
-# views0: three known-finding lines to replace. C unchanged for both functions; tools/cc.py now names
-# relocations on extern symbols by address, so objdiff and the gates see the original's name, and the
-# fingerprint (which covers our function's code) moved. Objects compared with the naming off and on:
-# func_0036E510 D_005033B0+0x90 -> D_00503440 (two %hi/%lo pairs); func_002BFDC0 D_005033B0+4 -> D_005033B4.
-# Nothing else in either function changed. Replaces gate_known.txt lines 16, 22 and 230 at 92c2a57.
-# No entry to remove: func_002F77D0, func_003D3290 and func_003D3A70 have none.
-equiv  game/game_36DCC0:func_0036E510  68ac72b0f071  2026-11-08  a frame-size offset resolving to the same stack slot; literal symbols (our strings @138/@139/@140 hold the bytes of D_00459338/D_00459340/D_00459348, gatesfix3) (game4; the fptosi part is read by the gates since toolsfix1; fingerprint moved by views0's relocation naming)
-behav  game/game_36DCC0:func_0036E510  9bd2243694d8  2026-11-08  a frame-size offset resolving to the same stack slot; literal symbols (our strings @138/@139/@140 hold the bytes of D_00459338/D_00459340/D_00459348, gatesfix3) (game4; the fptosi part is read by the gates since toolsfix1; fingerprint moved by views0's relocation naming)
-equiv  game/game_2BFB00:func_002BFDC0  a2fc1067fd73  2026-11-08  the u16 step: the game's bgtz (0 < step) against 2.3's bnez; the same test on an unsigned value (game17; fingerprint moved by views0's relocation naming)
