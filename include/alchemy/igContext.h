@@ -19,11 +19,11 @@ class igContext : public igObject {
 public:
     IG_DECLARE_META(igContext)
     virtual bool vfunc54(int capability); /* 0x54 */ /* hand: alch7 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual int vfunc58(); /* 0x58 */ /* hand: alch10 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual igContextExt* vfunc60(const char* name); /* 0x60 the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual int vfunc68() = 0; /* 0x68 */ /* hand: alch10 */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     igRef<igContextExtInfoList> _pExtList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     int _iNumExts; /* 0x0C igIntMetaField */

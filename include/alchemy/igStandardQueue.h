@@ -26,9 +26,9 @@ public:
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001855D0) */
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00185470) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001856E0) */
-    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001857E0) */
+    virtual unsigned int vfunc74(); /* 0x74 override; signature from igQueue */ /* hand: alch10 */
     virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001857F0) */
-    virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_00185910) */
+    virtual unsigned int vfunc7C(); /* 0x7C override; signature from igQueue */ /* hand: alch10 */
     igRef<igSemaphore> _insertLock; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igSemaphore> _removeLock; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igSemaphore> _queueSema; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */

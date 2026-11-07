@@ -27,7 +27,7 @@ public:
         kGlobal = 2,
     };
     IG_DECLARE_META(igDirEntry)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc54(void* arg); /* 0x54 */ /* hand: alch10 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */

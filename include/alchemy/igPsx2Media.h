@@ -30,7 +30,7 @@ public:
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018A520) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018A5D0) */
     virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A6A0) */
-    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018A750) */
+    virtual int vfunc78(); /* 0x78 override; signature from igMedia */ /* hand: alch10 */
     unsigned char* _headAndTailBuffer; /* 0x08 igMemoryRefMetaField of igUnsignedCharMetaField */
     igRef<igPsx2IopRpcConnection> _connection; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igSemaphore> _sema; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

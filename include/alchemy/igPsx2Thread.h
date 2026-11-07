@@ -35,16 +35,16 @@ public:
     virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018B8B0) */
     virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018B860) */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void* vfunc80(); /* 0x80 override; signature from igThread */ /* hand: alch10 */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void* vfunc88(); /* 0x88 override; signature from igThread */ /* hand: alch10 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void* vfunc90(); /* 0x90 override; signature from igThread */ /* hand: alch10 */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual unsigned int vfunc98(); /* 0x98 override; signature from igThread */ /* hand: alch10 */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand: toolsfix6 */
+    virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand: toolsfix6 */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */

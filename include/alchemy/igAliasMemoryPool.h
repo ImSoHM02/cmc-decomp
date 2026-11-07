@@ -36,26 +36,26 @@ class igAliasMemoryPool : public igMemoryPool {
 public:
     IG_DECLARE_META(igAliasMemoryPool)
     virtual igResult init(void* block, unsigned int size, int arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00133F20) */ /* hand: igref1 */
-    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00133F30) */
-    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00133F10) */
+    virtual bool vfunc5C(); /* 0x5C override; signature from igMemoryPool */ /* hand: alch10 */
+    virtual void* vfunc60(); /* 0x60 override; signature from igMemoryPool */ /* hand: alch10 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual int vfunc6C(); /* 0x6C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual bool vfunc7C(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual igResult vfunc84(unsigned int size); /* 0x84 */ /* hand: igref1 */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual unsigned short vfunc90(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual unsigned int vfunc98(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc9C(unsigned int size); /* 0x9C */ /* hand: igref1 */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual igResult vfuncA4(unsigned int size); /* 0xA4 */ /* hand: igref1 */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual unsigned int vfuncA8(); /* 0xA8 override; signature from igMemoryPool */ /* hand: alch10 */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
@@ -91,21 +91,21 @@ public:
     virtual void vfunc12C(); /* 0x12C placeholder, signature unknown */
     virtual void vfunc130(); /* 0x130 placeholder, signature unknown */
     virtual void vfunc134(); /* 0x134 placeholder, signature unknown */
-    virtual void vfunc138(); /* 0x138 placeholder, signature unknown */
+    virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc13C(); /* 0x13C placeholder, signature unknown */
     virtual void vfunc140(); /* 0x140 placeholder, signature unknown */
     virtual void vfunc144(); /* 0x144 placeholder, signature unknown */
     virtual void vfunc148(); /* 0x148 placeholder, signature unknown */
-    virtual void vfunc14C(); /* 0x14C placeholder, signature unknown */
+    virtual igEventTracker* vfunc14C(); /* 0x14C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc150(); /* 0x150 placeholder, signature unknown */
-    virtual void vfunc154(); /* 0x154 placeholder, signature unknown */
-    virtual void vfunc158(); /* 0x158 placeholder, signature unknown */
+    virtual int vfunc154(); /* 0x154 override; signature from igMemoryPool */ /* hand: toolsfix6 */
+    virtual void vfunc158(int arg); /* 0x158 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc15C(); /* 0x15C placeholder, signature unknown */
     virtual void vfunc160(); /* 0x160 placeholder, signature unknown */
     virtual void vfunc164(); /* 0x164 placeholder, signature unknown */
     virtual void vfunc168(); /* 0x168 placeholder, signature unknown */
     virtual void vfunc16C(); /* 0x16C placeholder, signature unknown */
-    virtual void vfunc170(); /* 0x170 placeholder, signature unknown */
+    virtual igMemoryPool* vfunc170(); /* 0x170 */ /* hand: alch10 */
     virtual void vfunc174(); /* 0x174 placeholder, signature unknown */
     virtual void vfunc178(); /* 0x178 placeholder, signature unknown */
     virtual void vfunc17C(); /* 0x17C placeholder, signature unknown */

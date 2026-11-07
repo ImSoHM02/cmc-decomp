@@ -24,17 +24,17 @@ public:
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00187390) */
     virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00187430) */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual int vfunc6C(); /* 0x6C override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual int vfunc80(); /* 0x80 override; signature from igFile */ /* hand: toolsfix6 */
+    virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     unsigned char* _fBuf; /* 0x2C igMemoryRefMetaField of igUnsignedCharMetaField */

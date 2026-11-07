@@ -20,7 +20,7 @@ class igVisualContext;
 class igPointSpriteExt : public igContextExt {
 public:
     IG_DECLARE_META(igPointSpriteExt)
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0013A2C0) */
+    virtual int vfunc68(); /* 0x68 override; signature from igContext */ /* hand: alch10 */
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001A5D70) */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */

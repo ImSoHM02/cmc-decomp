@@ -53,16 +53,16 @@ public:
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void* vfunc80(); /* 0x80 */ /* hand: alch10 */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void* vfunc88(); /* 0x88 */ /* hand: alch10 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void* vfunc90(); /* 0x90 */ /* hand: alch10 */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual unsigned int vfunc98(); /* 0x98 */ /* hand: alch10 */
     virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */
-    virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */
-    virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */
+    virtual int vfuncA0() = 0; /* 0xA0 */ /* hand: alch10 */
+    virtual int vfuncA4() = 0; /* 0xA4 */ /* hand: alch10 */
     virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */
     virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
     virtual void vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */
