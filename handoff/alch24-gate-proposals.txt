@@ -1,6 +1,0 @@
-# alch24: no gate line needed (0 WARN/HIT in both gate runs). One score note for the orchestrator:
-# game/game_2D2310:func_002D2730 read 91.17% in report_start.json and 89.16% in both gate runs.
-# Checked: its object (build/objdiff/src/game/game_2D2310.c.o) is byte-identical when rebuilt with the
-# igVisualContext/igPsx2VisualContext headers of HEAD 8a2dfb5 (cmp), and game_2D2310.c includes neither.
-# docs/hard-functions.md line 71 gives it 89%. Cause of the 91.17% start value not found; score.py has no
-# known-list, so nothing to add to config/gate_known.txt.
