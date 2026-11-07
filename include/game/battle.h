@@ -84,7 +84,10 @@ typedef struct UnkBattleAIParams {
 /* A 10-byte card record of the battle state (0x198; game_2F8650 reads them). */
 typedef struct UnkBattleCard {
     /* 0x0 */ u16 flags; /* bit 0: present */
-    /* 0x2 */ char pad2[4];
+    /* 0x2 */ u8 unk2;
+    /* 0x3 */ u8 unk3; /* func_0039B390's fourth argument */
+    /* 0x4 */ u8 unk4; /* func_0039B4A0's result, released with func_0039B190 */
+    /* 0x5 */ char pad5;
     /* 0x6 */ u16 unk6_0 : 6;
     /* 0x6 */ u16 id : 9;
     /* 0x6 */ u16 unk6_15 : 1;

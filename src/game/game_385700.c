@@ -44,7 +44,6 @@ extern u16 *D_004934B8;
 extern UnkShopEntry *D_004934BC;
 /* A set of actors, one bit each (the bits above 31 stay clear). */
 extern s64 D_004934C8;
-extern char D_0048FF78[];
 extern char D_004900B8[];
 extern char D_00490CE8[];
 extern char D_00492650[];
@@ -801,7 +800,7 @@ s32 func_0038A720(void) {
 }
 
 s32 func_0038A7D0(void) {
-    memcpy(D_0048FF78, D_00492650, 0x140);
+    memcpy(D_0048FDE0.cards, D_00492650, 0x140);
     memcpy(D_004900B8, D_00492790, 0xC8);
     memcpy(D_00490CE8, D_00492858, 0xAF0);
     return 1;
