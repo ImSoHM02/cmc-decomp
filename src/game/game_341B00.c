@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -70,7 +71,6 @@ extern u8 D_00490680[];
 extern u8 D_004906B9;
 extern u8 D_004906D4[];
 extern u8 D_0049070D;
-extern u8 D_004934D6;
 /* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
 extern u16 D_004906AA[][0x2A];
 extern u16 D_004906B4;
@@ -751,7 +751,7 @@ s32 func_00344510(UnkTextBuf *pkt) {
 }
 
 s32 func_00344530(UnkTextBuf *pkt) {
-    s32 n = D_004934D6;
+    s32 n = D_004934D0.countByte;
 
     if (n < 6) {
         func_0030A2E0(pkt, n * 56 + 0x5C);

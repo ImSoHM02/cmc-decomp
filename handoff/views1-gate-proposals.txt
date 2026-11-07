@@ -7,3 +7,13 @@ equiv  game/game_378090:func_0037AF40  255a80982499  2026-11-08  same address: D
 equiv  game/game_3D6B00:func_003D7EB0  68a5e1c97287  2026-11-08  frame 0x1C0 against 0x1B0: 2.3 gives block-scoped arrays their own stack slots where the game shares one; the same local byte at +0x160 (game3, views1)
 behav  game/game_3D6B00:func_003D7EB0  5fd1a6a22e73  2026-11-08  the frame-layout difference of the equiv entry: the same element of the local array (game3, views1)
 # Remove line 212 (equiv game/game_3AC190:func_003B1070): the checker reports it as passing now that D_004FE10C+6/+0x14 are one symbol.
+# Shop state view (D_004934D0). Fingerprints moved by the view; the reasons were re-read against the objdiff of each function.
+# Replace line 215 (read: `slt at,v0,v1` target against `sltu` ours on the two halfwords, loop `nop`s; compare operands now in the game's load order)
+equiv  game/game_378090:func_0037AD60  171d019971d7  2026-11-08  mechanism 1: lt against ltu on zero-extended halfwords; loop shape (known 3, 4) (game21, views1)
+# Replace line 222 (read: `divu` target against `div` ours on the u16 index and count)
+behav  game/game_378090:func_0037AD60  737291e1a8f5  2026-11-08  operation check: u16 % u16 is divu in the game and div after 2.3's promotion to int; both operands are zero-extended halfwords, so the same value (mechanism 1's family; orchestrator read the asm) (game21, gates3b, views1)
+# Replace line 281 (read: `addu t0,v1,a2` per pass in the game, base taken once by ours)
+equiv  game/game_385700:func_00386CA0  826b4ab8b5be  2026-11-08  mechanism 3: base of the state block taken once by ours, per pass by the game (game25b, views1)
+# Replace lines 296 and 297 (func_002D7320 read in the diff: lt on loaded values against ltu; func_002D8660 read in the diff for the slt and the per-pass &D_004933B0; its 0xFFFF mask not re-read: partly confirmed)
+equiv  game/game_2D2310:func_002D7320  c0bbf9bf3c5e  2026-11-08  known difference 1: lt on loaded u8 and u16 values against our ltu; &D_004933B0 hoisted in the loop; the 0xFFFF mask is on a 9-bit field (game23b, views1)
+equiv  game/game_2D2310:func_002D8660  d096cedefabf  2026-11-08  as func_002D7320 (game23b, views1; the 0xFFFF mask not re-read after the view)

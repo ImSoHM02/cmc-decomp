@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/scriptstate.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -96,8 +97,6 @@ extern s32 *D_00415178;
 extern UnkScriptThreads *D_00493880;
 extern char D_00493890[];
 extern char D_0049A890[];
-extern u8 D_004934EF;
-extern u8 D_004934F0;
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -603,8 +602,8 @@ s32 func_002DC490(void) {
         i += 0x10;
     }
     actor = &D_004FEA30[i];
-    D_004934EF = actor->cur.pos.x / 10.0f;
-    D_004934F0 = actor->cur.pos.z / 10.0f;
+    D_004934D0.unk1F = actor->cur.pos.x / 10.0f;
+    D_004934D0.unk20 = actor->cur.pos.z / 10.0f;
     D_0048FD40.pos += 2;
     return 1;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/stage.h"
@@ -107,13 +108,8 @@ extern char D_00505380[];
 extern s32 D_0048FDD0;
 extern u8 D_0048FF28;
 extern u8 D_0048FF29;
-extern u8 D_004934E5[];
 extern u8 D_005051C4;
 extern UnkChance D_005051D0[2];
-extern u16 D_004934D2;
-extern u16 D_004934D4;
-extern u16 D_004934D6;
-extern u8 D_004934E7;
 extern u8 D_004933B0[];
 extern UnkActor D_004FEA30[];
 extern UnkBits8 D_0048FF6A;
@@ -388,30 +384,30 @@ s32 func_00379760(void) {
     UnkBattleSide *s = D_004FDFD0->sides[op[0]];
     u8 mode = op[1];
     if (mode == 0) {
-        s->unk0A = D_004934D2;
-        s->unk02 = D_004934D6;
-        s->unk0E = D_004934D4;
+        s->unk0A = D_004934D0.index;
+        s->unk02 = D_004934D0.count;
+        s->unk0E = D_004934D0.unk04;
         s->base = s->pageBase();
     } else if (mode == 1) {
-        D_004934D2 = s->unk0A;
-        D_004934D4 = s->unk0E;
+        D_004934D0.index = s->unk0A;
+        D_004934D0.unk04 = s->unk0E;
     } else if (mode == 2) {
-        s->unk0A = D_004934D2;
-        s->unk02 = D_004934D6;
-        if (D_004934D2 >= s->unk02) {
-            D_004934D2 -= s->unk06;
+        s->unk0A = D_004934D0.index;
+        s->unk02 = D_004934D0.count;
+        if (D_004934D0.index >= s->unk02) {
+            D_004934D0.index -= s->unk06;
         }
-        s->unk0E = D_004934D4;
+        s->unk0E = D_004934D0.unk04;
         obj->unk1466 = 0;
         s->base = s->pageBase();
     } else if (mode == 3) {
     } else if (mode == 4) {
-        D_004934E7 = s->unk0A;
+        D_004934D0.values[2] = s->unk0A;
     } else if (mode == 5) {
-        s->unk0A = D_004934E7;
-        s->base = D_004934E7;
+        s->unk0A = D_004934D0.values[2];
+        s->base = D_004934D0.values[2];
     } else if (mode == 6) {
-        D_00503230.current = D_004933B0[D_004934D2];
+        D_00503230.current = D_004933B0[D_004934D0.index];
     } else if (mode == 7) {
         s->base = (s16)s->unk0A - (s16)s->unk0E;
     }
@@ -481,7 +477,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AA10);
 
 s32 func_0037AC80(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    D_004934E5[op[1]] = D_004FDFD0->sides[op[0]]->unk0A;
+    D_004934D0.values[op[1]] = D_004FDFD0->sides[op[0]]->unk0A;
     D_0048FD9C += 2;
     return 1;
 }
@@ -489,34 +485,34 @@ s32 func_0037AC80(void) {
 s32 func_0037ACE0(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     UnkBattleSide *s = D_004FDFD0->sides[op[0]];
-    s->unk0A = D_004934E5[op[1]];
-    s->base = D_004934E5[op[1]];
+    s->unk0A = D_004934D0.values[op[1]];
+    s->base = D_004934D0.values[op[1]];
     D_0048FD9C += 2;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_0037AD60(void) {
-    u16 start = D_004934D2;
+    u16 start = D_004934D0.index;
     s32 i;
-    for (i = 0; i < D_004934D6; i++) {
-        D_004934D2 = D_004934D2 % D_004934D6;
-        if (!(D_004FEA30[D_004933B0[D_004934D2]].flags & 1)) {
+    for (i = 0; i < D_004934D0.count; i++) {
+        D_004934D0.index = D_004934D0.index % D_004934D0.count;
+        if (!(D_004FEA30[D_004933B0[D_004934D0.index]].flags & 1)) {
             break;
         }
-        D_004934D2 += 1;
+        D_004934D0.index += 1;
     }
-    if (i == D_004934D6) {
-        D_004934D2 = start;
+    if (i == D_004934D0.count) {
+        D_004934D0.index = start;
     }
-    if (D_004934D6 < 6) {
-        D_004934D4 = 0;
+    if (D_004934D0.count < 6) {
+        D_004934D0.unk04 = 0;
     } else {
-        if (D_004934D2 < D_004934D4) {
-            D_004934D4 = D_004934D2;
+        if (D_004934D0.unk04 > D_004934D0.index) {
+            D_004934D0.unk04 = D_004934D0.index;
         }
-        if (D_004934D4 + 4 < D_004934D2) {
-            D_004934D4 = D_004934D2 - 4;
+        if (D_004934D0.unk04 + 4 < D_004934D0.index) {
+            D_004934D0.unk04 = D_004934D0.index - 4;
         }
     }
     return 1;

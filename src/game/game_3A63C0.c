@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
 
@@ -7,7 +8,6 @@
 
 extern "C" {
 
-extern u16 D_004934D2;
 extern u32 *D_005033A0;
 
 void func_0035E500(u32 *obj, s32 arg1, s32 arg2);
@@ -105,7 +105,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8010);
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8B30);
 
 s32 func_003A8D10(void) {
-    D_004934D2++;
+    D_004934D0.index++;
     return 1;
 }
 
@@ -122,8 +122,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9260);
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9300);
 
 s32 func_003A9470(void) {
-    func_00391620(&D_004FEA30[D_004934D2]);
-    D_004934D2++;
+    func_00391620(&D_004FEA30[D_004934D0.index]);
+    D_004934D0.index++;
     return 1;
 }
 

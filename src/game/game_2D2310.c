@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/stage.h"
@@ -51,7 +52,6 @@ extern s32 D_0048FDB4;
 extern s32 D_0048FDB8;
 extern s32 D_0048FDBC;
 extern s32 D_0048FDC0;
-extern u16 D_004934D2;
 extern u8 D_004933B0[];
 extern UnkBoardMode D_004934ED;
 
@@ -93,7 +93,6 @@ igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);
 s32 func_002C2630(UnkBoardView *board, igVec4f *pos);
 s32 func_002DE550(s32 n);
 extern u16 D_00486652;
-extern u16 D_004934D4;
 extern u16 D_004FE920;
 extern u16 D_004FE922;
 extern u8 D_0048FF2E;
@@ -111,7 +110,6 @@ void func_003D73D0(void);
 extern u8 *D_00493678;
 extern s32 D_00493680;
 extern s32 D_00493688;
-extern u16 D_004934D6;
 extern igVec4f D_004937D0[2];
 extern igVec4f D_00493800[2];
 extern UnkVec3f D_00493830[2];
@@ -792,28 +790,28 @@ s32 func_002D5520(void) {
     switch (op[0]) {
     case 0:
         D_0048FD9C += 1;
-        D_004934D2 = 0;
+        D_004934D0.index = 0;
         break;
     case 1:
-        if ((s32)D_004934D2 < D_004934D6) {
-            D_00503230.selected = D_004933B0[D_004934D2];
+        if ((s32)D_004934D0.index < D_004934D0.count) {
+            D_00503230.selected = D_004933B0[D_004934D0.index];
             D_0048FD9C += 3;
         } else {
             D_0048FD9C = (s16)((op[2] << 8) | op[1]);
             D_0048FD9C += 3;
         }
-        D_004934D2++;
+        D_004934D0.index++;
         break;
     case 2: {
         UnkActor *actor = &D_004FEA30[func_0032E310(op[1], 0)];
         s32 i;
 
-        for (i = 0; i < D_004934D6; i++) {
+        for (i = 0; i < D_004934D0.count; i++) {
             s32 best = 10000;
             s32 found = -1;
             s32 j;
 
-            for (j = i; j < D_004934D6; j++) {
+            for (j = i; j < D_004934D0.count; j++) {
                 UnkActor *other = &D_004FEA30[D_004933B0[j]];
 
                 if (actor != other) {
@@ -1234,22 +1232,22 @@ s32 func_002D7320(void) {
             }
         }
         if (*op == 0) {
-            D_004934D2 = 0;
+            D_004934D0.index = 0;
         }
-        if (D_004934D2 >= count) {
-            D_004934D2 = count - 1;
-            if (D_004934D2 < D_004934D4 + 4) {
-                if (D_004934D2 >= 5) {
-                    D_004934D4 = D_004934D2 - 4;
+        if (D_004934D0.index >= count) {
+            D_004934D0.index = count - 1;
+            if (D_004934D0.unk04 + 4 > D_004934D0.index) {
+                if (D_004934D0.index >= 5) {
+                    D_004934D0.unk04 = D_004934D0.index - 4;
                 } else {
-                    D_004934D4 = 0;
+                    D_004934D0.unk04 = 0;
                 }
             }
         }
-        D_004934D6 = count;
+        D_004934D0.count = count;
     }
-    func_003D7090(D_004934D6);
-    for (i = 1; i < D_004934D6; i++) {
+    func_003D7090(D_004934D0.count);
+    for (i = 1; i < D_004934D0.count; i++) {
         u8 slot = D_004933B0[i];
 
         actor->info->level = D_0048FDE0.cards[slot].unk6_0 & 0xF;
@@ -1342,7 +1340,7 @@ u8 *func_002D7840(u8 *object) {
 #ifdef NON_MATCHING
 s32 func_002D7870(void) {
     UnkActor *actor;
-    s32 slot = D_004933B0[D_004934D2];
+    s32 slot = D_004933B0[D_004934D0.index];
     u8 owner;
 
     actor = &D_004FEA30[slot];
@@ -1370,7 +1368,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D7990);
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D7D00);
 
 s32 func_002D83F0(void) {
-    func_0032D660(D_004933B0[D_004934D2], 1);
+    func_0032D660(D_004933B0[D_004934D0.index], 1);
     return 1;
 }
 
@@ -1442,12 +1440,12 @@ s32 func_002D8660(void) {
                 count++;
             }
         }
-        D_004934D2 = 0;
-        D_004934D4 = 0;
-        D_004934D6 = count;
+        D_004934D0.index = 0;
+        D_004934D0.unk04 = 0;
+        D_004934D0.count = count;
     }
-    func_003D7090(D_004934D6);
-    for (i = 0; i < D_004934D6; i++) {
+    func_003D7090(D_004934D0.count);
+    for (i = 0; i < D_004934D0.count; i++) {
         u8 slot = D_004933B0[i];
 
         actor->info->level = D_0048FDE0.items[slot].level;

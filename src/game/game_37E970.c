@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "game/shop.h"
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/board.h"
@@ -67,12 +68,6 @@ extern u8 *D_004934B0;
 extern u8 *D_004934B4;
 extern u8 *D_004934B8;
 extern u8 *D_004934BC;
-extern u8 D_004934E5;
-extern u8 D_004934E6;
-extern u8 D_004934E7;
-extern u8 D_004934E8;
-extern u8 D_004934E9;
-extern u8 D_004934EA;
 extern s32 D_0048FDB4;
 extern s32 D_004FE87C;
 extern u16 D_00504092;
@@ -219,12 +214,12 @@ s32 func_0037EEE0(void) {
 }
 
 s32 func_0037EF50(void) {
-    D_004934E5 = 0;
-    D_004934E6 = 0;
-    D_004934E7 = 0;
-    D_004934E8 = 0;
-    D_004934E9 = 0;
-    D_004934EA = D_0048FD40[D_0048FD9C];
+    D_004934D0.values[0] = 0;
+    D_004934D0.values[1] = 0;
+    D_004934D0.values[2] = 0;
+    D_004934D0.values[3] = 0;
+    D_004934D0.values[4] = 0;
+    D_004934D0.values[5] = D_0048FD40[D_0048FD9C];
     D_0048FD9C += 1;
     return 1;
 }
