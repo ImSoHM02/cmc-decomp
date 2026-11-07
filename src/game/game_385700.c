@@ -121,20 +121,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00385730);
  * 1), at most the value. */
 s32 func_003859B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *target = D_004FE0E4;
+    UnkActor *target = D_004FE0E0.target;
 
     switch (op[0]) {
     case 0: {
         s32 value = target->info->unk08;
 
         D_0048FD40.pos += 2;
-        D_004FE112 = value - op[1] * value / 100;
+        D_004FE0E0.attackerState.damage = value - op[1] * value / 100;
         break;
     }
     case 1:
-        D_004FE112 = (op[2] << 8) | op[1];
-        if (target->info->unk08 < D_004FE112) {
-            D_004FE112 = target->info->unk08;
+        D_004FE0E0.attackerState.damage = (op[2] << 8) | op[1];
+        if (target->info->unk08 < D_004FE0E0.attackerState.damage) {
+            D_004FE0E0.attackerState.damage = target->info->unk08;
         }
         D_0048FD40.pos += 3;
         break;
@@ -147,9 +147,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003859B0);
 
 #ifdef NON_MATCHING
 s32 func_00385A90(void) {
-    UnkActorInfo *info = D_004FE0E4->info;
+    UnkActorInfo *info = D_004FE0E0.target->info;
 
-    info->unk08 -= D_004FE112;
+    info->unk08 -= D_004FE0E0.attackerState.damage;
     return 1;
 }
 #else
@@ -657,8 +657,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389A30);
 #ifdef NON_MATCHING
 s32 func_00389CB0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *target = D_004FE0E4;
-    UnkSlotState *side = &D_004FE10C;
+    UnkActor *target = D_004FE0E0.target;
+    UnkSlotState *side = &D_004FE0E0.attackerState;
     u8 kind = op[0];
 
     if (kind == 0 && D_0048FF30 == 0 && side->unk15 != 0 && target->info->id == 0x115) {

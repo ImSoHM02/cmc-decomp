@@ -213,7 +213,7 @@ s32 func_003ADB80(void) {
 #ifdef NON_MATCHING
 s32 func_003ADCB0(void) {
     UnkAngleTable table = D_004245F0;
-    UnkActor *actor = D_004FE0E4;
+    UnkActor *actor = D_004FE0E0.target;
     igVec4f *src = (igVec4f *)func_002B0730((UnkPose *)actor);
     igVec4f rot;
     s32 index = D_0048FD90;
@@ -249,9 +249,9 @@ s32 func_003ADD90(void) {
     temp.pos.z = target->cur.pos.z;
     temp.pos.w = target->cur.pos.w;
     temp.info->level = 1;
-    func_0032C250(&D_004FE10C, (UnkActor *)&temp, target, 0, 0);
-    if (D_004FE112 > 0) {
-        D_004FE0E4 = target;
+    func_0032C250(&D_004FE0E0.attackerState, (UnkActor *)&temp, target, 0, 0);
+    if (D_004FE0E0.attackerState.damage > 0) {
+        D_004FE0E0.target = target;
         D_0050323B = D_0050323D;
         D_004FE966 = D_0050323D;
     }
@@ -636,9 +636,9 @@ s32 func_003B1040(void) {
 
 #ifdef NON_MATCHING
 void func_003B1070(void) {
-    UnkSlotState *state = &D_004FE10C;
-    D_004FE0E0 = &D_004FEA30[0];
-    D_004FE0E4 = &D_004FEA30[1];
+    UnkSlotState *state = &D_004FE0E0.attackerState;
+    D_004FE0E0.attacker = &D_004FEA30[0];
+    D_004FE0E0.target = &D_004FEA30[1];
     D_004FE966 = 1;
     state->bit14_0 = 1;
     state->damage = 10;
@@ -666,7 +666,7 @@ s32 func_003B1500(void) {
     }
     which = op[0];
     if (which == 0) {
-        UnkActor *actor = D_004FE0E0;
+        UnkActor *actor = D_004FE0E0.attacker;
         D_004FE966 = actor - D_004FEA30;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             D_0048FD9C += (s16)((op[2] << 8) | op[1]);
@@ -674,7 +674,7 @@ s32 func_003B1500(void) {
             return 1;
         }
     } else if (which == 1) {
-        UnkActor *actor = D_004FE0E4;
+        UnkActor *actor = D_004FE0E0.target;
         D_004FE966 = actor - D_004FEA30;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             D_0048FD9C += (s16)((op[2] << 8) | op[1]);
@@ -702,9 +702,9 @@ s32 func_003B1780(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     s32 which = op[0];
     if (which == 0) {
-        D_004FE966 = D_004FE0E0 - D_004FEA30;
+        D_004FE966 = D_004FE0E0.attacker - D_004FEA30;
     } else if (which == 1) {
-        D_004FE966 = D_004FE0E4 - D_004FEA30;
+        D_004FE966 = D_004FE0E0.target - D_004FEA30;
     }
     actor = &D_004FEA30[D_004FE966];
     if (actor->info->exp < 100) {
@@ -723,9 +723,9 @@ s32 func_003B18C0(void) {
     UnkActor *actor;
     s32 which = D_0048FD40[D_0048FD9C];
     if (which == 0) {
-        actor = D_004FE0E0;
+        actor = D_004FE0E0.attacker;
     } else if (which == 1) {
-        actor = D_004FE0E4;
+        actor = D_004FE0E0.target;
     } else if (which != 0) {
         actor = &D_004FEA30[D_004FE966];
     }

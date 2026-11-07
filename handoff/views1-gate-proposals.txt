@@ -1,0 +1,9 @@
+# views1: proposed config/gate_known.txt changes. Each fingerprint moved by the view (symbol + member offset, relocation naming), not by a new difference.
+# Replace line 197 (read in the diff: ours `lh v0,54(at)` on D_004FE0E0 + 0x36, the game reads state->unk0A through the pointer; same address)
+equiv  game/game_2E2C60:func_002E4C00  e10ab282dd79  2026-11-08  2.3 folds state->unk0A to the label D_004FE116 (D_004FE0E0 + 0x36 under the view), the same address; the game reads it through the pointer (game19, views1)
+# Replace line 216 (read in the diff: ours `lh v1,50(at)` on D_004FE0E0 + 0x32 = D_004FE112; same address)
+equiv  game/game_378090:func_0037AF40  255a80982499  2026-11-08  same address: D_004FE112 is D_004FE0E0+0x32 named by cc.py; known difference 9 on the compare (game21, views1)
+# Replace lines 23 and 24 (read in the diff: frame -448 against -432, local bytes at sp+440 against sp+424; same frame-layout difference, the moved fingerprint is the base text of the view)
+equiv  game/game_3D6B00:func_003D7EB0  68a5e1c97287  2026-11-08  frame 0x1C0 against 0x1B0: 2.3 gives block-scoped arrays their own stack slots where the game shares one; the same local byte at +0x160 (game3, views1)
+behav  game/game_3D6B00:func_003D7EB0  5fd1a6a22e73  2026-11-08  the frame-layout difference of the equiv entry: the same element of the local array (game3, views1)
+# Remove line 212 (equiv game/game_3AC190:func_003B1070): the checker reports it as passing now that D_004FE10C+6/+0x14 are one symbol.

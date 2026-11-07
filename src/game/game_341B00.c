@@ -324,7 +324,7 @@ void func_003427A0(UnkTextBuf *pkt) {
 
 #ifdef NON_MATCHING
 void func_003427C0(UnkTextBuf *pkt) {
-    UnkActor *state = D_004FE0E4;
+    UnkActor *state = D_004FE0E0.target;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -341,7 +341,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003427C0);
 
 #ifdef NON_MATCHING
 void func_00342890(UnkTextBuf *pkt) {
-    UnkActor *state = D_004FE0E0;
+    UnkActor *state = D_004FE0E0.attacker;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;

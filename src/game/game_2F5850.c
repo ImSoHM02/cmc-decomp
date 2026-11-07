@@ -1291,18 +1291,18 @@ s32 func_002F8470(void) {
     u8 group;
 
     if (func_00318890(0x481)) {
-        if (D_004FE0E0->info->owner != 0) {
+        if (D_004FE0E0.attacker->info->owner != 0) {
             group = 0x31;
         } else {
             group = 0x30;
         }
     } else if (D_0048FF28 < 5) {
-        if (D_004FE0E0->info->owner != 0) {
+        if (D_004FE0E0.attacker->info->owner != 0) {
             group = 0x2F;
         } else {
             group = 0x2E;
         }
-    } else if (D_004FE0E0->info->owner != 0) {
+    } else if (D_004FE0E0.attacker->info->owner != 0) {
         group = 0x33;
     } else {
         group = 0x32;

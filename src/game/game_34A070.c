@@ -146,7 +146,7 @@ s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text) {
     s32 width;
     s32 box;
 
-    actor = D_004FE0E0;
+    actor = D_004FE0E0.attacker;
     mem = (UnkTextWindow *)func_0014F420(0x1A64);
     font = mem;
     if (mem != NULL) {
@@ -194,7 +194,7 @@ s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text) {
     s32 width;
     s32 box;
 
-    actor = D_004FE0E4;
+    actor = D_004FE0E0.target;
     mem = (UnkTextWindow *)func_0014F420(0x1A64);
     font = mem;
     if (mem != NULL) {
@@ -232,7 +232,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A210);
 #endif
 
 s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkActor *actor = D_004FE0E4;
+    UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
     s32 msg;
@@ -255,7 +255,7 @@ s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
 
 #ifdef NON_MATCHING
 s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkActor *actor = D_004FE0E4;
+    UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
     u16 msg;

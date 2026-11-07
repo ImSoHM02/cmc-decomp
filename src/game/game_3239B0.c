@@ -762,29 +762,25 @@ void func_00326870(UnkLightSet *set, UnkRgba color) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326870);
 #endif
 
-#ifdef NON_MATCHING
 void func_00326970(void) {
     s32 off = 0;
     D_004FE878 = 0;
     D_004FE874 = -1.0f;
-    memset(&D_004FE10C, 0, 0x1C);
-    D_004FE10C.unk18 = 0;
-    D_004FE10C.unk1A = 0xFFFF;
-    memset(&D_004FE128, 0, 0x1C);
-    D_004FE128.unk18 = 0;
-    D_004FE128.unk1A = 0xFFFF;
-    D_004FE148.bit1 = off;
-    D_004FE148.bit7 = off;
-    D_004FE149.bit0 = off;
+    memset(&D_004FE0E0.attackerState, 0, 0x1C);
+    D_004FE0E0.attackerState.unk18 = 0;
+    D_004FE0E0.attackerState.unk1A = 0xFFFF;
+    memset(&D_004FE0E0.targetState, 0, 0x1C);
+    D_004FE0E0.targetState.unk18 = 0;
+    D_004FE0E0.targetState.unk1A = 0xFFFF;
+    D_004FE0E0.flags.bit1 = off;
+    D_004FE0E0.flags.bit7 = off;
+    D_004FE0E0.flags2.bit0 = off;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326970);
-#endif
 
 #ifdef NON_MATCHING
 void func_00326A50(void) {
-    UnkActor *to = D_004FE0E4;
-    UnkActor *from = D_004FE0E0;
+    UnkActor *from = D_004FE0E0.attacker;
+    UnkActor *to = D_004FE0E0.target;
     f32 dz = to->cur.pos.z - from->cur.pos.z;
     f32 dx = to->cur.pos.x - from->cur.pos.x;
     f32 inv = 1.0f / sqrtf(dz * dz + (dx * dx + 0.0f));

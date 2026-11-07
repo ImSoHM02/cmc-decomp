@@ -938,13 +938,13 @@ s32 func_002D5B20(void) {
                 }
             } else if (func_00318890(0x481) != 0) {
                 if (func_00318890(0x4A3) != 0) {
-                    if (actor == D_004FE0E0 || actor == D_004FE0E4) {
+                    if (actor == D_004FE0E0.attacker || actor == D_004FE0E0.target) {
                         continue;
                     }
-                } else if (actor == D_004FE0E0) {
+                } else if (actor == D_004FE0E0.attacker) {
                     continue;
                 }
-            } else if (actor == D_004FE0E0 || actor == D_004FE0E4) {
+            } else if (actor == D_004FE0E0.attacker || actor == D_004FE0E0.target) {
                 continue;
             }
             D_0050323D = i;
@@ -1575,47 +1575,47 @@ s32 func_002D9640(void) {
         D_00493848 = 1;
     }
     if (D_0048FD40[D_0048FD9C] != 0) {
-        func_002B03F0(D_004FE0E0, &D_004937D0[0], 0, 0);
+        func_002B03F0(D_004FE0E0.attacker, &D_004937D0[0], 0, 0);
         rot[0] = D_00493830[0].x;
         rot[1] = D_00493830[0].y;
         rot[2] = D_00493830[0].z;
         rot[3] = 1.0f;
-        func_002B0870(D_004FE0E0, rot, 0, 0);
-        func_002AFF50(D_004FE0E0, &D_00493800[0], 0, 0);
-        func_002B03F0(D_004FE0E4, &D_004937D0[1], 0, 0);
+        func_002B0870(D_004FE0E0.attacker, rot, 0, 0);
+        func_002AFF50(D_004FE0E0.attacker, &D_00493800[0], 0, 0);
+        func_002B03F0(D_004FE0E0.target, &D_004937D0[1], 0, 0);
         rot2[0] = D_00493830[1].x;
         rot2[1] = D_00493830[1].y;
         rot2[2] = D_00493830[1].z;
         rot2[3] = 1.0f;
-        func_002B0870(D_004FE0E4, rot2, 0, 0);
-        func_002AFF50(D_004FE0E4, &D_00493800[1], 0, 0);
+        func_002B0870(D_004FE0E0.target, rot2, 0, 0);
+        func_002AFF50(D_004FE0E0.target, &D_00493800[1], 0, 0);
     } else {
         igVec4f *v;
 
-        D_004937D0[0].x = D_004FE0E0->cur.pos.x;
-        D_004937D0[0].y = D_004FE0E0->cur.pos.y;
-        D_004937D0[0].z = D_004FE0E0->cur.pos.z;
-        D_004937D0[0].w = D_004FE0E0->cur.pos.w;
-        v = func_002B0730(D_004FE0E0);
+        D_004937D0[0].x = D_004FE0E0.attacker->cur.pos.x;
+        D_004937D0[0].y = D_004FE0E0.attacker->cur.pos.y;
+        D_004937D0[0].z = D_004FE0E0.attacker->cur.pos.z;
+        D_004937D0[0].w = D_004FE0E0.attacker->cur.pos.w;
+        v = func_002B0730(D_004FE0E0.attacker);
         D_00493830[0].x = v->x;
         D_00493830[0].y = v->y;
         D_00493830[0].z = v->z;
-        D_00493800[0].x = D_004FE0E0->cur.scale.x;
-        D_00493800[0].y = D_004FE0E0->cur.scale.y;
-        D_00493800[0].z = D_004FE0E0->cur.scale.z;
-        D_00493800[0].w = D_004FE0E0->cur.scale.w;
-        D_004937D0[1].x = D_004FE0E4->cur.pos.x;
-        D_004937D0[1].y = D_004FE0E4->cur.pos.y;
-        D_004937D0[1].z = D_004FE0E4->cur.pos.z;
-        D_004937D0[1].w = D_004FE0E4->cur.pos.w;
-        v = func_002B0730(D_004FE0E4);
+        D_00493800[0].x = D_004FE0E0.attacker->cur.scale.x;
+        D_00493800[0].y = D_004FE0E0.attacker->cur.scale.y;
+        D_00493800[0].z = D_004FE0E0.attacker->cur.scale.z;
+        D_00493800[0].w = D_004FE0E0.attacker->cur.scale.w;
+        D_004937D0[1].x = D_004FE0E0.target->cur.pos.x;
+        D_004937D0[1].y = D_004FE0E0.target->cur.pos.y;
+        D_004937D0[1].z = D_004FE0E0.target->cur.pos.z;
+        D_004937D0[1].w = D_004FE0E0.target->cur.pos.w;
+        v = func_002B0730(D_004FE0E0.target);
         D_00493830[1].x = v->x;
         D_00493830[1].y = v->y;
         D_00493830[1].z = v->z;
-        D_00493800[1].x = D_004FE0E4->cur.scale.x;
-        D_00493800[1].y = D_004FE0E4->cur.scale.y;
-        D_00493800[1].z = D_004FE0E4->cur.scale.z;
-        D_00493800[1].w = D_004FE0E4->cur.scale.w;
+        D_00493800[1].x = D_004FE0E0.target->cur.scale.x;
+        D_00493800[1].y = D_004FE0E0.target->cur.scale.y;
+        D_00493800[1].z = D_004FE0E0.target->cur.scale.z;
+        D_00493800[1].w = D_004FE0E0.target->cur.scale.w;
     }
     D_0048FD9C += 1;
     return 1;

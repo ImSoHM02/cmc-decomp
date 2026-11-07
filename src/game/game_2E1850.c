@@ -194,7 +194,7 @@ s32 func_002E1C70(void) {
 s32 func_002E1C80(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[1], 0)];
-    UnkSlotState *state = &D_004FE10C;
+    UnkSlotState *state = &D_004FE0E0.attackerState;
     s32 left;
 
     if (op[0] != 0) {
@@ -254,7 +254,7 @@ s32 func_002E1E20(void) {
 }
 
 s32 func_002E1E30(void) {
-    D_004FE14A = D_0048FD40[D_0048FD9C];
+    D_004FE0E0.unk6A = D_0048FD40[D_0048FD9C];
     D_0048FD9C += 1;
     return 1;
 }
@@ -267,33 +267,33 @@ s32 func_002E1E70(void) {
 s32 func_002E1E80(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     u8 ok = 0;
-    u8 a = ((u32)D_004FE0E0 - (u32)D_004FEA30) / sizeof(UnkActor);
-    u8 b = ((u32)D_004FE0E4 - (u32)D_004FEA30) / sizeof(UnkActor);
+    u8 a = ((u32)D_004FE0E0.attacker - (u32)D_004FEA30) / sizeof(UnkActor);
+    u8 b = ((u32)D_004FE0E0.target - (u32)D_004FEA30) / sizeof(UnkActor);
 
     switch (op[2]) {
     case 0:
-        if (D_004FE0E0->info->unk08 > 0 && D_004FE0E4->info->unk08 > 0) {
+        if (D_004FE0E0.attacker->info->unk08 > 0 && D_004FE0E0.target->info->unk08 > 0) {
             ok = 1;
         }
         break;
     case 1:
-        if (D_004FE0E0->info->unk08 == 0 || D_004FE0E4->info->unk08 == 0) {
+        if (D_004FE0E0.attacker->info->unk08 == 0 || D_004FE0E0.target->info->unk08 == 0) {
             ok = 1;
         }
         break;
     case 2:
-        if (D_004FE0E0->info->unk08 > 0 && D_004FE0E4->info->unk08 == 0 && a == op[3]) {
+        if (D_004FE0E0.attacker->info->unk08 > 0 && D_004FE0E0.target->info->unk08 == 0 && a == op[3]) {
             ok = 1;
         }
-        if (D_004FE0E0->info->unk08 == 0 && D_004FE0E4->info->unk08 > 0 && b == op[3]) {
+        if (D_004FE0E0.attacker->info->unk08 == 0 && D_004FE0E0.target->info->unk08 > 0 && b == op[3]) {
             ok = 1;
         }
         break;
     case 3:
-        if (D_004FE0E0->info->unk08 > 0 && D_004FE0E4->info->unk08 == 0 && b == op[3]) {
+        if (D_004FE0E0.attacker->info->unk08 > 0 && D_004FE0E0.target->info->unk08 == 0 && b == op[3]) {
             ok = 1;
         }
-        if (D_004FE0E0->info->unk08 == 0 && D_004FE0E4->info->unk08 > 0 && a == op[3]) {
+        if (D_004FE0E0.attacker->info->unk08 == 0 && D_004FE0E0.target->info->unk08 > 0 && a == op[3]) {
             ok = 1;
         }
         break;
@@ -439,10 +439,10 @@ s32 func_002E2440(void) {
 
     switch (op[0]) {
     case 0:
-        state = &D_004FE10C;
+        state = &D_004FE0E0.attackerState;
         break;
     case 1:
-        state = &D_004FE128;
+        state = &D_004FE0E0.targetState;
         break;
     }
     switch (op[1]) {
@@ -472,12 +472,12 @@ s32 func_002E2540(void) {
 
     switch (D_0048FD40[D_0048FD9C]) {
     case 0:
-        actor = D_004FE0E0;
-        state = &D_004FE10C;
+        actor = D_004FE0E0.attacker;
+        state = &D_004FE0E0.attackerState;
         break;
     case 1:
-        actor = D_004FE0E4;
-        state = &D_004FE128;
+        actor = D_004FE0E0.target;
+        state = &D_004FE0E0.targetState;
         break;
     }
     func_0032BFF0(state, actor);
@@ -496,9 +496,9 @@ s32 func_002E25E0(void) {
 
     dst->unk1C4 = src->unk1C4;
     if (op[0] == 0) {
-        D_004FE0E0 = &D_004FEA30[op[1]];
+        D_004FE0E0.attacker = &D_004FEA30[op[1]];
     } else {
-        D_004FE0E4 = &D_004FEA30[op[1]];
+        D_004FE0E0.target = &D_004FEA30[op[1]];
     }
     D_0048FD9C += 3;
     return 1;
@@ -521,7 +521,7 @@ s32 func_002E26E0(void) {
 }
 
 s32 func_002E26F0(void) {
-    return func_002DE5B0(D_004FE148.side, 2);
+    return func_002DE5B0(D_004FE0E0.flags.side, 2);
 }
 
 s32 func_002E2710(void) {
@@ -532,10 +532,10 @@ s32 func_002E2710(void) {
 
     switch (kind) {
     case 1:
-        if (!D_004FE148.bit1) {
-            want = D_004FE120.bit1 ? 1 : 0;
+        if (!D_004FE0E0.flags.bit1) {
+            want = D_004FE0E0.attackerState.bit14_1 ? 1 : 0;
         } else {
-            want = D_004FE13C.bit1 ? 1 : 0;
+            want = D_004FE0E0.targetState.bit14_1 ? 1 : 0;
         }
         break;
     }
@@ -550,10 +550,10 @@ s32 func_002E27F0(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     u16 value = (op[1] << 8) | op[0];
 
-    if (!D_004FE148.bit1) {
-        D_004FE11E = value;
+    if (!D_004FE0E0.flags.bit1) {
+        D_004FE0E0.attackerState.unk12 = value;
     } else {
-        D_004FE13A = value;
+        D_004FE0E0.targetState.unk12 = value;
     }
     D_0048FD9C += 2;
     return 1;
@@ -567,16 +567,16 @@ s32 func_002E2860(void) {
 
     switch (kind) {
     case 1:
-        want = D_004FE148.bit1 ? 1 : 0;
+        want = D_004FE0E0.flags.bit1 ? 1 : 0;
         break;
     case 2:
-        want = D_004FE148.bit2 ? 1 : 0;
+        want = D_004FE0E0.flags.bit2 ? 1 : 0;
         break;
     case 3:
-        want = D_004FE148.bit7 ? 1 : 0;
+        want = D_004FE0E0.flags.bit7 ? 1 : 0;
         break;
     case 4:
-        want = D_004FE149.bit0 ? 1 : 0;
+        want = D_004FE0E0.flags2.bit0 ? 1 : 0;
         break;
     }
     if (want >= 0 && want == neg) {
@@ -593,14 +593,14 @@ s32 func_002E2970(void) {
 
     switch (kind) {
     case 0:
-        D_004FE0E8 = &D_004FEA30[index];
-        D_004FE0E8->unk1C4 = D_004FE0E0->unk1C4;
-        UnkActor_copyPose(D_004FE0E8, D_004FE0E0);
+        D_004FE0E0.attacker2 = &D_004FEA30[index];
+        D_004FE0E0.attacker2->unk1C4 = D_004FE0E0.attacker->unk1C4;
+        UnkActor_copyPose(D_004FE0E0.attacker2, D_004FE0E0.attacker);
         break;
     case 1:
-        D_004FE0EC = &D_004FEA30[index];
-        D_004FE0EC->unk1C4 = D_004FE0E4->unk1C4;
-        UnkActor_copyPose(D_004FE0EC, D_004FE0E4);
+        D_004FE0E0.target2 = &D_004FEA30[index];
+        D_004FE0E0.target2->unk1C4 = D_004FE0E0.target->unk1C4;
+        UnkActor_copyPose(D_004FE0E0.target2, D_004FE0E0.target);
         break;
     }
     D_0048FD9C += 2;
@@ -623,8 +623,8 @@ s32 func_002E2BA0(void) {
 }
 
 s32 func_002E2BC0(void) {
-    func_0032C250(&D_004FE10C, D_004FE0E0, D_004FE0E4, 0, 0);
-    func_0032C290(&D_004FE10C, D_004FE0E0, D_004FE0E4, 0, 0);
+    func_0032C250(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
+    func_0032C290(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
     return 0x81;
 }
 

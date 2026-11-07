@@ -547,9 +547,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AEF0);
 
 #ifdef NON_MATCHING
 s32 func_0037AF40(void) {
-    UnkSlotState *state = &D_004FE10C;
-    if (state->damage * 100 >= D_004FE0E4->unk138 * 50 && state->unk15 == 0) {
-        UnkActorInfo *info = D_004FE0E4->info;
+    UnkSlotState *state = &D_004FE0E0.attackerState;
+    if (state->damage * 100 >= D_004FE0E0.target->unk138 * 50 && state->unk15 == 0) {
+        UnkActorInfo *info = D_004FE0E0.target->info;
         if (D_0048FF30 != info->owner) {
             if (info->id == 0x115) {
                 func_003187D0(0x4D0);
@@ -559,7 +559,7 @@ s32 func_0037AF40(void) {
         }
     }
     if (state->unk15 != 0) {
-        UnkActorInfo *info = D_004FE0E4->info;
+        UnkActorInfo *info = D_004FE0E0.target->info;
         if (D_0048FF30 != info->owner) {
             if (info->id == 0x115) {
                 func_003187D0(0x4CE);

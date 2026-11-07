@@ -340,7 +340,7 @@ s32 func_002DAB00(void) {
     if (func_00318890(0x43A) != 0) {
         D_0048FD40.regs[0] = op[0];
         D_0048FD40.regs[2] = actor->info->owner;
-        if (actor == D_004FE0E0) {
+        if (actor == D_004FE0E0.attacker) {
             D_0048FD40.regs[1] = D_00504090.unk2;
         } else {
             UnkActorInfo *info = actor->info;
@@ -366,7 +366,7 @@ s32 func_002DAB00(void) {
         } else if (info->id == 0x115) {
             D_0048FD40.regs[1] = (record[1] & 0xF) + 0x180;
         } else if (D_0048FD40.regs[0] == 10) {
-            if (actor == D_004FE0E0) {
+            if (actor == D_004FE0E0.attacker) {
                 if (func_00318890(0x481) != 0) {
                     D_00504090.unk2 = func_0039BA60(actor->info->id);
                 } else {

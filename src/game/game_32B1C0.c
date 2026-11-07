@@ -240,7 +240,7 @@ s32 func_0032B590(UnkActor *actor) {
     if (!(actor->flags & 1)) {
         return 0;
     }
-    if (D_004FE0E0 == actor || D_004FE0E4 == actor || D_004FE0E8 == actor || D_004FE0EC == actor) {
+    if (D_004FE0E0.attacker == actor || D_004FE0E0.target == actor || D_004FE0E0.attacker2 == actor || D_004FE0E0.target2 == actor) {
         return 1;
     }
     return 0;
@@ -803,13 +803,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E090);
 s32 func_0032E100(s32 code) {
     switch (code) {
     case 0xFB:
-        if (D_004FE0E4 != NULL) {
-            return D_004FE0E4 - D_004FEA30;
+        if (D_004FE0E0.target != NULL) {
+            return D_004FE0E0.target - D_004FEA30;
         }
         break;
     case 0xFC:
-        if (D_004FE0E0 != NULL) {
-            return D_004FE0E0 - D_004FEA30;
+        if (D_004FE0E0.attacker != NULL) {
+            return D_004FE0E0.attacker - D_004FEA30;
         }
         break;
     case 0xFD:

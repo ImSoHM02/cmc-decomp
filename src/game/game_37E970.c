@@ -648,13 +648,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003855F0);
 #endif
 
 s32 func_003856A0(void) {
-    D_00503230 = D_004FE0E0;
-    D_00503234 = D_004FE0E4;
+    D_00503230 = D_004FE0E0.attacker;
+    D_00503234 = D_004FE0E0.target;
     return 1;
 }
 
 s32 func_003856D0(void) {
-    D_004FE0E0 = D_00503230;
-    D_004FE0E4 = D_00503234;
+    D_004FE0E0.attacker = D_00503230;
+    D_004FE0E0.target = D_00503234;
     return 1;
 }

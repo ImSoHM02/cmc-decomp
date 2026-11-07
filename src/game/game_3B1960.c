@@ -135,9 +135,9 @@ s32 func_003B1960(void) {
     UnkActor *actor;
     func_00318810(0x4C9);
     if (*op == 0) {
-        actor = D_004FE0E0;
+        actor = D_004FE0E0.attacker;
     } else if (*op == 1) {
-        actor = D_004FE0E4;
+        actor = D_004FE0E0.target;
     } else {
         actor = &D_004FEA30[D_004FE966];
     }
