@@ -56,14 +56,19 @@ already in `config/symbol_addrs.txt`).
 
 splat (spimdisasm) finds functions from calls and from the code after a return; it found 11,854.
 `tools/find_functions.py` adds the ones it cannot see and writes `config/functions_seed.txt`
-(addresses only), which brings the count to 11,958:
+(addresses only), which brings the count to 11,961:
 
 - pointer targets in the data area (vtables, handler tables): 4,521, of which about 90 were
   merged into a neighbour before (most after a `jr $reg` tail call or a dispatch through a
   function-pointer table, for example `0x2B8350`, the first handler behind `0x2B8320`);
 - frame-building code right after a `jr $reg` tail call: 57;
 - every code pointer in the `.vtables` section, even where it follows a `jr $reg` tail call with
-  no padding: 14 more, all three-instruction virtual-call thunks (`0x1C0050` was the first found).
+  no padding: 14 more, all three-instruction virtual-call thunks (`0x1C0050` was the first found);
+- code addresses the code builds with `lui`/`addiu` (`code_ref`), function pointers stored at run
+  time: 3 new, the field invariance callbacks `0x114250`, `0x114F40` and `0x115030`
+  (`_cachedUnitID = _unitID`), which field setups store at field + 0x30 and which follow a
+  `jr $t9` tail call. The other 1,650 such targets were already starts. Data pointers into code
+  that fail the tests below were checked by hand (splits1): constants and floats, no starts.
 
 A pointer target counts only if it is 16-aligned (every Metrowerks function is; the Sony code is
 8-aligned), and either builds a stack frame or follows a return with only padding between. Targets
@@ -73,8 +78,8 @@ of bounds-checked switch tables are skipped, since those are case labels.
 
 | Region | Functions | Fall through | Branch out | Unused seeds |
 |---|---:|---:|---:|---:|
-| CW runtime | 46 | 1 | 0 | 0 |
-| Alchemy | 7,566 | 0 | 0 | 0 |
+| CW runtime | 45 | 1 | 0 | 0 |
+| Alchemy | 7,570 | 0 | 0 | 0 |
 | libpng + zlib | 164 | 0 | 0 | 0 |
 | Sony SDK + libc | 872 | 2 | 2 | 0 |
 | Game | 3,310 | 0 | 0 | 0 |
