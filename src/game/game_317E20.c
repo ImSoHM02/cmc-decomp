@@ -1460,7 +1460,7 @@ void func_0031C6E0(UnkUnit *unit) {
 
         func_002AFDA0(unit, &world);
         if (unit->parent) {
-            /* The game calls func_001999F0 here, Alchemy's out-of-line copy of this
+            /* The game calls __ct__11igMatrix44fFv here, Alchemy's out-of-line copy of this
              * constructor (it calls func_001D9A20 and returns the matrix). */
             igMatrix44f parent;
 
@@ -1487,15 +1487,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C6E0);
 #endif
 
 /* m = m * other. */
-#ifdef NON_MATCHING
-/* matrix1: the recursion below inlines this helper. Both become plain `inline` once func_001999F0 is renamed __ct__11igMatrix44fFv (row in hard-functions.md). */
-inline
-#endif
-void func_0031C830(igMatrix44f *m, igMatrix44f *other) {
+inline void func_0031C830(igMatrix44f *m, igMatrix44f *other) {
     func_001D9B90(m, m, other);
 }
 
-#ifdef NON_MATCHING
 /* The unit's matrix times its parent's world matrix, the unit's translation z dropped first. */
 inline void func_0031C840(UnkUnit *unit, igMatrix44f *out) {
     func_002AFDA0(unit, out);
@@ -1507,9 +1502,6 @@ inline void func_0031C840(UnkUnit *unit, igMatrix44f *out) {
         func_0031C830(out, &parent);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C840);
-#endif
 
 #ifdef NON_MATCHING
 /* Whether the unit or one of its parents changed. */

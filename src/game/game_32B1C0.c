@@ -83,7 +83,7 @@ void *memset(void *dst, int c, u32 n);
 float sinf(float x);
 void func_00100200(void *array, void *dtor, u32 size, u32 count);
 void func_001004F0(void *p);
-void func_001999F0(void *p);
+void __ct__11igMatrix44fFv(void *p);
 void func_002D7760(void);
 s32 func_0032A6F0(UnkActor *actor);
 s32 func_00377B20(UnkActor *actor);
@@ -921,7 +921,7 @@ UnkActor *func_0032E550(UnkActor *array, s32 flags) {
 
 UnkActor *func_0032E5B0(UnkActor *actor) {
     func_0032E600(actor);
-    func_001999F0(actor->unk178);
+    __ct__11igMatrix44fFv(actor->unk178);
     actor->unk1C0 = -1;
     actor->unk1B8 = 0;
     func_00341C30(&actor->unk210);
