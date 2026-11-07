@@ -112,8 +112,8 @@ extern "C" {
 extern void *D_004869B8;
 extern const UnkVec4 D_00437420;
 extern const UnkTime D_00415170;
-extern igMetaObject *D_0046FAF8;
-extern igMetaObject *D_0046FF58;
+extern igMetaObject *_Meta__12igMemoryFile;
+extern igMetaObject *_Meta__6igFile;
 extern UnkGfxManager *D_00470B30;
 extern void *D_00470910;
 
@@ -407,7 +407,7 @@ s32 func_002AB860(void) {
 }
 
 igMetaObject *func_002AB8E0(void) {
-    return D_0046FAF8;
+    return _Meta__12igMemoryFile;
 }
 
 /* The stage's constructor. */
@@ -563,9 +563,9 @@ s32 func_002AC070(UnkStage *stage, const char *name, void *data, s32 size) {
     file = &D_004869D0[i];
     strncpy(file->name, name, 0x1F);
     D_004869D0[i].name[0x1F] = 0;
-    D_004869D0[i].proxy = D_0046FF58->_abstractProxy;
+    D_004869D0[i].proxy = _Meta__6igFile->_abstractProxy;
     func_00151B50(file->name, data, size);
-    D_0046FF58->_abstractProxy = (void *)func_002AB8E0;
+    _Meta__6igFile->_abstractProxy = (void *)func_002AB8E0;
     D_004869D0[i].file = func_001689F0(D_00470910, file->name);
     file->loaded = 1;
     return i;
@@ -610,7 +610,7 @@ s32 func_002AC2E0(UnkStage *stage, s32 index, s32 free) {
                 }
                 D_004869D0[index].data = NULL;
             }
-            D_0046FF58->_abstractProxy = D_004869D0[index].proxy;
+            _Meta__6igFile->_abstractProxy = D_004869D0[index].proxy;
             D_004869D0[index].loaded = 0;
         }
         return 1;
