@@ -518,6 +518,7 @@ class Context:
         self.map_locals = map_locals
         self._secaddr = {}
         self._paired = {}  # (our Elf, section index) -> address in the image
+        self._local_elf = {}  # (section name, index) of a local key -> our Elf (shifted)
 
     def pair_locals(self, ours, orig):
         """Pair our function's local data sections with the original's data labels, as
@@ -619,7 +620,8 @@ class Context:
             # the key carries the section index: MWCC gives each literal its own section,
             # and several share a name (.lit4); a unit can also have several .data or
             # .rodata sections, so every local datum reads its own section
-            return ("local", sec.name, off, sym.shndx), _local_name(elf, sym, off)
+            self._local_elf[(sec.name, sym.shndx)] = elf
+            return ("local", sec.name, off, sym.shndx), _local_name(elf, sym.shndx, off)
         return self.named(sym.name, addend)
 
     def named(self, name, addend):
@@ -661,6 +663,11 @@ class Context:
         if key[0] == "abs":
             return ("abs", key[1] + k), self.image.label(key[1] + k)
         off = key[2] + k
+        elf = self._local_elf.get((key[1],) + key[3:]) if len(key) > 3 else None
+        if elf is not None:
+            # the name resolve gives that address, so a load's value pairs by the name
+            # its reference has (refs and refvals agree)
+            return key[:2] + (off,) + key[3:], _local_name(elf, key[3], off)
         return (key[0], key[1], off) + key[3:], f"{key[1]}+{off:#x}" if off else key[1]
 
     def local_bytes(self, func, key, n):
@@ -681,23 +688,23 @@ def _key_sections(elf, key):
         return [elf.sections[key[3]]]
     return [s for s in elf.sections if s.name == key[1]]
 
-def _local_name(elf, sym, off):
-    """The display name of our local datum at off in sym's section (.lit4, .data, .rodata).
+def _local_name(elf, shndx, off):
+    """The display name of our local datum at off in section shndx (.lit4, .data, .rodata).
     When other sections share the name (MWCC gives each literal its own; a unit can have
-    several .data or .rodata), the name is the label there (@2883; fingerprints leave its
-    number out, KnownFindings), else the name and section index, so two data of one
+    several .data or .rodata), the name is the nearest label at or before off (@2883,
+    @2883+0x4; fingerprints leave the number out, KnownFindings), else the name and
+    section index (.data#12+0x4), so two data of one
     function have two names and equiv_check pairs each with the original's datum by the
     bytes it loads. A section with a name of its own keeps the name (.data+0x10)."""
-    sec = elf.sections[sym.shndx]
-    name = sec.name
+    name = elf.sections[shndx].name
     if sum(1 for s in elf.sections if s.name == name) > 1:
-        if sym.type != STT_SECTION and sym.name and sym.value == off:
-            return sym.name
-        labels = [s.name for s in elf.symbols if s.defined and s.shndx == sym.shndx and s.name
-                  and s.type != STT_SECTION and s.bind == 0 and s.value == off]
+        labels = [(s.value, s.name) for s in elf.symbols if s.defined and s.shndx == shndx
+                  and s.name and s.type != STT_SECTION and s.bind == 0 and s.value <= off]
         if labels:
-            return labels[0]
-        name = f"{name}#{sym.shndx}"
+            # the nearest label at or before off: @133, @133+0x4
+            v, lab = max(labels, key=lambda t: t[0])
+            return f"{lab}+{off - v:#x}" if off != v else lab
+        name = f"{name}#{shndx}"
     return f"{name}+{off:#x}" if off else name
 
 
