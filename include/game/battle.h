@@ -50,7 +50,11 @@ typedef struct UnkAttackFlags {
 typedef struct UnkPlayer {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
-    /* 0x04 */ char pad04[0x14];
+    /* 0x04 */ char pad04[0xD];
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 unk12;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ char pad14[4];
     /* 0x18 */ u32 unk18;
     /* 0x1C */ UnkBits8 bits1C;
     /* 0x1D */ char pad1D[0x37];

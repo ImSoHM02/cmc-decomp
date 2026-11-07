@@ -354,3 +354,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00357130` | `shop_put_cursor` | function | Puts the two cursor glyph pairs of a menu row, from the selections at `D_004934E5`-`D_004934E8` | game22 |
 | `func_003572C0` | `shop_put_arrows` | function | Puts the up/down arrows of a number being edited, by its limits | game22 |
 | `D_00424258` | `g_element_glyph` | data | Glyph per element or colour index: read per `unk136` of the actors and per player | game22 |
+| `func_002DDF90` | `script_start` | function | Starts a script of the file by number, with an empty call stack | game25 |
+| `func_002DEC90` | `script_thread_new` | function | Makes a saved interpreter state in a thread slot | game25 |
+| `D_00493880` | `g_script_threads` | data | The thread table | game25 |
+| `D_00415178` | `g_script_var_blocks` | data | Pointer to the four variable blocks | game25 |
+| `D_004934C8` | `g_actor_set` | data | 64-bit set of actors or cells used by the shop and deck opcodes | game25 |
