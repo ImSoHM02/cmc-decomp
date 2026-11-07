@@ -1,0 +1,1029 @@
+#include "common.h"
+#include "alchemy/igObject.h"
+#include "alchemy/igTypes.h"
+#include "alchemy/igLightAttr.h"
+#include "alchemy/igLightStateAttr.h"
+#include "alchemy/igMetaField.h"
+#include "game/actor.h"
+#include "game/battle.h"
+#include "game/anim.h"
+#include "game/stage.h"
+
+/* The stage's lights and the effects list (docs/game-engine.md, "Lights"). Compiled as C++, so
+ * the func_XXXXXXXX names are declared extern "C" below. */
+
+/* A colour with alpha, passed by value in a register. */
+typedef struct UnkRgba {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} UnkRgba;
+
+/* A stage light (0x48 bytes): the colour animated towards its target and the Alchemy attribute
+ * that receives it. Flag 4: the two attributes belong to someone else. */
+typedef struct UnkLight {
+    /* 0x00 */ igVec4f diffuse;
+    /* 0x10 */ igVec4f ambient;
+    /* 0x20 */ s32 mask; /* bit per layer the light state attribute is on for */
+    /* 0x24 */ s32 type;
+    /* 0x28 */ u32 flags;
+    /* 0x2C */ igRef<igObject> ref2C;
+    /* 0x30 */ igRef<igObject> ref30;
+    /* 0x34 */ igRef<igObject> ref34;
+    /* 0x38 */ igLightAttr *attr;
+    /* 0x3C */ igLightStateAttr *state;
+    /* 0x40 */ igRef<igLightStateAttr> state2;
+    /* 0x44 */ s32 unk44;
+} UnkLight;
+
+/* The light set (D_004869B8): 64 slots, the slots a layer uses, and the group they hang from. */
+typedef struct UnkLightSet {
+    /* 0x000 */ UnkLight *lights[64];
+    /* 0x100 */ UnkLight *active[64];
+    /* 0x200 */ s32 activeCount;
+    /* 0x204 */ igRef<igObject> ref204;
+    /* 0x208 */ igRef<igObject> ref208;
+    /* 0x20C */ igRef<igObject> ref20C;
+    /* 0x210 */ s32 unk210;
+    /* 0x214 */ s32 count;
+} UnkLightSet;
+
+/* The scene object D_00486518 (view). */
+typedef struct UnkScene {
+    /* 0x00 */ char pad00[0x80];
+    /* 0x80 */ igVec4f clear;
+    /* 0x90 */ char pad90[0x30];
+    /* 0xC0 */ igObject *group;
+} UnkScene;
+
+/* A board cell: coordinates and its height. */
+typedef struct UnkCellPos {
+    /* 0x00 */ u16 x;
+    /* 0x02 */ u16 z;
+    /* 0x04 */ s16 height;
+    inline void set(u16 newX, u16 newZ);
+} UnkCellPos;
+
+/* The grid sizes and cells of the board D_005033A0 (view; game_35A5E0 has the full one). */
+typedef struct UnkGridSize {
+    /* 0x00 */ u8 w;
+    /* 0x01 */ u8 h;
+} UnkGridSize;
+
+typedef struct UnkGridCell {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ s8 height;
+    /* 0x0D */ char pad0D[3];
+} UnkGridCell;
+
+typedef struct UnkGridBoard {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ UnkGridSize *sizes[8];
+    /* 0x24 */ s32 size;
+    /* 0x28 */ char pad28[8];
+    /* 0x30 */ UnkGridCell *cells;
+} UnkGridBoard;
+
+extern "C" UnkGridBoard *D_005033A0;
+
+/* An effect: particle pages, a blend amount and the scene object drawn with (0x4034 bytes). */
+typedef struct UnkEffect {
+    /* 0x0000 */ char pad0000[0xC];
+    /* 0x000C */ igRef<igObject> refC;
+    /* 0x0010 */ igRef<igObject> ref10;
+    /* 0x0014 */ igRef<igObject> ref14;
+    /* 0x0018 */ char pad0018[0x4018 - 0x18];
+    /* 0x4018 */ s16 unk4018;
+    /* 0x401A */ char pad401A[2];
+    /* 0x401C */ f32 unk401C;
+    /* 0x4020 */ f32 unk4020;
+    /* 0x4024 */ s32 unk4024;
+    /* 0x4028 */ u32 flags;
+    /* 0x402C */ s32 unk402C;
+    /* 0x4030 */ s32 id;
+} UnkEffect;
+
+/* The effects list (D_00486520): a value at 0x00, then 16 slots. */
+typedef struct UnkEffectList {
+    /* 0x00 */ s32 unk00;
+    /* 0x04 */ UnkEffect *effects[16];
+} UnkEffectList;
+
+/* The board marker at D_004FE910 (0x80 bytes). */
+typedef struct UnkMarker {
+    /* 0x00 */ s32 entries[4];
+    /* 0x10 */ UnkCellPos cell;
+    /* 0x16 */ char pad16[0x1A];
+    /* 0x30 */ f32 x;
+    /* 0x34 */ f32 y;
+    /* 0x38 */ f32 z;
+    /* 0x3C */ char pad3C[0x1A];
+    /* 0x56 */ u16 id;
+    /* 0x58 */ u16 id2;
+    /* 0x5A */ u8 flags;
+    /* 0x5B */ s8 unk5B;
+} UnkMarker;
+
+/* Sets the coordinates and reads the cell's height. */
+inline void UnkCellPos::set(u16 newX, u16 newZ) {
+    x = newX;
+    z = newZ;
+    height = (D_005033A0->cells + (x + z * D_005033A0->sizes[D_005033A0->size]->w))->height;
+}
+
+/* Sets the four components (the arguments are read last to first). */
+inline void setVec4(igVec4f &v, f32 x, f32 y, f32 z, f32 w) {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    v.w = w;
+}
+
+/* Points a light state at a light. */
+inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
+    state->_light = attr;
+}
+
+/* The cell index of a position, -1 outside the current grid. */
+inline s32 UnkGridBoard_index(UnkGridBoard *board, s32 x, s32 z) {
+    UnkGridSize *size;
+    u8 w;
+    if (x < 0 || z < 0) {
+        return -1;
+    }
+    size = board->sizes[board->size];
+    w = size->w;
+    if (w - 1 < x || size->h - 1 < z) {
+        return -1;
+    }
+    return x + z * w;
+}
+
+extern "C" {
+
+extern UnkScene *D_00486518;
+extern UnkMarker D_004FE910;
+extern igVec3f D_00437308;
+extern s32 D_004FE878;
+extern f32 D_004FE874;
+extern igMetaField *D_0046EF40;
+
+void *memset(void *dst, s32 value, u32 size);
+f32 sqrtf(f32 x);
+f32 acosf(f32 x);
+void *func_0014F420(u32 size);
+void func_0014F780(void *p);
+void func_00214250(igObject *group, void *child);
+void func_00214590(igObject *group, void *child);
+void func_002B6000(void *start, void *end);
+void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
+f32 time);
+void func_003240D0(UnkEffect *effect);
+void func_002B0870(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
+void func_002B03F0(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
+igVec4f *func_002B0730(UnkTransform *pose);
+void func_003777F0(UnkActor *actor);
+s32 func_0032E310(s32 code, s32 start);
+void func_00341C30(void *p);
+void func_00341C40(void *p, s32 flags);
+igObject *func_00108CB0(void *pool);
+void func_003250C0(UnkLight *light);
+UnkLight *func_00325230(UnkLight *light, f32 r, f32 g, f32 b);
+UnkLight *func_003252B0(UnkLight *light, igLightAttr *attr, igLightStateAttr *state);
+UnkLight *func_00325340(UnkLight *light, s32 flags);
+void func_003254E0(UnkLight *light, s32 type);
+igLightStateAttr *func_00325530(UnkLight *light);
+void func_003255E0(UnkLight *light, u8 *color, s32 time, s32 arg3);
+void func_003256E0(UnkLight *light, igVec4f *color, s32 time, s32 arg3);
+void func_003257C0(UnkLight *light, f32 x, f32 y, f32 z);
+void func_00325810(UnkLight *light);
+void func_00325940(UnkLight *light, f32 x, f32 y, f32 z);
+s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color);
+void func_00326C60(UnkCellPos *pos, u16 x, u16 z);
+s32 func_003239B0(void); s32 func_00323E30(void);
+
+s32 func_00324990(void); s32 func_00324DA0(void); s32 func_00324E50(void); s32 func_00324F70(void);
+
+s32 func_003259B0(void); s32 func_00325B90(void); 
+s32 func_00326210(void);
+
+s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
+s32 func_00328AE0(void); s32 func_00328E70(void); s32 func_00328FD0(void);
+s32 func_00329340(void);   
+s32 func_0032A8F0(void); s32 func_0032ACF0(void); s32 func_0032B020(void);
+void *func_00324FF0(void *p);
+void *func_00325020(void *p, s32 flags);
+void func_00325090(void);
+void func_003250A0(void);
+void func_003250B0(void);
+s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state);
+s32 func_00326140(UnkLightSet *set, s32 index);
+void func_003261A0(UnkLightSet *set);
+igRef<igObject> func_00326690(UnkLight *light);
+void func_003266C0(UnkLightSet *set);
+void func_00326750(UnkLightSet *set, s32 layer);
+void *func_00326800(UnkLightSet *set, void *child);
+s32 func_00326840(UnkLightSet *set, void *child);
+void func_00326870(UnkLightSet *set, UnkRgba color);
+void func_00326A50(void);
+void func_00326BD0(UnkCellPos *pos, f32 x, f32 z);
+s32 func_00326CB0(s32 x, s32 z);
+void func_00326D20(UnkMarker *marker, u16 x, u16 z);
+void func_00326DF0(void);
+void func_00326E30(s32 arg0);
+void func_003247E0(void *p);
+UnkEffect *func_00323F90(UnkEffect *effect, s32 flags);
+void func_003247F0(UnkEffectList *list, s32 index);
+void func_00324890(UnkEffectList *list, s32 id);
+void func_00324920(UnkEffectList *list);
+s32 func_00325CF0(UnkLightSet *set);
+void func_00326970(void);
+void func_00328EF0(s32 index, igVec3f *pos, s32 arg2, s32 arg3);
+void func_0032A620(UnkActor *actor);
+void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle);
+u8 *func_0032A880(UnkActor *actor, s32 kind);
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003239B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00323E30);
+
+UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
+    if (effect) {
+        func_00214590(D_00486518->group, effect->ref14._ptr);
+        if (effect->ref14._ptr) {
+            igObjectRef::release(effect->ref14._ptr);
+        }
+        effect->ref14._ptr = NULL;
+        if (effect->refC._ptr) {
+            igObjectRef::release(effect->refC._ptr);
+        }
+        if (effect->ref10._ptr) {
+            igObjectRef::release(effect->ref10._ptr);
+        }
+        effect->ref14.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(effect);
+        }
+    }
+    return effect;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003240D0);
+
+void func_003247E0(void *p) {
+    memset(p, 0, 0x44);
+}
+
+#ifdef NON_MATCHING
+void func_003247F0(UnkEffectList *list, s32 index) {
+    if (index < 0) {
+        s32 i;
+        for (i = 0; i < 16; i++) {
+            UnkEffect **slot = &list->effects[i];
+            if (*slot) {
+                func_00323F90(*slot, 1);
+                *slot = NULL;
+            }
+        }
+    } else {
+        UnkEffect **slot = &list->effects[index];
+        if (*slot) {
+            func_00323F90(*slot, 1);
+            *slot = NULL;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003247F0);
+#endif
+
+#ifdef NON_MATCHING
+void func_00324890(UnkEffectList *list, s32 id) {
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        UnkEffect **slot = &list->effects[i];
+        if (*slot && (*slot)->id == id) {
+            func_00323F90(*slot, 1);
+            *slot = NULL;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324890);
+#endif
+
+#ifdef NON_MATCHING
+void func_00324920(UnkEffectList *list) {
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        UnkEffect *effect = list->effects[i];
+        if (effect && (effect->flags & 1)) {
+            func_003240D0(effect);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324920);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324990);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324DA0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324E50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324F70);
+
+#ifdef NON_MATCHING
+void *func_00324FF0(void *p) {
+    func_00341C30(p);
+    func_00341C30((char *)p + 8);
+    return p;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324FF0);
+#endif
+
+void *func_00325020(void *p, s32 flags) {
+    if (p) {
+        func_00341C40((char *)p + 8, -1);
+        func_00341C40(p, -1);
+        if ((s16)flags > 0) {
+            func_0014F780(p);
+        }
+    }
+    return p;
+}
+
+void func_00325090(void) {
+}
+
+void func_003250A0(void) {
+}
+
+void func_003250B0(void) {
+}
+
+void func_003250C0(UnkLight *light) {
+    igVec4f ambient;
+    igVec4f specular;
+    igVec3f dir;
+    light->mask = -1;
+    light->ref2C._ptr = NULL;
+    light->ref30._ptr = NULL;
+    light->ref34._ptr = NULL;
+    light->flags = 0;
+    light->ambient.x = 0.0f;
+    light->ambient.y = 0.0f;
+    light->ambient.z = 0.0f;
+    light->ambient.w = 1.0f;
+    light->attr = igLightAttr::instantiateFromPool(NULL);
+    ambient.x = 0.0f;
+    ambient.y = 0.0f;
+    ambient.z = 0.0f;
+    ambient.w = 1.0f;
+    light->attr->setAmbient(ambient);
+    specular.x = 0.0f;
+    specular.y = 0.0f;
+    specular.z = 0.0f;
+    specular.w = 1.0f;
+    light->attr->setSpecular(specular);
+    dir.x = -D_00437308.x;
+    dir.y = -D_00437308.y;
+    dir.z = -D_00437308.z;
+    light->attr->setDirection(dir);
+    light->state = igLightStateAttr::instantiateFromPool(NULL);
+    setLight(light->state, light->attr);
+    light->state->setEnabled(true);
+    light->state2._ptr = NULL;
+}
+
+UnkLight *func_00325230(UnkLight *light, f32 r, f32 g, f32 b) {
+    igVec4f color;
+    func_003250C0(light);
+    color.x = r;
+    color.y = g;
+    color.z = b;
+    color.w = 1.0f;
+    func_003256E0(light, &color, 0, 0);
+    return light;
+}
+
+#ifdef NON_MATCHING
+UnkLight *func_003252B0(UnkLight *light, igLightAttr *attr, igLightStateAttr *state) {
+    igVec4f *diffuse;
+    light->flags = 4;
+    light->mask = -1;
+    light->ref2C._ptr = NULL;
+    light->ref30._ptr = NULL;
+    light->state2._ptr = NULL;
+    light->ref34._ptr = NULL;
+    light->ambient.x = 0.0f;
+    light->ambient.y = 0.0f;
+    light->ambient.z = 0.0f;
+    light->ambient.w = 1.0f;
+    light->attr = attr;
+    light->state = state;
+    switch (attr->_lightType) {
+    case 1:
+        light->type = 1;
+        break;
+    default:
+        light->type = 0;
+        break;
+    }
+    diffuse = (igVec4f *)((char *)attr + D_0046EF40->_offset);
+    setVec4(light->diffuse, diffuse->x, diffuse->y, diffuse->z, diffuse->w);
+    return light;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003252B0);
+#endif
+
+UnkLight *func_00325340(UnkLight *light, s32 flags) {
+    if (light) {
+        if (!(light->flags & 4)) {
+            igObjectRef::release(light->attr);
+            igObjectRef::release(light->state);
+        }
+        if (light->ref2C._ptr && !(light->flags & 4)) {
+            igObjectRef::release(light->ref2C._ptr);
+        }
+        if (light->ref30._ptr) {
+            igObjectRef::release(light->ref30._ptr);
+        }
+        if (light->ref34._ptr) {
+            igObjectRef::release(light->ref34._ptr);
+        }
+        if (light->state2._ptr) {
+            igObjectRef::release(light->state2._ptr);
+        }
+        if ((s16)flags > 0) {
+            func_0014F780(light);
+        }
+    }
+    return light;
+}
+
+void func_003254E0(UnkLight *light, s32 type) {
+    switch (type) {
+    case 0: {
+        igLightAttr *attr = light->attr;
+        attr->_lightType = (IG_GFX_LIGHT_TYPE)0;
+        attr->_changed = true;
+        break;
+    }
+    case 1: {
+        igLightAttr *attr = light->attr;
+        attr->_lightType = (IG_GFX_LIGHT_TYPE)1;
+        attr->_changed = true;
+        break;
+    }
+    }
+    light->type = type;
+}
+
+igLightStateAttr *func_00325530(UnkLight *light) {
+    if (!light->state2._ptr) {
+        light->state2._ptr = igLightStateAttr::instantiateFromPool(NULL);
+        setLight(light->state2._ptr, light->attr);
+        light->state2->setEnabled(false);
+    }
+    return light->state2._ptr;
+}
+
+#ifdef NON_MATCHING
+void func_003255E0(UnkLight *light, u8 *color, s32 time, s32 arg3) {
+    igVec4f target;
+    target.x = (u32)color[0] / 255.0f;
+    target.y = (u32)color[1] / 255.0f;
+    target.z = (u32)color[2] / 255.0f;
+    target.w = 1.0f;
+    func_003256E0(light, &target, time, arg3);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003255E0);
+#endif
+
+void func_003256E0(UnkLight *light, igVec4f *color, s32 time, s32 arg3) {
+    u16 count = (arg3 & 0xFF) + 1;
+    s32 mode = (u16)(arg3 >> 8);
+    if (!(mode & 0x1028)) {
+        func_002B6000(light, &light->ambient);
+    }
+    if (time == 0) {
+        light->diffuse.x = color->x;
+        light->diffuse.y = color->y;
+        light->diffuse.z = color->z;
+        light->diffuse.w = color->w;
+    } else {
+        func_002B4E30(light, 0, light, color, 0xB, count, mode | 0x8000, (f32)time);
+    }
+    light->flags |= 0x80000001;
+}
+
+void func_003257C0(UnkLight *light, f32 x, f32 y, f32 z) {
+    igVec3f dir;
+    dir.x = x;
+    dir.y = y;
+    dir.z = z;
+    light->attr->setDirection(dir);
+    light->flags |= 0x80000000;
+}
+
+void func_00325810(UnkLight *light) {
+    s32 busy = 0;
+    if (light->flags & 0x80000000) {
+        switch (light->type) {
+        case 0:
+            busy = func_002B5EE0((u32)light, (u32)light + 0x48);
+            break;
+        case 1:
+            busy = func_002B5EE0((u32)light, (u32)light + 0x48);
+            break;
+        }
+        if (light->flags & 1) {
+            igVec4f diffuse;
+            igVec4f ambient;
+            diffuse.x = light->diffuse.x;
+            diffuse.y = light->diffuse.y;
+            diffuse.z = light->diffuse.z;
+            diffuse.w = light->diffuse.w;
+            ambient.x = light->ambient.x;
+            ambient.y = light->ambient.y;
+            ambient.z = light->ambient.z;
+            ambient.w = light->ambient.w;
+            light->attr->setDiffuse(diffuse);
+            light->attr->setAmbient(ambient);
+        }
+        if (!busy) {
+            light->flags &= ~3;
+        }
+    }
+    if (!busy) {
+        light->flags &= 0x7FFFFFFC;
+    }
+}
+
+void func_00325940(UnkLight *light, f32 x, f32 y, f32 z) {
+    igVec3f dir;
+    if (z + (x + y) == 0.0f) {
+        x = -1.0f;
+        y = x;
+        z = x;
+    }
+    dir.x = x;
+    dir.y = y;
+    dir.z = z;
+    light->attr->setDirection(dir);
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003259B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325B90);
+
+#ifdef NON_MATCHING
+s32 func_00325CF0(UnkLightSet *set) {
+    s32 i;
+    for (i = 0; i < 64; i++) {
+        if (!set->lights[i]) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325CF0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color) {
+    UnkLight **slot = &set->lights[index];
+    UnkLight *light;
+    if (*slot && (*slot)->type != 0) {
+        func_00325340(*slot, 1);
+        *slot = NULL;
+        set->count--;
+    }
+    light = *slot;
+    if (!light) {
+        UnkLight *made = (UnkLight *)func_0014F420(sizeof(UnkLight));
+        if (made) {
+            f32 x = dir->x;
+            f32 y = dir->y;
+            f32 z = dir->z;
+            f32 b = (u32)color[2] / 255.0f;
+            f32 g = (u32)color[1] / 255.0f;
+            func_00325230(made, (u32)color[0] / 255.0f, g, b);
+            func_003254E0(made, 0);
+            func_00325940(made, x, y, z);
+        }
+        *slot = made;
+        set->count++;
+    } else {
+        igVec3f d;
+        igVec4f c;
+        f32 x = dir->x;
+        f32 y = dir->y;
+        f32 z = dir->z;
+        if (z + (x + y) == 0.0f) {
+            x = -1.0f;
+            y = -1.0f;
+            z = -1.0f;
+        }
+        d.x = x;
+        d.y = y;
+        d.z = z;
+        light->attr->setDirection(d);
+        c.z = (u32)color[2] / 255.0f;
+        c.y = (u32)color[1] / 255.0f;
+        c.x = (u32)color[0] / 255.0f;
+        c.w = 1.0f;
+        func_002B6000(light, &light->ambient);
+        light->diffuse.x = c.x;
+        light->diffuse.y = c.y;
+        light->diffuse.z = c.z;
+        light->diffuse.w = c.w;
+        light->flags |= 0x80000001;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325D30);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state) {
+    UnkLight *light;
+    UnkLight **slot = &set->lights[index];
+    if (*slot) {
+        func_00325340(*slot, 1);
+        *slot = NULL;
+        set->count--;
+    }
+    light = (UnkLight *)func_0014F420(sizeof(UnkLight));
+    if (light) {
+        light = func_003252B0(light, attr, state);
+    }
+    *slot = light;
+    set->count++;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003260A0);
+#endif
+
+s32 func_00326140(UnkLightSet *set, s32 index) {
+    if (index) {
+        UnkLight **slot = &set->lights[index];
+        if (*slot) {
+            func_00325340(*slot, 1);
+            *slot = NULL;
+            set->count--;
+        }
+    }
+    return 1;
+}
+
+#ifdef NON_MATCHING
+void func_003261A0(UnkLightSet *set) {
+    s32 left = set->count;
+    if (left) {
+        s32 i = 0;
+        do {
+            UnkLight *light = *(UnkLight **)((char *)set + i);
+            if (light) {
+                func_00325810(light);
+                left--;
+            }
+            i += 4;
+        } while (left);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003261A0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326210);
+
+igRef<igObject> func_00326690(UnkLight *light) {
+    return light->ref2C;
+}
+
+void func_003266C0(UnkLightSet *set) {
+    set->ref204 = (igObject *)NULL;
+    set->ref20C = (igObject *)NULL;
+}
+
+#ifdef NON_MATCHING
+void func_00326750(UnkLightSet *set, s32 layer) {
+    s32 i;
+    for (i = 0; i < set->activeCount; i++) {
+        UnkLight *light = set->active[i];
+        igLightStateAttr *state = light->state;
+        if (light->mask & (1 << layer)) {
+            state->setEnabled(true);
+        } else {
+            state->setEnabled(false);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326750);
+#endif
+
+void *func_00326800(UnkLightSet *set, void *child) {
+    if (set->ref204._ptr) {
+        func_00214250(set->ref20C._ptr, child);
+        child = set->ref204._ptr;
+    }
+    return child;
+}
+
+s32 func_00326840(UnkLightSet *set, void *child) {
+    if (set->ref204._ptr) {
+        func_00214590(set->ref20C._ptr, child);
+    }
+    return 0;
+}
+
+#ifdef NON_MATCHING
+void func_00326870(UnkLightSet *set, UnkRgba color) {
+    f32 b = (u32)color.b / 255.0f;
+    UnkScene *scene = D_00486518;
+    scene->clear.x = (u32)color.r / 255.0f;
+    scene->clear.y = (u32)color.g / 255.0f;
+    scene->clear.z = b;
+    scene->clear.w = 1.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326870);
+#endif
+
+#ifdef NON_MATCHING
+void func_00326970(void) {
+    s32 off = 0;
+    D_004FE878 = 0;
+    D_004FE874 = -1.0f;
+    memset(&D_004FE10C, 0, 0x1C);
+    D_004FE10C.unk18 = 0;
+    D_004FE10C.unk1A = 0xFFFF;
+    memset(&D_004FE128, 0, 0x1C);
+    D_004FE128.unk18 = 0;
+    D_004FE128.unk1A = 0xFFFF;
+    D_004FE148.bit1 = off;
+    D_004FE148.bit7 = off;
+    D_004FE149.bit0 = off;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326970);
+#endif
+
+#ifdef NON_MATCHING
+void func_00326A50(void) {
+    UnkActor *to = D_004FE0E4;
+    UnkActor *from = D_004FE0E0;
+    f32 dz = to->cur.pos.z - from->cur.pos.z;
+    f32 dx = to->cur.pos.x - from->cur.pos.x;
+    f32 inv = 1.0f / sqrtf(dz * dz + (dx * dx + 0.0f));
+    f32 angle;
+    UnkActor *actor;
+    igVec4f angles;
+    igVec4f angles2;
+    igVec4f angles3;
+    dz *= inv;
+    dx *= inv;
+    angle = acosf(dz);
+    if (dx < 0.0f) {
+        angle *= -1.0f;
+    }
+    angles.x = 0.0f;
+    angles.y = angle;
+    angles.z = 0.0f;
+    angles.w = 1.0f;
+    func_002B0870(from, &angles, 0x32, 0);
+    angles2.x = 0.0f;
+    angles2.y = 3.141592f + angle;
+    angles2.z = 0.0f;
+    angles2.w = 1.0f;
+    func_002B0870(to, &angles2, 0x32, 0);
+    actor = &D_004FEA30[func_0032E310(0x1D, 0)];
+    if (actor->flags & 1) {
+        angles3.x = 0.0f;
+        angles3.y = angle;
+        angles3.z = 0.0f;
+        angles3.w = 1.0f;
+        func_002B0870(actor, &angles3, 0x32, 0);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326A50);
+#endif
+
+#ifdef NON_MATCHING
+void func_00326BD0(UnkCellPos *pos, f32 x, f32 z) {
+    u16 cellX = x / 10.0f;
+    func_00326C60(pos, cellX, (u32)(z / 10.0f) & 0xFFFF);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326BD0);
+#endif
+
+#ifdef NON_MATCHING
+void func_00326C60(UnkCellPos *pos, u16 x, u16 z) {
+    pos->x = x;
+    pos->z = z;
+    pos->height = (D_005033A0->cells + (pos->x + pos->z * D_005033A0->sizes[D_005033A0->size]->w))->height;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326C60);
+#endif
+
+s32 func_00326CB0(s32 x, s32 z) {
+    UnkGridSize *size;
+    s32 w;
+    if (x < 0 || z < 0) {
+        return -1;
+    }
+    size = D_005033A0->sizes[D_005033A0->size];
+    w = size->w;
+    if (w - 1 < x || size->h - 1 < z) {
+        return -1;
+    }
+    return x + z * w;
+}
+
+#ifdef NON_MATCHING
+void func_00326D20(UnkMarker *marker, u16 x, u16 z) {
+    marker->cell.set(x, z);
+    marker->y = 1.25f * marker->cell.height;
+    marker->x = marker->cell.x * 10 + 5;
+    marker->z = marker->cell.z * 10 + 5;
+    marker->y = 0.4f + marker->y;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326D20);
+#endif
+
+void func_00326DF0(void) {
+    memset(&D_004FE910, 0, 0x80);
+    D_004FE910.id = 0xFFFF;
+    D_004FE910.id2 = 0xFFFF;
+}
+
+#ifdef NON_MATCHING
+void func_00326E30(s32 arg0) {
+    u8 mode = arg0;
+    if (D_004FE910.entries[0]) {
+        if (mode == 1) {
+            if (!(D_004FE910.flags & 1)) {
+                f32 z = D_004FE910.z;
+                UnkGridBoard *board;
+                s32 cellZ;
+                s32 cellX;
+                D_004FE910.cell.x = D_004FE910.x / 10.0f;
+                D_004FE910.cell.z = z / 10.0f;
+                board = D_005033A0;
+                D_004FE910.cell.height =
+                    board->cells[D_004FE910.cell.x + D_004FE910.cell.z * board->sizes[board->size]->w].height;
+                cellZ = (u16)(D_004FE910.z / 10.0f);
+                cellX = (u16)(D_004FE910.x / 10.0f);
+                D_004FE910.y = 0.4f + 1.25f * board->cells[UnkGridBoard_index(board, cellX, cellZ)].height;
+            }
+            D_004FE910.flags |= 1;
+        } else if (mode == 2) {
+            D_004FE910.flags &= 0xFE;
+            D_004FE910.unk5B = 0;
+        } else {
+            D_004FE910.flags &= 0xFE;
+            D_004FE910.flags &= 0xFB;
+            D_004FE910.flags &= 0xFD;
+            D_004FE910.unk5B = 0;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326E30);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00327370);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328830);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328AE0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328E70);
+
+#ifdef NON_MATCHING
+void func_00328EF0(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
+    s32 i;
+    s32 last;
+    if (index < 0) {
+        i = 0;
+        last = 3;
+    } else {
+        i = index;
+        last = index;
+    }
+    for (; i <= last; i++) {
+        void *entry = (void *)D_004FE910.entries[i];
+        if (entry) {
+            igVec4f p;
+            setVec4(p, pos->x, pos->y, pos->z, 1.0f);
+            func_002B03F0(entry, &p, arg2, arg3);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328EF0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328FD0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00329340);
+
+void func_0032A620(UnkActor *actor) {
+    igVec4f *rot;
+    igVec3f pos;
+    actor->cur.pos.x = actor->saved.pos.x;
+    actor->cur.pos.y = actor->saved.pos.y;
+    actor->cur.pos.z = actor->saved.pos.z;
+    actor->cur.pos.w = actor->saved.pos.w;
+    actor->cur.rot.x = actor->saved.rot.x;
+    actor->cur.rot.y = actor->saved.rot.y;
+    actor->cur.rot.z = actor->saved.rot.z;
+    actor->cur.rot.w = actor->saved.rot.w;
+    actor->cur.scale.x = actor->saved.scale.x;
+    actor->cur.scale.y = actor->saved.scale.y;
+    actor->cur.scale.z = actor->saved.scale.z;
+    actor->cur.scale.w = actor->saved.scale.w;
+    actor->cur.flags = actor->saved.flags;
+    actor->cur.flags |= 3;
+    rot = func_002B0730(&actor->saved);
+    pos.x = actor->saved.pos.x;
+    pos.y = actor->saved.pos.y;
+    pos.z = actor->saved.pos.z;
+    func_0032A6F0(actor, &pos, rot->y);
+}
+
+void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
+    if (actor->flags & 1) {
+        UnkStageEntry *entry = D_004869B0->entries[actor->entry];
+        igVec4f p;
+        igVec4f angles;
+        f32 scale;
+        angles.x = 0.0f;
+        angles.y = angle;
+        angles.z = 0.0f;
+        angles.w = 1.0f;
+        func_002B0870(entry, &angles, 0, 0);
+        setVec4(p, pos->x, pos->y, pos->z, 1.0f);
+        func_002B03F0(entry, &p, 0, 0);
+        actor->cur.pos.x = entry->pose.t.pos.x;
+        actor->cur.pos.y = entry->pose.t.pos.y;
+        actor->cur.pos.z = entry->pose.t.pos.z;
+        actor->cur.pos.w = entry->pose.t.pos.w;
+        actor->cur.rot.x = entry->pose.t.rot.x;
+        actor->cur.rot.y = entry->pose.t.rot.y;
+        actor->cur.rot.z = entry->pose.t.rot.z;
+        actor->cur.rot.w = entry->pose.t.rot.w;
+        actor->cur.scale.x = entry->pose.t.scale.x;
+        actor->cur.scale.y = entry->pose.t.scale.y;
+        actor->cur.scale.z = entry->pose.t.scale.z;
+        actor->cur.scale.w = entry->pose.t.scale.w;
+        actor->cur.flags = entry->pose.t.flags;
+        actor->cur.flags |= 3;
+        scale = (u32)(u16)actor->info->unk12 / 100.0f;
+        actor->cur.scale.x = scale;
+        actor->cur.scale.y = scale;
+        actor->cur.scale.z = actor->cur.scale.x;
+        actor->cur.scale.w = 1.0f;
+        func_003777F0(actor);
+    }
+}
+
+u8 *func_0032A880(UnkActor *actor, s32 kind) {
+    switch (kind) {
+    case 0:
+        return actor->ids0;
+    case 1:
+        return actor->ids1;
+    case 2:
+        return actor->ids2;
+    case 3:
+        return actor->ids3;
+    case 4:
+        return actor->ids4;
+    }
+    return NULL;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032A8F0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032ACF0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032B020);
