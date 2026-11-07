@@ -27,7 +27,7 @@ typedef s32 (*UnkCamHandler)(UnkCamNode *cam);
 struct UnkCamNode {
     /* 0x000 */ UnkPose pose;
     /* 0x074 */ igVec3f pos;
-    /* 0x080 */ char pad080[4];
+    /* 0x080 */ f32 unk80;
     /* 0x084 */ f32 unk84;
     /* 0x088 */ char pad088[0x40];
     /* 0x0C8 */ igMatrix44f matrix; /* game_32B1C0 */
@@ -44,9 +44,15 @@ struct UnkCamNode {
     /* 0x174 */ char pad174[0x14];
     /* 0x188 */ s32 unk188;
     /* 0x18C */ s32 unk18C;
-    /* 0x190 */ char pad190[0x130];
+    /* 0x190 */ char pad190[0xA4];
+    /* 0x234 */ UnkPose saved; /* the opcode func_002BFA10 saves parts of the pose here */
+    /* 0x2A8 */ igVec3f savedPos;
+    /* 0x2B4 */ f32 savedUnk80;
+    /* 0x2B8 */ f32 savedUnk84;
+    /* 0x2BC */ char pad2BC[4];
     /* 0x2C0 */ union {
         u8 index;
+        u8 indices[2];
         f32 value;
     } unk2C0;
     /* 0x2C4 */ char pad2C4[0xC];

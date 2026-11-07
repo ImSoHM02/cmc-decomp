@@ -332,3 +332,11 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002E6FD0` | `script_op_ai_add_order` | function | Appends an 8-byte order to `D_005097C0` | game19 |
 | `func_002E7950` | `script_op_ai_list_add` | function | Adds to an actor's order lists | game19 |
 | `func_002CF4B0` | `Actor_stageEntry` | function | The stage entry of an actor | game19 |
+| `func_002BB7A0` | `script_op_sound_start` | function | Starts sound object `op[0]` unless option bit 5 is set | game20 |
+| `func_002BB8F0` | `script_op_sound_enable` | function | Turns a sound object on or off | game20 |
+| `func_002BC100` | `script_op_sound_link` | function | Links a sound object to a unit, bank entry or other object | game20 |
+| `func_002BCB40` | `script_op_sound_setdata` | function | Sets a data word of `D_00503A40` | game20 |
+| `func_002BCBB0` | `script_op_sound_testdata_jump` | function | Compares a data word, jumps when true | game20 |
+| `func_002BFA10` | `script_op_cam_save` | function | Saves parts of the camera pose by a bit mask | game20 |
+| `func_003AE470` | `script_op_panel_call` | function | Runs the current panel item's script as a subroutine | game20 |
+| `func_003AFAF0` | `script_op_cam_restore` | function | Restores the saved camera over 12 frames | game20 |
