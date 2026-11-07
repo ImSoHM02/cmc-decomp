@@ -755,6 +755,18 @@ def _jump_local(func, x, i):
     return idx if 0 <= idx < len(func.words) else None
 
 
+def call_target(func, ctx, x, i):
+    """The display name of the function a jal, or a j leaving func, names (what _step puts in
+    Call.target); None for a jump inside func or a call through a register."""
+    if not x.isJType() or (not x.isFunctionCall() and _jump_local(func, x, i) is not None):
+        return None
+    for t, sym, add in func.relocs.get(i * 4, []):
+        if t == R_MIPS_26:
+            field = (x.getRaw() & 0x3FFFFFF) << 2
+            return ctx.resolve(func, sym, add if add is not None else (field if sym.type == STT_SECTION else 0))[1]
+    return f"abs_{x.getInstrIndexAsVram():08X}"
+
+
 def _blocks(func, ins):
     """Basic blocks: {start: (end_exclusive, [successor starts])}. A branch's delay slot is
     the last instruction of its block."""
