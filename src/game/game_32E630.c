@@ -630,7 +630,7 @@ void func_00331F30(UnkAnimTrack *track) {
  * track (virtual 0x28); returns the new animation. */
 #ifdef NON_MATCHING
 igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2) {
-    UnkAnimRef anim(func_001F87E0(0));
+    UnkAnimRef anim(func_001F87E0(0), igTakeReference());
     igObject *out0;
     igObject *out1;
     UnkAnimHolder *holder;

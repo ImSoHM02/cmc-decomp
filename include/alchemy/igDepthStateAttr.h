@@ -22,7 +22,7 @@ public:
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void setEnabled(bool enabled); /* 0x78 */ /* hand: igref1 */
     bool _enabled; /* 0x0C igBoolMetaField */
     unsigned char _pad0D[0x3]; /* 0x0D not in the metadata */
 };

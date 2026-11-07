@@ -5,6 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igVisualContext; /* hand: igref1 */
 /* igVertexArray: meta 0x00471190, size 0x18, abstract, registered by func_00193B60.
    vtable 0x00466D00 (19 slots; from getMeta slot).
    Slots this class sets (offset: function):
@@ -14,7 +15,7 @@ class igVertexArray : public igObject {
 public:
     IG_DECLARE_META(igVertexArray)
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1 */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     void** _vdata; /* 0x08 igMemoryRefMetaField of igMemoryRefMetaField */
     unsigned int _numVerts; /* 0x0C igUnsignedIntMetaField */

@@ -43,7 +43,7 @@ public:
         kHeavyChecking = 3,
     };
     IG_DECLARE_META(igArenaMemoryPool)
-    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */
+    virtual igResult init(void* block, unsigned int size, int arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */ /* hand: igref1 */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0017BF40) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0017BEA0) */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
@@ -54,15 +54,15 @@ public:
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual igResult vfunc84(unsigned int size); /* 0x84 */ /* hand: igref1 */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual igResult vfunc9C(unsigned int size); /* 0x9C */ /* hand: igref1 */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual igResult vfuncA4(unsigned int size); /* 0xA4 */ /* hand: igref1 */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
@@ -71,7 +71,7 @@ public:
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
     virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
-    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
+    virtual void* alloc(unsigned int size, unsigned short align); /* 0xC8 */ /* hand: igref1 */
     virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */

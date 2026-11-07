@@ -5,6 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igNode; /* hand: igref1 */
 class igTraversalFunctionList;
 
 /* igTraversal: meta 0x004727D0, size 0x20, registered by func_001DE160.
@@ -18,7 +19,7 @@ public:
     IG_DECLARE_META(igTraversal)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void apply(igNode* node); /* 0x5C */ /* hand: igref1 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     bool _nodeSelectProcEnabled; /* 0x08 igBoolMetaField */

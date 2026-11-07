@@ -14,6 +14,7 @@
 #include "alchemy/igDepthStateAttr.h"
 #include "alchemy/igSceneInfo.h"
 #include "alchemy/igTextureList.h"
+#include "alchemy/igTextureAttr.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igArenaMemoryPool.h"
 #include "alchemy/igGeometryAttr.h"
@@ -21,240 +22,11 @@
 #include "alchemy/igImage.h"
 #include "alchemy/igClut.h"
 
-/* The traversal func_00317E90 runs (an igTraversal; its slot 0x5C, func_0022EB50, is a
- * placeholder in the generated header, so this view names it). */
-class UnkApplyTraversal : public igObject {
-public:
-    virtual void unk54();
-    virtual void unk58();
-    virtual void apply(igNode *root); /* 0x5C */
-    /* 0x08 */ bool _nodeSelectProcEnabled;
-    /* 0x0C */ void *_nodeSelectProc;
-};
-
-/* A scene texture (an igTextureAttr) with its slot 0x58 named; a placeholder in the generated
- * header. */
-class UnkTexture : public igObject {
-public:
-    virtual void unk54();
-    virtual void prefix(igVisualContext *context); /* 0x58 */
-};
-
 /* The game's renderer (D_00486518); only its visual context is known. */
 typedef struct UnkRenderer {
     /* 0x00 */ char pad00[0x94];
     /* 0x94 */ igVisualContext *context;
 } UnkRenderer;
-
-/* The renderer's visual context (an igPsx2VisualContext) with its slot 0x214 named; a
- * placeholder in the generated header. */
-class UnkVisualContext : public igObject {
-public:
-    virtual void unk054();
-    virtual void unk058();
-    virtual void unk05C();
-    virtual void unk060();
-    virtual void unk064();
-    virtual void unk068();
-    virtual void unk06C();
-    virtual void unk070();
-    virtual void unk074();
-    virtual void unk078();
-    virtual void unk07C();
-    virtual void unk080();
-    virtual void unk084();
-    virtual void unk088();
-    virtual void unk08C();
-    virtual void unk090();
-    virtual void unk094();
-    virtual void unk098();
-    virtual void unk09C();
-    virtual void unk0A0();
-    virtual void unk0A4();
-    virtual void unk0A8();
-    virtual void unk0AC();
-    virtual void unk0B0();
-    virtual void unk0B4();
-    virtual void unk0B8();
-    virtual void unk0BC();
-    virtual void unk0C0();
-    virtual void unk0C4();
-    virtual void unk0C8();
-    virtual void unk0CC();
-    virtual void unk0D0();
-    virtual void unk0D4();
-    virtual void unk0D8();
-    virtual void unk0DC();
-    virtual void unk0E0();
-    virtual void unk0E4();
-    virtual void unk0E8();
-    virtual void unk0EC();
-    virtual void unk0F0();
-    virtual void unk0F4();
-    virtual void unk0F8();
-    virtual void unk0FC();
-    virtual void unk100();
-    virtual void unk104();
-    virtual void unk108();
-    virtual void unk10C();
-    virtual void unk110();
-    virtual void unk114();
-    virtual void unk118();
-    virtual void unk11C();
-    virtual void unk120();
-    virtual void unk124();
-    virtual void unk128();
-    virtual void unk12C();
-    virtual void unk130();
-    virtual void unk134();
-    virtual void unk138();
-    virtual void unk13C();
-    virtual void unk140();
-    virtual void unk144();
-    virtual void unk148();
-    virtual void unk14C();
-    virtual void unk150();
-    virtual void unk154();
-    virtual void unk158();
-    virtual void unk15C();
-    virtual void unk160();
-    virtual void unk164();
-    virtual void unk168();
-    virtual void unk16C();
-    virtual void unk170();
-    virtual void unk174();
-    virtual void unk178();
-    virtual void unk17C();
-    virtual void unk180();
-    virtual void unk184();
-    virtual void unk188();
-    virtual void unk18C();
-    virtual void unk190();
-    virtual void unk194();
-    virtual void unk198();
-    virtual void unk19C();
-    virtual void unk1A0();
-    virtual void unk1A4();
-    virtual void unk1A8();
-    virtual void unk1AC();
-    virtual void unk1B0();
-    virtual void unk1B4();
-    virtual void unk1B8();
-    virtual void unk1BC();
-    virtual void unk1C0();
-    virtual void unk1C4();
-    virtual void unk1C8();
-    virtual void unk1CC();
-    virtual void unk1D0();
-    virtual s32 createTexture(u32 width, u32 height, s32 format, s32 arg3, s32 arg4); /* 0x1D4 */
-    virtual void unk1D8();
-    virtual void unk1DC();
-    virtual void unk1E0();
-    virtual void unk1E4();
-    virtual void unk1E8();
-    virtual void unk1EC();
-    virtual void unk1F0();
-    virtual void unk1F4();
-    virtual void unk1F8();
-    virtual void unk1FC();
-    virtual void freeTexture(s32 texture); /* 0x200 */
-    virtual void loadTexture(s32 texture, igImage *image); /* 0x204 */
-    virtual void unk208();
-    virtual void unk20C();
-    virtual void unk210();
-    virtual void unk214(s32 texture, s32 arg1, s32 arg2); /* 0x214 */
-    virtual void unk218();
-    virtual void unk21C(s32 texture, s32 on); /* 0x21C */
-    virtual void unk220();
-    virtual void unk224(s32 texture, s32 on); /* 0x224 */
-    virtual void unk228();
-    virtual void unk22C();
-    virtual void unk230();
-    virtual void unk234();
-    virtual void unk238();
-    virtual void unk23C();
-    virtual void unk240();
-    virtual void unk244();
-    virtual void unk248();
-    virtual void unk24C();
-    virtual void unk250();
-    virtual void unk254();
-    virtual void unk258();
-    virtual void unk25C();
-    virtual void unk260();
-    virtual void unk264();
-    virtual void unk268();
-    virtual void unk26C();
-    virtual void unk270();
-    virtual void unk274();
-    virtual void unk278();
-    virtual void unk27C();
-    virtual void unk280();
-    virtual void unk284();
-    virtual void unk288();
-    virtual void unk28C();
-    virtual void unk290();
-    virtual void unk294();
-    virtual void unk298();
-    virtual void unk29C();
-    virtual void unk2A0();
-    virtual void unk2A4();
-    virtual void unk2A8();
-    virtual void unk2AC();
-    virtual void unk2B0();
-    virtual void unk2B4();
-    virtual void unk2B8();
-    virtual void unk2BC();
-    virtual void unk2C0();
-    virtual void unk2C4();
-    virtual void unk2C8();
-    virtual void unk2CC();
-    virtual void unk2D0();
-    virtual void unk2D4();
-    virtual void unk2D8();
-    virtual void unk2DC();
-    virtual void unk2E0();
-    virtual void unk2E4();
-    virtual void unk2E8();
-    virtual void unk2EC();
-    virtual void unk2F0();
-    virtual void unk2F4();
-    virtual void unk2F8();
-    virtual void unk2FC();
-    virtual void unk300();
-    virtual void unk304();
-    virtual void unk308();
-    virtual void unk30C();
-    virtual void unk310();
-    virtual void unk314();
-    virtual void unk318();
-    virtual void unk31C();
-    virtual void unk320();
-    virtual void unk324();
-    virtual void unk328();
-    virtual void unk32C();
-    virtual void unk330();
-    virtual void unk334();
-    virtual void unk338();
-    virtual void unk33C();
-    virtual void begin(s32 on); /* 0x340 */
-};
-
-/* igDepthStateAttr with its slot 0x78 (func_001105B0) named; a placeholder in the generated
- * header. */
-class UnkDepthStateAttr : public igObject {
-public:
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void setEnabled(bool enabled); /* 0x78 */
-};
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -264,83 +36,12 @@ typedef struct UnkSlot4 {
     /* 0x00 */ igObject *value;
 } UnkSlot4;
 
-/* A memory pool as the game calls it (an igMemoryPool; igArenaMemoryPool for the ones
- * func_00318E30 makes). The slots it uses are placeholders in the generated headers. */
-class UnkAllocator : public igObject {
-public:
-    virtual void unk54();
-    virtual igResult init(void *block, u32 size, s32 arg); /* 0x58 */
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void activate(); /* 0x70 */
-    virtual void unk74();
-    virtual void unk78();
-    virtual void unk7C();
-    virtual void unk80();
-    virtual igResult unk84(u32 size); /* 0x84 */
-    virtual void unk88();
-    virtual void unk8C();
-    virtual void unk90();
-    virtual void unk94();
-    virtual void unk98();
-    virtual igResult setSize(u32 size); /* 0x9C */
-    virtual void unkA0();
-    virtual igResult unkA4(u32 size); /* 0xA4 */
-    virtual void unkA8();
-    virtual void unkAC();
-    virtual void unkB0();
-    virtual void unkB4();
-    virtual void unkB8();
-    virtual void unkBC();
-    virtual void unkC0();
-    virtual void unkC4();
-    virtual void *alloc(u32 size, u16 align); /* 0xC8 */
-};
-
-/* The manager's pool 0 as func_00318E30 uses it. */
-class UnkRootPool : public igObject {
-public:
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78();
-    virtual void unk7C();
-    virtual void unk80();
-    virtual void unk84();
-    virtual void unk88();
-    virtual void unk8C();
-    virtual void unk90();
-    virtual void unk94();
-    virtual void unk98();
-    virtual igResult setSize(u32 size); /* 0x9C */
-    virtual void unkA0();
-    virtual void unkA4();
-    virtual void unkA8();
-    virtual void unkAC();
-    virtual void unkB0();
-    virtual void unkB4();
-    virtual void unkB8();
-    virtual void unkBC();
-    virtual void unkC0();
-    virtual void unkC4();
-    virtual void *alloc(s32 size, s32 align); /* 0xC8 */
-};
-
-/* The pool manager func_001595F0 returns. */
+/* The pool manager func_001595F0 returns (class unknown). */
 class UnkPoolManager : public igObject {
 public:
-    virtual UnkRootPool *getPool(s32 index); /* 0x54 */
+    virtual igMemoryPool *getPool(s32 index); /* 0x54 */
     virtual void unk58();
-    virtual void setPool(s32 index, UnkAllocator *pool); /* 0x5C */
+    virtual void setPool(s32 index, igMemoryPool *pool); /* 0x5C */
 };
 
 /* The pool set (D_004FE0B8): the default pool at 0x40 and arena pools; four counted slots
@@ -348,10 +49,10 @@ public:
 typedef struct UnkSlotSet {
     /* 0x00 */ char pad00[0x40];
     /* 0x40 */ igObject *fallback;
-    /* 0x44 */ igRef<UnkAllocator> arena44;
-    /* 0x48 */ UnkAllocator *arena48;
-    /* 0x4C */ UnkAllocator *arena4C;
-    /* 0x50 */ UnkAllocator *slots[4];
+    /* 0x44 */ igRef<igMemoryPool> arena44;
+    /* 0x48 */ igMemoryPool *arena48;
+    /* 0x4C */ igMemoryPool *arena4C;
+    /* 0x50 */ igMemoryPool *slots[4];
 } UnkSlotSet;
 
 /* The object at D_00470910 (Alchemy's; it also looks up files, func_001689F0): two counted
@@ -393,7 +94,7 @@ public:
 
 typedef struct UnkAllocOwner {
     /* 0x00 */ char pad00[0x40];
-    /* 0x40 */ UnkAllocator *allocator;
+    /* 0x40 */ igMemoryPool *allocator;
 } UnkAllocOwner;
 
 /* 0x60-byte records of a model's table at 0x24. */
@@ -699,13 +400,13 @@ void func_0031D4C0(UnkUnit *unit, u8 type);
 
 /* Replaces the pool in `*ref` with a new arena pool (the release before the new pool is made;
  * three times in func_00318E30). */
-static inline void UnkAllocator_create(UnkAllocator **ref) {
-    UnkAllocator *old = *ref;
+static inline void UnkAllocator_create(igMemoryPool **ref) {
+    igMemoryPool *old = *ref;
 
     if (old) {
         igObjectRef::release(old);
     }
-    *ref = (UnkAllocator *)igArenaMemoryPool::instantiateFromPool(NULL);
+    *ref = igArenaMemoryPool::instantiateFromPool(NULL);
 }
 
 /* The node-select function of func_00317E90's traversal: adds every igGeometry whose flag 4
@@ -726,7 +427,7 @@ void func_00317E90(igNode *root) {
         igRef<igGeometryList>::release(D_004FE0B0._ptr);
     }
     D_004FE0B0._ptr = igGeometryList::instantiateFromPool(NULL);
-    igRef<UnkApplyTraversal> traversal = (UnkApplyTraversal *)igTraversal::instantiateFromPool(NULL);
+    igRef<igTraversal> traversal(igTraversal::instantiateFromPool(NULL), igTakeReference());
     traversal->_nodeSelectProcEnabled = true;
     traversal->_nodeSelectProc = (void *)func_00317E20;
     traversal->apply(root);
@@ -787,11 +488,11 @@ void func_00317FB0(void) {
                 }
             }
             if (found) {
-                ((UnkVisualContext *)D_00486518->context)->begin(1);
+                D_00486518->context->vfunc340(1);
                 if (func_00112170(list, D_00486518->context) < 0) {
                     printf(">> buildRenderList error!!\n");
                 }
-                ((UnkVisualContext *)D_00486518->context)->begin(0);
+                D_00486518->context->vfunc340(0);
             } else if (func_00112170(list, D_00486518->context) < 0) {
                 printf(">> buildRenderList error!!\n");
             }
@@ -813,7 +514,7 @@ void func_003182B0(igSceneInfo *scene) {
 
         if (textures != NULL) {
             for (i = 0; i < textures->_count; i++) {
-                ((UnkTexture **)textures->_data)[i]->prefix(D_00486518->context);
+                ((igTextureAttr **)textures->_data)[i]->vfunc58(D_00486518->context);
             }
         }
     } else {
@@ -836,13 +537,10 @@ igObject *func_00318350(igObject *object, s32 disable) {
         cast = NULL;
     }
     igRef<igAttrSet> set = cast;
-    if (set._ptr) {
-        igRef<igAttrSet>::addRef(set._ptr);
-    }
     if (set) {
         if (disable) {
-            igRef<UnkDepthStateAttr> attr =
-                (UnkDepthStateAttr *)igDepthStateAttr::instantiateFromPool(NULL);
+            igRef<igDepthStateAttr> attr(igDepthStateAttr::instantiateFromPool(NULL),
+                                         igTakeReference());
             attr->setEnabled(false);
             func_00161B00(set->_attributes, attr);
         } else {
@@ -1132,16 +830,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318DD0);
  * makes the set's default current. */
 void func_00318E30(void) {
     UnkPoolManager *manager = func_001595F0();
-    UnkRootPool *root = manager->getPool(0);
+    igMemoryPool *root = manager->getPool(0);
     UnkSlotSet *set;
     igObject *def;
-    UnkAllocator *arena;
-    UnkAllocator *pool;
+    igMemoryPool *arena;
+    igMemoryPool *pool;
     void *block1;
     void *block2;
     void *block3;
 
-    root->setSize(0x1A8CD00);
+    root->vfunc9C(0x1A8CD00);
     set = (UnkSlotSet *)func_0014F420(0x60);
     if (set) {
         set = func_00319510(set);
@@ -1150,7 +848,7 @@ void func_00318E30(void) {
     D_004FE0B8->fallback = D_00470AA0;
     def = D_00470AA0;
     if (def != NULL && func_00160B00(def, igArenaMemoryPool::_Meta)) {
-        arena = (UnkAllocator *)def;
+        arena = (igMemoryPool *)def;
     } else {
         arena = NULL;
     }
@@ -1159,10 +857,10 @@ void func_00318E30(void) {
     block1 = root->alloc(0x133333, 0x80);
     UnkAllocator_create(&D_004FE0B8->arena48);
     D_004FE0B8->arena48->init(block1, 0x133333, 1);
-    D_004FE0B8->arena48->setSize(0x133333);
-    D_004FE0B8->arena48->unk84(0x133333);
-    D_004FE0B8->arena48->unkA4(0x133333);
-    D_004FE0B8->arena48->activate();
+    D_004FE0B8->arena48->vfunc9C(0x133333);
+    D_004FE0B8->arena48->vfunc84(0x133333);
+    D_004FE0B8->arena48->vfuncA4(0x133333);
+    D_004FE0B8->arena48->vfunc70();
     pool = D_004FE0B8->arena48;
     manager->setPool(0, pool);
     manager->setPool(1, pool);
@@ -1188,19 +886,19 @@ void func_00318E30(void) {
     block2 = root->alloc(0x40000, 0x80);
     UnkAllocator_create(&D_004FE0B8->arena4C);
     D_004FE0B8->arena4C->init(block2, 0x40000, 1);
-    D_004FE0B8->arena4C->setSize(0x40000);
-    D_004FE0B8->arena4C->unk84(0x40000);
-    D_004FE0B8->arena4C->unkA4(0x40000);
-    D_004FE0B8->arena4C->activate();
+    D_004FE0B8->arena4C->vfunc9C(0x40000);
+    D_004FE0B8->arena4C->vfunc84(0x40000);
+    D_004FE0B8->arena4C->vfuncA4(0x40000);
+    D_004FE0B8->arena4C->vfunc70();
     manager->setPool(3, D_004FE0B8->arena4C);
 
     block3 = root->alloc(0x80000, 0x80);
     UnkAllocator_create(&D_004FE0B8->slots[1]);
     D_004FE0B8->slots[1]->init(block3, 0x80000, 1);
-    D_004FE0B8->slots[1]->setSize(0x80000);
-    D_004FE0B8->slots[1]->unk84(0x80000);
-    D_004FE0B8->slots[1]->unkA4(0x80000);
-    D_004FE0B8->slots[1]->activate();
+    D_004FE0B8->slots[1]->vfunc9C(0x80000);
+    D_004FE0B8->slots[1]->vfunc84(0x80000);
+    D_004FE0B8->slots[1]->vfuncA4(0x80000);
+    D_004FE0B8->slots[1]->vfunc70();
     D_00470910->setPool34(D_004FE0B8->slots[1]);
     func_003196A0(D_004FE0B8, -1);
 }
@@ -1545,7 +1243,7 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
             model->widths[i] = model->images[i]->_px;
             model->heights[i] = model->images[i]->_py;
             model->textureCount++;
-            model->values[i] = ((UnkVisualContext *)D_00486518->context)
+            model->values[i] = D_00486518->context
                                    ->createTexture(model->images[i]->_px, model->images[i]->_py,
                                                    model->images[i]->_pfmt, 0, 0);
         }
@@ -1562,9 +1260,6 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
             cast = NULL;
         }
         igRef<igPsx2VisualContext> context = cast;
-        if (context._ptr) {
-            igRef<igPsx2VisualContext>::addRef(context._ptr);
-        }
         for (i = 0; i < model->objectCount; i++) {
             igObject *clut;
 
@@ -1582,19 +1277,19 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
     }
     func_003196A0(D_004FE0B8, 0);
     for (i = 0; i < model->textureCount; i++) {
-        ((UnkVisualContext *)D_00486518->context)->loadTexture(model->values[i], model->images[i]);
+        D_00486518->context->loadTexture(model->values[i], model->images[i]);
     }
     func_003196A0(D_004FE0B8, -1);
-    UnkVisualContext *context = (UnkVisualContext *)D_00486518->context;
+    igVisualContext *context = D_00486518->context;
     for (i = 0; i < model->textureCount; i++) {
         if (flags & 2) {
-            context->unk21C(model->values[i], 1);
-            context->unk224(model->values[i], 1);
+            context->vfunc21C(model->values[i], 1);
+            context->vfunc224(model->values[i], 1);
         } else {
-            context->unk21C(model->values[i], 0);
-            context->unk224(model->values[i], 0);
+            context->vfunc21C(model->values[i], 0);
+            context->vfunc224(model->values[i], 0);
         }
-        context->unk214(model->values[i], 0, 0);
+        context->vfunc214(model->values[i], 0, 0);
     }
     return model;
 }
@@ -1616,7 +1311,7 @@ UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
 
             for (i = 0; i < model->textureCount; i++) {
                 model->images[i] = NULL;
-                ((UnkVisualContext *)D_00486518->context)->freeTexture(model->values[i]);
+                D_00486518->context->freeTexture(model->values[i]);
             }
             current = D_00486518->context;
             if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
@@ -1625,9 +1320,6 @@ UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
                 cast = NULL;
             }
             igRef<igPsx2VisualContext> context = cast;
-            if (context._ptr) {
-                igRef<igPsx2VisualContext>::addRef(context._ptr);
-            }
             if (model->objectList) {
                 for (i = 0; i < model->objectCount; i++) {
                     func_001B3A40(context, model->objects[i]);
@@ -1662,11 +1354,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BCC0);
 #ifdef NON_MATCHING
 /* Passes each of the model's textures to the renderer's visual context (slot 0x214). */
 void func_0031BF50(UnkModel *model, s32 arg1) {
-    UnkVisualContext *context = (UnkVisualContext *)D_00486518->context;
+    igVisualContext *context = D_00486518->context;
     s32 i;
 
     for (i = 0; i < model->textureCount; i++) {
-        context->unk214(model->values[i], arg1, arg1);
+        context->vfunc214(model->values[i], arg1, arg1);
     }
 }
 #else
