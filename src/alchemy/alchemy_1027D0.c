@@ -163,6 +163,8 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include "alchemy/igBlendEquationExt.h"
 #include "alchemy/igMultiTextureExt.h"
 #include "alchemy/igPsx2VisualContext.h"
+#include "alchemy/igVec4fMetaField.h"
+#include "alchemy/igUnsignedIntMetaField.h"
 #include <string.h>
 
 extern "C" igMetaField* func_0011B460(); /* makes an igShortMetaField (alchemy_1169E0) */
@@ -235,6 +237,20 @@ void func_001C86D0(igVisualContext* context, unsigned int count, igMatrix44f* ma
 /* The file's module-init flag (0x46E800). */
 static bool sModuleInitialised;
 
+extern "C" void func_0014CB20(igMetaField* field, int value);
+extern "C" void func_0015E080(void (*function)());
+extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
+extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value);
+extern "C" igMetaEnum* func_00134EA0();
+extern "C" igMetaEnum* func_001916F0();
+extern "C" igMetaEnum* func_00191690();
+extern "C" void func_001D7E90(igMetaField* field, const igVec4f* value);
+extern "C" igMetaEnum* func_00191870();
+extern "C" igMetaEnum* func_00191330();
+extern "C" void func_001465F0(igMetaField* field, float value);
+extern igMetaField* D_0046F3C8;
+extern "C" igMetaEnum* func_001914B0();
+
 extern "C" void func_001027D0() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;
@@ -278,7 +294,32 @@ igMetaObject* igAttrDefaultManager::getStaticMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igVisualContextAttrDefaultManager_k_visualContext;
+
+void igVisualContextAttrDefaultManager::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
+    static const char* names[] = {"_visualContext"};
+    static igMetaField** slots[] = {&igVisualContextAttrDefaultManager_k_visualContext};
+    static int offsets[] = {0x8};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 1);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igVisualContext::_Meta) {
+        igVisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVisualContext::_Meta;
+    field->_persistent = false;
+    field->_deepCopyMethod = 1;
+    field->_shallowCopyMethod = 1;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__33igVisualContextAttrDefaultManagerFv);
+#endif
 
 void igVisualAttribute::registerClass() {
     func_0015E780(arkRegister);
@@ -696,7 +737,30 @@ igMetaObject* igInfo::getStaticMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igTextureInfo_k_textureList;
+
+void igTextureInfo::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
+    static const char* names[] = {"_textureList"};
+    static igMetaField** slots[] = {&igTextureInfo_k_textureList};
+    static int offsets[] = {0x14};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 1);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igTextureList::_Meta) {
+        igTextureList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igTextureList::_Meta;
+    field->_construct = true;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__13igTextureInfoFv);
+#endif
 
 igTextureFunctionAttr* igTextureFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1148,7 +1212,30 @@ igMetaObject* igProjectionMatrixAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igProjectionMatrixAttr_k_m;
+
+void igProjectionMatrixAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
+    static const char* names[] = {"_m"};
+    static igMetaField** slots[] = {&igProjectionMatrixAttr_k_m};
+    static int offsets[] = {0xC};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* baseField;
+
+    func_0015DB70(meta, factories, 1);
+    baseField = func_0015DB30(meta, first);
+    {
+    {
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    }
+    }
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__22igProjectionMatrixAttrFv);
+#endif
 
 igPixelPipelineModeAttr* igPixelPipelineModeAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1355,7 +1442,31 @@ igMetaObject* igModelViewMatrixAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igModelViewMatrixAttr_k_m;
+
+void igModelViewMatrixAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
+    static const char* names[] = {"_m"};
+    static igMetaField** slots[] = {&igModelViewMatrixAttr_k_m};
+    static int offsets[] = {0xC};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* baseField;
+
+    func_0015DB70(meta, factories, 1);
+    baseField = func_0015DB30(meta, first);
+    {
+    {
+    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    }
+    }
+    func_0015DBF0(meta, names, slots, offsets, first);
+    func_0015E080(func_00108440);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__21igModelViewMatrixAttrFv);
+#endif
 
 void func_00108430() {
     func_00113150();
@@ -1606,7 +1717,35 @@ igMetaObject* igLightStateAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igLightStateAttr_k_light;
+igMetaField* igLightStateAttr_k_enabled;
+igMetaField* igLightStateAttr_k_internal;
+
+void igLightStateAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10, func_0011EDB0};
+    static const char* names[] = {"_light", "_enabled", "_internal"};
+    static igMetaField** slots[] = {&igLightStateAttr_k_light, &igLightStateAttr_k_enabled, &igLightStateAttr_k_internal};
+    static int offsets[] = {0x10, 0x14, 0xC};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 3);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igLightAttr::_Meta) {
+        igLightAttr::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igLightAttr::_Meta;
+    func_001375E0(func_0015DB30(meta, first + 1), true);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field->_metaObject = igObject::_Meta;
+    field->_persistent = false;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__16igLightStateAttrFv);
+#endif
 
 void* igLightList::instantiateVtable() {
     igLightList* object = new (NULL) igLightList;
@@ -1832,7 +1971,63 @@ igMetaObject* igGeometryAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igGeometryAttr_k_vertexArray;
+igMetaField* igGeometryAttr_k_indexArray;
+igMetaField* igGeometryAttr_k_primType;
+igMetaField* igGeometryAttr_k_numPrims;
+igMetaField* igGeometryAttr_k_offset;
+igMetaField* igGeometryAttr_k_primLengths;
+igMetaField* igGeometryAttr_k_handle;
+igMetaField* igGeometryAttr_k_dPds;
+igMetaField* igGeometryAttr_k_dPdt;
+
+void igGeometryAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_00128E30, func_00117A90, func_00117A90, func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0};
+    static const char* names[] = {"_vertexArray", "_indexArray", "_primType", "_numPrims", "_offset", "_primLengths", "_handle", "_dPds", "_dPdt"};
+    static igMetaField** slots[] = {&igGeometryAttr_k_vertexArray, &igGeometryAttr_k_indexArray, &igGeometryAttr_k_primType, &igGeometryAttr_k_numPrims, &igGeometryAttr_k_offset, &igGeometryAttr_k_primLengths, &igGeometryAttr_k_handle, &igGeometryAttr_k_dPds, &igGeometryAttr_k_dPdt};
+    static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+    igEnumMetaField* enumField;
+
+    func_0015DB70(meta, factories, 9);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igVertexArray::_Meta) {
+        igVertexArray::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVertexArray::_Meta;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igIndexArray::_Meta) {
+        igIndexArray::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igIndexArray::_Meta;
+    enumField = (igEnumMetaField*)func_0015DB30(meta, first + 2);
+    static int defaultValue1 = 0;
+    func_0013F9F0(enumField, &defaultValue1);
+    enumField->_getMetaEnumFunction = func_00191870;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 5);
+    if (!igUnsignedIntList::_Meta) {
+        igUnsignedIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igUnsignedIntList::_Meta;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 7);
+    if (!igVec3fList::_Meta) {
+        igVec3fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVec3fList::_Meta;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    if (!igVec3fList::_Meta) {
+        igVec3fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVec3fList::_Meta;
+    func_0015DBF0(meta, names, slots, offsets, first);
+    _Meta->_abstractProxy = igGeometryAttr1_5::getClassMeta;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igGeometryAttrFv);
+#endif
 
 igGenericAttrDefaultManager* igGenericAttrDefaultManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1943,7 +2138,41 @@ igMetaObject* igFogAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igFogAttr_k_mode;
+igMetaField* igFogAttr_k_nearVal;
+igMetaField* igFogAttr_k_farVal;
+igMetaField* igFogAttr_k_density;
+igMetaField* igFogAttr_k_color;
+
+void igFogAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_00128E30, func_00127010, func_00127010, func_00127010, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool};
+    static const char* names[] = {"_mode", "_nearVal", "_farVal", "_density", "_color"};
+    static igMetaField** slots[] = {&igFogAttr_k_mode, &igFogAttr_k_nearVal, &igFogAttr_k_farVal, &igFogAttr_k_density, &igFogAttr_k_color};
+    static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igEnumMetaField* enumField;
+    igMetaField* baseField;
+
+    func_0015DB70(meta, factories, 5);
+    enumField = (igEnumMetaField*)func_0015DB30(meta, first);
+    static int defaultValue1 = 2;
+    func_0013F9F0(enumField, &defaultValue1);
+    enumField->_getMetaEnumFunction = func_00191330;
+    func_001465F0(func_0015DB30(meta, first + 2), 1000.0f);
+    baseField = func_0015DB30(meta, first + 4);
+    igVec4f defaultValue2;
+    defaultValue2.x = 0.0f;
+    defaultValue2.y = 0.0f;
+    defaultValue2.z = 0.0f;
+    defaultValue2.w = 1.0f;
+    func_001D7E90(baseField, &defaultValue2);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__9igFogAttrFv);
+#endif
 
 void* igDisplayListAttr::instantiateVtable() {
     igDisplayListAttr* object = new (NULL) igDisplayListAttr;
@@ -1972,7 +2201,30 @@ igMetaObject* igDisplayListAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igDisplayListAttr_k_contents;
+
+void igDisplayListAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
+    static const char* names[] = {"_contents"};
+    static igMetaField** slots[] = {&igDisplayListAttr_k_contents};
+    static int offsets[] = {0xC};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 1);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igNonRefCountedAttrList::_Meta) {
+        igNonRefCountedAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igNonRefCountedAttrList::_Meta;
+    field->_construct = true;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__17igDisplayListAttrFv);
+#endif
 
 igDepthWriteStateAttr* igDepthWriteStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -2152,7 +2404,31 @@ igMetaObject* igColorMaskAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igColorMaskAttr_k_red;
+igMetaField* igColorMaskAttr_k_green;
+igMetaField* igColorMaskAttr_k_blue;
+igMetaField* igColorMaskAttr_k_alpha;
+igMetaField* igColorMaskAttr_k_unused;
+
+void igColorMaskAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_00117A90};
+    static const char* names[] = {"_red", "_green", "_blue", "_alpha", "_unused"};
+    static igMetaField** slots[] = {&igColorMaskAttr_k_red, &igColorMaskAttr_k_green, &igColorMaskAttr_k_blue, &igColorMaskAttr_k_alpha, &igColorMaskAttr_k_unused};
+    static int offsets[] = {0xC, 0xD, 0xE, 0xF, 0x10};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+
+    func_0015DB70(meta, factories, 5);
+    func_001375E0(func_0015DB30(meta, first), true);
+    func_001375E0(func_0015DB30(meta, first + 1), true);
+    func_001375E0(func_0015DB30(meta, first + 2), true);
+    func_001375E0(func_0015DB30(meta, first + 3), true);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__15igColorMaskAttrFv);
+#endif
 
 igColorAttr* igColorAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -2362,7 +2638,43 @@ igMetaObject* igBlendMatrixPaletteAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igBlendMatrixPaletteAttr_k_matrixCache;
+igMetaField* igBlendMatrixPaletteAttr_k_matrixIndices;
+igMetaField* igBlendMatrixPaletteAttr_k_currentMatrixCount;
+igMetaField* igBlendMatrixPaletteAttr_k_capacity;
+
+void igBlendMatrixPaletteAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_00121250, func_00121250, func_00117A90, func_00117A90};
+    static const char* names[] = {"_matrixCache", "_matrixIndices", "_currentMatrixCount", "_capacity"};
+    static igMetaField** slots[] = {&igBlendMatrixPaletteAttr_k_matrixCache, &igBlendMatrixPaletteAttr_k_matrixIndices, &igBlendMatrixPaletteAttr_k_currentMatrixCount, &igBlendMatrixPaletteAttr_k_capacity};
+    static int offsets[] = {0xC, 0x10, 0x14, 0x18};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMemoryRefMetaField* memField;
+
+    func_0015DB70(meta, factories, 4);
+    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+    if (!D_00472648) {
+        igMatrix44fMetaField::registerClass();
+    }
+    memField->_memType = D_00472648;
+    memField->_destruct = true;
+    memField->_releaseOnCopy = true;
+    memField->_releaseOnReset = true;
+    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!D_0046F3C8) {
+        igUnsignedIntMetaField::registerClass();
+    }
+    memField->_memType = D_0046F3C8;
+    memField->_destruct = true;
+    memField->_releaseOnCopy = true;
+    memField->_releaseOnReset = true;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igBlendMatrixPaletteAttrFv);
+#endif
 
 igBlendMatricesAttr* igBlendMatricesAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -2554,7 +2866,45 @@ igMetaObject* igAttrPool::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igAttrPool_k_metaList;
+igMetaField* igAttrPool_k_nonSharableMetaList;
+igMetaField* igAttrPool_k_attributeList;
+
+void igAttrPool::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0};
+    static const char* names[] = {"_metaList", "_nonSharableMetaList", "_attributeList"};
+    static igMetaField** slots[] = {&igAttrPool_k_metaList, &igAttrPool_k_nonSharableMetaList, &igAttrPool_k_attributeList};
+    static int offsets[] = {0x8, 0xC, 0x10};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 3);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igMetaObjectList::_Meta) {
+        igMetaObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igMetaObjectList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igMetaObjectList::_Meta) {
+        igMetaObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igMetaObjectList::_Meta;
+    field->_construct = true;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    if (!igAttrListList::_Meta) {
+        igAttrListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igAttrListList::_Meta;
+    field->_construct = true;
+    func_0015DBF0(meta, names, slots, offsets, first);
+    func_0015E080(func_0010E2D0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__10igAttrPoolFv);
+#endif
 
 void func_0010E2C0() {
     func_0010FC10();
