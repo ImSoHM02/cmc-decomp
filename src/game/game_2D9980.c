@@ -1292,7 +1292,7 @@ s32 func_002DF540(void) {
     } else {
         u8 *ret = D_0048FD40.code + D_0048FD40.pos;
 
-        D_0048FD4C[D_0048FD40.depth++] = ret;
+        D_0048FD40.stack[D_0048FD40.depth++] = ret;
         D_0048FD40.pos = (D_0048FD40.args[3] << 24) | (D_0048FD40.args[2] << 16) | (D_0048FD40.args[1] << 8) | D_0048FD40.args[0];
         D_0048FD40.pos += 1;
     }
@@ -1331,7 +1331,7 @@ s32 func_002DF8E0(void) {
         if (code < 0x80) {
             u8 *ret = D_0048FD40.code + D_0048FD40.pos;
 
-            D_0048FD4C[D_0048FD40.depth++] = ret;
+            D_0048FD40.stack[D_0048FD40.depth++] = ret;
         } else {
             D_0048FD40.depth = 0;
         }

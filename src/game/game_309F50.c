@@ -3,6 +3,7 @@
 #include "game/layer2d.h"
 #include "game/message.h"
 #include "game/battle.h"
+#include "game/script.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -37,14 +38,6 @@ void func_0030A2E0(UnkTextBuf *buf, s32 arg);
 s32 func_0031D7E0(UnkLayer2D *layer, s32 index, s32 *key, u8 *data, u32 flags);
 s32 func_0031D990(UnkLayer2D *layer, s32 index);
 
-extern s32 D_0048FDB4;
-extern s32 D_0048FDB8;
-extern s32 D_0048FDBC;
-extern s32 D_0048FDC0;
-extern s32 D_0048FDC4;
-extern s32 D_0048FDC8;
-extern s32 D_0048FDCC;
-extern s32 D_0048FDD0;
 extern void *D_004FE0B8;
 
 void *func_0014F420(u32 size);
@@ -261,21 +254,21 @@ s32 func_0030A0A0(s32 arg) {
     }
     switch (id) {
     case 0xF0:
-        return (u8)D_0048FDB4;
+        return (u8)D_0048FD40.regs[0];
     case 0xF1:
-        return (u8)D_0048FDB8;
+        return (u8)D_0048FD40.regs[1];
     case 0xF2:
-        return (u8)D_0048FDBC;
+        return (u8)D_0048FD40.regs[2];
     case 0xF3:
-        return (u8)D_0048FDC0;
+        return (u8)D_0048FD40.regs[3];
     case 0xF4:
-        return (u8)D_0048FDC4;
+        return (u8)D_0048FD40.regs[4];
     case 0xF5:
-        return (u8)D_0048FDC8;
+        return (u8)D_0048FD40.regs[5];
     case 0xF6:
-        return (u8)D_0048FDCC;
+        return (u8)D_0048FD40.regs[6];
     case 0xF7:
-        return (u8)D_0048FDD0;
+        return (u8)D_0048FD40.regs[7];
     }
     return 0xFF;
 }
@@ -290,28 +283,28 @@ void func_0030A170(s32 arg, u16 slot) {
     if (id >= 0x30 && id < 0x40) {
         switch (slot) {
         case 0xF0:
-            D_0048FDB4 = id;
+            D_0048FD40.regs[0] = id;
             break;
         case 0xF1:
-            D_0048FDB8 = id;
+            D_0048FD40.regs[1] = id;
             break;
         case 0xF2:
-            D_0048FDBC = id;
+            D_0048FD40.regs[2] = id;
             break;
         case 0xF3:
-            D_0048FDC0 = id;
+            D_0048FD40.regs[3] = id;
             break;
         case 0xF4:
-            D_0048FDC4 = id;
+            D_0048FD40.regs[4] = id;
             break;
         case 0xF5:
-            D_0048FDC8 = id;
+            D_0048FD40.regs[5] = id;
             break;
         case 0xF6:
-            D_0048FDCC = id;
+            D_0048FD40.regs[6] = id;
             break;
         case 0xF7:
-            D_0048FDD0 = id;
+            D_0048FD40.regs[7] = id;
             break;
         }
     }

@@ -1220,3 +1220,22 @@ Not adopted, for a ruling only: dropping C data whose bytes match the assembly's
 the code at the original's label (what `name_data_refs` does for objdiff, done to the linked
 object). It would link the vtable-blocked `getMeta`s too (about 12 bytes each), but the data
 would stay assembly; placement makes it unnecessary elsewhere.
+
+## views2 (2026-11-08): the script state as one object everywhere
+`game/scriptstate.h`'s `UnkScriptState` moved into `game/script.h`; `scriptstate.h` now only
+includes it. One mechanical rewrite (`build/views2/fold.py`, comments skipped) put the 23 units
+that included `script.h` on the object: `D_0048FD40` -> `.code`, `D_0048FD9C` -> `.pos`,
+`D_0048FD90` -> `.step`, `D_0048FD94` -> `.timer2`, `D_0048FD98` -> `.timer`, `D_0048FDA1`..`AB`
+-> `.args[0..10]`. Then `regs[4]` + `pad84` became `regs[8]` and nine units' `extern s32`
+`D_0048FDB4`..`D_0048FDD0` became `regs[n]` (`fold2.py`); the stack labels `D_0048FD4C`/`D_0048FD8C`
+became `.stack[.depth++]` in `game_2E2C60`, `game_39B9F0`, `game_3AC190`.
+- Exact: `func_002FB390` (75.28), `func_002D6200` (92.54), `func_003AE470` (74.70, the reload of
+  the depth that no statement order gave). The fold lost two exact functions to `base[off++]` and
+  won them back with `base[off]; off++;` (`func_002E0CD0`, `func_0039D8A0`), the levers1 lever.
+- Up: `func_002D8550` 73.33 -> 95.23, `func_002E3300` 62.99 -> 84.89, `func_0039DAE0` 73.75 ->
+  91.38, `func_002E0310` 48.67 -> 70.00, `func_002F7C10` 25.20 -> 43.28, `func_002FB520` -> 98.78,
+  and small gains in `game_2F5850`, `game_2CB350`, `game_378090`.
+- Down: `func_002D57F0` 98.06 -> 97.87, register colouring only (it was register-only already).
+- Left on separate labels: the narrow register views (`u8`/`u16 D_0048FDB4`, `UnkScriptReg`) in
+  `game_2B7750`, `2BB7A0`, `2BFB00`, `2CB350`, `2F5850`, `35A270`, `35A5E0`, and `D_0048FDB1`;
+  `game_2D9980` moved to `.stack[.depth++]` too, with no score change; no unit uses the label `D_0048FD4C` now.
