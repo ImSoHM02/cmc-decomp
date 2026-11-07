@@ -500,7 +500,6 @@ s32 func_002F6620(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Calls the handler for the current sub-opcode (D_0048FDA1); the table is a local copy of
  * D_00416040, which is in the data the image keeps as assembly. */
 s32 func_002F6640(void) {
@@ -512,9 +511,6 @@ s32 func_002F6640(void) {
 
     return handlers[D_0048FD40.args[0]]();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6640);
-#endif
 
 /* Opens window op[0] (0xFF: a free one) with the text at the signed offset op[1..2]. */
 s32 func_002F66A0(void) {
@@ -671,7 +667,6 @@ s32 func_002F6C90(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Steps the battle screen's start (D_0048FD90); the switch table is data the image keeps as
  * assembly. */
 s32 func_002F6D40(void) {
@@ -694,9 +689,6 @@ s32 func_002F6D40(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6D40);
-#endif
 
 s32 func_002F6DD0(void) {
     return jtbl_00416070[D_0048FD40.args[0]]();
@@ -1154,7 +1146,6 @@ s32 func_002F7F90(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7F90);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002F8020(void) {
     s8 code = D_0048FD40.code[D_0048FD40.pos];
     s32 channel = code & 0x7F;
@@ -1164,9 +1155,6 @@ s32 func_002F8020(void) {
     D_0048FD40.pos += 1;
     return 0x81;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8020);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002F80B0(void) {

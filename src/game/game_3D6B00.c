@@ -649,12 +649,8 @@ void func_003D8700(UnkQword *q, u32 xdir) {
 }
 
 /* Starts DMA channel 2 (GIF) in chain mode on the tag list at `addr`. */
-#ifdef NON_MATCHING
 void func_003D8720(u32 addr) {
     *(volatile u32 *)0x1000A030 = addr & 0x0FFFFFFF;
     *(volatile u32 *)0x1000A020 = 0;
     *(volatile u32 *)0x1000A000 = 0x105;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D8720);
-#endif

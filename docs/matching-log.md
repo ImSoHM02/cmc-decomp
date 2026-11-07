@@ -1505,3 +1505,35 @@ Still assembly: 17 `arkRegisterFields` that gen2 refuses (`store0x2c`/`store0x30
 - **Shared copies.** igIniShaderFactory and igMorphBase are in C. `alchemy_1027D0`'s copies are named: `__dt__11igStringRefFv` 0x103040 (its `INCLUDE_ASM` renamed), `__dt__26igRef<17igPrimLengthArray>Fv` 0x10A3D0, `__dt__22igRef<13igVertexArray>Fv` 0x106D50. The two template stubs keep their `func_` file names as a second symbol, so game_31DE60's `func_0010A3D0`/`func_00106D50` callers link unchanged.
 - **GPREL16.** No overflow in any batch. ivt1's overflow came from the lost `__dt__15igShaderFactoryFv` and the duplicate copies; with both handled, all 26 bodies link.
 - Resolved hard-functions row `alchemy_1DDC30 | 32 instantiateVtable bodies` (removed): all 34 bodies are in C now.
+
+## place2 (2026-11-08): `$gp` literals and game data placed, the guards left classified
+Exact functions still guarded at the start (`build/place2/classify.sh`, `units.sh`, `summary.py`; functions/bytes):
+| Unit | Linkable as they stood | Vtable differs | No proved address | Other |
+|---|---:|---:|---:|---:|
+| `alchemy_1027D0` | 0 | 7 / 400 | 0 | 0 |
+| `alchemy_1169E0` | 1 / 12 | 69 / 828 | 0 | 0 |
+| `alchemy_1911B0` | 7 / 84 | 23 / 276 | 0 | 0 |
+| `alchemy_1C9820` | 0 | 6 / 72 | `.lit4` 2 / 228 | 0 |
+| `alchemy_1DDC30` | 0 | 43 / 516 | 0 | 0 |
+| game (16 units) | 0 | 0 | shared pieces 17 / 2,176 | 2 / 2,212 |
+In Alchemy every section without an address left is a vtable (146 of 146 in the logs); the guarded functions are their
+`getMeta`s and the users of `__vt__16igVec4fMetaField`. No string, table or `.bss` section is unplaced. unguard1's
+"vtables or sections without an address" were vtables only.
+- **`.lit4`:** MWCC gives each `$gp` float literal its own section and marks the load `R_MIPS_LITERAL`; the disassembly
+  writes `%gp_rel`, so `name_data_refs` never paired them and `arkRegisterFields__7igAABoxFv` / `func_001D5060` scored
+  99.79 / 98.89 (their objdiff relocation types differed). Paired now (`asm_kind`), and a literal section is placed in
+  the program's literal pool (`data_46E620`, shared by all units) at its proved address; `align_data` keeps it 4-aligned
+  (the pool's spacing). Both functions linked, 2 better in the gates.
+- **Game:** their data sits in shared pieces (`data_XXXXXX`, `bss_XXXXXX`); `place_data` places a game unit's data there
+  when the unit has no pieces of its own. The first build was off by 3 bytes from `0x43DB21`: carved chunks were all
+  1-aligned, and `data_43DB24` follows zlib's `inftrees.c` data, which ends unaligned. The first chunk keeps the piece's
+  alignment now. Linked: `func_002B27F0`, `002B4DA0`, `002C7AA0`, `002E7D50`, `002F6640`, `002F6D40`, `002F8020`,
+  `002FA6D0`, `002FB070`, `00318DD0`, `00340C60`, `0035E0B0`, `0036DCC0`, `00371F40`, `003D3290`, `003D4F70`, `003D8720`.
+- **Other:** `func_003722A0` and `func_00372D30` (`game_36EB00`) are exact in objdiff but link shorter (0x420 against
+  0x4B0, 0x380 against 0x400): the objdiff base compiles with `NON_MATCHING`, where the `inline` `func_00370A90` they
+  inline is defined; in the linked compile it is still assembly (its own guard), so they call it. Kept guarded.
+- Linked by this lane: 27 functions, 2,500 bytes (`alchemy_1C9820` 2 / 228, `alchemy_1911B0` 7 / 84 and `alchemy_1169E0`
+  1 / 12 `getMeta`s already free after vtab1, game 17 / 2,176). Left: 148 / 2,092 behind vtables (lane vtab2).
+- Not met yet: two C units using the same pooled literal both claim its address and `data_place` stops with "overlaps";
+  the CodeWarrior linker pooled them, so the second copy will need to resolve to the first.
+- Scripts: `build/place2/classify.sh`, `units.sh`, `summary.py`, `dry.sh`, `secs.py`, `rels.py`, `sizes.py`.

@@ -783,7 +783,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035DFA0);
 #endif
 
 /* Unlinks the stage entry named `name`. */
-#ifdef NON_MATCHING
 void func_0035E0B0(UnkBoard *board, const char *name) {
     UnkStageEntry *entry = Stage_entry(func_002AC000(D_004869B0, name, 0));
 
@@ -798,9 +797,6 @@ void func_0035E0B0(UnkBoard *board, const char *name) {
     entry->prev = NULL;
     entry->next = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E0B0);
-#endif
 
 /* The position of cell (x, y) of the current grid: x * 10 + 5, its height * 1.25, y * 10 + 5. */
 #ifdef NON_MATCHING

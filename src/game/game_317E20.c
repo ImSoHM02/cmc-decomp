@@ -689,16 +689,12 @@ s32 func_00318DA0(u8 *bits, u16 bit) {
     return (D_00441978[bit & 7] & bits[bit >> 3]) != 0;
 }
 
-#ifdef NON_MATCHING
 /* Prints the current and default memory pools and the allocated size. */
 void func_00318DD0(void) {
     printf("currentMemPool = 0x%x\n", D_00470AA0);
     printf("defaultMemPool = 0x%x\n", D_00470A98);
     printf("   alloc size  = %d\n", func_00153DC0());
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318DD0);
-#endif
 
 #ifdef NON_MATCHING
 /* Sets the memory pools up: grows the manager's pool 0, makes the pool set D_004FE0B8 with

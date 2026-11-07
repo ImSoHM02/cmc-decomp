@@ -694,7 +694,8 @@ def weaken_inline_copies(syms):
 # The Metrowerks linker places each data object at a minimum alignment that GNU ld does not
 # know about. Files in these folders get it by raising their sections' alignment.
 DATA_ALIGN_DIRS = ("src/zlib/", "src/libpng/", "src/alchemy/", "src/game/game_340C20")
-SMALL_DATA = (".sdata", ".sbss")
+# .lit4/.lit8: the $gp literal pool's 4-byte floats are 4 apart (0x46E6E0, 0x46E6E4...; lane place2)
+SMALL_DATA = (".sdata", ".sbss", ".lit4", ".lit8")
 DATA_MIN_ALIGN = 8
 SMALL_DATA_MIN_ALIGN = 4
 
@@ -733,6 +734,17 @@ ASM_INSN = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]{8} \*/\s+(.*)")
 ASM_REF = re.compile(r"%(hi|lo|gp_rel)\((\"[^\"]+\"|[\w.$@]+)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?\)")
 R_MIPS_32, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16 = 2, 5, 6, 7
 ASM_KIND = {"hi": R_MIPS_HI16, "lo": R_MIPS_LO16, "gp_rel": R_MIPS_GPREL16}
+R_MIPS_LITERAL = 8
+LIT_KINDS = (".lit4", ".lit8")  # MWCC's $gp float literals, one section per literal (lane place2)
+SHARED_DATA_UNITS = ("game/",)  # data in shared pieces asm/data/data_XXXXXX (place_data)
+SHARED_KINDS = (".data", ".rodata", ".bss", ".sdata", ".sbss")
+
+
+def asm_kind(rel):
+    """A relocation's type as the assembly spells it. MWCC marks the load of a $gp float literal
+    (.lit4, .lit8) R_MIPS_LITERAL; it is the same $gp-relative field as R_MIPS_GPREL16, which
+    the disassembly writes %gp_rel (lane place2)."""
+    return R_MIPS_GPREL16 if rel.reloc_type == R_MIPS_LITERAL else rel.reloc_type
 
 
 def symbol_addresses():
@@ -911,13 +923,13 @@ def name_data_refs(path, src, placement=None):
             continue
         text = secs[fsym.st_shndx]
         code = bytearray(text.data)
-        mine = sorted((r for r in rels[fsym.st_shndx] if r.reloc_type in ASM_KIND.values()),
+        mine = sorted((r for r in rels[fsym.st_shndx] if asm_kind(r) in ASM_KIND.values()),
                       key=lambda r: r.r_offset)
-        if [r.reloc_type for r in mine] == [k for _, k, _, _ in refs]:
+        if [asm_kind(r) for r in mine] == [k for _, k, _, _ in refs]:
             pairs = list(zip(mine, refs))
         else:
             at = {(o, k): (o, k, n, a) for o, k, n, a in refs}
-            pairs = [(r, at[(r.r_offset, r.reloc_type)]) for r in mine if (r.r_offset, r.reloc_type) in at]
+            pairs = [(r, at[(r.r_offset, asm_kind(r))]) for r in mine if (r.r_offset, asm_kind(r)) in at]
         pairs, view_hi = view_pairs(mine, refs, pairs, code)
         for rel, (_, kind, name, add) in pairs:
             sym = syms[rel.symbol_index]
@@ -955,6 +967,7 @@ def name_data_refs(path, src, placement=None):
             if new_syms[name][1] != place:
                 continue
             rel.symbol_index = new_syms[name][0]
+            rel.reloc_type = asm_kind(rel)  # objdiff compares the type too (lane place2)
             rel.r_info = (rel.symbol_index << 8) | rel.reloc_type
             imm = ((add + 0x8000) >> 16) & 0xFFFF if kind == R_MIPS_HI16 else add & 0xFFFF
             code[rel.r_offset:rel.r_offset + 4] = ((word & ~0xFFFF) | imm).to_bytes(4, "little")
@@ -983,11 +996,15 @@ def place_data(path, src):
     unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
     asm_kinds = {"." + f.name[len(Path(unit).name) + 1:].split(".")[0]
                  for f in (ROOT / "asm" / "data").glob(unit + "_*.s")}
-    if not asm_kinds:
-        return
     elf = Elf(path.read_bytes())
+    # $gp float literals live in the program's one literal pool, an assembly piece shared by
+    # all units (asm/data/data_46E620...): placed there too, whatever the unit. A game unit
+    # with no data pieces of its own has its data in the shared pieces (asm/data/data_XXXXXX,
+    # bss_XXXXXX): every kept data section of it is placed (lane place2).
+    shared = not asm_kinds and unit.startswith(SHARED_DATA_UNITS)
     wanted = [i for i, s in enumerate(elf.sections) if s.sh_flags & 2 and not s.sh_flags & 4
-              and s.name in asm_kinds and s.sh_size]
+              and (s.name in asm_kinds or s.name in LIT_KINDS or (shared and s.name in SHARED_KINDS))
+              and s.sh_size]
     if not wanted:
         return
     placement = {}

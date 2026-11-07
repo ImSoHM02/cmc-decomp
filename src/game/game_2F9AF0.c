@@ -438,7 +438,6 @@ s32 func_002FA6B0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Calls the handler for the current sub-opcode (D_0048FDA1); the table is a local copy of
  * D_00416240, which is in the data the image keeps as assembly. */
 s32 func_002FA6D0(void) {
@@ -449,9 +448,6 @@ s32 func_002FA6D0(void) {
 
     return handlers[D_0048FD40.args[0]]();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA6D0);
-#endif
 
 #ifdef NON_MATCHING
 /* Sets up side op[0]'s display from op[1..11] and resets its five channels. */
@@ -605,7 +601,6 @@ s32 func_002FB000(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Calls the handler for the current sub-opcode (D_0048FDA1); the table is a local copy of
  * D_00416260, which is in the data the image keeps as assembly. */
 s32 func_002FB070(void) {
@@ -615,9 +610,6 @@ s32 func_002FB070(void) {
 
     return handlers[D_0048FD40.args[0]]();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FB070);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FB0C0);
 

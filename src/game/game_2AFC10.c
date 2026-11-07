@@ -284,15 +284,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2500);
 
 /* Matches, but its string is in the data the image keeps as assembly (D_00440CA0); it links
  * from C once this unit's data is split. */
-#ifdef NON_MATCHING
 /* Sets the Alchemy configuration file's path. */
 void func_002B27F0(void) {
     D_00470C98 = "cdrom0:\\ALCHEMY.INI;1";
     D_00470C80 = 2;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B27F0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2810);
 

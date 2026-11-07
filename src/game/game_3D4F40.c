@@ -158,7 +158,6 @@ void func_003D4F40(void) {
 
 /* Module init: runs once, from each class registration. The flag and its guard are in .sbss
  * (D_0046EAA4, D_0046EAA8), so this links when the unit's data moves. */
-#ifdef NON_MATCHING
 void func_003D4F70(void) {
     static bool initialized = false;
 
@@ -166,9 +165,6 @@ void func_003D4F70(void) {
         initialized = true;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D4F70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D4FA0);
 

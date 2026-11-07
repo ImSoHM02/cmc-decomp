@@ -1555,7 +1555,6 @@ igMetaObject* igAABox::getClassMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaField* igAABox_k_min;
 igMetaField* igAABox_k_max;
 
@@ -1585,9 +1584,6 @@ void igAABox::arkRegisterFields() {
     func_001D7C70(field, &max);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__7igAABoxFv);
-#endif
 
 extern "C" void func_001D3FA0() {
     func_001D3FB0();
@@ -1748,16 +1744,12 @@ extern "C" void func_001D5050(igAABox* box, const igMatrix44f* matrix) {
     func_001D43A0(box, matrix);
 }
 
-#ifdef NON_MATCHING
 /* Makes the box empty: the minimum at FLT_MAX and the maximum at -FLT_MAX. */
 extern "C" void func_001D5060(igVolume* volume) {
     igAABox* box = (igAABox*)volume;
     box->_min.x = box->_min.y = box->_min.z = 3.4028235e+38f;
     box->_max.x = box->_max.y = box->_max.z = -3.4028235e+38f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5060);
-#endif
 
 /* Box is empty. */
 extern "C" bool func_001D5090(igAABox* box) {

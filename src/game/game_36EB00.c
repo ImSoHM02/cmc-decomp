@@ -1587,7 +1587,6 @@ s32 func_00371EB0(const void *pa, const void *pb) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371EB0);
 #endif
 
-#ifdef NON_MATCHING
 /* Reads a key from `src` (its format and the byte at 0x05 come from `def`) once; returns the
  * position after it. */
 u8 *func_00371F40(UnkKey *key, u8 *src, u8 *def) {
@@ -1624,9 +1623,6 @@ u8 *func_00371F40(UnkKey *key, u8 *src, u8 *def) {
     key->type = header.type;
     return src;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371F40);
-#endif
 
 /* Applies a read key to `target` once (state 1 when applied, -1 when refused), then counts its
  * value down by the frame time; resets the key when it runs out. */
