@@ -16,7 +16,8 @@
  * (D_004FE112, D_004FE11E, D_004FE120; D_004FE13A, D_004FE13C). */
 typedef struct UnkSlotState {
     /* 0x00 */ u16 unk00;
-    /* 0x02 */ char pad02[4];
+    /* 0x02 */ char pad02[2];
+    /* 0x04 */ u16 unk04;
     /* 0x06 */ s16 damage;
     /* 0x08 */ s16 unk08;
     /* 0x0A */ s16 unk0A;

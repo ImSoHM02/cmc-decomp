@@ -350,3 +350,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_003B8540` | `Loader_ctor` | function | Clears the 0x30-byte loader at `D_005056F0` | game21 |
 | `D_005051D0` | `g_chance` | data | Two seven-bit chances with a failure bit (`func_0037D650`) | game21 |
 | `D_004906D0` | `g_money` | data | The player's money, capped at 99999 (`func_003B2DF0`); part of the battle state's records | game21 |
+| `func_00352EF0` | `textbuf_put_digits5` | function | Puts a value up to 99999 as five digit glyphs (9 + digit), blanks 0xF0 in front | game22 |
+| `func_00357130` | `shop_put_cursor` | function | Puts the two cursor glyph pairs of a menu row, from the selections at `D_004934E5`-`D_004934E8` | game22 |
+| `func_003572C0` | `shop_put_arrows` | function | Puts the up/down arrows of a number being edited, by its limits | game22 |
+| `D_00424258` | `g_element_glyph` | data | Glyph per element or colour index: read per `unk136` of the actors and per player | game22 |

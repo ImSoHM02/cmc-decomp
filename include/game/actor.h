@@ -57,7 +57,9 @@ typedef struct UnkActorInfo {
     };
     /* 0x12 */ s16 unk12;
     /* 0x14 */ u8 unk14;
-    /* 0x15 */ char pad15[0x13];
+    /* 0x15 */ char pad15;
+    /* 0x16 */ u16 unk16;
+    /* 0x18 */ char pad18[0x10];
 } UnkActorInfo;
 
 /* An 8-byte attack record of an actor (0x170): its id and a flag byte (bit 0 set: in use). */
@@ -98,7 +100,11 @@ typedef struct UnkActor {
     /* 0x140 */ s16 unk140;
     /* 0x142 */ s16 unk142;
     /* 0x144 */ u16 unk144;
-    /* 0x146 */ char pad146[0xC];
+    /* 0x146 */ char pad146[2];
+    /* 0x148 */ u16 unk148;
+    /* 0x14A */ u16 unk14A;
+    /* 0x14C */ u16 unk14C;
+    /* 0x14E */ char pad14E[4];
     /* 0x152 */ u8 unk152;
     /* 0x153 */ u8 unk153;
     /* 0x154 */ char pad154;
@@ -106,7 +112,10 @@ typedef struct UnkActor {
     /* 0x156 */ char pad156[4];
     /* 0x15A */ s16 unk15A;
     /* 0x15C */ u8 unk15C;
-    /* 0x15D */ char pad15D[0x13];
+    /* 0x15D */ char pad15D[5];
+    /* 0x162 */ u16 unk162;
+    /* 0x164 */ u16 unk164;
+    /* 0x166 */ char pad166[0xA];
     /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ char unk178[0x40];
     /* 0x1B8 */ s32 unk1B8;
