@@ -517,30 +517,30 @@ s32 func_00357C50(UnkTextBuf *pkt, UnkTextBuf *text) {
 }
 
 s32 func_00357CE0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FD40.regs[4]);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[5]);
-    func_0030A2E0(pkt, D_0048FD40.regs[5]);
-    func_0030B290(text, 0x4281, D_0048FD40.regs[6]);
-    func_0030A2E0(pkt, D_0048FD40.regs[7] * 0x18 + 0x20);
+    func_0030B290(text, 0x4282, D_0048FD40.regs[4].w);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[5].w);
+    func_0030A2E0(pkt, D_0048FD40.regs[5].w);
+    func_0030B290(text, 0x4281, D_0048FD40.regs[6].w);
+    func_0030A2E0(pkt, D_0048FD40.regs[7].w * 0x18 + 0x20);
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_00357D80(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FD40.regs[0]);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[1]);
+    func_0030B290(text, 0x4282, D_0048FD40.regs[0].w);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[1].w);
     func_0030B290(text, 0x4281, D_00509844 / 100);
     func_0030B290(text, 0x4182, D_00509844 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[2]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[2].w);
     func_0030B290(text, 0x4281, D_00509846 / 100);
     func_0030B290(text, 0x4182, D_00509846 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[3]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[3].w);
     func_0030B290(text, 0x4281, D_00509848 / 100);
     func_0030B290(text, 0x4182, D_00509848 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[4]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[4].w);
     func_0030B290(text, 0x4281, D_0050984A / 100);
     func_0030B290(text, 0x4182, D_0050984A % 100);
-    func_0030A2E0(pkt, D_0048FD40.regs[7] * 0x18 + 0x20);
+    func_0030A2E0(pkt, D_0048FD40.regs[7].w * 0x18 + 0x20);
     return 1;
 }
 #else

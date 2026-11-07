@@ -604,9 +604,9 @@ s32 func_00389040(void) {
     s32 id = D_004934B8[D_004934D0.index];
 
     if (id != 0xFFFF) {
-        D_0048FD40.regs[0] = op[0];
-        D_0048FD40.regs[1] = id;
-        D_0048FD40.regs[2] = D_0048FDE0.vars.side;
+        D_0048FD40.regs[0].w = op[0];
+        D_0048FD40.regs[1].w = id;
+        D_0048FD40.regs[2].w = D_0048FDE0.vars.side;
     } else {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);

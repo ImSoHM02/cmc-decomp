@@ -1926,21 +1926,21 @@ u16 func_002AF9B0(u16 id) {
     }
     switch (id) {
     case 0xF000:
-        return D_0048FD40.regs[0];
+        return D_0048FD40.regs[0].w;
     case 0xF001:
-        return D_0048FD40.regs[1];
+        return D_0048FD40.regs[1].w;
     case 0xF002:
-        return D_0048FD40.regs[2];
+        return D_0048FD40.regs[2].w;
     case 0xF003:
-        return D_0048FD40.regs[3];
+        return D_0048FD40.regs[3].w;
     case 0xF004:
-        return D_0048FD40.regs[4];
+        return D_0048FD40.regs[4].w;
     case 0xF005:
-        return D_0048FD40.regs[5];
+        return D_0048FD40.regs[5].w;
     case 0xF006:
-        return D_0048FD40.regs[6];
+        return D_0048FD40.regs[6].w;
     case 0xF007:
-        return D_0048FD40.regs[7];
+        return D_0048FD40.regs[7].w;
     }
 }
 #else
@@ -1954,28 +1954,28 @@ void func_002AFAA0(u16 id, u16 slot) {
     if (id >= 0xE000 && id < 0xF000) {
         switch (slot) {
         case 0xF000:
-            D_0048FD40.regs[0] = id;
+            D_0048FD40.regs[0].w = id;
             break;
         case 0xF001:
-            D_0048FD40.regs[1] = id;
+            D_0048FD40.regs[1].w = id;
             break;
         case 0xF002:
-            D_0048FD40.regs[2] = id;
+            D_0048FD40.regs[2].w = id;
             break;
         case 0xF003:
-            D_0048FD40.regs[3] = id;
+            D_0048FD40.regs[3].w = id;
             break;
         case 0xF004:
-            D_0048FD40.regs[4] = id;
+            D_0048FD40.regs[4].w = id;
             break;
         case 0xF005:
-            D_0048FD40.regs[5] = id;
+            D_0048FD40.regs[5].w = id;
             break;
         case 0xF006:
-            D_0048FD40.regs[6] = id;
+            D_0048FD40.regs[6].w = id;
             break;
         case 0xF007:
-            D_0048FD40.regs[7] = id;
+            D_0048FD40.regs[7].w = id;
             break;
         }
     }

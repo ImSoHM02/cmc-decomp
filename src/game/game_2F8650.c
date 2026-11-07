@@ -548,7 +548,7 @@ s32 func_002F9880(void) {
  * slots 0x34-0x43, one per pass. Returns 0x80 while waiting, 0 to run the opcode again, 1 when
  * done. */
 s32 func_002F9890(void) {
-    s32 handle = D_0048FD40.regs[0];
+    s32 handle = D_0048FD40.regs[0].w;
     void *data;
     s32 key;
     s32 slot;
@@ -574,7 +574,7 @@ s32 func_002F9890(void) {
             func_0031D990(D_004FE0D0, slot);
         }
         handle = func_002B17D0(0, 7, D_0049BB68);
-        D_0048FD40.regs[0] = handle;
+        D_0048FD40.regs[0].w = handle;
         D_0048FD40.step++;
     case 2:
         if (func_002B1F30(handle) == 0) {

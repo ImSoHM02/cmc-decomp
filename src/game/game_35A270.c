@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/script.h"
 #include "game/battle.h"
 
 /* The last script command handlers of the table at D_00417200 (the run that ends here starts
@@ -13,7 +14,6 @@ u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_309F50 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
-extern u16 D_0048FDB4;
 
 void *func_0014F420(u32 size);
 void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
@@ -64,7 +64,7 @@ s32 func_0035A3A0(UnkTextBuf *pkt, UnkTextBuf *text) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
-    id = D_0048FDB4;
+    id = D_0048FD40.regs[0].hu;
     width1 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x402, 0), 0);
     width2 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 2, id, 0), 0);
     width2 = width2 + (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x404, 0), 0);

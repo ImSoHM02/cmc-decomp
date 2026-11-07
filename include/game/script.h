@@ -3,6 +3,15 @@
 
 #include "common.h"
 
+/* A script register (D_0048FD40.regs): opcodes read it whole or by its low byte or halfword
+ * (func_0030A0A0 returns them for the object references 0xF0-0xF7). */
+typedef union UnkScriptReg {
+    s32 w;
+    s16 h;
+    u16 hu;
+    u8 b;
+} UnkScriptReg;
+
 /* The event script interpreter's state (docs/game-engine.md, "Event scripts") as one object at
  * D_0048FD40: a load after a store into it is repeated, which separate labels don't give, and
  * func_002DEC90 lays a saved thread out the same way. Opcode handlers read their operands at
@@ -29,7 +38,7 @@ typedef struct UnkScriptState {
     /* 0x70 */ u8 unk70;
     /* 0x71 */ u8 unk71;
     /* 0x72 */ char pad72[2];
-    /* 0x74 */ s32 regs[8];
+    /* 0x74 */ UnkScriptReg regs[8];
     /* 0x94 */ s32 unk94;
     /* 0x98 */ u8 owner;
 } UnkScriptState;

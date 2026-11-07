@@ -600,9 +600,9 @@ s32 func_00384820(void) {
     stats = &D_00417800[actor->info->id];
     value = stats->unk1B;
     if (value == 0) {
-        D_0048FD40.regs[0] = 0xB0;
+        D_0048FD40.regs[0].w = 0xB0;
     } else {
-        D_0048FD40.regs[0] = value + 0xAF;
+        D_0048FD40.regs[0].w = value + 0xAF;
     }
     D_0048FD40.pos += 1;
     return 1;

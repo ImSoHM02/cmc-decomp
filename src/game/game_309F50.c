@@ -254,21 +254,21 @@ s32 func_0030A0A0(s32 arg) {
     }
     switch (id) {
     case 0xF0:
-        return (u8)D_0048FD40.regs[0];
+        return (u8)D_0048FD40.regs[0].w;
     case 0xF1:
-        return (u8)D_0048FD40.regs[1];
+        return (u8)D_0048FD40.regs[1].w;
     case 0xF2:
-        return (u8)D_0048FD40.regs[2];
+        return (u8)D_0048FD40.regs[2].w;
     case 0xF3:
-        return (u8)D_0048FD40.regs[3];
+        return (u8)D_0048FD40.regs[3].w;
     case 0xF4:
-        return (u8)D_0048FD40.regs[4];
+        return (u8)D_0048FD40.regs[4].w;
     case 0xF5:
-        return (u8)D_0048FD40.regs[5];
+        return (u8)D_0048FD40.regs[5].w;
     case 0xF6:
-        return (u8)D_0048FD40.regs[6];
+        return (u8)D_0048FD40.regs[6].w;
     case 0xF7:
-        return (u8)D_0048FD40.regs[7];
+        return (u8)D_0048FD40.regs[7].w;
     }
     return 0xFF;
 }
@@ -283,28 +283,28 @@ void func_0030A170(s32 arg, u16 slot) {
     if (id >= 0x30 && id < 0x40) {
         switch (slot) {
         case 0xF0:
-            D_0048FD40.regs[0] = id;
+            D_0048FD40.regs[0].w = id;
             break;
         case 0xF1:
-            D_0048FD40.regs[1] = id;
+            D_0048FD40.regs[1].w = id;
             break;
         case 0xF2:
-            D_0048FD40.regs[2] = id;
+            D_0048FD40.regs[2].w = id;
             break;
         case 0xF3:
-            D_0048FD40.regs[3] = id;
+            D_0048FD40.regs[3].w = id;
             break;
         case 0xF4:
-            D_0048FD40.regs[4] = id;
+            D_0048FD40.regs[4].w = id;
             break;
         case 0xF5:
-            D_0048FD40.regs[5] = id;
+            D_0048FD40.regs[5].w = id;
             break;
         case 0xF6:
-            D_0048FD40.regs[6] = id;
+            D_0048FD40.regs[6].w = id;
             break;
         case 0xF7:
-            D_0048FD40.regs[7] = id;
+            D_0048FD40.regs[7].w = id;
             break;
         }
     }
