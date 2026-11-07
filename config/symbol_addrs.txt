@@ -6650,3 +6650,6 @@ igGeometry_k_renderList = 0x00473178; // type:s32
 igPsx2EnvironmentMapShader_k_envMapBlendFunc = 0x00473B98; // type:s32
 igPsx2EnvironmentMapShader_k_envMapTexGenMatrix = 0x00473BA0; // type:s32
 igPsx2EnvironmentMapShader_k_multiPassEnable = 0x00473BA8; // type:s32
+registerClass__14igIntMetaFieldFv = 0x001254C0; // type:func
+_Meta__12igMemoryFile = 0x0046FAF8; // type:u32
+_Meta__6igFile = 0x0046FF58; // type:u32

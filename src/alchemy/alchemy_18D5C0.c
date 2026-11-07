@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/igArkCore.h"
+#include "alchemy/igIntMetaField.h" /* hand: alch17 */
 #include "alchemy/igObjectRefMetaField.h"
 #include "alchemy/igMemoryRefMetaField.h"
 #include "alchemy/igEnumMetaField.h"
@@ -47,9 +48,8 @@ extern "C" igMetaEnum* func_00134EA0(); /* the igMetaEnum of igPsx2Controller::_
 /* Sony libpad. */
 extern "C" int padSetActDirect(int port, int slot, const unsigned char* data);
 extern "C" int padRead(int port, int slot, unsigned char* data);
-/* igIntMetaField's prototype field, set up by func_001254C0 (igIntMetaField::registerClass?). */
+/* igIntMetaField's prototype field, set up by igIntMetaField::registerClass. */
 extern "C" igMetaField* D_0046FCC8;
-extern "C" void func_001254C0();
 /* Sony libpad and libmtap (the func_ names are not identified yet). */
 extern "C" int padInit(int mode);
 extern "C" int padPortOpen(int port, int slot, void* buffer);
@@ -494,7 +494,7 @@ void igController::arkRegisterFields() {
     func_0015DB70(meta, factories, 2);
     field = (igMemoryRefMetaField*)func_0015DB30(meta, first);
     if (!D_0046FCC8) {
-        func_001254C0();
+        igIntMetaField::registerClass();
     }
     field->_memType = D_0046FCC8;
     field->_destruct = true;

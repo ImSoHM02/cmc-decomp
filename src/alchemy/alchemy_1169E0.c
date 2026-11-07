@@ -248,13 +248,11 @@ extern "C" void func_0013F9F0(igMetaField* field, int* value);
 extern "C" void func_0016DF50(igMetaField* field, unsigned int value);
 extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
 extern "C" void func_00138B10(igMetaField* field, char value);
-extern "C" igMetaObject* D_0046FF58;
 extern "C" igMetaEnum* func_0011E5D0();
 extern "C" void func_00163120(igMetaField* field, igMetaField* value);
 extern "C" igMetaField* D_0046FCC8;
 extern "C" void func_0016E130(igMetaField* field, unsigned long value);
 extern "C" igMetaEnum* func_00131A60();
-extern "C" void func_001254C0();
 extern "C" void func_0016DAA0();
 extern "C" void func_0016DB50();
 extern "C" void func_00118D10();
@@ -2130,10 +2128,10 @@ void igRegistry::arkRegisterFields() {
     field->_metaObject = igRegistryValueList::_Meta;
     field->_construct = true;
     field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
-    if (!D_0046FF58) {
-        D_0046FF58 = func_00120590(D_00470908->_metaObjectPool);
+    if (!igFile::_Meta) {
+        igFile::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
-    field->_metaObject = D_0046FF58;
+    field->_metaObject = igFile::_Meta;
     field->_construct = true;
     field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
     if (!igStringObjList::_Meta) {
@@ -4568,7 +4566,7 @@ void* igIntMetaField::instantiateVtable() {
     return vtable;
 }
 
-extern "C" void func_001254C0() {
+void igIntMetaField::registerClass() {
     func_0015E780(igIntMetaField::arkRegister);
 }
 
@@ -4943,10 +4941,10 @@ void igIGBFile::arkRegisterFields() {
     func_0014CB20(func_0015DB30(meta, first), 0xfada);
     func_0014CB20(func_0015DB30(meta, first + 1), 6);
     field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
-    if (!D_0046FF58) {
-        D_0046FF58 = func_00120590(D_00470908->_metaObjectPool);
+    if (!igFile::_Meta) {
+        igFile::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
-    field2->_metaObject = D_0046FF58;
+    field2->_metaObject = igFile::_Meta;
     field2->_persistent = false;
     field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 8);
     if (!D_00470450) {
@@ -5904,10 +5902,10 @@ void igDriverDatabase::arkRegisterFields() {
     field2->_getMetaEnumFunction = func_001295E0;
     {
         igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
-        if (!D_0046FF58) {
-            D_0046FF58 = func_00120590(D_00470908->_metaObjectPool);
+        if (!igFile::_Meta) {
+            igFile::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
-        field->_metaObject = D_0046FF58;
+        field->_metaObject = igFile::_Meta;
         field->_persistent = false;
         field->_deepCopyMethod = 3;
         field->_shallowCopyMethod = 3;
@@ -7158,7 +7156,7 @@ void igIntList::arkRegisterFields() {
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_0046FCC8) {
-        func_001254C0();
+        igIntMetaField::registerClass();
     }
     field->_memType = D_0046FCC8;
     field->_memSize = 0;

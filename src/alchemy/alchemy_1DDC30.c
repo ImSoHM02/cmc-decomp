@@ -1,6 +1,7 @@
 #include "common.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
+#include "alchemy/igIntMetaField.h" /* hand: alch17 */
 #include "alchemy/igAABox.h"
 #include "alchemy/igActor.h"
 #include "alchemy/igActorInfo.h"
@@ -323,7 +324,6 @@ extern "C" void func_001D7C70(igMetaField* field, const igVec3f* value);
 extern "C" igMetaEnum* func_001F0B40();
 extern "C" igMetaEnum* func_001F0AE0();
 extern igMetaField* D_0046FCC8;
-extern "C" void func_001254C0();
 extern "C" igMetaEnum* func_001F6850();
 extern "C" igMetaEnum* func_001F67F0();
 extern "C" igMetaEnum* func_001F6790();
@@ -7654,7 +7654,7 @@ void igAnimationBinding::arkRegisterFields() {
     field->_metaObject = igAnimationHierarchy::_Meta;
     memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 1);
     if (!D_0046FCC8) {
-        func_001254C0();
+        igIntMetaField::registerClass();
     }
     memField->_memType = D_0046FCC8;
     memField->_destruct = true;
