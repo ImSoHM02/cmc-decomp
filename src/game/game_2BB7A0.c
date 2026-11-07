@@ -57,7 +57,6 @@ typedef struct UnkBoardView {
 
 extern "C" {
 
-extern const f32 D_004153E0;
 extern s32 (*jtbl_004152E0[])(void);
 extern s32 (*jtbl_004152F0[])(void);
 extern s32 (*jtbl_00415300[])(void);
@@ -81,7 +80,7 @@ void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
 void func_002B0870(UnkKeyItem *item, UnkLayerVec4 *angles, s32 time, s32 mode);
 void func_002B2810(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void func_002B2850(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
-void func_002B2860(UnkCamNode *cam, s32 time, s32 mode, f32 value);
+void func_002B2860(UnkCamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *func_002B3060(UnkCamNode *cam);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
@@ -159,9 +158,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BB860);
 #ifdef NON_MATCHING
 s32 func_002BB8F0(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 on = op[1] != 0 ? 1 : 0;
     UnkKeyItem *item = D_00503A40->items[op[0]];
     if (item != NULL ? true : false) {
-        func_00373860(item, op[1] != 0 ? 1 : 0);
+        func_00373860(item, on);
     }
     D_0048FD9C += 2;
     return 1;
@@ -332,9 +332,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BC270);
 s32 func_002BC8F0(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     f32 rate = (u32)(u16)(op[1] | (op[2] << 8));
+    f32 value = 100.0f / rate;
     UnkKeyItem *item = D_00503A40->items[op[0]];
     if (item != NULL ? true : false) {
-        item->unkA0 = 100.0f / rate;
+        item->unkA0 = value;
     }
     D_0048FD9C += 3;
     return 1;
@@ -697,16 +698,15 @@ s32 func_002BE200(void) {
     return jtbl_00415300[D_0048FDA1]();
 }
 
-#ifdef NON_MATCHING
 s32 func_002BE230(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    u8 mode = op[0];
-    u8 on = op[1];
+    s32 mode = op[0];
+    s32 on = op[1];
     s32 arg = 0;
     switch (mode) {
     case 6:
         D_0048FD9C += 1;
-        arg = on;
+        arg = (u8)on;
         break;
     }
     if (on) {
@@ -718,9 +718,6 @@ s32 func_002BE230(void) {
     D_0048FD9C += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BE230);
-#endif
 
 s32 func_002BE2D0(void) {
     D_0048FD9C += 1;
@@ -730,9 +727,10 @@ s32 func_002BE2D0(void) {
 #ifdef NON_MATCHING
 s32 func_002BE2F0(void) {
     UnkLayerVec4 angles;
+    UnkLayerVec4 angles2;
     UnkLayerVec4 pos;
     u8 *op = D_0048FD40 + D_0048FD9C;
-    s32 time = (u16)((op[1] << 8) | op[0]);
+    u16 time = (op[1] << 8) | op[0];
     D_004877F8->unk2C0.value = 0.0f;
     func_0036DCC0(11, 0);
     D_005033A0->unk45 = 11;
@@ -749,16 +747,16 @@ s32 func_002BE2F0(void) {
         angles.z = 0.0f;
         angles.w = 1.0f;
         func_002B0870((UnkKeyItem *)D_004877F8, &angles, time, 4);
-        func_002B2860(D_004877F8, time / 10, 4, 90.0f);
+        func_002B2860(D_004877F8, 90.0f, time / 10, 4);
         func_0036DCC0(11, 0);
         D_005033A0->unk45 = 11;
     } else {
-        angles.x = 0.872664452f;
-        angles.y = -2.35619402f;
-        angles.z = 0.0f;
-        angles.w = 1.0f;
-        func_002B0870((UnkKeyItem *)D_004877F8, &angles, time, 4);
-        func_002B2860(D_004877F8, time / 10, 4, 150.0f);
+        angles2.x = 0.872664452f;
+        angles2.y = -2.35619402f;
+        angles2.z = 0.0f;
+        angles2.w = 1.0f;
+        func_002B0870((UnkKeyItem *)D_004877F8, &angles2, time, 4);
+        func_002B2860(D_004877F8, 150.0f, time / 10, 4);
         func_0036DCC0(12, 0);
         D_005033A0->unk45 = 12;
     }
@@ -849,7 +847,7 @@ s32 func_002BF580(void) {
     s32 time = (u16)((op[7] << 8) | op[6]);
     s32 mode = (u16)((op[9] << 8) | op[8]);
     s32 half = (D_005033A0->sizes[D_005033A0->size][0] * 10) / 2;
-    pos.x = (s16)((op[0] + half) | (op[1] << 8));
+    pos.x = (s16)((op[1] << 8) | (op[0] + half));
     pos.y = (s16)((op[3] << 8) | op[2]);
     half = (D_005033A0->sizes[D_005033A0->size][1] * 10) / 2;
     pos.z = (s16)((op[4] + half) | (op[5] << 8));
@@ -897,15 +895,23 @@ s32 func_002BF760(void) {
         pos.z = entry->pose.t.pos.z;
         pos.w = entry->pose.t.pos.w;
         if (D_004877F8->unk2C0.indices[1] != 0xFF) {
+            f32 x;
+            f32 y;
+            f32 z;
+            f32 w;
             entry = D_004869B0->entries[D_004877F8->unk2C0.indices[1]];
-            pos.x += entry->pose.t.pos.x;
-            pos.y += entry->pose.t.pos.y;
-            pos.z += entry->pose.t.pos.z;
-            pos.w += entry->pose.t.pos.w;
-            pos.x *= D_004153E0;
-            pos.y *= D_004153E0;
-            pos.z *= D_004153E0;
-            pos.w *= D_004153E0;
+            x = entry->pose.t.pos.x;
+            y = entry->pose.t.pos.y;
+            z = entry->pose.t.pos.z;
+            w = entry->pose.t.pos.w;
+            pos.x += x;
+            pos.y += y;
+            pos.z += z;
+            pos.w += w;
+            pos.x *= 0.5f;
+            pos.y *= 0.5f;
+            pos.z *= 0.5f;
+            pos.w *= 0.5f;
         }
     }
     func_002B2850(D_004877F8, &pos, time, mode);
