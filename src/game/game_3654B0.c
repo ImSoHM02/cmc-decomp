@@ -508,31 +508,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003671A0);
 
 #ifdef NON_MATCHING
 void func_00367350(f32 *uv, s32 value, s32 which) {
-    u8 digit = which;
-
-    if (digit == 0) {
+    which &= 0xFF;
+    if (which == 0) {
         value = (value >> 12) & 0xF;
-    } else if (digit == 1) {
+    } else if (which == 1) {
         value = (value >> 8) & 0xF;
-    } else if (digit == 2) {
+    } else if (which == 2) {
         value = (value >> 4) & 0xF;
-    } else if (digit == 3) {
+    } else if (which == 3) {
         value &= 0xF;
     }
-    if (value < 9) {
-        s32 x = value * 13;
-        f32 left = (f32)x / 128.0f;
-        f32 right = (f32)(D_00416570[value] + x) / 128.0f;
-
-        uv[0] = left;
-        uv[1] = 0.0f;
-        uv[2] = right;
-        uv[3] = 0.0f;
-        uv[4] = left;
-        uv[5] = 0.21875f;
-        uv[6] = right;
-        uv[7] = 0.21875f;
-    } else {
+    if (value >= 9) {
         s32 index = value - 9;
         s32 x = index * 13;
         f32 left = (f32)x / 128.0f;
@@ -551,6 +537,19 @@ void func_00367350(f32 *uv, s32 value, s32 which) {
         uv[5] = 0.4375f;
         uv[6] = right;
         uv[7] = 0.4375f;
+    } else {
+        s32 x = value * 13;
+        f32 left = (f32)x / 128.0f;
+        f32 right = (f32)(D_00416570[value] + x) / 128.0f;
+
+        uv[0] = left;
+        uv[1] = 0.0f;
+        uv[2] = right;
+        uv[3] = 0.0f;
+        uv[4] = left;
+        uv[5] = 0.21875f;
+        uv[6] = right;
+        uv[7] = 0.21875f;
     }
 }
 #else

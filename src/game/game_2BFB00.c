@@ -432,8 +432,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1410);
 #ifdef NON_MATCHING
 s32 func_002C1500(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    s16 value = op[1] | (op[2] << 8);
-    f32 f = value;
+    f32 f = (s16)(op[1] | (op[2] << 8));
 
     switch (op[0]) {
     case 0:

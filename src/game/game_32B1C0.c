@@ -311,7 +311,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032BFF0);
 
 #ifdef NON_MATCHING
 void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4) {
-    func_0032B620(state, actor, target, attack, arg4, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f);
+    func_0032B620(state, actor, target, attack, arg4, (s16)(s32)(actor->cur.pos.x / 10.0f), (s16)(s32)(actor->cur.pos.z / 10.0f));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C250);
