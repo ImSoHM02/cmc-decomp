@@ -20,8 +20,8 @@ public:
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B8E10) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B8E20) */
     virtual bool vfunc74(); /* 0x74 override; signature from igScissorExt */ /* hand: alch8 */
-    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001B8EE0) */
-    virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_001B8F10) */
+    virtual void vfunc78(int x, int y, int w, int h); /* 0x78 override; signature from igScissorExt */ /* hand: alch8 */
+    virtual void vfunc7C(int* x, int* y, int* w, int* h); /* 0x7C override; signature from igScissorExt */ /* hand: alch8 */
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
     bool _scissorEnable; /* 0x18 igBoolMetaField */
     int _scissorOrgX; /* 0x1C igIntMetaField */

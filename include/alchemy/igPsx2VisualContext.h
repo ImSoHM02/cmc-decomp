@@ -234,11 +234,11 @@ public:
     virtual void vfunc2D0(unsigned int arg); /* 0x2D0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual unsigned int vfunc2D4(); /* 0x2D4 */ /* hand: alch5 */
     virtual void vfunc2D8(); /* 0x2D8 placeholder, signature unknown */
-    virtual void vfunc2DC(); /* 0x2DC placeholder, signature unknown */
+    virtual void vfunc2DC(int* x, int* y, int* w, int* h); /* 0x2DC override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ); /* 0x2E0 */ /* hand: alch5 */
-    virtual void vfunc2E4(); /* 0x2E4 placeholder, signature unknown */
-    virtual void vfunc2E8(); /* 0x2E8 placeholder, signature unknown */
-    virtual void vfunc2EC(); /* 0x2EC placeholder, signature unknown */
+    virtual void vfunc2E4(int x, int y, int w, int h); /* 0x2E4 override; signature from igVisualContext */ /* hand: alch8 */
+    virtual void vfunc2E8(int* x, int* y, int* w, int* h); /* 0x2E8 override; signature from igVisualContext */ /* hand: alch8 */
+    virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type); /* 0x2EC override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc2F0(); /* 0x2F0 placeholder, signature unknown */
     virtual void vfunc2F4(); /* 0x2F4 placeholder, signature unknown */
     virtual void vfunc2F8(int handle); /* 0x2F8 */ /* hand: alch5 */
@@ -261,8 +261,8 @@ public:
     virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
     virtual void vfunc340(int begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
     virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
-    virtual void vfunc348(); /* 0x348 placeholder, signature unknown */
-    virtual void vfunc34C(); /* 0x34C placeholder, signature unknown */
+    virtual void vfunc348(const igMatrix44f& m); /* 0x348 override; signature from igVisualContext */ /* hand: alch8 */
+    virtual void vfunc34C(igMatrix44f& m); /* 0x34C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc350(); /* 0x350 placeholder, signature unknown */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown */
     virtual void vfunc358(int arg); /* 0x358 */ /* hand: igref1 */
@@ -310,7 +310,7 @@ public:
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
     virtual void vfunc404(); /* 0x404 placeholder, signature unknown */
     virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
-    virtual void vfunc40C(); /* 0x40C placeholder, signature unknown */
+    virtual igVertexArray2* vfunc40C(int index); /* 0x40C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown */
     virtual int vfunc414(); /* 0x414 override; signature from igVisualContext */ /* hand: alch8 */
     virtual int vfunc418(); /* 0x418 override; signature from igVisualContext */ /* hand: alch8 */

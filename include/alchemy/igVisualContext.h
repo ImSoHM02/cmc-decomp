@@ -198,11 +198,11 @@ public:
     virtual void vfunc2D0(unsigned int arg) = 0; /* 0x2D0 */ /* hand: alch8 */
     virtual unsigned int vfunc2D4() = 0; /* 0x2D4 */ /* hand: alch5 */
     virtual void vfunc2D8() = 0; /* 0x2D8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc2DC() = 0; /* 0x2DC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc2DC(int* x, int* y, int* w, int* h) = 0; /* 0x2DC */ /* hand: alch8 */
     virtual void vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ) = 0; /* 0x2E0 */ /* hand: alch5 */
-    virtual void vfunc2E4() = 0; /* 0x2E4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc2E8() = 0; /* 0x2E8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc2EC() = 0; /* 0x2EC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc2E4(int x, int y, int w, int h) = 0; /* 0x2E4 */ /* hand: alch8 */
+    virtual void vfunc2E8(int* x, int* y, int* w, int* h) = 0; /* 0x2E8 */ /* hand: alch8 */
+    virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type) = 0; /* 0x2EC */ /* hand: alch8 */
     virtual void vfunc2F0(); /* 0x2F0 placeholder, signature unknown (func_00113560) */ /* hand: igref1 */
     virtual void vfunc2F4() = 0; /* 0x2F4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2F8(int handle) = 0; /* 0x2F8 */ /* hand: alch5 */
@@ -225,8 +225,8 @@ public:
     virtual bool vfunc33C(int unitID) = 0; /* 0x33C */ /* hand: alch5 */
     virtual void vfunc340(int begin) = 0; /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
     virtual bool vfunc344() = 0; /* 0x344 */ /* hand: alch5 */
-    virtual void vfunc348(); /* 0x348 placeholder, signature unknown (func_001B01F0) */ /* hand: igref1 */
-    virtual void vfunc34C(); /* 0x34C placeholder, signature unknown (func_001B0220) */ /* hand: igref1 */
+    virtual void vfunc348(const igMatrix44f& m); /* 0x348 */ /* hand: alch8 */
+    virtual void vfunc34C(igMatrix44f& m); /* 0x34C */ /* hand: alch8 */
     virtual void vfunc350(); /* 0x350 placeholder, signature unknown (func_001B0230) */ /* hand: igref1 */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown (func_001AF480) */ /* hand: igref1 */
     virtual void vfunc358(int arg) = 0; /* 0x358 */ /* hand: igref1 */
@@ -274,7 +274,7 @@ public:
     virtual void vfunc400() = 0; /* 0x400 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc404(); /* 0x404 placeholder, signature unknown (func_001C94C0) */ /* hand: igref1 */
     virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
-    virtual void vfunc40C(); /* 0x40C placeholder, signature unknown (func_001B01E0) */ /* hand: igref1 */
+    virtual igVertexArray2* vfunc40C(int index); /* 0x40C */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown (func_0019EC30) */ /* hand: igref1 */
     virtual int vfunc414(); /* 0x414 */ /* hand: alch8 */
     virtual int vfunc418(); /* 0x418 */ /* hand: alch8 */

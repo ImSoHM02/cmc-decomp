@@ -91,15 +91,29 @@ extern "C" void func_0019AF70();
 extern "C" igMetaObject* func_0019C990();
 /* tools/alchemy_twins.py: end */
 #include "alchemy/igTextureFunctionAttr.h" /* hand: alch8 (its enums' meta getters are here) */
+#include "alchemy/igObjectRefMetaField.h" /* hand: alch8 */
 
 class igMetaEnum;
 /* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
 extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
                                      int count);
+extern "C" igMetaField* func_0011EDB0(); /* makes an igObjectRefMetaField */
+extern "C" igMetaField* func_00117A90(); /* makes an igUnsignedIntMetaField */
+extern "C" igMetaField* func_00127010(); /* makes an igFloatMetaField */
+extern "C" igMetaField* func_0011AAF0(); /* makes an igStringMetaField */
+/* Field defaults: float (0x1465F0) and string (0x16A420). */
+extern "C" void func_001465F0(igMetaField* field, float value);
+extern "C" void func_0016A420(igMetaField* field, const char* value);
 /* Setup functions the classes' setup callbacks run (this unit). */
 extern "C" void func_0019FBC0();
 extern "C" void func_001A7470();
 extern "C" void func_001C7C60();
+/* Updates the hardware scissor from the context's scissor box (0x1B34C0). */
+extern "C" void func_001B34C0(igPsx2VisualContext* context);
+/* Sets the hardware scissor box (0x23F440). */
+extern "C" void func_0023F440(int x, int y, int w, int h);
+/* Sets the decal depth offset (0x2614B0). */
+extern "C" void func_002614B0(unsigned int offset);
 
 #ifdef NON_MATCHING
 static igMetaEnum* sIndexDataSizeMetaEnum;
@@ -803,7 +817,30 @@ igMetaObject* igCapabilityManager::getStaticMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igVisualContextCapabilityManager_k_visualContext;
+
+void igVisualContextCapabilityManager::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
+    static const char* names[] = {"_visualContext"};
+    static igMetaField** slots[] = {&igVisualContextCapabilityManager_k_visualContext};
+    static int offsets[] = {0x8};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 1);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igVisualContext::_Meta) {
+        igVisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVisualContext::_Meta;
+    field->_persistent = false;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegisterFields__32igVisualContextCapabilityManagerFv);
+#endif
 
 igVisualContextList* igVisualContextList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -919,7 +956,29 @@ igMetaObject* igVertexArray2Helper::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igVertexArray2Helper_k_vertexArray;
+
+void igVertexArray2Helper::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
+    static const char* names[] = {"_vertexArray"};
+    static igMetaField** slots[] = {&igVertexArray2Helper_k_vertexArray};
+    static int offsets[] = {0xC};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 1);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igVertexArray2::_Meta) {
+        igVertexArray2::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igVertexArray2::_Meta;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegisterFields__20igVertexArray2HelperFv);
+#endif
 
 igVertexArray2* igVertexArray2::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -3715,11 +3774,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0060);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B01B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B01E0);
+igVertexArray2* igPsx2VisualContext::vfunc40C(int index) {
+    return _vertexArray2[index];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B01F0);
+void igPsx2VisualContext::vfunc348(const igMatrix44f& m) {
+    _viewMatrixHint = m;
+    _viewMatrixDirty = true;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0220);
+void igPsx2VisualContext::vfunc34C(igMatrix44f& m) {
+    m = _viewMatrixHint;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0230);
 
@@ -3822,9 +3888,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2FF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B30A0);
+void igPsx2VisualContext::vfunc2DC(int* x, int* y, int* w, int* h) {
+    *x = _iViewportX;
+    *y = _iViewportY;
+    *w = _iViewportW;
+    *h = _iViewportH;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B30D0);
+void igPsx2VisualContext::vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ) {
+    *x = _iViewportX;
+    *y = _iViewportY;
+    *w = _iViewportW;
+    *h = _iViewportH;
+    *nearZ = _viewportNear;
+    *farZ = _viewportFar;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3110);
 
@@ -3858,11 +3936,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B34A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B34C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3720);
+void igPsx2VisualContext::vfunc2E4(int x, int y, int w, int h) {
+    _scissorX = x;
+    _scissorY = y;
+    _scissorW = w;
+    _scissorH = h;
+    if (_scissorType == IG_GFX_SCISSOR_TYPE_INDEPENDENT) {
+        func_001B34C0(this);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3760);
+void igPsx2VisualContext::vfunc2E8(int* x, int* y, int* w, int* h) {
+    *x = _scissorX;
+    *y = _scissorY;
+    *w = _scissorW;
+    *h = _scissorH;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3790);
+void igPsx2VisualContext::vfunc2EC(IG_GFX_SCISSOR_TYPE type) {
+    _scissorType = type;
+    func_001B34C0(this);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B37A0);
 
@@ -3976,7 +4070,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6ED0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6F90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6FA0);
+void igPsx2DecalExt::vfunc70(unsigned int offset) {
+    _decalOffset = offset;
+    func_002614B0(offset * _offsetUnits);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6FB0);
 
@@ -4088,9 +4185,20 @@ bool igPsx2ScissorExt::vfunc74() {
     return _scissorEnable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8EE0);
+void igPsx2ScissorExt::vfunc78(int x, int y, int w, int h) {
+    _scissorOrgX = x;
+    _scissorOrgY = y;
+    _scissorWidth = w;
+    _scissorHeight = h;
+    func_0023F440(x, y, w, h);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8F10);
+void igPsx2ScissorExt::vfunc7C(int* x, int* y, int* w, int* h) {
+    *x = _scissorOrgX;
+    *y = _scissorOrgY;
+    *w = _scissorWidth;
+    *h = _scissorHeight;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8F40);
 
