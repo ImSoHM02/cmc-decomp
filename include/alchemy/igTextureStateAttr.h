@@ -14,6 +14,8 @@
 class igTextureStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureStateAttr)
+    static void unitIDInvariance(igTextureStateAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
+    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */

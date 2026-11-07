@@ -30,7 +30,7 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
     virtual void setVc(igVisualContext* vc); /* 0x78 */ /* hand: alch5 */
     igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _renderListHandle; /* 0x10 igIntMetaField */
