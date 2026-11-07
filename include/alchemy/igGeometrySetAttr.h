@@ -31,7 +31,7 @@ public:
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void setVc(igVisualContext* vc); /* 0x78 */ /* hand: alch5 */
     igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _renderListHandle; /* 0x10 igIntMetaField */
     igRef<igGeometryAttrList> _geometryAttrList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
