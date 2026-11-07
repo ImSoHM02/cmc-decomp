@@ -19,7 +19,7 @@ The executable has one merged, unnamed load section (`0x100000`–`0x46E800` in 
 | zlib 1.1.3 | `0x2753A0`–`0x278E10` | `lib/zlib` (23) | asm | **Proven**: compiler-id matched all 23 located functions and the unit order adler32, crc32, deflate, infblock, infcodes, inffast, inflate, inftrees, infutil, zutil. The per-file cuts inside are known from that work and belong to the zlib import lane. |
 | after zlib | `0x278E10`–`0x2790B8` | `lib/after_zlib` (15 small functions, 576 bytes) | asm | Past zutil and before the Sony crt0; not identified. Same idioms as the block (guess: Alchemy or libpng glue). |
 | Sony SDK 2.7 + newlib | `0x2790B8`–`0x2A7270` | `sdk/sdk` (873) | asm | Starts at the ELF entry point (crt0). ee-gcc idioms (`sd` saves, 8-aligned functions) end at `0x2A7270`. Kept in assembly by owner decision. |
-| Game code | `0x2A7270`–`0x3D8748` | `game/game_XXXXXX` (54 units, 3,310 functions) | C, `INCLUDE_ASM` (15 units), asm | `paddub`/`sq` idioms of the game's compiler; the text ends at `0x3D8748` (zero padding to the VU1 block). Internal cuts: nine from evidence, the rest guesses ("Game translation units"). |
+| Game code | `0x2A7270`–`0x3D8748` | `game/game_XXXXXX` (55 units, 3,310 functions) | C, `INCLUDE_ASM` (15 units), asm | `paddub`/`sq` idioms of the game's compiler; the text ends at `0x3D8748` (zero padding to the VU1 block). Internal cuts: nine from evidence, the rest guesses ("Game translation units"). |
 | Alchemy VU1 microcode | `0x3D8748`–`0x3EC6C0` | `vu1/microcode` | data | Starts after the text's zero padding at `0x3D8780`; its size (`0x13F40`) equals the `vu1_end_UCODE_END` offset in Alchemy's own VU1 entry table. 150 entry points are labelled from that table (`tools/vu1_symbols.py`). |
 | Data | `0x3EC6C0`–`0x46E800` | `data`, `data_*`, `alchemy/*_data` … | data | Section layout known; the seven Alchemy files' parts are cut out (see "Data"). |
 | bss | `0x46E800`–`0x50AB80` | `alchemy/*_sbss`, `alchemy/*_bss`, `bss_*` (noload) | bss | From the program header (`memsz`); cut like the data. |
@@ -169,7 +169,7 @@ returns its parent's `_Meta`), not a reversed data order.
 
 ## Game translation units
 
-The game code is cut into 54 units. Ten cuts rest on evidence (table below); the other units
+The game code is cut into 55 units. Eleven cuts rest on evidence (table below); the other units
 keep the address cuts of the first split (about every 64 functions, at a possible cut) and are
 not files. `python tools/file_bounds.py --game` prints the evidence: the static initialisers,
 the uncalled functions, the game vtables with their constructors, and the script dispatchers.
@@ -203,6 +203,7 @@ The game's part of each section starts after the SDK's last item (`.data` `0x401
 | `0x32E630` | `game_32B1C0` / `game_32E630` (new; `0x3315E0` removed) | #15's file ends with the destructor thunk `0x32E550` and the inline destructor `0x32E5B0`, both referenced only by `__sinit` #15, and `0x32E600`, called only by `0x32E5B0` and an exact copy of `0x2D7840`, which follows the class's constructor `0x2D7760` in another file. The removed cut split a class group: the vtables `0x46E230`, `0x46E270` and `0x46E2B0` (constructors `0x331C80`, `0x331340`, `0x32EB50`) run in reverse order of their code, as within one file, and the cut separated `0x331570` from the rest of its class | proven |
 | `0x340C20` | `game_33D360` / `game_340C20` (new) | module file: register function called from `0x2A76A0`. It is preceded by `0x340610`–`0x340C10`, inline virtuals of its classes (vtables `0x46E2F0`, `0x46E380`) with two copies of one string 0x20 apart (`0x459190`, `0x4591B0`): the previous file's kept copies | proven |
 | `0x341B00` | `game_340C20` / `game_341B00` (was `0x341A10`) | the module file ends with `0x341A10` (inline virtual, vtable `0x46E400`), `0x341A20` and `0x341AA0` (they use the file's static `0x503368`, #17); `0x341B00` is called from other files (`0x2CC570`, `0x2D9240`, `0x306430` and more) | proven |
+| `0x35A5E0` | `game_35A270` / `game_35A5E0` (new) | the script-command table `0x417200` (used only by the dispatcher `0x37B090`) points, in address order, to a run of handlers from `0x343AF0` that ends with `0x35A270`–`0x35A5D0` (two text boxes drawn through `0x349E60`, like the handlers from `0x34A070`, and six that return 1). From `0x35A5E0` no function is in a table: it recreates the board `0x5033A0` (constructor `0x35A690` called only from it, deleting destructor `0x35AB40`), every later function of the unit uses the board, and its `.bss` (`0x50339C`, used only by `0x35B070`, then `0x5033A0`, `0x5033A8`) follows the handlers' last item (`0x503398`). The handlers' own `.data` ends at `0x416D38` (`0x358AF0`), the board's starts by `0x417050` | probable |
 | `0x36EB00` | `game_36DCC0` / `game_36EB00` (new) | #18's file ends with the inline constructor `0x36EAF0` of its static array `0x5033B0`, referenced only by `__sinit` #18 | proven |
 | `0x3C1000` | `game_3B8680` / `game_3C1000` (replaces `0x3C1330` and `0x3C2C10`) | the battle AI's handler tables `0x424BD0` and `0x424CD0` (`.data`) are referenced only by `0x3C1000`, and their 128 entries are the 64 pairs `0x3C12F0`–`0x3C39C0`, which nothing else references (a function reached only from one file's tables). The two old cuts split this group: the first pairs lay in `game_3B8680`, and `0x3C2C10` cut the pair `0x3C2C00`/`0x3C2C10`. `0x3C1000` is the earliest function the group itself ties in; the file may start earlier (below) | group proven; start probable |
 | `0x3D4F40` | `game_3C4080` / `game_3D4F40` (was `0x3D5050`) | module file: register function called from `0x2A76A0`, then module init `0x3D4F70` | proven |
@@ -225,6 +226,11 @@ stay in the generic piece.
 
 ### Probable boundaries not cut yet
 
+- The script-command handlers of table `0x417200` (`0x343AF0`–`0x35A5D0`, about 160 in table
+  order with a few helpers such as `0x349E60`) look like one file that the address cuts `0x34A070`,
+  `0x353BD0` and `0x35A270` split; the handlers of the table `0x4163C0` (`0x341DC0`–`0x343610`)
+  come just before them. `game_35A270` (`0x35A270`–`0x35A5D0`) is the run's tail. The run's start is not
+  pinned (`0x343AF0` or the earlier table's `0x341DC0`), so the units were not joined.
 - The battle-AI file (`game_3C1000`) probably runs on past `0x3C4080`, which is a first-split
   address cut: `0x3C4080`, `0x3C4230` and `0x3C45C0` call `0x3C1000` too and, like
   `0x3C39D0`–`0x3C3C10`, are called only from the AI script handlers `0x2E4D10`/`0x2E6610`;

@@ -138,6 +138,7 @@ segments:
       - [0x24A0F0, asm, game/game_34A070]
       - [0x253C50, asm, game/game_353BD0]
       - [0x25A2F0, c, game/game_35A270]
+      - [0x25A660, c, game/game_35A5E0]
       - [0x265530, asm, game/game_3654B0]
       - [0x26DD40, c, game/game_36DCC0]
       - [0x26EB80, c, game/game_36EB00]

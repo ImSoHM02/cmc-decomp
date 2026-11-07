@@ -38,7 +38,7 @@ typedef struct UnkSize {
     /* 0x01 */ u8 h;
 } UnkSize;
 
-/* The board at D_005033A0 (game_35A270). */
+/* The board at D_005033A0 (game_35A5E0). */
 typedef struct UnkBoard {
     /* 0x00 */ u32 flags;
     /* 0x04 */ UnkSize *sizes[8];
