@@ -614,8 +614,15 @@ class Context:
                     a = self._paired.get((elf, sym.shndx))
                 if a is not None:
                     return ("abs", a + off), self.image.label(a + off)
-            name = sec.name if sec is not None else sym.name
-            return ("local", name, off), f"{name}+{off:#x}" if off else name
+            if sec is None:
+                return ("local", sym.name, off), f"{sym.name}+{off:#x}" if off else sym.name
+            if sec.name.startswith(".lit"):
+                # the key carries the section index: MWCC gives each literal its own
+                # section, and several share a name (.lit4)
+                return ("local", sec.name, off, sym.shndx), _local_name(elf, sym, off)
+            # other data keeps a key by section name (the first section of the name),
+            # as the known findings have it; see tools/README-gates.md
+            return ("local", sec.name, off), f"{sec.name}+{off:#x}" if off else sec.name
         return self.named(sym.name, addend)
 
     def named(self, name, addend):
@@ -643,8 +650,8 @@ class Context:
         if key[0] != "local":
             return False
         elf = func.elf
-        for s in elf.sections:
-            if s.name == key[1] and not s.flags & 4:
+        for s in _key_sections(elf, key):
+            if not s.flags & 4:
                 for (t, sym, _) in elf.relocs.get(s.idx, {}).get(key[2], []):
                     if t == R_MIPS_32 and sym.defined and elf.is_text(sym.shndx):
                         return True
@@ -657,17 +664,44 @@ class Context:
         if key[0] == "abs":
             return ("abs", key[1] + k), self.image.label(key[1] + k)
         off = key[2] + k
-        return (key[0], key[1], off), f"{key[1]}+{off:#x}" if off else key[1]
+        return (key[0], key[1], off) + key[3:], f"{key[1]}+{off:#x}" if off else key[1]
 
     def local_bytes(self, func, key, n):
         """Bytes of read-only local data in our object (a literal pool entry)."""
         if key[0] != "local":
             return None
         elf = func.elf
-        for s in elf.sections:
-            if s.name == key[1] and not s.flags & 4 and s.type != SHT_NOBITS:
+        for s in _key_sections(elf, key):
+            if not s.flags & 4 and s.type != SHT_NOBITS:
                 return elf.section_bytes(s.idx, key[2], n)
         return None
+
+
+def _key_sections(elf, key):
+    """The sections a local key names: the one of its index (resolve), else (an older key
+    without one) each section of its name."""
+    if len(key) > 3:
+        return [elf.sections[key[3]]]
+    return [s for s in elf.sections if s.name == key[1]]
+
+
+def _local_name(elf, sym, off):
+    """The display name of our literal at off in sym's literal pool section (.lit4, .lit8).
+    When other sections share the name (MWCC gives each literal its own), the name is the
+    label there (@2883; fingerprints leave its number out, KnownFindings), else the name
+    and section index, so two literals of one function have two names and equiv_check
+    pairs each with the original's datum by the value it loads."""
+    sec = elf.sections[sym.shndx]
+    name = sec.name
+    if sum(1 for s in elf.sections if s.name == name) > 1:
+        if sym.type != STT_SECTION and sym.name and sym.value == off:
+            return sym.name
+        labels = [s.name for s in elf.symbols if s.defined and s.shndx == sym.shndx and s.name
+                  and s.type != STT_SECTION and s.bind == 0 and s.value == off]
+        if labels:
+            return labels[0]
+        name = f"{name}#{sym.shndx}"
+    return f"{name}+{off:#x}" if off else name
 
 
 def _r(x, field):

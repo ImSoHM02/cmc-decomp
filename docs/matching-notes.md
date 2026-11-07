@@ -184,7 +184,7 @@ A unit's data stays in assembly pieces until the whole unit is C, then the C sup
 
 ## 7. Tools and workspace
 - **Gates** (after the build, from the repository root; a merge adds no `WARN` or `HIT`; log: gates2; blind spots `tools/README-gates.md`): `tools/equiv_check.py` (calls, data, constants, accesses, compares, ignoring registers and order); `tools/behav_check.py` (value sources on random inputs: wrong field, argument, constant or swapped operands); `tools/defuse_check.py` (register near-misses: a `WARN` computes something else); `tools/data_check.py` (zlib/libpng data bytes).
-- **Known findings** (`config/gate_known.txt`) print `KNOWN`; a changed C or finding fails again. A lane proposes its `[fp ...]` with proof and a section 2 number; the orchestrator accepts it at merge. `@NNN` label numbers don't count (toolsfix3).
+- **Known findings** (`config/gate_known.txt`) print `KNOWN`; a changed C or finding fails again. A lane proposes its `[fp ...]` with proof and a section 2 number; the orchestrator accepts it at merge. `@NNN` label numbers don't count (toolsfix3). Each `.lit4`/`.lit8` literal pairs by its own label, not the section name (toolsfix5).
 - **Diagnosis tools:** `build/tools-shared/worker_tools/`, each with a README; `toolsfix4/vslots.py` checks Alchemy header slots. (log: toolsfix4)
 - **Workspace:** copy tool folders, never junction or symlink them. Scripts in files (`python -` hangs on stdin), sources with `newline=""`, no stdlib-like script names, short paths.
 - **Refused shortcuts:** compiler forks, register pins, toolchain changes, junk statements. Output-neutral instrumentation is fine.

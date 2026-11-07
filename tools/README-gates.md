@@ -166,7 +166,14 @@ or show the two are equivalent and propose a `config/gate_known.txt` entry (belo
 - **Literals:** a load from our own read-only data pairs with an original data symbol of
   the same bytes. A float the compiler builds with `lui`/`ori` on one side and loads from a
   data symbol on the other is not paired (MWCC 3.0b38 builds float constants with `lui`, so
-  the original's float loads are real data).
+  the original's float loads are real data). MWCC puts each literal in its own `.lit4` or
+  `.lit8` section, so several sections share a name: a literal's key holds its section
+  index and its name is its label (`@2883`, else `.lit4#INDEX`), so each load reads and
+  pairs the value it really loads (toolsfix5; before, every load of a `.lit4` read the
+  first `.lit4` section, and a function with two literals got `WARN data symbols differ`).
+  Other local data (`.data`, `.rodata`) is still keyed by section name, reading the first
+  section of that name, since known findings' texts have those names; a function loading
+  two same-named `.data` tables can still be misread there (`func_003C1CE0`).
 - **Switches:** the jump table itself is not compared (its targets are code addresses);
   the case bodies are, through their calls, stores and constants. `data_check` covers
   the table's position.

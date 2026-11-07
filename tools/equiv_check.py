@@ -363,7 +363,8 @@ def run(args):
 MWCC = ROOT / "build" / "tools-shared" / "mwcps2" / "3.0b38-030307" / "mwccps2.exe"
 AS = ROOT / "build" / "tools-shared" / "binutils" / "mips-ps2-decompals-as.exe"
 LD = ROOT / "build" / "tools-shared" / "binutils" / "mips-ps2-decompals-ld.exe"
-IMAGE_ASM = ".data\n.globl D_00400100\nD_00400100: .word 0x3DCCCCCD\n"
+IMAGE_ASM = (".data\n.globl D_00400100\nD_00400100: .word 0x3DCCCCCD\n"
+             ".globl D_00400104\nD_00400104: .word 0x3E4CCCCD\n")
 CFLAGS = ["-c", "-O4,p", "-sdatathreshold", "0", "-lang", "c++"]
 
 C_PRELUDE = r"""
@@ -425,6 +426,27 @@ C_CASES = [
 # Fixed instruction lists, assembled with the build's GNU as. Each pair: reference, changed.
 ASM_HEAD = ".set noreorder\n.set noat\n.text\n.globl t\n.type t, @function\nt:\n"
 ASM_TAIL = ".size t, .-t\n"
+LIT2_ORIG = """
+    lui   $at, %hi(D_00400104)
+    lwc1  $f0, %lo(D_00400104)($at)
+    lui   $at, %hi(D_00400100)
+    lwc1  $f2, %lo(D_00400100)($at)
+    jr    $ra
+    add.s $f0, $f0, $f2
+"""
+LIT2_OURS = """
+    lui   $at, %hi(lit_b)
+    lwc1  $f0, %lo(lit_b)($at)
+    lui   $at, %hi(lit_a)
+    lwc1  $f2, %lo(lit_a)($at)
+    jr    $ra
+    add.s $f0, $f0, $f2
+    .section .lit4,"a",@progbits,unique,1
+lit_a: .word {a}
+    .section .lit4,"a",@progbits,unique,2
+lit_b: .word {b}
+    .text
+"""
 ASM_CASES = [
     ("same code, other registers and order",
      """
@@ -566,6 +588,14 @@ ASM_CASES = [
 .Llit: .word 0x3E4CCCCD
     .popsection
 """, "WARN", "data symbols differ"),
+    # arkRegisterFields__7igAABoxFv: MWCC puts each literal in its own .lit4 section.
+    # Paired by section name, both loads read the first section's bytes and the second
+    # literal found no partner; each load now names its own literal.
+    ("two literals in two sections of one name",
+     LIT2_ORIG, LIT2_OURS.format(a="0x3DCCCCCD", b="0x3E4CCCCD"), "NOTE",
+     "lit_b is the original's D_00400104"),
+    ("two literals in two sections of one name, one with another value",
+     LIT2_ORIG, LIT2_OURS.format(a="0x3DCCCCCD", b="0x3E99999A"), "WARN", "data symbols differ"),
     # func_002AA750: the game builds 0x185DC whole for the load; MWCC 2.3 adds 0x20000
     # and puts -0x7A24 in the offset. The same address, so only the count differs.
     ("big offset built whole against lui plus a negative offset",
@@ -667,8 +697,8 @@ def selftest():
     with tempfile.TemporaryDirectory(prefix="equiv_") as tmp:
         tmp = Path(tmp)
         env = dict(os.environ, MWCIncludes=str(tmp))
-        # a tiny linked image holding the original's data symbol D_00400100 (0.1f); the
-        # other cases' symbols are not in it and compare by name
+        # a tiny linked image holding the original's data symbols D_00400100 (0.1f) and
+        # D_00400104 (0.2f); the other cases' symbols are not in it and compare by name
         (tmp / "img.s").write_text(IMAGE_ASM, newline="\n")
         for cmd in ([str(AS), "-EL", "-march=r5900", "-mabi=eabi", "-G", "0", "-o", "img.o", "img.s"],
                     [str(LD), "-EL", "-Tdata=0x400100", "-e", "0", "-o", "img.elf", "img.o"]):
