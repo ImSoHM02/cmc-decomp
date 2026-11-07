@@ -15,7 +15,7 @@
 class igTransformSource : public igObject {
 public:
     IG_DECLARE_META(igTransformSource)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual bool vfunc54(igMatrix44f& m, long time) = 0; /* 0x54 */ /* hand: alch9 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
@@ -25,7 +25,7 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */
 };
 
 #endif

@@ -19,13 +19,15 @@ class igIntList;
 class igAnimationCombiner : public igAnimationSystem {
 public:
     IG_DECLARE_META(igAnimationCombiner)
+    virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
+    virtual bool vfunc54(); /* 0x54 override; signature from igAnimationSystem */ /* hand: toolsfix6 */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001FD860) */
-    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00237D50) */
-    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_001FDDD0) */
+    virtual bool vfunc5C(); /* 0x5C */ /* hand: alch9 */
+    virtual void setHierarchyUpdated(bool hierarchyUpdated); /* 0x60 */ /* hand: alch9 */
     virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00237D60) */
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_00237D70) */
+    virtual igMatrix44f* vfunc68(int index); /* 0x68 */ /* hand: alch9 */
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00237D80) */
-    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_00237D90) */
+    virtual igMatrix44f* vfunc70(int index); /* 0x70 */ /* hand: alch9 */
     igRef<igAnimationCombinerBoneInfoListList> _boneInfoListList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igIntList> _boneInfoListBase; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAnimationStateList> _animationStateList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */

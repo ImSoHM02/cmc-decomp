@@ -16,7 +16,7 @@ public:
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
-    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
+    virtual long vfunc60() = 0; /* 0x60 */ /* hand: alch9 */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
@@ -29,5 +29,9 @@ public:
     virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */
     virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */
 };
+
+/* hand: alch9. The system timer, created by func_00135790 (igLongTimer); igTraversal's
+   time getter (0x1FDF70) reads it when no user time is set. Name unknown. */
+extern igTimer* D_00470B38;
 
 #endif

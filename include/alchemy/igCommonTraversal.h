@@ -41,12 +41,14 @@ class igVisualContext;
 class igCommonTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igCommonTraversal)
+    virtual long vfunc60(); /* 0x60 override; signature from igTraversal */
+    virtual void vfunc64(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual void vfunc70(); /* 0x70 */ /* hand: alch9 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc78(long time); /* 0x78 */ /* hand: alch9 */
+    virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */
     igCapabilityManager* _capabilityManager; /* 0x20 igObjectRefMetaField */
     igAttrDefaultManager* _defaultManager; /* 0x24 igObjectRefMetaField */
     long _timeLongBuf; /* 0x28 igLongMetaField */

@@ -20,7 +20,7 @@ public:
     IG_DECLARE_META(igTransform)
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void vfunc94(long time); /* 0x94 */ /* hand: alch9 */
     igMatrix44f _m; /* 0x20 igMatrix44fMetaField */
     int _target; /* 0x60 igIntMetaField */
     igRef<igVisualAttribute> _mvm; /* 0x64 igObjectRefMetaField (hand: twins1, counted reference) */
