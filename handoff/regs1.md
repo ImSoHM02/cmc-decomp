@@ -10,7 +10,7 @@ Branch tip: the commit "Docs: regs1's rows and levers" on top of `92c2a57`; gate
 5. `func_002E09D0`, `func_002FBB50`: `v0` blocked before `li r2, 1` in the game; no source lever found. `func_002D1530`: `v1` blocked with no visible user.
 
 ## What worked
-- Read `.end r2`: `void` keeps `$v0` live back to the last call. A leaf with `$v0` temporaries returns a value (`func_0032E000`). `voidscan.py` lists candidates; the three others it finds (`func_0032C250`, `func_00341CB0`, `func_00341E40`) are known differences 7 and 4 or loops, and the void question is untested on them.
+- Read `.end r2`: `void` keeps `$v0` live back to the last call. A leaf with `$v0` temporaries returns a value (`func_0032E000`). `voidscan.py` lists candidates. It finds four others: `func_0032C250` (difference 7), `func_00341CB0` (difference 4), `func_003D4AC0` (a gate-known loop), and `func_00341E40`, not looked at. The return type is untested on all four.
 - `--sim --target` first: it names which number must move, then the source question is narrow.
 - Local reuse changes numbering: `s = a << 8; s = b | s;` (`func_002F7D10`); `bits = field; bits |= x;` coalesces into the argument (`func_002B85F0`).
 - Check an exact sibling before guessing, but `func_00321C30`'s `index = table[index]` form was worse on `func_00321D60`.
