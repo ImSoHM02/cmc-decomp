@@ -19,13 +19,7 @@ public:
     IG_DECLARE_META(igVertexBlendMatrixListAttr)
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch12 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
     bool _isSkeletonTransformIdentity; /* 0x0C igBoolMetaField */
     bool _isSkeletonTransformSet; /* 0x0D igBoolMetaField */
     void* _matrixCache; /* 0x10 igRawRefMetaField */

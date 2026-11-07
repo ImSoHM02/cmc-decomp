@@ -25,10 +25,6 @@ public:
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
     virtual void setSrc(IG_GFX_BLENDING_FUNCTION src); /* 0x78 */ /* hand: alch5 */
     virtual void setDst(IG_GFX_BLENDING_FUNCTION dst); /* 0x7C */ /* hand: alch5 */
