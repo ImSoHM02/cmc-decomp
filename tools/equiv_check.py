@@ -447,6 +447,25 @@ lit_a: .word {a}
 lit_b: .word {b}
     .text
 """
+RO2_ORIG = """
+    lui   $at, %hi(D_00400100)
+    addiu $a0, $at, %lo(D_00400100)
+    lwc1  $f0, 0($a0)
+    jr    $ra
+    nop
+"""
+RO2_OURS = """
+    lui   $at, %hi(tbl)
+    addiu $a0, $at, %lo(tbl)
+    lwc1  $f0, 0($a0)
+    jr    $ra
+    nop
+    .section .rodata,"a",@progbits,unique,1
+other: .word 0x11111111
+    .section .rodata,"a",@progbits,unique,2
+tbl: .word {b}
+    .text
+"""
 ASM_CASES = [
     ("same code, other registers and order",
      """
@@ -596,6 +615,14 @@ ASM_CASES = [
      "lit_b is the original's D_00400104"),
     ("two literals in two sections of one name, one with another value",
      LIT2_ORIG, LIT2_OURS.format(a="0x3DCCCCCD", b="0x3E99999A"), "WARN", "data symbols differ"),
+    # func_00342C40, func_003C1CE0: 2.3 gives a unit's tables their own .rodata (or .data)
+    # sections; keyed by section name, a load from the second read the first one's bytes.
+    # The load goes through a base register, so its name comes from shifted() and must be
+    # the name of the reference (tbl), not the section's (.rodata).
+    ("a table in the second of two .rodata sections, loaded through a base",
+     RO2_ORIG, RO2_OURS.format(b="0x3DCCCCCD"), "NOTE", "tbl is the original's D_00400100"),
+    ("a table in the second of two .rodata sections, another value",
+     RO2_ORIG, RO2_OURS.format(b="0x3E99999A"), "WARN", "data symbols differ"),
     # func_002AA750: the game builds 0x185DC whole for the load; MWCC 2.3 adds 0x20000
     # and puts -0x7A24 in the offset. The same address, so only the count differs.
     ("big offset built whole against lui plus a negative offset",

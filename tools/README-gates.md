@@ -171,9 +171,12 @@ or show the two are equivalent and propose a `config/gate_known.txt` entry (belo
   index and its name is its label (`@2883`, else `.lit4#INDEX`), so each load reads and
   pairs the value it really loads (toolsfix5; before, every load of a `.lit4` read the
   first `.lit4` section, and a function with two literals got `WARN data symbols differ`).
-  Other local data (`.data`, `.rodata`) is still keyed by section name, reading the first
-  section of that name, since known findings' texts have those names; a function loading
-  two same-named `.data` tables can still be misread there (`func_003C1CE0`).
+  The same holds for `.data` and `.rodata`, which MWCC 2.3 also splits into one section
+  per table or string (gatesfix3): our datum's name is the nearest label at or before the
+  address (`@185`, `@207+0x10`); a section whose name no other section has keeps
+  `.data+0x10`. A load through a base register (`addiu` then `lw 4(a0)`) gets the same name
+  as the reference, so its value pairs too (before, every such load read the first section
+  of the name, and `func_003C1CE0` paired only one of its two tables).
 - **Switches:** the jump table itself is not compared (its targets are code addresses);
   the case bodies are, through their calls, stores and constants. `data_check` covers
   the table's position.
