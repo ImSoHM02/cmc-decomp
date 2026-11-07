@@ -6185,13 +6185,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igPsx2VertexSt
 void igVertexStream::vfunc5C() {
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2VertexArray2::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igPsx2VertexArray2Fv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igPsx2VertexArray1_1::getMeta() {
@@ -6429,13 +6425,9 @@ bool igPointSpriteExt::vfuncAC() {
     return false;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igParticleArray::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__15igParticleArrayFv);
-#endif
 
 igMetaObject* igIndexArray::getMeta() {
     return _Meta;

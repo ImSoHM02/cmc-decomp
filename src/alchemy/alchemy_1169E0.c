@@ -12384,13 +12384,9 @@ igResult igThread::vfuncD0() {
     return D_0042B278;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2Semaphore::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__15igPsx2SemaphoreFv);
-#endif
 
 bool igPsx2Semaphore::vfunc5C() {
     return _semaID != -1;
@@ -12733,13 +12729,9 @@ igMetaObject* igStringTable::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igStringRefList::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__15igStringRefListFv);
-#endif
 
 void igStringRefList::vfunc34() {
     vfunc44();
@@ -12795,21 +12787,13 @@ igMetaField* igShortArrayMetaField::vfunc54() {
     return D_0046F5D8;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igResource::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__10igResourceFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igRegistry::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__10igRegistryFv);
-#endif
 
 igMetaField* igRefMetaField::vfunc54() {
     return D_0046F6D8;
@@ -12843,13 +12827,9 @@ igMetaObject* igQueue::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPluginHelper::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__14igPluginHelperFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igObjectRefMetaField::getMeta() {

@@ -9844,13 +9844,9 @@ igMetaObject* igVertexArrayHelper::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTraversal::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__11igTraversalFv);
-#endif
 
 void igTraversal::vfunc64(long time) {
     _timeLong = time;
@@ -9983,13 +9979,9 @@ int igShaderProcessor::vfunc54(igSimpleShader* shader) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igSorter::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__8igSorterFv);
-#endif
 
 igMetaObject* igSkeleton::getMeta() {
     return _Meta;
@@ -10060,13 +10052,9 @@ int igShader::vfunc88() {
     return 1;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igSceneInfo::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__11igSceneInfoFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__20igPlanarShadowShaderFv);
 
@@ -10120,21 +10108,13 @@ igMetaObject* igLightSet::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__10igLightSetFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igIntersectTraversal::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__20igIntersectTraversalFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igInterpretedShaderProcessor::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__28igInterpretedShaderProcessorFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igInterpretedShader::getMeta() {
@@ -10244,13 +10224,9 @@ igMetaObject* igAnimationDatabase::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igAnimationDatabaseFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igAnimationCombiner::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igAnimationCombinerFv);
-#endif
 
 bool igAnimationCombiner::vfunc5C() {
     return _hierarchyUpdated;

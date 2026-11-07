@@ -1338,3 +1338,17 @@ Tools that read placed units:
 copy taken at the start, not from git. `game/game_2D2310` `func_002D2730` showed 89.16% to
 91.17% in one gate run after a naming pass and 0 better in the next ones, with no source change
 in that unit: not traced.
+
+## vtab1 (2026-11-08): header overrides against the original vtables
+From unguard1's `handoff/vtables.md`. Same vtables 275 -> 302 of 456 (`vtfix.py diag`), each
+batch built byte-identical with clean gates and no score moves anywhere.
+- Taken out: 74 placeholder overrides (`vfunc5C`..`vfunc74` of ten `igAttr` subclasses,
+  24 slots of `igMallocMemoryPool`, `vfunc58` of the two capability managers). Nothing defined
+  or named them; the class comments' "slots this class sets" had counted igAttr's shared
+  functions as the subclass's. 14 vtables (with `igTextureCubeAttr`, which inherits them).
+- Declared: 13 overrides whose `func_` sits only in that class's vtable, with the base's
+  signature (`igTraversal`, `igIntersectTraversal`, `igSorter` `vfunc20(int)`; `igObject`
+  `vfunc24`/`28`/`2C`/`40` in six classes; `igSemaphore`, `igVertexArray2`, `igShaderProcessor`,
+  `igInfo` slots), plus their `symbol_addrs` names and `INCLUDE_ASM` renames.
+- `tools/unguard_loop.sh` then linked 27 functions, 324 bytes (`build/vtab1/measure2.py`
+  against `89daeae`): `alchemy_1027D0` 11, `1169E0` 6, `1911B0` 4, `1DDC30` 6.
