@@ -55,7 +55,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `func_002DFF50`). (game15) Tried without success: a named zero, `0.0`, `0`, a cast, swapped operands, a ternary, assignment in the test, a temporary. (levers1)
 26. **Not a compiler difference:** `D_0048FF30` and `D_004906C0` are one object, and a load after a store into an object is repeated (`func_002E06D0`, which still misses on its loop). (game15, levers1)
 27. **Not a compiler difference:** `D_0049D6A8` and `D_0049D6AC` are one object; a real struct gives the order (`func_002F77D0`). (game16, levers1)
-28. Colouring that fits `ra` reserved (`k` = 25; 2.3 has 26): `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`. `docs/compiler-id.md`, "Allocator facts". (dumps1)
+28. Colouring that fits `ra` reserved (`k` = 25; 2.3 has 26): `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`, `func_0031D0B0`, `func_0035ED20`, `func_0035E3E0`. `docs/compiler-id.md`, "Allocator facts". (dumps1)
 
 ## 3. Data and pool layout
 - *(GC)* Three or more objects of one section defined earlier share one base anchor; others use their own symbol.
@@ -95,6 +95,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - Failed here, don't retry without new evidence: a store-order search alone, `x -= 4` against `x = x - 4`, a `u8` local before a compare, testing a field and re-reading it, unrolling by trip count, `func_002D1B50` and `func_00373660` by compare or grouping spellings. (levers1)
 
 ### Game code, 2.3-991202-ra_sd
+- `if (f)` on a float gives `c.eq.s f,0`; `f != 0.0f` and `f == 0.0f` give `c.eq.s 0,f`. A cast repeated at each read is forwarded like a same-type copy. A parameter crossing a call copies late only through a local cast from another type, before the first test (`func_00372060`). (fix2)
 - Saved registers follow declaration order: assigned first, declared last takes the highest `$s`; long straight-line builders come out reversed. (log: game13, game6)
 - Integer address arguments (`(u32)&o->a`): offset first, the next argument's setup earlier; a function name cast to the parameter type sets `a1` first. (log: game1, game5)
 - `void *` member indexed: `((T **)list->data)[i]` (Alchemy lists stay `void *`). Element via a struct pointer: `T *rec = &D->records[i];` first. (log: game1)
@@ -210,7 +211,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - **Gates:** `tools/equiv_check.py`, `behav_check.py`, `defuse_check.py`, `data_check.py` after the build, from the repository root; a merge adds no `WARN` or `HIT` (`tools/README-gates.md`). (log: gates2)
 - **Known findings** (`config/gate_known.txt`) print `KNOWN`; a changed C or finding fails again. A lane proposes `[fp ...]` with proof and a section 2 number. Literals, tables, strings pair by label, not `@NNN`. (log: toolsfix5)
 - **Diagnosis tools:** `build/tools-shared/worker_tools/`, each with a README; `toolsfix4/vslots.py` checks Alchemy header slots.
-- **Near-miss diagnosis:** `python tools/struct_diag.py --out build/diag` (`--function NAME`, `--selftest`): `index.md` gives each function's class, known numbers (section 2) and levers. Skip functions in the `known` classes (no C spelling fixes them); start from `register only` and `structural`. Its detectors read the assembly, not `hard-functions.md`; `check_rows.tsv` compares the two. Never a gate.
+- **Near-miss diagnosis:** `build/tools-shared/venv/Scripts/python.exe tools/struct_diag.py --out build/diag` (`--function NAME`, `--selftest`): `index.md` gives each function's class, known numbers (section 2) and levers. Skip functions in the `known` classes (no C spelling fixes them); start from `register only` and `structural`. Its detectors read the assembly, not `hard-functions.md`; `check_rows.tsv` compares the two. Never a gate.
 - **Alchemy slot signatures:** in the base header, rerun `tools/alchemy_meta.py`, then `worker_tools/toolsfix6/merge_overrides.py` (`docs/building.md`). (log: toolsfix6)
 - **Allocator and scheduler dumps:** `python tools/mwdump.py SRC FUNC [--src-override FILE]` (from a worktree root; about 3 s for a unit; it checks the object is the same as a direct compile), then `python tools/mwdump_read.py DUMP` for each virtual register's register, neighbours and colouring order, `--stage before-register` for PCode, `--sched` for scheduler picks, `--sim --what renum:v32:v33 --target v32=s0,v33=s1` for what-ifs. How to read them: section 4 "Reading a dump". A dump holds the C body behind `NON_MATCHING`, so a function needs one (a scratch file with `--src-override` is enough). Builds with a profile: `3.0b52-030722`, `2.3-991202-ra_sd`. (log: dumps1)
 - **Workspace:** copy tool folders, never link them. Scripts in files (`python -` hangs on stdin), sources with `newline=""`, no stdlib-like script names, short paths.
