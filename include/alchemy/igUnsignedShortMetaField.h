@@ -19,6 +19,7 @@ public:
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     igUnsignedShortMetaField(); /* 0x116D30, out of line (hand: twins1) */
+    igUnsignedShortMetaField(igMetaObject* meta, int flag); /* 0x16E300 (hand: alch11) */
 };
 
 #endif
