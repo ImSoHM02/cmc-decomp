@@ -189,7 +189,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BA60);
 #endif
 
 s32 func_0039BAB0(void) {
-    return jtbl_00424320[D_0048FDA1]();
+    return jtbl_00424320[D_0048FD40.args[0]]();
 }
 
 s32 func_0039BAE0(void) {
@@ -250,7 +250,7 @@ s32 func_0039C900(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C910);
 
 s32 func_0039D3B0(void) {
-    D_0048FD9C++;
+    D_0048FD40.pos++;
     return 1;
 }
 
@@ -259,7 +259,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D3D0);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D580);
 
 s32 func_0039D8A0(void) {
-    D_0048FF26 = D_0048FD40[D_0048FD9C++];
+    D_0048FF26 = D_0048FD40.code[D_0048FD40.pos];
+    D_0048FD40.pos++;
     return 1;
 }
 
@@ -322,8 +323,8 @@ s32 func_0039DAE0(void) {
             func_002DDF90(2);
             return 1;
         }
-        D_0048FD9C = 0;
-        D_0048FD40 = D_0048FD4C[--D_0048FD8C];
+        D_0048FD40.pos = 0;
+        D_0048FD40.code = D_0048FD4C[--D_0048FD8C];
         return 1;
     }
     return 1;
@@ -480,7 +481,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5350);
 
 s32 func_003A55B0(void) {
-    return jtbl_004243C0[D_0048FDA1]();
+    return jtbl_004243C0[D_0048FD40.args[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A55E0);
@@ -488,7 +489,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A55E0);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5B00);
 
 s32 func_003A6010(void) {
-    s32 index = func_0032E310(D_0048FD40[D_0048FD9C], 0);
+    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor = &D_004FEA30[index];
 
     if (D_004FE910 != NULL) {
@@ -497,14 +498,14 @@ s32 func_003A6010(void) {
     if (D_004FE914 != NULL) {
         func_002B03F0(D_004FE914, actor, 0, 0);
     }
-    D_0048FD9C++;
+    D_0048FD40.pos++;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_003A60C0(void) {
-    func_002B03F0(D_004869B0->entries[D_005033A0->unkC8], &D_004FEA30[func_0032E310(D_0048FD40[D_0048FD9C + 1], 0)], 0, 0);
-    D_0048FD9C += 2;
+    func_002B03F0(D_004869B0->entries[D_005033A0->unkC8], &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos + 1], 0)], 0, 0);
+    D_0048FD40.pos += 2;
     return 1;
 }
 #else

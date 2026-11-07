@@ -75,8 +75,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B320);
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B400);
 
 s32 func_0038B460(void) {
-    func_003D6FC0(&D_004934C8, D_0048FD40[D_0048FD9C], 0);
-    D_0048FD9C++;
+    func_003D6FC0(&D_004934C8, D_0048FD40.code[D_0048FD40.pos], 0);
+    D_0048FD40.pos++;
     return 1;
 }
 
@@ -189,7 +189,7 @@ s32 func_0038C0F0(void) {
 }
 
 s32 func_0038C100(void) {
-    return jtbl_00459710[D_0048FDA1]();
+    return jtbl_00459710[D_0048FD40.args[0]]();
 }
 
 s32 func_0038C130(void) {

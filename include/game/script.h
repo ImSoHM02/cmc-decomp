@@ -3,40 +3,45 @@
 
 #include "common.h"
 
-/* The event script interpreter's state (docs/game-engine.md, "Event scripts"). Opcode handlers
- * read their operands at D_0048FD40[D_0048FD9C], advance D_0048FD9C past them and return 1. */
+/* The event script interpreter's state (docs/game-engine.md, "Event scripts") as one object at
+ * D_0048FD40: a load after a store into it is repeated, which separate labels don't give, and
+ * func_002DEC90 lays a saved thread out the same way. Opcode handlers read their operands at
+ * code[pos], advance pos past them and return 1. */
+typedef struct UnkScriptState {
+    /* 0x00 */ u8 *code; /* the script being run (bytecode) */
+    /* 0x04 */ void *buf0;
+    /* 0x08 */ void *buf1;
+    /* 0x0C */ u8 *stack[16];
+    /* 0x4C */ u16 depth;
+    /* 0x4E */ u16 unk4E;
+    /* 0x50 */ u16 step; /* the battle opcodes' multi-step handlers (game_2F8650, game_2F9AF0);
+                          * they return 0x80 to be called again, 0x81 when done after waiting */
+    /* 0x52 */ char pad52[2];
+    /* 0x54 */ f32 timer2; /* the timed-wait opcodes' timer (func_002DFBE0, func_002DFDE0,
+                            * func_002DFF50), counted down by the frame time D_0049339C */
+    /* 0x58 */ f32 timer; /* set, tested and randomised by func_002FB390-func_002FB520 */
+    /* 0x5C */ s32 pos; /* offset of the next byte to read in code */
+    /* 0x60 */ u8 op;
+    /* 0x61 */ u8 args[0xF]; /* args[0] is the step of a multi-step opcode that calls one handler
+                              * per step from a table (func_002C7CA0, func_002E8AE0,
+                              * func_0038C100); some opcodes read the rest at fixed addresses
+                              * (game_2DF9B0) and then move pos back by the bytes they did not use */
+    /* 0x70 */ u8 unk70;
+    /* 0x71 */ u8 unk71;
+    /* 0x72 */ char pad72[2];
+    /* 0x74 */ s32 regs[4];
+    /* 0x84 */ char pad84[0x10];
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ u8 owner;
+} UnkScriptState;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* The script being run (bytecode). */
-extern u8 *D_0048FD40;
-/* Offset of the next byte to read in D_0048FD40. */
-extern s32 D_0048FD9C;
-/* The step of a multi-step opcode: several opcodes call one handler per step from a table
- * (func_002C7CA0, func_002E8AE0, func_0038C100). */
-extern u8 D_0048FDA1;
-/* The step of the battle opcodes' multi-step handlers (game_2F8650, game_2F9AF0); they return
- * 0x80 to be called again, 0x81 when done after waiting. */
-extern u16 D_0048FD90;
-/* The script timer: set, tested and randomised by func_002FB390-func_002FB520. */
-extern f32 D_0048FD98;
-/* The wait timer of the timed-wait opcodes (game_2DF9B0: func_002DFBE0, func_002DFDE0,
- * func_002DFF50): set from the operand, counted down by the frame time D_0049339C. */
-extern f32 D_0048FD94;
-/* The operand bytes after D_0048FDA1 that some opcodes read at fixed addresses (game_2DF9B0);
- * those handlers then move D_0048FD9C back by the bytes they did not use. */
-extern u8 D_0048FDA2;
-extern u8 D_0048FDA3;
-extern u8 D_0048FDA4;
-extern u8 D_0048FDA5;
-extern u8 D_0048FDA6;
-extern u8 D_0048FDA7;
-extern u8 D_0048FDA8;
-extern u8 D_0048FDA9;
-extern u8 D_0048FDAA;
-extern u8 D_0048FDAB;
+extern UnkScriptState D_0048FD40;
+/* The stack's address under its own label: the game's code adds the base before indexing. */
+extern u8 *D_0048FD4C[16];
 /* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *D_004935B0;

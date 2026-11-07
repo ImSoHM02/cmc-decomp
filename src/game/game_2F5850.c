@@ -105,30 +105,30 @@ s32 func_002F82B0(void); s32 func_002F8440(void); s32 func_002F8470(void); s32 f
 }
 
 s32 func_002F5850(void) {
-    func_002DE600(D_0048FDA2);
-    D_0048FD9C = 3;
+    func_002DE600(D_0048FD40.args[1]);
+    D_0048FD40.pos = 3;
     return 1;
 }
 
 s32 func_002F5880(void) {
     func_002DE720(1);
-    D_0048FD9C = 2;
+    D_0048FD40.pos = 2;
     return 1;
 }
 
 s32 func_002F58B0(void) {
     func_002DE720(-1);
-    D_0048FD9C = 2;
+    D_0048FD40.pos = 2;
     return 1;
 }
 
 /* Sets variable DA2 to a 16-bit operand, read as game flags (DA3 bits 3-7 the count) or as a
  * variable number (DA3 bit 2) when asked. */
 s32 func_002F58E0(void) {
-    s32 *var = &D_004935B0[D_0048FDA2];
-    s32 count = (u8)((D_0048FDA3 & 0xF8) >> 3);
-    s32 indirect = (u8)((D_0048FDA3 & 4) >> 2);
-    u32 value = (D_0048FDA5 << 8) | D_0048FDA4;
+    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 count = (u8)((D_0048FD40.args[2] & 0xF8) >> 3);
+    s32 indirect = (u8)((D_0048FD40.args[2] & 4) >> 2);
+    u32 value = (D_0048FD40.args[4] << 8) | D_0048FD40.args[3];
 
     if (count != 0) {
         value = func_003189D0(value, (u8)count);
@@ -137,18 +137,18 @@ s32 func_002F58E0(void) {
         value = D_004935B0[value];
     }
     *var = value;
-    D_0048FD9C = 6;
+    D_0048FD40.pos = 6;
     return 1;
 }
 
 #ifdef NON_MATCHING
 /* Combines variable DA2 with an operand: DA3 is the operation. */
 s32 func_002F59A0(void) {
-    s32 *var = &D_004935B0[D_0048FDA2];
-    u8 op = D_0048FDA3;
-    s32 count = (u8)((D_0048FDA4 & 0xF8) >> 3);
-    s32 indirect = (u8)((D_0048FDA4 & 4) >> 2);
-    u32 value = (D_0048FDA6 << 8) | D_0048FDA5;
+    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    u8 op = D_0048FD40.args[2];
+    s32 count = (u8)((D_0048FD40.args[3] & 0xF8) >> 3);
+    s32 indirect = (u8)((D_0048FD40.args[3] & 4) >> 2);
+    u32 value = (D_0048FD40.args[5] << 8) | D_0048FD40.args[4];
 
     if (count != 0) {
         value = func_003189D0(value, (u8)count);
@@ -193,7 +193,7 @@ s32 func_002F59A0(void) {
         *var = *var * value / 100;
         break;
     }
-    D_0048FD9C = 7;
+    D_0048FD40.pos = 7;
     return 1;
 }
 #else
@@ -204,11 +204,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F59A0);
 /* Adds a signed operand to variable DA2, then clamps (DA9 bit 0) or wraps (bit 1) it to a range;
  * DA9 bits 5-7 read the operands from variables. */
 s32 func_002F5BE0(void) {
-    s32 *var = &D_004935B0[D_0048FDA2];
-    s32 add = (s16)(D_0048FDA3 | (D_0048FDA4 << 8));
-    s32 lo = (s16)(D_0048FDA5 | (D_0048FDA6 << 8));
-    s32 hi = (s16)(D_0048FDA7 | (D_0048FDA8 << 8));
-    s32 flags = D_0048FDA9;
+    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 add = (s16)(D_0048FD40.args[2] | (D_0048FD40.args[3] << 8));
+    s32 lo = (s16)(D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
+    s32 hi = (s16)(D_0048FD40.args[6] | (D_0048FD40.args[7] << 8));
+    s32 flags = D_0048FD40.args[8];
 
     if (flags & 0x20) {
         add = D_004935B0[add];
@@ -236,7 +236,7 @@ s32 func_002F5BE0(void) {
             *var = lo + (*var - hi) - 1;
         }
     }
-    D_0048FD9C = 10;
+    D_0048FD40.pos = 10;
     return 1;
 }
 #else
@@ -247,11 +247,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F5BE0);
 /* Compares variable DA2 with an operand (DA3 the test) and jumps on a match. */
 s32 func_002F5D50(void) {
     s32 hit = 0;
-    u8 op = D_0048FDA3;
-    u32 cur = D_004935B0[D_0048FDA2];
-    s32 count = (u8)((D_0048FDA4 & 0xF8) >> 3);
-    s32 indirect = (u8)((D_0048FDA4 & 4) >> 2);
-    u32 value = (D_0048FDA8 << 24) | (D_0048FDA7 << 16) | (D_0048FDA5 | (D_0048FDA6 << 8));
+    u8 op = D_0048FD40.args[2];
+    u32 cur = D_004935B0[D_0048FD40.args[1]];
+    s32 count = (u8)((D_0048FD40.args[3] & 0xF8) >> 3);
+    s32 indirect = (u8)((D_0048FD40.args[3] & 4) >> 2);
+    u32 value = (D_0048FD40.args[7] << 24) | (D_0048FD40.args[6] << 16) | (D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
 
     if (count != 0) {
         value = func_003189D0(value, (u8)count);
@@ -319,7 +319,7 @@ s32 func_002F5D50(void) {
     if (hit) {
         return func_002DE5B0(0, 9);
     }
-    D_0048FD9C = 11;
+    D_0048FD40.pos = 11;
     return 1;
 }
 #else
@@ -329,14 +329,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F5D50);
 #ifdef NON_MATCHING
 /* A jump table on variable DA2 over the range DA3-DA4 to DA5-DA6 (2-byte entries). */
 s32 func_002F5FA0(void) {
-    u32 cur = D_004935B0[D_0048FDA2];
-    u16 hi = (D_0048FDA6 << 8) | D_0048FDA5;
-    u16 lo = (D_0048FDA4 << 8) | D_0048FDA3;
+    u32 cur = D_004935B0[D_0048FD40.args[1]];
+    u16 hi = (D_0048FD40.args[5] << 8) | D_0048FD40.args[4];
+    u16 lo = (D_0048FD40.args[3] << 8) | D_0048FD40.args[2];
 
     if (cur >= lo && cur <= hi) {
         return func_002DE5B0(cur - lo, 7);
     }
-    D_0048FD9C = (hi - lo + 1) * 2 + 7;
+    D_0048FD40.pos = (hi - lo + 1) * 2 + 7;
     return 1;
 }
 #else
@@ -345,9 +345,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F5FA0);
 
 /* Sets variable DA2 to a random number between two signed operands. */
 s32 func_002F6060(void) {
-    s32 *var = &D_004935B0[D_0048FDA2];
-    s32 lo = (s16)(D_0048FDA3 | (D_0048FDA4 << 8));
-    s32 hi = (s16)(D_0048FDA5 | (D_0048FDA6 << 8));
+    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 lo = (s16)(D_0048FD40.args[2] | (D_0048FD40.args[3] << 8));
+    s32 hi = (s16)(D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
 
     if (hi < lo) {
         lo ^= hi;
@@ -355,7 +355,7 @@ s32 func_002F6060(void) {
         lo ^= hi;
     }
     *var = lo + func_002B75F0(hi - lo + 1);
-    D_0048FD9C = 7;
+    D_0048FD40.pos = 7;
     return 1;
 }
 
@@ -363,10 +363,10 @@ s32 func_002F6060(void) {
 /* Sets variable DA2 to the number of bits set in an operand. */
 s32 func_002F6120(void) {
     s32 n = 0;
-    s32 *var = &D_004935B0[D_0048FDA2];
-    s32 count = (u8)((D_0048FDA3 & 0xF8) >> 3);
-    s32 indirect = (u8)((D_0048FDA3 & 4) >> 2);
-    u32 value = (D_0048FDA5 << 8) | D_0048FDA4;
+    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 count = (u8)((D_0048FD40.args[2] & 0xF8) >> 3);
+    s32 indirect = (u8)((D_0048FD40.args[2] & 4) >> 2);
+    u32 value = (D_0048FD40.args[4] << 8) | D_0048FD40.args[3];
 
     if (count != 0) {
         value = func_003189D0(value, (u8)count);
@@ -379,7 +379,7 @@ s32 func_002F6120(void) {
         value >>= 1;
     }
     *var = n;
-    D_0048FD9C = 6;
+    D_0048FD40.pos = 6;
     return 1;
 }
 #else
@@ -390,16 +390,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6120);
 /* A jump table on variable DA2 over a range, counting only the entries whose bit is set in a
  * 32-bit mask (DAB bit 0) or all of them. */
 s32 func_002F6210(void) {
-    u32 cur = D_004935B0[D_0048FDA2];
-    u32 bits = (D_0048FDAA << 24) | (D_0048FDA9 << 16) | (D_0048FDA7 | (D_0048FDA8 << 8));
-    u16 hi = D_0048FDA5 | (D_0048FDA6 << 8);
+    u32 cur = D_004935B0[D_0048FD40.args[1]];
+    u32 bits = (D_0048FD40.args[9] << 24) | (D_0048FD40.args[8] << 16) | (D_0048FD40.args[6] | (D_0048FD40.args[7] << 8));
+    u16 hi = D_0048FD40.args[4] | (D_0048FD40.args[5] << 8);
     u16 lo;
     s32 i, n;
 
-    if (D_0048FDAB & 0x80) {
+    if (D_0048FD40.args[10] & 0x80) {
         bits = D_004935B0[bits];
     }
-    lo = D_0048FDA3 | (D_0048FDA4 << 8);
+    lo = D_0048FD40.args[2] | (D_0048FD40.args[3] << 8);
     if (cur >= lo && cur <= hi) {
         u32 index = cur - lo;
 
@@ -407,13 +407,13 @@ s32 func_002F6210(void) {
             if (n == index && (bits & 1)) {
                 return func_002DE5B0(i, 12);
             }
-            if (!(D_0048FDAB & 1) || (bits & 1)) {
+            if (!(D_0048FD40.args[10] & 1) || (bits & 1)) {
                 n++;
             }
             bits >>= 1;
         }
     }
-    D_0048FD9C = (hi - lo + 1) * 2 + 12;
+    D_0048FD40.pos = (hi - lo + 1) * 2 + 12;
     return 1;
 }
 #else
@@ -423,22 +423,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6210);
 #ifdef NON_MATCHING
 /* Moves the window [variable DA2, + DA9) so that it holds a value, within a range. */
 s32 func_002F6390(void) {
-    s32 *var = &D_004935B0[D_0048FDA2];
-    s32 value = (s16)(D_0048FDA3 | (D_0048FDA4 << 8));
-    s32 lo = (s16)(D_0048FDA5 | (D_0048FDA6 << 8));
-    s32 size = D_0048FDA9;
-    s32 hi = (s16)(D_0048FDA7 | (D_0048FDA8 << 8));
+    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 value = (s16)(D_0048FD40.args[2] | (D_0048FD40.args[3] << 8));
+    s32 lo = (s16)(D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
+    s32 size = D_0048FD40.args[8];
+    s32 hi = (s16)(D_0048FD40.args[6] | (D_0048FD40.args[7] << 8));
 
-    if (D_0048FDAA & 0x10) {
+    if (D_0048FD40.args[9] & 0x10) {
         value = D_004935B0[value];
     }
-    if (D_0048FDAA & 0x20) {
+    if (D_0048FD40.args[9] & 0x20) {
         lo = D_004935B0[lo];
     }
-    if (D_0048FDAA & 0x40) {
+    if (D_0048FD40.args[9] & 0x40) {
         hi = D_004935B0[hi];
     }
-    if (D_0048FDAA & 0x80) {
+    if (D_0048FD40.args[9] & 0x80) {
         size = D_004935B0[size];
     }
     if (value < lo) {
@@ -456,7 +456,7 @@ s32 func_002F6390(void) {
             *var = lo;
         }
     }
-    D_0048FD9C = 11;
+    D_0048FD40.pos = 11;
     return 1;
 }
 #else
@@ -466,12 +466,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6390);
 /* Reads a byte, halfword or word (DA5: size, bit 4 signed) at index DA4 of the address in
  * variable DA3 into variable DA2. */
 s32 func_002F6510(void) {
-    s32 *var = &D_004935B0[D_0048FDA2];
-    u32 base = D_004935B0[D_0048FDA3];
-    u32 index = D_0048FDA4;
-    s32 kind = D_0048FDA5 & 0x1F;
+    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    u32 base = D_004935B0[D_0048FD40.args[2]];
+    u32 index = D_0048FD40.args[3];
+    s32 kind = D_0048FD40.args[4] & 0x1F;
 
-    if (D_0048FDA5 & 0x80) {
+    if (D_0048FD40.args[4] & 0x80) {
         index = D_004935B0[index];
     }
     switch (kind) {
@@ -497,7 +497,7 @@ s32 func_002F6510(void) {
         *var = 0;
         break;
     }
-    D_0048FD9C = 6;
+    D_0048FD40.pos = 6;
     return 1;
 }
 
@@ -516,7 +516,7 @@ s32 func_002F6640(void) {
         func_002F6A70, func_002F6B20, func_002F6BF0, func_002F6C90,
     };
 
-    return handlers[D_0048FDA1]();
+    return handlers[D_0048FD40.args[0]]();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6640);
@@ -524,7 +524,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6640);
 
 /* Opens window op[0] (0xFF: a free one) with the text at the signed offset op[1..2]. */
 s32 func_002F66A0(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 id = op[0];
     u8 *text = op + (s16)((op[2] << 8) | op[1]) + 1;
 
@@ -532,32 +532,32 @@ s32 func_002F66A0(void) {
         id = (u8)func_002DF430(D_00493880, 0x80, 0xFE);
     }
     func_002DEC90(D_00493880, (u8)id, text);
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 
 s32 func_002F6740(void) {
-    func_002DEDC0(D_00493880, D_0048FD40[D_0048FD9C]);
-    D_0048FD9C += 1;
+    func_002DEDC0(D_00493880, D_0048FD40.code[D_0048FD40.pos]);
+    D_0048FD40.pos += 1;
     return 0x81;
 }
 
 s32 func_002F6790(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 b = op[1];
     u8 a = op[0];
 
     func_002DF200(D_00493880, a, b);
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002F67F0(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
     if (func_002DF250(D_00493880, op[0], op[1]) != 0) {
-        D_0048FD9C += 2;
+        D_0048FD40.pos += 2;
         return 1;
     }
     return 0x80;
@@ -567,33 +567,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F67F0);
 #endif
 
 s32 func_002F6850(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
     func_002DF2B0(D_00493880, op[0], func_0032E310(op[1], 0));
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
 s32 func_002F68C0(void) {
-    if (func_002DF330(D_00493880, func_002DF2F0(D_00493880, D_0048FD40[D_0048FD9C])) >= 0) {
+    if (func_002DF330(D_00493880, func_002DF2F0(D_00493880, D_0048FD40.code[D_0048FD40.pos])) >= 0) {
         return 0x80;
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 
 s32 func_002F6930(void) {
-    s32 window = func_002DF330(D_00493880, func_0032E310(D_0048FD40[D_0048FD9C], 0));
+    s32 window = func_002DF330(D_00493880, func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0));
 
     if (window >= 0) {
         func_002DEDC0(D_00493880, window);
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 0x81;
 }
 
 s32 func_002F69B0(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 *text;
 
     func_0032E310(op[0], 0);
@@ -602,12 +602,12 @@ s32 func_002F69B0(void) {
         func_002DEC90(D_00493880, 0x5D, text);
         func_002DF2B0(D_00493880, 0x5D, 0x1F);
     }
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 
 s32 func_002F6A70(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 *text;
 
     func_0032E310(op[0], 0);
@@ -616,25 +616,25 @@ s32 func_002F6A70(void) {
         func_002DEC90(D_00493880, 0x5E, text);
         func_002DF2B0(D_00493880, 0x5E, 0x1F);
     }
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 
 #ifdef NON_MATCHING
 /* Sets the offset to op[1..2] (absolute) plus 3 when window op[0] exists and is open. */
 s32 func_002F6B20(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
     if (func_002DF3A0(D_00493880, *op) >= 0) {
         s32 window = func_002DF2F0(D_00493880, *op);
 
         if (func_002DF330(D_00493880, window) != 0) {
-            D_0048FD9C = (s16)((op[2] << 8) | op[1]);
-            D_0048FD9C += 3;
+            D_0048FD40.pos = (s16)((op[2] << 8) | op[1]);
+            D_0048FD40.pos += 3;
             return 1;
         }
     }
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 #else
@@ -642,7 +642,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6B20);
 #endif
 
 s32 func_002F6BF0(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
     if (func_002DF3A0(D_00493880, *op) < 0) {
         s32 window = func_002DF330(D_00493880, func_002DF2F0(D_00493880, *op));
@@ -651,14 +651,14 @@ s32 func_002F6BF0(void) {
             func_002DEDC0(D_00493880, window);
         }
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 
 /* Jumps to another script (the signed offset op[2..3] from op + 2) when window op[1] is open
  * (op[0] != 0) or closed (op[0] == 0). */
 s32 func_002F6C90(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 jump = 0;
 
     if (D_00493880[op[1]] != 0) {
@@ -669,10 +669,10 @@ s32 func_002F6C90(void) {
         jump = 1;
     }
     if (jump) {
-        D_0048FD40 = op + (s16)((op[3] << 8) | op[2]) + 2;
-        D_0048FD9C = 0;
+        D_0048FD40.code = op + (s16)((op[3] << 8) | op[2]) + 2;
+        D_0048FD40.pos = 0;
     } else {
-        D_0048FD9C += 4;
+        D_0048FD40.pos += 4;
     }
     return 1;
 }
@@ -681,7 +681,7 @@ s32 func_002F6C90(void) {
 /* Steps the battle screen's start (D_0048FD90); the switch table is data the image keeps as
  * assembly. */
 s32 func_002F6D40(void) {
-    switch (D_0048FD90) {
+    switch (D_0048FD40.step) {
     case 0:
         func_002FE770();
         func_002FDCB0(0);
@@ -689,11 +689,11 @@ s32 func_002F6D40(void) {
     case 2:
     case 3:
     case 4:
-        D_0048FD90++;
+        D_0048FD40.step++;
         break;
     case 5:
         D_0048FDB1 = 1;
-        D_0048FD90++;
+        D_0048FD40.step++;
         break;
     case 6:
         break;
@@ -705,20 +705,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6D40);
 #endif
 
 s32 func_002F6DD0(void) {
-    return jtbl_00416070[D_0048FDA1]();
+    return jtbl_00416070[D_0048FD40.args[0]]();
 }
 
 #ifdef NON_MATCHING
 /* Starts a song: op[0] the group (0xFF with op[1] 0xFF: the battle's own, D_0049D6A8.songGroup/song), op[1]
  * the song, op[2] the volume; sets its heard flag 0x980 + group. */
 s32 func_002F6E00(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 song = op[1];
     u8 volume = op[2];
     u8 group = op[0];
 
     if (D_00493370.skipText) {
-        D_0048FD9C += 4;
+        D_0048FD40.pos += 4;
         return 1;
     }
     if ((group | 0x80) == 0xFF && song == 0xFF) {
@@ -746,7 +746,7 @@ s32 func_002F6E00(void) {
         }
         func_002FE590(volume + 0x04000000);
     }
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 #else
@@ -756,8 +756,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6E00);
 #ifdef NON_MATCHING
 /* Sets the tempo (op[0..1], 15 to 0xEF1) and op[2]. */
 s32 func_002F6FB0(void) {
-    u16 tempo = (D_0048FD40[D_0048FD9C + 1] << 8) | D_0048FD40[D_0048FD9C];
-    u8 b = D_0048FD40[D_0048FD9C + 2];
+    u16 tempo = (D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos];
+    u8 b = D_0048FD40.code[D_0048FD40.pos + 2];
 
     if (tempo > 0xEF1) {
         tempo = 0xEF1;
@@ -766,7 +766,7 @@ s32 func_002F6FB0(void) {
         tempo = 0xF;
     }
     func_002FE590((tempo << 8) + 0x06000000 + b);
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 #else
@@ -775,13 +775,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6FB0);
 
 #ifdef NON_MATCHING
 s32 func_002F7050(void) {
-    u8 volume = D_0048FD40[D_0048FD9C];
+    u8 volume = D_0048FD40.code[D_0048FD40.pos];
 
     if (volume >= 0x7F) {
         volume = 0x7E;
     }
     func_002FE590(volume + 0x04000000);
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 #else
@@ -790,7 +790,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7050);
 
 #ifdef NON_MATCHING
 s32 func_002F70C0(void) {
-    switch (D_0048FD40[D_0048FD9C]) {
+    switch (D_0048FD40.code[D_0048FD40.pos]) {
     case 0:
         if ((D_0049D6A8.songGroup < 0x80 && D_0049BF34->unk0E == 0x84) ||
             (!(D_0049D6A8.songGroup < 0x80) && D_0049BF46 == 0x84)) {
@@ -806,7 +806,7 @@ s32 func_002F70C0(void) {
     case 3:
         break;
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 #else
@@ -816,7 +816,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F70C0);
 #ifdef NON_MATCHING
 /* Plays sound op[1..2] of bank op[0] (0xFF: the script's, 0xFE: the battle's). */
 s32 func_002F71B0(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 bank = op[0];
     u16 sound = (op[2] << 8) | op[1];
     s32 kind;
@@ -837,7 +837,7 @@ s32 func_002F71B0(void) {
     } else {
         func_002FE590(((kind & 0x7F) << 16) + 0x08000000 + sound);
     }
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 #else
@@ -848,7 +848,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F71B0);
 /* Plays sound op[0..1] of bank op[2] (0xFF: the script's, 0xFE: the battle's) at volume op[3]
  * on the channels that hold it. */
 s32 func_002F72B0(void) {
-    u8 *op = D_0048FD9C + D_0048FD40;
+    u8 *op = D_0048FD40.pos + D_0048FD40.code;
     u8 bank = op[2];
     u8 volume = op[3];
     u8 a = op[4];
@@ -857,7 +857,7 @@ s32 func_002F72B0(void) {
     s32 i;
 
     if (D_00493370.skipText) {
-        D_0048FD9C += 6;
+        D_0048FD40.pos += 6;
         return 1;
     }
     if (bank == 0xFF) {
@@ -879,7 +879,7 @@ s32 func_002F72B0(void) {
             func_002FF330(((sound & 0x7FFF) << 8) | bank, a, b, (u32)volume / 127.0f);
         }
     }
-    D_0048FD9C += 6;
+    D_0048FD40.pos += 6;
     return 1;
 }
 #else
@@ -889,7 +889,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F72B0);
 #ifdef NON_MATCHING
 /* Stops sound op[0..1] of bank op[2] (op[3]: the fade time, 0 none). */
 s32 func_002F7480(void) {
-    u8 *op = D_0048FD9C + D_0048FD40;
+    u8 *op = D_0048FD40.pos + D_0048FD40.code;
     u8 bank = op[2];
     u16 sound = (op[1] << 8) | op[0];
     s32 i;
@@ -912,7 +912,7 @@ s32 func_002F7480(void) {
             break;
         }
     }
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 #else
@@ -936,7 +936,7 @@ s32 func_002F75C0(void) {
 }
 
 s32 func_002F75E0(void) {
-    s32 id = (u16)((D_0048FD40[D_0048FD9C + 1] << 8) | D_0048FD40[D_0048FD9C]);
+    s32 id = (u16)((D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos]);
 
     if (id != 0xFFFF && D_00492640.bit1 == 1) {
         if (func_002FE610() <= 0) {
@@ -946,7 +946,7 @@ s32 func_002F75E0(void) {
         D_0049D6A8.unk00 = 0;
         D_0049D6A8.unk04 = 0;
     }
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
@@ -955,12 +955,12 @@ s32 func_002F76B0(void) {
     u16 id;
 
     if (D_00493370.skipText) {
-        D_0048FD9C += 2;
+        D_0048FD40.pos += 2;
         return 1;
     }
-    id = (D_0048FD40[D_0048FD9C + 1] << 8) | D_0048FD40[D_0048FD9C];
+    id = (D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos];
     if (D_00486650 & 0x800) {
-        D_0048FD9C += 2;
+        D_0048FD40.pos += 2;
         return 1;
     }
     if (id != 0xFFFF && D_00492640.bit1 == 1) {
@@ -971,7 +971,7 @@ s32 func_002F76B0(void) {
         D_0049D6A8.unk00 = 1;
         D_0049D6A8.unk04 = 0;
     }
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 #else
@@ -990,8 +990,8 @@ s32 func_002F77D0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7830);
 
 s32 func_002F79D0(void) {
-    func_002FE590((u16)(D_0048FD40[D_0048FD9C] + (D_0048FD40[D_0048FD9C + 1] << 8)) + 0x0F000000);
-    D_0048FD9C += 2;
+    func_002FE590((u16)(D_0048FD40.code[D_0048FD40.pos] + (D_0048FD40.code[D_0048FD40.pos + 1] << 8)) + 0x0F000000);
+    D_0048FD40.pos += 2;
     return 1;
 }
 
@@ -1006,12 +1006,12 @@ s32 func_002F7A50(void) {
 
 #ifdef NON_MATCHING
 s32 func_002F7A70(void) {
-    func_002FF750(((u16)((D_0048FD40[D_0048FD9C + 1] << 8) | D_0048FD40[D_0048FD9C]) << 8) |
-                      D_0048FD40[D_0048FD9C + 2],
-                  0x3C, D_0048FD40[D_0048FD9C + 3], D_0048FD40[D_0048FD9C + 4],
-                  D_0048FD40[D_0048FD9C + 5],
-                  (D_0048FD40[D_0048FD9C + 7] << 8) | D_0048FD40[D_0048FD9C + 6]);
-    D_0048FD9C += 8;
+    func_002FF750(((u16)((D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos]) << 8) |
+                      D_0048FD40.code[D_0048FD40.pos + 2],
+                  0x3C, D_0048FD40.code[D_0048FD40.pos + 3], D_0048FD40.code[D_0048FD40.pos + 4],
+                  D_0048FD40.code[D_0048FD40.pos + 5],
+                  (D_0048FD40.code[D_0048FD40.pos + 7] << 8) | D_0048FD40.code[D_0048FD40.pos + 6]);
+    D_0048FD40.pos += 8;
     return 1;
 }
 #else
@@ -1022,18 +1022,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7A70);
 /* Plays sound op[2..3] of bank op[4] at the position op[5..10] (signed), volume op[11]. */
 s32 func_002F7B00(void) {
     f32 pos[4];
-    u32 sound = D_0048FD40[2] | (D_0048FD40[3] << 8);
-    s32 x = (s16)(D_0048FD40[5] | (D_0048FD40[6] << 8));
-    s32 y = (s16)(D_0048FD40[7] | (D_0048FD40[8] << 8));
-    s32 z = (s16)(D_0048FD40[9] | (D_0048FD40[10] << 8));
-    u32 volume = D_0048FD40[11];
+    u32 sound = D_0048FD40.code[2] | (D_0048FD40.code[3] << 8);
+    s32 x = (s16)(D_0048FD40.code[5] | (D_0048FD40.code[6] << 8));
+    s32 y = (s16)(D_0048FD40.code[7] | (D_0048FD40.code[8] << 8));
+    s32 z = (s16)(D_0048FD40.code[9] | (D_0048FD40.code[10] << 8));
+    u32 volume = D_0048FD40.code[11];
 
     pos[0] = x;
     pos[1] = y;
     pos[2] = z;
     pos[3] = 1.0f;
-    D_0048FD9C = 12;
-    func_00303D40((sound << 8) | D_0048FD40[4], pos, 0, volume / 128.0f);
+    D_0048FD40.pos = 12;
+    func_00303D40((sound << 8) | D_0048FD40.code[4], pos, 0, volume / 128.0f);
     return 1;
 }
 #else
@@ -1043,19 +1043,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7B00);
 #ifdef NON_MATCHING
 s32 func_002F7C10(void) {
     f32 pos[4];
-    u32 sound = D_0048FD40[2] | (D_0048FD40[3] << 8);
-    s32 x = (s16)(D_0048FD40[5] | (D_0048FD40[6] << 8));
-    s32 y = (s16)(D_0048FD40[7] | (D_0048FD40[8] << 8));
-    s32 z = (s16)(D_0048FD40[9] | (D_0048FD40[10] << 8));
-    u32 near = D_0048FD40[13] | (D_0048FD40[14] << 8);
-    u32 far = D_0048FD40[15] | (D_0048FD40[16] << 8);
+    u32 sound = D_0048FD40.code[2] | (D_0048FD40.code[3] << 8);
+    s32 x = (s16)(D_0048FD40.code[5] | (D_0048FD40.code[6] << 8));
+    s32 y = (s16)(D_0048FD40.code[7] | (D_0048FD40.code[8] << 8));
+    s32 z = (s16)(D_0048FD40.code[9] | (D_0048FD40.code[10] << 8));
+    u32 near = D_0048FD40.code[13] | (D_0048FD40.code[14] << 8);
+    u32 far = D_0048FD40.code[15] | (D_0048FD40.code[16] << 8);
 
     pos[0] = x;
     pos[1] = y;
     pos[2] = z;
-    D_0048FD9C = 17;
+    D_0048FD40.pos = 17;
     pos[3] = 1.0f;
-    func_00303B00((sound << 8) | D_0048FD40[4], pos, D_0048FD40[11], D_0048FD40[12], (s32)near,
+    func_00303B00((sound << 8) | D_0048FD40.code[4], pos, D_0048FD40.code[11], D_0048FD40.code[12], (s32)near,
                   (s32)far);
     return 1;
 }
@@ -1064,11 +1064,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7C10);
 #endif
 
 s32 func_002F7D10(void) {
-    u32 sound = D_0048FD40[3] << 8;
-    sound = D_0048FD40[2] | sound;
-    sound = (sound << 8) | D_0048FD40[4];
+    u32 sound = D_0048FD40.code[3] << 8;
+    sound = D_0048FD40.code[2] | sound;
+    sound = (sound << 8) | D_0048FD40.code[4];
 
-    D_0048FD9C = 5;
+    D_0048FD40.pos = 5;
     func_00303C40(sound);
     return 1;
 }
@@ -1076,7 +1076,7 @@ s32 func_002F7D10(void) {
 #ifdef NON_MATCHING
 /* Plays the sound on channel op[1] (bank op[0]) at volume op[2]. */
 s32 func_002F7D60(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 bank = op[0];
     u8 volume = op[2];
     u8 b = op[3];
@@ -1088,7 +1088,7 @@ s32 func_002F7D60(void) {
     } else {
         func_002FF330(((slot & 0x7FFF) << 8) | bank, b, a, (u32)volume / 127.0f);
     }
-    D_0048FD9C += 5;
+    D_0048FD40.pos += 5;
     return 1;
 }
 #else
@@ -1098,7 +1098,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7D60);
 #ifdef NON_MATCHING
 /* Stops the sound on channel op[1] (bank op[0]; op[2]: the fade time, 0 none). */
 s32 func_002F7E50(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 bank = op[0];
     u16 slot = D_0049C02A[op[1]];
     s32 time = op[2];
@@ -1111,7 +1111,7 @@ s32 func_002F7E50(void) {
         }
         func_002FF500(((slot & 0x7FFF) << 8) | bank, time);
     }
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 #else
@@ -1124,15 +1124,15 @@ s32 func_002F7F00(void) {
     s32 wait = 1;
     s32 i;
 
-    for (i = 0; D_0048FD40[D_0048FD9C + i] != 0xFF; i++) {
-        if (D_0049BF46 == D_0048FD40[D_0048FD9C + i]) {
+    for (i = 0; D_0048FD40.code[D_0048FD40.pos + i] != 0xFF; i++) {
+        if (D_0049BF46 == D_0048FD40.code[D_0048FD40.pos + i]) {
             wait = 0;
         }
     }
     if (wait) {
         return 0x80;
     }
-    D_0048FD9C += i + 1;
+    D_0048FD40.pos += i + 1;
     return 1;
 }
 #else
@@ -1145,15 +1145,15 @@ s32 func_002F7F90(void) {
     s32 wait = 1;
     s32 i;
 
-    for (i = 0; D_0048FD40[D_0048FD9C + i] != 0xFF; i++) {
-        if (D_0049BF34->unk0E == D_0048FD40[D_0048FD9C + i]) {
+    for (i = 0; D_0048FD40.code[D_0048FD40.pos + i] != 0xFF; i++) {
+        if (D_0049BF34->unk0E == D_0048FD40.code[D_0048FD40.pos + i]) {
             wait = 0;
         }
     }
     if (wait) {
         return 0x80;
     }
-    D_0048FD9C += i + 1;
+    D_0048FD40.pos += i + 1;
     return 1;
 }
 #else
@@ -1162,12 +1162,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7F90);
 
 #ifdef NON_MATCHING
 s32 func_002F8020(void) {
-    s8 code = D_0048FD40[D_0048FD9C];
+    s8 code = D_0048FD40.code[D_0048FD40.pos];
     s32 channel = code & 0x7F;
 
     func_002FF500(((D_0049C02A[channel] << 8) | 0xFF) & 0x7FFFFF, 0xFFFF);
     func_002FE830(channel);
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 0x81;
 }
 #else
@@ -1176,21 +1176,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8020);
 
 #ifdef NON_MATCHING
 s32 func_002F80B0(void) {
-    u8 code = D_0048FD40[D_0048FD9C];
+    u8 code = D_0048FD40.code[D_0048FD40.pos];
     s32 channel = code & 0x7F;
     s32 wait = code & 0x80;
 
-    switch (D_0048FD90) {
+    switch (D_0048FD40.step) {
     case 0:
         func_002FE590((u8)channel + 0x18000000);
         func_002FE590((D_00492640.bit0 << 8) + 0x15000000);
-        D_0048FD90++;
+        D_0048FD40.step++;
     case 1:
         if ((wait ? 1 : 0) && D_0049BD87 != 0) {
             return 0x80;
         }
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 #else
@@ -1199,7 +1199,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F80B0);
 
 #ifdef NON_MATCHING
 s32 func_002F8190(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 b = op[2];
     u16 tempo = (op[1] << 8) | op[0];
 
@@ -1214,7 +1214,7 @@ s32 func_002F8190(void) {
     } else {
         func_002FE590((tempo << 8) + 0x16000000 + b);
     }
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 #else
@@ -1237,13 +1237,13 @@ s32 func_002F8270(void) {
 #ifdef NON_MATCHING
 /* As func_002F6E00 without the check that the song already plays, with a shorter fade. */
 s32 func_002F82B0(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 song = op[1];
     u8 volume = op[2];
     u8 group = op[0];
 
     if (D_00493370.skipText) {
-        D_0048FD9C += 4;
+        D_0048FD40.pos += 4;
         return 1;
     }
     if ((group | 0x80) == 0xFF && song == 0xFF) {
@@ -1269,7 +1269,7 @@ s32 func_002F82B0(void) {
         func_002FE590(song + 0x01000000);
     }
     func_002FE590(volume + 0x04000000);
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 #else
@@ -1277,7 +1277,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F82B0);
 #endif
 
 s32 func_002F8440(void) {
-    return jtbl_004160F0[D_0048FDA1]();
+    return jtbl_004160F0[D_0048FD40.args[0]]();
 }
 
 #ifdef NON_MATCHING
@@ -1286,7 +1286,7 @@ s32 func_002F8440(void) {
  * number is never set (the original's bug, docs/game-engine.md section 7): it is whatever the
  * register held. op[0] picks the start without (0) or with a volume command. */
 s32 func_002F8470(void) {
-    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 song;
     u8 group;
 
@@ -1327,7 +1327,7 @@ s32 func_002F8470(void) {
             func_002FE590((g << 8) + song);
         }
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 #else
@@ -1335,5 +1335,5 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8470);
 #endif
 
 s32 func_002F8620(void) {
-    return jtbl_00416100[D_0048FDA1]();
+    return jtbl_00416100[D_0048FD40.args[0]]();
 }

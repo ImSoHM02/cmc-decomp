@@ -123,16 +123,16 @@ s32 func_002BF900(void); s32 func_002BF990(void); s32 func_002BFA00(void); s32 f
 
 #ifdef NON_MATCHING
 s32 func_002BB7A0(void) {
-    u8 index = D_0048FD40[D_0048FD9C];
+    u8 index = D_0048FD40.code[D_0048FD40.pos];
     if (D_00493371.bit5) {
-        D_0048FD9C += 1;
+        D_0048FD40.pos += 1;
         return 1;
     }
     if (D_00503A40->items[index] != NULL ? true : false) {
         func_003768F0(D_00503A40->items[index], 0x8000);
         func_00373860(D_00503A40->items[index], 1);
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 #else
@@ -141,14 +141,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BB7A0);
 
 #ifdef NON_MATCHING
 s32 func_002BB860(void) {
-    u8 index = D_0048FD40[D_0048FD9C];
+    u8 index = D_0048FD40.code[D_0048FD40.pos];
     UnkKeyItem *item = D_00503A40->items[index];
     if (D_00503A40->items[index] != NULL ? true : false) {
         if ((item->flags & 1) && item->unkF4) {
             return 0x80;
         }
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 #else
@@ -157,13 +157,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BB860);
 
 #ifdef NON_MATCHING
 s32 func_002BB8F0(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 on = op[1] != 0 ? 1 : 0;
     UnkKeyItem *item = D_00503A40->items[op[0]];
     if (item != NULL ? true : false) {
         func_00373860(item, on);
     }
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 #else
@@ -183,15 +183,15 @@ s32 func_002BB990(void) {
 }
 
 s32 func_002BB9A0(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     func_00373B40(D_00503A40->items[op[0]], (u16)(op[1] | (op[2] << 8)) << 16, (s8)op[3]);
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 
 s32 func_002BBA20(void) {
     UnkLayerVec4 pos;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 x = (s16)(op[1] | (op[2] << 8));
     f32 y = (s16)(op[3] | (op[4] << 8));
     s32 time = (u16)(op[5] | (op[6] << 8));
@@ -204,13 +204,13 @@ s32 func_002BBA20(void) {
         pos.w = 1.0f;
         func_002B03F0(item, &pos, time, mode);
     }
-    D_0048FD9C += 9;
+    D_0048FD40.pos += 9;
     return 1;
 }
 
 s32 func_002BBB10(void) {
     UnkLayerVec4 scale;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 base = (u32)(u16)(op[1] | (op[2] << 8));
     f32 x = (s16)(op[3] | (op[4] << 8)) / base;
     f32 y = (s16)(op[5] | (op[6] << 8)) / base;
@@ -222,13 +222,13 @@ s32 func_002BBB10(void) {
     scale.z = 1.0f;
     scale.w = 1.0f;
     func_002AFF50(item, &scale, time, mode);
-    D_0048FD9C += 11;
+    D_0048FD40.pos += 11;
     return 1;
 }
 
 s32 func_002BBC40(void) {
     UnkLayerVec4 angles;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 z = (s16)(u16)(op[1] | (op[2] << 8)) / 1000.0f;
     s32 time = (u16)(op[3] | (op[4] << 8));
     s32 mode = (u16)(op[5] | (op[6] << 8));
@@ -238,31 +238,31 @@ s32 func_002BBC40(void) {
     angles.z = z;
     angles.w = 1.0f;
     func_002B0870(item, &angles, time, mode);
-    D_0048FD9C += 7;
+    D_0048FD40.pos += 7;
     return 1;
 }
 
 s32 func_002BBD10(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 b = (s16)(u16)(op[3] | (op[4] << 8));
     UnkKeyItem *item = D_00503A40->items[op[0]];
     func_002B04E0(item->anim60, 0, 0, -(f32)(s16)(u16)(op[1] | (op[2] << 8)));
     func_002B0540(item->anim60, 0, 0, -b);
-    D_0048FD9C += 5;
+    D_0048FD40.pos += 5;
     return 1;
 }
 
 s32 func_002BBDF0(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     func_003738B0(D_00503A40->items[op[0]], op[1]);
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
 s32 func_002BBE50(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     func_00373890(D_00503A40->items[op[0]], op[1]);
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
@@ -270,7 +270,7 @@ s32 func_002BBE50(void) {
 s32 func_002BBEB0(void) {
     UnkLayerVec4 v;
     UnkLayerVec4 pos;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[func_0032E310(op[1], 0)];
     s32 time = (u16)(op[6] | (op[7] << 8));
     s32 ox = op[2] | (op[3] << 8);
@@ -289,7 +289,7 @@ s32 func_002BBEB0(void) {
     pos.z = 318.0f;
     pos.w = 1.0f;
     func_002B03F0(D_00503A40->items[op[0]], &pos, time, value);
-    D_0048FD9C += 12;
+    D_0048FD40.pos += 12;
     return 1;
 }
 #else
@@ -297,7 +297,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BBEB0);
 #endif
 
 s32 func_002BC100(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 index = op[0];
     s32 value = (u16)(op[2] | (op[3] << 8));
     switch (op[1]) {
@@ -311,18 +311,18 @@ s32 func_002BC100(void) {
         D_00503A40->items[index]->link = D_00503A40->items[value];
         break;
     }
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 
 s32 func_002BC200(void) {
-    D_00503A40->items[D_0048FD40[D_0048FD9C]]->link = NULL;
-    D_0048FD9C += 1;
+    D_00503A40->items[D_0048FD40.code[D_0048FD40.pos]]->link = NULL;
+    D_0048FD40.pos += 1;
     return 1;
 }
 
 s32 func_002BC250(void) {
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 
@@ -330,14 +330,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BC270);
 
 #ifdef NON_MATCHING
 s32 func_002BC8F0(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 rate = (u32)(u16)(op[1] | (op[2] << 8));
     f32 value = 100.0f / rate;
     UnkKeyItem *item = D_00503A40->items[op[0]];
     if (item != NULL ? true : false) {
         item->unkA0 = value;
     }
-    D_0048FD9C += 3;
+    D_0048FD40.pos += 3;
     return 1;
 }
 #else
@@ -347,14 +347,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BC8F0);
 #ifdef NON_MATCHING
 s32 func_002BC9A0(void) {
     UnkRGBA color;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkKeyItem *item = D_00503A40->items[op[0]];
     color.r = (u32)(op[1] * 0xCD) / 255;
     color.g = (u32)(op[2] * 0xCD) / 255;
     color.b = (u32)(op[3] * 0xCD) / 255;
     color.a = op[4];
     func_0031F700((UnkChannel *)item->channelA4, &color, (u16)(op[5] | (op[6] << 8)), (u16)(op[7] | (op[8] << 8)));
-    D_0048FD9C += 9;
+    D_0048FD40.pos += 9;
     return 1;
 }
 #else
@@ -362,14 +362,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BC9A0);
 #endif
 
 s32 func_002BCAA0(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 index = op[0];
     s32 on = op[1] != 0 ? 1 : 0;
     D_00503A40->items[index]->flags |= 0x1000;
     if (on) {
         func_00375A80(D_00503A40->items[index], on);
     }
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
@@ -378,16 +378,16 @@ s32 func_002BCB30(void) {
 }
 
 s32 func_002BCB40(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     D_00503A40->data[op[0]] = op[1] | (op[2] << 8) | (op[3] << 16) | (op[4] << 24);
-    D_0048FD9C += 5;
+    D_0048FD40.pos += 5;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002BCBB0(void) {
     s32 hit = 0;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u32 value = op[2] | (op[3] << 8) | (op[4] << 16) | (op[5] << 24);
     u32 cur = D_00503A40->data[op[0]];
     switch (op[1]) {
@@ -435,7 +435,7 @@ s32 func_002BCBB0(void) {
     if (hit) {
         return func_002DE5B0(0, 8);
     }
-    D_0048FD9C += 8;
+    D_0048FD40.pos += 8;
     return 1;
 }
 #else
@@ -445,7 +445,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BCBB0);
 #ifdef NON_MATCHING
 s32 func_002BCD30(void) {
     s32 hit = 0;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u32 value = op[2] | (op[3] << 8) | (op[4] << 16) | (op[5] << 24);
     u32 cur = D_00503A40->data[op[0]];
     switch (op[1]) {
@@ -493,7 +493,7 @@ s32 func_002BCD30(void) {
     if (hit) {
         return 0x80;
     }
-    D_0048FD9C += 6;
+    D_0048FD40.pos += 6;
     return 1;
 }
 #else
@@ -511,7 +511,7 @@ s32 func_002BCED0(void) {
 #ifdef NON_MATCHING
 s32 func_002BCF00(void) {
     s32 result;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkKeyItem *item = D_00503A40->items[op[0]];
     s32 group = op[2];
     s32 id = (u16)(op[3] | (op[4] << 8));
@@ -540,7 +540,7 @@ s32 func_002BCF00(void) {
             sound->flags |= 2;
         }
     }
-    D_0048FD9C += 6;
+    D_0048FD40.pos += 6;
     return 1;
 }
 #else
@@ -556,7 +556,7 @@ s32 func_002BD030(void) {
 }
 
 s32 func_002BD040(void) {
-    if (D_00503A40->items[D_0048FD40[D_0048FD9C]] != NULL ? true : false) {
+    if (D_00503A40->items[D_0048FD40.code[D_0048FD40.pos]] != NULL ? true : false) {
         return func_002DE5B0(0, 3);
     }
     return func_002DE5B0(1, 3);
@@ -564,7 +564,7 @@ s32 func_002BD040(void) {
 
 s32 func_002BD0B0(void) {
     s32 hit = 0;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 value = (u32)(u16)(op[2] | (op[3] << 8));
     f32 cur = D_00503A40->items[op[0]]->volume;
     switch (op[1]) {
@@ -602,13 +602,13 @@ s32 func_002BD0B0(void) {
     if (hit) {
         return func_002DE5B0(0, 6);
     }
-    D_0048FD9C += 6;
+    D_0048FD40.pos += 6;
     return 1;
 }
 
 s32 func_002BD240(void) {
     s32 hit = 0;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 value = (u32)(u16)(op[2] | (op[3] << 8));
     f32 cur = D_00503A40->items[op[0]]->volume;
     switch (op[1]) {
@@ -646,22 +646,22 @@ s32 func_002BD240(void) {
     if (hit) {
         return 0x80;
     }
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 
 s32 func_002BD3B0(void) {
-    return jtbl_004152E0[D_0048FDA1]();
+    return jtbl_004152E0[D_0048FD40.args[0]]();
 }
 
 #ifdef NON_MATCHING
 s32 func_002BD3E0(void) {
-    UnkUnit *unit = D_004FE0D0->units[(u16)(D_0048FD40[2] + 0x20)];
+    UnkUnit *unit = D_004FE0D0->units[(u16)(D_0048FD40.code[2] + 0x20)];
     if (unit != NULL ? true : false) {
         unit->record = D_0048FF2F - 1;
         unit->dirty |= 3;
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 #else
@@ -675,7 +675,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BD980);
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BDCB0);
 
 s32 func_002BE190(void) {
-    return jtbl_004152F0[D_0048FDA1]();
+    return jtbl_004152F0[D_0048FD40.args[0]]();
 }
 
 s32 func_002BE1C0(void) {
@@ -695,17 +695,17 @@ s32 func_002BE1F0(void) {
 }
 
 s32 func_002BE200(void) {
-    return jtbl_00415300[D_0048FDA1]();
+    return jtbl_00415300[D_0048FD40.args[0]]();
 }
 
 s32 func_002BE230(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 mode = op[0];
     s32 on = op[1];
     s32 arg = 0;
     switch (mode) {
     case 6:
-        D_0048FD9C += 1;
+        D_0048FD40.pos += 1;
         arg = (u8)on;
         break;
     }
@@ -715,12 +715,12 @@ s32 func_002BE230(void) {
         }
     }
     func_0036DCC0(mode, arg);
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
 s32 func_002BE2D0(void) {
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 
@@ -729,7 +729,7 @@ s32 func_002BE2F0(void) {
     UnkLayerVec4 angles;
     UnkLayerVec4 angles2;
     UnkLayerVec4 pos;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u16 time = (op[1] << 8) | op[0];
     D_004877F8->unk2C0.value = 0.0f;
     func_0036DCC0(11, 0);
@@ -760,7 +760,7 @@ s32 func_002BE2F0(void) {
         func_0036DCC0(12, 0);
         D_005033A0->unk45 = 12;
     }
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 #else
@@ -768,15 +768,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BE2F0);
 #endif
 
 s32 func_002BE500(void) {
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002BE520(void) {
-    if ((s32)D_0048FD90 <= 0) {
+    if ((s32)D_0048FD40.step <= 0) {
         D_0048FDB4.w = D_004877F0->current;
-        D_0048FD90 += 1;
+        D_0048FD40.step += 1;
     } else {
         func_002B4B90(D_004877F0, D_0048FDB4.w);
     }
@@ -791,14 +791,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BE520);
 
 #ifdef NON_MATCHING
 s32 func_002BE5A0(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 limit = (u32)(u16)(op[0] | (op[1] << 8));
     f32 a;
     s32 result;
     u16 cur;
-    if ((s32)D_0048FD90 <= 0) {
+    if ((s32)D_0048FD40.step <= 0) {
         D_0048FDB4.w = D_004877F0->current;
-        D_0048FD90 += 1;
+        D_0048FD40.step += 1;
     } else {
         func_002B4B90(D_004877F0, D_0048FDB4.w);
     }
@@ -807,7 +807,7 @@ s32 func_002BE5A0(void) {
     result = 0x80;
     if (a - (f32)(D_00503440[cur].value * 3 / 12500) / 4000.0f <= limit) {
         result = 1;
-        D_0048FD9C += 2;
+        D_0048FD40.pos += 2;
     }
     return result;
 }
@@ -818,10 +818,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BE5A0);
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BE740);
 
 s32 func_002BEB70(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     func_002C1730(op[1]);
     func_0036D8E0(op[0]);
-    D_0048FD9C += 2;
+    D_0048FD40.pos += 2;
     return 1;
 }
 
@@ -835,15 +835,15 @@ s32 func_002BF4F0(void) {
 }
 
 s32 func_002BF530(void) {
-    func_0036CD80((s8)D_0048FD40[D_0048FD9C]);
-    D_0048FD9C += 1;
+    func_0036CD80((s8)D_0048FD40.code[D_0048FD40.pos]);
+    D_0048FD40.pos += 1;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002BF580(void) {
     UnkLayerVec4 pos;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 time = (u16)((op[7] << 8) | op[6]);
     s32 mode = (u16)((op[9] << 8) | op[8]);
     s32 half = (D_005033A0->sizes[D_005033A0->size][0] * 10) / 2;
@@ -852,7 +852,7 @@ s32 func_002BF580(void) {
     half = (D_005033A0->sizes[D_005033A0->size][1] * 10) / 2;
     pos.z = (s16)((op[4] + half) | (op[5] << 8));
     func_002B2810(D_004877F8, &pos, time, mode);
-    D_0048FD9C += 10;
+    D_0048FD40.pos += 10;
     return 1;
 }
 #else
@@ -860,16 +860,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BF580);
 #endif
 
 s32 func_002BF6F0(void) {
-    if (D_0048FD40[D_0048FD9C] != 0) {
-        D_0048FD9C += 8;
+    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+        D_0048FD40.pos += 8;
     } else {
-        D_0048FD9C += 1;
+        D_0048FD40.pos += 1;
     }
     return 1;
 }
 
 s32 func_002BF730(void) {
-    D_0048FD90 += 1;
+    D_0048FD40.step += 1;
     return 1;
 }
 
@@ -880,7 +880,7 @@ s32 func_002BF750(void) {
 #ifdef NON_MATCHING
 s32 func_002BF760(void) {
     UnkLayerVec4 pos;
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 time = (u16)(op[1] | (op[2] << 8));
     s32 mode = (u16)(op[3] | (op[4] << 8));
     func_002C1730(op[0]);
@@ -915,7 +915,7 @@ s32 func_002BF760(void) {
         }
     }
     func_002B2850(D_004877F8, &pos, time, mode);
-    D_0048FD9C += 5;
+    D_0048FD40.pos += 5;
     return 1;
 }
 #else
@@ -923,21 +923,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BF760);
 #endif
 
 s32 func_002BF900(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     if (*op & 0x80) {
         D_005033A0->unk45 = 10;
     } else {
         D_005033A0->unk45 = 9;
     }
     func_0036DCC0(D_005033A0->unk45, *op & 0x7F);
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
 
 s32 func_002BF990(void) {
-    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     func_0036D760(op[0], (s16)((op[2] << 8) | op[1]), op[3]);
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 
@@ -946,7 +946,7 @@ s32 func_002BFA00(void) {
 }
 
 s32 func_002BFA10(void) {
-    s32 bits = D_0048FD40[D_0048FD9C];
+    s32 bits = D_0048FD40.code[D_0048FD40.pos];
     if (bits == 0xFF) {
         func_002B3100(&D_004877F8->saved, D_004877F8);
     } else {
@@ -968,6 +968,6 @@ s32 func_002BFA10(void) {
             D_004877F8->savedUnk84 = D_004877F8->unk84;
         }
     }
-    D_0048FD9C += 1;
+    D_0048FD40.pos += 1;
     return 1;
 }
