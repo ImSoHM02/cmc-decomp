@@ -6386,13 +6386,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__15igVisualContex
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc404__15igVisualContextFv);
 
-#ifdef NON_MATCHING
 igMetaObject* igVertexArray2Helper::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__20igVertexArray2HelperFv);
-#endif
 
 void igVertexArray2Helper::vfuncD4() {
     _vertexArray = NULL;
