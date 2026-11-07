@@ -49,6 +49,9 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 21. `nop`s after `mtc1` and between `div.s` and a call (`func_002F8950`). (game13)
 22. `div1`/`mflo1` (`func_002F9210`). (game13)
 23. Store order: `D_0048FD98` before `D_0048FD9C`. (game13)
+24. A constant reused from the register of a case compare (`andi a0, v1, 1` for `= 1`, `func_002E2440`, `func_002E0540`, `func_002E0DA0`). (game15)
+25. A float 0.0f stored from the live compare register (`swc1 $f0` where 2.3 stores `sw zero`, `func_002DFF50`). (game15)
+26. A byte global reloaded after a word store to another global (`func_002E06D0`). (game15)
 
 ## 3. Data and pool layout
 - *(GC)* Three or more objects of one section defined earlier share one base anchor; others use their own symbol.
@@ -116,6 +119,10 @@ A unit's data stays in assembly pieces until the whole unit is C, then the C sup
 - An out-of-line `operator=` called by an implicit assignment: a member defined after its first use, named in `config/symbol_addrs.txt`. (log: game13)
 - Inline type tests read the meta after the null test: one inline per class (`UnkGroup_cast`); a helper taking the meta loads it first. Smart pointer by value: copy constructor with `if (object) object->refCount++;`. (log: game14)
 - Bit setter (`li 1; movz; beqz`, stack word RMW): inline `set(bool on)` called with `(f & m) ? true : false`; multi-bit: `v &= mask; v |= n << 16;`. (log: game14)
+- A handler whose `li v0, 1` sits inside each branch returns in each branch (`if (c) { ...; return 1; } ...; return 1;`); an if/else with one `return 1` after it puts the `li` in the final delay slot. Most of `game_2DF9B0`'s jumps needed it. (log: game15)
+- A field read through an array element whose offset is not folded into the address (`addiu base` then `lw 0x130(reg)`) is a pointer local: `UnkActor *actor = &D_004FEA30[i]; actor->info->...` (`func_002E0630`, `func_002E2340`, `func_002E25E0`); `D_004FEA30[i].info` folds 0x130 into the `%lo`. (log: game15)
+- Arguments the game loads into saved registers before an inlined 64-bit division (`__divdi3`) are locals assigned first: `u8 a = D_0048FDA3; UnkFlagsObj *obj = &D_00486550; f(obj, a, Script_frameTime(x), b);` (`func_002DFB40`); written in the call, 2.3 evaluates the division first. (log: game15)
+- A byte tested with `& 0x80` and used as `& 0x7F` without `andi 0xFF` is an `s32` local (`s32 code = *op;`, `func_002E0CD0`); a switch on `code & 0x7F` scheduled before the other operand's test takes an `s32 kind = code & 0x7F;` declared before it (`func_002E2710`, `func_002E2860`). A `beq` to a block with a `b` over it to the rest is a one-case `switch` (`func_002E1A70`, `func_002E2710`; accepted, game15 ruling). (log: game15)
 
 ### Alchemy, 3.0b52
 - Calibration: 98 of 100 exact in `alchemy_18D5C0` (`readPad`; `getPressureIndex` exact since b52). (log: alch1, unify1)

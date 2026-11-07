@@ -52,6 +52,14 @@ typedef struct UnkActorInfo {
     /* 0x15 */ char pad15[0x13];
 } UnkActorInfo;
 
+/* An 8-byte attack record of an actor (0x170): its id and a flag byte (bit 0 set: in use). */
+typedef struct UnkActorSkill {
+    /* 0x0 */ u16 id;
+    /* 0x2 */ char pad2[4];
+    /* 0x6 */ UnkBits8 bits;
+    /* 0x7 */ char pad7;
+} UnkActorSkill;
+
 /* One of the 32 battle actors at D_004FEA30. */
 typedef struct UnkActor {
     /* 0x000 */ UnkTransform cur;
@@ -61,7 +69,8 @@ typedef struct UnkActor {
     /* 0x078 */ u32 flags;
     /* 0x07C */ char pad07C[4];
     /* 0x080 */ UnkTransform prev;
-    /* 0x0B4 */ char pad0B4[0x54];
+    /* 0x0B4 */ UnkTransform saved; /* func_002E0B70 copies cur here */
+    /* 0x0E8 */ char pad0E8[0x20];
     /* 0x108 */ void *unk108[4];
     /* 0x118 */ s32 unk118;
     /* 0x11C */ s32 unk11C;
@@ -88,12 +97,14 @@ typedef struct UnkActor {
     /* 0x155 */ UnkBits8 bits155;
     /* 0x156 */ char pad156[4];
     /* 0x15A */ s16 unk15A;
-    /* 0x15C */ char pad15C[0x1C];
+    /* 0x15C */ char pad15C[0x14];
+    /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ char unk178[0x40];
     /* 0x1B8 */ s32 unk1B8;
     /* 0x1BC */ s32 unk1BC;
     /* 0x1C0 */ s32 unk1C0;
-    /* 0x1C4 */ char pad1C4[4];
+    /* 0x1C4 */ u8 unk1C4; /* the index in skills of the attack being used (func_002E1080) */
+    /* 0x1C5 */ char pad1C5[3];
     /* 0x1C8 */ s32 unk1C8;
     /* 0x1CC */ char pad1CC[8];
     /* 0x1D4 */ u8 ids0[1];
@@ -101,7 +112,8 @@ typedef struct UnkActor {
     /* 0x1DD */ u8 ids2[8];
     /* 0x1E5 */ u8 ids3[8];
     /* 0x1ED */ u8 ids4[8];
-    /* 0x1F5 */ char pad1F5[5];
+    /* 0x1F5 */ u8 unk1F5; /* counted down once per turn (func_002E0230) */
+    /* 0x1F6 */ char pad1F6[4];
     /* 0x1FA */ u16 unk1FA;
     /* 0x1FC */ s16 baseY;
     /* 0x1FE */ char pad1FE[2];
