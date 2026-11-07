@@ -36,7 +36,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 6. Forward branch-likely: 2.3 `bnel` where the game has `beqz`, `nop`, `b` (`func_002B1F30`; open, may be C). (compid2)
 7. Inline `cvt.w.s` where 2.3 calls `fptosi`. (game2)
 8. `nop`s between `div`/`multu` and `mfhi`/`mflo`. (game2, game3)
-9. A compare in `$v0`/`$v1` where 2.3 uses `$at`. (game3) **Not always a compiler difference:** on 2.3, `int c = a < b; if (c)` puts the compare in `$v0` where `if (a < b)` and a `bool` local use `$at`, so try the `int` local first. Lane cmp9 is testing it on real functions. (structdiag1)
+9. A compare in `$v0`/`$v1` where 2.3 uses `$at`: 2.3-991202 always compares through `$at`; from 2.3.3 on, `x >= K` uses a general register and `x > K-1` uses `$at`. The game has the later rule (before `bnez`, 1,038 general, 169 `$at`). A named compare local reaches `$v0` on 2.3 and is refused for game code (`contributing.md`). (game3, levers1)
 10. A switch's default block after the cases with a `nop` slot, and a trailing `default: return` (2.4 gives both). (game2/game4)
 11. Constructors keeping `this` in a stack slot, reloaded per member (`game_32E630`). (game5)
 12. An address-taken `s8` parameter stored `sw`, read `lb`. (game5)
@@ -45,16 +45,16 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 15. A low-half mask as `ori 0xFFFF; and` (2.3 `andi`). (game8)
 16. Unrolling: the game unrolls loops 2.3 keeps (by 8: `func_002AB8F0`, `func_003C22A0`; `func_002AF270`), and keeps one 2.3 unrolls (`func_002F8C10`). (game8, game12, game13) 2.3 has no loop unroller; the game's limits are 3.0-011126's. (gcevid1)
 17. Recursion inlined 5-6 levels (`func_0031C840`, `func_0031C9C0`). (game11) The bottom-up inliner too. `func_0031C840` can match with `-inline level=5`; `func_0031C9C0` can't, 2.3 won't inline it at any depth. (gcevid1)
-18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. (game11)
+18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. (game11) The shape appears when the operands are variables; with calls as operands 2.3 gives `li 1`, in 8 spellings. (levers1)
 19. The original instruction kept after a branch-likely slot fill (`func_0031B560`). (game11)
 20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use (`func_002F8A50`, `func_0031C4C0`). (game13)
-21. `nop`s after `mtc1` and between `div.s` and a call (`func_002F8950`). (game13)
+21. `nop`s after `mtc1` and between `div.s` and a call (`func_002F8950`). (game13) `func_002FB390`'s `nop` wasn't this: it comes out by itself under a one-object view, so recheck `func_002F8950`. (levers1)
 22. `div1`/`mflo1` (`func_002F9210`). (game13)
-23. Store order: `D_0048FD98` before `D_0048FD9C`. (game13)
-24. A constant reused from a case compare's register (`andi a0, v1, 1`, `func_002E2440`). (game15)
-25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `func_002DFF50`). (game15)
-26. A byte global reloaded after a word store to another global (`func_002E06D0`). (game15)
-27. Store order: 2.3 stores `D_0049D6AC = 0` before `D_0049D6A8 = 1` in either statement order (`func_002F77D0`). (game16)
+23. **Not a compiler difference:** `D_0048FD98` and `D_0048FD9C` are one object; a real struct gives the order (`func_002FB390`). (game13, levers1)
+24. A constant reused from a case compare's register (`andi a0, v1, 1`, `func_002E2440`). (game15) Tried without success: `bool`, a named `1`, the switch value, an `if` chain. (levers1)
+25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `func_002DFF50`). (game15) Tried without success: a named zero, `0.0`, `0`, a cast, swapped operands, a ternary, assignment in the test, a temporary. (levers1)
+26. **Not a compiler difference:** `D_0048FF30` and `D_004906C0` are one object, and a load after a store into an object is repeated (`func_002E06D0`, which still misses on its loop). (game15, levers1)
+27. **Not a compiler difference:** `D_0049D6A8` and `D_0049D6AC` are one object; a real struct gives the order (`func_002F77D0`). (game16, levers1)
 28. Colouring that fits `ra` reserved (`k` = 25; 2.3 has 26): `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`. `docs/compiler-id.md`, "Allocator facts". (dumps1)
 
 ## 3. Data and pool layout
@@ -81,6 +81,13 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - *(GC)* `int` copies propagated, `long` kept; constant CSE on temporaries only; scheduler ties by opcode class; blocks cut at 100 instructions; conditional code leaves loops of at most 25.
 - An unused stack slot is the unused end of a real object: map every offset first. Never-read stores are array elements or struct temps.
 - *(GC)* Address-taken locals ascending by size class, reverse declaration order within one.
+
+- **Globals that are one object** (levers1): stores to different symbols may swap (a zero store goes first); within one symbol they keep statement order, and a load after a store into the symbol is repeated. A store order or a reload that no statement order gives means one struct. An exact function that breaks under a view means a wrong boundary. Under a view, `base + off++` loads `off` first: write `base + off; off++;` (`func_002E0CD0`). Not one object: `D_004869B0`/`B8`/`D0`, `D_0049BB58`/`60`/`68`, `D_004FE966` with `D_004FEA30`, `D_005033A0` with `B0`, `D_004FE0B8` with `D0`.
+- Commutative weight, both compilers: for `+` and `|`, a multiply, call, `?:` or nested group goes right in any source order; a shift keeps source order; name a product to get it left. (levers1)
+- `s32 *q = &p->q->v;` loads the base into a volatile and adds into the saved register; a pointer to offset 0 doesn't. Sums keep the source's grouping: `x + 8 + i * 12` and `x + (i * 12 + 8)` differ. (levers1)
+- 2.3 and 3.0b52 stack: larger objects lower; within a size class 2.3 ascends in declaration order, 3.0b52 descends. `long` is 64-bit on both, so the `(GC)` `int`-against-`long` lever doesn't apply. (levers1)
+- A narrow value both tested raw and widened: `u8 raw = ...; s16 index = raw; u16 slot = index + 0x20; if (raw != 0xFF)` (`func_002B8680`). (levers1)
+- Failed here, don't retry without new evidence: a store-order search alone, `x -= 4` against `x = x - 4`, a `u8` local before a compare, testing a field and re-reading it, unrolling by trip count, `func_002D1B50` and `func_00373660` by compare or grouping spellings. (levers1)
 
 ### Game code, 2.3-991202-ra_sd
 - Saved registers follow declaration order: assigned first, declared last takes the highest `$s`; long straight-line builders come out reversed. (log: game13, game6)
@@ -126,6 +133,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - `D_0048FD40` loaded before `D_0048FD9C`: `u8 *op = D_0048FD40 + D_0048FD9C;` first; a `u16` field passed on unmasked: `s32` local; unfolded `+ 0x20`: `s32 slot = (u16)(...) + 0x20;`. (log: game17)
 
 ### Alchemy, 3.0b52
+- Compare register: `x >= K` is `slti v0,v0,K; bnez v0`; `x > K-1` and `if (x < K) { }` use `$at` (`vfunc60__7igGroupFv`). (levers1)
 - Function-scope locals number in reverse declaration order. (log: alch1)
 - A small sparse `switch` is a compare chain in reverse case order, bodies in source order. (log: alch1, alch2)
 - Two copies of a block need not be one helper: write both out when they sit differently. (log: alch1)

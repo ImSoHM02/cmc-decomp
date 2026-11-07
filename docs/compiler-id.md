@@ -425,7 +425,8 @@ The same C compiled on three PS2 builds and five GameCube builds, compared with 
 
 - **The inliner.** `inline_bottom_up` and `inline_max_size` are in PS2 2.4 and 3.0, off by default, and on by default in GC 1.3 and later. PS2 2.3, 2.3.3 and GC 1.2.5n don't have them. On PS2, the size pragmas do nothing unless bottom-up is on, and the default size limit already gives the game's depths. No fixed depth gives all three of the game's functions at one setting; a size limit does.
 - **The lineage.** The game's build sits between 2.4-001213 and 3.0-011126 with the bottom-up inliner on, and keeps a 2.4-like delay-slot fill alongside 3.0's loop induction. Medium confidence. A build that has bottom-up on by default, unrolls by 8 and uses base-plus-offset loops is the game's compiler or close to it, so that is the quick test for any 2.4 update or 2.5 that turns up.
-- **No further patch to 2.3-991202-ra_sd.** The bottom-up inliner and the loop unroller aren't in the binary (no strings for either); adding them would be a compiler port.
+- **No patch for the inliner or the unroller.** Neither is in the 2.3-991202 binary (no strings for either); adding them would be a compiler port.
+- **Compare register (difference 9, levers1).** `x >= K` gives `$at` on 2.3-991202, and `$v0` on 2.3.3-000906 through 3.0b52, where `x > K-1` gives `$at`. The game has the later rule: before `bnez`, 1,038 general registers against 169 `$at`; before `beqz`, 868 `$at` against 24 general. Unlike the inliner, the rule is already in 2.3.3, so a small patch may be possible; adopting one is the owner's decision.
 - **Whole-game scores** on the 1,415 written game functions at the time, relocations masked, moves and `$ra` width normalised, with C spelled for 2.3, so biased towards it. Under 2.3 every written function with a loop misses.
 
 | Build | Exact | Exact with a loop (of 211) |
