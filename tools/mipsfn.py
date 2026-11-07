@@ -233,15 +233,34 @@ class Image:
             return {}
         if rel.startswith("build/objdiff/"):
             rel = "build/" + rel[len("build/objdiff/"):]
-        entries = self.map_entries().get(rel)
-        if not entries:
+        placed = placed_sections(ROOT / rel)
+        entries = [e for e in self.map_entries().get(rel, []) if not e[0].startswith(".cplace.")]
+        if not entries and not placed:
             return {}
-        src = rel[len("build/"):]
+        src = rel[len("build/"):-len(".o")]  # src/alchemy/x.c: dead_strip() finds the unit by it
         keep = kept_sections(elf, src)
         out = {}
         pos = {}
+        used = set()
+        kinds = {p[0] for p in placed}
         for s in elf.sections:
             if not s.flags & 2 or s.flags & 4 or s.size == 0 or s.idx not in keep:  # kept data only
+                continue
+            m = _CPLACE.match(s.name)
+            if m:  # the linked object itself: the name is the address
+                out[s.idx] = int(m.group(2), 16)
+                continue
+            if s.name in kinds:
+                # Placed sections: the linked object lacks the data of functions still guarded
+                # there, so order and size alone mis-pair. Pair by a name the section defines
+                # (not the compiler's @N), else by size and bytes; a .bss section with neither
+                # only when one candidate is left.
+                names, data = _own_names(elf, s), _masked(elf, s)
+                cand = [k for k, p in enumerate(placed) if k not in used and p[0] == s.name
+                        and p[2] == s.size and (names & p[4] if names else p[3] == data)]
+                if cand and (names or s.type != SHT_NOBITS or len(cand) == 1):
+                    used.add(cand[0])
+                    out[s.idx] = placed[cand[0]][1]
                 continue
             lst = [e for e in entries if e[0] == s.name]
             i = pos.get(s.name, 0)
@@ -250,6 +269,44 @@ class Image:
                 out[s.idx] = lst[j][1]
                 pos[s.name] = j + 1
         return out
+
+
+_CPLACE = re.compile(r"^\.cplace\.([\w.]+)\.([0-9A-Fa-f]{8})$")
+
+
+def placed_sections(path):
+    """[(kind, address, size, bytes, {names})] for the data sections tools/cc.py's place_data()
+    named .cplace.KIND.VRAM in the linked object `path`, in object order, under their kind's
+    name (.data, .rodata, .vtables, .bss...); names are the symbols each defines, the
+    compiler's @N left out. tools/data_place.py links each at VRAM (the build's check proves
+    it). build/main.map is no help: it lists them in address order, and ld wraps their long
+    names onto a line of their own, which map_entries() does not read."""
+    try:
+        elf = Elf(path)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for s in elf.sections:
+        m = _CPLACE.match(s.name)
+        if m:
+            out.append(("." + m.group(1), int(m.group(2), 16), s.size, _masked(elf, s), _own_names(elf, s)))
+    return out
+
+
+def _own_names(elf, s):
+    """The names a data section defines that both compiles of a unit share: not the
+    compiler's @N, and not a split name tools/cc.py's name_data_refs() gave the base object."""
+    return {y.name for y in elf.symbols if y.shndx == s.idx and y.name and y.name[0] != "@"
+            and not _SPLIT_NAME.match(y.name)}
+
+
+def _masked(elf, s):
+    """A data section's bytes with each relocated word zeroed (name_data_refs() rewrites the
+    base object's relocations)."""
+    b = bytearray(s.data)
+    for off in elf.relocs.get(s.idx, {}):
+        b[off:off + 4] = bytes(len(b[off:off + 4]))
+    return bytes(b)
 
 
 def _cc():
