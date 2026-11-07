@@ -27,7 +27,7 @@ Flags per region and file: the box at the top of `docs/compiler-id.md`; flag rul
 - Game inline setting: the default; `level=2..8` give the same objects, others lose functions; `level=4` is free and game2's chains need it. (log: compid3)
 
 ### Known compiler differences, 2.3-991202-ra_sd
-No C spelling gives these: a function missing only on them goes `NonMatching`, its row and `gate_known.txt` entry citing the number. 1-6: `docs/compiler-id.md`.
+No C spelling gives these: a function missing only on them goes `NonMatching`, its row and `gate_known.txt` entry citing the number. 1-6: `docs/compiler-id.md`. 2, 4, 7 and 8 are MIPS backend switches that only 2.4 and later have (`usefloatacc`, `padloop`, `fast_fptosi`, `dividefix`). (gcevid1)
 1. Narrow unsigned compares: 2.3 `sltu`/`sltiu` on a zero-extended `u8`/`u16` plus `andi`, the game `slt`/`slti`, one extension (re-masks `u8`/`s8` parameters); a switch bias as two `addi`. (compid2)
 2. Float multiply-add: 2.3 `mula.s`/`madda.s`, the game `mul.s`, `mul.s`, `adda.s`, `madd.s`. (compid2)
 3. Loop induction: 2.3 walks a pointer (or starts an offset with `sll r, zero, 2`); the game adds base to a byte offset in the loop. (compid2)
@@ -40,11 +40,11 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 10. A switch's default block after the cases with a `nop` slot, and a trailing `default: return` (2.4 gives both). (game2/game4)
 11. Constructors keeping `this` in a stack slot, reloaded per member (`game_32E630`). (game5)
 12. An address-taken `s8` parameter stored `sw`, read `lb`. (game5)
-13. A recursion inlined exactly once, nothing inlined into the out-of-line copy (`func_0031F830`). (compid3)
+13. A recursion inlined exactly once, nothing inlined into the out-of-line copy (`func_0031F830`). (compid3) The bottom-up inliner, which 2.3 lacks. (gcevid1)
 14. 4-byte `u8` struct copies loading bytes 3..0 (`func_0031F700`, `func_0031FA20`). (compid3, game10)
 15. A low-half mask as `ori 0xFFFF; and` (2.3 `andi`). (game8)
-16. Unrolling: the game unrolls loops 2.3 keeps (by 8: `func_002AB8F0`, `func_003C22A0`; `func_002AF270`), and keeps one 2.3 unrolls (`func_002F8C10`). (game8, game12, game13)
-17. Recursion inlined 5-6 levels (`func_0031C840`, `func_0031C9C0`). (game11)
+16. Unrolling: the game unrolls loops 2.3 keeps (by 8: `func_002AB8F0`, `func_003C22A0`; `func_002AF270`), and keeps one 2.3 unrolls (`func_002F8C10`). (game8, game12, game13) 2.3 has no loop unroller; the game's limits are 3.0-011126's. (gcevid1)
+17. Recursion inlined 5-6 levels (`func_0031C840`, `func_0031C9C0`). (game11) The bottom-up inliner too. `func_0031C840` can match with `-inline level=5`; `func_0031C9C0` can't, 2.3 won't inline it at any depth. (gcevid1)
 18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. (game11)
 19. The original instruction kept after a branch-likely slot fill (`func_0031B560`). (game11)
 20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use (`func_002F8A50`, `func_0031C4C0`). (game13)
