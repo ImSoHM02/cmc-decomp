@@ -213,8 +213,8 @@ void vfunc278__19igPsx2VisualContextFi(igVisualContext* context, unsigned int re
 void func_001BD9D0(igVisualContext* context, IG_GFX_STENCIL_FUNCTION func);
 void func_001BDA90(igVisualContext* context, IG_GFX_STENCIL_OPERATION stenFail,
                    IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail);
-void func_001BDAB0(igVisualContext* context, unsigned int readMask);
-void func_001BDAD0(igVisualContext* context, unsigned int writeMask);
+void vfunc290__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int readMask);
+void vfunc298__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int writeMask);
 void func_001BDBB0(igVisualContext* context, bool enabled);
 void func_001BDC30(igVisualContext* context, float density);
 void func_001BDCA0(igVisualContext* context, unsigned int mode);
@@ -3907,8 +3907,8 @@ void igStencilFunctionAttr::vfunc58(igVisualContext* context) {
     func_001BDA90(context, _stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
     vfunc278__19igPsx2VisualContextFi(context, _refVal);
     func_001BD9D0(context, _func);
-    func_001BDAB0(context, _readMask);
-    func_001BDAD0(context, _writeMask);
+    vfunc290__19igPsx2VisualContextFUi(context, _readMask);
+    vfunc298__19igPsx2VisualContextFUi(context, _writeMask);
 }
 
 void igStencilFunctionAttr::vfunc60(igVisualContext* context) {

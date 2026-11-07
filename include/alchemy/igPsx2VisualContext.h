@@ -215,9 +215,9 @@ public:
     virtual IG_GFX_STENCIL_FUNCTION vfunc284(); /* 0x284 */ /* hand: alch5 */
     virtual void vfunc288(); /* 0x288 placeholder, signature unknown */
     virtual void vfunc28C(); /* 0x28C placeholder, signature unknown */
-    virtual void vfunc290(); /* 0x290 placeholder, signature unknown */
+    virtual void vfunc290(unsigned int readMask); /* 0x290 */ /* hand: alch24 */
     virtual int vfunc294(); /* 0x294 override; signature from igVisualContext */ /* hand: toolsfix6 */
-    virtual void vfunc298(); /* 0x298 placeholder, signature unknown */
+    virtual void vfunc298(unsigned int writeMask); /* 0x298 */ /* hand: alch24 */
     virtual int vfunc29C(); /* 0x29C override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc2A0(); /* 0x2A0 placeholder, signature unknown */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f); /* 0x2A4 */ /* hand: alch19 */
@@ -320,7 +320,7 @@ public:
     virtual void vfunc428(); /* 0x428 placeholder, signature unknown */
     virtual void vfunc42C(); /* 0x42C placeholder, signature unknown */
     virtual void vfunc430(); /* 0x430 placeholder, signature unknown */
-    virtual void vfunc434(); /* 0x434 placeholder, signature unknown */
+    virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown */
     bool _bTextureColorComponent; /* 0x140 igBoolMetaField */
     bool _current; /* 0x141 igBoolMetaField */
