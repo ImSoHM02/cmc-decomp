@@ -64,8 +64,7 @@ typedef struct UnkTextWindow {
     /* 0x1A4C */ f32 unk1A4C;
     /* 0x1A50 */ u8 bit0 : 1;
     /* 0x1A50 */ u8 bit1 : 1;
-    /* 0x1A50 */ u8 bit2 : 1;
-    /* 0x1A50 */ u8 bit3 : 1;
+    /* 0x1A50 */ u8 mode : 2; /* bits 2-3 */
     /* 0x1A50 */ u8 bit4 : 1;
     /* 0x1A50 */ u8 bit5 : 1;
     /* 0x1A50 */ u8 bit6 : 1;
@@ -228,6 +227,7 @@ s32 func_0030EB80(UnkTextWindow *win);
 s32 func_0030EBA0(UnkTextWindow *win, u8 *p, u8 **end);
 s32 func_0030EFB0(UnkTextWindow *win, u8 *p);
 s32 func_0030F040(UnkTextWindow *win, u8 *p);
+s32 func_0030F440(UnkTextWindow *win, u8 *p);
 s32 func_0030F5A0(UnkTextWindow *win);
 s32 func_0030F600(UnkTextWindow *win);
 void func_0030F660(UnkTextWindow *win, s32 x, s32 y);
@@ -1033,7 +1033,86 @@ INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030EFB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F040);
 
+/* The length of a compiled line up to its end code, counting the end. The window's stream
+ * position, scale and mode bits are saved first and put back at the end (nothing changes them
+ * in between). Code 0x16, which compiled lines no longer hold, is not stepped over. */
+#ifdef NON_MATCHING
+s32 func_0030F440(UnkTextWindow *win, u8 *p) {
+    f32 scale = win->unk1A38;
+    s32 len = 0;
+    u8 mode;
+
+    win->buf.savedPos = win->buf.readPos;
+    mode = win->mode;
+    while (1) {
+        u8 c = *p;
+
+        if (c == 0) {
+            return 0;
+        }
+        if (c < 0x10) {
+            p += 2;
+            len += 2;
+            continue;
+        }
+        if (c >= 0x20) {
+            p++;
+            len++;
+            continue;
+        }
+        switch (c) {
+        case 0x10:
+            p += 3;
+            len += 3;
+            break;
+        case 0x13:
+            p += 5;
+            len += 5;
+            break;
+        case 0x14:
+        case 0x17:
+            p += 14;
+            len += 14;
+            break;
+        case 0x18:
+            p += 4;
+            len += 4;
+            break;
+        case 0x1A:
+            p++;
+            len++;
+            break;
+        case 0x1C:
+            p++;
+            len++;
+            break;
+        case 0x1B:
+            p++;
+            len++;
+            break;
+        case 0x16:
+            while ((p[0] | (p[1] << 8)) == 0xFFFF) {
+                p++;
+                len++;
+            }
+            break;
+        case 0x1D:
+        case 0x1E:
+        case 0x1F:
+            win->buf.readPos = win->buf.savedPos;
+            win->unk1A38 = scale;
+            win->mode = mode;
+            return len + 1;
+        default:
+            p++;
+            len++;
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F440);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_0030F5A0(UnkTextWindow *win) {
