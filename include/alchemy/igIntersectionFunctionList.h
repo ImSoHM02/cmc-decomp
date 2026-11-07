@@ -5,13 +5,18 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igDataList.h"
 
+class igVolume;
+
+/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
+typedef bool (*igIntersectionFunction)(igVolume* a, igVolume* b);
+
 /* igIntersectionFunctionList: meta 0x004726A8, size 0x14, registered by func_001D2920.
    vtable 0x00468020 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00468080 between it and igDataList (probably a template instance).
+   Its base igTDataList<igIntersectionFunction> (vtable 0x00468080) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_001DD690
 */
-class igIntersectionFunctionList : public igDataList {
+class igIntersectionFunctionList : public igTDataList<igIntersectionFunction> {
 public:
     IG_DECLARE_META(igIntersectionFunctionList)
 };

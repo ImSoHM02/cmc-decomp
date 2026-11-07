@@ -992,8 +992,9 @@ def layout(c, parent_size, notes=False):
 # - igTDataList<T> between igDataList and a typed data list: its slots 0x44 and 0x54 (the element
 #   size) are the instance's. T is the element type; the field setup gives only the meta-field
 #   (igVec4fList and igQuaternionfList share igVec4fMetaField but not the instance), so T is
-#   by class name here, checked against slot 0x54's size. The function lists (igIntersection-
-#   FunctionList...) are left out: their function types are not known.
+#   by class name here, checked against slot 0x54's size. The 12 volume function lists
+#   (igIntersectionFunctionList...) have a function pointer T (FUNCTION_LIST_ELEMENT);
+#   igTraversalFunctionList is left out: its function type is not known.
 # - igTObjectList<T> between igObjectList and a typed object list: slot 0x58 returns T::_Meta.
 DATA_LIST_ELEMENT = {  # class: (C++ type, mangled, size)
     "igObjectList": ("igObject*", "P8igObject", 4),
@@ -1009,6 +1010,36 @@ DATA_LIST_ELEMENT = {  # class: (C++ type, mangled, size)
     "igQuaternionfList": ("igQuaternionf", "13igQuaternionf", 16),
     "igMatrix44fList": ("igMatrix44f", "11igMatrix44f", 64),
 }
+# The volume operation tables (lane alch6, docs/game-engine.md 2.6): igTDataList<T> with T a
+# function pointer, typedef'd in the list's header. class: (typedef, return, parameters,
+# mangled); MWCC 3.0b52 mangles bool (*)(igVolume*, igVolume*) as PFP8igVolumeP8igVolume_b.
+# The classes the parameters name are declared ahead (FUNCTION_LIST_CLASSES).
+FUNCTION_LIST_ELEMENT = {
+    "igIntersectionFunctionList": ("igIntersectionFunction", "bool", "igVolume* a, igVolume* b",
+                                   "PFP8igVolumeP8igVolume_b"),
+    "igExtendByFunctionList": ("igExtendByFunction", "void", "igVolume* a, igVolume* b",
+                               "PFP8igVolumeP8igVolume_v"),
+    "igContainsFunctionList": ("igContainsFunction", "int", "igVolume* a, igVolume* b",
+                               "PFP8igVolumeP8igVolume_i"),
+    "igRayIntersectionFunctionList": ("igRayIntersectionFunction", "bool",
+                                      "igVolume* volume, igRay* ray", "PFP8igVolumeP5igRay_b"),
+    "igExtendByRayFunctionList": ("igExtendByRayFunction", "void", "igVolume* volume, igRay* ray",
+                                  "PFP8igVolumeP5igRay_v"),
+    "igContainsRayFunctionList": ("igContainsRayFunction", "int", "igVolume* volume, igRay* ray",
+                                  "PFP8igVolumeP5igRay_i"),
+    "igExtendByVecFunctionList": ("igExtendByVecFunction", "void",
+                                  "igVolume* volume, const igVec3f* point", "PFP8igVolumePC7igVec3f_v"),
+    "igContainsVecFunctionList": ("igContainsVecFunction", "int",
+                                  "igVolume* volume, const igVec3f* point", "PFP8igVolumePC7igVec3f_i"),
+    "igTransformFunctionList": ("igTransformFunction", "void",
+                                "igVolume* volume, const igMatrix44f* matrix",
+                                "PFP8igVolumePC11igMatrix44f_v"),
+    "igEmptyFunctionList": ("igEmptyFunction", "void", "igVolume* volume", "PFP8igVolume_v"),
+    "igIsEmptyFunctionList": ("igIsEmptyFunction", "bool", "igVolume* volume", "PFP8igVolume_b"),
+    "igGetCenterFunctionList": ("igGetCenterFunction", "void", "igVolume* volume, igVec3f* center",
+                                "PFP8igVolumeP7igVec3f_v"),
+}
+FUNCTION_LIST_CLASSES = ("igVolume", "igRay")
 # igTDataStack<T> (alch3) between igDataList and a stack: slot 0x44 only (0x54 stays igDataList's).
 # igTNonRefCountedObjectList<T> (alch3): as igTObjectList, over igNonRefCountedObjectList.
 DATA_STACK_ELEMENT = {
@@ -1032,13 +1063,17 @@ def template_base(an, c, meta_class):
         tmpl = "igTObjectList" if p == "igObjectList" else "igTNonRefCountedObjectList"
         t = dict(template=tmpl, arg=x, marg=f"{len(x)}{x}", members={0x58: an.img.word(iv + 0x58)},
                  elem=x)
-    elif p == "igDataList" and c["name"] in DATA_LIST_ELEMENT:
-        arg, marg, size = DATA_LIST_ELEMENT[c["name"]]
+    elif p == "igDataList" and (c["name"] in DATA_LIST_ELEMENT or c["name"] in FUNCTION_LIST_ELEMENT):
+        fl = FUNCTION_LIST_ELEMENT.get(c["name"])
+        arg, marg, size = (fl[0], fl[3], 4) if fl else DATA_LIST_ELEMENT[c["name"]]
         f54 = an.img.word(iv + 0x54)
         if an.img.word(f54 + 4) != 0x24020000 | size:          # addiu v0, zero, size
             return None
         t = dict(template="igTDataList", arg=arg, marg=marg,
                  members={0x44: an.img.word(iv + 0x44), 0x54: f54}, elem=None)
+        if fl:
+            t["typedef"] = f"typedef {fl[1]} (*{fl[0]})({fl[2]});"
+            t["fwd"] = [k for k in FUNCTION_LIST_CLASSES if re.search(rf"\b{k}\b", fl[2])]
     elif p == "igDataList" and c["name"] in DATA_STACK_ELEMENT:
         arg, marg, size = DATA_STACK_ELEMENT[c["name"]]
         f44 = an.img.word(iv + 0x44)
@@ -1058,6 +1093,7 @@ def write_outputs(model, an, notes=False, force=False):
     classes = model["classes"]
     by_name = {c["name"]: c for c in classes}
     meta_class = {c["meta"]: c["name"] for c in classes}
+    sigs = read_signatures(ROOT / "include" / "alchemy")   # the tracked headers, hand edits too
     inc = OUT / "include" / "alchemy"
     inc.mkdir(parents=True, exist_ok=True)
     gen = GENERATED
@@ -1098,10 +1134,14 @@ def write_outputs(model, an, notes=False, force=False):
         elif p:
             L.append(f'#include "alchemy/{p["name"]}.h"')
         refs = sorted({f["ref"] for f in c["fields"] if f.get("ref") and f["ref"] != n}
-                      | ({tb["elem"]} if tb and tb["elem"] else set()))
+                      | ({tb["elem"]} if tb and tb["elem"] else set())
+                 | (set(tb.get("fwd", ())) if tb else set()))
         if refs:
             L.append("")
             L += [f"class {r};" for r in refs]
+        if tb and tb.get("typedef"):
+            L += ["", "/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */",
+                  tb["typedef"]]
         L.append("")
         L.append(f"/* {n}: meta 0x{c['meta']:08X}" + (f", size 0x{c['size']:X}" if c.get("size") is not None else "")
                  + (", abstract" if c.get("abstract") else "")
@@ -1131,7 +1171,7 @@ def write_outputs(model, an, notes=False, force=False):
             if e.get("owner") == n:
                 L += enum_decl(e, "    ")
         if c.get("vtable"):
-            L += virtual_decls(c, p)
+            L += virtual_decls(c, p, by_name, sigs)
         L += members
         L.append("};")
         L += ["", "#endif", ""]
@@ -1186,6 +1226,52 @@ def write_headers(inc, headers, force):
         print("merge the generated versions by hand, or rerun with --force to overwrite the hand edits")
 
 
+VIRTUAL = re.compile(r"^\s+virtual\s+(?P<ret>[^;{]*?)\b(?P<name>\w+)\((?P<params>[^;{]*)\)\s*"
+                     r"(?P<pure>=\s*0)?\s*;(?P<rest>.*)$")
+CLASS_BODY = re.compile(r"^class (\w+)\b[^;{]*\{(.*?)^\};", re.S | re.M)
+
+
+def read_signatures(inc):
+    """The virtual declarations of the headers in `inc` (the tracked ones, hand edits included):
+    {class: {slot offset: dict(ret, name, params, pure, placeholder)}}. A declaration's slot is
+    its /* 0xXX comment on the same line, else the XX of a vfuncXX name; getMeta (0x50, from
+    IG_DECLARE_META) and the templates' inline members are not read. A placeholder is the
+    generator's own `void vfuncXX()` with its "placeholder" comment: a hand edit that keeps
+    `void vfuncXX()` but drops the comment has made it a known signature."""
+    sigs = {}
+    for path in sorted(inc.glob("*.h")):
+        for m in CLASS_BODY.finditer(path.read_text(encoding="utf-8")):
+            d = sigs.setdefault(m.group(1), {})
+            for line in m.group(2).splitlines():
+                v = VIRTUAL.match(line)
+                if not v or v["name"] == "getMeta":
+                    continue
+                s = re.match(r"\s*/\*\s*0x([0-9A-Fa-f]+)\b", v["rest"]) or \
+                    re.fullmatch(r"vfunc([0-9A-Fa-f]+)", v["name"])
+                if not s:
+                    continue
+                ret = re.sub(r"\s+", " ", v["ret"]).strip()
+                params = re.sub(r"\s+", " ", v["params"]).strip()
+                d[int(s.group(1), 16)] = dict(
+                    ret=ret, name=v["name"], params=params, pure=bool(v["pure"]),
+                    placeholder=(ret, params) == ("void", "") and v["name"].startswith("vfunc")
+                    and "placeholder" in v["rest"] and not HAND_MARK.search(v["rest"]))
+    return sigs
+
+
+def slot_signature(c, off, by_name, sigs):
+    """The known signature of slot `off` for class c: its own declaration in the tracked header,
+    else the nearest base's (a lane's hand-written one included), as (signature, class); None
+    where only placeholders exist."""
+    k = c
+    while k:
+        s = sigs.get(k["name"], {}).get(off)
+        if s and not s["placeholder"]:
+            return s, k["name"]
+        k = by_name.get(k.get("parent"))
+    return None
+
+
 def slot_list(c):
     out = []
     for i, f in enumerate(c["slots"]):
@@ -1195,12 +1281,21 @@ def slot_list(c):
     return out
 
 
-def virtual_decls(c, p):
-    """Placeholder declarations for the virtual slots this class adds, so that slot offsets
-    are right; names are vfuncXX except getMeta (slot 0x50, which returns the class meta).
-    A registered subclass declares its static members and its getMeta override first with
-    IG_DECLARE_META (include/alchemy/igObject.h; getMeta first decides where MWCC emits the
-    vtable). Slots that are 0 in the vtable (pure_slots) are declared pure."""
+def virtual_decls(c, p, by_name, sigs):
+    """The virtual declarations of class c, in slot order.
+
+    The slots it adds (past its parent's) are declared so that slot offsets are right: with the
+    signature a lane gave the slot in the tracked header (read_signatures), else a vfuncXX
+    placeholder; getMeta (slot 0x50) returns the class meta. Slots that are 0 in the vtable
+    (pure_slots) are declared pure. A registered subclass declares its static members and its
+    getMeta override first with IG_DECLARE_META (include/alchemy/igObject.h; getMeta first
+    decides where MWCC emits the vtable).
+
+    The inherited slots it sets are declared as overrides when a signature is known: its own in
+    the tracked header, else the nearest base's (slot_signature). A redeclared placeholder would
+    otherwise become a new virtual once a base slot has a real signature, and shift the vtable
+    (alch5 and alch7 fixed that by hand). Where no class up the tree has one, the override is
+    left out and the base's placeholder stands."""
     if p and p.get("slots"):
         start = len(p["slots"]) + p.get("pure", 0)
     elif p:
@@ -1210,12 +1305,27 @@ def virtual_decls(c, p):
     out = []
     if p and c.get("register"):
         out.append(f"    IG_DECLARE_META({c['name']})")
+    for i in range(min(start, len(c["slots"]))):
+        off, f = 8 + 4 * i, c["slots"][i]
+        if off == GETMETA_SLOT or not f or i < len(c["base_slots"]) and c["base_slots"][i] == f:
+            continue
+        hit = slot_signature(c, off, by_name, sigs)
+        if hit:
+            s, owner = hit
+            why = "" if owner == c["name"] else f" override; signature from {owner}"
+            out.append(f"    virtual {s['ret']} {s['name']}({s['params']}); /* 0x{off:02X}{why} */")
+    own = sigs.get(c["name"], {})
     for i in range(start, len(c["slots"]) + c.get("pure", 0)):
         off = 8 + 4 * i
-        if i >= len(c["slots"]) or c["slots"][i] == 0:
-            out.append(f"    virtual void vfunc{off:02X}() = 0; /* 0x{off:02X} placeholder, pure (0 in the vtable) */")
-        elif off == GETMETA_SLOT:
+        pure = i >= len(c["slots"]) or c["slots"][i] == 0
+        s = own.get(off)
+        if off == GETMETA_SLOT and not pure:
             out.append(f"    virtual igMetaObject* getMeta(); /* 0x{off:02X} */")
+        elif s and not s["placeholder"]:
+            out.append(f"    virtual {s['ret']} {s['name']}({s['params']})" + (" = 0" if pure else "")
+                       + f"; /* 0x{off:02X} */")
+        elif pure:
+            out.append(f"    virtual void vfunc{off:02X}() = 0; /* 0x{off:02X} placeholder, pure (0 in the vtable) */")
         else:
             out.append(f"    virtual void vfunc{off:02X}(); /* 0x{off:02X} placeholder, signature unknown */")
     return out

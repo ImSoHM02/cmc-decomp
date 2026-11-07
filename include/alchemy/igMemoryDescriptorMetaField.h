@@ -13,6 +13,8 @@
 class igMemoryDescriptorMetaField : public igCompoundMetaField {
 public:
     IG_DECLARE_META(igMemoryDescriptorMetaField)
+    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
+    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
 };
 
 #endif

@@ -16,6 +16,10 @@
 class igRefMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igRefMetaField)
+    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
+    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
+    virtual int vfunc64(); /* 0x64 override; signature from igMetaField */
+    virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */
     bool _construct; /* 0x34 igBoolMetaField */
     bool _destruct; /* 0x35 igBoolMetaField */
     unsigned char _pad36[0x2]; /* 0x36 not in the metadata */

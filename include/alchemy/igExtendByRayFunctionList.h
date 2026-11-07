@@ -5,13 +5,19 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igDataList.h"
 
+class igRay;
+class igVolume;
+
+/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
+typedef void (*igExtendByRayFunction)(igVolume* volume, igRay* ray);
+
 /* igExtendByRayFunctionList: meta 0x00472688, size 0x14, registered by func_001D2160.
    vtable 0x00468320 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x00468380 between it and igDataList (probably a template instance).
+   Its base igTDataList<igExtendByRayFunction> (vtable 0x00468380) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_001DD6D0
 */
-class igExtendByRayFunctionList : public igDataList {
+class igExtendByRayFunctionList : public igTDataList<igExtendByRayFunction> {
 public:
     IG_DECLARE_META(igExtendByRayFunctionList)
 };
