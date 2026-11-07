@@ -49,6 +49,19 @@ typedef struct UnkLoadSlot {
     /* 0x24 */ char pad24[0x1C];
 } UnkLoadSlot;
 
+/* The sound driver's state at D_0049BB80 (view): the queued loads at 0x000, and at 0x3DC eight
+ * started voices: the id (a byte, 0xFF when free), the group (0xFF when free) and a level that
+ * func_002FED90 stores as a byte. game_2F5850 has another view of it. */
+typedef struct UnkSoundBank {
+    /* 0x000 */ UnkLoadSlot loads[8];
+    /* 0x200 */ char pad200[0x1DC];
+    /* 0x3DC */ u8 voiceIds[8];
+    /* 0x3E4 */ u16 voiceGroups[8];
+    /* 0x3F4 */ u16 voiceLevels[8];
+    /* 0x404 */ char pad404[0xA6];
+    /* 0x4AA */ u16 slots[5];
+} UnkSoundBank;
+
 /* The renderer object D_00486518 (view). */
 typedef struct UnkSceneView {
     /* 0x00000 */ char pad00000[0x185DC];
@@ -63,15 +76,11 @@ extern u8 D_00492640;
 extern f32 D_00493398;
 extern UnkVolume *D_0049BF34;
 extern UnkVolume D_0049BE9C[2];
-extern UnkLoadSlot D_0049BB80[8];
+extern UnkSoundBank D_0049BB80;
 extern u32 D_0049BD80;
 extern s32 D_004FD850[16];
 extern s32 D_004FDA10;
 extern s32 D_0049BF50[];
-extern u16 D_0049BF5C[8];
-extern u16 D_0049BF64[8];
-extern s32 D_0049BF74[8];
-extern u16 D_0049C02A[5];
 extern UnkVolume D_0049BF38;
 extern s32 D_004FD740[4];
 extern s32 D_004FD780[4];
@@ -580,14 +589,14 @@ s32 func_002FDAF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (D_0049BD80 < 8) {
         s32 i;
         for (i = 0; i < 8; i++) {
-            if (D_0049BB80[i].unk00 == 0) {
-                D_0049BB80[i].unk00 = arg0;
-                D_0049BB80[i].unk04 = arg4;
-                D_0049BB80[i].unk08 = 0;
-                D_0049BB80[i].unk0C = arg2;
-                D_0049BB80[i].unk10 = arg1;
-                D_0049BB80[i].unk14 = arg3;
-                D_0049BB80[i].unk20 = arg5;
+            if (D_0049BB80.loads[i].unk00 == 0) {
+                D_0049BB80.loads[i].unk00 = arg0;
+                D_0049BB80.loads[i].unk04 = arg4;
+                D_0049BB80.loads[i].unk08 = 0;
+                D_0049BB80.loads[i].unk0C = arg2;
+                D_0049BB80.loads[i].unk10 = arg1;
+                D_0049BB80.loads[i].unk14 = arg3;
+                D_0049BB80.loads[i].unk20 = arg5;
                 D_0049BD80 += 1;
                 break;
             }
@@ -784,14 +793,14 @@ s32 func_002FF0F0(s32 arg0) {
         s32 i = 0;
         if (id != 0xFF) {
             for (; i < 8; i++) {
-                if (D_0049BF64[i] == group && D_0049BF5C[i] == id) {
+                if (D_0049BB80.voiceGroups[i] == group && D_0049BB80.voiceIds[i] == id) {
                     while (sceSifCheckStatRpc(D_0049D700) != 0) {
                     }
                     D_0049D6C0 = i + 1;
                     sceSifCallRpc(D_0049D700, 0x01140000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
-                    D_0049BF64[i] = 0xFF;
-                    D_0049BF5C[i] = 0xFF;
-                    D_0049BF74[i] = 0;
+                    D_0049BB80.voiceGroups[i] = 0xFF;
+                    D_0049BB80.voiceIds[i] = 0xFF;
+                    D_0049BB80.voiceLevels[i] = 0;
                 }
             }
         }
@@ -806,14 +815,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF0F0);
 s32 func_002FF220(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (D_0049BF64[i] != 0xFF && D_0049BF5C[i] != 0xFF) {
+        if (D_0049BB80.voiceGroups[i] != 0xFF && D_0049BB80.voiceIds[i] != 0xFF) {
             while (sceSifCheckStatRpc(D_0049D700) != 0) {
             }
             D_0049D6C0 = i + 1;
             sceSifCallRpc(D_0049D700, 0x01140000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
-            D_0049BF64[i] = 0xFF;
-            D_0049BF5C[i] = 0xFF;
-            D_0049BF74[i] = 0;
+            D_0049BB80.voiceGroups[i] = 0xFF;
+            D_0049BB80.voiceIds[i] = 0xFF;
+            D_0049BB80.voiceLevels[i] = 0;
         }
     }
     return 1;
@@ -839,7 +848,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF500);
 void func_002FF680(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        if (D_0049C02A[i] != 0xFFFF) {
+        if (D_0049BB80.slots[i] != 0xFFFF) {
             s32 command[16];
             command[0] = 2;
             command[8] = i + 6;
