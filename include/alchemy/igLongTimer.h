@@ -16,6 +16,9 @@
 class igLongTimer : public igTimer {
 public:
     IG_DECLARE_META(igLongTimer)
+    virtual void vfunc70(); /* 0x70 */ /* hand: alch20 */
+    virtual long vfunc84(); /* 0x84 */ /* hand: alch20 */
+    virtual void vfunc7C(long value); /* 0x7C */ /* hand: alch20 */
     virtual long vfunc60(); /* 0x60 override; signature from igTimer */
     virtual bool vfunc88(); /* 0x88 override; signature from igTimer */
     long _startTime; /* 0x08 igLongMetaField */

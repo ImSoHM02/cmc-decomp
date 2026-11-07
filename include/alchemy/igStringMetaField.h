@@ -20,7 +20,7 @@
 class igStringMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igStringMetaField)
-    virtual void vfuncCC(); /* 0xCC */ /* hand: alch10 */
+    virtual void vfuncCC(); /* 0xCC */ /* hand: alch20 */
     virtual void vfunc74(); /* 0x74 */ /* hand: alch10 */
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */

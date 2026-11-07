@@ -26,11 +26,11 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc7C(long value); /* 0x7C */ /* hand: alch20 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual long vfunc84(); /* 0x84 */ /* hand: alch20 */
     virtual bool vfunc88(); /* 0x88 override; signature from igTimer */ /* hand: alch10 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual long vfunc8C(); /* 0x8C */ /* hand: alch20 */
 };
 
 #endif

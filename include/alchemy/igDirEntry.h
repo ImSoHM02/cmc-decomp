@@ -30,7 +30,7 @@ public:
     virtual void vfunc54(void* arg); /* 0x54 */ /* hand: alch10 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual igDirEntry* vfunc60(); /* 0x60 */ /* hand: alch20 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
@@ -44,7 +44,7 @@ public:
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual igObject* vfunc98(); /* 0x98 */ /* hand: alch20 */
     int _index; /* 0x0C igIntMetaField */
     ResolveMethod _resolveMethod; /* 0x10 igEnumMetaField enum ResolveMethod */
     RefType _refType; /* 0x14 igEnumMetaField enum RefType */

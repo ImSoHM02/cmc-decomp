@@ -21,16 +21,16 @@ public:
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00151DC0) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00151DD0) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00151EB0) */
-    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00151EC0) */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual igResult vfunc64(); /* 0x64 */ /* hand: alch20 */
+    virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
     virtual int vfunc6C(); /* 0x6C override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual int vfunc78(); /* 0x78 */ /* hand: alch20 */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual int vfunc80(); /* 0x80 override; signature from igFile */ /* hand: toolsfix6 */
     virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual int vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */

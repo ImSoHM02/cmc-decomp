@@ -24,7 +24,7 @@ class igSemaphore;
 class igPsx2Thread : public igThread {
 public:
     IG_DECLARE_META(igPsx2Thread)
-    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018AEB0) */
+    virtual bool vfunc54(igThread* other); /* 0x54 */ /* hand: alch20 */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018AF70) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0018B010) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018B070) */
@@ -51,11 +51,11 @@ public:
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
-    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+    virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand: alch20 */
+    virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand: alch20 */
+    virtual igResult vfuncC8(); /* 0xC8 */ /* hand: alch20 */
+    virtual igResult vfuncCC(); /* 0xCC */ /* hand: alch20 */
+    virtual igResult vfuncD0(); /* 0xD0 */ /* hand: alch20 */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */

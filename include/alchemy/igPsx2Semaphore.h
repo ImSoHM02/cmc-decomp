@@ -18,7 +18,7 @@ public:
     IG_DECLARE_META(igPsx2Semaphore)
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018A840) */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018A900) */
-    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0018C020) */
+    virtual bool vfunc5C(); /* 0x5C */ /* hand: alch20 */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018A760) */
     virtual unsigned int vfunc64(); /* 0x64 override; signature from igSemaphore */ /* hand: alch10 */
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A7B0) */
