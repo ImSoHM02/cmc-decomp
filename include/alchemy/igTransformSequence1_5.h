@@ -31,7 +31,7 @@ class igTransformSequence1_5 : public igTransformSequence {
 public:
     IG_DECLARE_META(igTransformSequence1_5)
     virtual bool vfunc54(igMatrix44f& m, long time); /* 0x54 */ /* hand: alch9 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual bool vfunc58(igMatrix44f& m, long time, int extra, int extra2); /* 0x58 */ /* hand: matrix1 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
