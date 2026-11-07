@@ -43,6 +43,7 @@ public:
         kHeavyChecking = 3,
     };
     IG_DECLARE_META(igArenaMemoryPool)
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual igResult init(void* block, unsigned int size, int arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */ /* hand: igref1 */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0017BF40) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0017BEA0) */

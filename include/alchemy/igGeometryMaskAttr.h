@@ -14,6 +14,7 @@ class igGeometryMaskAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igGeometryMaskAttr)
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void vfunc60(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
     unsigned int _mask; /* 0x0C igUnsignedIntMetaField */
 };
 

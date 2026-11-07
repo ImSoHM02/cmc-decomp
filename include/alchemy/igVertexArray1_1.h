@@ -15,6 +15,7 @@ class igMemoryPool;
 class igVertexArray1_1 : public igVertexArray {
 public:
     IG_DECLARE_META(igVertexArray1_1)
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */ /* hand: toolsfix4 */
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */ /* hand: toolsfix4 */
     igRef<igMemoryPool> _memPool; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */

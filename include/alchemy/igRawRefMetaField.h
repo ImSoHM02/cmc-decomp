@@ -14,6 +14,8 @@
 class igRawRefMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igRawRefMetaField)
+    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     igRawRefMetaField(); /* 0x11D560, out of line (hand: twins1) */
 };
 

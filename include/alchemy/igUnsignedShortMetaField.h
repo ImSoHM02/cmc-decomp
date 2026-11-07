@@ -14,6 +14,10 @@
 class igUnsignedShortMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igUnsignedShortMetaField)
+    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     igUnsignedShortMetaField(); /* 0x116D30, out of line (hand: twins1) */
 };
 

@@ -12,6 +12,7 @@
 */
 class ParticleTimer : public igGeometry {
 public:
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     static igMetaObject* _Meta; /* 0x0050AA00 (game3) */ /* hand: game3 */
     virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5E30 (game3) */ /* hand: game3 */
     bool _timeRunning; /* 0x2C igBoolMetaField */
