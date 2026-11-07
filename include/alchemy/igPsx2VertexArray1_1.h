@@ -27,6 +27,7 @@ class igPsx2LongList;
 class igPsx2VertexArray1_1 : public igVertexArray1_1 {
 public:
     IG_DECLARE_META(igPsx2VertexArray1_1)
+    virtual void vfunc28(); /* 0x28 */ /* hand: alch19 */
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001A76A0) */
     virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001C58D0) */ /* hand: igref1 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
@@ -35,16 +36,16 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual igVec3f* vfunc74(int index); /* 0x74 */ /* hand: alch19 */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual igVec3f* vfunc80(int index); /* 0x80 */ /* hand: alch19 */
+    virtual void vfunc84(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */
+    virtual void vfunc88(int index, igVec3f* value); /* 0x88 */ /* hand: alch19 */
+    virtual igVec3f* vfunc8C(int index); /* 0x8C */ /* hand: alch19 */
+    virtual void vfunc90(int index, const igVec3f* value); /* 0x90 */ /* hand: alch19 */
+    virtual void vfunc94(int index, igVec3f* value); /* 0x94 */ /* hand: alch19 */
+    virtual igVec3f* vfunc98(int index); /* 0x98 */ /* hand: alch19 */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
@@ -56,10 +57,10 @@ public:
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
     virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
-    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
-    virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
+    virtual igVec2f* vfuncC8(int unit, int index); /* 0xC8 */ /* hand: alch19 */
+    virtual void vfuncCC(int index, float value); /* 0xCC */ /* hand: alch19 */
+    virtual float vfuncD0(int index); /* 0xD0 */ /* hand: alch19 */
+    virtual void vfuncD4(int index, const igVec2f* value); /* 0xD4 */ /* hand: alch19 */
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
