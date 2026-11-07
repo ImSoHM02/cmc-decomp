@@ -2602,7 +2602,6 @@ igMetaObject* igBlendMatrixPaletteAttr::getClassMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaField* igBlendMatrixPaletteAttr_k_matrixCache;
 igMetaField* igBlendMatrixPaletteAttr_k_matrixIndices;
 igMetaField* igBlendMatrixPaletteAttr_k_currentMatrixCount;
@@ -2615,30 +2614,30 @@ void igBlendMatrixPaletteAttr::arkRegisterFields() {
     static int offsets[] = {0xC, 0x10, 0x14, 0x18};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
-    igMemoryRefMetaField* memField;
 
     func_0015DB70(meta, factories, 4);
-    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first);
-    if (!D_00472648) {
-        igMatrix44fMetaField::registerClass();
+    {
+        igMemoryRefMetaField* memField = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+        if (!D_00472648) {
+            igMatrix44fMetaField::registerClass();
+        }
+        memField->_memType = D_00472648;
+        memField->_destruct = true;
+        memField->_releaseOnCopy = true;
+        memField->_releaseOnReset = true;
     }
-    memField->_memType = D_00472648;
-    memField->_destruct = true;
-    memField->_releaseOnCopy = true;
-    memField->_releaseOnReset = true;
-    memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 1);
-    if (!D_0046F3C8) {
-        igUnsignedIntMetaField::registerClass();
+    {
+        igMemoryRefMetaField* memField = (igMemoryRefMetaField*)func_0015DB30(meta, first + 1);
+        if (!D_0046F3C8) {
+            igUnsignedIntMetaField::registerClass();
+        }
+        memField->_memType = D_0046F3C8;
+        memField->_destruct = true;
+        memField->_releaseOnCopy = true;
+        memField->_releaseOnReset = true;
     }
-    memField->_memType = D_0046F3C8;
-    memField->_destruct = true;
-    memField->_releaseOnCopy = true;
-    memField->_releaseOnReset = true;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igBlendMatrixPaletteAttrFv);
-#endif
 
 igBlendMatricesAttr* igBlendMatricesAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
