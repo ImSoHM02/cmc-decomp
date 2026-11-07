@@ -181,8 +181,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_001D9F90`, `func_001D9D70`, `func_001D9B90` | `igMatrix44f` copy, multiply in place, multiply (one shared prototype with `game_2AB7A0`) | function | `igMatrixStack`'s push and multiply routines | alch3 |
 | `func_001D9F90` | `copyMatrix` (`igMatrix44f`'s copy constructor and `operator=` call it) | function | Copies 16 words from the second argument to the first; `func_002AF410`, `func_0036E510` | alchfix1 |
 | `igInstanceFunction` (typedef) and the 14 instance functions | `createInstance` | function | The register routine's `instanceFunction`: allocates in the pool (the default one when null) and constructs | alchfix1 |
-| `D_004FE0D0` | `g_unitMgr` | data | The 0x1904-byte unit manager created by `func_0031EB70` (units, models, vertex base) | game10 |
-| `func_0031EB70` / `func_0031EBB0` | `unitmgr_create` / `unitmgr_destroy` | function | `new` of 0x1904 into `D_004FE0D0` / destructor and delete | game10 |
+| `D_004FE0D0` | `g_layer2d` | data | The 2D layer (`UnkLayer2D`, `include/game/layer2d.h`): units and the models they show, constructed by `func_0031D580`, run by `func_0031DAF0`; every unit function indexes `models[unit->model]`, the glyph sets and sounds put units on it (`func_00311C20`, `func_00370B50`). Not `g_unitMgr` (game10): it owns the models as well, and game11's unit file is its own module | game10, game11, game14, types2 |
+| `func_0031EB70` / `func_0031EBB0` | `layer2d_create` / `layer2d_destroy` | function | `new` of 0x1904 into `D_004FE0D0` / destructor and delete (game10 proposed `unitmgr_*`) | game10, types2 |
 | `func_0031E9E0` / `func_0031EAF0` | `unitmgr_find_unit_by_model_id` / `unitmgr_find_slot_by_model_id` | function | Searches the 0x500 units for the model id at model 0x04 | game10 |
 | `func_0031F830` | `colornode_get_color` | function | Copies a node's RGBA scaled by its ancestors' | game10 |
 | `D_00486518` | `g_scene` | data | The scene renderer object (renderer 0x94, draw lists, lights at 0x18478) | game10 |
@@ -194,7 +194,6 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0031FDC0` | `scene_draw_command` | function | Applies a command's blend, texture and draws its primitives | game10 |
 | `func_00322760` | `scene_new_vertex_array` | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
 | `func_00322BC0` | `sprite_set_size` | function | Corners, centre and power-of-two texture size from a width and height | game10 |
-| `D_004FE0D0` | `g_layer2d` | data | The 2D layer every unit function indexes (`models[unit->model]`), constructed by `func_0031D580` | game11 |
 | `D_004FE0B8` | `g_pool_set` | data | Four memory pools and a default; `func_003196A0` makes one current (`D_00470A98`) | game11 |
 | `D_00470A98` | `g_current_mem_pool` | data | Printed as `currentMemPool` by `func_00318DD0`; set by `func_003196A0` | game11 |
 | `D_00470AA0` | `g_default_mem_pool` | data | Printed as `defaultMemPool` by `func_00318DD0`; stored as the pool set's default by `func_00318E30` | game11 |
@@ -243,4 +242,3 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00316540` | `geomattr_create` | function | `igGeometryAttr::instantiateFromPool` plus the vertex format from four flag bits | game14 |
 | `func_00316080` | `attrlist_remove_type` | function | Removes the first attribute whose `getMeta()` is the given meta | game14 |
 | `func_00316140` | `attrlist_find_type` | function | Returns the first attribute whose `getMeta()` is the given meta | game14 |
-| `D_004FE0D0` | `g_layer2d` | data | The 2D layer the glyph sets put their units on (`func_00311C20`, `func_00311D40`) (agrees with the orchestrator's candidate) | game14 |
