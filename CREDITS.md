@@ -29,6 +29,8 @@ unchanged except for a first line naming the source; the one exception is marked
 - The Metrowerks CodeWarrior PS2 compilers as collected by [decomp.me](https://github.com/decompme/compilers),
   and the licence stub DLL from [files.decomp.dev](https://files.decomp.dev/). None of them are in
   this repository; `tools/download_tools.py` fetches them.
+- `tools/struct_diag.py` is adapted to MIPS from the near-miss classifier of the owner's earlier
+  PowerPC decompilation, *Yu-Gi-Oh! The Falsebound Kingdom* (`decomp/tools/struct_diag.py`).
 
 ## Sources for the Sony SDK names
 
