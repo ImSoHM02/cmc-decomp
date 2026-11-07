@@ -1605,13 +1605,9 @@ igMetaObject* igDataPumpFloatSource::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igDataPumpInfo::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getMeta__14igDataPumpInfoFv);
-#endif
 
 igMetaObject* igDataPumpList::getMeta() {
     return _Meta;

@@ -6257,13 +6257,9 @@ igMetaObject* igPsx2MultiTextureExt::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__21igPsx2MultiTextureExtFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2ImageConvert::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igPsx2ImageConvertFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igPsx2Image::getMeta() {
@@ -6356,13 +6352,9 @@ void igPsx2VisualContext::vfunc80() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C9460);
 
-#ifdef NON_MATCHING
 igMetaObject* igTgaLoader::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__11igTgaLoaderFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igFileImagePng::getMeta() {
@@ -6372,13 +6364,9 @@ igMetaObject* igFileImagePng::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__14igFileImagePngFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPrimLengthArray::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__17igPrimLengthArrayFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igVisualContextCapabilityManager::getMeta() {
@@ -6421,13 +6409,9 @@ int igVertexStream::vfunc60() {
     return 0;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVertexArray2::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__14igVertexArray2Fv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igVertexArray1_1::getMeta() {
@@ -6437,13 +6421,9 @@ igMetaObject* igVertexArray1_1::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__16igVertexArray1_1Fv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPrimLengthArray1_1::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__20igPrimLengthArray1_1Fv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igPointSpriteExt::getMeta() {
@@ -6465,13 +6445,9 @@ igMetaObject* igParticleArray::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__15igParticleArrayFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igIndexArray::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__12igIndexArrayFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igGenericCapabilityManager::getMeta() {
@@ -6489,13 +6465,9 @@ igMetaObject* igExternalImageEntry::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__20igExternalImageEntryFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igClut::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__6igClutFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igCapabilityManager::getMeta() {
@@ -6513,13 +6485,9 @@ igMetaObject* igBlendEquationExt::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igBlendEquationExtFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2Clut::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__10igPsx2ClutFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igDecalExt::getMeta() {
@@ -6553,13 +6521,9 @@ igMetaObject* igImageConvert::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2IndexArray::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__16igPsx2IndexArrayFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igMultiTextureExt::getMeta() {

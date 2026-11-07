@@ -9038,13 +9038,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00218DD0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002194F0);
 
-#ifdef NON_MATCHING
 igMetaObject* igShaderProcessor::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__17igShaderProcessorFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002196D0);
 
@@ -9529,13 +9525,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AC30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__11igStringKeyFv);
 
-#ifdef NON_MATCHING
 igMetaObject* igStringKey::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__11igStringKeyFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__11igStringKeyFv);
 
@@ -9848,13 +9840,9 @@ void igNode::vfunc6C(int arg) {
     _flags = arg;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVertexArrayHelper::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igVertexArrayHelperFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igTraversal::getMeta() {
@@ -10003,13 +9991,9 @@ igMetaObject* igSorter::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__8igSorterFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igSkeleton::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__10igSkeletonFv);
-#endif
 
 int igSkeleton::vfunc5C() {
     return _jointCount;
@@ -10118,13 +10102,9 @@ int igGeometry::vfunc88() {
     return 1;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igMorphBase::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__11igMorphBaseFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__11igMorphBaseFv);
 
@@ -10312,13 +10292,9 @@ igMetaObject* igActorList::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igActorInfo::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__11igActorInfoFv);
-#endif
 
 igMetaObject* igAnimationTrack::getMeta() {
     return _Meta;
