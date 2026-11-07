@@ -32,4 +32,4 @@ Run `build/tools-shared/venv/Scripts/python.exe build/alch20/t/targets.py 100000
 - Never run gates while editing the unit, and don't read `asm/nonmatchings` while a gate runs after a symbol change.
 
 ## Half-done
-Nothing uncommitted. See `handoff/alch20-gate-proposals.txt` if present.
+`build/alch20/h3.c` with `h3.decl` and `h3.sig`: 49 blocks, all exact in `try1.sh` (igFile and igMemoryFile meta functions, `operator delete`, allocator thunks, `func_0015DB30` and other igMetaObject accessors, constant returns). Not committed: the link failed with "multiple definition" in the vtables and undefined references, because `h3.sig`'s `add` lines put `vfunc28` on igCompoundMetaField, igDependencyMetaField and igMemoryDescriptorMetaField. Drop those three blocks and `h3.sig`, rerun, gate. The allocators need `extern "C"` declarations of `malloc`, `calloc`, `realloc` and `free`: `<stdlib.h>` has no C guard. No gate proposals: 0 WARN, 0 HIT.
