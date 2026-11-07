@@ -9739,13 +9739,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AB20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AC30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__11igStringKeyFv);
+bool igStringKey::vfunc54(igPropertyKey* other) {
+    igMetaObject* meta;
+    bool same = false;
+    if (other != NULL) {
+        meta = getMeta();
+        if (meta == other->getMeta()) {
+            same = true;
+        }
+    }
+    return same;
+}
 
 igMetaObject* igStringKey::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__11igStringKeyFv);
+int igStringKey::vfunc58(igPropertyKey* other) {
+    igStringKey* key;
+    if (other && func_00160B00(other, _Meta)) {
+        key = (igStringKey*)other;
+    } else {
+        key = NULL;
+    }
+    return strcmp(_value._string, key->_value._string);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AF20);
 
@@ -9759,7 +9777,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B3D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B4A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__18igTimeTransform1_5Fl);
+long igTimeTransform1_5::vfunc9C(long time) {
+    float scaled = (unsigned int)(time >> 18);
+    scaled *= _scaleFloat;
+    return ((long)scaled << 18) + _biasLong;
+}
 
 void igTransform::vfunc20(int arg) {
     igGroup::vfunc20(arg);
