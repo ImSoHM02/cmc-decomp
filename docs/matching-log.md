@@ -1436,3 +1436,12 @@ batch built byte-identical with clean gates and no score moves anywhere.
   own `addiu`), `D_0048FFEC`/`F6` in `game_39B9F0` (pointer bases from their own label; folding
   needs a level/bit view of `UnkBattleCard` 0x6). `D_004900B8`/`D_00490680` no longer occur in
   `game_353BD0`. `func_002BE740` not started (64-bit row words; see the hand-off).
+
+## alch30, 2026-11-08
+`alchemy_1169E0`. 17 exact, all bare (no guard): 6121 -> 6138, byte-identical, 0 WARN/HIT, no score move outside the unit. `tools/unguard_loop.sh` freed nothing new (70 guarded functions still own sections with no address).
+- **igArenaState** (ruled view) in `igArenaMemoryPool.h`: `_count7EC` (int, halved by `func_0017C320`), `_value7F0` (`func_0017C340`), `_size808` (unsigned int; `igArenaMemoryPool::vfunc88` returns it as `unsigned long`, hence the `lwu`). The two non-virtual getters are written as `extern "C"` functions taking the pool; their member names are open.
+- **igContext::vfunc54** (`func_00139D60`) compiles exact as the ruled empty `bool` body, but is not applied: `alchemy_1911B0.c` (`func_001C9420`, igVisualContext's override calling the base) uses the name `func_00139D60`, so the symbol cannot take its mangled name until alch31's unit writes `igContext::vfunc54(capability)` there. Then the body is `bool igContext::vfunc54(int capability) {}` with symbol `vfunc54__9igContextFi`.
+- Factories by address that other units call by `func_` name (`func_00118480`, `func_0011A840`, `func_0011DC00`, `func_00127010`, `func_001272E0`) written as `extern "C"` with `registerClass()` then `func_0015D620(_Meta, pool)`; `igFile`/`igMemoryFile::instantiateFromPool` the same.
+- `func_00152580` and `func_0014F6B0` now return `igMemoryPool*` (were `void`; `func_0014F6B0` stays exact with `return`), which gives `func_0014F3E0`/`func_0014F790` (`->vfuncF4(block)`).
+- Module functions with guessed pointer types: `func_00134C90`, `func_00151AD0`, `func_0015E2B0`, `func_00144F60` (clear a 0x90 block, return it), `func_00144F90` (copy 0x90 bytes).
+- Scripts: `build/alch30/` (alch23's set re-pathed), `doc30.py`.

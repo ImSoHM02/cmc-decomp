@@ -1,24 +1,24 @@
-# alch11 chain hand-off (alchemy_1169E0), last lane alch23
+# alch11 chain hand-off (alchemy_1169E0), last lane alch30
 
-Done so far: alch11 75, alch13 63, alch15 74, alch17 17, alch20 195, alch23 45 (see `docs/matching-log.md` "## alch20", "## alch23"). No misses in the source and no hard-functions rows.
+Done so far: alch11 75, alch13 63, alch15 74, alch17 17, alch20 195, alch23 45, alch30 17 (see `docs/matching-log.md` "## alch20", "## alch23", "## alch30"). No misses in the source and no hard-functions rows.
 
 ## Open targets, in order
-Tools: copy `build/alch23/` from the alch23 worktree (alch20's scripts with paths changed: `ls2.py`, `try1.sh BLOCKS DECL`, `drop.py`, `ren2.py`, `t/sig.py`, `t/applysyms.py`, `t/targets.py`). Refresh `targets.txt` first: `python build/<lane>/t/targets.py 100000 > build/<lane>/targets.txt`, on a restored unit with no gate running.
-1. By size: `ls2.py 48 48`, then 64, 80 (owner, resolved slot declaration, body; skips template members).
-2. Arena getters: `func_0017C180` (igArenaMemoryPool 0x88, `unsigned long`, `lwu` at 0x808 of the state), `func_0017C340` (0x7F0), `func_0017C320` (0x7EC / 2, signed). `_arenaState` is now `struct igArenaState*`, incomplete: these need the struct's members (a header decision; the two non-virtual ones have no owner read yet).
-3. `igContext::vfunc54` (`func_00139D60`): only `jr ra`, but igVisualContext overrides it as `bool vfunc54(int)` and callers use the result. A `bool` body with no `return` needs a ruling; ask before writing it.
-4. Left at 16 and 32 bytes, unowned (each needs a class or view): `func_00135570`, `func_00135580` (`igArkCore` 0x394, 0x398); `func_0015AB70`, `func_0015AB90`, `func_001691E0` (pool at 0x30 of `D_00470908`); `func_00136F70`, `func_00136FC0`, `func_00136FD0`, `func_0013DA40`, `func_00159750`, `func_001681C0` (jump to a list function on a member); `func_0015CA30`..`func_0015CA50`, `func_0015CFF0`..`func_0015D010` (read `func_0015C970`, `func_0015CF50` first); one-field setters `func_00137620`, `func_00137630`, `func_0014D260`, `func_0014D270`, `func_001558C0`, `func_0016C4C0`, `func_0016C4D0`, `func_0016CE90`, `func_0016CEA0`.
-5. Slots: `igMetaField::vfuncD4` (`func_0015CE80`), `vfuncDC` (hidden return, `this` in `a1`); `vfuncAC` (`igMemoryRefMetaField`, `func_0015B9F0`); `vfuncA4` (`func_0015CF30`); `igObjectDirEntry` 0x58, 0x64 (`func_001619F0`, `func_00161350`, counted store); `igProgramFile` 0x6C (hidden `igResult`; its parent is `igObject`, so its own line can change).
-6. `D_0042B278` slots: `ls2.py 16 32 | grep D_0042B27`. Older list: compare-and-call at 11 instructions, `sscanf` parsers at 13, `instantiateFromPool`, two-argument constructors, `func_0018AC00`.
+Tools: copy `build/alch30/` from the alch30 worktree (`ls2.py`, `try1.sh BLOCKS DECL`, `t/chk.py`, `t/put.py`, `t/applysyms.py`, `revert_skipped.py`, `t/targets.py`). Refresh `targets.txt` first: `python build/<lane>/t/targets.py 100000 > build/<lane>/targets.txt`. `try1.sh` starts from `build/<lane>/clean.c`: copy the unit there before each batch.
+1. `igContext::vfunc54` (`func_00139D60`): body ready and exact (`bool igContext::vfunc54(int capability) {}`, symbol `vfunc54__9igContextFi`), blocked because `alchemy_1911B0.c` `func_001C9420` calls it as `func_00139D60()`. Once alch31's unit calls `igContext::vfunc54(capability)`, apply it.
+2. `ls2.py 48 48` and `64 64`: what is left needs a class, a slot signature or a field:
+   - Pool placeholders: `igMemoryPool` slots 0x74/0x78/0xAC/0xC8/0xCC/0xD0/0xEC/0x13C are `void vfuncXX()`. `func_0014F460`/`490`/`4C0` call 0xC8/0xCC/0xD0 on `D_00470AA0` with (a0, a1[, a2]); `func_0014F670` slot 0x13C(block); `igAliasMemoryPool::vfunc78/vfuncEC/vfuncAC`. Changing a pure base slot changes every override's mangled name (symbol renames across pool classes): one lane's job.
+   - `igLocationTable::vfunc54` (`_locations->_count / 5`, int), `vfunc70`/`igMemoryDictionary::vfunc7C` (`a1 % capacity` unsigned, 0 if capacity is 0): placeholders `void`, need signature + symbol renames.
+   - `func_00159510`/`func_00159550`: `igObject::operator new(size, NULL)`/`delete` when the byte at `D_00470908` 0x00 is set, else `malloc`/`free`; needs a named `igArkCore` member at 0x00 (now `_unknown00[0x34]`).
+   - `func_001595F0`, `func_0015F280` return types; `func_00159600/640/680` call slots 0x54/0x58/0x64 of `func_001595F0()`'s object (class unknown; game calls it `UnkPoolManager`).
+   - `func_0013DF00/30/60` (`func_0016ACE0(a0, string); return 1;`), `func_001680E0` (stores to `D_003F0400`/`D_003F03F8` by `lui`, `D_0046E844` by `$gp`).
+3. Then `ls2.py 80 80`, and the old list in alch23's section (arena done).
 
 ## Leave
-- Template members (0x18D160-0x18D550, `igTDataList<T>`, `igTObjectList<T>`, names with `<`) and `igRef<T>` destructor copies: data move.
-- `getMeta__6igFileFv`, `getMeta__12igMemoryFileFv`, and the `vfunc28` of igCompoundMetaField, igDependencyMetaField, igMemoryDescriptorMetaField: defining them makes the compiler write the class's vtable (multiple definition at link). Data move.
+- Template members, `igRef<T>` destructor copies, `getMeta__6igFileFv`, `getMeta__12igMemoryFileFv`, the three `vfunc28` (vtable emission): data move.
 
 ## What worked
-- Most classes do not declare the slots their vtable overrides: add an `add` line in the `.sig` (`Class|SLOT|decl|add`), but not for a class whose vtable is still in the data split (link failure).
-- Slot signature changes across 16 headers moved no score outside the unit (gate run about 2.5 minutes).
+- `extern "C"` factories under the `func_` name other units call: `registerClass()` then `func_0015D620(_Meta, pool)`.
+- Bodies under a `func_` name used by another C file: keep the `func_` name; `applysyms.py` prints `SKIP used` for a renamed one, then turn the block back into `INCLUDE_ASM`.
 
 ## Avoid
-- Never run gates while editing the unit; don't read `asm/nonmatchings` while a gate runs after a symbol change.
-- `try1.sh` compiles only the unit: a clean `try1.sh` can still fail to link (vtables). Gate before committing.
+- Never run gates while editing the unit. `try1.sh` compiles only the unit; gate before committing.
