@@ -137,6 +137,10 @@ extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 #include "alchemy/igPsx2VisualContext.h"
 #include <string.h>
 
+extern "C" igMetaField* func_0011B460(); /* makes an igShortMetaField (alchemy_1169E0) */
+extern "C" void func_00169EA0(igMetaField* field, short value); /* a short field's default */
+extern "C" igMetaEnum* func_00191510(); /* IG_GFX_TEXTURE_COORD_SOURCE */
+
 /* alch7: igPsx2VisualContext's implementations (alchemy_1911B0), which the attributes' apply
    slots (0x58) call directly; as `extern "C"` calls on the context (alch5's ruling). An enum
    field passed to an `unsigned int` (or `int` from `short`) parameter is loaded before the
@@ -575,7 +579,27 @@ igMetaObject* igTextureStateAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igTextureStateAttr_k_enabled;
+igMetaField* igTextureStateAttr_k_unitID;
+
+void igTextureStateAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0012FF10, func_001252B0};
+    static const char* names[] = {"_enabled", "_unitID"};
+    static igMetaField** slots[] = {&igTextureStateAttr_k_enabled, &igTextureStateAttr_k_unitID};
+    static int offsets[] = {0xC, 0x10};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 2);
+    field = func_0015DB30(meta, first + 1);
+    field->_invarianceFunction = (void*)unitIDInvariance;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__18igTextureStateAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104280);
 
@@ -610,7 +634,27 @@ igMetaObject* igTextureMatrixStateAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igTextureMatrixStateAttr_k_enabled;
+igMetaField* igTextureMatrixStateAttr_k_unitID;
+
+void igTextureMatrixStateAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0012FF10, func_001252B0};
+    static const char* names[] = {"_enabled", "_unitID"};
+    static igMetaField** slots[] = {&igTextureMatrixStateAttr_k_enabled, &igTextureMatrixStateAttr_k_unitID};
+    static int offsets[] = {0xC, 0x10};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 2);
+    field = func_0015DB30(meta, first + 1);
+    field->_invarianceFunction = (void*)unitIDInvariance;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igTextureMatrixStateAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104510);
 
@@ -811,7 +855,33 @@ igMetaObject* igTextureCoordSourceAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igTextureCoordSourceAttr_k_mode;
+igMetaField* igTextureCoordSourceAttr_k_texCoordIndex;
+igMetaField* igTextureCoordSourceAttr_k_unitID;
+
+void igTextureCoordSourceAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_00128E30, func_001252B0, func_001252B0};
+    static const char* names[] = {"_mode", "_texCoordIndex", "_unitID"};
+    static igMetaField** slots[] = {&igTextureCoordSourceAttr_k_mode, &igTextureCoordSourceAttr_k_texCoordIndex, &igTextureCoordSourceAttr_k_unitID};
+    static int offsets[] = {0xC, 0x10, 0x14};
+    static int modeDefault = 0;
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igEnumMetaField* field;
+    igMetaField* unitField;
+
+    func_0015DB70(meta, factories, 3);
+    field = (igEnumMetaField*)func_0015DB30(meta, first);
+    func_0013F9F0(field, &modeDefault);
+    field->_getMetaEnumFunction = func_00191510;
+    unitField = func_0015DB30(meta, first + 2);
+    unitField->_invarianceFunction = (void*)unitIDInvariance;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__24igTextureCoordSourceAttrFv);
+#endif
 
 igTextureBindAttr* igTextureBindAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -2876,7 +2946,28 @@ igMetaObject* igAttr::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igAttr_k_cachedUnitID;
+igMetaField* igAttr_k_cachedAttrIndex;
+
+void igAttr::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011B460, func_0011B460};
+    static const char* names[] = {"_cachedUnitID", "_cachedAttrIndex"};
+    static igMetaField** slots[] = {&igAttr_k_cachedUnitID, &igAttr_k_cachedAttrIndex};
+    static int offsets[] = {0xA, 0x8};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 2);
+    field = func_0015DB30(meta, first + 1);
+    func_00169EA0(field, -1);
+    field->_persistent = false;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__6igAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010EBE0);
 
