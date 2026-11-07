@@ -131,6 +131,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - A byte tested `& 0x80`, used `& 0x7F`, no `andi 0xFF`: `s32 code = *op;`; a switch on it scheduled early: `s32 kind = code & 0x7F;` first; a `beq` to a block a `b` skips: one-case `switch`. (log: game15)
 - A global loaded after the call it is compared with: `u8 now = f(); if (G != now)`; `dsll32 9; dsrl32 9`: `& 0x7FFFFF`; an `lb` operand: `s8`; halfword to float: `f32` of `(u16)`. (log: game16)
 - `D_0048FD40` loaded before `D_0048FD9C`: `u8 *op = D_0048FD40 + D_0048FD9C;` first; a `u16` field passed on unmasked: `s32` local; unfolded `+ 0x20`: `s32 slot = (u16)(...) + 0x20;`. (log: game17)
+- A handler that adds to `D_0048FD9C` with no local `off`: `u8 *op = D_0048FD40 + D_0048FD9C;` then `D_0048FD9C += n;` reuses the loaded offset in the branch slot (`func_002E43B0`); bytes loaded in an order: the first declared operand comes last (slot of the test), so declare `i, z, kind, x` for the load order `i, kind, x, z`; bit set from an operand: if/else with `= 1`/`= 0` gives `daddiu` and `andi zero` (`func_002CE160`). (game19)
 
 ### Alchemy, 3.0b52
 - Compare register: `x >= K` is `slti v0,v0,K; bnez v0`; `x > K-1` and `if (x < K) { }` use `$at` (`vfunc60__7igGroupFv`). (levers1)
