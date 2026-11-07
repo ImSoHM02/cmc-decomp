@@ -178,11 +178,28 @@ test class with virtual functions and a static object into `alchemy_1027D0`: its
 `.rodata`, `.bss`, `.vtables`, `.init` and `.ctor` sections each landed directly in front of
 the unit's assembly piece of that section.
 
-While a unit still has its assembly data pieces, its C object must not emit any of these
-sections, or they shift the image (the build check fails). When the whole unit is C, delete
+While a unit still has its assembly data pieces, its C object's data goes inside them
+("Data placement" below); anything left in the unit's own empty slot shifts the image. When the whole unit is C, delete
 the unit's assembly data pieces (`_data`, `_rodata`, `_init`, `_ctor`, `_vtables`, `_sbss`,
 `_bss`) and the C object supplies them. `.sdata` and the `$gp` constant pool have no per-file
 pieces yet.
+
+## Data placement
+
+An exact function's own data (strings, switch tables, statics, field tables, vtables, `.bss`)
+links from C while the rest of its unit's data is still assembly (lane data1):
+- `tools/cc.py` (`place_data`), for a unit with pieces `asm/data/<unit>_<kind>...`: every kept
+  data section of such a kind gets the address that `name_data_refs` proves by comparing its
+  bytes with the original through the code's relocations (and through pointers in tables, and
+  by name for named objects), and is renamed `.cplace.<kind>.<VRAM>`. A kept section with no
+  proved address stops the build and names the functions using it.
+- `tools/link.py` passes the linker script through `tools/data_place.py`: each piece that holds
+  a placed section is re-written to `build/carve/<piece>.o` with those byte ranges cut out
+  (labels and relocations go to the chunks around them), and the script lists the chunks and
+  the C sections in address order (`build/main.carved.ld`). A label that was inside a cut range
+  becomes `PROVIDE(label = address)`, so assembly that names it still resolves.
+- The C supplies those bytes; the build check proves the result. Weak template members still
+  stay guarded: MWCC emits them after the file's functions.
 
 ## Targets
 

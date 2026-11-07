@@ -1114,3 +1114,75 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - `func_00103040` is igStringRef's destructor by its callers, but it stays unnamed. `tools/cc.py`'s stub alias only works when the file stem differs from the symbol; with `__dt__11igStringRefFv` (no `<`) the C copy is kept too, at 0x104B10, and the build grew by 128 bytes.
 - `func_00105460` (`igRef<igImage>`), `func_00106D50` (`igRef<igVertexArray>`) and `func_0010A3D0` (`igRef<igPrimLengthArray>`) are used by game C files, which cannot spell a name with `<`. They stay `func_`.
 - `vfunc44__21igTDataList<7igVec3f>Fv` with `INCLUDE_ASM(..., func_001165C0)` is right and not a conflict: `tools/split.py` keeps the address as the file name when the symbol has `<`, and the file's `glabel` carries the mangled name.
+
+## data1 (2026-11-08): linking exact functions that own data
+
+Before: an exact function owning data (string, switch table, static, field table, vtable, `.bss`)
+stayed behind `NON_MATCHING` until its whole unit was C, because the C object's data section
+would land in front of the unit's assembly piece and shift the image.
+
+What the guarded exact functions own (`build/data1/classify.py`, objdiff base objects, the
+hardest kind each function's relocations reach in its own object; functions/bytes):
+
+| Unit | Guarded exact | No data | Only externs | Strings | Jump tables | Statics (tables) | Local `.bss` | Global data |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `alchemy_1169E0` | 452 / 65,160 | 12 / 96 | 173 / 3,516 | 53 / 11,328 | 0 | 148 / 35,820 | 0 | 66 / 14,400 |
+| `alchemy_1DDC30` | 377 / 65,012 | 0 | 162 / 2,292 | 21 / 4,424 | 0 | 180 / 55,380 | 10 / 840 | 4 / 2,076 |
+| `alchemy_1027D0` | 186 / 20,292 | 2 / 16 | 85 / 1,408 | 40 / 8,616 | 0 | 52 / 9,496 | 7 / 756 | 0 |
+| `alchemy_1911B0` | 183 / 24,272 | 0 | 60 / 720 | 32 / 6,720 | 0 | 54 / 13,528 | 35 / 2,956 | 2 / 348 |
+| `alchemy_1C9820` | 116 / 10,240 | 17 / 136 | 53 / 1,248 | 25 / 5,328 | 0 | 13 / 2,592 | 2 / 144 | 6 / 792 |
+| `alchemy_238790` | 75 / 10,020 | 0 | 32 / 1,224 | 9 / 2,212 | 0 | 29 / 5,824 | 2 / 108 | 3 / 652 |
+| `alchemy_18D5C0` | 41 / 6,788 | 0 | 15 / 216 | 6 / 1,796 | 2 / 348 | 14 / 4,212 | 4 / 216 | 0 |
+
+No float literals (Alchemy loads them through `$gp` or `lui`, none own `.rodata`). "Only externs"
+are mostly `getMeta` (one per class): the function owns nothing, but defining it makes MWCC emit
+the class's vtable (it is the key function). The counts include template members (weak, emitted
+after the file's functions), which stay guarded for their order. Game units: 18 such functions,
+4,248 bytes (not done: their data pieces are shared `data_XXXXXX` pieces, not per unit).
+
+Route taken, data placement (`docs/building.md` "Data placement"): `tools/cc.py` `place_data()`
+renames each kept data section of a kind the unit still has as an assembly piece
+`.cplace.KIND.VRAM`, the address `name_data_refs()` proves by bytes; `tools/link.py` runs
+`tools/data_place.py`, which cuts those ranges out of the piece objects (`build/carve/`) and
+lists chunks and C sections in address order; labels inside a cut become `PROVIDE`. No source
+form changes: the C as written produces the data. `tools/unguard.py UNIT REPORT` drops the
+guards of exact functions; `--log` keeps the users of a section that has no address guarded,
+and for a vtable its class's `getMeta`.
+
+Results (each built byte-identical; only `alchemy_18D5C0` committed, the others measured and
+reverted, `build/data1/unguard_loop.sh UNIT`):
+
+| Unit | Linked | Bytes | Kept guarded |
+|---|---:|---:|---|
+| `alchemy_18D5C0` | 38 | 6,716 | `readPad`, `init` (not exact); `sControllersInitialised` moved out of `init`'s guard |
+| `alchemy_1027D0` | 147 | 19,444 | 24 vtables differ: their `getMeta` and users (26) |
+| `alchemy_1C9820` | 73 | 9,180 | 6 meta-field vtables differ (6) |
+| `alchemy_238790` | 69 | 9,876 | `getMeta__14igDataPumpInfoFv`: its vtable names `vfunc54__6igInfoFv`/`vfunc58__6igInfoFv` where the original has `func_0014C7B0`/`func_0014C8A0` |
+| `alchemy_1911B0` | 134 | 23,684 | 45 vtables differ (45) |
+| `alchemy_1DDC30` | 288 | 63,596 | 56 vtables differ (56), 3 not exact |
+| `alchemy_1169E0` | 309 | 62,048 | 92 vtables differ (92) |
+| all seven | 1,058 | 194,544 | gates clean with all seven unguarded at once |
+
+With all six measured units unguarded together the build stayed byte-identical. One link
+error on the way: splat labels an address inside a data piece only while some assembly uses
+it, so when `alchemy_1911B0`'s last asm user of `D_0046FF58` linked from C, the label vanished
+and the C's extern was undefined; `tools/data_place.py` now gives every `D_XXXXXXXX` a C object
+names a `PROVIDE` at its address.
+
+Vtables are what is left (`build/data1/vtdiag.py`, `vtsum.py`): of 455 non-template vtables in
+the seven base objects, 228 differ from the assembly's. Most slots differ because the class's
+header lacks an override (the C names a base class's member, the original another function:
+2,034 slots); 902 slots only lack a name (the C names the class's own member, the assembly
+`func_`: a `config/symbol_addrs.txt` line once proved); 329 others. 29 vtables differ by naming
+only. Each fixed vtable frees that class's `getMeta`.
+
+Order: in `alchemy_18D5C0`'s object the 12 vtables come in reverse address order and one
+string is out of order (`0x42F6D0` before `0x42F120`; `build/data1/order_check.py`), so moving a
+whole kind by object order (the zlib route) would not give the image even with every function
+exact. Placement does not depend on it.
+
+Not adopted, for a ruling only: dropping C data whose bytes match the assembly's and pointing
+the code at the original's label (what `name_data_refs` does for objdiff, done to the linked
+object). It would link the vtable-blocked `getMeta`s too (about 12 bytes each), but the data
+would stay assembly; placement makes it unnecessary elsewhere.
+

@@ -74,8 +74,8 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 - `UnkActorBlock` `D_00503230`: the 0x18 bytes after the actors (`current` is `D_0050323B`, `selected` `D_0050323D`). `UnkMenuState` `D_004934D0` in `game/shop.h` (`D_004934ED` stays out: its bit views differ per unit). Under a view, loads follow the source operands: `index < unk04` loads `index` first, so write `unk04 > index` where the game loads `unk04` first (`func_0037AD60`). (views1)
 
 ### Working in a big unit (every Alchemy lane)
-A unit's data stays in assembly pieces until the whole unit is C (`docs/building.md` "C++ sections"):
-- No own data: the C replaces the `INCLUDE_ASM` line. Own data (literal, switch table, static, vtable, a `D_` it defines): C in `#ifdef NON_MATCHING`, `#else` the `INCLUDE_ASM`; game units too.
+A unit's data is assembly pieces until the whole unit is C; C data objects are placed inside them (`docs/building.md` "Data placement"):
+- An exact function links from C with its own data (data1): `python tools/unguard.py UNIT REPORT` drops its guard. A data section with no proved address stops the build ("no address in the original ... used by"): rerun on the guarded source with `--log` (its users stay guarded; a vtable that differs keeps its class's `getMeta`). A static shared with a guarded function goes outside the guard. Non-exact code: C in `#ifdef NON_MATCHING`, `#else` the `INCLUDE_ASM`. Not yet in game units (log: data1).
 - A constructor scores 100% only with every virtual of its vtable in `config/symbol_addrs.txt` under the C's name; so does an inline's out-of-line copy the original has.
 - With the last `INCLUDE_ASM` gone, one lane moves the data and drops `NON_MATCHING`.
 
