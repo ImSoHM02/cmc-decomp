@@ -22,6 +22,15 @@ extern u8 D_0048FDA1;
 extern u16 D_0048FD90;
 /* The script timer: set, tested and randomised by func_002FB390-func_002FB520. */
 extern f32 D_0048FD98;
+/* The wait timer of the timed-wait opcodes (game_2DF9B0: func_002DFBE0, func_002DFDE0,
+ * func_002DFF50): set from the operand, counted down by the frame time D_0049339C. */
+extern f32 D_0048FD94;
+/* The operand bytes after D_0048FDA1 that some opcodes read at fixed addresses (game_2DF9B0);
+ * those handlers then move D_0048FD9C back by the bytes they did not use. */
+extern u8 D_0048FDA2;
+extern u8 D_0048FDA3;
+extern u8 D_0048FDA4;
+extern u8 D_0048FDA5;
 
 #ifdef __cplusplus
 }
