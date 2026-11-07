@@ -87,6 +87,8 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - `s32 *q = &p->q->v;` loads the base into a volatile and adds into the saved register; a pointer to offset 0 doesn't. Sums keep the source's grouping: `x + 8 + i * 12` and `x + (i * 12 + 8)` differ. (levers1)
 - 2.3 and 3.0b52 stack: larger objects lower; within a size class 2.3 ascends in declaration order, 3.0b52 descends. `long` is 64-bit on both, so the `(GC)` `int`-against-`long` lever doesn't apply. (levers1)
 - A narrow value both tested raw and widened: `u8 raw = ...; s16 index = raw; u16 slot = index + 0x20; if (raw != 0xFF)` (`func_002B8680`). (levers1)
+- A `void` function keeps `$v0` live back to its last call (`.end r2` in a dump). A leaf using `$v0` as a temporary returns something: `func_0032E000` returns the old value (`s32 owner = actor->owner; ...; return owner;`). `build/tools-shared/worker_tools/regs1/voidscan.py` lists such functions. (regs1)
+- `or a1, a1, v0` into an argument, the field load in the argument register: `u32 bits = unit->flags; bits |= x; f(unit, bits);` (`func_002B85F0`). A first operand numbered after the second (`or a0, a0, a1`, second is a shift): reuse the local, `u32 s = p[3] << 8; s = p[2] | s; s = (s << 8) | p[4];` (`func_002F7D10`). (regs1)
 - Failed here, don't retry without new evidence: a store-order search alone, `x -= 4` against `x = x - 4`, a `u8` local before a compare, testing a field and re-reading it, unrolling by trip count, `func_002D1B50` and `func_00373660` by compare or grouping spellings. (levers1)
 
 ### Game code, 2.3-991202-ra_sd
@@ -133,6 +135,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - `D_0048FD40` loaded before `D_0048FD9C`: `u8 *op = D_0048FD40 + D_0048FD9C;` first; a `u16` field passed on unmasked: `s32` local; unfolded `+ 0x20`: `s32 slot = (u16)(...) + 0x20;`. (log: game17)
 
 ### Alchemy, 3.0b52
+- `bnez a0` around `b end`, `li v0, 1` in the slot: `if (p == NULL) { return true; } else { return p->f(); }`; other spellings give `beqz` (`vfunc60__11igTransformFv`). (regs1)
 - Compare register: `x >= K` is `slti v0,v0,K; bnez v0`; `x > K-1` and `if (x < K) { }` use `$at` (`vfunc60__7igGroupFv`). (levers1)
 - Function-scope locals number in reverse declaration order. (log: alch1)
 - A small sparse `switch` is a compare chain in reverse case order, bodies in source order. (log: alch1, alch2)

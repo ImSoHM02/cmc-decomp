@@ -5282,9 +5282,8 @@ void igNode::vfunc68(int flags, bool on) {
     }
 }
 
-#ifdef NON_MATCHING
 bool igGroup::vfunc60() {
-    if (vfunc54() >= 2) {
+    if (vfunc54() > 1) {
         return false;
     }
     unsigned int count = 0;
@@ -5298,9 +5297,6 @@ bool igGroup::vfunc60() {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__7igGroupFv);
-#endif
 
 bool igNode::vfunc60() {
     return vfunc54() < 2;
@@ -5773,19 +5769,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B500);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B570);
 
-#ifdef NON_MATCHING
 bool igTransform::vfunc60() {
-    if (vfunc54() >= 2) {
+    if (vfunc54() > 1) {
         return false;
     }
-    if (!_transformInput) {
+    if (_transformInput == NULL) {
         return true;
+    } else {
+        return _transformInput->vfunc6C();
     }
-    return _transformInput->vfunc6C();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__11igTransformFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B630);
 
