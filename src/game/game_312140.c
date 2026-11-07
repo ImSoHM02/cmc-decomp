@@ -108,13 +108,6 @@ public:
     virtual void unk7C(void *arg);
 };
 
-/* The attributes func_00315BC0 and func_00315FF0 set a field of (views). */
-class UnkTextureAttr : public UnkRefObject {
-public:
-    /* 0x08 */ char pad08[0x1C];
-    /* 0x24 */ s32 image;
-};
-
 /* Attributes whose slot 0x7C takes a value (igCullFaceAttr, ssBlendFunctionAttr) where
  * igTextureBindAttr's takes the texture. */
 class UnkValueAttr {
@@ -238,6 +231,7 @@ public:
     /* 0x28 */ u8 unk28;
 };
 
+/* The attribute func_00315FF0 sets the mode of (a view). */
 class UnkMaterialModeAttr : public UnkRefObject {
 public:
     /* 0x08 */ char pad08[4];
@@ -401,7 +395,7 @@ void func_003168A0(UnkDevice *vertices, s32 start, UnkVtxPos *points, UnkVtxColo
                    s32 step);
 void func_00312140(void);
 igRef<UnkRefObject> func_00315A60(UnkOwner *owner, s32 mode);
-igRef<UnkRefObject> func_00315BC0(UnkOwner *owner, s32 image);
+igRef<igTextureAttr> func_00315BC0(UnkOwner *owner, s32 image);
 void func_00315D10(UnkOwner *owner, s32 value);
 igRef<UnkRefObject> func_00315DB0(UnkOwner *owner, s32 enabled);
 void func_00315E80(UnkOwner *owner, s32 enabled);
@@ -676,17 +670,12 @@ void func_00315B30(UnkOwner *owner, s32 arg) {
     func_00161B00(owner->unk20, ref._ptr);
 }
 
-igRef<UnkRefObject> func_00315BC0(UnkOwner *owner, s32 image) {
-    igRef<UnkRefObject> texture;
+igRef<igTextureAttr> func_00315BC0(UnkOwner *owner, s32 image) {
+    igRef<igTextureAttr> texture;
 
     if (image != -1) {
-        UnkRefObject *old = texture._ptr;
-
-        if (old != NULL) {
-            igRef<UnkRefObject>::release(old);
-        }
-        texture._ptr = (UnkRefObject *)igTextureAttr::instantiateFromPool(NULL);
-        ((UnkTextureAttr *)texture._ptr)->image = image;
+        texture.instantiate(NULL);
+        texture->_texId = image;
         {
             igRef<UnkRefObject> bind((UnkRefObject *)igTextureBindAttr::instantiateFromPool(NULL),
                                      igTakeReference());
