@@ -245,10 +245,23 @@ original's a2`: the store's address, then ours, then the original's.
 
 ### Blind spots
 
-- **Lost values** (`?`) only pair when both sides describe them the same; a difference
-  inside a loop variable or a value merged from both arms of an if is `SOFT`.
+- **Lost values** (`?`) only pair when both sides describe them the same. They are now rare:
+  see "Values in loops and merges" below. A difference in a merged value of another shape
+  (`?alt`, `?loop`) is `SOFT`, and two merges of one shape that differ are a `HIT` (not for
+  `f0` at a return).
 - **A read register with a lost value, set on both sides,** stays `SOFT` (`lost track`): the
   decoder cannot say the two differ. Set on one side only, it is a `HIT`.
+- **A loop's index is one number.** All walks share it, so `a[i] = b[j]` with `i` and `j` the
+  same counts, and two loops over one base, read as one. The element size is compared only
+  as whether one stride divides the other, so a wrong size that divides (16 against 8) needs
+  the field accesses to show it.
+- **A walk's offset:** a uniform shift over all accesses of a base, or accesses of a base that
+  agree in less than half, read as another split between the walk's start and its offsets
+  (`SOFT`), which also hides a really shifted loop. A first trip peeled off can read the other
+  way, as a `HIT`: 30 of the 76 corpus `HIT`s outside `wrong data symbol` are two libpng
+  functions of that kind.
+- **If/else arms swapped** read the same to `?alt`, which is a set. `defuse_check` sees it
+  when it can compare the function.
 - **A register only an indirect call could read:** set on one side, `SOFT`, so a missing
   argument to a thunk that forwards it through `jalr` is not a `HIT`. Set on both sides and
   different, it is compared as usual.
@@ -258,8 +271,9 @@ original's a2`: the store's address, then ours, then the original's.
   in `a0`–`a3` before such a call is a false `HIT`.
 - **Return values with no direct caller,** or whose address is taken: as before, v0 that the
   function also stores or passes, or that is a call's result, makes a difference `SOFT`.
-- **Memory between stores and loads** is not modelled: a load after a store reads a fresh
-  field value, so a store and reload that our code does in another order is not noticed.
+- **Memory between stores and loads** is not modelled, except that a compare of a field just
+  stored is taken as the stored value: a load after a store reads a fresh field value, so a
+  store and reload that our code does in another order is not noticed.
 - **Order against calls** goes by address, not by path, so `case` bodies laid out in another
   order read as moved (the one `store` line on main, `func_002BFEA0`, is that). Loads really
   do move between two compilers on the same C (7 in the corpus below). Both stay `SOFT`.
@@ -277,6 +291,46 @@ original's a2`: the store's address, then ours, then the original's.
   not compared.
 - **The operation check is a set,** per function: `-=` for `+=` passes if the function has
   another `subu` elsewhere.
+
+### Values in loops and merges
+
+`tools/mipsfn.py` (`_join`) keeps a value where paths meet instead of dropping it:
+
+| Value | Printed | Meaning |
+|---|---|---|
+| walk | `a0[?]+0x8` | base + index * stride + first trip's offset; a counter is the same with no base |
+| loop value | `?loop` | what a loop changes in another way (`sum += x`, `p = p->next`): evaluated from its entry value and its step |
+| merge | `?alt` | one of up to 4 values, from an if/else: evaluated from the set |
+
+A pointer loop, an index loop and a byte offset added in the loop (known difference 3) are one
+value, so their accesses pair by address. Filters in `behav_check` for one loop's other forms:
+
+| Form | Treatment | Old project's name |
+|---|---|---|
+| Unrolled by another factor, or written out with no loop (known difference 16): a store only one side has, whole strides from a store of the other side's loop, with that store's value on that trip | dropped; with another value and one candidate, a `HIT` | `unrolled` |
+| Same store again in the rest loop of an unrolled loop | dropped | |
+| Loop tests: first-trip value in `i < n`, a guard above the loop (`0 < n`, `p < end`), `i < n - k` beside `i < n` | one test | |
+| Both sides have tests the other has not (counter against pointer) | dropped | |
+| Offsets of a walk differ where no access anchors it | `SOFT` | `xpair` |
+| A narrow load stored narrower against the wider one, on stack or heap | same bytes | `covered`, for loads |
+| One side walks, the other re-reads what it steps (`a walk on one side only`) | `SOFT` | `gen_of` at the compare |
+| Stride neither way a multiple of the other | `HIT` | |
+
+`gen_of` itself is `_gen_of`: a block after a loop that first saw the first trip's value keeps
+what the loop made of it. Blocks that are no loop header take each predecessor's latest state,
+so a first trip's value does not linger. `describe()` marks all three with a `?`, so
+`equiv_check` still calls them unknown origin; there a constant or an access a loop's form
+accounts for (stride, scale, trip count, the walked table's address) is a `NOTE`, because
+`behav_check` compares the values. Values deeper than 4 levels stay `?` in `equiv_check`'s text
+facts; `behav_check` evaluates them up to 16.
+
+Compares have one form per test: `lt` for `ltu` when neither side can be negative (known
+difference 1), `0 <u x` and `x <u 1` as `x == 0`, `x ^ y == 0` as `x == y`, a boolean's test as
+what it was made of. `beqz` and `bnez` count as compares (rabbitizer gives them their own ids;
+they were invisible to every gate before `gates3c`). `mula.s`/`madda.s`/`madd.s` read as their
+`mul.s` and `add.s`, and `div1`/`mult1` have their own LO. A stack slot read back narrow gives
+its bytes back. A spill (a slot read back whose address nothing takes) is not counted as a
+local. `v0` and `f0` a caller never reads are not findings.
 
 ## defuse_check
 
@@ -331,6 +385,7 @@ false. Measured on 2,976 exact functions whose bytes change (`gates3b`, 2026-11-
 | Check | `HIT`/`WARN` | `SOFT` |
 |---|---|---|
 | Operations | 1 (`sub.s` of an inline float to unsigned against 2.3's call) | |
+| Values, all other checks, on the `gates3c` decoder over 3,296 such functions | 76 outside `wrong data symbol` (61 before, on a decoder that lost most of these values); by function 2,441 `OK` and 461 `SOFT` against 1,439 and 1,447 | 4,211 items against 4,539 |
 | Stack, same slot | 260, all a section's address (below) | 2 |
 | Stack, counts | 0 | 14 |
 | Store across a call | | 0 |

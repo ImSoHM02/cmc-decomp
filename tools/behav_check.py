@@ -359,6 +359,7 @@ def _anchors(ours, orig):
     in common and less than half has another split between the walk's start and its offsets."""
     wo, wg = _walk_accesses(ours), _walk_accesses(orig)
     good, bad = set(), set()
+    offsets = {b: ({o for o, _ in wo[b]}, {o for o, _ in wg[b]}) for b in set(wo) & set(wg)}
     for b in set(wo) & set(wg):
         n = len(wo[b] & wg[b])
         so, sg = sorted(o for o, _ in wo[b]), sorted(o for o, _ in wg[b])
@@ -368,7 +369,7 @@ def _anchors(ours, orig):
             good.add(b)
         elif n:
             bad.add(b)
-    return good, bad
+    return good, bad, offsets
 
 
 def _walk_base(v):
@@ -387,11 +388,37 @@ def _walk_base(v):
     return None
 
 
-def _anchored(v, anchors):
+def _first_offset(v):
+    """The offset through the first walk in v, or None."""
+    if v is None:
+        return None
+    if v[0] == "x":
+        return v[2]
+    if v[0] == "load" and v[1] is not None and v[1][0] == "x":
+        return v[2] + v[1][2]
+    if v[0] == "load":
+        return _first_offset(v[1])
+    if v[0] == "op":
+        for a in v[2]:
+            k = _first_offset(a)
+            if k is not None:
+                return k
+    return None
+
+
+def _anchored(v, w, anchors):
     """Does some agreeing access pin the walk v rests on? A base with no access in common counts
-    as pinned when another base is: one field read through it, the wrong one."""
-    good, bad = anchors
+    as pinned when another base is: one field read through it, the wrong one. Not when the
+    difference between v and w moves the base's accesses onto the other side's better than
+    no move: then the whole walk starts elsewhere."""
+    good, bad, offsets = anchors
     b = _walk_base(v)
+    if b in offsets and offsets[b][0] != offsets[b][1]:
+        kv, kw = _first_offset(v), _first_offset(w)
+        if kv is not None and kw is not None and kv != kw:
+            mine, other = offsets[b]
+            if len({o + kw - kv for o in mine} & other) > len(mine & other):
+                return False
     return b in good or (b not in bad and bool(good))
 
 
@@ -526,7 +553,7 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
             # `(u16)param` where the other side's parameter is already that narrow (known
             # difference 1 re-masks parameters)
             return "SOFT", f"a parameter's width ({show(a)} against the original's {show(b)})"
-        lvl, why = classify(a, b, _anchored(a, anchors))
+        lvl, why = classify(a, b, _anchored(a, b, anchors))
         if lvl == "SOFT" and why.startswith("lost track") and a is not None and b is not None:
             ska, skb = _skeleton(a, ours.func), _skeleton(b, orig.func)
             sp = set()
@@ -775,7 +802,7 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
             scratch = (so.sig(va) in used_o or sg.sig(vb) in used_g
                        or va[0] == "ret" or vb[0] == "ret")
             # f0 at a return is often only a call's leftover
-            lvl, why = judge(va, vb) if status == "yes" or reg == "v0" else classify(va, vb, _anchored(va, anchors))
+            lvl, why = judge(va, vb) if status == "yes" or reg == "v0" else classify(va, vb, _anchored(va, vb, anchors))
             if status == "void":
                 continue  # no caller reads it
             if lvl == "HIT" and scratch and status != "yes":

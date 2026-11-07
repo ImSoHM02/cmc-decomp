@@ -1640,7 +1640,14 @@ def _step(func, ctx, ins, i, st):
                 rec["stackstore"] = (width, st[slot])
                 rec["stackslot"] = (base[1] + imm, width, st[slot])
             else:
-                _set_load_dest(x, st, setg, setf, st.get(slot))
+                val = st.get(slot)
+                if val is not None and width in ("b", "h") and val[0] != "const":
+                    # what the slot gives back is its bytes: `sh` of a sum, then `lhu`, keeps
+                    # the low half whichever way the sum's parts were read
+                    bits = 8 if width == "b" else 16
+                    val = mkop("and", (val, ("const", (1 << bits) - 1))) if not signed else \
+                        mkop("sra", (mkop("sll", (val, ("const", 32 - bits))), ("const", 32 - bits)))
+                _set_load_dest(x, st, setg, setf, val)
                 rec["stackload"] = base[1] + imm
             rec["reads"] = (base,)
             return rec
