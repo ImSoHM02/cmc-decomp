@@ -21,6 +21,7 @@ class igClut;
 class igImage : public igObject {
 public:
     IG_DECLARE_META(igImage)
+    virtual void vfunc2C(); /* 0x2C override; signature from igObject (func_001A2750) */ /* hand: alch31 */
     virtual void vfunc3C(); /* 0x3C */ /* hand: alch19 */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */

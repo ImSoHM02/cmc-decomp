@@ -17,6 +17,7 @@ class igPsx2Image : public igMemoryImage {
 public:
     IG_DECLARE_META(igPsx2Image)
     virtual void vfunc28(); /* 0x28 */ /* hand: alch19 */
+    virtual void vfunc2C(); /* 0x2C override; signature from igObject (func_001B7070) */ /* hand: alch31 */
     virtual int vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
 };
 
