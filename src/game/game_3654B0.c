@@ -27,12 +27,23 @@ typedef struct UnkCamAnim {
     /* 0x0CC */ char padCC[0x4C];
 } UnkCamAnim;
 
+/* A clip's animation view: clips[n]'s word 0, its list at 0x1C and that list's array at 0x10. */
+typedef struct UnkClipAnimList {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 count;
+    /* 0x0C */ char pad0C[4];
+    /* 0x10 */ s32 *anims;
+} UnkClipAnimList;
+typedef struct UnkClipAnim {
+    /* 0x00 */ char pad00[0x1C];
+    /* 0x1C */ UnkClipAnimList *list;
+} UnkClipAnim;
+
 extern "C" {
 extern UnkCamAnim D_005033B0[6];
 extern void *D_00486518;
 
 void func_0015F5D0(igObject *object);
-void func_0029BBBC(void *dst, s32 value, s32 size);
 void func_00321EC0(void *scene, s32 kind, igObject *object);
 void func_00321EE0(void *scene, s32 kind, igObject *object);
 
@@ -85,11 +96,32 @@ void func_0036D0E0(void);
 
 extern u8 D_0048FF2E;
 
-s32 func_00365C60(void); s32 func_003671A0(void); s32 func_00367350(void);
+s32 func_00365C60(void);
 s32 func_003674E0(void); s32 func_00367E90(void); s32 func_003687C0(void); s32 func_00369D30(void);
-s32 func_0036AAD0(void); s32 func_0036C1C0(void); s32 func_0036C770(void);
-s32 func_0036C930(void); s32 func_0036CD80(void); s32 func_0036CFD0(void); s32 func_0036D0F0(void);
-s32 func_0036D560(void); s32 func_0036D760(void); s32 func_0036D8E0(void); s32 func_0036DA40(void);
+s32 func_0036AAD0(void); s32 func_0036C1C0(void);
+s32 func_0036C930(void); s32 func_0036D0F0(void);
+s32 func_0036DA40(UnkCamNode *node);
+
+extern s64 D_004933A8;
+extern u8 D_00416570[];
+extern u8 D_00416579[];
+extern u8 D_0041658A[];
+extern igObject *_Meta__11igTransform;
+void func_003671A0(f32 *uv, s32 value, s32 tens);
+void func_00367350(f32 *uv, s32 value, s32 which);
+s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused);
+s32 func_0036CD80(s32 index);
+void func_0036CFD0(f32 seconds);
+void func_0036D560(UnkCamNode *node);
+s32 func_0036D760(s32 index, s64 speed, u32 flags);
+s32 func_0036D8E0(s32 index);
+void func_00332E20(UnkStageClip *clip, s32 arg1);
+s32 func_0036DCC0(s32 a, s32 b);
+s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node);
+s32 func_00213E80(s32 anim);
+s32 func_00317890(s32 object, igObject *meta);
+s32 func_003132A0(s32 object, s32 depth);
+void *memset(void *dst, s32 value, u32 size);
 
 }
 
@@ -427,9 +459,103 @@ void func_00367150(UnkBoardColor *c) {
     c[3].a = 0x20;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003671A0);
+#ifdef NON_MATCHING
+void func_003671A0(f32 *uv, s32 value, s32 tens) {
+    f32 digit;
 
+    if (value < 0) {
+        value = -value;
+    }
+    if (tens != 0) {
+        digit = value / 10;
+    } else {
+        digit = value % 10;
+    }
+    if (digit < 9.0f) {
+        u32 width = D_00416570[(s32)digit];
+        f32 left = 13.0f * digit;
+        f32 right = (left + width) / 128.0f;
+
+        left = left / 128.0f;
+        uv[0] = left;
+        uv[1] = 0.0f;
+        uv[2] = right;
+        uv[3] = 0.0f;
+        uv[4] = left;
+        uv[5] = 0.21875f;
+        uv[6] = right;
+        uv[7] = 0.21875f;
+    } else {
+        f32 index = digit - 9.0f;
+        u32 width = D_00416579[(s32)index];
+        f32 left = 13.0f * index;
+        f32 right = (left + width) / 128.0f;
+
+        left = left / 128.0f;
+        uv[0] = left;
+        uv[1] = 0.21875f;
+        uv[2] = right;
+        uv[3] = 0.21875f;
+        uv[4] = left;
+        uv[5] = 0.4375f;
+        uv[6] = right;
+        uv[7] = 0.4375f;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003671A0);
+#endif
+
+#ifdef NON_MATCHING
+void func_00367350(f32 *uv, s32 value, s32 which) {
+    u8 digit = which;
+
+    if (digit == 0) {
+        value = (value >> 12) & 0xF;
+    } else if (digit == 1) {
+        value = (value >> 8) & 0xF;
+    } else if (digit == 2) {
+        value = (value >> 4) & 0xF;
+    } else if (digit == 3) {
+        value &= 0xF;
+    }
+    if (value < 9) {
+        s32 x = value * 13;
+        f32 left = (f32)x / 128.0f;
+        f32 right = (f32)(D_00416570[value] + x) / 128.0f;
+
+        uv[0] = left;
+        uv[1] = 0.0f;
+        uv[2] = right;
+        uv[3] = 0.0f;
+        uv[4] = left;
+        uv[5] = 0.21875f;
+        uv[6] = right;
+        uv[7] = 0.21875f;
+    } else {
+        s32 index = value - 9;
+        s32 x = index * 13;
+        f32 left = (f32)x / 128.0f;
+        f32 right;
+
+        if (index > 0) {
+            right = (f32)(D_0041658A[index] + x) / 128.0f;
+        } else {
+            right = (f32)(D_00416579[index] + x) / 128.0f;
+        }
+        uv[0] = left;
+        uv[1] = 0.21875f;
+        uv[2] = right;
+        uv[3] = 0.21875f;
+        uv[4] = left;
+        uv[5] = 0.4375f;
+        uv[6] = right;
+        uv[7] = 0.4375f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00367350);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003674E0);
 
@@ -595,8 +721,8 @@ void func_0036C6F0(void) {
     for (i = 0; i < 6; i++) {
         UnkCamAnim *anim = &D_005033B0[i];
 
-        func_0029BBBC(anim, 0, sizeof(UnkCamAnim));
-        func_0029BBBC(anim->clips, 0xFF, sizeof(anim->clips));
+        memset(anim, 0, sizeof(UnkCamAnim));
+        memset(anim->clips, 0xFF, sizeof(anim->clips));
         anim->index = -1;
     }
 }
@@ -604,11 +730,82 @@ void func_0036C6F0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C6F0);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused) {
+    UnkStageClip *clip = &D_004869B0->clips[clipIndex];
+    u32 flags;
+    s32 ready;
+
+    if (index < 0 || index >= 16) {
+        return 0;
+    }
+    flags = clip->flags;
+    if (!(flags & 1)) {
+        return 0;
+    }
+    ready = (flags & 2) != 0;
+    if (ready) {
+        ready = (flags & 0x20) == 0;
+    }
+    if (!(u8)ready) {
+        return 0;
+    }
+    if (set < 0 || set >= ((UnkClipAnim *)clip->unk00)->list->count) {
+        return 0;
+    }
+    {
+        s64 *slot = &D_005033B0[D_004877F0->current].clips[index];
+        s64 old = *slot;
+
+        if (old != -1LL) {
+            func_00332E20(&D_004869B0->clips[(s32)(old & 0xFFFFFFFFLL)], 0);
+            *slot = -1LL;
+        }
+        *slot = (u32)clipIndex | (((s64)set & 0xFFFFFFFFLL) << 32);
+    }
+    clip->wait++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C770);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C930);
 
+#ifdef NON_MATCHING
+s32 func_0036CD80(s32 index) {
+    UnkCamAnim *anim = &D_005033B0[D_004877F0->current];
+    s32 i;
+    s32 last;
+
+    if (index >= 0) {
+        i = index;
+    } else {
+        i = 0;
+    }
+    last = 15;
+    if (index >= 0) {
+        last = index;
+    }
+    if (index >= 16) {
+        return 0;
+    }
+    for (; i <= last; i++) {
+        s32 clip = (s32)(anim->clips[i] & 0xFFFFFFFFLL);
+
+        if (clip != -1) {
+            func_00332E20(&D_004869B0->clips[clip], 0);
+            anim->clips[i] = -1LL;
+            if (i == anim->index) {
+                func_0036DCC0(0, 0);
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036CD80);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_0036CED0(void) {
@@ -644,18 +841,141 @@ void func_0036CF60(u32 value, s32 mode) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_0036CFD0(f32 seconds) {
+    s64 frames = (s32)seconds;
+    UnkCamAnim *anim = &D_005033B0[D_004877F0->current];
+    s64 end = frames * 1000000000LL / 60;
+
+    if (anim->index < 0 || anim->index >= 16) {
+        return;
+    }
+    if ((s32)(anim->clips[anim->index] & 0xFFFFFFFFLL) == -1) {
+        return;
+    }
+    if (end < 0 || anim->length < end) {
+        anim->end = anim->length;
+    } else {
+        anim->end = end;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036CFD0);
+#endif
 
 void func_0036D0E0(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D0F0);
 
+#ifdef NON_MATCHING
+void func_0036D560(UnkCamNode *node) {
+    UnkCamAnim *anim;
+    s64 limit;
+    u32 flags;
+
+    if (func_002B4B50(D_004877F0, node) < 0 || func_002B4B50(D_004877F0, node) >= 6) {
+        anim = NULL;
+    } else {
+        anim = &D_005033B0[func_002B4B50(D_004877F0, node)];
+    }
+    if (!(anim->flags & 4)) {
+        anim->pos += D_004933A8 * anim->speed / 1000;
+    }
+    if (anim->speed > 0) {
+        limit = anim->end >= anim->length ? anim->length : anim->end;
+        if (anim->pos >= limit) {
+            if (anim->flags & 1) {
+                anim->pos = anim->start + (anim->pos - limit);
+            } else {
+                anim->pos = limit;
+            }
+        }
+    } else if (anim->speed < 0) {
+        limit = anim->start;
+        if (limit >= anim->pos) {
+            if (anim->flags & 1) {
+                anim->pos = anim->end + (anim->pos - limit);
+            } else {
+                anim->pos = limit;
+            }
+        }
+    }
+    flags = anim->flags;
+    if ((flags & 8) && !(flags & 1) && anim->pos == limit) {
+        if (anim->index < 15 && (s32)(anim->clips[anim->index + 1] & 0xFFFFFFFFLL) != -1) {
+            func_0036D8E0(anim->index + 1);
+            anim->flags |= 8;
+        } else {
+            anim->flags &= 8;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D560);
+#endif
 
+#ifdef NON_MATCHING
+s32 func_0036D760(s32 index, s64 speed, u32 flags) {
+    UnkCamAnim *anim = &D_005033B0[D_004877F0->current];
+    u64 packed = anim->clips[index];
+    s32 clip = (s32)(packed & 0xFFFFFFFFLL);
+    igObject *meta;
+    s32 object;
+
+    if (clip == -1) {
+        return 0;
+    }
+    meta = _Meta__11igTransform;
+    object = func_00317890(func_00213E80(((UnkClipAnim *)D_004869B0->clips[clip].unk00)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
+    anim->flags = flags;
+    anim->index = index;
+    anim->length = func_003132A0(object, 0);
+    if (speed < 0) {
+        anim->pos = anim->length;
+    } else {
+        anim->pos = 0;
+    }
+    anim->start = 0;
+    anim->end = anim->length;
+    anim->speed = speed;
+    memset(anim->unkB0, 0, sizeof(anim->unkB0));
+    memset(anim->unkC0, 0, sizeof(anim->unkC0));
+    D_004877F8->handler = func_0036DA40;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D760);
+#endif
 
+#ifdef NON_MATCHING
+s32 func_0036D8E0(s32 index) {
+    UnkCamAnim *anim = &D_005033B0[D_004877F0->current];
+    u64 packed = anim->clips[index];
+    s32 clip = (s32)(packed & 0xFFFFFFFFLL);
+    igObject *meta;
+    s32 object;
+
+    if (clip == -1) {
+        return 0;
+    }
+    meta = _Meta__11igTransform;
+    object = func_00317890(func_00213E80(((UnkClipAnim *)D_004869B0->clips[clip].unk00)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
+    anim->flags = 0;
+    anim->index = index;
+    anim->length = func_003132A0(object, 0);
+    anim->pos = 0;
+    anim->start = 0;
+    anim->end = anim->length;
+    anim->speed = 1000;
+    memset(anim->unkB0, 0, sizeof(anim->unkB0));
+    memset(anim->unkC0, 0, sizeof(anim->unkC0));
+    D_004877F8->handler = func_0036DA40;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D8E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036DA40);
 

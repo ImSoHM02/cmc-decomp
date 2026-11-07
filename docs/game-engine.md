@@ -352,3 +352,9 @@ Battle card data and script steps (game26; `game_38C400`, `game_39B9F0`): `func_
 
 ## Card parts and the deck screen (game25b)
 A card part record (`UnkBattlePart`, 0x578 of them at state + 0xF08, five per card) has bit 12 set when the part sits in one of the 50 slots (`UnkBattleItem`, state + 0x2D8). A slot keeps the part as `id` (the card, part number / 5) and `sub` (part number % 5). `func_00386CA0` lists the free parts into `D_004934B8`, the slot cursor is `D_004934E6` (row, 0-4) and `D_004934E7` (column, 0-9), and `func_00387B50` puts the listed part in the slot. The script opcode `func_0038A160` picks a jump by the player's kind (byte 0x10 of the player record) and `D_005051AA`.
+
+## Notes from the script handlers and camera animation (game23b)
+- Script handler `func_002D5080` lists actors for a sort: operand bit 0 drops actors `func_0032B590` accepts, bit 1 keeps only those `func_0032B5F0` accepts; the list is 32 bytes (0xFF is empty) sorted with `qsort`.
+- `func_002D5520` sorts `D_004933B0` by Manhattan distance on the board from an actor (`func_00377AD0` gives the cell).
+- The camera's chained animations (`func_0036D560`): when a non-looping clip ends and no next clip exists, the game does `flags &= 8`, which clears everything but the chain bit. The code reads like a typo for `~8`, and it stays that way here.
+- A packed camera clip word holds the stage clip number in its low 32 bits and the frame set in its high 32 bits; -1 is free.
