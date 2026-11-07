@@ -227,3 +227,20 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0030A220`, `func_0030A2A0`, `func_0030A2E0`, `func_0030A320` | `text_buf_init`, `text_buf_clear`, `text_buf_add_u16`, `text_buf_add_u32` | function | The 0x1210-byte text buffers of the battle manager (handbook 3.1) | game13 |
 | `func_002B75F0` | `rand_n` | function | Random number below its argument (`func_002FB520`) | game13 |
 | `D_0049BD90`, `D_0049BD87`, `D_0049BD8C` | `g_cmd_ring`, `g_cmd_count`, `g_cmd_read` | data | Ring of 64 queued command words (`func_002FA000`) | game13 |
+| `func_0030BEF0` | `msg_get` | function | Returns message `n` of a group through its self-relative offset table, with the size to message `n + 1` | game14 |
+| `func_0030F7B0` | `textline_compile` | function | Compiles message bytes (control codes 0x10-0x18, the 0x16 random choice, the 0x17 flag branch) into a 0x404-byte line, returns its length | game14 |
+| `func_0030A380` | `textbuf_put_number` | function | Writes a 64-bit value in decimal glyphs (`__umoddi3`/`__udivdi3` by 10) with width and padding flags | game14 |
+| `func_0030A2E0` | `textbuf_put_u16` | function | Appends two bytes, low first, at the write position 0x04 | game14 |
+| `func_0030A320` | `textbuf_put_u32` | function | Appends four bytes, low first | game14 |
+| `func_0030B240` | `textbuf_get_u16` | function | Reads two bytes, low first, at the read position 0x00 | game14 |
+| `func_0030BB00` | `textbuf_put_end` | function | Appends the end code 0x1F | game14 |
+| `func_0030BD40` | `msgtable_window_create` | function | Deletes window `i` of the message table and makes a new 0x1A64-byte one | game14 |
+| `func_0030C5D0` | `textwin_layout` | function | Resets the lines, compiles the text and lays it out (`func_0030FB00`, `func_0030C750`) | game14 |
+| `func_00311C20` | `glyphset_unit_create` | function | Makes a 2D-layer unit for a glyph (`func_0031D7E0`) and adds it to the set's list | game14 |
+| `func_003153E0` | `vtxwriter_lock` | function | Locks a vertex array's position, colour and uv streams (slot 0x64) and keeps pointers and strides | game14 |
+| `func_003155B0` | `vtxwriter_put_quad` | function | Writes four positions, colours and uvs through the locked streams | game14 |
+| `func_00315520` | `vtxwriter_unlock` | function | Unlocks the streams (slot 0x68) | game14 |
+| `func_00316540` | `geomattr_create` | function | `igGeometryAttr::instantiateFromPool` plus the vertex format from four flag bits | game14 |
+| `func_00316080` | `attrlist_remove_type` | function | Removes the first attribute whose `getMeta()` is the given meta | game14 |
+| `func_00316140` | `attrlist_find_type` | function | Returns the first attribute whose `getMeta()` is the given meta | game14 |
+| `D_004FE0D0` | `g_layer2d` | data | The 2D layer the glyph sets put their units on (`func_00311C20`, `func_00311D40`) (agrees with the orchestrator's candidate) | game14 |
