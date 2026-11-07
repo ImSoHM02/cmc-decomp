@@ -36,7 +36,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 6. Forward branch-likely: 2.3 `bnel` where the game has `beqz`, `nop`, `b` (`func_002B1F30`; open, may be C). (compid2)
 7. Inline `cvt.w.s` where 2.3 calls `fptosi`. (game2)
 8. `nop`s between `div`/`multu` and `mfhi`/`mflo`. (game2, game3)
-9. A compare in `$v0`/`$v1` where 2.3 uses `$at`. (game3)
+9. A compare in `$v0`/`$v1` where 2.3 uses `$at`. (game3) **Not always a compiler difference:** on 2.3, `int c = a < b; if (c)` puts the compare in `$v0` where `if (a < b)` and a `bool` local use `$at`, so try the `int` local first. Lane cmp9 is testing it on real functions. (structdiag1)
 10. A switch's default block after the cases with a `nop` slot, and a trailing `default: return` (2.4 gives both). (game2/game4)
 11. Constructors keeping `this` in a stack slot, reloaded per member (`game_32E630`). (game5)
 12. An address-taken `s8` parameter stored `sw`, read `lb`. (game5)
