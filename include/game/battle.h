@@ -145,7 +145,7 @@ typedef struct UnkBattleState {
             /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by func_003843A0 */
             /* 0x018B */ u8 unk18B[2];
             /* 0x018D */ u8 unk18D[3];
-            /* 0x0190 */ u16 unk190[2];
+            /* 0x0190 */ s16 unk190[2]; /* every read is lh */
             /* 0x0194 */ char pad0194[4];
         } vars;
     };
