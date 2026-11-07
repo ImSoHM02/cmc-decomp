@@ -616,13 +616,10 @@ class Context:
                     return ("abs", a + off), self.image.label(a + off)
             if sec is None:
                 return ("local", sym.name, off), f"{sym.name}+{off:#x}" if off else sym.name
-            if sec.name.startswith(".lit"):
-                # the key carries the section index: MWCC gives each literal its own
-                # section, and several share a name (.lit4)
-                return ("local", sec.name, off, sym.shndx), _local_name(elf, sym, off)
-            # other data keeps a key by section name (the first section of the name),
-            # as the known findings have it; see tools/README-gates.md
-            return ("local", sec.name, off), f"{sec.name}+{off:#x}" if off else sec.name
+            # the key carries the section index: MWCC gives each literal its own section,
+            # and several share a name (.lit4); a unit can also have several .data or
+            # .rodata sections, so every local datum reads its own section
+            return ("local", sec.name, off, sym.shndx), _local_name(elf, sym, off)
         return self.named(sym.name, addend)
 
     def named(self, name, addend):
@@ -684,13 +681,13 @@ def _key_sections(elf, key):
         return [elf.sections[key[3]]]
     return [s for s in elf.sections if s.name == key[1]]
 
-
 def _local_name(elf, sym, off):
-    """The display name of our literal at off in sym's literal pool section (.lit4, .lit8).
-    When other sections share the name (MWCC gives each literal its own), the name is the
-    label there (@2883; fingerprints leave its number out, KnownFindings), else the name
-    and section index, so two literals of one function have two names and equiv_check
-    pairs each with the original's datum by the value it loads."""
+    """The display name of our local datum at off in sym's section (.lit4, .data, .rodata).
+    When other sections share the name (MWCC gives each literal its own; a unit can have
+    several .data or .rodata), the name is the label there (@2883; fingerprints leave its
+    number out, KnownFindings), else the name and section index, so two data of one
+    function have two names and equiv_check pairs each with the original's datum by the
+    bytes it loads. A section with a name of its own keeps the name (.data+0x10)."""
     sec = elf.sections[sym.shndx]
     name = sec.name
     if sum(1 for s in elf.sections if s.name == name) > 1:
