@@ -9584,7 +9584,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D320);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D3E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__15igLocationTableFv);
+int igLocationTable::vfunc54() {
+    return _locations->_count / 5;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__15igLocationTableFv);
 
