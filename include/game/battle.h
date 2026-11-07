@@ -71,7 +71,7 @@ typedef struct UnkBattleCard {
     /* 0x6 */ u16 unk6_0 : 6;
     /* 0x6 */ u16 id : 9;
     /* 0x6 */ u16 unk6_15 : 1;
-    /* 0x8 */ char pad8[2];
+    /* 0x8 */ u16 unk8;
 } UnkBattleCard;
 
 /* The battle state block at D_0048FDE0 (view): game flags from 0x04 (func_003189D0), the

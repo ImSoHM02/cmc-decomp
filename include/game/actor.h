@@ -54,6 +54,11 @@ typedef struct UnkActorInfo {
             u8 state : 2;
             u8 : 3;
         } fields11;
+        struct {
+            u8 : 5;
+            u8 kind : 2;
+            u8 : 1;
+        } fields11b;
     };
     /* 0x12 */ s16 unk12;
     /* 0x14 */ u8 unk14;
@@ -133,7 +138,8 @@ typedef struct UnkActor {
     /* 0x1ED */ u8 ids4[8];
     /* 0x1F5 */ u8 unk1F5; /* counted down once per turn (func_002E0230) */
     /* 0x1F6 */ u8 unk1F6; /* 0 to 2: picks one of three jump offsets (func_002D0D00) */
-    /* 0x1F7 */ char pad1F7[3];
+    /* 0x1F7 */ char pad1F7[1];
+    /* 0x1F8 */ u16 unk1F8;
     /* 0x1FA */ u16 unk1FA;
     /* 0x1FC */ s16 baseY;
     /* 0x1FE */ char pad1FE[2];

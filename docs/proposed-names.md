@@ -354,3 +354,10 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00357130` | `shop_put_cursor` | function | Puts the two cursor glyph pairs of a menu row, from the selections at `D_004934E5`-`D_004934E8` | game22 |
 | `func_003572C0` | `shop_put_arrows` | function | Puts the up/down arrows of a number being edited, by its limits | game22 |
 | `D_00424258` | `g_element_glyph` | data | Glyph per element or colour index: read per `unk136` of the actors and per player | game22 |
+| `D_00421610` | `g_tile_set_first` | data | First tile number per tile set; `tileIndex` adds the low byte of a cell id (`func_0036A5B0`) | game23 |
+| `D_00421630` | `g_tile_defs` | data | 4-byte tile records read by `func_0036BE80`-`func_0036C180` | game23 |
+| `D_005033B0` | `g_cam_anims` | data | One animation per camera node (`func_0036D760`, `func_0036CED0`) | game23 |
+| `D_004917D8` | `g_cell_bonus` | data | Per-cell values added to the tile's (`func_0036A6A0`) | game23 |
+| `func_0036CED0` | `camAnim_isDone` | function | Tests position against the end for the speed's sign | game23 |
+| `func_0036D760` | `camAnim_play` | function | Starts a clip with a speed and flags on the current node | game23 |
+| `func_00366F30` | `board_sortCellsByHeight` | function | Bubble sort of a cell list | game23 |

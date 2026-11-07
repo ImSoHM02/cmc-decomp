@@ -1,0 +1,5 @@
+equiv  game/game_2D2310:func_002D2BB0  86f6cdd1c2b5  2026-11-08  known difference 25: 0.0f stored from the compare's register through a pointer in a slot, ours sw zero at the same address (game23)
+equiv  game/game_2D2310:func_002D9120  847d4755d0a3  2026-11-08  mechanism 1: the game copies the 4-bit field to a u8 (andi 0xFF) and compares lt, ours ltu on the same bits (game23)
+equiv  game/game_3654B0:func_00366400  ec9d43e2c5f7  2026-11-08  known difference 7: inline cvt.w.s against fptosi (game23)
+equiv  game/game_3654B0:func_00366F30  7f0fcac5226a  2026-11-08  mechanism 3: the game walks the list by a byte offset, ours through a pointer; the same two halfwords are stored (game23)
+equiv  game/game_3654B0:func_0036C6F0  37d8425eae26  2026-11-08  mechanism 3: the game adds the base to a byte offset in the loop, ours walks a pointer over the same six entries (game23)
