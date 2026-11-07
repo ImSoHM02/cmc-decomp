@@ -707,7 +707,10 @@ def name_data_refs(path, src):
     objdiff shows the operand as equal (it pairs a weak definition with the target's undefined
     name) and tools that follow relocations still reach the data; if not, it keeps its own
     name and objdiff shows the difference. A function whose literals are wrong therefore never
-    scores 100% with name/address relocation diffs (objdiff.json)."""
+    scores 100% with name/address relocation diffs (objdiff.json).
+
+    Relocations on extern symbols are named the same way, by address: a struct at one symbol
+    reaches the original's D_ labels as symbol + member offset (view_pairs below)."""
     from mwccgap.elf import Elf, RelocationRecord, Symbol
 
     unit = Path(src).as_posix()
@@ -780,6 +783,44 @@ def name_data_refs(path, src):
             return base is not None and base + off == want
         return False
 
+    def view_pairs(mine, refs, pairs, code):
+        """Pair the relocations through an extern struct: symbol + member offset reaches an
+        address, and the original's operand at that address names it. A %hi may belong to a
+        %lo past a branch (`lui` in a delay slot), not to the next %lo of the symbol, so it is
+        tried with each %lo of the symbol, the next on its register first. An operand with an
+        offset that its place doesn't explain (a function not exact yet) takes the original's
+        operand of that kind at the same address, wherever that is. Returns the pairs and the
+        ids of the %hi relocations proved here."""
+        at_place = {id(r): ref for r, ref in pairs}
+        word_at = lambda r: int.from_bytes(code[r.r_offset:r.r_offset + 4], "little")
+        signed = lambda r: (word_at(r) & 0xFFFF) - ((word_at(r) & 0x8000) << 1)
+        reaches = lambda ref: None if addr_of(ref[2]) is None else addr_of(ref[2]) + ref[3]
+        out, proved = [], set()
+        for rel in mine:
+            ref = at_place.get(id(rel))
+            sym = syms[rel.symbol_index]
+            base = addr_of(sym.name) if sym.st_shndx == 0 else None
+            if base is not None:
+                if rel.reloc_type == R_MIPS_HI16:
+                    mates = [r for r in mine if r.reloc_type == R_MIPS_LO16
+                             and r.symbol_index == rel.symbol_index]
+                    rt = (word_at(rel) >> 16) & 31
+                    # Those on the lui's register first, then the next ones (the sort is stable).
+                    mates.sort(key=lambda r: ((word_at(r) >> 21) & 31 != rt, r.r_offset <= rel.r_offset))
+                    offsets = [((word_at(rel) & 0xFFFF) << 16) + signed(r) for r in mates]
+                else:
+                    offsets = [signed(rel)]
+                values = [base + o for o in offsets]
+                if ref is None or reaches(ref) not in values:
+                    if offsets and offsets[0]:
+                        ref = next((r for r in refs if r[1] == rel.reloc_type
+                                    and reaches(r) == values[0]), ref)
+                if ref is not None and rel.reloc_type == R_MIPS_HI16 and reaches(ref) in values:
+                    proved.add(id(rel))
+            if ref is not None:
+                out.append((rel, ref))
+        return out, proved
+
     new_syms = {}
     changed = False
     for fsym in syms:
@@ -797,6 +838,7 @@ def name_data_refs(path, src):
         else:
             at = {(o, k): (o, k, n, a) for o, k, n, a in refs}
             pairs = [(r, at[(r.r_offset, r.reloc_type)]) for r in mine if (r.r_offset, r.reloc_type) in at]
+        pairs, view_hi = view_pairs(mine, refs, pairs, code)
         for rel, (_, kind, name, add) in pairs:
             sym = syms[rel.symbol_index]
             extern = sym.st_shndx == 0 and sym.name != name  # another name for the same address?
@@ -812,7 +854,10 @@ def name_data_refs(path, src):
                     li = int.from_bytes(code[lo.r_offset:lo.r_offset + 4], "little") & 0xFFFF
                     mine_add += li - ((li & 0x8000) << 1)
             want = addr_of(name)
-            if want is None or not target_matches(sym, mine_add, want + add):
+            if want is None:
+                continue
+            if not target_matches(sym, mine_add, want + add) and not (
+                    extern and id(rel) in view_hi):
                 continue
             # The original's label sits at this place of our object: define it there, weak (objdiff
             # pairs a weak definition with the target's undefined name; the data stays reachable

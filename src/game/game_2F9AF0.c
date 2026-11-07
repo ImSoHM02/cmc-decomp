@@ -71,8 +71,6 @@ extern u16 D_00486678;
 extern u16 D_004867CA;
 extern u16 D_004867CE;
 extern u16 D_004867D0;
-extern s32 D_0049D6A8;
-extern s32 D_0049D6AC;
 s32 func_002F9AF0(void); s32 func_002F9B00(void); s32 func_002F9B30(void); s32 func_002F9D20(void);
 s32 func_002F9E70(void); s32 func_002F9EE0(void); s32 func_002FA000(void); s32 func_002FA2B0(void);
 s32 func_002FA350(void); s32 func_002FA3D0(void); s32 func_002FA430(void); s32 func_002FA490(void);
@@ -275,8 +273,8 @@ s32 func_002FA000(void) {
             return 0x81;
         }
         if (func_0030E8B0(panel, 0)) {
-            D_0049D6A8 = 0;
-            D_0049D6AC = 1;
+            D_0049D6A8.unk00 = 0;
+            D_0049D6A8.unk04 = 1;
             if (D_0049BD87 != 0) {
                 p = D_0049BD8C + 1;
                 if (p == D_0049BE90) {

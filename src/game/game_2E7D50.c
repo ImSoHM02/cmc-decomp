@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/script.h"
+#include "game/cardman.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -17,7 +18,6 @@ extern "C" {
 
 /* Handlers of func_002E8AE0, one per state. */
 extern s32 (*jtbl_00415F00[])(void);
-extern s32 D_0050A25C;
 
 void func_003D4AC0(void);
 void func_003D4C70(void);
@@ -202,7 +202,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4290);
 
 s32 func_002F42A0(void) {
     func_003D4AC0();
-    D_0050A25C = 0;
+    D_0050A250.saveSlot = 0;
     return 1;
 }
 
