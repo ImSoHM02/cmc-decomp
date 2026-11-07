@@ -21,7 +21,8 @@ ascending order of the object's text. The data they own links through tools/data
 --log reads a failed build's output: for every data section tools/cc.py could not place
 ("no address in the original"), the functions using it stay guarded, and for a vtable the
 class's getMeta (the key function that makes MWCC emit it). Give every log so far and run it
-on the guarded source again until the unit builds (build/data1/unguard_loop.sh does that).
+on the guarded source again until the unit builds: `bash tools/unguard_loop.sh UNIT REPORT`
+does that, then builds and checks the executable.
 """
 import argparse
 import json
