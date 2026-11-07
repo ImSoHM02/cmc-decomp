@@ -2676,7 +2676,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC2B0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC3C0);
 
 /* igVec2f interpolation: a + t * (b - a). */
-extern "C" void func_001DC4A0(igVec2f* out, const igVec2f* a, const igVec2f* b, float t) {
+extern "C" void func_001DC4A0(igVec2f* out, float t, const igVec2f* a, const igVec2f* b) {
     out->x = a->x + t * (b->x - a->x);
     out->y = a->y + t * (b->y - a->y);
 }
@@ -2706,7 +2706,7 @@ extern "C" IG_MATH_SPATIAL_REGION func_001DC520(const igVec3f* v) {
 }
 
 /* igVec3f interpolation: a + t * (b - a). */
-extern "C" void func_001DC5D0(igVec3f* out, const igVec3f* a, const igVec3f* b, float t) {
+extern "C" void func_001DC5D0(igVec3f* out, float t, const igVec3f* a, const igVec3f* b) {
     out->x = a->x + t * (b->x - a->x);
     out->y = a->y + t * (b->y - a->y);
     out->z = a->z + t * (b->z - a->z);
@@ -2722,7 +2722,21 @@ extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f*
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC690);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC7C0);
+/* Point of a cubic Bezier curve at t, by repeated interpolation (de Casteljau). */
+extern "C" void func_001DC7C0(igVec3f* out, float t, const igVec3f* p0, const igVec3f* p1,
+                              const igVec3f* p2, const igVec3f* p3) {
+    igVec3f a;
+    igVec3f b;
+    igVec3f c;
+    igVec3f ab;
+    igVec3f bc;
+    func_001DC5D0(&a, t, p0, p1);
+    func_001DC5D0(&b, t, p1, p2);
+    func_001DC5D0(&c, t, p2, p3);
+    func_001DC5D0(&ab, t, &a, &b);
+    func_001DC5D0(&bc, t, &b, &c);
+    func_001DC5D0(out, t, &ab, &bc);
+}
 
 /* Cross product into an igVec4f with w = 1. */
 extern "C" void func_001DC880(igVec4f* out, const igVec3f* a, const igVec3f* b) {
