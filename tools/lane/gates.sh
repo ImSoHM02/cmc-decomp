@@ -9,7 +9,10 @@
 #      they are;
 #   3. every gate found at run time: tools/*_check.py whose source names --no-detail,
 #      run with --no-detail (other *_check.py scripts are reports and are listed as
-#      skipped);
+#      skipped). Prints every WARN and HIT line (cut to WIDTH columns), any other line
+#      that isn't routine, a count of the list entries to remove and the gate's summary.
+#      KNOWN lines are counted in the gate's summary; the full output is in
+#      build/LANE/gate_NAME.txt;
 #   4. tools/score.py against build/LANE/report_start.json (any regression fails).
 #
 # --baseline stops after step 2 and saves the report as report_start.json instead.
@@ -41,6 +44,8 @@ DIR="build/$LANE"
 mkdir -p "$DIR"
 LOG="$DIR/gates.log"
 : > "$LOG"
+
+WIDTH=220
 
 finish() {  # finish CODE SUMMARY
     echo "$2"
@@ -81,7 +86,16 @@ if [[ "$MODE" == "--baseline" ]]; then
 fi
 
 # 3. Gates discovered at run time.
-failed=0; ran=0; failed_names=""
+show_gate() {  # show_gate OUTPUT_FILE: findings first, routine lines only as counts
+    grep -E '^(WARN|HIT) ' "$1" | cut -c1-"$WIDTH"
+    grep -vE '^(WARN|HIT|KNOWN) |: the gate passes now; |: not checked in this run |^[a-z_]+_check: ' "$1"         | head -10 | cut -c1-"$WIDTH"
+    local stale
+    stale=$(grep -cE ': the gate passes now; |: not checked in this run ' "$1")
+    [[ "$stale" -eq 0 ]] || echo "$stale entries in config/gate_known.txt to remove (the gate passes now, or not checked)"
+    grep -E '^[a-z_]+_check: ' "$1" | tail -1 | cut -c1-"$WIDTH"
+}
+
+failed=0; ran=0; failed_names=""; findings=0
 for g in tools/*_check.py; do
     [[ -f "$g" ]] || continue
     if ! grep -q -- '--no-detail' "$g"; then
@@ -90,9 +104,14 @@ for g in tools/*_check.py; do
     fi
     ran=$((ran + 1))
     echo "== $g"
-    "$PY" "$g" --no-detail 2>&1 | tail -15
-    if [[ ${PIPESTATUS[0]} -ne 0 ]]; then
+    out="$DIR/gate_$(basename "$g" .py).txt"
+    "$PY" "$g" --no-detail > "$out" 2>&1
+    rc=$?
+    show_gate "$out"
+    findings=$((findings + $(grep -cE '^(WARN|HIT) ' "$out")))
+    if [[ $rc -ne 0 ]]; then
         failed=$((failed + 1)); failed_names="$failed_names $(basename "$g" .py)"
+        grep -qE '^[a-z_]+_check: ' "$out" || tail -5 "$out" | cut -c1-"$WIDTH"
     fi
 done
 
@@ -113,4 +132,4 @@ code=0
 [[ $failed -eq 0 ]] || code=1
 [[ $score_rc -eq 0 ]] || code=1
 gates_part="gates $((ran - failed))/$ran passed${failed_names:+ (failed:$failed_names)}"
-finish "$code" "GATES $LANE: build OK, $gates_part, ${score_line#score: }"
+finish "$code" "GATES $LANE: build OK, $gates_part, $findings WARN/HIT, ${score_line#score: }"

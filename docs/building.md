@@ -288,7 +288,9 @@ first.
 2. builds the objdiff objects and writes `build/LANE/report.json` (it does not run the
    progress target, so `README.md` and `progress/` stay untouched);
 3. runs every `tools/*_check.py` that takes `--no-detail`, with that flag. Scripts without
-   it, such as `split_check.py`, are reports and are skipped;
+   it, such as `split_check.py`, are reports and are skipped. It prints every `WARN` and
+   `HIT` line cut to 220 columns, other unexpected lines, a count of list entries to remove
+   and each gate's summary; the full output is in `build/LANE/gate_NAME.txt`;
 4. runs `tools/score.py build/LANE/report_start.json build/LANE/report.json`, which pairs
    functions by unit and address, lists those that got better or worse, and fails on any
    regression.

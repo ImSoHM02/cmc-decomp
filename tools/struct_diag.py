@@ -24,6 +24,10 @@ The class of a function:
              can still raise it
   structural structure and no known difference: the functions worth another attempt
 
+A one-object candidate (notes 23, 26, 27: separate globals that turned out to be one object)
+claims no rows and sets no class: C can fix it with a struct view, so the function keeps the
+class its differences give it and the candidate is listed beside it.
+
 Usage (after a build, repository root; the gates' Python, with rabbitizer):
   python tools/struct_diag.py --out build/diag      # index.md, summary.md, index.tsv, check_rows.tsv, funcs/
   python tools/struct_diag.py --function NAME       # one diagnosis with the aligned rows
@@ -579,14 +583,18 @@ KNOWN_TITLES = {
     19: "instruction kept after a branch-likely slot fill",
     20: "loaded byte zero-extended to 64 bits",
     21: "nops after mtc1, between div.s and a call",
-    22: "div1/mflo1",
-    23: "store order D_0048FD98 before D_0048FD9C",
+    22: "second pipeline: div1/mflo1, mult1",
     24: "constant reused from a case compare's register",
     25: "0.0f stored from the live compare register",
+}
+# Numbered in the notes but not compiler differences: separate globals that are one object.
+# C can fix these with a struct view (section 3, "One-object views"), so they never count as known.
+ONE_OBJECT_TITLES = {
+    23: "store order D_0048FD98 before D_0048FD9C",
     26: "byte global reloaded after a word store to another global",
     27: "store order D_0049D6A8 before D_0049D6AC",
 }
-# Differences with one proof each in the notes: their store pairs, by address.
+# Their store pairs, by address.
 STORE_ORDER = {23: (0x0048FD98, 0x0048FD9C), 27: (0x0049D6A8, 0x0049D6AC)}
 NARROW_MASKS = (0xFF, 0xFFFF)
 DIV_OPS = {"div", "divu", "mult", "multu", "div1", "divu1", "mult1", "multu1"}
@@ -622,6 +630,7 @@ class Known:
         self.claims = {}
         self.notes = collections.defaultdict(list)
         self.rclaim = set()   # paired rows whose register difference a detector explains
+        self.one_object = {}  # {number: [notes]}: claims no rows, the rows stay unexplained
 
     def claim(self, n, t=(), c=(), note=None):
         a, b = self.claims.setdefault(n, (set(), set()))
@@ -629,6 +638,11 @@ class Known:
         b.update(c)
         if note and len(self.notes[n]) < 6:
             self.notes[n].append(note)
+
+    def candidate(self, n, note):
+        lst = self.one_object.setdefault(n, [])
+        if len(lst) < 6:
+            lst.append(note)
 
     def same_pair(self, t, c):
         return self.D.bpair.get(self.T.block_of[t]) == self.C.block_of[c]
@@ -644,6 +658,8 @@ class Known:
     def run(self):
         for n in sorted(KNOWN_DETECTORS):
             KNOWN_DETECTORS[n](self)
+        for n in sorted(ONE_OBJECT_DETECTORS):
+            ONE_OBJECT_DETECTORS[n](self)
         return self
 
     def claim_near(self, n, tb, cb, pred):
@@ -1263,9 +1279,7 @@ def det_store_order(K, n):
                 continue
             cx, cy = K.D.match.get(x), K.D.match.get(y)
             if cx is not None and cy is not None and cx > cy:
-                K.claim(n, [x, y] + [k - 1 for k in (x, y) if T.rows[k - 1].op == "lui"],
-                        [cx, cy] + [k - 1 for k in (cx, cy) if K.C.rows[k - 1].op == "lui"],
-                        "%s before %s in the game" % tuple(names))
+                K.candidate(n, "%s before %s in the game" % tuple(names))
 
 
 def det_24(K):
@@ -1310,24 +1324,13 @@ def det_26(K):
         between = [x for x in T.rows[prior[-1].i + 1:t] if x.op == "sw" and x.base != "$sp" and x.ref != r.ref]
         if not between:
             continue
-        K.claim(26, [t] + ([t - 1] if t - 1 in K.lt and T.rows[t - 1].op == "lui" else []),
-                note="%04x %s reloaded after %s" % (r.off, r.text, between[-1].text))
-        # what the reloaded byte computes in this block
-        live = {r.dst}
-        for k in range(t + 1, T.blocks[T.block_of[t]][1]):
-            x = T.rows[k]
-            if k in K.lt and x.dst and live & set(x.srcs) and x.op in ("sll", "subu", "addu", "dsll"):
-                K.claim(26, [k])
-                live.add(x.dst)
-            elif x.dst in live and not (live & set(x.srcs)):
-                live.discard(x.dst)
+        K.candidate(26, "%04x %s reloaded after %s" % (r.off, r.text, between[-1].text))
 
 
 KNOWN_DETECTORS = {1: det_1, 2: det_2, 3: det_3, 4: det_4, 5: det_5, 6: det_6, 7: det_7, 8: det_8, 9: det_9,
                    10: det_10, 11: det_11, 12: det_12, 13: det_13, 14: det_14, 15: det_15, 16: det_16, 17: det_17,
-                   18: det_18, 19: det_19, 20: det_20, 21: det_21, 22: det_22,
-                   23: lambda K: det_store_order(K, 23), 24: det_24, 25: det_25, 26: det_26,
-                   27: lambda K: det_store_order(K, 27)}
+                   18: det_18, 19: det_19, 20: det_20, 21: det_21, 22: det_22, 24: det_24, 25: det_25}
+ONE_OBJECT_DETECTORS = {23: lambda K: det_store_order(K, 23), 26: det_26, 27: lambda K: det_store_order(K, 27)}
 
 
 # ---------------------------------------------------------------- structural rules
@@ -1342,10 +1345,10 @@ LEVERS = {
                  (None, "Register puzzles: dump the compiler's internals")],
     "frame/size": [(None, "An unused stack slot is the unused end of a real object"),
                    ("game", "Stack order \"result temp, then the rest in reverse\""),
-                   (None, "Address-taken locals ascending by size class")],
+                   (None, "2.3 and 3.0b52 stack")],
     "frame/saved": [("game", "Saved registers follow declaration order"),
                     ("game", "Passed to a call and used after: a second local first")],
-    "frame/slots": [(None, "Address-taken locals ascending by size class"),
+    "frame/slots": [(None, "2.3 and 3.0b52 stack"),
                     (None, "An unused stack slot is the unused end of a real object")],
     "count/calls": [(None, "Inline helpers show as repeated blocks"),
                     ("game", "A release before the creating call is written out"),
@@ -1377,14 +1380,14 @@ LEVERS = {
     "blocks/loops": [(None, "Unrolled loops show as identical statements"), ("game", "conditional code leaves loops")],
     "moved": [(None, "An unfolded `bne body; b exit`"), ("game", "Early returns: `if ((x & m) == 0) return 0;`"),
               ("alchemy", "`if (p) { ...; return true; } return false;`")],
-    "memory/store order": [("game", "Store order follows statements"), ("game", "An inline setter: base+offset stores")],
+    "memory/store order": [("game", "Globals that are one object"), ("game", "Store order follows statements"), ("game", "An inline setter: base+offset stores")],
     "memory/load order": [("game", "`D_0048FD40` loaded before `D_0048FD9C`"),
                           ("game", "A global loaded after the call it is compared with")],
-    "memory/re-read": [("game", "Struct copies member by member"), (None, "What moves registers"),
+    "memory/re-read": [("game", "Globals that are one object"), ("game", "Struct copies member by member"), (None, "What moves registers"),
                        ("game", "Member offset not folded into `%lo`")],
     "memory/field": [("game", "Bitfields fill from bit 0"), ("game", "Member offset not folded into `%lo`")],
     "schedule": [("game", "scheduler ties by opcode class"), ("game", "Integer address arguments")],
-    "pool/data": [("game", "Globals that are one struct need a struct view"),
+    "pool/data": [("game", "Globals that are one object"),
                   (None, "`-str readonly` puts strings"), ("game", "Member offset not folded into `%lo`")],
 }
 
@@ -1572,6 +1575,7 @@ class Result:
         if self.part == "game":
             self.K.run()
         self.known = sorted(self.K.claims)
+        self.one_object = sorted(self.K.one_object)
         self.F = classify(self.D, self.K)
         self.kinds = collections.Counter()
         for f in self.F:
@@ -1722,6 +1726,13 @@ def function_text(r):
             for x in r.K.notes[n]:
                 L.append("  - %s" % x)
         L.append("")
+    if r.one_object:
+        L.append("## One-object candidate (C can fix this: docs/matching-notes.md section 3, \"One-object views\")")
+        for n in r.one_object:
+            L.append("- %d, %s" % (n, ONE_OBJECT_TITLES[n]))
+            for x in r.K.one_object[n]:
+                L.append("  - %s" % x)
+        L.append("")
     if r.F:
         L.append("## What the known differences do not explain")
         for f in r.F:
@@ -1802,6 +1813,11 @@ def summary_lines(results, errors, report, elapsed):
     for n in sorted(KNOWN_TITLES):
         fs = [r for r in results if n in r.known]
         L.append("| %d | %s | %d | %d |" % (n, KNOWN_TITLES[n], len(fs), sum(1 for r in fs if r.klass in ONLY_KNOWN)))
+    L += ["", "## One-object candidates", "",
+          "Not compiler differences: the function can still reach 100% with a struct view.", "",
+          "| No. | Pattern | Functions |", "|---|---|---|"]
+    for n in sorted(ONE_OBJECT_TITLES):
+        L.append("| %d | %s | %d |" % (n, ONE_OBJECT_TITLES[n], sum(1 for r in results if n in r.one_object)))
     L += ["", "## Levers per kind", ""]
     for k in ["register"] + PRIORITY:
         qs = levers_for(k, "game") + [q for q in levers_for(k, "alchemy") if q not in levers_for(k, "game")]
@@ -1820,21 +1836,22 @@ def write_out(out, results, errors, report, elapsed):
     (out / "funcs").mkdir(parents=True, exist_ok=True)
     rows = sorted(results, key=lambda r: (r.part != "game", CLASS_ORDER.index(r.klass), -r.fuzzy))
     idx = ["# Near-miss index", "",
-           "One line per function: score, bytes, class, known numbers, main kind, levers (`docs/matching-notes.md` section:line). "
+           "One line per function: score, bytes, class, known numbers, one-object candidates, main kind, levers (`docs/matching-notes.md` section:line). "
            "Details in `funcs/`. Summary in `summary.md`.", "",
-           "| Unit | Function | Score | Bytes | Class | Known | Main kind (rows) | Levers |", "|---|---|---|---|---|---|---|---|"]
-    tsv = ["unit\tfunction\tfuzzy\tbytes\tclass\tknown\tprimary\tkinds\tregister_rows"]
+           "| Unit | Function | Score | Bytes | Class | Known | One object? | Main kind (rows) | Levers |", "|---|---|---|---|---|---|---|---|---|"]
+    tsv = ["unit\tfunction\tfuzzy\tbytes\tclass\tknown\tprimary\tkinds\tregister_rows\tone_object"]
     for r in rows:
         kinds = ",".join("%s=%d" % (k, r.kinds[k]) for k in PRIORITY if k in r.kinds)
-        idx.append("| %s | %s | %.2f | %d | %s | %s | %s (%d) | %s |" % (
-            r.unit, r.name, r.fuzzy, r.size, r.klass, ",".join(map(str, r.known)), r.primary, r.regs if r.primary == "register" else r.kinds[r.primary], lever_refs(r)))
-        tsv.append("%s\t%s\t%.4f\t%d\t%s\t%s\t%s\t%s\t%d" % (
-            r.unit, r.name, r.fuzzy, r.size, r.klass, ",".join(map(str, r.known)), r.primary, kinds, r.regs))
+        idx.append("| %s | %s | %.2f | %d | %s | %s | %s | %s (%d) | %s |" % (
+            r.unit, r.name, r.fuzzy, r.size, r.klass, ",".join(map(str, r.known)), ",".join(map(str, r.one_object)), r.primary, r.regs if r.primary == "register" else r.kinds[r.primary], lever_refs(r)))
+        tsv.append("%s\t%s\t%.4f\t%d\t%s\t%s\t%s\t%s\t%d\t%s" % (
+            r.unit, r.name, r.fuzzy, r.size, r.klass, ",".join(map(str, r.known)), r.primary, kinds, r.regs,
+            ",".join(map(str, r.one_object))))
         d = out / "funcs" / r.unit.replace("/", "_")
         d.mkdir(exist_ok=True)
         (d / (re.sub(r"[^\w.]", "_", r.name)[:120] + ".md")).write_text(function_text(r), encoding="utf-8")
     for u, n, p, e in errors:
-        idx.append("| %s | %s | %.2f | | error | | %s | |" % (u, n, p, e.replace("|", "/")))
+        idx.append("| %s | %s | %.2f | | error | | | %s | |" % (u, n, p, e.replace("|", "/")))
     (out / "index.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
     (out / "index.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8")
     (out / "summary.md").write_text("\n".join(summary_lines(results, errors, report, elapsed)) + "\n", encoding="utf-8")
@@ -1845,7 +1862,7 @@ def write_out(out, results, errors, report, elapsed):
 # Prose that names one difference in docs/hard-functions.md and config/gate_known.txt.
 PROSE = [(re.compile(p, re.I), n) for p, n in [
     (r"fptosi", 7), (r"cvt\.w\.s", 7), (r"constructor mechanism", 11), (r"`this` in a stack slot", 11),
-    (r"short-loop padding", 4), (r"switch mechanism", 10), (r"div1", 22), (r"adda\.s", 2), (r"mula\.s", 2),
+    (r"short-loop padding", 4), (r"switch mechanism", 10), (r"div1", 22), (r"mult1", 22), (r"adda\.s", 2), (r"mula\.s", 2),
     (r"compare in `\$v[01]`", 9), (r"uses `\$at`", 9), (r"recursion inlined once", 13), (r"recursion inlined(?! once)", 17),
     (r"dsll32.{0,20}dsrl32", 20), (r"unroll", 16),
 ]]
@@ -1942,12 +1959,15 @@ def check_rows(results, out=None):
                 groups[n].append((src, here))
     L = ["No.\tfires\tin rows\tagree\tprecision(rows)\tcited groups\tfound\trecall\tcited, not found\tfires the rows do not cite"]
     miss_all, extra_all = {}, {}
-    for n in sorted(KNOWN_TITLES):
-        fires = [r.name for r in results if n in r.known]
+    def fires_on(r, n):
+        return n in r.known or n in r.one_object
+
+    for n in sorted(KNOWN_TITLES.keys() | ONE_OBJECT_TITLES.keys()):
+        fires = [r.name for r in results if fires_on(r, n)]
         in_rows = [f for f in fires if f in covered]
         agree = [f for f in in_rows if n in cited[f]]
         g = groups.get(n, [])
-        found = [x for x in g if any(n in by[f].known for f in x[1])]
+        found = [x for x in g if any(fires_on(by[f], n) for f in x[1])]
         missed = [x for x in g if x not in found]
         extra = [f for f in in_rows if n not in cited[f]]
         miss_all[n], extra_all[n] = missed, extra
@@ -1973,17 +1993,20 @@ def selftest():
         fails = []
         if "known" in want and r.known != want["known"]:
             fails.append("known %s, want %s" % (r.known, want["known"]))
+        if r.one_object != want.get("one_object", []):
+            fails.append("one_object %s, want %s" % (r.one_object, want.get("one_object", [])))
         if "class" in want and r.klass != want["class"]:
             fails.append("class %s, want %s" % (r.klass, want["class"]))
         for k in want.get("kinds", []):
             if k not in r.kinds:
                 fails.append("no kind %s in %s" % (k, sorted(r.kinds)))
         seen.update(r.known)
+        seen.update(r.one_object)
         if fails:
             bad += 1
             print("FAIL %s: %s" % (fx["name"], "; ".join(fails)))
             print("\n".join(dump_alignment(r.D)))
-    missing = [n for n in KNOWN_DETECTORS if n not in seen]
+    missing = [n for n in list(KNOWN_DETECTORS) + list(ONE_OBJECT_DETECTORS) if n not in seen]
     if missing:
         bad += 1
         print("FAIL no fixture fires differences %s" % missing)

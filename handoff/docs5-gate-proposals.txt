@@ -1,0 +1,5 @@
+# docs5 proposals for config/gate_known.txt. Item 5 renamed func_001999F0 to __ct__11igMatrix44fFv.
+# Replace line 110 (func_0031C6E0; the rename moves its fingerprint: the call target's name is in the finding, code unchanged):
+equiv  game/game_317E20:func_0031C6E0  648266059b58  2026-11-08  the parent matrix: the game calls __ct__11igMatrix44fFv, Alchemy's out-of-line copy of igMatrix44f's constructor (it calls func_001D9A20 and returns the matrix), where 2.3 inlines the constructor; the game lowers the `||` value as sltu/bnel/andi per operand, 2.3 as a materialised 1/0; same truth value; frame 0xF0 against 0xE0 from the extra saved register (game11; refingerprinted by docs5)
+# Remove line 111 (func_0031C840 is exact and linked from C now; the gate reports the entry unused):
+# equiv  game/game_317E20:func_0031C840  b9efad7cc2e1  2026-11-08  every word equal; ...
