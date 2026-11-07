@@ -4086,9 +4086,9 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114750);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001148A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc54__13igTextureInfoFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc5C__13igTextureInfoFv);
 
@@ -4362,13 +4362,9 @@ igMetaObject* igTextureMatrixAttr::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTextureInfo::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureInfoFv);
-#endif
 
 igTextureFunctionAttr::TEXTURE_STAGE_TYPE igTextureFunctionAttr::vfunc7C() {
     return _type;

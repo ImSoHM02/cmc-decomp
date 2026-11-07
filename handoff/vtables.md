@@ -1,4 +1,16 @@
-# Vtables that still differ (unguard1, vtab1, 2026-11-08)
+# Vtables that still differ (unguard1, vtab1, vtab2, 2026-11-08)
+
+vtab2: 358 of 456 match (310 at start). Done: every class of `missing.py`'s list but the
+template ones and `igCallStackTracer`; `igMetaField` 0x3C (`func_0015D290`) and 0x94 (the
+`extern "C" func_0015CAC0` body is now `igMetaField::vfunc94`), and the 0xDC override of 20
+meta-field classes (the Array classes inherit it). The table below is older (unguard1's rows,
+minus vtab1's and these fixes): regenerate with `build/vtab2/vtfix.py diag` (vtab2 worktree;
+`vtsum.py` did not write `vtsum.md` this lane, untested why). `build/vtab2/genargs.py` turns
+`missing.py`'s list into `addover.py` arguments. Left partial: `igPsx2CallStackTracer` 0x5C
+(`func_00186D30` is an `extern "C"` body), `igTraversalFunctionList` 0x54 (`func_002383A0`, same).
+Next: the remaining meta fields (`igObjectRef*`, `igString*`, `igMemoryRef*`, `igRawRef*`,
+`igRefMetaField`: shared `func_` across a common base), `igNode` 0x20/0x30 shared by ~25 node
+classes (`func_002228E0`, `func_00222A90`), `igImage` 0x2C/0x40 (`func_001A2750`, `func_001A34B0`).
 
 vtab1 (after unguard1): 302 of 456 now match, 154 differ (rows below regenerated). Tools in a
 vtab1 worktree's `build/vtab1/`: `rmextra.py [--apply] CLASS...` takes out every `extra`

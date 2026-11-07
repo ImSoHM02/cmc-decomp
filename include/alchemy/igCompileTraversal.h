@@ -24,6 +24,9 @@ public:
     IG_DECLARE_META(igCompileTraversal)
     virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfunc24(); /* 0x24 override; signature from igCommonTraversal */
+    virtual void vfunc54(); /* 54: func_0020C350 (vtab2) */
+    virtual void vfunc58(); /* 58: func_0020C540 (vtab2) */
+    virtual void vfunc74(); /* 74: func_0020BDE0 (vtab2) */
     igModelViewMatrixAttrList* _mvmList; /* 0x1D8 igObjectRefMetaField */
     igCompiledTransformList* _xformInfoList; /* 0x1DC igObjectRefMetaField */
     igNonRefCountedMatrixObjectList* _moList; /* 0x1E0 igObjectRefMetaField */

@@ -63,6 +63,7 @@ public:
     virtual igObjectRef vfuncDC(); /* 0xDC */ /* hand: alch20 */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
+    virtual void vfunc3C(); /* 3C: func_0015D290 (vtab2) */
     int _offset; /* 0x08 igIntMetaField */
     igStringRef _fieldName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     short _typeIndex; /* 0x10 igShortMetaField */

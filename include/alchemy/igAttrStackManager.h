@@ -23,6 +23,7 @@ public:
     IG_DECLARE_META(igAttrStackManager)
     virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfunc54(); /* 0x54 */ /* hand: alch9 */
+    virtual void vfunc24(); /* 24: func_00200440 (vtab2) */
     bool _stackChanged; /* 0x08 igBoolMetaField */
     int _numAttrStacks; /* 0x0C igIntMetaField */
     igRef<igAttrStackList> _attrStacks; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

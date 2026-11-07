@@ -13,6 +13,9 @@
 class igPsx2Folder : public igFolder {
 public:
     IG_DECLARE_META(igPsx2Folder)
+    virtual void vfunc58(); /* 58: func_001882B0 (vtab2) */
+    virtual void vfunc5C(); /* 5C: func_001884E0 (vtab2) */
+    virtual void vfunc60(); /* 60: func_00188710 (vtab2) */
 };
 
 #endif

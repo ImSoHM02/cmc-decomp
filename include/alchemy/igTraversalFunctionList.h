@@ -14,6 +14,7 @@
 class igTraversalFunctionList : public igDataList {
 public:
     IG_DECLARE_META(igTraversalFunctionList)
+    virtual void vfunc44(); /* 44: func_00238560 (vtab2) */
 };
 
 #endif
