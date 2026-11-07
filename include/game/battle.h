@@ -30,7 +30,9 @@ typedef struct UnkSlotState {
     /* 0x14 */ u8 bit14_3 : 1;
     /* 0x15 */ u8 unk15;
     /* 0x16 */ u8 bit16_0 : 1;
-    /* 0x17 */ char pad17[5];
+    /* 0x17 */ char pad17;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ u16 unk1A;
 } UnkSlotState;
 
 /* The attack flags at D_004FE148 (func_002E1080 sets mode 3 and bit 2; func_002E1420 jumps on
