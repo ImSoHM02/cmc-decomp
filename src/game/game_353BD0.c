@@ -25,8 +25,6 @@ extern u16 *D_004934B8;
 extern UnkBits8 D_00492640;
 extern u16 D_00493364;
 extern u8 D_0042416A[];
-extern u8 D_0048FF29;
-extern u16 D_004906B4;
 extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
@@ -55,7 +53,6 @@ typedef struct UnkCardStats {
     /* 0x12 */ char pad12[0xA];
 } UnkCardStats;
 extern UnkCardStats D_00417800[];
-extern u8 D_0048FF2E;
 void func_0038D180(UnkActor *actor, u16 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
@@ -73,8 +70,6 @@ extern u16 D_00504076;
 extern u16 D_00504078;
 extern s32 D_00504080;
 extern u16 D_00504088;
-extern u16 D_004906AA;
-extern u8 D_004906B6;
 extern u8 D_004906B9[];
 
 s32 func_00353BD0(UnkTextBuf *pkt);
@@ -340,7 +335,7 @@ void func_003572C0(UnkTextBuf *pkt, s32 which, s32 value) {
         low = 0x64;
     } else {
         low = 1;
-        high = D_0042416A[D_0048FF29 * 6];
+        high = D_0042416A[D_0048FDE0.vars.unk149 * 6];
     }
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == which) {
@@ -403,14 +398,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003572C0);
 s32 func_003575E0(UnkTextBuf *pkt) {
     s32 value;
     func_00357130(pkt, 0);
-    value = D_004906B4;
+    value = D_0048FDE0.players[0].unk0C;
     if (value < 0x3E8) {
         pkt->data[pkt->writePos++] = 0;
-        func_0030A380(pkt, 6, D_004906B4, 3);
+        func_0030A380(pkt, 6, D_0048FDE0.players[0].unk0C, 3);
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    func_003572C0(pkt, 0, D_004906B4);
+    func_003572C0(pkt, 0, D_0048FDE0.players[0].unk0C);
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == 0) {
             pkt->data[pkt->writePos++] = 0;
@@ -431,8 +426,8 @@ s32 func_003575E0(UnkTextBuf *pkt) {
 
 s32 func_00357730(UnkTextBuf *pkt) {
     func_00357130(pkt, 1);
-    func_0030A380(pkt, 6, D_004906AA, 3);
-    func_003572C0(pkt, 1, D_004906AA);
+    func_0030A380(pkt, 6, D_0048FDE0.players[0].unk02, 3);
+    func_003572C0(pkt, 1, D_0048FDE0.players[0].unk02);
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == 1) {
             pkt->data[pkt->writePos++] = 0;
@@ -453,8 +448,8 @@ s32 func_00357730(UnkTextBuf *pkt) {
 
 s32 func_00357840(UnkTextBuf *pkt) {
     func_00357130(pkt, 2);
-    func_0030A380(pkt, 6, D_004906B6, 3);
-    func_003572C0(pkt, 2, D_004906B6);
+    func_0030A380(pkt, 6, D_0048FDE0.players[0].unk0E, 3);
+    func_003572C0(pkt, 2, D_0048FDE0.players[0].unk0E);
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == 2) {
             pkt->data[pkt->writePos++] = 0;
@@ -517,30 +512,30 @@ s32 func_00357C50(UnkTextBuf *pkt, UnkTextBuf *text) {
 }
 
 s32 func_00357CE0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FD40.regs[4]);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[5]);
-    func_0030A2E0(pkt, D_0048FD40.regs[5]);
-    func_0030B290(text, 0x4281, D_0048FD40.regs[6]);
-    func_0030A2E0(pkt, D_0048FD40.regs[7] * 0x18 + 0x20);
+    func_0030B290(text, 0x4282, D_0048FD40.regs[4].w);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[5].w);
+    func_0030A2E0(pkt, D_0048FD40.regs[5].w);
+    func_0030B290(text, 0x4281, D_0048FD40.regs[6].w);
+    func_0030A2E0(pkt, D_0048FD40.regs[7].w * 0x18 + 0x20);
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_00357D80(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FD40.regs[0]);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[1]);
+    func_0030B290(text, 0x4282, D_0048FD40.regs[0].w);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[1].w);
     func_0030B290(text, 0x4281, D_00509844 / 100);
     func_0030B290(text, 0x4182, D_00509844 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[2]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[2].w);
     func_0030B290(text, 0x4281, D_00509846 / 100);
     func_0030B290(text, 0x4182, D_00509846 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[3]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[3].w);
     func_0030B290(text, 0x4281, D_00509848 / 100);
     func_0030B290(text, 0x4182, D_00509848 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[4]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[4].w);
     func_0030B290(text, 0x4281, D_0050984A / 100);
     func_0030B290(text, 0x4182, D_0050984A % 100);
-    func_0030A2E0(pkt, D_0048FD40.regs[7] * 0x18 + 0x20);
+    func_0030A2E0(pkt, D_0048FD40.regs[7].w * 0x18 + 0x20);
     return 1;
 }
 #else
@@ -652,7 +647,7 @@ s32 func_00359940(UnkTextBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         func_0038D180(actor, (u16)id, 0);
-        func_0038DF20(actor, D_0048FF2E, 1);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);
@@ -698,7 +693,7 @@ s32 func_00359B50(UnkTextBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         func_0038D180(actor, id, 0);
-        func_0038DF20(actor, D_0048FF2E, 1);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);
@@ -711,7 +706,7 @@ s32 func_00359B50(UnkTextBuf *pkt) {
     } else {
         UnkCardStats *card = &D_00417800[D_00417800[id].unk11 + 0x116];
         func_0038D180(actor, id, 0);
-        func_0038DF20(actor, D_0048FF2E, 1);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);

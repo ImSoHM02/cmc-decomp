@@ -7,20 +7,9 @@
  * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
  * declared extern "C" below. */
 
-/* The script registers D_0048FDB4-D_0048FDD0 (32-bit; func_0030A0A0 returns them for the
- * object references 0xF0-0xF7). Opcodes read them whole or by their low byte or halfword. */
-typedef union UnkScriptReg {
-    s32 w;
-    s16 h;
-    u16 hu;
-    u8 b;
-} UnkScriptReg;
-
 extern "C" {
 
 extern s16 D_0048FD30;
-extern UnkScriptReg D_0048FDB4;
-extern UnkScriptReg D_0048FDB8;
 extern s32 D_004935B8;
 
 extern s32 (*jtbl_00415180[])(void);
@@ -186,10 +175,10 @@ s32 func_002B8350(void) {
     void *data;
 
     if (group == 0xFF) {
-        group = D_0048FDB4.b;
+        group = D_0048FD40.regs[0].b;
     }
     if (id == 0xFFFF) {
-        id = D_0048FDB8.hu;
+        id = D_0048FD40.regs[1].hu;
     }
     slot = index + 0x20;
     if (none) {
@@ -357,10 +346,10 @@ s32 func_002B8CA0(void) {
     UnkLayerVec4 pos;
 
     if (x == -0x8000) {
-        x = D_0048FDB4.h;
+        x = D_0048FD40.regs[0].h;
     }
     if (y == -0x8000) {
-        y = D_0048FDB8.h;
+        y = D_0048FD40.regs[1].h;
     }
     unit = D_004FE0D0->units[(u16)(index + 0x20)];
     if (unit != NULL ? true : false) {
@@ -390,10 +379,10 @@ s32 func_002B8DE0(void) {
     UnkLayerVec4 scale;
 
     if (sx == 0xFFFF) {
-        sx = D_0048FDB4.hu;
+        sx = D_0048FD40.regs[0].hu;
     }
     if (sy == 0xFFFF) {
-        sy = D_0048FDB8.hu;
+        sy = D_0048FD40.regs[1].hu;
     }
     fx = sx;
     fy = sy;
@@ -724,10 +713,10 @@ s32 func_002BA690(void) {
 
     /* A sign-extended s16 never equals 0xFFFF, so these overrides never run. */
     if (x == 0xFFFF) {
-        x = D_0048FDB4.h;
+        x = D_0048FD40.regs[0].h;
     }
     if (y == 0xFFFF) {
-        y = D_0048FDB8.h;
+        y = D_0048FD40.regs[1].h;
     }
     pos.x = x;
     pos.y = y;
@@ -751,10 +740,10 @@ s32 func_002BA7C0(void) {
     f32 f;
 
     if (sx == 0xFFFF) {
-        sx = D_0048FDB4.hu;
+        sx = D_0048FD40.regs[0].hu;
     }
     if (sy == 0xFFFF) {
-        sy = D_0048FDB8.hu;
+        sy = D_0048FD40.regs[1].hu;
     }
     f = sx;
     scale.x = f / 256.0f;

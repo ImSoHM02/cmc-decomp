@@ -117,8 +117,6 @@ s32 func_003C2B30(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 func_003C2B40(UnkAI *ai, UnkActor *actor);
 s32 func_003C2B80(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 func_003C2C00(UnkAI *ai, UnkActor *actor);
-extern u8 D_0048FF2E;
-extern u8 D_0048FF2F;
 extern const u8 D_004206D0[][8];
 /* D_004FEA30[16].unk136. */
 extern u8 D_00500F66;
@@ -1343,7 +1341,7 @@ void func_003C39D0(UnkAI *ai) {
     }
     ai->unk2FC4 = D_00500F66;
     ai->unk2FC6 = func_003BE560(ai);
-    ai->unk2FC8 = Bonus_best(D_004206D0[D_0048FF2E]);
+    ai->unk2FC8 = Bonus_best(D_004206D0[D_0048FDE0.vars.unk14E]);
     count = 0;
     for (i = 16; i < 32; i++) {
         if ((D_004FEA30[i].flags & 1) && !D_004FEA30[i].info->bits10.bit4 &&
@@ -1406,7 +1404,7 @@ s32 func_003C3C10(UnkAI *ai) {
             }
             break;
         case 0x11:
-            if (D_0048FF2F < param->arg) {
+            if (D_0048FDE0.vars.round < param->arg) {
                 for (j = 0; j < 16; j++) {
                     ai->scores[i][j] = 0;
                 }

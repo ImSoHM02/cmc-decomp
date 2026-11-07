@@ -264,7 +264,7 @@ s32 func_0039D8E0(void) {
     UnkActor *actor = &D_005002F0;
     UnkCardWord *word = &D_0048FFEC;
 
-    D_0048FD40.regs[0] = 1;
+    D_0048FD40.regs[0].w = 1;
     word->level = 1;
     D_0048FFE9 = 0;
     word->id = D_0050409A;
@@ -272,9 +272,9 @@ s32 func_0039D8E0(void) {
     actor->info->exp = 0;
     actor->info->owner = 0;
     func_0038D180(actor, D_0050409A, 1);
-    D_0048FD40.regs[1] = func_00393950(actor, actor->info->id);
+    D_0048FD40.regs[1].w = func_00393950(actor, actor->info->id);
     D_004FE0E0.attacker = actor;
-    D_0048FD40.regs[2] = 0;
+    D_0048FD40.regs[2].w = 0;
     D_00503230.current = 0xB;
     D_004FE944 += 10.0f;
     D_004FE922++;
@@ -289,7 +289,7 @@ s32 func_0039D9F0(void) {
     UnkActor *actor = &D_00500530;
     UnkCardWord *word = &D_0048FFF6;
 
-    D_0048FD40.regs[0] = 1;
+    D_0048FD40.regs[0].w = 1;
     word->level = 1;
     D_0048FFF3 = 0;
     word->id = D_0050409E;
@@ -297,9 +297,9 @@ s32 func_0039D9F0(void) {
     actor->info->exp = 0;
     actor->info->owner = 0;
     func_0038D180(actor, D_0050409E, 1);
-    D_0048FD40.regs[1] = func_00393950(actor, actor->info->id);
+    D_0048FD40.regs[1].w = func_00393950(actor, actor->info->id);
     D_004FE0E0.target = actor;
-    D_0048FD40.regs[2] = 0;
+    D_0048FD40.regs[2].w = 0;
     D_00503230.current = 0xC;
     return 1;
 }

@@ -48,17 +48,12 @@ extern u8 D_00504128;
 extern u8 D_00504130;
 extern u8 D_005051CC;
 extern s8 D_0048FF28;
-extern u8 D_0048FF29;
-extern u8 D_0048FF2E;
-extern u8 D_0048FF2F;
 extern UnkBits8 D_0048FF6A;
 extern u8 D_0048FF6B[];
 extern u8 D_0048FF6D[];
 extern u16 D_0048FF70[];
 extern u8 D_0048FF78[];
 extern u8 D_004900B8[];
-extern u8 D_004906B6;
-extern u8 D_0049070A;
 extern u8 D_00490CE8[];
 extern u8 D_00492650[];
 extern u8 D_00492790[];
@@ -362,7 +357,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381500);
 
 s32 func_00381760(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    if (D_0048FF29 + 1 == op[0]) {
+    if (D_0048FDE0.vars.unk149 + 1 == op[0]) {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -418,8 +413,8 @@ s32 func_00381930(void) {
 s32 func_00381960(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     if ((u16)func_003189D0(0x445, 2) != 2) {
-        D_004906B6 = *op;
-        D_0049070A = *op;
+        D_0048FDE0.players[0].unk0E = *op;
+        D_0048FDE0.players[1].unk0E = *op;
     }
     memcpy(D_00492650, D_0048FF78, 0x140);
     memcpy(D_00492790, D_004900B8, 0xC8);
@@ -430,7 +425,7 @@ s32 func_00381960(void) {
 
 s32 func_00381A30(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    D_0048FF2E = *op;
+    D_0048FDE0.vars.unk14E = *op;
     if (*op == 0) {
         D_00492458[0] = 0;
         D_00492458[1] = 0;
@@ -600,9 +595,9 @@ s32 func_00384820(void) {
     stats = &D_00417800[actor->info->id];
     value = stats->unk1B;
     if (value == 0) {
-        D_0048FD40.regs[0] = 0xB0;
+        D_0048FD40.regs[0].w = 0xB0;
     } else {
-        D_0048FD40.regs[0] = value + 0xAF;
+        D_0048FD40.regs[0].w = value + 0xAF;
     }
     D_0048FD40.pos += 1;
     return 1;

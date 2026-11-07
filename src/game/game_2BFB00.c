@@ -92,15 +92,6 @@ typedef struct UnkCamPreset {
     /* 0x34 */ f32 unk34;
 } UnkCamPreset;
 
-/* The script registers D_0048FDB4-D_0048FDD0 (32-bit; func_0030A0A0 returns them for the
- * object references 0xF0-0xF7). Opcodes read them whole or by their low byte or halfword. */
-typedef union UnkScriptReg {
-    s32 w;
-    s16 h;
-    u16 hu;
-    u8 b;
-} UnkScriptReg;
-
 extern "C" {
 
 extern UnkCamSlots *D_004877F0;
@@ -108,8 +99,6 @@ extern UnkCam *D_004877F8;
 extern void **D_004869B8;
 extern UnkCamEntry D_005033B0[6];
 extern UnkBoard *D_005033A0;
-extern UnkScriptReg D_0048FDB4;
-extern UnkScriptReg D_0048FDB8;
 
 extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
@@ -239,14 +228,14 @@ s32 func_002BFD50(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002BFDC0(void) {
     s32 count = D_0048FD40.code[D_0048FD40.pos];
-    if (D_0048FD40.step <= 0) {
-        D_0048FDB4.w = D_004877F0->current;
+    if ((s32)D_0048FD40.step <= 0) {
+        D_0048FD40.regs[0].w = D_004877F0->current;
         D_0048FD40.step++;
     } else {
-        func_002B4B90(D_004877F0, D_0048FDB4.w);
+        s32 index = D_0048FD40.regs[0].w;
+        func_002B4B90(D_004877F0, index);
     }
     if (D_005033B0[D_004877F0->current].unk04 < count) {
         return 0x80;
@@ -254,9 +243,6 @@ s32 func_002BFDC0(void) {
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002BFDC0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002BFEA0(void) {

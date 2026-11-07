@@ -31,10 +31,6 @@ extern u32 *D_0049BD8C;
 extern u32 D_0049BD90[];
 extern u32 D_0049BE90[];
 extern u16 D_00486650;
-extern u8 D_0048FDB1;
-extern u8 D_0048FDB4;
-extern u16 D_0048FDB8;
-extern u8 D_0048FDBC;
 extern s16 D_0048FF40;
 extern u8 D_0048FF28;
 
@@ -692,7 +688,7 @@ s32 func_002F6D40(void) {
         D_0048FD40.step++;
         break;
     case 5:
-        D_0048FDB1 = 1;
+        D_0048FD40.unk71 = 1;
         D_0048FD40.step++;
         break;
     case 6:
@@ -822,8 +818,8 @@ s32 func_002F71B0(void) {
     s32 kind;
 
     if (bank == 0xFF) {
-        bank = D_0048FDB4;
-        sound = D_0048FDB8;
+        bank = D_0048FD40.regs[0].b;
+        sound = D_0048FD40.regs[1].hu;
     } else if (bank == 0xFE) {
         bank = D_0049BF58.bank;
         sound = D_0049BF58.sound;
@@ -861,8 +857,8 @@ s32 func_002F72B0(void) {
         return 1;
     }
     if (bank == 0xFF) {
-        sound = D_0048FDB8;
-        bank = D_0048FDBC;
+        sound = D_0048FD40.regs[1].hu;
+        bank = D_0048FD40.regs[2].b;
     } else if (bank == 0xFE) {
         sound = D_0049BF58.sound;
         bank = D_0049BF58.alt;

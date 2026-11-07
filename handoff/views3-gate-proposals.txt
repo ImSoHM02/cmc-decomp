@@ -1,0 +1,2 @@
+# views3 proposals for config/gate_known.txt (the orchestrator applies them)
+remove  equiv  game/game_2BFB00:func_002BFDC0  6523be594f96  (line 110): the function is exact (views3), the gate passes

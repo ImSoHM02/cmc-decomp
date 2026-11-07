@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/battle.h"
 #include "game/stage.h"
 #include "game/layer2d.h"
 #include "game/keymgr.h"
@@ -31,14 +32,6 @@ typedef union UnkPlayKey {
     /* 0x0 */ u16 id;
 } UnkPlayKey;
 
-/* The script registers D_0048FDB4-D_0048FDD0 (game_2B7750's). */
-typedef union UnkScriptReg {
-    s32 w;
-    s16 h;
-    u16 hu;
-    u8 b;
-} UnkScriptReg;
-
 /* A 64-bit time in rows of 0x118 bytes: one row per camera node (func_002BE5A0). */
 typedef struct UnkClock {
     /* 0x000 */ s64 value;
@@ -61,8 +54,6 @@ extern s32 (*jtbl_004152E0[])(void);
 extern s32 (*jtbl_004152F0[])(void);
 extern s32 (*jtbl_00415300[])(void);
 
-extern UnkScriptReg D_0048FDB4;
-extern u8 D_0048FF2F;
 extern UnkOptionBits D_00493371;
 extern f32 D_004FE940;
 extern f32 D_004FE944;
@@ -658,7 +649,7 @@ s32 func_002BD3B0(void) {
 s32 func_002BD3E0(void) {
     UnkUnit *unit = D_004FE0D0->units[(u16)(D_0048FD40.code[2] + 0x20)];
     if (unit != NULL ? true : false) {
-        unit->record = D_0048FF2F - 1;
+        unit->record = D_0048FDE0.vars.round - 1;
         unit->dirty |= 3;
     }
     D_0048FD40.pos += 1;
@@ -772,22 +763,19 @@ s32 func_002BE500(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002BE520(void) {
     if ((s32)D_0048FD40.step <= 0) {
-        D_0048FDB4.w = D_004877F0->current;
+        D_0048FD40.regs[0].w = D_004877F0->current;
         D_0048FD40.step += 1;
     } else {
-        func_002B4B90(D_004877F0, D_0048FDB4.w);
+        s32 index = D_0048FD40.regs[0].w;
+        func_002B4B90(D_004877F0, index);
     }
     if (func_0036CED0() != 0) {
         return 1;
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BE520);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002BE5A0(void) {
@@ -797,10 +785,11 @@ s32 func_002BE5A0(void) {
     s32 result;
     u16 cur;
     if ((s32)D_0048FD40.step <= 0) {
-        D_0048FDB4.w = D_004877F0->current;
+        D_0048FD40.regs[0].w = D_004877F0->current;
         D_0048FD40.step += 1;
     } else {
-        func_002B4B90(D_004877F0, D_0048FDB4.w);
+        s32 index = D_0048FD40.regs[0].w;
+        func_002B4B90(D_004877F0, index);
     }
     cur = D_004877F0->current;
     a = (f32)(D_00503450[cur].value * 3 / 12500) / 4000.0f;

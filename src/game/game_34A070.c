@@ -78,10 +78,6 @@ extern u8 D_005051AA;
 extern u8 D_005051C0[];
 extern u8 D_005051CC;
 extern u8 D_005051CD;
-extern u16 D_004906A8;
-extern u16 D_004906AA;
-extern u16 D_004906AC;
-extern u8 D_004906B9;
 
 s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text);
 s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text);
@@ -562,12 +558,12 @@ s32 func_00351BF0(UnkTextBuf *pkt) {
 
 #ifdef NON_MATCHING
 s32 func_00351C50(UnkTextBuf *pkt) {
-    func_0030A800(pkt, D_004906A8, 3);
-    func_0030A2E0(pkt, D_004906A8 * 0x1400 / D_004906AA);
-    func_0030A800(pkt, D_004906A8, 3);
-    func_0030A2E0(pkt, D_004906A8 * 0x1400 / D_004906AA);
-    func_0030A800(pkt, D_004906A8, 3);
-    func_0030A2E0(pkt, D_004906A8 * 0x1400 / D_004906AA);
+    func_0030A800(pkt, D_0048FDE0.players[0].unk00, 3);
+    func_0030A2E0(pkt, D_0048FDE0.players[0].unk00 * 0x1400 / D_0048FDE0.players[0].unk02);
+    func_0030A800(pkt, D_0048FDE0.players[0].unk00, 3);
+    func_0030A2E0(pkt, D_0048FDE0.players[0].unk00 * 0x1400 / D_0048FDE0.players[0].unk02);
+    func_0030A800(pkt, D_0048FDE0.players[0].unk00, 3);
+    func_0030A2E0(pkt, D_0048FDE0.players[0].unk00 * 0x1400 / D_0048FDE0.players[0].unk02);
     return 1;
 }
 #else
@@ -575,9 +571,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351C50);
 #endif
 
 s32 func_00351D60(UnkTextBuf *pkt) {
-    func_0030A800(pkt, D_004906AC, 3);
-    func_0030A800(pkt, D_004906AC, 3);
-    func_0030A800(pkt, D_004906AC, 3);
+    func_0030A800(pkt, D_0048FDE0.players[0].unk04, 3);
+    func_0030A800(pkt, D_0048FDE0.players[0].unk04, 3);
+    func_0030A800(pkt, D_0048FDE0.players[0].unk04, 3);
     return 1;
 }
 
@@ -622,8 +618,8 @@ s32 func_003524A0(UnkTextBuf *pkt) {
         func_0030A800(pkt, D_004934B4->unk00[i], 3);
         func_0030A800(pkt, D_004934B4->unk08[i], 3);
     }
-    pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
-    pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
+    pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[0].unk11];
+    pkt->data[pkt->writePos++] = D_00424268[D_0048FDE0.players[0].unk11];
     func_0030A380(pkt, 9, D_0048FDE0.players[0].money, 5);
     return 1;
 }
@@ -679,8 +675,8 @@ s32 func_00353000(UnkTextBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 0;
     }
-    pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
-    pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
+    pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[0].unk11];
+    pkt->data[pkt->writePos++] = D_00424268[D_0048FDE0.players[0].unk11];
     func_00352EF0(pkt, D_0048FDE0.players[0].money - D_004934D0.amount);
     return 1;
 }
@@ -700,8 +696,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353810);
 s32 func_00353B10(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = 1;
     pkt->data[pkt->writePos++] = 0;
-    pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
-    pkt->data[pkt->writePos++] = D_00424268[D_004906B9];
+    pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[0].unk11];
+    pkt->data[pkt->writePos++] = D_00424268[D_0048FDE0.players[0].unk11];
     func_00352EF0(pkt, D_0048FDE0.players[0].money + D_004934D0.amount);
     return 1;
 }

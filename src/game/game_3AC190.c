@@ -139,7 +139,7 @@ s32 func_003AC1B0(void) {
 s32 func_003AC1C0(void) {
     u8 *msg = func_0030BEF0(D_004FDFD0->msgs, 11, 2, 0);
     UnkActor *actor = &D_004FEA30[D_00503230.current];
-    D_0048FD40.regs[0] = msg[actor->info->id * 2 + 1] + 0x120;
+    D_0048FD40.regs[0].w = msg[actor->info->id * 2 + 1] + 0x120;
     return 1;
 }
 

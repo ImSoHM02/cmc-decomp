@@ -29,8 +29,6 @@ extern s32 (*jtbl_00415E80[])(void);
 extern u8 D_0048FF66;
 extern u8 D_0048FF67;
 extern u16 D_00486650;
-extern u8 D_004906B7;
-extern u8 D_0049070B;
 extern u8 D_00490728[][0x2E];
 extern u8 D_00490729[][0x2E];
 extern u8 D_0049072A[][0x2E];
@@ -199,14 +197,14 @@ s32 func_002E2F10(void) {
             count++;
         }
     }
-    D_004906B7 = count;
+    D_0048FDE0.players[0].unk0F = count;
     count = 0;
     for (i = 16; i < 32; i++) {
         if (D_004FEA30[i].flags & 1) {
             count++;
         }
     }
-    D_0049070B = count;
+    D_0048FDE0.players[1].unk0F = count;
     return 1;
 }
 #else

@@ -62,8 +62,6 @@ extern UnkFlagsObj D_00486550;
 extern UnkPadState *D_00486810;
 extern u8 D_005051AA;
 extern u8 D_00417800[][0x1C];
-extern u8 D_004906B8[][0x54];
-extern u8 D_004906B7[][0x54];
 extern u8 D_0048FF63;
 void func_003187D0(u16 flag);
 s32 func_00341D70(void *list, s32 i);
@@ -461,7 +459,7 @@ s32 func_00387EF0(void) {
             count++;
         }
     }
-    if ((u8)count * 2 < D_004906B7[side][0]) {
+    if ((u8)count * 2 < D_0048FDE0.players[side].unk0F) {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (u16)((op[2] << 8) | op[1]);
         return 1;
@@ -492,7 +490,7 @@ s32 func_00388020(void) {
             count++;
         }
     }
-    if (D_004906B7[side][0] - 1 - count >= op[1]) {
+    if (D_0048FDE0.players[side].unk0F - 1 - count >= op[1]) {
         D_0048FD40.pos += 2;
         D_0048FD40.pos += (u16)((op[3] << 8) | op[2]);
         return 1;
@@ -604,9 +602,9 @@ s32 func_00389040(void) {
     s32 id = D_004934B8[D_004934D0.index];
 
     if (id != 0xFFFF) {
-        D_0048FD40.regs[0] = op[0];
-        D_0048FD40.regs[1] = id;
-        D_0048FD40.regs[2] = D_0048FDE0.vars.side;
+        D_0048FD40.regs[0].w = op[0];
+        D_0048FD40.regs[1].w = id;
+        D_0048FD40.regs[2].w = D_0048FDE0.vars.side;
     } else {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
@@ -695,7 +693,7 @@ s32 func_0038A0B0(void) {
 s32 func_0038A160(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    switch (D_004906B8[D_0048FDE0.vars.side][0]) {
+    switch (D_0048FDE0.players[D_0048FDE0.vars.side].unk10) {
     case 1:
         switch (D_005051AA) {
         case 2:
@@ -752,7 +750,7 @@ s32 func_0038A160(void) {
 s32 func_0038A4E0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    switch (D_004906B8[D_0048FDE0.vars.side][0]) {
+    switch (D_0048FDE0.players[D_0048FDE0.vars.side].unk10) {
     case 1:
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;

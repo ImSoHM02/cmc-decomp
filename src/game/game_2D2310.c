@@ -91,7 +91,6 @@ s32 func_002DE550(s32 n);
 extern u16 D_00486652;
 extern u16 D_004FE920;
 extern u16 D_004FE922;
-extern u8 D_0048FF2E;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
@@ -264,20 +263,20 @@ s32 func_002D2730(void) {
     u8 base = op[2];
 
     if (kind == 0xFF && (u16)id == 0xFFFF) {
-        kind = D_0048FD40.regs[0];
-        id = (u16)D_0048FD40.regs[1];
-        flags = D_0048FD40.regs[2];
+        kind = D_0048FD40.regs[0].w;
+        id = (u16)D_0048FD40.regs[1].w;
+        flags = D_0048FD40.regs[2].w;
     }
     switch (D_0048FD40.step) {
     case 0:
-        D_0048FD40.regs[7] = func_002B17D0(0, kind, id);
+        D_0048FD40.regs[7].w = func_002B17D0(0, kind, id);
         D_0048FD40.step++;
     case 1:
-        if (func_002B1F30(D_0048FD40.regs[7]) == 0) {
+        if (func_002B1F30(D_0048FD40.regs[7].w) == 0) {
             break;
         }
         D_00493680 = 0;
-        D_00493678 = func_002B1EA0(D_0048FD40.regs[7]);
+        D_00493678 = func_002B1EA0(D_0048FD40.regs[7].w);
         D_0048FD40.step++;
     case 2: {
         u8 *entry = D_00493678 + D_00493680 * 4;
@@ -860,10 +859,10 @@ s32 func_002D57C0(void) {
 #ifdef NON_MATCHING
 s32 func_002D57F0(void) {
     u8 *op = D_0048FD40.code;
-    s32 clip = D_0048FD40.regs[0];
+    s32 clip = D_0048FD40.regs[0].w;
     s32 slot = op[2];
     s32 level = op[3];
-    s32 param = D_0048FD40.regs[1];
+    s32 param = D_0048FD40.regs[1].w;
     s32 owner = (u8)func_0032E310(op[5], 0);
     UnkActor *src = &D_004FEA30[owner];
     UnkStageEntry *entry = D_004869B0->entries[src->entry];
@@ -902,8 +901,8 @@ s32 func_002D57F0(void) {
         }
         break;
     }
-    D_0048FD40.regs[0] = clip;
-    D_0048FD40.regs[1] = param;
+    D_0048FD40.regs[0].w = clip;
+    D_0048FD40.regs[1].w = param;
     return 0x80;
 }
 #else
@@ -1052,11 +1051,11 @@ s32 func_002D5F60(void) {
                 D_0048FD40.pos += 5;
                 return 1;
             }
-            D_0048FD40.regs[7] = entryIndex;
+            D_0048FD40.regs[7].w = entryIndex;
             D_0048FD40.step++;
         }
         case 1: {
-            UnkStageEntry *entry = D_004869B0->entries[D_0048FD40.regs[7]];
+            UnkStageEntry *entry = D_004869B0->entries[D_0048FD40.regs[7].w];
 
             if (func_003362F0(entry) != 0) {
                 entry->id = value;
@@ -1094,13 +1093,13 @@ s32 func_002D6200(void) {
     UnkActor *actor = &D_004FEA30[func_0032E310(op[1], 0)];
     UnkStageEntry *entry = D_004869B0->entries[actor->entry];
 
-    D_0048FD40.regs[0] = op[0];
+    D_0048FD40.regs[0].w = op[0];
     if (op[0] == 10) {
-        D_0048FD40.regs[1] = func_0033A760(entry) & 0xFF;
+        D_0048FD40.regs[1].w = func_0033A760(entry) & 0xFF;
     } else {
-        D_0048FD40.regs[1] = func_0033A760(entry) & 0xFFFF;
+        D_0048FD40.regs[1].w = func_0033A760(entry) & 0xFFFF;
     }
-    D_0048FD40.regs[2] = actor->info->owner;
+    D_0048FD40.regs[2].w = actor->info->owner;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -1246,7 +1245,7 @@ s32 func_002D7320(void) {
         actor->info->owner = D_0048FDE0.vars.side;
         actor->info->bits10.bit3 = 0;
         func_0038D180(actor, D_0048FDE0.cards[slot].id, 0);
-        func_0038DF20(actor, D_0048FF2E, 0);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 0);
         func_0038FC80(actor, 0, D_004FE920, D_004FE922, 0);
         switch (D_004934ED.value) {
         case 0:
@@ -1337,18 +1336,18 @@ s32 func_002D7870(void) {
 
     actor = &D_004FEA30[slot];
     owner = slot / 16;
-    D_0048FD40.regs[0] = 1;
+    D_0048FD40.regs[0].w = 1;
     if (slot == 0 || slot == 16) {
         actor->info->owner = owner;
         func_0038D180(actor, 0x115, 1);
-        D_0048FD40.regs[1] = func_003937C0(actor, 0x115);
+        D_0048FD40.regs[1].w = func_003937C0(actor, 0x115);
     } else {
         func_0038D180(actor, D_0048FDE0.cards[(u8)slot].id, 1);
-        D_0048FD40.regs[1] = func_00393950(actor, actor->info->id);
+        D_0048FD40.regs[1].w = func_00393950(actor, actor->info->id);
     }
     D_00503230.current = slot;
-    D_0048FD40.regs[3] = (u8)slot;
-    D_0048FD40.regs[2] = D_0048FDE0.vars.side;
+    D_0048FD40.regs[3].w = (u8)slot;
+    D_0048FD40.regs[2].w = D_0048FDE0.vars.side;
     return 1;
 }
 #else
@@ -1398,15 +1397,15 @@ s32 func_002D8550(void) {
     s32 slot = (u8)func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor = &D_004FEA30[slot];
 
-    D_0048FD40.regs[0] = 1;
-    D_0048FD40.regs[1] = D_0048FDE0.cards[slot].id;
+    D_0048FD40.regs[0].w = 1;
+    D_0048FD40.regs[1].w = D_0048FDE0.cards[slot].id;
     actor->info->fields11.state = 0;
     if (slot >= 0x10) {
-        D_0048FD40.regs[1] += 0x200;
+        D_0048FD40.regs[1].w += 0x200;
     }
-    D_0048FD40.regs[2] = actor->info->owner;
-    D_0048FD40.regs[2] |= 0x80;
-    D_0048FD40.regs[3] = slot;
+    D_0048FD40.regs[2].w = actor->info->owner;
+    D_0048FD40.regs[2].w |= 0x80;
+    D_0048FD40.regs[3].w = slot;
     D_0048FD40.pos += 1;
     return 1;
 }
@@ -1444,7 +1443,7 @@ s32 func_002D8660(void) {
         actor->info->owner = D_0048FDE0.vars.side;
         actor->info->bits10.bit3 = 0;
         func_0038D180(actor, D_0048FDE0.items[slot].id, 0);
-        func_0038DF20(actor, D_0048FF2E, 0);
+        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 0);
         switch (D_004934ED.value) {
         case 0:
             func_003D70F0(slot, actor->unk158, actor->info->id, actor->info->level);

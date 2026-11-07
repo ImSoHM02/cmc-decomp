@@ -252,7 +252,6 @@ extern "C" {
 /* View: game_309F50 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
-extern u16 D_0048FDB4;
 extern UnkBoard *D_005033A0;
 extern void *D_005055C0;
 extern void *D_004869B8;

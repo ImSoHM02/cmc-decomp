@@ -108,8 +108,6 @@ inline void release(void *p) {
 }
 void *func_0014F420(u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-extern u8 D_004906BA[][0x54];
-extern u8 D_004906BB[][0x54];
 extern u8 D_00417800[][0x1C];
 extern UnkCardRow D_0041AB90[];
 extern UnkAttackNames D_00504090;
@@ -252,7 +250,7 @@ s32 func_002DA2D0(void) {
     u8 player = D_0048FDE0.vars.side;
     UnkBattleCursor *cursor = D_004FDFD0->cursor;
 
-    D_0048FD40.regs[0] = 1;
+    D_0048FD40.regs[0].w = 1;
     if (op[0] == 0) {
         cursor->value = D_0048FDE0.players[player].unk13;
     } else if (op[0] == 1) {
@@ -268,10 +266,10 @@ s32 func_002DA3C0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 player = D_0048FDE0.vars.side;
 
-    D_0048FD40.regs[0] = 1;
-    D_0048FD40.regs[1] = 0x180;
-    D_0048FD40.regs[1] = op[1] + (D_0048FDE0.players[player].unk13 * 8 + 0x400);
-    D_0048FD40.regs[2] = player;
+    D_0048FD40.regs[0].w = 1;
+    D_0048FD40.regs[1].w = 0x180;
+    D_0048FD40.regs[1].w = op[1] + (D_0048FDE0.players[player].unk13 * 8 + 0x400);
+    D_0048FD40.regs[2].w = player;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -336,34 +334,34 @@ s32 func_002DAB00(void) {
     UnkActor *actor = &D_004FEA30[i];
 
     if (func_00318890(0x43A) != 0) {
-        D_0048FD40.regs[0] = op[0];
-        D_0048FD40.regs[2] = actor->info->owner;
+        D_0048FD40.regs[0].w = op[0];
+        D_0048FD40.regs[2].w = actor->info->owner;
         if (actor == D_004FE0E0.attacker) {
-            D_0048FD40.regs[1] = D_00504090.unk2;
+            D_0048FD40.regs[1].w = D_00504090.unk2;
         } else {
             UnkActorInfo *info = actor->info;
 
             if (info->bits10.bit3) {
-                D_0048FD40.regs[1] = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
+                D_0048FD40.regs[1].w = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
             } else if (info->id == 0x115) {
-                D_0048FD40.regs[1] = (record[1] & 0xF) + 0x180;
+                D_0048FD40.regs[1].w = (record[1] & 0xF) + 0x180;
             } else {
-                D_0048FD40.regs[1] = info->id;
+                D_0048FD40.regs[1].w = info->id;
             }
-            D_00504090.unk6 = D_0048FD40.regs[1];
+            D_00504090.unk6 = D_0048FD40.regs[1].w;
         }
         D_0048FD40.pos += 2;
         return 1;
     } else {
         UnkActorInfo *info;
 
-        D_0048FD40.regs[0] = op[0];
+        D_0048FD40.regs[0].w = op[0];
         info = actor->info;
         if (info->bits10.bit3) {
-            D_0048FD40.regs[1] = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
+            D_0048FD40.regs[1].w = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
         } else if (info->id == 0x115) {
-            D_0048FD40.regs[1] = (record[1] & 0xF) + 0x180;
-        } else if (D_0048FD40.regs[0] == 10) {
+            D_0048FD40.regs[1].w = (record[1] & 0xF) + 0x180;
+        } else if (D_0048FD40.regs[0].w == 10) {
             if (actor == D_004FE0E0.attacker) {
                 if (func_00318890(0x481) != 0) {
                     D_00504090.unk2 = func_0039BA60(actor->info->id);
@@ -371,15 +369,15 @@ s32 func_002DAB00(void) {
                     D_00504090.unk2 = func_0039BA60(actor->info->id);
                 }
                 D_00504090.unk0 = D_00504090.unk2;
-                D_0048FD40.regs[1] = D_00504090.unk2;
+                D_0048FD40.regs[1].w = D_00504090.unk2;
             } else {
-                D_0048FD40.regs[1] = info->id;
-                D_00504090.unk6 = D_0048FD40.regs[1];
+                D_0048FD40.regs[1].w = info->id;
+                D_00504090.unk6 = D_0048FD40.regs[1].w;
             }
         } else {
-            D_0048FD40.regs[1] = info->id;
+            D_0048FD40.regs[1].w = info->id;
         }
-        D_0048FD40.regs[2] = actor->info->owner;
+        D_0048FD40.regs[2].w = actor->info->owner;
         D_0048FD40.pos += 2;
         return 1;
     }
@@ -396,19 +394,19 @@ s32 func_002DADA0(void) {
     UnkActor *actor = &D_004FEA30[i];
 
     actor->info->owner = i / 16;
-    D_0048FD40.regs[0] = op[1];
+    D_0048FD40.regs[0].w = op[1];
     if (i == 0 || i == 0x10) {
-        D_0048FD40.regs[1] = func_003937C0(actor, id);
+        D_0048FD40.regs[1].w = func_003937C0(actor, id);
         D_0048FDE0.cards[(u8)i].flags = 1;
         D_0048FDE0.cards[(u8)i].id = 0x115;
     } else {
-        D_0048FD40.regs[1] = func_00393950(actor, id);
+        D_0048FD40.regs[1].w = func_00393950(actor, id);
         D_0048FDE0.cards[(u8)i].flags = 1;
         D_0048FDE0.cards[(u8)i].id = id;
     }
     D_00503230.current = i;
-    D_0048FD40.regs[2] = D_0048FDE0.vars.side;
-    D_0048FD40.regs[3] = (u8)i;
+    D_0048FD40.regs[2].w = D_0048FDE0.vars.side;
+    D_0048FD40.regs[3].w = (u8)i;
     D_0048FD40.pos += 4;
     return 1;
 }
@@ -492,10 +490,10 @@ s32 func_002DB9F0(void) {
 s32 func_002DBAB0(void) {
     u8 player;
 
-    D_0048FD40.regs[0] = 1;
+    D_0048FD40.regs[0].w = 1;
     player = D_0048FDE0.vars.side;
-    D_0048FD40.regs[1] = D_0048FDE0.players[player].unk13 + 0x190;
-    D_0048FD40.regs[2] = player;
+    D_0048FD40.regs[1].w = D_0048FDE0.players[player].unk13 + 0x190;
+    D_0048FD40.regs[2].w = player;
     return 1;
 }
 
@@ -703,10 +701,10 @@ s32 func_002DCB40(void) {
     UnkActor *actor = &D_004FEA30[id];
     u8 side = id / 16;
 
-    D_0048FD40.regs[0] = 1;
-    D_0048FD40.regs[2] = D_0048FDE0.vars.side;
+    D_0048FD40.regs[0].w = 1;
+    D_0048FD40.regs[2].w = D_0048FDE0.vars.side;
     if (id == 0 || id == 0x10) {
-        D_0048FD40.regs[1] = (D_004906BB[side][0] << 3) + 0x400 + D_004906BA[side][0];
+        D_0048FD40.regs[1].w = (D_0048FDE0.players[side].unk13 << 3) + 0x400 + D_0048FDE0.players[side].unk12;
     } else {
         u16 card = actor->info->id;
 
@@ -727,17 +725,17 @@ s32 func_002DCB40(void) {
         }
         if (D_0041AB90[card].unk0_4 == 0) {
             func_0038D180(actor, D_0048FDE0.cards[id].id, 1);
-            D_0048FD40.regs[1] = func_00393950(actor, actor->info->id);
-            D_0048FD40.regs[2] = actor->info->owner;
-            D_0048FD40.regs[2] |= 0x80;
+            D_0048FD40.regs[1].w = func_00393950(actor, actor->info->id);
+            D_0048FD40.regs[2].w = actor->info->owner;
+            D_0048FD40.regs[2].w |= 0x80;
         } else {
             func_0038D180(actor, D_0048FDE0.cards[id].id, 1);
-            D_0048FD40.regs[1] = func_003937C0(actor, actor->info->id);
-            D_0048FD40.regs[2] = actor->info->owner;
-            D_0048FD40.regs[2] |= 0x80;
+            D_0048FD40.regs[1].w = func_003937C0(actor, actor->info->id);
+            D_0048FD40.regs[2].w = actor->info->owner;
+            D_0048FD40.regs[2].w |= 0x80;
         }
     }
-    D_0048FD40.regs[3] = id;
+    D_0048FD40.regs[3].w = id;
     D_0048FD40.pos += 1;
     return 1;
 }
@@ -891,13 +889,13 @@ s32 func_002DD550(void) {
 
     actor = &D_004FEA30[i];
 
-    D_0048FD40.regs[0] = 1;
+    D_0048FD40.regs[0].w = 1;
     func_0038D180(actor, D_0048FDE0.cards[i].id, 1);
     actor->info->bits10.bit3 = 1;
-    D_0048FD40.regs[1] = func_00393950(actor, actor->info->id);
-    D_0048FD40.regs[2] = actor->info->owner;
-    D_0048FD40.regs[2] |= 0x80;
-    D_0048FD40.regs[3] = i;
+    D_0048FD40.regs[1].w = func_00393950(actor, actor->info->id);
+    D_0048FD40.regs[2].w = actor->info->owner;
+    D_0048FD40.regs[2].w |= 0x80;
+    D_0048FD40.regs[3].w = i;
     D_0048FD40.pos += 1;
     return 1;
 }

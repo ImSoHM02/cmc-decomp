@@ -106,7 +106,6 @@ extern UnkByteFields D_00493372;
 extern u8 D_00505386;
 extern char D_00505380[];
 extern u8 D_0048FF28;
-extern u8 D_0048FF29;
 extern u8 D_005051C4;
 extern UnkChance D_005051D0[2];
 extern u8 D_004933B0[];
@@ -612,8 +611,8 @@ s32 func_0037B1A0(void) {
 
 s32 func_0037B1D0(void) {
     s32 id;
-    D_0048FD40.regs[7] = D_0048FD40.code[D_0048FD40.pos];
-    id = D_0048FD40.regs[7];
+    D_0048FD40.regs[7].w = D_0048FD40.code[D_0048FD40.pos];
+    id = D_0048FD40.regs[7].w;
     D_004FDFD0->sides[0]->unk0A = id;
     D_004FDFD0->sides[0]->base = id;
     func_003063C0(D_004FDFD0->objs[0], 0x31F);
@@ -656,7 +655,7 @@ s32 func_0037C9F0(void) {
     D_0048FF28 = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->unk0A;
     D_0048FD40.pos += 1;
     page = D_0048FF28;
-    D_0048FF29 = page * 5 - 5;
+    D_0048FDE0.vars.unk149 = page * 5 - 5;
     return 1;
 }
 
@@ -676,7 +675,7 @@ s32 func_0037CFF0(void) {
     s32 base = (s8)D_0048FF28 * 5;
     s8 row = D_004FDFD0->sides[op]->unk0A;
     D_0048FD40.pos += 1;
-    D_0048FF29 = row + base - 5;
+    D_0048FDE0.vars.unk149 = row + base - 5;
     return 1;
 }
 #else
@@ -685,7 +684,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037CFF0);
 
 s32 func_0037D060(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 i = D_0048FF29 * 2;
+    s32 i = D_0048FDE0.vars.unk149 * 2;
     D_0048FD40.pos += (op[i + 1] << 8) | op[i];
     D_0048FD40.pos += i;
     return 1;
@@ -693,7 +692,7 @@ s32 func_0037D060(void) {
 
 s32 func_0037D0C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    if ((func_003189D0(0x445, 2) & 0xFFFF) == 0 && func_00318890(D_0048FF29 + 0x321) != 0) {
+    if ((func_003189D0(0x445, 2) & 0xFFFF) == 0 && func_00318890(D_0048FDE0.vars.unk149 + 0x321) != 0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -705,7 +704,7 @@ s32 func_0037D0C0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037D170);
 
 s32 func_0037D5A0(void) {
-    D_0048FF29 = D_0048FD40.code[D_0048FD40.pos];
+    D_0048FDE0.vars.unk149 = D_0048FD40.code[D_0048FD40.pos];
     D_0048FD40.pos += 1;
     return 1;
 }
