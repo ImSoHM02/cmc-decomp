@@ -1345,10 +1345,10 @@ LEVERS = {
                  (None, "Register puzzles: dump the compiler's internals")],
     "frame/size": [(None, "An unused stack slot is the unused end of a real object"),
                    ("game", "Stack order \"result temp, then the rest in reverse\""),
-                   (None, "Address-taken locals ascending by size class")],
+                   (None, "2.3 and 3.0b52 stack")],
     "frame/saved": [("game", "Saved registers follow declaration order"),
                     ("game", "Passed to a call and used after: a second local first")],
-    "frame/slots": [(None, "Address-taken locals ascending by size class"),
+    "frame/slots": [(None, "2.3 and 3.0b52 stack"),
                     (None, "An unused stack slot is the unused end of a real object")],
     "count/calls": [(None, "Inline helpers show as repeated blocks"),
                     ("game", "A release before the creating call is written out"),
@@ -1387,7 +1387,7 @@ LEVERS = {
                        ("game", "Member offset not folded into `%lo`")],
     "memory/field": [("game", "Bitfields fill from bit 0"), ("game", "Member offset not folded into `%lo`")],
     "schedule": [("game", "scheduler ties by opcode class"), ("game", "Integer address arguments")],
-    "pool/data": [("game", "Globals that are one struct need a struct view"),
+    "pool/data": [("game", "Globals that are one object"),
                   (None, "`-str readonly` puts strings"), ("game", "Member offset not folded into `%lo`")],
 }
 
