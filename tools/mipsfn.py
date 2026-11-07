@@ -473,6 +473,13 @@ def mkop(name, args, imm=None):
             if c[0] == "const" and 0 <= c[1] < (1 << args[1][1]) and q[0] == "op" and q[1] == "sll" \
                     and q[2][1:] == (args[1],):
                 return q[2][0]
+    if name == "and" and len(args) == 2:
+        c, q = args if args[0][0] == "const" else args[::-1]
+        if c[0] == "const" and q[0] == "load" and q[4] and (
+                (q[3] == "b" and c[1] & 0xFF == 0xFF) or (q[3] == "h" and c[1] & 0xFFFF == 0xFFFF)):
+            return q  # a zero-extended field has no higher bits to clear
+    if name == "add.s" and len(args) == 2 and ("const", 0) in args:
+        return args[0] if args[1] == ("const", 0) else args[1]  # a sum starting from 0.0
     if name == "add" and len(args) == 2 and ("const", 0) in args and args[0][0] != args[1][0]:
         return args[0] if args[1] == ("const", 0) else args[1]
     if name in COMMUTATIVE:
@@ -780,6 +787,7 @@ class Facts:
         self.refs = Counter()
         self.consts = Counter()
         self.addrfold = Counter()  # constants folded into an access's offset (_addr_fold)
+        self.shifts = Counter()      # sra and srl as the code has them, before _demand_facts
         self.argconsts = Counter()   # (callee, arg register, const or address) at a call
         self.mem = Counter()
         self.stack = Counter()
@@ -1350,6 +1358,7 @@ def _demand_facts(f, results):
     A store to the stack counts as a store of its width (a local passed by address).
     A use the analysis has lost (a value merged from two paths) is not seen, so a load read
     in full on one path only may be counted narrow."""
+    f.shifts = Counter({k: n for k, n in f.consts.items() if k[0] == "shift" and k[1] in ("sra", "srl")})
     loads, ops, seen = {}, {}, set()
 
     def full(v):
@@ -1539,8 +1548,11 @@ def _step(func, ctx, ins, i, st):
                 t = ctx.resolve(func, sym, add)[1]
             else:
                 t = f"abs_{x.getInstrIndexAsVram():08X}"
-            if x.isFunctionCall() and t in SOFT_CONVERSIONS:
-                return _soft_conversion(func, ctx, ins, i, st, rec, t)
+            if t in SOFT_CONVERSIONS:
+                r = _soft_conversion(func, ctx, ins, i, st, rec, t)
+                if not x.isFunctionCall():  # a tail call: what it returns is what this returns
+                    r["ret"] = (st.get(("g", 2)), None)
+                return r
             c = Call("jal" if x.isFunctionCall() else "tail", t, off)
         else:  # jalr / jr through a register
             v = g(_r(x, "rs"))
@@ -1574,6 +1586,8 @@ def _step(func, ctx, ins, i, st):
             if v is not None and v[0] in ("const", "ref"):
                 facts.append(("argconsts", (c.target, reg, describe(v))))
         facts.append(("call", c))
+        if c.kind == "tail":
+            rec["ret"] = (("ret", c.target), ("ret", c.target))
         for r in list(st):
             if not isinstance(r, tuple):
                 continue
@@ -1754,9 +1768,45 @@ def _step(func, ctx, ins, i, st):
 
     # ---- conditional moves: the destination's old value is the other case
     if uid in ("cpu_movz", "cpu_movn"):
+        # the same test as a branch around a move
+        cond = g(_r(x, "rt"))
+        if cond is None or cond[0] != "op" or cond[1] not in ("slt", "sltu"):  # slt recorded its own
+            facts.append(("compares", ("eq",) + tuple(sorted((describe(cond), describe(("const", 0)))))))
         setg(_r(x, "rd"), mkop(name, (g(_r(x, "rd")), g(_r(x, "rs")), g(_r(x, "rt")))))
         rec["reads"] = (g(_r(x, "rs")), g(_r(x, "rt")))
         rec["writes"] = st.get(("g", _rv(x, "rd")))
+        return rec
+
+    # ---- the second multiply/divide pipeline has its own LO and HI
+    if name in ("div1", "divu1", "mult1", "multu1"):
+        a, b = g(_r(x, "rs")), g(_r(x, "rt"))
+        v = mkop(name, (a, b))
+        st["lo1"] = v
+        rec["reads"] = (a, b)
+        if x.modifiesRd():
+            setg(_r(x, "rd"), v)
+        rec["writes"] = v
+        return rec
+    if name in ("mflo1", "mfhi1"):
+        v = mkop(name, (st.get("lo1"),))
+        setg(_r(x, "rd"), v)
+        rec["writes"] = v
+        return rec
+
+    # ---- the VU0 accumulator: mula.s and adda.s start a sum, madda.s adds to it, madd.s ends
+    # it, so a fused sum reads as the mul.s and add.s the other spelling has (known difference 2)
+    if name in ("mula.s", "madda.s", "adda.s", "madd.s", "msuba.s", "msub.s"):
+        a, b = fp(_r(x, "fs")), fp(_r(x, "ft"))
+        term = mkop("add.s" if name == "adda.s" else "mul.s", (a, b))
+        rec["reads"] = (a, b)
+        if name in ("mula.s", "adda.s"):
+            st["acc"] = term
+        elif name in ("madda.s", "msuba.s"):
+            st["acc"] = mkop("add.s" if name == "madda.s" else "sub.s", (st.get("acc"), term))
+        else:
+            v = mkop("add.s" if name == "madd.s" else "sub.s", (st.get("acc"), term))
+            setf(_r(x, "fd"), v)
+            rec["writes"] = v
         return rec
 
     # ---- anything else: dest = op(sources)

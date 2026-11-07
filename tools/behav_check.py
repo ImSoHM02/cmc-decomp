@@ -163,7 +163,9 @@ class Evaluator:
         if lit is not None:
             raw = int.from_bytes(lit, "little")
         else:
-            raw = self.h(("mem", (self.ev(base) + off) & M, width))
+            # a word, doubleword or quadword read at one address has one low word: `ld` then
+            # the low half is `lw`, and `lwc1` the same bits
+            raw = self.h(("mem", (self.ev(base) + off) & M, "w" if width in ("d", "q", "f") else width))
         if width == "b":
             return raw & 0xFF if uns else _sx(raw, 8)
         if width == "h":
@@ -213,6 +215,8 @@ class Evaluator:
             return vals[0] if vals[1] == 0 else vals[1]  # MWCC's `paddub rd, rs, $zero` move
         if len(vals) == 1 and name == "neg":
             return -vals[0]
+        if len(vals) == 1 and name == "not":
+            return ~vals[0]
         if len(vals) == 1 and name == "cvt.w.s":
             f = struct.unpack("<f", (vals[0] & M).to_bytes(4, "little"))[0]
             if f == f and abs(f) < 2147483648.0:
@@ -518,10 +522,16 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
     anchors = _anchors(ours, orig)
 
     def judge(a, b):
+        if so.sig(_no_masks(a, True)) == sg.sig(_no_masks(b, True)):
+            # `(u16)param` where the other side's parameter is already that narrow (known
+            # difference 1 re-masks parameters)
+            return "SOFT", f"a parameter's width ({show(a)} against the original's {show(b)})"
         lvl, why = classify(a, b, _anchored(a, anchors))
         if lvl == "SOFT" and why.startswith("lost track") and a is not None and b is not None:
             ska, skb = _skeleton(a, ours.func), _skeleton(b, orig.func)
-            if ska == skb and ska is not None:
+            sp = set()
+            _sp_leaves(a, sp)
+            if ska == skb and ska is not None and not sp:
                 return "HIT", "another value in one shape of merge: " + why[12:-1]
         return lvl, why
 
@@ -550,6 +560,8 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
             key = (a, width) if a is not None else (("?", describe(base, 4), imm), width)
             if _local_array(base):  # where the frame puts it is no difference
                 key = (("?", "sp[?]"), width)
+            if key[1] == "f":  # the same four bytes, through an FPU or an integer register
+                key = (key[0], "w")
             where = _where(base, imm, width)
             # a store keeps only its width's low bits: lb or lbu, sra or srl before an sb,
             # or lw of the field before an sh, store the same bytes
@@ -631,11 +643,13 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
                                           f"({show(va)} against the original's {show(vb)})"
                     add(lvl, f"call {target}{nth} argument {r}: {why}")
                     continue
-                # the callee has an indirect call this register might reach: set on one side
-                # only, it could be either a forwarded argument or a leftover
-                if callee is not None and (r in a.args) != (r in b.args):
+                # the callee has an indirect call this register might reach: it could be either
+                # a forwarded argument or a leftover. Two different constants look meant; a
+                # computed value on one side is most likely left from something else.
+                if callee is not None and not (va is not None and vb is not None
+                                               and va[0] == "const" and vb[0] == "const"):
                     add("SOFT", f"call {target}{nth}: {r} is {show(va)} against the original's "
-                                f"{show(vb)}, set on one side, and only an indirect call in the "
+                                f"{show(vb)}, and only an indirect call in the "
                                 f"callee could read it")
                     continue
                 fam, idx = _argidx(r)
@@ -664,8 +678,9 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
             # a loop's test on the walk itself: which trip's value it reads depends on where
             # the test is placed (a guard above, the bottom after the step)
             a, b = _test_form(a), _test_form(b)
-            a, b = _bool_test(kind, a, b)
-            kind, a, b = _test_norm(kind, a, b)
+            for _ in range(3):
+                kind, a, b = _test_norm(kind, a, b)
+                a, b = _bool_test(kind, a, b)
             sa, sb = side.sig(a), side.sig(b)
             key = None if sa is None or sb is None else \
                 (kind,) + (tuple(sorted((sa, sb), key=repr)) if kind in ("eq", "feq") else (sa, sb))
@@ -733,6 +748,12 @@ def compare(ours, orig, ctx_ours=None, ctx_orig=None, ctx=None, amap=None):
         rg = [r[idx] for r in orig.returns if r[idx] is not None]
         if not ro and not rg:
             continue
+        if reg == "v0" and ((not ro and ours.returns and _writes_v0(ours.func))
+                            or (not rg and orig.returns and _writes_v0(orig.func))):
+            # a side has returns whose value it lost: not a side that returns nothing
+            if status != "void":
+                add("SOFT", f"{reg} at return: lost track on one side")
+            continue
         sro = {so.sig(v) for v in ro}
         srg = {sg.sig(v) for v in rg}
         mo = [v for v in ro if so.sig(v) not in srg or so.sig(v) is None]
@@ -775,31 +796,66 @@ def _test_form(v):
     return ("x", v[1], 0, v[3]) if v is not None and v[0] == "x" else v
 
 
+def _writes_v0(func):
+    for x in mipsfn.decode(func):
+        if x.isFunctionCall() or (x.modifiesRd() and mipsfn._rv(x, "rd") == 2) \
+                or (x.modifiesRt() and mipsfn._rv(x, "rt") == 2):
+            return True
+    return False
+
+
+def _is_bool(v):
+    """Is this value 0 or 1? slt and sltu, `!x`, a movz or movn between 0 and 1."""
+    if v is None or v[0] != "op":
+        return False
+    if v[1] in ("slt", "sltu"):
+        return True
+    if v[1] == "xor" and ("const", 1) in v[2]:
+        return all(a == ("const", 1) or _is_bool(a) for a in v[2])
+    if v[1] == "and" and ("const", 0xFF) in v[2]:
+        return all(a == ("const", 0xFF) or _is_bool(a) for a in v[2])
+    if v[1] in ("movz", "movn") and len(v[2]) == 3:
+        return {v[2][0], v[2][1]} == {("const", 0), ("const", 1)}
+    return False
+
+
 def _bool_test(kind, a, b):
-    """`(v ? 1 : 0) == 0`, by movz or movn, is a test of v: compares have no polarity here."""
-    zero = ("const", 0)
-    if kind == "eq":
-        for x, y in ((a, b), (b, a)):
-            if y == zero and x is not None and x[0] == "op" and x[1] == "and" and ("const", 0xFF) in x[2] \
-                    and len(x[2]) == 2:
-                x = x[2][0] if x[2][1] == ("const", 0xFF) else x[2][1]
-            if y == zero and x is not None and x[0] == "op" and x[1] in ("movz", "movn") and len(x[2]) == 3 \
-                    and {x[2][0], x[2][1]} == {zero, ("const", 1)}:
-                return x[2][2], zero
+    """A test of a boolean is a test of what it was made from: compares have no polarity here,
+    so `(v ? 1 : 0) == 0`, `!(0 <u v) == 0` and `(0 <u v) == 1` all test v against zero."""
+    zero, one = ("const", 0), ("const", 1)
+    if kind != "eq":
+        return a, b
+    for _ in range(6):
+        if b not in (zero, one) and a in (zero, one):
+            a, b = b, a
+        if b not in (zero, one) or not _is_bool(a):
+            break
+        if a[1] == "and":
+            a = a[2][0] if a[2][1] == ("const", 0xFF) else a[2][1]
+        elif a[1] == "xor":
+            a = a[2][0] if a[2][1] == one else a[2][1]
+        elif a[1] in ("movz", "movn"):
+            a = a[2][2]
+        elif a[1] == "sltu" and a[2][0] == zero:
+            a = a[2][1]
+        else:
+            break
+        b = zero
     return a, b
 
 
-def _no_masks(v):
-    """v with its `& 0xFF` and `& 0xFFFF` gone."""
+def _no_masks(v, params=False):
+    """v with its `& 0xFF` and `& 0xFFFF` gone (params: only those on a parameter itself)."""
     if v is None:
         return None
     if v[0] == "op":
         if v[1] == "and" and len(v[2]) == 2 and (("const", 0xFF) in v[2] or ("const", 0xFFFF) in v[2]):
             rest = v[2][0] if v[2][1][0] == "const" else v[2][1]
-            return _no_masks(rest)
-        return ("op", v[1], tuple(_no_masks(a) for a in v[2]), v[3])
+            if not params or (rest is not None and rest[0] == "arg"):
+                return _no_masks(rest, params)
+        return ("op", v[1], tuple(_no_masks(a, params) for a in v[2]), v[3])
     if v[0] == "load":
-        return ("load", _no_masks(v[1])) + tuple(v[2:])
+        return ("load", _no_masks(v[1], params)) + tuple(v[2:])
     return v
 
 
@@ -826,6 +882,10 @@ def _test_norm(kind, a, b):
     are the same (known difference 1), and `0 <u x`, `x <u 1` and, for such x, `0 < x`, `x < 1`
     test x against zero."""
     zero, one = ("const", 0), ("const", 1)
+    if kind == "eq":
+        for x, y in ((a, b), (b, a)):
+            if y == zero and x is not None and x[0] == "op" and x[1] in ("xor", "sub") and len(x[2]) == 2:
+                return "eq", x[2][0], x[2][1]  # `a ^ b == 0` is `a == b`
     if kind == "ltu" and _nonneg(a) and _nonneg(b):
         kind = "lt"
     if (kind == "ltu" and a == zero) or (kind == "lt" and a == zero and _nonneg(b)):
@@ -905,7 +965,7 @@ def _at_trip(v, j, walk):
             return ("x", v[1], n, v[3])
         if v[1] is None:
             return ("const", n)
-        return ("op", "add", (v[1], ("const", n)), None) if n else v[1]
+        return mipsfn.mkop("add", (v[1], ("const", n))) if n else v[1]
     if k == "load":
         return ("load", _at_trip(v[1], j, walk)) + tuple(v[2:])
     if k == "op":

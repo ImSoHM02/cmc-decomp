@@ -176,6 +176,12 @@ def compare(ours, orig):
 
     # --- constants
     oconst = Counter({k: v for k, v in o_consts.items()})
+    if set(ours.shifts) == set(orig.shifts):
+        # the same sra and srl in both: what the bits read showed of them differs only where one
+        # side's value goes through a merge
+        for c in (oconst, g_consts):
+            for k in [k for k in c if k[0] == "shift" and k[1] in ("sra", "srl")]:
+                del c[k]
     a, b = _diff(g_consts, oconst)
     if set(a) - set(oconst) or set(b) - set(g_consts):
         sa, sb = set(a) - set(oconst), set(b) - set(g_consts)
@@ -200,9 +206,9 @@ def compare(ours, orig):
                 pass
 
     # --- compares
-    a, b = _diff(orig.compares, _rename(ours.compares, ren))
+    a, b = _diff(_no_sra(orig.compares), _no_sra(_rename(ours.compares, ren)))
     if a or b:
-        sa, sb = set(a) - set(ours.compares), set(b) - set(orig.compares)
+        sa, sb = set(a) - set(_no_sra(ours.compares)), set(b) - set(_no_sra(orig.compares))
         known = [x for x in sa | sb if not _has_unknown(x)]
         if not sa and not sb:
             note("compares repeated a different number of times")
@@ -251,6 +257,15 @@ def compare(ours, orig):
     if any(l == "WARN" for l, _ in out):
         return "WARN", out
     return ("NOTE" if out else "OK"), out
+
+
+def _no_sra(compares):
+    """Compares with sra read as srl: a shift under a mask, where the sign reaches no bit that
+    is read. behav_check evaluates them, so a sign that does matter is still caught there."""
+    out = Counter()
+    for k, n in compares.items():
+        out[tuple(t.replace("sra(", "srl(") if isinstance(t, str) else t for t in k)] += n
+    return out
 
 
 def _pair_mem(sa, sb, warn, note):
@@ -496,7 +511,9 @@ ASM_CASES = [
     ("%hi/%lo pair split across a branch",
      """
     lui   $v1, %hi(D_00400000+0x18008)
-    lw    $v0, %lo(D_00400000+0x18008)($v1)
+    beq   $a0, $zero, 1f
+    nop
+1:  lw    $v0, %lo(D_00400000+0x18008)($v1)
     jr    $ra
     nop
 """, """
@@ -668,7 +685,7 @@ ASM_CASES = [
      "WARN", "memory accesses differ"),
     ("switch whose index the analysis loses", mipsfn.pattern_asm("switch_deep", TEMP="5").replace(
         "    addu  $v1, $v1, $a2\n    subu  $v1, $v1, $a2\n", ""),
-     mipsfn.pattern_asm("switch_deep", TEMP="5"), "NOTE", "unknown origin"),
+     mipsfn.pattern_asm("switch_deep", TEMP="5"), "NOTE", "instructions"),
     ("lb, xori, andi against lbu, nor before sb", mipsfn.pattern_asm("lb_not"),
      mipsfn.pattern_asm("lbu_nor"), "NOTE", "instructions"),
     ("lb, sra against lbu, srl, masked before sb",
