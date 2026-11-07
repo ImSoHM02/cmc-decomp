@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "game/layer2d.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -103,42 +104,10 @@ typedef struct UnkBattleMgr {
     /* 0x3884 */ UnkMsgTable *msgs;
 } UnkBattleMgr;
 
-/* A view of the 2D layer D_004FE0D0 (game_317E20's UnkModelSet, game_31DE60's UnkUnitMgr). */
+/* A model key as func_00311D40 copies it (the 2D layer is game/layer2d.h). */
 typedef struct UnkLayerKey {
     /* 0x00 */ s32 value;
 } UnkLayerKey;
-
-typedef struct UnkLayerModel {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ UnkLayerKey key;
-} UnkLayerModel;
-
-typedef struct UnkLayerVec2 {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-} UnkLayerVec2;
-
-typedef struct UnkLayerUnit {
-    /* 0x00 */ UnkLayerVec2 pos;
-    /* 0x08 */ char pad08[0x2C];
-    /* 0x34 */ struct UnkLayerUnit *parent;
-    /* 0x38 */ char pad38[0x5C];
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ char pad98[8];
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ char padA4[8];
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ char padB0[8];
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ u16 model;
-} UnkLayerUnit;
-
-typedef struct UnkLayer {
-    /* 0x0000 */ UnkLayerUnit *units[0x500];
-    /* 0x1400 */ UnkLayerModel *models[0x140];
-    /* 0x1900 */ u16 count;
-    /* 0x1902 */ u16 unk1902;
-} UnkLayer;
 
 /* The list of a glyph set's layer units (8 bytes, func_00341C30 constructs it, func_00341C40
  * deletes it, func_00341CB0 appends a unit index). */
@@ -238,13 +207,11 @@ s32 func_0030F7B0(UnkTextLine *line, u8 *src);
 void func_0030FB00(UnkTextLine *line, s32 arg1, u8 *p, UnkTextBuf *buf);
 UnkGlyphSet *func_00310DB0(UnkGlyphSet *set, s32 width, s32 height);
 UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags);
-s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkLayerUnit *parent, s32 value);
+s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, s32 value);
 void func_00311D40(UnkGlyphSet *set);
 void func_00311E40(UnkGlyphSet *set, u8 on);
-void func_00311EB0(UnkLayerUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4);
+void func_00311EB0(UnkUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4);
 void func_003120B0(UnkTextWindow *win);
-
-extern UnkLayer *D_004FE0D0;
 
 /* The pad state (D_00486810): held buttons at 0x100, newly pressed ones at 0x102. */
 typedef struct UnkPadView {
@@ -281,10 +248,10 @@ int rand(void);
 void srand(unsigned int seed);
 void *func_00100660(u32 size);
 void func_001004F0(void *p);
-void func_0031D490(UnkLayerUnit *unit, s32 on);
-s32 func_0031D7E0(UnkLayer *layer, s32 index, s32 *key, u8 *data, u32 flags);
-s32 func_0031D990(UnkLayer *layer, s32 index);
-s32 func_0031EAB0(UnkLayer *layer);
+void func_0031D490(UnkUnit *unit, s32 on);
+s32 func_0031D7E0(UnkLayer2D *layer, s32 index, s32 *key, u8 *data, u32 flags);
+s32 func_0031D990(UnkLayer2D *layer, s32 index);
+s32 func_0031EAB0(UnkLayer2D *layer);
 UnkGlyphList *func_00341C30(UnkGlyphList *list);
 void func_00341C40(void *list, s32 flags);
 void func_00341CB0(UnkGlyphList *list, s32 index);
@@ -1315,7 +1282,7 @@ UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_003113E0);
 
 #ifdef NON_MATCHING
-s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkLayerUnit *parent, s32 value) {
+s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, s32 value) {
     s32 index;
     s32 *k;
 
@@ -1328,10 +1295,10 @@ s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkLayerUnit *parent, s32 value) {
     func_00341CB0(set->list, index);
     func_001004F0(k);
     D_004FE0D0->units[index]->parent = parent;
-    D_004FE0D0->units[index]->unk94 = value;
-    D_004FE0D0->units[index]->unkA0 = value;
-    D_004FE0D0->units[index]->unkAC = value;
-    D_004FE0D0->units[index]->unkB8 = value;
+    D_004FE0D0->units[index]->channels[0].unk8 = value;
+    D_004FE0D0->units[index]->channels[1].unk8 = value;
+    D_004FE0D0->units[index]->channels[2].unk8 = value;
+    D_004FE0D0->units[index]->channels[3].unk8 = value;
     return index;
 }
 #else
@@ -1349,14 +1316,14 @@ void func_00311D40(UnkGlyphSet *set) {
         UnkGlyphList *list;
 
         for (node = set->list->head; node != NULL; node = node->next) {
-            UnkLayer *layer = D_004FE0D0;
-            UnkLayerUnit *unit = layer->units[node->index];
+            UnkLayer2D *layer = D_004FE0D0;
+            UnkUnit *unit = layer->units[node->index];
             UnkLayerKey none;
             UnkLayerKey key;
 
             none.value = -1;
             key = none;
-            layer->models[unit->model]->key.value = key.value;
+            layer->models[unit->model]->key = key.value;
             func_0031D990(D_004FE0D0, node->index);
         }
         func_00341C40(set->list, 1);
@@ -1393,7 +1360,7 @@ void func_003120B0(UnkTextWindow *win) {
     UnkGlyphNode *node;
 
     for (node = set->list->head; node != NULL; node = node->next) {
-        UnkLayerUnit *unit = D_004FE0D0->units[node->index];
+        UnkUnit *unit = D_004FE0D0->units[node->index];
 
         func_00311EB0(unit, set, (s32)unit->pos.x - 12, (s32)unit->pos.y - 13, 1);
     }

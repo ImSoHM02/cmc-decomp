@@ -21,6 +21,7 @@
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igImage.h"
 #include "alchemy/igClut.h"
+#include "game/layer2d.h"
 
 /* The game's renderer (D_00486518); only its visual context is known. */
 typedef struct UnkRenderer {
@@ -97,107 +98,9 @@ typedef struct UnkAllocOwner {
     /* 0x40 */ igMemoryPool *allocator;
 } UnkAllocOwner;
 
-/* 0x60-byte records of a model's table at 0x24. */
-typedef struct UnkVec4 {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ f32 w;
-} UnkVec4;
-
-typedef struct UnkVec2 {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-} UnkVec2;
-
-/* A sprite: its four corners (func_0031B470), texture coordinates and pivot. */
-typedef struct UnkModelRecord {
-    /* 0x00 */ UnkVec4 pos[4];
-    /* 0x40 */ f32 u0;
-    /* 0x44 */ f32 v0;
-    /* 0x48 */ f32 u1;
-    /* 0x4C */ f32 v1;
-    /* 0x50 */ f32 px;
-    /* 0x54 */ f32 py;
-    /* 0x58 */ u16 unk58;
-    /* 0x5A */ char pad5A[2];
-    /* 0x5C */ s32 index;
-} UnkModelRecord;
-
-typedef struct UnkModel {
-    /* 0x00 */ u32 flags; /* 0xE000: the release state (func_0031D720) */
-    /* 0x04 */ s32 key; /* -1: none (func_0031D7E0 looks models up by it) */
-    /* 0x08 */ s32 refs;
-    /* 0x0C */ igRef<igImage> images[4];
-    /* 0x1C */ igObjectRef objectList;
-    /* 0x20 */ igObject **objects;
-    /* 0x24 */ UnkModelRecord *records;
-    /* 0x28 */ char pad28[4];
-    /* 0x2C */ s32 textureCount;
-    /* 0x30 */ s32 values[4]; /* the textures' handles in the visual context */
-    /* 0x40 */ u16 bpp; /* from the first image's format */
-    /* 0x42 */ u16 recordCount;
-    /* 0x44 */ u16 objectCount; /* CLUTs */
-    /* 0x46 */ u16 widths[4];
-    /* 0x4E */ u16 heights[4];
-} UnkModel;
-
-struct UnkUnit;
-
-/* The units and models of the 2D layer (D_004FE0D0): constructed by func_0031D580. */
-typedef struct UnkModelSet {
-    /* 0x0000 */ struct UnkUnit *units[0x500];
-    /* 0x1400 */ UnkModel *models[0x140];
-    /* 0x1900 */ u16 count;
-    /* 0x1902 */ u16 unk1902;
-} UnkModelSet;
-
 typedef struct UnkTypeTable {
     /* 0x00 */ u8 *entries[1];
 } UnkTypeTable;
-
-/* One of a unit's four channels (func_0031F700 sets one, func_0031FA20 all); bit 0 of `bits`
- * is copied into bit 1 each frame (func_0031C5A0). */
-typedef struct UnkColor {
-    /* 0x00 */ u8 r;
-    /* 0x01 */ u8 g;
-    /* 0x02 */ u8 b;
-    /* 0x03 */ u8 a;
-} UnkColor;
-
-typedef struct UnkChannel {
-    /* 0x00 */ UnkColor color;
-    /* 0x04 */ u32 bits;
-    /* 0x08 */ s32 unk8;
-} UnkChannel;
-
-/* A 2D unit: a pose (game_2AB7A0's functions take it), a sprite of a model, flags. Its first
- * 0xDC bytes are the range func_002B5EE0 and func_002B6000 take. */
-typedef struct UnkUnit {
-    /* 0x00 */ UnkVec4 pos;
-    /* 0x10 */ UnkVec4 rot;
-    /* 0x20 */ UnkVec4 scale;
-    /* 0x30 */ u32 dirty;
-    /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
-    /* 0x38 */ s32 key; /* sort key, -1 when new; the renderer's list node starts here */
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ struct UnkUnit *self;
-    /* 0x48 */ u32 flags; /* 0x8 shown, 0x80 updated, 0xE000 release state, 20-23 alignment */
-    /* 0x4C */ UnkVec4 corners[4];
-    /* 0x8C */ UnkChannel channels[4];
-    /* 0xBC */ u16 model;
-    /* 0xBE */ u16 record;
-    /* 0xC0 */ u16 layer;
-    /* 0xC2 */ u16 unkC2;
-    /* 0xC4 */ f32 scrollU;
-    /* 0xC8 */ f32 scrollV;
-    /* 0xCC */ UnkVec2 offset;
-    /* 0xD4 */ s32 value;
-    /* 0xD8 */ u8 type;
-    /* 0xD9 */ char padD9[3];
-    /* 0xDC */ void *unkDC; /* func_0031F010's; first field after the range */
-} UnkUnit;
 
 /* A geometry's render list as func_00317FB0 builds it. */
 typedef struct UnkRenderList {
@@ -245,7 +148,6 @@ void func_00318A60(u16 first, u16 count);
 void func_00318C00(u16 first, u16 count);
 extern igObject *D_00470A98;
 extern UnkTypeTable *D_004FDFD0;
-extern UnkModelSet *D_004FE0D0;
 /* The geometry func_00317E90 collects (static initialiser #12). */
 extern igRef<igGeometryList> D_004FE0B0;
 
@@ -274,37 +176,37 @@ s32 func_0031A830(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
 void func_0031B3A0(igObjectRef *ref0, igObjectRef *ref1, void **buffer);
 void func_0031B470(UnkModelRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 texW,
                    s32 texH, s32 index, f32 px, f32 py);
-void func_0031B560(UnkModelRecord *rec, UnkVec4 *out, s32 alignX, s32 alignY);
-void func_002B03F0(UnkUnit *unit, UnkVec4 *pos, s32 arg2, s32 arg3);
-void func_002AFF50(UnkUnit *unit, UnkVec4 *scale, s32 arg2, s32 arg3);
+void func_0031B560(UnkModelRecord *rec, UnkLayerVec4 *out, s32 alignX, s32 alignY);
+void func_002B03F0(UnkUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
+void func_002AFF50(UnkUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
 s32 func_0031CBB0(UnkUnit *unit);
 void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy);
-void func_0031CDB0(UnkUnit *unit, s32 channel, UnkColor *color, s32 arg3, s32 arg4);
-void func_0031F700(UnkChannel *channel, UnkColor *color, s32 arg2, s32 arg3);
-void func_0031FA20(UnkChannel *channels, UnkColor *color, s32 arg2, s32 arg3);
-void func_0031FC20(UnkChannel *channels, UnkColor *colors, s32 arg2, s32 arg3);
-void func_0031F830(UnkChannel *channel, UnkColor *out);
+void func_0031CDB0(UnkUnit *unit, s32 channel, UnkLayerColor *color, s32 arg3, s32 arg4);
+void func_0031F700(UnkChannel *channel, UnkLayerColor *color, s32 arg2, s32 arg3);
+void func_0031FA20(UnkChannel *channels, UnkLayerColor *color, s32 arg2, s32 arg3);
+void func_0031FC20(UnkChannel *channels, UnkLayerColor *colors, s32 arg2, s32 arg3);
+void func_0031F830(UnkChannel *channel, UnkLayerColor *out);
 void func_0031F010(void *arg0, s32 arg1);
 void func_00304940(s32 index);
 void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4);
 void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
 void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_0031D2A0(UnkUnit *unit, UnkVec4 *out);
+void func_0031D2A0(UnkUnit *unit, UnkLayerVec4 *out);
 u8 func_0031D3A0(UnkUnit *unit, s32 channel);
 void func_0031D510(UnkAnimRef *anim, UnkUnit *unit);
-UnkModelSet *func_0031D580(UnkModelSet *set);
-UnkModelSet *func_0031D610(UnkModelSet *set, s32 flags);
-s32 func_0031D6D0(UnkModelSet *set);
-s32 func_0031D990(UnkModelSet *set, s32 index);
+UnkLayer2D *func_0031D580(UnkLayer2D *set);
+UnkLayer2D *func_0031D610(UnkLayer2D *set, s32 flags);
+s32 func_0031D6D0(UnkLayer2D *set);
+s32 func_0031D990(UnkLayer2D *set, s32 index);
 void *func_0014F420(u32 size);
 UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags);
 UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags);
 void func_00322590(UnkRenderer *renderer, u16 layer, s32 *node);
-s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, u8 *data, u32 flags);
-void func_0031DAF0(UnkModelSet *set);
+s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
+void func_0031DAF0(UnkLayer2D *set);
 void func_0031DC70(void *arg0, UnkUnit **units, s32 count);
-void func_0031DD80(UnkModelSet *set);
+void func_0031DD80(UnkLayer2D *set);
 void func_002AFD20(UnkUnit *unit);
 /* Out-of-line copies of Alchemy inlines placed after zlib (0x278FA0-0x2790A0). */
 igMetaObject *func_00278FA0(void);
@@ -344,10 +246,10 @@ void func_002B6000(u32 start, u32 end);
 void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
                    f32 time);
 UnkModel *func_0031BCC0(UnkModel *model, s32 flags);
-void func_0031D0B0(UnkUnit *unit, UnkVec2 offset, s32 frames, s32 packed);
+void func_0031D0B0(UnkUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed);
 void func_0031D190(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
 void func_0031D1C0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_0031D1F0(UnkUnit *unit, UnkVec4 *out);
+void func_0031D1F0(UnkUnit *unit, UnkLayerVec4 *out);
 void func_002B02D0(UnkUnit *unit, u32 on);
 void func_002B0360(UnkUnit *unit, u32 on);
 void func_0014F780(void *p);
@@ -361,8 +263,8 @@ void func_0031C830(igMatrix44f *m, igMatrix44f *other);
 void func_0031C840(UnkUnit *unit, igMatrix44f *out);
 s32 func_0031C9C0(UnkUnit *unit);
 void func_002AFDA0(UnkUnit *unit, igMatrix44f *out);
-void func_001DB8C0(igMatrix44f *m, UnkVec4 *out, UnkVec4 *in, s32 count);
-s32 func_0031D720(UnkModelSet *set, s32 index);
+void func_001DB8C0(igMatrix44f *m, UnkLayerVec4 *out, UnkLayerVec4 *in, s32 count);
+s32 func_0031D720(UnkLayer2D *set, s32 index);
 void func_003182B0(igSceneInfo *scene);
 
 void func_00161B00(igObjectList *list, igObject *object);
@@ -1109,7 +1011,7 @@ void func_0031B470(UnkModelRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 
 #ifdef NON_MATCHING
 /* Writes a sprite record's corners into `out`, moved by the alignment: 0 the pivot, 1 the
  * left/top edge, 2 the right/bottom edge, 3 the centre (per axis). */
-void func_0031B560(UnkModelRecord *rec, UnkVec4 *out, s32 alignX, s32 alignY) {
+void func_0031B560(UnkModelRecord *rec, UnkLayerVec4 *out, s32 alignX, s32 alignY) {
     if (alignX == 0 && alignY == 0) {
         out[0].x = rec->pos[0].x;
         out[0].y = rec->pos[0].y;
@@ -1485,7 +1387,7 @@ UnkUnit *func_0031C370(UnkUnit *unit, s32 flags) {
     if (unit) {
         func_002B03F0(unit, &unit->pos, 0, 0);
         func_002AFF50(unit, &unit->scale, 0, 0);
-        func_002B6000((u32)unit, (u32)&unit->unkDC);
+        func_002B6000((u32)unit, (u32)&unit->block);
         if ((s16)flags > 0) {
             func_0014F780(unit);
         }
@@ -1540,7 +1442,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C4C0);
 /* Updates a unit for the frame: -1 when it is waiting on func_002B5EE0, 0 when hidden, else
  * rebuilds it and latches its change bits. */
 s32 func_0031C5A0(UnkUnit *unit) {
-    if ((unit->flags & 0x4000000) && !func_002B5EE0((u32)unit, (u32)&unit->unkDC)) {
+    if ((unit->flags & 0x4000000) && !func_002B5EE0((u32)unit, (u32)&unit->block)) {
         return -1;
     }
     if (!(unit->flags & 0x80)) {
@@ -1576,8 +1478,8 @@ void func_0031C6E0(UnkUnit *unit) {
         dirty = func_0031CBB0(unit);
     }
     if (dirty) {
-        UnkVec4 *row;
-        UnkVec4 t;
+        UnkLayerVec4 *row;
+        UnkLayerVec4 t;
         igMatrix44f world;
         igMatrix44f unused;
 
@@ -1593,7 +1495,7 @@ void func_0031C6E0(UnkUnit *unit) {
         }
         func_0031B560(&D_004FE0D0->models[unit->model]->records[unit->record], unit->corners,
                       (unit->flags & 0x300000) >> 20, (unit->flags & 0xC00000) >> 22);
-        row = (UnkVec4 *)world.m[3];
+        row = (UnkLayerVec4 *)world.m[3];
         t.x = row->x - 0.5f;
         t.y = row->y - 0.5f;
         t.z = row->z;
@@ -1651,7 +1553,7 @@ s32 func_0031CBB0(UnkUnit *unit) {
 /* Sets a unit up: layer (0-63), record of its model (clamped), position, scale and flags. */
 void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags) {
     UnkModel *model;
-    UnkVec4 pos;
+    UnkLayerVec4 pos;
 
     if (layer < 0) {
         layer = 0;
@@ -1685,7 +1587,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CBC0);
 
 /* Sets the unit's scale in 1/256ths. */
 void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy) {
-    UnkVec4 scale;
+    UnkLayerVec4 scale;
 
     scale.x = sx / 256.0f;
     scale.y = sy / 256.0f;
@@ -1698,7 +1600,7 @@ void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy) {
 }
 
 /* Sets one of the unit's channels, or all four when `channel` is negative. */
-void func_0031CDB0(UnkUnit *unit, s32 channel, UnkColor *color, s32 arg3, s32 arg4) {
+void func_0031CDB0(UnkUnit *unit, s32 channel, UnkLayerColor *color, s32 arg3, s32 arg4) {
     if (channel < 0) {
         func_0031FA20(unit->channels, color, arg3, arg4);
     } else {
@@ -1710,7 +1612,7 @@ void func_0031CDB0(UnkUnit *unit, s32 channel, UnkColor *color, s32 arg3, s32 ar
 /* Sets the alpha of one channel's colour, or of all four when `channel` is negative. */
 void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
     if (channel < 0) {
-        UnkColor colors[4];
+        UnkLayerColor colors[4];
         s32 i;
 
         for (i = 0; i < 4; i++) {
@@ -1722,7 +1624,7 @@ void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
         }
         func_0031FC20(unit->channels, colors, arg3, arg4);
     } else {
-        UnkColor color;
+        UnkLayerColor color;
 
         color.r = unit->channels[channel].color.r;
         color.g = unit->channels[channel].color.g;
@@ -1779,7 +1681,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CFF0);
 #ifdef NON_MATCHING
 /* Moves the unit's offset to `offset` now, or animates it there over `frames` frames; the low
  * byte of `packed` is a count less one, the high bits a mode (as func_00331060). */
-void func_0031D0B0(UnkUnit *unit, UnkVec2 offset, s32 frames, s32 packed) {
+void func_0031D0B0(UnkUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed) {
     u32 mode;
     s32 count;
 
@@ -1812,7 +1714,7 @@ void func_0031D1C0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
 }
 
 /* Rebuilds the unit and copies out its four corners. */
-void func_0031D1F0(UnkUnit *unit, UnkVec4 *out) {
+void func_0031D1F0(UnkUnit *unit, UnkLayerVec4 *out) {
     func_0031C6E0(unit);
     out[0].x = unit->corners[0].x;
     out[0].y = unit->corners[0].y;
@@ -1834,10 +1736,10 @@ void func_0031D1F0(UnkUnit *unit, UnkVec4 *out) {
 
 #ifdef NON_MATCHING
 /* The unit's record corners through its matrix, less half a pixel. */
-void func_0031D2A0(UnkUnit *unit, UnkVec4 *out) {
+void func_0031D2A0(UnkUnit *unit, UnkLayerVec4 *out) {
     UnkModel *model;
-    UnkVec4 *row;
-    UnkVec4 t;
+    UnkLayerVec4 *row;
+    UnkLayerVec4 t;
     s32 i;
     igMatrix44f world;
 
@@ -1849,7 +1751,7 @@ void func_0031D2A0(UnkUnit *unit, UnkVec4 *out) {
         out[i].z = model->records[unit->record].pos[i].z;
         out[i].w = model->records[unit->record].pos[i].w;
     }
-    row = (UnkVec4 *)world.m[3];
+    row = (UnkLayerVec4 *)world.m[3];
     t.x = row->x - 0.5f;
     t.y = row->y - 0.5f;
     t.z = row->z;
@@ -1868,7 +1770,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D2A0);
 /* The mean alpha of one channel, or of all four when `channel` is out of range (the count
  * starts at one). */
 u8 func_0031D3A0(UnkUnit *unit, s32 channel) {
-    UnkColor color;
+    UnkLayerColor color;
     s32 first = (channel >= 0 && channel < 4) ? channel : 0;
     s32 last = (channel >= 0 && channel < 4) ? channel : 3;
     u32 sum = 0;
@@ -1918,8 +1820,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D510);
 #endif
 
 #ifdef NON_MATCHING
-/* UnkModelSet's constructor: no units, no models. */
-UnkModelSet *func_0031D580(UnkModelSet *set) {
+/* UnkLayer2D's constructor: no units, no models. */
+UnkLayer2D *func_0031D580(UnkLayer2D *set) {
     s32 i;
 
     set->count = 0;
@@ -1936,8 +1838,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D580);
 #endif
 
 #ifdef NON_MATCHING
-/* UnkModelSet's deleting destructor: frees every unit and model. */
-UnkModelSet *func_0031D610(UnkModelSet *set, s32 flags) {
+/* UnkLayer2D's deleting destructor: frees every unit and model. */
+UnkLayer2D *func_0031D610(UnkLayer2D *set, s32 flags) {
     s32 i;
 
     if (set) {
@@ -1963,7 +1865,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D610);
 
 #ifdef NON_MATCHING
 /* Whether a model is marked for release (state 0x2000). */
-s32 func_0031D6D0(UnkModelSet *set) {
+s32 func_0031D6D0(UnkLayer2D *set) {
     s32 i;
 
     for (i = 0; i < 0x140; i++) {
@@ -1980,7 +1882,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D6D0);
 #ifdef NON_MATCHING
 /* Drops a reference to model `index` of the set: returns -1 for no model, 0 once it is marked
  * for release (state 0x2000), 1 when it is still used or was freed (states above 0x4000). */
-inline s32 func_0031D720(UnkModelSet *set, s32 index) {
+inline s32 func_0031D720(UnkLayer2D *set, s32 index) {
     if (index < 0x140) {
         UnkModel **slot = &set->models[index];
 
@@ -2015,7 +1917,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D720);
 #ifdef NON_MATCHING
 /* Creates unit `index` on the model whose key is `*key`, loading the model from `data` into a
  * free slot when none has it; 1 when the unit exists or nothing could be made, else 0. */
-s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, u8 *data, u32 flags) {
+s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags) {
     UnkUnit **slot = &set->units[index];
     UnkUnit *unit;
     UnkModel *model;
@@ -2049,7 +1951,7 @@ s32 func_0031D7E0(UnkModelSet *set, s32 index, s32 *key, u8 *data, u32 flags) {
         unit = func_0031BFF0(unit, i, flags);
     }
     *slot = unit;
-    (*slot)->unkDC = NULL;
+    (*slot)->block = NULL;
     set->models[i]->refs++;
     set->models[i]->flags &= ~0xE000;
     set->count++;
@@ -2061,15 +1963,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D7E0);
 
 #ifdef NON_MATCHING
 /* Frees unit `index` of the set and drops its model; -1 when there is no unit. */
-s32 func_0031D990(UnkModelSet *set, s32 index) {
+s32 func_0031D990(UnkLayer2D *set, s32 index) {
     UnkUnit **slot = &set->units[index];
     UnkUnit *unit;
     s32 model;
 
     if (*slot != NULL) {
         func_00304940(index);
-        if ((*slot)->unkDC) {
-            func_0031F010((*slot)->unkDC, 1);
+        if ((*slot)->block) {
+            func_0031F010((*slot)->block, 1);
         }
         unit = *slot;
         model = unit->model;
@@ -2077,7 +1979,7 @@ s32 func_0031D990(UnkModelSet *set, s32 index) {
             if (unit) {
                 func_002B03F0(unit, &unit->pos, 0, 0);
                 func_002AFF50(unit, &unit->scale, 0, 0);
-                func_002B6000((u32)unit, (u32)&unit->unkDC);
+                func_002B6000((u32)unit, (u32)&unit->block);
             }
             func_0014F780(unit);
         }
@@ -2095,7 +1997,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D990);
 #ifdef NON_MATCHING
 /* The layer's frame: updates every unit, frees units being released (state above 0x4000) or
  * whose update failed, then frees the models being released. */
-void func_0031DAF0(UnkModelSet *set) {
+void func_0031DAF0(UnkLayer2D *set) {
     s32 left = set->count;
     s32 i;
 
@@ -2169,7 +2071,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DC70);
 #ifdef NON_MATCHING
 /* Hands every shown unit (flag 8, state 0, a non-zero scale, flag 27 clear) to the renderer's
  * layer list. */
-void func_0031DD80(UnkModelSet *set) {
+void func_0031DD80(UnkLayer2D *set) {
     s32 left = set->count;
     s32 i;
 

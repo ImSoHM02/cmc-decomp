@@ -1,0 +1,126 @@
+#ifndef GAME_LAYER2D_H
+#define GAME_LAYER2D_H
+
+#include "common.h"
+#include "alchemy/igObject.h"
+
+/* The 2D layer D_004FE0D0 (docs/game-engine.md 3.13-3.15): 0x500 unit pointers and 0x140 model
+ * pointers. game_317E20 constructs it, frees its units and models and runs its frame;
+ * game_31DE60 creates it and draws its units; game_309F50 (glyphs) and game_36EB00 (sounds
+ * shown as units) make units on it. C++ only (a model holds igRefs). */
+
+class igImage;
+
+typedef struct UnkLayerVec4 {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ f32 w;
+} UnkLayerVec4;
+
+typedef struct UnkLayerVec2 {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+} UnkLayerVec2;
+
+/* A sprite of a model (0x60, a model's table at 0x24): its four corners (func_0031B470),
+ * texture coordinates and pivot. */
+typedef struct UnkModelRecord {
+    /* 0x00 */ UnkLayerVec4 pos[4];
+    /* 0x40 */ f32 u0;
+    /* 0x44 */ f32 v0;
+    /* 0x48 */ f32 u1;
+    /* 0x4C */ f32 v1;
+    /* 0x50 */ f32 px;
+    /* 0x54 */ f32 py;
+    /* 0x58 */ u16 unk58;
+    /* 0x5A */ char pad5A[2];
+    /* 0x5C */ s32 index;
+} UnkModelRecord;
+
+/* A model (0x58): textures and sprite records loaded from one file (func_0031B730). */
+typedef struct UnkModel {
+    /* 0x00 */ u32 flags; /* bits 13-15 (0xE000): the release state (func_0031D720, func_0031DE60) */
+    /* 0x04 */ s32 key; /* -1: none (func_0031D7E0 looks models up by it) */
+    /* 0x08 */ s32 refs;
+    /* 0x0C */ igRef<igImage> images[4];
+    /* 0x1C */ igObjectRef objectList;
+    /* 0x20 */ igObject **objects;
+    /* 0x24 */ UnkModelRecord *records;
+    /* 0x28 */ char pad28[4];
+    /* 0x2C */ s32 textureCount;
+    /* 0x30 */ s32 values[4]; /* the textures' handles in the visual context */
+    /* 0x40 */ u16 bpp; /* from the first image's format */
+    /* 0x42 */ u16 recordCount;
+    /* 0x44 */ u16 objectCount; /* CLUTs */
+    /* 0x46 */ u16 widths[4];
+    /* 0x4E */ u16 heights[4];
+} UnkModel;
+
+/* One of a unit's four channels (func_0031F700 sets one, func_0031FA20 all); bit 0 of `bits`
+ * is copied into bit 1 each frame (func_0031C5A0). */
+typedef struct UnkLayerColor {
+    /* 0x00 */ u8 r;
+    /* 0x01 */ u8 g;
+    /* 0x02 */ u8 b;
+    /* 0x03 */ u8 a;
+} UnkLayerColor;
+
+typedef struct UnkChannel {
+    /* 0x00 */ UnkLayerColor color;
+    /* 0x04 */ u32 bits;
+    /* 0x08 */ s32 unk8;
+} UnkChannel;
+
+/* A unit's 0x10-byte value block (func_0031EC00 makes it; func_0031EFE0, func_0031F010). */
+typedef struct UnkUnitBlock {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ f32 x;
+    /* 0x08 */ f32 y;
+    /* 0x0C */ f32 value;
+} UnkUnitBlock;
+
+/* A 2D unit (0xE0): a pose (game_2AB7A0's functions take it), a sprite of a model, flags. Its
+ * first 0xDC bytes are the range func_002B5EE0 and func_002B6000 take. */
+typedef struct UnkUnit {
+    /* 0x00 */ UnkLayerVec4 pos;
+    /* 0x10 */ UnkLayerVec4 rot;
+    /* 0x20 */ UnkLayerVec4 scale;
+    /* 0x30 */ u32 dirty;
+    /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
+    /* 0x38 */ s32 key; /* sort key, -1 when new; the renderer's list node starts here */
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ struct UnkUnit *self;
+    /* 0x48 */ u32 flags; /* 0x8 shown, 0x80 updated, 0xE000 release state, 20-23 alignment,
+                             28-30 the batch bits (func_0031DED0), 0x1000000 queued */
+    /* 0x4C */ UnkLayerVec4 corners[4];
+    /* 0x8C */ UnkChannel channels[4];
+    /* 0xBC */ u16 model;
+    /* 0xBE */ u16 record;
+    /* 0xC0 */ u16 layer;
+    /* 0xC2 */ u16 unkC2;
+    /* 0xC4 */ f32 scrollU;
+    /* 0xC8 */ f32 scrollV;
+    /* 0xCC */ UnkLayerVec2 offset;
+    /* 0xD4 */ s32 value;
+    /* 0xD8 */ u8 type;
+    /* 0xD9 */ char padD9[3];
+    /* 0xDC */ UnkUnitBlock *block; /* first field after the range */
+} UnkUnit;
+
+/* The 2D layer (0x1904): func_0031EB70 allocates it, func_0031D580 constructs it. */
+typedef struct UnkLayer2D {
+    /* 0x0000 */ UnkUnit *units[0x500];
+    /* 0x1400 */ UnkModel *models[0x140];
+    /* 0x1900 */ u16 count;
+    /* 0x1902 */ u16 unk1902; /* a vertex base (func_0031DED0) */
+} UnkLayer2D;
+
+extern "C" {
+
+extern UnkLayer2D *D_004FE0D0;
+
+}
+
+#endif

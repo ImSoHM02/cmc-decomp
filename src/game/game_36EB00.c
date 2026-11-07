@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "game/layer2d.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -134,36 +135,6 @@ typedef struct UnkDriverInfo {
     /* 0x08 */ char pad08[0x24];
 } UnkDriverInfo;
 
-typedef struct UnkBankRecord {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ u32 unk04;
-    /* 0x08 */ char pad08[0x38];
-    /* 0x40 */ u16 unk40;
-    /* 0x42 */ char pad42[4];
-    /* 0x46 */ u16 unk46;
-    /* 0x48 */ char pad48[6];
-    /* 0x4E */ u16 unk4E;
-} UnkBankRecord;
-
-typedef struct UnkBankEntry {
-    /* 0x00 */ char pad00[0x30];
-    /* 0x30 */ u32 flags;
-    /* 0x34 */ char pad34[4];
-    /* 0x38 */ char unk38[0x5C];
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ char pad98[8];
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ char padA4[8];
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ char padB0[8];
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ u16 record;
-    /* 0xBE */ u16 unkBE;
-    /* 0xC0 */ char padC0[4];
-    /* 0xC4 */ f32 unkC4;
-    /* 0xC8 */ f32 unkC8;
-} UnkBankEntry;
-
 typedef struct UnkVec4f {
     f32 x, y, z, w;
 } UnkVec4f;
@@ -181,11 +152,6 @@ typedef struct UnkVoice {
     /* 0x0C */ s32 count;
 } UnkVoice;
 
-/* The object at D_004FE0D0 (bank kind 0). */
-typedef struct UnkBank0 {
-    /* 0x0000 */ UnkBankEntry *entries[0x500];
-    /* 0x1400 */ UnkBankRecord *records[1];
-} UnkBank0;
 /* An entry of the D_005032D0 array (bank kind 1). */
 /* The part of a bank 1 entry from 0x0C that the voice functions use. */
 typedef struct UnkBank1Chan {
@@ -212,7 +178,6 @@ typedef struct UnkBank1Entry {
 extern "C" {
 
 extern UnkKeyMgr *D_00503A40;
-extern UnkBank0 *D_004FE0D0;
 extern UnkBank1Entry *D_005032D0;
 extern void *D_005056F0;
 extern u8 D_00503A50[256];
@@ -221,7 +186,7 @@ extern u8 D_00503D50[256];
 extern s16 D_00503E50[256];
 
 void func_0014F780(void *p);
-void func_0031D990(UnkBank0 *bank, u16 handle);
+void func_0031D990(UnkLayer2D *bank, u16 handle);
 s32 func_0033E930(void *arg);
 void func_00340150(UnkBank1Entry *bank, u16 handle);
 s32 func_003764C0(void *item, s32 arg1);
@@ -244,8 +209,8 @@ UnkBuffer *func_00370EF0(UnkBuffer *buf, s32 flags);
 void func_00370F50(UnkBuffer *buf);
 void func_00370F60(UnkBuffer *buf);
 void func_0014F610(void *p);
-s32 func_0031EAB0(UnkBank0 *bank);
-s32 func_0031D7E0(UnkBank0 *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
+s32 func_0031EAB0(UnkLayer2D *bank);
+s32 func_0031D7E0(UnkLayer2D *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 func_003401E0(UnkBank1Entry *bank);
 void func_00340090(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 func_00377530(UnkKeyMgr *mgr);
@@ -261,12 +226,12 @@ void func_00371100(UnkVoice *voice, s32 arg1);
 void func_003711D0(UnkVoice *voice, s32 value);
 s32 func_00371350(UnkVoice *voice, UnkSound *sound);
 s32 func_00371580(UnkVoice *voice, UnkSound *sound);
-void func_0031C4C0(UnkBankEntry *entry, u32 mask, s32 on);
-void func_0031CBC0(UnkBankEntry *entry, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void func_0031C4C0(UnkUnit *entry, u32 mask, s32 on);
+void func_0031CBC0(UnkUnit *entry, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7);
-void func_0031D1F0(UnkBankEntry *entry, f32 *out);
-void func_0031D2A0(UnkBankEntry *entry, f32 *out);
-void func_0031D490(UnkBankEntry *entry, s32 on);
+void func_0031D1F0(UnkUnit *entry, f32 *out);
+void func_0031D2A0(UnkUnit *entry, f32 *out);
+void func_0031D490(UnkUnit *entry, s32 on);
 void func_0031FDB0(void *arg, s32 arg1);
 void func_0033E6D0(void *arg, f32 *out);
 void func_0033E9C0(void *arg, s32 on);
@@ -276,7 +241,7 @@ void func_003738B0(UnkKeyItem *item, s32 arg1);
 void func_00373B40(UnkKeyItem *item, u32 mask, s32 on);
 void func_003768F0(UnkKeyItem *item, u32 mask);
 void func_003716B0(UnkVoice *voice, UnkKeyItem *obj, u8 type, UnkKeyArg *arg, f32 value);
-void func_0036F750(UnkKeyItem *obj, UnkVoice *voice, UnkBankEntry *entry, u8 type, UnkKeyArg *arg,
+void func_0036F750(UnkKeyItem *obj, UnkVoice *voice, UnkUnit *entry, u8 type, UnkKeyArg *arg,
                    f32 value);
 void func_0036FD50(UnkKeyItem *obj, UnkVoice *voice, UnkBank1Chan *chan, u8 type, UnkKeyArg *arg,
                    f32 value);
@@ -299,7 +264,7 @@ UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice);
 UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice);
 UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice);
 s32 func_00376EA0(UnkKeyItem *item, u8 index);
-void func_0031CEE0(UnkBankEntry *entry, s32 arg1);
+void func_0031CEE0(UnkUnit *entry, s32 arg1);
 void func_002B04E0(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0540(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0160(void *obj, s32 time, s32 mode, f32 target);
@@ -307,11 +272,11 @@ void func_002B0210(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0DA0(void *obj, UnkVec4f *target, s32 time, s32 mode);
 void func_003747E0(UnkKeyItem *owner);
 void func_0033EB40(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
-void func_0031CF30(UnkBankEntry *entry, s32 time, s32 mode, f32 value);
-void func_0031CFF0(UnkBankEntry *entry, s32 time, s32 mode, f32 value);
-void func_0031CE10(UnkBankEntry *entry, s32 index, u8 alpha, s32 time, s32 mode);
-void func_0031CDB0(UnkBankEntry *entry, s32 index, u8 *rgba, s32 time, s32 mode);
-void func_0031BF50(UnkBankRecord *record, s32 arg1);
+void func_0031CF30(UnkUnit *entry, s32 time, s32 mode, f32 value);
+void func_0031CFF0(UnkUnit *entry, s32 time, s32 mode, f32 value);
+void func_0031CE10(UnkUnit *entry, s32 index, u8 alpha, s32 time, s32 mode);
+void func_0031CDB0(UnkUnit *entry, s32 index, u8 *rgba, s32 time, s32 mode);
+void func_0031BF50(UnkModel *record, s32 arg1);
 extern f32 D_0049339C;
 
 void *func_0014F420(u32 size);
@@ -407,11 +372,11 @@ static inline void UnkVoice_SetUnkBE(UnkVoice *voice, u16 value) {
     if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
         switch (voice->kind) {
         case 0: {
-            UnkBankEntry *entry = D_004FE0D0->entries[handle];
+            UnkUnit *entry = D_004FE0D0->units[handle];
 
-            entry->unkBE = value;
-            entry->flags |= 3;
-            func_0031CEE0(D_004FE0D0->entries[voice->handle], -1);
+            entry->record = value;
+            entry->dirty |= 3;
+            func_0031CEE0(D_004FE0D0->units[voice->handle], -1);
             break;
         }
         case 1:
@@ -716,7 +681,7 @@ s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, f32 value) {
 /* func_0036FD50 for a kind 0 bank entry: 1 resets it, 2-6 animate its values, 7 and 11 set its
  * mode bits and fade (func_0031CE10, func_0031CDB0), 8 sets bits 0x10000 and 0x20000, 12 and 13
  * animate the values at 0xC4 and 0xC8 by arg.w divided by the record's 0x46 or 0x4E. */
-void func_0036F750(UnkKeyItem *owner, UnkVoice *voice, UnkBankEntry *entry, u8 type,
+void func_0036F750(UnkKeyItem *owner, UnkVoice *voice, UnkUnit *entry, u8 type,
                    UnkKeyArg *arg, f32 time) {
     UnkVec4f target;
     u8 colour[4];
@@ -788,14 +753,14 @@ void func_0036F750(UnkKeyItem *owner, UnkVoice *voice, UnkBankEntry *entry, u8 t
         func_0031CDB0(entry, arg->b[0], colour, (s32)time, 0x200400);
         break;
     case 12:
-        func_0031BF50(D_004FE0D0->records[entry->record], 1);
+        func_0031BF50(D_004FE0D0->models[entry->model], 1);
         func_0031CF30(entry, (s32)time, 0x200400,
-                      entry->unkC4 + (f32)arg->w / D_004FE0D0->records[entry->record]->unk46);
+                      entry->scrollU + (f32)arg->w / D_004FE0D0->models[entry->model]->widths[0]);
         break;
     case 13:
-        func_0031BF50(D_004FE0D0->records[entry->record], 1);
+        func_0031BF50(D_004FE0D0->models[entry->model], 1);
         func_0031CFF0(entry, (s32)time, 0x200400,
-                      entry->unkC8 + (f32)arg->w / D_004FE0D0->records[entry->record]->unk4E);
+                      entry->scrollV + (f32)arg->w / D_004FE0D0->models[entry->model]->heights[0]);
         break;
     case 14:
         voice->mode |= 2;
@@ -805,7 +770,7 @@ void func_0036F750(UnkKeyItem *owner, UnkVoice *voice, UnkBankEntry *entry, u8 t
     case 15:
         index = arg->b[0];
         if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
-            func_0031FDB0(entry->unk38, index);
+            func_0031FDB0(&entry->key, index);
         }
         break;
     }
@@ -1069,15 +1034,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370720);
 
 s32 func_00370970(UnkSound *sound, s32 arg1) {
     u32 handle = sound->handle.index;
-    UnkBankRecord *rec;
+    UnkModel *rec;
 
     if (handle == 0xFFFF) {
         return 0;
     }
     switch (sound->kind) {
     case 0:
-        rec = D_004FE0D0->records[D_004FE0D0->entries[handle]->record];
-        return rec->unk46 * rec->unk4E * rec->unk40 >> 3;
+        rec = D_004FE0D0->models[D_004FE0D0->units[handle]->model];
+        return rec->widths[0] * rec->heights[0] * rec->bpp >> 3;
     case 1:
         return func_0033E930(&D_005032D0[handle].chan);
     case 2:
@@ -1264,9 +1229,9 @@ void func_00370FA0(UnkVoice *voice, s32 *out, s32 arg2) {
         return;
     case 0:
         if (arg2) {
-            func_0031D2A0(D_004FE0D0->entries[handle], values);
+            func_0031D2A0(D_004FE0D0->units[handle], values);
         } else {
-            func_0031D1F0(D_004FE0D0->entries[handle], values);
+            func_0031D1F0(D_004FE0D0->units[handle], values);
         }
         break;
     case 1:
@@ -1291,7 +1256,7 @@ void func_00371100(UnkVoice *voice, s32 arg1) {
     if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
-            func_0031FDB0(D_004FE0D0->entries[handle]->unk38, arg1);
+            func_0031FDB0(&D_004FE0D0->units[handle]->key, arg1);
             break;
         case 1:
             func_0031FDB0(D_005032D0[handle].chan.unk78, arg1);
@@ -1313,10 +1278,10 @@ void func_003711D0(UnkVoice *voice, s32 value) {
     if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
-            D_004FE0D0->entries[handle]->unk94 = value;
-            D_004FE0D0->entries[voice->handle]->unkA0 = value;
-            D_004FE0D0->entries[voice->handle]->unkAC = value;
-            D_004FE0D0->entries[voice->handle]->unkB8 = value;
+            D_004FE0D0->units[handle]->channels[0].unk8 = value;
+            D_004FE0D0->units[voice->handle]->channels[1].unk8 = value;
+            D_004FE0D0->units[voice->handle]->channels[2].unk8 = value;
+            D_004FE0D0->units[voice->handle]->channels[3].unk8 = value;
             break;
         case 1:
             D_005032D0[handle].chan.unk4C = value;
@@ -1345,7 +1310,7 @@ s32 func_00371350(UnkVoice *voice, UnkSound *sound) {
     }
     switch (sound->kind) {
     case 0:
-        data = D_004FE0D0->records[D_004FE0D0->entries[sound->handle.index]->record]->unk04;
+        data = D_004FE0D0->models[D_004FE0D0->units[sound->handle.index]->model]->key;
         handle = func_0031EAB0(D_004FE0D0);
         if (handle < 0) {
             return 0;
@@ -1353,11 +1318,11 @@ s32 func_00371350(UnkVoice *voice, UnkSound *sound) {
         if (func_0031D7E0(D_004FE0D0, handle, &data, 0, 0)) {
             return 0;
         }
-        if (D_004FE0D0->entries[handle] != NULL) {
-            func_0031CBC0(D_004FE0D0->entries[handle], 0, 0, 0, 0, 0x100, 0x100, 0);
+        if (D_004FE0D0->units[handle] != NULL) {
+            func_0031CBC0(D_004FE0D0->units[handle], 0, 0, 0, 0, 0x100, 0x100, 0);
         }
-        func_0031C4C0(D_004FE0D0->entries[handle], 0x28000000, 1);
-        func_0031D490(D_004FE0D0->entries[handle], 1);
+        func_0031C4C0(D_004FE0D0->units[handle], 0x28000000, 1);
+        func_0031D490(D_004FE0D0->units[handle], 1);
         break;
     case 1:
         data = D_005032D0[sound->handle.index].chan.unk88;
@@ -1448,7 +1413,7 @@ void func_003716B0(UnkVoice *voice, UnkKeyItem *obj, u8 type, UnkKeyArg *arg, f3
     }
     switch (voice->kind) {
     case 0:
-        func_0036F750(obj, voice, D_004FE0D0->entries[voice->handle], type, arg, value);
+        func_0036F750(obj, voice, D_004FE0D0->units[voice->handle], type, arg, value);
         break;
     case 1:
         func_0036FD50(obj, voice, &D_005032D0[voice->handle].chan, type, arg, value);
