@@ -50,9 +50,6 @@ extern u8 D_00490752[][0x2E];
 extern u8 D_00490753[][0x2E];
 extern u8 D_00490754[][0x2E];
 extern u8 D_00490755[][0x2E];
-extern u8 D_0049BF58;
-extern u8 D_0049BF59;
-extern s16 D_0049BF5A;
 extern s32 D_004FE144;
 extern u16 D_004FE966;
 extern u16 D_004FE968;
@@ -123,23 +120,19 @@ s32 func_002E2C90(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002E2CB0(void) {
-    D_0049BF58 = 0x83;
-    D_0049BF59 = 0;
+    D_0049BF58.bank = 0x83;
+    D_0049BF58.alt = 0;
     if (func_00318890(0x43A)) {
-        D_0049BF5A = (D_00504090 & 0x3FF) + 0x100;
+        D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
-        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x100;
+        D_0049BF58.sound = (s16)D_004FE0E0->info->id + 0x100;
     }
     if (func_00318890(0x481)) {
-        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x22C;
+        D_0049BF58.sound = (s16)D_004FE0E0->info->id + 0x22C;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2CB0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002E2D50(void) {
@@ -158,15 +151,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2D50);
 #endif
 
 s32 func_002E2E00(void) {
-    D_0049BF58 = 0x83;
-    D_0049BF59 = 1;
+    D_0049BF58.bank = 0x83;
+    D_0049BF58.alt = 1;
     if (func_00318890(0x43A)) {
-        D_0049BF5A = (D_00504090 & 0x3FF) + 0x100;
+        D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
-        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x100;
+        D_0049BF58.sound = (s16)D_004FE0E0->info->id + 0x100;
     }
     if (func_00318890(0x481)) {
-        D_0049BF5A = (s16)D_004FE0E0->info->id + 0x22C;
+        D_0049BF58.sound = (s16)D_004FE0E0->info->id + 0x22C;
     }
     return 1;
 }

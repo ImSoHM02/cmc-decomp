@@ -248,6 +248,16 @@ extern UnkBattleMgr *D_004FDFD0;
 extern UnkBattleState D_0048FDE0;
 extern u8 D_0048FF30;
 
+/* The battle's sound (script bank 0xFE; func_002E2CB0 and func_002E2E00 set it). One object:
+ * func_002E2CB0 stores 0x83 before its zero, in statement order. */
+typedef struct UnkBattleSound {
+    /* 0x0 */ u8 bank;
+    /* 0x1 */ u8 alt;
+    /* 0x2 */ s16 sound;
+} UnkBattleSound;
+
+extern UnkBattleSound D_0049BF58;
+
 /* The attack in progress: attacker, target and two more actors (func_0032E310 codes 0xFC/0xFB). */
 extern UnkActor *D_004FE0E0;
 extern UnkActor *D_004FE0E4;

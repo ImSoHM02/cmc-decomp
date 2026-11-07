@@ -25,9 +25,6 @@ extern "C" {
 extern UnkSoundState D_0049BB80;
 extern UnkSong *D_0049BF34;
 extern u16 D_0049BF46;
-extern u8 D_0049BF58;
-extern u8 D_0049BF59;
-extern u16 D_0049BF5A;
 extern u16 D_0049C02A[5];
 extern u8 D_0049BD87;
 extern u32 *D_0049BD8C;
@@ -828,8 +825,8 @@ s32 func_002F71B0(void) {
         bank = D_0048FDB4;
         sound = D_0048FDB8;
     } else if (bank == 0xFE) {
-        bank = D_0049BF58;
-        sound = D_0049BF5A;
+        bank = D_0049BF58.bank;
+        sound = D_0049BF58.sound;
     }
     kind = bank;
     if (func_002FE610() <= 0) {
@@ -867,8 +864,8 @@ s32 func_002F72B0(void) {
         sound = D_0048FDB8;
         bank = D_0048FDBC;
     } else if (bank == 0xFE) {
-        sound = D_0049BF5A;
-        bank = D_0049BF59;
+        sound = D_0049BF58.sound;
+        bank = D_0049BF58.alt;
     }
     for (i = 0; i < 5; i++) {
         u16 slot = D_0049BB80.slots[i];
