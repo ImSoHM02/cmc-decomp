@@ -6,19 +6,6 @@
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* The board at D_005033A0 (view; game_35A5E0 has the full one). */
-typedef struct UnkBoard {
-    /* 0x000 */ u32 flags;
-    /* 0x004 */ void *sizes[8];
-    /* 0x024 */ s32 size;
-    /* 0x028 */ char pad028[0x1E];
-    /* 0x046 */ u8 unk46;
-    /* 0x047 */ char pad047[0x91];
-    /* 0x0D8 */ s32 unkD8;
-    /* 0x0DC */ s32 idCount;
-    /* 0x0E0 */ s32 *ids;
-} UnkBoard;
-
 /* A colour with alpha, passed by address (view; game_35A5E0's UnkColor). */
 typedef struct UnkColor {
     u8 r;
@@ -26,6 +13,76 @@ typedef struct UnkColor {
     u8 b;
     u8 a;
 } UnkColor;
+
+/* The colour as the word func_00326870 takes. */
+typedef union UnkColorWord {
+    UnkColor color;
+    u32 word;
+} UnkColorWord;
+
+/* A grid of the board (view; game_35A5E0's UnkSize). */
+typedef struct UnkBoardSize {
+    /* 0x00 */ u8 w;
+    /* 0x01 */ u8 h;
+    /* 0x02 */ char pad02[6];
+    /* 0x08 */ UnkColor unk08;
+    /* 0x0C */ f32 unk0C;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ char pad18[4];
+    /* 0x1C */ UnkColor unk1C;
+} UnkBoardSize;
+
+/* A 16-byte cell of the board grid (view; game_35A5E0's UnkCell). */
+typedef struct UnkCell {
+    /* 0x00 */ u16 id;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ char pad04[8];
+    /* 0x0C */ s8 height;
+    /* 0x0D */ char pad0D[3];
+} UnkCell;
+
+/* The board at D_005033A0 (view; game_35A5E0 has the full one). */
+typedef struct UnkBoard {
+    /* 0x000 */ u32 flags;
+    /* 0x004 */ UnkBoardSize *sizes[8];
+    /* 0x024 */ s32 size;
+    /* 0x028 */ char pad028[8];
+    /* 0x030 */ UnkCell *cells;
+    /* 0x034 */ char pad034[0xC];
+    /* 0x040 */ s32 unk40;
+    /* 0x044 */ char pad044[2];
+    /* 0x046 */ u8 unk46;
+    /* 0x047 */ char pad047[0x71];
+    /* 0x0B8 */ igRef<igObject> refB8;
+    /* 0x0BC */ char pad0BC[0x1C];
+    /* 0x0D8 */ s32 unkD8;
+    /* 0x0DC */ s32 idCount;
+    /* 0x0E0 */ s32 *ids;
+} UnkBoard;
+
+/* What a clip holds at 0x1C (views of UnkStageClip). */
+typedef struct UnkClipObj {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ void *unkC;
+} UnkClipObj;
+
+typedef struct UnkClipView {
+    /* 0x00 */ char pad00[0x1C];
+    /* 0x1C */ UnkClipObj *obj;
+} UnkClipView;
+
+/* A 10-byte record of D_0048FF80, one per actor. */
+typedef struct UnkActorRecord {
+    /* 0x00 */ u16 id;
+    /* 0x02 */ char pad02[8];
+} UnkActorRecord;
+
+/* The id list at UnkStageEntry 0x16C (game_341B00's UnkIntList). */
+typedef struct UnkIdList {
+    /* 0x00 */ void *head;
+    /* 0x04 */ s32 count;
+} UnkIdList;
 
 /* The camera object of D_005040E8 (view): virtual 0x78 updates it (game_35A5E0). */
 class UnkCamera {
@@ -111,6 +168,57 @@ void func_0036C770(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_00379360(UnkView *view, igVec4f *range, s32 arg2, s32 arg3);
 void func_00379400(UnkView *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
+extern u8 D_00486550;
+extern u8 D_004866A8;
+extern void *D_00486518;
+extern u8 D_0048FDB4;
+extern u16 D_0048FDB8;
+extern u8 D_0048FDBC;
+extern s32 D_0048FDD0;
+extern UnkActorRecord D_0048FF80[];
+extern f32 D_004FE940;
+extern f32 D_004FE944;
+extern f32 D_004FE948;
+extern void **D_004869B8;
+void *func_0014F420(u32 size);
+void func_002AA7D0(void *obj, u8 a, s64 time, u8 b);
+s32 func_002ACDF0(UnkStage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_002DB680(void);
+s32 func_003170D0(void *list, void *meta, void *(*callback)(void *), s32 arg);
+void *func_00318560(void *node);
+s32 func_00318890(u16 flag);
+s32 func_003189D0(u16 first, u16 count);
+void func_00321EC0(void *arg0, s32 kind, igObject *object);
+void func_00321EE0(void *arg0, s32 kind, igObject *object);
+u16 func_0032C5C0(u16 id, s32 arg1);
+u8 func_0032D420(u8 slot, s32 entryIndex, s32 flags);
+u32 func_003362F0(UnkStageEntry *entry);
+void func_003651C0(u8 index, s32 mode);
+igRef<igObject> func_003687C0(UnkBoard *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
+void func_002B03F0(UnkStageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
+s32 func_002B13B0(UnkCamNode *node);
+void func_002C58A0(UnkStageEntry *entry);
+void func_002C5BD0(UnkStageEntry *entry);
+void func_003255E0(void *obj, UnkColor *color, s32 arg2, s32 arg3);
+void func_003257C0(void *obj, f32 arg1, f32 arg2, f32 arg3);
+void func_00326870(void **set, u32 color);
+void func_0032D640(u8 cell, f32 *pos, f32 angle);
+void func_0032D660(u8 slot, bool on);
+s32 func_0032E090(s32 owner, s32 start);
+void func_00339030(UnkStageEntry *entry, u8 part);
+void func_003391A0(UnkStageEntry *entry, u8 part);
+void func_0033A190(UnkStageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
+void func_00341B00(void *node, s32 flags);
+UnkIdList *func_00341C30(UnkIdList *list);
+void func_00341C40(UnkIdList *list, s32 flags);
+void func_00341CB0(UnkIdList *list, s32 value);
+s32 func_00366360(UnkCell *cell);
+s32 func_003663B0(UnkCell *cell);
+void func_0036C1C0(f32 *pos, u8 arg);
+void func_003777B0(UnkActor *actor, s32 value, s8 arg);
+void func_00377C00(UnkActor *actor, u8 arg1, s32 arg2, s32 arg3);
+
 s32 func_002CB350(void); s32 func_002CB410(void); s32 func_002CB520(void); s32 func_002CB5B0(void);
 s32 func_002CB610(void); s32 func_002CB640(void); s32 func_002CB650(void); s32 func_002CB6B0(void);
 s32 func_002CB780(void); s32 func_002CBD40(void); s32 func_002CC570(void); s32 func_002CC870(void);
@@ -141,6 +249,14 @@ static inline UnkStageEntry *Stage_entry(s32 id) {
         return NULL;
     }
     return D_004869B0->entries[id];
+}
+
+/* The stage entry of a board slot, none for a negative id; the slot is read twice. */
+static inline UnkStageEntry *Board_entry(UnkBoard *board, s32 i) {
+    if (board->ids[i] < 0) {
+        return NULL;
+    }
+    return D_004869B0->entries[board->ids[i]];
 }
 
 s32 func_002CB350(void) {
@@ -243,7 +359,53 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CC570);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CC870);
 
+#ifdef NON_MATCHING
+/* Reads a list of board slots ended by 0xFF and gives the entry of each slot the list of the
+ * others. */
+s32 func_002CCC60(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 count;
+    u8 slots[256];
+    s32 i;
+
+    for (count = 0; op[count] != 0xFF; count++) {
+        slots[count] = op[count];
+    }
+    for (i = 0; i < count; i++) {
+        s32 id = D_005033A0->ids[slots[i]];
+
+        if (id >= 0) {
+            UnkStageEntry *entry = D_004869B0->entries[id];
+
+            if (entry != NULL) {
+                UnkIdList *list = (UnkIdList *)entry->unk16C;
+                s32 j;
+
+                if (list != NULL) {
+                    func_00341B00(list->head, 1);
+                    list->head = NULL;
+                    list->count = 0;
+                } else {
+                    list = (UnkIdList *)func_0014F420(8);
+                    if (list != NULL) {
+                        list = func_00341C30(list);
+                    }
+                    entry->unk16C = (s32)list;
+                }
+                for (j = 0; j < count; j++) {
+                    if (i != j) {
+                        func_00341CB0((UnkIdList *)entry->unk16C, D_005033A0->ids[slots[j]]);
+                    }
+                }
+            }
+        }
+    }
+    D_0048FD9C += count + 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CCC60);
+#endif
 
 #ifdef NON_MATCHING
 /* Calls func_00338610 on the stage entries of board slots op[0]..op[1]. */
@@ -283,7 +445,35 @@ s32 func_002CCF70(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Fills a rectangle of board cells with one cell id, and sets flag 0x20 where the two tests
+ * say so. */
+s32 func_002CCFC0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s16 x0 = (op[1] << 8) | op[0];
+    s16 x1 = (op[5] << 8) | op[4];
+    s16 y1 = (op[7] << 8) | op[6];
+    u16 id = (op[9] << 8) | op[8];
+    s32 y;
+    s32 x;
+
+    for (y = (s16)((op[3] << 8) | op[2]); y <= y1; y++) {
+        for (x = x0; x <= x1; x++) {
+            UnkCell *cell = &D_005033A0->cells[x + y * D_005033A0->sizes[D_005033A0->size]->w];
+
+            cell->id = id;
+            cell->flags &= ~0x20;
+            if (func_00366360(cell) && !func_003663B0(cell)) {
+                cell->flags |= 0x20;
+            }
+        }
+    }
+    D_0048FD9C += 10;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CCFC0);
+#endif
 
 s32 func_002CD160(void) {
     return 1;
@@ -297,7 +487,40 @@ s32 func_002CD180(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Makes a new reference for the board from an actor's attack, and registers it (kind 9). */
+s32 func_002CD190(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 slot;
+    UnkActor *actor;
+    s32 count;
+
+    D_0048FD9C = 3;
+    slot = func_0032E310(op[0], 0);
+    actor = &D_004FEA30[slot];
+    count = func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11);
+    func_003651C0(slot, 0);
+    if ((s32)(u16)count < 2) {
+        D_005033A0->flags |= 8;
+    } else {
+        D_005033A0->flags |= 0x2000;
+    }
+    if (D_005033A0->refB8 != NULL) {
+        func_00321EE0(D_00486518, 9, D_005033A0->refB8);
+        {
+            UnkBoard *board = D_005033A0;
+
+            board->refB8 = NULL;
+        }
+    }
+    D_005033A0->refB8 = func_003687C0(D_005033A0, 0x10, 0, -1, 0x20000000, 0.1f);
+    func_00321EC0(D_00486518, 9, D_005033A0->refB8);
+    D_005033A0->flags |= 8;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CD190);
+#endif
 
 s32 func_002CD3B0(void) {
     func_0035EFE0(D_005033A0);
@@ -358,7 +581,53 @@ s32 func_002CD5E0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Starts an effect at a board cell (op[0] != 0) or at the saved position, then waits for the
+ * camera node. */
+s32 func_002CD5F0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    f32 pos[3];
+    f32 x;
+    f32 z;
+    f32 y;
+    u8 arg;
+
+    switch (D_0048FD90) {
+    case 0:
+        if (op[0]) {
+            UnkBoard *board = D_005033A0;
+            u8 cy = op[2];
+            u8 cx = op[1];
+
+            x = cx * 10 + 5;
+            z = cy * 10 + 5;
+            y = 1.25f * board->cells[cx + cy * board->sizes[board->size]->w].height;
+            arg = op[3];
+            D_0048FD9C += 4;
+        } else {
+            x = D_004FE940;
+            arg = op[1];
+            y = D_004FE944;
+            z = D_004FE948;
+            D_0048FD9C += 2;
+        }
+        pos[0] = x;
+        pos[1] = y;
+        pos[2] = z;
+        func_0036C1C0(pos, arg);
+        D_0048FD90 += 1;
+        break;
+    case 1:
+        if (!func_002B13B0(D_004877F8)) {
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CD5F0);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_002CD750(void) {
@@ -411,7 +680,29 @@ s32 func_002CD880(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Sets the alpha of every stage entry of the board that has flag 0x80000. */
+s32 func_002CD920(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 count = D_005033A0->idCount;
+    u8 alpha = op[0];
+    u16 arg2 = op[1] | (op[2] << 8);
+    u16 arg3 = op[3] | (op[4] << 8);
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        UnkStageEntry *entry = Board_entry(D_005033A0, i);
+
+        if (entry != NULL && (entry->flags & 0x80000)) {
+            func_0033A190(entry, alpha, arg2, arg3);
+        }
+    }
+    D_0048FD9C += 5;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CD920);
+#endif
 
 s32 func_002CDA70(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
@@ -427,9 +718,61 @@ s32 func_002CDA70(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CDAF0);
+#ifdef NON_MATCHING
+/* Shows (op[3] != 0) or hides part op[2] of the board entries op[0]..op[1]. */
+s32 func_002CDAF0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i = op[0];
+    u8 last = op[1];
+    u8 part = op[2];
+    u8 show = op[3] ? 1 : 0;
 
+    for (; i <= last; i++) {
+        UnkStageEntry *entry = Board_entry(D_005033A0, i);
+
+        if (show) {
+            func_00339030(entry, part);
+        } else {
+            func_003391A0(entry, part);
+        }
+    }
+    D_0048FD9C += 4;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CDAF0);
+#endif
+
+#ifdef NON_MATCHING
+/* Moves the board entries op[0]..op[1] to a position in hundredths. */
+s32 func_002CDC00(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    f32 x = (s16)(u16)(op[2] | (op[3] << 8)) / 100.0f;
+    f32 y = (s16)(u16)(op[4] | (op[5] << 8)) / 100.0f;
+    f32 z = (s16)(u16)(op[6] | (op[7] << 8)) / 100.0f;
+    u8 last = op[1];
+    u8 first = op[0];
+    u16 arg2 = op[8] | (op[9] << 8);
+    u16 arg3 = op[10] | (op[11] << 8);
+    s32 i;
+
+    for (i = first; i <= last; i++) {
+        if (Board_isValid(D_005033A0, i)) {
+            igVec4f pos;
+
+            pos.x = x;
+            pos.y = y;
+            pos.z = z;
+            pos.w = 1.0f;
+            func_002B03F0(Stage_entry(D_005033A0->ids[i]), &pos, arg2, arg3);
+        }
+    }
+    D_0048FD9C += 12;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CDC00);
+#endif
 
 #ifdef NON_MATCHING
 /* Calls func_0035EB20 with a colour on board slots op[0]..op[1]. */
@@ -485,7 +828,32 @@ s32 func_002CDFF0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE010);
+/* Applies the current size's colours and floats to the board's object (op[0] == 0). */
+s32 func_002CE010(void) {
+    if (D_0048FD40[D_0048FD9C] == 0) {
+        UnkBoard *board = D_005033A0;
+        void *obj = D_004869B8[board->unk40];
+        UnkBoardSize *size = board->sizes[board->size];
+        UnkColor color;
+        UnkColorWord color2;
+
+        color.r = size->unk08.r;
+        color.g = size->unk08.g;
+        color.b = size->unk08.b;
+        color.a = size->unk08.a;
+        func_003255E0(obj, &color, 0, 0);
+        size = D_005033A0->sizes[D_005033A0->size];
+        func_003257C0(obj, size->unk0C, size->unk10, size->unk14);
+        size = D_005033A0->sizes[D_005033A0->size];
+        color2.color.r = size->unk1C.r;
+        color2.color.g = size->unk1C.g;
+        color2.color.b = size->unk1C.b;
+        color2.color.a = size->unk1C.a;
+        func_00326870(D_004869B8, color2.word);
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
 
 s32 func_002CE140(void) {
     D_0048FD9C += 8;
@@ -543,21 +911,268 @@ s32 func_002CE320(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE320);
 #endif
 
+#ifdef NON_MATCHING
+/* Gives the slot's entry a new id list (op[0] bit 7), or adds the id of each cell of a rectangle
+ * to the list. */
+s32 func_002CE3F0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 head = op[0];
+    UnkStageEntry *entry = D_004869B0->entries[D_005033A0->ids[head & 0x7F]];
+
+    if (head & 0x80) {
+        UnkIdList *list = (UnkIdList *)entry->unk170;
+
+        if (list != NULL) {
+            func_00341C40(list, 1);
+            entry->unk170 = NULL;
+        }
+        list = (UnkIdList *)func_0014F420(8);
+        if (list != NULL) {
+            list = func_00341C30(list);
+        }
+        entry->unk170 = (UnkIntList *)list;
+        D_0048FD9C += 1;
+        return 1;
+    } else {
+        s32 x1 = op[3];
+        s32 low = op[5];
+        s32 y = op[2];
+        s32 x0 = op[1];
+        s32 y1 = op[4];
+        s32 x;
+
+        for (; y <= (u8)y1; y++) {
+            for (x = (u8)x0; x <= (u8)x1; x++) {
+                func_00341CB0((UnkIdList *)entry->unk170, (u8)low | ((x << 24) | (y << 16)));
+            }
+        }
+        D_0048FD9C += 6;
+        return 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE3F0);
+#endif
 
 s32 func_002CE580(void) {
     return jtbl_004155F0[D_0048FDA1]();
 }
 
+#ifdef NON_MATCHING
+/* Adds an actor at a new stage entry, then waits for the entry to load. */
+s32 func_002CE5B0(void) {
+    u8 slot;
+    u8 arg;
+    u8 kind;
+    u16 id;
+    u8 *op = D_0048FD40 + 2;
+
+    slot = func_0032E310(D_0048FD40[2], 0);
+    id = (op[4] << 8) | op[3];
+    arg = op[1];
+    kind = op[2];
+    if (kind == 0xFF && id == 0xFFFF) {
+        kind = D_0048FDB4;
+        id = D_0048FDB8;
+        arg = D_0048FDBC;
+    } else if (arg == 1) {
+        id += 0x200;
+    }
+    switch (D_0048FD90) {
+    case 0:
+        D_0048FDD0 = func_002ACDF0(D_004869B0, -1, ((u32)kind << 16 | id) & 0x7FFFFFFF, -2, 0, 0, 0);
+        D_0048FD90 += 1;
+    case 1:
+        if (func_003362F0(D_004869B0->entries[D_0048FDD0])) {
+            slot = func_0032D420(slot, D_0048FDD0, arg);
+            D_0048FF80[slot].id = id;
+            func_00339460(D_004869B0->entries[D_0048FDD0], 6);
+            func_00339460(D_004869B0->entries[D_0048FDD0], -1);
+            func_00377E30(&D_004FEA30[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+            if (kind == 10) {
+                UnkStageEntry *entry = D_004869B0->entries[D_0048FDD0];
+                UnkClipObj *obj = ((UnkClipView *)&D_004869B0->clips[entry->clip])->obj;
+
+                if (obj != NULL) {
+                    func_003170D0(obj->unkC, 0, func_00318560, 0);
+                }
+                entry->flags |= 0x2000000;
+            }
+            D_0048FD9C += 5;
+            return 1;
+        }
+        return 0x80;
+    default:
+        return 0x80;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE5B0);
+#endif
 
+#ifdef NON_MATCHING
+/* Places the actor op[2] at a position with an angle in degrees, read from the script start. */
+s32 func_002CE860(void) {
+    u8 *op = D_0048FD40;
+    s16 angle = (op[10] << 8) | op[9];
+    f32 pos[3];
+    u8 cell;
+
+    pos[0] = (s16)((op[4] << 8) | op[3]);
+    pos[1] = (s16)((op[6] << 8) | op[5]);
+    pos[2] = (s16)((op[8] << 8) | op[7]);
+    cell = func_0032E310(op[2], 0);
+    {
+        f32 rad = 3.141592f * angle / 180.0f;
+
+        func_0032D640(cell, pos, rad);
+    }
+    D_0048FD9C += 9;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE860);
+#endif
 
+#ifdef NON_MATCHING
+s32 func_002CE980(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i;
+    bool on;
+    s32 code = op[0];
+
+    on = op[1] ? 1 : 0;
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            func_0032D660(i, on);
+        }
+        i++;
+        if (code == 0xFF) {
+            if (i >= 32) {
+                break;
+            }
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE980);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CEAA0);
 
+#ifdef NON_MATCHING
+/* Changes an actor's state and pose from an operand mask; the fades depend on the state and flag
+ * 0x445. */
+s32 func_002CECB0(void) {
+    s32 state;
+    s32 sub;
+    s32 y;
+    s32 z;
+    s32 w;
+    s32 arg3;
+    UnkActor *actor;
+    s32 x;
+    s32 arg4;
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 mask;
+
+    actor = &D_004FEA30[func_0032E310(op[0], 0)];
+    mask = op[4];
+    state = op[1];
+    sub = op[2];
+    arg4 = op[3];
+    x = 0;
+    D_0048FD9C += 5;
+    z = 0;
+    y = -1;
+    w = y;
+    arg3 = 0;
+    if (mask & 1) {
+        u8 *p = D_0048FD40 + D_0048FD9C;
+
+        x = (s16)(p[0] | (p[1] << 8));
+        D_0048FD9C += 2;
+    }
+    if (mask & 2) {
+        u8 *p = D_0048FD40 + D_0048FD9C;
+
+        y = (s16)(p[0] | (p[1] << 8));
+        D_0048FD9C += 2;
+    }
+    if (mask & 4) {
+        u8 *p = D_0048FD40 + D_0048FD9C;
+
+        z = (s16)(p[0] | (p[1] << 8));
+        D_0048FD9C += 2;
+    }
+    if (mask & 8) {
+        u8 *p = D_0048FD40 + D_0048FD9C;
+
+        w = (s16)(p[0] | (p[1] << 8));
+        D_0048FD9C += 2;
+    }
+    if (mask & 0x10) {
+        arg3 = D_0048FD40[D_0048FD9C];
+        D_0048FD9C += 1;
+    }
+    if (y != -1 && w == -1) {
+        w = y;
+    }
+    if (D_00492640.bit2) {
+        if (state == 2 && sub == 0) {
+            if ((u16)func_003189D0(0x445, 2) == 2) {
+                if (actor->info->owner == 0) {
+                    func_002AA7D0(&D_00486550, 0, 500000000, 0xFF);
+                    func_002AA7D0(&D_00486550, 1, 500000000, 0xF0);
+                } else {
+                    func_002AA7D0(&D_004866A8, 0, 500000000, 0xFF);
+                    func_002AA7D0(&D_004866A8, 1, 500000000, 0xF0);
+                }
+            } else {
+                func_002AA7D0(&D_00486550, 0, 500000000, 0xFF);
+                func_002AA7D0(&D_00486550, 1, 500000000, 0xF0);
+            }
+        } else if ((u16)func_003189D0(0x445, 2) == 2) {
+            if (actor->info->owner == 0) {
+                func_002AA7D0(&D_00486550, 0, 0, 0xFF);
+                func_002AA7D0(&D_00486550, 1, 0, 0xF0);
+            } else {
+                func_002AA7D0(&D_004866A8, 0, 0, 0xFF);
+                func_002AA7D0(&D_004866A8, 1, 0, 0xF0);
+            }
+        } else {
+            func_002AA7D0(&D_00486550, 0, 0, 0xFF);
+            func_002AA7D0(&D_00486550, 1, 0, 0xF0);
+        }
+    }
+    if (state == 3 && sub == 0 && func_00318890(0x4AC)) {
+        func_002DB680();
+    }
+    if (actor->flags & 1) {
+        func_00377E30(actor, state, sub, arg3, arg4, x, y, z, w);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CECB0);
+#endif
 
 s32 func_002CF120(void) {
     UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40[D_0048FD9C], 0)];
@@ -569,7 +1184,47 @@ s32 func_002CF120(void) {
     return 0x80;
 }
 
+#ifdef NON_MATCHING
+s32 func_002CF1B0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i;
+    s32 value = op[1] | (op[2] << 8) | (op[3] << 16) | (op[4] << 24);
+    s8 arg;
+    s32 code = op[0];
+
+    arg = op[5];
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            func_003777B0(actor, value, arg);
+        }
+        i++;
+        if (code == 0xFF) {
+            if (i >= 32) {
+                break;
+            }
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    D_0048FD9C += 6;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CF1B0);
+#endif
 
 s32 func_002CF300(void) {
     func_0032DE30((u8)func_0032E310(D_0048FD40[D_0048FD9C], 0));
@@ -577,7 +1232,50 @@ s32 func_002CF300(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_002CF360(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i;
+    u8 on;
+    s32 code = op[0];
+
+    on = op[1] ? 1 : 0;
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            if (on) {
+                func_002C58A0(func_002CF4B0(actor));
+            } else {
+                func_002C5BD0(func_002CF4B0(actor));
+            }
+        }
+        i++;
+        if (code == 0xFF) {
+            if (i >= 32) {
+                break;
+            }
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CF360);
+#endif
 
 /* The stage entry of an actor. */
 UnkStageEntry *func_002CF4B0(UnkActor *actor) {
@@ -600,5 +1298,45 @@ s32 func_002CF530(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_002CF540(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 i;
+    u8 arg1 = op[1];
+    u16 arg2 = op[2] | (op[3] << 8);
+    u16 arg3 = op[4] | (op[5] << 8);
+    s32 code = op[0];
+
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            func_00377C00(actor, arg1, arg2, arg3);
+        }
+        i++;
+        if (code == 0xFF) {
+            if (i >= 32) {
+                break;
+            }
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    D_0048FD9C += 6;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CF540);
+#endif
 
