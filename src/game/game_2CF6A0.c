@@ -66,6 +66,8 @@ void func_002B0600(UnkActor *actor, f32 *pos, u16 time, u32 mode);
 void func_002B0870(void *pose, f32 *rot, u16 time, u32 mode);
 s32 func_00377CD0(UnkActor *actor, u8 index);
 void func_00377C00(UnkActor *actor, s32 alpha, s32 b, s32 c);
+f32 *func_00377B90(UnkActor *actor);
+f32 *func_002B0730(void *pose);
 
 s32 func_0032E090(s32 owner, s32 start);
 s32 func_0032E310(s32 code, s32 start);
@@ -524,7 +526,33 @@ s32 func_002D0F70(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Scales actor op[0]'s func_00377B90 vector by op[1..2] and moves it there over the time
+ * op[3..4] with the mode op[5..8]; the offset advances by 4 only (the opcode reads 9 bytes). */
+s32 func_002D0F90(void) {
+    u8 *op = &D_0048FD40[D_0048FD9C];
+    UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
+    f32 scale = (u16)((op[2] << 8) | op[1]);
+    u16 time = (op[4] << 8) | op[3];
+    u32 mode = op[5] | (op[6] << 8) | (op[7] << 16) | (op[8] << 24);
+    f32 v[4];
+    f32 *src = func_00377B90(actor);
+
+    v[0] = src[0];
+    v[1] = src[1];
+    v[2] = src[2];
+    v[3] = src[3];
+    v[0] *= scale;
+    v[1] *= scale;
+    v[2] *= scale;
+    v[3] *= scale;
+    func_002B0600(actor, v, time, mode);
+    D_0048FD9C += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D0F90);
+#endif
 
 s32 func_002D1110(void) {
     D_0048FD9C += 3;
@@ -585,7 +613,28 @@ s32 func_002D12F0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Turns actor op[0] to the heading op[1..2] (degrees) over the time op[3..4] with the mode
+ * op[5..8], keeping the other two angles of func_002B0730. */
+s32 func_002D1300(void) {
+    u8 *op = &D_0048FD40[D_0048FD9C];
+    UnkActor *actor = &D_004FEA30[op[0]];
+    u16 time = (op[4] << 8) | op[3];
+    u32 mode = op[5] | (op[6] << 8) | (op[7] << 16) | (op[8] << 24);
+    f32 *rot = func_002B0730(actor);
+    f32 v[4];
+
+    v[0] = rot[0];
+    v[1] = 3.141592f * (s16)((op[2] << 8) | op[1]) / 180.0f;
+    v[2] = rot[2];
+    v[3] = 1.0f;
+    func_002B0870(actor, v, time, mode);
+    D_0048FD9C += 9;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1300);
+#endif
 
 s32 func_002D1430(void) {
     u8 code = D_0048FD40[D_0048FD9C];

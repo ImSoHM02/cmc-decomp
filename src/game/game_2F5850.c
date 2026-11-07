@@ -64,6 +64,7 @@ extern u8 D_0048FDB4;
 extern u16 D_0048FDB8;
 extern u8 D_0048FDBC;
 extern s16 D_0048FF40;
+extern u8 D_0048FF28;
 
 extern s32 (*jtbl_00416070[])(void);
 extern s32 (*jtbl_004160F0[])(void);
@@ -97,6 +98,7 @@ void func_002FE590(u32 command);
 s32 func_002FE610(void);
 void func_002FE770(void);
 void func_002FE830(s32 channel);
+s32 func_00318890(u16 flag);
 void func_002FED90(u32 sound, u8 volume);
 void func_002FF0F0(u32 sound);
 void func_002FF220(void);
@@ -1312,7 +1314,59 @@ s32 func_002F8440(void) {
     return jtbl_004160F0[D_0048FDA1]();
 }
 
+#ifdef NON_MATCHING
+/* Starts the battle song for the moment: group 0x30/0x31 with game flag 0x481, else 0x2E/0x2F
+ * before turn 5 and 0x32/0x33 after, the odd one when the attacker's owner is not 0. The song
+ * number is never set (the original's bug, docs/game-engine.md section 7): it is whatever the
+ * register held. op[0] picks the start without (0) or with a volume command. */
+s32 func_002F8470(void) {
+    u8 *op = &D_0048FD40[D_0048FD9C];
+    u8 song;
+    u8 group;
+
+    if (func_00318890(0x481)) {
+        if (D_004FE0E0->info->owner != 0) {
+            group = 0x31;
+        } else {
+            group = 0x30;
+        }
+    } else if (D_0048FF28 < 5) {
+        if (D_004FE0E0->info->owner != 0) {
+            group = 0x2F;
+        } else {
+            group = 0x2E;
+        }
+    } else if (D_004FE0E0->info->owner != 0) {
+        group = 0x33;
+    } else {
+        group = 0x32;
+    }
+    if (func_002FDD20(group, song) == 0) {
+        s32 g = group;
+
+        if (func_002FE610() < 5) {
+            return 0x80;
+        }
+        if (g < 0x80) {
+            if (op[0] == 0) {
+                func_002FE590((g << 8) + 0x02000000 + song);
+            } else {
+                func_002FE590((g << 8) + 0x03000000 + song);
+                func_002FE590(0x0400003F);
+            }
+        } else if (op[0] != 0) {
+            func_002FE590(song + 0x01000000);
+            func_002FE590(0x0400003F);
+        } else {
+            func_002FE590((g << 8) + song);
+        }
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8470);
+#endif
 
 s32 func_002F8620(void) {
     return jtbl_00416100[D_0048FDA1]();
