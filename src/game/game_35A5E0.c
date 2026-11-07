@@ -4,6 +4,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/options.h"
+#include "game/stage.h"
 
 /* The board at D_005033A0 (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
  * deleting destructor; func_0035A5E0 recreates it).
@@ -165,25 +166,6 @@ typedef struct UnkEntryLink {
     /* 0x120 */ char unk120[4];
 } UnkEntryLink;
 
-/* A stage entry (D_004869B0->entries): only the members this file uses. */
-typedef struct UnkStageEntry {
-    /* 0x000 */ char pad000[0xCC];
-    /* 0x0CC */ UnkEntryTrack *track;
-    /* 0x0D0 */ char padD0[0x24];
-    /* 0x0F4 */ u16 unkF4;
-    /* 0x0F6 */ char padF6[0x2A];
-    /* 0x120 */ char unk120[4];
-    /* 0x124 */ struct UnkStageEntry *prev;
-    /* 0x128 */ struct UnkStageEntry *next;
-    /* 0x12C */ char pad12C[0x44];
-    /* 0x170 */ UnkIntList *unk170;
-} UnkStageEntry;
-
-typedef struct UnkStage {
-    /* 0x0000 */ char pad0000[0x6E00];
-    /* 0x6E00 */ UnkStageEntry *entries[256];
-} UnkStage;
-
 /* A board file: offsets of its blocks. */
 typedef struct UnkBoardData {
     /* 0x00 */ s32 offsets[4];
@@ -273,7 +255,6 @@ void func_0030A2E0(UnkTextBuf *buf, u16 value);
 extern u16 D_0048FDB4;
 extern UnkBoard *D_005033A0;
 extern void *D_005055C0;
-extern UnkStage *D_004869B0;
 extern void *D_004869B8;
 extern void *D_00486518;
 extern UnkObj3A4780 **D_005055B8;
@@ -797,7 +778,7 @@ void func_0035DFA0(UnkBoard *board, u16 id, s32 index) {
     }
     entry->prev = parent;
     parent->next = entry;
-    entry->unkF4 = id;
+    entry->id = id;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035DFA0);

@@ -776,7 +776,7 @@ s32 func_002D1A60(void) {
     u8 index = op[0];
     UnkActor *actor = &D_004FEA30[index];
 
-    if (func_0032F4B0(D_004869B0->entries[actor->entry]->unkCC, index, frame)) {
+    if (func_0032F4B0(D_004869B0->entries[actor->entry]->track, index, frame)) {
         D_0048FD9C = (s16)((op[4] << 8) | op[3]) + 5;
     } else {
         D_0048FD9C += 5;

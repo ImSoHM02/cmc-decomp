@@ -673,7 +673,7 @@ void func_002AC3B0(UnkStage *stage) {
             }
             func_00336300(entry);
         }
-        if (entry->unk124 == NULL && func_003362F0(entry) && !(entry->flags & 0x10000) &&
+        if (entry->prev == NULL && func_003362F0(entry) && !(entry->flags & 0x10000) &&
             func_003374A0(entry) < 0 && !removed) {
             removed = func_002ADB90(stage, i);
         }
@@ -683,7 +683,7 @@ void func_002AC3B0(UnkStage *stage) {
         if (entry == NULL) {
             continue;
         }
-        if (func_003362F0(entry) && entry->unk124 == NULL && (entry->flags & 0x10000) &&
+        if (func_003362F0(entry) && entry->prev == NULL && (entry->flags & 0x10000) &&
             func_003374A0(entry) < 0 && !removed) {
             removed = func_002ADB90(stage, i);
         }
@@ -1162,7 +1162,7 @@ void func_002ADD50(UnkStage *stage) {
 
     for (i = 0; i < 256; i++) {
         UnkStageEntry *entry = stage->entries[i];
-        if (entry && (entry->flags & 2) && !(entry->flags & 0x10000000) && entry->unkCC) {
+        if (entry && (entry->flags & 2) && !(entry->flags & 0x10000000) && entry->track) {
             func_00337FF0(entry);
         }
     }
@@ -1177,7 +1177,7 @@ void func_002ADDE0(UnkStage *stage) {
 
     for (i = 0; i < 256; i++) {
         UnkStageEntry *entry = stage->entries[i];
-        if (entry && func_003362F0(entry) && !(entry->flags & 0x10000000) && entry->unkCC) {
+        if (entry && func_003362F0(entry) && !(entry->flags & 0x10000000) && entry->track) {
             func_00338600(entry);
         }
     }
@@ -1192,7 +1192,7 @@ void func_002ADE70(UnkStage *stage, s32 arg1) {
 
     for (i = 0; i < 256; i++) {
         UnkStageEntry *entry = stage->entries[i];
-        if (entry && func_003362F0(entry) && entry->unkCC) {
+        if (entry && func_003362F0(entry) && entry->track) {
             func_00338D70(entry, arg1);
         }
     }
@@ -1256,7 +1256,7 @@ s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data) {
                 last = last->next;
             }
             last->next = entry;
-            entry->unk124 = last;
+            entry->prev = last;
             entry = stage->entries[index];
             entry->follow = func_002AE5A0;
             entry->leader = stage->entries[first];

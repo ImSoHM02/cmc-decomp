@@ -143,6 +143,11 @@ public:
     s32 unk10;
 };
 
+/* The track at a stage entry's 0xCC (game_32E630's UnkTrack; game_35A5E0 declares the
+ * part it uses) and the int list at 0x170 (game_341B00). */
+class UnkEntryTrack;
+typedef struct UnkIntList UnkIntList;
+
 /* A stage entry (a scene object, 0x188 bytes; func_00335790 constructs its base): flags at
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. */
 typedef struct UnkStageEntry UnkStageEntry;
@@ -153,7 +158,7 @@ struct UnkStageEntry {
     /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ char pad0C4[8];
-    /* 0x0CC */ void *unkCC;
+    /* 0x0CC */ UnkEntryTrack *track;
     /* 0x0D0 */ char pad0D0[0x20];
     /* 0x0F0 */ u32 flags;
     /* 0x0F4 */ u16 id;
@@ -165,8 +170,8 @@ struct UnkStageEntry {
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(UnkPose *pose, UnkStageEntry *leader);
     /* 0x11C */ void *unk11C;
-    /* 0x120 */ char pad120[4];
-    /* 0x124 */ UnkStageEntry *unk124;
+    /* 0x120 */ char unk120[4]; /* func_002C4410 takes its address */
+    /* 0x124 */ UnkStageEntry *prev;
     /* 0x128 */ UnkStageEntry *next;
     /* 0x12C */ union {
         UnkStageEntry *leader; /* a following entry's leader (func_002AD940) */
@@ -179,7 +184,7 @@ struct UnkStageEntry {
     /* 0x148 */ u8 unk148;
     /* 0x14C */ u32 box[8];
     /* 0x16C */ s32 unk16C;
-    /* 0x170 */ s32 unk170;
+    /* 0x170 */ UnkIntList *unk170;
     /* 0x174 */ char pad174[0x10];
     /* 0x184 */ s32 unk184;
     /* 0x188 */ char end[1];
