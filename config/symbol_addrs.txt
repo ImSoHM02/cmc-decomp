@@ -1,10 +1,21 @@
 // zlib 1.1.3 (src/zlib), in link order
+__dt__11igStringRefFv = 0x00103040; // type:func
+__dt__22igRef<13igVertexArray>Fv = 0x00106D50; // type:func
+__dt__26igRef<17igPrimLengthArray>Fv = 0x0010A3D0; // type:func
 __dt__12igShaderDataFv = 0x001DE570; // type:func
 __dt__19igTransformSequenceFv = 0x001DED80; // type:func
 __dt__6igNodeFv = 0x001DF930; // type:func
 __dt__7igGroupFv = 0x001DFA50; // type:func
 __dt__15igTimeTransformFv = 0x001E0710; // type:func
+__dt__10igUserInfoFv = 0x001E3C80; // type:func
 __dt__9igShader2Fv = 0x001E3E60; // type:func
+__dt__9igAttrSetFv = 0x001E7C60; // type:func
+__dt__8igShaderFv = 0x001E9150; // type:func
+__dt__11igTraversalFv = 0x001EBC50; // type:func
+__dt__21igTransientShaderDataFv = 0x001EC8B0; // type:func
+__dt__14igSimpleShaderFv = 0x001ECD20; // type:func
+__dt__15igShaderFactoryFv = 0x001ED220; // type:func
+__dt__17igAnimationSystemFv = 0x001F8900; // type:func
 adler32 = 0x002753A0; // type:func
 crc32 = 0x00275540; // type:func
 deflateEnd = 0x00275720; // type:func
