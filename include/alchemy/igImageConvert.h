@@ -22,7 +22,7 @@ public:
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
-    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */
+    virtual void vfunc7C(unsigned char* data, int count) = 0; /* 0x7C */ /* hand: alch8 */
     virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */
 };
 

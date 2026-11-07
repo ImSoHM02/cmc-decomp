@@ -288,3 +288,12 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `D_00472648` | `g_igMatrix44fMetaFieldInstance` | data | Created by `0x1D1270`, returned by igMatrix44fMetaField's slot 0x54 (also `D_00472590`, `D_004725A0`, `D_004725B0`, `D_004725C8`, `D_004725D8` for igVec4uc, igVec4f, igVec4fArray, igVec3f, igVec2f) | alch6 |
 | `func_001D9710` | `igVolume_intersect` | function | Dispatches through the intersection table by both volumes' classes | alch6 |
 | `func_001D9890` | `igVolume_extendByPoints` | function | Calls the class's extend-by-point entry for each of `count` points | alch6 |
+| `func_00191E80` | `igVisualContext::instantiateFromPool` | function | registerClass (`func_00191EC0`) then `func_0015D620(igVisualContext::_Meta, pool)`, the twins' instantiateFromPool shape; `alchemy_18D5C0` calls it by address | alch8 |
+| `func_00191EC0` | `igVisualContext::registerClass` | function | `func_0015E780(igVisualContext::arkRegister)`; listed as a dependency by five `alchemy_1027D0` classes | alch8 |
+| `func_0019C990` | `igParticleArray::getStaticMeta` | function | returns `igParticleArray::_Meta`; igPsx2ParticleArray's arkRegister passes it as the parent's meta getter | alch8 |
+| `func_001918D0` | module init of `alchemy_1911B0` | function | `.sbss` flag `0x46E9D8`, then the eight context extensions' registerClass | alch8 |
+| `func_001A3380` | `igImage` format from component count | function | 1-4 components to `L_8`, `LA_88_16`, `RGB_888_24`, `RGBA_8888_32`, else `INVALID` | alch8 |
+| `func_001A33F0` | `igImage` is-CLUT-format | function | true for `X_8`, `X_4`, `XA_88_16` | alch8 |
+| `func_001A3680` | `igImage` format-has-alpha | function | bit test over the alpha formats (handbook 2.7) | alch8 |
+| `func_001A4290` | file-name extension finder | function | last `.` of the name or NULL; igClut 0x54 compares the result with a string | alch8 |
+| `func_001B34C0` | `igPsx2VisualContext` hardware-scissor update | function | called after the scissor box or type changes (0x2E4, 0x2EC) | alch8 |
