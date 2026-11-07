@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/actor.h"
+#include "game/battle.h"
 #include "game/ai.h"
 #include <stdlib.h>
 
@@ -14,15 +15,6 @@
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
-
-/* What func_0032B620 computes for an attack, the damage at 0x06 (game_32B1C0 has a fuller view
- * of the same block). */
-typedef struct UnkSlotState {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ char pad02[4];
-    /* 0x06 */ s16 damage;
-    /* 0x08 */ char pad08[0x10];
-} UnkSlotState;
 
 /* A 16-byte cell of the board grid. */
 typedef struct UnkCell {
@@ -51,7 +43,6 @@ typedef struct UnkBoard {
 
 extern "C" {
 
-extern UnkBattle D_0048FDE0;
 extern u8 D_0049072B[][0x2E];
 extern UnkBoard *D_005033A0;
 extern const u8 D_00423AF0[];
@@ -61,7 +52,6 @@ extern const u16 D_00421610[];
 extern UnkActor D_00500E30;
 
 s16 func_003C5980(UnkAI *ai, UnkActor *actor);
-void func_0032B620(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4, s16 x, s16 z);
 
 s32 func_003C1330(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 func_003C13B0(UnkAI *ai, UnkActor *actor);
@@ -497,7 +487,7 @@ s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
                 damage = 0;
             }
             if (damage >= target->info->unk0E) {
-                level = D_0048FDE0.params[slot].level & 0xF;
+                level = D_0048FDE0.ai.params[slot].level & 0xF;
                 if (level < 3) {
                     move->score = target->info->unk0E;
                 } else if (level < 6) {
@@ -1403,7 +1393,7 @@ s32 func_003C3C10(UnkAI *ai) {
     func_003C1000(ai, 14, 0);
     func_003C1000(ai, 15, 0);
     for (i = 0; i < 32; i++) {
-        UnkAIParam *param = &D_0048FDE0.params[i];
+        UnkAIParam *param = &D_0048FDE0.ai.params[i];
         UnkActor *actor = &D_004FEA30[i];
 
         switch (param->kind) {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "game/actor.h"
+#include "game/battle.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -56,31 +57,6 @@ typedef struct UnkStage {
     /* 0x6E00 */ UnkStageEntry *entries[256];
 } UnkStage;
 
-/* The 0x28-byte records an actor's info points to, from 0x3A0 in D_0048FDE0. */
-typedef struct UnkSlotInfoTable {
-    /* 0x000 */ char pad000[0x3A0];
-    /* 0x3A0 */ UnkActorInfo infos[32];
-} UnkSlotInfoTable;
-
-/* A state block updated from an actor's record (func_0032BFF0, func_0032C2A0). */
-typedef struct UnkSlotState {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ char pad02[4];
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ char pad0C[2];
-    /* 0x0E */ u16 unk0E;
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ char pad12[2];
-    /* 0x14 */ u8 bit14_0 : 1;
-    /* 0x14 */ u8 bit14_1 : 1;
-    /* 0x14 */ u8 bit14_2 : 1;
-    /* 0x14 */ u8 bit14_3 : 1;
-    /* 0x15 */ u8 unk15;
-    /* 0x16 */ u8 bit16_0 : 1;
-} UnkSlotState;
-
 typedef struct UnkSlots6 UnkSlots6;
 
 /* D_005097C0: a byte per actor at 0x10E, the lowest wins (func_0032E100 code 0xDF). */
@@ -104,13 +80,8 @@ extern f32 D_00437420;
 extern f32 D_00437424;
 extern f32 D_00437428;
 extern f32 D_0043742C;
-extern UnkActor *D_004FE0E0;
-extern UnkActor *D_004FE0E4;
-extern UnkActor *D_004FE0E8;
-extern UnkActor *D_004FE0EC;
 extern s16 D_00503240[];
 extern UnkBoard *D_005033A0;
-extern UnkSlotInfoTable D_0048FDE0;
 extern u32 D_00493378;
 extern u32 D_0049337C;
 extern f32 D_0049339C;
@@ -168,11 +139,6 @@ s32 func_0032B350(UnkActor *actor, s32 kind, s32 index);
 f32 func_0032B480(UnkActor *actor, s32 index);
 s32 func_0032B590(UnkActor *actor);
 s32 func_0032B5F0(UnkActor *actor);
-void func_0032B620(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4, s16 x, s16 z);
-void func_0032BFF0(UnkSlotState *state, UnkActor *actor);
-void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4);
-void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other);
-void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other);
 s32 func_0032C5C0(void);
 void func_0032C5D0(void);
 void func_0032C6C0(s32 arg0);
@@ -321,7 +287,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B620);
 #ifdef NON_MATCHING
 void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
     state->unk00 = actor->info->unk08;
-    state->unk06 = state->unk08;
+    state->damage = state->unk08;
     switch (func_003189D0(0x429, 2)) {
     case 1:
         if (actor->info->owner == 1) {
@@ -347,20 +313,20 @@ void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
         break;
     }
     if (state->bit14_0 == 1) {
-        if (actor->info->bits10.bit6 == 0 && state->unk06 < 10) {
-            state->unk06 = 10;
+        if (actor->info->bits10.bit6 == 0 && state->damage < 10) {
+            state->damage = 10;
         }
-        if (actor->info->unk08 - state->unk06 > 0) {
+        if (actor->info->unk08 - state->damage > 0) {
             state->unk15 = 0;
         } else {
-            if ((state->unk06 - actor->info->unk08) * 100 >= actor->unk138 * 30) {
+            if ((state->damage - actor->info->unk08) * 100 >= actor->unk138 * 30) {
                 state->bit16_0 = 1;
             }
-            state->unk06 = actor->info->unk08;
+            state->damage = actor->info->unk08;
             state->unk15 = 1;
         }
     } else {
-        state->unk06 = 0;
+        state->damage = 0;
         state->unk15 = 0;
     }
     if (state->unk15) {
@@ -368,7 +334,7 @@ void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
         state->bit14_3 = 0;
     }
     if (actor->info->bits10.bit6 > 0) {
-        state->unk06 = 0;
+        state->damage = 0;
         state->unk0A = 0;
     }
 }
@@ -377,14 +343,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032BFF0);
 #endif
 
 #ifdef NON_MATCHING
-void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4) {
-    func_0032B620(state, actor, target, arg3, arg4, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f);
+void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4) {
+    func_0032B620(state, actor, target, attack, arg4, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C250);
 #endif
 
-void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
+void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4) {
     func_0032C2A0(state, actor, other);
 }
 

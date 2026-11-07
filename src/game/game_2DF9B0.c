@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/battle.h"
 
 /* Event-script opcode handlers for the battle actors (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
@@ -22,35 +23,6 @@ typedef struct UnkOptions {
     /* 0x0 */ u8 unk0_3 : 5;
 } UnkOptions;
 
-/* A player record of the battle state (0x54 bytes from 0x8C8; view). */
-typedef struct UnkPlayer {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ char pad04[0x14];
-    /* 0x18 */ u32 unk18;
-    /* 0x1C */ UnkBits8 bits1C;
-    /* 0x1D */ char pad1D[0x37];
-} UnkPlayer;
-
-/* The battle state at D_0048FDE0 (view). */
-typedef struct UnkBattleState {
-    /* 0x0000 */ char pad0000[0x8C8];
-    /* 0x08C8 */ UnkPlayer players[2];
-    /* 0x0970 */ char pad0970[0x1088];
-    /* 0x19F8 */ u8 records[0x190][8];
-} UnkBattleState;
-
-/* The attack state flags at D_004FE148 (docs/game-engine.md, "Event scripts"). */
-typedef struct UnkAttackFlags {
-    u8 bit0 : 1;
-    u8 bit1 : 1;
-    u8 bit2 : 1;
-    u8 side : 2;
-    u8 mode : 2;
-    u8 bit7 : 1;
-} UnkAttackFlags;
-
-typedef struct UnkSlotState UnkSlotState;
 
 extern "C" {
 
@@ -62,10 +34,8 @@ extern UnkFlagsObj D_00486550;
 extern UnkPadState *D_00486810;
 extern UnkOptions D_00493370;
 extern f32 D_0049339C;
-extern UnkBattleState D_0048FDE0;
 extern u16 D_0048FF2C;
 extern u8 D_0048FF2F;
-extern u8 D_0048FF30;
 extern u16 D_004906A8;
 extern u32 D_004906C0[][0x15];
 extern u16 D_004906FC;
@@ -78,13 +48,6 @@ extern u8 D_0049245D;
 extern u8 D_0049245E;
 extern u8 D_0049245F;
 extern s32 D_004FE900;
-extern UnkActor *D_004FE0E0;
-extern UnkActor *D_004FE0E4;
-extern UnkSlotState D_004FE10C;
-extern s16 D_004FE112;
-extern UnkBits8 D_004FE120;
-extern UnkBits8 D_004FE13C;
-extern UnkAttackFlags D_004FE148;
 extern u16 D_004FE966;
 extern u32 D_004FEAA8[][0x90];
 extern u8 D_0050323B;
@@ -105,9 +68,6 @@ s32 func_00318890(u16 flag);
 void func_003916E0(UnkActor *actor, s32 arg1);
 void func_00396850(UnkActor *actor, s32 arg1);
 void func_0032A620(UnkActor *actor);
-void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4);
-/* game_32B1C0 defines it with three parameters; the callers here pass five. */
-void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 arg3, s32 arg4);
 void func_0032C5D0(void);
 void func_0032DE30(u8 slot);
 s32 func_0032E310(s32 code, s32 start);

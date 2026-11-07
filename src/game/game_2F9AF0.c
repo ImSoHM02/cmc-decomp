@@ -1,89 +1,15 @@
 #include "common.h"
 #include "game/script.h"
+#include "game/battle.h"
 #include "string.h"
 
 /* Event-script opcode handlers for the battle screen's message panels and sounds
  * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
  * declared extern "C" below. */
 
-/* A panel's text buffer at 0x80C (view). */
-typedef struct UnkPanelText {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 count;
-    /* 0x08 */ char pad08[8];
-    /* 0x10 */ u8 buf[0x100];
-} UnkPanelText;
-
-/* A text panel of the manager's message table (view). */
-typedef struct UnkBattlePanel {
-    /* 0x0000 */ char pad0000[0x404];
-    /* 0x0404 */ u8 chars[0x402];
-    /* 0x0806 */ u16 pos;
-    /* 0x0808 */ char pad0808[4];
-    /* 0x080C */ UnkPanelText text;
-    /* 0x091C */ char pad091C[0x1100];
-    /* 0x1A1C */ u32 flags;
-    /* 0x1A20 */ s16 x;
-    /* 0x1A22 */ s16 y;
-    /* 0x1A24 */ char pad1A24[0xC];
-    /* 0x1A30 */ u16 unk1A30;
-    /* 0x1A32 */ u16 unk1A32;
-    /* 0x1A34 */ char pad1A34[8];
-    /* 0x1A3C */ f32 unk1A3C;
-    /* 0x1A40 */ char pad1A40[0xC];
-    /* 0x1A4C */ f32 speed;
-    /* 0x1A50 */ u8 unk1A50_0 : 7;
-    /* 0x1A50 */ u8 cursor : 1;
-    /* 0x1A51 */ char pad1A51[3];
-    /* 0x1A54 */ u8 unk1A54_0 : 1;
-    /* 0x1A54 */ u8 unk1A54_1 : 7;
-} UnkBattlePanel;
-
-/* The manager's message table at 0x3884 (view). */
-typedef struct UnkBattleMsgs {
-    /* 0x000 */ char pad000[0x200];
-    /* 0x200 */ UnkBattlePanel *panels[1];
-} UnkBattleMsgs;
-
-/* An object of the battle manager's table (view; game_2F8650 has a fuller one). */
-typedef struct UnkBattleObj {
-    /* 0x00 */ char pad00[0x38];
-    /* 0x38 */ s32 flags;
-} UnkBattleObj;
-
 typedef struct UnkColor {
     u8 r, g, b, a;
 } UnkColor;
-
-/* A side's 0x78-byte record (byte view; game_2F8650 has the field types of its copy). */
-typedef struct UnkBattleSide {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ u8 unk02;
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ u8 unk07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u8 unk0A;
-    /* 0x0B */ u8 unk0B;
-    /* 0x0C */ u8 unk0C;
-    /* 0x0D */ char pad0D[0xB];
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u16 unk1A;
-} UnkBattleSide;
-
-/* The 0x3A88-byte battle manager at D_004FDFD0 (view; game_341B00 and game_2F8650 have others). */
-typedef struct UnkBattleMgr {
-    /* 0x0000 */ UnkBattleObj *objs[84];
-    /* 0x0150 */ UnkBattleSide *sides[3];
-    /* 0x015C */ char pad015C[0x3728];
-    /* 0x3884 */ UnkBattleMsgs *msgs;
-    /* 0x3888 */ UnkPanelText *texts[64];
-    /* 0x3988 */ UnkPanelText *texts2[64];
-} UnkBattleMgr;
 
 /* The object at D_00486518->unk94: three slots of its function table (view). */
 typedef struct UnkRenderTarget UnkRenderTarget;
@@ -131,7 +57,6 @@ extern s32 (*jtbl_00416280[])(void);
 extern s32 (*jtbl_004162C0[])(void);
 extern s32 (*jtbl_004162D0[])(void);
 
-extern UnkBattleMgr *D_004FDFD0;
 extern UnkGame *D_00486518;
 extern s16 D_0048FF24;
 extern u16 D_0048FF2E[];
@@ -594,9 +519,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA870);
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA910);
 
 /* Moves the script pointer (not the offset) to the entry of a table of 16-bit offsets picked by
- * side op[0]'s byte 0x0C, then jumps to that offset. */
+ * the low byte of side op[0]'s u16 at 0x0C (the game loads it with lbu; game_341B00 reads the
+ * whole halfword), then jumps to that offset. */
 s32 func_002FACC0(void) {
-    D_0048FD40 += D_004FDFD0->sides[D_0048FD40[D_0048FD9C]]->unk0C * 2 + 3;
+    D_0048FD40 += (u8)D_004FDFD0->sides[D_0048FD40[D_0048FD9C]]->base * 2 + 3;
     D_0048FD9C = (s16)((D_0048FD40[1] << 8) | D_0048FD40[0]);
     return 1;
 }
@@ -650,7 +576,7 @@ s32 func_002FAE70(void) {
         break;
     case 1:
         size = 2;
-        field = &rec->unk0C;
+        field = &rec->base;
         break;
     case 2:
         size = 2;

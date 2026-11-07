@@ -2,6 +2,7 @@
 #include "alchemy/igObject.h"
 #include <string.h>
 #include "game/actor.h"
+#include "game/battle.h"
 
 /* The board at D_005033A0 (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
  * deleting destructor; func_0035A5E0 recreates it).
@@ -72,12 +73,6 @@ typedef struct UnkPacket {
     /* 0x08 */ char pad08[8];
     /* 0x10 */ u8 data[1];
 } UnkPacket;
-
-/* The battle manager at D_004FDFD0 (game_300F70): only the member this file reads. */
-typedef struct UnkBattleMgr {
-    /* 0x0000 */ char pad0000[0x3884];
-    /* 0x3884 */ void *unk3884;
-} UnkBattleMgr;
 
 /* The int list of game_341B00 (func_00341C30 constructs, func_00341C40 destroys). */
 typedef struct UnkIntNode UnkIntNode;
@@ -284,7 +279,6 @@ typedef struct UnkBoard {
 extern "C" {
 
 extern u16 D_0048FDB4;
-extern UnkBattleMgr *D_004FDFD0;
 extern UnkBoard *D_005033A0;
 extern void *D_005055C0;
 extern UnkStage *D_004869B0;
