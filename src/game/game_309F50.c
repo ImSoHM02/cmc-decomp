@@ -133,6 +133,8 @@ typedef struct UnkTextObj {
 } UnkTextObj;
 
 extern "C" {
+s32 func_0031D7E0(UnkLayer2D *layer, s32 index, s32 *key, u8 *data, u32 flags);
+s32 func_0031D990(UnkLayer2D *layer, s32 index);
 
 extern UnkBattleMgr *D_004FDFD0;
 extern s32 D_0048FDB4;
@@ -248,10 +250,6 @@ int rand(void);
 void srand(unsigned int seed);
 void *func_00100660(u32 size);
 void func_001004F0(void *p);
-void func_0031D490(UnkUnit *unit, s32 on);
-s32 func_0031D7E0(UnkLayer2D *layer, s32 index, s32 *key, u8 *data, u32 flags);
-s32 func_0031D990(UnkLayer2D *layer, s32 index);
-s32 func_0031EAB0(UnkLayer2D *layer);
 UnkGlyphList *func_00341C30(UnkGlyphList *list);
 void func_00341C40(void *list, s32 flags);
 void func_00341CB0(UnkGlyphList *list, s32 index);
