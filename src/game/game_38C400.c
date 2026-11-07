@@ -228,8 +228,8 @@ void func_0038D180(UnkActor *actor, u16 id, s32 mode) {
         actor->info->unk0C = actor->info->unk08;
         actor->info->unk0E = actor->info->unk08 = actor->unk138;
         actor->info->unk0A = actor->unk13A;
-    }
-    if (mode == 1) {
+        actor->info->unk14 = 0;
+    } else if (mode == 1) {
         UnkCardForm *form;
 
         actor->info->unk08 = actor->unk138;

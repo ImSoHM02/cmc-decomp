@@ -1144,9 +1144,10 @@ s32 func_002D62F0(void) {
     }
     if (D_0048FD90 == 5) {
         D_0048FD9C++;
+        return 1;
     }
     D_0048FD90++;
-    return 0;
+    return 0x80;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D62F0);
