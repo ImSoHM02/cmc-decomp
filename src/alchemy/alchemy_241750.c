@@ -25,7 +25,7 @@ struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18
 
 struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short mant : 15; unsigned short hi : 1; };
 extern Ps2Frac D_0047A430[];
-struct Ps2Item { int _00[3]; Ps2Item* _0C; };
+struct Ps2Item { s64 _00; int _08; Ps2Item* _0C; int (*_10)(s64 arg); };
 struct Ps2Link { int _00; Ps2Link* _04; };
 struct Ps2Chan { char _00[0x10]; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; };
 extern Ps2Chan* D_0047A600[];
@@ -40,7 +40,8 @@ extern "C" void func_00246400(int (*fn)(), void* arg);
 extern "C" int func_00246380();
 extern "C" void* memcpy(void* dst, const void* src, unsigned int n);
 
-struct Ps2Slot64q { s64 _00; int _pad[14]; };
+struct Ps2Slot64q { s64 _00; int _pad[9]; char* _2C; int _30[4]; };
+extern "C" int strcmp(const char* a, const char* b);
 struct Ps2Buffer { int _00[3]; int _0C; int _10; Ps2Buffer* _next; };
 extern Ps2Slot64q D_00474420[];
 struct Ps2Slot64c { int _00; int _pad[15]; };
@@ -57,7 +58,7 @@ extern short D_0047A49A;
 extern int D_0047A4AC;
 extern int D_003F8C88;
 extern Ps2Node18* D_0047A4D8;
-extern int D_0047A860;
+extern Ps2Link* D_0047A860;
 extern int D_0047D508;
 extern "C" void func_00258E80(int id, void* arg);
 
@@ -87,28 +88,75 @@ extern "C" int func_00241820(int i)
     return D_0047442C[i]._00 & 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241840);
+extern "C" int func_00241840(const char* name)
+{
+    int found = -1;
+    int i;
+    for (i = 0; i <= D_0047A420; i++) {
+        if (strcmp(D_00474420[i]._2C, name) == 0) {
+            found = i;
+            break;
+        }
+    }
+    return found;
+}
 
-#ifdef NON_MATCHING
 extern "C" int func_002418C0(s64 id, int* out)
 {
+    Ps2Slot64q* slot;
     int i;
     int n = 0;
     for (i = 0; i <= D_0047A420; i++) {
-        if (D_00474420[i]._00 == id) {
+        slot = &D_00474420[i];
+        if (id == slot->_00) {
             n++;
-            out[((unsigned int)D_00474420[i]._pad[8] & 0xFFFF0000) >> 16] = i;
+            out[((unsigned int)slot->_pad[8] & 0xFFFF0000) >> 16] = i;
         }
     }
     return n;
 }
+
+#ifdef NON_MATCHING
+extern "C" int func_00241930(int count, int i)
+{
+    int found = 0;
+    for (; i <= D_0047A420; i++) {
+        unsigned int j;
+        s64 bits;
+        int n;
+        n = 0;
+        j = 0;
+        bits = D_00474420[i]._00;
+        do {
+            if (bits & 1) {
+                n++;
+            }
+            j++;
+            bits >>= 1;
+        } while (j < 32);
+        if (n == count) {
+            found = i;
+            break;
+        }
+    }
+    return found;
+}
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002418C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241930);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241930);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002419A0);
+extern "C" void func_002419A0()
+{
+    char** p;
+    int i;
+    for (i = 0; i <= D_0047A420; i++) {
+        p = &D_00474420[i]._2C;
+        if (*p) {
+            func_0018BDD0((int)*p, 4);
+            *p = 0;
+        }
+    }
+}
 
 extern "C" void func_00241A10(int i, int lo, int mant, int exp)
 {
@@ -340,7 +388,22 @@ extern "C" void func_00245E80(int i)
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_00245ED0(int ch)
+{
+    int ok = 1;
+    Ps2Item* it;
+    for (it = D_0047A600[ch]->_10; it; it = it->_0C) {
+        ok &= it->_10(it->_00) ? 1 : 0;
+        if (!ok) {
+            break;
+        }
+    }
+    return ok;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245ED0);
+#endif
 
 extern "C" void func_00245F50()
 {
@@ -350,7 +413,21 @@ extern "C" void func_00245F50()
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245F70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00246040);
+extern "C" void func_00246040(int ch)
+{
+    Ps2Link* next;
+    Ps2Link* l;
+    Ps2Chan* c;
+    c = D_0047A600[ch];
+    l = c->_18;
+    while (l) {
+        next = l->_04;
+        l->_04 = D_0047A860;
+        D_0047A860 = l;
+        l = next;
+    }
+    c->_18 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00246090);
 
