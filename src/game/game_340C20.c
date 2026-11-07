@@ -23,24 +23,24 @@ public:
 
 extern "C" {
 
-extern igMetaObject *D_0046EEA0; /* igMaterialAttr::_Meta */
-extern igMetaObject *D_0046F1D8; /* igBlendFunctionAttr::_Meta */
-extern igMetaObject *D_00473970; /* igAnimationCombiner::_Meta */
+extern igMetaObject *_Meta__14igMaterialAttr; /* igMaterialAttr::_Meta */
+extern igMetaObject *_Meta__19igBlendFunctionAttr; /* igBlendFunctionAttr::_Meta */
+extern igMetaObject *_Meta__19igAnimationCombiner; /* igAnimationCombiner::_Meta */
 
 extern igRef<UnkAnimTimer> D_00503368;
 
-igObjectRef func_0010D690(void);
-void func_00108A50(void);
+igObjectRef arkRegister__19igBlendFunctionAttrFv(void);
+void registerClass__14igMaterialAttrFv(void);
 igMetaField *func_0011EDB0(void);
 igMetaField *func_00127010(void);
 igMetaField *func_0012FF10(void);
 void func_001465F0(igMetaField *field, float value);
 void *func_00159600(int arg);
 void func_0015E080(void (*cleanup)(void), void *proxy);
-igMetaObject *func_001DDF70(void);
-igObjectRef func_001EDBD0(void);
-igObjectRef func_001F8AF0(void);
-igMetaObject *func_001F8BE0(void);
+igMetaObject *getStaticMeta__7igGroupFv(void);
+igObjectRef arkRegister__7igGroupFv(void);
+igObjectRef arkRegister__19igAnimationCombinerFv(void);
+igMetaObject *getClassMeta__19igAnimationCombinerFv(void);
 UnkAnimTimer *func_001F9710(void *arg);
 
 void func_00340C20(void);
@@ -118,7 +118,7 @@ void func_00340C90(void) {
 
 igObjectRef func_00340CA0(void) {
     func_00340C60();
-    igObjectRef meta(func_0015E830(1, &D_00503300, func_001EDBD0, func_001DDF70, func_00340DD0,
+    igObjectRef meta(func_0015E830(1, &D_00503300, arkRegister__7igGroupFv, getStaticMeta__7igGroupFv, func_00340DD0,
                                        "ssTimeTransform", 0x2C, NULL, NULL, func_00340E20, NULL,
                                        NULL));
     return meta;
@@ -153,7 +153,7 @@ void func_00340F90(void) {
 
 igObjectRef func_00340FA0(void) {
     func_00340C60();
-    igObjectRef meta(func_0015E830(0, &D_00503320, func_0010D690, func_00341120, func_003410D0,
+    igObjectRef meta(func_0015E830(0, &D_00503320, arkRegister__19igBlendFunctionAttrFv, func_00341120, func_003410D0,
                                        "ssExBlendFunctionAttr", 0x28, func_00340E90, NULL,
                                        func_00341130, NULL, NULL));
     return meta;
@@ -167,7 +167,7 @@ igMetaObject *func_003410D0(void) {
 }
 
 igMetaObject *func_00341120(void) {
-    return D_0046F1D8;
+    return _Meta__19igBlendFunctionAttr;
 }
 
 void func_00341130(void) {
@@ -194,7 +194,7 @@ void func_00341410(void) {
 
 igObjectRef func_00341420(void) {
     func_00340C60();
-    igObjectRef meta(func_0015E830(0, &D_00503330, func_001F8AF0, func_003415B0, func_00341560,
+    igObjectRef meta(func_0015E830(0, &D_00503330, arkRegister__19igAnimationCombinerFv, func_003415B0, func_00341560,
                                        "ssCustomAnimationCombiner", 0x40, func_003411A0, NULL,
                                        func_003415C0, func_003415E0, NULL));
     return meta;
@@ -208,12 +208,12 @@ igMetaObject *func_00341560(void) {
 }
 
 igMetaObject *func_003415B0(void) {
-    return D_00473970;
+    return _Meta__19igAnimationCombiner;
 }
 
 /* The class has no fields of its own: it is written to files as an igAnimationCombiner. */
 void func_003415C0(void) {
-    func_0015E080(func_003415F0, D_00503330->_writeProxy = (void *)func_001F8BE0);
+    func_0015E080(func_003415F0, D_00503330->_writeProxy = (void *)getClassMeta__19igAnimationCombinerFv);
 }
 
 void func_003415E0(void) {
@@ -238,10 +238,10 @@ void func_00341780(void) {
 }
 
 igObjectRef func_00341790(void) {
-    static igRegisterClassFunction dependencies[] = { func_00108A50 };
+    static igRegisterClassFunction dependencies[] = { registerClass__14igMaterialAttrFv };
 
     func_00340C60();
-    igObjectRef meta(func_0015E830(0, &D_00503338, func_0010D690, func_00341120, func_003418D0,
+    igObjectRef meta(func_0015E830(0, &D_00503338, arkRegister__19igBlendFunctionAttrFv, func_00341120, func_003418D0,
                                        "ssBlendFunctionAttr", 0x30, func_00341640, NULL,
                                        func_00341920, NULL, dependencies));
     return meta;
@@ -266,13 +266,13 @@ void func_00341920(void) {
     func_0015DB70(meta, types, 3);
     func_001465F0(func_0015DB30(meta, base), 1.0f);
     field = (igObjectRefMetaField *)func_0015DB30(meta, base + 2);
-    if (D_0046EEA0 == NULL) {
-        D_0046EEA0 = func_00120590(D_00470908->_metaObjectPool);
+    if (_Meta__14igMaterialAttr == NULL) {
+        _Meta__14igMaterialAttr = func_00120590(D_00470908->_metaObjectPool);
     }
-    field->_metaObject = D_0046EEA0;
+    field->_metaObject = _Meta__14igMaterialAttr;
     func_0015DBF0(meta, names, indices, offsets, base);
     /* An igBlendFunctionAttr the game creates is made as an ssBlendFunctionAttr. */
-    D_0046F1D8->_abstractProxy = (void *)func_003418D0;
+    _Meta__19igBlendFunctionAttr->_abstractProxy = (void *)func_003418D0;
 }
 
 /* ssCustomAnimationCombiner::getMeta, its inline virtual (vtable 0x46E400). */

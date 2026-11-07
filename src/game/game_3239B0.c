@@ -187,7 +187,7 @@ void func_003777F0(UnkActor *actor);
 s32 func_0032E310(s32 code, s32 start);
 void func_00341C30(void *p);
 void func_00341C40(void *p, s32 flags);
-igObject *func_00108CB0(void *pool);
+igObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 void func_003250C0(UnkLight *light);
 UnkLight *func_00325230(UnkLight *light, f32 r, f32 g, f32 b);
 UnkLight *func_003252B0(UnkLight *light, igLightAttr *attr, igLightStateAttr *state);

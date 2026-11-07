@@ -51,7 +51,7 @@ public:
 
 extern "C" {
 
-extern igMetaObject *D_00472CE8; /* igSceneInfo::_Meta */
+extern igMetaObject *_Meta__11igSceneInfo; /* igSceneInfo::_Meta */
 
 /* The enums' meta objects, made on first use. */
 extern igMetaEnum *D_0050AA20;
@@ -102,7 +102,7 @@ void func_001375E0(igMetaField *field, bool value);
 void func_001465F0(igMetaField *field, float value);
 igMetaEnum *func_0015BF90(int *values, const char **names, void **arg2, int count);
 igObjectRef func_00194E30(void);
-igObjectRef func_001E7040(void);
+igObjectRef arkRegister__11igSceneInfoFv(void);
 igObjectRef func_001EE610(void);
 igMetaObject *func_0019C990(void);
 igMetaObject *func_001E9670(void);
@@ -115,7 +115,7 @@ void func_00222A90(ParticleTimer *self);
 void func_0022AF20(igObjectPool *pool, igObject *(*instantiate)(void *memoryPool));
 void func_0022EC60(igTraversalFunctionList *list, igMetaObject *meta,
                    int (*function)(UnkTimeTraversal *, ParticleTimer *));
-igTimeAttr *func_00103AC0(void *memoryPool);
+igTimeAttr *instantiateFromPool__10igTimeAttrFP12igMemoryPool(void *memoryPool);
 void *memset(void *dst, int value, unsigned int size);
 
 void func_003D5DD0(ParticleInfo *self, bool reset);
@@ -279,7 +279,7 @@ void func_003D59E0(void) {
 /* Registers ParticleInfo (a subclass of igSceneInfo). */
 igObjectRef func_003D59F0(void) {
     func_003D4F70();
-    igObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, func_001E7040, func_003D5B80,
+    igObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, arkRegister__11igSceneInfoFv, func_003D5B80,
                                          func_003D5B30, D_0045A1C0, sizeof(ParticleInfo),
                                          func_003D5760, 0, func_003D5B90, 0, D_00424FA8);
     return meta;
@@ -294,7 +294,7 @@ inline igMetaObject *func_003D5B30(void) {
 
 /* igSceneInfo's meta getter, an out-of-line inline copy. */
 igMetaObject *func_003D5B80(void) {
-    return D_00472CE8;
+    return _Meta__11igSceneInfo;
 }
 
 /* ParticleInfo's fields. */
@@ -404,7 +404,7 @@ int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal) {
     pool = traversal->_timePool;
     stack = traversal->_attrStack;
     if (pool->_freeIndex >= pool->_count) {
-        func_0022AF20(pool, (igObject *(*)(void *))func_00103AC0);
+        func_0022AF20(pool, (igObject *(*)(void *))instantiateFromPool__10igTimeAttrFP12igMemoryPool);
     }
     index = pool->_freeIndex++;
     attr = ((igTimeAttr **)pool->_data)[index];

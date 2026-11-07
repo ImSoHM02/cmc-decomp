@@ -115,7 +115,7 @@ public:
     virtual igObject *unk5C();
 };
 
-/* The animation an animation track plays (made by func_001F87E0). */
+/* The animation an animation track plays (made by instantiateFromPool__19igAnimationCombinerFP12igMemoryPool). */
 class UnkAnim : public igObject {
 public:
     /* 0x08 */ char pad08[4];
@@ -335,7 +335,7 @@ void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
 void func_00337D00(UnkScene *scene, UnkSceneList *list);
 extern u8 D_00503280;
 igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2);
-UnkAnim *func_001F87E0(s32 arg0);
+UnkAnim *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
 void func_001FDFB0(UnkAnim *anim, s32 arg1);
 void func_001FF4A0(UnkAnim *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 UnkStatus func_0015B640(void *meta, UnkAnimHolder *holder, igObject *object, void *arg3);
@@ -630,7 +630,7 @@ void func_00331F30(UnkAnimTrack *track) {
  * track (virtual 0x28); returns the new animation. */
 #ifdef NON_MATCHING
 igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2) {
-    UnkAnimRef anim(func_001F87E0(0), igTakeReference());
+    UnkAnimRef anim(instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(0), igTakeReference());
     igObject *out0;
     igObject *out1;
     UnkAnimHolder *holder;
