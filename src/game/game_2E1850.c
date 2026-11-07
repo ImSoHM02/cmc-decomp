@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/battle.h"
 
 /* Event-script opcode handlers for the battle actors and the attack in progress
  * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
@@ -27,30 +28,6 @@ typedef struct UnkBoard {
     /* 0x30 */ UnkCell *cells;
 } UnkBoard;
 
-/* A side's attack state (D_004FE10C, D_004FE128; view of game_32B1C0's UnkSlotState). */
-typedef struct UnkSlotState {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ char pad02[4];
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ char pad0C[8];
-    /* 0x14 */ u8 bit14_0 : 1;
-    /* 0x14 */ u8 bit14_1 : 1;
-    /* 0x14 */ u8 bit14_2 : 1;
-    /* 0x14 */ u8 bit14_3 : 1;
-} UnkSlotState;
-
-/* The attack state flags at D_004FE148 (docs/game-engine.md, "Event scripts"). */
-typedef struct UnkAttackFlags {
-    u8 bit0 : 1;
-    u8 bit1 : 1;
-    u8 bit2 : 1;
-    u8 side : 2;
-    u8 mode : 2;
-    u8 bit7 : 1;
-} UnkAttackFlags;
-
 /* A 0x1C-byte card record of D_00417800 (view). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[0xC];
@@ -58,51 +35,19 @@ typedef struct UnkCardStats {
     /* 0x0E */ char pad0E[0xE];
 } UnkCardStats;
 
-/* A player record of the battle state (0x54 bytes from 0x8C8; view). */
-typedef struct UnkPlayer {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ char pad04[0x50];
-} UnkPlayer;
-
-/* The battle state at D_0048FDE0 (view). */
-typedef struct UnkBattleState {
-    /* 0x000 */ char pad000[0x8C8];
-    /* 0x8C8 */ UnkPlayer players[2];
-} UnkBattleState;
-
 extern "C" {
 
 extern UnkCardStats D_00417800[];
-extern UnkBattleState D_0048FDE0;
 extern u8 D_0048FF2A;
-extern u8 D_0048FF30;
 extern u16 D_004906A8[][0x2A];
 extern u16 D_004906AA[][0x2A];
 extern u8 D_0049B898;
-extern UnkActor *D_004FE0E0;
-extern UnkActor *D_004FE0E4;
-extern UnkActor *D_004FE0E8;
-extern UnkActor *D_004FE0EC;
-extern UnkSlotState D_004FE10C;
-extern u16 D_004FE11E;
-extern UnkBits8 D_004FE120;
-extern UnkSlotState D_004FE128;
-extern u16 D_004FE13A;
-extern UnkBits8 D_004FE13C;
-extern UnkAttackFlags D_004FE148;
-extern UnkBits8 D_004FE149;
-extern u8 D_004FE14A;
 extern u16 D_004FE966;
 extern UnkBoard *D_005033A0;
 extern u8 D_0050323B;
 extern u8 D_0050323D;
 
 s32 func_002DE5B0(s32 arg0, s32 arg1);
-void func_0032BFF0(UnkSlotState *state, UnkActor *actor);
-void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 arg3, s32 arg4);
-/* game_32B1C0 defines it with three parameters; the callers here pass five. */
-void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 arg3, s32 arg4);
 void func_0032C5D0(void);
 s32 func_0032E310(s32 code, s32 start);
 void func_003777F0(UnkActor *actor);
@@ -255,7 +200,7 @@ s32 func_002E1C80(void) {
     if (op[0] != 0) {
         left = actor->info->unk08 - state->unk0A;
     } else {
-        left = actor->info->unk08 - state->unk06;
+        left = actor->info->unk08 - state->damage;
     }
     if (left < 0) {
         left = 0;
