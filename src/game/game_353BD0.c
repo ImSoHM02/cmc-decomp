@@ -26,7 +26,6 @@ extern UnkBits8 D_00492640;
 extern u16 D_00493364;
 extern u8 D_0042416A[];
 extern u8 D_0048FF29;
-extern u16 D_004906B4;
 extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
@@ -73,8 +72,6 @@ extern u16 D_00504076;
 extern u16 D_00504078;
 extern s32 D_00504080;
 extern u16 D_00504088;
-extern u16 D_004906AA;
-extern u8 D_004906B6;
 extern u8 D_004906B9[];
 
 s32 func_00353BD0(UnkTextBuf *pkt);
@@ -403,14 +400,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003572C0);
 s32 func_003575E0(UnkTextBuf *pkt) {
     s32 value;
     func_00357130(pkt, 0);
-    value = D_004906B4;
+    value = D_0048FDE0.players[0].unk0C;
     if (value < 0x3E8) {
         pkt->data[pkt->writePos++] = 0;
-        func_0030A380(pkt, 6, D_004906B4, 3);
+        func_0030A380(pkt, 6, D_0048FDE0.players[0].unk0C, 3);
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    func_003572C0(pkt, 0, D_004906B4);
+    func_003572C0(pkt, 0, D_0048FDE0.players[0].unk0C);
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == 0) {
             pkt->data[pkt->writePos++] = 0;
@@ -431,8 +428,8 @@ s32 func_003575E0(UnkTextBuf *pkt) {
 
 s32 func_00357730(UnkTextBuf *pkt) {
     func_00357130(pkt, 1);
-    func_0030A380(pkt, 6, D_004906AA, 3);
-    func_003572C0(pkt, 1, D_004906AA);
+    func_0030A380(pkt, 6, D_0048FDE0.players[0].unk02, 3);
+    func_003572C0(pkt, 1, D_0048FDE0.players[0].unk02);
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == 1) {
             pkt->data[pkt->writePos++] = 0;
@@ -453,8 +450,8 @@ s32 func_00357730(UnkTextBuf *pkt) {
 
 s32 func_00357840(UnkTextBuf *pkt) {
     func_00357130(pkt, 2);
-    func_0030A380(pkt, 6, D_004906B6, 3);
-    func_003572C0(pkt, 2, D_004906B6);
+    func_0030A380(pkt, 6, D_0048FDE0.players[0].unk0E, 3);
+    func_003572C0(pkt, 2, D_0048FDE0.players[0].unk0E);
     if (D_004934D0.values[2] == 1) {
         if (D_004934D0.values[0] == 2) {
             pkt->data[pkt->writePos++] = 0;

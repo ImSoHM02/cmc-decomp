@@ -39,8 +39,6 @@ extern "C" {
 
 extern UnkCardStats D_00417800[];
 extern u8 D_0048FF2A;
-extern u16 D_004906A8[][0x2A];
-extern u16 D_004906AA[][0x2A];
 extern u8 D_0049B898;
 extern u16 D_004FE966;
 extern UnkBoard *D_005033A0;
@@ -378,7 +376,7 @@ s32 func_002E2230(void) {
             }
             player->unk00 += D_00417800[info->id].unk0C;
             if (!(player->unk00 < player->unk02)) {
-                D_004906A8[D_0048FDE0.vars.side][0] = D_004906AA[D_0048FDE0.vars.side][0];
+                D_0048FDE0.players[D_0048FDE0.vars.side].unk00 = D_0048FDE0.players[D_0048FDE0.vars.side].unk02;
                 break;
             }
         }

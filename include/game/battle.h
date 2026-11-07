@@ -52,11 +52,17 @@ typedef struct UnkAttackFlags {
 typedef struct UnkPlayer {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
-    /* 0x04 */ char pad04[0xD];
+    /* 0x04 */ u16 unk04;
+    /* 0x06 */ char pad06[6];
+    /* 0x0C */ u16 unk0C;
+    /* 0x0E */ u8 unk0E;
+    /* 0x0F */ u8 unk0F;
+    /* 0x10 */ u8 unk10;
     /* 0x11 */ u8 unk11;
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
-    /* 0x14 */ char pad14[4];
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ char pad15[3];
     /* 0x18 */ u32 unk18;
     /* 0x1C */ UnkBits8 bits1C;
     /* 0x1D */ s8 unk1D;
@@ -64,7 +70,7 @@ typedef struct UnkPlayer {
     /* 0x20 */ s16 unk20;
     /* 0x22 */ char pad22[6];
     /* 0x28 */ u32 money;
-    /* 0x2C */ char pad2C[0x28];
+    /* 0x2C */ u8 unk2C[0x28]; /* a string (game_341B00 measures and copies it) */
 } UnkPlayer;
 
 /* The AI settings from 0x948: 0x80 bytes into the player records, so the second player's

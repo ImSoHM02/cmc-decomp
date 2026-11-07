@@ -85,10 +85,6 @@ extern UnkCardBase D_00417800[313];
 extern UnkCardRec277 D_00419A40[277];
 extern UnkCardForm D_0041AB90[];
 extern const u8 D_004242F8[];
-extern u16 D_004906A8[][0x2A];
-extern u8 D_004906B9[][0x54];
-extern u8 D_004906BA[][0x54];
-extern u8 D_004906BB[][0x54];
 extern UnkBattleCard D_0048FF78[];
 extern u8 D_0048FF7B[][10];
 extern u8 D_0048FF7C[][10];
@@ -221,7 +217,7 @@ void func_0038D180(UnkActor *actor, u16 id, s32 mode) {
         actor->unk136 = D_00417800[id].attr;
     }
     if (id == 0x115) {
-        actor->unk136 = D_004906B9[actor->info->owner & 1][0];
+        actor->unk136 = D_0048FDE0.players[actor->info->owner & 1].unk11;
     }
     func_0038D4B0(actor);
     if (mode == 3) {
@@ -376,7 +372,7 @@ s32 func_00391660(UnkActor *actor) {
     UnkCardBase *card = &D_00417800[info->id];
 
     if (info->bits10.bit3) {
-        if (D_004906A8[info->owner][0] >= card->unk0A) {
+        if (D_0048FDE0.players[info->owner].unk00 >= card->unk0A) {
             return 1;
         }
     }
@@ -402,7 +398,7 @@ s32 func_00393710(UnkActor *actor, s32 id, s32 percent) {
 
     id &= 0xFFFF;
     if (id == 0x115) {
-        sound = (u16)(D_004906BA[(u16)owner][0] + (D_004906BB[(u16)owner][0] * 8 + 0xC00));
+        sound = (u16)(D_0048FDE0.players[(u16)owner].unk12 + (D_0048FDE0.players[(u16)owner].unk13 * 8 + 0xC00));
         if (actor->unk138 != 0 && percent < 0x32) {
             sound = (u16)(sound + 0x80);
         }
@@ -423,7 +419,7 @@ u16 func_003937C0(UnkActor *actor, s32 id) {
 
     id &= 0xFFFF;
     if (id == 0x115) {
-        sound = D_004906BA[(u16)owner][0] + (D_004906BB[(u16)owner][0] * 8 + 0xC00);
+        sound = D_0048FDE0.players[(u16)owner].unk12 + (D_0048FDE0.players[(u16)owner].unk13 * 8 + 0xC00);
         if (actor->unk138 != 0 && (u16)(info->unk08 * 100 / actor->unk138) < 0x32) {
             sound += 0x80;
         }
@@ -565,7 +561,7 @@ s32 func_00396AC0(UnkActor *actor) {
     if (info->bits11.bit0) {
         return 0;
     }
-    return D_004906A8[(u8)owner][0] >= (u16)actor->unk140;
+    return D_0048FDE0.players[(u8)owner].unk00 >= (u16)actor->unk140;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396AC0);

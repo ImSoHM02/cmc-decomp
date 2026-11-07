@@ -28,8 +28,6 @@ extern UnkPadState *D_00486810;
 extern f32 D_0049339C;
 extern u16 D_0048FF2C;
 extern u8 D_0048FF2F;
-extern u16 D_004906A8;
-extern u16 D_004906FC;
 extern u8 D_00492458;
 extern u8 D_00492459;
 extern u8 D_0049245A;
@@ -236,8 +234,8 @@ s32 func_002E0110(void) {
     }
     func_00318810(0x43E);
     D_004FE900 = 0;
-    D_004906A8 = 0;
-    D_004906FC = 0;
+    D_0048FDE0.players[0].unk00 = 0;
+    D_0048FDE0.players[1].unk00 = 0;
     for (i = 0; i < 0x190; i++) {
         D_0048FDE0.records[i][0] = 0;
         D_0048FDE0.records[i][1] = 0;

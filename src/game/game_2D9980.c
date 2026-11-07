@@ -108,8 +108,6 @@ inline void release(void *p) {
 }
 void *func_0014F420(u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-extern u8 D_004906BA[][0x54];
-extern u8 D_004906BB[][0x54];
 extern u8 D_00417800[][0x1C];
 extern UnkCardRow D_0041AB90[];
 extern UnkAttackNames D_00504090;
@@ -706,7 +704,7 @@ s32 func_002DCB40(void) {
     D_0048FD40.regs[0].w = 1;
     D_0048FD40.regs[2].w = D_0048FDE0.vars.side;
     if (id == 0 || id == 0x10) {
-        D_0048FD40.regs[1].w = (D_004906BB[side][0] << 3) + 0x400 + D_004906BA[side][0];
+        D_0048FD40.regs[1].w = (D_0048FDE0.players[side].unk13 << 3) + 0x400 + D_0048FDE0.players[side].unk12;
     } else {
         u16 card = actor->info->id;
 

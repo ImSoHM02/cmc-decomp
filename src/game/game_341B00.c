@@ -68,14 +68,7 @@ extern u8 D_0048FF28;
 extern u8 D_0048FF2E;
 extern u8 D_0048FF2F;
 extern u8 D_00490680[];
-extern u8 D_004906B9;
-extern u8 D_004906D4[];
-extern u8 D_0049070D;
 /* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
-extern u16 D_004906AA[][0x2A];
-extern u16 D_004906B4;
-extern u8 D_004906B6;
-extern u8 D_004906BC[][0x54];
 extern u16 D_004FE920;
 extern u16 D_004FE922;
 extern void *D_005033A0;
@@ -395,17 +388,17 @@ void func_00342AD0(UnkTextBuf *pkt) {
         rec = &D_004FEA30[func_0032E310(0x10, 0)];
     }
     pkt->data[pkt->writePos++] = D_00424258[rec->unk136];
-    func_0030A800(pkt, D_004906BC[player][0], 3);
+    func_0030A800(pkt, D_0048FDE0.players[player].unk14, 3);
 }
 
 void func_00342BC0(UnkTextBuf *pkt) {
-    func_0030A320(pkt, D_004906B6);
-    func_0030A320(pkt, D_004906AA[0][0]);
-    func_0030A320(pkt, D_004906B4);
+    func_0030A320(pkt, D_0048FDE0.players[0].unk0E);
+    func_0030A320(pkt, D_0048FDE0.players[0].unk02);
+    func_0030A320(pkt, D_0048FDE0.players[0].unk0C);
 }
 
 void func_00342C10(UnkTextBuf *pkt) {
-    func_0030A320(pkt, D_004906AA[D_0048FDE0.vars.side][0]);
+    func_0030A320(pkt, D_0048FDE0.players[D_0048FDE0.vars.side].unk02);
 }
 
 #ifdef NON_MATCHING
@@ -661,8 +654,8 @@ s32 func_00343F60(UnkTextBuf *pkt, UnkTextBuf *text) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x28);
     }
-    pkt->data[pkt->writePos++] = D_00424258[D_004906B9];
-    pkt->data[pkt->writePos++] = D_00424260[D_004906B9];
+    pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[0].unk11];
+    pkt->data[pkt->writePos++] = D_00424260[D_0048FDE0.players[0].unk11];
     if ((u16)func_003189D0(0x445, 2) == 2) {
         func_0030A2E0(pkt, 0x98 - (u16)func_0030EBA0(font, D_00490680, 0) / 2);
         func_0030A2E0(pkt, 0x3F);
@@ -714,11 +707,11 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
     }
     card = D_004242A0[(u8)(cursor->value % 5 + (D_0048FF28 * 5 - 5))];
     if ((u16)func_003189D0(0x445, 2) == 2) {
-        pkt->data[pkt->writePos++] = D_00424258[D_0049070D];
-        pkt->data[pkt->writePos++] = D_00424260[D_0049070D];
-        func_0030A2E0(pkt, 0x98 - (u16)func_0030EBA0(font, D_004906D4, 0) / 2);
+        pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[1].unk11];
+        pkt->data[pkt->writePos++] = D_00424260[D_0048FDE0.players[1].unk11];
+        func_0030A2E0(pkt, 0x98 - (u16)func_0030EBA0(font, D_0048FDE0.players[0].unk2C, 0) / 2);
         func_0030A2E0(pkt, 0x3F);
-        func_0030B790(text, D_004906D4);
+        func_0030B790(text, D_0048FDE0.players[0].unk2C);
         text->data[text->writePos++] = 0x1F;
     } else {
         data = func_0038C420(card);
@@ -768,7 +761,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344CB0);
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345060);
 
 s32 func_00345340(UnkTextBuf *pkt) {
-    func_0030A380(pkt, 0x70, D_004906AA[D_0048FDE0.vars.side][0], 3);
+    func_0030A380(pkt, 0x70, D_0048FDE0.players[D_0048FDE0.vars.side].unk02, 3);
     return 1;
 }
 

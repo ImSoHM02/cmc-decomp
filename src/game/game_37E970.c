@@ -57,8 +57,6 @@ extern u8 D_0048FF6D[];
 extern u16 D_0048FF70[];
 extern u8 D_0048FF78[];
 extern u8 D_004900B8[];
-extern u8 D_004906B6;
-extern u8 D_0049070A;
 extern u8 D_00490CE8[];
 extern u8 D_00492650[];
 extern u8 D_00492790[];
@@ -418,8 +416,8 @@ s32 func_00381930(void) {
 s32 func_00381960(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     if ((u16)func_003189D0(0x445, 2) != 2) {
-        D_004906B6 = *op;
-        D_0049070A = *op;
+        D_0048FDE0.players[0].unk0E = *op;
+        D_0048FDE0.players[1].unk0E = *op;
     }
     memcpy(D_00492650, D_0048FF78, 0x140);
     memcpy(D_00492790, D_004900B8, 0xC8);
