@@ -1,22 +1,58 @@
 #include "common.h"
 
+extern s64 D_0047A688;
+extern s64 D_0047A690;
+extern s64 D_0047A680[];
+extern int D_0047A6D0;
+extern int D_0047A960[];
+extern int D_0047A948;
+extern int D_0047A950;
+extern int D_0047A9A0;
+extern int D_0047A8C0;
+extern int D_003F94D8;
+extern int D_003F8E68;
+extern int D_0047A9D0;
+extern int D_0047A9E0;
+extern int* D_0047C420;
+extern s64 D_0047C4D8;
+extern s64 D_0047C4E8;
+extern int D_0047C590;
+extern "C" int iSignalSema(int sema);
+extern "C" void func_0024D4D0(int count, int* values);
+extern "C" void func_0024D6B0();
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246400);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246460);
+extern "C" int func_00246460(s64 value)
+{
+    return D_0047A688 >= value;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246480);
+extern "C" int func_00246480(s64 value)
+{
+    return D_0047A690 >= value;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002464A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002464F0);
+extern "C" int func_002464F0(int i, s64 value)
+{
+    return value == D_0047A680[i];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246510);
+extern "C" void func_00246510()
+{
+    iSignalSema(D_0047A6D0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246520);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246550);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002466C0);
+extern "C" int func_002466C0(int i, s64 value)
+{
+    return D_0047A680[i] >= value;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002466E0);
 
@@ -30,9 +66,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246DA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246ED0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246FF0);
+extern "C" void func_00246FF0(int i, int value)
+{
+    D_0047A960[i] = value;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247010);
+extern "C" void func_00247010(int a, int b, int c, int d)
+{
+    D_0047A948 = a;
+    D_0047A950 = b;
+    D_0047A960[0] = d;
+    D_0047A9A0 = c;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247040);
 
@@ -70,9 +115,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024A340);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024A720);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024C1E0);
+extern "C" int* func_0024C1E0(int* dst, int* src)
+{
+    *dst = *src;
+    return dst;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024C1F0);
+extern "C" int* func_0024C1F0(int* dst, int* src)
+{
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    return dst;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024C220);
 
@@ -80,29 +136,57 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024CC30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024CF30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D010);
+extern "C" void func_0024D010()
+{
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D020);
+extern "C" void func_0024D020(int value)
+{
+    D_0047A8C0 = value;
+    D_003F94D8 |= 0x11;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D040);
+extern "C" int func_0024D040()
+{
+    return D_0047A8C0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D050);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D150);
+extern "C" void func_0024D150(int mode)
+{
+    D_003F8E68 = mode;
+    D_003F94D8 |= 0x19;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D170);
+extern "C" void func_0024D170()
+{
+    D_0047A9D0 = 0;
+    D_0047C420 = &D_0047A9E0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D1D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D220);
+extern "C" int func_0024D220(s64 value)
+{
+    return D_0047C4D8 >= value;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D240);
+extern "C" void func_0024D240(s64* p)
+{
+    if (D_0047C4D8 < p[1]) {
+        D_0047C4D8 = p[1];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D270);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D400);
+extern "C" void func_0024D400(int value)
+{
+    func_0024D4D0(1, &value);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D430);
 
@@ -110,7 +194,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D4D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D6B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D8B0);
+extern "C" void func_0024D8B0()
+{
+    if (D_0047C4E8 != 0) {
+        func_0024D6B0();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D8E0);
 
@@ -128,7 +217,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E050);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E190);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E430);
+extern "C" int func_0024E430()
+{
+    return D_0047C590;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E440);
 
