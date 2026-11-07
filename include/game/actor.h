@@ -100,7 +100,10 @@ typedef struct UnkActor {
     /* 0x12C */ u8 index;
     /* 0x12D */ char pad12D[3];
     /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134;
+    /* 0x134 */ union {
+        char pad134;
+        UnkBits8 bits134;
+    };
     /* 0x135 */ u8 unk135;
     /* 0x136 */ u8 unk136;
     /* 0x137 */ u8 unk137;

@@ -375,3 +375,11 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 
 ## game26, 2026-11-08
 `func_0038C420` Card_getRec31, `func_0038C470` Card_getBase, `func_0038C4C0` Card_getRec277, `func_0038D180` Actor_setCard, `func_0038D3B0` Actor_clampStats, `func_00393710` Actor_soundId, `func_00393A00` Actor_setLevel, `func_00396840` Actor_nop, `func_0039AFA0` Actor_addExp, `func_0039BAB0` Script_stepTable1, `func_003A55B0` Script_stepTable2, `D_0048FD4C` g_script_stack, `D_0048FD8C` g_script_depth.
+| `D_0048FF30` | `g_turn_player` | data |  | game27 |
+| `D_0048FF2F` | `g_turn_round` | data |  | game27 |
+| `func_00384200` | `script_next_player` | function |  | game27 |
+| `func_003B9210` | `file_queue_grow` | function |  | game27 |
+| `func_003B92B0` | `file_queue_remove` | function |  | game27 |
+| `func_003BAE10` | `iop_alloc_or_hang` | function |  | game27 |
+| `func_003BAD20` | `movie_buffers_destroy` | function |  | game27 |
+| `func_003BBC50` | `movie_read_pump` | function |  | game27 |
