@@ -1339,7 +1339,8 @@ static igMetaField* sInvarianceField;
 bool igDataPump::update(long time) {
     igRef<igMetaField> field = _dpi->vfunc54();
     igMetaObject* destMeta = _destMeta->getMeta();
-    if (func_0015DE80(field->getMeta(), destMeta) == false) {
+    bool mismatch = !func_0015DE80(field->getMeta(), destMeta);
+    if (mismatch) {
         return false;
     }
     _dpi->vfunc58(time);

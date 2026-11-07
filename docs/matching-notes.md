@@ -179,6 +179,7 @@ A unit's data stays in assembly pieces until the whole unit is C, then the C sup
 - Use the array shapes the code shows; a value used as integer and struct is a union.
 - `igMatrix44f`: identity constructor (`0x1D9A20`), copy constructor and `operator=` (`0x1D9F90`); declare a local where the identity call is, `m = f()` for a by-value return. (log: alchfix1)
 - `igRef(T*)` counts; `igRef(T*, igTakeReference())` takes over, for a local set from a creating call (`instantiateFromPool`; 3.0b52 stores the tag's zero byte, 2.3 nothing); getters and casts are counted. (log: igref1)
+- "Release the held object, then call the creator, then store" (no count, pool argument computed first) is `ref.instantiate(pool)` on an `igRef<T>` of the created class: 70 Alchemy sites, 27 game ones. A counted member assignment from an untagged temporary (`sw; lw s0; +1; release; store; release temp`) is a take-over temporary with a default-initialised tag (`igTakeReference take;`, no zero byte), pending a ruling. (log: igref2)
 - Reflection strings give class and field names (457 classes, ~1,260 fields); asserts and file names give identifiers.
 
 ## 7. Tools and workspace
