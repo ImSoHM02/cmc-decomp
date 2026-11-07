@@ -18,7 +18,9 @@ becomes
 
 A carved object is the piece's object with those byte ranges cut out and its labels and
 relocations split over the remaining chunks. A label that was inside a cut range becomes
-PROVIDE(label = address), so assembly still naming it resolves, and C defining it wins.
+PROVIDE(label = address), so assembly still naming it resolves, and C defining it wins. So does
+a D_XXXXXXXX a C object names that no assembly labels any more (splat labels an address only
+while assembly code uses it).
 
 Errors stop the link: a section outside every piece, overlapping sections, or an address its
 alignment can't reach. The executable's SHA-1 check stays the proof of the result.
@@ -288,6 +290,16 @@ def carve(script):
         return "\n".join(lines)
 
     script = PIECE_LINE.sub(replace, script)
+    # splat labels an address inside a piece only while some assembly names it: once the last
+    # function using D_XXXXXXXX links from C, the label is gone. Its name gives its address.
+    named = {n for n, _ in provide}
+    for c_obj in sorted(set(C_OBJ.findall(script))):
+        if (ROOT / c_obj).exists():
+            for s in Obj(ROOT / c_obj).symbols():
+                m = LABEL_ADDR.match(s["name"])
+                if m and s["shndx"] == 0 and s["name"] not in named:
+                    named.add(s["name"])
+                    provide.append((s["name"], int(m.group(1), 16)))
     head = "".join(f'PROVIDE("{n}" = {a:#x});\n' for n, a in sorted(provide))
     return head + script
 

@@ -919,11 +919,20 @@ def place_data(path, src):
     name_data_refs(path, src, placement)
     missing = [i for i in wanted if i not in placement]
     if missing:
+        from mwccgap.elf import RelocationRecord
         syms = elf.symtab.symbols
+        users = {}  # data section -> the functions whose code refers to it
+        for r in elf.sections:
+            if isinstance(r, RelocationRecord) and elf.sections[r.sh_info].sh_flags & 4:
+                fn = next((s.name for s in syms if s.st_shndx == r.sh_info and s.type == 2), "?")
+                for rel in r.relocations:
+                    users.setdefault(syms[rel.symbol_index].st_shndx, set()).add(fn)
         for i in missing:
             names = [s.name for s in syms if s.st_shndx == i and s.name]
+            used = ",".join(sorted(users.get(i, ()))) or "-"
             print(f"cc.py: {src}: {elf.sections[i].name} {names} ({elf.sections[i].sh_size:#x} bytes): "
-                  "no address in the original (contents differ, or nothing refers to it)", file=sys.stderr)
+                  f"no address in the original (contents differ, or nothing refers to it); used by {used}",
+                  file=sys.stderr)
         path.unlink()
         sys.exit(1)
     for i in wanted:

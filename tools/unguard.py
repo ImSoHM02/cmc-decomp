@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Take exact functions out of their NON_MATCHING guard in one C unit.
 
-    python tools/unguard.py UNIT REPORT [--only NAME ...] [--exclude NAME ...] [--dry-run]
+    python tools/unguard.py UNIT REPORT [--only NAME ...] [--exclude NAME ...] [--log BUILD_LOG]
+                            [--dry-run]
 
 UNIT is a source path under src/ without .c (alchemy/alchemy_18D5C0), REPORT an objdiff report.
 A block
@@ -16,6 +17,11 @@ loses its three preprocessor lines and its INCLUDE_ASM line when the report scor
 Skipped and listed: functions the compiler emits out of address order (weak out-of-line and
 template copies, which come after the file's functions) and any function that would break the
 ascending order of the object's text. The data they own links through tools/data_place.py.
+
+--log reads a failed build's output: for every data section tools/cc.py could not place
+("no address in the original"), the functions using it stay guarded, and for a vtable the
+class's getMeta (the key function that makes MWCC emit it). Give every log so far and run it
+on the guarded source again until the unit builds (build/data1/unguard_loop.sh does that).
 """
 import argparse
 import json
@@ -45,9 +51,22 @@ def main():
     ap.add_argument("report")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--exclude", nargs="*", default=[])
+    ap.add_argument("--log", nargs="*", default=[])
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     from mwccgap.elf import Elf
+
+    for log in args.log:
+        reguard = set()
+        for line in Path(log).read_text(errors="replace").splitlines():
+            m = re.match(r"cc\.py: src/(\S+)\.c: (\S+) \[(.*?)\].*no address in the original.*used by (\S+)", line)
+            if not m or m.group(1) != args.unit:
+                continue
+            reguard |= set(m.group(4).split(",")) - {"-"}
+            for name in re.findall(r"'__vt__(\w+)'", m.group(3)):
+                reguard.add(f"getMeta__{name}Fv")
+        # The source lost the guard of those already: put them back and leave them out.
+        args.exclude = list(args.exclude) + sorted(reguard)
 
     report = json.loads(Path(args.report).read_text())
     funcs = next(u["functions"] for u in report["units"] if u["name"] == args.unit)
