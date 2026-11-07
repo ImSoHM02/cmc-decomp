@@ -199,6 +199,21 @@ extern "C" {
 /* The 32 actors. */
 extern UnkActor D_004FEA30[32];
 
+/* The 0x18 bytes after the actors (func_0032D1A0 clears them with the actors), one object:
+ * func_003ADD90 reloads `selected` after a store to the attack block. */
+typedef struct UnkActorBlock {
+    /* 0x00 */ UnkActor *savedAttacker;
+    /* 0x04 */ UnkActor *savedTarget;
+    /* 0x08 */ u8 unk08;
+    /* 0x09 */ u8 unk09;
+    /* 0x0A */ char pad0A;
+    /* 0x0B */ u8 current;  /* the current actor's index */
+    /* 0x0C */ char pad0C;
+    /* 0x0D */ u8 selected;
+} UnkActorBlock;
+
+extern UnkActorBlock D_00503230;
+
 #ifdef __cplusplus
 }
 #endif

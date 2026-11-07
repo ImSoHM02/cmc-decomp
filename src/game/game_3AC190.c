@@ -61,7 +61,6 @@ extern s32 D_0048FDB4;
 extern u8 D_004934C8[];
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
-extern u8 D_0050323B;
 extern UnkBoardView *D_005033A0;
 extern UnkPanelFlags D_005055B2;
 extern UnkPanelList *D_005055B8;
@@ -83,7 +82,6 @@ typedef struct UnkAngleTable {
 } UnkAngleTable;
 
 extern const UnkAngleTable D_004245F0;
-extern u8 D_0050323D;
 
 void *func_00100660(u32 size);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
@@ -143,7 +141,7 @@ s32 func_003AC1B0(void) {
 
 s32 func_003AC1C0(void) {
     u8 *msg = func_0030BEF0(D_004FDFD0->msgs, 11, 2, 0);
-    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
     D_0048FDB4 = msg[actor->info->id * 2 + 1] + 0x120;
     return 1;
 }
@@ -236,8 +234,8 @@ s32 func_003ADD90(void) {
     func_002D77C0(&temp);
     func_00341C30(temp.list);
     temp.info = &temp.infoData;
-    target = &D_004FEA30[D_0050323D];
-    func_0038D180(&temp, *op + 0x12D, 1, D_0050323D);
+    target = &D_004FEA30[D_00503230.selected];
+    func_0038D180(&temp, *op + 0x12D, 1, D_00503230.selected);
     temp.pos.x = target->cur.pos.x;
     temp.pos.y = target->cur.pos.y;
     temp.pos.z = target->cur.pos.z;
@@ -246,8 +244,8 @@ s32 func_003ADD90(void) {
     func_0032C250(&D_004FE0E0.attackerState, (UnkActor *)&temp, target, 0, 0);
     if (D_004FE0E0.attackerState.damage > 0) {
         D_004FE0E0.target = target;
-        D_0050323B = D_0050323D;
-        D_004FE966 = D_0050323D;
+        D_00503230.current = D_00503230.selected;
+        D_004FE966 = D_00503230.selected;
     }
     D_0048FD9C += 1;
     func_00341C40(temp.list, -1);

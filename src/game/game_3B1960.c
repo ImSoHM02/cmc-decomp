@@ -62,7 +62,6 @@ extern UnkActor D_004FEA30[];
 extern u16 D_004FE966;
 extern u8 D_004933B0[];
 extern u16 D_004934D2;
-extern u8 D_0050323B;
 extern UnkShopState D_00504170;
 extern u16 D_00504190;
 extern u8 D_00504192;
@@ -213,7 +212,7 @@ s32 func_003B2E40(void) {
     u8 id = D_004933B0[D_004934D2];
     UnkActor *actor = &D_004FEA30[id];
     if (actor->flags & 1) {
-        D_0050323B = id;
+        D_00503230.current = id;
         func_003187D0(0x4A9);
     } else {
         func_00318810(0x4A9);
@@ -372,7 +371,7 @@ s32 func_003B6DF0(void) {
     u8 id = D_004933B0[D_004934D2];
     UnkActor *actor = &D_004FEA30[id];
     if (actor->flags & 1) {
-        D_0050323B = id;
+        D_00503230.current = id;
         D_0048FD9C += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {

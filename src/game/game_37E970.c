@@ -75,9 +75,6 @@ extern u8 D_004934E9;
 extern u8 D_004934EA;
 extern s32 D_0048FDB4;
 extern s32 D_004FE87C;
-extern UnkActor *D_00503230;
-extern UnkActor *D_00503234;
-extern u8 D_0050323B;
 extern u16 D_00504092;
 extern u8 D_005051CD;
 extern UnkBits8 D_005051D1;
@@ -589,7 +586,7 @@ s32 func_00384490(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003845A0);
 
 s32 func_003847F0(void) {
-    func_00364420(D_0050323B);
+    func_00364420(D_00503230.current);
     return 1;
 }
 
@@ -648,13 +645,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003855F0);
 #endif
 
 s32 func_003856A0(void) {
-    D_00503230 = D_004FE0E0.attacker;
-    D_00503234 = D_004FE0E0.target;
+    D_00503230.savedAttacker = D_004FE0E0.attacker;
+    D_00503230.savedTarget = D_004FE0E0.target;
     return 1;
 }
 
 s32 func_003856D0(void) {
-    D_004FE0E0.attacker = D_00503230;
-    D_004FE0E0.target = D_00503234;
+    D_004FE0E0.attacker = D_00503230.savedAttacker;
+    D_004FE0E0.target = D_00503230.savedTarget;
     return 1;
 }

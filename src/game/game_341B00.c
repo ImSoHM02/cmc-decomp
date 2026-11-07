@@ -78,7 +78,6 @@ extern u8 D_004906B6;
 extern u8 D_004906BC[][0x54];
 extern u16 D_004FE920;
 extern u16 D_004FE922;
-extern u8 D_0050323B;
 extern void *D_005033A0;
 extern UnkSlotTable D_00509930;
 
@@ -387,10 +386,10 @@ void func_00342A90(UnkTextBuf *pkt) {
 }
 
 void func_00342AD0(UnkTextBuf *pkt) {
-    s32 player = D_0050323B == 0 ? 0 : 1;
+    s32 player = D_00503230.current == 0 ? 0 : 1;
     UnkActor *rec;
 
-    if (D_0050323B == 0) {
+    if (D_00503230.current == 0) {
         rec = &D_004FEA30[func_0032E310(0, 0)];
     } else {
         rec = &D_004FEA30[func_0032E310(0x10, 0)];

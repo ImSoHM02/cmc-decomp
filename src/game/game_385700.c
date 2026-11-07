@@ -54,7 +54,6 @@ extern char D_00490CE8[];
 extern char D_00492650[];
 extern char D_00492790[];
 extern char D_00492858[];
-extern u8 D_0050323D;
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -963,10 +962,10 @@ s32 func_0038AFA0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 i;
 
-    for (i = op[0] != 0 ? 0 : D_0050323D + 1; i < 32; i++) {
+    for (i = op[0] != 0 ? 0 : D_00503230.selected + 1; i < 32; i++) {
         if (D_004934C8 & (1 << i)) {
             D_004934C8 &= ~(1 << i);
-            D_0050323D = i;
+            D_00503230.selected = i;
             break;
         }
     }

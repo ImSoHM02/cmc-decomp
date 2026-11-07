@@ -101,7 +101,6 @@ extern u16 D_0050409A;
 extern u16 D_0050409E;
 extern UnkActor D_005002F0;
 extern UnkActor D_00500530;
-extern u8 D_0050323B;
 extern f32 D_004FE944;
 extern u16 D_004FE922;
 extern UnkBits8 D_00505222;
@@ -280,7 +279,7 @@ s32 func_0039D8E0(void) {
     D_0048FDB8 = func_00393950(actor, actor->info->id);
     D_004FE0E0.attacker = actor;
     D_0048FDBC = 0;
-    D_0050323B = 0xB;
+    D_00503230.current = 0xB;
     D_004FE944 += 10.0f;
     D_004FE922++;
     return 1;
@@ -305,7 +304,7 @@ s32 func_0039D9F0(void) {
     D_0048FDB8 = func_00393950(actor, actor->info->id);
     D_004FE0E0.target = actor;
     D_0048FDBC = 0;
-    D_0050323B = 0xC;
+    D_00503230.current = 0xC;
     return 1;
 }
 #else

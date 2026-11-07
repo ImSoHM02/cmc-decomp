@@ -54,7 +54,6 @@ extern u16 D_004FE966;
 extern u16 D_004FE968;
 extern u32 D_004FEAA8[];
 extern UnkActor D_00502DB0;
-extern u8 D_0050323B;
 extern s16 D_00504090;
 extern UnkBoard *D_005033A0;
 extern UnkAI *D_005097B0;
@@ -283,7 +282,7 @@ s32 func_002E31B0(void) {
         }
         break;
     case 1:
-        D_004FE0E0.attacker = &D_004FEA30[D_0050323B];
+        D_004FE0E0.attacker = &D_004FEA30[D_00503230.current];
         break;
     case 2:
         a = D_004FE0E0.attacker;
@@ -440,7 +439,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4680);
 
 s32 func_002E4B40(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
     s32 n = (u16)func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11) * 2;
 
     D_0048FD9C += ((s16)op[n + 1] << 8) | op[n];

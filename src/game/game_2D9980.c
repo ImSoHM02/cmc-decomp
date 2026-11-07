@@ -98,7 +98,6 @@ extern char D_00493890[];
 extern char D_0049A890[];
 extern u8 D_004934EF;
 extern u8 D_004934F0;
-extern u8 D_0050323B;
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -233,13 +232,13 @@ s32 func_002DA1B0(void) {
 
     if (code == 0) {
         D_0048FDE0.players[player].unk13 = value;
-        D_0050323B = value;
+        D_00503230.current = value;
     } else if (code == 1) {
         D_0048FDE0.players[player].unk11 = value;
-        D_0050323B = value + 10;
+        D_00503230.current = value + 10;
     } else if (code == 2) {
         D_0048FDE0.players[player].unk12 = value;
-        D_0050323B = value + 20;
+        D_00503230.current = value + 20;
     }
     D_0048FD40.pos += 1;
     return 1;
@@ -408,7 +407,7 @@ s32 func_002DADA0(void) {
         D_0048FDE0.cards[(u8)i].flags = 1;
         D_0048FDE0.cards[(u8)i].id = id;
     }
-    D_0050323B = i;
+    D_00503230.current = i;
     D_0048FD40.regs[2] = D_0048FDE0.vars.side;
     D_0048FD40.regs[3] = (u8)i;
     D_0048FD40.pos += 4;

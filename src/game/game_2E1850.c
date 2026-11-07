@@ -44,8 +44,6 @@ extern u16 D_004906AA[][0x2A];
 extern u8 D_0049B898;
 extern u16 D_004FE966;
 extern UnkBoard *D_005033A0;
-extern u8 D_0050323B;
-extern u8 D_0050323D;
 
 s32 func_002DE5B0(s32 arg0, s32 arg1);
 void func_0032C5D0(void);
@@ -157,7 +155,7 @@ s32 func_002E1B00(void) {
         UnkActor *actor = &D_004FEA30[D_0049B898];
 
         if ((actor->flags & 1) && (actor->flags & 2) && owner == actor->info->owner) {
-            D_0050323D = D_0049B898;
+            D_00503230.selected = D_0049B898;
             D_0048FD9C += 4;
             return 1;
         }
@@ -394,7 +392,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", func_002E2230);
 
 s32 func_002E2340(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
 
     if (actor->unk152 == op[2]) {
         D_0048FD9C += (s16)((op[1] << 8) | op[0]);

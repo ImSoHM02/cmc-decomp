@@ -75,7 +75,6 @@ extern u8 D_00424268[];
 extern u8 D_00424258[];
 extern u8 D_00424260[];
 extern u8 D_00416CB0[];
-extern u8 D_0050323B;
 extern u8 D_00505220;
 extern u16 D_00504076;
 extern u16 D_00504078;
@@ -656,7 +655,7 @@ s32 func_00359930(void) {
 
 #ifdef NON_MATCHING
 s32 func_00359940(UnkTextBuf *pkt) {
-    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
     UnkActorInfo *info = actor->info;
     s32 id = info->id;
     s32 diff; /* the game reads it unset when the card has bit 3 set */
@@ -761,7 +760,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359B50);
 
 #ifdef NON_MATCHING
 s32 func_00359E30(UnkTextBuf *pkt) {
-    UnkActor *p = &D_004FEA30[D_0050323B];
+    UnkActor *p = &D_004FEA30[D_00503230.current];
     UnkActor *q = &D_004FEA30[D_00505220];
     u8 a = p->unk136;
     u8 b = q->unk136;
@@ -784,7 +783,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359E30);
 #ifdef NON_MATCHING
 s32 func_00359F40(UnkTextBuf *pkt) {
     UnkActor *p = &D_004FEA30[D_00505220];
-    UnkActor *q = &D_004FEA30[D_0050323B];
+    UnkActor *q = &D_004FEA30[D_00503230.current];
     u8 a = p->unk136;
     u8 b = q->unk136;
     if (D_00416CB0[a] == b) {
@@ -805,7 +804,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359F40);
 
 #ifdef NON_MATCHING
 s32 func_0035A050(UnkTextBuf *pkt) {
-    UnkActor *attacker = &D_004FEA30[D_0050323B];
+    UnkActor *attacker = &D_004FEA30[D_00503230.current];
     UnkActor *target = &D_004FEA30[D_00505220];
     UnkSlotState hit;
     if (attacker->info->owner == 0) {

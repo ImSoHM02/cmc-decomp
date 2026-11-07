@@ -115,7 +115,6 @@ extern u16 D_004934D4;
 extern u16 D_004934D6;
 extern u8 D_004934E7;
 extern u8 D_004933B0[];
-extern u8 D_0050323B;
 extern UnkActor D_004FEA30[];
 extern UnkBits8 D_0048FF6A;
 extern u8 D_005051B0[];
@@ -412,7 +411,7 @@ s32 func_00379760(void) {
         s->unk0A = D_004934E7;
         s->base = D_004934E7;
     } else if (mode == 6) {
-        D_0050323B = D_004933B0[D_004934D2];
+        D_00503230.current = D_004933B0[D_004934D2];
     } else if (mode == 7) {
         s->base = (s16)s->unk0A - (s16)s->unk0E;
     }

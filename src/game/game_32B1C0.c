@@ -58,10 +58,6 @@ extern u32 D_0049337C;
 extern f32 D_0049339C;
 extern s32 D_00493880;
 extern u16 D_004FE966;
-extern u8 D_00503238;
-extern u8 D_00503239;
-extern u8 D_0050323B;
-extern u8 D_0050323D;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
 extern UnkRanks D_005097C0;
@@ -753,7 +749,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032DE30);
 #endif
 
 void func_0032DFD0(void) {
-    D_0050323B = D_004FE966;
+    D_00503230.current = D_004FE966;
 }
 
 void func_0032DFF0(void) {
@@ -813,13 +809,13 @@ s32 func_0032E100(s32 code) {
         }
         break;
     case 0xFD:
-        return D_0050323D;
+        return D_00503230.selected;
     case 0xFE:
-        return D_0050323B;
+        return D_00503230.current;
     case 0xF9:
-        return D_00503238;
+        return D_00503230.unk08;
     case 0xFA:
-        return D_00503239;
+        return D_00503230.unk09;
     case 0xF8:
         return D_004FE966;
     case 0xF6:
