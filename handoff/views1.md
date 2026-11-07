@@ -1,35 +1,33 @@
-# views1 hand-off
+# views hand-off (after views2)
 
-## Done (all six targets have a first view)
-- `UnkBattleSound` `D_0049BF58` (`battle.h`): 4 bytes; `sound` must be `s16` (a `u16` member gives `lhu`).
-- `UnkAttack` `D_004FE0E0`..`D_004FE14A` (`battle.h`): whole range is one object; no exact function lost.
-- `UnkSortTable` `D_0050AAD0`, `UnkStreamSource` `D_0050AAE0` (local to `game_3D6B00.c`): tried as two objects only; joining them is untested and had no evidence.
-- `D_0048FF30` is `D_0048FDE0.vars.side`. The labels `D_004906C0`, `C5`, `C6`, `C8`, `D0`, `719`, `71A`, `71C` are `players[n]` members. `UnkPlayer` gained `unk1D`, `unk1E`, `unk20`, `money`.
-- `UnkActorBlock` `D_00503230` (`actor.h`): the 0x18 bytes after the actors; `func_0032D1A0` clears them with the actors.
-- `UnkMenuState` `D_004934D0`..`F0` (`game/shop.h`, new header).
+## Done in views2
+- `UnkScriptState` lives in `include/game/script.h`; `scriptstate.h` only includes it. Every unit
+  that used `script.h`'s labels reads `D_0048FD40.code/.pos/.step/.timer/.timer2/.args[n]`.
+- `regs[8]` (0x74-0x93) replaces `regs[4]` + `pad84`; s32 `D_0048FDB4`..`D_0048FDD0` are
+  `regs[n]` in 12 units. `D_0048FD4C`/`D_0048FD8C` are `.stack[.depth++]` everywhere.
+- Exact: `func_002FB390`, `func_002D6200`, `func_003AE470`. Gate fingerprint moves in
+  `handoff/views2-gate-proposals.txt`.
 
-## Objects left, in order
-1. The rest of the player record labels still separate: `D_004906A8`, `AA`, `AC`, `B4`, `B6`-`BC`, `D4`, `FC`, `70A`-`70D`, in `game_2DF9B0`, `2E1850`, `341B00`, `34A070`, `2D9980`, `2E2C60`. Fold onto `players[n]` the same way (`build/views1/v5b.py` is the pattern). `D_004906BA[][0x54]` forms take `players[i].unk12`.
-2. The other battle state labels `D_0048FF24`..`D_0048FFF6`, `D_004900B8`, `D_00490680`, and the 0x2E-stride group `D_00490728`..`D_00490755` in `game_2E2C60`.
-3. Shop state: `D_004934B0`..`BC` (pointers declared with different types per unit: `UnkShopItem *`, `u8 *`, `void *`), `D_004934C8` (`s32`, `s64`, `u8[]`), `D_004934ED` (`UnkBattleBitsED`, `UnkBoardMode`). Not tried. Unify the types first.
+## Open, in order
+1. The narrow register views still separate: `u8`/`u16 D_0048FDB4`, `u16 D_0048FDB8`,
+   `u8 D_0048FDBC` (`game_2CB350`, `game_2F5850`), `u16 D_0048FDB4` (`game_35A270`, `game_35A5E0`),
+   `UnkScriptReg D_0048FDB4/B8` (`game_2B7750`, `2BB7A0`, `2BFB00`), `u8 D_0048FDB1` (0x71,
+   `unk71`). A narrow read of an `s32` member gives `lw` + mask, not `lbu`/`lhu`: needs a union
+   per register (as `UnkScriptReg` does) in `regs`, tried nowhere yet.
+2. From the views1 list: the player record labels `D_004906A8`..`D_0049070D` onto `players[n]`
+   (`build/views1/v5b.py` pattern), the battle labels `D_0048FF24`..`D_0048FFF6`, `D_004900B8`,
+   `D_00490680`, the 0x2E-stride group `D_00490728`..`D_00490755` (`game_2E2C60`).
+3. Shop state `D_004934B0`..`BC`, `D_004934C8`, `D_004934ED`: unify the per-unit types first.
 4. `D_00493350`..`D_004933B0` near options: untested.
 
 ## What worked
-- `build/views1/t.sh UNIT,UNIT func,func`: rebuild, score, changes against `report_start.json`. `odiff.py UNIT func [-a]` shows the rest.
-- A regex rewrite over `src/game/*.c`, skipping comments and dropping the externs (`v2.py`, `v4.py`, `v6.py`). A whole object takes about 40 s to rebuild.
-- The gates take about 40 s; run them per object.
+- `build/views2/fold.py` (labels -> members, comments skipped), `fold2.py` (s32 externs -> regs),
+  `sc.sh` (rebuild + score without needing a byte-identical build), `odiff.py UNIT func [-a]`.
+- After a fold, an exact function using `code[pos++]` drops: write `code[pos]; pos++;`.
+- Run `sc.sh` per step (about 40 s), the gates once per commit.
 
-## What to look for after a view
-- A load order flips: swap the compare's operands (`unk04 > index`, `func_0037AD60`) or the declarations (`func_00326A50`).
-- A member is not copied forward over a store like a plain global: `func_002DBAB0` needed its `player = side` after the store. Check any exact function that loses a load order this way before calling the boundary wrong.
-- Fingerprints of known gate entries move: see `handoff/views1-gate-proposals.txt`.
-
-## Near misses left by these views (rows in `docs/hard-functions.md`)
-- `func_003ADD90` 99.04%: register only (s2/s1/s0 against s0/s2/s1).
-- `func_002E06D0` 98.73%: `i`/`end` swapped, loop mechanism 3.
-- `func_003B1070` 98.38%: temporaries in `v1` where the game has `v0`; an `s32` return doesn't change it.
-- `func_003D7EB0` 98.40%, `func_003D7090` 82.6%: known scheduling and frame differences.
-- `func_002E1080` 90.71%: mechanism 4; uses a `count` local awaiting a ruling.
-
-## Known slip
-- `func_002D7320` 73.66% to 73.64%: the source order now matches the game's order; the score moves only by how the differing block aligns. No exact function was lost.
+## Near misses (rows in docs/hard-functions.md)
+- `func_002FB520` 98.78%: xor swap's sign-extension order at the join; operand swaps gave nothing.
+- `func_002D8550` 95.23%: `slti` (known difference 9).
+- `func_0039DAE0` 91.38%, `func_002E3300` 84.89%: stack pop/push under the view; look again.
+- `func_002D57F0` 97.87% (was 98.06): register colouring only, the one drop of the lane.

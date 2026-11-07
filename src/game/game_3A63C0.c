@@ -41,23 +41,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6B50);
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7120);
 
 s32 func_003A71E0(void) {
-    D_0048FD9C++;
+    D_0048FD40.pos++;
     return 1;
 }
 
 s32 func_003A7200(void) {
-    D_0048FD9C++;
+    D_0048FD40.pos++;
     return 1;
 }
 
 /* Script opcode: sets or clears bit 15 of *D_005033A0 from a one-byte operand. */
 s32 func_003A7220(void) {
-    if (D_0048FD40[D_0048FD9C] != 0) {
+    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
         *D_005033A0 |= 0x8000;
     } else {
         *D_005033A0 &= ~0x8000;
     }
-    D_0048FD9C++;
+    D_0048FD40.pos++;
     return 1;
 }
 
@@ -69,14 +69,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7310);
 
 /* Script opcode: relative jump by a signed 16-bit little-endian operand. */
 s32 func_003A7320(void) {
-    u8 *operand = &D_0048FD40[D_0048FD9C];
+    u8 *operand = &D_0048FD40.code[D_0048FD40.pos];
 
-    D_0048FD9C += (s16)((operand[1] << 8) | operand[0]);
+    D_0048FD40.pos += (s16)((operand[1] << 8) | operand[0]);
     return 1;
 }
 
 s32 func_003A7360(void) {
-    D_0048FD9C += 4;
+    D_0048FD40.pos += 4;
     return 1;
 }
 

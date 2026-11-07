@@ -2,6 +2,7 @@
 #include "game/shop.h"
 #include "game/battle.h"
 #include "game/actor.h"
+#include "game/script.h"
 
 /* Script command handlers of the table at D_00417200 (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1.
@@ -30,10 +31,6 @@ extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
 extern u16 D_0050984A;
-extern s32 D_0048FDB4;
-extern s32 D_0048FDB8;
-extern s32 D_0048FDBC;
-extern s32 D_0048FDC0;
 /* What D_004934B4 points to (func_00353C80). */
 typedef struct UnkShopStats {
     /* 0x00 */ u8 unk00[8];
@@ -76,10 +73,6 @@ extern u16 D_00504076;
 extern u16 D_00504078;
 extern s32 D_00504080;
 extern u16 D_00504088;
-extern s32 D_0048FDC4;
-extern s32 D_0048FDC8;
-extern s32 D_0048FDCC;
-extern s32 D_0048FDD0;
 extern u16 D_004906AA;
 extern u8 D_004906B6;
 extern u8 D_004906B9[];
@@ -524,30 +517,30 @@ s32 func_00357C50(UnkTextBuf *pkt, UnkTextBuf *text) {
 }
 
 s32 func_00357CE0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FDC4);
-    func_0030B290(text, 0x4283, D_0048FDC8);
-    func_0030A2E0(pkt, D_0048FDC8);
-    func_0030B290(text, 0x4281, D_0048FDCC);
-    func_0030A2E0(pkt, D_0048FDD0 * 0x18 + 0x20);
+    func_0030B290(text, 0x4282, D_0048FD40.regs[4]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[5]);
+    func_0030A2E0(pkt, D_0048FD40.regs[5]);
+    func_0030B290(text, 0x4281, D_0048FD40.regs[6]);
+    func_0030A2E0(pkt, D_0048FD40.regs[7] * 0x18 + 0x20);
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_00357D80(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FDB4);
-    func_0030B290(text, 0x4283, D_0048FDB8);
+    func_0030B290(text, 0x4282, D_0048FD40.regs[0]);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[1]);
     func_0030B290(text, 0x4281, D_00509844 / 100);
     func_0030B290(text, 0x4182, D_00509844 % 100);
-    func_0030B290(text, 0x4283, D_0048FDBC);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[2]);
     func_0030B290(text, 0x4281, D_00509846 / 100);
     func_0030B290(text, 0x4182, D_00509846 % 100);
-    func_0030B290(text, 0x4283, D_0048FDC0);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[3]);
     func_0030B290(text, 0x4281, D_00509848 / 100);
     func_0030B290(text, 0x4182, D_00509848 % 100);
-    func_0030B290(text, 0x4283, D_0048FDC4);
+    func_0030B290(text, 0x4283, D_0048FD40.regs[4]);
     func_0030B290(text, 0x4281, D_0050984A / 100);
     func_0030B290(text, 0x4182, D_0050984A % 100);
-    func_0030A2E0(pkt, D_0048FDD0 * 0x18 + 0x20);
+    func_0030A2E0(pkt, D_0048FD40.regs[7] * 0x18 + 0x20);
     return 1;
 }
 #else

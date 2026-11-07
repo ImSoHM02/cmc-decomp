@@ -2,6 +2,7 @@
 #include "alchemy/igObject.h"
 #include "alchemy/igMetaObject.h"
 #include "game/stage.h"
+#include "game/script.h"
 
 /* The stage (D_004869B0, 0x7634 bytes; func_002AB7A0 creates it): 320 clips, 256 stage
  * entries and 256 links, and the scene objects it draws with. Also the table of memory
@@ -269,14 +270,6 @@ s32 func_002AF410(UnkFader *fader);
 
 /* Used by the fader and the slot functions at the end of the file. */
 extern s64 D_004933A8;
-extern s32 D_0048FDB4;
-extern s32 D_0048FDB8;
-extern s32 D_0048FDBC;
-extern s32 D_0048FDC0;
-extern s32 D_0048FDC4;
-extern s32 D_0048FDC8;
-extern s32 D_0048FDCC;
-extern s32 D_0048FDD0;
 
 u16 func_002AF9B0(u16 id);
 void func_002AFAA0(u16 id, u16 slot);
@@ -1933,21 +1926,21 @@ u16 func_002AF9B0(u16 id) {
     }
     switch (id) {
     case 0xF000:
-        return D_0048FDB4;
+        return D_0048FD40.regs[0];
     case 0xF001:
-        return D_0048FDB8;
+        return D_0048FD40.regs[1];
     case 0xF002:
-        return D_0048FDBC;
+        return D_0048FD40.regs[2];
     case 0xF003:
-        return D_0048FDC0;
+        return D_0048FD40.regs[3];
     case 0xF004:
-        return D_0048FDC4;
+        return D_0048FD40.regs[4];
     case 0xF005:
-        return D_0048FDC8;
+        return D_0048FD40.regs[5];
     case 0xF006:
-        return D_0048FDCC;
+        return D_0048FD40.regs[6];
     case 0xF007:
-        return D_0048FDD0;
+        return D_0048FD40.regs[7];
     }
 }
 #else
@@ -1961,28 +1954,28 @@ void func_002AFAA0(u16 id, u16 slot) {
     if (id >= 0xE000 && id < 0xF000) {
         switch (slot) {
         case 0xF000:
-            D_0048FDB4 = id;
+            D_0048FD40.regs[0] = id;
             break;
         case 0xF001:
-            D_0048FDB8 = id;
+            D_0048FD40.regs[1] = id;
             break;
         case 0xF002:
-            D_0048FDBC = id;
+            D_0048FD40.regs[2] = id;
             break;
         case 0xF003:
-            D_0048FDC0 = id;
+            D_0048FD40.regs[3] = id;
             break;
         case 0xF004:
-            D_0048FDC4 = id;
+            D_0048FD40.regs[4] = id;
             break;
         case 0xF005:
-            D_0048FDC8 = id;
+            D_0048FD40.regs[5] = id;
             break;
         case 0xF006:
-            D_0048FDCC = id;
+            D_0048FD40.regs[6] = id;
             break;
         case 0xF007:
-            D_0048FDD0 = id;
+            D_0048FD40.regs[7] = id;
             break;
         }
     }

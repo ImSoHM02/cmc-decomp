@@ -41,19 +41,19 @@ s32 func_002F4C90(void);
 s32 func_002E7D50(void) {
     s32 (*handlers[3])(void) = { func_002E7DA0, func_002E7DC0, func_002E7DE0 };
 
-    return handlers[D_0048FDA1]();
+    return handlers[D_0048FD40.args[0]]();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7D50);
 #endif
 
 s32 func_002E7DA0(void) {
-    D_0048FD9C = 5;
+    D_0048FD40.pos = 5;
     return 1;
 }
 
 s32 func_002E7DC0(void) {
-    D_0048FD9C++;
+    D_0048FD40.pos++;
     return 1;
 }
 
@@ -66,7 +66,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DF0);
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E85E0);
 
 s32 func_002E8AE0(void) {
-    return jtbl_00415F00[D_0048FDA1]();
+    return jtbl_00415F00[D_0048FD40.args[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8B10);
@@ -154,7 +154,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1610);
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1620);
 
 s32 func_002F1630(void) {
-    D_0048FD9C++;
+    D_0048FD40.pos++;
     return 1;
 }
 

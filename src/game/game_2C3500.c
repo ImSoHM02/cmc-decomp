@@ -122,7 +122,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7A50);
 s32 func_002C7AA0(void) {
     s32 (*handlers[2])(void) = { func_002C7AF0, func_002C7C50 };
 
-    return handlers[D_0048FDA1]();
+    return handlers[D_0048FD40.args[0]]();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7AA0);
@@ -132,15 +132,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7AF0);
 
 /* Script opcode: its operand is a string at offset 2 of the script. */
 s32 func_002C7C50(void) {
-    char *name = (char *)D_0048FD40 + 2;
+    char *name = (char *)D_0048FD40.code + 2;
 
     func_002AC200(D_004869B0, name);
-    D_0048FD9C = strlen(name) + 3;
+    D_0048FD40.pos = strlen(name) + 3;
     return 1;
 }
 
 s32 func_002C7CA0(void) {
-    return jtbl_00415500[D_0048FDA1]();
+    return jtbl_00415500[D_0048FD40.args[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7CD0);

@@ -1001,7 +1001,7 @@ s32 func_00349C20(UnkTextBuf *pkt, s32 arg1, u8 *ops) {
     func_0030A2E0(pkt, y);
     pkt->data[pkt->writePos++] = kind;
     func_0030A2E0(pkt, text);
-    D_0048FD9C += 12;
+    D_0048FD40.pos += 12;
     return 1;
 }
 #else
