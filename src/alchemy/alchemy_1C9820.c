@@ -1,4 +1,6 @@
 #include "common.h"
+#include "alchemy/__internalObjectList.h" /* hand: alch6 */
+#include "alchemy/igEnumMetaField.h" /* hand: alch6 */
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igAABox.h"
@@ -58,6 +60,63 @@ extern "C" void func_001D1020();
 extern "C" void func_001D1270();
 extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
+/* The volume functions the function lists hold (0x1D4290-0x1D9000). */
+extern "C" void func_001D4290(igAABox* box, int region, igVec3f* corner);
+extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix);
+extern "C" void func_001D4FB0(igAABox* box, const igVec3f* point);
+extern "C" bool func_001D60B0(igVolume* volume, igAABox* box);
+extern "C" int func_001D67F0(igPlane* plane, const igVec3f* point);
+/* Meta-field factories and default setters (alchemy_1169E0). */
+extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
+extern "C" igMetaField* func_00127010(); /* makes an igFloatMetaField */
+extern "C" igMetaField* func_00128E30(); /* makes an igEnumMetaField */
+extern "C" void func_0014CB20(igMetaField* field, int value);
+extern "C" void func_001465F0(igMetaField* field, float value);
+extern "C" void func_001D7C70(igMetaField* field, const igVec3f* value);
+/* The meta-field instances the creators below make once (other files name some by address). */
+extern "C" igMetaField* D_00472590; /* igVec4ucMetaField */
+extern "C" igMetaField* D_004725A0; /* igVec4fMetaField */
+extern "C" igMetaField* D_004725B0; /* igVec4fArrayMetaField */
+extern "C" igMetaField* D_004725C8; /* igVec3fMetaField */
+extern "C" igMetaField* D_004725D8; /* igVec2fMetaField */
+extern "C" igMetaField* D_00472648; /* igMatrix44fMetaField */
+
+/* hand: alch6. The vertex record the morph and blend loops (0x1C9820-0x1CEFFF) walk with a
+   stride: each getter returns one attribute's components, the weighted adds work on float
+   arrays of 1 to 4 components. Attribute roles unknown; named by offset. */
+struct UnkMorphVertex {
+    float _00[3];
+    float _0C[3];
+    float _18[3];
+    float _24[4];
+    float _34[4];
+    float _44[4];
+    float _54[2];
+    float _5C[2];
+    float _64[2];
+};
+
+class igMetaEnum;
+/* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
+extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
+                                     int count);
+/* The meta-field type list (created in func_00135060) and its append (0x14CFB0). */
+extern __internalObjectList* D_00470AE8;
+extern "C" void func_0014CFB0(__internalObjectList* list, igObject* object);
+extern "C" igMemoryPool* func_001523F0();
+extern "C" void func_0015C6B0(igMetaField* field);
+extern "C" void func_0015E080(void (*function)());
+extern "C" void func_0015E090(void (*function)());
+extern "C" void func_001CF2E0();
+extern "C" void func_001D3FB0();
+extern "C" void func_001D5D90();
+extern "C" void func_001D6C10();
+extern "C" void func_001D8170();
+extern "C" void func_001D83D0();
+extern "C" void func_001D8400();
+extern "C" void func_001D8510();
+extern "C" void func_001D8C00();
+extern "C" void func_001D9A10();
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9820);
 
@@ -67,21 +126,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9C90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9EF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9F20);
+extern "C" float* func_001C9F20(UnkMorphVertex* vertex) {
+    return vertex->_5C;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9F30);
+extern "C" float* func_001C9F30(UnkMorphVertex* vertex) {
+    return vertex->_54;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9F40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9F80);
+extern "C" float* func_001C9F80(UnkMorphVertex* vertex) {
+    return vertex->_0C;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9F90);
+extern "C" float* func_001C9F90(UnkMorphVertex* vertex) {
+    return vertex->_00;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9FA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA210);
+/* out = a + b * t + c * u, one component. */
+extern "C" void func_001CA210(float* out, const float* a, const float* b, const float* c, float t,
+                              float u) {
+    out[0] = a[0] + b[0] * t + c[0] * u;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA230);
+extern "C" float* func_001CA230(UnkMorphVertex* vertex) {
+    return vertex->_64;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA240);
 
@@ -91,17 +164,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA510);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA770);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA7D0);
+extern "C" float* func_001CA7D0(UnkMorphVertex* vertex) {
+    return vertex->_34;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA7E0);
+extern "C" float* func_001CA7E0(UnkMorphVertex* vertex) {
+    return vertex->_24;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA7F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CAB00);
+extern "C" void func_001CAB00(float* out, const float* a, const float* b, float t) {
+    out[0] = a[0] + b[0] * t;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CAB20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CABA0);
+extern "C" float* func_001CABA0(UnkMorphVertex* vertex) {
+    return vertex->_44;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CABB0);
 
@@ -123,7 +204,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC450);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC640);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC6A0);
+extern "C" float* func_001CC6A0(UnkMorphVertex* vertex) {
+    return vertex->_18;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC6B0);
 
@@ -153,9 +236,47 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CE9E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CED40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF0C0);
+#ifdef NON_MATCHING
+static igMetaEnum* sSpatialRegionMetaEnum;
 
+/* getMetaEnum of IG_MATH_SPATIAL_REGION (igPlane's field). */
+extern "C" igMetaEnum* func_001CF0C0() {
+    static const char* names[] = {
+        "IG_MATH_SPATIAL_REGION_XP_YP_ZP", "IG_MATH_SPATIAL_REGION_XP_YP_ZN",
+        "IG_MATH_SPATIAL_REGION_XP_YN_ZP", "IG_MATH_SPATIAL_REGION_XP_YN_ZN",
+        "IG_MATH_SPATIAL_REGION_XN_YP_ZP", "IG_MATH_SPATIAL_REGION_XN_YP_ZN",
+        "IG_MATH_SPATIAL_REGION_XN_YN_ZP", "IG_MATH_SPATIAL_REGION_XN_YN_ZN",
+    };
+    static int values[] = {
+        IG_MATH_SPATIAL_REGION_XP_YP_ZP, IG_MATH_SPATIAL_REGION_XP_YP_ZN,
+        IG_MATH_SPATIAL_REGION_XP_YN_ZP, IG_MATH_SPATIAL_REGION_XP_YN_ZN,
+        IG_MATH_SPATIAL_REGION_XN_YP_ZP, IG_MATH_SPATIAL_REGION_XN_YP_ZN,
+        IG_MATH_SPATIAL_REGION_XN_YN_ZP, IG_MATH_SPATIAL_REGION_XN_YN_ZN,
+    };
+    if (!sSpatialRegionMetaEnum) {
+        sSpatialRegionMetaEnum = func_0015BF90("IG_MATH_SPATIAL_REGION", names, values, 8);
+    }
+    return sSpatialRegionMetaEnum;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF0C0);
+#endif
+
+#ifdef NON_MATCHING
+/* The file's module-init flag (0x46EA60). */
+static bool sModuleInitialised;
+
+extern "C" void func_001CF120() {
+    if (!sModuleInitialised) {
+        sModuleInitialised = true;
+        igVectorMorphing::registerClass();
+        igVectorBlending::registerClass();
+        func_001D9A10();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF120);
+#endif
 
 void igVolume::registerClass() {
     func_0015E780(arkRegister);
@@ -180,11 +301,18 @@ igMetaObject* igVolume::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__8igVolumeFv);
+void igVolume::arkRegisterFields() {
+    func_0015E080(func_001CF2E0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF2B0);
+extern "C" void func_001CF2B0() {
+    func_001D8400();
+    func_0015E090(func_001D8510);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF2E0);
+extern "C" void func_001CF2E0() {
+    func_001D8C00();
+}
 
 igVolumeList* igVolumeList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -252,7 +380,9 @@ igMetaObject* igVectorMorphing::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF6C0);
+extern "C" void func_001CF6C0() {
+    func_001D83D0();
+}
 
 void* igVectorBlending::instantiateVtable() {
     igVectorBlending* object = new (NULL) igVectorBlending;
@@ -284,7 +414,9 @@ igMetaObject* igVectorBlending::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CF880);
+extern "C" void func_001CF880() {
+    func_001D8170();
+}
 
 void* igVec4ucMetaField::instantiateVtable() {
     igVec4ucMetaField* object = new (NULL) igVec4ucMetaField;
@@ -317,7 +449,23 @@ igMetaObject* igVec4ucMetaField::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* D_00472590;
+
+/* Creates the file's igVec4ucMetaField instance once and adds it to the meta-field type list. */
+extern "C" void func_001CFA90() {
+    if (!D_00472590) {
+        D_00472590 = (igMetaField*)func_0015D620(igVec4ucMetaField::_Meta, func_001523F0());
+        if (D_00472590) {
+            func_0014CFB0(D_00470AE8, D_00472590);
+            D_00472590->_internalIndex = D_00470AE8->_count - 1;
+            func_0015C6B0(D_00472590);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CFA90);
+#endif
 
 igVec4fMetaField* igVec4fMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -355,7 +503,23 @@ igMetaObject* igVec4fMetaField::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* D_004725A0;
+
+/* Creates the file's igVec4fMetaField instance once and adds it to the meta-field type list. */
+extern "C" void func_001CFD60() {
+    if (!D_004725A0) {
+        D_004725A0 = (igMetaField*)func_0015D620(igVec4fMetaField::_Meta, func_001523F0());
+        if (D_004725A0) {
+            func_0014CFB0(D_00470AE8, D_004725A0);
+            D_004725A0->_internalIndex = D_00470AE8->_count - 1;
+            func_0015C6B0(D_004725A0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CFD60);
+#endif
 
 void* igVec4fArrayMetaField::instantiateVtable() {
     igVec4fArrayMetaField* object = new (NULL) igVec4fArrayMetaField;
@@ -393,9 +557,42 @@ igMetaObject* igVec4fMetaField::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__21igVec4fArrayMetaFieldFv);
+#ifdef NON_MATCHING
+igMetaField* igVec4fArrayMetaField_k_num;
 
+void igVec4fArrayMetaField::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_001252B0};
+    static const char* names[] = {"_num"};
+    static igMetaField** slots[] = {&igVec4fArrayMetaField_k_num};
+    static int offsets[] = {0x34};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+
+    func_0015DB70(meta, factories, 1);
+    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__21igVec4fArrayMetaFieldFv);
+#endif
+
+#ifdef NON_MATCHING
+igMetaField* D_004725B0;
+
+/* Creates the file's igVec4fArrayMetaField instance once and adds it to the meta-field type list. */
+extern "C" void func_001D00B0() {
+    if (!D_004725B0) {
+        D_004725B0 = (igMetaField*)func_0015D620(igVec4fArrayMetaField::_Meta, func_001523F0());
+        if (D_004725B0) {
+            func_0014CFB0(D_00470AE8, D_004725B0);
+            D_004725B0->_internalIndex = D_00470AE8->_count - 1;
+            func_0015C6B0(D_004725B0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D00B0);
+#endif
 
 igVec3fMetaField* igVec3fMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -433,7 +630,23 @@ igMetaObject* igVec3fMetaField::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* D_004725C8;
+
+/* Creates the file's igVec3fMetaField instance once and adds it to the meta-field type list. */
+extern "C" void func_001D0380() {
+    if (!D_004725C8) {
+        D_004725C8 = (igMetaField*)func_0015D620(igVec3fMetaField::_Meta, func_001523F0());
+        if (D_004725C8) {
+            func_0014CFB0(D_00470AE8, D_004725C8);
+            D_004725C8->_internalIndex = D_00470AE8->_count - 1;
+            func_0015C6B0(D_004725C8);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D0380);
+#endif
 
 void* igVec2fMetaField::instantiateVtable() {
     igVec2fMetaField* object = new (NULL) igVec2fMetaField;
@@ -466,7 +679,23 @@ igMetaObject* igVec2fMetaField::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* D_004725D8;
+
+/* Creates the file's igVec2fMetaField instance once and adds it to the meta-field type list. */
+extern "C" void func_001D0610() {
+    if (!D_004725D8) {
+        D_004725D8 = (igMetaField*)func_0015D620(igVec2fMetaField::_Meta, func_001523F0());
+        if (D_004725D8) {
+            func_0014CFB0(D_00470AE8, D_004725D8);
+            D_004725D8->_internalIndex = D_00470AE8->_count - 1;
+            func_0015C6B0(D_004725D8);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D0610);
+#endif
 
 void* igSphere::instantiateVtable() {
     igSphere* object = new (NULL) igSphere;
@@ -502,9 +731,37 @@ igMetaObject* igVolume::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__8igSphereFv);
+#ifdef NON_MATCHING
+igMetaField* igSphere_k_center;
+igMetaField* igSphere_k_radius;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D0930);
+void igSphere::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010};
+    static const char* names[] = {"_center", "_radius"};
+    static igMetaField** slots[] = {&igSphere_k_center, &igSphere_k_radius};
+    static int offsets[] = {0x8, 0x14};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 2);
+    field = func_0015DB30(meta, first);
+    igVec3f center;
+    center.x = 0.0f;
+    center.y = 0.0f;
+    center.z = 0.0f;
+    func_001D7C70(field, &center);
+    func_001465F0(func_0015DB30(meta, first + 1), -1.0f);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__8igSphereFv);
+#endif
+
+extern "C" void func_001D0930() {
+    func_001D6C10();
+}
 
 void* igRayList::instantiateVtable() {
     igRayList* object = new (NULL) igRayList;
@@ -572,7 +829,40 @@ igMetaObject* igRay::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igRay_k_pos;
+igMetaField* igRay_k_dir;
+igMetaField* igRay_k_len;
+
+void igRay::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool,
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010};
+    static const char* names[] = {"_pos", "_dir", "_len"};
+    static igMetaField** slots[] = {&igRay_k_pos, &igRay_k_dir, &igRay_k_len};
+    static int offsets[] = {0x8, 0x14, 0x20};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 3);
+    field = func_0015DB30(meta, first);
+    igVec3f pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    func_001D7C70(field, &pos);
+    field = func_0015DB30(meta, first + 1);
+    igVec3f dir;
+    dir.x = 0.0f;
+    dir.y = 1.0f;
+    dir.z = 0.0f;
+    func_001D7C70(field, &dir);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__5igRayFv);
+#endif
 
 void* igPlane::instantiateVtable() {
     igPlane* object = new (NULL) igPlane;
@@ -604,9 +894,33 @@ igMetaObject* igPlane::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__7igPlaneFv);
+#ifdef NON_MATCHING
+igMetaField* igPlane_k_norm;
+igMetaField* igPlane_k_offset;
+igMetaField* igPlane_k_octant;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D1020);
+void igPlane::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010, func_00128E30};
+    static const char* names[] = {"_norm", "_offset", "_octant"};
+    static igMetaField** slots[] = {&igPlane_k_norm, &igPlane_k_offset, &igPlane_k_octant};
+    static int offsets[] = {0x8, 0x14, 0x18};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igEnumMetaField* field;
+
+    func_0015DB70(meta, factories, 3);
+    field = (igEnumMetaField*)func_0015DB30(meta, first + 2);
+    field->_getMetaEnumFunction = func_001CF0C0;
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__7igPlaneFv);
+#endif
+
+extern "C" void func_001D1020() {
+    func_001D5D90();
+}
 
 igMatrix44fMetaField* igMatrix44fMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -645,7 +959,23 @@ igMetaObject* igMatrix44fMetaField::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* D_00472648;
+
+/* Creates the file's igMatrix44fMetaField instance once and adds it to the meta-field type list. */
+extern "C" void func_001D1270() {
+    if (!D_00472648) {
+        D_00472648 = (igMetaField*)func_0015D620(igMatrix44fMetaField::_Meta, func_001523F0());
+        if (D_00472648) {
+            func_0014CFB0(D_00470AE8, D_00472648);
+            D_00472648->_internalIndex = D_00470AE8->_count - 1;
+            func_0015C6B0(D_00472648);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D1270);
+#endif
 
 igGetCenterFunctionList* igGetCenterFunctionList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1299,7 +1629,9 @@ igMetaObject* igAABox::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__7igAABoxFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D3FA0);
+extern "C" void func_001D3FA0() {
+    func_001D3FB0();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D3FB0);
 
@@ -1311,9 +1643,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D43A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D46C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4770);
+/* Box against box: true when they overlap on every axis. */
+extern "C" bool func_001D4770(igAABox* a, igAABox* b) {
+    return b->_min.x <= a->_max.x && a->_min.x <= b->_max.x && b->_min.y <= a->_max.y &&
+           a->_min.y <= b->_max.y && b->_min.z <= a->_max.z && a->_min.z <= b->_max.z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4830);
+/* Box against plane: the corner opposite the plane's octant, classified by the plane. */
+extern "C" bool func_001D4830(igAABox* box, igPlane* plane) {
+    if (box->_min.x > box->_max.x) {
+        return false;
+    }
+    igVec3f corner;
+    func_001D4290(box, ~plane->_octant & 7, &corner);
+    return func_001D67F0(plane, &corner) == 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4890);
 
@@ -1325,23 +1669,112 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4B70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4C60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4D50);
+/* Box contains point: 2 inside, 0 outside. */
+extern "C" int func_001D4D50(igAABox* box, const igVec3f* point) {
+    if (box->_min.x <= point->x && point->x <= box->_max.x && box->_min.y <= point->y &&
+        point->y <= box->_max.y && box->_min.z <= point->z && point->z <= box->_max.z) {
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4DD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4E50);
+/* Extends the box by another box. */
+extern "C" void func_001D4E50(igAABox* box, igAABox* other) {
+    if (box->_min.x > other->_min.x) {
+        box->_min.x = other->_min.x;
+    }
+    if (box->_min.y > other->_min.y) {
+        box->_min.y = other->_min.y;
+    }
+    if (box->_min.z > other->_min.z) {
+        box->_min.z = other->_min.z;
+    }
+    if (box->_max.x < other->_max.x) {
+        box->_max.x = other->_max.x;
+    }
+    if (box->_max.y < other->_max.y) {
+        box->_max.y = other->_max.y;
+    }
+    if (box->_max.z < other->_max.z) {
+        box->_max.z = other->_max.z;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4EF0);
+/* Extends the box by a sphere (none when the radius is negative). */
+extern "C" void func_001D4EF0(igAABox* box, igSphere* sphere) {
+    float radius = sphere->_radius;
+    if (radius < 0.0f) {
+        return;
+    }
+    igVec3f lo;
+    igVec3f hi;
+    lo.x = sphere->_center.x - radius;
+    lo.y = sphere->_center.y - radius;
+    lo.z = sphere->_center.z - radius;
+    hi.x = sphere->_center.x + radius;
+    hi.y = sphere->_center.y + radius;
+    hi.z = sphere->_center.z + radius;
+    if (box->_min.x > lo.x) {
+        box->_min.x = lo.x;
+    }
+    if (box->_min.y > lo.y) {
+        box->_min.y = lo.y;
+    }
+    if (box->_min.z > lo.z) {
+        box->_min.z = lo.z;
+    }
+    if (box->_max.x < hi.x) {
+        box->_max.x = hi.x;
+    }
+    if (box->_max.y < hi.y) {
+        box->_max.y = hi.y;
+    }
+    if (box->_max.z < hi.z) {
+        box->_max.z = hi.z;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4FB0);
+/* Extends the box by a point. */
+extern "C" void func_001D4FB0(igAABox* box, const igVec3f* point) {
+    if (box->_min.x > point->x) {
+        box->_min.x = point->x;
+    }
+    if (box->_min.y > point->y) {
+        box->_min.y = point->y;
+    }
+    if (box->_min.z > point->z) {
+        box->_min.z = point->z;
+    }
+    if (box->_max.x < point->x) {
+        box->_max.x = point->x;
+    }
+    if (box->_max.y < point->y) {
+        box->_max.y = point->y;
+    }
+    if (box->_max.z < point->z) {
+        box->_max.z = point->z;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5050);
+extern "C" void func_001D5050(igAABox* box, const igMatrix44f* matrix) {
+    func_001D43A0(box, matrix);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5060);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5090);
+/* Box is empty. */
+extern "C" bool func_001D5090(igAABox* box) {
+    return box->_min.x > box->_max.x;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D50B0);
+/* Box centre. */
+extern "C" void func_001D50B0(igAABox* box, igVec3f* center) {
+    center->x = 0.5f * box->_min.x + 0.5f * box->_max.x;
+    center->y = 0.5f * box->_min.y + 0.5f * box->_max.y;
+    center->z = 0.5f * box->_min.z + 0.5f * box->_max.z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5100);
 
