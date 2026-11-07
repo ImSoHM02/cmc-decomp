@@ -288,3 +288,15 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `D_00472648` | `g_igMatrix44fMetaFieldInstance` | data | Created by `0x1D1270`, returned by igMatrix44fMetaField's slot 0x54 (also `D_00472590`, `D_004725A0`, `D_004725B0`, `D_004725C8`, `D_004725D8` for igVec4uc, igVec4f, igVec4fArray, igVec3f, igVec2f) | alch6 |
 | `func_001D9710` | `igVolume_intersect` | function | Dispatches through the intersection table by both volumes' classes | alch6 |
 | `func_001D9890` | `igVolume_extendByPoints` | function | Calls the class's extend-by-point entry for each of `count` points | alch6 |
+| `D_00493880` | `g_event_windows` | data | A word per event window id, tested 0 for closed (`func_002F69B0` id 0x5D, `func_002F6A70` 0x5E, `func_002F6C90`); passed to every window function | game16 |
+| `func_002DE5B0` | `script_jump_table` | function | Called with an entry index and the opcode's length by every table jump (`func_002F5FA0(value - low, 7)`, `func_002F6210`, `func_002F5D50(0, 9)`, `func_002D02F0`) | game16 |
+| `func_002DEC90` | `event_window_open` | function | Opens window `id` with a script text (`func_002F66A0`, `func_002F69B0`) | game16 |
+| `func_002DEDC0` | `event_window_close` | function | Called on a window id the opcodes found open (`func_002F6930`, `func_002F6BF0`) | game16 |
+| `func_002FE590` | `sound_queue_command` | function | Takes 32-bit sound commands whose top byte is the kind (song, volume, tempo, sound, voice; `func_002F6E00`-`func_002F82B0`) | game16 |
+| `func_002FE610` | `sound_queue_free` | function | Opcodes wait until it is at least 5 before a song (four commands) and above 0 before a sound | game16 |
+| `D_0049C02A` | `g_sound_channels` | data | Five `u16` sound ids, bit 15 a streamed sound (`func_002F7D60`, `func_002F7E50`, `func_002F8020`) | game16 |
+| `D_0048FF40` | `g_current_song` | data | the group in the high byte and the song in the low byte, stored when a song starts (`func_002F6E00`, `func_002F82B0`) | game16 |
+| `func_002F59A0` | `script_op_var_arith` | function | Adds, subtracts, multiplies, divides or masks a script variable by an operand (operation byte `D_0048FDA3`) | game16 |
+| `func_002F5D50` | `script_op_var_compare` | function | Compares a script variable with an operand and jumps on a match | game16 |
+| `func_002F6060` | `script_op_var_random` | function | Sets a variable to `lo + func_002B75F0(hi - lo + 1)` | game16 |
+| `func_002CFE70` | `script_op_count_actors` | function | Counts the live actors of owners 0-2 and jumps when owner op[0] has at most op[1] | game16 |
