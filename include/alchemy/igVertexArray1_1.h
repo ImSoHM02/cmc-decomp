@@ -19,7 +19,7 @@ public:
     virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */ /* hand: toolsfix4 */
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */ /* hand: toolsfix4 */
     igRef<igMemoryPool> _memPool; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
-    unsigned char _vertexFormat[4]; /* 0x1C igStructMetaField */
+    unsigned int _vertexFormat; /* 0x1C igStructMetaField (hand: alch31, the 32-bit vertex format) */
     float* _blendWeights; /* 0x20 igMemoryRefMetaField of igFloatMetaField */
     unsigned char* _blendIndices; /* 0x24 igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned int _blendIndex; /* 0x28 igUnsignedIntMetaField */

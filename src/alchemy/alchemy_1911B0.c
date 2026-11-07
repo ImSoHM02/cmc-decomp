@@ -4004,17 +4004,12 @@ int igPsx2VisualContext::vfunc418() {
     return -1;
 }
 
-#ifdef NON_MATCHING
 int igVisualContext::vfunc434(int field) {
-    int handle = -1;
     if (field >= 47) {
-        handle = ((igCustomStateField**)_customFields->_data)[field - 47]->_stateCollectionHandle;
+        return ((igCustomStateField**)_customFields->_data)[field - 47]->_stateCollectionHandle;
     }
-    return handle;
+    return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc434__15igVisualContextFi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FBC0);
 
@@ -4407,7 +4402,7 @@ void igPsx2VertexArray1_1::vfuncE4() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7940);
 
 unsigned int* igPsx2VertexArray1_1::vfunc5C() {
-    return (unsigned int*)_vertexFormat;
+    return &_vertexFormat;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7C10);
@@ -4455,7 +4450,7 @@ void igPsx2VertexArray1_1::vfuncD8(int index, igVec2f* value) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8120);
 
 void igPsx2VertexArray1_1::vfunc84(int index, const igVec3f* value) {
-    if (*(unsigned int*)_vertexFormat & 0x400000) {
+    if (_vertexFormat & 0x400000) {
         igVec3f* out = &((igVec3f*)_vdata[17])[index];
         out->x = value->x;
         out->y = value->y;
@@ -4464,7 +4459,7 @@ void igPsx2VertexArray1_1::vfunc84(int index, const igVec3f* value) {
 }
 
 void igPsx2VertexArray1_1::vfunc88(int index, igVec3f* value) {
-    if (*(unsigned int*)_vertexFormat & 0x400000) {
+    if (_vertexFormat & 0x400000) {
         igVec3f* in = &((igVec3f*)_vdata[17])[index];
         value->x = in->x;
         value->y = in->y;
@@ -4473,14 +4468,14 @@ void igPsx2VertexArray1_1::vfunc88(int index, igVec3f* value) {
 }
 
 igVec3f* igPsx2VertexArray1_1::vfunc8C(int index) {
-    if (*(unsigned int*)_vertexFormat & 0x400000) {
+    if (_vertexFormat & 0x400000) {
         return &((igVec3f*)_vdata[17])[index];
     }
     return NULL;
 }
 
 void igPsx2VertexArray1_1::vfunc90(int index, const igVec3f* value) {
-    if (*(unsigned int*)_vertexFormat & 0x800000) {
+    if (_vertexFormat & 0x800000) {
         igVec3f* out = &((igVec3f*)_vdata[18])[index];
         out->x = value->x;
         out->y = value->y;
@@ -4489,7 +4484,7 @@ void igPsx2VertexArray1_1::vfunc90(int index, const igVec3f* value) {
 }
 
 void igPsx2VertexArray1_1::vfunc94(int index, igVec3f* value) {
-    if (*(unsigned int*)_vertexFormat & 0x800000) {
+    if (_vertexFormat & 0x800000) {
         igVec3f* in = &((igVec3f*)_vdata[18])[index];
         value->x = in->x;
         value->y = in->y;
@@ -4498,7 +4493,7 @@ void igPsx2VertexArray1_1::vfunc94(int index, igVec3f* value) {
 }
 
 igVec3f* igPsx2VertexArray1_1::vfunc98(int index) {
-    if (*(unsigned int*)_vertexFormat & 0x800000) {
+    if (_vertexFormat & 0x800000) {
         return &((igVec3f*)_vdata[18])[index];
     }
     return NULL;
