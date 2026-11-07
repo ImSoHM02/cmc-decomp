@@ -148,7 +148,7 @@ void *func_003259B0(void *mem);
 void func_00325B90(void *p, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
-void func_00332D50(UnkStageClip *clip);
+void func_00332D50(UnkStageClip *clip, s32 owner, u32 flags);
 void func_00332E20(UnkStageClip *clip, s32 arg1);
 s32 func_00333090(UnkStageClip *clip);
 void func_003330F0(UnkStageClip *clip);
@@ -793,7 +793,7 @@ s32 func_002AC7A0(UnkStage *stage, s32 owner, u32 flags) {
     if (j >= 320) {
         return -1;
     }
-    func_00332D50(&stage->clips[j]);
+    func_00332D50(&stage->clips[j], owner, flags);
     if (stage->pendingCount < 4) {
         stage->pending[stage->pendingCount++] = j;
     }
@@ -825,7 +825,7 @@ s32 func_002AC910(UnkStage *stage, s32 owner, u32 flags, void *arg3, s32 arg4) {
         return -1;
     }
     clip = &stage->clips[j];
-    func_00332D50(clip);
+    func_00332D50(clip, owner, flags);
     func_003336F0(clip, arg3, arg4);
     return j;
 }
@@ -857,7 +857,7 @@ s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObj
         return -1;
     }
     clip = &stage->clips[j];
-    func_00332D50(clip);
+    func_00332D50(clip, owner, flags);
     func_00333900(clip, list, arg4);
     n = list->count();
     for (k = 0; k < n; k++) {
