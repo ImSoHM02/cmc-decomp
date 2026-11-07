@@ -18,6 +18,7 @@ class igAppearance;
 class igActor : public igGroup {
 public:
     IG_DECLARE_META(igActor)
+    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     igRef<igAnimationSystem> _animationSystem; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f* _boneMatrixCacheArray; /* 0x24 igMemoryRefMetaField of igMatrix44fMetaField */

@@ -41,6 +41,7 @@ class igVisualContext;
 class igCommonTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igCommonTraversal)
+    virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual long vfunc60(); /* 0x60 override; signature from igTraversal */
     virtual void vfunc64(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */

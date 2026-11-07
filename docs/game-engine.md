@@ -81,6 +81,15 @@ Library extents are in `docs/units.md` "Sony SDK"; the names are in `config/sdk_
 - The math meta-fields (igVec2f/3f/4f, igVec4uc, igVec4fArray, igMatrix44f) each keep one instance, created once by a dependency function (`0x1CFA90`...) that also appends it to the meta-field type list `D_00470AE8` (`__internalObjectList`) and stores its index in `_internalIndex`; slot 0x54 returns that instance. Slot 0x5C is the value size (`unsigned short`; the vec4f array's is `_num * 16`), 0x64 an alignment (0x10 for float types, 1 for bytes), 0x84 sets the default from a pointer, 0xC8 hands `count * _size / 4` floats to igFloatMetaField's instance (`D_0046FF28`), 0xD8 parses a value from a string (`0x1D55A0`: count, element size, float or byte), 0xDC prints one.
 - The morph and blend loops (`0x1C9820`-`0x1CEFFF`) walk a strided vertex record through small getters (offsets 0x0, 0xC, 0x18, 0x24, 0x34, 0x44, 0x54, 0x5C, 0x64) and weighted adds of 1 to 4 floats.
 
+### 2.7 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)
+Read from the code; the slots keep numbers, and roles here are inferred.
+- igNode: 0x54 parent count, 0x58 parent by index, 0x60 "at most one parent" (`vfunc54() < 2`; igGroup also asks every child, igTransform also its transform source), 0x64 takes a matrix (empty in igNode, igGroup forwards to the children, igTransform post-multiplies `_m` or forwards to its source), 0x68 sets or clears `_flags` bits, 0x7C adds a parent and 0x80 removes one. igGroup's 0x84 inserts a child at an index: the child's 0x7C first, then a counted insert, then `func_00222830` passes the flags on. igGroup's 0x24 removes itself from each child's parents.
+- igTraversal: 0x5C `apply(node)` runs 0x54, the node's functions and 0x58. 0x60 gives the time: the user time when `_userTimeState` is set, otherwise the system timer's slot 0x60 (`D_00470B38`, created in `func_00135790`). igCommonTraversal keeps a time stack (`_timeStack`, 0x78 push, 0x7C pop): an empty stack reads a buffered time, cleared by 0x74 (a reset, `0x2077A0`, not yet in C, which also empties the attribute pools and palette lists).
+- igTransform: its matrix `_m` is driven by `_transformInput` (igTransformSource): 0x94 asks the source's 0x54 for the matrix at a time; 0x74, only when it has a source, calls the source's 0x7C and sets `_m` to identity.
+- igTransformSource: 0x54 is the pure "matrix at time" getter returning `bool`; the base's 0x5C-0x68 derive a quaternion and a translation from it.
+- igTransformSequence1_5: `_drivenChannels` bits gate the lists (1 translation, 2 and 4 rotation, 8 scale); 0xA0, 0xC0, 0xAC and 0xB8 return `NULL` for an undriven channel.
+- igEnvironmentMapShader2: each parameter setter also clears `_configured`; igShader2's 0x74 clears its own flag and 0x8C asks whether it is unconfigured.
+
 ## 3. Systems
 
 ### 3.1 Event scripts

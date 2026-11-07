@@ -20,6 +20,7 @@ class igVolumeList;
 class igIntersectTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igIntersectTraversal)
+    virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     igRef<igMatrixStack> _matStack; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igNodeList> _nodeStack; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */

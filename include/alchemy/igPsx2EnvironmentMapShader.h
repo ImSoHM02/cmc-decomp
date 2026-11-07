@@ -19,6 +19,7 @@ class igTexGenMatrixAttr;
 class igPsx2EnvironmentMapShader : public igEnvironmentMapShader2 {
 public:
     IG_DECLARE_META(igPsx2EnvironmentMapShader)
+    virtual void vfunc24(); /* 0x24 override; signature from igGroup */
     igBlendFunctionAttr* _envMapBlendFunc; /* 0x70 igObjectRefMetaField */
     igTexGenMatrixAttr* _envMapTexGenMatrix; /* 0x74 igObjectRefMetaField */
     igMultiPassStateAttr* _multiPassEnable; /* 0x78 igObjectRefMetaField */

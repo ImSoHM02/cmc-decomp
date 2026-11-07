@@ -5,6 +5,10 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igDataList.h"
 
+/* hand: alch9. Inserts count elements from items at index, moving the later ones up (0x13A800,
+   name unknown). */
+extern "C" void func_0013A800(igDataList* list, int index, int count, void* items);
+
 /* igObjectList: meta 0x0046F7D0, size 0x14, registered by func_0011F6F0.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).
    Its constructor goes through an unregistered base with vtable 0x0045E210 between it and igDataList (probably a template instance).
@@ -19,6 +23,14 @@ public:
        template returns T::_Meta). 0x34: forwards to slot 0x44. */
     virtual igMetaObject* vfunc58();
     void vfunc34();
+    /* hand: alch9. Counts object and inserts it at index (igGroup's slot 0x84 stores the
+       argument to the stack, counts it from there and passes its address). */
+    void insert(int index, igObject* object) {
+        if (object) {
+            igObjectRef::addRef(object);
+        }
+        func_0013A800(this, index, 1, &object);
+    }
 };
 
 /* hand: alch3. Invented template between igObjectList and a typed list (twins1 and alch3

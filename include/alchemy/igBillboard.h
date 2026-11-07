@@ -15,6 +15,7 @@ class igModelViewMatrixAttr;
 class igBillboard : public igGroup {
 public:
     IG_DECLARE_META(igBillboard)
+    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
     int _mode; /* 0x20 igIntMetaField */
     igVec3f _axis; /* 0x24 igVec3fMetaField */
     igVec3f _origin; /* 0x30 igVec3fMetaField */

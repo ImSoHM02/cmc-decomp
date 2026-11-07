@@ -300,3 +300,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002F5D50` | `script_op_var_compare` | function | Compares a script variable with an operand and jumps on a match | game16 |
 | `func_002F6060` | `script_op_var_random` | function | Sets a variable to `lo + func_002B75F0(hi - lo + 1)` | game16 |
 | `func_002CFE70` | `script_op_count_actors` | function | Counts the live actors of owners 0-2 and jumps when owner op[0] has at most op[1] | game16 |
+| `D_00470B38` | `g_systemTimer` | data | The `igTimer*` created in `func_00135790`; igTraversal's time getter reads it | alch9 |
+| `func_00200290` | `igAttrStack::reset` | function | Empties the stack and clears its flush state; called per stack by `igAttrStackManager::vfunc54` | alch9 |
+| `func_001DBAC0` | `igQuaternionf::setMatrix` | function | Quaternion from a matrix, used by igTransformSource's getters | alch9 |
+| `func_0013A800` | `igDataList::insert` | function | Inserts count elements from items at index | alch9 |
+| `func_00222830` | `igNode::propagateFlags` | function | Merges masked flags into a node and recurses through its parents | alch9 |
