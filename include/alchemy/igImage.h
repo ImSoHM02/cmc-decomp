@@ -26,8 +26,8 @@ public:
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc68(unsigned short x); /* 0x68 */ /* hand: alch8 */
+    virtual void vfunc6C(unsigned short y); /* 0x6C */ /* hand: alch8 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(unsigned int arg); /* 0x78 */ /* hand: alch8 */

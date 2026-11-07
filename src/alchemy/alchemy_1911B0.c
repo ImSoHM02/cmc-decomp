@@ -3247,13 +3247,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2F00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2F10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3380);
+/* The format of an image with the given number of 8-bit components. */
+extern "C" IG_GFX_TEXTURE_FORMAT func_001A3380(int components) {
+    switch (components) {
+    case 1:
+        return IG_GFX_TEXTURE_FORMAT_L_8;
+    case 2:
+        return IG_GFX_TEXTURE_FORMAT_LA_88_16;
+    case 3:
+        return IG_GFX_TEXTURE_FORMAT_RGB_888_24;
+    case 4:
+        return IG_GFX_TEXTURE_FORMAT_RGBA_8888_32;
+    }
+    return IG_GFX_TEXTURE_FORMAT_INVALID;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A33F0);
+/* Whether the format indexes a CLUT (X_8, X_4, XA_88_16). */
+extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format) {
+    return (unsigned int)(format - IG_GFX_TEXTURE_FORMAT_X_8) < 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3400);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3490);
+extern "C" bool func_001A3490(IG_GFX_TEXTURE_FORMAT format) {
+    return format == IG_GFX_TEXTURE_FORMAT_X_4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A34B0);
 
@@ -3263,7 +3281,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3580);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3680);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A36C0);
+extern "C" bool func_001A36C0(IG_GFX_TEXTURE_FORMAT format) {
+    return format == IG_GFX_TEXTURE_FORMAT_UNINTERPRETED;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A36D0);
 
@@ -3277,9 +3297,13 @@ void igImage::vfunc78(unsigned int arg) {
     _order = arg;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3960);
+void igImage::vfunc6C(unsigned short y) {
+    _py = y;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3970);
+void igImage::vfunc68(unsigned short x) {
+    _px = x;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3980);
 
