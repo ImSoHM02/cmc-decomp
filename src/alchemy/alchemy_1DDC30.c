@@ -842,13 +842,12 @@ igTransformRecorder* igTransformRecorder::instantiateFromPool(igMemoryPool* pool
     return (igTransformRecorder*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__19igTransformRecorderFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001DF8B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001DF930);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001DFA50);
+void* igTransformRecorder::instantiateVtable() {
+    igTransformRecorder* object = new (NULL) igTransformRecorder;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTransformRecorder::registerClass() {
     func_0015E780(arkRegister);
