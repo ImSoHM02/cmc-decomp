@@ -7,12 +7,12 @@
 
 /* igFloatList: meta 0x00470330, size 0x14, registered by func_0012C440.
    vtable 0x00463490 (20 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x004634F0 between it and igDataList (probably a template instance).
+   Its base igTDataList<float> (vtable 0x004634F0) is the template instance between it and igDataList.
    Slots this class sets (offset: function):
      0x50: func_0018CFA0
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igFloatList : public igDataList {
+class igFloatList : public igTDataList<float> {
 public:
     IG_DECLARE_META(igFloatList)
 };

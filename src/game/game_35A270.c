@@ -1,6 +1,7 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include <string.h>
+#include "game/actor.h"
 
 /* Two battle-screen packet builders, then the board at D_005033A0 (0x500 bytes,
  * func_0035A690 constructs it, func_0035AB40 is its deleting destructor).
@@ -16,12 +17,7 @@ typedef struct UnkVec3 {
     f32 z;
 } UnkVec3;
 
-typedef struct UnkVec4 {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} UnkVec4;
+typedef igVec4f UnkVec4;
 
 /* The records of the terrain table around D_004198EC (0x1C bytes; a bonus at 0x06). */
 typedef struct UnkTerrain {
@@ -206,41 +202,7 @@ typedef struct UnkBoardData {
 } UnkBoardData;
 
 /* The option byte D_00492640: func_0035EFE0 tests bits 4 and 5 together. */
-typedef struct UnkOptionBits {
-    u8 bit0 : 1;
-    u8 bit1 : 1;
-    u8 bit2 : 1;
-    u8 bit3 : 1;
-    u8 bit4 : 1;
-    u8 bit5 : 1;
-    u8 bit6 : 1;
-    u8 bit7 : 1;
-} UnkOptionBits;
-
-/* The card data of a battle actor (0x130; UnkBattleInfo in game_341B00). */
-typedef struct UnkActorInfo {
-    /* 0x00 */ char pad00[2];
-    /* 0x02 */ u16 id;
-    /* 0x04 */ u8 owner;
-    /* 0x05 */ u8 level;
-    /* 0x06 */ char pad06[0xA];
-    /* 0x10 */ UnkOptionBits bits10;
-} UnkActorInfo;
-
-/* The 0x240-byte battle actors at D_004FEA30 (UnkRecord240 / UnkSlotActor elsewhere). */
-typedef struct UnkActor {
-    /* 0x000 */ UnkVec4 pos;
-    /* 0x010 */ char pad010[0x68];
-    /* 0x078 */ u32 flags;
-    /* 0x07C */ char pad07C[0xB4];
-    /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134;
-    /* 0x135 */ u8 unk135;
-    /* 0x136 */ u8 unk136;
-    /* 0x137 */ char pad137[0x1E];
-    /* 0x155 */ UnkOptionBits bits155;
-    /* 0x156 */ char pad156[0xEA];
-} UnkActor;
+typedef UnkBits8 UnkOptionBits;
 
 /* The 14-byte card records of D_0041AB90: a 3-bit kind at bits 12-14 of the first halfword. */
 typedef struct UnkCardDef {
@@ -417,7 +379,6 @@ s32 func_002C2630(UnkBoard *board, void *pos);
 s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
 void func_00363BD0(UnkActor *actor, s32 arg1);
-extern UnkActor D_004FEA30[];
 extern UnkCardDef D_0041AB90[];
 s32 func_0036BE80(UnkBoard *board, u16 id);
 UnkSize *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
@@ -1629,8 +1590,8 @@ void func_00364ED0(UnkActor *actor) {
         steps[0](actor, 1);
     }
     if (D_0041AB90[Actor_cardId(actor)].flags02 & 0x10) {
-        x = actor->pos.x / 10.0f;
-        z = actor->pos.z / 10.0f;
+        x = actor->cur.pos.x / 10.0f;
+        z = actor->cur.pos.z / 10.0f;
         D_005033A0->cells[x + z * D_005033A0->sizes[D_005033A0->size]->w].flags &= ~0xC0;
     }
 }
@@ -1681,7 +1642,7 @@ void func_003651C0(u8 index, s32 mode) {
             continue;
         }
         if (actor->info->owner != other->info->owner || func_00318890(0x43D)) {
-            pos = other->pos;
+            pos = other->cur.pos;
             board = D_005033A0;
             if (board->cells[func_002C2630(board, func_002C26B0(&out, &pos))].flags & 0x10) {
                 actor->bits155.bit0 = 1;

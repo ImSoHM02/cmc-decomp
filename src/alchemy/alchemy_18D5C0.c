@@ -196,7 +196,12 @@ igMetaObject* igDefaultInterfaceManager::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__19igEventProducerListFv);
+void* igEventProducerList::instantiateVtable() {
+    igEventProducerList* object = new (NULL) igEventProducerList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igEventProducerList::registerClass() {
     func_0015E780(arkRegister);
@@ -248,7 +253,12 @@ igMetaObject* igNonRefCountedObjectStack::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", instantiateVtable__16igControllerListFv);
+void* igControllerList::instantiateVtable() {
+    igControllerList* object = new (NULL) igControllerList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igControllerList::registerClass() {
     func_0015E780(arkRegister);
@@ -1745,6 +1755,10 @@ igMetaObject* igEventProducer::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", getMeta__15igEventProducerFv);
 #endif
 
+/* igTObjectList<igController>::vfunc58, <igEventProducer>::vfunc58 (include/alchemy/igObjectList.h)
+   and 0x191180 (a stack template's vfunc44): the C emits the first two at the end of the file, but
+   in the original order only with 0x191180 from C as well, which needs igNonRefCountedObjectStack's
+   vtable (its getMeta is behind NON_MATCHING): asm until the unit's data moves. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191160);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191170);

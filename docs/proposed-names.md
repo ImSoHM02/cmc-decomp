@@ -205,3 +205,15 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00318A60`, `func_00318C00` | `flag_inc_number`, `flag_dec_number` | function | Add or take one from such a number | game11 |
 | `func_0031D7E0`, `func_0031D990` | `layer2d_unit_create`, `layer2d_unit_free` | function | Create and free a unit of the 2D layer | game11 |
 | `func_0031DAF0`, `func_0031DD80` | `layer2d_update`, `layer2d_draw` | function | The layer's frame and its hand-off to the renderer's lists | game11 |
+
+## game12, 2026-11-06
+
+| Old | Proposed | Kind | Evidence | Lane |
+|---|---|---|---|---|
+| `D_004FEA30` | `g_actors` | data | 32 `UnkActor` records; every battle unit indexes it | game12 |
+| `D_005097B0` | `g_battle_ai` | data | The AI state `func_003C1000` passes to every handler as the first argument | game12 |
+| `D_00424BD0` | `g_ai_value_funcs` | data | 64 handlers `(ai, actor)` returning a halfword value | game12 |
+| `D_00424CD0` | `g_ai_score_funcs` | data | 64 handlers `(ai, actor, rank, value)` returning a halfword score | game12 |
+| `func_003C1000` | `ai_eval_criterion` | function | Calls `D_00424BD0[k]` for every actor, then `D_00424CD0[k]` with each actor's rank; `(ai, k, flags)` | game12 |
+| `func_003C39D0` | `ai_reset` | function | Clears the per-actor values and scores, fills the summary halfwords at 0x2FC4-0x2FCC | game12 |
+| `func_003C3C10` | `ai_weigh_criteria` | function | `func_003C1000(ai, k, w)` for criteria 0-15, then clears the scores the actors' settings rule out | game12 |

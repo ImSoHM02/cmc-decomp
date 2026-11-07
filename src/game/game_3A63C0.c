@@ -1,23 +1,18 @@
 #include "common.h"
 #include "game/script.h"
+#include "game/actor.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* 0x240-byte records of the table at 0x4FEA30. */
-typedef struct UnkRecord240 {
-    char pad[0x240];
-} UnkRecord240;
-
 extern "C" {
 
 extern u16 D_004934D2;
-extern UnkRecord240 D_004FEA30[];
 extern u32 *D_005033A0;
 
 void func_0035E500(u32 *obj, s32 arg1, s32 arg2);
 void func_0035EFE0(u32 *obj);
-void func_00391620(UnkRecord240 *record);
+void func_00391620(UnkActor *record);
 s32 func_003A71E0(void);
 s32 func_003A7200(void);
 s32 func_003A7220(void);
