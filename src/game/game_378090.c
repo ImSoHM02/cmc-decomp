@@ -110,7 +110,6 @@ extern u8 D_005051C4;
 extern UnkChance D_005051D0[2];
 extern u8 D_004933B0[];
 extern UnkActor D_004FEA30[];
-extern UnkBits8 D_0048FF6A;
 extern u8 D_005051B0[];
 extern u8 D_005051C0;
 extern u8 D_005051C1;
@@ -778,7 +777,7 @@ s32 func_0037D7B0(void) {
     D_005051C8 = 20.0f;
     D_005051CE = 0;
     D_005051CF = 0;
-    D_0048FF6A.bit1 = 0;
+    D_0048FDE0.vars.bits18A.bit1 = 0;
     if (randomBelow(100) < 70) {
         func_003187D0(0x4AA);
     } else {

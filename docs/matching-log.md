@@ -1338,3 +1338,28 @@ Tools that read placed units:
 copy taken at the start, not from git. `game/game_2D2310` `func_002D2730` showed 89.16% to
 91.17% in one gate run after a naming pass and 0 better in the next ones, with no source change
 in that unit: not traced.
+
+## views4 (2026-11-08): the two views3 checks, battle-state fields
+- Argument load order (`build/views4/argorder.py`): for calls whose `a0` and `a1` are both loads,
+  the game's exact functions load `a0` first 15 times and `a1` first 31 times; over all game
+  functions, with both arguments plain globals, `a0` first 17 and `a1` first 18 (the 18 include
+  `func_002BE520`/`func_002BFDC0`). The order varies, so it is not one compiler rule: the views3
+  locals (`s32 index = ...regs[0].w;`) stay as ordinary C, for a ruling.
+- `step` (0x50): all 814 game accesses are `lhu`/`sh`, no `lh`, so the field stays `u16`. Plain
+  `step < 1` and `step <= 0` both give `bnez` (the game `bgtz`, 100 -> 98.89 in `func_002BFDC0`);
+  `!step` and `step == 0` are the same expression. The `(s32)` cast stays.
+- Up: `func_002BE5A0` 89.02 -> 93.88 (two returns for the `0x80`/`1` end).
+- Reverted: `func_002CE5B0` under the union 93.68 -> 92.54 (row updated); folding `D_0048FF78`
+  into `cards` in `game_38C400` breaks exact `func_0039B130` (the game addresses
+  `&D_0048FF78[i].flags` from its own `%lo`, ours `D_0048FDE0` plus `addiu 408`).
+- Neutral, kept: `vars` gained `unk144`, `unk146`, `unk14A`, `unk14C`, `unk160`, `unk182`..`unk187`;
+  `unk190` is `s16[2]` (every read `lh`); `UnkBattleCard` gained `unk2`..`unk4`. Labels folded in
+  12 units (`build/views4/bfold.py`) plus `D_0048FF70/72` in `game_2D9980` and the `memcpy`
+  users of `D_0048FF78`. Still on labels: `D_0048FF28` (5 `lb`, 15 `lbu`: `s8 stage` and `u8`
+  readers), `D_0048FF2E[]` (a `u16` store indexed from 0x14E in `game_2F9AF0`, over `unk14E` and
+  `round`), the card labels in `game_38C400`/`game_39B9F0`.
+- Exact: `func_002E63E0` (96.62 -> 100, unwrapped): the 0x2E-stride labels `D_00490728`..`D_00490755`
+  are `D_0048FDE0.ai.params[i]` fields in `game_2E2C60` and `game_3BC880` (`build/views4/aifold.py`).
+  `func_002E77A0` keeps its labels (`build/views4/keepfunc.py`): folded it drops 63.18 -> 57.60,
+  since the game addresses each field from its own label there. One unit with both spellings is
+  open for a ruling.

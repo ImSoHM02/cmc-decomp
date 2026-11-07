@@ -341,7 +341,6 @@ void func_00379360(UnkView *view, UnkVec4 *range, s32 arg2, s32 arg3);
 void func_00379400(UnkView *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 s32 func_00318890(u16 flag);
 extern UnkView *D_005040E8;
-extern u16 D_0048FF26;
 extern UnkTerrain D_004198EC;
 extern UnkTerrain D_00419908;
 extern UnkTerrain D_0041995C;
@@ -1192,7 +1191,7 @@ void func_0035F770(UnkBoard *board) {
     s32 y;
     UnkCell *cell;
 
-    if (D_0048FF26 == 2 || D_0048FF26 == 0x17 || D_0048FF26 == 0x13 || D_0048FF26 == 0x31) {
+    if (D_0048FDE0.vars.unk146 == 2 || D_0048FDE0.vars.unk146 == 0x17 || D_0048FDE0.vars.unk146 == 0x13 || D_0048FDE0.vars.unk146 == 0x31) {
         h = board->sizes[board->size]->h;
         w = board->sizes[board->size]->w;
         for (y = 0; y < h; y++) {

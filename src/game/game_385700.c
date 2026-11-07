@@ -44,7 +44,6 @@ extern u16 *D_004934B8;
 extern UnkShopEntry *D_004934BC;
 /* A set of actors, one bit each (the bits above 31 stay clear). */
 extern s64 D_004934C8;
-extern char D_0048FF78[];
 extern char D_004900B8[];
 extern char D_00490CE8[];
 extern char D_00492650[];
@@ -62,7 +61,6 @@ extern UnkFlagsObj D_00486550;
 extern UnkPadState *D_00486810;
 extern u8 D_005051AA;
 extern u8 D_00417800[][0x1C];
-extern u8 D_0048FF63;
 void func_003187D0(u16 flag);
 s32 func_00341D70(void *list, s32 i);
 extern u16 D_004FE966;
@@ -508,7 +506,7 @@ s32 func_00388150(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 on = 0;
     u8 mode = op[4];
-    s32 have = D_0048FF63;
+    s32 have = D_0048FDE0.vars.unk183;
     s32 want = (u16)((op[3] << 8) | op[2]);
 
     switch (mode & 0x7F) {
@@ -802,7 +800,7 @@ s32 func_0038A720(void) {
 }
 
 s32 func_0038A7D0(void) {
-    memcpy(D_0048FF78, D_00492650, 0x140);
+    memcpy(D_0048FDE0.cards, D_00492650, 0x140);
     memcpy(D_004900B8, D_00492790, 0xC8);
     memcpy(D_00490CE8, D_00492858, 0xAF0);
     return 1;

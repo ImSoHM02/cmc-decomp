@@ -1,6 +1,7 @@
 #include "common.h"
 #include "string.h"
 #include "game/cardman.h"
+#include "game/battle.h"
 
 /* The memory card manager (0x3D3290-0x3D4F40, docs/units.md): a queue of up to 32 card commands
  * (func_003D4D00), run one step per call by func_003D37F0. Each command handler is a small
@@ -104,10 +105,6 @@ void func_003D4DD0(void);
 s32 func_003D4E10(UnkSaveSum *sum, u16 *data, s32 size);
 void func_003D4F10(void);
 
-extern u8 D_0048FF62;
-extern u8 D_0048FF63;
-extern u8 D_0048FF64;
-extern u8 D_0048FF65;
 extern s64 D_00493380;
 extern UnkSave D_00509930;
 extern u16 D_00509932;
@@ -806,16 +803,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4B80);
 #endif
 
 void func_003D4C70(void) {
-    D_0048FF62 = 0;
-    D_0048FF63 = 0;
-    D_0048FF64 = 0;
-    D_0048FF65 = 0;
+    D_0048FDE0.vars.unk182 = 0;
+    D_0048FDE0.vars.unk183 = 0;
+    D_0048FDE0.vars.unk184 = 0;
+    D_0048FDE0.vars.unk185 = 0;
 }
 
 #ifdef NON_MATCHING
 void func_003D4CA0(void) {
-    if (D_0048FF62 < 2) {
-        D_0048FF62 = 1;
+    if (D_0048FDE0.vars.unk182 < 2) {
+        D_0048FDE0.vars.unk182 = 1;
     }
 }
 #else
@@ -824,8 +821,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4CA0);
 
 #ifdef NON_MATCHING
 void func_003D4CD0(void) {
-    if (D_0048FF62 < 2) {
-        D_0048FF62 = 0;
+    if (D_0048FDE0.vars.unk182 < 2) {
+        D_0048FDE0.vars.unk182 = 0;
     }
 }
 #else

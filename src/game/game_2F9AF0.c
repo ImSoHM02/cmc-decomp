@@ -53,7 +53,6 @@ extern s32 (*jtbl_004162C0[])(void);
 extern s32 (*jtbl_004162D0[])(void);
 
 extern UnkGame *D_00486518;
-extern s16 D_0048FF24;
 extern u16 D_0048FF2E[];
 extern s32 D_0049BB70;
 /* A ring of 64 queued commands (D_0049BD90 to D_0049BE90): count and read pointer. */
@@ -156,7 +155,7 @@ s32 func_002F9B30(void) {
     UnkMsgKey key;
 
     if (file & 0x8000) {
-        file = (file & 0x7FFF) + D_0048FF24;
+        file = (file & 0x7FFF) + D_0048FDE0.vars.unk144;
     }
     switch (D_0048FD40.step) {
     case 0:

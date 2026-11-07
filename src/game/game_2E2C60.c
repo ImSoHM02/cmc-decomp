@@ -21,22 +21,6 @@ typedef struct UnkBoard {
     /* 0x24 */ s32 size;
 } UnkBoard;
 
-extern "C" {
-
-extern s32 (*jtbl_00415E10[])(void);
-extern s32 (*jtbl_00415E80[])(void);
-
-extern u8 D_0048FF66;
-extern u8 D_0048FF67;
-extern u16 D_00486650;
-extern u8 D_00490728[][0x2E];
-extern u8 D_00490729[][0x2E];
-extern u8 D_0049072A[][0x2E];
-extern u8 D_0049072C[][0x2E];
-extern u8 D_0049072D[][0x2E];
-extern s8 D_0049072E[][0x2E];
-extern s8 D_0049072F[][0x2E];
-extern u8 D_0049072B[][0x2E];
 extern u8 D_00490731[][0x2E];
 extern u8 D_00490732[][0x2E];
 extern u8 D_0049073A[][0x2E];
@@ -46,6 +30,12 @@ extern u8 D_00490752[][0x2E];
 extern u8 D_00490753[][0x2E];
 extern u8 D_00490754[][0x2E];
 extern u8 D_00490755[][0x2E];
+extern "C" {
+
+extern s32 (*jtbl_00415E10[])(void);
+extern s32 (*jtbl_00415E80[])(void);
+
+extern u16 D_00486650;
 extern u16 D_004FE966;
 extern u16 D_004FE968;
 extern u32 D_004FEAA8[];
@@ -466,10 +456,10 @@ s32 func_002E4C80(void) {
 
 s32 func_002E4CA0(void) {
     if (D_0048FD40.args[0] != 0xFF) {
-        D_0048FF66 = D_0048FD40.args[0];
+        D_0048FDE0.vars.unk186 = D_0048FD40.args[0];
     }
     if (D_0048FD40.args[1] != 0xFF) {
-        D_0048FF67 = D_0048FD40.args[1];
+        D_0048FDE0.vars.unk187 = D_0048FD40.args[1];
     }
     return 1;
 }
@@ -495,21 +485,21 @@ s32 func_002E6000(void) {
             s32 k = kind;
 
             if (k >= 0x15) {
-                D_00490729[i][0] = kind;
-                D_0049072D[i][0] = 0xFF;
+                D_0048FDE0.ai.params[i].byte1 = kind;
+                D_0048FDE0.ai.params[i].byte5 = 0xFF;
             } else {
                 if (k == 3) {
-                    u8 old = D_00490728[i][0];
+                    u8 old = D_0048FDE0.ai.params[i].kind;
 
                     if (old < 10 || old >= 0x10) {
                         f32 ten = 10.0f;
 
-                        D_0049072E[i][0] = actor->cur.pos.x / ten;
-                        D_0049072F[i][0] = actor->cur.pos.z / ten;
+                        D_0048FDE0.ai.params[i].x = actor->cur.pos.x / ten;
+                        D_0048FDE0.ai.params[i].z = actor->cur.pos.z / ten;
                     }
                 }
-                D_00490728[i][0] = kind;
-                D_0049072C[i][0] = 0xFF;
+                D_0048FDE0.ai.params[i].kind = kind;
+                D_0048FDE0.ai.params[i].arg = 0xFF;
             }
         }
     }
@@ -532,9 +522,9 @@ s32 func_002E61A0(void) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_00490728[i][0] = kind;
-            D_0049072E[i][0] = x;
-            D_0049072F[i][0] = z;
+            D_0048FDE0.ai.params[i].kind = kind;
+            D_0048FDE0.ai.params[i].x = x;
+            D_0048FDE0.ai.params[i].z = z;
         }
     }
     D_0048FD40.pos += 4;
@@ -554,8 +544,8 @@ s32 func_002E6270(void) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_00490728[i][0] = kind;
-            D_0049072C[i][0] = arg;
+            D_0048FDE0.ai.params[i].kind = kind;
+            D_0048FDE0.ai.params[i].arg = arg;
         }
     }
     D_0048FD40.pos += 3;
@@ -572,29 +562,25 @@ s32 func_002E6330(void) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_0049072A[i][0] = value;
+            D_0048FDE0.ai.params[i].byte2 = value;
         }
     }
     D_0048FD40.pos += 2;
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002E63E0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i = op[2];
     s32 kind = op[3];
 
-    if (D_00490728[i][0] == kind) {
+    if (D_0048FDE0.ai.params[i].kind == kind) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
     D_0048FD40.pos += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E63E0);
-#endif
 
 #ifdef NON_MATCHING
 /* Resets every actor's AI settings and the order list. */
@@ -669,7 +655,7 @@ s32 func_002E6F20(void) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_0049072B[i][0] = value;
+            D_0048FDE0.ai.params[i].level = value;
         }
     }
     D_0048FD40.pos += 2;
@@ -929,20 +915,20 @@ s32 func_002E7950(void) {
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             if (code < 0x80) {
-                s32 n = D_00490731[i][0] & 0xF;
+                s32 n = D_0048FDE0.ai.params[i].byte9 & 0xF;
 
                 if (n < 8) {
-                    D_00490732[i][n] = order;
-                    D_00490742[i][n] = value;
-                    D_00490731[i][0]++;
+                    D_0048FDE0.ai.params[i].orders[0][n] = order;
+                    D_0048FDE0.ai.params[i].values[0][n] = value;
+                    D_0048FDE0.ai.params[i].byte9++;
                 }
             } else {
-                s32 n = D_00490731[i][0] >> 4;
+                s32 n = D_0048FDE0.ai.params[i].byte9 >> 4;
 
                 if (n < 8) {
-                    D_0049073A[i][n] = order;
-                    D_0049074A[i][n] = value;
-                    D_00490731[i][0] += 0x10;
+                    D_0048FDE0.ai.params[i].orders[1][n] = order;
+                    D_0048FDE0.ai.params[i].values[1][n] = value;
+                    D_0048FDE0.ai.params[i].byte9 += 0x10;
                 }
             }
         }
@@ -968,14 +954,14 @@ s32 func_002E7AC0(void) {
             s32 o = order;
 
             if (o < 0x80) {
-                if ((D_00490731[i][0] & 0xF) > 0) {
-                    D_00490752[i][0] = value;
-                    D_00490754[i][0] = order;
+                if ((D_0048FDE0.ai.params[i].byte9 & 0xF) > 0) {
+                    D_0048FDE0.ai.params[i].orderA = value;
+                    D_0048FDE0.ai.params[i].valueA = order;
                 }
             } else {
-                if ((D_00490731[i][0] & 0xF0) > 0) {
-                    D_00490753[i][0] = value;
-                    D_00490755[i][0] = order;
+                if ((D_0048FDE0.ai.params[i].byte9 & 0xF0) > 0) {
+                    D_0048FDE0.ai.params[i].orderB = value;
+                    D_0048FDE0.ai.params[i].valueB = order;
                 }
             }
         }

@@ -43,7 +43,6 @@ typedef struct UnkBoard {
 
 extern "C" {
 
-extern u8 D_0049072B[][0x2E];
 extern UnkBoard *D_005033A0;
 extern const u8 D_00423AF0[];
 extern const u8 D_0041BE60[][8];
@@ -234,7 +233,7 @@ static inline const u8 *Terrain_bonuses(UnkBoard *board, s8 x, s8 z) {
 /* The level nibble of an actor's record in D_0048FDE0 (the same block opens many handlers). */
 static inline s32 Actor_level(UnkActor *actor) {
     u8 slot = ((u32)actor - (u32)D_004FEA30) / sizeof(UnkActor);
-    return D_0049072B[slot][0] & 0xF;
+    return D_0048FDE0.ai.params[slot].level & 0xF;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC880);
