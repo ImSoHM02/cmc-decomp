@@ -23,6 +23,9 @@ unchanged except for a first line naming the source; the one exception is marked
 - [mwccgap](https://github.com/mkst/mwccgap) (MIT): `INCLUDE_ASM` for Metrowerks.
 - [binutils-mips-ps2-decompals](https://github.com/decompals/binutils-mips-ps2-decompals): assembler and linker.
 - [objdiff](https://github.com/encounter/objdiff) (MIT/Apache-2.0): diffs and the progress report.
+- [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger) (MIT, (C) its author Raikaru; the notice is in its `LICENSE`):
+  `tools/mwdump_gdb.py` subclasses its capture and `tools/mwdump_profiles/` follow its profile format. It runs under
+  [ssbssa/gdb](https://github.com/ssbssa/gdb) (GPL). Neither is in this repository; `tools/download_tools.py --only mwdump` fetches them.
 - The Metrowerks CodeWarrior PS2 compilers as collected by [decomp.me](https://github.com/decompme/compilers),
   and the licence stub DLL from [files.decomp.dev](https://files.decomp.dev/). None of them are in
   this repository; `tools/download_tools.py` fetches them.

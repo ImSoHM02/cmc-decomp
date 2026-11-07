@@ -1,0 +1,38 @@
+# mwdump profiles
+
+Each JSON file tells `tools/mwdump.py` where one exact compiler keeps its PCode, scheduler and allocator state. The format is that of [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s live profiles, with extra fields read by `tools/mwdump_gdb.py`. A profile is selected by the compiler's SHA-256 and never fits another build.
+
+| Profile | Compiler | Used for |
+|---|---|---|
+| `mwcps2-2.3-991202-ra_sd.json` | `2.3-991202-ra_sd` | game code, CodeWarrior runtime |
+| `mwcps2-3.0b52-030722.json` | `3.0b52-030722` | Alchemy |
+
+`3.0b38-030307` (zlib, libpng) has no profile. Its layout should be close to `3.0b52`'s.
+
+## How they were made
+
+The addresses come from comparing each compiler's code with the upstream profile for `2.4-001213`, which was validated first, and no compiler data is stored here:
+
+| What | Where to find it |
+|---|---|
+| `CodeGen_Generator` and its stages | the function with the `After code selection`, `After register` and `After schedule` trace strings; each stage is a call or return address next to one |
+| `pcbasicblocks`, operand offsets | the loop after `After Peephole (after)`: operand start, count and size |
+| Opcode table | the registrar that receives `add`, `=d,s,t`, `__I_add`; the table's size is the `memset` before it |
+| Allocator | the driver cites `Coloring.c`; it calls simplify, then the colourer with simplify's result |
+| Allocator tables | the helpers at the start of simplify and the colourer: `k`, the volatile mask, the next saved register |
+| Scheduler | `After schedule` calls the all-blocks routine, which calls the per-block one, which calls the ready selector |
+
+## What differs between the builds
+
+| Field | 2.3 | 2.4 | 3.0b52 |
+|---|---|---|---|
+| Instruction header | 52 bytes, opcode at 0x20 | the same | 60 bytes, opcode at 0x28 |
+| Operand size | 14 | 22 | 22 |
+| Immediate, memory value | +2 | +4 per upstream | +2 |
+| Inline immediate value | +6 | +4 per upstream | +14 |
+| Label record pointer | +2 | +4 per upstream | +2 |
+| Opcode table | 1103 entries of 42 | 1120 of 42 | 1122 of 44 |
+| Register classes | 6 | 7 | 7 |
+| Reserved GPRs | `zero at k0 k1 gp sp` | the same | also `ra` |
+
+The allocator's node (30 bytes) and edge records, and the scheduler's node (28 bytes), are the same in all three. The names of register classes above FPR are carried over from 2.4 and are unverified.
