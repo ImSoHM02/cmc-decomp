@@ -121,14 +121,27 @@ typedef struct UnkBattleState {
     /* 0x0004 */ union {
         u8 flags[0x194]; /* the game flags, one bit each (D_0048FDE4; game_317E20) */
         struct {
-            /* 0x0004 */ char pad0004[0x144];
+            /* 0x0004 */ char pad0004[0x140];
+            /* 0x0144 */ s16 unk144;
+            /* 0x0146 */ u16 unk146;
             /* 0x0148 */ s8 stage;
             /* 0x0149 */ u8 unk149;
-            /* 0x014A */ char pad014A[4];
+            /* 0x014A */ u8 unk14A;
+            /* 0x014B */ char pad014B;
+            /* 0x014C */ u16 unk14C;
             /* 0x014E */ u8 unk14E;
             /* 0x014F */ u8 round; /* counted up when play is back at the first player */
             /* 0x0150 */ u8 side; /* the player whose turn it is (D_0048FF30) */
-            /* 0x0151 */ char pad0151[0x39];
+            /* 0x0151 */ char pad0151[0xF];
+            /* 0x0160 */ s16 unk160;
+            /* 0x0162 */ char pad0162[0x20];
+            /* 0x0182 */ u8 unk182;
+            /* 0x0183 */ u8 unk183;
+            /* 0x0184 */ u8 unk184;
+            /* 0x0185 */ u8 unk185;
+            /* 0x0186 */ u8 unk186;
+            /* 0x0187 */ u8 unk187;
+            /* 0x0188 */ char pad0188[2];
             /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by func_003843A0 */
             /* 0x018B */ u8 unk18B[2];
             /* 0x018D */ u8 unk18D[3];

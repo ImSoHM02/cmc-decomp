@@ -88,7 +88,6 @@ extern s32 (*jtbl_00424320[])(void);
 extern s32 (*jtbl_004243C0[])(void);
 extern UnkBattleCardBits D_0048FF78[];
 extern u8 D_0048FF7B[][10];
-extern u16 D_0048FF26;
 extern s32 D_00504054;
 extern UnkCardWord D_0048FFEC;
 extern UnkCardWord D_0048FFF6;
@@ -254,7 +253,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D3D0);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D580);
 
 s32 func_0039D8A0(void) {
-    D_0048FF26 = D_0048FD40.code[D_0048FD40.pos];
+    D_0048FDE0.vars.unk146 = D_0048FD40.code[D_0048FD40.pos];
     D_0048FD40.pos++;
     return 1;
 }

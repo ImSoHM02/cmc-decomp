@@ -38,7 +38,6 @@ typedef struct UnkCardStats {
 extern "C" {
 
 extern UnkCardStats D_00417800[];
-extern u8 D_0048FF2A;
 extern u8 D_0049B898;
 extern u16 D_004FE966;
 extern UnkBoard *D_005033A0;
@@ -166,7 +165,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", func_002E1B00);
 #endif
 
 s32 func_002E1C20(void) {
-    D_0048FF2A++;
+    D_0048FDE0.vars.unk14A++;
     return 1;
 }
 

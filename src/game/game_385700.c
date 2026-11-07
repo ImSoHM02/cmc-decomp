@@ -62,7 +62,6 @@ extern UnkFlagsObj D_00486550;
 extern UnkPadState *D_00486810;
 extern u8 D_005051AA;
 extern u8 D_00417800[][0x1C];
-extern u8 D_0048FF63;
 void func_003187D0(u16 flag);
 s32 func_00341D70(void *list, s32 i);
 extern u16 D_004FE966;
@@ -508,7 +507,7 @@ s32 func_00388150(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 on = 0;
     u8 mode = op[4];
-    s32 have = D_0048FF63;
+    s32 have = D_0048FDE0.vars.unk183;
     s32 want = (u16)((op[3] << 8) | op[2]);
 
     switch (mode & 0x7F) {

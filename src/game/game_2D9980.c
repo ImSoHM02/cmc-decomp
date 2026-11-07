@@ -113,7 +113,6 @@ extern UnkCardRow D_0041AB90[];
 extern UnkAttackNames D_00504090;
 extern UnkAngleTable D_004158C0;
 extern s64 D_004934C8;
-extern UnkBits8 D_0048FF6A;
 extern s16 D_0048FF70;
 extern s16 D_0048FF72;
 extern void *D_00486520;
@@ -571,13 +570,13 @@ s32 func_002DC2C0(void) {
     pos.y = 1.25f * (s8)table->cells[(x + y * table->items[table->cur][0]) * 16 + 0xC];
     D_004FEA30[id].baseY = pos.y;
     if (id < 0x10) {
-        if (!D_0048FF6A.bit1) {
+        if (!D_0048FDE0.vars.bits18A.bit1) {
             angle = D_0048FF70;
         } else {
             angle = D_0048FF72;
         }
     } else {
-        if (!D_0048FF6A.bit1) {
+        if (!D_0048FDE0.vars.bits18A.bit1) {
             angle = D_0048FF72;
         } else {
             angle = D_0048FF70;

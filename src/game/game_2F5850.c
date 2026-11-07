@@ -31,7 +31,6 @@ extern u32 *D_0049BD8C;
 extern u32 D_0049BD90[];
 extern u32 D_0049BE90[];
 extern u16 D_00486650;
-extern s16 D_0048FF40;
 extern u8 D_0048FF28;
 
 extern s32 (*jtbl_00416070[])(void);
@@ -721,7 +720,7 @@ s32 func_002F6E00(void) {
         group = D_0049D6A8.songGroup;
         song = D_0049D6A8.song;
     }
-    D_0048FF40 = (group << 8) | song;
+    D_0048FDE0.vars.unk160 = (group << 8) | song;
     if (group < 0x80) {
         func_003187D0(group + 0x980);
     } else {
@@ -1246,7 +1245,7 @@ s32 func_002F82B0(void) {
         group = D_0049D6A8.songGroup;
         song = D_0049D6A8.song;
     }
-    D_0048FF40 = (group << 8) | song;
+    D_0048FDE0.vars.unk160 = (group << 8) | song;
     if (group < 0x80) {
         func_003187D0(group + 0x980);
     } else {

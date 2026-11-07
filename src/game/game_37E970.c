@@ -48,10 +48,6 @@ extern u8 D_00504128;
 extern u8 D_00504130;
 extern u8 D_005051CC;
 extern s8 D_0048FF28;
-extern UnkBits8 D_0048FF6A;
-extern u8 D_0048FF6B[];
-extern u8 D_0048FF6D[];
-extern u16 D_0048FF70[];
 extern u8 D_0048FF78[];
 extern u8 D_004900B8[];
 extern u8 D_00490CE8[];
@@ -115,12 +111,12 @@ s32 func_0037E970(void) {
     u8 side = D_0048FDE0.vars.side;
     UnkBoardView *board = D_005033A0;
     if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x200) && side != 0) {
-        D_0048FF6A.bit1 += 1;
-        D_0048FF6A.bit1 = D_0048FF6A.bit1 & 1;
+        D_0048FDE0.vars.bits18A.bit1 += 1;
+        D_0048FDE0.vars.bits18A.bit1 = D_0048FDE0.vars.bits18A.bit1 & 1;
     }
     if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x400) && side == 0) {
-        D_0048FF6A.bit1 += 1;
-        D_0048FF6A.bit1 = D_0048FF6A.bit1 & 1;
+        D_0048FDE0.vars.bits18A.bit1 += 1;
+        D_0048FDE0.vars.bits18A.bit1 = D_0048FDE0.vars.bits18A.bit1 & 1;
     }
     return 1;
 }
@@ -130,7 +126,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037E970);
 
 s32 func_0037EAD0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    if (!D_0048FF6A.bit0) {
+    if (!D_0048FDE0.vars.bits18A.bit0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -171,9 +167,9 @@ s32 func_0037ECA0(void) {
 s32 func_0037ED30(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 i = op[0];
-    D_0048FF6B[i] = op[1];
-    D_0048FF6D[i] = op[2];
-    D_0048FF70[i] = (op[4] << 8) | op[3];
+    D_0048FDE0.vars.unk18B[i] = op[1];
+    D_0048FDE0.vars.unk18D[i] = op[2];
+    D_0048FDE0.vars.unk190[i] = (op[4] << 8) | op[3];
     D_0048FD40.pos += 5;
     return 1;
 }
@@ -200,9 +196,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037EDB0);
 
 s32 func_0037EEE0(void) {
     if (!D_005051D1.bit7) {
-        D_0048FF6A.bit1 = 0;
+        D_0048FDE0.vars.bits18A.bit1 = 0;
     } else {
-        D_0048FF6A.bit1 = 1;
+        D_0048FDE0.vars.bits18A.bit1 = 1;
     }
     return 1;
 }
@@ -540,9 +536,9 @@ s32 func_003843A0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 on;
     if (op[0] != 0) {
-        on = (u8)(1 - D_0048FF6A.bit1);
+        on = (u8)(1 - D_0048FDE0.vars.bits18A.bit1);
     } else {
-        on = D_0048FF6A.bit1;
+        on = D_0048FDE0.vars.bits18A.bit1;
     }
     if (on != 0) {
         D_0048FD40.pos += 3;
@@ -556,7 +552,7 @@ s32 func_003843A0(void) {
 
 s32 func_00384490(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 mine = D_0048FDE0.vars.side == D_0048FF6A.bit0 ? 1 : 0;
+    u8 mine = D_0048FDE0.vars.side == D_0048FDE0.vars.bits18A.bit0 ? 1 : 0;
     if (op[0] == 0) {
         if (mine != 0) {
             D_0048FD40.pos += 1;

@@ -26,8 +26,6 @@ extern "C" {
 extern s32 (*jtbl_00415E10[])(void);
 extern s32 (*jtbl_00415E80[])(void);
 
-extern u8 D_0048FF66;
-extern u8 D_0048FF67;
 extern u16 D_00486650;
 extern u8 D_00490728[][0x2E];
 extern u8 D_00490729[][0x2E];
@@ -466,10 +464,10 @@ s32 func_002E4C80(void) {
 
 s32 func_002E4CA0(void) {
     if (D_0048FD40.args[0] != 0xFF) {
-        D_0048FF66 = D_0048FD40.args[0];
+        D_0048FDE0.vars.unk186 = D_0048FD40.args[0];
     }
     if (D_0048FD40.args[1] != 0xFF) {
-        D_0048FF67 = D_0048FD40.args[1];
+        D_0048FDE0.vars.unk187 = D_0048FD40.args[1];
     }
     return 1;
 }
