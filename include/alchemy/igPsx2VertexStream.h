@@ -14,6 +14,7 @@
 class igPsx2VertexStream : public igVertexStream {
 public:
     IG_DECLARE_META(igPsx2VertexStream)
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch19 */
     bool _scaleAlphaState; /* 0x24 igBoolMetaField */
     unsigned long _syncSequence; /* 0x28 igUnsignedLongMetaField */
     unsigned int _textureCoordCompiled[16]; /* 0x30 igUnsignedIntArrayMetaField */

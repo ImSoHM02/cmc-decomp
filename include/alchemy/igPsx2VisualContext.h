@@ -131,22 +131,22 @@ public:
     virtual bool vfunc134(int lightId); /* 0x134 */ /* hand: alch5 */
     virtual int vfunc138(int lightId); /* 0x138 */ /* hand: alch19 */
     virtual void vfunc13C(); /* 0x13C placeholder, signature unknown */
-    virtual void vfunc140(); /* 0x140 placeholder, signature unknown */
+    virtual void vfunc140(int lightId, igVec4f& color); /* 0x140 */ /* hand: alch19 */
     virtual void vfunc144(); /* 0x144 placeholder, signature unknown */
-    virtual void vfunc148(); /* 0x148 placeholder, signature unknown */
+    virtual void vfunc148(int lightId, igVec4f& color); /* 0x148 */ /* hand: alch19 */
     virtual void vfunc14C(); /* 0x14C placeholder, signature unknown */
-    virtual void vfunc150(); /* 0x150 placeholder, signature unknown */
+    virtual void vfunc150(int lightId, igVec4f& color); /* 0x150 */ /* hand: alch19 */
     virtual void vfunc154(); /* 0x154 placeholder, signature unknown */
-    virtual void vfunc158(); /* 0x158 placeholder, signature unknown */
+    virtual void vfunc158(int lightId, igVec3f& position); /* 0x158 */ /* hand: alch19 */
     virtual void vfunc15C(); /* 0x15C placeholder, signature unknown */
-    virtual void vfunc160(); /* 0x160 placeholder, signature unknown */
+    virtual void vfunc160(int lightId, igVec3f& direction); /* 0x160 */ /* hand: alch19 */
     virtual void vfunc164(); /* 0x164 placeholder, signature unknown */
     virtual float vfunc168(int lightId); /* 0x168 */ /* hand: alch19 */
-    virtual void vfunc16C(); /* 0x16C placeholder, signature unknown */
+    virtual void vfunc16C(int lightId, float value); /* 0x16C */ /* hand: alch19 */
     virtual float vfunc170(); /* 0x170 */ /* hand: alch19 */
     virtual void vfunc174(); /* 0x174 placeholder, signature unknown */
-    virtual void vfunc178(); /* 0x178 placeholder, signature unknown */
-    virtual void vfunc17C(); /* 0x17C placeholder, signature unknown */
+    virtual void vfunc178(int lightId, igVec3f& attenuation); /* 0x178 */ /* hand: alch19 */
+    virtual void vfunc17C(float value); /* 0x17C */ /* hand: alch19 */
     virtual float vfunc180(); /* 0x180 */ /* hand: alch19 */
     virtual void vfunc184(); /* 0x184 placeholder, signature unknown */
     virtual IG_GFX_MATERIAL_COMPONENT vfunc188(); /* 0x188 */ /* hand: alch5 */
@@ -173,7 +173,7 @@ public:
     virtual void vfunc1DC(); /* 0x1DC placeholder, signature unknown */
     virtual void vfunc1E0(); /* 0x1E0 placeholder, signature unknown */
     virtual int vfunc1E4(); /* 0x1E4 */ /* hand: alch19 */
-    virtual void vfunc1E8(); /* 0x1E8 placeholder, signature unknown */
+    virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e); /* 0x1E8 */ /* hand: alch19 */
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
     virtual void vfunc1F0(int texture, int arg2); /* 0x1F0 */ /* hand: igref1 */
     virtual void vfunc1F4(int texture); /* 0x1F4 */ /* hand: alch19 */
@@ -181,11 +181,11 @@ public:
     virtual void vfunc1FC(); /* 0x1FC placeholder, signature unknown */
     virtual void freeTexture(int texture); /* 0x200 */ /* hand: igref1 */
     virtual void loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
-    virtual void vfunc208(); /* 0x208 placeholder, signature unknown */
+    virtual void vfunc208(int texture, igImage* image, int arg); /* 0x208 */ /* hand: alch19 */
     virtual int vfunc20C(); /* 0x20C */ /* hand: alch19 */
     virtual int vfunc210(int texture); /* 0x210 */ /* hand: alch19 */
     virtual void vfunc214(int texture, int arg1, int arg2); /* 0x214 */ /* hand: igref1 */
-    virtual void vfunc218(); /* 0x218 placeholder, signature unknown */
+    virtual void vfunc218(int texture, int* a, int* b); /* 0x218 */ /* hand: alch19 */
     virtual void vfunc21C(int texture, int on); /* 0x21C */ /* hand: igref1 */
     virtual int vfunc220(int texture); /* 0x220 */ /* hand: alch19 */
     virtual void vfunc224(int texture, int on); /* 0x224 */ /* hand: igref1 */
@@ -193,7 +193,7 @@ public:
     virtual int vfunc22C(); /* 0x22C */ /* hand: alch19 */
     virtual void vfunc230(); /* 0x230 placeholder, signature unknown */
     virtual int vfunc234(); /* 0x234 */ /* hand: alch19 */
-    virtual void vfunc238(); /* 0x238 placeholder, signature unknown */
+    virtual void vfunc238(bool on); /* 0x238 */ /* hand: alch19 */
     virtual void vfunc23C(); /* 0x23C placeholder, signature unknown */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand: alch5 */
     virtual void vfunc244(); /* 0x244 placeholder, signature unknown */
@@ -206,7 +206,7 @@ public:
     virtual IG_GFX_BLENDING_FUNCTION vfunc260(); /* 0x260 */ /* hand: alch5 */
     virtual void vfunc264(int arg); /* 0x264 */ /* hand: igref1 */
     virtual IG_GFX_BLENDING_FUNCTION vfunc268(); /* 0x268 */ /* hand: alch5 */
-    virtual void vfunc26C(); /* 0x26C placeholder, signature unknown */
+    virtual void vfunc26C(int src, int dest); /* 0x26C */ /* hand: alch19 */
     virtual void vfunc270(); /* 0x270 placeholder, signature unknown */
     virtual bool vfunc274(); /* 0x274 */ /* hand: alch5 */
     virtual void vfunc278(int value); /* 0x278 */ /* hand: alch19 */
@@ -220,7 +220,7 @@ public:
     virtual void vfunc298(); /* 0x298 placeholder, signature unknown */
     virtual int vfunc29C(); /* 0x29C override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc2A0(); /* 0x2A0 placeholder, signature unknown */
-    virtual void vfunc2A4(); /* 0x2A4 placeholder, signature unknown */
+    virtual void vfunc2A4(int a, int b, int c, int d, int e, int f); /* 0x2A4 */ /* hand: alch19 */
     virtual void vfunc2A8(); /* 0x2A8 placeholder, signature unknown */
     virtual void vfunc2AC(); /* 0x2AC placeholder, signature unknown */
     virtual void vfunc2B0(); /* 0x2B0 */ /* hand: alch19 */
@@ -287,7 +287,7 @@ public:
     virtual int vfunc3A4(); /* 0x3A4 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc3A8(bool on); /* 0x3A8 */ /* hand: alch19 */
     virtual bool vfunc3AC(); /* 0x3AC */ /* hand: alch5 */
-    virtual void vfunc3B0(); /* 0x3B0 placeholder, signature unknown */
+    virtual void vfunc3B0(int mode); /* 0x3B0 */ /* hand: alch19 */
     virtual int vfunc3B4(); /* 0x3B4 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc3B8(); /* 0x3B8 placeholder, signature unknown */
     virtual bool vfunc3BC(); /* 0x3BC */ /* hand: alch5 */
@@ -302,7 +302,7 @@ public:
     virtual void vfunc3E0(); /* 0x3E0 placeholder, signature unknown */
     virtual float vfunc3E4(); /* 0x3E4 */ /* hand: alch5 */
     virtual void vfunc3E8(); /* 0x3E8 placeholder, signature unknown */
-    virtual void vfunc3EC(); /* 0x3EC placeholder, signature unknown */
+    virtual void vfunc3EC(struct igPsx2VideoMode* out); /* 0x3EC */ /* hand: alch19 */
     virtual void vfunc3F0(); /* 0x3F0 placeholder, signature unknown */
     virtual void vfunc3F4(); /* 0x3F4 placeholder, signature unknown */
     virtual void vfunc3F8(); /* 0x3F8 placeholder, signature unknown */

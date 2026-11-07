@@ -13,6 +13,8 @@
 class igPsx2VertexArray2 : public igVertexArray2 {
 public:
     IG_DECLARE_META(igPsx2VertexArray2)
+    virtual void vfunc58(); /* 0x58 */ /* hand: alch19 */
+    virtual void vfunc2C(); /* 0x2C */ /* hand: alch19 */
 };
 
 #endif

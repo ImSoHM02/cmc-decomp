@@ -178,14 +178,14 @@ void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
                    unsigned char blendConstant, int blendStage);
 bool func_001BD3B0(igVisualContext* context);
 void func_001C4FB0(igVisualContext* context, int unitID, int mode);
-void func_001B2BC0(igVisualContext* context, unsigned int clearMode);
+void vfunc2B4__19igPsx2VisualContextFi(igVisualContext* context, unsigned int clearMode);
 void func_001B2FF0(igVisualContext* context, int x, int y, int w, int h, float nearZ, float farZ);
-void func_001B32A0(igVisualContext* context, unsigned int color);
+void vfunc2BC__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int color);
 void func_001B3320(igVisualContext* context, float depth);
 void func_001B3400(igVisualContext* context, unsigned int stencil);
 void func_001B5880(igVisualContext* context, int handle);
 void func_001B5CF0(igVisualContext* context, unsigned int color);
-void func_001B5EB0(igVisualContext* context, unsigned int* mask);
+void vfunc108__19igPsx2VisualContextFPCUi(igVisualContext* context, unsigned int* mask);
 void func_001B9320(igVisualContext* context, bool enabled);
 void func_001B9650(igVisualContext* context, int lightId, bool enabled);
 void func_001BA820(igVisualContext* context, const igVec4f& ambient, const igVec4f& diffuse,
@@ -198,18 +198,18 @@ void func_001BCDF0(igVisualContext* context, bool enabled);
 void func_001BCE60(igVisualContext* context, bool enabled);
 void func_001BCEB0(igVisualContext* context, bool enabled);
 void func_001BD1D0(igVisualContext* context, bool enabled);
-void func_001BD260(igVisualContext* context, unsigned int func);
-void func_001BD2A0(igVisualContext* context, float refValue);
+void vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(igVisualContext* context, unsigned int func);
+void vfunc368__19igPsx2VisualContextFf(igVisualContext* context, float refValue);
 void func_001BD340(igVisualContext* context, bool enabled);
 void func_001BD3C0(igVisualContext* context, bool enabled);
-void func_001BD480(igVisualContext* context, bool red, bool green, bool blue, bool alpha);
+void vfunc378__19igPsx2VisualContextFbbbb(igVisualContext* context, bool red, bool green, bool blue, bool alpha);
 void func_001BD4E0(igVisualContext* context, unsigned int mode);
 void func_001BD560(igVisualContext* context, bool enabled);
 void func_001BD600(igVisualContext* context, IG_GFX_CULL_FACE_MODE mode);
 void func_001BD6B0(igVisualContext* context, bool enabled);
-void func_001BD860(igVisualContext* context, bool enabled);
+void vfunc3A8__19igPsx2VisualContextFb(igVisualContext* context, bool enabled);
 void func_001BD910(igVisualContext* context, bool enabled);
-void func_001BD990(igVisualContext* context, unsigned int refVal);
+void vfunc278__19igPsx2VisualContextFi(igVisualContext* context, unsigned int refVal);
 void func_001BD9D0(igVisualContext* context, IG_GFX_STENCIL_FUNCTION func);
 void func_001BDA90(igVisualContext* context, IG_GFX_STENCIL_OPERATION stenFail,
                    IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail);
@@ -3187,8 +3187,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__19igAl
 #endif
 
 void igAlphaFunctionAttr::vfunc58(igVisualContext* context) {
-    func_001BD260(context, _func);
-    func_001BD2A0(context, _refValue);
+    vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(context, _func);
+    vfunc368__19igPsx2VisualContextFf(context, _refValue);
 }
 
 void igAlphaFunctionAttr::vfunc60(igVisualContext* context) {
@@ -3371,10 +3371,10 @@ void igBlendStateAttr::setEnabled(bool enabled) {
 
 void igClearAttr::vfunc58(igVisualContext* context) {
     func_001B3320(context, _depthF);
-    func_001B32A0(context, _colorPacked);
+    vfunc2BC__19igPsx2VisualContextFUi(context, _colorPacked);
     func_001B3400(context, _stencil);
     if (_clearMode) {
-        func_001B2BC0(context, _clearMode);
+        vfunc2B4__19igPsx2VisualContextFi(context, _clearMode);
     }
 }
 
@@ -3440,7 +3440,7 @@ void igColorMaskAttr::vfunc78(bool red, bool green, bool blue, bool alpha) {
 }
 
 void igColorMaskAttr::vfunc58(igVisualContext* context) {
-    func_001BD480(context, _red, _green, _blue, _alpha);
+    vfunc378__19igPsx2VisualContextFbbbb(context, _red, _green, _blue, _alpha);
 }
 
 void igColorMaskAttr::vfunc60(igVisualContext* context) {
@@ -3483,7 +3483,7 @@ void igDepthStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igDepthWriteStateAttr::vfunc58(igVisualContext* context) {
-    func_001BD860(context, _enabled);
+    vfunc3A8__19igPsx2VisualContextFb(context, _enabled);
 }
 
 void igDepthWriteStateAttr::vfunc60(igVisualContext* context) {
@@ -3615,7 +3615,7 @@ void igVertexArray2::vfunc58() {
 
 void igGeometryMaskAttr::vfunc58(igVisualContext* context) {
     unsigned int mask = _mask;
-    func_001B5EB0(context, &mask);
+    vfunc108__19igPsx2VisualContextFPCUi(context, &mask);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112130);
@@ -3905,7 +3905,7 @@ void igPointSpriteExt::vfunc80(IG_GFX_SPRITE_SIZE_SPACE arg) {
 
 void igStencilFunctionAttr::vfunc58(igVisualContext* context) {
     func_001BDA90(context, _stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
-    func_001BD990(context, _refVal);
+    vfunc278__19igPsx2VisualContextFi(context, _refVal);
     func_001BD9D0(context, _func);
     func_001BDAB0(context, _readMask);
     func_001BDAD0(context, _writeMask);

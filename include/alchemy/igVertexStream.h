@@ -16,10 +16,10 @@ class igVertexDataList;
 class igVertexStream : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexStream)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void* vfunc54(); /* 0x54 */ /* hand: alch19 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual int vfunc60(); /* 0x60 */ /* hand: alch19 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     void* _stream; /* 0x0C igRawRefMetaField */
     bool _isConfigured; /* 0x10 igBoolMetaField */
