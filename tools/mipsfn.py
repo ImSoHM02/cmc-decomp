@@ -47,6 +47,8 @@ Values are tuples; describe(v) turns one into a short stable string such as `a0-
 (the word at offset 0x10 of the first argument) or `D_004373E0` or `ret(func_00112B40)`.
 """
 import bisect
+import heapq
+import math
 import re
 import struct
 from collections import Counter
@@ -384,7 +386,8 @@ GPR_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "a4", "a5", "a6",
              "t5", "t6", "t7", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9",
              "k0", "k1", "gp", "sp", "fp", "ra"]
 SP = ("g", 29)
-MAX_DEPTH = 4
+MAX_DEPTH = 16
+FACT_DEPTH = 4  # a value deeper than this is "?" in equiv_check's text facts
 
 # Runtime conversions MWCC 2.3-991202 calls where the game's compiler has the instruction
 # inline: `jal fptosi` with the float in f12 returns in v0 what `cvt.w.s f0, f12; mfc1 v0,
@@ -418,6 +421,12 @@ OPNORM = {"addiu": "add", "daddiu": "add", "addu": "add", "daddu": "add", "dadd"
           "trunc.w.s": "cvt.w.s"}  # the EE FPU rounds toward zero only
 
 
+FOLDS = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "and": lambda a, b: a & b,
+         "or": lambda a, b: a | b, "xor": lambda a, b: a ^ b, "mult": lambda a, b: a * b,
+         "sll": lambda a, b: a << b, "sra": lambda a, b: a >> min(b, 63),
+         "srl": lambda a, b: (a & 0xFFFFFFFF) >> b if b < 32 else 0}
+
+
 def depth(v):
     """Nesting depth of a symbolic value."""
     if v is None or v[0] in ("const", "arg", "ref", "sp", "ret", "hi"):
@@ -426,6 +435,10 @@ def depth(v):
         return 1 + depth(v[1])
     if v[0] == "op":
         return 1 + max((depth(a) for a in v[2]), default=0)
+    if v[0] == "x":
+        return 1 + depth(v[1]) if v[1] is not None else 1
+    if v[0] == "alt":
+        return 1 + max(depth(a) for a in v[1])
     return 1
 
 
@@ -441,17 +454,305 @@ def mkop(name, args, imm=None):
     if any(a is None for a in args):
         return None
     name = opname(name)
+    if any(a[0] == "x" for a in args):
+        v = _x_op(name, tuple(args))
+        if v is not None:
+            return v
+    if len(args) == 2 and args[0][0] == "const" and args[1][0] == "const" and name in FOLDS \
+            and (name != "sll" or 0 <= args[1][1] < 32):
+        return ("const", _sx32(FOLDS[name](args[0][1], args[1][1])))  # a counter's first trip
+    if name == "sra" and len(args) == 2 and args[1][0] == "const" and args[0][0] == "op" and args[0][1] == "sll" \
+            and args[0][2][1:] == (args[1],) and args[0][2][0] is not None and args[0][2][0][0] == "const":
+        bits = 64 - args[1][1]  # dsll32 and dsra32 of a constant: an `s16` of it
+        c = args[0][2][0][1] & ((1 << bits) - 1)
+        return ("const", _sx32(c - (1 << bits) if c >> (bits - 1) else c))
+    if name in ("sra", "srl") and len(args) == 2 and args[1][0] == "const" and args[0][0] == "op" \
+            and args[0][1] == "sll" and args[0][2][1:] == (args[1],) and args[0][2][0] is not None \
+            and args[0][2][0][0] == "x":
+        return args[0][2][0]  # dsll32 and dsra32 of an `s16` counter
+    if name == "sub" and len(args) == 2 and args[0][0] == "op" and args[0][1] == "add" and args[1] in args[0][2] \
+            and len(args[0][2]) == 2:
+        return args[0][2][0] if args[0][2][1] == args[1] else args[0][2][1]  # end - start of a pointer loop
+    if name == "sra" and len(args) == 2 and args[1][0] == "const" and args[0][0] == "op" and args[0][1] == "add" \
+            and len(args[0][2]) == 2:
+        # (n << k) + (1 << k) - 1 >> k: the same pointer loop's trip count, rounded
+        for c, q in (args[0][2], args[0][2][::-1]):
+            if c[0] == "const" and 0 <= c[1] < (1 << args[1][1]) and q[0] == "op" and q[1] == "sll" \
+                    and q[2][1:] == (args[1],):
+                return q[2][0]
+    if name == "and" and len(args) == 2:
+        c, q = args if args[0][0] == "const" else args[::-1]
+        if c[0] == "const" and q[0] == "load" and q[4] and (
+                (q[3] == "b" and c[1] & 0xFF == 0xFF) or (q[3] == "h" and c[1] & 0xFFFF == 0xFFFF)):
+            return q  # a zero-extended field has no higher bits to clear
+    if name == "add.s" and len(args) == 2 and ("const", 0) in args:
+        return args[0] if args[1] == ("const", 0) else args[1]  # a sum starting from 0.0
+    if name == "add" and len(args) == 2 and ("const", 0) in args and args[0][0] != args[1][0]:
+        return args[0] if args[1] == ("const", 0) else args[1]
     if name in COMMUTATIVE:
         args = sorted(args, key=repr)
     v = ("op", name, tuple(args), None)
     return v if depth(v) <= MAX_DEPTH else None
 
 
+# ---------------------------------------------------------------- values across a merge
+#
+# Where two paths bring different values to a block (analyze), the block's state keeps one of:
+#   ("x", base, k, stride)  a walk: base + index * stride + k, the same whether a loop walks a
+#                           pointer or adds a scaled index (base None: the index itself; k is
+#                           the value on the first trip). What a loop keeps per trip.
+#   ("phi", (block, key))   a value a loop changes in another way (`sum += p[i]`, `p = p->next`);
+#                           func._phis[v] = [value on entry, value after a trip in terms of v].
+#   ("alt", (a, b, ...))    one of these values: the merge of an if/else.
+# describe() marks each with a "?", so equiv_check's facts about them stay "unknown origin".
+ALT_MAX = 4
+
+
+def _x_new(base, k, stride):
+    """A walk, with a constant added to its base moved into k."""
+    if base is not None:
+        b, c = _split(base)
+        if b is None or (b[0] not in ("refb", "spb") and c):
+            base, k = b, k + c
+    return ("x", base, _sx32(k), stride)
+
+
+def _x_op(name, args):
+    """An arithmetic operation on a walk, as a walk; None if it is not one."""
+    if len(args) == 1:
+        return args[0] if name == "mflo" else None  # after the `mult` below
+    if len(args) != 2:
+        return None
+    a, b = args
+    if name == "add":
+        if a[0] != "x":
+            a, b = b, a
+        if b[0] == "const":
+            return _x_new(a[1], a[2] + b[1], a[3])
+        if b[0] == "x":
+            if a[1] is not None and b[1] is not None:
+                return None
+            if a[1] is None and b[1] is None:
+                return _x_new(None, a[2] + b[2], a[3] + b[3])  # 4i + i
+            # an inner index on an outer walk: the steps it takes are the inner ones
+            return _x_new(a[1] if a[1] is not None else b[1], a[2] + b[2], b[3] if a[1] is not None else a[3])
+        base = b if a[1] is None else mkop("add", (a[1], b))
+        return None if base is None else _x_new(base, a[2], a[3])
+    if a[0] != "x":
+        if name in ("mult", "multu") and a[0] == "const":
+            a, b = b, a
+        else:
+            return None
+    if name == "sub":
+        if b[0] == "const":
+            return _x_new(a[1], a[2] - b[1], a[3])
+        if b[0] == "x" and a[1] == b[1]:
+            if a[3] == b[3]:
+                return ("const", _sx32(a[2] - b[2]))
+            if a[1] is None:
+                return _x_new(None, a[2] - b[2], abs(a[3] - b[3]))
+        if b[0] != "x" and a[1] is not None:
+            base = mkop("sub", (a[1], b))
+            return None if base is None else _x_new(base, a[2], a[3])
+        return None
+    if b[0] != "const" or (a[1] is not None and name != "sll"):
+        return None
+    if name == "and" and a[1] is None and b[1] in (0xFF, 0xFFFF):
+        return a  # a `u8` or `u16` counter
+    if name in ("sra", "srl") and a[1] is None and 0 <= b[1] < 32 \
+            and not (a[2] & ((1 << b[1]) - 1) or a[3] & ((1 << b[1]) - 1)):
+        return _x_new(None, a[2] >> b[1], a[3] >> b[1])  # after the sll of an `s16` counter
+    if name == "sll" and 0 <= b[1] < 32:
+        base = None if a[1] is None else mkop("sll", (a[1], b))
+        if a[1] is not None and base is None:
+            return None
+        return _x_new(base, a[2] << b[1], a[3] << b[1])
+    if name in ("mult", "multu") and a[1] is None:
+        return _x_new(None, a[2] * b[1], abs(a[3] * b[1]))
+    return None
+
+
+def _split(v):
+    """v as (base, k), v = base + k. Data and stack addresses have their base without an offset."""
+    if v[0] == "const":
+        return None, v[1]
+    if v[0] == "op" and v[1] == "add" and len(v[2]) == 2:
+        a, b = v[2]
+        if a is not None and a[0] == "const" and b is not None and b[0] != "const":
+            a, b = b, a
+        if b is not None and b[0] == "const" and a is not None and a[0] != "const":
+            base, k = _split(a)
+            return base, k + b[1]
+    if v[0] == "sp":
+        return ("spb",), v[1]
+    if v[0] == "ref":
+        key = v[2]
+        if key[0] == "abs":
+            return ("refb", "abs"), key[1]
+        if key[0] == "local" and isinstance(key[2], int):
+            return ("refb",) + key[:2] + key[3:], key[2]
+    return v, 0
+
+
+def _same_walk(v, w):
+    """Is v, not a walk itself, a point of the walk w?"""
+    return _split(v)[0] == (None if w[1] is None else _split(w[1])[0])
+
+
+def _gen_of(a, b, phis, seen=()):
+    """b is a with some parts generalised to what a loop makes of them: a block after a loop
+    that first saw the first trip's value (a counter's 0), then the loop's."""
+    if a == b:
+        return True
+    if a is None or b is None:
+        return False
+    if b[0] == "x":
+        if a[0] == "x":
+            return a[1] == b[1] or (a[1] is not None and b[1] is not None and _gen_of(a[1], b[1], phis, seen))
+        return _same_walk(a, b)
+    if b[0] == "phi":
+        eq = phis.get(b)
+        return eq is not None and b not in seen and _gen_of(a, eq[0], phis, seen + (b,))
+    if a[0] != b[0]:
+        return False
+    if b[0] == "load":
+        return a[2:] == b[2:] and _gen_of(a[1], b[1], phis, seen)
+    if b[0] == "op":
+        return a[1] == b[1] and len(a[2]) == len(b[2]) and all(
+            _gen_of(x, y, phis, seen) for x, y in zip(a[2], b[2]))
+    return False
+
+
+def _alt(a, b):
+    vs = set(a[1] if a[0] == "alt" else (a,)) | set(b[1] if b[0] == "alt" else (b,))
+    if len(vs) > ALT_MAX:
+        return None
+    v = ("alt", tuple(sorted(vs, key=repr)))
+    return v if depth(v) <= MAX_DEPTH and not _too_big(v, 400) else None
+
+
+def _too_big(v, n):
+    """Does v have more than n nodes? Merges in a row double a value's tree."""
+    stack = [v]
+    while stack:
+        x = stack.pop()
+        n -= 1
+        if n < 0:
+            return True
+        if x is None:
+            continue
+        if x[0] == "load" or x[0] == "x":
+            stack.append(x[1])
+        elif x[0] == "op":
+            stack.extend(x[2])
+        elif x[0] == "alt":
+            stack.extend(x[1])
+    return False
+
+
+def _join(a, b, back, t, key, phis):
+    """The value of a state key at block t, holding a so far, when an edge brings b (back: the
+    edge closes a loop). The result only ever generalises a, so the analysis ends."""
+    if a == b:
+        return a
+    if a is None or b is None:
+        return None
+    if a[0] == "phi" and a[1] == (t, key):
+        eq = phis[a]
+        if back:
+            eq[1] = b
+        else:
+            eq[0] = _join(eq[0], b, False, t, key, phis)
+        return a
+    if a[0] == "x" and b[0] == "x" and a[1] == b[1]:
+        s = math.gcd(a[3], b[3], abs(b[2] - a[2]))
+        # a second loop goes on from where a first walk stopped: whole trips of that walk say
+        # nothing about the element, the index counts them
+        k = a[2] % a[3] if back and a[3] and s != a[3] else a[2]
+        return a if s == a[3] and k == a[2] else ("x", a[1], k, s)
+    if back and a[0] != "x" and b[0] == "x" and _same_walk(a, b):
+        # the walk comes back a trip on: it starts at what entered
+        ka, kb = _split(a)[1], b[2]
+        if b[1] is not None and _split(b[1])[0] != b[1]:  # a data or stack address as the base
+            return ("x", a, 0, math.gcd(b[3], abs(kb)))
+        return ("x", b[1], _sx32(ka), math.gcd(b[3], abs(kb - ka)))
+    if back and a[0] != "x" and b[0] != "x":
+        ba, ka = _split(a)
+        bb, kb = _split(b)
+        if ba == bb and ka != kb:
+            if ba is not None and ba[0] in ("refb", "spb"):
+                return ("x", a, 0, abs(kb - ka))
+            return ("x", ba, _sx32(ka), abs(kb - ka))
+    if _gen_of(a, b, phis):
+        return b
+    if _gen_of(b, a, phis):
+        return a
+    if back:
+        v = ("phi", (t, key))
+        phis[v] = [a, b]
+        return v
+    return _alt(a, b)
+
+
+def _merge(preds, t, phis):
+    """The state entering block t from its predecessors' states."""
+    first = None
+    for s in sorted(preds):
+        out = preds[s]
+        if first is None:
+            first = dict(out)
+            continue
+        new = {"written": first["written"] | out["written"]}
+        for k, v in first.items():
+            if k == "written":
+                continue
+            o = out.get(k)
+            if o == v:
+                new[k] = v
+            elif isinstance(v, tuple) and o is not None:
+                j = _join(v, o, False, t, k, phis)
+                if j is not None:
+                    new[k] = j
+        first = new
+    return first
+
+
+def _forget(old, out):
+    """The state after too many visits: keep only what has not changed."""
+    new = {k: v for k, v in old.items() if k != "written" and out.get(k) == v}
+    new["written"] = old["written"] | out["written"]
+    return new
+
+
+def _order(blocks):
+    """Blocks' reverse postorder. A loop's blocks come before those after it, whichever end
+    the loop's test is at: the higher-addressed successor is walked first."""
+    post, seen = [], {0}
+    stack = [(0, iter(sorted(blocks[0][1], reverse=True)))]
+    while stack:
+        s, it = stack[-1]
+        t = next(it, None)
+        if t is None:
+            post.append(s)
+            stack.pop()
+        elif t not in seen:
+            seen.add(t)
+            stack.append((t, iter(sorted(blocks[t][1], reverse=True))))
+    return {s: n for n, s in enumerate(reversed(post))}
+
+
 def describe(v, d=3):
     """A short, register-free description of a symbolic value."""
-    if v is None:
+    if v is None or (d <= 3 and depth(v) > FACT_DEPTH):
         return "?"
     k = v[0]
+    if k == "x":
+        b = "" if v[1] is None else describe(v[1], d - 1)
+        return f"{b}[?]" + (f"{v[2]:+#x}" if v[2] else "")
+    if k == "phi":
+        return "?loop"
+    if k == "alt":
+        return "?alt"
     if k == "const":
         return hex(v[1]) if v[1] >= 0 else "-" + hex(-v[1])
     if k == "arg":
@@ -499,6 +800,7 @@ class Facts:
         self.refs = Counter()
         self.consts = Counter()
         self.addrfold = Counter()  # constants folded into an access's offset (_addr_fold)
+        self.shifts = Counter()      # sra and srl as the code has them, before _demand_facts
         self.argconsts = Counter()   # (callee, arg register, const or address) at a call
         self.mem = Counter()
         self.stack = Counter()
@@ -878,12 +1180,20 @@ def analyze(func, ctx):
         entry[("f", r)] = ("arg", f"f{r}")
     entry["written"] = frozenset()
     state_in = {0: entry}
-    work = [0]
+    rpo = _order(blocks)
+    headers = {t for s, (_, succ, _) in blocks.items() for t in succ
+               if s in rpo and t in rpo and rpo[s] >= rpo[t]}
+    edges = {}  # block without a loop's back edge -> {predecessor: its state on the last visit}
+    phis = func._phis = {}
+    work = [(0, 0)]
+    queued = {0}
+    visits = Counter()
     results = {}  # block start -> list of per-instruction records from the final pass
     passes = 0
-    while work and passes < 2000:
+    while work and passes < 4000:
         passes += 1
-        s = work.pop()
+        s = heapq.heappop(work)[1]
+        queued.discard(s)
         st = dict(state_in[s])
         e, succ, br = blocks[s]
         recs = []
@@ -899,16 +1209,43 @@ def analyze(func, ctx):
             out = st
             if fall_state is not None and t == e and br is not None and ins[br].isBranchLikely():
                 out = fall_state
-            if t not in state_in:
+            changed = t not in state_in
+            if t not in headers:
+                # the latest state of every edge, so what a loop's first trip showed its
+                # later blocks is gone once the loop has settled
+                visits[t] += 1
+                preds = edges.setdefault(t, {})
+                preds[s] = out
+                new = _merge(preds, t, phis) if visits[t] < 40 else _forget(state_in[t], out)
+                if changed or new != state_in[t]:
+                    state_in[t] = new
+                    changed = True
+            elif changed:
                 state_in[t] = dict(out)
-                work.append(t)
             else:
                 old = state_in[t]
-                new = {k: v for k, v in old.items() if k != "written" and out.get(k) == v}
-                new["written"] = old["written"] | out["written"]
-                if len(new) != len(old) or new["written"] != old["written"]:
+                visits[t] += 1
+                back = rpo.get(s, 0) >= rpo.get(t, 0)
+                new = {"written": old["written"] | out["written"]}
+                changed = new["written"] != old["written"]
+                for k, v in old.items():
+                    if k == "written":
+                        continue
+                    o = out.get(k)
+                    if o == v:
+                        new[k] = v
+                    elif isinstance(v, tuple) and o is not None and visits[t] < 40:
+                        j = _join(v, o, back, t, k, phis)
+                        if j is not None:
+                            new[k] = j
+                        changed = changed or j != v
+                    else:
+                        changed = True
+                if changed:
                     state_in[t] = new
-                    work.append(t)
+            if changed and t not in queued:
+                queued.add(t)
+                heapq.heappush(work, (rpo.get(t, 1 << 30), t))
     # collect facts from the final records, in address order
     call_sites = []
     for s in sorted(results):
@@ -972,6 +1309,11 @@ def analyze(func, ctx):
 def _demand(v, m, loads, ops, seen):
     """Propagate the demanded bits m of value v to its leaves: loads[load] and ops[op] get
     the union of the bits something that leaves the function reads from them."""
+    if v is not None and m and v[0] == "x" and v[1] is not None:
+        _demand(v[1], FULL, loads, ops, seen)
+    if v is not None and m and v[0] == "alt":
+        for a in v[1]:
+            _demand(a, m, loads, ops, seen)
     if v is None or not m or v[0] not in ("load", "op") or (v, m) in seen:
         return
     seen.add((v, m))
@@ -1029,6 +1371,7 @@ def _demand_facts(f, results):
     A store to the stack counts as a store of its width (a local passed by address).
     A use the analysis has lost (a value merged from two paths) is not seen, so a load read
     in full on one path only may be counted narrow."""
+    f.shifts = Counter({k: n for k, n in f.consts.items() if k[0] == "shift" and k[1] in ("sra", "srl")})
     loads, ops, seen = {}, {}, set()
 
     def full(v):
@@ -1041,6 +1384,8 @@ def _demand_facts(f, results):
         full(a), full(b)
     # v0 or f0 at a return that the function also stores is taken for a temporary of a void
     # function, as behav_check does
+    for eq in getattr(f.func, "_phis", {}).values():
+        full(eq[0]), full(eq[1])
     passed = {s[4] for s in f.stores}
     for _, v0, f0 in f.returns:
         for v in (v0, f0):
@@ -1216,15 +1561,20 @@ def _step(func, ctx, ins, i, st):
                 t = ctx.resolve(func, sym, add)[1]
             else:
                 t = f"abs_{x.getInstrIndexAsVram():08X}"
-            if x.isFunctionCall() and t in SOFT_CONVERSIONS:
-                return _soft_conversion(func, ctx, ins, i, st, rec, t)
+            if t in SOFT_CONVERSIONS:
+                r = _soft_conversion(func, ctx, ins, i, st, rec, t)
+                if not x.isFunctionCall():  # a tail call: what it returns is what this returns
+                    r["ret"] = (st.get(("g", 2)), None)
+                return r
             c = Call("jal" if x.isFunctionCall() else "tail", t, off)
         else:  # jalr / jr through a register
             v = g(_r(x, "rs"))
             if v is not None and v[0] == "ref":
                 c = Call("jal" if x.isFunctionCall() else "tail", v[1], off)
             elif not x.isFunctionCall() and (_is_switch(v) or (
-                    (v is None or (v[0] == "load" and v[1] is None)) and _has_jump_table(func, ctx))):
+                    (v is None or v[0] in ("phi", "alt") or (v[0] == "load" and (
+                        v[1] is None or v[1][0] in ("phi", "alt"))))
+                    and _has_jump_table(func, ctx))):
                 # a table jump; the index expression may be lost (too deep, or merged)
                 rec["reads"] = (v,)
                 facts.append(("compares", ("switch", describe(v), "")))
@@ -1249,6 +1599,8 @@ def _step(func, ctx, ins, i, st):
             if v is not None and v[0] in ("const", "ref"):
                 facts.append(("argconsts", (c.target, reg, describe(v))))
         facts.append(("call", c))
+        if c.kind == "tail":
+            rec["ret"] = (("ret", c.target), ("ret", c.target))
         for r in list(st):
             if not isinstance(r, tuple):
                 continue
@@ -1275,6 +1627,8 @@ def _step(func, ctx, ins, i, st):
             addr, nm = _lo_ref(func, ctx, reloc, x, base)
             facts.append(("refs", nm))
             base, imm = addr, 0
+            if base is not None and base[0] == "x" and base[2]:
+                base, imm = ("x", base[1], 0, base[3]), base[2]
         else:
             base, imm = _addr_fold(base, imm, facts)
             if base is not None and base[0] == "ref" and len(base) > 2:
@@ -1289,12 +1643,21 @@ def _step(func, ctx, ins, i, st):
                 rec["stackstore"] = (width, st[slot])
                 rec["stackslot"] = (base[1] + imm, width, st[slot])
             else:
-                _set_load_dest(x, st, setg, setf, st.get(slot))
+                val = st.get(slot)
+                if val is not None and width in ("b", "h") and val[0] != "const":
+                    # what the slot gives back is its bytes: `sh` of a sum, then `lhu`, keeps
+                    # the low half whichever way the sum's parts were read
+                    val = mkop("sext" if signed else "zext", (val, ("const", 8 if width == "b" else 16)))
+                _set_load_dest(x, st, setg, setf, val)
                 rec["stackload"] = base[1] + imm
             rec["reads"] = (base,)
             return rec
         bdesc = describe(base, 2)
-        facts.append(("mem", (kind, bdesc, imm, width, bool(signed))))
+        if base is not None and base[0] == "x" and base[1] is not None and base[1][0] == "sp":
+            # a local array: where the frame puts it is no fact
+            facts.append(("mem", (kind, "sp[?]", 0, width, bool(signed))))
+        else:
+            facts.append(("mem", (kind, bdesc, imm, width, bool(signed))))
         if x.doesLoad():
             val = ("load", base, imm, width, not signed and width in ("b", "h", "w"))
             if base is not None and base[0] == "ref":
@@ -1421,6 +1784,49 @@ def _step(func, ctx, ins, i, st):
         setg(_r(x, "rd"), mkop(base, (a,), sa) if sa else a)
         return rec
 
+    # ---- conditional moves: the destination's old value is the other case
+    if uid in ("cpu_movz", "cpu_movn"):
+        # the same test as a branch around a move
+        cond = g(_r(x, "rt"))
+        if cond is None or cond[0] != "op" or cond[1] not in ("slt", "sltu"):  # slt recorded its own
+            facts.append(("compares", ("eq",) + tuple(sorted((describe(cond), describe(("const", 0)))))))
+        setg(_r(x, "rd"), mkop(name, (g(_r(x, "rd")), g(_r(x, "rs")), g(_r(x, "rt")))))
+        rec["reads"] = (g(_r(x, "rs")), g(_r(x, "rt")))
+        rec["writes"] = st.get(("g", _rv(x, "rd")))
+        return rec
+
+    # ---- the second multiply/divide pipeline has its own LO and HI
+    if name in ("div1", "divu1", "mult1", "multu1"):
+        a, b = g(_r(x, "rs")), g(_r(x, "rt"))
+        v = mkop(name, (a, b))
+        st["lo1"] = v
+        rec["reads"] = (a, b)
+        if x.modifiesRd():
+            setg(_r(x, "rd"), v)
+        rec["writes"] = v
+        return rec
+    if name in ("mflo1", "mfhi1"):
+        v = mkop(name, (st.get("lo1"),))
+        setg(_r(x, "rd"), v)
+        rec["writes"] = v
+        return rec
+
+    # ---- the VU0 accumulator: mula.s and adda.s start a sum, madda.s adds to it, madd.s ends
+    # it, so a fused sum reads as the mul.s and add.s the other spelling has (known difference 2)
+    if name in ("mula.s", "madda.s", "adda.s", "madd.s", "msuba.s", "msub.s"):
+        a, b = fp(_r(x, "fs")), fp(_r(x, "ft"))
+        term = mkop("add.s" if name == "adda.s" else "mul.s", (a, b))
+        rec["reads"] = (a, b)
+        if name in ("mula.s", "adda.s"):
+            st["acc"] = term
+        elif name in ("madda.s", "msuba.s"):
+            st["acc"] = mkop("add.s" if name == "madda.s" else "sub.s", (st.get("acc"), term))
+        else:
+            v = mkop("add.s" if name == "madd.s" else "sub.s", (st.get("acc"), term))
+            setf(_r(x, "fd"), v)
+            rec["writes"] = v
+        return rec
+
     # ---- anything else: dest = op(sources)
     reads = []
     if x.readsRs():
@@ -1487,6 +1893,9 @@ def _addr_fold(base, imm, facts):
     sw x, -0x7a24(at)` and `lui v1, 1; ori v1, 0x85dc; addu v1, p, v1; sw x, 0(v1)` both
     become p->0x185dc, as do `addiu v0, a0, 4; lw 8(v0)` and `lw 0xc(a0)`. Each folded
     constant is counted in `addrfold`; analyze() takes those off `consts`."""
+    if base is not None and base[0] == "x" and base[2]:
+        facts.append(("addrfold", base[2] & 0xFFFFFFFF))
+        return ("x", base[1], 0, base[3]), _sx32(imm + base[2])
     while base is not None and base[0] == "op" and base[1] == "add" and len(base[2]) == 2:
         a, b = base[2]
         if a is not None and a[0] == "const" and b is not None and b[0] != "const":
@@ -1539,6 +1948,9 @@ def _lo_ref(func, ctx, reloc, x, base, _unused=0):
     t, sym, add = reloc
     index = ()
     hi_v = base
+    walk = None
+    if base is not None and base[0] == "x" and base[1] is not None and base[1][0] == "hi":
+        walk, hi_v = base, base[1]
     if base is not None and base[0] == "op" and base[1] == "add":
         his = [a for a in base[2] if a is not None and a[0] == "hi"]
         if len(his) == 1:
@@ -1563,6 +1975,8 @@ def _lo_ref(func, ctx, reloc, x, base, _unused=0):
         if base is None:  # the index is lost: the entry read is unknown, not the first
             return None, nm
     ref = ("ref", nm, key)
+    if walk is not None:
+        return ("x", ref, walk[2], walk[3]), nm
     if index:
         return ("op", "add", tuple(sorted((ref,) + index, key=repr)), None), nm
     return ref, nm
@@ -1572,7 +1986,7 @@ def _is_switch(v):
     """A jr target loaded from a table indexed by a value, or from a switch table whose
     index the analysis lost: a switch, not a tail call."""
     return v is not None and v[0] == "load" and v[1] is not None and (
-        v[1][0] == "op" or (v[1][0] == "ref" and v[1][1] == "jtbl"))
+        v[1][0] in ("op", "x") or (v[1][0] == "ref" and v[1][1] == "jtbl"))
 
 
 def _has_jump_table(func, ctx):
@@ -1652,8 +2066,10 @@ def _branch_fact(x, uid, g, st, facts):
         cmp = ("f" + cmp[0][2:-2],) + cmp[1:] if cmp[0].startswith("c.") else cmp
         return cmp, u == "bc1t"  # the c.cond.fmt before it recorded the compare
     a = g(_r(x, "rs"))
+    if u in ("beqz", "bnez"):  # their own instruction ids, without an rt
+        u = u[:-1]
     if u in ("beq", "bne"):
-        b = g(_r(x, "rt"))
+        b = g(_r(x, "rt")) if _r(x, "rt") is not None else ("const", 0)
         for v, w in ((a, b), (b, a)):
             if w == ("const", 0) and v is not None and v[0] == "op" and v[1] in ("slt", "sltu"):
                 # the slt recorded the compare; beqz takes the branch when it is false
@@ -1685,6 +2101,8 @@ def _branch_values(uid, a, b):
     if u.endswith("l") and u != "bal":
         u = u[:-1]
     zero = ("const", 0)
+    if u in ("beqz", "bnez"):  # their own instruction ids, without an rt
+        u, b = u[:-1], zero
     if u in ("beq", "bne"):
         for v, w in ((a, b), (b, a)):
             if w == zero and v is not None and v[0] == "op" and v[1] in ("slt", "sltu"):

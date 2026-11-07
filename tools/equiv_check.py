@@ -176,9 +176,23 @@ def compare(ours, orig):
 
     # --- constants
     oconst = Counter({k: v for k, v in o_consts.items()})
+    if set(ours.shifts) == set(orig.shifts):
+        # the same sra and srl in both: what the bits read showed of them differs only where one
+        # side's value goes through a merge
+        for c in (oconst, g_consts):
+            for k in [k for k in c if k[0] == "shift" and k[1] in ("sra", "srl")]:
+                del c[k]
     a, b = _diff(g_consts, oconst)
     if set(a) - set(oconst) or set(b) - set(g_consts):
         sa, sb = set(a) - set(oconst), set(b) - set(g_consts)
+        walks = _walks(ours) + _walks(orig)
+        form = {c for c in sa | sb if _loop_form(c, walks)}
+        if form:
+            sa, sb = sa - form, sb - form
+            note("constants a loop's form accounts for: " + _fmt(sorted(form, key=repr), 3))
+    else:
+        sa, sb = set(), set()
+    if sa or sb:
         warn("constants differ: " + "; ".join(x for x in (sa and "original " + _fmt(sorted(sa, key=repr)),
                                                          sb and "ours " + _fmt(sorted(sb, key=repr))) if x))
     elif a or b:
@@ -193,6 +207,15 @@ def compare(ours, orig):
             note("memory accesses repeated a different number of times: " + _fmt(sorted(a + b)))
         else:
             sa, sb = _pair_mem(sa, sb, warn, note)
+            # an access through a walk on one side, where the other side reaches the same base:
+            # another unrolling or a loop written out. behav_check compares each copy's value.
+            copies = {x for x in sa if "[?]" in x[1] and _plain_base(x[1]) in {_plain_base(y[1]) for y in om}} | \
+                     {y for y in sb if "[?]" in y[1] and _plain_base(y[1]) in {_plain_base(x[1]) for x in gm}} | \
+                     {x for x in sa if _plain_base(x[1]) in {_plain_base(y[1]) for y in om if "[?]" in y[1]}} | \
+                     {y for y in sb if _plain_base(y[1]) in {_plain_base(x[1]) for x in gm if "[?]" in x[1]}}
+            if copies:
+                sa, sb = sa - copies, sb - copies
+                note("memory accesses a loop's form accounts for: " + _fmt(sorted(copies), 3))
             if sa or sb:
                 warn("memory accesses differ: " + "; ".join(
                     x for x in (sa and "original " + _fmt(sorted(sa)), sb and "ours " + _fmt(sorted(sb))) if x))
@@ -200,9 +223,9 @@ def compare(ours, orig):
                 pass
 
     # --- compares
-    a, b = _diff(orig.compares, _rename(ours.compares, ren))
+    a, b = _diff(_no_sra(orig.compares), _no_sra(_rename(ours.compares, ren)))
     if a or b:
-        sa, sb = set(a) - set(ours.compares), set(b) - set(orig.compares)
+        sa, sb = set(a) - set(_no_sra(ours.compares)), set(b) - set(_no_sra(orig.compares))
         known = [x for x in sa | sb if not _has_unknown(x)]
         if not sa and not sb:
             note("compares repeated a different number of times")
@@ -253,6 +276,41 @@ def compare(ours, orig):
     return ("NOTE" if out else "OK"), out
 
 
+def _plain_base(text):
+    return text.replace("[?]", "")
+
+
+def _walks(f):
+    """(base description, stride) of each memory access through a walk."""
+    return [(mipsfn.describe(r[1][1], 2), r[1][3]) for r in list(f.stores) + list(f.loads)
+            if r[1] is not None and r[1][0] == "x"]
+
+
+def _loop_form(c, walks):
+    """Is this constant one that a loop's form makes up: its stride or a multiple or part of it,
+    the shift scaling an index, a count of trips, or the address of what it walks?"""
+    if not walks:
+        return False
+    strides = {s for _, s in walks if s}
+    if c[0] == "shift":
+        return c[1] == "sll" and c[2] < 32 and any(not s % (1 << c[2]) for s in strides | {16})
+    if c[0] == "addr":
+        return any(c[1] == b or b.startswith(c[1] + "+") for b, _ in walks)
+    if c[0] == "const":
+        v = c[1] - (1 << 32) if c[1] >> 31 else c[1]
+        return v != 0 and (abs(v) in (1, 8) or any(not v % s or not s % abs(v) for s in strides))
+    return False
+
+
+def _no_sra(compares):
+    """Compares with sra read as srl: a shift under a mask, where the sign reaches no bit that
+    is read. behav_check evaluates them, so a sign that does matter is still caught there."""
+    out = Counter()
+    for k, n in compares.items():
+        out[tuple(t.replace("sra(", "srl(") if isinstance(t, str) else t for t in k)] += n
+    return out
+
+
 def _pair_mem(sa, sb, warn, note):
     """Name width, signedness and base differences among unmatched memory accesses."""
     sa, sb = set(sa), set(sb)
@@ -261,6 +319,9 @@ def _pair_mem(sa, sb, warn, note):
             if x[0] == y[0] and x[1] == y[1] and x[2] == y[2]:
                 if x[3] != y[3]:
                     warn(f"{x[0]} width differs at {x[1]}{x[2]:+#x}: original {x[3]}, ours {y[3]}")
+                elif x[4] != y[4] and x[3] == "w":
+                    # both `lw`, one read in full: the sign only shows above bit 31
+                    note(f"word load at {x[1]}{x[2]:+#x} read in full on one side only")
                 elif x[4] != y[4]:
                     warn(f"load signedness differs at {x[1]}{x[2]:+#x}:{x[3]}: original "
                          f"{'signed' if x[4] else 'unsigned'}, ours {'signed' if y[4] else 'unsigned'}")
@@ -493,7 +554,9 @@ ASM_CASES = [
     ("%hi/%lo pair split across a branch",
      """
     lui   $v1, %hi(D_00400000+0x18008)
-    lw    $v0, %lo(D_00400000+0x18008)($v1)
+    beq   $a0, $zero, 1f
+    nop
+1:  lw    $v0, %lo(D_00400000+0x18008)($v1)
     jr    $ra
     nop
 """, """
@@ -665,7 +728,7 @@ ASM_CASES = [
      "WARN", "memory accesses differ"),
     ("switch whose index the analysis loses", mipsfn.pattern_asm("switch_deep", TEMP="5").replace(
         "    addu  $v1, $v1, $a2\n    subu  $v1, $v1, $a2\n", ""),
-     mipsfn.pattern_asm("switch_deep", TEMP="5"), "NOTE", "unknown origin"),
+     mipsfn.pattern_asm("switch_deep", TEMP="5"), "NOTE", "instructions"),
     ("lb, xori, andi against lbu, nor before sb", mipsfn.pattern_asm("lb_not"),
      mipsfn.pattern_asm("lbu_nor"), "NOTE", "instructions"),
     ("lb, sra against lbu, srl, masked before sb",
