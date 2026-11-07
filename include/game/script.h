@@ -31,6 +31,15 @@ extern u8 D_0048FDA2;
 extern u8 D_0048FDA3;
 extern u8 D_0048FDA4;
 extern u8 D_0048FDA5;
+extern u8 D_0048FDA6;
+extern u8 D_0048FDA7;
+extern u8 D_0048FDA8;
+extern u8 D_0048FDA9;
+extern u8 D_0048FDAA;
+extern u8 D_0048FDAB;
+/* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
+ * a variable can stand for an operand when the opcode's indirect bit is set). */
+extern s32 *D_004935B0;
 
 #ifdef __cplusplus
 }
