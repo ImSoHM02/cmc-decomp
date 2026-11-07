@@ -1,36 +1,39 @@
-# views hand-off (after views4)
+# views hand-off (after views5)
 
-## Done in views4
-- Checks: argument load order varies in the game (exact functions: `a0` first 15, `a1` first 31;
-  both plain globals, all functions: 17/18), so the views3 locals are ordinary C (for a ruling).
-  `step` (0x50) is only ever `lhu`/`sh`; `step < 1`/`<= 0` give `bnez` (game `bgtz`): the cast stays.
-- `func_002BE5A0` 93.88% (two returns). `func_002E63E0` exact (unwrapped) with the 0x2E-stride
-  labels as `D_0048FDE0.ai.params[i]` fields; `func_002E77A0` keeps its labels (57.6 folded).
-- `vars` fields 0x144-0x187, `unk190` now `s16[2]`, `UnkBattleCard.unk2..unk4`; labels folded in
-  12 units (neutral).
+## Done in views5 (all neutral, gates clean)
+- `D_0048FF28` -> `D_0048FDE0.vars.stage`, field now `u8` (15 `lbu` / 5 `lb`; `lb` readers cast `(s8)`).
+- Shop: `UnkShopStats` (was also `UnkShopCounts`), `UnkShopEntry`, `UnkBoardMode` and the externs
+  `D_004934B4`/`B8`/`BC`/`ED` live in `shop.h`; `D_004934C8` is `s64` in every unit.
+- Options: `D_00493371` bits -> `D_00493370.skipText`/`unk1_4`; `D_00493372` -> `UnkOptions.unk2_0/unk2_5`.
 
 ## Open, in order
-1. Battle labels still on their own: `D_0048FF28` (5 `lb`, 15 `lbu`; `s8 stage` against `u8`
-   readers in `game_2F5850`, `game_341B00`, `game_378090`), `D_0048FF2E[]` (`u16` store indexed
-   from 0x14E in `game_2F9AF0`), the card labels in `game_38C400` (folding breaks exact
-   `func_0039B130`: the game addresses `&D_0048FF78[i].flags` from the label) and `game_39B9F0`
-   (`D_0048FFE9/EC/F3/F6` = `cards[11]`/`cards[12]` bytes 3 and 6; `UnkCardWord` view).
-   `D_004900B8`, `D_00490680`, `D_004906B9` in `game_353BD0` (read the assembly first).
-2. Shop state `D_004934B0`..`BC`, `D_004934C8`, `D_004934ED`: unify per-unit types first.
-3. `D_00493350`..`D_004933B0` near options: untested.
-4. `func_002BE5A0`: the product `cur * 0x118` kept across the calls (game recomputes); dump tools.
-5. `func_002BE740` (same unit, `INCLUDE_ASM`, 134 instructions): the sibling of `func_002BE5A0`,
-   same `a1`-first call.
-6. `func_002CE5B0`: leave on its labels (mechanism 1, callee-extends; row updated).
+1. `D_004934B0`: `UnkShopItem *` (game_34A070), `u8 *` (game_353BD0 reads `(s8)` byte 0 of a
+   6-byte record, `lb`), `void *` (game_385700, alloc 0x5A0 = 240 records). Unify on
+   `UnkShopItem *` in `shop.h` once the byte-0 read has a field (`id` is `u16`: check the asm
+   for `lb` vs `lh` first).
+2. Shop block as one object: the game loads each of `D_004934B0..BC` with its own `lui`, so a
+   struct fold only pays where a base register is shared; test with one unit (game_385700,
+   `func_003875F0` touches them 24 times).
+3. Options: `D_00493378` (`u32`/`s32`), `D_0049337C`, `D_00493380` (`s64`), `D_00493398`,
+   `D_0049339C` (7 units, `f32`), `D_004933A8` (`s64`), `D_004933B0[]` (`u8[]`), and
+   `D_00493350` (`UnkSavedState` vs `UnkBattleState *[2]`): read the widths, then fold into
+   an options/saved-state object.
+4. `func_002BE740` (game_2BB7A0, `INCLUDE_ASM`, 134 insns): m2c draft in
+   `build/tools-shared/m2c/game/game_2BB7A0/func_002BE740.c`. Rows of 0x118 at `D_005033B8`
+   with 8-byte entries indexed by `op[0]`: each entry is two words (low checked against -1, high
+   a handle from `func_002B17D0` freed with `func_0014F610`); write it as a struct of two `s32`,
+   not `s64`. Same `step`/`regs` start as `func_002BE5A0`; views4's two-return lever.
+5. `D_0048FFEC`/`F6`/`E9`/`F3` (game_39B9F0): pointer bases from their own label; folding needs
+   a level:4/bit/bit view of `UnkBattleCard` 0x6 (add as a union, don't rename `unk6_0`).
+6. Leave on labels: `D_0048FF2E[]` (own `%lo` base, 0x14E), `D_004906B9` (exact `func_00357000`
+   adds to the label's `addiu`), `func_002CE5B0`, `func_0039B130`'s `D_0048FF78`.
 
 ## What worked
-- Scripts in `build/views4/`: `argorder.py` (argument load order counts), `bfold.py` (battle
-  labels -> `vars` where the extern type matches), `aifold.py` (2-D labels -> struct fields),
-  `keepfunc.py FILE FUNC REF` (put one function back on its labels), `sc.sh`, `odiff.py`.
-- `grep FAILED build/views4/sc.log` after each run (`SLUS_209.40.ok` failing only means not
-  byte-identical yet).
-- Unwrap with views3's `unwrap.py FILE FUNC`.
+- Scripts in `build/views5/`: `stagefold.py`, `shopfold.py`, `edfold.py`, `optfold.py`,
+  `opt72.py` (each a one-shot fold, as examples), `sc.sh` (score; `grep FAILED build/views5/sc.log`).
+- Count widths first: `grep -rn "%lo(D_X)" asm/matchings asm/nonmatchings` and look at the ops.
+- C++ units (game_2BB7A0, game_2D2310) take header data externs outside `extern "C"` fine
+  (byte-identical build).
 
 ## Avoid
-- Folding a label that an exact function addresses directly as a pointer base (`func_0039B130`).
-- Widening `id`/`arg` in `func_002CE5B0` (not equivalent: `id += 0x200` stops wrapping).
+- Folding a label an exact function uses as its own pointer base (`addiu %lo(label)`).

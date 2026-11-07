@@ -1379,3 +1379,21 @@ in that unit: not traced.
   `func_002E77A0` keeps its labels (`build/views4/keepfunc.py`): folded it drops 63.18 -> 57.60,
   since the game addresses each field from its own label there. One unit with both spellings is
   open for a ruling.
+
+## views5 (2026-11-08): label types unified, more labels folded
+- `D_0048FF28` is `D_0048FDE0.vars.stage`, now `u8`: the game reads it 15 times with `lbu` and 5
+  with `lb` (`func_0037C9F0`, `func_0037CDC0`, `func_0037CFF0`, `func_0037D170`, `func_0037F1B0`),
+  so the `lb` readers get `(s8)`. Folded in `game_2F5850`, `game_341B00`, `game_378090`,
+  `game_37E970` (`build/views5/stagefold.py`); neutral.
+- Shop: `UnkShopCounts` (`game_385700`) is `UnkShopStats`; it, `UnkShopEntry` and the externs
+  `D_004934B4`/`B8`/`BC` moved to `shop.h` (`build/views5/shopfold.py`). `D_004934C8` is `s64` in
+  every unit (all accesses `ld`/`sd`; `game_3AC190` passed it as `u8[]`, `game_38B320` as `s32`).
+  `D_004934ED` is one `UnkBoardMode` in `shop.h` (`game_34A070`'s `kind` is `value`). Neutral.
+- Options: `D_00493371.bit4`/`bit5` are `D_00493370.unk1_4`/`skipText` (`game_2BB7A0`,
+  `game_309F50`); `D_00493372` is `UnkOptions` byte 2, new fields `unk2_0 : 5`, `unk2_5 : 3`
+  (`game_378090`). Neutral.
+- Left on labels: `D_0048FF2E[]` (the game indexes it from its own `%lo` in `func_002F9B30`, base
+  0x14E inside `vars`), `D_004906B9` (exact `func_00357000` adds `side * 0x54` to the label's
+  own `addiu`), `D_0048FFEC`/`F6` in `game_39B9F0` (pointer bases from their own label; folding
+  needs a level/bit view of `UnkBattleCard` 0x6). `D_004900B8`/`D_00490680` no longer occur in
+  `game_353BD0`. `func_002BE740` not started (64-bit row words; see the hand-off).
