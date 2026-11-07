@@ -52,11 +52,14 @@ struct UnkCamNode {
     /* 0x2C4 */ char pad2C4[0xC];
 };
 
-/* The camera nodes at D_004877F0 (0x1C bytes, func_002B4960 constructs them): the current
- * one's number at 0x18 (func_002B4AB0 returns a node by number). */
+/* The camera nodes at D_004877F0 (0x1C bytes; func_002B4960 constructs them, empty and with
+ * no current node): six nodes, the current one's number at 0x18 (also the row of
+ * D_005033B0 game_36DCC0 reads). func_002B4AB0 returns a node by number, func_002B4AE0
+ * replaces one, func_002B4B50 finds one. */
 typedef struct UnkCamSlots {
-    /* 0x00 */ char pad00[0x18];
+    /* 0x00 */ UnkCamNode *nodes[6];
     /* 0x18 */ u16 current;
+    /* 0x1A */ u8 flag : 1;
 } UnkCamSlots;
 
 /* A list object: its count at virtual 0x54, an item at 0x58; the entries' object at 0xB4
