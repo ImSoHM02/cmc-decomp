@@ -37,4 +37,3 @@ Both units are C in `config/main.yaml`; every function not listed exact is `INCL
 - `docs/hard-functions.md`: rows marked `open (game23b)` and `open (game23)`.
 - `handoff/game23-gate-proposals.txt`: 17 proposed `config/gate_known.txt` lines, three marked UNCONFIRMED;
   the `func_0036C6F0` line replaces line 235.
-- Scripts in `build/game23b/` (not tracked).
