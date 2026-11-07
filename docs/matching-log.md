@@ -1465,3 +1465,9 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `func_00152580` and `func_0014F6B0` now return `igMemoryPool*` (were `void`; `func_0014F6B0` stays exact with `return`), which gives `func_0014F3E0`/`func_0014F790` (`->vfuncF4(block)`).
 - Module functions with guessed pointer types: `func_00134C90`, `func_00151AD0`, `func_0015E2B0`, `func_00144F60` (clear a 0x90 block, return it), `func_00144F90` (copy 0x90 bytes).
 - Scripts: `build/alch30/` (alch23's set re-pathed), `doc30.py`.
+
+## alch36, 2026-11-08
+
+`alchemy_1027D0` field setups. alch18's `gen2.py`, adapted to this unit (`build/alch36/gen2.py`, targets from the unit's `INCLUDE_ASM` lines), wrote 12 `arkRegisterFields`; `build/alch36/put.py` put them behind `NON_MATCHING`, rewrote the two identity-matrix defaults into the ruled by-value form (`func_001D5D70(field, func_00103A30(igVec4f(...), ...))`) and added 39 field-slot names to `symbol_addrs.txt`. igMaterialAttr's was dropped (its `_Meta` is still `D_0046EEA0`, blocked on game-file names). 10 were exact at once; igBlendMatrixPaletteAttr's (98.75, `meta` and the field swapped between `s1` and `s2`) became exact with one scoped local per field instead of one reused local, as gen2's `scope` variant does in `1DDC30`. `tools/unguard_loop.sh` then linked all 11 with their data. Matched 6192 -> 6203, executable byte-identical, gates clean.
+
+Still assembly: 17 `arkRegisterFields` that gen2 refuses (`store0x2c`/`store0x30`/`store0x44`: a field store gen2 has no name for; `call func_0016DF50`/`func_00169EA0`: setters it does not know; igLightAttr: a `lwc1` default) and igMaterialAttr's.
