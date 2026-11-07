@@ -307,8 +307,8 @@ extern "C" void func_0016A420(igMetaField* field, const char* value);
 extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
 extern "C" igMetaField* func_0011D500();
 extern "C" void func_0014DDE0(igMetaField* field, long value);
-extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
-extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value);
+extern "C" void func_00103A30(float* out, const igVec4f* row0, const igVec4f* row1, const igVec4f* row2, const igVec4f* row3);
+extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f* value);
 extern "C" void func_001465F0(igMetaField* field, float value);
 extern "C" void func_0013C700(igMetaField* field, double value);
 extern igMetaField* D_00472648;
@@ -1028,7 +1028,31 @@ void igTransform::arkRegisterFields() {
     func_0015DB70(meta, factories, 4);
     baseField = func_0015DB30(meta, first);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     func_0014CB20(func_0015DB30(meta, first + 1), 0);
     field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
@@ -5041,7 +5065,31 @@ void igFrustCullTraversal::arkRegisterFields() {
     func_0015DB70(meta, factories, 7);
     baseField = func_0015DB30(meta, first);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
     if (!igClippingStateAttr::_Meta) {
@@ -6139,13 +6187,61 @@ void igCommonTraversal::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 14);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     }
     {
     igMetaField* baseField = func_0015DB30(meta, first + 15);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     }
     {
@@ -6244,7 +6340,31 @@ void igCommonTraversal::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 29);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     }
     {
@@ -6259,14 +6379,62 @@ void igCommonTraversal::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 32);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     baseField->_persistent = false;
     }
     {
     igMetaField* baseField = func_0015DB30(meta, first + 33);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     baseField->_persistent = false;
     func_0015DB30(meta, first + 34)->_persistent = false;
@@ -8778,7 +8946,31 @@ void igActor::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 6);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     func_0015DB30(meta, first + 7)->_persistent = false;
     func_0015DB30(meta, first + 8)->_persistent = false;
@@ -8786,14 +8978,62 @@ void igActor::arkRegisterFields() {
     {
     igMetaField* baseField = func_0015DB30(meta, first + 9);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     baseField->_persistent = false;
     }
     {
     igMetaField* baseField = func_0015DB30(meta, first + 10);
     {
-    func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
+    {
+    float matrix[16];
+    igVec4f row0;
+    igVec4f row1;
+    igVec4f row2;
+    igVec4f row3;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
+    row2.x = 0.0f;
+    row2.y = 0.0f;
+    row2.z = 1.0f;
+    row2.w = 0.0f;
+    row1.x = 0.0f;
+    row1.y = 1.0f;
+    row1.z = 0.0f;
+    row1.w = 0.0f;
+    row0.x = 1.0f;
+    row0.y = 0.0f;
+    row0.z = 0.0f;
+    row0.w = 0.0f;
+    func_00103A30(matrix, &row0, &row1, &row2, &row3);
+    func_001D5D70(baseField, (const igMatrix44f*)matrix);
+    }
     }
     baseField->_persistent = false;
     }
