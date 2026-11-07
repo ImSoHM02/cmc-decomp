@@ -17,6 +17,7 @@ class igMetaObject : public igObject {
 public:
     IG_DECLARE_META(igMetaObject) /* hand: twins1 */
     igMetaObject(); /* 0x1205F0, out of line (hand: twins1) */
+    igMetaObject(igMetaObject* meta, int flag); /* 0x15D470 (hand: alch13) */
 public:
     int _id; /* 0x08 igIntMetaField */
     int _index; /* 0x0C igIntMetaField */
