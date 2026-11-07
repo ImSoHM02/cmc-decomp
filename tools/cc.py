@@ -10,6 +10,7 @@ data its functions use the original's names where the contents match (name_data_
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
 """
+import copy
 import io
 import os
 import pathlib
@@ -517,10 +518,11 @@ def dead_strip(path, src):
       while the unit's section of that kind is still an assembly piece (asm/data/UNIT_vtables,
       UNIT_data...): that assembly, this unit's or another's, supplies the original's copy.
     - An INCLUDE_ASM function whose name cannot be a file name (func_XXXXXXXX.s defines the
-      mangled name, tools/split.py) has a stub named after the file: the stub takes the mangled
-      name, which other files' assembly uses, unless mwccgap gave it that name already. A weak
-      C copy of the same member (the C instantiates the template too) is dropped and its
-      symbol made an undefined reference to the stub.
+      mangled name, tools/split.py) has a stub named after the file. The stub always keeps that
+      func_XXXXXXXX name and is given the mangled name too, which other files' assembly uses
+      (mwccgap gives it already unless the C has a symbol of that name). A weak C copy of the
+      same member (the C instantiates the template too) is dropped and its symbol defined at
+      the stub.
     The other allocated sections are renamed ".dead", which the linker script discards. A
     compiler-generated function the original has in this unit (an out-of-line inline copy)
     needs its name in config/symbol_addrs.txt; until then a reference to it fails the link
@@ -572,11 +574,13 @@ def dead_strip(path, src):
     # relocations reach the assembly copy (lane deadcopy1).
     dup |= {s.name for s in syms if s.st_shndx in code and s.bind == STB_WEAK and s.type == 2
             and s.name in stub_names}
-    for s in syms:
-        if s.st_shndx in code and s.bind == 1 and s.type == 2 and s.name in by_stem \
-                and by_stem[s.name] not in stub_names:
-            s.name = by_stem[s.name]
-            s.st_name = elf.strtab.add_symbol(s.name)
+    # The stub keeps its func_XXXXXXXX name as well (ivt4): game C that calls a template member
+    # by that name (game_31DE60's func_00106D50, game_317E20's func_00105460: the mangled name
+    # holds `<`, so C cannot spell it) links whether or not this unit's C has a weak copy.
+    # The mangled name is defined at the stub below, after the copy is dropped.
+    stub_alias = {by_stem[s.name]: s for s in syms
+                  if s.st_shndx in code and s.bind == 1 and s.type == 2 and s.name in by_stem
+                  and by_stem[s.name] not in stub_names}
 
     def dropped_weak_data(s):
         return (s.bind == STB_WEAK and s.type == 1 and s.st_shndx in alloc
@@ -619,6 +623,19 @@ def dead_strip(path, src):
             s.bind = 2
             if s.name in dup:            # the stub of that name defines it
                 s.st_shndx, s.st_value, s.st_size = 0, 0, 0
+    # The mangled name of a stub that only has its file name: the symbol of that name (the
+    # dropped weak copy, or an undefined reference) is defined at the stub, GLOBAL; without
+    # one, a second symbol is added. Both names then point at the same assembly.
+    for name, stub in stub_alias.items():
+        alias = next((s for s in syms if s.name == name and s.bind != 0), None)
+        if alias is None:
+            alias = copy.copy(stub)
+            alias.name = name
+            alias.st_name = elf.strtab.add_symbol(name)
+            elf.symtab.add_symbol(alias)
+        alias.st_info = (1 << 4) | 2     # GLOBAL FUNC
+        alias.bind, alias.type = 1, 2
+        alias.st_shndx, alias.st_value, alias.st_size = stub.st_shndx, stub.st_value, stub.st_size
     path.write_bytes(elf.pack())
 
 
