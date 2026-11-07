@@ -41,7 +41,7 @@ typedef struct UnkSlotState {
     /* 0x14 */ u8 bit14_3 : 1;
 } UnkSlotState;
 
-/* The attack state flags at D_004FE148. */
+/* The attack state flags at D_004FE148 (docs/game-engine.md, "Event scripts"). */
 typedef struct UnkAttackFlags {
     u8 bit0 : 1;
     u8 bit1 : 1;

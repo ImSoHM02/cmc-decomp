@@ -40,13 +40,12 @@ typedef struct UnkBattleState {
     /* 0x19F8 */ u8 records[0x190][8];
 } UnkBattleState;
 
-/* The attack state flags at D_004FE148. */
+/* The attack state flags at D_004FE148 (docs/game-engine.md, "Event scripts"). */
 typedef struct UnkAttackFlags {
     u8 bit0 : 1;
     u8 bit1 : 1;
     u8 bit2 : 1;
-    u8 bit3 : 1;
-    u8 bit4 : 1;
+    u8 side : 2;
     u8 mode : 2;
     u8 bit7 : 1;
 } UnkAttackFlags;
@@ -457,32 +456,34 @@ s32 func_002E06D0(void) {
         func_003916E0(actor, 0);
         actor->info->bits11.bit1 = 0;
         D_0048FD9C += 1;
-    } else if (func_00318890(0x84)) {
+        return 1;
+    }
+    if (func_00318890(0x84)) {
         func_00318810(0x84);
         func_003916E0(actor, 0);
         actor->info->bits11.bit1 = 0;
         D_0048FD9C += 1;
-    } else {
-        D_004906C0[D_0048FF30][0] = 0;
-        D_0048FDE0.players[D_0048FF30].bits1C.bit1 = 0;
-        func_003916E0(actor, 1);
-        if (actor->info->bits11.bit0) {
-            s32 i = 0;
-            s32 end = 16;
-            UnkActor *other;
+        return 1;
+    }
+    D_004906C0[D_0048FF30][0] = 0;
+    D_0048FDE0.players[D_0048FF30].bits1C.bit1 = 0;
+    func_003916E0(actor, 1);
+    if (actor->info->bits11.bit0) {
+        s32 i = 0;
+        s32 end = 16;
+        UnkActor *other;
 
-            if (D_0048FF30 != 0) {
-                i += 16;
-                end += 16;
-            }
-            for (other = &D_004FEA30[i]; i < end; i++, other++) {
-                if (other->flags & 1) {
-                    func_00396850(other, 30);
-                }
+        if (D_0048FF30 != 0) {
+            i += 16;
+            end += 16;
+        }
+        for (other = &D_004FEA30[i]; i < end; i++, other++) {
+            if (other->flags & 1) {
+                func_00396850(other, 30);
             }
         }
-        D_0048FD9C += 1;
     }
+    D_0048FD9C += 1;
     return 1;
 }
 #else
@@ -620,7 +621,7 @@ s32 func_002E0DA0(void) {
     if (actor->flags & 1) {
         switch (op[0]) {
         case 0:
-            if (op[2] * actor->unk138 >= actor->info->unk08 * 100) {
+            if (!(actor->info->unk08 * 100 > op[2] * actor->unk138)) {
                 ok = 1;
             }
             break;
@@ -634,9 +635,9 @@ s32 func_002E0DA0(void) {
     }
     if (ok) {
         D_0048FD9C += (s16)((op[4] << 8) | op[3]) + 3;
-    } else {
-        D_0048FD9C += 5;
+        return 1;
     }
+    D_0048FD9C += 5;
     return 1;
 }
 #else
@@ -807,18 +808,17 @@ s32 func_002E1580(void) {
 #ifdef NON_MATCHING
 s32 func_002E1590(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
-    u8 slot = op[3];
+    s32 slot = (u8)(op[3] == 0xFF ? D_0050323B : op[3]);
 
-    if (slot == 0xFF) {
-        slot = D_0050323B;
-    }
-    if (op[2] == 0 && slot != D_0050323B) {
+    if (op[2] == 0 && (u8)slot != D_0050323B) {
         D_0048FD9C += 4;
-    } else if (slot == D_0050323B) {
+        return 1;
+    }
+    if ((u8)slot == D_0050323B) {
         D_0048FD9C += ((s16)op[1] << 8) | op[0];
-    } else {
-        D_0048FD9C += 4;
+        return 1;
     }
+    D_0048FD9C += 4;
     return 1;
 }
 #else
@@ -837,15 +837,18 @@ s32 func_002E1670(void) {
 s32 func_002E1680(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     s32 code = func_0032E310(op[3], 0);
-    u8 b = ((u32)D_004FE0E4 - (u32)D_004FEA30) / sizeof(UnkActor);
+    u8 target = ((u32)D_004FE0E4 - (u32)D_004FEA30) / sizeof(UnkActor);
+    u8 attacker = ((u32)D_004FE0E0 - (u32)D_004FEA30) / sizeof(UnkActor);
 
-    if ((u8)(((u32)D_004FE0E0 - (u32)D_004FEA30) / sizeof(UnkActor)) == code && D_004FE13C.bit0) {
+    if (attacker == code && D_004FE13C.bit0) {
         D_0048FD9C += (s16)((op[1] << 8) | op[0]);
-    } else if (b == code && D_004FE120.bit0) {
-        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
-    } else {
-        D_0048FD9C += 4;
+        return 1;
     }
+    if (target == code && D_004FE120.bit0) {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD9C += 4;
     return 1;
 }
 #else

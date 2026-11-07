@@ -227,3 +227,14 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0030A220`, `func_0030A2A0`, `func_0030A2E0`, `func_0030A320` | `text_buf_init`, `text_buf_clear`, `text_buf_add_u16`, `text_buf_add_u32` | function | The 0x1210-byte text buffers of the battle manager (handbook 3.1) | game13 |
 | `func_002B75F0` | `rand_n` | function | Random number below its argument (`func_002FB520`) | game13 |
 | `D_0049BD90`, `D_0049BD87`, `D_0049BD8C` | `g_cmd_ring`, `g_cmd_count`, `g_cmd_read` | data | Ring of 64 queued command words (`func_002FA000`) | game13 |
+| `D_0048FD94` | `g_script_wait` | data | `f32` wait timer of the timed-wait opcodes, counted down by `D_0049339C` (`func_002DFBE0`, `func_002DFDE0`, `func_002DFF50`) | game15 |
+| `D_0049339C` | `g_frame_time` | data | `f32` subtracted from every timer each frame (`func_002DFDE0`, `func_002FB3E0`) | game15 |
+| `D_00486810` | `g_pad` | data | Pad state pointer: buttons held at 0x100, pressed at 0x102 (`func_002DFD00`, `func_002DFD70`, `func_002DFED0`) | game15 |
+| `D_0048FF2F` | `g_battle_turn` | data | Turn number: cleared by `func_002E0110`, counted up to 99 by `func_002E0230`, compared by `func_002E0310`/`func_002E0540` | game15 |
+| `D_0048FF30` | `g_battle_player` | data | Current player: cleared by `func_002E0110`, incremented by `func_002E02F0`, indexes the 0x54-byte player records (`func_002E06D0`, `func_002E2230`) | game15 |
+| `D_004FE0E0`, `D_004FE0E4` | `g_attacker`, `g_target` | data | Set by `func_002E1080` from two actor codes and passed to `func_0032C250`/`func_0032C290` | game15 |
+| `D_004FE148` | `g_attack_flags` | data | Attack state bits (bits 1, 2, 3-4, 5-6, 7) set by `func_002E1080`, `func_002E1280`, tested by `func_002E1370`, `func_002E2710`, `func_002E2860` | game15 |
+| `D_0050323B` | `g_current_actor` | data | The actor the opcodes act on: set from `D_004FE966` by `func_002E0630`, used by `func_002E0930`-`func_002E0C10` | game15 |
+| `func_002E0110` | `battle_script_begin` | function | Clears the turn, the player, game flags 0x452, 0x180-0x1FF, 0x43E and the battle records | game15 |
+| `func_002E0230` | `battle_script_end_turn` | function | Counts every actor's 0x1F5 down and the turn up (to 99) | game15 |
+| `func_002E1080` | `battle_script_attack` | function | Sets attacker, target and attack id and starts the side states (`func_0032C250`, `func_0032C290`) | game15 |
