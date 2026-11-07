@@ -8,6 +8,16 @@
 class igEventTracker;
 class igSemaphore;
 
+/* The arena state _arenaState points to: a view of the three words the pool's getters read
+   (names invented; vfunc88 reads 0x808 with lwu, func_0017C320 halves 0x7EC). */ /* hand: alch30 */
+struct igArenaState {
+    char _pad000[0x7EC];
+    int _count7EC;
+    int _value7F0;
+    char _pad7F4[0x808 - 0x7F4];
+    unsigned int _size808;
+};
+
 /* igArenaMemoryPool: meta 0x00470558, size 0x90, registered by func_00130D10.
    vtable 0x0045ED50 (103 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
