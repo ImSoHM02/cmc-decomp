@@ -4800,13 +4800,9 @@ void igFileImagePng::vfunc54(igImage* other, bool flag) {
     other->getMeta();
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igImage::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__7igImageFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0490);
 
@@ -6282,13 +6278,9 @@ igMetaObject* igPsx2ImageConvert::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2Image::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__11igPsx2ImageFv);
-#endif
 
 void igImage::vfunc84(unsigned short z) {
     _pz = z;
@@ -6377,13 +6369,9 @@ igMetaObject* igTgaLoader::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igFileImagePng::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__14igFileImagePngFv);
-#endif
 
 igMetaObject* igPrimLengthArray::getMeta() {
     return _Meta;
@@ -6462,13 +6450,9 @@ igMetaObject* igGenericCapabilityManager::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igExternalImageEntry::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__20igExternalImageEntryFv);
-#endif
 
 igMetaObject* igClut::getMeta() {
     return _Meta;
@@ -6498,13 +6482,9 @@ int igDisableExt::vfunc70() {
     return -1;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igMemoryImage::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__13igMemoryImageFv);
-#endif
 
 igMetaObject* igImageConvert::getMeta() {
     return _Meta;
@@ -6538,13 +6518,9 @@ igMetaObject* igVertexArray::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__13igVertexArrayFv);
 #endif
 
-#ifdef NON_MATCHING
 igMetaObject* igFileImage::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__11igFileImageFv);
-#endif
 
 igMetaObject* igImageLoader::getMeta() {
     return _Meta;
@@ -6574,13 +6550,9 @@ igMetaObject* igCustomStateFieldList::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTrackedElementMetaField::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__25igTrackedElementMetaFieldFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__25igTrackedElementMetaFieldFv);
 
