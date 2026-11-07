@@ -11,6 +11,7 @@ __dt__8igShaderFv = 0x001E9150; // type:func
 __dt__11igTraversalFv = 0x001EBC50; // type:func
 __dt__21igTransientShaderDataFv = 0x001EC8B0; // type:func
 __dt__14igSimpleShaderFv = 0x001ECD20; // type:func
+__dt__17igAnimationSystemFv = 0x001F8900; // type:func
 adler32 = 0x002753A0; // type:func
 crc32 = 0x00275540; // type:func
 deflateEnd = 0x00275720; // type:func
