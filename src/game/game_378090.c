@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/options.h"
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -20,12 +21,6 @@ typedef struct UnkMenuFlags {
     u8 bit6 : 1;
     u8 bit7 : 1;
 } UnkMenuFlags;
-
-/* Two bit fields of one byte (view of D_00493372). */
-typedef struct UnkByteFields {
-    u8 low : 5;
-    u8 high : 3;
-} UnkByteFields;
 
 /* Two records of 0x54 bytes (one object with the battle state; game_2E2C60's D_004906C0). */
 typedef struct UnkScriptTimer {
@@ -102,7 +97,6 @@ inline s32 randomBelow(s32 range) {
 extern "C" {
 extern UnkMenuFlags D_00505222;
 extern UnkBits8 D_00505221;
-extern UnkByteFields D_00493372;
 extern u8 D_00505386;
 extern char D_00505380[];
 extern u8 D_005051C4;
@@ -518,7 +512,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AD60);
 #endif
 
 s32 func_0037AE80(void) {
-    D_00493372.low = D_0048FD40.code[D_0048FD40.pos];
+    D_00493370.unk2_0 = D_0048FD40.code[D_0048FD40.pos];
     func_003187D0(0x4B5);
     D_0048FD40.pos += 1;
     return 1;
@@ -528,7 +522,7 @@ s32 func_0037AE80(void) {
 s32 func_0037AEF0(void) {
     u8 op = D_0048FD40.code[D_0048FD40.pos];
     D_0048FD40.pos += 1;
-    D_00493372.high = op;
+    D_00493370.unk2_5 = op;
     return 1;
 }
 #else
