@@ -787,10 +787,10 @@ def name_data_refs(path, src):
         """Pair the relocations through an extern struct: symbol + member offset reaches an
         address, and the original's operand at that address names it. A %hi may belong to a
         %lo past a branch (`lui` in a delay slot), not to the next %lo of the symbol, so it is
-        tried with each %lo of the symbol, the next first. An operand with an offset that its
-        place doesn't explain (a function not exact yet) takes the original's operand of that
-        kind at the same address, wherever that is. Returns the pairs and the ids of the %hi
-        relocations proved here."""
+        tried with each %lo of the symbol, the next on its register first. An operand with an
+        offset that its place doesn't explain (a function not exact yet) takes the original's
+        operand of that kind at the same address, wherever that is. Returns the pairs and the
+        ids of the %hi relocations proved here."""
         at_place = {id(r): ref for r, ref in pairs}
         word_at = lambda r: int.from_bytes(code[r.r_offset:r.r_offset + 4], "little")
         signed = lambda r: (word_at(r) & 0xFFFF) - ((word_at(r) & 0x8000) << 1)
@@ -804,7 +804,9 @@ def name_data_refs(path, src):
                 if rel.reloc_type == R_MIPS_HI16:
                     mates = [r for r in mine if r.reloc_type == R_MIPS_LO16
                              and r.symbol_index == rel.symbol_index]
-                    mates.sort(key=lambda r: r.r_offset <= rel.r_offset)  # next ones first (stable)
+                    rt = (word_at(rel) >> 16) & 31
+                    # Those on the lui's register first, then the next ones (the sort is stable).
+                    mates.sort(key=lambda r: ((word_at(r) >> 21) & 31 != rt, r.r_offset <= rel.r_offset))
                     offsets = [((word_at(rel) & 0xFFFF) << 16) + signed(r) for r in mates]
                 else:
                     offsets = [signed(rel)]
