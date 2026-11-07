@@ -7,6 +7,8 @@
 #include "alchemy/igTextureAttr.h"
 #include "alchemy/igTextureBindAttr.h"
 #include "alchemy/igGeometryAttr.h"
+#include "alchemy/igTransform.h"
+#include "alchemy/igMatrixStack.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -112,8 +114,8 @@ public:
     virtual void unk48();
     virtual void unk4C();
     virtual void *getMeta(); /* 0x50 */
-    virtual void unk54();
-    virtual void unk58();
+    virtual s32 unk54(); /* a node's parent count */
+    virtual UnkRefObject *unk58(s32 index); /* a node's parent */
     virtual s32 unk5C();
     virtual void unk60();
     virtual void unk64();
@@ -268,11 +270,27 @@ class UnkRef {
 public:
     UnkRefObject *object;
 
+    UnkRef() : object(NULL) {}
     UnkRef(UnkRefObject *o) : object(o) {}
     UnkRef(const UnkRef &other) : object(other.object) {
         if (object != NULL) {
             object->refCount++;
         }
+    }
+    UnkRef &operator=(UnkRefObject *o) {
+        if (o != NULL) {
+            o->refCount++;
+        }
+        UnkRefObject *old = object;
+
+        if (old != NULL) {
+            old->refCount--;
+            if ((old->refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0((igObject *)old);
+            }
+        }
+        object = o;
+        return *this;
     }
     ~UnkRef() {
         UnkRefObject *o = object;
@@ -284,6 +302,15 @@ public:
             }
         }
     }
+};
+
+/* ssBlendFunctionAttr with its counted material reference at 0x2C (func_00312F30), a view. */
+class UnkBlendFunctionView : public UnkRefObject {
+public:
+    /* 0x08 */ char pad08[0x20];
+    /* 0x28 */ u8 unk28;
+    /* 0x29 */ char pad29[3];
+    /* 0x2C */ UnkRef material;
 };
 
 typedef struct UnkOwner {
@@ -307,6 +334,82 @@ public:
     /* 0x1C */ struct UnkList *children;
 };
 
+/* A transform's source (slot 0xFC returns a count func_003132A0 takes the maximum of), a view. */
+class UnkSourceView {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void getMatrix(igMatrix44f *matrix, s64 time); /* 0x54 */
+    virtual void unk58();
+    virtual void unk5C();
+    virtual void unk60();
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void unk70();
+    virtual void unk74();
+    virtual void unk78();
+    virtual void unk7C();
+    virtual void unk80();
+    virtual void unk84();
+    virtual void unk88();
+    virtual void unk8C();
+    virtual void unk90();
+    virtual void unk94();
+    virtual void unk98();
+    virtual void unk9C();
+    virtual void unkA0();
+    virtual void unkA4();
+    virtual void unkA8();
+    virtual void unkAC();
+    virtual void unkB0();
+    virtual void unkB4();
+    virtual void unkB8();
+    virtual void unkBC();
+    virtual void unkC0();
+    virtual void unkC4();
+    virtual void unkC8();
+    virtual void unkCC();
+    virtual void unkD0();
+    virtual void unkD4();
+    virtual void unkD8();
+    virtual void unkDC();
+    virtual void unkE0();
+    virtual void unkE4();
+    virtual void unkE8();
+    virtual void unkEC();
+    virtual void unkF0();
+    virtual void unkF4();
+    virtual void unkF8();
+    virtual s32 unkFC();
+};
+
+/* An igTransform: its source at 0x68, a view. */
+class UnkTransformView : public UnkRefObject {
+public:
+    /* 0x08 */ char pad08[0x18];
+    /* 0x20 */ igMatrix44f matrix;
+    /* 0x60 */ char pad60[8];
+    /* 0x68 */ UnkSourceView *source;
+};
+
 typedef struct UnkListOwner {
     /* 0x00 */ char pad00[0x1C];
     /* 0x1C */ UnkList *list1C;
@@ -316,6 +419,9 @@ typedef struct UnkListOwner {
 extern "C" {
 
 extern void *D_00473128;
+extern void *D_00473740;
+extern void *D_00503338;
+extern void *D_0046EEA0;
 extern UnkSceneView *D_00486518;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];
@@ -335,6 +441,8 @@ void func_00315B30(UnkOwner *owner, s32 arg);
 UnkRefObject *func_00108CB0(void *pool);
 UnkRefObject *func_00341600(void *pool);
 UnkRef func_00315820(UnkOwner *owner, s32 flags, u32 mode);
+UnkLock *func_001A6FF0(UnkLock *lock);
+s32 func_00316CA0(UnkDevice *vertices, s32 start, f32 *rect, UnkVtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
 void func_00214250(void *group, UnkRefObject *child);
 void func_00214590(void *group, UnkRefObject *child);
@@ -343,6 +451,10 @@ s32 func_00316080(UnkListOwner *owner, void *meta);
 UnkRefObject *func_00316140(UnkListOwner *owner, void *meta);
 UnkRefObject *func_00316EE0(UnkRefObject *node, UnkRefObject *target);
 UnkGroupView *func_00317000(UnkGroupView *group, UnkGroupView *source);
+UnkRefObject *func_003161F0(UnkListOwner *owner, void *meta);
+void func_00312F30(UnkRefObject *node);
+s32 func_003132A0(UnkRefObject *node, s32 depth);
+void func_00317CB0(igMatrix44f *out, UnkRefObject *node, s64 frame);
 void func_00312140(void);
 UnkRef func_00315A60(UnkOwner *owner, s32 mode);
 UnkRef func_00315BC0(UnkOwner *owner, s32 image);
@@ -359,9 +471,35 @@ void *func_00317880(void **p);
 
 }
 
-/* func_00317430's test as an inline (func_00316EE0 repeats it twice). */
+/* Inline type tests, one per class (the game repeats them in func_00316EE0, func_00312F30,
+ * func_003132A0 and more; the meta is read after the null test). func_00317430 is the
+ * out-of-line one of igGroup (D_00473128). */
 static inline UnkRefObject *UnkGroup_cast(UnkRefObject *object) {
     if (object != NULL && func_00160B00(object, D_00473128)) {
+        return object;
+    }
+    return NULL;
+}
+
+/* The child count (the game reads it again on every pass). */
+static inline s32 UnkGroup_count(UnkGroupView *group) {
+    s32 count = 0;
+
+    if (group->children != NULL) {
+        count = group->children->count;
+    }
+    return count;
+}
+
+static inline UnkRefObject *UnkAttrSet_cast(UnkRefObject *object) {
+    if (object != NULL && func_00160B00(object, D_00473740)) {
+        return object;
+    }
+    return NULL;
+}
+
+static inline UnkRefObject *UnkTransform_cast(UnkRefObject *object) {
+    if (object != NULL && func_00160B00(object, igTransform::_Meta)) {
         return object;
     }
     return NULL;
@@ -376,11 +514,67 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312240);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312540);
 
+#ifdef NON_MATCHING
+void func_00312F30(UnkRefObject *node) {
+    void *meta = D_00473740;
+    UnkGroupView *group;
+    s32 i;
+
+    if (meta == node->getMeta()) {
+        UnkListOwner *set = (UnkListOwner *)UnkAttrSet_cast(node);
+        UnkBlendFunctionView *attr = (UnkBlendFunctionView *)func_00316140(set, D_00503338);
+
+        if (attr != NULL && attr->unk28) {
+            UnkRefObject *material = func_003161F0(set, D_0046EEA0);
+
+            if (material != NULL) {
+                attr->material = material;
+            }
+        }
+    }
+    group = (UnkGroupView *)UnkGroup_cast(node);
+    if (group != NULL) {
+        for (i = 0; i < UnkGroup_count(group); i++) {
+            func_00312F30(((UnkRefObject **)group->children->data)[i]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312F30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003130B0);
 
+#ifdef NON_MATCHING
+s32 func_003132A0(UnkRefObject *node, s32 depth) {
+    void *meta = igTransform::_Meta;
+    UnkGroupView *group;
+    s32 i;
+
+    if (node->getMeta() == meta) {
+        UnkTransformView *transform =
+            (UnkTransformView *)UnkTransform_cast(node);
+        UnkSourceView *source = transform->source;
+
+        if (source != NULL) {
+            s32 value = source->unkFC();
+
+            if (depth < value) {
+                depth = value;
+            }
+        }
+    }
+    group = (UnkGroupView *)UnkGroup_cast(node);
+    if (group != NULL) {
+        for (i = 0; i < UnkGroup_count(group); i++) {
+            depth = func_003132A0(((UnkRefObject **)group->children->data)[i], depth);
+        }
+    }
+    return depth;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003132A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003133E0);
 
@@ -674,7 +868,61 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003168A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316A20);
 
+#ifdef NON_MATCHING
+s32 func_00316CA0(UnkDevice *vertices, s32 start, f32 *rect, UnkVtxColor *colors, s32 step, f32 z) {
+    UnkLock positionLock;
+    UnkLock colorLock;
+    u8 *p;
+    s32 stride;
+    u8 *c;
+
+    func_001A6FF0(&positionLock);
+    func_001A6FF0(&colorLock);
+    positionLock.first = start;
+    positionLock.count = 4;
+    positionLock.type = 0;
+    positionLock.unk00 = 0;
+    vertices->lock(&positionLock, 1);
+    colorLock.first = start;
+    colorLock.count = 4;
+    colorLock.type = 2;
+    colorLock.unk00 = 0;
+    p = positionLock.data;
+    stride = positionLock.stride;
+    vertices->lock(&colorLock, 1);
+    ((f32 *)p)[0] = rect[3];
+    ((f32 *)p)[1] = rect[1];
+    ((f32 *)p)[2] = z;
+    p += positionLock.stride;
+    ((f32 *)p)[0] = rect[2];
+    ((f32 *)p)[1] = rect[1];
+    ((f32 *)p)[2] = z;
+    p += positionLock.stride;
+    ((f32 *)p)[0] = rect[3];
+    ((f32 *)p)[1] = rect[0];
+    ((f32 *)p)[2] = z;
+    p += positionLock.stride;
+    ((f32 *)p)[0] = rect[2];
+    ((f32 *)p)[1] = rect[0];
+    ((f32 *)p)[2] = z;
+    c = colorLock.data;
+    *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
+    c += colorLock.stride;
+    colors += step;
+    *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
+    c += colorLock.stride;
+    colors += step;
+    *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
+    c += colorLock.stride;
+    colors += step;
+    *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
+    vertices->unk68(&positionLock, 0);
+    vertices->unk68(&colorLock, 0);
+    return 4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316CA0);
+#endif
 
 #ifdef NON_MATCHING
 UnkRefObject *func_00316EE0(UnkRefObject *node, UnkRefObject *target) {
@@ -760,4 +1008,37 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317890);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317B10);
 
+#ifdef NON_MATCHING
+void func_00317CB0(igMatrix44f *out, UnkRefObject *node, s64 frame) {
+    igMatrix44f world;
+    igMatrix44f local;
+
+    func_001D9A20(&world);
+    do {
+        void *meta = igTransform::_Meta;
+
+        if (node->getMeta() == meta) {
+            if (frame >= 0) {
+                UnkSourceView *source = ((UnkTransformView *)node)->source;
+
+                if (source != NULL) {
+                    source->getMatrix(&local, frame * 1000000000 / 60);
+                } else {
+                    func_001D9F90(&local, &((UnkTransformView *)node)->matrix);
+                }
+            } else {
+                func_001D9F90(&local, &((UnkTransformView *)node)->matrix);
+            }
+            func_001D9B90(&world, &world, &local);
+        }
+        if (node->unk54() > 0) {
+            node = node->unk58(0);
+        } else {
+            node = NULL;
+        }
+    } while (node != NULL);
+    func_001D9F90(out, &world);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317CB0);
+#endif

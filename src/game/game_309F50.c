@@ -963,7 +963,118 @@ void func_0030F770(UnkTextLine *line) {
     line->start = 0;
 }
 
+#ifdef NON_MATCHING
+s32 func_0030F7B0(UnkTextLine *line, u8 *src) {
+    u8 *dst = &line->data[line->end];
+    s32 len = 0;
+    s32 count;
+    s32 skip;
+    u16 value;
+    u16 flag;
+    u8 show;
+    u8 hide;
+    u8 c;
+
+    while (1) {
+        c = *src++;
+        if (c == 0) {
+            *dst = 0x1F;
+            return -1;
+        }
+        if (c < 0xC) {
+            dst[0] = c;
+            dst[1] = *src++;
+            len += 2;
+            dst += 2;
+            continue;
+        }
+        if (c >= 0x20) {
+            *dst++ = c;
+            len++;
+            continue;
+        }
+        switch (c) {
+        case 0x1F:
+            *dst = c;
+            return len + 1;
+        case 0x10:
+        case 0x18:
+            dst[0] = c;
+            dst[1] = src[0];
+            dst[2] = src[1];
+            len += 2;
+            src += 2;
+            dst += 3;
+            break;
+        case 0x17:
+            value = src[0] | (src[1] << 8);
+            flag = value & 0x8000;
+            show = !flag;
+            if (show) {
+                show = !func_00318890(value & 0x7FFF);
+            }
+            hide = flag != 0;
+            if (hide) {
+                hide = func_00318890(value & 0x7FFF) != 0;
+            }
+            if (hide | show) {
+                src += (u16)(src[2] | (src[3] << 8)) + 2;
+            } else {
+                src += (u16)(src[4] | (src[5] << 8)) + 4;
+            }
+            break;
+        case 0x16:
+            srand((u32)src);
+            count = 0;
+            while ((src[count * 2] | (src[count * 2 + 1] << 8)) != 0xFFFF) {
+                count++;
+            }
+            src += (rand() % count) * 2;
+            src += src[0] | (src[1] << 8);
+            break;
+        case 0x15:
+            skip = *src++;
+            switch (skip & 0xF) {
+            case 0:
+                break;
+            case 1:
+            case 2:
+            case 3:
+            default:
+                src += skip >> 4;
+                break;
+            }
+            break;
+        case 0x14:
+            dst[0] = c;
+            dst[1] = *src++;
+            len += 2;
+            dst += 2;
+            break;
+        case 0x13:
+            *dst++ = c;
+            len++;
+            break;
+        case 0x11:
+            dst[0] = c;
+            dst[1] = src[0];
+            dst[2] = src[1];
+            dst[3] = src[2];
+            dst[4] = src[3];
+            len += 5;
+            src += 4;
+            dst += 5;
+            break;
+        default:
+            *dst++ = c;
+            len++;
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F7B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030FB00);
 
