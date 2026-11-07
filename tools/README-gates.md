@@ -339,8 +339,10 @@ false. Measured on 2,976 exact functions whose bytes change (`gates3b`, 2026-11-
 
 The 260 are `dependencies$N` against `D_003EC748` and so on in `arkRegister` functions: the
 address of a local section stored for an outgoing argument, where the other compiler's data
-does not sit at the original's address. The other checks have 352 `HIT`s of the same kind in
-this corpus; a real lane's objects are placed by `pair_locals`, and main shows none of these.
+does not sit at the original's address. The older store and argument checks report 294
+`wrong data symbol` `HIT`s in this corpus (and 58 others, most a narrow load against a wide
+one). On main `pair_locals` places such sections; the few it cannot are `gate_known` entries,
+and no stack slot shows this.
 
 ## The callee-reads map
 
