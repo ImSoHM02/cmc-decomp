@@ -197,6 +197,10 @@ public:
     virtual igResult vfunc78(s32 arg);
 };
 
+/* What D_00470B30's slot 0x54 returns; only slots 0x58 and 0xD8 are used, the others are
+ * placeholders. It is not an igVisualContext: its 0xD8 returns an igResult through a hidden
+ * pointer (func_002ABC60), while igPsx2VisualContext's 0xD8 (func_001B3460) takes an index
+ * and returns a word (units4). */
 class UnkGfxContext : public igObject {
 public:
     virtual void vfunc54();

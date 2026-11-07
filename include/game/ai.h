@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* The battle AI (docs/game-engine.md, "Battle AI"; unit game_3C1000). */
+/* The battle AI (docs/game-engine.md, "Battle AI"; unit game_3BC880). */
 
 /* A move the AI considers (8 bytes, from 0xFC0 in UnkAI). */
 typedef struct UnkAIMove {

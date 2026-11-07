@@ -1,153 +1,7 @@
 #include "common.h"
 #include "string.h"
 
-/* An address cut of the game code (0x3C4080-0x3D4F40), compiled as C++; the functions keep
- * their func_XXXXXXXX names, declared extern "C". Its data stays in assembly until the whole
- * unit is C: functions with data of their own (strings, jump tables, local array templates)
- * are matched one by one behind NON_MATCHING ("Working in a big unit"). */
-
-/* The capsule board (the object these functions take first): per-player counters at 0x80,
- * then the pieces from 0xFC0 with their count at 0x2FC0. */
-typedef struct UnkPiece {
-    /* 0x0 */ u8 owner;
-    /* 0x1 */ u8 unk1;
-    /* 0x2 */ u8 x;
-    /* 0x3 */ u8 y;
-    /* 0x4 */ u16 flags;
-    /* 0x6 */ u16 unk6;
-} UnkPiece;
-
-typedef struct UnkBoard {
-    /* 0x0000 */ char pad0000[0x80];
-    /* 0x0080 */ u16 counts[32][53];
-    /* 0x0DC0 */ char pad0DC0[0x200];
-    /* 0x0FC0 */ UnkPiece pieces[1024];
-    /* 0x2FC0 */ u16 pieceCount;
-} UnkBoard;
-
-extern "C" {
-
-void func_003C1000(UnkBoard *board, s32 arg1, s32 arg2);
-
-s32 func_003C4080(UnkBoard *board);
-s32 func_003C6EB0(UnkBoard *board, u8 x, u8 y);
-
-}
-
-#ifdef NON_MATCHING
-/* Clears counters 0x10-0x1D of every player that has no active piece with flags 1 and 4 (and
- * not 0x10) left on the board. */
-s32 func_003C4080(UnkBoard *board) {
-    s32 player;
-    s32 i;
-    s32 k;
-
-    func_003C1000(board, 0x10, 5);
-    func_003C1000(board, 0x12, 6);
-    func_003C1000(board, 0x15, 4);
-    func_003C1000(board, 0x16, 4);
-    func_003C1000(board, 0x17, 4);
-    func_003C1000(board, 0x19, 4);
-    func_003C1000(board, 0x1A, 4);
-    func_003C1000(board, 0x1B, 4);
-    func_003C1000(board, 0x1C, 4);
-    func_003C1000(board, 0x1D, 4);
-    for (player = 0; player < 32; player++) {
-        for (i = 0; i < board->pieceCount; i++) {
-            UnkPiece *piece = &board->pieces[i];
-
-            if ((piece->flags & 1) && (piece->flags & 4) && !(piece->flags & 0x10) &&
-                piece->owner == player) {
-                break;
-            }
-        }
-        if (i == board->pieceCount) {
-            for (k = 0x10; k < 0x1E; k++) {
-                board->counts[player][k] = 0;
-            }
-        }
-    }
-    return 0;
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C4080);
-#endif
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C4230);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C45C0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C52D0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C5680);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C5880);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C5980);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C5A80);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6040);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6690);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6A80);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6C40);
-
-/* The colour of board square (x, y), x 1-9 and y 4-13, as 1 or -1 in a checkerboard; 0 off the
- * board. */
-#ifdef NON_MATCHING
-s32 func_003C6EB0(UnkBoard *board, u8 x, u8 y) {
-    if (x <= 0 || x >= 10 || y < 4 || y >= 14) {
-        return 0;
-    }
-    if ((u8)(x - 1) & 1) {
-        return ((u8)(y - 4) & 1) ? 1 : -1;
-    }
-    return ((u8)(y - 4) & 1) ? -1 : 1;
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6EB0);
-#endif
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C6F30);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C7610);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C7A90);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003C8560);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CA640);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CABC0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CB120);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CB3E0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CB8F0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CBEB0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CC4C0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CC6A0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CD7E0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CDF50);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003CFEA0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D1660);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D2490);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D2CD0);
-
-/* The memory card manager (0x3D3290-0x3D4F40): a queue of up to 32 card commands
+/* The memory card manager (0x3D3290-0x3D4F40, docs/units.md): a queue of up to 32 card commands
  * (func_003D4D00), run one step per call by func_003D37F0. Each command handler is a small
  * state machine over D_0050A29C: issue the libmc call, then poll mcSync (func_003D33C0), and
  * return 2 when done, 1 to wait, -1 or -2 on an error. The save image at D_00509930 (0x908
@@ -333,7 +187,7 @@ void func_003D3290(void) {
     func_003D4C70();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3290);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3290);
 #endif
 
 /* Allocates the 0x7940-byte card buffer once. */
@@ -471,7 +325,7 @@ s32 func_003D33C0(void) {
     return D_0050A274 == 0 ? 1 : -1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D33C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D33C0);
 #endif
 
 /* Runs one step of the command at the head of the queue (D_00424E60 holds the handlers):
@@ -542,7 +396,7 @@ void func_003D37F0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D37F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D37F0);
 #endif
 
 /* Command 0: select the port given as the command's argument. */
@@ -560,7 +414,7 @@ s32 func_003D3A70(void) {
     return 2;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3A70);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3A70);
 #endif
 
 /* Command 2: read the card's type, free space and format. */
@@ -582,7 +436,7 @@ s32 func_003D3A90(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3A90);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3A90);
 #endif
 
 /* Formats the card. */
@@ -601,7 +455,7 @@ s32 func_003D3B40(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3B40);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3B40);
 #endif
 
 /* Unformats the card, waiting for the result. */
@@ -624,7 +478,7 @@ s32 func_003D3BD0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3BD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3BD0);
 #endif
 
 #ifdef NON_MATCHING
@@ -657,7 +511,7 @@ s32 func_003D3C80(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3C80);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3C80);
 #endif
 
 #ifdef NON_MATCHING
@@ -696,7 +550,7 @@ s32 func_003D3E00(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3E00);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3E00);
 #endif
 
 #ifdef NON_MATCHING
@@ -778,7 +632,7 @@ s32 func_003D3FC0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D3FC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3FC0);
 #endif
 
 #ifdef NON_MATCHING
@@ -817,7 +671,7 @@ s32 func_003D4410(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4410);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4410);
 #endif
 
 #ifdef NON_MATCHING
@@ -847,7 +701,7 @@ s32 func_003D4610(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4610);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4610);
 #endif
 
 #ifdef NON_MATCHING
@@ -874,7 +728,7 @@ s32 func_003D4790(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4790);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4790);
 #endif
 
 #ifdef NON_MATCHING
@@ -901,7 +755,7 @@ s32 func_003D48A0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D48A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D48A0);
 #endif
 
 #ifdef NON_MATCHING
@@ -923,7 +777,7 @@ s32 func_003D49B0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D49B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D49B0);
 #endif
 
 /* Resets the 27 save entries and the save image's checksum. */
@@ -961,7 +815,7 @@ void func_003D4AC0(void) {
     func_003D4B80(&D_00509930.sum, (u16 *)&D_00509930, sizeof(UnkSave));
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4AC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4AC0);
 #endif
 
 s64 func_003D4B70(void) {
@@ -984,7 +838,7 @@ void func_003D4B80(UnkSaveSum *sum, u16 *data, s32 size) {
     sum->check = (s16)total ^ 0xFFFF;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4B80);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4B80);
 #endif
 
 void func_003D4C70(void) {
@@ -1001,7 +855,7 @@ void func_003D4CA0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4CA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4CA0);
 #endif
 
 #ifdef NON_MATCHING
@@ -1011,7 +865,7 @@ void func_003D4CD0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4CD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4CD0);
 #endif
 
 s32 func_003D4CF0(void) {
@@ -1034,7 +888,7 @@ s32 func_003D4D00(s32 cmd, s32 arg) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4D00);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4D00);
 #endif
 
 /* 1 when the queue is empty or the manager has stopped. */
@@ -1065,7 +919,7 @@ s32 func_003D4E10(UnkSaveSum *sum, u16 *data, s32 size) {
     return sum->sum == total && sum->check == (total ^ 0xFFFF);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3C4080", func_003D4E10);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4E10);
 #endif
 
 void func_003D4F10(void) {
