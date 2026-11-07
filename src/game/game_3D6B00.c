@@ -85,17 +85,31 @@ typedef struct UnkSifDmaData {
 
 extern "C" {
 
-extern UnkSortEntry *D_0050AAD0;
-extern u16 *D_0050AAD4;
-extern u16 D_0050AAD8;
-extern u16 D_0050AADA;
-extern s32 D_0050AAE0;
-extern s32 D_0050AAE8;
-extern s32 D_0050AAF0;
-extern s32 D_0050AAF4;
-extern UnkCdFile D_0050AAF8;
-extern void *D_0050AB1C;
-extern s32 D_0050AB20;
+/* The sort table (func_003D7090 stores its count after its capacity, in statement order). */
+typedef struct UnkSortTable {
+    /* 0x0 */ UnkSortEntry *entries;
+    /* 0x4 */ u16 *order;
+    /* 0x8 */ u16 count;
+    /* 0xA */ u16 capacity;
+} UnkSortTable;
+
+extern UnkSortTable D_0050AAD0;
+
+/* The stream source: the disc stream or a file. */
+typedef struct UnkStreamSource {
+    /* 0x00 */ s32 cdReady;
+    /* 0x04 */ char pad04[4];
+    /* 0x08 */ s32 reading;
+    /* 0x0C */ char pad0C[4];
+    /* 0x10 */ s32 isCd;
+    /* 0x14 */ s32 size;
+    /* 0x18 */ UnkCdFile file;
+    /* 0x38 */ char pad38[4];
+    /* 0x3C */ void *iopBuffer;
+    /* 0x40 */ s32 fd;
+} UnkStreamSource;
+
+extern UnkStreamSource D_0050AAE0;
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -167,22 +181,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6FC0);
 /* Allocates the entry table and its order table for `count` entries. */
 #ifdef NON_MATCHING
 void func_003D7090(u16 count) {
-    D_0050AAD0 = (UnkSortEntry *)func_0014F420(count * sizeof(UnkSortEntry));
-    D_0050AAD4 = (u16 *)func_0014F420(count * sizeof(u16));
-    D_0050AADA = count;
-    D_0050AAD8 = 0;
+    D_0050AAD0.entries = (UnkSortEntry *)func_0014F420(count * sizeof(UnkSortEntry));
+    D_0050AAD0.order = (u16 *)func_0014F420(count * sizeof(u16));
+    D_0050AAD0.capacity = count;
+    D_0050AAD0.count = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7090);
 #endif
 
 void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2) {
-    D_0050AAD0[D_0050AAD8].id = id;
-    D_0050AAD0[D_0050AAD8].key0 = key0;
-    D_0050AAD0[D_0050AAD8].key1 = key1;
-    D_0050AAD0[D_0050AAD8].key2 = key2;
-    D_0050AAD4[D_0050AAD8] = D_0050AAD8;
-    D_0050AAD8++;
+    D_0050AAD0.entries[D_0050AAD0.count].id = id;
+    D_0050AAD0.entries[D_0050AAD0.count].key0 = key0;
+    D_0050AAD0.entries[D_0050AAD0.count].key1 = key1;
+    D_0050AAD0.entries[D_0050AAD0.count].key2 = key2;
+    D_0050AAD0.order[D_0050AAD0.count] = D_0050AAD0.count;
+    D_0050AAD0.count++;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D71A0);
@@ -192,11 +206,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7310);
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7370);
 
 void func_003D73D0(void) {
-    if (D_0050AAD0 != NULL) {
-        func_0014F610(D_0050AAD0);
+    if (D_0050AAD0.entries != NULL) {
+        func_0014F610(D_0050AAD0.entries);
     }
-    if (D_0050AAD4 != NULL) {
-        func_0014F610(D_0050AAD4);
+    if (D_0050AAD0.order != NULL) {
+        func_0014F610(D_0050AAD0.order);
     }
 }
 
@@ -436,7 +450,7 @@ s32 func_003D7EB0(const char *path) {
             s32 i;
             s32 count = strlen(colon + 1);
 
-            D_0050AAF0 = 1;
+            D_0050AAE0.isCd = 1;
             for (i = 0; i < count; i++) {
                 char *c = colon + i + 1;
 
@@ -447,51 +461,51 @@ s32 func_003D7EB0(const char *path) {
             }
             sprintf(name, "%s%s", colon + 1, index(path, ';') ? "" : ";1");
         } else {
-            D_0050AAF0 = 0;
+            D_0050AAE0.isCd = 0;
             sprintf(name, "%s:%s", device, colon + 1);
         }
     } else {
         char host[] = "host0";
 
-        D_0050AAF0 = 0;
+        D_0050AAE0.isCd = 0;
         sprintf(name, "%s:%s", host, path);
     }
-    if (D_0050AAF0 != 0) {
-        if (D_0050AAE0 == 0) {
+    if (D_0050AAE0.isCd != 0) {
+        if (D_0050AAE0.cdReady == 0) {
             sceCdInit(0);
             sceCdMmode(2);
             sceCdDiskReady(0);
-            D_0050AAE0 = 1;
+            D_0050AAE0.cdReady = 1;
         }
-        D_0050AB1C = SifAllocIopHeap(0x28010);
-        sceCdStInit(0x50, 5, ((u32)D_0050AB1C + 0xF) & ~0xF);
-        if (!sceCdSearchFile(&D_0050AAF8, name)) {
+        D_0050AAE0.iopBuffer = SifAllocIopHeap(0x28010);
+        sceCdStInit(0x50, 5, ((u32)D_0050AAE0.iopBuffer + 0xF) & ~0xF);
+        if (!sceCdSearchFile(&D_0050AAE0.file, name)) {
             return 0;
         }
-        D_0050AAF4 = D_0050AAF8.size;
+        D_0050AAE0.size = D_0050AAE0.file.size;
         mode.trycount = 0;
         mode.spindlctrl = 0;
         mode.datapattern = 0;
-        sceCdStStart(D_0050AAF8.lsn, &mode);
+        sceCdStStart(D_0050AAE0.file.lsn, &mode);
         return 1;
     }
-    D_0050AB20 = fioOpen(name, 0x8001);
+    D_0050AAE0.fd = fioOpen(name, 0x8001);
     do {
-        fioIoctl(D_0050AB20, 1, &status);
+        fioIoctl(D_0050AAE0.fd, 1, &status);
     } while (status == 1);
-    if (D_0050AB20 < 0) {
+    if (D_0050AAE0.fd < 0) {
         return 0;
     }
-    D_0050AAF4 = fioLseek(D_0050AB20, 0, 2);
-    if (D_0050AAF4 < 0) {
-        fioClose(D_0050AB20);
+    D_0050AAE0.size = fioLseek(D_0050AAE0.fd, 0, 2);
+    if (D_0050AAE0.size < 0) {
+        fioClose(D_0050AAE0.fd);
         return 0;
     }
-    if (fioLseek(D_0050AB20, 0, 0) < 0) {
-        fioClose(D_0050AB20);
+    if (fioLseek(D_0050AAE0.fd, 0, 0) < 0) {
+        fioClose(D_0050AAE0.fd);
         return 0;
     }
-    D_0050AAE8 = 0;
+    D_0050AAE0.reading = 0;
     return 1;
 }
 #else
@@ -500,11 +514,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7EB0);
 
 /* Closes the stream source: the disc stream (and its IOP buffer) or the file. */
 s32 func_003D81B0(void) {
-    if (D_0050AAF0 != 0) {
+    if (D_0050AAE0.isCd != 0) {
         sceCdStStop();
-        func_00289DA8(D_0050AB1C);
+        func_00289DA8(D_0050AAE0.iopBuffer);
     } else {
-        fioClose(D_0050AB20);
+        fioClose(D_0050AAE0.fd);
     }
     return 1;
 }
@@ -516,16 +530,16 @@ s32 func_003D8200(void *buffer, s32 size) {
     u32 error;
     s32 status;
 
-    if (D_0050AAF0 != 0) {
+    if (D_0050AAE0.isCd != 0) {
         return sceCdStRead(size >> 11, buffer, 0, &error) << 11;
     }
-    if (D_0050AAE8 == 0) {
-        fioRead(D_0050AB20, buffer, size);
-        D_0050AAE8 = 1;
+    if (D_0050AAE0.reading == 0) {
+        fioRead(D_0050AAE0.fd, buffer, size);
+        D_0050AAE0.reading = 1;
     }
-    fioIoctl(D_0050AB20, 1, &status);
+    fioIoctl(D_0050AAE0.fd, 1, &status);
     if (status == 0) {
-        D_0050AAE8 = 0;
+        D_0050AAE0.reading = 0;
         return size;
     }
     return 0;
