@@ -1150,8 +1150,6 @@ void* igStringTable::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011A070);
-
 void igStringTable::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -1667,8 +1665,6 @@ void* igRegistry::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C9E0);
-
 void igRegistry::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2086,8 +2082,6 @@ void* igObjectStringMap::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011EAE0);
 
 void igObjectStringMap::registerClass() {
     func_0015E780(arkRegister);
