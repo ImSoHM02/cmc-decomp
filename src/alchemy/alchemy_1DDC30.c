@@ -1879,9 +1879,12 @@ igMetaObject* igUserInfo::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__14igSimpleShaderFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3E60);
+void* igSimpleShader::instantiateVtable() {
+    igSimpleShader* object = new (NULL) igSimpleShader;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3EE0);
 
@@ -2165,7 +2168,12 @@ igShaderData* igShaderData::instantiateFromPool(igMemoryPool* pool) {
     return (igShaderData*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__12igShaderDataFv);
+void* igShaderData::instantiateVtable() {
+    igShaderData* object = new (NULL) igShaderData;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igShaderData::registerClass() {
     func_0015E780(arkRegister);
@@ -2264,7 +2272,12 @@ void igShader2::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__8igShaderFv);
+void* igShader::instantiateVtable() {
+    igShader* object = new (NULL) igShader;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E55B0);
 
@@ -2584,7 +2597,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__11igSceneInfoFv);
+void* igSceneInfo::instantiateVtable() {
+    igSceneInfo* object = new (NULL) igSceneInfo;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6FB0);
 
