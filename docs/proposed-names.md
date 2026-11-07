@@ -367,3 +367,11 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00325D30` | `setLightSlot` | function | stage lights | game24 |
 | `func_00326CB0` | `cellIndex` | function |  | game24 |
 | `func_00326C60` | `setCell` | function |  | game24 |
+| `D_0048FF30` | `g_turn_player` | data |  | game27 |
+| `D_0048FF2F` | `g_turn_round` | data |  | game27 |
+| `func_00384200` | `script_next_player` | function |  | game27 |
+| `func_003B9210` | `file_queue_grow` | function |  | game27 |
+| `func_003B92B0` | `file_queue_remove` | function |  | game27 |
+| `func_003BAE10` | `iop_alloc_or_hang` | function |  | game27 |
+| `func_003BAD20` | `movie_buffers_destroy` | function |  | game27 |
+| `func_003BBC50` | `movie_read_pump` | function |  | game27 |

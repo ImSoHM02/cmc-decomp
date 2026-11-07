@@ -81,7 +81,24 @@ typedef struct UnkBattleCard {
  * 0x19F8 (func_002E0110 clears them). */
 typedef struct UnkBattleState {
     /* 0x0000 */ char pad0000[4];
-    /* 0x0004 */ u8 flags[0x194]; /* the game flags, one bit each (D_0048FDE4; game_317E20) */
+    /* 0x0004 */ union {
+        u8 flags[0x194]; /* the game flags, one bit each (D_0048FDE4; game_317E20) */
+        struct {
+            /* 0x0004 */ char pad0004[0x144];
+            /* 0x0148 */ s8 stage;
+            /* 0x0149 */ u8 unk149;
+            /* 0x014A */ char pad014A[4];
+            /* 0x014E */ u8 unk14E;
+            /* 0x014F */ u8 round; /* counted up when play is back at the first player */
+            /* 0x0150 */ u8 side; /* the player whose turn it is (D_0048FF30) */
+            /* 0x0151 */ char pad0151[0x39];
+            /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by func_003843A0 */
+            /* 0x018B */ u8 unk18B[2];
+            /* 0x018D */ u8 unk18D[3];
+            /* 0x0190 */ u16 unk190[2];
+            /* 0x0194 */ char pad0194[4];
+        } vars;
+    };
     /* 0x0198 */ UnkBattleCard cards[32];
     /* 0x02D8 */ char pad02D8[0xC8];
     /* 0x03A0 */ UnkActorInfo infos[32];

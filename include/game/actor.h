@@ -44,7 +44,8 @@ typedef struct UnkActorInfo {
     /* 0x06 */ u8 exp; /* 100 of these make a level (func_003B1960) */
     /* 0x07 */ u8 unk07;
     /* 0x08 */ u16 unk08;
-    /* 0x0A */ char pad0A[4];
+    /* 0x0A */ char pad0A[2];
+    /* 0x0C */ u16 unk0C;
     /* 0x0E */ u16 unk0E;
     /* 0x10 */ UnkBits8 bits10;
     /* 0x11 */ union {
@@ -64,7 +65,8 @@ typedef struct UnkActorInfo {
     /* 0x14 */ u8 unk14;
     /* 0x15 */ char pad15;
     /* 0x16 */ u16 unk16;
-    /* 0x18 */ char pad18[0x10];
+    /* 0x18 */ u16 unk18;
+    /* 0x1A */ char pad1A[0xE];
 } UnkActorInfo;
 
 /* An 8-byte attack record of an actor (0x170): its id and a flag byte (bit 0 set: in use). */
@@ -95,12 +97,16 @@ typedef struct UnkActor {
     /* 0x12C */ u8 index;
     /* 0x12D */ char pad12D[3];
     /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134;
+    /* 0x134 */ union {
+        char pad134;
+        UnkBits8 bits134;
+    };
     /* 0x135 */ u8 unk135;
     /* 0x136 */ u8 unk136;
     /* 0x137 */ u8 unk137;
     /* 0x138 */ u16 unk138;
-    /* 0x13A */ char pad13A[4];
+    /* 0x13A */ char pad13A[2];
+    /* 0x13C */ u16 unk13C;
     /* 0x13E */ u16 unk13E;
     /* 0x140 */ s16 unk140;
     /* 0x142 */ s16 unk142;

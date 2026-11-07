@@ -1,0 +1,660 @@
+#include "common.h"
+#include <string.h>
+#include "game/actor.h"
+#include "game/battle.h"
+#include "game/board.h"
+#include "game/script.h"
+#include "game/stage.h"
+
+/* Script opcodes of the battle flow: player turns, the saved copies of the battle state, the
+ * deck and card lists (docs/game-engine.md, "Event scripts"). Compiled as C++ (configure.py), so
+ * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
+
+/* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
+typedef struct UnkCardStats {
+    /* 0x00 */ char pad00[0x1B];
+    /* 0x1B */ u8 unk1B;
+} UnkCardStats;
+
+/* A 0x10-byte record of D_00419A40: a card's three stats in tenths. */
+typedef struct UnkCardScale {
+    /* 0x0 */ char pad0[2];
+    /* 0x2 */ s16 x;
+    /* 0x4 */ s16 y;
+    /* 0x6 */ s16 z;
+    /* 0x8 */ char pad8[8];
+} UnkCardScale;
+
+/* The saved copies of the players' card flags (func_00380D50 allocates them). */
+typedef struct UnkSavedState {
+    /* 0x00 */ u8 *cur[2];
+    /* 0x08 */ u8 *saved[2];
+    /* 0x10 */ u16 ids[2];
+} UnkSavedState;
+
+
+
+extern "C" {
+
+extern UnkCardStats D_00417800[];
+extern UnkCardScale D_00419A40[];
+extern u16 D_00417590[][6];
+extern u16 D_004175E0[][6];
+extern u8 D_00417560[][6];
+extern u16 D_004FE920;
+extern u16 D_004FE922;
+extern u8 D_00504128;
+extern u8 D_00504130;
+extern u8 D_005051CC;
+extern s8 D_0048FF28;
+extern u8 D_0048FF29;
+extern u8 D_0048FF2E;
+extern u8 D_0048FF2F;
+extern UnkBits8 D_0048FF6A;
+extern u8 D_0048FF6B[];
+extern u8 D_0048FF6D[];
+extern u16 D_0048FF70[];
+extern u8 D_0048FF78[];
+extern u8 D_004900B8[];
+extern u8 D_004906B6;
+extern u8 D_0049070A;
+extern u8 D_00490CE8[];
+extern u8 D_00492650[];
+extern u8 D_00492790[];
+extern u8 D_00492858[];
+extern UnkSavedState D_00493350;
+extern u8 *D_004934B0;
+extern u8 *D_004934B4;
+extern u8 *D_004934B8;
+extern u8 *D_004934BC;
+extern u8 D_004934E5;
+extern u8 D_004934E6;
+extern u8 D_004934E7;
+extern u8 D_004934E8;
+extern u8 D_004934E9;
+extern u8 D_004934EA;
+extern s32 D_0048FDB4;
+extern s32 D_004FE87C;
+extern UnkActor *D_00503230;
+extern UnkActor *D_00503234;
+extern u8 D_0050323B;
+extern u16 D_00504092;
+extern u8 D_005051CD;
+extern UnkBits8 D_005051D1;
+extern s32 (*jtbl_004594B0[])(void);
+
+void *func_0014F420(u32 size);
+void func_0014F610(void *p);
+s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
+void func_002B03F0(void *pose, f32 *pos, s32 arg2, s32 arg3);
+void func_003187D0(u16 flag);
+void func_00318810(u16 flag);
+s32 func_00318890(u16 flag);
+s32 func_003189D0(u16 first, u16 count);
+s32 func_00318DA0(u8 *bits, u16 bit);
+s32 func_0032E310(s32 code, s32 start);
+void func_00364420(u8 slot);
+void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
+void func_00396DE0(void);
+
+
+s32 func_0037E970(void); s32 func_0037EAD0(void); s32 func_0037EB40(void); s32 func_0037ECA0(void);
+s32 func_0037ED30(void); s32 func_0037EDB0(void); s32 func_0037EEE0(void); s32 func_0037EF50(void);
+s32 func_0037EFB0(void); s32 func_0037F120(void); s32 func_0037F1B0(void); s32 func_0037F220(void);
+s32 func_0037F3A0(void); s32 func_0037F780(void); s32 func_0037F900(void); s32 func_0037FAB0(void);
+s32 func_0037FD70(void); s32 func_00380D50(void); s32 func_00380E00(void); s32 func_00380EA0(void);
+s32 func_003811B0(void); s32 func_00381270(void); s32 func_003813A0(void); s32 func_00381500(void);
+s32 func_00381760(void); s32 func_003817E0(void); s32 func_003818C0(void); s32 func_003818F0(void);
+s32 func_00381900(void); s32 func_00381910(void); s32 func_00381920(void); s32 func_00381930(void);
+s32 func_00381960(void); s32 func_00381A30(void); s32 func_00381AC0(void); s32 func_00381EE0(void);
+s32 func_00382260(void); s32 func_00382270(void); s32 func_003823D0(void); s32 func_00382760(void);
+s32 func_00382A80(void); s32 func_00382F00(void); s32 func_00382FD0(void); s32 func_00383440(void);
+s32 func_003835B0(void); s32 func_00383A90(void); s32 func_00383BA0(void); s32 func_00383C10(void);
+s32 func_00383EE0(void); s32 func_00384120(void); s32 func_00384200(void); s32 func_003842E0(void);
+s32 func_00384360(void); s32 func_003843A0(void); s32 func_00384490(void); s32 func_003845A0(void);
+s32 func_003847F0(void); s32 func_00384820(void); s32 func_00384900(void); s32 func_00384CD0(void);
+s32 func_00384FC0(void); s32 func_003855F0(void); s32 func_003856A0(void); s32 func_003856D0(void);
+
+}
+
+/* Frees a block of func_0014F610's heap (as game_309F50). */
+static inline void Mem_free(void *p) {
+    if (p != NULL) {
+        func_0014F610(p);
+    }
+}
+
+#ifdef NON_MATCHING
+s32 func_0037E970(void) {
+    u8 side = D_0048FF30;
+    UnkBoardView *board = D_005033A0;
+    if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x200) && side != 0) {
+        D_0048FF6A.bit1 += 1;
+        D_0048FF6A.bit1 = D_0048FF6A.bit1 & 1;
+    }
+    if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x400) && side == 0) {
+        D_0048FF6A.bit1 += 1;
+        D_0048FF6A.bit1 = D_0048FF6A.bit1 & 1;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037E970);
+#endif
+
+s32 func_0037EAD0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    if (!D_0048FF6A.bit0) {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+
+s32 func_0037EB40(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    if ((u16)func_003189D0(0x445, 2) == 2) {
+        if (D_005051CC != 0) {
+            D_0048FD9C += 6;
+            D_0048FD9C += (s16)((op[7] << 8) | op[6]);
+        } else {
+            D_0048FD9C += 4;
+            D_0048FD9C += (s16)((op[5] << 8) | op[4]);
+        }
+    } else if (D_005051CC != 0) {
+        D_0048FD9C += 2;
+        D_0048FD9C += (s16)((op[3] << 8) | op[2]);
+    } else {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+    }
+    return 1;
+}
+
+s32 func_0037ECA0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    if (D_005051CD != 0) {
+        D_0048FD9C += 2;
+        D_0048FD9C += (s16)((op[3] << 8) | op[2]);
+    } else {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+    }
+    return 1;
+}
+
+s32 func_0037ED30(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 i = op[0];
+    D_0048FF6B[i] = op[1];
+    D_0048FF6D[i] = op[2];
+    D_0048FF70[i] = (op[4] << 8) | op[3];
+    D_0048FD9C += 5;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_0037EDB0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 side = D_0048FF30;
+    UnkBoardView *board = D_005033A0;
+    if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x400) && side != 0) {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x200) && side == 0) {
+        D_0048FD9C += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD9C += 2;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037EDB0);
+#endif
+
+s32 func_0037EEE0(void) {
+    if (!D_005051D1.bit7) {
+        D_0048FF6A.bit1 = 0;
+    } else {
+        D_0048FF6A.bit1 = 1;
+    }
+    return 1;
+}
+
+s32 func_0037EF50(void) {
+    D_004934E5 = 0;
+    D_004934E6 = 0;
+    D_004934E7 = 0;
+    D_004934E8 = 0;
+    D_004934E9 = 0;
+    D_004934EA = D_0048FD40[D_0048FD9C];
+    D_0048FD9C += 1;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_0037EFB0(void) {
+    if (func_00318890(0x35F) != 0) {
+        if (D_00417590[D_00504128][D_00504130] < D_004175E0[D_00504128][D_00504130]) {
+            func_0036D760(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
+        } else {
+            func_0036D760(D_00417560[D_00504128][D_00504130], -0x3E8, 0);
+        }
+    } else {
+        if (D_00417590[D_00504128][D_00504130] < D_004175E0[D_00504128][D_00504130]) {
+            func_0036D760(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
+        } else {
+            func_0036D760(D_00417560[D_00504128][D_00504130], -0x3E8, 0);
+        }
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037EFB0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F120);
+
+#ifdef NON_MATCHING
+s32 func_0037F1B0(void) {
+    s32 i = 0;
+    u8 id = (D_0048FF28 - 1) * 5;
+    do {
+        func_00318810((u8)id + 0x320);
+        id++;
+        i++;
+    } while (i < 5);
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F1B0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F220);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F3A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F780);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F900);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037FAB0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037FD70);
+
+#ifdef NON_MATCHING
+s32 func_00380D50(void) {
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        u8 **slot = &D_00493350.cur[i];
+        slot[0] = (u8 *)func_0014F420(0x2868);
+        slot[2] = (u8 *)func_0014F420(0x2868);
+        memcpy(slot[0], &D_0048FDE0, 0x2868);
+        D_00493350.ids[i] = 0xFFFF;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00380D50);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_00380E00(void) {
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        u8 **slot = &D_00493350.cur[i];
+        if (slot[0] != 0) {
+            Mem_free(slot[0]);
+        }
+        if (slot[2] != 0) {
+            Mem_free(slot[2]);
+        }
+        slot[0] = 0;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00380E00);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00380EA0);
+
+s32 func_003811B0(void) {
+    if (D_004934B0 != 0) {
+        Mem_free(D_004934B0);
+    }
+    D_004934B0 = 0;
+    if (D_004934B4 != 0) {
+        Mem_free(D_004934B4);
+    }
+    D_004934B4 = 0;
+    if (D_004934B8 != 0) {
+        Mem_free(D_004934B8);
+    }
+    D_004934B8 = 0;
+    if (D_004934BC != 0) {
+        Mem_free(D_004934BC);
+    }
+    D_004934BC = 0;
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381270);
+
+#ifdef NON_MATCHING
+s32 func_003813A0(void) {
+    s32 side = D_0048FF30;
+    switch (D_0048FD40[D_0048FD9C]) {
+    case 3:
+        memcpy((u8 *)&D_0048FDE0 + side * 0xA0 + 0x198, D_00493350.cur[side] + 0x198, 0x140);
+        break;
+    case 1:
+        memcpy(D_004900B8, D_00493350.cur[side] + 0x2D8, 0xC8);
+        break;
+    case 0:
+    default: {
+        u8 **saved = &D_00493350.cur[side];
+        memcpy(D_004900B8, *saved + 0x2D8, 0xC8);
+        memcpy(D_00490CE8, *saved + 0xF08, 0xAF0);
+        memcpy((u8 *)&D_0048FDE0 + side * 0x54 + 0x8A0, *saved + 0x8A0, 0x54);
+        break;
+    }
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003813A0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381500);
+
+s32 func_00381760(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    if (D_0048FF29 + 1 == op[0]) {
+        D_0048FD9C += 1;
+        D_0048FD9C += (s16)((op[2] << 8) | op[1]);
+        return 1;
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_003817E0(void) {
+    s32 i;
+    for (i = 0x321; i < 0x33A; i++) {
+        if (func_00318DA0(D_00493350.cur[0] + 4, i) != 0 || func_00318DA0(D_00493350.cur[1] + 4, i) != 0) {
+            func_003187D0(i);
+        }
+    }
+    if (func_00318DA0(D_00493350.cur[0] + 4, 0x500) != 0 || func_00318DA0(D_00493350.cur[1] + 4, 0x500) != 0) {
+        for (i = 0x321; i < 0x33A; i++) {
+            func_003187D0(i);
+        }
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003817E0);
+#endif
+
+s32 func_003818C0(void) {
+    D_00493350.ids[D_0048FF30] = 0xFFFF;
+    return 1;
+}
+
+s32 func_003818F0(void) {
+    return 1;
+}
+
+s32 func_00381900(void) {
+    return 1;
+}
+
+s32 func_00381910(void) {
+    return 1;
+}
+
+s32 func_00381920(void) {
+    return 1;
+}
+
+s32 func_00381930(void) {
+    return jtbl_004594B0[D_0048FDA1]();
+}
+
+s32 func_00381960(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    if ((u16)func_003189D0(0x445, 2) != 2) {
+        D_004906B6 = *op;
+        D_0049070A = *op;
+    }
+    memcpy(D_00492650, D_0048FF78, 0x140);
+    memcpy(D_00492790, D_004900B8, 0xC8);
+    memcpy(D_00492858, D_00490CE8, 0xAF0);
+    D_0048FD9C += 1;
+    return 1;
+}
+
+s32 func_00381A30(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    D_0048FF2E = *op;
+    if (*op == 0) {
+        D_00492458[0] = 0;
+        D_00492458[1] = 0;
+        D_00492458[2] = 0;
+        D_00492458[3] = 0;
+        D_00492458[4] = 0;
+        D_00492458[5] = 0;
+        D_00492458[6] = 0;
+        D_00492458[7] = 0;
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381AC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381EE0);
+
+s32 func_00382260(void) {
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382270);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003823D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382760);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382A80);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382F00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382FD0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383440);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003835B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383A90);
+
+s32 func_00383BA0(void) {
+    if (func_00318890(0x481) != 0) {
+        D_004FE87C = func_002B17D0(0, 0x16, (u16)(D_00504092 + 0x12C));
+    } else {
+        D_004FE87C = func_002B17D0(0, 0x16, D_00504092);
+    }
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383C10);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383EE0);
+
+#ifdef NON_MATCHING
+s32 func_00384120(void) {
+    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40[D_0048FD9C], 0)];
+    UnkCardScale *scale = &D_00419A40[actor->info->id];
+    f32 pos[4];
+    pos[0] = scale->x / 10.0f;
+    pos[1] = scale->y / 10.0f;
+    pos[2] = scale->z / 10.0f;
+    pos[3] = 1.0f;
+    func_002B03F0(actor, pos, 0, 0);
+    D_0048FD9C += 1;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384120);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_00384200(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 side;
+    func_00396DE0();
+    D_0048FDE0.vars.side += 1;
+    D_0048FDE0.vars.side &= 1;
+    if (D_0048FDE0.vars.side == D_0048FDE0.vars.bits18A.bit0) {
+        D_0048FDE0.vars.round += 1;
+    }
+    side = D_0048FDE0.vars.side * 2;
+    D_0048FD9C += side;
+    D_0048FD9C += (s16)((op[side + 1] << 8) | op[side]);
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384200);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_003842E0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 side;
+    D_0048FDE0.vars.side = D_0048FDE0.vars.bits18A.bit0;
+    side = D_0048FDE0.vars.side * 2;
+    D_0048FD9C += side;
+    D_0048FD9C += (s16)((op[side + 1] << 8) | op[side]);
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003842E0);
+#endif
+
+s32 func_00384360(void) {
+    s8 side = D_0048FD40[D_0048FD9C];
+    D_0048FD9C += 1;
+    D_0048FF30 = side & 1;
+    return 1;
+}
+
+s32 func_003843A0(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 on;
+    if (op[0] != 0) {
+        on = (u8)(1 - D_0048FF6A.bit1);
+    } else {
+        on = D_0048FF6A.bit1;
+    }
+    if (on != 0) {
+        D_0048FD9C += 3;
+        D_0048FD9C += (s16)((op[4] << 8) | op[3]);
+        return 1;
+    }
+    D_0048FD9C += 1;
+    D_0048FD9C += (s16)((op[2] << 8) | op[1]);
+    return 1;
+}
+
+s32 func_00384490(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    u8 mine = D_0048FF30 == D_0048FF6A.bit0 ? 1 : 0;
+    if (op[0] == 0) {
+        if (mine != 0) {
+            D_0048FD9C += 1;
+            D_0048FD9C += (s16)((op[2] << 8) | op[1]);
+            return 1;
+        }
+    } else if (mine == 0) {
+        D_0048FD9C += 1;
+        D_0048FD9C += (s16)((op[2] << 8) | op[1]);
+        return 1;
+    }
+    D_0048FD9C += 3;
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003845A0);
+
+s32 func_003847F0(void) {
+    func_00364420(D_0050323B);
+    return 1;
+}
+
+s32 func_00384820(void) {
+    u8 *op = D_0048FD40 + D_0048FD9C;
+    s32 slot;
+    UnkActor *actor;
+    UnkCardStats *stats;
+    s32 value;
+    func_0032E310(0xFC, 0);
+    if (*op != 0) {
+        slot = func_0032E310(0xFC, 0);
+    } else {
+        slot = func_0032E310(0xFB, 0);
+    }
+    actor = &D_004FEA30[slot];
+    stats = &D_00417800[actor->info->id];
+    value = stats->unk1B;
+    if (value == 0) {
+        D_0048FDB4 = 0xB0;
+    } else {
+        D_0048FDB4 = value + 0xAF;
+    }
+    D_0048FD9C += 1;
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384900);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384CD0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384FC0);
+
+#ifdef NON_MATCHING
+s32 func_003855F0(void) {
+    UnkActor *actor = D_004FEA30;
+    s32 i = 0;
+    do {
+        actor->unk138 = 0;
+        i++;
+        actor->info->unk08 = 0;
+        actor->unk13E = 0;
+        actor->info->unk0E = 0;
+        actor->unk13C = 0;
+        actor->info->unk0C = 0;
+        actor->bits134.bit1 = 0;
+        actor->info->bits10.bit4 = 0;
+        actor->info->bits10.bit6 = 0;
+        actor->info->unk18 = 0;
+        actor++;
+    } while (i < 0x20);
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003855F0);
+#endif
+
+s32 func_003856A0(void) {
+    D_00503230 = D_004FE0E0;
+    D_00503234 = D_004FE0E4;
+    return 1;
+}
+
+s32 func_003856D0(void) {
+    D_004FE0E0 = D_00503230;
+    D_004FE0E4 = D_00503234;
+    return 1;
+}

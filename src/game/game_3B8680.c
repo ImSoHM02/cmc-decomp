@@ -1,0 +1,481 @@
+#include "common.h"
+#include <string.h>
+#include "game/keymgr.h"
+#include "game/stage.h"
+
+/* A queue of file requests (func_003B8680-func_003B9350), then the callbacks of the event
+ * track players (arguments: owner, value, mask, time left, a float time) and the audio buffers.
+ * Compiled as C++ (configure.py), so functions keep their names through extern "C". */
+
+/* A 0x20-byte file request. */
+typedef struct UnkFileReq {
+    /* 0x00 */ u32 flags; /* bit 0: load through func_00319640 */
+    /* 0x04 */ u16 state;
+    /* 0x06 */ s16 priority;
+    /* 0x08 */ u16 table;
+    /* 0x0A */ u16 index;
+    /* 0x0C */ s32 unk0C;
+    /* 0x10 */ s32 size;
+    /* 0x14 */ char pad14[0xC];
+} UnkFileReq;
+
+typedef struct UnkFileQueue {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ u32 count8;
+    /* 0x0C */ u32 countC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ UnkFileReq *items;
+    /* 0x18 */ u32 capacity;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ void *unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+} UnkFileQueue;
+
+/* The movie player's buffers (func_003BABE0 allocates them, func_003BAD20 is the destructor). */
+typedef struct UnkAudioBufs {
+    /* 0x00 */ char pad00[0x18];
+    /* 0x18 */ void *unk18;
+    /* 0x1C */ s32 unk18Size;
+    /* 0x20 */ void *unk20;
+    /* 0x24 */ void *unk24;
+    /* 0x28 */ s32 unk24Size;
+    /* 0x2C */ void *unk2C;
+    /* 0x30 */ s32 unk2CSize;
+    /* 0x34 */ void *audio; /* IOP heap: "audio buffer" */
+    /* 0x38 */ s32 audioSize;
+    /* 0x3C */ void *unk3C;
+    /* 0x40 */ void *zero; /* IOP heap: "zero buffer" */
+    /* 0x44 */ void *unk44;
+} UnkAudioBufs;
+
+/* A demultiplexed packet: its data and size at 0x08, 0x0C. */
+typedef struct UnkAudioPacket {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ u8 *data;
+    /* 0x0C */ u32 size;
+} UnkAudioPacket;
+
+extern "C" {
+
+extern void *D_004FE0B8;
+
+void *func_0014F420(u32 size);
+void func_0014F610(void *p);
+s32 func_002B1720(u16 table, u16 index);
+s32 func_002B2500(void *p, s32 arg1);
+void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
+void func_00373B40(void *item, s32 value, s32 arg);
+void *SifAllocIopHeap(s32 size);
+extern u8 D_00505700[];
+extern s32 (*D_00505760)(u8 *buf, s32 size);
+extern u32 D_00505768;
+extern u8 D_00505780[];
+extern s32 D_00509780;
+extern u32 D_00509788;
+extern s32 D_00509790;
+extern u32 D_00509798;
+extern u32 D_005097A0;
+extern u32 D_005097A8;
+void func_0014F780(void *p);
+s32 func_00280270(void *owner, u8 *data, s32 size);
+s32 func_00289DA8(void *p);
+void func_002B2D90(void *node, s32 arg1, s32 arg2, f32 target);
+void func_002B2DC0(void *node, s32 arg1, s32 arg2, f32 target);
+void func_002B3000(void *node, s32 arg1, s32 arg2, f32 target);
+void func_002B3030(void *node, s32 arg1, s32 arg2, f32 target);
+void *func_002B4AB0(void *slots, s32 index);
+void func_003D7810(void *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
+void func_003D78D0(void *stream, s32 size);
+void func_003B9430(void);
+void func_003B9440(void);
+UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags);
+s32 func_003BAE40(UnkAudioBufs *self);
+s32 func_003BB830(void *owner, UnkAudioPacket *pkt);
+s32 func_003BB970(void *owner, UnkAudioPacket *pkt);
+s32 func_003BBBD0(void *owner);
+s32 func_003BBC50(void *owner, s32 wait);
+s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t);
+s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t);
+s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t);
+s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t);
+s32 func_003B8680(UnkFileQueue *q);
+s32 func_003B8EC0(UnkFileQueue *q);
+s32 func_003B9210(UnkFileQueue *q);
+s32 func_003B92B0(UnkFileQueue *q, u32 i);
+s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2);
+s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
+void *func_003BAE10(s32 size);
+void func_003BBC40(void);
+
+ s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(void);
+s32 func_003B8D80(void); s32 func_003B8E30(void);  s32 func_003B8F60(void);
+   
+ s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
+ s32 func_003B9F20(void); s32 func_003B9FA0(void); s32 func_003BA0B0(void);
+s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
+  s32 func_003BA610(void); s32 func_003BA8C0(void);
+s32 func_003BAAB0(void); s32 func_003BABE0(void);  
+ s32 func_003BAEC0(void); s32 func_003BB040(void); 
+ s32 func_003BBA50(void);  
+ s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
+s32 func_003BC7C0(void); s32 func_003BC850(void);
+
+}
+
+s32 func_003B8680(UnkFileQueue *q) {
+    if (q->flags & 1) {
+        return -1;
+    }
+    if (q->unk20 == NULL) {
+        return -1;
+    }
+    if (q->state == 2 && func_003B8EC0(q) != 0) {
+        return 0;
+    }
+    if (q->items != NULL) {
+        func_0014F610(q->items);
+    }
+    if (q->unk20 != NULL) {
+        func_0014F610(q->unk20);
+    }
+    q->state = 0;
+    q->count8 = 0;
+    q->countC = 0;
+    q->unk10 = 0;
+    q->items = NULL;
+    q->unk1C = 0;
+    q->unk20 = NULL;
+    q->capacity = 0;
+    q->unk24 = 0;
+    q->unk28 = -1;
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8750);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8AF0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8D80);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8E30);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8EC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8F60);
+
+s32 func_003B9210(UnkFileQueue *q) {
+    UnkFileReq *items = (UnkFileReq *)func_0014F420((q->capacity + 0x40) << 5);
+    if (q->capacity != 0) {
+        memcpy(items, q->items, q->capacity << 5);
+    }
+    memset(items + q->capacity, 0, 0x800);
+    if (q->items != NULL) {
+        func_0014F610(q->items);
+    }
+    q->items = items;
+    q->capacity += 0x40;
+    return q->capacity;
+}
+
+s32 func_003B92B0(UnkFileQueue *q, u32 i) {
+    UnkFileReq *item;
+    if (q->unk1C == 0) {
+        return -1;
+    }
+    item = &q->items[i];
+    memmove(item, item + 1, (q->capacity - i - 1) << 5);
+    if (i < q->count8) {
+        q->count8--;
+    }
+    if (i < q->countC) {
+        q->countC--;
+    }
+    return i;
+}
+
+#ifdef NON_MATCHING
+s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2) {
+    s32 size = func_002B1720(req->table, req->index);
+    u32 total;
+    if (size == 0) {
+        return 0;
+    }
+    if (!(req->flags & 1)) {
+        return 0;
+    }
+    if (arg2 < -2) {
+        arg2 = -2;
+    }
+    total = size + 0x200;
+    arg2 = (s32)func_00319640(D_004FE0B8, arg2, total, 0x10);
+    if (arg2 == 0) {
+        arg2 = (s32)func_00319640(D_004FE0B8, -2, total, 0x10);
+    }
+    *offset = func_002B2500((void *)arg2, req->unk0C) - arg2;
+    return arg2;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9350);
+#endif
+
+void func_003B9430(void) {
+}
+
+void func_003B9440(void) {
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9450);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9880);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B99D0);
+
+s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time) {
+    s32 now = time <= 0;
+    if (mask != D_00503A40->data[6]) {
+        if (now != 0) {
+            func_00373B40(owner, 0x200000, 1);
+        } else {
+            func_00373B40(owner, 0x200000, 0);
+            D_00503A40->data[0] = -1;
+            D_00503A40->data[2] = -1;
+        }
+    }
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9F20);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9FA0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA0B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA2D0);
+
+#ifdef NON_MATCHING
+s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
+    s16 target = value & 0xFFFF;
+    if (time <= 0) {
+        func_002B2D90(func_002B4AB0(D_004877F0, owner - 0xB0), (s32)t, 0, target);
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA450);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
+    s16 target = value & 0xFFFF;
+    if (time <= 0) {
+        func_002B2DC0(func_002B4AB0(D_004877F0, owner - 0xB8), (s32)t, 0, target);
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA4C0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
+    s16 target = value & 0xFFFF;
+    if (time <= 0) {
+        func_002B3000(func_002B4AB0(D_004877F0, owner - 0xC0), (s32)t, 0, target);
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA530);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
+    s16 target = value & 0xFFFF;
+    if (time <= 0) {
+        func_002B3030(func_002B4AB0(D_004877F0, owner - 0xC8), (s32)t, 0, target);
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA5A0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA610);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA8C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAAB0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BABE0);
+
+UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags) {
+    if (self != NULL) {
+        if (self->unk18 != NULL) {
+            func_0014F610(self->unk18);
+        }
+        self->unk18 = NULL;
+        if (self->unk20 != NULL) {
+            func_0014F610(self->unk20);
+        }
+        self->unk20 = NULL;
+        if (self->unk44 != NULL) {
+            func_0014F610(self->unk44);
+        }
+        self->unk44 = NULL;
+        if (self->unk24 != NULL) {
+            func_0014F610(self->unk24);
+        }
+        self->unk24 = NULL;
+        if (self->unk2C != NULL) {
+            func_0014F610(self->unk2C);
+        }
+        self->unk2C = NULL;
+        func_00289DA8(self->audio);
+        self->audio = NULL;
+        if (self->unk3C != NULL) {
+            func_0014F610(self->unk3C);
+        }
+        self->unk3C = NULL;
+        func_00289DA8(self->zero);
+        self->zero = NULL;
+        if ((s16)flags > 0) {
+            func_0014F780(self);
+        }
+    }
+    return self;
+}
+
+void *func_003BAE10(s32 size) {
+    void *p = SifAllocIopHeap(size);
+    if (p == NULL) {
+        while (1) {
+        }
+    }
+    return p;
+}
+
+#ifdef NON_MATCHING
+s32 func_003BAE40(UnkAudioBufs *self) {
+    if (self->unk18 != NULL) {
+        if (self->unk20 != NULL && self->unk44 != NULL && self->unk24 != NULL && self->unk2C != NULL &&
+            self->audio != NULL && self->unk3C != NULL && self->zero != NULL) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAE40);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAEC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BB040);
+
+#ifdef NON_MATCHING
+s32 func_003BB830(void *owner, UnkAudioPacket *pkt) {
+    u32 write = D_005097A0;
+    u32 read = D_00509798;
+    s32 avail = write - read;
+    s32 over;
+    if (avail < 0) {
+        avail += D_00509790;
+    }
+    if (avail == 0 && write == D_005097A8) {
+        avail = D_00509790;
+    }
+    if ((u32)avail < pkt->size) {
+        return 0;
+    }
+    over = pkt->size + (read - D_00509788) - D_00509790;
+    if (over > 0) {
+        memcpy((void *)((read & 0x0FFFFFFF) | 0x20000000), pkt->data, pkt->size - over);
+        memcpy((void *)((D_00509788 & 0x0FFFFFFF) | 0x20000000), pkt->data + (pkt->size - over), over);
+        D_00509798 = D_00509788 + over;
+    } else {
+        memcpy((void *)((read & 0x0FFFFFFF) | 0x20000000), pkt->data, pkt->size);
+        D_00509798 += pkt->size;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BB830);
+#endif
+
+s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
+    u8 *p1;
+    u8 *p2;
+    s32 n1;
+    s32 n2;
+    s32 over;
+    func_003D7810(&D_00505700, &p1, &n1, &p2, &n2);
+    pkt->size -= 4;
+    pkt->data += 4;
+    if ((u32)(n1 + n2) < pkt->size) {
+        return 0;
+    }
+    over = pkt->size - n1;
+    if (over > 0) {
+        memcpy(p1, pkt->data, pkt->size - over);
+        memcpy(p2, pkt->data + (pkt->size - over), over);
+    } else {
+        memcpy(p1, pkt->data, pkt->size);
+    }
+    func_003D78D0(&D_00505700, pkt->size);
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBA50);
+
+#ifdef NON_MATCHING
+s32 func_003BBBD0(void *owner) {
+    u32 end = *(volatile u32 *)0x10000000 + D_00505768;
+    while (*(volatile u32 *)0x10000000 < end) {
+        func_003BBC50(owner, 0);
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBBD0);
+#endif
+
+void func_003BBC40(void) {
+    while (1) {
+    }
+}
+
+s32 func_003BBC50(void *owner, s32 wait) {
+    u8 *data;
+    s32 written;
+    if (D_00509780 != 0) {
+        data = (u8 *)&D_00509780 - D_00509780;
+    } else {
+        do {
+            D_00509780 = D_00505760(D_00505780, 0x4000);
+            if (D_00509780 == 0 && wait == 0) {
+                return 0;
+            }
+        } while (D_00509780 == 0);
+        data = D_00505780;
+    }
+    written = func_00280270(owner, data, D_00509780);
+    D_00509780 -= written;
+    return written;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBD10);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC060);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC7C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC850);
