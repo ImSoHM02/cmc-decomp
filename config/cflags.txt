@@ -60,7 +60,7 @@ src/game/game_3D4F40.c       2.3-991202-ra_sd    -O4,p -sdatathreshold 1 -lang c
 # functions inline delete, the class destructor, its igRef member's destructor and igRef's
 # release helper (include/alchemy/igObject.h); level=3 leaves release out of line in
 # instantiateVtable__25igDefaultInterfaceManagerFv and __23igPsx2ControllerManagerFv (unify1).
-src/alchemy/alchemy_18D5C0.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_18D5C0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 # Alchemy units written by lane twins1 (the per-class twins, tools/alchemy_twins.py): the same
 # build and flags as alchemy_18D5C0, whose twins they are; every twin exact under them is the
 # evidence. -sdatathreshold 2: alchemy_1027D0 keeps a short (0x46E804, lh/sh) and bytes in .sbss
@@ -70,10 +70,14 @@ src/alchemy/alchemy_18D5C0.c 3.0b52-030722     -O4,s -inline level=8 -flag expli
 # inline up to six constructors deep (instantiateVtable__21igPsx2CallStackTracerFv: igDataList,
 # igTDataList<unsigned int>, igUnsignedIntList, igCallStackTracer, own; 89% at level 5); 8 is the
 # compiler's maximum (it clips 9 to 8) and no function scores lower than at 4.
-src/alchemy/alchemy_1027D0.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_1169E0.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_1911B0.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+# ,bottomup and -prefix config/alchemy_prefix.h (inline_max_size(240)), every 3.0b52 unit in this file
+# (ruling inline1, adopted by lane inline2): the original inlines bottom-up with a size limit, so
+# instantiateVtable calls parent and igRef destructors out of line. N from 232 to 245 fits; no exact
+# function changed and the image stayed byte-identical. Not the PS2 layer units (compiler open).
+src/alchemy/alchemy_1027D0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1169E0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1911B0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/game/game_317E20.c       2.3-991202-ra_sd    -O4,p -inline level=5 -sdatathreshold 0 -lang c++ -Cpp_exceptions off
