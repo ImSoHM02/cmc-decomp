@@ -207,7 +207,7 @@ s32 func_0030F7B0(UnkTextLine *line, u8 *src);
 void func_0030FB00(UnkTextLine *line, s32 arg1, u8 *p, UnkTextBuf *buf);
 UnkGlyphSet *func_00310DB0(UnkGlyphSet *set, s32 width, s32 height);
 UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags);
-s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, s32 value);
+s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color);
 void func_00311D40(UnkGlyphSet *set);
 void func_00311E40(UnkGlyphSet *set, u8 on);
 void func_00311EB0(UnkUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4);
@@ -1282,7 +1282,7 @@ UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_003113E0);
 
 #ifdef NON_MATCHING
-s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, s32 value) {
+s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color) {
     s32 index;
     s32 *k;
 
@@ -1295,10 +1295,10 @@ s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, s32 value) {
     func_00341CB0(set->list, index);
     func_001004F0(k);
     D_004FE0D0->units[index]->parent = parent;
-    D_004FE0D0->units[index]->channels[0].unk8 = value;
-    D_004FE0D0->units[index]->channels[1].unk8 = value;
-    D_004FE0D0->units[index]->channels[2].unk8 = value;
-    D_004FE0D0->units[index]->channels[3].unk8 = value;
+    D_004FE0D0->units[index]->channels[0].parent = color;
+    D_004FE0D0->units[index]->channels[1].parent = color;
+    D_004FE0D0->units[index]->channels[2].parent = color;
+    D_004FE0D0->units[index]->channels[3].parent = color;
     return index;
 }
 #else

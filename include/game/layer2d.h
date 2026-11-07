@@ -57,19 +57,18 @@ typedef struct UnkModel {
     /* 0x4E */ u16 heights[4];
 } UnkModel;
 
-/* One of a unit's four channels (func_0031F700 sets one, func_0031FA20 all); bit 0 of `bits`
- * is copied into bit 1 each frame (func_0031C5A0). */
-typedef struct UnkLayerColor {
-    /* 0x00 */ u8 r;
-    /* 0x01 */ u8 g;
-    /* 0x02 */ u8 b;
-    /* 0x03 */ u8 a;
-} UnkLayerColor;
+typedef struct UnkRGBA {
+    u8 r, g, b, a;
+} UnkRGBA;
 
+/* One of a unit's four colour channels (game10's UnkColorNode): func_0031F700 sets one,
+ * func_0031FA20 all four; bit 0 of `bits` marks it dirty and is copied into bit 1 each frame
+ * (func_0031C5A0); func_0031F830 scales the colour by the parent's (RGB by parent / 205,
+ * alpha by parent / 128). */
 typedef struct UnkChannel {
-    /* 0x00 */ UnkLayerColor color;
+    /* 0x00 */ UnkRGBA color;
     /* 0x04 */ u32 bits;
-    /* 0x08 */ s32 unk8;
+    /* 0x08 */ struct UnkChannel *parent;
 } UnkChannel;
 
 /* A unit's 0x10-byte value block (func_0031EC00 makes it; func_0031EFE0, func_0031F010). */

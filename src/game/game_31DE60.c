@@ -9,20 +9,8 @@
 #include "game/layer2d.h"
 
 /* The 2D layer D_004FE0D0 (game/layer2d.h): creating it, drawing its units, and the units'
- * animated values. Compiled as C++ (configure.py), so
- * functions that keep their func_XXXXXXXX names are declared extern "C". */
-
-typedef struct UnkRGBA {
-    u8 r, g, b, a;
-} UnkRGBA;
-
-/* A colour that is scaled by its parent's (func_0031F830): red, green and blue by
- * parent / 205, alpha by parent / 128. */
-typedef struct UnkColorNode {
-    /* 0x00 */ UnkRGBA color;
-    /* 0x04 */ u32 flags;
-    /* 0x08 */ struct UnkColorNode *parent;
-} UnkColorNode;
+ * animated values and colour channels. Compiled as C++ (configure.py), so functions that keep
+ * their func_XXXXXXXX names are declared extern "C". */
 
 /* A light (0x2C bytes; eight in UnkScene from 0x18478, the last one the ambient light). */
 typedef struct UnkLight {
@@ -264,7 +252,7 @@ void func_0014F780(void *p);
 void func_002B6000(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
 void func_002B4E30(void *value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
-void func_002B6360(void *value, void (*callback)(void *, UnkColorNode *), void *arg);
+void func_002B6360(void *value, void (*callback)(void *, UnkChannel *), void *arg);
 UnkLayer2D *func_0031D580(UnkLayer2D *mgr);
 void func_0031D610(UnkLayer2D *mgr, s32 flags);
 
@@ -278,11 +266,11 @@ UnkUnitBlock *func_0031EFE0(UnkUnitBlock *block);
 UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags);
 void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
 void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
-void func_0031F700(UnkColorNode *node, UnkRGBA *color, s32 frames, s32 packed);
-void func_0031F820(void *value, UnkColorNode *node);
-void func_0031F830(UnkColorNode *node, UnkRGBA *out);
+void func_0031F700(UnkChannel *node, UnkRGBA *color, s32 frames, s32 packed);
+void func_0031F820(void *value, UnkChannel *node);
+void func_0031F830(UnkChannel *node, UnkRGBA *out);
 UnkRGBA *func_0031FA10(UnkRGBA *color);
-void func_0031FD70(void *value, UnkColorNode *nodes);
+void func_0031FD70(void *value, UnkChannel *nodes);
 void func_0031FDB0(void **slot, void *value);
 void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed);
 void func_00320430(s32 index, u8 alpha, s32 frames, s32 packed);
@@ -317,8 +305,8 @@ s32 func_00322FC0(UnkDrawState *state);
 void func_00322BC0(UnkSprite *sprite, u32 width, u32 height);
 UnkUnit *func_0031E9E0(UnkLayer2D *mgr, s32 id);
 s32 func_0031EAF0(UnkLayer2D *mgr, s32 id);
-void func_0031FA20(UnkColorNode *nodes, UnkRGBA *color, s32 frames, s32 packed);
-void func_0031FC20(UnkColorNode *nodes, UnkRGBA *colors, s32 frames, s32 packed);
+void func_0031FA20(UnkChannel *nodes, UnkRGBA *color, s32 frames, s32 packed);
+void func_0031FC20(UnkChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed);
 void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
 void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
 igRef<igVertexArray> func_00322760(UnkScene *scene, u32 flags, s32 count);
@@ -508,7 +496,7 @@ void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 m
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F1A0);
 
 #ifdef NON_MATCHING
-void func_0031F700(UnkColorNode *node, UnkRGBA *color, s32 frames, s32 packed) {
+void func_0031F700(UnkChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
     UnkRGBA target;
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
@@ -517,7 +505,7 @@ void func_0031F700(UnkColorNode *node, UnkRGBA *color, s32 frames, s32 packed) {
     target.b = color->b;
     target.a = color->a;
     if ((mode & 0x1028) == 0) {
-        func_002B6000((u32)node, (u32)&node->flags);
+        func_002B6000((u32)node, (u32)&node->bits);
     }
     if (frames == 0) {
         node->color = target;
@@ -525,21 +513,21 @@ void func_0031F700(UnkColorNode *node, UnkRGBA *color, s32 frames, s32 packed) {
         func_002B4E30(node, 0, (u32)node, (u32)&target, 2, count, mode | 0x8000, frames);
         func_002B6360(node, func_0031F820, node);
     }
-    node->flags |= 1;
+    node->bits |= 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F700);
 #endif
 
-void func_0031F820(void *value, UnkColorNode *node) {
-    node->flags |= 1;
+void func_0031F820(void *value, UnkChannel *node) {
+    node->bits |= 1;
 }
 
 #ifdef NON_MATCHING
 /* The game inlines the recursive call once (its out-of-line constructor call is in the
  * inner copy only); this is that form written out. */
-void func_0031F830(UnkColorNode *node, UnkRGBA *out) {
-    UnkColorNode *parent;
+void func_0031F830(UnkChannel *node, UnkRGBA *out) {
+    UnkChannel *parent;
     out->r = node->color.r;
     out->g = node->color.g;
     out->b = node->color.b;
@@ -574,7 +562,7 @@ UnkRGBA *func_0031FA10(UnkRGBA *color) {
 }
 
 #ifdef NON_MATCHING
-void func_0031FA20(UnkColorNode *nodes, UnkRGBA *color, s32 frames, s32 packed) {
+void func_0031FA20(UnkChannel *nodes, UnkRGBA *color, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -605,7 +593,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FA20);
 #endif
 
 #ifdef NON_MATCHING
-void func_0031FC20(UnkColorNode *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
+void func_0031FC20(UnkChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -629,11 +617,11 @@ void func_0031FC20(UnkColorNode *nodes, UnkRGBA *colors, s32 frames, s32 packed)
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FC20);
 #endif
 
-void func_0031FD70(void *value, UnkColorNode *nodes) {
-    nodes[0].flags |= 1;
-    nodes[1].flags |= 1;
-    nodes[2].flags |= 1;
-    nodes[3].flags |= 1;
+void func_0031FD70(void *value, UnkChannel *nodes) {
+    nodes[0].bits |= 1;
+    nodes[1].bits |= 1;
+    nodes[2].bits |= 1;
+    nodes[3].bits |= 1;
 }
 
 void func_0031FDB0(void **slot, void *value) {

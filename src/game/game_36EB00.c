@@ -1278,10 +1278,10 @@ void func_003711D0(UnkVoice *voice, s32 value) {
     if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
-            D_004FE0D0->units[handle]->channels[0].unk8 = value;
-            D_004FE0D0->units[voice->handle]->channels[1].unk8 = value;
-            D_004FE0D0->units[voice->handle]->channels[2].unk8 = value;
-            D_004FE0D0->units[voice->handle]->channels[3].unk8 = value;
+            D_004FE0D0->units[handle]->channels[0].parent = (UnkChannel *)value;
+            D_004FE0D0->units[voice->handle]->channels[1].parent = (UnkChannel *)value;
+            D_004FE0D0->units[voice->handle]->channels[2].parent = (UnkChannel *)value;
+            D_004FE0D0->units[voice->handle]->channels[3].parent = (UnkChannel *)value;
             break;
         case 1:
             D_005032D0[handle].chan.unk4C = value;

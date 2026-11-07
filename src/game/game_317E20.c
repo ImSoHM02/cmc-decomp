@@ -182,11 +182,11 @@ void func_002AFF50(UnkUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
 s32 func_0031CBB0(UnkUnit *unit);
 void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy);
-void func_0031CDB0(UnkUnit *unit, s32 channel, UnkLayerColor *color, s32 arg3, s32 arg4);
-void func_0031F700(UnkChannel *channel, UnkLayerColor *color, s32 arg2, s32 arg3);
-void func_0031FA20(UnkChannel *channels, UnkLayerColor *color, s32 arg2, s32 arg3);
-void func_0031FC20(UnkChannel *channels, UnkLayerColor *colors, s32 arg2, s32 arg3);
-void func_0031F830(UnkChannel *channel, UnkLayerColor *out);
+void func_0031CDB0(UnkUnit *unit, s32 channel, UnkRGBA *color, s32 arg3, s32 arg4);
+void func_0031F700(UnkChannel *channel, UnkRGBA *color, s32 arg2, s32 arg3);
+void func_0031FA20(UnkChannel *channels, UnkRGBA *color, s32 arg2, s32 arg3);
+void func_0031FC20(UnkChannel *channels, UnkRGBA *colors, s32 arg2, s32 arg3);
+void func_0031F830(UnkChannel *channel, UnkRGBA *out);
 void func_0031F010(void *arg0, s32 arg1);
 void func_00304940(s32 index);
 void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4);
@@ -1278,7 +1278,7 @@ UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags) {
         unit->channels[i].color.b = 0xCD;
         unit->channels[i].color.a = 0x80;
         unit->channels[i].bits = 0;
-        unit->channels[i].unk8 = 0;
+        unit->channels[i].parent = NULL;
     }
     unit->model = model;
     unit->flags = flags;
@@ -1298,7 +1298,7 @@ UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags) {
         unit->channels[i].color.b = 0xCD;
         unit->channels[i].color.a = 0x80;
         unit->channels[i].bits = 0;
-        unit->channels[i].unk8 = 0;
+        unit->channels[i].parent = NULL;
     }
     func_002AFD20(unit);
     unit->pos.z = 318.0f;
@@ -1321,7 +1321,7 @@ UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other) {
         unit->channels[i].color.b = 0xCD;
         unit->channels[i].color.a = 0x80;
         unit->channels[i].bits = 0;
-        unit->channels[i].unk8 = 0;
+        unit->channels[i].parent = NULL;
     }
     unit->flags = other->flags & 0x7FFF00F8;
     unit->layer = other->layer;
@@ -1600,7 +1600,7 @@ void func_0031CD10(UnkUnit *unit, s32 sx, s32 sy) {
 }
 
 /* Sets one of the unit's channels, or all four when `channel` is negative. */
-void func_0031CDB0(UnkUnit *unit, s32 channel, UnkLayerColor *color, s32 arg3, s32 arg4) {
+void func_0031CDB0(UnkUnit *unit, s32 channel, UnkRGBA *color, s32 arg3, s32 arg4) {
     if (channel < 0) {
         func_0031FA20(unit->channels, color, arg3, arg4);
     } else {
@@ -1612,7 +1612,7 @@ void func_0031CDB0(UnkUnit *unit, s32 channel, UnkLayerColor *color, s32 arg3, s
 /* Sets the alpha of one channel's colour, or of all four when `channel` is negative. */
 void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
     if (channel < 0) {
-        UnkLayerColor colors[4];
+        UnkRGBA colors[4];
         s32 i;
 
         for (i = 0; i < 4; i++) {
@@ -1624,7 +1624,7 @@ void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
         }
         func_0031FC20(unit->channels, colors, arg3, arg4);
     } else {
-        UnkLayerColor color;
+        UnkRGBA color;
 
         color.r = unit->channels[channel].color.r;
         color.g = unit->channels[channel].color.g;
@@ -1770,7 +1770,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D2A0);
 /* The mean alpha of one channel, or of all four when `channel` is out of range (the count
  * starts at one). */
 u8 func_0031D3A0(UnkUnit *unit, s32 channel) {
-    UnkLayerColor color;
+    UnkRGBA color;
     s32 first = (channel >= 0 && channel < 4) ? channel : 0;
     s32 last = (channel >= 0 && channel < 4) ? channel : 3;
     u32 sum = 0;
