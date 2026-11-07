@@ -95,6 +95,7 @@ extern "C" igGetCenterFunctionList* D_004727B0;
 extern "C" igIntersectionFunction func_001D91E0(igMetaObject* a, igMetaObject* b);
 extern "C" igExtendByFunction func_001D9230(igMetaObject* a, igMetaObject* b);
 extern "C" igRayIntersectionFunction func_001D9280(igMetaObject* meta);
+extern "C" bool func_001D9710(igVolume* a, igVolume* b);
 extern "C" igContainsVecFunction func_001D92A0(igMetaObject* meta);
 extern "C" igExtendByVecFunction func_001D92C0(igMetaObject* meta);
 extern "C" igTransformFunction func_001D92E0(igMetaObject* meta);
@@ -1901,7 +1902,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D63A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D66B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6740);
+/* Plane against a segment from the ray's start to start + dir: 2 both inside, 1 one, 0 none. */
+extern "C" int func_001D6740(igPlane* plane, igRay* ray) {
+    igVec3f end;
+    end.x = ray->_pos.x + ray->_dir.x;
+    end.y = ray->_pos.y + ray->_dir.y;
+    end.z = ray->_pos.z + ray->_dir.z;
+    bool start = func_001D67F0(plane, &ray->_pos) == 2;
+    bool finish = func_001D67F0(plane, &end) == 2;
+    if (start && finish) {
+        return 2;
+    }
+    if (start || finish) {
+        return 1;
+    }
+    return 0;
+}
 
 /* Plane contains point: 2 on the inner side, 0 outside. */
 extern "C" int func_001D67F0(igPlane* plane, const igVec3f* point) {
@@ -2574,9 +2590,54 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA890);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA910);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DAA00);
+/* Orthographic projection matrix. */
+extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ) {
+    float x = 1.0f / (right - left);
+    matrix->m[0][0] = 2.0f * x;
+    matrix->m[1][0] = 0.0f;
+    matrix->m[2][0] = 0.0f;
+    matrix->m[3][0] = x * -(right + left);
+    float y = 1.0f / (top - bottom);
+    matrix->m[0][1] = 0.0f;
+    matrix->m[1][1] = 2.0f * y;
+    matrix->m[2][1] = 0.0f;
+    matrix->m[3][1] = y * -(top + bottom);
+    float z = 1.0f / (farZ - nearZ);
+    matrix->m[0][2] = 0.0f;
+    matrix->m[1][2] = 0.0f;
+    matrix->m[2][2] = -2.0f * z;
+    matrix->m[3][2] = z * -(farZ + nearZ);
+    matrix->m[0][3] = 0.0f;
+    matrix->m[1][3] = 0.0f;
+    matrix->m[2][3] = 0.0f;
+    matrix->m[3][3] = 1.0f;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DAAB0);
+/* Perspective projection matrix from a frustum. */
+extern "C" void func_001DAAB0(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ) {
+    float x = 1.0f / (right - left);
+    float twoNear = 2.0f * nearZ;
+    matrix->m[0][0] = twoNear * x;
+    matrix->m[1][0] = 0.0f;
+    matrix->m[2][0] = x * (right + left);
+    matrix->m[3][0] = 0.0f;
+    float y = 1.0f / (top - bottom);
+    matrix->m[0][1] = 0.0f;
+    matrix->m[1][1] = twoNear * y;
+    matrix->m[2][1] = y * (top + bottom);
+    matrix->m[3][1] = 0.0f;
+    float z = 1.0f / (farZ - nearZ);
+    matrix->m[0][2] = 0.0f;
+    matrix->m[1][2] = 0.0f;
+    matrix->m[2][2] = z * -(farZ + nearZ);
+    matrix->m[3][2] = z * (-2.0f * farZ * nearZ);
+    matrix->m[0][3] = 0.0f;
+    matrix->m[1][3] = 0.0f;
+    matrix->m[2][3] = -1.0f;
+    matrix->m[3][3] = 0.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DAB70);
 
