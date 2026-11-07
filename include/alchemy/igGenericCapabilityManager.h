@@ -14,7 +14,6 @@ class igGenericCapabilityManager : public igCapabilityManager {
 public:
     IG_DECLARE_META(igGenericCapabilityManager)
     virtual int vfunc54(); /* 0x54 override; signature from igCapabilityManager */ /* hand: alch8 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
 };
 
 #endif

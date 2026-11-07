@@ -17,6 +17,7 @@ class igPluginRepositoryList;
 class igPluginHelper : public igObject {
 public:
     IG_DECLARE_META(igPluginHelper)
+    virtual void vfunc24(); /* 24: func_00164970 (vtab1) */
     igStringRef _pluginExtension; /* 0x08 igStringMetaField (hand: twins1, counted string) */
     igRef<igPluginRepositoryList> _repositoryList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igLibraryLoader> _libraryLoader; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

@@ -29,6 +29,7 @@ public:
     virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_0018AA60) */
     virtual void vfunc80(); /* 0x80 hand: twins1, the class's vtable fills this slot (func_0018AB90) */
     virtual void vfunc84(); /* 0x84 hand: twins1, the class's vtable fills this slot (func_0018AB20) */
+    virtual void vfunc2C(); /* 2C: func_0018C030 (vtab1) */
     int _semaID; /* 0x0C igIntMetaField */
     unsigned int _initCount; /* 0x10 igUnsignedIntMetaField */
     unsigned int _maxCount; /* 0x14 igUnsignedIntMetaField */

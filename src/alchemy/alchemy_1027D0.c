@@ -2901,13 +2901,9 @@ void igBlendFunctionAttr::vfunc2C() {
     igObject::vfunc2C();
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igBlendFunctionAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igBlendFunctionAttrFv);
-#endif
 
 void igBlendFunctionAttr::vfunc58(igVisualContext* context) {
     func_001BD000(context, _src, _dst, _blendConstant, _blendStage);
@@ -3992,13 +3988,9 @@ igMetaObject* igVisualContextAttrDefaultManager::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igViewportAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igViewportAttrFv);
-#endif
 
 void igViewportAttr::vfunc78(int x, int y, int w, int h, float nearZ, float farZ) {
     _x = x;
@@ -4029,13 +4021,9 @@ igMetaObject* igVertexBlendStateAttr::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVertexBlendMatrixListAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__27igVertexBlendMatrixListAttrFv);
-#endif
 
 igMetaObject* igVertexBlendMatrixAttr::getMeta() {
     return _Meta;
@@ -4085,13 +4073,9 @@ igTextureFunctionAttr::TEXTURE_FUNCTION_TYPE igTextureFunctionAttr::vfunc84() {
     return _functionType;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTextureCubeAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igTextureCubeAttrFv);
-#endif
 
 void igTextureAttr::vfunc78(IG_GFX_TEXTURE_FILTER arg) {
     _magFilter = arg;
@@ -4123,23 +4107,15 @@ void igTextureCoordSourceAttr::vfunc7C(int arg) {
     _texCoordIndex = arg;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTextureBindAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igTextureBindAttrFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__17igTextureBindAttrFv);
 
-#ifdef NON_MATCHING
 igMetaObject* igTextureAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__13igTextureAttrFv);
-#endif
 
 igMetaObject* igTexGenMatrixAttr::getMeta() {
     return _Meta;
@@ -4187,13 +4163,9 @@ igMetaObject* igShadeModelAttr::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igRenderListAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igRenderListAttrFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc78__16igRenderListAttrFv);
 
@@ -4233,31 +4205,19 @@ igMetaObject* igLightingStateAttr::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igLightStateAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igLightStateAttrFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igLightAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__11igLightAttrFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc98__11igLightAttrFv);
 
-#ifdef NON_MATCHING
 igMetaObject* igGeometrySetAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igGeometrySetAttrFv);
-#endif
 
 igMetaObject* igGeometryMaskAttr::getMeta() {
     return _Meta;
@@ -4311,13 +4271,9 @@ igMetaObject* igDepthWriteStateAttr::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igDepthStateAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__16igDepthStateAttrFv);
-#endif
 
 igMetaObject* igCullFaceAttr::getMeta() {
     return _Meta;

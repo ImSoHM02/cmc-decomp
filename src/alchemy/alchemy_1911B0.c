@@ -4318,7 +4318,7 @@ unsigned int igParticleArray::vfunc74() {
     return _maxNum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A5A90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2C__15igParticleArrayFv);
 
 void igParticleArray::vfunc30(bool reset) {
     _updateFunction = 0;
@@ -6121,7 +6121,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C79D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2VertexArray2Fv);
 
 void igPsx2VertexArray2::vfunc2C() {
     vfunc58();
@@ -6185,13 +6185,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igPsx2VertexSt
 void igVertexStream::vfunc5C() {
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2VertexArray2::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igPsx2VertexArray2Fv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igPsx2VertexArray1_1::getMeta() {
@@ -6368,13 +6364,9 @@ igMetaObject* igPrimLengthArray::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVisualContextCapabilityManager::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__32igVisualContextCapabilityManagerFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igVisualContext::getMeta() {
@@ -6433,25 +6425,17 @@ bool igPointSpriteExt::vfuncAC() {
     return false;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igParticleArray::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__15igParticleArrayFv);
-#endif
 
 igMetaObject* igIndexArray::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igGenericCapabilityManager::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__26igGenericCapabilityManagerFv);
-#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igExternalImageEntry::getMeta() {
