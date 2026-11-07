@@ -66,14 +66,6 @@ typedef struct UnkView {
     /* 0x08 */ UnkCamera *camera;
 } UnkView;
 
-/* A command packet (game_341B00): bytes from 0x10, read at readPos and written at writePos. */
-typedef struct UnkPacket {
-    /* 0x00 */ s32 readPos;
-    /* 0x04 */ s32 writePos;
-    /* 0x08 */ char pad08[8];
-    /* 0x10 */ u8 data[1];
-} UnkPacket;
-
 /* The int list of game_341B00 (func_00341C30 constructs, func_00341C40 destroys). */
 typedef struct UnkIntNode UnkIntNode;
 typedef struct UnkIntList {
@@ -277,6 +269,8 @@ typedef struct UnkBoard {
 } UnkBoard;
 
 extern "C" {
+/* View: game_309F50 defines it with an s32 value (protos1 ruling). */
+void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 extern u16 D_0048FDB4;
 extern UnkBoard *D_005033A0;
@@ -302,16 +296,10 @@ void func_003A4780(UnkObj3A4780 *obj, s32 flags);
 
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
-void func_0030A2E0(UnkPacket *pkt, u16 value);
-void func_0030B830(UnkPacket *pkt, s32 group, s32 n, s32 arg3);
-char *func_0030BEF0(void *table, s32 group, s32 n, s32 arg3);
-void *func_0030C410(void *font, s32 w, s32 h);
-void func_0030C4F0(void *font, s32 flags);
-s32 func_0030EBA0(void *font, const char *text, s32 arg2);
 UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
 UnkIntList *func_00341C30(UnkIntList *list);
 UnkIntList *func_00341C40(UnkIntList *list, s32 flags);
-void func_00349E60(UnkPacket *pkt, s32 x, s32 y, s32 w, s32 h);
+void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 void func_003A5010(void *p, s32 flags);
 
 void func_0035A5E0(void);

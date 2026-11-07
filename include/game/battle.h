@@ -4,6 +4,7 @@
 #include "common.h"
 #include "game/actor.h"
 #include "game/ai.h"
+#include "game/message.h"
 
 /* The battle's shared state (docs/game-engine.md, "Event scripts" and "Battle actors"): the
  * attack in progress (attacker D_004FE0E0, target D_004FE0E4, a state block per side at
@@ -62,11 +63,24 @@ typedef struct UnkBattleAIParams {
     /* 0x80 */ UnkAIParam params[32];
 } UnkBattleAIParams;
 
+/* A 10-byte card record of the battle state (0x198; game_2F8650 reads them). */
+typedef struct UnkBattleCard {
+    /* 0x0 */ u16 flags; /* bit 0: present */
+    /* 0x2 */ char pad2[4];
+    /* 0x6 */ u16 unk6_0 : 6;
+    /* 0x6 */ u16 id : 9;
+    /* 0x6 */ u16 unk6_15 : 1;
+    /* 0x8 */ char pad8[2];
+} UnkBattleCard;
+
 /* The battle state block at D_0048FDE0 (view): game flags from 0x04 (func_003189D0), the
  * actors' card records from 0x3A0, the player records from 0x8C8 and 400 8-byte records from
  * 0x19F8 (func_002E0110 clears them). */
 typedef struct UnkBattleState {
-    /* 0x0000 */ char pad0000[0x3A0];
+    /* 0x0000 */ char pad0000[4];
+    /* 0x0004 */ u8 flags[0x194]; /* the game flags, one bit each (D_0048FDE4; game_317E20) */
+    /* 0x0198 */ UnkBattleCard cards[32];
+    /* 0x02D8 */ char pad02D8[0xC8];
     /* 0x03A0 */ UnkActorInfo infos[32];
     /* 0x08A0 */ char pad08A0[0x28];
     /* 0x08C8 */ union {
@@ -77,71 +91,71 @@ typedef struct UnkBattleState {
     /* 0x19F8 */ u8 records[0x190][8];
 } UnkBattleState;
 
-/* A text buffer (game_309F50's UnkTextBuf; the packets of game_341B00 are the same type). */
-typedef struct UnkPanelText {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 count;
-    /* 0x08 */ char pad08[8];
-    /* 0x10 */ u8 buf[0x100];
-} UnkPanelText;
-
-/* A text panel of the manager's message table (game_309F50's UnkTextWindow, 0x1A64 bytes;
- * view). func_00305E80 returns one for an object of the manager. */
-typedef struct UnkBattlePanel {
-    /* 0x0000 */ char pad0000[0x404];
-    /* 0x0404 */ u8 chars[0x402];
-    /* 0x0806 */ u16 pos;
-    /* 0x0808 */ char pad0808[4];
-    /* 0x080C */ UnkPanelText text;
-    /* 0x091C */ char pad091C[0x1100];
-    /* 0x1A1C */ u32 flags;
-    /* 0x1A20 */ s16 x;
-    /* 0x1A22 */ s16 y;
-    /* 0x1A24 */ char pad1A24[8];
-    /* 0x1A2C */ s16 unk1A2C;
-    /* 0x1A2E */ s16 unk1A2E;
-    /* 0x1A30 */ u16 unk1A30;
-    /* 0x1A32 */ u16 unk1A32;
-    /* 0x1A34 */ char pad1A34[8];
-    /* 0x1A3C */ f32 unk1A3C;
-    /* 0x1A40 */ char pad1A40[0xC];
-    /* 0x1A4C */ f32 speed;
-    /* 0x1A50 */ u8 unk1A50_0 : 7;
-    /* 0x1A50 */ u8 cursor : 1;
-    /* 0x1A51 */ char pad1A51[3];
-    /* 0x1A54 */ u8 unk1A54_0 : 1;
-    /* 0x1A54 */ u8 unk1A54_1 : 7;
-} UnkBattlePanel;
-
-/* The manager's message table at 0x3884 (game_309F50's UnkMsgTable; view). */
-typedef struct UnkBattleMsgs {
-    /* 0x000 */ char pad000[0x200];
-    /* 0x200 */ UnkBattlePanel *panels[64];
-} UnkBattleMsgs;
-
-/* An object of the manager's table (view; game_2F8650 has a fuller one). */
+/* An object of the manager's table: its position, the change bits game_309F50 sets, the object
+ * it is placed from and its flags. */
 typedef struct UnkBattleObj {
-    /* 0x00 */ char pad00[0x38];
-    /* 0x38 */ s32 flags;
+    /* 0x0000 */ f32 x;
+    /* 0x0004 */ f32 y;
+    /* 0x0008 */ char pad0008[0x28];
+    /* 0x0030 */ u32 changed;
+    /* 0x0034 */ struct UnkBattleObj *base;
+    /* 0x0038 */ s32 flags;
+    /* 0x003C */ char pad003C[4];
+    /* 0x0040 */ u8 unit[0x1370]; /* starts with the parent of the 2D-layer units of this type
+                                   * (func_0031D4C0) */
+    /* 0x13B0 */ s8 kind;
+    /* 0x13B1 */ char pad13B1[3];
+    /* 0x13B4 */ char sub[4];
 } UnkBattleObj;
 
-/* A side's 0x78-byte record (view; game_2F8650 has the field types of its copy). */
+/* An 8-byte entry of a side's record; its assignment is the out-of-line func_002F8DE0
+ * (game_2F8650). */
+struct UnkSideCell {
+    /* 0x0 */ u8 a;
+    /* 0x1 */ u8 b;
+    /* 0x2 */ u16 c;
+    /* 0x4 */ u16 d;
+    /* 0x6 */ s16 e;
+
+    UnkSideCell &operator=(const UnkSideCell &o);
+};
+
+typedef struct UnkBytes4 {
+    u8 b[4];
+} UnkBytes4;
+
+typedef struct UnkBytes2 {
+    u8 b[2];
+} UnkBytes2;
+
+/* A side's 0x78-byte record (the field types of game_2F8650 copies). */
 typedef struct UnkBattleSide {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
-    /* 0x02 */ u8 unk02;
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
+    /* 0x02 */ u16 unk02;
+    /* 0x04 */ u16 unk04;
     /* 0x06 */ u8 unk06;
     /* 0x07 */ u8 unk07;
     /* 0x08 */ u8 unk08;
     /* 0x09 */ u8 unk09;
     /* 0x0A */ u16 unk0A;
     /* 0x0C */ u16 base;
-    /* 0x0E */ char pad0E[0xA];
+    /* 0x0E */ u16 unk0E;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u16 unk16;
     /* 0x18 */ u16 unk18;
     /* 0x1A */ u16 unk1A;
+    /* 0x1C */ UnkBytes4 unk1C;
+    /* 0x20 */ u8 unk20;
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ UnkBytes2 unk22;
+    /* 0x24 */ u8 unk24;
+    /* 0x25 */ u8 unk25;
+    /* 0x26 */ UnkSideCell cells[8];
+    /* 0x66 */ char pad66[2];
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s16 unk6C[5];
 } UnkBattleSide;
 
 /* A cursor of the manager: its position at 0x0A. */
@@ -162,9 +176,9 @@ typedef struct UnkBattleMgr {
     /* 0x0160 */ char pad0160[0xC];
     /* 0x016C */ UnkBattleCursor *cursor2;
     /* 0x0170 */ char pad0170[0x3714];
-    /* 0x3884 */ UnkBattleMsgs *msgs;
-    /* 0x3888 */ UnkPanelText *texts[64];
-    /* 0x3988 */ UnkPanelText *texts2[64];
+    /* 0x3884 */ UnkMsgTable *msgs;
+    /* 0x3888 */ UnkTextBuf *texts[64];
+    /* 0x3988 */ UnkTextBuf *texts2[64];
 } UnkBattleMgr;
 
 #ifdef __cplusplus

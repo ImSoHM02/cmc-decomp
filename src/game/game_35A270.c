@@ -7,29 +7,19 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A command packet (game_341B00): bytes from 0x10, read at readPos and written at writePos. */
-typedef struct UnkPacket {
-    /* 0x00 */ s32 readPos;
-    /* 0x04 */ s32 writePos;
-    /* 0x08 */ char pad08[8];
-    /* 0x10 */ u8 data[1];
-} UnkPacket;
-
 extern "C" {
+/* Message functions declared per unit (game/message.h says why); the definitions take s32. */
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size);
+/* View: game_309F50 defines it with an s32 value (protos1 ruling). */
+void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 extern u16 D_0048FDB4;
 
 void *func_0014F420(u32 size);
-void func_0030A2E0(UnkPacket *pkt, u16 value);
-void func_0030B830(UnkPacket *pkt, s32 group, s32 n, s32 arg3);
-char *func_0030BEF0(void *table, s32 group, s32 n, s32 arg3);
-void *func_0030C410(void *font, s32 w, s32 h);
-void func_0030C4F0(void *font, s32 flags);
-s32 func_0030EBA0(void *font, const char *text, s32 arg2);
-void func_00349E60(UnkPacket *pkt, s32 x, s32 y, s32 w, s32 h);
+void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
-s32 func_0035A270(UnkPacket *pkt, UnkPacket *text);
-s32 func_0035A3A0(UnkPacket *pkt, UnkPacket *text);
+s32 func_0035A270(UnkTextBuf *pkt, UnkTextBuf *text);
+s32 func_0035A3A0(UnkTextBuf *pkt, UnkTextBuf *text);
 s32 func_0035A580(void);
 s32 func_0035A590(void);
 s32 func_0035A5A0(void);
@@ -40,9 +30,9 @@ s32 func_0035A5D0(void);
 }
 
 /* Draws a box sized to message 0x400 of group 6 and centres the message in it. */
-s32 func_0035A270(UnkPacket *pkt, UnkPacket *text) {
-    void *mem = func_0014F420(0x1A64);
-    void *font = mem;
+s32 func_0035A270(UnkTextBuf *pkt, UnkTextBuf *text) {
+    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    UnkTextWindow *font = mem;
     s32 width;
     s32 boxWidth;
 
@@ -62,9 +52,9 @@ s32 func_0035A270(UnkPacket *pkt, UnkPacket *text) {
 /* Two lines: message 0x402 of group 6, then message D_0048FDB4 of group 2 followed by
  * message 0x404 of group 6; the box takes the wider line. */
 #ifdef NON_MATCHING
-s32 func_0035A3A0(UnkPacket *pkt, UnkPacket *text) {
-    void *mem = func_0014F420(0x1A64);
-    void *font = mem;
+s32 func_0035A3A0(UnkTextBuf *pkt, UnkTextBuf *text) {
+    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    UnkTextWindow *font = mem;
     u16 id;
     u16 width1;
     u16 width2;
