@@ -58,6 +58,10 @@ extern "C" void func_001D1020();
 extern "C" void func_001D1270();
 extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
+#include "alchemy/igMetaObject.h" /* hand: alch19 */
+/* hand: alch19. Module functions of this unit named by address; signatures read from the code. */
+extern "C" void func_001D9840(igVolume* volume, const igVec3f* point);
+/* hand: alch19 end */
 #include "alchemy/__internalObjectList.h" /* hand: alch6 */
 #include "alchemy/igEnumMetaField.h" /* hand: alch6 */
 #include "alchemy/igFloatMetaField.h" /* hand: alch6 */
@@ -1551,7 +1555,39 @@ igMetaObject* igAABox::getClassMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igMetaField* igAABox_k_min;
+igMetaField* igAABox_k_max;
+
+void igAABox::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool,
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool};
+    static const char* names[] = {"_min", "_max"};
+    static igMetaField** slots[] = {&igAABox_k_min, &igAABox_k_max};
+    static int offsets[] = {0x8, 0x14};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igMetaField* field;
+
+    func_0015DB70(meta, factories, 2);
+    field = func_0015DB30(meta, first);
+    igVec3f min;
+    min.x = 3.4028235e+38f;
+    min.y = 3.4028235e+38f;
+    min.z = 3.4028235e+38f;
+    func_001D7C70(field, &min);
+    field = func_0015DB30(meta, first + 1);
+    igVec3f max;
+    max.x = -3.4028235e+38f;
+    max.y = -3.4028235e+38f;
+    max.z = -3.4028235e+38f;
+    func_001D7C70(field, &max);
+    func_0015DBF0(meta, names, slots, offsets, first);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__7igAABoxFv);
+#endif
 
 extern "C" void func_001D3FA0() {
     func_001D3FB0();
@@ -1602,7 +1638,17 @@ extern "C" int func_001D4D50(igAABox* box, const igVec3f* point) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4DD0);
+/* Extends the box by a ray: its origin and its end point. */
+extern "C" void func_001D4DD0(igVolume* volume, igRay* ray) {
+    igAABox* box = (igAABox*)volume;
+    func_001D4FB0(box, &ray->_pos);
+    float len = ray->_len;
+    igVec3f end;
+    end.x = ray->_pos.x + len * ray->_dir.x;
+    end.y = ray->_pos.y + len * ray->_dir.y;
+    end.z = ray->_pos.z + len * ray->_dir.z;
+    func_001D4FB0(box, &end);
+}
 
 /* Extends the box by another box. */
 extern "C" void func_001D4E50(igAABox* box, igAABox* other) {
@@ -1686,7 +1732,16 @@ extern "C" void func_001D5050(igAABox* box, const igMatrix44f* matrix) {
     func_001D43A0(box, matrix);
 }
 
+#ifdef NON_MATCHING
+/* Makes the box empty: the minimum at FLT_MAX and the maximum at -FLT_MAX. */
+extern "C" void func_001D5060(igVolume* volume) {
+    igAABox* box = (igAABox*)volume;
+    box->_min.x = box->_min.y = box->_min.z = 3.4028235e+38f;
+    box->_max.x = box->_max.y = box->_max.z = -3.4028235e+38f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5060);
+#endif
 
 /* Box is empty. */
 extern "C" bool func_001D5090(igAABox* box) {
@@ -1908,7 +1963,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7510);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D77B0);
+/* Extends the sphere by a ray: its origin and its end point. */
+extern "C" void func_001D77B0(igVolume* volume, igRay* ray) {
+    igSphere* sphere = (igSphere*)volume;
+    func_001D9840(sphere, &ray->_pos);
+    float len = ray->_len;
+    igVec3f end;
+    end.x = ray->_pos.x + len * ray->_dir.x;
+    end.y = ray->_pos.y + len * ray->_dir.y;
+    end.z = ray->_pos.z + len * ray->_dir.z;
+    func_001D9840(sphere, &end);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7830);
 
