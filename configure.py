@@ -208,7 +208,7 @@ def write_ninja():
     w("")
     elf = "build/main.elf"
     out = f"build/{TARGET}"
-    implicit = "linker/main.ld config/undefined_syms_auto.txt config/undefined_funcs_auto.txt tools/link.py"
+    implicit = "linker/main.ld config/undefined_syms_auto.txt config/undefined_funcs_auto.txt tools/link.py tools/data_place.py"
     w(f"build {out} | {elf} build/main.map: link {' '.join(all_objs)} | {implicit}")
     w(f"build build/{TARGET}.ok: check {out} | always")
     w("build always: phony")

@@ -227,6 +227,8 @@ def main():
         dead_strip(Path(out), src)
     if Path(src).as_posix().startswith(DATA_ALIGN_DIRS):
         align_data(Path(out))
+    if Path(src).as_posix().startswith(DEADSTRIP_DIRS):
+        place_data(Path(out), src)
     write_depfile(mwcc, flags, src, out, env)
 
 
@@ -692,7 +694,7 @@ def asm_refs(unit, func):
     return refs
 
 
-def name_data_refs(path, src):
+def name_data_refs(path, src, placement=None):
     """Give the data a decompiled function uses the original's names, where the contents match.
 
     objdiff compares a relocation by its target's name and addend. The original's functions
@@ -710,7 +712,10 @@ def name_data_refs(path, src):
     scores 100% with name/address relocation diffs (objdiff.json).
 
     Relocations on extern symbols are named the same way, by address: a struct at one symbol
-    reaches the original's D_ labels as symbol + member offset (view_pairs below)."""
+    reaches the original's D_ labels as symbol + member offset (view_pairs below).
+
+    With `placement` (a dict, place_data() below) nothing is renamed or written: it receives
+    {data section index: vram} for what the same comparison proved."""
     from mwccgap.elf import Elf, RelocationRecord, Symbol
 
     unit = Path(src).as_posix()
@@ -859,6 +864,8 @@ def name_data_refs(path, src):
             if not target_matches(sym, mine_add, want + add) and not (
                     extern and id(rel) in view_hi):
                 continue
+            if placement is not None:
+                continue
             # The original's label sits at this place of our object: define it there, weak (objdiff
             # pairs a weak definition with the target's undefined name; the data stays reachable
             # through the relocation for tools that follow it), or undefined if it falls before
@@ -878,8 +885,51 @@ def name_data_refs(path, src):
             code[rel.r_offset:rel.r_offset + 4] = ((word & ~0xFFFF) | imm).to_bytes(4, "little")
             changed = True
         text.data = bytes(code)
+    if placement is not None:
+        for s in syms:  # a named object is at its own address, whatever the code around it says
+            if s.st_shndx and is_data(s.st_shndx) and s.bind != 0 and addr_of(s.name) is not None:
+                section_matches(s.st_shndx, addr_of(s.name) - s.st_value)
+        placement.update(placed)
+        return
     if changed:
         path.write_bytes(elf.pack())
+
+
+def place_data(path, src):
+    """Name each data section the unit's assembly piece holds in the image .cplace.KIND.VRAM.
+
+    While a unit's section of a kind is an assembly piece (asm/data/UNIT_kind...), tools/link.py
+    (tools/data_place.py) cuts the sections so named out of the piece and puts them there, so a
+    function's own data links from C at its original address with the rest still assembly.
+    The addresses are the ones name_data_refs() proves by comparing bytes through relocations.
+    A kept section with no proved address stops the build: the C can't be linked yet."""
+    from mwccgap.elf import Elf
+
+    unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
+    asm_kinds = {"." + f.name[len(Path(unit).name) + 1:].split(".")[0]
+                 for f in (ROOT / "asm" / "data").glob(unit + "_*.s")}
+    if not asm_kinds:
+        return
+    elf = Elf(path.read_bytes())
+    wanted = [i for i, s in enumerate(elf.sections) if s.sh_flags & 2 and not s.sh_flags & 4
+              and s.name in asm_kinds and s.sh_size]
+    if not wanted:
+        return
+    placement = {}
+    name_data_refs(path, src, placement)
+    missing = [i for i in wanted if i not in placement]
+    if missing:
+        syms = elf.symtab.symbols
+        for i in missing:
+            names = [s.name for s in syms if s.st_shndx == i and s.name]
+            print(f"cc.py: {src}: {elf.sections[i].name} {names} ({elf.sections[i].sh_size:#x} bytes): "
+                  "no address in the original (contents differ, or nothing refers to it)", file=sys.stderr)
+        path.unlink()
+        sys.exit(1)
+    for i in wanted:
+        sec = elf.sections[i]
+        sec.sh_name = elf.add_sh_symbol(f".cplace.{sec.name[1:]}.{placement[i]:08X}")
+    path.write_bytes(elf.pack())
 
 
 FUNC_ALIGN = 16
