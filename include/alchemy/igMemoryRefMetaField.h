@@ -22,14 +22,15 @@ public:
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     igMemoryRefMetaField(); /* 0x1212B0, out of line (hand: twins1) */
+    igMemoryRefMetaField(igMetaObject* meta, int flag); /* 0x15BCE0 (hand: alch13) */
     int _memSize; /* 0x38 igIntMetaField */
     igMetaField* _memType; /* 0x3C igObjectRefMetaField */
     bool _releaseOnCopy; /* 0x40 igBoolMetaField */
     bool _releaseOnReset; /* 0x41 igBoolMetaField */
     bool _refCounted; /* 0x42 igBoolMetaField */
     int _alignmentType; /* 0x44 igIntMetaField */
-    igMetaField* _memTypeRef; /* 0x48 igObjectRefMetaField */
-    const char* _poolName; /* 0x4C igStringMetaField */
+    igRef<igMetaField> _memTypeRef; /* 0x48 igObjectRefMetaField (hand: alch13, counted: the default constructor clears it) */
+    igStringRef _poolName; /* 0x4C igStringMetaField (hand: alch13, counted string) */
 };
 
 #endif

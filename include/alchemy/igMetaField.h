@@ -25,6 +25,7 @@ class igMetaField : public igObject {
 public:
     IG_DECLARE_META(igMetaField)
     igMetaField(); /* 0x120B90, out of line (hand: twins1) */
+    igMetaField(igMetaObject* meta, int flag); /* 0x15C280 (hand: alch13) */
     virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 hand: alch3, sets the field of object from value (igDataPump::update) */
     virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */

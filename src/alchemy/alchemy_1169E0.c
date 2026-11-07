@@ -297,7 +297,8 @@ extern "C" igObject* func_00116CD0(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__24igUnsignedShortMetaFieldFv);
+igUnsignedShortMetaField::igUnsignedShortMetaField() {
+}
 
 /* A igUnsignedShortMetaField before its meta object is registered: placed, then given its vtable by func_0016E300. */
 extern "C" igObject* func_00116D70(igMemoryPool* pool) {
@@ -440,7 +441,8 @@ extern "C" igObject* func_001173B0(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__23igUnsignedLongMetaFieldFv);
+igUnsignedLongMetaField::igUnsignedLongMetaField() {
+}
 
 /* A igUnsignedLongMetaField before its meta object is registered: placed, then given its vtable by func_0016E300. */
 extern "C" igObject* func_00117450(igMemoryPool* pool) {
@@ -583,7 +585,8 @@ extern "C" igObject* func_00117A90(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__22igUnsignedIntMetaFieldFv);
+igUnsignedIntMetaField::igUnsignedIntMetaField() {
+}
 
 /* A igUnsignedIntMetaField before its meta object is registered: placed, then given its vtable by func_0016E300. */
 extern "C" igObject* func_00117B30(igMemoryPool* pool) {
@@ -1294,7 +1297,8 @@ extern "C" igObject* func_0011AAF0(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__17igStringMetaFieldFv);
+igStringMetaField::igStringMetaField() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011AB90);
 
@@ -1429,7 +1433,8 @@ extern "C" igObject* func_0011B460(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__16igShortMetaFieldFv);
+igShortMetaField::igShortMetaField() {
+}
 
 /* A igShortMetaField before its meta object is registered: placed, then given its vtable by func_0016E300. */
 extern "C" igObject* func_0011B500(igMemoryPool* pool) {
@@ -1764,7 +1769,8 @@ igMetaObject* igRegistryValue::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegisterFields__15igRegistryValueFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011D2C0);
+igRefMetaField::igRefMetaField() {
+}
 
 void igRefMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -1815,7 +1821,8 @@ extern "C" igObject* func_0011D500(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__17igRawRefMetaFieldFv);
+igRawRefMetaField::igRawRefMetaField() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011D5A0);
 
@@ -2124,7 +2131,8 @@ extern "C" igObject* func_0011EDB0(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__20igObjectRefMetaFieldFv);
+igObjectRefMetaField::igObjectRefMetaField() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011EE50);
 
@@ -2426,7 +2434,8 @@ extern "C" igMetaObject* func_00120590(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__12igMetaObjectFv);
+igMetaObject::igMetaObject() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00120630);
 
@@ -2460,7 +2469,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegisterFields__12igMe
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00120B30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__11igMetaFieldFv);
+igMetaField::igMetaField() {
+}
 
 void igMetaField::registerClass() {
     func_0015E780(arkRegister);
@@ -2530,7 +2540,8 @@ extern "C" igObject* func_00121250(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__20igMemoryRefMetaFieldFv);
+igMemoryRefMetaField::igMemoryRefMetaField() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001212F0);
 
@@ -2751,7 +2762,8 @@ igMetaObject* igMemoryPoolContextInfo::getClassMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegisterFields__23igMemoryPoolContextInfoFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001225B0);
+igMemoryPool::igMemoryPool() {
+}
 
 void igMemoryPool::registerClass() {
     func_0015E780(arkRegister);
@@ -3329,7 +3341,8 @@ extern "C" igObject* func_00124F30(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__20__internalObjectListFv);
+__internalObjectList::__internalObjectList() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00124FD0);
 
@@ -3365,7 +3378,8 @@ extern "C" igObject* func_001252B0(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__14igIntMetaFieldFv);
+igIntMetaField::igIntMetaField() {
+}
 
 /* A igIntMetaField before its meta object is registered: placed, then given its vtable by func_0016E300. */
 extern "C" igObject* func_00125350(igMemoryPool* pool) {
@@ -3993,7 +4007,8 @@ extern "C" igObject* func_00128E30(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__15igEnumMetaFieldFv);
+igEnumMetaField::igEnumMetaField() {
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00128ED0);
 
@@ -5393,7 +5408,8 @@ extern "C" igObject* func_0012F230(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__15igCharMetaFieldFv);
+igCharMetaField::igCharMetaField() {
+}
 
 /* A igCharMetaField before its meta object is registered: placed, then given its vtable by func_0016E300. */
 extern "C" igObject* func_0012F2D0(igMemoryPool* pool) {
@@ -5618,7 +5634,8 @@ extern "C" igObject* func_0012FF10(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__15igBoolMetaFieldFv);
+igBoolMetaField::igBoolMetaField() {
+}
 
 /* A igBoolMetaField before its meta object is registered: placed, then given its vtable by func_0016E300. */
 extern "C" igObject* func_0012FFB0(igMemoryPool* pool) {
@@ -6515,7 +6532,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137420);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001374E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__15igBoolMetaFieldFP12igMetaObjecti);
+igBoolMetaField::igBoolMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 1;
+}
 
 unsigned short igBoolMetaField::vfunc5C() {
     return 1;
@@ -6581,7 +6600,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001389E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00138A30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__15igCharMetaFieldFP12igMetaObjecti);
+igCharMetaField::igCharMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 1;
+}
 
 unsigned short igCharMetaField::vfunc5C() {
     return 1;
@@ -6974,7 +6995,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FA00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FAC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FB10);
+igEnumMetaField::igEnumMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 4;
+}
 
 unsigned short igEnumMetaField::vfunc5C() {
     return 4;
@@ -7314,7 +7337,9 @@ unsigned short igIntMetaField::vfunc5C() {
     return 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__14igIntMetaFieldFP12igMetaObjecti);
+igIntMetaField::igIntMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CB20);
 
@@ -7921,7 +7946,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BB30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BC10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BCE0);
+igMemoryRefMetaField::igMemoryRefMetaField(igMetaObject* meta, int flag) : igRefMetaField(meta, flag) {
+    _refCounted = true;
+    _memSize = 0;
+    _memType = 0;
+    _size = 4;
+    _resetMethod = 3;
+    _releaseOnReset = false;
+    _releaseOnCopy = false;
+    _alignmentType = -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BD50);
 
@@ -7935,7 +7969,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C280);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__11igMetaFieldFP12igMetaObjecti);
 
 int igMetaField::vfunc64() {
     return -1;
@@ -8146,7 +8180,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__8igObjectFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015ED30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015ED70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__8igObjectFP12igMetaObjecti);
 
 #ifdef NON_MATCHING
 void igObject::vfunc08() {
@@ -8440,7 +8474,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001637A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163800);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163860);
+igObjectRefMetaField::igObjectRefMetaField(igMetaObject* meta, int flag) : igRefMetaField(meta, flag) {
+    _refCounted = true;
+    _metaObject = 0;
+    _size = 4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001638B0);
 
@@ -8510,7 +8548,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165030);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165070);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001650B0);
+igRawRefMetaField::igRawRefMetaField(igMetaObject* meta, int flag) : igRefMetaField(meta, flag) {
+    _size = 4;
+}
 
 int igRefMetaField::vfuncD8(void* value, const char* string) {
     return 0;
@@ -8546,7 +8586,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165660);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165790);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001657B0);
+igRefMetaField::igRefMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _construct = false;
+    _destruct = false;
+}
 
 int igRefMetaField::vfunc64() {
     return 4;
@@ -8668,7 +8711,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169D80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169DC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__16igShortMetaFieldFP12igMetaObjecti);
+igShortMetaField::igShortMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 2;
+}
 
 unsigned short igShortMetaField::vfunc5C() {
     return 2;
@@ -8739,7 +8784,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AB30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AB90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016ABF0);
+igStringMetaField::igStringMetaField(igMetaObject* meta, int flag) : igRefMetaField(meta, flag) {
+    _size = 4;
+    _destruct = true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AC40);
 
@@ -8941,7 +8989,9 @@ unsigned short igUnsignedIntMetaField::vfunc5C() {
     return 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__22igUnsignedIntMetaFieldFP12igMetaObjecti);
+igUnsignedIntMetaField::igUnsignedIntMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016DF50);
 
@@ -8961,7 +9011,9 @@ unsigned short igUnsignedLongMetaField::vfunc5C() {
     return 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__23igUnsignedLongMetaFieldFP12igMetaObjecti);
+igUnsignedLongMetaField::igUnsignedLongMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 8;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E130);
 
@@ -8983,7 +9035,9 @@ unsigned short igUnsignedShortMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E2D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__24igUnsignedShortMetaFieldFP12igMetaObjecti);
+igUnsignedShortMetaField::igUnsignedShortMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
+    _size = 2;
+}
 
 int igUnsignedShortMetaField::vfunc64() {
     return 2;
