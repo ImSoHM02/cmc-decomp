@@ -532,7 +532,10 @@ def _x_op(name, args):
         if b[0] == "x":
             if a[1] is not None and b[1] is not None:
                 return None
-            return _x_new(a[1] if a[1] is not None else b[1], a[2] + b[2], a[3] + b[3])
+            if a[1] is None and b[1] is None:
+                return _x_new(None, a[2] + b[2], a[3] + b[3])  # 4i + i
+            # an inner index on an outer walk: the steps it takes are the inner ones
+            return _x_new(a[1] if a[1] is not None else b[1], a[2] + b[2], math.gcd(a[3], b[3]))
         base = b if a[1] is None else mkop("add", (a[1], b))
         return None if base is None else _x_new(base, a[2], a[3])
     if a[0] != "x":
@@ -1644,9 +1647,7 @@ def _step(func, ctx, ins, i, st):
                 if val is not None and width in ("b", "h") and val[0] != "const":
                     # what the slot gives back is its bytes: `sh` of a sum, then `lhu`, keeps
                     # the low half whichever way the sum's parts were read
-                    bits = 8 if width == "b" else 16
-                    val = mkop("and", (val, ("const", (1 << bits) - 1))) if not signed else \
-                        mkop("sra", (mkop("sll", (val, ("const", 32 - bits))), ("const", 32 - bits)))
+                    val = mkop("sext" if signed else "zext", (val, ("const", 8 if width == "b" else 16)))
                 _set_load_dest(x, st, setg, setf, val)
                 rec["stackload"] = base[1] + imm
             rec["reads"] = (base,)

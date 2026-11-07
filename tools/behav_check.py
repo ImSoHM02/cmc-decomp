@@ -207,6 +207,10 @@ class Evaluator:
                 return a >> (b & 31)
             if name == "sra":
                 return _sx(a, 32) >> (b & 31)
+            if name == "zext":  # a narrow reload from a stack slot
+                return a & ((1 << b) - 1)
+            if name == "sext":
+                return _sx(a, b)
             if name == "slt":
                 return int(_sx(a, 32) < _sx(b, 32))
             if name == "sltu":
@@ -896,6 +900,8 @@ def _nonneg(v):
         return v[1] >= 0
     if v[0] == "load":
         return bool(v[4]) and v[3] in ("b", "h")
+    if v[0] == "op" and v[1] == "zext":
+        return True
     if v[0] == "op" and v[1] == "and":
         return any(a is not None and a[0] == "const" and 0 <= a[1] <= 0x7FFFFFFF for a in v[2]) \
             or any(_nonneg(a) for a in v[2])
