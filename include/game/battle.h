@@ -74,6 +74,26 @@ typedef struct UnkBattleCard {
     /* 0x8 */ u16 unk8;
 } UnkBattleCard;
 
+/* A 4-byte record of the battle state (0x2D8, 50 of them; func_0039B190, func_00393A40). */
+typedef struct UnkBattleItem {
+    /* 0x0 */ u16 present : 1;
+    /* 0x0 */ u16 flag1 : 1;
+    /* 0x0 */ u16 sub : 3;
+    /* 0x0 */ u16 id : 9;
+    /* 0x0 */ u16 unk0_14 : 2;
+    /* 0x2 */ u8 level : 4;
+    /* 0x2 */ u8 unk2_4 : 4;
+    /* 0x3 */ char pad3;
+} UnkBattleItem;
+
+/* A 2-byte record of the battle state (0xF08, five per card; func_0039B2B0). */
+typedef struct UnkBattlePart {
+    /* 0x0 */ u16 present : 1;
+    /* 0x0 */ u16 unk0_1 : 12;
+    /* 0x0 */ u16 flag13 : 1;
+    /* 0x0 */ u16 unk0_14 : 2;
+} UnkBattlePart;
+
 /* The battle state block at D_0048FDE0 (view): game flags from 0x04 (func_003189D0), the
  * actors' card records from 0x3A0, the player records from 0x8C8 and 400 8-byte records from
  * 0x19F8 (func_002E0110 clears them). */
@@ -81,14 +101,14 @@ typedef struct UnkBattleState {
     /* 0x0000 */ char pad0000[4];
     /* 0x0004 */ u8 flags[0x194]; /* the game flags, one bit each (D_0048FDE4; game_317E20) */
     /* 0x0198 */ UnkBattleCard cards[32];
-    /* 0x02D8 */ char pad02D8[0xC8];
+    /* 0x02D8 */ UnkBattleItem items[50];
     /* 0x03A0 */ UnkActorInfo infos[32];
     /* 0x08A0 */ char pad08A0[0x28];
     /* 0x08C8 */ union {
         UnkPlayer players[2];
         UnkBattleAIParams ai;
     };
-    /* 0x0F08 */ char pad0F08[0xAF0];
+    /* 0x0F08 */ UnkBattlePart parts[0x578];
     /* 0x19F8 */ u8 records[0x190][8];
 } UnkBattleState;
 

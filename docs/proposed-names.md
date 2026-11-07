@@ -361,3 +361,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0036CED0` | `camAnim_isDone` | function | Tests position against the end for the speed's sign | game23 |
 | `func_0036D760` | `camAnim_play` | function | Starts a clip with a speed and flags on the current node | game23 |
 | `func_00366F30` | `board_sortCellsByHeight` | function | Bubble sort of a cell list | game23 |
+
+## game26, 2026-11-08
+
+`func_0038C420` Card_getRec31, `func_0038C470` Card_getBase, `func_0038C4C0` Card_getRec277, `func_0038D180` Actor_setCard, `func_0038D3B0` Actor_clampStats, `func_00393710` Actor_soundId, `func_00393A00` Actor_setLevel, `func_00396840` Actor_nop, `func_0039AFA0` Actor_addExp, `func_0039BAB0` Script_stepTable1, `func_003A55B0` Script_stepTable2, `D_0048FD4C` g_script_stack, `D_0048FD8C` g_script_depth.

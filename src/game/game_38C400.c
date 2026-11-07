@@ -1,0 +1,720 @@
+#include "common.h"
+#include "game/actor.h"
+#include "game/battle.h"
+#include "game/board.h"
+#include "game/stage.h"
+
+/* The actors' card data: stats from the card tables, level and HP upkeep, the sound ids of a
+ * card and the battle-state card records (docs/game-engine.md, "Battle actors"). Compiled as
+ * C++, so the func_XXXXXXXX names are declared extern "C" below. */
+
+/* A 14-byte record of D_00417640 (31 of them; func_0038C420 returns one). */
+typedef struct UnkCardRec31 {
+    /* 0x0 */ char pad0[0xE];
+} UnkCardRec31;
+
+/* A 0x1C-byte card record of D_00417800 (313 of them; func_0038C470 returns one). */
+typedef struct UnkCardBase {
+    /* 0x00 */ char pad00;
+    /* 0x01 */ u8 attr : 4;
+    /* 0x01 */ u8 unk01_4 : 4;
+    /* 0x02 */ char pad02[8];
+    /* 0x0A */ u16 unk0A;
+    /* 0x0C */ char pad0C[0x10];
+} UnkCardBase;
+
+/* A 16-byte record of D_00419A40 (277 of them; func_0038C4C0 returns one). */
+typedef struct UnkCardRec277 {
+    /* 0x0 */ char pad0[0x10];
+} UnkCardRec277;
+
+/* The 14-byte card records of D_0041AB90 (game_35A5E0 has a view of these as UnkCardDef). */
+typedef struct UnkCardForm {
+    /* 0x0 */ u16 type : 4;
+    /* 0x0 */ u16 sub : 8;
+    /* 0x0 */ u16 kind : 3;
+    /* 0x0 */ u16 unk0_15 : 1;
+    /* 0x2 */ u8 unk02;
+    /* 0x3 */ u8 mask;
+    /* 0x4 */ char pad4[6];
+    /* 0xA */ u8 unk0A;
+    /* 0xB */ u8 unk0B_0 : 4;
+    /* 0xB */ u8 minLevel : 4;
+    /* 0xC */ char padC[2];
+} UnkCardForm;
+
+/* UnkBattleCard with the low bits of its word at 0x6 split (func_0039B390). */
+typedef struct UnkBattleCardBits {
+    /* 0x0 */ u16 flags;
+    /* 0x2 */ char pad2[4];
+    /* 0x6 */ u16 level : 4;
+    /* 0x6 */ u16 bit4 : 1;
+    /* 0x6 */ u16 bit5 : 1;
+    /* 0x6 */ u16 id : 9;
+    /* 0x6 */ u16 unk6_15 : 1;
+    /* 0x8 */ u16 unk8;
+} UnkBattleCardBits;
+
+/* The card record of an actor: its card id, or for card 0x115 the record
+ * 0x136 + 4 * actor[0x136] + rank, the rank from its level (the block game_35A5E0 and
+ * game_341B00 have too; here in func_00391510, func_00396F00, func_003916E0 and others). */
+static inline u16 Actor_cardId(UnkActor *actor) {
+    u16 id = actor->info->id;
+    s32 level;
+    u8 rank;
+
+    if (id == 0x115) {
+        level = actor->info->level;
+        if (level < 3) {
+            rank = 0;
+        } else if (level < 6) {
+            rank = 1;
+        } else if (level < 8) {
+            rank = 2;
+        } else {
+            rank = 3;
+        }
+        id = rank + (actor->unk136 * 4 + 0x136);
+    }
+    return id;
+}
+
+extern "C" {
+extern UnkCardRec31 D_00417640[31];
+extern UnkCardBase D_00417800[313];
+extern UnkCardRec277 D_00419A40[277];
+extern UnkCardForm D_0041AB90[];
+extern const u8 D_004242F8[];
+extern u16 D_004906A8[][0x2A];
+extern u8 D_004906B9[][0x54];
+extern u8 D_004906BA[][0x54];
+extern u8 D_004906BB[][0x54];
+extern UnkBattleCard D_0048FF78[];
+extern u8 D_0048FF7B[][10];
+extern u8 D_0048FF7C[][10];
+extern UnkBattleState *D_00493350[2];
+
+s32 func_003189D0(u16 first, u16 count);
+s32 func_00318890(u16 flag);
+void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+u8 func_0036AA20(UnkBoardView *board, u8 id);
+
+s32 func_0038C400(void);
+s32 func_0038C410(void);
+UnkCardRec31 *func_0038C420(s32 index);
+UnkCardBase *func_0038C470(s32 index);
+UnkCardRec277 *func_0038C4C0(s32 index);
+s32 func_0038C510(s32 index, u16 value);
+void func_0038D3B0(UnkActor *actor);
+void func_0038D4B0(UnkActor *actor);
+void func_0038D4C0(UnkActor *actor, s32 arg1);
+s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale);
+void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2);
+void func_0038DF30(UnkActor *actor, s32 arg1, s32 arg2, s32 arg3);
+void func_0038FBE0(f32 *pos, s32 arg1);
+void func_0038FC80(f32 *pos, s32 arg1, u32 x, u32 z, s32 arg4);
+s32 func_00391510(UnkActor *actor);
+void func_003915E0(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e);
+void func_00391620(UnkActor *actor);
+s32 func_00391660(UnkActor *actor);
+s32 func_00393710(UnkActor *actor, s32 id, s32 percent);
+u16 func_003937C0(UnkActor *actor, s32 id);
+s32 func_003938E0(UnkActor *actor, u16 id, s32 percent);
+u16 func_00393950(UnkActor *actor, u16 id);
+void func_00393A00(UnkActor *actor, s32 level);
+void func_00396840(void);
+void func_00396850(UnkActor *actor, s32 arg1);
+s32 func_00396AC0(UnkActor *actor);
+s32 func_00396F00(UnkActor *actor, UnkActor *other);
+s32 func_0039AEE0(UnkActor *actor, s32 mode);
+void func_0039AFA0(UnkActor *actor, s32 amount);
+void func_0039B130(s32 index);
+void func_0039B190(s32 index);
+void func_0039B2B0(s32 index);
+s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3);
+u8 func_0039B4A0(s32 id, s32 level, u8 arg2, s32 arg3);
+s32 func_0038C590(void); void func_0038D180(UnkActor *actor, u16 id, s32 mode);
+void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
+ s32 func_00390F30(void); s32 func_003916E0(void);
+s32 func_003919D0(void); s32 func_00393150(void); s32 func_00393370(void); s32 func_00393540(void);
+s32 func_00393A40(void); s32 func_00393B60(void); s32 func_00393C50(void); s32 func_00395040(void);
+s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
+void func_00396940(UnkActor *actor); s32 func_00396B30(void); s32 func_00396DE0(void); s32 func_00396FC0(void);
+s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
+s32 func_0039A180(void); s32 func_0039A3E0(void); s32 func_0039A4C0(void); s32 func_0039A810(void);
+s32 func_0039B000(void); s32 func_0039B770(void);
+
+}
+
+s32 func_0038C400(void) {
+    return 1;
+}
+
+s32 func_0038C410(void) {
+    return 1;
+}
+
+#ifdef NON_MATCHING
+UnkCardRec31 *func_0038C420(s32 index) {
+    UnkCardRec31 *base = D_00417640;
+    UnkCardRec31 *rec = &base[index];
+
+    if (rec < base || rec >= &base[31]) {
+        return NULL;
+    }
+    return &D_00417640[index];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C420);
+#endif
+
+#ifdef NON_MATCHING
+UnkCardBase *func_0038C470(s32 index) {
+    UnkCardBase *base = D_00417800;
+    UnkCardBase *rec = &base[index];
+
+    if (rec < base || rec >= &base[313]) {
+        return NULL;
+    }
+    return &D_00417800[index];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C470);
+#endif
+
+#ifdef NON_MATCHING
+UnkCardRec277 *func_0038C4C0(s32 index) {
+    UnkCardRec277 *base = D_00419A40;
+    UnkCardRec277 *rec = &base[index];
+
+    if (rec < base || rec >= &base[277]) {
+        return NULL;
+    }
+    return &D_00419A40[index];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C4C0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_0038C510(s32 index, u16 value) {
+    if ((s8)index > 8) {
+        index = 8;
+    } else if ((s8)index < -8) {
+        index = -8;
+    }
+    return (u16)(value * D_004242F8[(s8)index] / 10);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C510);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C590);
+
+#ifdef NON_MATCHING
+void func_0038D180(UnkActor *actor, u16 id, s32 mode) {
+    f32 size;
+    igVec4f scale;
+
+    actor->info->id = id;
+    if (mode != 2) {
+        actor->unk136 = D_00417800[id].attr;
+    }
+    if (id == 0x115) {
+        actor->unk136 = D_004906B9[actor->info->owner & 1][0];
+    }
+    func_0038D4B0(actor);
+    if (mode == 3) {
+        actor->info->unk0C = actor->info->unk08;
+        actor->info->unk0E = actor->info->unk08 = actor->unk138;
+        actor->info->unk0A = actor->unk13A;
+    }
+    if (mode == 1) {
+        UnkCardForm *form;
+
+        actor->info->unk08 = actor->unk138;
+        actor->info->unk0A = actor->unk13A;
+        actor->info->unk0C = actor->unk13C;
+        actor->info->unk0E = actor->unk13E;
+        form = &D_0041AB90[Actor_cardId(actor)];
+        actor->info->unk15 = form->unk0A;
+        actor->info->unk14 = 0;
+    }
+    actor->info->unk12 = 100;
+    size = (u32)(u16)actor->info->unk12 / 100.0f;
+    scale.x = size;
+    scale.y = size;
+    scale.z = size;
+    scale.w = 1.0f;
+    func_002AFF50(actor, &scale, 0, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D180);
+#endif
+
+#ifdef NON_MATCHING
+void func_0038D3B0(UnkActor *actor) {
+    if ((u16)actor->unk142 < 10) {
+        actor->unk142 = 10;
+    }
+    if (actor->unk14A < 10) {
+        actor->unk14A = 10;
+    }
+    if (actor->unk144 <= 0) {
+        actor->unk144 = 1;
+    }
+    if (actor->unk14C <= 0) {
+        actor->unk14C = 1;
+    }
+    if (actor->unk148 <= 0) {
+        actor->unk148 = 1;
+    }
+    if (actor->unk138 < 20) {
+        actor->unk138 = 20;
+    }
+    if (actor->unk13E < 20) {
+        actor->unk13E = 20;
+    }
+    if (actor->unk13C < 20) {
+        actor->unk13C = 20;
+    }
+    if (actor->unk138 < actor->info->unk08) {
+        actor->info->unk08 = actor->unk138;
+    }
+    if (actor->unk13C < actor->info->unk0C) {
+        actor->info->unk0C = actor->unk13C;
+    }
+    if (actor->unk13E < actor->info->unk0E) {
+        actor->info->unk0E = actor->unk13E;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D3B0);
+#endif
+
+void func_0038D4B0(UnkActor *actor) {
+    func_0038D4C0(actor, 0);
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D4C0);
+
+#ifdef NON_MATCHING
+s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale) {
+    u16 flags = actor->info->unk18;
+    u8 element = flags & 0xF;
+
+    if (flags & 0x40) {
+        if (element == side || element == 0xF) {
+            return 0;
+        }
+    }
+    if (D_005033A0 != NULL) {
+        return scale * func_0036AA20(D_005033A0, id);
+    }
+    return scale * D_004206D0[(u8)id][side];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038DE80);
+#endif
+
+void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2) {
+    func_0038DF30(actor, arg1, arg2, 0);
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038DF30);
+
+#ifdef NON_MATCHING
+void func_0038FBE0(f32 *pos, s32 arg1) {
+    func_0038FC80(pos, arg1, pos[0] / 10.0f, pos[2] / 10.0f, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FBE0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00390F30);
+
+#ifdef NON_MATCHING
+s32 func_00391510(UnkActor *actor) {
+    if (func_00318890(0x464)) {
+        return 1;
+    }
+    return actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00391510);
+#endif
+
+#ifdef NON_MATCHING
+void func_003915E0(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e) {
+    actor->info->unk16 = a;
+    actor->info->unk18 = b;
+    actor->info->unk1A = c;
+    actor->info->unk1D = d;
+    actor->info->unk1C = (s8)e * 2;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003915E0);
+#endif
+
+void func_00391620(UnkActor *actor) {
+    u8 *count = &actor->info->unk1C;
+    s32 value = *count;
+
+    if (value > 0) {
+        *count = value - 1;
+        if (actor->info->unk1C == 0) {
+            actor->info->unk18 = 0;
+        }
+    }
+}
+
+#ifdef NON_MATCHING
+s32 func_00391660(UnkActor *actor) {
+    UnkActorInfo *info = actor->info;
+    UnkCardBase *card = &D_00417800[info->id];
+
+    if (info->bits10.bit3) {
+        if (D_004906A8[info->owner][0] >= card->unk0A) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00391660);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003916E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393150);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393370);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393540);
+
+s32 func_00393710(UnkActor *actor, s32 id, s32 percent) {
+    s32 owner = actor->info->owner;
+    s32 sound;
+
+    id &= 0xFFFF;
+    if (id == 0x115) {
+        sound = (u16)(D_004906BA[(u16)owner][0] + (D_004906BB[(u16)owner][0] * 8 + 0xC00));
+        if (actor->unk138 != 0 && percent < 0x32) {
+            sound = (u16)(sound + 0x80);
+        }
+    } else {
+        sound = (u16)(id + ((u8)owner << 9));
+        if (actor->unk138 != 0 && percent < 0x32) {
+            sound = (u16)(sound + 0x800);
+        }
+    }
+    return (u16)sound;
+}
+
+#ifdef NON_MATCHING
+u16 func_003937C0(UnkActor *actor, s32 id) {
+    UnkActorInfo *info = actor->info;
+    u8 owner = info->owner;
+    u16 sound;
+
+    id &= 0xFFFF;
+    if (id == 0x115) {
+        sound = D_004906BA[(u16)owner][0] + (D_004906BB[(u16)owner][0] * 8 + 0xC00);
+        if (actor->unk138 != 0 && (u16)(info->unk08 * 100 / actor->unk138) < 0x32) {
+            sound += 0x80;
+        }
+    } else {
+        sound = id + (owner << 9);
+        if (actor->unk138 != 0 && (u16)(info->unk08 * 100 / actor->unk138) < 0x32) {
+            sound += 0x800;
+        }
+    }
+    return sound;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003937C0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
+    s32 sound = (u16)(D_00417800[id].attr * 3 + 0xCC0);
+
+    if (actor->unk138 > 0 && actor->info->unk08 > 0 && percent < 0x32) {
+        sound = (u16)(sound + 2);
+    }
+    return (u16)sound;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003938E0);
+#endif
+
+#ifdef NON_MATCHING
+u16 func_00393950(UnkActor *actor, u16 id) {
+    u16 sound = D_00417800[id].attr * 3 + 0xCC0;
+
+    if (actor->unk138 > 0 && actor->info->unk08 > 0) {
+        u16 percent = actor->info->unk08 * 100 / actor->unk138;
+
+        if (percent < 0x14) {
+            sound += 2;
+        } else if (percent < 0x32) {
+            sound += 1;
+        }
+    }
+    return sound;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393950);
+#endif
+
+void func_00393A00(UnkActor *actor, s32 level) {
+    if (level <= 0) {
+        actor->info->level = 1;
+    } else if (level >= 10) {
+        actor->info->level = 9;
+    } else {
+        actor->info->level = level;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393A40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393B60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395A00);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396470);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396770);
+
+void func_00396840(void) {
+}
+
+#ifdef NON_MATCHING
+void func_00396850(UnkActor *actor, s32 arg1) {
+    u8 color[4];
+
+    color[0] = 0xFF;
+    color[1] = 0xFF;
+    color[2] = 0xFF;
+    color[3] = 0x80;
+    if ((actor->flags & 1) && !(actor->flags & 0x8000) && func_00396AC0(actor) == 0) {
+        actor->info->bits11.bit2 = 1;
+        color[0] = 0xF;
+        color[1] = 0xF;
+        color[2] = 0xF;
+        color[3] = 0x80;
+        func_00339E10(D_004869B0->entries[actor->entry], color, arg1, 0);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396850);
+#endif
+
+#ifdef NON_MATCHING
+void func_00396940(UnkActor *actor) {
+    u8 color[4];
+
+    color[0] = 0xFF;
+    color[1] = 0xFF;
+    color[2] = 0xFF;
+    color[3] = 0x80;
+    if (actor->flags & 1) {
+        s32 player = D_0048FF30;
+
+        if ((u8)player == actor->info->owner && !(actor->flags & 0x8000) && func_00396AC0(actor) == 0) {
+            actor->info->bits11.bit2 = 1;
+            color[0] = 0xF;
+            color[1] = 0xF;
+            color[2] = 0xF;
+            color[3] = 0x80;
+            func_00339E10(D_004869B0->entries[actor->entry], color, 0x3C, 0);
+        }
+    }
+    if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+        actor->info->bits11.bit2 = 0;
+        color[0] = 0xFF;
+        color[1] = 0xFF;
+        color[2] = 0xFF;
+        color[3] = 0x80;
+        func_00339E10(D_004869B0->entries[actor->entry], color, 0x3C, 0);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396940);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_00396AC0(UnkActor *actor) {
+    UnkActorInfo *info = actor->info;
+    s32 owner = info->owner;
+
+    if (!(actor->flags & 1)) {
+        return 0;
+    }
+    if (info->bits11.bit0) {
+        return 0;
+    }
+    return D_004906A8[(u8)owner][0] >= (u16)actor->unk140;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396AC0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396DE0);
+
+#ifdef NON_MATCHING
+s32 func_00396F00(UnkActor *actor, UnkActor *other) {
+    UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
+    u8 mask = form->mask;
+
+    if (mask == 0) {
+        return 1;
+    }
+    if (mask & (1 << other->unk136)) {
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396F00);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396FC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00397640);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00398200);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00398D90);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00399DE0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A180);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A3E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A4C0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A810);
+
+s32 func_0039AEE0(UnkActor *actor, s32 mode) {
+    if ((s8)mode > 0) {
+        actor->info->fields11b.kind = mode;
+    } else if ((s8)mode < 0) {
+        actor->info->fields11b.kind = actor->info->fields11b.kind + 1;
+    } else if ((s8)mode == 0) {
+        actor->info->fields11b.kind = 0;
+    }
+    return (u8)(s8)actor->info->fields11b.kind;
+}
+
+#ifdef NON_MATCHING
+void func_0039AFA0(UnkActor *actor, s32 amount) {
+    s32 total;
+
+    if (actor->info->level < 9) {
+        if (amount == 0) {
+            amount = 1;
+        }
+        actor->unk15C = actor->unk15C + (u8)amount;
+        total = actor->unk15C;
+        if (total >= 0x65) {
+            actor->unk15C = 0x64;
+        }
+    } else {
+        actor->unk15C = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039AFA0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B000);
+
+void func_0039B130(s32 index) {
+    u16 *flags = &D_0048FF78[index].flags;
+
+    if (*flags & 1) {
+        func_0039B190(D_0048FF7C[index][0]);
+        *flags = 0;
+    }
+}
+
+#ifdef NON_MATCHING
+void func_0039B190(s32 index) {
+    u8 player = D_0048FF30;
+    UnkBattleItem *item;
+
+    if ((u16)func_003189D0(0x445, 2) == 2) {
+        item = &D_00493350[player]->items[index];
+        if (item->present) {
+            func_0039B2B0(item->sub + item->id * 5);
+            item->present = 0;
+        }
+    } else {
+        item = &D_0048FDE0.items[index];
+        if (item->present) {
+            func_0039B2B0(item->sub + item->id * 5);
+            item->present = 0;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B190);
+#endif
+
+#ifdef NON_MATCHING
+void func_0039B2B0(s32 index) {
+    u8 player = D_0048FF30;
+    UnkBattlePart *part;
+
+    if ((u16)func_003189D0(0x445, 2) == 2) {
+        part = &D_00493350[player]->parts[index];
+        if (part->present) {
+            part->present = 0;
+            part->flag13 = 0;
+        }
+    } else {
+        part = &D_0048FDE0.parts[index];
+        if (part->present) {
+            part->present = 0;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B2B0);
+#endif
+
+s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3) {
+    if (!(D_0048FF78[(u8)index].flags & 1)) {
+        UnkBattleCardBits *card;
+
+        D_0048FF78[(u8)index].flags = 1;
+        card = (UnkBattleCardBits *)&D_0048FDE0.cards[(u8)index];
+        card->id = id;
+        card->level = level;
+        D_0048FF7B[(u8)index][0] = arg3;
+        card->bit4 = 0;
+        card->bit5 = 0;
+        D_0048FF7C[(u8)index][0] = func_0039B4A0(id, level, arg3, 1);
+    }
+    return index;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B4A0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B770);
+

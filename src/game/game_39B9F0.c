@@ -1,0 +1,518 @@
+#include "common.h"
+#include "game/actor.h"
+#include "game/battle.h"
+#include "game/board.h"
+#include "game/script.h"
+#include "game/stage.h"
+
+/* Script opcodes on the battle's cards and actors (docs/game-engine.md, "Event scripts"): the
+ * step tables jtbl_00424320 and jtbl_004243C0 and their steps. Compiled as C++, so the
+ * func_XXXXXXXX names are declared extern "C" below. */
+
+/* The word at 0x6 of a card record of the battle state (UnkBattleCard), with its low bits split. */
+typedef struct UnkCardWord {
+    u16 level : 4;
+    u16 bit4 : 1;
+    u16 bit5 : 1;
+    u16 id : 9;
+    u16 unk15 : 1;
+} UnkCardWord;
+
+/* UnkBattleCard with that word (func_0039B9F0). */
+typedef struct UnkBattleCardBits {
+    /* 0x0 */ u16 flags;
+    /* 0x2 */ char pad2[4];
+    /* 0x6 */ UnkCardWord word;
+    /* 0x8 */ u16 unk8;
+} UnkBattleCardBits;
+
+/* The object func_003A4FC0 builds: a rectangle, two more halfwords and a list (func_003A5060 tests
+ * a point against it). */
+typedef struct UnkHitArea {
+    /* 0x00 */ s16 left;
+    /* 0x02 */ s16 right;
+    /* 0x04 */ s16 top;
+    /* 0x06 */ s16 bottom;
+    /* 0x08 */ u16 unk08;
+    /* 0x0A */ u16 unk0A;
+    /* 0x0C */ u8 list[0x24];
+    /* 0x30 */ u8 unk30;
+} UnkHitArea;
+
+/* A rectangle of four bytes at 0x10 (func_003A4A20 tests a point against it). */
+typedef struct UnkByteRect {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ u8 left;
+    /* 0x11 */ u8 top;
+    /* 0x12 */ u8 right;
+    /* 0x13 */ u8 bottom;
+} UnkByteRect;
+
+/* Halfwords a saved actor keeps (func_003A4A80, func_003A4AE0). */
+typedef struct UnkActorSave {
+    /* 0x0 */ char pad0[4];
+    /* 0x4 */ u16 hp;
+    /* 0x6 */ u16 unk6;
+} UnkActorSave;
+
+typedef struct UnkBits05221 {
+    u8 low : 3;
+    u8 bit3 : 1;
+    u8 bits : 4;
+} UnkBits05221;
+
+/* A sub-script slot: func_0039FE10 starts one (func_0039DE40 finds the script). */
+typedef struct UnkSubScript {
+    /* 0x00 */ s32 unk00;
+    /* 0x04 */ u16 unk04;
+    /* 0x06 */ u8 active;
+    /* 0x07 */ u8 unk07;
+    /* 0x08 */ u8 unk08;
+    /* 0x09 */ u8 unk09;
+    /* 0x0A */ u16 unk0A;
+    /* 0x0C */ u16 unk0C;
+    /* 0x0E */ u8 unk0E;
+    /* 0x0F */ u8 unk0F;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ char pad12;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ UnkBits8 bits14;
+    /* 0x15 */ u8 unk15;
+    /* 0x16 */ char pad16[2];
+    /* 0x18 */ s32 unk18;
+} UnkSubScript;
+
+extern "C" {
+extern s32 (*jtbl_00424320[])(void);
+extern s32 (*jtbl_004243C0[])(void);
+extern UnkBattleCardBits D_0048FF78[];
+extern u8 D_0048FF7B[][10];
+extern u16 D_0048FF26;
+extern s32 D_00504054;
+extern s32 D_0048FDB4;
+extern s32 D_0048FDB8;
+extern s32 D_0048FDBC;
+extern UnkCardWord D_0048FFEC;
+extern UnkCardWord D_0048FFF6;
+extern u8 D_0048FFE9;
+extern u8 D_0048FFF3;
+extern u16 D_0050409A;
+extern u16 D_0050409E;
+extern UnkActor D_005002F0;
+extern UnkActor D_00500530;
+extern UnkActor *D_004FE0E0;
+extern UnkActor *D_004FE0E4;
+extern u8 D_0050323B;
+extern f32 D_004FE944;
+extern u16 D_004FE922;
+extern UnkBits8 D_00505222;
+extern UnkActorInfo *D_00502EE0;
+extern UnkActor D_00502DB0;
+extern UnkBits05221 D_00505221;
+extern u8 *D_0048FD4C[];
+extern u16 D_0048FD8C;
+extern void *D_004FE910;
+extern void *D_004FE914;
+
+s32 func_002B16C0(u16 table, u16 index);
+void func_002B03F0(void *a, void *b, s32 c, s32 d);
+void func_002DDF90(s32 arg);
+void func_003187D0(u16 flag);
+s32 func_00318890(u16 flag);
+void func_001004F0(void *p);
+void func_0032D2F0(UnkActor *actor);
+s32 func_0032E310(u8 code, s32 arg1);
+void func_0038D180(UnkActor *actor, u16 id, s32 mode);
+s32 func_00393950(UnkActor *actor, u16 id);
+s32 func_0039D8E0(void);
+s32 func_0039D9F0(void);
+s32 func_0039DE40(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
+void func_00305D00(UnkBattleMgr *mgr, u8 side);
+void *memset(void *p, s32 value, u32 size);
+
+s32 func_0039B9F0(s32 index, s32 arg1, s32 level, u8 arg3);
+s32 func_0039BA60(s32 index);
+s32 func_0039BAB0(void);
+s32 func_0039BAE0(void);
+s32 func_0039BF50(void);
+s32 func_0039BF60(void);
+s32 func_0039BF70(void);
+s32 func_0039C160(void);
+s32 func_0039C5D0(void);
+s32 func_0039C5E0(void);
+s32 func_0039C5F0(void);
+s32 func_0039C600(void);
+s32 func_0039C900(void);
+s32 func_0039D3B0(void);
+s32 func_0039D8A0(void);
+s32 func_0039DAD0(void);
+s32 func_0039DAE0(void);
+void func_0039FDD0(void);
+s32 func_003A4A20(UnkByteRect *rect, s32 x, s32 y);
+void func_003A4A80(UnkActorSave *save);
+void func_003A4AE0(UnkActorSave *save);
+UnkHitArea *func_003A4B00(UnkHitArea *area);
+UnkHitArea *func_003A4FC0(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
+void func_003A50D0(UnkHitArea *area, s32 x, s32 y, s32 arg3, UnkBoardCell *cells);
+void func_003A5060(UnkHitArea *area, s32 x, s32 y);
+s32 func_003A55B0(void);
+s32 func_003A6010(void);
+s32 func_003A60C0(void);
+s32 func_0039BAF0(void); s32 func_0039BBB0(void); s32 func_0039BF80(void); s32 func_0039C170(void);
+s32 func_0039C280(void); s32 func_0039C610(void); s32 func_0039C6A0(void); s32 func_0039C910(void);
+s32 func_0039D3D0(void); s32 func_0039D580(void);  
+s32 func_0039DB60(void); s32 func_0039F910(void); s32 func_0039FAE0(void);
+s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
+s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void); s32 func_003A4640(void);
+s32 func_003A4780(void); s32 func_003A4B30(void); s32 func_003A4BC0(void); s32 func_003A4CC0(void);
+s32 func_003A4E30(void); s32 func_003A4EA0(void); s32 func_003A4EF0(void); s32 func_003A5010(void);
+s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
+
+}
+
+s32 func_0039B9F0(s32 index, s32 arg1, s32 level, u8 arg3) {
+    if (D_0048FF78[(u8)index].flags & 1) {
+        ((UnkBattleCardBits *)&D_0048FDE0.cards[(u8)index])->word.level = level;
+        D_0048FF7B[(u8)index][0] = arg3;
+    }
+    return index;
+}
+
+#ifdef NON_MATCHING
+s32 func_0039BA60(s32 index) {
+    if (func_002B16C0(0x16, index) < 0x2801) {
+        func_003187D0(0x478);
+        index = 1;
+    }
+    return index;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BA60);
+#endif
+
+s32 func_0039BAB0(void) {
+    return jtbl_00424320[D_0048FDA1]();
+}
+
+s32 func_0039BAE0(void) {
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BAF0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BBB0);
+
+s32 func_0039BF50(void) {
+    return 1;
+}
+
+s32 func_0039BF60(void) {
+    return 1;
+}
+
+s32 func_0039BF70(void) {
+    D_00504054 = 0;
+    return 0x81;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BF80);
+
+s32 func_0039C160(void) {
+    return 0x81;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C170);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C280);
+
+s32 func_0039C5D0(void) {
+    return 1;
+}
+
+s32 func_0039C5E0(void) {
+    return 1;
+}
+
+s32 func_0039C5F0(void) {
+    return 1;
+}
+
+s32 func_0039C600(void) {
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C610);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C6A0);
+
+s32 func_0039C900(void) {
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C910);
+
+s32 func_0039D3B0(void) {
+    D_0048FD9C++;
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D3D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D580);
+
+s32 func_0039D8A0(void) {
+    D_0048FF26 = D_0048FD40[D_0048FD9C++];
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_0039D8E0(void) {
+    UnkActor *actor = &D_005002F0;
+    UnkCardWord *word = &D_0048FFEC;
+
+    D_0048FDB4 = 1;
+    word->level = 1;
+    D_0048FFE9 = 0;
+    word->id = D_0050409A;
+    actor->info->level = 1;
+    actor->info->exp = 0;
+    actor->info->owner = 0;
+    func_0038D180(actor, D_0050409A, 1);
+    D_0048FDB8 = func_00393950(actor, actor->info->id);
+    D_004FE0E0 = actor;
+    D_0048FDBC = 0;
+    D_0050323B = 0xB;
+    D_004FE944 += 10.0f;
+    D_004FE922++;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D8E0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_0039D9F0(void) {
+    UnkActor *actor = &D_00500530;
+    UnkCardWord *word = &D_0048FFF6;
+
+    D_0048FDB4 = 1;
+    word->level = 1;
+    D_0048FFF3 = 0;
+    word->id = D_0050409E;
+    actor->info->level = 1;
+    actor->info->exp = 0;
+    actor->info->owner = 0;
+    func_0038D180(actor, D_0050409E, 1);
+    D_0048FDB8 = func_00393950(actor, actor->info->id);
+    D_004FE0E4 = actor;
+    D_0048FDBC = 0;
+    D_0050323B = 0xC;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D9F0);
+#endif
+
+s32 func_0039DAD0(void) {
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_0039DAE0(void) {
+    if (func_00318890(0x4DD)) {
+        if (D_0048FD8C == 0) {
+            func_002DDF90(2);
+            return 1;
+        }
+        D_0048FD9C = 0;
+        D_0048FD40 = D_0048FD4C[--D_0048FD8C];
+        return 1;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DAE0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DB60);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DE40);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039F910);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FAE0);
+
+void func_0039FDD0(void) {
+    func_00318890(0x457);
+    D_00505221.low = 0;
+}
+
+#ifdef NON_MATCHING
+s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
+    if (sub->active != 0) {
+        return 0;
+    }
+    sub->unk00 = -1;
+    sub->unk07 = arg2;
+    sub->unk15 = 0;
+    sub->unk13 = 0;
+    sub->bits14.bit7 = 0;
+    sub->unk09 = 0xFF;
+    sub->unk11 = 0xFF;
+    sub->unk0C = 0xFFFF;
+    if (func_0039DE40(sub->unk07, sub, &sub->unk08, &sub->unk0A, &sub->unk0C)) {
+        if (func_00318890(0x474)) {
+            D_00505221.bit3 = 0;
+            D_00505222.bit4 = 0;
+            func_00305D00(D_004FDFD0, side);
+            sub->active = 0;
+            return 0;
+        }
+        sub->active = 1;
+        sub->unk04 = 0;
+        sub->unk18 = 0;
+        sub->unk0E = side;
+        sub->unk07 = arg2;
+        sub->unk0F = 0;
+        sub->unk10 = 0xFF;
+        sub->unk11 = 0xFF;
+        sub->unk13 = 0xFF;
+    } else {
+        func_00305D00(D_004FDFD0, side);
+        sub->active = 0;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FE10);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3430);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3680);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4640);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4780);
+
+#ifdef NON_MATCHING
+s32 func_003A4A20(UnkByteRect *rect, s32 x, s32 y) {
+    if (x < rect->left) {
+        return 0;
+    }
+    if (rect->right < x || y < rect->top || rect->bottom < y) {
+        return 0;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4A20);
+#endif
+
+#ifdef NON_MATCHING
+void func_003A4A80(UnkActorSave *save) {
+    UnkActor *actor = &D_00502DB0;
+    s32 value;
+
+    func_0032D2F0(actor);
+    actor->info->unk08 = save->hp;
+    value = save->unk6;
+    if (value > 0) {
+        actor->unk13E = value;
+    } else {
+        actor->unk13E = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4A80);
+#endif
+
+void func_003A4AE0(UnkActorSave *save) {
+    save->hp = D_00502EE0->unk08;
+}
+
+UnkHitArea *func_003A4B00(UnkHitArea *area) {
+    memset(area, 0, 0x108);
+    return area;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4B30);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4BC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4CC0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4E30);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EF0);
+
+UnkHitArea *func_003A4FC0(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count) {
+    area->left = left;
+    area->top = top;
+    area->right = right;
+    area->bottom = bottom;
+    area->unk08 = count;
+    area->unk0A = count;
+    memset(area->list, 0, 0x24);
+    area->unk30 = 0;
+    return area;
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5010);
+
+void func_003A5060(UnkHitArea *area, s32 x, s32 y) {
+    area->unk30 = 0;
+    if (area->left < x && x < area->right && area->top < y && y < area->bottom) {
+        func_003A50D0(area, x, y, 1, D_005033A0->cells);
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5350);
+
+s32 func_003A55B0(void) {
+    return jtbl_004243C0[D_0048FDA1]();
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A55E0);
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5B00);
+
+s32 func_003A6010(void) {
+    s32 index = func_0032E310(D_0048FD40[D_0048FD9C], 0);
+    UnkActor *actor = &D_004FEA30[index];
+
+    if (D_004FE910 != NULL) {
+        func_002B03F0(D_004FE910, actor, 0, 0);
+    }
+    if (D_004FE914 != NULL) {
+        func_002B03F0(D_004FE914, actor, 0, 0);
+    }
+    D_0048FD9C++;
+    return 1;
+}
+
+#ifdef NON_MATCHING
+s32 func_003A60C0(void) {
+    func_002B03F0(D_004869B0->entries[D_005033A0->unkC8], &D_004FEA30[func_0032E310(D_0048FD40[D_0048FD9C + 1], 0)], 0, 0);
+    D_0048FD9C += 2;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A60C0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A6150);
+
