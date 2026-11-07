@@ -575,7 +575,7 @@ KNOWN_TITLES = {
     15: "low-half mask as ori 0xFFFF; and",
     16: "unrolling differs",
     17: "recursion inlined 5-6 levels",
-    18: "a || b as a value: sltu; bnel; andi 0xFF",
+    18: "a or b as a value: sltu; bnel; andi 0xFF",
     19: "instruction kept after a branch-likely slot fill",
     20: "loaded byte zero-extended to 64 bits",
     21: "nops after mtc1, between div.s and a call",
