@@ -253,3 +253,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002E0110` | `battle_script_begin` | function | Clears the turn, the player, game flags 0x452, 0x180-0x1FF, 0x43E and the battle records | game15 |
 | `func_002E0230` | `battle_script_end_turn` | function | Counts every actor's 0x1F5 down and the turn up (to 99) | game15 |
 | `func_002E1080` | `battle_script_attack` | function | Sets attacker, target and attack id and starts the side states (`func_0032C250`, `func_0032C290`) | game15 |
+| `D_004FE10C`, `D_004FE128` | `g_attacker_state`, `g_target_state` | data | The two `UnkSlotState` blocks `func_002E1080` passes to `func_0032C250`/`func_0032C290` with the attacker and the target (`include/game/battle.h`) | types3 |
+| `D_0048FDE0` | `g_battle_state` | data | `UnkBattleState`: game flags from 0x04, the actors' card records from 0x3A0, the player records from 0x8C8, the AI settings from 0x948 | types3 |
+| `UnkSlotState` | `AttackState` | type | Damage at 0x06 computed by `func_0032B620`, hit bits at 0x14 set by `func_0032C2A0` | types3 |
+| `func_00305E80` | `battle_mgr_get_panel` | function | Returns the text panel (`UnkBattlePanel`, the 0x1A64-byte text window) for an object of the manager (`func_00341E40` and the other side handlers of `game_341B00`) | types3 |

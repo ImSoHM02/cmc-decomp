@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/battle.h"
 
 /* Battle-screen file: an int list (func_00341B00-func_00341D70), then the builders of the
  * command packets the battle screens send (func_00341DC0 on). A packet (UnkPacket) is a byte
@@ -31,39 +32,6 @@ typedef struct UnkPacket {
     /* 0x10 */ u8 data[1];
 } UnkPacket;
 
-/* The battle manager at D_004FDFD0 (0x3A88 bytes, game_300F70): only the members this file
- * reads. */
-typedef struct UnkBattleSide {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ u16 base;
-} UnkBattleSide;
-
-typedef struct UnkBattleCursor {
-    /* 0x00 */ char pad00[0xA];
-    /* 0x0A */ union {
-        u8 index;
-        s8 sindex;
-        u16 value;
-    };
-} UnkBattleCursor;
-
-typedef struct UnkBattleMgr {
-    /* 0x0000 */ s32 ids[84];
-    /* 0x0150 */ UnkBattleSide *sides[3];
-    /* 0x015C */ UnkBattleCursor *cursor;
-    /* 0x0160 */ char pad0160[0xC];
-    /* 0x016C */ UnkBattleCursor *cursor2;
-    /* 0x0170 */ char pad0170[0x3714];
-    /* 0x3884 */ void *unk3884;
-} UnkBattleMgr;
-
-/* What func_00305E80 returns for an id of the manager. */
-typedef struct UnkBattleUnit {
-    /* 0x0000 */ char pad0000[0x1A2C];
-    /* 0x1A2C */ s16 unk1A2C;
-    /* 0x1A2E */ s16 unk1A2E;
-} UnkBattleUnit;
-
 /* 0x50-byte records of D_00509930. */
 typedef struct UnkSlot50 {
     /* 0x00 */ u8 state;
@@ -88,6 +56,9 @@ typedef struct UnkSlotTable {
 
 extern "C" {
 
+/* The text panel of an object of the manager. */
+UnkBattlePanel *func_00305E80(UnkBattleMgr *mgr, UnkBattleObj *obj);
+
 extern const u8 D_0041BE60[][8];
 extern const u8 D_004206D0[][8];
 extern const u8 D_00424258[];
@@ -108,9 +79,6 @@ extern u16 D_004906AA[][0x2A];
 extern u16 D_004906B4;
 extern u8 D_004906B6;
 extern u8 D_004906BC[][0x54];
-extern UnkBattleMgr *D_004FDFD0;
-extern UnkActor *D_004FE0E0;
-extern UnkActor *D_004FE0E4;
 extern u16 D_004FE920;
 extern u16 D_004FE922;
 extern u8 D_0050323B;
@@ -121,7 +89,6 @@ extern s32 D_0050A25C;
 
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
-UnkBattleUnit *func_00305E80(UnkBattleMgr *mgr, s32 id);
 void func_0030A2E0(UnkPacket *pkt, u16 value);
 void func_0030A320(UnkPacket *pkt, s64 value);
 void func_0030A800(UnkPacket *pkt, s32 value, s32 digits);
@@ -293,9 +260,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341D70);
 
 void func_00341DC0(UnkPacket *pkt, u8 *arg1) {
     if (arg1[3] == 0) {
-        func_0030B790(pkt, func_0030BEF0(D_004FDFD0->unk3884, 1, 1, 0));
+        func_0030B790(pkt, func_0030BEF0(D_004FDFD0->msgs, 1, 1, 0));
     } else {
-        func_0030B790(pkt, func_0030BEF0(D_004FDFD0->unk3884, 1, 2, 0));
+        func_0030B790(pkt, func_0030BEF0(D_004FDFD0->msgs, 1, 2, 0));
     }
 }
 
@@ -308,7 +275,7 @@ void func_00341E40(UnkPacket *pkt) {
     s32 state;
     s32 value;
 
-    func_00305E80(D_004FDFD0, D_004FDFD0->ids[side]);
+    func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
     base = D_004FDFD0->sides[side]->base + D_0050A25C * 3;
     for (i = 0; i < 4; i++) {
         func_0030A320(pkt, base + 1 + i);
@@ -338,7 +305,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341E40);
 
 void func_00341FF0(UnkPacket *pkt) {
     u8 side = pkt->data[pkt->readPos++];
-    UnkBattleUnit *unit = func_00305E80(D_004FDFD0, D_004FDFD0->ids[side]);
+    UnkBattlePanel *unit = func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
 
     func_0030A2E0(pkt, (unit->unk1A2C << 8) / 32);
     func_0030A2E0(pkt, (unit->unk1A2E << 8) / 8);
@@ -527,7 +494,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342ED0);
 
 void func_00343050(UnkPacket *pkt) {
     u8 side = pkt->data[pkt->readPos++];
-    UnkBattleUnit *unit = func_00305E80(D_004FDFD0, D_004FDFD0->ids[side]);
+    UnkBattlePanel *unit = func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
 
     if ((u16)func_003189D0(0x445, 2) == 3) {
         func_0030A2E0(pkt, 0xF24);
@@ -544,7 +511,7 @@ void func_00343050(UnkPacket *pkt) {
 void func_003431A0(UnkPacket *pkt) {
     u8 side = pkt->data[pkt->readPos++];
 
-    func_00305E80(D_004FDFD0, D_004FDFD0->ids[side]);
+    func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
     if ((u16)func_003189D0(0x445, 2) == 3) {
         func_0030A2E0(pkt, 0xF9E);
     } else {
@@ -718,7 +685,7 @@ s32 func_00343F60(UnkPacket *pkt, UnkPacket *text) {
         func_0030B790(text, D_00490680);
         text->data[text->writePos++] = 0x1F;
     } else {
-        func_0030A2E0(pkt, 0x98 - (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 1, 1, 0), 0) / 2);
+        func_0030A2E0(pkt, 0x98 - (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, 1, 0), 0) / 2);
         func_0030A2E0(pkt, 1);
     }
     func_0030C4F0(font, 1);
@@ -771,7 +738,7 @@ s32 func_00344260(UnkPacket *pkt, UnkPacket *text) {
         text->data[text->writePos++] = 0x1F;
     } else {
         data = func_0038C420(card);
-        width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 1, card, 0), 0);
+        width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, card, 0), 0);
         pkt->data[pkt->writePos++] = D_00424258[data->unk06 & 0xF];
         pkt->data[pkt->writePos++] = D_00424260[data->unk06 & 0xF];
         func_0030A2E0(pkt, 0x98 - width / 2);
@@ -926,7 +893,7 @@ s32 func_00349090(UnkPacket *pkt) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x100, 0x20);
     }
-    width = (func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 2, 0, 0), 0) + 7) / 8 * 8;
+    width = (func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 2, 0, 0), 0) + 7) / 8 * 8;
     x = 0x140 - (width + 0x20) / 2;
     func_0030A2E0(pkt, x);
     func_0030A2E0(pkt, 0);
@@ -997,7 +964,7 @@ s32 func_00349300(UnkPacket *pkt, s32 arg1) {
         font = func_0030C410(mem, 0x100, 0x20);
     }
     pkt->data[pkt->writePos++] = 0;
-    width = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 2, text, 0), 0);
+    width = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 2, text, 0), 0);
     if (text == 0x1E || text == 0x21) {
         func_0030A2E0(pkt, (width << 8) / 8);
     } else {

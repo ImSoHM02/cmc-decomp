@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/battle.h"
 
 /* The last script command handlers of the table at D_00417200 (the run that ends here starts
  * at func_00343AF0; docs/units.md): two battle-screen text boxes and six that only return 1.
@@ -14,16 +15,9 @@ typedef struct UnkPacket {
     /* 0x10 */ u8 data[1];
 } UnkPacket;
 
-/* The battle manager at D_004FDFD0 (game_300F70): only the member this file reads. */
-typedef struct UnkBattleMgr {
-    /* 0x0000 */ char pad0000[0x3884];
-    /* 0x3884 */ void *unk3884;
-} UnkBattleMgr;
-
 extern "C" {
 
 extern u16 D_0048FDB4;
-extern UnkBattleMgr *D_004FDFD0;
 
 void *func_0014F420(u32 size);
 void func_0030A2E0(UnkPacket *pkt, u16 value);
@@ -55,7 +49,7 @@ s32 func_0035A270(UnkPacket *pkt, UnkPacket *text) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
-    width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 6, 0x400, 0), 0);
+    width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x400, 0), 0);
     boxWidth = (width + 0x47) / 8 * 8;
     func_00349E60(pkt, 0x140 - boxWidth / 2, 0, boxWidth, 0x30);
     func_0030A2E0(pkt, 0x140 - width / 2);
@@ -81,9 +75,9 @@ s32 func_0035A3A0(UnkPacket *pkt, UnkPacket *text) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
     id = D_0048FDB4;
-    width1 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 6, 0x402, 0), 0);
-    width2 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 2, id, 0), 0);
-    width2 = width2 + (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->unk3884, 6, 0x404, 0), 0);
+    width1 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x402, 0), 0);
+    width2 = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 2, id, 0), 0);
+    width2 = width2 + (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x404, 0), 0);
     width = width2 < width1 ? width1 : width2;
     box = (width + 0x47) / 8 * 8;
     func_00349E60(pkt, 0x140 - box / 2, 0, box, 0x50);
