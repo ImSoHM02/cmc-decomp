@@ -45,7 +45,7 @@ extern "C" void func_00260840();
 
 extern int D_0047D718;
 extern int D_0047D720;
-extern int D_0047D778;
+extern u64 D_0047D778;
 extern int D_0047D8A0;
 extern int D_0047D8F8;
 extern int D_0047DC10;
@@ -255,10 +255,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260C20);
 
 extern "C" void func_00260E50(int* out)
 {
-    *out = *(volatile int*)0x10000800 | (D_0047D778 << 16);
+    *out = *(volatile int*)0x10000800 | ((int)D_0047D778 << 16);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260E70);
+extern "C" void func_00260E70(u64* out)
+{
+    *out = ((*(volatile unsigned int*)0x10000800 | (D_0047D778 << 16)) * 1000000000) / 9216000;
+}
 
 extern "C" void func_00260EF0(int msec)
 {
