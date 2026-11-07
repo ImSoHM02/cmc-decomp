@@ -2,12 +2,17 @@
 
 A matching decompilation of Yu-Gi-Oh! Capsule Monster Coliseum (PS2, USA, SLUS-20940), in progress.
 
+This project is AI-assisted: AI agents (Anthropic's Claude) write the C and the tools, at the
+direction of the repository's owner.
+
 No game data is included: you need your own copy of the game. Setup and build steps are in
 [docs/building.md](docs/building.md); credits are in [CREDITS.md](CREDITS.md).
 
 ## Progress
 
 <!-- progress:begin -->
+
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 9.67% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -34,7 +39,5 @@ apart.
 | Total | 1,211 KB | 3,355 | 4.94% (911) | 5.27% (928) |
 
 All code: 2,847 KB in 11,962 functions, 9.67% linked (3,427) and 14.01% matched one by one (4,472).
-
-![progress](progress/all.svg)
 
 <!-- progress:end -->

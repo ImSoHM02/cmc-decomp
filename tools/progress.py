@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the progress report: objdiff's report, the README section and the SVG bars.
+"""Write the progress report: objdiff's report, the README section and the SVG charts.
 
     python tools/progress.py OBJDIFF_CLI
 
@@ -7,12 +7,16 @@ Runs `objdiff-cli report generate` over objdiff.json into build/report.json, the
 writes the README's progress section (between the progress markers) and
 progress/*.svg from that report alone, so the output depends on nothing else.
 
-Two counts per category:
+Three counts per category:
   linked   functions written in C that the byte-identical build links: matched
            functions whose name has no INCLUDE_ASM line left in the unit's C file.
   matched  functions objdiff matches one by one (100%), linked or not; those not
            linked are written in C but still kept as assembly in the build
            (for example behind NON_MATCHING).
+  written  functions with C that objdiff does not match yet (0 < fuzzy < 100).
+
+progress/chunks.svg, the README's chart, lays each part's code over equal blocks in
+address order; each block fills from the bottom with the share of its bytes per state.
 """
 import json
 import re
@@ -30,6 +34,8 @@ INCLUDE_ASM = re.compile(r"INCLUDE_ASM\(\s*\"[^\"]*\"\s*,\s*(\w+)\s*\)")
 # (configure.py RECONSTRUCTED); they are reported apart.
 RECONSTRUCTED = {"game", "cw"}
 COUNTS = ("code", "funcs", "linked_code", "linked_funcs", "matched_code", "matched_funcs")
+UNIT_ADDR = re.compile(r"_([0-9A-Fa-f]{6})$")
+CHUNK_KB = 8
 
 
 def asm_names(source):
@@ -40,23 +46,34 @@ def asm_names(source):
 def measure(report, config):
     units_cfg = {u["name"]: u for u in config["units"]}
     cats = {c["id"]: {"name": c["name"], "code": 0, "funcs": 0, "linked_code": 0, "linked_funcs": 0,
-                      "matched_code": 0, "matched_funcs": 0} for c in config["progress_categories"]}
-    for unit in report["units"]:
+                      "matched_code": 0, "matched_funcs": 0, "written_code": 0, "layout": []}
+            for c in config["progress_categories"]}
+    for index, unit in enumerate(report["units"]):
         cfg = units_cfg.get(unit["name"], {})
         meta = cfg.get("metadata", {})
         asm = asm_names(meta["source_path"]) if "source_path" in meta else None
+        addr = UNIT_ADDR.search(unit["name"])
+        base = int(addr.group(1), 16) if addr else 0
         for cid in meta.get("progress_categories", []):
             c = cats[cid]
             for f in unit.get("functions", []):
                 size = int(f.get("size", 0))
+                fuzzy = f.get("fuzzy_match_percent", 0)
+                state = "asm"
                 c["code"] += size
                 c["funcs"] += 1
-                if f.get("fuzzy_match_percent", 0) == 100.0:
+                if fuzzy == 100.0:
+                    state = "matched"
                     c["matched_code"] += size
                     c["matched_funcs"] += 1
                     if asm is not None and f["name"] not in asm:
+                        state = "linked"
                         c["linked_code"] += size
                         c["linked_funcs"] += 1
+                elif fuzzy > 0:
+                    state = "written"
+                    c["written_code"] += size
+                c["layout"].append(((base, index, int(f.get("address", 0))), size, state))
     return cats
 
 
@@ -92,6 +109,9 @@ def readme_section(cats):
     original, recon = groups(cats)
     t = total("All code", original + recon)
     text = [BEGIN, "",
+            f"![Each part of the executable as rows of {CHUNK_KB} KB blocks of code, filled by how much "
+            f"of each block is in C. {pct(t['linked_code'], t['code']):.2f}% of all code is linked from C.]"
+            "(progress/chunks.svg)", "",
             "Percentages are of code bytes; function counts in brackets. Written by the build",
             "(`tools/progress.py`) from objdiff's report.", "",
             "zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was made with",
@@ -107,8 +127,111 @@ def readme_section(cats):
              f"All code: {t['code'] / 1024:,.0f} KB in {t['funcs']:,} functions, "
              f"{pct(t['linked_code'], t['code']):.2f}% linked ({t['linked_funcs']:,}) and "
              f"{pct(t['matched_code'], t['code']):.2f}% matched one by one ({t['matched_funcs']:,}).",
-             "", "![progress](progress/all.svg)", "", END]
+             "", END]
     return "\n".join(text)
+
+
+def chunks(layout):
+    """A part's functions in address order, laid over blocks of CHUNK_KB of code. A block is
+    a dict of bytes per state; a function that crosses a boundary is split across it."""
+    size_of_chunk = CHUNK_KB * 1024
+    out, cur, room = [], {}, size_of_chunk
+    for _, size, state in sorted(layout, key=lambda f: f[0]):
+        while size:
+            n = min(size, room)
+            cur[state] = cur.get(state, 0) + n
+            size -= n
+            room -= n
+            if not room:
+                out.append(cur)
+                cur, room = {}, size_of_chunk
+    if cur:
+        out.append(cur)
+    return out
+
+
+def chunk_blocks(blocks, x0, y0, per_row, pitch, side):
+    """One block per chunk. Fills stack from the bottom in the legend's order; the rest of
+    the block is the assembly track. Only the last block of a part can be short."""
+    out = []
+    for i, block in enumerate(blocks):
+        used = sum(block.values())
+        w = side if used == CHUNK_KB * 1024 else max(3, round(side * used / (CHUNK_KB * 1024)))
+        x, y = x0 + (i % per_row) * pitch, y0 + (i // per_row) * pitch
+        states = [s for s in ("linked", "matched", "written") if block.get(s)]
+        if not states:
+            out.append(f'<rect class="asm" x="{x}" y="{y}" width="{w}" height="{side}" rx="2"/>')
+        elif block.get("asm", 0) == 0 and len(states) == 1:
+            out.append(f'<rect class="{states[0]}" x="{x}" y="{y}" width="{w}" height="{side}" rx="2"/>')
+        else:
+            clip = ' clip-path="url(#block)"' if w == side else ""
+            inner = [f'<rect class="asm" width="{w}" height="{side}"/>']
+            level = float(side)
+            for s in states:
+                h = side * block[s] / used
+                level -= h
+                inner.append(f'<rect class="{s}" y="{level:.2f}" width="{w}" height="{h:.2f}"/>')
+            out.append(f'<g transform="translate({x} {y})"{clip}>{"".join(inner)}</g>')
+    return out
+
+
+def chunk_svg(cats):
+    """The README's chart: a row of blocks per part, the reconstructed compiler's parts first
+    and labelled as such. Light and dark colours are the same ramp stepped for each surface."""
+    original, recon = groups(cats)
+    every = original + recon
+    code = sum(c["code"] for c in every)
+    linked = sum(c["linked_code"] for c in every)
+    matched = sum(c["matched_code"] for c in every)
+    written = matched + sum(c["written_code"] for c in every)
+    width, margin, grid_x, pitch, side = 840, 16, 248, 14, 12
+    per_row = (width - margin - grid_x + pitch - side) // pitch
+
+    body = [f'<text class="ink" x="{margin}" y="32" font-size="20" font-weight="700">'
+            f'{pct(linked, code):.2f}% of all code is linked from C</text>',
+            f'<text class="sub" x="{margin}" y="53" font-size="12.5">{pct(matched, code):.2f}% matched one by '
+            f'one, {pct(written, code):.2f}% written in C. Each block is {CHUNK_KB} KB of code, in address '
+            'order.</text>']
+    x = margin
+    for state, label in (("linked", "Linked (in C, in the build)"), ("matched", "Matched one by one, not linked yet"),
+                         ("written", "In C, not matching yet"), ("asm", "Assembly")):
+        body.append(f'<rect class="{state}" x="{x}" y="67" width="{side}" height="{side}" rx="2"/>')
+        body.append(f'<text class="sub" x="{x + side + 6}" y="78" font-size="12.5">{label}</text>')
+        x += round(side + 6 + len(label) * 6.6 + 18)
+
+    y = 96
+    for title, parts in (("Game and CodeWarrior runtime, matched with the reconstructed compiler", recon),
+                         ("Libraries, matched with the compilers they were built with", original)):
+        body.append(f'<line class="rule" x1="{margin}" y1="{y}" x2="{width - margin}" y2="{y}"/>')
+        body.append(f'<text class="sub" x="{margin}" y="{y + 20}" font-size="12.5" font-weight="600">{title}</text>')
+        y += 32
+        for c in parts:
+            name, _, note = c["name"].partition(" (")
+            line3 = note.rstrip(")") if note else (f'{pct(c["linked_code"], c["code"]):.2f}% linked, '
+                                                   f'{pct(c["matched_code"], c["code"]):.2f}% matched')
+            body.append(f'<text class="ink" x="{margin}" y="{y + 12}" font-size="14" font-weight="600">{name}</text>')
+            body.append(f'<text class="sub" x="{margin}" y="{y + 29}" font-size="12">'
+                        f'{c["code"] / 1024:,.0f} KB, {c["funcs"]:,} functions</text>')
+            body.append(f'<text class="sub" x="{margin}" y="{y + 45}" font-size="12">{line3}</text>')
+            blocks = chunks(c["layout"])
+            body += chunk_blocks(blocks, grid_x, y, per_row, pitch, side)
+            rows = -(-len(blocks) // per_row)
+            y += max(50, rows * pitch - (pitch - side)) + 14
+    height = y + 2
+
+    head = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+            f'viewBox="0 0 {width} {height}" font-family="\'Segoe UI\', Helvetica, Arial, \'DejaVu Sans\', sans-serif">',
+            '<style>',
+            '.bg{fill:#fcfcfb}.ink{fill:#0b0b0b}.sub{fill:#52514e}.rule{stroke:#e1e0d9}',
+            '.linked{fill:#104281}.matched{fill:#3987e5}.written{fill:#86b6ef}.asm{fill:#e1e0d9}',
+            '@media (prefers-color-scheme:dark){',
+            '.bg{fill:#1a1a19}.ink{fill:#f0efec}.sub{fill:#c3c2b7}.rule{stroke:#383835}',
+            '.linked{fill:#b7d3f6}.matched{fill:#3987e5}.written{fill:#184f95}.asm{fill:#383835}',
+            '}',
+            '</style>',
+            f'<clipPath id="block"><rect width="{side}" height="{side}" rx="2"/></clipPath>',
+            f'<rect class="bg" width="{width}" height="{height}"/>']
+    return "\n".join(head + body + ["</svg>"]) + "\n"
 
 
 def svg(cats):
@@ -158,6 +281,7 @@ def main():
         readme = readme.rstrip("\n") + "\n\n## Progress\n\n" + section + "\n"
     write_if_changed(README, readme)
     SVG_DIR.mkdir(exist_ok=True)
+    write_if_changed(SVG_DIR / "chunks.svg", chunk_svg(cats))
     write_if_changed(SVG_DIR / "all.svg", svg(cats))
     for cid, c in cats.items():
         if c["funcs"]:
@@ -165,7 +289,7 @@ def main():
     tot_code = sum(c["code"] for c in cats.values())
     tot_linked = sum(c["linked_code"] for c in cats.values())
     print(f"progress: {pct(tot_linked, tot_code):.2f}% of {tot_code:,} code bytes linked from C; "
-          f"README.md and progress/all.svg updated")
+          f"README.md and progress/*.svg updated")
 
 
 if __name__ == "__main__":
