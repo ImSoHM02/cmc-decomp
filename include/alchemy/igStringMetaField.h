@@ -28,6 +28,7 @@ public:
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
+    igStringMetaField(igMetaObject* meta, int flag); /* 0x16ABF0 (hand: alch13) */
     bool _refCounted; /* 0x38 igBoolMetaField */
     unsigned char _pad39[0x3]; /* 0x39 not in the metadata */
 };

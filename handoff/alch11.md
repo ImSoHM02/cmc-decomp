@@ -1,27 +1,32 @@
-# alch11 hand-off (alchemy_1169E0)
+# alch11 chain hand-off (alchemy_1169E0), last lane alch13
 
-Done: M0104 (38), M0046 (16), M0105 (14), M0107 (7): all exact. Gate clean, 4994 -> 5069. No misses, so no hard-functions rows.
-Read `docs/matching-log.md` "## alch11" for the exact forms.
+Done so far: alch11 75, alch13 63, all exact, no misses, so no hard-functions rows.
+Read `docs/matching-log.md` "## alch13" and "## alch11" for the exact forms.
 
 ## Open targets, in order
-1. M0106, out-of-line default constructors: `T::T() {}`. Named ones are `__ct__...Fv`; `func_0011D2C0` (igRefMetaField), `func_001225B0` (igMemoryPool), `func_0018AC00` (parent `func_00185920`, vtable `D_0045E430`) need names. Not compiled yet. A constructor scores 100% only when every virtual of its vtable is named in `config/symbol_addrs.txt` (matching-notes section 3); expect unnamed slots to show as relocation diffs first.
-2. Two-argument constructors `T(igMetaObject* meta, int flag)`: `0x16E300`, `0x16E0F0`, `0x16DF10`, `0x169E50`, `0x14CAE0`, `0x138AC0`, `0x137590` are named `__ct__NTFP12igMetaObjecti` and declared. Body: parent `func_0015C280(this, meta, flag)` (probably `igMetaField(igMetaObject*, int)`, not declared yet), vtable, `_size` at 0x14 set to a per-class constant. Other classes' copies are in M0191 (`func_0013FB10`, `func_001650B0`) and nearby groups.
-3. Field setups, 83 left: run `fseq.py` for the call sequence of each. Start with the 6 at 112 and 144 bytes with nothing between the table calls (`genfields.py` as it stands; the 8 at 16 or 32 bytes have no tables), then the typed lists (12, 224 bytes, one `registerClass` call), then `func_0015DB30, func_00120590` pairs. Read `func_00120590`'s use first: it is the igMetaObject factory.
-4. M0009 (31): waits for the ruling below.
-5. `genslots` skips and the rest of the survey under "## alch10".
-
-## Ruling needed: M0009
-They are out-of-line `igRef<T>::~igRef()` copies (`a1 = -1` from `instantiateVtable`, field types give T). A real template instance can't sit mid-unit in one translation unit. Options: leave `INCLUDE_ASM`, as the rule for mid-unit template instances says; or `extern "C"` functions written with an explicit `self->~igRef()`, which were not compiled and may count as invented code. This lane did neither. `instantiateVtable` of a class with `igRef` members calling these needs the same answer.
+1. Quick ones found last:
+   - `arkRegisterFields__19igPsx2ThreadManagerFv`, `...21igPsx2CallStackTracerFv`: `_Meta->_writeProxy = igThreadManager::getClassMeta;` (0x40, parent's getClassMeta).
+   - `arkRegisterFields__9igIntListFv`: the typed form; `func_001254C0` is `registerClass__14igIntMetaFieldFv` (`j func_0015E780` with its arkRegister). Name it, then add the class to `gentyped.py`'s run.
+   - `func_00128E20` (`j func_0013FB80`), `func_00123E80` (`j func_0014DF50`) and the family they belong to: one-jump functions handed to `func_0015E080`; `func_0015E080` itself is a short tail call into `func_00136FD0`.
+2. Field setups, 57 left: `fseq.py` prints each sequence. Every shape is proved already in alchemy_18D5C0 and alchemy_1027D0:
+   - `field = (igObjectRefMetaField*)func_0015DB30(meta, first); if (!X::_Meta) { X::_Meta = func_00120590(D_00470908->_metaObjectPool); } field->_metaObject = X::_Meta; field->_construct = true;`
+   - `func_0014CB20` int, `func_0016A420` string, `func_0013F9F0` int*, `func_0016DF50` uint, `func_0016E2D0` ushort, `func_001375E0` bool, `func_0016E130` ulong, `func_00138B10` char, `func_00169EA0` short: default-value setters over slot 0x84. Pass the value; the pointer one takes a local.
+   - Prototype copies: `func_0015DB50(meta, "name")`, `indexOf`, `func_00160A90`, `func_0015DAA0`.
+   - Next simplest: igEnumMetaField, igMemoryFile, igPluginRepository, igIntList, igCompoundMetaField, igQueue, igMemoryPoolContextInfo, igInfo. A symbolic reader of the assembly (registers to expressions, store order kept) would generate most of them; `sh.py -m NAME` prints the part between the table calls.
+3. Two-argument constructors with work left: `__internalObjectList` (`0x14CB60`, `_data = pool->vfuncC4(0x10)`: give `igMemoryPool::vfuncC4` a signature through the sigbase flow), `igMetaField` (`0x15C280`) and `igMetaObject` (`0x15D470`), both with a counted string and `D_00470A60`, so `NON_MATCHING`; `igObject` (`0x15ED70`, bitfield clears, then a byte at 0x7 from the virtual at slot 0x154 of what `func_00152580` returns).
+4. `func_0015F540`, igObject's own instance function (M0107 with 4 calls, `func_0015ED30`).
+5. `func_0018AC00`, M0106 shape: parent `func_00185920`, vtable `D_0045E430`: find the class first.
+6. M0009 belongs to `names1`: leave it. Then `genslots`' skips and the rest of the survey under "## alch10".
 
 ## What worked
-- `build/alch11/t/`: alch10's set with lane paths, plus `fam.py`, `gi.py`, `gen105.py`, `re107.py`, `fseq.py`, `ct2.py`. `gen_inst.py` and `genfields.py` here take one argument, a file of names. `targets.py 100000 > build/alch11/targets.txt` first.
-- twins.tsv's unit and function columns are out of date; pair by address.
-- Exact functions move to `asm/matchings/` after a build; scripts must look in both folders (`ct2.py` shows how).
-- A new-expression shape in a path (`beqz v0` around a call, `move a0,v0`) means a constructor even when the callee has no name. Try that before a temp.
-- A local's declared class decides `move a0,v0` against `move a0,s0` after a `new`: `T* object`, not `igObject*`.
+- `build/alch13/t/`: alch11's set with lane paths, plus `gen106.py`, `ct3.py`, `gen107b.py`, `gentyped.py`, `gen2.py`, `app3.py`, `app4.py`, `sh.py`, `ctq.py`. The harness refuses compound commands holding `$PY`, for-loops over `sed`, or `git` after `;`: split them.
+- `step.sh BLOCKS`, then `chk.py BLOCKS -v`: under a minute for a batch. Gates only after that (4 minutes with a symbol change), so one gate per batch.
+- `chk.py` on a joined file of all blocks shows everything still exact after later header changes.
+- A `T::T() {}` that misses by stores to members means those members are `igRef`/`igStringRef`, not plain pointers.
 
 ## Avoid
-- The harness refuses `$PY ...; bash ...` and `$(cat ...)` in one command, and heredocs followed by a run. Spell the python path out and write files with Write first.
+- A regex for `func_001...` in generated bodies also catches `func_0015DB70`: restrict it to the table line, or the unit gets illegal overloads (`app3.py` did this once).
+- `genfields.py` prints factories as `D_001xxxxx`; fix them (`app3.py`) before `step.sh`.
 
 ## Half-done
-Nothing uncommitted. `handoff/alch11-gate-proposals.txt` was not needed: 0 WARN/HIT.
+Nothing uncommitted. No gate proposals: 0 WARN/HIT.

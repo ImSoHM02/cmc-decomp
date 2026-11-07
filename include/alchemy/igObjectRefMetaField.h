@@ -24,6 +24,7 @@ public:
     virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     igObjectRefMetaField(); /* 0x11EE10, out of line (hand: twins1) */
+    igObjectRefMetaField(igMetaObject* meta, int flag); /* 0x163860 (hand: alch13) */
     igMetaObject* _metaObject; /* 0x38 igObjectRefMetaField */
     bool _refCounted; /* 0x3C igBoolMetaField */
     igStringRef _poolName; /* 0x40 igStringMetaField (hand: twins1, counted string) */

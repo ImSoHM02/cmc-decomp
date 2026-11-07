@@ -45,6 +45,7 @@ public:
     /* Hand edits (lane alch1). */
     static igMetaObject* _Meta; /* 0x00470AF8 */
     igObject(); /* 0x15ED10 */
+    igObject(igMetaObject* meta, int flag); /* 0x15ED70 (hand: alch13) */
     static void* operator new(size_t size, igMemoryPool* pool); /* 0x15F4F0 */
     static void* operator new(size_t size, int extra, igMemoryPool* pool); /* 0x15F4A0: extra bytes before the object (hand: alch11) */
     static void operator delete(void* object); /* 0x15F530 */
