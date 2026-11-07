@@ -220,7 +220,7 @@ void func_0033BBF0(UnkStageEntry *entry);
 UnkStageLink *func_0033BC90(UnkStageLink *link, s32 slot);
 void func_0033BD10(UnkStageLink *link);
 extern void *D_00486520;
-extern void *D_00473740;
+extern void *_Meta__9igAttrSet;
 s32 func_002AE340(UnkStage *stage, s32 slot);
 s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data);
 s32 func_002AE180(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
@@ -1481,7 +1481,7 @@ igRef<UnkObjList> func_002AE880(UnkRefArray *array) {
 }
 
 s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1) {
-    return func_003170D0(entry->unkC0, D_00473740, (void *)func_00318350, arg1);
+    return func_003170D0(entry->unkC0, _Meta__9igAttrSet, (void *)func_00318350, arg1);
 }
 
 /* Puts `entry` in the frame of the entry in `slot`. */

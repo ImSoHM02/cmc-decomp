@@ -25,7 +25,7 @@ extern "C" {
 
 extern igMetaObject *D_0046EEA0; /* igMaterialAttr::_Meta */
 extern igMetaObject *D_0046F1D8; /* igBlendFunctionAttr::_Meta */
-extern igMetaObject *D_00473970; /* igAnimationCombiner::_Meta */
+extern igMetaObject *_Meta__19igAnimationCombiner; /* igAnimationCombiner::_Meta */
 
 extern igRef<UnkAnimTimer> D_00503368;
 
@@ -208,7 +208,7 @@ igMetaObject *func_00341560(void) {
 }
 
 igMetaObject *func_003415B0(void) {
-    return D_00473970;
+    return _Meta__19igAnimationCombiner;
 }
 
 /* The class has no fields of its own: it is written to files as an igAnimationCombiner. */

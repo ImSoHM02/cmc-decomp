@@ -51,8 +51,8 @@ typedef struct UnkSingleton {
 extern "C" {
 
 extern s32 D_00441A30[];
-extern void *D_00472FE0;
-extern void *D_00472FF0;
+extern void *_Meta__15igLightStateSet;
+extern void *_Meta__10igLightSet;
 extern UnkSingleton *D_005032D0;
 
 void *func_0014F420(u32 size);
@@ -181,8 +181,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B9D0);
 #ifdef NON_MATCHING
 void func_0033BB80(UnkActor2 *actor) {
     if (!func_00318890(0x443)) {
-        func_003174C0(actor->unkC0, D_00472FE0, func_0033B8E0, actor->unkF6);
-        func_003174C0(actor->unkC0, D_00472FF0, func_0033B9D0, actor->unkF6);
+        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, func_0033B8E0, actor->unkF6);
+        func_003174C0(actor->unkC0, _Meta__10igLightSet, func_0033B9D0, actor->unkF6);
     }
 }
 #else

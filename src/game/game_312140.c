@@ -346,8 +346,8 @@ typedef struct UnkListOwner {
 
 extern "C" {
 
-extern void *D_00473128;
-extern void *D_00473740;
+extern void *_Meta__7igGroup;
+extern void *_Meta__9igAttrSet;
 extern void *D_00503338;
 extern void *D_0046EEA0;
 extern UnkSceneView *D_00486518;
@@ -404,9 +404,9 @@ void *func_00317880(void **p);
 
 /* Inline type tests, one per class (the game repeats them in func_00316EE0, func_00312F30,
  * func_003132A0 and more; the meta is read after the null test). func_00317430 is the
- * out-of-line one of igGroup (D_00473128). */
+ * out-of-line one of igGroup (_Meta__7igGroup). */
 static inline UnkRefObject *UnkGroup_cast(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, D_00473128)) {
+    if (object != NULL && func_00160B00(object, _Meta__7igGroup)) {
         return object;
     }
     return NULL;
@@ -423,7 +423,7 @@ static inline s32 UnkGroup_count(UnkGroupView *group) {
 }
 
 static inline UnkRefObject *UnkAttrSet_cast(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, D_00473740)) {
+    if (object != NULL && func_00160B00(object, _Meta__9igAttrSet)) {
         return object;
     }
     return NULL;
@@ -447,7 +447,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312540);
 
 #ifdef NON_MATCHING
 void func_00312F30(UnkRefObject *node) {
-    void *meta = D_00473740;
+    void *meta = _Meta__9igAttrSet;
     UnkGroupView *group;
     s32 i;
 
@@ -981,9 +981,9 @@ s32 func_00317410(UnkListOwner *owner) {
     return owner->list1C != NULL ? owner->list1C->count : 0;
 }
 
-/* Returns `object` if it is of the type described by D_00473128, else NULL. */
+/* Returns `object` if it is of the type described by _Meta__7igGroup, else NULL. */
 UnkRefObject *func_00317430(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, D_00473128)) {
+    if (object != NULL && func_00160B00(object, _Meta__7igGroup)) {
         return object;
     }
     return NULL;

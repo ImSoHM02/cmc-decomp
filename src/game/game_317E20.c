@@ -145,7 +145,7 @@ extern igObject *D_00470A98;
 /* The geometry func_00317E90 collects (static initialiser #12). */
 extern igRef<igGeometryList> D_004FE0B0;
 
-extern igMetaObject *D_00473740; /* igAttrSet::_Meta */
+extern igMetaObject *_Meta__9igAttrSet; /* igAttrSet::_Meta */
 extern UnkRenderer *D_00486518;
 int printf(const char *fmt, ...);
 extern igObject *D_00470AA0;
@@ -408,7 +408,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003182B0);
 igObject *func_00318350(igObject *object, s32 disable) {
     igAttrSet *cast;
 
-    if (object != NULL && func_00160B00(object, D_00473740)) {
+    if (object != NULL && func_00160B00(object, _Meta__9igAttrSet)) {
         cast = (igAttrSet *)object;
     } else {
         cast = NULL;

@@ -51,7 +51,7 @@ public:
 
 extern "C" {
 
-extern igMetaObject *D_00472CE8; /* igSceneInfo::_Meta */
+extern igMetaObject *_Meta__11igSceneInfo; /* igSceneInfo::_Meta */
 
 /* The enums' meta objects, made on first use. */
 extern igMetaEnum *D_0050AA20;
@@ -294,7 +294,7 @@ inline igMetaObject *func_003D5B30(void) {
 
 /* igSceneInfo's meta getter, an out-of-line inline copy. */
 igMetaObject *func_003D5B80(void) {
-    return D_00472CE8;
+    return _Meta__11igSceneInfo;
 }
 
 /* ParticleInfo's fields. */
