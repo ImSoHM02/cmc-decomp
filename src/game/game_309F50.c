@@ -195,6 +195,11 @@ UnkTextBuf *func_0030A250(UnkTextBuf *buf, s32 flags);
 void func_0030A2A0(UnkTextBuf *buf);
 void func_0030A2E0(UnkTextBuf *buf, s32 arg);
 void func_0030A320(UnkTextBuf *buf, u64 value);
+void func_0030A380(UnkTextBuf *buf, s8 base, u64 value, u16 flags);
+void func_0030A570(UnkTextBuf *buf, s8 base, u64 value, u16 flags, u16 mark);
+void func_0030A800(UnkTextBuf *buf, u64 value, u16 flags);
+void func_0030A9E0(UnkTextBuf *buf, u64 value, u16 flags, u16 mark);
+void func_0030AC60(UnkTextBuf *buf, u64 value, u16 flags);
 u16 func_0030B240(UnkTextBuf *buf);
 void func_0030B790(UnkTextBuf *buf, u8 *src);
 void func_0030B830(UnkTextBuf *buf, s32 group, s32 n);
@@ -270,6 +275,99 @@ static inline UnkTextWindow *UnkBattleMgr_window(UnkBattleMgr *mgr, void *owner)
         i++;
     }
     return mgr->msgs->windows[i];
+}
+
+/* Writes `value` in decimal: digit glyphs are `base` + the digit (the font's 0 glyph), `flags`
+ * holds the field width in its low byte; 0x200 writes the digits first and pads with 0xF0 after
+ * them, otherwise the field is padded before the digits (0x100 pads with `base`, the 0 glyph).
+ * The bodies of func_0030A380, func_0030A800 and func_0030AC60 (three repeats). */
+static inline void UnkTextBuf_putNumber(UnkTextBuf *buf, s8 base, u64 value, u16 flags) {
+    u8 digits[10] = {0};
+    s32 n = 0;
+    u8 width = flags;
+    s32 i;
+
+    if (value == 0) {
+        digits[n++] = base;
+    }
+    while (value != 0) {
+        digits[n++] = base + (s8)(value % 10);
+        value /= 10;
+    }
+    if (flags & 0x200) {
+        s32 count = 0;
+
+        for (i = n - 1; i >= 0; i--) {
+            buf->data[buf->writePos++] = digits[i];
+            count++;
+        }
+        for (; count < width; count++) {
+            buf->data[buf->writePos++] = 0xF0;
+        }
+    } else {
+        if (flags & 0x100) {
+            for (; n < width; n++) {
+                digits[n] = base;
+            }
+        } else {
+            for (; n < width; n++) {
+                digits[n] = 0xF0;
+            }
+        }
+        for (i = width - 1; i >= 0; i--) {
+            buf->data[buf->writePos++] = digits[i];
+        }
+    }
+}
+
+/* The same with the 16-bit code `mark` written after the first digit (func_0030A570,
+ * func_0030A9E0). */
+static inline void UnkTextBuf_putMarkedNumber(UnkTextBuf *buf, s8 base, u64 value, u16 flags,
+                                              u16 mark) {
+    u8 digits[10] = {0};
+    s32 n = 0;
+    u8 width = flags;
+    s32 i;
+
+    if (value == 0) {
+        digits[n++] = base;
+    }
+    while (value != 0) {
+        digits[n++] = base + (s8)(value % 10);
+        value /= 10;
+    }
+    if (flags & 0x200) {
+        s32 count = 0;
+
+        buf->data[buf->writePos++] = digits[n - 1];
+        count++;
+        buf->data[buf->writePos++] = mark;
+        buf->data[buf->writePos++] = mark >> 8;
+        for (i = n - 2; i >= 0; i--) {
+            buf->data[buf->writePos++] = digits[i];
+            count++;
+        }
+        for (; count < width; count++) {
+            buf->data[buf->writePos++] = 0xF0;
+        }
+    } else {
+        if (flags & 0x100) {
+            for (; n < width; n++) {
+                digits[n] = base;
+            }
+        } else {
+            for (; n < width; n++) {
+                digits[n] = 0xF0;
+            }
+        }
+        i = width - 1;
+        buf->data[buf->writePos++] = digits[i];
+        buf->data[buf->writePos++] = mark;
+        buf->data[buf->writePos++] = mark >> 8;
+        for (i--; i >= 0; i--) {
+            buf->data[buf->writePos++] = digits[i];
+        }
+    }
 }
 
 #ifdef NON_MATCHING
@@ -417,15 +515,45 @@ void func_0030A320(UnkTextBuf *buf, u64 value) {
     buf->data[buf->writePos++] = value >> 24;
 }
 
+#ifdef NON_MATCHING
+void func_0030A380(UnkTextBuf *buf, s8 base, u64 value, u16 flags) {
+    UnkTextBuf_putNumber(buf, base, value, flags);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A380);
+#endif
 
+#ifdef NON_MATCHING
+void func_0030A570(UnkTextBuf *buf, s8 base, u64 value, u16 flags, u16 mark) {
+    UnkTextBuf_putMarkedNumber(buf, base, value, flags, mark);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A570);
+#endif
 
+#ifdef NON_MATCHING
+void func_0030A800(UnkTextBuf *buf, u64 value, u16 flags) {
+    UnkTextBuf_putNumber(buf, 1, value, flags);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A800);
+#endif
 
+#ifdef NON_MATCHING
+void func_0030A9E0(UnkTextBuf *buf, u64 value, u16 flags, u16 mark) {
+    UnkTextBuf_putMarkedNumber(buf, 1, value, flags, mark);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A9E0);
+#endif
 
+#ifdef NON_MATCHING
+void func_0030AC60(UnkTextBuf *buf, u64 value, u16 flags) {
+    UnkTextBuf_putNumber(buf, 0x3F, value, flags);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030AC60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030AE40);
 
