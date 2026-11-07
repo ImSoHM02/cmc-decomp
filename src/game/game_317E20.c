@@ -14,20 +14,13 @@
 #include "alchemy/igDepthStateAttr.h"
 #include "alchemy/igSceneInfo.h"
 #include "alchemy/igTextureList.h"
+#include "alchemy/igTextureAttr.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igArenaMemoryPool.h"
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igImage.h"
 #include "alchemy/igClut.h"
-
-/* A scene texture (an igTextureAttr) with its slot 0x58 named; a placeholder in the generated
- * header. */
-class UnkTexture : public igObject {
-public:
-    virtual void unk54();
-    virtual void prefix(igVisualContext *context); /* 0x58 */
-};
 
 /* The game's renderer (D_00486518); only its visual context is known. */
 typedef struct UnkRenderer {
@@ -521,7 +514,7 @@ void func_003182B0(igSceneInfo *scene) {
 
         if (textures != NULL) {
             for (i = 0; i < textures->_count; i++) {
-                ((UnkTexture **)textures->_data)[i]->prefix(D_00486518->context);
+                ((igTextureAttr **)textures->_data)[i]->vfunc58(D_00486518->context);
             }
         }
     } else {

@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igVisualContext; /* hand: igref1 */
+
 /* igAttr: meta 0x0046F268, size 0xC, abstract, registered by func_0010EA10.
    vtable 0x0045D730 (28 slots; from getMeta slot).
    Slots this class sets (offset: function):
@@ -16,7 +18,7 @@ class igAttr : public igObject {
 public:
     IG_DECLARE_META(igAttr)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc58(igVisualContext* context); /* 0x58 applies the attribute to the context */ /* hand: igref1 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
