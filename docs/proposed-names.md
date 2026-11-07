@@ -361,3 +361,9 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0036CED0` | `camAnim_isDone` | function | Tests position against the end for the speed's sign | game23 |
 | `func_0036D760` | `camAnim_play` | function | Starts a clip with a speed and flags on the current node | game23 |
 | `func_00366F30` | `board_sortCellsByHeight` | function | Bubble sort of a cell list | game23 |
+| `func_002FDBD0` | `sendSoundCommand` | game24: sound driver front end, IOP RPC |
+| `func_002FE590` | `queueSoundCommand` | game24: the 63-entry command ring |
+| `func_002FE630` | `dispatchSoundCommand` | game24: the 26-entry dispatch table |
+| `func_00325D30` | `setLightSlot` | game24: stage lights |
+| `func_00326CB0` | `cellIndex` | game24 |
+| `func_00326C60` | `setCell` | game24 |
