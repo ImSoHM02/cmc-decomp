@@ -1,0 +1,1 @@
+equiv  game/game_2BB7A0:func_002BF760  0167b032dfed  2026-11-08  same value: the game reads 0.5f from the pool word D_004153E0 into f1, ours lui/mtc1; literal by ruling (game20), 2.3 has no pool for it (game20b)
