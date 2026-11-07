@@ -185,6 +185,14 @@ def compare(ours, orig):
     a, b = _diff(g_consts, oconst)
     if set(a) - set(oconst) or set(b) - set(g_consts):
         sa, sb = set(a) - set(oconst), set(b) - set(g_consts)
+        walks = _walks(ours) + _walks(orig)
+        form = {c for c in sa | sb if _loop_form(c, walks)}
+        if form:
+            sa, sb = sa - form, sb - form
+            note("constants a loop's form accounts for: " + _fmt(sorted(form, key=repr), 3))
+    else:
+        sa, sb = set(), set()
+    if sa or sb:
         warn("constants differ: " + "; ".join(x for x in (sa and "original " + _fmt(sorted(sa, key=repr)),
                                                          sb and "ours " + _fmt(sorted(sb, key=repr))) if x))
     elif a or b:
@@ -199,6 +207,15 @@ def compare(ours, orig):
             note("memory accesses repeated a different number of times: " + _fmt(sorted(a + b)))
         else:
             sa, sb = _pair_mem(sa, sb, warn, note)
+            # an access through a walk on one side, where the other side reaches the same base:
+            # another unrolling or a loop written out. behav_check compares each copy's value.
+            copies = {x for x in sa if "[?]" in x[1] and _plain_base(x[1]) in {_plain_base(y[1]) for y in om}} | \
+                     {y for y in sb if "[?]" in y[1] and _plain_base(y[1]) in {_plain_base(x[1]) for x in gm}} | \
+                     {x for x in sa if _plain_base(x[1]) in {_plain_base(y[1]) for y in om if "[?]" in y[1]}} | \
+                     {y for y in sb if _plain_base(y[1]) in {_plain_base(x[1]) for x in gm if "[?]" in x[1]}}
+            if copies:
+                sa, sb = sa - copies, sb - copies
+                note("memory accesses a loop's form accounts for: " + _fmt(sorted(copies), 3))
             if sa or sb:
                 warn("memory accesses differ: " + "; ".join(
                     x for x in (sa and "original " + _fmt(sorted(sa)), sb and "ours " + _fmt(sorted(sb))) if x))
@@ -257,6 +274,32 @@ def compare(ours, orig):
     if any(l == "WARN" for l, _ in out):
         return "WARN", out
     return ("NOTE" if out else "OK"), out
+
+
+def _plain_base(text):
+    return text.replace("[?]", "")
+
+
+def _walks(f):
+    """(base description, stride) of each memory access through a walk."""
+    return [(mipsfn.describe(r[1][1], 2), r[1][3]) for r in list(f.stores) + list(f.loads)
+            if r[1] is not None and r[1][0] == "x"]
+
+
+def _loop_form(c, walks):
+    """Is this constant one that a loop's form makes up: its stride or a multiple or part of it,
+    the shift scaling an index, a count of trips, or the address of what it walks?"""
+    if not walks:
+        return False
+    strides = {s for _, s in walks if s}
+    if c[0] == "shift":
+        return c[1] == "sll" and c[2] < 32 and any(not s % (1 << c[2]) for s in strides | {16})
+    if c[0] == "addr":
+        return any(c[1] == b or b.startswith(c[1] + "+") for b, _ in walks)
+    if c[0] == "const":
+        v = c[1] - (1 << 32) if c[1] >> 31 else c[1]
+        return v != 0 and (abs(v) in (1, 8) or any(not v % s or not s % abs(v) for s in strides))
+    return False
 
 
 def _no_sra(compares):

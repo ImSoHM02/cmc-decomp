@@ -423,7 +423,8 @@ OPNORM = {"addiu": "add", "daddiu": "add", "addu": "add", "daddu": "add", "dadd"
 
 FOLDS = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "and": lambda a, b: a & b,
          "or": lambda a, b: a | b, "xor": lambda a, b: a ^ b, "mult": lambda a, b: a * b,
-         "sll": lambda a, b: a << b if 0 <= b < 32 else 0}
+         "sll": lambda a, b: a << b, "sra": lambda a, b: a >> min(b, 63),
+         "srl": lambda a, b: (a & 0xFFFFFFFF) >> b if b < 32 else 0}
 
 
 def depth(v):
@@ -457,8 +458,14 @@ def mkop(name, args, imm=None):
         v = _x_op(name, tuple(args))
         if v is not None:
             return v
-    if len(args) == 2 and args[0][0] == "const" and args[1][0] == "const" and name in FOLDS:
+    if len(args) == 2 and args[0][0] == "const" and args[1][0] == "const" and name in FOLDS \
+            and (name != "sll" or 0 <= args[1][1] < 32):
         return ("const", _sx32(FOLDS[name](args[0][1], args[1][1])))  # a counter's first trip
+    if name == "sra" and len(args) == 2 and args[1][0] == "const" and args[0][0] == "op" and args[0][1] == "sll" \
+            and args[0][2][1:] == (args[1],) and args[0][2][0] is not None and args[0][2][0][0] == "const":
+        bits = 64 - args[1][1]  # dsll32 and dsra32 of a constant: an `s16` of it
+        c = args[0][2][0][1] & ((1 << bits) - 1)
+        return ("const", _sx32(c - (1 << bits) if c >> (bits - 1) else c))
     if name in ("sra", "srl") and len(args) == 2 and args[1][0] == "const" and args[0][0] == "op" \
             and args[0][1] == "sll" and args[0][2][1:] == (args[1],) and args[0][2][0] is not None \
             and args[0][2][0][0] == "x":
@@ -589,7 +596,7 @@ def _same_walk(v, w):
     return _split(v)[0] == (None if w[1] is None else _split(w[1])[0])
 
 
-def _gen_of(a, b, phis):
+def _gen_of(a, b, phis, seen=()):
     """b is a with some parts generalised to what a loop makes of them: a block after a loop
     that first saw the first trip's value (a counter's 0), then the loop's."""
     if a == b:
@@ -598,18 +605,18 @@ def _gen_of(a, b, phis):
         return False
     if b[0] == "x":
         if a[0] == "x":
-            return a[1] == b[1] or (a[1] is not None and b[1] is not None and _gen_of(a[1], b[1], phis))
+            return a[1] == b[1] or (a[1] is not None and b[1] is not None and _gen_of(a[1], b[1], phis, seen))
         return _same_walk(a, b)
     if b[0] == "phi":
         eq = phis.get(b)
-        return eq is not None and _gen_of(a, eq[0], phis)
+        return eq is not None and b not in seen and _gen_of(a, eq[0], phis, seen + (b,))
     if a[0] != b[0]:
         return False
     if b[0] == "load":
-        return a[2:] == b[2:] and _gen_of(a[1], b[1], phis)
+        return a[2:] == b[2:] and _gen_of(a[1], b[1], phis, seen)
     if b[0] == "op":
         return a[1] == b[1] and len(a[2]) == len(b[2]) and all(
-            _gen_of(x, y, phis) for x, y in zip(a[2], b[2]))
+            _gen_of(x, y, phis, seen) for x, y in zip(a[2], b[2]))
     return False
 
 
