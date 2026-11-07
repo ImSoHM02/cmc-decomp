@@ -941,8 +941,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E77A0);
 s32 func_002E7950(void) {
     u8 *op = D_0048FD40 + D_0048FD9C;
     s32 code = op[0];
-    u8 value = op[2];
     u8 order = op[1];
+    u8 value = op[2];
     s32 i = code & 0x7F;
 
     if (i < 0x20) {
