@@ -13,6 +13,7 @@
 class igPixelPipelineModeAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igPixelPipelineModeAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     IG_GFX_PIXEL_PIPELINE_MODE _pipelineMode; /* 0x0C igEnumMetaField enum IG_GFX_PIXEL_PIPELINE_MODE */
 };

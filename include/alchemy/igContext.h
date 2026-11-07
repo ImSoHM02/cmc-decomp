@@ -18,7 +18,7 @@ class igContextExt; /* hand: igref1 */
 class igContext : public igObject {
 public:
     IG_DECLARE_META(igContext)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual bool vfunc54(int capability); /* 0x54 */ /* hand: alch7 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual igContextExt* vfunc60(const char* name); /* 0x60 the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */

@@ -15,6 +15,7 @@
 class igStencilFunctionAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igStencilFunctionAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void setRefVal(unsigned int refVal); /* 0x78 */ /* hand: alch5 */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
