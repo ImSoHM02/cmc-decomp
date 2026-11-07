@@ -244,6 +244,8 @@ extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00205700(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00223150(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00202750(igBitMask* mask); /* hand: alch32 */
+extern igNonRefCountedAttrStackManagerList* D_00473C00; /* hand: alch32 */
+extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a); /* hand: alch32 */
 /* hand: alch22 end */
 #include "alchemy/igMetaEnum.h" /* hand: alch16 */
 #include "alchemy/igUnsignedCharMetaField.h" /* hand: alch16 */
@@ -8285,7 +8287,29 @@ void igAttrStackManager::vfunc54() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200350);
+#ifdef NON_MATCHING
+void igAttrStackManager::vfunc20(int arg) {
+    igObject::vfunc20(arg);
+    if (!arg) {
+        if (!D_00473C00) {
+            D_00473C00 = igNonRefCountedAttrStackManagerList::instantiateFromPool(func_001523F0());
+        }
+        igNonRefCountedAttrStackManagerList* list = D_00473C00;
+        int index = list->_count;
+        if (list->_count < list->_capacity) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igAttrStackManager*));
+        }
+        ((igAttrStackManager**)list->_data)[index] = this;
+        bool simple = _simpleLightMgr;
+        func_001668A0(D_00470908->_registry, 7, "simpleLightManagementState", &simple, false, 0);
+        _simpleLightMgr = simple;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__18igAttrStackManagerFi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200440);
 

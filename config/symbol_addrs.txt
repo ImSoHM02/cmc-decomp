@@ -4910,6 +4910,7 @@ vfunc24__19igAnimationCombinerFv = 0x001FF440; // type:func
 vfunc54__19igAnimationCombinerFv = 0x001FF490; // type:func
 vfunc74__9igAttrSetFv = 0x00200210; // type:func
 vfunc54__18igAttrStackManagerFv = 0x002002C0; // type:func
+vfunc20__18igAttrStackManagerFi = 0x00200350; // type:func
 vfunc94__11igTransformFl = 0x002031E0; // type:func
 vfunc24__17igCommonTraversalFv = 0x00207770; // type:func
 vfunc70__17igCommonTraversalFv = 0x00207780; // type:func
