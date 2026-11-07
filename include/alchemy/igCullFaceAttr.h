@@ -14,6 +14,7 @@
 class igCullFaceAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igCullFaceAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void setMode(IG_GFX_CULL_FACE_MODE mode); /* 0x78 */ /* hand: alch5 */
     virtual void setEnabled(bool enabled); /* 0x7C */ /* hand: alch5 */

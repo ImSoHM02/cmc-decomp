@@ -13,6 +13,7 @@
 class igProjectionMatrixAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igProjectionMatrixAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void setM(const igMatrix44f& m); /* 0x78 */ /* hand: alch5 */
     igMatrix44f _m; /* 0x0C igMatrix44fMetaField */

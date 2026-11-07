@@ -13,8 +13,8 @@
 class igMultiTextureExt : public igContextExt {
 public:
     IG_DECLARE_META(igMultiTextureExt)
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
+    virtual void vfunc70(int unitID, int functionType, unsigned int stageType) = 0; /* 0x70 */ /* hand: alch7 */
+    virtual void vfunc74(int unitID, int functionType, int mode) = 0; /* 0x74 */ /* hand: alch7 */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
 };
 

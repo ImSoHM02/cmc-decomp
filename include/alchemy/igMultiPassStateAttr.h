@@ -13,6 +13,8 @@
 class igMultiPassStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igMultiPassStateAttr)
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch7 */
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void setNumPasses(int numPasses); /* 0x78 */ /* hand: alch5 */
     int _numPasses; /* 0x0C igIntMetaField */
 };

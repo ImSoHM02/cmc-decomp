@@ -17,6 +17,7 @@ class igVisualContext;
 class igRenderListAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igRenderListAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
     virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */

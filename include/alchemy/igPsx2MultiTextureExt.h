@@ -42,8 +42,8 @@ public:
     IG_DECLARE_META(igPsx2MultiTextureExt)
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0013A2C0) */
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B8B20) */
-    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B8B30) */
-    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B8B60) */
+    virtual void vfunc70(int unitID, int functionType, unsigned int stageType); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B8B30) */ /* hand: alch7 */
+    virtual void vfunc74(int unitID, int functionType, int mode); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B8B60) */ /* hand: alch7 */
     virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001B8B70) */
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
     TEXTURE_FUNCTION_PSX2 _blendFunction; /* 0x18 igEnumMetaField enum TEXTURE_FUNCTION_PSX2 */

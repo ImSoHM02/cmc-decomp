@@ -13,6 +13,7 @@
 class igAlphaStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igAlphaStateAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void setEnabled(bool enabled); /* 0x78 */ /* hand: alch5 */
     bool _enabled; /* 0x0C igBoolMetaField */

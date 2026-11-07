@@ -13,6 +13,7 @@
 class igNormalizeNormalsStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igNormalizeNormalsStateAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     bool _enabled; /* 0x0C igBoolMetaField */
     unsigned char _pad0D[0x3]; /* 0x0D not in the metadata */
