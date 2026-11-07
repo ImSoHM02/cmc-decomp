@@ -278,8 +278,8 @@ u8 *func_0036ECD0(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *func_0036EE80(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *func_0036EFB0(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
 u8 *func_0036F370(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
-s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, f32 value);
-s32 func_003B9450(UnkKeyTarget *target, u32 type, s32 data, f32 value);
+s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
+s32 func_003B9450(UnkKeyTarget *target, u32 type, s32 data, s8 state, f32 value);
 
 }
 
@@ -636,7 +636,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_0036F370);
 /* Stores a key's data in slot `index` (0-7): in the target's own table when flag 0x20000000
  * is set, else in D_00503A40 with its value. Other slots, and negative values, go to
  * func_003B9450. */
-s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, f32 value) {
+s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
     u32 index;
     s32 data;
 
@@ -661,7 +661,7 @@ s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, f32 value) {
         D_00503A40->data[index] = data;
         D_00503A40->values[index] = value;
     }
-    return func_003B9450(target, index, data, value);
+    return func_003B9450(target, index, data, state, value);
 }
 
 #ifdef NON_MATCHING
@@ -1643,14 +1643,14 @@ u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
         if (value != 0.0f) {
             value = (1.0f + value) * (60.0f / target->rate * target->unkA0);
         }
-        ok = func_0036F660(target, key->type, &key->arg, value);
+        ok = func_0036F660(target, key->type, &key->arg, key->state, value);
         if (ok) {
             key->state = 1;
         } else {
             key->state = -1;
         }
     } else if (value <= 0.0f) {
-        ok = func_0036F660(target, key->type, &key->arg, 0.0f);
+        ok = func_0036F660(target, key->type, &key->arg, key->state, 0.0f);
     }
     if (ok) {
         if (key->value <= 0.0f) {

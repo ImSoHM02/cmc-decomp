@@ -1,0 +1,6 @@
+# fixargs1 proposals for config/gate_known.txt (not applied; the orchestrator applies them).
+# Remove line 24: a3 is not junk, it is the key's state, passed to func_0036F660 since fixargs1; behav_check passes without it.
+remove  behav  game/game_36EB00:func_00372060  e7452fc0e376  2026-11-06  copy-register base for the same pointer; behav: junk a3 at func_0036F660 (3 int args + a float) (game4)
+# Replace line 69: the same finding, new fingerprint, because the call now passes owner and flags.
+remove  equiv  game/game_2AB7A0:func_002AC7A0  cd28ab75c32d  2026-11-06  mechanism 1: u16 queue count < 4 compared signed in the original, unsigned in ours; value 0..65535 (game8)
+add     equiv  game/game_2AB7A0:func_002AC7A0  8845a69fa257  2026-11-08  mechanism 1: u16 queue count < 4 compared signed in the original, unsigned in ours; value 0..65535 (game8, fingerprint after fixargs1)
