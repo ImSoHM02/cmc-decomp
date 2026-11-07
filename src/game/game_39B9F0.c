@@ -117,7 +117,7 @@ void func_002B03F0(void *a, void *b, s32 c, s32 d);
 void func_002DDF90(s32 arg);
 void func_003187D0(u16 flag);
 s32 func_00318890(u16 flag);
-void func_001004F0(void *p);
+void __dl__FPv(void *p);
 void func_0032D2F0(UnkActor *actor);
 s32 func_0032E310(u8 code, s32 arg1);
 void func_0038D180(UnkActor *actor, u16 id, s32 mode);

@@ -78,7 +78,7 @@ int rand(void);
 void *memset(void *dst, int c, u32 n);
 float sinf(float x);
 void func_00100200(void *array, void *dtor, u32 size, u32 count);
-void func_001004F0(void *p);
+void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);
 void func_002D7760(void);
 s32 func_0032A6F0(UnkActor *actor);
@@ -909,7 +909,7 @@ UnkActor *func_0032E550(UnkActor *array, s32 flags) {
     if (array != NULL) {
         func_00100200(array, func_002D7760, sizeof(UnkActor), 32);
         if ((s16)flags > 0) {
-            func_001004F0(array);
+            __dl__FPv(array);
         }
     }
     return array;

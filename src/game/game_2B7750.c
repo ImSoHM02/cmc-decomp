@@ -28,7 +28,7 @@ extern s32 (*jtbl_004151F0[])(void);
 extern s32 (*jtbl_00415240[])(void);
 
 void *func_00100660(u32 size);
-void func_001004F0(void *p);
+void __dl__FPv(void *p);
 void func_0014F610(void *p);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
@@ -207,7 +207,7 @@ s32 func_002B8350(void) {
     case 0:
         if (D_004FE0D0->units[slot] != NULL ? true : false) {
             if (func_0031D990(D_004FE0D0, slot) == 0) {
-                func_001004F0(key);
+                __dl__FPv(key);
                 return 0x80;
             }
         }
@@ -216,7 +216,7 @@ s32 func_002B8350(void) {
             D_004935B8 = func_002B17D0(0, group, id);
             if (D_004935B8 < 0) {
                 D_0048FD9C += 6;
-                func_001004F0(key);
+                __dl__FPv(key);
                 return 1;
             }
         }
@@ -233,10 +233,10 @@ s32 func_002B8350(void) {
             func_0014F610(data);
         }
         D_0048FD9C += 6;
-        func_001004F0(key);
+        __dl__FPv(key);
         return 1;
     }
-    func_001004F0(key);
+    __dl__FPv(key);
     return 0x80;
 }
 #else

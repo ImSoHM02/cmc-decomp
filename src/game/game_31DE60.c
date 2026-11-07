@@ -191,7 +191,7 @@ static inline u16 UnkScene_takeVertices(u16 count) {
 extern "C" {
 extern u32 D_004FE0D8;
 extern UnkPoolHolder *D_004FE0B8;
-void func_001004F0(void *p);
+void __dl__FPv(void *p);
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_001B3F80(igObject *context, s32 arg);
 void func_00321F60(UnkScene *scene, u32 bits);
@@ -872,7 +872,7 @@ UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
             igObjectRef::release(holder->ref._ptr);
         }
         if ((s16)flags > 0) {
-            func_001004F0(holder);
+            __dl__FPv(holder);
         }
     }
     return holder;
