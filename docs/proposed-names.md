@@ -344,3 +344,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002BFA10` | `script_op_cam_save` | function | Saves parts of the camera pose by a bit mask | game20 |
 | `func_003AE470` | `script_op_panel_call` | function | Runs the current panel item's script as a subroutine | game20 |
 | `func_003AFAF0` | `script_op_cam_restore` | function | Restores the saved camera over 12 frames | game20 |
+| `func_00352EF0` | `textbuf_put_digits5` | function | Puts a value up to 99999 as five digit glyphs (9 + digit), blanks 0xF0 in front | game22 |
+| `func_00357130` | `shop_put_cursor` | function | Puts the two cursor glyph pairs of a menu row, from the selections at `D_004934E5`-`D_004934E8` | game22 |
+| `func_003572C0` | `shop_put_arrows` | function | Puts the up/down arrows of a number being edited, by its limits | game22 |
+| `D_00424258` | `g_element_glyph` | data | Glyph per element or colour index: read per `unk136` of the actors and per player | game22 |
