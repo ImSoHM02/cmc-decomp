@@ -8828,7 +8828,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__19igCompoundMeta
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00139AC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00139D60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__9igContextFi);
 
 int igContext::vfunc58() {
     return 1;

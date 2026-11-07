@@ -23,7 +23,7 @@ public:
     IG_DECLARE_META(igImage)
     virtual void vfunc2C(); /* 0x2C override; signature from igObject (func_001A2750) */ /* hand: alch31 */
     virtual void vfunc3C(); /* 0x3C */ /* hand: alch19 */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc54(igImage* other, bool flag); /* 0x54 copy from other (other == this makes the pixels local) */ /* hand: alch34 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
