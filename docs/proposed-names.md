@@ -262,3 +262,24 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | slot 0x5C of igAttr (`vfunc5C(short)`) | `setUnitID` | function | Stores `_cachedUnitID`; the texture attributes store their `_unitID` first (`0x10F2A0`, `0x114290`) | alch5 |
 | slot 0x68 of igAttr (`vfunc68()`) | `release` | function | Frees the id the attribute holds in its context (texture, light, render list) and drops `_vc` (`0x112770`, `0x113EF0`, `0x1134E0`) | alch5 |
 | `func_00103AC0`, `func_00103FF0`, `func_00104280`, `func_00104510`, `func_00108CB0` | `instantiateFromPool__<class>FP12igMemoryPool` (igTimeAttr, igTextureStateAttr, igTextureMatrixStateAttr, igTextureMatrixAttr, igLightingStateAttr) | function | The classes' own instantiateFromPool; the game files call them by address (`game_2AB7A0`, `game_312140`, `game_3D4F40`), so the rename needs those files to use the class names | alch5 |
+| `func_001D9A20` | `igMatrix44f_makeIdentity` | function | Stores the 4x4 identity; igMatrix44f's default constructor in the headers | alch6 |
+| `func_001DA050` | `igMatrix44f_makeTranslation` | function | Identity 3x3 plus the vector in row 3 | alch6 |
+| `func_001DA0B0` | `igMatrix44f_setTranslation` | function | Writes row 3's xyz from a vector | alch6 |
+| `func_001DA0D0` | `igMatrix44f_getTranslation` | function | Reads row 3's xyz into a vector | alch6 |
+| `func_001DA220` | `igMatrix44f_makeScale` | function | Identity, then the diagonal from a vector | alch6 |
+| `func_001DAA00` | `igMatrix44f_makeOrthographic` | function | 2/(r-l), -(r+l)/(r-l) ... from six floats | alch6 |
+| `func_001DAAB0` | `igMatrix44f_makeFrustum` | function | 2n/(r-l), (r+l)/(r-l), -(f+n)/(f-n), -2fn/(f-n), m[2][3] = -1 | alch6 |
+| `func_001DC4E0` | `igVec3f_cross` | function | Cross product of two vectors | alch6 |
+| `func_001DC5D0` | `igVec3f_lerp` | function | `a + t * (b - a)`, called five times by the Bezier point | alch6 |
+| `func_001DC4A0` | `igVec2f_lerp` | function | Two-float form of the above | alch6 |
+| `func_001DC7C0` | `igVec3f_bezier` | function | De Casteljau point of four control points | alch6 |
+| `func_001DC520` | `igVec3f_getOctant` | function | Returns the `IG_MATH_SPATIAL_REGION` of the signs | alch6 |
+| `func_001CF0C0` | `getSpatialRegionMetaEnum` | function | Builds the `IG_MATH_SPATIAL_REGION` igMetaEnum (igPlane's `_octant`) | alch6 |
+| `func_001D8400` | `igVolume_createFunctionTables` | function | Creates the 12 volume function lists into `D_00472758`-`D_004727B0` | alch6 |
+| `func_001D8510` | `igVolume_fillDefaultFunctions` | function | Fills every table entry with the defaults `0x1D8B40`-`0x1D8BF0` | alch6 |
+| `D_00472758` | `g_igIntersectionFunctions` | data | igIntersectionFunctionList made by `0x1D8400`; read by `0x1D91E0` | alch6 |
+| `D_00470AE8` | `g_igMetaFieldTypes` | data | `__internalObjectList` the meta-field instance creators append to (`0x1CFA90`...) | alch6 |
+| `D_0046FF28` | `g_igFloatMetaFieldInstance` | data | igFloatMetaField's instance, used by the math fields' slot 0xC8 | alch6 |
+| `D_00472648` | `g_igMatrix44fMetaFieldInstance` | data | Created by `0x1D1270`, returned by igMatrix44fMetaField's slot 0x54 (also `D_00472590`, `D_004725A0`, `D_004725B0`, `D_004725C8`, `D_004725D8` for igVec4uc, igVec4f, igVec4fArray, igVec3f, igVec2f) | alch6 |
+| `func_001D9710` | `igVolume_intersect` | function | Dispatches through the intersection table by both volumes' classes | alch6 |
+| `func_001D9890` | `igVolume_extendByPoints` | function | Calls the class's extend-by-point entry for each of `count` points | alch6 |
