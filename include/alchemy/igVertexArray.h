@@ -16,7 +16,7 @@ public:
     IG_DECLARE_META(igVertexArray)
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1 */
-    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual unsigned int* vfunc5C() = 0; /* 0x5C */ /* hand: alch19 */
     virtual void vfunc60(unsigned int arg); /* 0x60 */ /* hand: alch12 */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
@@ -36,23 +36,23 @@ public:
     virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncA4() = 0; /* 0xA4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncAC(int weight, int vertex, float value) = 0; /* 0xAC */ /* hand: alch19 */
+    virtual float vfuncB0(int weight, int vertex) = 0; /* 0xB0 */ /* hand: alch19 */
     virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB8(int index, int vertex, unsigned char value) = 0; /* 0xB8 */ /* hand: alch19 */
+    virtual unsigned char vfuncBC(int index, int vertex) = 0; /* 0xBC */ /* hand: alch19 */
     virtual void vfuncC0() = 0; /* 0xC0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncC4() = 0; /* 0xC4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual igVec2f* vfuncC8(int unit, int index) = 0; /* 0xC8 */ /* hand: alch19 */
     virtual void vfuncCC(int index, float value) = 0; /* 0xCC */ /* hand: alch19 */
     virtual float vfuncD0(int index) = 0; /* 0xD0 */ /* hand: alch19 */
     virtual void vfuncD4(int index, const igVec2f* value) = 0; /* 0xD4 */ /* hand: alch19 */
-    virtual void vfuncD8() = 0; /* 0xD8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncD8(int index, igVec2f* value) = 0; /* 0xD8 */ /* hand: alch19 */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncE0() = 0; /* 0xE0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncE8() = 0; /* 0xE8 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE8() = 0; /* 0xE8 */ /* hand: alch19 */
+    virtual void vfuncEC() = 0; /* 0xEC */ /* hand: alch19 */
     void** _vdata; /* 0x08 igMemoryRefMetaField of igMemoryRefMetaField */
     unsigned int _numVerts; /* 0x0C igUnsignedIntMetaField */
     unsigned int _vtype; /* 0x10 igUnsignedIntMetaField */

@@ -180,9 +180,9 @@ public:
     virtual IG_GFX_STENCIL_FUNCTION vfunc284() = 0; /* 0x284 */ /* hand: alch5 */
     virtual void vfunc288() = 0; /* 0x288 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc28C() = 0; /* 0x28C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc290() = 0; /* 0x290 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc290(unsigned int readMask) = 0; /* 0x290 stencil read mask (igStencilFunctionAttr::vfunc58), pure (0 in the vtable) */ /* hand: alch24 */
     virtual int vfunc294() = 0; /* 0x294 */ /* hand: alch8 */
-    virtual void vfunc298() = 0; /* 0x298 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 stencil write mask (igStencilFunctionAttr::vfunc58), pure (0 in the vtable) */ /* hand: alch24 */
     virtual int vfunc29C() = 0; /* 0x29C */ /* hand: alch8 */
     virtual void vfunc2A0() = 0; /* 0x2A0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f) = 0; /* 0x2A4 */ /* hand: alch19 */
@@ -285,7 +285,7 @@ public:
     virtual void vfunc428(); /* 0x428 placeholder, signature unknown (func_0019F670) */ /* hand: igref1 */
     virtual void vfunc42C(); /* 0x42C placeholder, signature unknown (func_0019F7D0) */ /* hand: igref1 */
     virtual void vfunc430(); /* 0x430 placeholder, signature unknown (func_0019F970) */ /* hand: igref1 */
-    virtual void vfunc434(); /* 0x434 placeholder, signature unknown (func_0019FB90) */ /* hand: igref1 */
+    virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown (func_001AEF00) */ /* hand: igref1 */
     int _contextIndex; /* 0x14 igIntMetaField */
     igMemoryPool* _driverDataMemoryPool; /* 0x18 igObjectRefMetaField */
