@@ -24,9 +24,9 @@ public:
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001FD860) */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch9 */
     virtual void setHierarchyUpdated(bool hierarchyUpdated); /* 0x60 */ /* hand: alch9 */
-    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00237D60) */
+    virtual igMatrix44f* vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00237D60) */
     virtual igMatrix44f* vfunc68(int index); /* 0x68 */ /* hand: alch9 */
-    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00237D80) */
+    virtual igMatrix44f* vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00237D80) */
     virtual igMatrix44f* vfunc70(int index); /* 0x70 */ /* hand: alch9 */
     igRef<igAnimationCombinerBoneInfoListList> _boneInfoListList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igIntList> _boneInfoListBase; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */

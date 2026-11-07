@@ -18,6 +18,7 @@ class igVisualAttribute;
 class igTransform : public igGroup {
 public:
     IG_DECLARE_META(igTransform)
+    virtual int vfunc70(); /* hand: alch18 */
     virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */

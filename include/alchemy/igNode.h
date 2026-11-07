@@ -28,8 +28,8 @@ public:
     virtual bool vfunc60(); /* 0x60 */ /* hand: alch9 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 */ /* hand: alch9 */
     virtual void vfunc68(int flags, bool on); /* 0x68 */ /* hand: alch9 */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual void vfunc6C(int arg); /* 0x6C */ /* hand: alch14 */
+    virtual int vfunc70(); /* 0x70 */ /* hand: alch14 */
     virtual void vfunc74(); /* 0x74 */ /* hand: alch9 */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual bool vfunc7C(igNode* parent); /* 0x7C */ /* hand: alch9 */

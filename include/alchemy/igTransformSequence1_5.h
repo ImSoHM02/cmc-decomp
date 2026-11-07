@@ -58,7 +58,7 @@ public:
     virtual igQuaternionf* vfuncB8(int index); /* 0xB8 */ /* hand: alch9 */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual igVec3f* vfuncC0(int index); /* 0xC0 */ /* hand: alch9 */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
+    virtual igVec3fList* vfuncC4(); /* 0xC4 placeholder, signature unknown */
     virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand: alch9 */
     virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */

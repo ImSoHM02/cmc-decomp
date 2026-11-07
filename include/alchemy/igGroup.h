@@ -21,7 +21,7 @@ public:
     virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
     virtual bool vfunc84(int index, igNode* child); /* 0x84 */ /* hand: alch9 */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual int vfunc88(); /* 0x88 */ /* hand: alch14 */
     igRef<igNodeList> _childList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
