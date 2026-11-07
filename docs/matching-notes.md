@@ -96,6 +96,7 @@ A unit's data stays in assembly pieces until the whole unit is C (`docs/building
 - Failed, don't retry without new evidence: a store-order search alone, `x -= 4` for `x = x - 4`, a `u8` local before a compare, testing a field and re-reading it, unrolling by trip count, `func_002D1B50` and `func_00373660` by compare or grouping spellings.
 
 ### Game code, 2.3-991202-ra_sd
+- 2.3 narrowing: `(s16)` directly on a float doesn't narrow, `(s16)(s32)f` does; `s16 v = expr; f32 f = v` drops the extension, `f32 f = (s16)expr` keeps it; `u8 d = s32param; if (d == 0)` tests the unmasked register, `param &= 0xFF;` masks it.
 - Saved registers follow declaration order: assigned first, declared last takes the highest `$s`; long builders come out reversed.
 - Integer address arguments (`(u32)&o->a`): offset first, the next argument's setup earlier; a function name cast to the parameter type sets `a1` first.
 - `void *` member indexed: `((T **)list->data)[i]` (Alchemy lists stay `void *`). Element via a struct pointer: `T *rec = &D->records[i];` first.
