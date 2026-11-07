@@ -25,15 +25,15 @@ public:
     IG_DECLARE_META(igParticleArray)
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual unsigned int vfunc58(void* data); /* 0x58 */ /* hand: alch19 */
+    virtual void vfunc5C(void* data, unsigned int count); /* 0x5C */ /* hand: alch19 */
+    virtual float* vfunc60(unsigned int index); /* 0x60 */ /* hand: alch19 */
+    virtual void vfunc64(); /* 0x64 */ /* hand: alch19 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual unsigned int vfunc74(); /* 0x74 */ /* hand: alch19 */
+    virtual igParticleFormat* vfunc78(); /* 0x78 */ /* hand: alch19 */
     virtual float vfunc7C(); /* 0x7C */ /* hand: alch8 */
     virtual void vfunc80(float arg); /* 0x80 */ /* hand: alch8 */
     virtual void vfunc84(float arg); /* 0x84 */ /* hand: alch8 */

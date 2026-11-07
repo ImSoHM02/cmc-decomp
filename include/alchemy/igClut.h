@@ -14,9 +14,10 @@
 class igClut : public igObject {
 public:
     IG_DECLARE_META(igClut)
+    virtual void vfunc2C(); /* 0x2C */ /* hand: alch19 */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual bool vfunc58(); /* 0x58 */ /* hand: alch19 */
+    virtual bool vfunc5C(); /* 0x5C */ /* hand: alch19 */
     int _fmt; /* 0x08 igEnumMetaField */
     unsigned int _numEntries; /* 0x0C igUnsignedIntMetaField */
     int _stride; /* 0x10 igIntMetaField */

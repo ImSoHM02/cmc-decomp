@@ -21,6 +21,7 @@ class igClut;
 class igImage : public igObject {
 public:
     IG_DECLARE_META(igImage)
+    virtual void vfunc3C(); /* 0x3C */ /* hand: alch19 */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
@@ -37,10 +38,10 @@ public:
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual int vfunc94(); /* 0x94 */ /* hand: alch19 */
+    virtual int vfunc98(); /* 0x98 */ /* hand: alch19 */
+    virtual int vfunc9C(); /* 0x9C */ /* hand: alch19 */
+    virtual int vfuncA0(); /* 0xA0 */ /* hand: alch19 */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual int vfuncAC() = 0; /* 0xAC */ /* hand: alch8 */
