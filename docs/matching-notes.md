@@ -55,6 +55,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `func_002DFF50`). (game15)
 26. A byte global reloaded after a word store to another global (`func_002E06D0`). (game15)
 27. Store order: 2.3 stores `D_0049D6AC = 0` before `D_0049D6A8 = 1` in either statement order (`func_002F77D0`). (game16)
+28. Colouring that fits `ra` reserved (`k` = 25; 2.3 has 26): `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`. `docs/compiler-id.md`, "Allocator facts". (dumps1)
 
 ## 3. Data and pool layout
 - *(GC)* Three or more objects of one section defined earlier share one base anchor; others use their own symbol.
