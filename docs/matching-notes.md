@@ -172,6 +172,7 @@ A unit's data stays in assembly pieces until the whole unit is C, then the C sup
 - A constructor is out of line only when the class's own `instantiateVtable` calls it (or it has none). (log: twins1)
 - Typed lists and stacks derive from invented templates (`igTDataList<T>` and three more), one per vtable. (log: alch3)
 - Template instances come after a file's functions in reverse order of first use; one mid-unit in the original stays `INCLUDE_ASM` (`tools/cc.py` drops the C's weak copies). (log: alch4)
+- A tail call's argument loaded into a temporary before `move a0, a1` (from `a0`) is a converted argument: the parameter's type differs from the field's (enum to `unsigned int`, `short` to `int`); a same-type one is loaded last from the copied `this`. Register order of address arguments follows the parameter list (a float parameter's position moves them). (log: alch7)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.
