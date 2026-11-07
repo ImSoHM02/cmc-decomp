@@ -6653,3 +6653,4 @@ igPsx2EnvironmentMapShader_k_multiPassEnable = 0x00473BA8; // type:s32
 registerClass__14igIntMetaFieldFv = 0x001254C0; // type:func
 _Meta__12igMemoryFile = 0x0046FAF8; // type:u32
 _Meta__6igFile = 0x0046FF58; // type:u32
+__ct__8igObjectFP12igMetaObject = 0x0015ED30; // type:func
