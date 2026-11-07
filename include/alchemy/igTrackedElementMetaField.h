@@ -15,6 +15,7 @@ public:
     IG_DECLARE_META(igTrackedElementMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
+    virtual void vfunc28(); /* 28: func_00196BC0 (vtab2) */
 };
 
 #endif

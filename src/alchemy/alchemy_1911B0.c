@@ -2484,7 +2484,7 @@ unsigned short igTrackedElementMetaField::vfunc5C() {
     return 12;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00196BC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc28__25igTrackedElementMetaFieldFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00196BD0);
 

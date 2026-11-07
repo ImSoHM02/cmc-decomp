@@ -30,6 +30,27 @@ public:
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual igObjectRef vfuncDC(); /* DC: func_00139AC0 (vtab2) */
+    virtual void vfunc68(igObject* object); /* 68: func_00138BF0 (vtab2) */
+    virtual void vfunc70(igObject* object); /* 70: func_00138C70 (vtab2) */
+    virtual void vfunc74(); /* 74: func_00138CF0 (vtab2) */
+    virtual void vfunc78(); /* 78: func_00138D70 (vtab2) */
+    virtual void vfunc7C(); /* 7C: func_00138DF0 (vtab2) */
+    virtual void vfunc80(); /* 80: func_00138E70 (vtab2) */
+    virtual void vfunc88(igObject* object, void* source); /* 88: func_00138EF0 (vtab2) */
+    virtual void vfunc8C(igObject* object, void* source); /* 8C: func_00138F80 (vtab2) */
+    virtual void vfunc94(); /* 94: func_00139010 (vtab2) */
+    virtual void vfunc98(); /* 98: func_001390A0 (vtab2) */
+    virtual void vfunc9C(); /* 9C: func_00139130 (vtab2) */
+    virtual void vfuncA0(); /* A0: func_001391D0 (vtab2) */
+    virtual void vfuncA4(); /* A4: func_00139270 (vtab2) */
+    virtual int vfuncA8(igObject* object1, igObject* object2); /* A8: func_00139310 (vtab2) */
+    virtual void vfuncAC(); /* AC: func_001393B0 (vtab2) */
+    virtual void vfuncB0(); /* B0: func_00139450 (vtab2) */
+    virtual void vfuncB4(); /* B4: func_001394F0 (vtab2) */
+    virtual void vfuncBC(); /* BC: func_00139630 (vtab2) */
+    virtual void vfuncC0(); /* C0: func_001396C0 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_001397A0 (vtab2) */
+    virtual void vfuncCC(igObject* object); /* CC: func_00139960 (vtab2) */
     igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

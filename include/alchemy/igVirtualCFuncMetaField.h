@@ -19,6 +19,8 @@ public:
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */
     virtual igObjectRef vfuncDC(); /* DC: func_0016E390 (vtab2) */
+    virtual void vfunc68(igObject* object); /* 68: func_0016E430 (vtab2) */
+    virtual void vfunc70(igObject* object); /* 70: func_0016E480 (vtab2) */
 };
 
 #endif
