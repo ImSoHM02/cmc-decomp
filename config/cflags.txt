@@ -78,11 +78,13 @@ src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=8 -flag expli
 src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=8 -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 # Alchemy's PS2 layer (0x23DC20-0x262280, plain C): 3.0.3-020716 with the region's flags (ruled after
 # alch27). On the same 116 written bodies it matches 100 against 90 for 3.0b52; every gain is a
-# scheduling nop or a filled delay slot (docs/matching-log.md "alch27", "alch28").
-src/alchemy/alchemy_23DC20.c 3.0.3-020716      -O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_241750.c 3.0.3-020716      -O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_246400.c 3.0.3-020716      -O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_251940.c 3.0.3-020716      -O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_25BE10.c 3.0.3-020716      -O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_261EF0.c 3.0.3-020716      -O4,p -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+# scheduling nop or a filled delay slot (docs/matching-log.md "alch27", "alch28"). -O4,s, as the rest
+# of Alchemy: the counted loops index with an sll in the bottom test's delay slot (func_002418C0's
+# shape; -O4,p strength-reduces to an add of 64 and pads a nop), and no written body scores lower.
+src/alchemy/alchemy_23DC20.c 3.0.3-020716      -O4,s -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_241750.c 3.0.3-020716      -O4,s -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_246400.c 3.0.3-020716      -O4,s -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_251940.c 3.0.3-020716      -O4,s -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_25BE10.c 3.0.3-020716      -O4,s -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_261EF0.c 3.0.3-020716      -O4,s -sdatathreshold 0 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/game/game_317E20.c       2.3-991202-ra_sd    -O4,p -inline level=5 -sdatathreshold 0 -lang c++ -Cpp_exceptions off

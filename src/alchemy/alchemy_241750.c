@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern int D_0047A420;
+
 extern short D_0047A490;
 extern short D_0047A492;
 extern short D_0047A498;
@@ -87,7 +89,22 @@ extern "C" int func_00241820(int i)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241840);
 
+#ifdef NON_MATCHING
+extern "C" int func_002418C0(s64 id, int* out)
+{
+    int i;
+    int n = 0;
+    for (i = 0; i <= D_0047A420; i++) {
+        if (D_00474420[i]._00 == id) {
+            n++;
+            out[((unsigned int)D_00474420[i]._pad[8] & 0xFFFF0000) >> 16] = i;
+        }
+    }
+    return n;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002418C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241930);
 
