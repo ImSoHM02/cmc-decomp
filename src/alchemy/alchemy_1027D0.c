@@ -337,7 +337,7 @@ igMetaObject* igVisualAttribute::getStaticMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__14igViewportAttrFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103040);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", __dt__11igStringRefFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001030C0);
 

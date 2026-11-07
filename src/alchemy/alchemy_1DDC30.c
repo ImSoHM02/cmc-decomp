@@ -4167,9 +4167,12 @@ void igInterpretedShader::arkRegisterFields() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__18igIniShaderFactoryFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001ED220);
+void* igIniShaderFactory::instantiateVtable() {
+    igIniShaderFactory* object = new (NULL) igIniShaderFactory;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001ED340);
 
