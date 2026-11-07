@@ -20,6 +20,7 @@ class igStringObj;
 class igPsx2Media : public igMedia {
 public:
     IG_DECLARE_META(igPsx2Media)
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00189980) */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00189AC0) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00189F30) */

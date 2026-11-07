@@ -26,6 +26,7 @@ class igObjectList;
 class igIGBFile : public igDirectory {
 public:
     IG_DECLARE_META(igIGBFile)
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */

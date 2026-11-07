@@ -20,6 +20,11 @@
 class igStringMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igStringMetaField)
+    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     bool _refCounted; /* 0x38 igBoolMetaField */
     unsigned char _pad39[0x3]; /* 0x39 not in the metadata */

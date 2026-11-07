@@ -22,6 +22,11 @@ class igMetaFieldList;
 class igCompoundMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igCompoundMetaField)
+    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

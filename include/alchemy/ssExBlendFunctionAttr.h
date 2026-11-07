@@ -14,6 +14,10 @@
 class ssExBlendFunctionAttr : public igBlendFunctionAttr {
 public:
     IG_DECLARE_META(ssExBlendFunctionAttr)
+    virtual void vfunc2C(); /* 0x2C override; signature from igBlendFunctionAttr */
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igAttr */
+    virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igBlendFunctionAttr */
+    virtual void vfunc60(igVisualContext* context); /* 0x60 override; signature from igBlendFunctionAttr */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     bool _haveVertexColor; /* 0x24 igBoolMetaField */
     unsigned char _pad25[0x3]; /* 0x25 not in the metadata */

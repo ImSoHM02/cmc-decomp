@@ -15,6 +15,8 @@ class igMaterialAttr;
 class ssBlendFunctionAttr : public igBlendFunctionAttr {
 public:
     IG_DECLARE_META(ssBlendFunctionAttr)
+    virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igBlendFunctionAttr */
+    virtual void vfunc60(igVisualContext* context); /* 0x60 override; signature from igBlendFunctionAttr */
     float _alpha; /* 0x24 igFloatMetaField */
     bool _haveVertexColor; /* 0x28 igBoolMetaField */
     igMaterialAttr* _linkMaterial; /* 0x2C igObjectRefMetaField */

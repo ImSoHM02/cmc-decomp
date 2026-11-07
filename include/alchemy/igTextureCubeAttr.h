@@ -21,6 +21,7 @@ public:
     };
     IG_DECLARE_META(igTextureCubeAttr)
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
+    virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     igImage* _cubeImage[6]; /* 0x48 igObjectRefArrayMetaField */
     ApplyType _applyType; /* 0x60 igEnumMetaField enum ApplyType */
     int _unused; /* 0x64 igIntMetaField */

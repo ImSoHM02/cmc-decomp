@@ -254,6 +254,18 @@ by" line, `igArkCore.h`): it keeps them, writes their generated versions to
 the marked headers too. A hand edit without the mark is lost on the next run, so mark it in
 the commit that makes it.
 
+Virtual signatures carry down the class tree. A run reads the virtual declarations of the
+tracked headers first: a slot whose declaration a lane changed from the generated
+`void vfuncXX(); /* 0xXX placeholder, ... */` keeps that signature in its class, and every
+subclass that sets the slot declares the override with the same signature
+(`/* 0x58 override; signature from igAttr */`). So giving a base slot its signature is one
+hand edit in the base header and a rerun; the unmarked subclass headers follow. A kept
+subclass header does not: its generated version has the new lines, and
+`build/tools-shared/worker_tools/toolsfix6/merge_overrides.py` copies the missing or changed
+override lines into the kept headers (marked `hand: toolsfix6`), listing what it leaves.
+Copied override lines keep their `signature from` comment, so a later run still takes their
+signature from the base.
+
 ## Lanes
 
 A lane works in its own git worktree. From the worktree's root:

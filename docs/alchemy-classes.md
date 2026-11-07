@@ -56,7 +56,9 @@ from reading the calls that build them, with a linear register tracker over each
 ## What is inferred
 
 - The virtuals other than getMeta are placeholders (`vfuncXX`), declared only so that slot
-  offsets are right; their names and signatures are unknown.
+  offsets are right, unless a lane gave a slot its signature by hand in a header: a run keeps
+  that signature for the slot's class and declares every override of the slot below it with
+  the same one (`/* 0x58 override; signature from igAttr */`).
 - `igObject` is not registered: its `_refCount` at +4 comes from the release code (decrement at
   +4, masked to 23 bits), and its size 8 from its subclasses' first fields.
 - The members of igVec2f/3f/4f/4uc and igMatrix44f come from their sizes.

@@ -23,6 +23,7 @@ class igVisualContext;
 class igParticleArray : public igObject {
 public:
     IG_DECLARE_META(igParticleArray)
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */

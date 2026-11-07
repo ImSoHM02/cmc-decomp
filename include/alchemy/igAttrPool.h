@@ -16,6 +16,7 @@ class igMetaObjectList;
 class igAttrPool : public igObject {
 public:
     IG_DECLARE_META(igAttrPool)
+    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     igRef<igMetaObjectList> _metaList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igMetaObjectList> _nonSharableMetaList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAttrListList> _attributeList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
