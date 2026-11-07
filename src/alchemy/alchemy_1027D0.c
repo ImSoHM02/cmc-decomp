@@ -257,8 +257,6 @@ void* igVisualContextAttrDefaultManager::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00102900);
-
 void igVisualContextAttrDefaultManager::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -725,12 +723,6 @@ void* igTextureInfo::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104970);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001049F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00104A90);
 
 void igTextureInfo::registerClass() {
     func_0015E780(arkRegister);
@@ -1741,8 +1733,6 @@ void* igLightStateAttr::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109260);
-
 void igLightStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2161,8 +2151,6 @@ void* igDisplayListAttr::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010B600);
 
 void igDisplayListAttr::registerClass() {
     func_0015E780(arkRegister);
@@ -2799,10 +2787,6 @@ void* igAttrPool::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DF00);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010DF80);
 
 void igAttrPool::registerClass() {
     func_0015E780(arkRegister);

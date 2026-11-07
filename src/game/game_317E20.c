@@ -157,7 +157,7 @@ s32 func_00153DC0(void);
 UnkPoolManager *func_001595F0(void);
 void func_00318E30(void);
 void func_00100270(void *array, void *ctor, void *dtor, u32 size, u32 count);
-void func_001004F0(void *p);
+void __dl__FPv(void *p);
 void func_0014F610(void *p);
 void func_00318DD0(void);
 UnkSlotSet *func_00319510(UnkSlotSet *set);
@@ -808,7 +808,7 @@ UnkSlot4 *func_00319580(UnkSlot4 *slot, s32 flags) {
             igObjectRef::release(slot->value);
         }
         if ((s16)flags > 0) {
-            func_001004F0(slot);
+            __dl__FPv(slot);
         }
     }
     return slot;
