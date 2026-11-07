@@ -126,10 +126,23 @@ extern "C" igMetaEnum* func_001913F0(); /* IG_GFX_SHADING_MODE */
 extern "C" igMetaEnum* func_00191450(); /* IG_GFX_ALPHA_FUNCTION */
 extern "C" igMetaEnum* func_00191570(); /* IG_GFX_PIXEL_PIPELINE_MODE */
 extern "C" igMetaEnum* func_001917B0(); /* IG_GFX_MATERIAL_COMPONENT */
+/* The number of live instances of a class, with its subclasses' when recursive (0x15D920). */
+extern "C" int func_0015D920(igMetaObject* meta, bool recursive);
 /* Packs a colour into a 32-bit value (alchemy_1C9820). */
 extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 
+#ifdef NON_MATCHING
+/* The file's module-init flag (0x46E800). */
+static bool sModuleInitialised;
+
+extern "C" void func_001027D0() {
+    if (!sModuleInitialised) {
+        sModuleInitialised = true;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001027D0);
+#endif
 
 igVisualContextAttrDefaultManager* igVisualContextAttrDefaultManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -2984,13 +2997,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FDB0);
+#ifdef NON_MATCHING
+/* The context's blend-equation extension, looked up on the first read-back (0x46F2C0). */
+static igContextExt* sBlendEquationExt;
+
+void igBlendFunctionAttr::vfunc2C() {
+    if (!func_0015D920(getMeta(), true)) {
+        sBlendEquationExt = NULL;
+    }
+    igObject::vfunc2C();
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc2C__19igBlendFunctionAttrFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__19igBlendFunctionAttrFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FE80);
+#ifdef NON_MATCHING
+void igBlendFunctionAttr::vfunc60(igVisualContext* context) {
+    setSrc(context->vfunc260());
+    setDst(context->vfunc268());
+    if (!sBlendEquationExt) {
+        sBlendEquationExt = context->vfunc60("igBlendEquationExt");
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc60__19igBlendFunctionAttrFP15igVisualContext);
+#endif
 
 void igBlendFunctionAttr::setDst(IG_GFX_BLENDING_FUNCTION dst) {
     _dst = dst;
@@ -3649,7 +3684,19 @@ void igTextureFunctionAttr::vfunc28() {
     _functionType = IG_MULTITEXTURE_FUNCTION_TYPE_COLOR_AND_ALPHA;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114580);
+#ifdef NON_MATCHING
+/* The context's multitexture extension (0x46F320). */
+static igContextExt* sMultiTextureExt;
+
+void igTextureFunctionAttr::vfunc2C() {
+    if (!func_0015D920(getMeta(), true)) {
+        sMultiTextureExt = NULL;
+    }
+    igObject::vfunc2C();
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc2C__21igTextureFunctionAttrFv);
+#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igTextureFunctionAttr::getMeta() {
@@ -3659,7 +3706,16 @@ igMetaObject* igTextureFunctionAttr::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__21igTextureFunctionAttrFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001145E0);
+#ifdef NON_MATCHING
+void igTextureFunctionAttr::vfunc60(igVisualContext* context) {
+    _mode = context->vfunc248(_unitID);
+    if (!sMultiTextureExt) {
+        sMultiTextureExt = context->vfunc60("igMultiTextureExt");
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc60__21igTextureFunctionAttrFP15igVisualContext);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114660);
 

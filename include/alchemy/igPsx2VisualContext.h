@@ -196,15 +196,15 @@ public:
     virtual void vfunc23C(); /* 0x23C placeholder, signature unknown */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand: alch5 */
     virtual void vfunc244(); /* 0x244 placeholder, signature unknown */
-    virtual void vfunc248(); /* 0x248 placeholder, signature unknown */
+    virtual int vfunc248(int unitID); /* 0x248 */ /* hand: alch5 */
     virtual void vfunc24C(); /* 0x24C placeholder, signature unknown */
     virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex); /* 0x250 */ /* hand: alch5 */
     virtual void vfunc254(int arg); /* 0x254 */ /* hand: igref1 */
     virtual bool vfunc258(); /* 0x258 */ /* hand: alch5 */
     virtual void vfunc25C(int arg); /* 0x25C */ /* hand: igref1 */
-    virtual void vfunc260(); /* 0x260 placeholder, signature unknown */
+    virtual IG_GFX_BLENDING_FUNCTION vfunc260(); /* 0x260 */ /* hand: alch5 */
     virtual void vfunc264(int arg); /* 0x264 */ /* hand: igref1 */
-    virtual void vfunc268(); /* 0x268 placeholder, signature unknown */
+    virtual IG_GFX_BLENDING_FUNCTION vfunc268(); /* 0x268 */ /* hand: alch5 */
     virtual void vfunc26C(); /* 0x26C placeholder, signature unknown */
     virtual void vfunc270(); /* 0x270 placeholder, signature unknown */
     virtual bool vfunc274(); /* 0x274 */ /* hand: alch5 */

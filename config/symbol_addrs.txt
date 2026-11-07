@@ -1396,6 +1396,7 @@ vfunc40__6igAttrFv = 0x0010F2B0; // type:func
 getMeta__6igAttrFv = 0x0010F2F0; // type:func
 vfunc30__6igAttrFb = 0x0010F300; // type:func
 getMeta__19igBlendFunctionAttrFv = 0x0010FE00; // type:func
+vfunc60__19igBlendFunctionAttrFP15igVisualContext = 0x0010FE80; // type:func
 setDst__19igBlendFunctionAttrF24IG_GFX_BLENDING_FUNCTION = 0x0010FF30; // type:func
 setSrc__19igBlendFunctionAttrF24IG_GFX_BLENDING_FUNCTION = 0x0010FF40; // type:func
 vfunc5C__19igBlendFunctionAttrFs = 0x0010FF60; // type:func
@@ -1487,7 +1488,9 @@ vfunc2C__17igTextureCubeAttrFv = 0x00114400; // type:func
 vfunc5C__21igTextureFunctionAttrFs = 0x001144E0; // type:func
 vfunc40__21igTextureFunctionAttrFv = 0x001144F0; // type:func
 vfunc28__21igTextureFunctionAttrFv = 0x00114540; // type:func
+vfunc2C__21igTextureFunctionAttrFv = 0x00114580; // type:func
 getMeta__21igTextureFunctionAttrFv = 0x001145D0; // type:func
+vfunc60__21igTextureFunctionAttrFP15igVisualContext = 0x001145E0; // type:func
 setType__21igTextureFunctionAttrFQ221igTextureFunctionAttr18TEXTURE_STAGE_TYPE = 0x00114680; // type:func
 vfunc40__19igTextureMatrixAttrFv = 0x00114E50; // type:func
 vfunc5C__19igTextureMatrixAttrFs = 0x00114E80; // type:func
@@ -4944,6 +4947,7 @@ vfunc54__10igDataListFv = 0x0013A360; // type:func
 // The typed lists' template bases (lane alch4): invented class names igTDataList<T> and
 // igTObjectList<T> (include/alchemy/igDataList.h, igObjectList.h; alch3 and alch4), slot-numbered members.
 vfunc44__23igTDataList<P8igObject>Fv = 0x0010FC20; // type:func
+vfunc2C__19igBlendFunctionAttrFv = 0x0010FDB0; // type:func
 vfunc54__23igTDataList<P8igObject>Fv = 0x00116480; // type:func
 __vt__16igControllerList = 0x00464BA0; // type:u32
 __vt__29igTObjectList<12igController> = 0x00464C00; // type:u32

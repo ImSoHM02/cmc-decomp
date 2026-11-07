@@ -31,6 +31,8 @@ public:
         IG_MULTITEXTURE_STAGE_COMBINE2 = 2,
     };
     IG_DECLARE_META(igTextureFunctionAttr)
+    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
     virtual void vfunc28(); /* 0x28 */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
