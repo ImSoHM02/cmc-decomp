@@ -1,58 +1,8 @@
 #include "common.h"
+#include "game/stage.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
-
-typedef struct UnkStatus {
-    s32 value;
-} UnkStatus;
-
-/* The renderer object at D_004869B0 + 0x7610 (first virtual function at 0x08). */
-class UnkRenderer {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual UnkStatus unk60(void *request, s32 arg);
-};
-
-/* 0x58-byte records at the start of the object at D_004869B0. */
-typedef struct UnkStageRecord {
-    /* 0x00 */ char pad00[0x24];
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ char pad28[0x30];
-} UnkStageRecord;
-
-typedef struct UnkStageEntry {
-    /* 0x00 */ char pad00[0xF8];
-    /* 0xF8 */ u16 record;
-} UnkStageEntry;
-
-typedef struct UnkStage {
-    /* 0x0000 */ UnkStageRecord records[320];
-    /* 0x6E00 */ UnkStageEntry *entries[256];
-    /* 0x7200 */ char pad7200[0x410];
-    /* 0x7610 */ UnkRenderer *renderer;
-} UnkStage;
 
 typedef struct UnkEntryRef {
     /* 0x00 */ UnkStageEntry *entry;
@@ -101,7 +51,6 @@ typedef struct UnkSingleton {
 extern "C" {
 
 extern s32 D_00441A30[];
-extern UnkStage *D_004869B0;
 extern void *D_00472FE0;
 extern void *D_00472FF0;
 extern UnkSingleton *D_005032D0;
@@ -179,9 +128,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 s32 func_0033A760(UnkActor2 *actor) {
-    UnkStageRecord *record = &D_004869B0->records[actor->record];
+    UnkStageClip *clip = &D_004869B0->clips[actor->record];
 
-    return record->unk24;
+    return clip->owner;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A790);
@@ -247,7 +196,7 @@ UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
 
     ref->entry = entry;
     ref->index = index;
-    ref->record = entry->record;
+    ref->record = entry->clip;
     ref->unk14 = 0;
     return ref;
 }
@@ -257,7 +206,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BCC0);
 void func_0033BD10(UnkRequest *request) {
     request->active = 1;
     request->self = request;
-    D_004869B0->renderer->unk60(&request->active, 1);
+    D_004869B0->renderer->vfunc60(&request->active, 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BD50);

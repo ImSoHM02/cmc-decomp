@@ -214,7 +214,7 @@ public:
     virtual void vfunc54();
     virtual void vfunc58();
     virtual void vfunc5C();
-    virtual igResult vfunc60(s32 arg1, s32 arg2);
+    virtual igResult vfunc60(void *request, s32 arg); /* func_0033BD10 */
     virtual void vfunc64();
     virtual void vfunc68();
     virtual void vfunc6C();
