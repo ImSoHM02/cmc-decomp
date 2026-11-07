@@ -107,7 +107,7 @@ void func_00303620(void);
 void func_00302900(void);
 void func_00322AF0(void *cursor, s32 index, UnkRgba *color, s32 frames, s32 packed);
 s32 func_002FE830(s32 arg0);
-s32 func_002FF370(s32 time, s32 volume, s32 arg2, s32 arg3);
+s32 func_002FF370(s32 arg0, s32 time, s32 volume, s32 arg1, s32 arg2);
 s32 sceSifCheckStatRpc(void *client);
 s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 sendSize, void *recv, s32 recvSize,
 void *done, void *arg);
@@ -135,7 +135,7 @@ s32 func_002FDD20(s32 arg0, s32 arg1);
 s32 func_002FE590(s32 command);
 
 void func_002FEAB0(void);
-s32 func_002FF330(f32 volume, s32 arg1, s32 arg2);
+s32 func_002FF330(s32 arg0, f32 volume, s32 arg1, s32 arg2);
 
 void func_002FFB40(void);
 void func_002FFB80(void);
@@ -823,8 +823,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF220);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_002FF330(f32 volume, s32 arg1, s32 arg2) {
-    func_002FF370(0x3C, (s32)(127.0f * volume) & 0xFF, arg1, arg2);
+s32 func_002FF330(s32 arg0, f32 volume, s32 arg1, s32 arg2) {
+    func_002FF370(arg0, 0x3C, (s32)(127.0f * volume) & 0xFF, arg1, arg2);
     return 1;
 }
 #else

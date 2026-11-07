@@ -825,7 +825,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326A50);
 #ifdef NON_MATCHING
 void func_00326BD0(UnkCellPos *pos, f32 x, f32 z) {
     u16 cellX = x / 10.0f;
-    func_00326C60(pos, cellX, (u16)(z / 10.0f));
+    func_00326C60(pos, cellX, (u32)(z / 10.0f) & 0xFFFF);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326BD0);
