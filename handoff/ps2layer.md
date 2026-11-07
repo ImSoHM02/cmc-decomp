@@ -1,6 +1,6 @@
 # PS2 layer hand-off (alch27; units `alchemy_23DC20` to `alchemy_261EF0`)
 
-Done: 90 exact under the configured 3.0b52 (73 from alch26, 17 from alch27), 26 behind `NON_MATCHING`, 3 back to `INCLUDE_ASM`.
+Done: 91 exact under the configured 3.0b52 (73 from alch26, 18 from alch27), 26 behind `NON_MATCHING`, 3 back to `INCLUDE_ASM`.
 Read `docs/matching-log.md` "## alch26" and "## alch27", and the alch26/alch27 rows in `docs/hard-functions.md`.
 
 ## The compiler (waiting on the orchestrator's ruling)
@@ -12,7 +12,7 @@ Read `docs/matching-log.md` "## alch26" and "## alch27", and the alch26/alch27 r
 
 ## Open targets, in order
 1. Bodies of 27-40 instructions: `python build/alch27/surv.py 40 17` (lists unwritten functions; includes wrapped ones).
-   Not yet written, non-loop: `func_0025BED0`, `func_00244120`, `func_00241AD0`, `func_00260E70`, `func_00261340`,
+   Not yet written, non-loop: `func_0025BED0`, `func_00244120`, `func_00241AD0`, `func_00261340`,
    `func_0024E480`, `func_00260840`, `func_00261B10`, `func_0023DFE0` (two counted loops).
 2. Loops (`b` to a bottom test): `func_00246040`, `func_002418C0`, `func_00241930`, `func_002419A0`, `func_00241840`,
    `func_00241F60`, `func_00245ED0`, `func_00246400`, `func_00257D30`, `func_00258290`. Wait for the compiler ruling.
