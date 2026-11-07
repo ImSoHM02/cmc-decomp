@@ -17,6 +17,7 @@ class igRenderListAttr;
 class igGeometry : public igAttrSet {
 public:
     IG_DECLARE_META(igGeometry)
+    virtual int vfunc88(); /* hand: alch18 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc68(int flags, bool on); /* 0x68 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */

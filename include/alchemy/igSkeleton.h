@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igSkeleton)
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00227920) */
     virtual int vfunc58(); /* 0x58 */ /* hand: alch9 */
-    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00237750) */
+    virtual int vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00237750) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00237760) */
     virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00227C20) */
     virtual int vfunc68(int index); /* 0x68 */ /* hand: alch9 */

@@ -19,9 +19,9 @@ public:
     virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch9 */
     virtual void setHierarchyUpdated(bool hierarchyUpdated) = 0; /* 0x60 */ /* hand: alch9 */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
+    virtual igMatrix44f* vfunc64() = 0; /* 0x64 */ /* hand: alch14 */
     virtual igMatrix44f* vfunc68(int index) = 0; /* 0x68 */ /* hand: alch9 */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual igMatrix44f* vfunc6C() = 0; /* 0x6C */ /* hand: alch14 */
     virtual igMatrix44f* vfunc70(int index) = 0; /* 0x70 */ /* hand: alch9 */
     igRef<igAnimationHierarchy> _animHierarchy; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
 };
