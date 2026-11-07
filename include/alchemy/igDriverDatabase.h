@@ -23,6 +23,8 @@ public:
         IGNORE_SETTING = 1,
     };
     IG_DECLARE_META(igDriverDatabase)
+    virtual void vfunc28(); /* 28: func_0013C740 (vtab2) */
+    virtual void vfunc2C(); /* 2C: func_0013C8C0 (vtab2) */
     igRef<igStringObjList> _currentProperties; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igStringRefListList> _subPropertyNames; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igStringRefListList> _subPropertyValues; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
