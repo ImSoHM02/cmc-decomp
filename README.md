@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 9.69% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 9.85% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -34,10 +34,10 @@ apart.
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 5.01% (915) | 5.34% (932) |
+| Game | 1,201 KB | 3,310 | 5.38% (986) | 5.71% (1,003) |
 | CodeWarrior runtime | 10 KB | 45 | 0.00% (0) | 0.00% (0) |
-| Total | 1,211 KB | 3,355 | 4.97% (915) | 5.30% (932) |
+| Total | 1,211 KB | 3,355 | 5.33% (986) | 5.66% (1,003) |
 
-All code: 2,847 KB in 11,962 functions, 9.69% linked (3,433) and 14.03% matched one by one (4,478).
+All code: 2,847 KB in 11,962 functions, 9.85% linked (3,504) and 14.19% matched one by one (4,549).
 
 <!-- progress:end -->
