@@ -1,7 +1,0 @@
-# Proposed lines for config/gate_known.txt (game22); fingerprints from the last gate run, recheck after a merge.
-equiv game/game_34A070 func_003524A0 06f1cce1dbe8 2026-11-08 known difference 3: our induction starts sll r, zero, 1; same loop over the same records
-equiv game/game_353BD0 func_00353C80 6441b047ae47 2026-11-08 known difference 3: our induction starts sll r, zero, 1; same loop over the same records
-equiv game/game_34A070 func_00352EF0 8a6a5c637a83 2026-11-08 clamp written 0x1869F < value in the game, value < 0x186A0 with the arms swapped in ours; digit buffer at another stack offset; same stores
-behav game/game_34A070 func_00352EF0 338bedcba465 2026-11-08 same clamp as the equiv line: a1 lt 0x186A0 with swapped arms against 0x1869F lt a1
-equiv game/game_34A070 func_0034A4F0 eae094c69a96 2026-11-08 the game masks the first width with 0xFFFF twice (a second local); the same values reach the compares
-equiv game/game_353BD0 func_00359B50 33c4ad7afbbf 2026-11-08 D_00417800[id].unk11: our address folds +0x11 into the symbol, the game adds it in the load; the same byte

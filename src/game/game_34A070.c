@@ -400,7 +400,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D8A0);
 
 s32 func_0034DB50(UnkTextBuf *pkt) {
     UnkActor *actor = &D_004FEA30[D_004FE966];
-    s32 value = (u16)(actor->info->unk06 + actor->unk15C);
+    s32 value = (u16)(actor->info->exp + actor->unk15C);
     if (value < 0xA) {
         func_0030A2E0(pkt, 0x1E);
     } else if (value < 0x64) {
