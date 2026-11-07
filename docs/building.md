@@ -194,6 +194,7 @@ pieces yet.
 | `python configure.py --split` | Split again (after editing `config/*.txt` or the yaml) |
 | `python tools/split_check.py` | Report split problems: fallthroughs, branches leaving a function, unused seeds |
 | `python tools/unit_bounds.py --region game --list` | Data-reference evidence for file boundaries |
+| `python tools/unit_ties.py START END` | Tests whether an Alchemy unit can be cut: literal ties and section order per cut position (`docs/units.md` "Open questions") |
 
 ## objdiff
 

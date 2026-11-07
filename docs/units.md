@@ -128,7 +128,7 @@ section starts (the "Per-unit data" table below). The "Unit" column is `config/m
 | Unit (`alchemy/…`) | Text | Functions | Start evidence | End evidence | Confidence |
 |---|---|---:|---|---|---|
 | `alchemy_1027D0` | `0x1027D0`–`0x1169E0` | 798 | Module init `0x1027D0` (flag `0x46E800`, the first `.sbss` item); the file's class registrations (`func_00102990`, `func_00102BB0`, …) call it | Tail `0x114DF0`–`0x1165C0` (79 getters, `_Meta` `0x46EB08`–`0x46F290`), then the four destructors that `__sinit` #1 registers (`0x1165F0`–`0x116770`) and three more weak copies to `0x1169DF` | proven |
-| `alchemy_1169E0` | `0x1169E0`–`0x18D5C0` | 2,792 | Module init `0x1169E0` (flag `0x46E810`); its first class `igVirtualCFuncMetaField` has the next `_Meta` (`0x46F360`) | Tail `0x18BE60`–`0x18D350` (184 getters, `_Meta` `0x46F360`–`0x4708F8`), then the destructor `0x18D540` that `__sinit` #3 registers | proven |
+| `alchemy_1169E0` | `0x1169E0`–`0x18D5C0` | 2,792 | Module init `0x1169E0` (flag `0x46E810`); its first class `igVirtualCFuncMetaField` has the next `_Meta` (`0x46F360`) | Tail `0x18BE60`–`0x18D350` (184 getters, `_Meta` `0x46F360`–`0x4708F8`), then the destructor `0x18D540` that `__sinit` #3 registers | proven; one file, no cut inside (units5, "Open questions") |
 | `alchemy_18D5C0` | `0x18D5C0`–`0x1911B0` | 146 | Module init `0x18D5C0` (flag `0x46E9D0`) | Tail `0x190D70`–`0x191180` (14 getters) | proven |
 | `alchemy_1911B0` | `0x1911B0`–`0x1C9820` | 1,178 | After the previous tail; 19 `IG_GFX_*` enum registrations (global functions, called from other files, so not part of the previous file's deferred tail), then module init `0x1918D0` (flag `0x46E9D8`) | Tail `0x1C9240`–`0x1C9810` (60 getters) | start: probable (the enum block could still close the previous file); end: proven |
 | `alchemy_1C9820` | `0x1C9820`–`0x1DDC30` | 510 | After the previous tail; module init `0x1CF120` (flag `0x46EA60`) lies inside | Tail `0x1DD560`–`0x1DD8F0` (41 getters) | proven (one file or more: nothing splits it yet) |
@@ -164,6 +164,40 @@ returns its parent's `_Meta`), not a reversed data order.
 
 ### Open questions
 
+- `alchemy_1169E0` is one file (lane units5, 2026-11-07; `python tools/unit_ties.py 1169E0 18D5C0`).
+  It has one module init: 124 of its 141 class registrations call `0x1169E0` first, and the
+  other 17 (the meta-field classes, `igMetaObject`, `igMemoryPool`, `__internalObjectList`) call
+  the meta registration `0x15E830` directly, so the "about a dozen module inits" an earlier
+  survey reported are not there. All registrations sit in one block, `0x116B00`–`0x133DC0` in
+  reverse alphabetical class order, and the class code follows in about alphabetical order.
+  The tests that rule out a cut:
+  - Literals: 78 string copies are each used by two or more functions of the unit and by none
+    outside it. Every cut position from `0x116EF0` to `0x189B90` lies between two users of at
+    least one of them (at least four from `0x1182C0` to `0x187390`).
+  - Section order covers the two stretches no literal ties. If a cut started a later file,
+    every item only the code after it uses would lie above every item only the code before
+    it uses. That fails at every position from `0x189F30` to `0x18CAD0`. The vtable at
+    `0x45E430` has all four of its own slots there (`0x18AC40`, `0x18AD10`, `0x18AD20`,
+    `0x18ADF0`; its other 28 are inherited from `0x185990`–`0x186A50`), and it lies below
+    164 vtables only earlier code uses. At `0x116EF0` it fails on 17 vtables. The only
+    positions that pass are `0x116A30`, which would leave the module init as a file by
+    itself, and those inside the tail from `0x18CAE0` on. The getters there and the getters
+    before them are mixed in the unit's vtables (`0x45E2F0`–`0x464720`), so one object
+    emitted both.
+  - The tail's deferred copies use the body's statics: `0x18C630`/`0x18C640` read `.sbss`
+    `0x46E9C4`, which `0x183100` also uses, and `0x18C4F0` reads `.bss` `0x470C78`, which
+    `0x187EB0` uses.
+  - The unit has one static initialiser (`__sinit` #3). It sets the constants at `0x42B270`/
+    `0x42B278`, which the code uses from `0x133F20` on, and it builds the object at
+    `0x470CC8` (constructor `0x18AC00`, destructor `0x18AC40`, in the `0x189F30` stretch) and
+    the one at `0x470A80` (destructor `0x18D540`).
+  - Template members: all 43 are in the final tail (`0x18C8E0`, `0x18D160`–`0x18D510`). The
+    17 getMeta-shaped functions in the body stand alone (`getMeta__8igObjectFv` `0x13B7B0`,
+    `getMeta__9igContextFv` `0x13A050`, …), each with its class's code, and none is followed
+    by a module init.
+
+  The literal test only works where a unit reuses strings. Over `alchemy_1027D0` and
+  `alchemy_1C9820` it finds 2 and 1 tying copies, so it settles nothing there.
 - `alchemy_1C9820` may hold more than one file: its module init is at `0x1CF120`, not at its
   start. Nothing splits it: one tail covers all its classes, its `.sbss` is the one flag, and
   no string has two copies inside it (none has inside any of the seven files).
