@@ -18,12 +18,12 @@ public:
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     virtual bool vfunc8C(); /* 0x8C */ /* hand: alch9 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */
+    virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand: alch14 */
+    virtual void vfunc98(igTraversal* traversal) = 0; /* 0x98 */ /* hand: alch14 */
     virtual bool vfunc9C(); /* 0x9C */ /* hand: alch14 */
     virtual void setUseRenderPackage(bool useRenderPackage); /* 0xA0 */ /* hand: alch9 */
     virtual bool vfuncA4(); /* 0xA4 */ /* hand: alch9 */
-    virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */
+    virtual void vfuncA8() = 0; /* 0xA8 */ /* hand: alch14 */
     virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
     bool _isTransparent; /* 0x20 igBoolMetaField */
     bool _configured; /* 0x21 igBoolMetaField */

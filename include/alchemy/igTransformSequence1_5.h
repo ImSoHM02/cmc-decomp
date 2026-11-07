@@ -30,6 +30,7 @@ class igVec3fList;
 class igTransformSequence1_5 : public igTransformSequence {
 public:
     IG_DECLARE_META(igTransformSequence1_5)
+    virtual void vfunc40(); /* hand: alch18 */
     virtual bool vfunc54(igMatrix44f& m, long time); /* 0x54 */ /* hand: alch9 */
     virtual bool vfunc58(igMatrix44f& m, long time, int extra, int extra2); /* 0x58 */ /* hand: matrix1 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
@@ -38,8 +39,8 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual void vfunc70(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand: alch9 */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
+    virtual long vfunc78(); /* 0x78 */ /* hand: alch14 */
     virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
@@ -47,32 +48,32 @@ public:
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch9 */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc98(int index, const igVec3f& value); /* 0x98 */ /* hand: alch14 */
     virtual int vfunc9C(); /* 0x9C */ /* hand: alch9 */
     virtual igVec3f* vfuncA0(int index); /* 0xA0 */ /* hand: alch9 */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual igVec3fList* vfuncA4(); /* 0xA4 */ /* hand: alch14 */
+    virtual void vfuncA8(int index, const igQuaternionf& value); /* 0xA8 */ /* hand: alch14 */
     virtual igQuaternionf* vfuncAC(int index); /* 0xAC */ /* hand: alch9 */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual igQuaternionfList* vfuncB0(); /* 0xB0 */ /* hand: alch14 */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
     virtual igQuaternionf* vfuncB8(int index); /* 0xB8 */ /* hand: alch9 */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
+    virtual void vfuncBC(int index, const igVec3f& value); /* 0xBC */ /* hand: alch14 */
     virtual igVec3f* vfuncC0(int index); /* 0xC0 */ /* hand: alch9 */
     virtual igVec3fList* vfuncC4(); /* 0xC4 placeholder, signature unknown */
     virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand: alch9 */
     virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
-    virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
+    virtual void vfuncD4(int index, long time); /* 0xD4 */ /* hand: alch14 */
     virtual long vfuncD8(int index); /* 0xD8 */ /* hand: alch9 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
-    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
+    virtual int vfuncE4(int channel); /* 0xE4 */ /* hand: alch14 */
     virtual unsigned char vfuncE8(); /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
     virtual void vfuncF0(long offset); /* 0xF0 */ /* hand: alch9 */
     virtual long vfuncF4(); /* 0xF4 */ /* hand: alch9 */
     virtual void vfuncF8(long duration); /* 0xF8 */ /* hand: alch9 */
-    virtual void vfuncFC(); /* 0xFC placeholder, signature unknown */
+    virtual long vfuncFC(); /* 0xFC */ /* hand: alch14 */
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
     virtual void vfunc104(); /* 0x104 */ /* hand: alch9 */
     virtual void vfunc108(); /* 0x108 */ /* hand: alch9 */

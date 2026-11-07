@@ -15,6 +15,7 @@ class igAttrListList;
 class igMultiTextureShader : public igShader {
 public:
     IG_DECLARE_META(igMultiTextureShader)
+    virtual void vfunc3C(); /* 0x3C */ /* hand: alch14 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     unsigned short _numTextureStages; /* 0x3C igUnsignedShortMetaField */
     unsigned short _numTotalPasses; /* 0x3E igUnsignedShortMetaField */

@@ -23,8 +23,8 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual bool vfunc6C(); /* 0x6C */ /* hand: alch9 */
     virtual void vfunc70(const igMatrix44f* m); /* 0x70 */ /* hand: alch9 */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
+    virtual long vfunc78(); /* 0x78 */ /* hand: alch14 */
     virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */
 };
 

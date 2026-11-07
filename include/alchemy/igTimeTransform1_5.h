@@ -17,8 +17,8 @@ public:
     virtual void vfunc8C(float scale); /* 0x8C */ /* hand: alch9 */
     virtual float vfunc90(); /* 0x90 */ /* hand: alch9 */
     virtual void vfunc94(long bias); /* 0x94 */ /* hand: alch9 */
-    virtual void vfunc98(); /* 0x98 hand: twins1, the class's vtable fills this slot (func_002376E0) */
-    virtual void vfunc9C(); /* 0x9C hand: twins1, the class's vtable fills this slot (func_0022B500) */
+    virtual long vfunc98(); /* 0x98 */ /* hand: alch14 */
+    virtual long vfunc9C(long time); /* 0x9C */ /* hand: alch14 */
     float _scaleFloat; /* 0x30 igFloatMetaField */
     long _biasLong; /* 0x38 igLongMetaField */
 };

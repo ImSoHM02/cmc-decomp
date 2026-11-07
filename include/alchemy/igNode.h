@@ -20,6 +20,7 @@ class igVolume;
 class igNode : public igNamedObject {
 public:
     IG_DECLARE_META(igNode)
+    virtual void vfunc40(); /* 0x40 */ /* hand: alch14 */
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int vfunc54(); /* 0x54 */ /* hand: alch9 */

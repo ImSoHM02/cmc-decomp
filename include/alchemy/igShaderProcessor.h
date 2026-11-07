@@ -14,10 +14,10 @@
 class igShaderProcessor : public igObject {
 public:
     IG_DECLARE_META(igShaderProcessor)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual int vfunc54(igSimpleShader* shader); /* 0x54 */ /* hand: alch14 */
+    virtual bool vfunc58(igSimpleShader* shader); /* 0x58 */ /* hand: alch14 */
+    virtual void vfunc5C(igSimpleShader* shader, igTraversal* traversal); /* 0x5C */ /* hand: alch14 */
+    virtual void vfunc60(igSimpleShader* shader, igTraversal* traversal); /* 0x60 */ /* hand: alch14 */
 };
 
 #endif
