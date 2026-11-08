@@ -129,11 +129,11 @@ public:
     virtual void vfunc130(int lightId, bool enabled); /* 0x130 signature from 1027D0's calls */ /* hand: vtab8 (func_001B9650) */
     virtual bool vfunc134(int lightId); /* 0x134 */ /* hand: alch5 */
     virtual int vfunc138(int lightId); /* 0x138 */ /* hand: alch19 */
-    virtual void vfunc13C(); /* 0x13C placeholder, signature unknown */
+    virtual void vfunc13C(int lightId, const igVec4f& color); /* 0x13C */ /* hand: alch122 light colour setter (_2C), from its body */
     virtual void vfunc140(int lightId, igVec4f& color); /* 0x140 */ /* hand: alch19 */
-    virtual void vfunc144(); /* 0x144 placeholder, signature unknown */
+    virtual void vfunc144(int lightId, const igVec4f& color); /* 0x144 */ /* hand: alch122 light colour setter (_1C), from its body */
     virtual void vfunc148(int lightId, igVec4f& color); /* 0x148 */ /* hand: alch19 */
-    virtual void vfunc14C(); /* 0x14C placeholder, signature unknown */
+    virtual void vfunc14C(int lightId, const igVec4f& color); /* 0x14C */ /* hand: alch122 light colour setter (_3C; flag 1 when not black), from its body */
     virtual void vfunc150(int lightId, igVec4f& color); /* 0x150 */ /* hand: alch19 */
     virtual void vfunc154(int lightId, const igVec3f& position); /* 0x154 */ /* hand: alch114 */
     virtual void vfunc158(int lightId, igVec3f& position); /* 0x158 */ /* hand: alch19 */
