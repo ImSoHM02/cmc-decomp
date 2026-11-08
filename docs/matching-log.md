@@ -1951,3 +1951,10 @@ Unit `alchemy_1DDC30`, chain alch14. Two new exact, both one attempt; four bodie
 - igTransformSource 0x5C/0x60/0x64/0x68 (`0x1FDE50`, `0x1FDF20`, `0x1FDDE0`, `0x1FDEA0`): the alch62 module bodies became members (vtab2 ruling; nothing calls the `func_` names, only the vtables at `0x46D790` and `0x469058` hold them). Code unchanged, still exact.
 - Looked at, not written: `0x1FC740`/`0x1FC6D0` (a lookup in a list at 0x10 whose elements have a key at 0x8 and a flag at 0x18, called from `func_001FEC30`; owner class unknown), igTransformStack/igTraversalFunctionList `instantiateVtable` (need the unregistered template base between them and their registered base).
 - Gates: build OK, 4/4, 0 WARN/HIT, 6804 -> 6806.
+
+## alch78, 2026-11-08
+- Owner grouping of the unit's 1,193 unwritten functions: `build/alch78/owners.py` (named class callers first, else the nearest named members before and after) writes `owners.tsv`. Top groups: unknown 251, igMemoryPool 74, igIGBFile 64, igEventTracker 53, igArenaMemoryPool 50, igMallocMemoryPool 27, igMetaField 26, igElfFile 25, igPsx2File 25, igObjectDirEntry 23. "caller" means the caller's class, not proof of ownership.
+- igMetaField copy and compare dispatch, exact: `func_0015C970` (switch on the method 0..4 to slots 0x88..0x98), `func_0015CA30`/`40`/`50` (shallow, deep, construct-copy method bytes 0x27..0x29), `func_0015CF50` (switch 0..3 to 0xAC..0xB8, default false), `func_0015CFF0`/`D000`/`D010` (bytes 0x2A..0x2C).
+- igArkCore fields 0x18 (`_metaObjectList`), 0x24, 0x28 (`__internalObjectList*`), exact: `func_00136F70`/`FC0`/`FD0` (append), `func_00136F80` (find a meta by name through `func_0014CD10`, 0 before the pools are ready), and the `D_00470908` wrappers `func_0015E060`/`E080`/`E090`. `func_00136FD0` appends function pointers: `(igObject*)function` cast for a ruling.
+- igMetaObject, exact: `func_0015DB50` (field by name), `func_0015DE80` (walk `_parent` for a base).
+- Miss, back to INCLUDE_ASM: `func_0015DEB0` (`_children` count or 0): both `if (!c) return 0;` and `if (c) return c->_count;` put the load before the zero; the target puts the zero path first (b + delay slot).
