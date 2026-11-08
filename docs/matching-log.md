@@ -1516,6 +1516,21 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `tools/unguard_loop.sh` then linked 27 functions, 324 bytes (`build/vtab1/measure2.py`
   against `89daeae`): `alchemy_1027D0` 11, `1169E0` 6, `1911B0` 4, `1DDC30` 6.
 
+## vtab5 (2026-11-08): the alchemy_1169E0 blocker vtables
+Same vtables 424 -> 431 of 456 (`build/vtab5/vtfix.py diag`); every batch byte-identical, gates
+clean.
+- `igDirectory` (and so `igIGBFile`) now derives from `igTObjectList<igDirEntry>`: slot 0x58 of
+  both is `vfunc58__27igTObjectList<10igDirEntry>Fv` (0x18D2C0) and the constructor goes through
+  the template's vtable 0x463BE0. Header-only score move: that template `vfunc58` 0 -> 100.
+- `igAliasMemoryPool` (28), `igArenaMemoryPool` (19), `igStackMemoryPool` (30), `igPsx2Thread`
+  (11): placeholder overrides nothing defines or names went (`rmextra.py`); the original's
+  vtables hold the base's functions there.
+- `func_001380A0` is `igCallStackTracer::vfunc5C` (0x5C; it returns 0/1, kept `void` like the
+  subclass override); `igPsx2CallStackTracer::vfunc5C` calls it qualified.
+- `tools/unguard_loop.sh` linked 17 functions, 836 bytes (`measure2.py` against `6289d60`).
+  6 stay guarded; the loop's blockers now are `__vt__12igMemoryPool` (0x14C/0x154/0x158 naming)
+  and `__vt__15igPsx2LongTimer` (13 slots).
+
 ## vtab4 (2026-11-08): last shared slots, igMemoryPool and igFile 0x98
 Same vtables 405 -> 422 of 456 (`build/vtab4/vtfix.py diag`); every batch byte-identical, gates
 clean, no score move.

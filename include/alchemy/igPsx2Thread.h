@@ -34,14 +34,6 @@ public:
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0) */
     virtual igResult vfunc74(); /* 0x74 hand: alch64 igResult; twins1, the class's vtable fills this slot (func_0018B8B0) */
     virtual bool vfunc78(); /* 0x78 hand: twins1, alch54 bool, the class's vtable fills this slot (func_0018B860) */
-    virtual igResult vfunc7C(void* function); /* 0x7C override; signature from igThread */ /* hand: alch54 */
-    virtual void* vfunc80(); /* 0x80 override; signature from igThread */ /* hand: alch10 */
-    virtual igResult vfunc84(void* arg); /* 0x84 override; signature from igThread */ /* hand: alch54 */
-    virtual void* vfunc88(); /* 0x88 override; signature from igThread */ /* hand: alch10 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void* vfunc90(); /* 0x90 override; signature from igThread */ /* hand: alch10 */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual unsigned int vfunc98(); /* 0x98 override; signature from igThread */ /* hand: alch10 */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand: toolsfix6 */
     virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand: toolsfix6 */
@@ -53,9 +45,6 @@ public:
     virtual igResult vfuncBC(); /* 0xBC placeholder, signature unknown */ /* hand: alch63 igResult */
     virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand: alch20 */
     virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand: alch20 */
-    virtual igResult vfuncC8(); /* 0xC8 */ /* hand: alch20 */
-    virtual igResult vfuncCC(); /* 0xCC */ /* hand: alch20 */
-    virtual igResult vfuncD0(); /* 0xD0 */ /* hand: alch20 */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual igResult vfuncD8(int deferred); /* 0xD8 */ /* hand: alch63 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */

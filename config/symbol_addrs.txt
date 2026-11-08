@@ -8525,6 +8525,7 @@ vfuncAC__26igPsx2EnvironmentMapShaderFv = 0x00235DF0; // type:func
 vfuncB8__26igPsx2EnvironmentMapShaderFv = 0x00235EA0; // type:func
 vfunc60__19igTransformSequenceFP13igQuaternionflPii = 0x00237630; // type:func
 vfunc5C__21igPsx2CallStackTracerFv = 0x00186D30; // type:func
+vfunc5C__17igCallStackTracerFv = 0x001380A0; // type:func
 vfunc54__23igTraversalFunctionListFv = 0x002383A0; // type:func
 vfunc08__19igPsx2VisualContextFv = 0x001B41C0; // type:func
 vfunc28__18igExternalDirEntryFv = 0x001459D0; // type:func
