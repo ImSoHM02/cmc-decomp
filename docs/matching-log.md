@@ -2737,3 +2737,10 @@ PS2 layer, 3.0.3-020716. Exact and linked (6): `func_00257D30`, `func_00259A70`,
 ## alch142 (2026-11-09, salvaged at the merge: the lane ended on an API timeout before reporting)
 - `func_001B8740` and `func_001B87C0` (RGBA32 to RGBA5551 / RGBA4444 with the PS2 alpha conversion) are exact with `i++, src++, dst++` in the `for` header (alch140's next step); linked by the orchestrator's `unguard_loop` run on main.
 - Uncommitted work at the timeout: a draft of the function-local static meta table `func_001ADB90` (`static char initialized; static igMetaObject* table[5];` filled on first call, with three list headers included). Not tested; saved as `build/tools-shared/worker_tools/alch142/uncommitted_static_table.diff`.
+
+## alch145, 2026-11-09
+PS2 layer, 3.0.3-020716. Exact and linked (1): `func_00251D90` (alchemy_251940), the 3x3 determinant of nine float arguments (the ninth on the stack), written as the plain cofactor sum `a*(e*i - f*h) - d*(b*i - c*h) + g*(b*f - c*e)`. GATES: build OK, 4/4, 0 WARN/HIT, 3 better (1 now 100%), 0 worse; 7288 -> 7289; unguarded, byte-identical.
+- NON_MATCHING drafts in src (rows): `func_00252090` (6 diffs, colouring), `func_00252140` (30 diffs, a re-read of `D_0047D600[i]`).
+- Levers: a loop that starts at a parameter needs `for (i = start; ...)` with a separate local to hoist the base addresses (`for (; i <= n; ...)` on the parameter does not). `n = bit ? x : 0` as `if`/`else` gives `b`+`lw`; as ternary or `n = 0; if` a fall-through with an extra `nop` after the `lw`. Two bit tests read into locals first give the early `srl` of the second.
+- `n = 0; if (...) n = ...` on `func_00251EF0`/`func_00251FD0`: same `nop` (row updated).
+- No bare `INCLUDE_ASM` function left under 40 instructions in the six units except the Skip list; `func_0024A260`, `func_0024CF30` are the next unworked ones.
