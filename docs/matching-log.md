@@ -2880,3 +2880,14 @@ Slot 0x4C bodies and a template base (from `5e04d04`), units `alchemy_1911B0`, `
 - Placeholder scan for the next lane: `build/sig6/argscan.py UNIT...` (110 in the two units; struct returns are false positives).
 - GATES sig6: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7354 -> 7357.
 - Scripts in `build/sig6/`: blocks `b1.txt`-`b3.txt`, `vtdump.py`, `vtfix.py` (sig4's copies, output path changed).
+
+## alch152, 2026-11-09
+PS2 layer, 3.0.3-020716, packet writers (from `4df3251`).
+- Exact and linked (1): `func_0023F0C0` (alchemy_23DC20), a 0x30-byte packet writer with the alch151 flush tail: plain stores, `void`, nothing beyond alch151's levers (no-argument `func_00244560()`, `if (!(cur < limit))`).
+- NON_MATCHING drafts in src (rows): `func_0023FE30` (132 diffs: the game leaves the condition branches' delay slots as `nop` and gives the `D_004743C0 == 0` return its own epilogue jump; the body is otherwise in the game's shape), `func_00241C40` (27 diffs, register-only: s0-s4 assigned in the opposite order).
+- Type changes: `Ps2Sched` (23DC20) gains `unsigned int _24` (a reserve limit, checked before `func_0025BE80()`); `Ps2Sched` (241750) gains `unsigned int _28`. New in 23DC20: `union Ps2VifWord { int _w; short _h; }` for the VIF tag words `D_003F6CF0`/`D_003F6D00`; in 241750: `Ps2FracLo`/`Ps2FracHi` (the two halves of a `Ps2Frac` at their own symbols `D_0047A434`/`D_0047A436`), `Ps2VifCmd { cmd : 7; irq : 1; }`, `union Ps2VifCode`.
+- One-byte globals the game addresses with `lui`/`%lo` (`D_003F6D02`, `D_003F8C7A`, `D_003F8C7B`) are declared as arrays: a scalar `unsigned char` falls under `-sdatathreshold 1` and comes out gp-relative. Needs a ruling (array spelling of a byte global).
+- `__int128` gives the `lq`/`sq` qword copies.
+- `func_00240FA0` looked at, not started: it calls `func_00244ED0` with nothing set in a0 (no `li a0,1`); the cursor is read through `D_0047A5A0[i]`.
+- GATES alch152: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (1 now 100%), 0 worse, 0 new; matched functions 7364 -> 7365. unguard_loop on alchemy_23DC20, byte-identical.
+- Scripts in `build/alch152/`: blocks `b1.txt` (FE30), `b2.txt` (F0C0), `b3.txt` (1C40), `guard.py`, `unw.py`, `fresh.sh` (alch151 copies).
