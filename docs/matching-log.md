@@ -3235,6 +3235,14 @@ PS2 layer, 3.0.3-020716 (from `28d0173`).
 - GATES alch168: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7466 -> 7468.
 - Scripts in `build/alch168/`: blocks `b1b.txt` (244D50, 244DA0), `b2.txt` (25EDC0 trial), `b3.txt` (240FA0), `b4.txt` (23E8F0 trial); `guard.py`, `unw.py`, `fresh.sh` (alch152 copies, path set), `docs.py`.
 
+## alch174, 2026-11-09
+Volume lane on alchemy_1169E0 (from `0ea6f5f`); bodies only, no slot renames, no header changes.
+- Exact and linked (1; unguard_loop): `alloc__17igStackMemoryPoolFUiUs` (alch170's b4 with `unsigned int mask;` declared before `unsigned int alignment = align;`, then `mask = alignment - 1;`, and `nextInt` read before `stackPtr`). Construct for a ruling: a local declared without an initialiser one line before its first assignment, chosen for the colouring (MWCC numbers locals in declaration order and colours the later ones first; stackPtr > alignment > mask gives the target's a2/a3/t0).
+- vfuncD0 left (11-12 diffs, four spellings: mask first, stackPtr first, all locals at the top, `unsigned int alignment = max`): the dump shows the zero-extended alignment as a late temporary coloured before every local (row).
+- igSymbolTable 0x60: locals declared entry, count, end, i, table (`s2.txt`): 68 -> 62 diffs (count and entry right); `slot` declared early too (`s3.txt`): 62. Not kept (row).
+- GATES alch174: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7479 -> 7480
+- Scripts in `build/alch174/`: `t.sh` + `subasm.py` (allocator dump for an INCLUDE_ASM function; pick the function index by hand when the short name repeats), `rows.py`, `log.py`; blocks `a1`-`a7` (alloc/D0), `k_alloc.txt` (alloc exact), `s1.txt` (alch170's b11), `s2.txt`, `s3.txt`.
+
 ## alch172, 2026-11-09
 PS2 layer, 3.0.3-020716 (from `57c5e77`). No new exact functions.
 - `func_0023DD00` takes no arguments: it reads the per-context tables `0x474360`/`0x474370` itself, and both callers (0x23E060, 0x23E8F0) leave a0/a1 unset for it. src now declares and calls `func_0023DD00()`; same bytes.
