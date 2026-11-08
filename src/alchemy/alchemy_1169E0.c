@@ -9335,7 +9335,7 @@ void igDirEntry::vfunc8C(igIGBFile* file) {
 void igDirEntry::vfunc7C(igIGBFile* file) {
 }
 
-void igDirEntry::vfunc80() {
+void igDirEntry::vfunc80(bool useTypeMeta) {
 }
 
 void igDirEntry::vfunc84(igIGBFile* file) {
@@ -10501,7 +10501,7 @@ void igMemoryDirEntry::vfunc7C(igIGBFile* file) {
     file->_bytesRemainingInChunk = remaining;
 }
 
-void igMemoryDirEntry::vfunc80() {
+void igMemoryDirEntry::vfunc80(bool useTypeMeta) {
 }
 
 void igMemoryDirEntry::vfunc74() {
@@ -10633,7 +10633,7 @@ igResult igMemoryPool::vfunc15C() {
     return D_0042B278;
 }
 
-int igMemoryPool::vfunc160() {
+int igMemoryPool::vfunc160(igMemoryPool* other) {
     return 0;
 }
 
@@ -11632,7 +11632,20 @@ void igObjectDirEntry::vfunc8C(igIGBFile* file) {
     file->_objectCount++;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__16igObjectDirEntryFv);
+#ifdef NON_MATCHING
+extern "C" void func_0015F110(void* ref, igMetaObject* meta);
+void igObjectDirEntry::vfunc80(bool useTypeMeta) {
+    if (_ref != NULL) {
+        if (useTypeMeta) {
+            func_0015F110(_ref, _typeMeta);
+        } else {
+            func_0015F110(_ref, NULL);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__16igObjectDirEntryFb);
+#endif
 
 void igObjectDirEntry::vfunc84(igIGBFile* file) {
     ((igObject*)_ref)->vfunc40();
@@ -12919,7 +12932,7 @@ void igArenaMemoryPool::vfunc158(int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemoryPoolFP12igMemoryPool);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemoryPoolFv);
 
@@ -13248,7 +13261,7 @@ void igMallocMemoryPool::vfunc158(int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__18igMallocMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__18igMallocMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__18igMallocMemoryPoolFP12igMemoryPool);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__18igMallocMemoryPoolFv);
 
