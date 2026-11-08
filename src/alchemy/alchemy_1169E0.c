@@ -9375,7 +9375,20 @@ igMetaObject* igContext::getMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00139D80(igContext* context);
+igContextExtInfoList* igContext::vfunc5C() {
+    if (!_pExtList) {
+        func_00139D80(this);
+    }
+    if (_iNumExts <= 0) {
+        return NULL;
+    }
+    return _pExtList;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__9igContextFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A0B0);
 
@@ -13733,7 +13746,13 @@ void igThreadManager::vfunc58(igThread* thread) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__15igThreadManagerFv);
 
+#ifdef NON_MATCHING
+void igThreadManager::vfunc28() {
+    _sema->vfunc54();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__15igThreadManagerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016DAA0);
 
