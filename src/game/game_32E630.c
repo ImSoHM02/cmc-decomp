@@ -557,13 +557,9 @@ void func_00331570(UnkTimedTrack *track) {
 }
 
 /* The time in frames (60 a second) from the nanosecond count at 0x68. */
-#ifdef NON_MATCHING
 f32 func_003315E0(UnkTimedTrack *track) {
     return (f32)(track->ticks * 3 / 12500) / 4000.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003315E0);
-#endif
 
 s32 func_00331630(UnkTrack *track, u32 mode) {
     track->flags = (track->flags & ~0x23) | mode;
@@ -599,13 +595,9 @@ void func_00331D80(UnkAnimTrack *track) {
     func_002B6000((u32)track, (u32)track->unkB0);
 }
 
-#ifdef NON_MATCHING
 f32 func_00331DF0(UnkAnimTrack *track) {
     return (f32)(track->ticks * 3 / 12500) / 4000.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331DF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331E40);
 

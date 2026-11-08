@@ -4,7 +4,8 @@
     python tools/download_tools.py [--cache DIR] [--only NAME ...]
 
 Installs:
-  venv/          Python venv with splat64 0.50.1 (and its spimdisasm, rabbitizer) and ninja
+  venv/          Python venv with splat64 0.50.1 (and its spimdisasm, rabbitizer), ninja
+                 and capstone (for port_passes.py)
   binutils/      binutils-mips-ps2-decompals v0.10 (as, ld, objcopy, objdump)
   objdiff-cli.exe  objdiff-cli 3.8.3
   mwccgap/       mkst/mwccgap at a pinned commit
@@ -18,10 +19,15 @@ Installs:
                  (docs/compiler-id.md), the reconstructed compiler before cpatch1.
   mwcps2/2.3-991202-ra_sd-k25/  ra_sd plus ra_reserved ($ra not allocatable),
                  the reconstructed compiler from cpatch1 to cpatch2.
-  mwcps2/2.3-991202-ra_sd-k25-ge-hl/  the game's reconstructed compiler: ra_sd,
-                 ra_reserved, ge_vreg and hilo_nops (2.3.3's rules for x >= y and for
-                 nops before mfhi/mflo). All are
-                 made locally by patch.py; their SHA-256 is checked below.
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl/  ra_sd, ra_reserved, ge_vreg and hilo_nops
+                 (2.3.3's rules for x >= y and for nops before mfhi/mflo), the
+                 reconstructed compiler from cpatch2 to cpatch3. All three are made
+                 locally by patch.py; their SHA-256 is checked below.
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl/  the game's reconstructed compiler: the
+                 above plus 2.3.3-000906's dividefix and padloop passes, ported by
+                 tools/mwcc_patch/port_passes.py from the 2.3.3 build installed here
+                 (run with the venv's Python, which has capstone). Its SHA-256 is
+                 checked below.
 
   gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
                  program on PATH to unpack
@@ -88,6 +94,14 @@ PATCHED = {
     "2.3-991202-ra_sd-k25-ge-hl": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops"],
                                    "9f37d1f49b999f623daaf0ba5a0a83a326746f2965dacc0358f4b851a657b308"),
 }
+# Builds made by tools/mwcc_patch/port_passes.py, which copies passes from the user's own 2.3.3
+# build into a patched one: folder -> (patched input, 2.3.3 input, passes, SHA-256 of the result).
+PORTED = {
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl": ("2.3-991202-ra_sd-k25-ge-hl", "2.3.3-000906",
+                                         ["dividefix", "padloop"],
+                                         "47f4e061cd009bd0d09efa2852ef5b70022feffdf9e4ca88d1da0f5656190337"),
+}
+MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",
             "f7fdc6f47d61f2e1728ba6b8dd28f13b0d510405b300d2b107e7cedd4242e706")
 STUB_MEMBER = "GC/3.0a3/lmgr326b.dll"
@@ -113,7 +127,7 @@ MWDEBUGGER_COMMIT = "5ea1631d07e62d1aa48cf28b373a1c6315be665b"
 MWDEBUGGER = (f"mwccps2-debugger-{MWDEBUGGER_COMMIT[:12]}.tar.gz",
               f"https://codeload.github.com/Raikaru/mwccps2-debugger/tar.gz/{MWDEBUGGER_COMMIT}",
               "750a2989ffd6806706496d41c59b3c1a1f88c41bd817b12a621623e737466f0d")
-PIP_PACKAGES = ["splat64[mips]==0.50.1", "ninja==1.13.0"]
+PIP_PACKAGES = ["splat64[mips]==0.50.1", "ninja==1.13.0", "capstone==5.0.7"]
 
 
 def sha256(path):
@@ -163,15 +177,22 @@ def safe_members(tf, dest):
         yield m
 
 
+def venv_python():
+    return TOOLS / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
 def install_venv(args):
+    # The marker holds the package list, so a venv made before a package was added gets it.
     venv = TOOLS / "venv"
-    if done(venv):
+    want = "\n".join(PIP_PACKAGES) + "\n"
+    if done(venv) and (venv / ".installed").read_text() == want:
         return
-    subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
-    py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    subprocess.run([str(py), "-m", "pip", "install", "-q", "--upgrade", "pip"], check=True)
+    py = venv_python()
+    if not py.is_file():
+        subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+        subprocess.run([str(py), "-m", "pip", "install", "-q", "--upgrade", "pip"], check=True)
     subprocess.run([str(py), "-m", "pip", "install", "-q", *PIP_PACKAGES], check=True)
-    mark(venv)
+    (venv / ".installed").write_text(want)
 
 
 def install_binutils(args):
@@ -287,6 +308,34 @@ def install_mwcps2(args):
         out = d / "mwccps2.exe"
         subprocess.run([sys.executable, "-I", str(patcher), "--base", src, "--in",
                         str(base / src / "mwccps2.exe"), "--out", str(out), *patches], check=True)
+        if sha256(out) != want:
+            sys.exit(f"error: {out}: SHA-256 {sha256(out)}, expected {want}")
+        (d / "lmgr326b.dll").write_bytes(stub)
+        mark(d)
+
+    # Ported builds: both inputs are installed by now and checked here, as is the result.
+    porter = ROOT / "tools" / "mwcc_patch" / "port_passes.py"
+    for ver, (src, src233, passes, want) in PORTED.items():
+        d = base / ver
+        if done(d):
+            continue
+        if stub is None:  # a lane's copied tools have the stub but no downloads/
+            have = base / src / "lmgr326b.dll"
+            if have.is_file() and hashlib.sha1(have.read_bytes()).hexdigest() == STUB_SHA1:
+                stub = have.read_bytes()
+            else:
+                stub = licence_stub(args)
+        inp, inp233 = base / src / "mwccps2.exe", base / src233 / "mwccps2.exe"
+        if sha256(inp) != PATCHED[src][2]:
+            sys.exit(f"error: {inp}: unexpected SHA-256")
+        if sha256(inp233) != MWCPS2_233_SHA256:
+            sys.exit(f"error: {inp233}: unexpected SHA-256")
+        if not venv_python().is_file():
+            sys.exit("error: no venv: run with --only venv first")
+        fresh_dir(d)
+        out = d / "mwccps2.exe"
+        subprocess.run([str(venv_python()), "-I", str(porter), str(inp233), str(inp), str(out), *passes],
+                       check=True, stdout=subprocess.DEVNULL)
         if sha256(out) != want:
             sys.exit(f"error: {out}: SHA-256 {sha256(out)}, expected {want}")
         (d / "lmgr326b.dll").write_bytes(stub)

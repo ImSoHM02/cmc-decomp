@@ -2245,3 +2245,6 @@ alchemy_1911B0: 0 new exact; 3 unguarded and linked (gates before the loop: buil
 - `vfunc404__19igPsx2VisualContextFiPUc`: four more spellings of the size product (`_20 * _24 * D[_00]`, width/height locals, `size = _20 * _24; size *= D[_00];`, a `static inline` bytes-per-pixel helper) all give the same 13 diffs; ours always loads `_00` and the table first. Row updated; still asm.
 - `func_001A2F10` (format to bit counts): 2 diffs, kept under NON_MATCHING (gates after: build OK, 4/4, 0 WARN/HIT, 1 better). The lever was `return` at the end of every case instead of `break` (230 -> 2 diffs: with `break` MWCC merges case bodies and fills compare delay slots). Left: the default branch to the epilogue. Row updated; the bit-count table is in `game-engine.md`.
 - Blocks: `build/tools-shared/worker_tools/alch103/b/` (`v1.txt`..`v4.txt` vfunc404, `f2f10.txt`).
+
+## cpatch4, 2026-11-08
+The game and the runtime build with `2.3-991202-ra_sd-k25-ge-hl-df-pl` (cpatch3's port of 2.3.3's `dividefix` and `padloop`, made by `tools/download_tools.py`; `config/cflags.txt`'s three game lines too): byte-identical, 6,919 to 6,930 exact, 11 gained and linked, none lost, 63 better and 30 worse; 27 gate fingerprints moved, `func_0038FBE0` got a defuse entry. Scripts: `build/cpatch4/` (`ug_all.sh` runs the unguard loop over units, `edit_hf.py`, `refingerprint.py` from cpatch3).

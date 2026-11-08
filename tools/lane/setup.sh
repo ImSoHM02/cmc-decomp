@@ -84,6 +84,10 @@ t0=$(date +%s)
 python tools/download_tools.py --only venv | tail -1 || fail "venv"
 [[ -x build/tools-shared/venv/Scripts/python.exe || -x build/tools-shared/venv/bin/python ]] || fail "no venv"
 took venv
+# Compilers the main checkout doesn't have yet (patched and ported builds are made locally).
+t0=$(date +%s)
+python tools/download_tools.py --only mwcps2 | tail -1 || fail "compilers"
+took compilers
 
 # 4. Configure (split) and build.
 step "configure"

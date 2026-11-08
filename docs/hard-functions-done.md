@@ -59,3 +59,11 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | game/game_32E630 | `func_0032E8A0` | The register swap went with the compiler patches; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
 | game/game_3239B0 | `func_003260A0` | The colouring went with the compiler patches; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
 | game/game_3239B0 | `func_00326970` | The colouring went with the compiler patches; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_2BFB00 | `func_002C0F20` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (2.3.3's `dividefix` pass ported, cpatch4): the `div.s` `nop`s; linked. |
+| game/game_2CF6A0 | `func_002D1800` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (`dividefix`, cpatch4): the `mtc1`/`div.s` `nop`s; linked. |
+| game/game_2D9980 | `func_002DC490` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (`dividefix`, cpatch4): the `nop`s around `div.s` before `fptoui`; linked. |
+| game/game_317E20 | `func_0031CF30`, `func_0031CFF0`, `func_0031D510` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (2.3.3's `padloop` pass ported, cpatch4): the short-loop `nop`; linked. |
+| game/game_3239B0 | `func_00326BD0` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (`dividefix`, cpatch4): the `div.s` `nop`s; linked. |
+| game/game_32E630 | `func_003315E0`, `func_00331DF0` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (`dividefix`, cpatch4): `div.s; nop; ld $ra`; linked. |
+| game/game_3AC190 | `func_003ADCB0` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (`dividefix`, cpatch4): `div.s; nop`; linked. It still copies its table from `extern const UnkAngleTable D_004245F0`; the old row asked for a ruling on a local initialiser. |
+| game/game_3D6B00 | `func_003D7D70` | Exact under `2.3-991202-ra_sd-k25-ge-hl-df-pl` (`dividefix` and `padloop`, cpatch4): the loop and `div` padding; linked. |

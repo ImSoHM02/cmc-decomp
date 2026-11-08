@@ -1,7 +1,9 @@
-"""port_passes.py IN233 IN OUT [dividefix] [padloop]: experiment, not a patch for adoption. Ports 2.3.3-000906's
-dividefix and/or padloop passes into the build's compiler (2.3-991202 + ra_sd, ra_reserved, ge_vreg,
-hilo_nops) in a new code section `.cpat` after .reloc, called from 2.3's pass sequence just before 0x4a6e20
-(2.3.3 runs both just before that function's twin 0x4a96d0).
+"""port_passes.py IN233 IN OUT [dividefix] [padloop]: ports 2.3.3-000906's dividefix and/or padloop passes
+into 2.3-991202-ra_sd-k25-ge-hl (2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops) in a new code section
+`.cpat` after .reloc, called from 2.3's pass sequence just before 0x4a6e20 (2.3.3 runs both just before that
+function's twin 0x4a96d0). With both passes this makes the game's compiler, 2.3-991202-ra_sd-k25-ge-hl-df-pl
+(adopted in cpatch4; tools/download_tools.py runs it and checks the SHA-256 of both inputs and the result).
+The 2.3.3 code is read from the user's own binary at setup time; none of it is in this file.
 
 - dividefix: 2.3.3's per-block routine 0x4a8d50..0x4a8e5b copied, calls retargeted to 2.3's twins (new
   instruction 0x4936e0 -> 0x4914c0, insert before 0x493aa0 -> 0x491880, insert after 0x493ae0 -> 0x4918c0),
