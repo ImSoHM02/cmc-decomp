@@ -241,7 +241,7 @@ extern "C" void* png_get_io_ptr(void* png);
 extern "C" void func_001B03B0(void* png, unsigned char* data, unsigned int length);
 extern "C" void func_001B0400();
 extern "C" void func_001B0410();
-extern "C" void func_001A37D0(igImage* image);
+extern "C" bool func_001A37D0(igImage* image);
 extern "C" void func_001A3B40(igImage* image);
 /* hand: alch19 end */
 #include "alchemy/igTextureFunctionAttr.h" /* hand: alch8 (its enums' meta getters are here) */
@@ -249,6 +249,14 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/igEnumMetaField.h" /* hand: alch8 */
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
+extern "C" void func_001A3580(igImage* image);
+extern "C" const char* func_001A4290(const char* name);
+extern "C" bool func_0019E840(igClut* clut, const char* name);
+extern const char D_00434700[];
+extern const char D_00434708[];
+extern int D_00471F88;
+extern "C" bool func_001A3680(IG_GFX_TEXTURE_FORMAT format);
+extern "C" void func_001A3750(unsigned char* pixels, int count, IG_GFX_TEXTURE_FORMAT format);
 extern int D_00471F68;
 extern int D_00471F6C;
 extern int D_00471F70;
@@ -4052,7 +4060,13 @@ extern "C" void func_0019E750(igClut* clut, unsigned int count) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__6igClutFv);
+bool igClut::vfunc54(const char* name) {
+    const char* extension = func_001A4290(name);
+    if (extension && (!strcmp(extension, D_00434700) || !strcmp(extension, D_00434708))) {
+        return func_0019E840(this, name);
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E840);
 
@@ -4252,13 +4266,41 @@ extern "C" bool func_001A3490(IG_GFX_TEXTURE_FORMAT format) {
     return format == IG_GFX_TEXTURE_FORMAT_X_4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc40__7igImageFv);
+void igImage::vfunc40() {
+    igObject::vfunc40();
+    if (_pName) {
+        _pNameString = _pName;
+        func_00160D80(this, _pName);
+        _pName = NULL;
+    }
+    func_001A3580(this);
+}
 
 void igImage::vfunc3C() {
     igObject::vfunc3C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3580);
+extern "C" void func_001A3580(igImage* image) {
+    int rowBytes = image->_bytesPerRow > 0 ? image->_bytesPerRow : image->_imageSize / image->_py;
+    func_001A19B0(image);
+    if (image->_pImage && rowBytes != image->_bytesPerRow) {
+        int x;
+        unsigned int y;
+        unsigned char* source;
+        unsigned char* dest;
+        unsigned char* data = (unsigned char*)func_00160BE0(image, image->_imageSize, 0x80);
+        source = image->_pImage;
+        dest = data;
+        for (y = 0; y < image->_py; y++) {
+            for (x = 0; x < rowBytes; x++) {
+                *dest++ = *source++;
+            }
+            dest += image->_bytesPerRow - rowBytes;
+        }
+        func_0014F610(image->_pImage);
+        image->_pImage = data;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3680);
 
@@ -4266,11 +4308,37 @@ extern "C" bool func_001A36C0(IG_GFX_TEXTURE_FORMAT format) {
     return format == IG_GFX_TEXTURE_FORMAT_UNINTERPRETED;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A36D0);
+extern "C" void func_001A36D0(unsigned char* pixels, int count, IG_GFX_TEXTURE_FORMAT format) {
+    switch (format) {
+    case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+        for (int i = 0; i < count; i++) {
+            pixels[3] = (pixels[3] >> 1) + (pixels[3] & 1);
+            pixels += 4;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+    case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A37D0);
+extern "C" bool func_001A37D0(igImage* image) {
+    if (!func_001A3680(image->_pfmt) && !func_001A33F0(image->_pfmt)) {
+        return true;
+    }
+    if (image->_pImage) {
+        func_001A3750(image->_pImage, image->_px * image->_py, image->_pfmt);
+    }
+    if (func_001A33F0(image->_pfmt) && image->_pClut) {
+        return func_0019E450(image->_pClut);
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__7igImageFv);
 
@@ -6155,7 +6223,28 @@ void igPsx2VisualContext::vfunc198(igVec4f& color) {
     color.w = material->_34.w;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1A4__19igPsx2VisualContextFRC7igVec4f);
+void igPsx2VisualContext::vfunc1A4(const igVec4f& color) {
+    if (((igPsx2Material*)_currentMaterial)->_24 == color) {
+        D_00471F74++;
+    }
+    igPsx2Material* material = (igPsx2Material*)_currentMaterial;
+    material->_24.x = color.x;
+    material->_24.y = color.y;
+    material->_24.z = color.z;
+    material->_24.w = color.w;
+    int* flags = &((igPsx2Material*)_currentMaterial)->_48;
+    int old = *flags;
+    if (0.0f != color.x || 0.0f != color.y || 0.0f != color.z) {
+        *flags |= 1;
+    } else {
+        *flags = old & ~1;
+    }
+    flags = &((igPsx2Material*)_currentMaterial)->_48;
+    if (old != *flags) {
+        *flags |= 2;
+    }
+    func_001BAE20(this, _currentMaterial);
+}
 
 void igPsx2VisualContext::vfunc1A8(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
@@ -6200,7 +6289,18 @@ IG_GFX_MATERIAL_COMPONENT igPsx2VisualContext::vfunc188() {
     return ((igPsx2Material*)_currentMaterial)->_4C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1C0__19igPsx2VisualContextFPv);
+void igPsx2VisualContext::vfunc1C0(void* arg) {
+    const igVec4f& color = *(const igVec4f*)arg;
+    if (((igPsx2Material*)_currentMaterial)->_50 == color) {
+        D_00471F88++;
+    }
+    igPsx2Material* material = (igPsx2Material*)_currentMaterial;
+    material->_50.x = color.x;
+    material->_50.y = color.y;
+    material->_50.z = color.z;
+    material->_50.w = color.w;
+    func_0024E740((igVec4f*)arg);
+}
 
 void igPsx2VisualContext::vfunc1C4(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
