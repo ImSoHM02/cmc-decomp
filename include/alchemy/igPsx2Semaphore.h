@@ -17,18 +17,18 @@ class igPsx2Semaphore : public igSemaphore {
 public:
     IG_DECLARE_META(igPsx2Semaphore)
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018A840) */
-    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018A900) */
+    virtual igResult vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018A900) */ /* hand: alch63 igResult */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch20 */
-    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018A760) */
+    virtual igResult vfunc60(unsigned int initCount); /* 0x60 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018A760) */
     virtual unsigned int vfunc64(); /* 0x64 override; signature from igSemaphore */ /* hand: alch10 */
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A7B0) */
+    virtual igResult vfunc68(unsigned int maxCount); /* 0x68 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018A7B0) */
     virtual unsigned int vfunc6C(); /* 0x6C override; signature from igSemaphore */ /* hand: alch10 */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018A800) */
-    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A980) */
-    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018A9F0) */
+    virtual igResult vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A980) */ /* hand: alch63 igResult */
+    virtual igResult vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018A9F0) */ /* hand: alch63 igResult */
     virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_0018AA60) */
-    virtual void vfunc80(); /* 0x80 hand: twins1, the class's vtable fills this slot (func_0018AB90) */
-    virtual void vfunc84(); /* 0x84 hand: twins1, the class's vtable fills this slot (func_0018AB20) */
+    virtual igResult vfunc80(); /* 0x80 hand: twins1, the class's vtable fills this slot (func_0018AB90) */ /* hand: alch63 igResult */
+    virtual igResult vfunc84(); /* 0x84 hand: twins1, the class's vtable fills this slot (func_0018AB20) */ /* hand: alch63 igResult */
     virtual void vfunc2C(); /* 2C: func_0018C030 (vtab1) */
     int _semaID; /* 0x0C igIntMetaField */
     unsigned int _initCount; /* 0x10 igUnsignedIntMetaField */

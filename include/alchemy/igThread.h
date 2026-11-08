@@ -45,10 +45,10 @@ public:
     virtual bool vfunc54(igThread* other) = 0; /* 0x54 */ /* hand: alch20 */
     virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
-    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual void vfunc60(void* result) = 0; /* 0x60 pure (0 in the vtable): exit with a result */ /* hand: alch63 */
+    virtual igResult vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
+    virtual igResult vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
+    virtual igResult vfunc6C() = 0; /* 0x6C pure (0 in the vtable); igPsx2Thread returns D_0042B270 */ /* hand: alch63 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand: alch54 */
@@ -65,17 +65,17 @@ public:
     virtual int vfuncA4() = 0; /* 0xA4 */ /* hand: alch10 */
     virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */
     virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
-    virtual void vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */
-    virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */
-    virtual void vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */
-    virtual void vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */
+    virtual igResult vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
+    virtual igResult vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
+    virtual igResult vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
+    virtual igResult vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand: alch20 */
     virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand: alch20 */
     virtual igResult vfuncC8(); /* 0xC8 */ /* hand: alch20 */
     virtual igResult vfuncCC(); /* 0xCC */ /* hand: alch20 */
     virtual igResult vfuncD0(); /* 0xD0 */ /* hand: alch20 */
     virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */
-    virtual void vfuncD8() = 0; /* 0xD8 placeholder, pure (0 in the vtable) */
+    virtual igResult vfuncD8(int deferred) = 0; /* 0xD8 pure (0 in the vtable): sets _isDeferred */ /* hand: alch63 */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */
     virtual void vfunc2C(); /* 2C: func_0018BEA0 (vtab2) */
     virtual void vfunc28(); /* 28: func_0018C840 (vtab2) */

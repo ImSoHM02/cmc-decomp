@@ -1594,6 +1594,14 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch63, 2026-11-08
+`alchemy_1169E0`. 30 exact, all written bare (no `NON_MATCHING`): 6588 -> 6618, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- Slot signatures from the bodies (hidden `igResult` pointer in `a0`, `this` in `a1`): igSemaphore/igPsx2Semaphore 0x58, 0x74, 0x78, 0x80, 0x84 and igThread/igPsx2Thread 0x64, 0x68, 0x6C, 0xB0..0xBC return `igResult` (mangled names unchanged). Renamed from their argument use (`symbol_addrs.txt`, script `s63.py`): igSemaphore 0x60/0x68 `igResult (unsigned int)` (`FUi`, set `_initCount`/`_maxCount` while `_semaID == -1`), igThread 0x60 `void (void* result)` (`FPv`), 0xD8 `igResult (int deferred)` (`Fi`, `_isDeferred = deferred == 1`). igArenaMemoryPool 0x198/0x19C return `void*`; `igArenaState` gains `_start80C`/`_end810`.
+- Exact: igArenaMemoryPool 0x30, 0x158 (`if (_poolIndex >= 0x40) ... = 0x18; else ... = 0x10;`), 0x198, 0x19C; igStackMemoryPool 0x78, 0xB0, 0xBC (`long remaining = (long)_nextInt - (long)_stackPtr;` gives `lwu; dsubu; blez`); igMallocMemoryPool 0x70; igAliasMemoryPool 0xE8; igPsx2Semaphore 0x58, 0x60, 0x68, 0x74..0x84; igPsx2Thread 0x60, 0x64, 0x68, 0x6C, 0xB0..0xBC, 0xD4, 0xD8, 0xDC; igStandardQueue 0x54, 0x58; `func_0018BAA0(igPsx2Thread*)`.
+- Kernel wrappers: `return Call(id) < 0 ? D_0042B278 : D_0042B270;` (threads) and `return Call(id) >= 0 ? D_0042B270 : D_0042B278;` (semaphores, after `if (_semaID == -1) return D_0042B278;`) give the original's address select then one `lw`; the two classes use opposite polarities.
+- Declared `extern "C"` in the unit: the EE kernel calls used, `D_003F0428` (`int`, igArenaMemoryPool's default `_poolOptionFlags`), `func_0018BAB0(igPsx2Thread*, void*)`, `func_00160BA0(igObject*, unsigned int)` (allocate) and `func_00160D80(igObject*, void*)` (free).
+- Scripts: `build/alch63/tr.sh` (put blocks, compile, score), `hdr2.py` (slot return types), `s63.py`, `b1.c`..`b4.c`, `doc63.py`; alch56's `t/put.py`, `t/chk.py`, `t/targets.py`, alch57's `ls2.py`, `od.py`, `dis.py`, `rep.py` re-pathed.
+
 ## alch57, 2026-11-08
 `alchemy_1169E0` (and the 0xDC lines of `alchemy_1C9820`). 3 exact, all linked bare: 6560 -> 6563, byte-identical, 1 WARN (proposed), no score move outside the unit.
 - **Slot 0xDC** renamed `igStringRef vfuncDC(void* value, int arg)` (`FPvi`) in 23 meta-field classes, both units, headers and `symbol_addrs.txt` (script `build/alch57/s57.py`). igRefMetaField's stays exact as `return igStringRef();`.
