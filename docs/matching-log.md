@@ -2200,3 +2200,8 @@ Vtables 453 -> 456 of 456 (`build/vtab10/vtfix.py diag`). GATES (item 1): build 
 - 1027D0's `extern "C"` calls by mangled name: nine (igPsx2VisualContext 0x108, 0x278, 0x290, 0x298, 0x2B4, 0x2BC, 0x368, 0x378, 0x3A8) are qualified member calls now (`build/vtab10/item2.py`). 0x360 stays by mangled name: as a member call its `IG_GFX_ALPHA_FUNCTION` argument is loaded after the context moves to a0 (`lw a1,12(s1)`), the target loads it first (`lw a1,12(a0)`), which the `unsigned int` parameter of the extern declaration gives (igAlphaFunctionAttr::vfunc58, the only byte that broke). Left in that extern block: six non-virtual `func_` functions of igPsx2VisualContext (0x1BD000, 0x1BD340, 0x1BD3B0, 0x1BC9C0, 0x1BE2B0, 0x1C4F20), in no vtable.
 - Not done: alch1027 targets 2 and 4-6, `unguard_loop.sh` (no time left after setup).
 - Scripts: `build/vtab10/item1.py`, `item2.py`, `vtfix.py` (vtab9's, re-pathed).
+
+## alch99, 2026-11-08
+alchemy_1169E0: 2 exact (gates: build OK, 4/4, 0 WARN/HIT, 2 better, 0 worse; 6911 -> 6913; unguarded, byte-identical).
+- Exact: `func_0017FB50`/`func_0017FC20` (igElfFile section and symbol getters) as one `&&` condition (`headers != NULL && index >= 0 && index <= count`); nested ifs leave the `bltz` slot filled, the single condition gives the `nop` and the stolen `v0 = 0` in the `beqz` slot.
+- Not started: `igPsx2Media::vfunc74` needs `igSemaphore::vfunc7C` as `igResult vfunc7C(bool wait)` (symbol rename `vfunc7C__15igPsx2SemaphoreFv` -> `...Fb`) and `func_00189270` declared returning `igResult`; facts in `docs/game-engine.md`.

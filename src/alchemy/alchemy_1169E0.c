@@ -12829,11 +12829,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__9igElfFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__9igElfFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017FB50);
+extern "C" unsigned char* func_0017FB50(igElfFile* file, int index) {
+    if (file->_sectionHeaders != NULL && index >= 0 && index <= file->_sectionHeaderCount) {
+        return file->_sectionHeaders + index * file->_header.e_shentsize;
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017FB90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017FC20);
+extern "C" unsigned char* func_0017FC20(igElfFile* file, int index) {
+    unsigned char* symbol;
+    if (file->_symbols != NULL && index >= 0 && index <= file->_symbolCount) {
+        symbol = file->_symbols + index * 16;
+    } else {
+        symbol = NULL;
+    }
+    return symbol;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__9igElfFileFPvii);
 
