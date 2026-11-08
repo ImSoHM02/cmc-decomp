@@ -12476,7 +12476,14 @@ extern "C" void func_00160D80(igObject* object, void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160DD0);
 
+#ifdef NON_MATCHING
+extern "C" igMemoryPool* func_00152790(int index);
+extern "C" igMemoryPool* func_00160E30(igObject* object) {
+    return func_00152790(object->_countBytes._poolIndex);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160E30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160E40);
 
