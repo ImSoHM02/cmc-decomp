@@ -35,9 +35,9 @@ public:
     virtual void vfunc74(igGeometryAttr* attr); /* 0x74 */ /* hand: sig12, provisional (body only): reads attr->_vertexArray and _indexArray */
     virtual void vfunc78(igGeometry* geometry); /* 0x78 */ /* hand: sig12, provisional (body only, no caller found): slot 0x74 on each igGeometryAttr in geometry->_attributes */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual bool vfunc80(unsigned int* format, unsigned int* other); /* 0x80 */ /* hand: alch161, provisional (body only, no caller found): true when other has every component of format (flag bits 1/2/4, counts not smaller) */
+    virtual void vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices); /* 0x84 */ /* hand: alch161, from the vfunc88 call: builds an indexed copy of source */
+    virtual void vfunc88(igGeometry* geometry); /* 0x88 */ /* hand: alch161, provisional (body only, no caller found): slot 0x84 on each non-indexed igGeometryAttr of geometry->_attributes */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */

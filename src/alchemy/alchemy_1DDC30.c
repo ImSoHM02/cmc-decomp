@@ -10802,7 +10802,7 @@ extern "C" int func_0022ED30() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022ED40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igVertexArrayHelperFPUiPUi);
 
 extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format);
 
@@ -11022,9 +11022,9 @@ extern "C" int func_00231A20(int value, igIntList* list, int arg) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231A20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc88__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc88__19igVertexArrayHelperFP10igGeometry);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231CC0);
 
 void igVertexArrayHelper::vfunc58(int arg) {
     vfunc54(arg, 0x7FFFFFFF);
