@@ -11,7 +11,7 @@ too); igPsx2VisualContext's 37 `func_` slots are called by name from 1027D0's at
 (`func_001B5CF0(context, ...)` etc.): they need a qualified member call there
 (`((igPsx2VisualContext*)context)->igPsx2VisualContext::vfuncFC(...)`, a ruling question first).
 `build/vtab7/side.py UNIT VT1 VT2` prints two original vtables side by side with the C names.
-The `unguard_loop.sh` runs for 1911B0/1DDC30 were not finished this lane (see matching-log).
+`unguard_loop.sh` linked 13 getMeta (9 in 1911B0, incl. igPsx2VertexArray1_1 and the 8 context extensions; 4 in 1DDC30: igTransformSequence(1_5), igSimpleShader, igInterpretedShader).
 
 vtab6: 441 of 456 match; table regenerated (`build/vtab6/vtsum.py`). Note: `igGeometryAttr` 0x68 holds 0x110A60, named `vfunc68__17igGeometryAttr1_5Fv` in config: likely igGeometryAttr's own 0x68 misnamed (1027D0, check before renaming).
 

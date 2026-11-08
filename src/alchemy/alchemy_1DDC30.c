@@ -10445,13 +10445,9 @@ void igTraversal::vfunc64(long time) {
     _timeLong = time;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTransformSequence1_5::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__22igTransformSequence1_5Fv);
-#endif
 
 
 bool igTransformSequence1_5::vfuncCC(igQuaternionf* q, long time) {
@@ -10525,13 +10521,9 @@ void igTransformSequence::vfunc7C() {
     _lastTime = 1;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTransformSequence::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igTransformSequenceFv);
-#endif
 
 
 bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
@@ -10604,13 +10596,9 @@ int igSkeleton::vfunc68(int index) {
     return ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_parentIdx;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igSimpleShader::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__14igSimpleShaderFv);
-#endif
 
 bool igSimpleShader::vfunc8C() {
     return igShader2::vfunc8C() || _processor->vfunc54(this);
@@ -10693,13 +10681,9 @@ igMetaObject* igInterpretedShaderProcessor::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igInterpretedShader::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igInterpretedShaderFv);
-#endif
 
 igMetaObject* igIniShaderFactory::getMeta() {
     return _Meta;

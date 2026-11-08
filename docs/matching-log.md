@@ -1532,6 +1532,9 @@ clean, no score move.
 - Open (other lanes' files): igVisualContext 0x2F0 and igVertexArray 0x60 (bodies in
   `alchemy_1027D0.c` under the subclass qualifier), igPsx2VisualContext's 37 `func_` slots
   (called by name from 1027D0). See `handoff/vtables.md`.
+- `tools/unguard_loop.sh` linked 13 `getMeta`: 9 in 1911B0 (igPsx2VertexArray1_1, igPointSpriteExt
+  and the seven Psx2 context extensions vtab6 fixed), 4 in 1DDC30 (igTransformSequence,
+  igTransformSequence1_5, igSimpleShader, igInterpretedShader); executable byte-identical.
 
 ## vtab6 (2026-11-08): the last alchemy_1169E0 blockers, context extensions
 Same vtables 431 -> 441 of 456 (`build/vtab6/vtfix.py diag`); every batch byte-identical, gates
