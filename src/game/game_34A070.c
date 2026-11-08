@@ -480,7 +480,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
 s32 func_0034FF70(UnkTextBuf *pkt) {
     s32 count = D_004934D0.count;
-    if (count >= 4) {
+    if (count > 3) {
         func_0030A2E0(pkt, 0x1A0);
     } else {
         func_0030A2E0(pkt, 0x1A0 - (4 - count) * 0x38);
@@ -536,7 +536,6 @@ s32 func_00351BF0(UnkTextBuf *pkt) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_00351C50(UnkTextBuf *pkt) {
     func_0030A800(pkt, D_0048FDE0.players[0].unk00, 3);
     func_0030A2E0(pkt, D_0048FDE0.players[0].unk00 * 0x1400 / D_0048FDE0.players[0].unk02);
@@ -546,9 +545,6 @@ s32 func_00351C50(UnkTextBuf *pkt) {
     func_0030A2E0(pkt, D_0048FDE0.players[0].unk00 * 0x1400 / D_0048FDE0.players[0].unk02);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351C50);
-#endif
 
 s32 func_00351D60(UnkTextBuf *pkt) {
     func_0030A800(pkt, D_0048FDE0.players[0].unk04, 3);

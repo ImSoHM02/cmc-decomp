@@ -507,7 +507,6 @@ s32 func_00357CE0(UnkTextBuf *pkt, UnkTextBuf *text) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_00357D80(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030B290(text, 0x4282, D_0048FD40.regs[0].w);
     func_0030B290(text, 0x4283, D_0048FD40.regs[1].w);
@@ -525,9 +524,6 @@ s32 func_00357D80(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030A2E0(pkt, D_0048FD40.regs[7].w * 0x18 + 0x20);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00357D80);
-#endif
 
 s32 func_00357FC0(void) {
     return 1;

@@ -1710,3 +1710,12 @@ alchemy_1027D0, bodies by size: 11 exact, all bare C (no guard). `igGeometrySetA
 - **Left, needs a type:** `igGeometryMaskAttr::vfunc60` reads slot 0x10C's result through a hidden return pointer: 0x10C returns a 4-byte class by value whose constructor zeroes it (igPsx2VisualContext 0x10C stores 0, then `_vMask`).
 - Skipped: weak igRef destructor copies and template members at 0x116460-0x116960 and 0x10FC20/0x10FC50, `func_00114110` (pointer-to-member tables).
 - Scripts: `build/alch52/` (`lsown.py`, `ts.sh`, `t/put.py`, `t/chk.py`, `t/targets.py`, adapted from alch45 to this unit).
+
+## cpatch2, 2026-11-08
+Two more byte patches to the reconstructed compiler, adopted; the build now uses `2.3-991202-ra_sd-k25-ge-hl`. `docs/compiler-id.md` "Patches" has the locations and counts. Matched functions 6,438 to 6,490, none lost, full build byte-identical after every step.
+- **`ge_vreg` adopted** (difference 9), with the five respellings the ruling names: `func_00326CB0` `x > w - 1`, `func_0032E8A0` `array->count <= index`, `func_0034FF70` `count > 3`, `func_00393A00` `level > 9`, `func_003C18D0` `v > 3`. All five stay exact. 23 gained. The inline `UnkGridBoard_index` got the same `x > w - 1`: the game's copy inlined in `func_00326E30` has `slt at` too.
+- **`hilo_nops` written and adopted** (difference 8). The opcode flags read under GDB show that 2.3.3 renumbered the HI/LO bits and turned 2.3's hazard rule round; swapping the two masks in 2.3's four tests gives 2.3.3's slots. 29 gained.
+- **`ra_reserved` value 1 against 2:** every game unit compiles to the same bytes and the report is identical; the build keeps 2.
+- **61 exact functions linked** (`tools/unguard_loop.sh` on 26 game units). `game_36EB00`'s two (`func_003722A0`, `func_00372D30`) stay guarded: unguarding either one makes the link fail with "small-data section exceeds 64KB", which `tools/cc.py` notes usually follows an undefined reference to an inline function's out-of-line copy. Not looked into further.
+- 102 `gate_known.txt` fingerprints moved and none passes now (`handoff/cpatch2-gate-proposals.txt`, reasons kept); with them applied, equiv, behav and defuse pass. Whether each finding is still the one its reason describes was not checked entry by entry.
+- Scripts: `build/cpatch2/` (`dumptab.sh` dumps compiler memory under GDB, `optab.py` lists the opcode table, `cmp.sh` compares compiler builds on one file, `objcmp.sh` compares two builds over every game unit, `rav1.py`, `dry.sh`, `unguard_all.sh`, `basegates.sh`, `findiff.py`, `refingerprint.py`).

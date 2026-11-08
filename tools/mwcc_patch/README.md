@@ -1,6 +1,6 @@
 # mwcc_patch
 
-`patch.py` applies small, named byte patches to a public Metrowerks CodeWarrior PS2 compiler (`mwccps2.exe`) and writes the result to a new file. It was written for the patched-build experiment in `docs/compiler-id.md`. That experiment found no small patch set that reproduces the game's code generation. The owner later ruled (2026-11-06) that the game and the runtime build with 2.3-991202 plus `ra_sd`, and approved (2026-11-08) one lane of further patches: the build now uses `ra_sd` plus `ra_reserved` (`2.3-991202-ra_sd-k25`, made by `tools/download_tools.py`).
+`patch.py` applies small, named byte patches to a public Metrowerks CodeWarrior PS2 compiler (`mwccps2.exe`) and writes the result to a new file. It was written for the patched-build experiment in `docs/compiler-id.md`. That experiment found no small patch set that reproduces the game's code generation. The owner later ruled (2026-11-06) that the game and the runtime build with 2.3-991202 plus `ra_sd`, and approved (2026-11-08) further patches: the build now uses `ra_sd`, `ra_reserved`, `ge_vreg` and `hilo_nops` (`2.3-991202-ra_sd-k25-ge-hl`, made by `tools/download_tools.py`).
 
 Never commit a compiler executable, patched or not. The script holds only the few bytes it checks and replaces.
 
@@ -50,9 +50,13 @@ The opcode indices come from each build's opcode registration table. Output hash
 
 Reserves `$ra` from allocation, as 3.0 does, so `k` is 25. The register setup at `0x4a90d0` writes 2 into the reserved table at `0x508798` for `zero`, `at`, `k0`, `k1`, `gp` and `sp`. The patch replaces `xor ecx,ecx; test ebx,ebx; jle` at file offset `0xa85ef` (just after those stores, on every path) with a `jmp` to a cave at `0x4e9960` that also writes 2 to byte 31, then runs the replaced instructions. The cave finds the table relative to itself (`call`/`pop`), because the compiler can be loaded at another base and new code gets no relocation entries. The volatile list built later from the same table then leaves `$ra` out. Output hash with `ra_sd`: `b597e0ef7812dd614d2d8bdf0e15a7ec93f3a01ceb8d60b06984b7556053cd63`.
 
-### `ge_vreg` (2.3-991202, with `ra_sd`; not used by the build)
+### `ge_vreg` (2.3-991202, with `ra_sd`)
 
-Branches on `x >= y` through a compare in a new virtual register, as 2.3.3 does, where 2.3 makes a `bge` pseudo-instruction expanded through `$at`. Three edits: the GE case of the compare-and-branch lowering at `0x494914` (file offset `0x93d14`, 0x65 bytes) rewritten as 2.3.3's; the 32-bit fallback of the GE-constant helper at `0x4875d5` (0x2a bytes); and a 50-byte routine at `0x4e9980` that emits `slt` or `sltu` and the branch. `docs/compiler-id.md` "Patches (cpatch1)" has the scores and why it isn't adopted.
+Branches on `x >= y` through a compare in a new virtual register, as 2.3.3 does, where 2.3 makes a `bge` pseudo-instruction expanded through `$at`. Three edits: the GE case of the compare-and-branch lowering at `0x494914` (file offset `0x93d14`, 0x65 bytes) rewritten as 2.3.3's; the 32-bit fallback of the GE-constant helper at `0x4875d5` (0x2a bytes); and a 50-byte routine at `0x4e9980` that emits `slt` or `sltu` and the branch. `docs/compiler-id.md` "Patches" has the scores; the build adopted it with five compares respelled.
+
+### `hilo_nops` (2.3-991202)
+
+Two `nop` slots between an instruction that writes HI/LO (`mult`, `multu`, `div`, `divu`, `mthi`, `mtlo`) and a following `mfhi` or `mflo`, as 2.3.3 does, where 2.3 gives them to `mfhi`/`mflo` followed by a HI/LO write. The hazard pass tests the current instruction's opcode flags for 0x20000 (`mfhi`, `mflo` in 2.3) and the following ones for 0x40000 (the HI/LO writers); the patch swaps the two masks in its four tests at `0x4a76d0`, `0x4a76e6`, `0x4a7705` and `0x4a772e` (file offsets `0xa6ad0`, `0xa6ae6`, `0xa6b05`, `0xa6b2e`). Immediates only, no cave. Output hash with `ra_sd`, `ra_reserved` and `ge_vreg`: `9f37d1f49b999f623daaf0ba5a0a83a326746f2965dacc0358f4b851a657b308`.
 
 ### `move_qmove` (3.0-011126)
 
@@ -65,4 +69,4 @@ Put each output in its own folder under a `--cc-root`, named `mwcps2-<base>+<pat
 ## Limits
 
 - `ra_sd` changes only the prologue and epilogue opcode for register 31. Exception-table or debug records that describe the save are not changed.
-- Neither patch touches branch-likely use, scheduling or any optimiser pass. `docs/compiler-id.md` explains why those differences are not byte patches.
+- No patch touches branch-likely use, scheduling or any optimiser pass: `ge_vreg` changes how one compare is lowered and `hilo_nops` the slot count of one hazard rule. `docs/compiler-id.md` explains why the other differences are not byte patches.

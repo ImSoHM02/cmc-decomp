@@ -853,7 +853,6 @@ s32 func_003196E0(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Makes `pool` (or slot 2 of D_004FE0B8 while game flag 0x4D2 is set) the pool of both
  * of D_00470910's references. */
 void func_00319760(igObject *pool) {
@@ -870,9 +869,6 @@ void func_00319760(igObject *pool) {
         D_00470910->setPool3C(pool);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319760);
-#endif
 
 #ifdef NON_MATCHING
 /* Copies a width x height block of 4-bit pixels (two per byte) from `src` to (x, y) of a page

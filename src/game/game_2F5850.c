@@ -135,7 +135,6 @@ s32 func_002F58E0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Combines variable DA2 with an operand: DA3 is the operation. */
 s32 func_002F59A0(void) {
     s32 *var = &D_004935B0[D_0048FD40.args[1]];
@@ -190,11 +189,7 @@ s32 func_002F59A0(void) {
     D_0048FD40.pos = 7;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F59A0);
-#endif
 
-#ifdef NON_MATCHING
 /* Adds a signed operand to variable DA2, then clamps (DA9 bit 0) or wraps (bit 1) it to a range;
  * DA9 bits 5-7 read the operands from variables. */
 s32 func_002F5BE0(void) {
@@ -233,9 +228,6 @@ s32 func_002F5BE0(void) {
     D_0048FD40.pos = 10;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F5BE0);
-#endif
 
 #ifdef NON_MATCHING
 /* Compares variable DA2 with an operand (DA3 the test) and jumps on a match. */

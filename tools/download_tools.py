@@ -16,9 +16,12 @@ Installs:
                  mwccmips.exe; it is installed as mwccps2.exe like the others.
   mwcps2/2.3-991202-ra_sd/  2.3-991202 with the ra_sd patch from tools/mwcc_patch
                  (docs/compiler-id.md), the reconstructed compiler before cpatch1.
-  mwcps2/2.3-991202-ra_sd-k25/  the game's reconstructed compiler: ra_sd plus
-                 ra_reserved ($ra not allocatable). Both are made locally by
-                 patch.py; their SHA-256 is checked below.
+  mwcps2/2.3-991202-ra_sd-k25/  ra_sd plus ra_reserved ($ra not allocatable),
+                 the reconstructed compiler from cpatch1 to cpatch2.
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl/  the game's reconstructed compiler: ra_sd,
+                 ra_reserved, ge_vreg and hilo_nops (2.3.3's rules for x >= y and for
+                 nops before mfhi/mflo). All are
+                 made locally by patch.py; their SHA-256 is checked below.
 
   gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
                  program on PATH to unpack
@@ -82,6 +85,8 @@ PATCHED = {
                          "f79720367e9c75b1e8ee0dbc4b564804b6829fe87599a13b50c9afd30b3bda5f"),
     "2.3-991202-ra_sd-k25": ("2.3-991202", ["ra_sd", "ra_reserved"],
                              "b597e0ef7812dd614d2d8bdf0e15a7ec93f3a01ceb8d60b06984b7556053cd63"),
+    "2.3-991202-ra_sd-k25-ge-hl": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops"],
+                                   "9f37d1f49b999f623daaf0ba5a0a83a326746f2965dacc0358f4b851a657b308"),
 }
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",
             "f7fdc6f47d61f2e1728ba6b8dd28f13b0d510405b300d2b107e7cedd4242e706")

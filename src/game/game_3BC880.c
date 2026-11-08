@@ -271,31 +271,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C12F0);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1300);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1310);
-#ifdef NON_MATCHING
 s32 func_003C1330(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1330);
-#endif
 
 s32 func_003C13B0(UnkAI *ai, UnkActor *actor) {
     return D_00423AF0[actor->unk152];
 }
 
-#ifdef NON_MATCHING
 s32 func_003C13D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C13D0);
-#endif
 
 s32 func_003C1450(UnkAI *ai, UnkActor *actor) {
     if (actor->info->id == 0x115) {
@@ -304,61 +296,45 @@ s32 func_003C1450(UnkAI *ai, UnkActor *actor) {
     return actor->unk142;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C1480(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1480);
-#endif
 
 s32 func_003C1500(UnkAI *ai, UnkActor *actor) {
     return (s16)actor->unk144;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C1510(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1510);
-#endif
 
 s32 func_003C1590(UnkAI *ai, UnkActor *actor) {
     return (s16)actor->unk13E;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C15A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C15A0);
-#endif
 
 s32 func_003C1620(UnkAI *ai, UnkActor *actor) {
     return actor->unk140;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C1630(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(10 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1630);
-#endif
 
 s32 func_003C16B0(UnkAI *ai, UnkActor *actor) {
     return actor->unk136;
@@ -426,7 +402,7 @@ s32 func_003C18C0(UnkAI *ai, UnkActor *actor) {
 
 s32 func_003C18D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     s32 v = (s16)value;
-    if (v >= 4) {
+    if (v > 3) {
         return 15;
     }
     return (s16)(v * 5);
@@ -523,31 +499,23 @@ s32 func_003C1BA0(UnkAI *ai, UnkActor *actor) {
     return actor->unk140;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C1BB0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 3) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1BB0);
-#endif
 
 s32 func_003C1C30(UnkAI *ai, UnkActor *actor) {
     return actor->unk136;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C1C40(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 0;
     }
     return ai->unk2FC4 == (s16)value ? 5 : 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1C40);
-#endif
 
 s32 func_003C1CD0(UnkAI *ai, UnkActor *actor) {
     return 0;
@@ -725,16 +693,12 @@ s32 func_003C22A0(UnkAI *ai, UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C22A0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_003C2430(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 0;
     }
     return (s16)((s16)value * 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2430);
-#endif
 
 s32 func_003C24B0(UnkAI *ai, UnkActor *actor) {
     return 0;
@@ -890,69 +854,49 @@ s32 func_003C2B30(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C2B40(UnkAI *ai, UnkActor *actor) {
     return (s16)(actor->info->unk0E * 100 / actor->unk13E);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2B40);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_003C2B80(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2B80);
-#endif
 
 s32 func_003C2C00(UnkAI *ai, UnkActor *actor) {
     return actor->unk140;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C2C10(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2C10);
-#endif
 
 s32 func_003C2C90(UnkAI *ai, UnkActor *actor) {
     return D_00423AF0[actor->unk153];
 }
 
-#ifdef NON_MATCHING
 s32 func_003C2CB0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2CB0);
-#endif
 
 s32 func_003C2D30(UnkAI *ai, UnkActor *actor) {
     return D_00423AF0[actor->unk152];
 }
 
-#ifdef NON_MATCHING
 s32 func_003C2D50(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2D50);
-#endif
 
 s32 func_003C2DD0(UnkAI *ai, UnkActor *actor) {
     if (actor->info->id == 0x115) {
@@ -961,31 +905,23 @@ s32 func_003C2DD0(UnkAI *ai, UnkActor *actor) {
     return actor->unk142;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C2E00(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2E00);
-#endif
 
 s32 func_003C2E80(UnkAI *ai, UnkActor *actor) {
     return (s16)actor->unk144;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C2E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2E90);
-#endif
 
 s32 func_003C2F10(UnkAI *ai, UnkActor *actor) {
     return 0;
@@ -1090,7 +1026,6 @@ s32 func_003C3400(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_003C3410(UnkAI *ai, UnkActor *actor) {
     UnkActor *other;
     s32 i;
@@ -1110,20 +1045,13 @@ s32 func_003C3410(UnkAI *ai, UnkActor *actor) {
     total += func_003C5880(ai, actor);
     return total;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C3410);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_003C34E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
     }
     return (s16)(11 - rank);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C34E0);
-#endif
 
 s32 func_003C3560(UnkAI *ai, UnkActor *actor) {
     return 0;

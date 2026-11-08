@@ -223,7 +223,6 @@ s32 func_003ADCB0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ADCB0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_003ADD90(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkTempActor temp;
@@ -248,9 +247,6 @@ s32 func_003ADD90(void) {
     func_00341C40(temp.list, -1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ADD90);
-#endif
 
 s32 func_003ADED0(void) {
     return 1;
@@ -637,7 +633,6 @@ s32 func_003B1070(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1110);
 
-#ifdef NON_MATCHING
 s32 func_003B1500(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 which;
@@ -674,9 +669,6 @@ s32 func_003B1500(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1500);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_003B1780(void) {

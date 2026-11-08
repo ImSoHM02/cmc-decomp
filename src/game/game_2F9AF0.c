@@ -509,7 +509,6 @@ s32 func_002FAD40(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Sets side op[0]'s channels whose bit is set in op[1], each from the next three bytes. */
 s32 func_002FAD90(void) {
     s32 i = 0;
@@ -528,9 +527,6 @@ s32 func_002FAD90(void) {
     } while (i < 5);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FAD90);
-#endif
 
 #ifdef NON_MATCHING
 /* Copies a 16-bit field of side op[1] & 0x7F (picked by op[2]) to the script variable op[0],

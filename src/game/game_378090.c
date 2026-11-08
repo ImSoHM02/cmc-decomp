@@ -199,7 +199,6 @@ void func_00378090(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378090);
 #endif
 
-#ifdef NON_MATCHING
 void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
     UnkBattleObj *obj = D_004FDFD0->objs[side];
     UnkBattleSide *s = D_004FDFD0->sides[side];
@@ -226,9 +225,6 @@ void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u
     s->unk18 = x;
     s->unk1A = y;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378140);
-#endif
 
 void func_00378280(u8 side) {
     UnkBattleObj *obj = D_004FDFD0->objs[side];

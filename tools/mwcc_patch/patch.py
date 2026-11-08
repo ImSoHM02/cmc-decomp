@@ -165,6 +165,21 @@ BASES = {
                           "e8140a000083c410"), _GE_FALL),
                 (_GE_R, bytes(len(_GE_ROUT)), _GE_ROUT),
             ]),
+            # The hazard pass at 0x4a75a0 counts nop slots per instruction. Its HI/LO rule tests the
+            # current instruction's opcode flags (table at 0x50d246, 0x2a bytes per opcode) for
+            # 0x20000 (mfhi, mflo) and the next one, the one after or the next block's first for
+            # 0x40000 (mult, multu, div, divu, mthi, mtlo): mfhi followed by a HI/LO write gets 2.
+            # 2.3.3-000906 renumbers the bits (0x10000 and 0x20000) and turns the rule round: an
+            # instruction that writes HI/LO followed by mfhi or mflo gets 2 (its 0x4aa071), the
+            # `nop`s between div and mflo in the game. Swapping the two masks in the four tests
+            # makes 2.3 do the same. 2.3.3's other rule there (0x80000 then 0x40000) has no opcode
+            # with those bits, so it adds nothing.
+            "hilo_nops": ("two slots between mult/div/mthi/mtlo and mfhi/mflo, as 2.3.3", [
+                (0x4A76D0, h("81e200000200"), h("81e200000400")),  # current: and edx,0x40000
+                (0x4A76E6, h("81e100000400"), h("81e100000200")),  # next: and ecx,0x20000
+                (0x4A7705, h("81e100000400"), h("81e100000200")),  # the one after: and ecx,0x20000
+                (0x4A772E, h("2500000400"), h("2500000200")),      # next block's first: and eax,0x20000
+            ]),
         },
     },
     "2.3.3-000906": {

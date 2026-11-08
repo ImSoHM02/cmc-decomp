@@ -310,7 +310,6 @@ void func_003427A0(UnkTextBuf *pkt) {
     func_0030A2E0(pkt, D_004FDFD0->cursor->index + 0x28);
 }
 
-#ifdef NON_MATCHING
 void func_003427C0(UnkTextBuf *pkt) {
     UnkActor *state = D_004FE0E0.target;
 
@@ -323,11 +322,7 @@ void func_003427C0(UnkTextBuf *pkt) {
     func_0030A800(pkt, state->info->unk08, 4);
     func_0030A800(pkt, state->unk138, 4);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003427C0);
-#endif
 
-#ifdef NON_MATCHING
 void func_00342890(UnkTextBuf *pkt) {
     UnkActor *state = D_004FE0E0.attacker;
 
@@ -340,9 +335,6 @@ void func_00342890(UnkTextBuf *pkt) {
     func_0030A800(pkt, state->info->unk08, 4);
     func_0030A800(pkt, state->unk138, 4);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342890);
-#endif
 
 #ifdef NON_MATCHING
 void func_00342960(UnkTextBuf *pkt) {
@@ -666,7 +658,6 @@ s32 func_00343F60(UnkTextBuf *pkt, UnkTextBuf *text) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_00344110(UnkTextBuf *pkt) {
     s32 index = D_004FDFD0->cursor2->value % 5;
     s32 flag = index + D_0048FDE0.vars.stage * 5 - 5;
@@ -686,9 +677,6 @@ s32 func_00344110(UnkTextBuf *pkt) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344110);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {

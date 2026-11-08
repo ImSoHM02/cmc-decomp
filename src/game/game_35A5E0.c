@@ -927,7 +927,6 @@ void func_0035E540(UnkBoard *board, s32 on) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E540);
 #endif
 
-#ifdef NON_MATCHING
 void func_0035E650(UnkBoard *board, s32 arg1) {
     s32 i;
 
@@ -940,11 +939,7 @@ void func_0035E650(UnkBoard *board, s32 arg1) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E650);
-#endif
 
-#ifdef NON_MATCHING
 void func_0035E730(UnkBoard *board, s32 arg1) {
     s32 i;
 
@@ -957,12 +952,8 @@ void func_0035E730(UnkBoard *board, s32 arg1) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E730);
-#endif
 
 /* Sets the colour of the board's stage entry and of every entry it made. */
-#ifdef NON_MATCHING
 void func_0035E810(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3) {
     s32 i;
 
@@ -975,9 +966,6 @@ void func_0035E810(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E810);
-#endif
 
 /* Sets the alpha of the board's stage entry and of every entry it made. */
 #ifdef NON_MATCHING
@@ -997,7 +985,6 @@ void func_0035E910(UnkBoard *board, s32 alpha, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E910);
 #endif
 
-#ifdef NON_MATCHING
 void func_0035EA20(UnkBoard *board, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
 
@@ -1010,9 +997,6 @@ void func_0035EA20(UnkBoard *board, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035EA20);
-#endif
 
 /* Sets the colour of the entry the board made at `i`. */
 void func_0035EB20(UnkBoard *board, s32 i, UnkColor *color, s32 arg3, s32 arg4) {
@@ -1245,7 +1229,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360D70);
 #endif
 
 /* Restores the colours func_00360D70 saved. */
-#ifdef NON_MATCHING
 void func_00360DF0(UnkBoard *board) {
     s32 i;
 
@@ -1255,9 +1238,6 @@ void func_00360DF0(UnkBoard *board) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360DF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360E80);
 
@@ -1315,7 +1295,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00361920);
 
 /* Sets the current grid's colour and the colour of the board's stage entry and of every entry
  * it made. */
-#ifdef NON_MATCHING
 void func_00361A70(UnkBoard *board, UnkColor color, s32 arg2, s32 arg3) {
     UnkSize *size = board->sizes[board->size];
     s32 i;
@@ -1333,9 +1312,6 @@ void func_00361A70(UnkBoard *board, UnkColor color, s32 arg2, s32 arg3) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00361A70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00361BA0);
 

@@ -1184,7 +1184,6 @@ s32 func_002CF120(void) {
     return 0x80;
 }
 
-#ifdef NON_MATCHING
 s32 func_002CF1B0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i;
@@ -1222,9 +1221,6 @@ s32 func_002CF1B0(void) {
     D_0048FD40.pos += 6;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CF1B0);
-#endif
 
 s32 func_002CF300(void) {
     func_0032DE30((u8)func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0));
@@ -1232,7 +1228,6 @@ s32 func_002CF300(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002CF360(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i;
@@ -1273,9 +1268,6 @@ s32 func_002CF360(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CF360);
-#endif
 
 /* The stage entry of an actor. */
 UnkStageEntry *func_002CF4B0(UnkActor *actor) {

@@ -372,7 +372,6 @@ s32 func_0032E6B0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6C0);
 
 /* The deleting destructor: clear, then the owner reference's inline destructor. */
-#ifdef NON_MATCHING
 UnkRefArray *func_0032E6F0(UnkRefArray *array, s32 flags) {
     if (array != NULL) {
         func_0032E790(array);
@@ -383,9 +382,6 @@ UnkRefArray *func_0032E6F0(UnkRefArray *array, s32 flags) {
     }
     return array;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6F0);
-#endif
 
 #ifdef NON_MATCHING
 void func_0032E790(UnkRefArray *array) {
@@ -407,12 +403,11 @@ void func_0032E790(UnkRefArray *array) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E790);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
     s32 count;
     u32 size;
 
-    if (index >= array->count && array->count < (count = index + 1)) {
+    if (array->count <= index && array->count < (count = index + 1)) {
         count = (count + 3) & ~3;
         size = count * sizeof(UnkObjRef);
         if (array->count == 0) {
@@ -429,9 +424,6 @@ s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
     array->data[index] = *value;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E8A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E9E0);
 

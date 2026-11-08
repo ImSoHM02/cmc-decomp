@@ -154,7 +154,7 @@ inline s32 UnkGridBoard_index(UnkGridBoard *board, s32 x, s32 z) {
     }
     size = board->sizes[board->size];
     w = size->w;
-    if (w - 1 < x || size->h - 1 < z) {
+    if (x > w - 1 || size->h - 1 < z) {
         return -1;
     }
     return x + z * w;
@@ -654,7 +654,6 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325D30);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state) {
     UnkLight *light;
     UnkLight **slot = &set->lights[index];
@@ -671,9 +670,6 @@ s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAt
     set->count++;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003260A0);
-#endif
 
 s32 func_00326140(UnkLightSet *set, s32 index) {
     if (index) {
@@ -845,7 +841,7 @@ s32 func_00326CB0(s32 x, s32 z) {
     }
     size = D_005033A0->sizes[D_005033A0->size];
     w = size->w;
-    if (w - 1 < x || size->h - 1 < z) {
+    if (x > w - 1 || size->h - 1 < z) {
         return -1;
     }
     return x + z * w;
