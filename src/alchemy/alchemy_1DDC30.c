@@ -8936,7 +8936,7 @@ void igCommonTraversal::vfunc78(long time) {
     ((long*)stack->_data)[index] = time;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraversalFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraversalFP6igNode);
 
 void igCommonTraversal::vfunc7C() {
     _timeStack->_count--;
@@ -9150,7 +9150,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C020);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igCompileTraversalFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__18igCompileTraversalFv);
+extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
+
+void igCompileTraversal::vfunc58(igNode* node) {
+    func_00207D50(this);
+    func_002281D0(_sorter, _attrStack);
+    if (_userTimeState) {
+        vfunc7C();
+    }
+    igTraversal::vfunc58(node);
+}
 
 extern "C" void func_0020C5B0(igObject* a, igObject* b) {
     func_0020CB10(func_0020C600(b, a), b, a);
@@ -9399,8 +9408,8 @@ void igFrustCullTraversal::vfunc20(int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212D80);
 
-void igFrustCullTraversal::vfunc58() {
-    igCommonTraversal::vfunc58();
+void igFrustCullTraversal::vfunc58(igNode* node) {
+    igCommonTraversal::vfunc58(node);
 }
 
 
@@ -9706,8 +9715,8 @@ void igIntersectTraversal::vfunc54() {
     igTraversal::vfunc54();
 }
 
-void igIntersectTraversal::vfunc58() {
-    igTraversal::vfunc58();
+void igIntersectTraversal::vfunc58(igNode* node) {
+    igTraversal::vfunc58(node);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D310);
@@ -10473,7 +10482,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022EA60);
 void igTraversal::vfunc54() {
 }
 
-void igTraversal::vfunc58() {
+void igTraversal::vfunc58(igNode* node) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", apply__11igTraversalFP6igNode);
