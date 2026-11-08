@@ -3042,7 +3042,33 @@ extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB3E0);
 
+#ifdef NON_MATCHING
+extern "C" float func_001DB640(const igMatrix44f* m) {
+    float a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4;
+    a1 = m->m[0][0];
+    b1 = m->m[0][1];
+    c1 = m->m[0][2];
+    d1 = m->m[0][3];
+    a2 = m->m[1][0];
+    b2 = m->m[1][1];
+    c2 = m->m[1][2];
+    d2 = m->m[1][3];
+    a3 = m->m[2][0];
+    b3 = m->m[2][1];
+    c3 = m->m[2][2];
+    d3 = m->m[2][3];
+    a4 = m->m[3][0];
+    b4 = m->m[3][1];
+    c4 = m->m[3][2];
+    d4 = m->m[3][3];
+    return a1 * igDet3x3(b2, b3, b4, c2, c3, c4, d2, d3, d4)
+         - b1 * igDet3x3(a2, a3, a4, c2, c3, c4, d2, d3, d4)
+         + c1 * igDet3x3(a2, a3, a4, b2, b3, b4, d2, d3, d4)
+         - d1 * igDet3x3(a2, a3, a4, b2, b3, b4, c2, c3, c4);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB640);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB710);
 
@@ -3064,7 +3090,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBF80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC0A0);
 
+#ifdef NON_MATCHING
+/* Normalised linear interpolation of two quaternions along the shorter arc. */
+extern "C" void func_001DC2B0(igQuaternionf* out, const igQuaternionf* a, const igQuaternionf* b, float t) {
+    float bx, by, bz, bw;
+    if (a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w < 0.0f) {
+        bx = -1.0f * b->x;
+        by = -1.0f * b->y;
+        bz = -1.0f * b->z;
+        bw = -1.0f * b->w;
+    } else {
+        bx = b->x;
+        by = b->y;
+        bz = b->z;
+        bw = b->w;
+    }
+    float s = 1.0f - t;
+    out->x = s * a->x + t * bx;
+    out->y = s * a->y + t * by;
+    out->z = s * a->z + t * bz;
+    out->w = s * a->w + t * bw;
+    float inv = 1.0f / out->length();
+    out->x *= inv;
+    out->y *= inv;
+    out->z *= inv;
+    out->w *= inv;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC2B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC3C0);
 

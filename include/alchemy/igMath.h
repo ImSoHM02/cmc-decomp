@@ -20,4 +20,16 @@ inline float igFabs(float x) {
     return u.f;
 }
 
+/* Determinants in the Graphics Gems I form (alch112): the 4x4 determinant 0x1DB640 expands
+   row 0 through 3x3 determinants of columns, each through 2x2 ones (a * d - b * c). */
+inline float igDet2x2(float a, float b, float c, float d) {
+    return a * d - b * c;
+}
+
+inline float igDet3x3(float a1, float a2, float a3, float b1, float b2, float b3,
+                      float c1, float c2, float c3) {
+    return a1 * igDet2x2(b2, b3, c2, c3) - b1 * igDet2x2(a2, a3, c2, c3)
+         + c1 * igDet2x2(a2, a3, b2, b3);
+}
+
 #endif
