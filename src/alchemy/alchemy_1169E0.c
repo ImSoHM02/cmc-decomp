@@ -11717,7 +11717,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169000);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169100);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001691E0);
+extern "C" void* func_001691E0() {
+    return D_00470908->_unknown40;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001691F0);
 
@@ -13443,7 +13445,12 @@ double igLongTimer::vfunc54() {
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__11igLongTimerFv);
+long igLongTimer::vfunc60() {
+    if (_isStopped) {
+        return _additionalTime;
+    }
+    return _additionalTime + vfunc8C() - _startTime;
+}
 
 double igLongTimer::vfunc5C() {
     long ticks = vfunc60();
