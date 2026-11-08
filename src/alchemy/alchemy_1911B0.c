@@ -6717,7 +6717,21 @@ void igTgaLoader::vfunc2C() {
     igObject::vfunc2C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1360);
+extern "C" bool func_001B1360(igTgaLoader* loader, bool result) {
+    if (loader->_file) {
+        loader->_file->vfunc60();
+        loader->_file = NULL;
+    }
+    func_00160D80(loader, loader->_palette);
+    loader->_palette = NULL;
+    func_00160D80(loader, loader->_tempMap);
+    loader->_tempMap = NULL;
+    func_00160D80(loader, loader->_tempRow);
+    loader->_tempRow = NULL;
+    loader->_bCount = 0;
+    loader->_bType = 0;
+    return result;
+}
 
 extern "C" int func_001B1420(igTgaLoader* loader) {
     int count = loader->_file->vfunc64(loader->_tempRow, 1, 0x400);
