@@ -3274,3 +3274,12 @@ Particle record lane on alchemy_1911B0 (from `57c5e77`).
 - The second set `0x1BE960`/`0x1BE980`/`0x1BE9B0` is called only by igPsx2ParticleArray::vfunc64 (a stack copy of the record at a1, then `vfunc5C(&copy, _currentEditIndex)`), while the Psx2 vfunc48 calls the first set: so the second set is the copy constructors, and slot 0x64 is `(const igParticle&)` with `igParticle copy(p);`.
 - GATES alch169: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7475 -> 7475 (after taking out a guarded vfunc5C body, which drew an equiv WARN on its call targets).
 - Scripts in `build/alch169/`: `b1.txt` (vfunc5C), `p1.txt` + `rnsrc.py` (renames of splat names in src), `row.py`, `docs.py`.
+
+## alch175, 2026-11-09
+Bodies and one retype on alchemy_238790 and alchemy_1027D0 (from `0ea6f5f`).
+- Exact and linked (unguard_loop: alchemy_238790 1 taken out of the guard, byte-identical): `removeDataPump__14igDataPumpInfoFP10igDataPump` (first try: `igDataPumpList* list = _dataPumpList; int index = list->find(pump);` with alch171's by-value `igTObjectList::find`, then `_dataPumpList->removeAt(index)`).
+- Renamed (config, INCLUDE_ASM, header tagged `hand: alch175`): `vfunc8C__13igTextureAttrFv` -> `vfunc8C__13igTextureAttrFiP12igMemoryPool`, `char* vfunc8C(int unused, igMemoryPool* pool)`. No override: igTextureCubeAttr keeps the base slot. vtfix 456/456 same; fresh build byte-identical.
+- `vfunc54__13igTextureInfoFP9igIGBFileP8igObject`: NON_MATCHING body in src (231 diffs; row). The find copy, the strings and the pool calls line up; each `func_00160B00` cast (two igRef casts and the `_image` field cache) has a store in each arm in the target. An inline cast template brings it to 77 diffs (trial only, needs a ruling: `build/alch175/b4_trial.txt`).
+- New file-scope declarations in 1027D0 (with the body): `#include <stdio.h>`, `alchemy/igMemoryPool.h`, `D_00470AA0`, `func_00145B40`, `func_0015DB50`, `func_00162050(igDataList*, igMetaField*, igObject*)`, `D_0046F328`, `D_00425880` ("_image"), `D_003ED758` ("__T_IMG ", in .data), `D_00426358` ("%s%s").
+- GATES alch175: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7479 -> 7480.
+- Scripts in `build/alch175/`: `putnm.py` (puts a blocks file in as NON_MATCHING bodies), `rows.py`, `docs.py`, `vtfix.py` (output `build/alch175/vtdiag.txt`), `rn.py`; blocks `b1.txt` (removeDataPump, exact), `b2.txt` (igTextureInfo 0x54, in src), `b3.txt` (if/else cast, 220), `b4_trial.txt` (cast template, 77).
