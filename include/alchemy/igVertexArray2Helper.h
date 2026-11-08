@@ -44,7 +44,7 @@ public:
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual unsigned int vfuncA0(int index); /* 0xA0 hand: alch69, a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual void vfuncA4(int index, int arg); /* 0xA4 hand: alch185, vfuncA0's colour passed on as func_001DCC60(arg, 1, colour) */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */

@@ -6145,7 +6145,14 @@ unsigned int igVertexArray2Helper::vfuncA0(int index) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA4__20igVertexArray2HelperFv);
+void igVertexArray2Helper::vfuncA4(int index, int arg) {
+    igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
+    if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
+        func_001DCC60(arg, 1, ((unsigned int*)vertexData->_data->_data)[index]);
+    } else if (igVec4ucList::_Meta == vertexData->_data->getMeta()) {
+        func_001DCC60(arg, 1, ((unsigned int*)vertexData->_data->_data)[index]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2HelperFv);
 
