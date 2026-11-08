@@ -1,28 +1,23 @@
-# alch195 hand-off (chain alch11v)
+# alch197 hand-off (chain alch11v)
 
-Read `docs/matching-log.md` "## alch195" (and "## alch192" for the earlier levers). Blocks in `build/alch195/`
-(`b1`-`b5.txt`); tools as triage1's (`build/tools-shared/worker_tools/triage1/t1169.tsv` is stale: many of its
-`named-plain` rows are now C; check `grep -c "INCLUDE_ASM.*NAME)"` first).
+Read `docs/matching-log.md` "## alch197" (and "## alch195", "## alch192" for earlier levers). Blocks in
+`build/alch197/` (`b1`-`b5.txt`); category list: `build/alch197/tri.py alchemy_1169E0 REPORT OUT`
+(a copy of triage1's; regenerate, the old tsv files are stale).
 
-Done, exact and linked: igShaderFactory/igIniShaderFactory 0x58 (renamed `...FPCc`, typed
-`igRef<igStringObj> vfunc58(const char* name)`), igCallStackTracer 0x5C (igArkCore 0x50 now `_symbolTable`),
-igStackMemoryPool 0xB4, igCallStackTable 0x5C, igStandardQueue 0x28/0x2C, igPsx2IopRpcConnection 0x2C.
+Done, exact: igObject new(size, extra, pool), igPsx2Thread 0x28, __internalObjectList 0x24
+(`_Meta->isRegistered()`), igPsx2IopRpcConnection 0x28 (provisional `SemaParam param = D_003F06C0;`),
+igPsx2File 0x58, igMediaFile 0x78 (the last two guarded, check that they are unguarded on the branch).
 
 Open targets in 1169E0, smallest first:
-1. `vfunc94__11igMediaFileFv` (68 bytes): 14 diffs after three tries; see its `hard-functions.md` row.
-2. `vfunc190__17igArenaMemoryPoolFv` (24): tail call into `D_00470B60` slot 0x30 passing a1 on. Declare the
-   class of the static object at `0x470CC8` (vtable `0x45E430`, base `0x45E850`, ctor `0x18AC00`; game-engine.md
-   alch76 bullet), find slot 0x30's argument from its caller, then rename (`...Fv` becomes the typed name).
-3. `vfunc28__22igPsx2IopRpcConnectionFv` (80): `_sifData = func_00160BA0(this, 0x28)` then a 24-byte SemaParam
-   local copied from `D_003F06C0` (.data of this unit) for `CreateSema`; needs an orchestrator convention for
-   local aggregate initializers held in asm data.
-4. `__nw__8igObjectFUiP12igMemoryPool` (64), `__nw__8igObjectFUiiP12igMemoryPool` (68),
-   `vfunc28__12igPsx2ThreadFv` (88), `vfunc64__16igCallStackTableFv` (96), `vfunc24__20__internalObjectListFv` (96).
+1. `__nw__8igObjectFUiP12igMemoryPool` (64): misnamed, it is `operator new(size_t, int extra)` on
+   `D_00470AA0` (adds a1 to size and result, no pool). Needs the orchestrator's rename to `FUii` first.
+2. `vfunc94__11igMediaFileFv` (68): five forms give 14 diffs; see its hard-functions row and the 0x7C lead.
+3. `vfunc64__18igMemoryDictionaryFv` (128): two tries in `b4`/`b5.txt`; next the count via `getCount()`
+   or a `{key, value}` pair pointer for the -1 loop.
+4. `vfunc7C__11igMediaFileFv` (136), `init__17igArenaMemoryPoolFPvUlb` (140), `vfuncC0__17igStackMemoryPoolFv`
+   (148, checks `_field18` twice: an inline), `vfunc40__12igMetaObjectFv` (160).
 
-Skip (signature lane): `vfunc54__12igMemoryPoolFv` (reads a2).
+Skip (signature lane): `vfunc54__12igMemoryPoolFv` (reads a2), `vfunc64__16igCallStackTableFv` (reads a1).
+Skip (other lanes): igArenaMemoryPool 0x190, igMemoryPool 0x54, meta-field slots, func_ helpers.
 
-What worked: `if (x && f()) return true; return false;` where `return x && f();` gives `sltu`; an early
-`if (!flag) return total;` where the wrapping `if (flag) {}` gave `beqz`; one combined `||` guard for
-igCallStackTable 0x5C; `igRef<T> value = NULL;` where the target does the addRef test on the null local.
-Needs a ruling: igStackMemoryPool 0xB4 declares `unsigned int ptr;` before `entry` and assigns it after
-(register order a1/a2). No half-done work in the tree.
+What worked: existing bool inlines (`isRegistered()`) where the target has `sltu` before the branch.
