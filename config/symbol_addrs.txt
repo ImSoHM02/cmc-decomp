@@ -4828,6 +4828,7 @@ arkRegister__20igAnimationStateListFv = 0x001F6660; // type:func
 getClassMeta__20igAnimationStateListFv = 0x001F6740; // type:func
 instantiateFromPool__16igAnimationStateFP12igMemoryPool = 0x001F68B0; // type:func
 instantiateVtable__16igAnimationStateFv = 0x001F68F0; // type:func
+__dt__20igRef<11igAnimation>Fv = 0x001F6A40; // type:func
 registerClass__16igAnimationStateFv = 0x001F6AC0; // type:func
 arkRegister__16igAnimationStateFv = 0x001F6AD0; // type:func
 getClassMeta__16igAnimationStateFv = 0x001F6BB0; // type:func

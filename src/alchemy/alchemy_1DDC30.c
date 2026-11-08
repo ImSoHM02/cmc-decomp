@@ -6918,8 +6918,6 @@ void* igAnimationState::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F6A40);
-
 void igAnimationState::registerClass() {
     func_0015E780(arkRegister);
 }
