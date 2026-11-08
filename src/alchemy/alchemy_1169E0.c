@@ -14406,7 +14406,33 @@ void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     return block;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__17igStackMemoryPoolFUiUiUs);
+void* igStackMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short align) {
+    unsigned int total = count * size;
+    if (total == 0) {
+        total = 1;
+    }
+    unsigned short poolAlignment = _alignment;
+    if (total == 0) {
+        return NULL;
+    }
+    unsigned int padding;
+    unsigned int mask;
+    unsigned int alignment = align > poolAlignment ? align : poolAlignment;
+    mask = alignment - 1;
+    unsigned int nextInt = _nextInt;
+    unsigned int stackPtr = _stackPtr;
+    padding = (alignment - (stackPtr & mask)) & mask;
+    unsigned int padded = total + padding;
+    if ((int)(nextInt - stackPtr) < (int)padded) {
+        return NULL;
+    }
+    void* block = (void*)(stackPtr + padding);
+    _stackPtr = stackPtr + padded;
+    *(unsigned int*)_nextInt = padded;
+    _nextInt -= 4;
+    memset(block, 0, total);
+    return block;
+}
 
 void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
     void* newBlock = size != 0 ? vfuncC4(size) : NULL;
