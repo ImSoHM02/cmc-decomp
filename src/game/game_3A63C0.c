@@ -2,6 +2,23 @@
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/stage.h"
+
+extern "C" {
+extern u8 D_004933B0[];
+s32 func_0039A3E0(UnkActor *actor, u8 *list, u16 *count);
+s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count);
+s32 func_003AA0C0(void);
+s32 func_003A9BC0(void);
+extern UnkStageEntry *D_004FE910;
+extern s32 D_004FE970[];
+void func_002B03F0(void *a, void *b, s32 c, s32 d);
+void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
+s32 func_003A63C0(void);
+s32 func_0032E310(s32 code, s32 start);
+s32 func_00393150(UnkActor *actor);
+s32 func_003A8F70(void);
+}
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -35,7 +52,25 @@ s32 func_003A9470(void);
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A63C0);
+/* Script opcode: attaches stage entry op[0] (0xFF: the first of D_004FE910) to actor op[1] and
+ * moves it to 2 below the actor's height. */
+s32 func_003A63C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = func_0032E310(op[1], 0);
+    UnkActor *actor = &D_004FEA30[index];
+    u8 slot = op[0];
+    UnkStageEntry *entry;
+
+    if (slot == 0xFF) {
+        entry = D_004FE910;
+    } else {
+        entry = D_004869B0->entries[D_004FE970[slot]];
+    }
+    func_002B03F0(entry, actor, 0, 0);
+    func_002B0540(entry, 0, 0, actor->cur.pos.y - 2.0f);
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A64B0);
 
@@ -132,7 +167,20 @@ s32 func_003A8D10(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8D30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8F70);
+/* Script opcode: when func_00393150 holds for the actor, relative jump by a signed 16-bit
+ * operand; else skip it. */
+s32 func_003A8F70(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = func_0032E310(op[0], 0);
+
+    if (func_00393150(&D_004FEA30[index])) {
+        D_0048FD40.pos++;
+        D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+        return 1;
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9030);
 
@@ -160,13 +208,51 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A96E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9A30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9BC0);
+/* Script opcode: when func_0039A4C0 holds for actor 0xFE and the list, calls the signed 16-bit
+ * relative target (the return address pushed); else skips the operand. */
+s32 func_003A9BC0(void) {
+    s32 index = func_0032E310(0xFE, 0);
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[index];
+
+    if (func_0039A4C0(actor, D_004933B0, D_004934D0.count)) {
+        u8 *ret = D_0048FD40.code + D_0048FD40.pos + 2;
+
+        D_0048FD40.stack[D_0048FD40.depth++] = ret;
+        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9CC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9E90);
 
+#ifdef NON_MATCHING
+/* Script opcode: while D_004934D0.unk12 is below 2, func_0039A3E0 fills the list for the actor
+ * 0xFE; an empty list (or unk12 2 or more) takes the signed 16-bit relative jump. */
+s32 func_003AA0C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = func_0032E310(0xFE, 0);
+    UnkActor *actor = &D_004FEA30[index];
+
+    if (D_004934D0.unk12 >= 2) {
+        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    func_0039A3E0(actor, D_004933B0, &D_004934D0.count);
+    if (D_004934D0.count == 0) {
+        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA0C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA1D0);
 

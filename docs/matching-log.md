@@ -2479,6 +2479,16 @@ Second lane on the `game_2BFB00` float rows and four other register near misses.
 - Ruling asked: `pos.y = 0.4f + pos.y;` (constant-first sum where `+=` swaps the registers).
 - GATES game31: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 6936 -> 6939. `tools/unguard_loop.sh game/game_2BFB00`: 3 out of the guard, byte-identical.
 
+## game41, 2026-11-09
+The 2.3 register rule (reread4) on the guarded game bodies `callidx.py` lists and on bare `INCLUDE_ASM` handlers that look up an actor from `func_0032E310` (`build/game41/bareidx.py` lists them by size).
+- `func_003B7950` (9 diff): `s32 index = func_0032E310(op[0], 0);`, `u8 flag = op[1];`, then `actor`: exact. With `u8 index` the `andi` the game lacks comes back.
+- `func_003A60C0` (15): an `op` pointer and `s32 index = func_0032E310(op[1], 0);` before the `func_002B03F0` call (the call result inline in the argument list put the chain before the `D_005033A0` load): exact.
+- New C in `game_3A63C0`, all exact and linked: `func_003A8F70` (jump when `func_00393150` holds; a `return 1` in each arm), `func_003A9BC0` (script call when `func_0039A4C0` holds, the return address pushed on `D_0048FD40.stack`), `func_003A63C0` (stage entry `op[0]`, 0xFF for `D_004FE910`, attached to the actor and moved to 2 below its height). In `func_003A63C0` the operand local had to come after `actor` (the opposite case of the rule: our load in `$a0`, the game's in `$v1`, so the game's load came after the chain).
+- `func_003AA0C0`: 1 diff, known difference 1 (`slti` on the `u16` `D_004934D0.unk12`); NonMatching, gate WARN to be listed. `UnkMenuState` gets `u16 unk12` at 0x12.
+- `func_003A9260`: best 6 diff (`andi 0xFF` before `blez`); the body gave a gate WARN, so it stays assembly with a row.
+- The other `callidx.py` bodies (`func_002D2310`, `func_002D62F0`, `func_002E0DA0`, `func_002F8760`, `func_002F9210`, `func_003429F0`, `func_00349300`, ...) are loop, `div1` or structure diffs, not this rule.
+- GATES game41: build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT (`func_003AA0C0`, known difference 1), 6 better (5 now 100%), 0 worse, 0 new; matched functions 7376 -> 7381. `tools/unguard_loop.sh` on `game/game_3A63C0` (3 out), `game/game_3B1960` (1), `game/game_39B9F0` (1): byte-identical.
+
 ## reread4, 2026-11-09
 Allocator dumps of the game compiler's register-swap near misses.
 - `tools/mwdump.py` had no profile for `2.3-991202-ra_sd-k25-ge-hl-df-pl`. The patches are in place or in caves and touch none of the profile's hook addresses, so a copy of the `ra_sd` profile with the patched binary's SHA-256 works (`build/reread4/mkprof.py`); every dump passed "object identity: OK" and "registers against the object: OK". Committed as `tools/mwdump_profiles/mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl.json`.

@@ -16,7 +16,8 @@ typedef struct UnkMenuState {
     };
     /* 0x08 */ s64 amount;
     /* 0x10 */ u16 unk10;
-    /* 0x12 */ char pad12[3];
+    /* 0x12 */ u16 unk12;
+    /* 0x14 */ char pad14;
     /* 0x15 */ u8 values[6];
     /* 0x1B */ char pad1B[4];
     /* 0x1F */ u8 unk1F;

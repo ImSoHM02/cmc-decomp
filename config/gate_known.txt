@@ -208,3 +208,4 @@ defuse  alchemy/alchemy_1DDC30:func_00209740  eef0da8d4e4a  2026-11-08  a consis
 equiv  game/game_300F70:func_00300F70  fa3e8334808f  2026-11-08  known difference 1: sltiu against slti on an lbu byte (game36; the s32 local that matched it was refused at the merge)
 behav  alchemy/alchemy_25BE10:func_0025C070  eed4350cc940  2026-11-09  t->_40 = D_0047D640 - t->_38 stored with sh: the game loads both words (lw), our compile narrows them to lhu; bits 0-15 of a difference depend only on bits 0-15 of the operands, so the same 16-bit value is stored (alch151 proposal)
 equiv  alchemy/alchemy_25BE10:func_0025C070  a55091d07c6f  2026-11-09  same: lhu against lw feeding a 16-bit store of the difference (alch151 proposal)
+equiv  game/game_3A63C0:func_003AA0C0  4af9280ef14b  2026-11-09  known difference 1: sltiu on the u16 D_004934E2 against the game's slti; both agree on 0..0xFFFF (game41)
