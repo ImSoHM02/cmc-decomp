@@ -10560,7 +10560,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFQ2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__11igMediaFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igMediaFileFPCcPCc);
 
 void igMediaFile::vfunc60() {
     vfunc58();
@@ -10844,7 +10844,7 @@ void igMemoryFile::vfunc58() {
     _bIsOpen = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151DD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igMemoryFileFPCcPCc);
 
 void igMemoryFile::vfunc60() {
     vfunc58();
@@ -14423,7 +14423,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFQ26
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__10igPsx2FileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__10igPsx2FileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__10igPsx2FileFPCcPCc);
 
 void igPsx2File::vfunc60() {
     vfunc58();

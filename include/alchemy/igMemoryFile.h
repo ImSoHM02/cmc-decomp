@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igMemoryFile)
     virtual igResult vfunc54(OpenMode mode); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00151CD0) */ /* hand: sig7 */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00151DC0) */
-    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00151DD0) */
+    virtual igFile* vfunc5C(const char* name, const char* mode); /* 0x5C open by mode string (func_00151DD0) */ /* hand: sig13 */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00151EB0) */
     virtual int vfunc64(void* buffer, int size, int count); /* 0x64 read */ /* hand: alch20, alch33 */
     virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
