@@ -9787,7 +9787,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8420);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFv);
 
+#ifdef NON_MATCHING
+extern "C" void func_00244D00(int handle);
+extern "C" void func_001C86C0(igPsx2VertexStream* stream);
+
+void igPsx2VertexStream::vfunc64() {
+    if (_isConfigured && vfunc54()) {
+        func_00244D00(_renderListHandle);
+    } else if (_syncSequence) {
+        func_001C86C0(this);
+    }
+    _stream = NULL;
+    _renderListHandle = 0;
+    if (_dmaBuffer) {
+        func_0014F610(_dmaBuffer);
+        _dmaBuffer = NULL;
+    }
+    if (_dmaBufferStruct) {
+        func_0014F610(_dmaBufferStruct);
+        _dmaBufferStruct = NULL;
+    }
+    igVertexStream::vfunc64();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__18igPsx2VertexStreamFv);
+#endif
 
 void* igVertexStream::vfunc54() {
     return _stream;
