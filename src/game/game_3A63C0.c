@@ -2,13 +2,19 @@
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/stage.h"
+
 extern "C" {
+extern UnkStageEntry *D_004FE910;
+extern s32 D_004FE970[];
+void func_002B03F0(void *a, void *b, s32 c, s32 d);
+void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
+s32 func_003A63C0(void);
 s32 func_0032E310(s32 code, s32 start);
 s32 func_00393150(UnkActor *actor);
 s32 func_003A9260(void);
 s32 func_003A8F70(void);
 }
-
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -42,7 +48,29 @@ s32 func_003A9470(void);
 
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: attaches stage entry op[0] (0xFF: the first of D_004FE910) to actor op[1] and
+ * moves it to 2 below the actor's height. */
+s32 func_003A63C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = func_0032E310(op[1], 0);
+    UnkActor *actor = &D_004FEA30[index];
+    u8 slot = op[0];
+    UnkStageEntry *entry;
+
+    if (slot == 0xFF) {
+        entry = D_004FE910;
+    } else {
+        entry = D_004869B0->entries[D_004FE970[slot]];
+    }
+    func_002B03F0(entry, actor, 0, 0);
+    func_002B0540(entry, 0, 0, actor->cur.pos.y - 2.0f);
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A63C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A64B0);
 
