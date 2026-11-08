@@ -3431,3 +3431,11 @@ Volume lane on alchemy_1169E0 (chain alch11v, from `7881c63`); bodies only, no s
 - GATES alch184: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7501 -> 7503. unguard_loop: both taken out of the guard, byte-identical.
 - Constructs for a ruling: `end` and `symbol` declared at the top and assigned in both loops (declaration-order numbering, as alch181's `found`); the if/else for `end` in place of a ternary.
 - Scripts and blocks in `build/alch184/`: `t.sh` + `subasm.py` (alch181's dump), `s11`-`s15.txt`, `a1`-`a3.txt`, `rows.py`, `docs.py`, `logadd.py`.
+
+## alch187, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `66cfbd0`).
+- Renamed and typed: `vfunc5C__15igLocationTableFv` to `vfunc5C__15igLocationTableFiPUiPciPiPciPi`, `igResult (int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x)` (alch184's evidence; only igLocationTable declares the slot). After the rename `python configure.py --split` was needed before the build.
+- Guarded: igLocationTable 0x5C (32 diffs, `build/alch187/l1.txt`-`l3.txt`): the body is right except the two `func_0016C770` calls (argument load order, and the result copied to a1 before the null test); a top-declared `name` gives the same 32, a member call 34.
+- Guarded: `vfunc13C__18igMallocMemoryPoolFPv` (12 diffs, `m1`-`m5.txt`) with `struct igMallocBlockHeader` in `include/alchemy/igMallocMemoryPool.h`; every bit-field access matches, only the arm order of the last test differs, and early returns both ways, a ternary and a result local both ways all give the same layout.
+- GATES alch187: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7508 -> 7508.
+- Scripts in `build/alch187/`: `t.sh` + `subasm.py` (alch184's dump), `findf.sh` (finds a dump's function index by a code-selection pattern when the short name repeats), `docs.py`.
