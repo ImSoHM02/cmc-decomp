@@ -9287,7 +9287,15 @@ void igCompoundMetaField::vfunc70(igObject* object) {
     }
 }
 
+#ifdef NON_MATCHING
+void igCompoundMetaField::vfunc74(igObject* object) {
+    for (int i = 0; i < _fieldList->_count; i++) {
+        ((igMetaField**)_fieldList->_data)[i]->vfunc74(object);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__19igCompoundMetaFieldFP8igObject);
+#endif
 
 void igCompoundMetaField::vfunc78(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
@@ -9295,9 +9303,25 @@ void igCompoundMetaField::vfunc78(igObject* object) {
     }
 }
 
+#ifdef NON_MATCHING
+void igCompoundMetaField::vfunc7C(igObject* object) {
+    for (int i = 0; i < _fieldList->_count; i++) {
+        ((igMetaField**)_fieldList->_data)[i]->vfunc7C(object);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__19igCompoundMetaFieldFP8igObject);
+#endif
 
+#ifdef NON_MATCHING
+void igCompoundMetaField::vfunc80(igObject* object) {
+    for (int i = 0; i < _fieldList->_count; i++) {
+        ((igMetaField**)_fieldList->_data)[i]->vfunc80(object);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__19igCompoundMetaFieldFP8igObject);
+#endif
 
 void igCompoundMetaField::vfunc88(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
@@ -12240,7 +12264,13 @@ int igMetaField::vfuncD0(igObject* object, const char* string) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+igStringRef igMetaField::vfuncD4(igObject* object, int arg) {
+    return vfuncDC((char*)object + _offset, arg);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__11igMetaFieldFP8igObjecti);
+#endif
 
 int igMetaField::vfuncD8(void* value, const char* string) {
     return strlen(string);
@@ -13016,7 +13046,19 @@ void igObjectRefMetaField::vfunc78(igObject* object) {
     }
 }
 
+#ifdef NON_MATCHING
+void igObjectRefMetaField::vfunc80(igObject* object) {
+    if (_refCounted) {
+        igObject* ref = *(igObject**)((char*)object + _offset);
+        if (ref) {
+            igObjectRef::release(ref);
+        }
+    }
+    igRefMetaField::vfunc80(object);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__20igObjectRefMetaFieldFP8igObject);
+#endif
 
 void igObjectRefMetaField::vfunc68(igObject* object) {
     igObject* ref = *(igObject**)((char*)object + _offset);
@@ -13245,9 +13287,23 @@ unsigned short igRefMetaField::vfunc5C() {
     return 4;
 }
 
+#ifdef NON_MATCHING
+void igRefMetaField::vfunc7C(igObject* object) {
+    void* field = (char*)object + _offset;
+    memset(field, 0, vfunc5C());
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igRefMetaFieldFP8igObject);
+#endif
 
+#ifdef NON_MATCHING
+void igRefMetaField::vfunc80(igObject* object) {
+    void* field = (char*)object + _offset;
+    memset(field, 0, vfunc5C());
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__14igRefMetaFieldFP8igObject);
+#endif
 
 int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     void** slot = (void**)data;
