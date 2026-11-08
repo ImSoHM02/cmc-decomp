@@ -129,7 +129,7 @@ extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; int _pad28[2]; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124) */
 struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ igPsx2BufEntry* at(int index) { return &_data[index]; } };
-struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x10]; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
+struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; int _70; int _74; int _78; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of the lights switched on (alch122) */ igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; unsigned int* _48; unsigned int _4C; bool _50; bool _51; char _pad52[0x12]; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
@@ -255,6 +255,8 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
 #include "alchemy/igStringObj.h"
+struct igPsx2ContextNode { char _pad00[0xC]; igObject* _object; char _pad10[0x3A8]; igPsx2ContextNode* _next; }; /* hand: alch176. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
+extern "C" void func_001BD340(igPsx2VisualContext* context, bool enabled);
 extern "C" unsigned int func_0025FE20(int arg0, int w, int h, int z, int kind);
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep);
 extern "C" void func_00243B90(int* w, int* h, int* x, int* y);
@@ -6444,7 +6446,7 @@ int igVisualContext::vfunc30C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__15igVisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__15igVisualContextFi);
 
 void igVisualContext::vfunc238(bool on) {
     _ditherState = on;
@@ -7726,7 +7728,29 @@ void igPsx2ScissorExt::vfunc7C(int* x, int* y, int* w, int* h) {
     *h = _scissorHeight;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8F40);
+extern "C" void func_001B8F40(igPsx2LightEntry* light) {
+    light->_00 = 0;
+    light->_0C.set(0.0f, 0.0f, 0.0f);
+    light->_18 = 1.0f;
+    light->_4C.set(0.0f, 0.0f, 1.0f);
+    light->_2C.set(1.0f, 1.0f, 1.0f, 1.0f);
+    light->_1C.x = 0.6f;
+    light->_1C.y = 0.6f;
+    light->_1C.z = 0.6f;
+    light->_1C.w = 1.0f;
+    light->_3C.set(0.0f, 0.0f, 0.0f, 1.0f);
+    light->_5C = 180.0f;
+    light->_60.set(1.0f, 0.0f, 0.0f);
+    light->_58 = 0.0f;
+    light->_enabled = false;
+    light->_08 = 0;
+    light->_6C = 0;
+    light->_70 = 0;
+    light->_74 = 0;
+    light->_78 = 0;
+    light->_7C.set(0.0f, 0.0f, 0.0f);
+    light->_88 = 8;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8FF0);
 
@@ -8607,9 +8631,16 @@ void igPsx2VisualContext::vfunc338(int unitID, bool enabled) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BCB80);
+extern "C" void func_001BCB80(igPsx2VisualContext* context) {
+    context->vfunc310(0, 4);
+    context->vfunc310(1, 4);
+    context->vfunc310(2, 4);
+    context->vfunc2D8(0, 0, context->_iDisplayWidth, context->_iDisplayHeight, 0.0f, 1.0f);
+    context->vfunc354(-1);
+    func_001BD340(context, true);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__19igPsx2VisualContextFi);
 
 void igPsx2VisualContext::vfunc1B8(bool enabled) {
     if (_bNormalizeNormalsState == enabled) {
@@ -9521,7 +9552,18 @@ extern "C" void func_001C1050(igPsx2VisualContext* context) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1090);
+extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
+    igPsx2ContextNode* node = context->_unknown610;
+    if (node != NULL) {
+        igPsx2ContextNode* next;
+        do {
+            next = node->_next;
+            igRef<igObject>::release(node->_object);
+            func_001AEDE0(context)->vfuncF4(node);
+        } while (next != NULL);
+    }
+    context->_unknown610 = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1120);
 

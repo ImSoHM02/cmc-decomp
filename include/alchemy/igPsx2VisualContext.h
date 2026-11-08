@@ -8,6 +8,7 @@
 /* The 24 bytes of _videoMode (0x544), set by slot 0x3E8 and read by slot 0x3EC. */ /* hand: alch114 (moved from alchemy_1911B0.c) */
 struct igPsx2VideoMode { unsigned char _00; unsigned char _01; int _04; int _08; float _0C; int _10; int _14; };
 
+struct igPsx2ContextNode; /* hand: alch176 (func_001C1090) */
 class igIndexArray;
 class igIntList;
 class igMatrixStack;
@@ -256,7 +257,7 @@ public:
     virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
     virtual void vfunc340(bool begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
     virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
-    virtual void vfunc354(); /* 0x354 placeholder, signature unknown */
+    virtual void vfunc354(int mask); /* 0x354 */ /* hand: alch176 */
     virtual void vfunc358(bool enabled); /* 0x358 */ /* hand: igref1 */
     virtual bool vfunc35C(); /* 0x35C */ /* hand: alch5 */
     virtual void vfunc360(IG_GFX_ALPHA_FUNCTION func); /* 0x360 */ /* hand: alch19 */
@@ -452,7 +453,7 @@ public:
     bool _alphaBlendingControl; /* 0x600 igBoolMetaField */
     bool _alphaBlendingCorrection; /* 0x601 igBoolMetaField */
     unsigned long _ditherMatrix; /* 0x608 igUnsignedLongMetaField */
-    int _unknown610; /* 0x610 not in the metadata; hand: alch65, func_001C1050 zeroes it */
+    igPsx2ContextNode* _unknown610; /* 0x610 not in the metadata; hand: alch65, func_001C1050 zeroes it; alch176: list head, func_001C1090 frees it */
     unsigned char _pad614[0x4]; /* 0x614 not in the metadata */
 };
 

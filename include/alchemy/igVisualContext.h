@@ -238,7 +238,7 @@ public:
     virtual void vfunc348(const igMatrix44f& m); /* 0x348 */ /* hand: alch8 */
     virtual void vfunc34C(igMatrix44f& m); /* 0x34C */ /* hand: alch8 */
     virtual void vfunc350(igMatrix44f& m); /* 0x350 copies the view matrix inverse, recomputing it when dirty (func_001B0230) */ /* hand: igref1 */
-    virtual void vfunc354(); /* 0x354 placeholder, signature unknown (func_001AF480) */ /* hand: igref1 */
+    virtual void vfunc354(int mask); /* 0x354 resets the state groups whose bits are set in mask (func_001AF480) */ /* hand: alch176 */
     virtual void vfunc358(bool enabled) = 0; /* 0x358 */ /* hand: igref1 */
     virtual bool vfunc35C() = 0; /* 0x35C */ /* hand: alch5 */
     virtual void vfunc360(IG_GFX_ALPHA_FUNCTION func) = 0; /* 0x360 */ /* hand: alch19 */
