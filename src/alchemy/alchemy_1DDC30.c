@@ -9047,7 +9047,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 void igEnvironmentMapShader2::vfuncAC() {
 }
 
-igQuaternionfList* igTransformSequence1_5::vfuncB0() {
+igQuaternionfList* igTransformSequence::vfuncB0() {
     return _quatList;
 }
 
@@ -9059,7 +9059,7 @@ int igTransformSequence1_5::vfunc94() {
     return _timeListLong->_count;
 }
 
-igVec3fList* igTransformSequence1_5::vfuncC4() {
+igVec3fList* igTransformSequence::vfuncC4() {
     return _scaleList;
 }
 
@@ -10513,15 +10513,15 @@ void igTransformSequence1_5::vfuncF8(long duration) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__22igTransformSequence1_5Fv);
 
-bool igTransformSequence1_5::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
+bool igTransformSequence::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
     return vfunc54(m, time);
 }
 
-void igTransformSequence1_5::setUniformTimeEnabled(bool uniformTimeEnabled) {
+void igTransformSequence::setUniformTimeEnabled(bool uniformTimeEnabled) {
     _uniformTimeEnabled = uniformTimeEnabled;
 }
 
-void igTransformSequence1_5::vfunc7C() {
+void igTransformSequence::vfunc7C() {
     _lastTime = 1;
 }
 
