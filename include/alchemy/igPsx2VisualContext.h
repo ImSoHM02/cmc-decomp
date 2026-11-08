@@ -197,7 +197,7 @@ public:
     virtual void vfunc238(bool on); /* 0x238 */ /* hand: alch19 */
     virtual void vfunc23C(); /* 0x23C placeholder, signature unknown */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand: alch5 */
-    virtual void vfunc244(); /* 0x244 placeholder, signature unknown */
+    virtual void vfunc244(int unitID, int function); /* 0x244 hand: alch65, func_001C4FB0 uses two arguments */
     virtual int vfunc248(int unitID); /* 0x248 */ /* hand: alch5 */
     virtual void vfunc24C(); /* 0x24C placeholder, signature unknown */
     virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex); /* 0x250 */ /* hand: alch5 */
@@ -472,7 +472,8 @@ public:
     bool _alphaBlendingControl; /* 0x600 igBoolMetaField */
     bool _alphaBlendingCorrection; /* 0x601 igBoolMetaField */
     unsigned long _ditherMatrix; /* 0x608 igUnsignedLongMetaField */
-    unsigned char _pad610[0x8]; /* 0x610 not in the metadata */
+    int _unknown610; /* 0x610 not in the metadata; hand: alch65, func_001C1050 zeroes it */
+    unsigned char _pad614[0x4]; /* 0x614 not in the metadata */
 };
 
 #endif

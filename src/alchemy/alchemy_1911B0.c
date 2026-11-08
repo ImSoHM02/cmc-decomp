@@ -192,6 +192,12 @@ extern int D_003F31E0[];
 extern "C" int func_0023F310(int mode, igVec4f* value);
 extern int D_003F31C0[];
 extern "C" void func_0023EC80(int func, int ref, int arg);
+extern "C" void func_001C50B0(igPsx2VisualContext* context, int a, int b, int c); /* alch65 */
+extern int D_004356C0[]; /* alch65: stage type to texture function */
+extern int D_00471F30[]; /* alch65: 126 redundant-set counters */
+extern igMetaObject* D_00471DC0[]; /* alch65 */
+extern const char D_0042B1F0[]; /* alch65 */
+extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name); /* alch65 */
 extern int D_00472070;
 extern "C" void func_0023F270(unsigned long matrix);
 extern int D_00471F7C;
@@ -4020,7 +4026,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__20igExternalImag
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019EAE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc28__20igExternalImageEntryFv);
+void igExternalImageEntry::vfunc28() {
+    igExternalDirEntry::vfunc28();
+    func_001454D0(this, D_0042B1F0);
+}
 
 int igGenericCapabilityManager::vfunc54() {
     return 1;
@@ -4806,7 +4815,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADEF0);
+extern "C" igMetaObject** func_001ADEF0() {
+    return D_00471DC0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADF00);
 
@@ -4820,19 +4831,32 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc20__15igVisualContex
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc24__15igVisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AED90);
+extern "C" void func_001AED90() {
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AEDA0);
+extern "C" igMemoryPool* func_001AEDA0(igVisualContext* context) {
+    return context->_driverDataMemoryPool;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AEDB0);
+extern "C" igMemoryPool* func_001AEDB0(igVisualContext* context) {
+    return context->_vertexMemoryPool;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AEDC0);
+extern "C" igMemoryPool* func_001AEDC0(igVisualContext* context) {
+    return context->_internalMemoryPool;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AEDD0);
+extern "C" igMemoryPool* func_001AEDD0(igVisualContext* context) {
+    return context->_imageMemoryPool;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AEDE0);
+extern "C" igMemoryPool* func_001AEDE0(igVisualContext* context) {
+    return context->_statisticsMemoryPool;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AEDF0);
+extern "C" igMemoryPool* func_001AEDF0(igVisualContext* context) {
+    return context->_listMemoryPool;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc308__15igVisualContextFv);
 
@@ -4977,7 +5001,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePng
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1240);
 
-int igFileImagePng::vfuncAC() {
+bool igFileImagePng::vfuncAC() {
     return 1;
 }
 
@@ -5289,7 +5313,14 @@ void igPsx2VisualContext::vfunc2B0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6E70);
+extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence) {
+    long value = sequence;
+    int index = array->_lastArrayUsed;
+    igPsx2LongList* list = array->_pWaitSeqList;
+    if (list->_count && index >= 0 && index < list->_count) {
+        ((long*)list->_data)[index] = value;
+    }
+}
 
 void igPsx2BlendEquationExt::vfunc6C(igVisualContext* context) {
     if (context != NULL && _context == NULL) {
@@ -5379,7 +5410,17 @@ void igPsx2ImageConvert::vfunc7C(unsigned char* data, int count) {
 void igPsx2ImageConvert::vfunc80() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__11igPsx2ImageFv);
+bool igPsx2Image::vfuncAC() {
+    bool result = true;
+    if (_order == 100) {
+        _order = 102;
+    } else if (_order == 102) {
+        _order = 100;
+    } else {
+        result = false;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFv);
 
@@ -5482,7 +5523,9 @@ void igPsx2MultiTextureExt::vfunc6C(igVisualContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__21igPsx2MultiTextureExtFiiUi);
+void igPsx2MultiTextureExt::vfunc70(int unitID, int functionType, unsigned int stageType) {
+    _context->vfunc244(unitID, D_004356C0[stageType]);
+}
 
 void igPsx2MultiTextureExt::vfunc74(int unitID, int functionType, int mode) {
     _blendFunction = (TEXTURE_FUNCTION_PSX2)mode;
@@ -6274,7 +6317,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3FC__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc400__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1050);
+extern "C" void func_001C1050(igPsx2VisualContext* context) {
+    context->_unknown610 = 0;
+    for (int i = 0; i < 126; i++) {
+        D_00471F30[i] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1090);
 
@@ -6416,7 +6464,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C4FA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C4FB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C5090);
+extern "C" void func_001C5090(igPsx2VisualContext* context, int a, int b) {
+    func_001C50B0(context, 0, a, b);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C50B0);
 
@@ -6623,7 +6673,9 @@ void* igVertexStream::vfunc54() {
     return _stream;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C86C0);
+extern "C" void func_001C86C0(igPsx2VertexStream* stream) {
+    func_00246550(1, stream->_syncSequence);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C86D0);
 
