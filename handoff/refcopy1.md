@@ -10,6 +10,9 @@ Read: `docs/matching-log.md` "## refcopy1"; matching-notes section 5, the `igRef
 - 23 (10 groups) sit after a C function that does not need them, mostly at the end of a class's
   functions (`arkRegisterFields`, `getClassMeta`) or at a unit's end; our build emits nothing there.
 - The rest have callers only in other units (13) or none (17): same two cases.
+- The 66 constructor copies: our build never emits `igRef<T>::igRef()` out of line (it inlines
+  the 12 bytes), so none links until a C `instantiateVtable` calls member constructors out of line
+  as the original does (the twins1 inliner rows).
 
 ## Recommended next step
 1. In any lane that writes an `instantiateVtable` body in C: run
