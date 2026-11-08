@@ -17,8 +17,8 @@ Base: main b8b1722. Read first: `docs/matching-notes.md` section 4 ("2.3 registe
 ## Open targets, in order
 1. `func_00389CB0`: 2 words; the `code` load goes into `$s0` directly (game `$v1`, then `addu`).
    Find a single-definition `op` that is not propagated (a dump of `build/game44/c3.c` vs `c4.c`).
-2. `func_002E0A80`: the game's `slt $at; bnez` is the `blt` pseudo; check `tools/mwcc_patch`
-   `ge_vreg` for whether `blt` is rewritten too (compiler question, maybe a known difference).
+2. `func_002E0A80`: the game's `slt $at; bnez` is the `blt` pseudo; find a C shape that lowers
+   to a branch on `p < m` (`ge_vreg` keeps `$at` for `<`; `!(p < m)` folds to `>=`, 13 diff).
 3. `func_002B5E80`: dump the struct form; the count is still hoisted (10 diff).
 4. `func_00367350`, `func_003255E0`: need the constant numbered below the variable.
 5. Not reached: `func_003842E0`/`func_00384200`, the rest of `build/game44/list97.txt`.
