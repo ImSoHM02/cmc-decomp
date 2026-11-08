@@ -72,3 +72,4 @@ Put each output in its own folder under a `--cc-root`, named `mwcps2-<base>+<pat
 
 - `ra_sd` changes only the prologue and epilogue opcode for register 31. Exception-table or debug records that describe the save are not changed.
 - No patch touches branch-likely use, scheduling or any optimiser pass: `ge_vreg` changes how one compare is lowered and `hilo_nops` the slot count of one hazard rule. `docs/compiler-id.md` explains why the other differences are not byte patches.
+- The short-loop padding and the `div.s` spacing that the game has (differences 4, 5 and 21) come from two passes 2.3.3 added, `padloop` and `dividefix`. 2.3 has no code for either, so they would have to be ported (about 0x270 bytes), not patched. `docs/compiler-id.md` "Differences 1, 4, 5 and 21" has the addresses.
