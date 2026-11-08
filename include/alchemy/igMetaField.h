@@ -42,7 +42,7 @@ public:
     virtual void vfunc88(igObject* object, void* source); /* 0x88 */ /* hand: alch20 */
     virtual void vfunc8C(igObject* object, void* source); /* 0x8C */ /* hand: alch20 */
     virtual void vfunc90(igObject* object, void* source); /* 0x90 */ /* hand: alch20 */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void vfunc94(igObject* object, void* source); /* 0x94 */ /* hand: alch46, func_0015C970 dispatches 0x88..0x98 with the same arguments */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
