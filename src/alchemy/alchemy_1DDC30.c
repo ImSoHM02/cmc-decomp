@@ -8653,8 +8653,8 @@ void igAttrStackManager::vfunc20(int arg) {
             D_00473C00 = igNonRefCountedAttrStackManagerList::instantiateFromPool(func_001523F0());
         }
         igNonRefCountedAttrStackManagerList* list = D_00473C00;
-        int index = list->_count;
-        if (list->_count < list->_capacity) {
+        int index = list->getCount();
+        if (index < list->getCapacity()) {
             list->_count++;
         } else {
             func_0013A480(list, index + 1, sizeof(igAttrStackManager*));
