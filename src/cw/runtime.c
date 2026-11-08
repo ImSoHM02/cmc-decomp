@@ -17,14 +17,23 @@ typedef struct ThrowContext {
     int unk230;
     unsigned int unk234;
 } ThrowContext;
+// One entry of the exception index: a code range and its table (inline when bit 0 of size is set).
+typedef struct IndexEntry {
+    unsigned int start;
+    unsigned int size;
+    unsigned int table;
+} IndexEntry;
 typedef struct ExceptionRange {
     char* unk0;
     const unsigned char* table;
-    int unk8;
-    int unkC;
-    int unk10;
+    const unsigned char* action;
+    IndexEntry* indexBegin;
+    IndexEntry* indexEnd;
     int unk14;
 } ExceptionRange;
+extern "C" int func_00102450(ExceptionRange* range, void* pc);
+extern "C" const unsigned char* func_00102400(const unsigned char* p);
+extern "C" void func_00102140(void* pc, ExceptionRange* range);
 // The catch record a handler finds at its frame offset.
 typedef struct CatchInfo {
     void* object;
@@ -33,7 +42,7 @@ typedef struct CatchInfo {
     void* unkC;
     void* unk10;
 } CatchInfo;
-extern "C" void func_00102140(void* pc, ExceptionRange* range);
+
 extern "C" void func_001009C0(void);
 extern "C" void* func_001013D0(ThrowContext* ctx, ExceptionRange* range);
 // A handler's record in the exception table: a 32-bit type offset, then two packed numbers.
@@ -463,9 +472,9 @@ extern "C" const unsigned char* func_00102400(const unsigned char* p) {
     return p;
 }
 
-extern "C" int func_00102450(char* info) {
-    *(char**)(info + 0xC) = D_0046E620;
-    *(char**)(info + 0x10) = D_0046E620;
+extern "C" int func_00102450(ExceptionRange* range, void* pc) {
+    range->indexBegin = (IndexEntry*)D_0046E620;
+    range->indexEnd = (IndexEntry*)D_0046E620;
     return 1;
 }
 
