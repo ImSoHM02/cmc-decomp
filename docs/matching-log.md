@@ -3604,3 +3604,27 @@ Twin families (identical asm after normalising labels, branch targets, `%hi/%lo`
 
 - Bodies: `func_00194E30` and `func_001EE610` are the generated arkRegister with the parent pair (`func_0015F280, func_00107F30` / `igAttrSet::arkRegister, igAttrSet::getStaticMeta`) and the static dependency array read from the data (`D_003F17A0`, `D_003F4F70`); `func_001BD3B0(igPsx2VisualContext*)` returns `_matrixOptimizationEnable` (0x55D); the getters are `return igObject::_Meta;` and `return igObjectList::_Meta;`. All first try.
 - GATES twins2: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 7585 -> 7590. unguard_loop: 1911B0 2, 1DDC30 1, 1027D0 2 out of the guard, byte-identical.
+
+## triage2
+Why `alchemy_1DDC30` (198 open functions of 200-1000 bytes, 104 under 400) and `alchemy_1911B0` (144, 77 under 400) are open, from main `b91bfa6`'s report. Scripts in `build/triage2/`: `tri3.py UNIT REPORT OUT` (triage1's `tri.py` for 200-1000 bytes, with an asm shape column: `vcall`, `leaf`, `jal-func`, `jal-named`, `+fp`), `sub3.py TSV UNIT` (adds prototype in the unit or a header, and whether any C in `src/` calls it; writes `TSV.sub`), `protos.py SUB UNIT` (the prototyped rows with C callers, typed or raw), `guard.py UNIT NAME BLOCKS` (puts a near miss in `#ifdef NON_MATCHING`). No function in this size range is a template copy or an igRef copy (those are all under 200 bytes); only 11 of the 342 are guarded and 14 have hard rows, so almost all of it is untried.
+
+| Category (1DDC30 / 1911B0) | Count | Examples | Blocker and lever | Lane kind |
+|---|---|---|---|---|
+| `func_` with a typed `extern "C"` prototype and a C caller | 22 / 22 | `func_00202750` (now exact), `func_0022EA60`, `func_001A8930` | none: types come from the prototype; 1 of 4 exact first try, two more at 8 and 12 register-only diffs | body lane (first) |
+| `func_` with no prototype, asm callers only | 91 / 31 | `func_00202A00`, `func_0020CBA0`, `func_001B1500` | owner and parameter types from the asm callers (type research), as in triage1 | type-research lane |
+| `func_` with no prototype, C caller | 4 / 5 | `func_002017F0`, `func_001FDFB0`, `func_001BD000` | a prototype written from the C caller first (some are declared without `extern "C"`) | body lane, small |
+| `func_` in vtables only | 16 / 0 | `func_0020BA80`, `func_00208650`, `func_0020B8F0` | the owning class and slot name | rename lane |
+| Named members, plain | 38 / 36 | `vfunc58__17igCommonTraversalFP6igNode`, `vfuncF4__16igVertexArray1_1Fv`, `vfunc54__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMATb` | many call slots still declared as `()` placeholders (`vfunc64__10igGeometryFPC11igMatrix44f` calls igGeometryAttr 0x7C, declared `()`, with a matrix); `Fv` names that return a value need the slot retyped (`vfuncF4`, now `int`) | body lane after a signature pass per class |
+| `Fv` placeholder slots reading a1-a3 | 18 / 35 | `vfunc84__19igTransformSequenceFv`, `vfunc424__15igVisualContextFv`, `vfunc5C__6igClutFv` | the slot's signature with every override (igVisualContext and igPsx2VisualContext hold most of 1911B0's) | signature lane (sig*) |
+| Generated per class | 6 / 14 | `instantiateVtable__15igMorphInstanceFv`, `arkRegisterFields__20igPsx2VertexArray1_1Fv`, `instantiateVtable__14igVertexArray2Fv` | the class's vtable chain and the out-of-line igRef copies after them (refcopy1); twins2 found no twins at this size | blocked (vtables, copy placement) |
+| Template member | 1 / 0 | `vfunc84__19igVertexArrayHelperFP13igVertexArray...` | igRef<T> parameters | blocked |
+
+Trials (`tools/lane/try.sh alchemy/UNIT build/triage2/bN.txt`):
+- `func_00202750` (igBitMask fill to all ones): a fall-through `switch` over the word count with `case 0: break;` and `memset` in `default`, EXACT first try (needs `memset` declared in the unit). Linked.
+- `func_001A8930` (igVertexArray2 vertex data lookup): the inline dynamic-cast if/else from `func_001A8A10` plus a cached count; 9 then 8 diffs, registers only (index and count swapped). Guarded, row.
+- `vfuncF4__16igVertexArray1_1Fv`: the slot returns the size like `vfuncF0`, retyped `int` (no override, no C caller); 25 then 12 diffs, three saved registers permuted. Guarded, row.
+- `func_001A75C0` (vertex format word from flags): 19 at best (call, mask and `or` ordering), left INCLUDE_ASM with a row.
+- `vfunc64__10igGeometryFPC11igMatrix44f`: not written, it calls igGeometryAttr 0x7C (declared `()`) with the matrix: a signature first.
+- Yield: the typed-prototype body lane does about 3-5 exact per 20 minutes at this size (the switch case took one attempt; loops with cached counts land on register permutations); named members wait on slot signatures more often than in 1169E0's small functions.
+- GATES triage2: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (1 now 100%), 0 worse, 0 new; matched functions 7607 -> 7608. Fresh build `7e40ec73e5d6c3f7712c144f50c2f37a44166cce`.
+- unguard_loop: 1DDC30 1 out of the guard (`func_00202750`), byte-identical.

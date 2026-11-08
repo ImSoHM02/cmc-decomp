@@ -8913,7 +8913,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201FF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202500);
 
-#ifdef NON_MATCHING
 void func_00202750(igBitMask* mask)
 {
     int count = mask->_count;
@@ -8939,9 +8938,6 @@ void func_00202750(igBitMask* mask)
     default: memset(data, 0xFF, count * 4);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202750);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202820);
 
