@@ -14342,7 +14342,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE8__17igStackMemoryP
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__17igStackMemoryPoolFPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__17igStackMemoryPoolFPv);
+bool igStackMemoryPool::vfunc140(void* block) {
+    return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igStackMemoryPoolFv);
 
