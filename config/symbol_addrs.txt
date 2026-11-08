@@ -1234,6 +1234,7 @@ registerClass__8igWindowFv = 0x0018D620; // type:func
 arkRegister__8igWindowFv = 0x0018D630; // type:func
 getClassMeta__8igWindowFv = 0x0018D700; // type:func
 getStaticMeta__15igEventProducerFv = 0x0018D750; // type:func
+getStaticMeta__11igMediaFileFv = 0x00135F80; // type:func
 arkRegisterFields__8igWindowFv = 0x0018D760; // type:func
 getClassMeta__12igPsx2WindowFv = 0x0018D780; // type:func
 registerClass__18igInterfaceManagerFv = 0x0018D7D0; // type:func

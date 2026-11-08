@@ -10,7 +10,8 @@ class igRegistry; /* hand: alch2 */
 class igArkCore {
 public:
     bool _poolsReady; /* 0x00 set: func_00159510/func_00159550 go through igObject's operator new/delete, else malloc/free */ /* hand: alch39 */
-    unsigned char _unknown01[0x34 - 0x01]; /* hand: alch39 */
+    unsigned char _unknown01[0x30 - 0x01]; /* hand: alch39 */
+    igMemoryPool* _unknown30; /* 0x30 an igArenaMemoryPool made by func_00155C00; func_0015AB70/func_0015AB90 allocate and free through it */ /* hand: alch76 */
     igMemoryPool* _metaObjectPool; /* 0x34 func_00120590 makes placeholder metas in it */
     igRegistry* _registry; /* 0x38 read with func_001661C0 (igPsx2ControllerManager::init: "supportMultitap") */ /* hand: alch2 */
     unsigned char _unknown3C[0x40 - 0x3C]; /* hand: alch2 */
