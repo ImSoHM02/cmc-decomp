@@ -2,6 +2,10 @@
 #include "game/script.h"
 #include "game/cardman.h"
 #include "game/battle.h"
+typedef struct UnkBoard2E7 {
+    /* 0x00 */ char padBoard2E7[0x44];
+    /* 0x44 */ u8 unk44;
+} UnkBoard2E7;
 extern "C" void func_003188D0(u16 first, u16 count, u16 value);
 typedef struct UnkFloat12 {
     /* 0x00 */ f32 m[12];
@@ -34,7 +38,15 @@ extern "C" {
 
 /* Handlers of func_002E8AE0, one per state. */
 extern s32 (*jtbl_00415F00[])(void);
+extern UnkBoard2E7 *D_005033A0;
 
+s32 func_002DE550(s32 n);
+/* The flag setters take an int here (signed compares, no truncation at the call). */
+void func_003187D0(s32 flag);
+void func_00318810(s32 flag);
+void func_00318850(s32 flag);
+void func_00318A60(s32 first, u8 count);
+void func_00318C00(s32 first, u8 count);
 void func_003D4AC0(void);
 void func_003D4C70(void);
 s32 func_002E7D50(void);
@@ -220,7 +232,18 @@ s32 func_002F1630(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1650);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2300);
+extern "C" s32 func_002F2300(void) {
+    s32 flag = (u16)((D_0048FD40.args[1] << 8) + D_0048FD40.args[0]);
+
+    if (flag >= 0xC000) {
+        func_00318850(flag & 0x3FFF);
+    } else if (flag >= 0x8000) {
+        func_003187D0(flag & 0x3FFF);
+    } else {
+        func_00318810(flag);
+    }
+    return 1;
+}
 
 extern "C" s32 func_002F2380(void) {
     func_003188D0((u16)((D_0048FD40.args[2] << 8) + D_0048FD40.args[1]), D_0048FD40.args[0],
@@ -228,7 +251,17 @@ extern "C" s32 func_002F2380(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F23E0);
+extern "C" s32 func_002F23E0(void) {
+    s32 first = (u16)((D_0048FD40.args[2] << 8) + D_0048FD40.args[1]);
+    s32 count = D_0048FD40.args[0];
+
+    if (first >= 0x8000) {
+        func_00318A60(first & 0x7FFF, count);
+    } else {
+        func_00318C00(first, count);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2450);
 
@@ -303,7 +336,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4FD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5050);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5190);
+extern "C" void func_002F5190(void) {
+    D_005033A0->unk44 = D_0048FDE0.vars.unk146;
+    if (D_0048FDE0.vars.round == 0xFE) {
+        func_002DE550(0);
+    } else {
+        func_002DE550(1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F51F0);
 
