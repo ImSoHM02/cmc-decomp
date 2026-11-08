@@ -13609,7 +13609,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__10igPsx2FileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__10igPsx2FileFv);
 
+#ifdef NON_MATCHING
+extern "C" int fioRead(int fd, void* buffer, int size);
+int igPsx2File::vfunc7C() {
+    if (_isBinary) {
+        int c;
+        fioRead((int)_fileHandle, &c, 1);
+        return c;
+    }
+    if (_bufPos >= _fileSize) {
+        return -1;
+    }
+    _bufPos++;
+    return _fBuf[_bufPos - 1];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__10igPsx2FileFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__10igPsx2FileFv);
 
