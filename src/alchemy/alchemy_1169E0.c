@@ -13491,22 +13491,11 @@ extern "C" void func_001895A0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001895B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__11igPsx2MediaFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__11igPsx2MediaFv);
-
-void igPsx2Media::vfunc20(int arg) {
-    igObject::vfunc20(arg);
-    func_0014DFB0(this);
-}
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__11igPsx2MediaFb);
-
 /* Handle pool of igPsx2Media (_handlePool): u16 capacity, u16 free-list capacity, u16 free count,
    the free-index list and the 12-byte entries; word 0x8 of an entry is the IOP-side file
    descriptor. vfunc58 puts an index back on the free list (alch107). */
 struct igPsx2MediaHandle {
-    char* _path;
+    igStringRef _path; /* counted copy of the converted path (alch116) */
     int _mode;
     int _fd;
 };
@@ -13518,6 +13507,83 @@ struct igPsx2MediaHandlePool {
     igPsx2MediaHandle* _handles;
     igPsx2MediaHandle* get(int index) { return &_handles[index]; }
 };
+
+extern "C" void* func_00160BE0(void* owner, int size, int align);
+extern "C" void SyncDCache(void* start, void* end);
+extern "C" igPsx2Media* D_00470CA8;
+void igPsx2Media::vfunc08() {
+    igObject::vfunc08();
+    _headAndTailBuffer = (unsigned char*)func_00160BE0(this, 0x80, 0x40);
+    _commandBuffer = (unsigned char*)func_00160BE0(this, 0x90, 0x10);
+    SyncDCache(_headAndTailBuffer, _headAndTailBuffer + 0x80);
+    igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)func_0014F420(sizeof(igPsx2MediaHandlePool));
+    if (pool != NULL) {
+        pool->_capacity = 8;
+        pool->_freeCount = 8;
+        pool->_freeCapacity = 8;
+        pool->_handles = (igPsx2MediaHandle*)func_0014F490(pool->_capacity, sizeof(igPsx2MediaHandle));
+        pool->_free = (unsigned short*)func_0014F490(pool->_freeCapacity, sizeof(unsigned short));
+        for (int i = 0; i < pool->_freeCount; i++) {
+            pool->_free[i] = i;
+        }
+    }
+    _handlePool = pool;
+}
+
+void igPsx2Media::vfunc0C() {
+    igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
+    if (pool != NULL) {
+        func_0014F610(pool->_handles);
+        func_0014F610(pool->_free);
+        func_0014F780(pool);
+    }
+    _handlePool = NULL;
+    D_00470CA8 = NULL;
+    igObject::vfunc0C();
+}
+
+void igPsx2Media::vfunc20(int arg) {
+    igObject::vfunc20(arg);
+    func_0014DFB0(this);
+}
+
+extern "C" igResult func_00188C40(const char* name, int a, int b, int c);
+extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId);
+extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait);
+extern "C" int DIntr(void);
+extern "C" int EIntr(void);
+extern "C" void* sceSifAddCmdHandler(int cid, void (*handler)(void*, void*), void* data);
+extern "C" void func_001895B0(void* packet, void* data);
+extern "C" char D_0042F098[]; /* "libsd.irx" (alch116) */
+extern "C" char D_0042F0A8[];
+extern "C" char D_0042EF48[]; /* "host0:" (alch116) */
+extern "C" char D_0042EF50[]; /* "cdrom0:" (alch116) */
+extern "C" int D_00470C80;
+extern "C" char* D_00470CB0;
+extern "C" unsigned char D_0046E9CC;
+extern "C" igPsx2Media* D_00470CA8;
+void igPsx2Media::vfunc30(bool reset) {
+    igObject::vfunc30(reset);
+    if (func_00188C40(D_0042F098, 1, 0, 0) == D_0042B270 && func_00188C40(D_0042F0A8, 2, 0, 0) == D_0042B270) {
+        _initialized = true;
+        func_001891E0(_connection, 0x12114);
+        func_001893F0(_connection, 0x13, (int)_headAndTailBuffer, NULL, 0);
+        DIntr();
+        sceSifAddCmdHandler(4, func_001895B0, NULL);
+        EIntr();
+        D_00470CA8 = this;
+        _sema->vfunc54();
+        if (D_00470C80 == 0) {
+            D_0046E9CC = 0;
+            if (D_00470CB0 == NULL) {
+                D_00470CB0 = D_0042EF48;
+            }
+        } else {
+            D_0046E9CC = 1;
+            D_00470CB0 = D_0042EF50;
+        }
+    }
+}
 
 int igPsx2Media::vfunc54() {
     _sema->vfunc7C(true);
@@ -13565,7 +13631,7 @@ igResult igPsx2Media::vfunc5C(int index, const igStringRef& name, int mode) {
     igPsx2MediaHandle* entry = ((igPsx2MediaHandlePool*)_handlePool)->get(index);
     func_00189B90(this, index, name);
     entry->_mode = mode;
-    char* path = entry->_path;
+    char* path = entry->_path._string;
     int sendSize = strlen(path) + 5;
     sendSize = (sendSize + 15) & ~15;
     int* send = (int*)(_commandBuffer + 16);
@@ -13655,10 +13721,25 @@ int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018A3B0);
+extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
+extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result) {
+    unsigned int* send = (unsigned int*)media->_commandBuffer;
+    int* receive = (int*)(media->_commandBuffer + 32);
+    send[0] = ((igPsx2MediaHandlePool*)media->_handlePool)->get((int)handle)->_fd;
+    send[1] = (unsigned int)buffer;
+    send[2] = size;
+    send[3] = 0;
+    send[4] = command;
+    send[5] = (unsigned int)callback;
+    send[6] = data;
+    send[7] = (unsigned int)result;
+    SyncDCache(buffer, (unsigned char*)buffer + size);
+    SyncDCache(media->_headAndTailBuffer, media->_headAndTailBuffer + 0x80);
+    func_00189270(media->_connection, 6, send, 32, receive, 16, 1);
+    return *receive;
+}
 
-#ifdef NON_MATCHING
-extern "C" void func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result);
+extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result);
 int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
     int result;
     _sema->vfunc7C(true);
@@ -13668,19 +13749,12 @@ int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
     SleepThread();
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igPsx2MediaFPvPvi);
-#endif
 
-#ifdef NON_MATCHING
 void igPsx2Media::vfunc6C(void* handle, void* buffer, int size, void* callback, int data) {
     _sema->vfunc7C(true);
     func_0018A3B0(this, handle, buffer, size, callback, 3, data, NULL);
     _sema->vfunc74();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igPsx2MediaFPvPviPvi);
-#endif
 
 int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
     _sema->vfunc7C(true);

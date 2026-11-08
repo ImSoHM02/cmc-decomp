@@ -1,28 +1,29 @@
-# alch11 chain hand-off (alchemy_1169E0), last lane alch113
+# alch11 chain hand-off (alchemy_1169E0), last lane alch116
 
-Done so far: see `docs/matching-log.md` "## alch113" and "## alch110".
+Done so far: see `docs/matching-log.md` "## alch116", "## alch113" and "## alch110".
 
-## First thing to do
-Run `tools/unguard_loop.sh alchemy/alchemy_1169E0 build/LANE/report.json` after gates: alch113's two exact functions (`vfunc68__11igPsx2MediaFPvPvi`, `vfunc6C__11igPsx2MediaFPvPviPvi`) are still under `#ifdef NON_MATCHING` (lane ran out of time before the loop).
+## State
+Nothing guarded is waiting: alch116 ran `tools/unguard_loop.sh` (6 unguarded, byte-identical).
 
 ## Tools
-`build/tools-shared/worker_tools/alch110/` (`asm.py NAME...`, `targets.py`, `owners.py`, `dis.py`, `callers.py`, `tryall.sh N...` on `b/vN.txt`). Copy single scripts to `build/LANE/` (never gates.sh/report*.json), re-path the lane name. alch113's `mk5c.py` (vfunc5C variant generator) is in its worktree build dir only.
+`build/tools-shared/worker_tools/alch113/` (`asm.py NAME...`, `targets.py`, `owners.py`, `dis.py`, `callers.py`, `mv.py`). Copy single scripts to `build/LANE/` (never gates.sh/report*.json). alch116's `movepool.py`, `docs.py` and blocks `b/v1,v2,v4.txt` are in its worktree `build/alch116/` only (the func_00189B90 draft is v4.txt; ask the orchestrator if it was copied to worker_tools).
 
 ## Open targets, in order
-1. `vfunc5C__11igPsx2MediaFiRC11igStringRefi`: 14 diffs (NON_MATCHING), only name/mode s0/s1 swapped. Row in `hard-functions.md`. It is the defuse_check WARN.
-2. igPsx2Media `vfunc08`/`vfunc0C`/`vfunc30`, `func_00189B90` (path conversion), `func_0018A3B0` (read RPC: media, handle, buffer, size, callback, command 3, data/thread id, int* result).
+1. `func_00189B90` (path conversion): 169 diffs, row in `hard-functions.md`. Lever found: the cdrom flag `unsigned char`, set with `if (i < 2) cdrom = 1; else cdrom = 0;`. Left: the appends read `_conversionString` and `_length` before `strlen`; try an igStringObj inline append member.
+2. `vfunc5C__11igPsx2MediaFiRC11igStringRefi`: at most one more attempt, keep only a form that passes defuse_check (row). Note: the entry path is now `igStringRef _path`, read as `entry->_path._string`.
 3. `vfunc94__11igMediaFileFv` (row in `hard-functions.md`).
 4. Owner groups by size from a fresh `owners.tsv`.
 5. Older: igEventTracker `func_00145200`/`45270`/`452E0`, `func_00137770`, `func_0015DEB0`, `func_0013B940`.
 
 ## What worked
-- Local declaration order changes s-register colouring: declaring all locals at the top in reverse use order took vfunc5C from 19 to 14.
-- Counter updates in their own statement; size arithmetic in two statements; igResult callees declared `igResult`.
-- try.sh reports "missing" for a function already under NON_MATCHING: take the guarded body out first (`put5c.py` puts it back).
+- Plain C first try for the igPsx2Media init/teardown and RPC helpers; `if (x == 0) {...} else {...}` order decides block layout.
+- Functions returning `igResult` through the hidden pointer must be declared `igResult` (igSemaphore::vfunc54 now is).
+- Counter updates in their own statement; size arithmetic in two statements.
+- try.sh reports "missing" for a function already under NON_MATCHING: take the guarded body out first.
 
 ## Leave
 - `0x1262A0`..`0x126310`, `0x18D160`..`0x18D340` templates, `igRef<T>` destructor copies, `vfunc28` bodies, primitive 0xDC, `D_00470B60`'s class (so `vfunc190__17igArenaMemoryPoolFv` too).
 
 ## Avoid
 - Never run gates or try.sh while another gates/try run is going. Never type `python -`.
-- Changing a virtual's type renames its overrides: fix `symbol_addrs.txt` and the INCLUDE_ASM line, run `configure.py --split` before building.
+- Changing a virtual's parameter types renames its overrides: fix `symbol_addrs.txt` and the INCLUDE_ASM line, run `configure.py --split` before building.
