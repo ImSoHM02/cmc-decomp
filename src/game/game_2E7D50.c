@@ -58,6 +58,9 @@ UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src);
 UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src);
 s32 func_002F1630(void);
 s32 func_002F42A0(void);
+void func_003D3380(void);
+s32 func_003D4D00(s32 cmd, s32 arg);
+void func_003D4DD0(void);
 s32 func_002F4C90(void);
 
 }
@@ -295,7 +298,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3DA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4170);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4250);
+extern "C" s32 func_002F4250(void) {
+    func_003D4DD0();
+    func_003D4D00(1, 0);
+    func_003D3380();
+    return 0x81;
+}
 
 extern "C" s32 func_002F4290(void) {
     return 0x80;

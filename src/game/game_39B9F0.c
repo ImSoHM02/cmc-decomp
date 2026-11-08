@@ -157,7 +157,7 @@ s32 func_0039DB60(void); s32 func_0039F910(void); s32 func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void); s32 func_003A4640(void);
 s32 func_003A4780(void); s32 func_003A4B30(void); s32 func_003A4BC0(void); s32 func_003A4CC0(void);
-s32 func_003A4E30(void); s32 func_003A4EA0(void); s32 func_003A4EF0(void); s32 func_003A5010(void);
+s32 func_003A4E30(void); s32 func_003A4EA0(void); s32 func_003A4EF0(void); void *func_003A5010(void *obj, s32 flags);
 s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
 
 }
@@ -461,7 +461,14 @@ UnkHitArea *func_003A4FC0(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bo
     return area;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5010);
+extern "C" void *func_003A5010(void *obj, s32 flags) {
+    if (obj) {
+        if ((s16)flags > 0) {
+            __dl__FPv(obj);
+        }
+    }
+    return obj;
+}
 
 void func_003A5060(UnkHitArea *area, s32 x, s32 y) {
     area->unk30 = 0;
