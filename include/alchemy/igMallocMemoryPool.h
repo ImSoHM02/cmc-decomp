@@ -8,6 +8,20 @@
 class igEventTracker;
 class igSemaphore;
 
+/* hand: alch187. The header in front of a malloc pool block: 4 bytes below the block, or 12 when
+   bit 31 of the word below the block is set. Field layout from the bit-field accesses of
+   igMallocMemoryPool 0x13C/0x140 and igArenaMemoryPool 0x13C (lbu/lhu/lw with dsll32/dsrl32). */
+struct igMallocBlockHeader {
+    unsigned int _bits0 : 5;
+    unsigned int _size : 19; /* low size bits */
+    unsigned int _poolIndex : 5; /* low pool-index bits (0x140 passes the index times 2 to func_00152790) */
+    unsigned int _bits29 : 2;
+    unsigned int _isLarge : 1; /* 12-byte header with the high bits below */
+    unsigned int _word1;
+    unsigned int _sizeHigh : 12; /* size bits 19-30 */
+    unsigned int _poolIndexHigh : 12; /* pool-index bits 5-16 */
+};
+
 /* igMallocMemoryPool: meta 0x004706F8, size 0x70, registered by func_00131BE0.
    vtable 0x0045EB50 (92 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):

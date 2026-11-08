@@ -10629,7 +10629,38 @@ igResult igLocationTable::vfunc58(int count) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__15igLocationTableFv);
+#ifdef NON_MATCHING
+/* Each call result is copied to a1 before its null test; the original tests v0 (row in hard-functions.md). */
+igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+    igResult result = D_0042B278;
+    if (index >= 0 && index * 5 < _locations->_count) {
+        unsigned int* location = (unsigned int*)_locations->_data + index * 5;
+        *key = location[0];
+        if (symbol) {
+            const char* name = func_0016C770(_symbolNames, location[1]);
+            if (name) {
+                strncpy(symbol, name, symbolSize);
+            } else {
+                *symbol = 0;
+            }
+        }
+        *line = location[2];
+        if (file) {
+            const char* name = func_0016C770(_sourceFileNames, location[3]);
+            if (name) {
+                strncpy(file, name, fileSize);
+            } else {
+                *file = 0;
+            }
+        }
+        *x = location[4];
+        result = D_0042B270;
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__15igLocationTableFiPUiPciPiPciPi);
+#endif
 
 int igLocationTable::vfunc60(unsigned int key) {
     int index = vfunc70(key);
@@ -14349,7 +14380,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183590);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__18igMallocMemoryPoolFPv);
 
+#ifdef NON_MATCHING
+/* The large-header arm is laid out first; the original falls through to the small one (row in hard-functions.md). */
+unsigned int igMallocMemoryPool::vfunc13C(void* block) {
+    igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+    if (header->_isLarge == 1) {
+        header = (igMallocBlockHeader*)((char*)block - 12);
+    }
+    if (header == NULL) {
+        return 0;
+    }
+    if (header->_isLarge) {
+        return header->_size + (header->_sizeHigh << 19);
+    }
+    return header->_size;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__18igMallocMemoryPoolFPv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__18igMallocMemoryPoolFv);
 

@@ -3459,3 +3459,11 @@ Lane on alchemy_1C9820 (chain alch12, from `66cfbd0`). No function made exact; n
 - GATES alch188: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7508 -> 7508
 - Constructs for a ruling: none kept. Question: is a file-local inline helper ever acceptable when its existence is shown by codegen (`w5`)? Not committed.
 - Scripts and blocks in `build/alch188/`: `dump.sh NAME BLOCK OUT` (allocator dump of a guarded-body block via alch180's `ovr.py`), `w3`-`w6.txt`, `rows.py`, `rows2.py`, `log.py`; dumps `d_w3`-`d_w6`.
+
+## alch187, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `66cfbd0`).
+- Renamed and typed: `vfunc5C__15igLocationTableFv` to `vfunc5C__15igLocationTableFiPUiPciPiPciPi`, `igResult (int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x)` (alch184's evidence; only igLocationTable declares the slot). After the rename `python configure.py --split` was needed before the build.
+- Guarded: igLocationTable 0x5C (32 diffs, `build/alch187/l1.txt`-`l3.txt`): the body is right except the two `func_0016C770` calls (argument load order, and the result copied to a1 before the null test); a top-declared `name` gives the same 32, a member call 34.
+- Guarded: `vfunc13C__18igMallocMemoryPoolFPv` (12 diffs, `m1`-`m5.txt`) with `struct igMallocBlockHeader` in `include/alchemy/igMallocMemoryPool.h`; every bit-field access matches, only the arm order of the last test differs, and early returns both ways, a ternary and a result local both ways all give the same layout.
+- GATES alch187: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7508 -> 7508.
+- Scripts in `build/alch187/`: `t.sh` + `subasm.py` (alch184's dump), `findf.sh` (finds a dump's function index by a code-selection pattern when the short name repeats), `docs.py`.
