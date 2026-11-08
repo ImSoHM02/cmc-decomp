@@ -6,6 +6,7 @@
 #include "alchemy/igMetaObject.h"
 
 class igRegistry; /* hand: alch2 */
+class igDriverDatabase; /* hand: alch132 */
 
 class igArkCore {
 public:
@@ -19,7 +20,7 @@ public:
     igMemoryPool* _unknown30; /* 0x30 an igArenaMemoryPool made by func_00155C00; func_0015AB70/func_0015AB90 allocate and free through it */ /* hand: alch76 */
     igMemoryPool* _metaObjectPool; /* 0x34 func_00120590 makes placeholder metas in it */
     igRegistry* _registry; /* 0x38 read with func_001661C0 (igPsx2ControllerManager::init: "supportMultitap") */ /* hand: alch2 */
-    unsigned char _unknown3C[0x40 - 0x3C]; /* hand: alch2 */
+    igDriverDatabase* _driverDatabase; /* 0x3C igVisualContext::vfunc74 hands it the context list and the registry (alch132) */
     void* _unknown40; /* 0x40 read by func_001691E0 */ /* hand: alch72 */
     unsigned char _unknown44[0x390 - 0x44]; /* hand: alch72 */
     int _vTablePointerOffset; /* 0x390 where an instance keeps its vtable pointer */

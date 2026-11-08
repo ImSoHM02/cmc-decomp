@@ -247,8 +247,8 @@ public:
     virtual void vfunc318(int matrix); /* 0x318 (alch124: pushes a copy of the stack top) */
     virtual void vfunc31C(int matrix); /* 0x31C (alch124: pops the stack) */
     virtual void vfunc320(int index, igMatrix44f* matrix); /* 0x320 */ /* hand: igref1 */
-    virtual void vfunc324(); /* 0x324 placeholder, signature unknown */
-    virtual void vfunc328(); /* 0x328 placeholder, signature unknown */
+    virtual void vfunc324(int index, igMatrix44f* matrix); /* 0x324: pushPreMultiply on the selected stack (alch132) */
+    virtual void vfunc328(int index, igMatrix44f* matrix); /* 0x328: pushPostMultiply on the selected stack (alch132) */
     virtual void vfunc32C(); /* 0x32C placeholder, signature unknown */
     virtual void vfunc330(); /* 0x330 placeholder, signature unknown */
     virtual void vfunc334(int index, igMatrix44f& matrix); /* 0x334 */ /* hand: alch5 */

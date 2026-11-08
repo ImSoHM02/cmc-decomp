@@ -226,8 +226,8 @@ public:
     virtual void vfunc318(int matrix) = 0; /* 0x318 pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
     virtual void vfunc31C(int matrix) = 0; /* 0x31C pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
     virtual void vfunc320(int index, igMatrix44f* matrix) = 0; /* 0x320 */ /* hand: igref1 */
-    virtual void vfunc324() = 0; /* 0x324 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc328() = 0; /* 0x328 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc324(int index, igMatrix44f* matrix) = 0; /* 0x324, pure (0 in the vtable) */ /* hand: igref1, alch132 */
+    virtual void vfunc328(int index, igMatrix44f* matrix) = 0; /* 0x328, pure (0 in the vtable) */ /* hand: igref1, alch132 */
     virtual void vfunc32C() = 0; /* 0x32C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc330() = 0; /* 0x330 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc334(int index, igMatrix44f& matrix) = 0; /* 0x334 */ /* hand: alch5 */

@@ -81,6 +81,8 @@
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igVisualContextCapabilityManager.h"
 #include "alchemy/igVisualContextList.h"
+#include "alchemy/igContextList.h"
+#include "alchemy/igDriverDatabase.h"
 
 /* Functions another file names by address, and the module-init function. */
 extern "C" igMetaObject* func_00103700();
@@ -249,6 +251,7 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
 #include "alchemy/igUnsignedCharList.h"
+extern "C" void func_001D9A70(igMatrix44f* matrix);
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern const char D_004350F0[]; /* "showFrameRate" */
 extern const char D_00435100[]; /* "commandLineFrameRate" */
@@ -5998,7 +6001,44 @@ extern "C" igVisualContext* func_001AFDC0() {
     return context;
 }
 
+extern const char D_004351A0[]; /* "ignoreDriverDatabase" */
+extern const char D_004328D0[]; /* "" */
+extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
+extern "C" int func_00165800();
+extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list);
+extern "C" bool func_0013D410(igDriverDatabase* database, const char* a, const char* b);
+extern "C" void func_0013DC60(igDriverDatabase* database, igRegistry* registry, int section, int a);
+extern "C" void func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a);
+
+#ifdef NON_MATCHING
+void igVisualContext::vfunc74() {
+    igRegistry* registry = D_00470908->_registry;
+    igDriverDatabase* database = D_00470908->_driverDatabase;
+    igRef<igContextList> list(igContextList::instantiateFromPool(func_001AEDC0(this)), igTakeReference());
+    bool ignore = false;
+    func_001668A0(registry, 4, D_004351A0, &ignore, false, 1);
+    if (ignore) {
+        return;
+    }
+    igContextList* contexts = list;
+    int index = contexts->getCount();
+    if (index < contexts->getCapacity()) {
+        contexts->_count++;
+    } else {
+        func_0013A480(contexts, index + 1, sizeof(igContext*));
+    }
+    ((igVisualContext**)contexts->_data)[index] = this;
+    func_0013D250(database, list);
+    if (func_00165800()) {
+        if (func_0013D410(database, D_004328D0, D_004328D0)) {
+            func_0013DC60(database, registry, 4, 0);
+        }
+    }
+    func_0013DD80(database, registry, 4, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc74__15igVisualContextFv);
+#endif
 
 void igVisualContext::vfunc230() {
 }
@@ -7465,11 +7505,248 @@ void igPsx2VisualContext::vfunc31C(int matrix) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc320__19igPsx2VisualContextFiP11igMatrix44f);
+void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
+    igMatrixStack* stack;
+    switch (index) {
+    case 0:
+        stack = _projMat;
+        if (stack->getCount() == 0) {
+            stack->push(matrix);
+        } else {
+            func_001D9F90(stack->getTop(), matrix);
+        }
+        func_002515F0(3, _projMat->getTop());
+        break;
+    case 1:
+        stack = _mvMat;
+        if (stack->getCount() == 0) {
+            stack->push(matrix);
+        } else {
+            func_001D9F90(stack->getTop(), matrix);
+        }
+        func_002515F0(0, _mvMat->getTop());
+        break;
+    case 2:
+        stack = _texMat;
+        if (stack->getCount() == 0) {
+            stack->push(matrix);
+        } else {
+            func_001D9F90(stack->getTop(), matrix);
+        }
+        func_002515F0(4, _texMat->getTop());
+        break;
+    case 10: {
+        igMatrix44f invTrans;
+        stack = _blendMat0;
+        if (stack->getCount() == 0) {
+            stack->push(matrix);
+        } else {
+            func_001D9F90(stack->getTop(), matrix);
+        }
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        stack = _invTransBlendMat0;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 11: {
+        igMatrix44f invTrans;
+        stack = _blendMat1;
+        if (stack->getCount() == 0) {
+            stack->push(matrix);
+        } else {
+            func_001D9F90(stack->getTop(), matrix);
+        }
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        stack = _invTransBlendMat1;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 12: {
+        igMatrix44f invTrans;
+        stack = _blendMat2;
+        if (stack->getCount() == 0) {
+            stack->push(matrix);
+        } else {
+            func_001D9F90(stack->getTop(), matrix);
+        }
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        stack = _invTransBlendMat2;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 13: {
+        igMatrix44f invTrans;
+        stack = _blendMat3;
+        if (stack->getCount() == 0) {
+            stack->push(matrix);
+        } else {
+            func_001D9F90(stack->getTop(), matrix);
+        }
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        stack = _invTransBlendMat3;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc324__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc324(int index, igMatrix44f* matrix) {
+    switch (index) {
+    case 0:
+        _projMat->pushPreMultiply(matrix);
+        func_002515F0(3, _projMat->getTop());
+        break;
+    case 1:
+        _mvMat->pushPreMultiply(matrix);
+        func_002515F0(0, _mvMat->getTop());
+        break;
+    case 2:
+        _texMat->pushPreMultiply(matrix);
+        func_002515F0(4, _texMat->getTop());
+        break;
+    case 10: {
+        igMatrix44f invTrans;
+        _blendMat0->pushPreMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat0;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 11: {
+        igMatrix44f invTrans;
+        _blendMat1->pushPreMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat1;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 12: {
+        igMatrix44f invTrans;
+        _blendMat2->pushPreMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat2;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 13: {
+        igMatrix44f invTrans;
+        _blendMat3->pushPreMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat3;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc328__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc328(int index, igMatrix44f* matrix) {
+    switch (index) {
+    case 0:
+        _projMat->pushPostMultiply(matrix);
+        func_002515F0(3, _projMat->getTop());
+        break;
+    case 1:
+        _mvMat->pushPostMultiply(matrix);
+        func_002515F0(0, _mvMat->getTop());
+        break;
+    case 2:
+        _texMat->pushPostMultiply(matrix);
+        func_002515F0(4, _texMat->getTop());
+        break;
+    case 10: {
+        igMatrix44f invTrans;
+        _blendMat0->pushPostMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat0;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 11: {
+        igMatrix44f invTrans;
+        _blendMat1->pushPostMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat1;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 12: {
+        igMatrix44f invTrans;
+        _blendMat2->pushPostMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat2;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    case 13: {
+        igMatrix44f invTrans;
+        _blendMat3->pushPostMultiply(matrix);
+        func_001DB2E0(&invTrans, matrix);
+        func_001D9A70(&invTrans);
+        igMatrixStack* stack = _invTransBlendMat3;
+        if (stack->getCount() == 0) {
+            stack->push(&invTrans);
+        } else {
+            func_001D9F90(stack->getTop(), &invTrans);
+        }
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc32C__19igPsx2VisualContextFv);
 
