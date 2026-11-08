@@ -16,20 +16,7 @@
 class igPsx2LongTimer : public igLongTimer {
 public:
     IG_DECLARE_META(igPsx2LongTimer)
-    virtual double vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018C0B0) */
     virtual long vfunc58(); /* 0x58 override; signature from igTimer */ /* hand: alch10 */
-    virtual double vfunc5C(); /* 0x5C override; signature from igTimer */
-    virtual long vfunc60(); /* 0x60 override; signature from igTimer */ /* hand: alch9 */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(double seconds); /* 0x78 override; signature from igTimer */
-    virtual void vfunc7C(long value); /* 0x7C */ /* hand: alch20 */
-    virtual double vfunc80(); /* 0x80 override; signature from igTimer */
-    virtual long vfunc84(); /* 0x84 */ /* hand: alch20 */
-    virtual bool vfunc88(); /* 0x88 override; signature from igTimer */ /* hand: alch10 */
     virtual long vfunc8C(); /* 0x8C */ /* hand: alch20 */
 };
 

@@ -15,7 +15,7 @@ class igCallStackTracer : public igUnsignedIntListNoClean {
 public:
     IG_DECLARE_META(igCallStackTracer)
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 5C: func_001380A0 (vtab5; returns 0/1 in the original, kept void like the subclass override) */
+    virtual bool vfunc5C(); /* 5C: func_001380A0 (vtab5; returns 0/1) */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
