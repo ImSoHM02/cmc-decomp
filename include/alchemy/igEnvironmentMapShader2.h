@@ -31,7 +31,7 @@ public:
     virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     igEnvironmentMapShader2(); /* 0x1FC1E0, out of line (hand: twins1) */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void setEnvMapTexture(igTextureCubeAttr* envMapTexture); /* 0x8C */ /* hand: sig9, setter of the field at 0x20 (slot order follows the fields) */
     virtual void setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind); /* 0x90 */ /* hand: alch9 */
     virtual void setDiffuseTextureCoordIndex(int diffuseTextureCoordIndex); /* 0x94 */ /* hand: alch9 */
     virtual void setGlossMapTexture(igTextureAttr* glossMapTexture); /* 0x98 */ /* hand: alch9 */

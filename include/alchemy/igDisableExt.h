@@ -13,8 +13,8 @@
 class igDisableExt : public igContextExt {
 public:
     IG_DECLARE_META(igDisableExt)
-    virtual int vfunc70(); /* 0x70 */ /* hand: alch8 */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
+    virtual int vfunc70(int which); /* 0x70 */ /* hand: sig9 returns the flag of disable switch `which`, -1 here */
+    virtual void vfunc74(int which, bool value) = 0; /* 0x74 hand: sig9 sets disable switch `which`; pure (0 in the vtable) */
 };
 
 #endif
