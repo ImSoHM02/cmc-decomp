@@ -1,5 +1,5 @@
 # alch19 chain hand-off (alchemy_1911B0)
-Done: alch177 0 (`func_001C8420` guarded at 3 diffs: `unsigned int i`, `(int)i` in the setter test, `dst->getCount()` read twice; only the preheader constant order differs; `func_001B84D0` three more spellings, row; read "## alch177").
+Done: alch177 1 (`func_001B8370` exact and linked: `*d = table[index >= max ? max : index];`; `func_001C8420` guarded at 3 diffs: `unsigned int i`, `(int)i` in the setter test, `dst->getCount()` read twice; only the preheader constant order differs; `func_001B84D0` three more spellings, row; read "## alch177").
 
 Done: vecops1 2 (igVec2f/3f/4f `operator=`, igVec2f copy constructor, `__ct__7igVecNf` names for 0x1BE960/980/9B0, slot 0x64 `(const igParticle&)`; vfunc5C and Psx2 vfunc64 exact and linked; game_35A5E0 and actor.h use the game-side `UnkActorVec4`; read "## vecops1").
 Done: alch176 3 (igVisualContext 0x354 is `vfunc354(int mask)`, base and override renamed `...Fi`; exact: `func_001BCB80`, `func_001B8F40` (literal `0.6f`: the `$gp` loads are the literal pool), `func_001C1090` (`_unknown610` is `igPsx2ContextNode*`; the original's loop never advances, kept); read "## alch176").
@@ -10,7 +10,7 @@ Done: sig17 1 (igPointSpriteExt 0x78 and igVisualContext 0x110/0x114/0x118 now `
 ## Open targets, in order
 0. Next bare ones by `build/alch164/norow.py` (rerun it; `func_001C1090`, `func_001B8F40`, `func_001BCB80` are done, `func_001C8420` is guarded with a row).
 1. Blocked bodies (sig14): `vfuncE0__16igVertexArray1_1FPUiiiP15igVisualContext` once igObject slot 0x48 is `(igMetaObject* meta)` (base in 1169E0); `vfunc9C__11igPsx2ImageFP6igFile` once igFile 0x6C is `(const void*, int, int)` (1169E0); `vfunc94__11igPsx2ImageFPCc` needs igTgaLoader 0x54 `(igStringObj*, igImage*)` but its base igImageUtils 0x54 is used differently by igImageConvert (ruling). `func_001ADB10` is an unreferenced `igRef<T>` destructor copy, not a static table (leave for the ivt work). Typed candidates left in sig10 `s1.txt`: `func_001C3E40` (256 words), `vfunc208__19igPsx2VisualContextFiP7igImagei`, `vfunc90__7igImageFP7igImageb` (360 words, big); `func_0010F4F0` in 1027D0 (about 400 words, a binary search over an attr pool, then more). igImage 0x7C base (`vfunc7C__7igImageFPCc`, 0x1A23E0) is now typed: it needs `func_0019FC00(image, igStringRef*)` declared. The particle vfunc54 pair (rows; v0/v1 pointer-vs-field colouring).
-2. `func_001C8420` (guarded, 3 diffs: `li 255` scheduled after the `lui 0x8000/0xff00` pair; row: try an inline `set` with `index >= 0`, or the 0xFF test nested in an else block). `func_001B84D0` (14, row). `func_001B8370` (2 diff, delay-slot fill from the join; row; not retried by alch177).
+2. `func_001C8420` (guarded, 3 diffs: `li 255` scheduled after the `lui 0x8000/0xff00` pair; row: try an inline `set` with `index >= 0`, or the 0xFF test nested in an else block). `func_001B84D0` (14, row).
 3. `func_001C8800` (guarded, 7 diffs, frame only): read `vfunc60__18igPsx2VertexStreamFv`'s stack temporaries first.
 4. Slot 0x4C: sig6 did igPsx2VertexArray1_1's and igTransformSequence1_5's. Left: `vfunc4C__16igVertexArray1_1FP12igMetaObject` (136 words, ignores `meta`, needs `func_001A75C0` typed) and `vfunc4C__17igGeometryAttr1_5FP12igMetaObject` (1027D0; needs the retypes in "## sig6").
 5. igPointSpriteExt base (sig8): slot 0x84 and `igVertexArray::vfunc58` now return `int` (byte sizes; t0 was already the fourth argument, `access`, no rename needed). `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` is NON_MATCHING in the source, 6 diffs (the `units` multiply registers; row). `vfunc78__16igPointSpriteExtFUsUs` (big, sprite corners) not tried.
@@ -20,6 +20,7 @@ Done: sig17 1 (igPointSpriteExt 0x78 and igVisualContext 0x110/0x114/0x118 now `
 
 ## What worked / avoid
 - Slot retype: pairs file + `build/sig3/rn.py PAIRS` (config + INCLUDE_ASM/definition names), edit headers and C definition lines, then `configure.py --split` AFTER the source edits, then gates (fresh build). Check `grep -rn "vfuncNN()" src` for local class declarations and callers first.
+- A clamp whose branch delay slot the target leaves as `nop` (MWCC fills it from the join with an `if` statement): write the clamp as a ternary inside the use, `table[index >= max ? max : index]` (alch177, func_001B8370; worth a try on the pixel converters 0x1B8460/0x1B8740 rows).
 - Switch with a jump table longer than the written cases: the extra entries pointing at the post-switch `return 0` come from `case N: break;` labels (ruling pending).
 - Function-local static tables: stores first, guard byte last (alch156). `x > 1` gives `slti at` where `x >= 2` gives `slti v0` (alch156).
 - `if (Base::_Meta == meta)` gives `bne v1,a1`; `meta == Base::_Meta` swaps the operands.

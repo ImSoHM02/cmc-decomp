@@ -7479,7 +7479,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageCon
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMATb);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8370);
+extern "C" void func_001B8370(unsigned int* dst, const unsigned char* src, int count, igClut* clut) {
+    unsigned int* table;
+    int max;
+    const unsigned char* s;
+    unsigned int* d;
+    s = src + count - 1;
+    clut->_clutDirty = true;
+    table = (unsigned int*)clut->_pData;
+    max = clut->_numEntries;
+    d = dst + count - 1;
+    for (int i = 0; i < count; i++, s--, d--) {
+        int index = *s;
+        *d = table[index >= max ? max : index];
+    }
+}
 
 extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int count) {
     unsigned int* d = dst + count - 1;

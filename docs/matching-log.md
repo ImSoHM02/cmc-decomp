@@ -3314,7 +3314,7 @@ Lane on alchemy_1911B0 (from `0ea6f5f`).
 Lane on alchemy_1911B0 (from `562f922`).
 - `func_001C8420` guarded NON_MATCHING at 3 of 49 (row): alch176's draft scored 9; `unsigned int i` gives the loop's `sltu`, and the setter's `bltz`/`slt` then need `(int)i >= 0 && (int)i < ...` (8); reading `dst->getCount()` twice in the test (as an inlined `set` would) fixes the t3/t4 colouring (3, the same as a `list` pointer local). Left: the preheader emits `li 255` after the `lui`s for 0x80000000/0xFF000000 (target: right after `li 128`); a `switch` (48), the 0xFF branch without `high`, and `0xFF == range` do not move it.
 - `func_001B84D0` (row): the sibling's `alpha <<= 24;` (14, unchanged), the masks inline (15), in-place nibble doubling of g, r, b (20). Not exact.
-- `func_001B8370`, `func_001C8800`: not retried.
+- Exact: `func_001B8370` (first try this lane): the clamp written as a ternary in the subscript, `*d = table[index >= max ? max : index];`, with alch146's C89 declarations and `for (...; i++, s--, d--)` header. The `if (index >= max) index = max;` statement let MWCC fill the clamp branch's delay slot from the join; the ternary leaves the target's `nop`. `func_001C8800`: not retried.
 - Constructs for a ruling: the `(int)i` casts in `func_001C8420`'s bounds test (the loop compares unsigned, the test signed).
-- GATES alch177: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7492 -> 7492 (after `configure.py --split`).
-- Scripts and blocks in `build/alch177/`: `b1.txt`-`b10.txt` (0x1C8420; `b7.txt` is the kept body), `c1.txt`-`c5.txt` (0x1B84D0).
+- GATES alch177: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7492 -> 7493 (after `configure.py --split`). `tools/unguard_loop.sh`: 1 taken out of the guard (`func_001B8370`), byte-identical.
+- Scripts and blocks in `build/alch177/`: `b1.txt`-`b10.txt` (0x1C8420; `b7.txt` is the kept body), `c1.txt`-`c5.txt` (0x1B84D0), `d1.txt` (0x1B8370, exact).
