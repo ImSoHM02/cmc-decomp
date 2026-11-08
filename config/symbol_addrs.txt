@@ -7446,7 +7446,7 @@ igVertexArray1_1_k_memPool = 0x00471188; // type:s32
 
 // Vtable slot names (lane unguard1): each func_ the original's vtable of a class puts in the slot
 // the C's vtable gives that class's own member (build/unguard1/vtfix.py).
-vfunc54__20igAttrDefaultManagerFv = 0x0010F3C0; // type:func
+vfunc54__20igAttrDefaultManagerFP12igMetaObjects = 0x0010F3C0; // type:func
 vfunc30__10igAttrPoolFb = 0x0010FC60; // type:func
 vfunc58__27igGenericAttrDefaultManagerFP12igMetaObjects = 0x001108E0; // type:func
 vfunc78__17igGeometryAttr1_5Fv = 0x00110B10; // type:func
@@ -7465,10 +7465,10 @@ vfunc58__17igGeometrySetAttrFP15igVisualContext = 0x00112360; // type:func
 vfunc6C__17igGeometrySetAttrFP15igVisualContext = 0x00112430; // type:func
 vfunc68__17igGeometrySetAttrFv = 0x001124B0; // type:func
 vfunc58__11igLightAttrFP15igVisualContext = 0x001125A0; // type:func
-vfunc7C__14igMaterialAttrFv = 0x00112B40; // type:func
-vfunc88__14igMaterialAttrFv = 0x00112C50; // type:func
-vfunc84__14igMaterialAttrFv = 0x00112D60; // type:func
-vfunc80__14igMaterialAttrFv = 0x00112E70; // type:func
+vfunc7C__14igMaterialAttrFRC7igVec4f = 0x00112B40; // type:func
+vfunc88__14igMaterialAttrFRC7igVec4f = 0x00112C50; // type:func
+vfunc84__14igMaterialAttrFRC7igVec4f = 0x00112D60; // type:func
+vfunc80__14igMaterialAttrFRC7igVec4f = 0x00112E70; // type:func
 vfunc60__14igMaterialAttrFP15igVisualContext = 0x00112FA0; // type:func
 vfuncB4__15igVisualContextFv = 0x00113450; // type:func
 vfunc60__18igTexGenMatrixAttrFP15igVisualContext = 0x001137D0; // type:func

@@ -16,7 +16,7 @@ class igMetaObject;
 class igAttrDefaultManager : public igObject {
 public:
     IG_DECLARE_META(igAttrDefaultManager)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual igRef<igAttr> vfunc54(igMetaObject* meta, short unitID); /* 0x54 */ /* hand: alch89 (slot 0x58's result through func_0010F4F0) */
     /* 0x58 pure (0 in the vtable): an attribute of the given class (alch86: the generic and
        visual-context managers take (meta, unitID); unitID is a short, sign-extended by 0x1159D0) */
     virtual igRef<igAttr> vfunc58(igMetaObject* meta, short unitID) = 0;

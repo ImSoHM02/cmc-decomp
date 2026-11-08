@@ -2071,3 +2071,11 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - igVertexArrayHelper's qsort/bsearch comparator `0x231760`: keys mapped through `D_00474020` (an `igIntList*`, `_data` cast to `int*`); the two key reads are declared b first, as the target loads them.
 - `func_00231080(const int*, const int*)` typed and written in full (NON_MATCHING, 31 of 439 words: format word and loop counter swap s0/s1; hard-functions row). Globals `D_00474018`/`D_0047401C` are `igVertexArray*`.
 - Not started: `func_001FE720` and its igAnimationCombiner callers, the owner groups.
+
+## alch89, 2026-11-08
+alchemy_1027D0: 5 exact (gates: build OK, 0 WARN/HIT, 5 better, 0 worse; 6875 -> 6880).
+- igMaterialAttr 0x7C/0x80/0x84/0x88 `void (const igVec4f& color)` (renamed `...FRC7igVec4f`): set `_diffuse`/`_emission`/`_ambient`/`_specular`, then clamp each component to `D_004373E0[4]` (`<`) and `D_004373F0[4]` (`>`), declared `extern const float [4]` (provisional ruling). Still guarded: unguard next lane.
+- `igAttrDefaultManager::vfunc54` `igRef<igAttr> (igMetaObject* meta, short unitID)` (renamed `...FP12igMetaObjects`): named locals `attr = vfunc58(meta, unitID)` and `result = func_0010F4F0(func_0010FB20(), attr)`; `func_0010F4F0` declared `extern "C" igRef<igAttr> (igAttrPool*, igRef<igAttr>)`. Unguarded.
+- Miss: `igAttrPool::vfunc30` (`= {0}` is dropped, `memset` is a call; the target's byte loop behind a null test is unexplained).
+- Tooling: after a mangled-name rename, `configure.py --split` with the source final; splat moves any function with a C body (guarded too) to `asm/matchings/`.
+- Scripts: `build/alch89/ren.py`, `genmat.py`.

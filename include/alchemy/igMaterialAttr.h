@@ -17,10 +17,10 @@ public:
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void setShininess(float shininess); /* 0x78 */ /* hand: alch5 */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc7C(const igVec4f& color); /* 0x7C */ /* hand: alch89 (sets a colour, clamped) */
+    virtual void vfunc80(const igVec4f& color); /* 0x80 */ /* hand: alch89 (sets a colour, clamped) */
+    virtual void vfunc84(const igVec4f& color); /* 0x84 */ /* hand: alch89 (sets a colour, clamped) */
+    virtual void vfunc88(const igVec4f& color); /* 0x88 */ /* hand: alch89 (sets a colour, clamped) */
     float _shininess; /* 0x0C igFloatMetaField */
     igVec4f _diffuse; /* 0x10 igVec4fMetaField */
     igVec4f _ambient; /* 0x20 igVec4fMetaField */
