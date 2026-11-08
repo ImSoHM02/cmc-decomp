@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern igResource* D_00470910; /* dcast2: holds the alignment names (0x28) and values (0x2C) */
 extern "C" igResult func_00152280(void* block, igMemoryPool** pool);
 extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value);
 extern "C" void func_00168570(igResource* resource);
@@ -10337,7 +10338,73 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A9B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__9igIGBFileFb);
 
+#ifdef NON_MATCHING
+extern "C" igResult func_0014AD20(igIGBFile* file) {
+    int header[3];
+    if (file->_file->vfunc64(header, 0xC, 1) != 1) {
+        return D_0042B278;
+    }
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(header, 3);
+    }
+    file->_alignmentBufferSize = header[0] - 0xC;
+    file->_alignmentCount = header[2];
+    if (file->_alignmentCount <= 0) {
+        return D_0042B270;
+    }
+    file->_alignmentBuffer = file->_chunk;
+    if (file->_file->vfunc64(file->_alignmentBuffer, file->_alignmentBufferSize, 1) != 1) {
+        return D_0042B278;
+    }
+    int* sizes = (int*)file->_alignmentBuffer;
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(sizes, file->_alignmentCount);
+    }
+    char* names = (char*)(sizes + file->_alignmentCount);
+    igRef<igStringObjList> typeNames(D_00470910->_alignmentStrings);
+    igRef<igIntList> alignments(D_00470910->_alignmentValues);
+    int typeCount = typeNames ? typeNames->_count : 0;
+    {
+        igRef<igIntList> list(igIntList::instantiateFromPool(file->_temporaryMemoryPool));
+        if (file->_alignmentListInFile) {
+            igRef<igIntList>::release(file->_alignmentListInFile);
+        }
+        file->_alignmentListInFile = list;
+    }
+    file->_alignmentListInFile->setCapacity(file->_alignmentCount, sizeof(int));
+    for (int i = 0; i < file->_alignmentCount; i++) {
+        bool found = false;
+        int alignment = 0x10;
+        int j;
+        for (j = 0; j < typeCount; j++) {
+            const char* typeName = ((igStringObj**)typeNames->_data)[j]->_buffer;
+            if (!typeName) {
+                typeName = D_003F0408;
+            }
+            if (strcmp(typeName, names) == 0) {
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            alignment = ((int*)alignments->_data)[j];
+        }
+        igIntList* list = file->_alignmentListInFile;
+        int index = list->getCount();
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(int));
+        }
+        ((int*)list->_data)[index] = alignment;
+        names += sizes[i];
+    }
+    file->_alignmentBuffer = NULL;
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014AD20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B0F0);
 
