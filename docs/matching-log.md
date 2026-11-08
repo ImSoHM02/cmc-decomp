@@ -2745,6 +2745,19 @@ PS2 layer, 3.0.3-020716. Exact and linked (1): `func_00251D90` (alchemy_251940),
 - `n = 0; if (...) n = ...` on `func_00251EF0`/`func_00251FD0`: same `nop` (row updated).
 - No bare `INCLUDE_ASM` function left under 40 instructions in the six units except the Skip list; `func_0024A260`, `func_0024CF30` are the next unworked ones.
 
+## alch147
+Volume lane on `alchemy_1DDC30` (from `96ba30c`).
+- igTransformSequence slot 0x88 is `void vfunc88(int index)` (igTransformSequence1_5 removes key frame `index` from the time list and each driven channel's list with `func_0013A690(list, index, elementSize)`); igAnimationHierarchy slot 0x64 is `int vfunc64(const char* name)` (igSkeleton: the bone index by `strcasecmp` of the name, -1 if none). Renamed `vfunc88__22igTransformSequence1_5Fv` -> `Fi` and `vfunc64__10igSkeletonFv` -> `FPCc` (config, INCLUDE_ASM lines, headers including the pure base slots), then `configure.py --split`.
+- Exact and linked: `vfunc88__22igTransformSequence1_5Fi` (plain; `_drivenChannels & 2 || _drivenChannels & 4` for the quaternion list), `vfunc64__10igSkeletonFPCc` (`for (i = 0; i < _boneInfoList->_count; i++)`, the bone name or `D_0042F108`).
+- GATES alch147: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7294 -> 7296. Unguarded, byte-identical.
+- Left bare after two tries (no body kept):
+  - `vfunc40__22igTransformSequence1_5Fv` (duration = last time - first time when it is -1): `int last = _timeListLong->getCount() - 1; long* times = ...` leaves 7 register diffs (the game keeps the list in a1 and overwrites it with the data, the count in v1); a direct `[_count - 1]` folds to `ld -8`. Next: one list local read with `getCount()`, then the data.
+  - `vfunc74__22igTransformSequence1_5Fv` (`_keyframeTimeOffset + first time if vfunc94()`): a local set before the call goes to s0; a ternary or if/else gives a `b` over a second `ld 0x50` (11 diffs). The game sets `v1 = 0` in the `beqz` slot and `move v1, v0` after the call. Next: `int n = vfunc94(); long first = 0; if (n) first = vfuncD8(0);`.
+  - `findBinding__11igAnimation...` (24 diffs): the game re-reads `_bindingList` each iteration and tests `_reflectTrack` with `sltu; bnez` (a bool made from the pointer), which points to an inline accessor; not found.
+  - `vfunc80__6igNodeFP6igNode` (removes a parent: find, `func_0013AA20`, returns `result == D_0042B270`): the game spills `parent` to 0x1C(sp) before re-reading `_parentList`, so the inlined find takes a reference bound to the parameter itself. Inline `find(igObject* const&)` + `igResult remove(...)` on igNonRefCountedObjectList give no spill (39 diffs; header reverted). Next: the inlines on `igTNonRefCountedObjectList<T>` taking `T* const&` (no conversion temporary).
+- Not for a volume lane: the 13 igXxxAttrPool-style `instantiateVtable` functions (176 bytes) inline a constructor chain through an unregistered template base with its own vtable (0x0046C7B0 for igTimeAttrPool); that template class comes first. `func_0021CE00`, `func_00220BB0`, `func_00225D90` have unknown owners.
+- Scripts: `build/alch147/own.py`, `lst.py` (alch139's, output paths changed).
+
 ## alch144
 Volume lane on `alchemy_1DDC30` (from `9565c0f`); short run (setup and the rename took most of the clock).
 - igTraversal slot 0x58 is `void vfunc58(igNode* node)`: `apply__11igTraversalFP6igNode` calls it with its node in `a1`, and igCommonTraversal/igCompileTraversal keep `a1` across their calls and pass it on to `igTraversal::vfunc58`. Renamed `Fv` -> `FP6igNode` for igTraversal, igCommonTraversal, igCompileTraversal, igFrustCullTraversal and igIntersectTraversal (symbol_addrs, INCLUDE_ASM lines, headers, the three C bodies), then `configure.py --split`. The already-exact tail calls stay exact.
