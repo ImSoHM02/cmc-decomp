@@ -247,11 +247,12 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
 struct Ps2DList { char _00[8]; int _count; char _0C[4]; short** _packets; };
 struct Ps2DListEntry { Ps2DList* _list; };
-struct Ps2DListTable { char _00[0xC]; Ps2DListEntry** _entries; };
+struct Ps2DListTable { unsigned short _count; char _02[6]; void* _08; Ps2DListEntry** _entries; };
 extern "C" int func_001BF7D0(igPsx2VisualContext* context, int a, int b, short* packet, int handle);
 extern "C" int func_00244690(short* packet); /* returns the packet's short at 0x30 widened (alch124: the callers here do not sign-extend) */
 extern "C" void func_002446B0(short* packet);
@@ -6185,7 +6186,20 @@ void igPsx2VisualContext::vfunc84() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B53F0);
+extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
+    for (int i = ((Ps2DListTable*)context->_pDLists)->_count - 1; i > -1; i--) {
+        context->vfunc2F8(i);
+    }
+    if (!keep) {
+        Ps2DListTable* table = (Ps2DListTable*)context->_pDLists;
+        if (table) {
+            func_0014F610(table->_entries);
+            func_0014F610(table->_08);
+            func_0014F780(table);
+        }
+        context->_pDLists = NULL;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F4__19igPsx2VisualContextFv);
 
