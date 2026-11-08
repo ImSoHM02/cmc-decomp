@@ -297,6 +297,7 @@ extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f
 extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix); /* hand: alch155 */
 extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch155 */
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
+extern "C" void func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
 extern "C" void func_0015EC00(igObject* object, const char* name);
 extern "C" igRef<igObject> func_00168110(void* owner, const void* key);
 extern "C" void func_0013B8E0(igObject* list, igObject* item);
@@ -8377,7 +8378,33 @@ int igAnimation::getTrackIndex(const char* name) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+/* alch155: registers only (count, bound, i in s1, s0, s2 in the original); see hard-functions.md. */
+int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
+    igAnimationBinding* created = igAnimationBinding::instantiateFromPool(NULL);
+    func_001FC970(created, hierarchy);
+    int count = hierarchy->vfunc58();
+    int bound = 0;
+    for (int i = 0; i < count; i++) {
+        int index = getTrackIndex(hierarchy->vfunc60(i));
+        if (index != -1) {
+            bound++;
+        }
+        created->_boneTrackIdxArray[i] = index;
+    }
+    if (bound) {
+        created->_bindCount = bound;
+        func_00161B00(_bindingList, created);
+        *binding = created;
+    } else {
+        *binding = NULL;
+    }
+    igObjectRef::release(created);
+    return bound;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", createBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
+#endif
 
 int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* found = NULL;
