@@ -126,14 +126,14 @@ public:
     virtual bool vfunc124(); /* 0x124 */ /* hand: alch5 */
     virtual void vfunc128(); /* 0x128 placeholder, signature unknown */
     virtual void vfunc12C(int lightId); /* 0x12C */ /* hand: alch5 */
-    virtual void vfunc130(int lightId, bool enabled); /* 0x130 signature from 1027D0's calls */ /* hand: vtab8 (func_001B9650) */
+    virtual bool vfunc130(int lightId, bool enabled); /* alch122: bool, true when the light ends in the wanted state (false: no free hardware slot) */ /* 0x130 signature from 1027D0's calls */ /* hand: vtab8 (func_001B9650) */
     virtual bool vfunc134(int lightId); /* 0x134 */ /* hand: alch5 */
     virtual int vfunc138(int lightId); /* 0x138 */ /* hand: alch19 */
-    virtual void vfunc13C(); /* 0x13C placeholder, signature unknown */
+    virtual void vfunc13C(int lightId, const igVec4f& color); /* 0x13C */ /* hand: alch122 light colour setter (_2C), from its body */
     virtual void vfunc140(int lightId, igVec4f& color); /* 0x140 */ /* hand: alch19 */
-    virtual void vfunc144(); /* 0x144 placeholder, signature unknown */
+    virtual void vfunc144(int lightId, const igVec4f& color); /* 0x144 */ /* hand: alch122 light colour setter (_1C), from its body */
     virtual void vfunc148(int lightId, igVec4f& color); /* 0x148 */ /* hand: alch19 */
-    virtual void vfunc14C(); /* 0x14C placeholder, signature unknown */
+    virtual void vfunc14C(int lightId, const igVec4f& color); /* 0x14C */ /* hand: alch122 light colour setter (_3C; flag 1 when not black), from its body */
     virtual void vfunc150(int lightId, igVec4f& color); /* 0x150 */ /* hand: alch19 */
     virtual void vfunc154(int lightId, const igVec3f& position); /* 0x154 */ /* hand: alch114 */
     virtual void vfunc158(int lightId, igVec3f& position); /* 0x158 */ /* hand: alch19 */
@@ -242,7 +242,7 @@ public:
     virtual bool vfunc300(); /* 0x300 */ /* hand: alch19 */
     virtual bool vfunc304(int handle); /* 0x304 signature from 1027D0's calls */ /* hand: vtab8 (func_001B5880) */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 signature from 1027D0's calls */ /* hand: vtab8 (func_001C86D0) */
-    virtual void vfunc310(); /* 0x310 placeholder, signature unknown */
+    virtual void vfunc310(int matrix, int depth); /* 0x310 */ /* hand: alch122 grows the selected matrix stack (and for 10..13 its inverse-transpose stack) to depth, from its body */
     virtual int vfunc314(int matrix); /* 0x314 */ /* hand: alch118 capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
     virtual void vfunc318(); /* 0x318 placeholder, signature unknown */
     virtual void vfunc31C(); /* 0x31C placeholder, signature unknown */
