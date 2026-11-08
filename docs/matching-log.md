@@ -3404,6 +3404,16 @@ Lane on alchemy_1911B0 (chain alch19, from `f593180`).
 - Constructs for a ruling: the guard `if (node != NULL)` around a `for` with the same test (vfunc2A8); `lo`/`hi` copy locals and `(int)` on an unsigned field before `>>` (func_001A3BE0).
 - Scripts and blocks in `build/alch182/`: `a1.txt`/`a2.txt` (0x1C8420), `c1.txt`/`c2.txt` (0x1B84D0), `e1.txt`/`e2.txt` (vfunc2A8, e2 exact), `f1`-`f4.txt` (0x1A3BE0, f4 exact), `g1.txt` (0x19E5A0, exact), `rows.py`, `docs.py`, `log.py`.
 
+## alch189, 2026-11-09
+Lane on alchemy_1911B0 (chain alch19, from `66cfbd0`).
+- Exact and linked (unguard_loop: 1 taken out of the guard, byte-identical): `func_001B1360` (first try), igTgaLoader's cleanup `bool (igTgaLoader* loader, bool result)`: closes and drops `_file` (slot 0x60 then `_file = NULL` through `igRef::operator=`), frees `_palette`/`_tempMap`/`_tempRow` with `func_00160D80`, zeroes `_bCount`/`_bType`, returns `result` (vfunc54 calls it with 0 on each error and 1 at the end).
+- `func_001C8800` (row): read `d_f0`. Spill slots are given in spill-list order: `matrices` at the top, `matrixCount` next; the target has six unused words between them. No spelling.
+- `func_001B84D0` (row): dump of c1; mask colours follow declaration numbers (highest first). `r; b; g;` declared then assigned g, r, b gives g t2 (the target's) but still 14; alpha local with `alpha <<= 24;` changes nothing.
+- `func_001AE030`/`func_001AE0F0` (new row, 24 each): natural per-field spelling, order of field evaluation differs.
+- Skipped from norow: `vfunc64__19igPsx2VisualContextFv` (reads a1: a vtab2 slot that needs its signature), `func_0019B390` (igVertexArray1_1 deleting destructor with an igRef member, ivt work).
+- GATES alch189: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7508 -> 7509.
+- Scripts and blocks in `build/alch189/`: `c1.txt`-`c3.txt` (0x1B84D0), `t1.txt` (0x1B1360, exact), `u1.txt`/`u2.txt` (0x1AE030/0x1AE0F0), `mk.sh`, `docs.py`.
+
 ## alch186, 2026-11-09
 Lane on alchemy_1C9820 (chain alch12, from `7881c63`).
 - Exact and linked (unguard_loop: 3 out of the guard, byte-identical): `func_001D74A0` (sphere contains point), `func_001D7010` (sphere-sphere), `func_001D7310` (sphere contains sphere). Lever: declare `dy` before `dx` (then `dz`). Locals are numbered in declaration order and their loads follow in that order, so x's values land between y's and z's, which is the colouring the target has (dx `f4`, dy `f5`, dz `f3`). Read from alch183's dump `d_b1`: the FPR colouring runs from the highest number down, z's loads first, so whichever component is evaluated second gets the next registers. `0x1D7310` also writes the radius squares inline in an `&&` test with early returns: `inner`/`outer` locals or a `radius` local leave the two radii's colours swapped (7).
