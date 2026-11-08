@@ -2192,3 +2192,8 @@ alchemy_1169E0: 5 exact (gates: build OK, 4/4, 0 WARN/HIT, 5 better, 0 worse; 69
 - Types: `igMetaObject::_writeProxy` is `igMetaObject* (*)()` (game_340C20's `func_003415C0` drops its `(void *)` cast, its local `func_0015E080` declaration takes that type); igElfFile `_header` is a new `igElfHeader` struct (ELF32 field names).
 - Exact: `igMemoryDirEntry::vfunc8C`, `igMemoryDirEntry::vfunc7C` (min as `n = n < remaining ? n : remaining;`; tail `remaining -= place - old; if (place < old) remaining = 0;`), `igObjectDirEntry::vfunc88`, `igObjectDirEntry::vfunc8C` (`int bufferSize = file->_objectBufferSize;` read before the call), `igEventTracker::vfunc68` (`int result; int shift = 0; result = 0;` gives t0/t1 and the init order).
 - Misses: `func_0017FB50`/`func_0017FC20` (2 diffs each, `bltz` delay slot; new row), `igMediaFile::vfunc94` (row updated).
+
+## alch99, 2026-11-08
+alchemy_1169E0: 2 exact (gates: build OK, 4/4, 0 WARN/HIT, 2 better, 0 worse; 6911 -> 6913; unguarded, byte-identical).
+- Exact: `func_0017FB50`/`func_0017FC20` (igElfFile section and symbol getters) as one `&&` condition (`headers != NULL && index >= 0 && index <= count`); nested ifs leave the `bltz` slot filled, the single condition gives the `nop` and the stolen `v0 = 0` in the `beqz` slot.
+- Not started: `igPsx2Media::vfunc74` needs `igSemaphore::vfunc7C` as `igResult vfunc7C(bool wait)` (symbol rename `vfunc7C__15igPsx2SemaphoreFv` -> `...Fb`) and `func_00189270` declared returning `igResult`; facts in `docs/game-engine.md`.
