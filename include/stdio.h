@@ -13,6 +13,10 @@ struct _reent {
     FILE *_stdin, *_stdout, *_stderr;
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern struct _reent *_impure_ptr;
 
 #define stdin (_impure_ptr->_stdin)
@@ -30,5 +34,9 @@ int ferror(FILE *fp);
 int fprintf(FILE *fp, const char *fmt, ...);
 int printf(const char *fmt, ...);
 int sprintf(char *buf, const char *fmt, ...);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
