@@ -256,6 +256,20 @@ public:
         _string = copy;
         return *this;
     }
+    /* Counts the new reference, releases the old string, then shares the new one (alch196). */ /* hand: alch196 */
+    igStringRef& operator=(const igStringRef& other) {
+        if (other._string) {
+            ((int*)other._string)[-1]++;
+        }
+        if (_string) {
+            int* header = (int*)_string - 2;
+            if (--header[1] == 0) {
+                func_0016BEE0((void*)header[0], header);
+            }
+        }
+        _string = other._string;
+        return *this;
+    }
     char* _string;
 };
 

@@ -382,7 +382,7 @@ extern "C" void* func_0014F4F0(void* block, size_t size);
 extern "C" void func_0014CB20(igMetaField* field, int value);
 
 extern __internalObjectList* D_00470AE8;
-extern "C" void func_0014CFB0(__internalObjectList* list, igObject* object);
+extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object);
 extern "C" int D_003F0428;
 extern "C" int SleepThread(void);
 extern "C" int GetThreadId(void);
@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" void func_0014CC20(__internalObjectList* list, int capacity);
 extern "C" igStringRef func_0015BE60(igMetaEnum* metaEnum, int value);
 extern "C" void func_00162460(igObjectRefArrayMetaField* field, igObject* object, int index, igObject* value);
 extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object);
@@ -10742,7 +10743,14 @@ void __internalObjectList::vfunc44() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CFB0);
+extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object) {
+    int count = list->_count;
+    if (count >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
+        func_0014CC20(list, count);
+    }
+    list->_data[list->_count] = object;
+    return list->_count++;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D040);
 
@@ -12112,7 +12120,9 @@ void igMetaField::vfunc84(const void* value) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C570);
+extern "C" void func_0015C570(igMetaField* field, igStringRef name) {
+    field->_fieldName = name;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C5E0);
 
@@ -12127,7 +12137,19 @@ void igMetaField::vfunc70(igObject* object) {
 void igMetaField::vfunc6C() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C6B0);
+extern "C" void func_0015C6B0(igMetaField* field) {
+    igMetaField* base = field->vfunc54();
+    if (base) {
+        field->_typeIndex = base->_internalIndex;
+    } else {
+        field->_typeIndex = -1;
+    }
+    field->_size = field->vfunc5C();
+    field->vfunc84(NULL);
+    if (field->_externalEnumStorage) {
+        *(igMetaField**)field->_externalEnumStorage = field;
+    }
+}
 
 igMetaField* igMetaField::vfunc54() {
     return D_00470AF0;
@@ -12400,7 +12422,14 @@ extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DA60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DAA0);
+extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field) {
+    func_0015C6B0(field);
+    __internalObjectList* list = meta->_metaFields;
+    if (index >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
+        func_0014CC20(list, index);
+    }
+    list->_data[index] = field;
+}
 
 extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index) {
     return (igMetaField*)meta->_metaFields->_data[index];

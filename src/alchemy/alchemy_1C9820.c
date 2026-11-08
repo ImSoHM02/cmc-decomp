@@ -177,7 +177,7 @@ extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* 
                                      int count);
 /* The meta-field type list (created in func_00135060) and its append (0x14CFB0). */
 extern __internalObjectList* D_00470AE8;
-extern "C" void func_0014CFB0(__internalObjectList* list, igObject* object);
+extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 extern "C" void func_0015E080(void (*function)());
