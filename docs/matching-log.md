@@ -2713,3 +2713,12 @@ Volume lane on alchemy_1169E0: bare functions of 16-64 bytes, smallest first, ex
 - Left bare after two tries: `func_0013B940` (directory info by index: the original tests `index < 0` with `slti`+`bnez` and keeps a separate `return 0` after the inner then-branch; early returns give `bgez`/`bltz` and one shared zero; next: an inline bounds helper whose lower bound is a constant 0), `func_0015C740` (align up: the original keeps `mask` in `v0`; a `mask` local and an `alignment` local both put it in `v1`).
 - Owners still unknown for most other 16-48 byte targets (`func_00145200` family with an array at 0x50 and two-bit flags at 0x4C, `func_00163A30`/`A40`, `func_00186A40`/`A50`/`A90`, `func_001372D0` with a char[128] at 0x30C, `func_0016B000`).
 - Blocks in `build/alch138/`: `b1.txt`-`b5.txt`.
+
+## alch139
+Volume lane on `alchemy_1DDC30` (from `5d8fc04`).
+- Exact and linked: `vfunc44__23igTraversalFunctionListFv` (plain `_count < _capacity` trim), `igSceneInfo::vfunc58`, `igShaderInfo::vfunc58`, `vfunc24__26igPsx2EnvironmentMapShaderFv`, `vfunc28__15igCompiledGraphFv`.
+- igInfo slot 0x58 is `igObject* vfunc58(const char* name)` (igInfo's own body at 0x14C8A0 returns the object field of that name through the meta). Renamed `Fv` -> `FPCc` for igInfo, igSceneInfo, igShaderInfo, igTextureInfo and igAnimationDatabase (symbol_addrs, INCLUDE_ASM lines, headers). Every igInfo subclass that declares slot 0x58 has to change with it, or its vtable gets a new slot (igAnimationDatabase's did: the build failed on `__vt__19igAnimationDatabase`).
+- `vfunc28__15igCompiledGraphFv`: the registry pointer is loaded before the flag, as in `igVisualContext` (alchemy_1911B0): `igRegistry* registry = D_00470908->_registry; bool value = D_0046E7A0;` (7 diffs the other way round).
+- Not written: `vfunc58__18igCompileTraversalFv` passes its argument on to `igTraversal::vfunc58`, so igTraversal slot 0x58 takes one (probably `apply`'s `igNode*`): a rename of the five `vfunc58__..TraversalFv` symbols first. igGeometry `vfunc40`/`vfunc68`/`vfunc6C` store 0/1/2 into 0x18 of the object at `this + D_00473D78->_offset` (an unidentified meta field). `vfunc4C__18igTimeTransform1_5Fv` needs igObject slot 0x4C's argument (compared with `igTimeTransform::_Meta`).
+- GATES alch139: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 7250 -> 7255.
+- Scripts: `build/alch139/own.py` (alch126's, output path changed), `build/alch139/lst.py` (owners.tsv with a compact asm fingerprint, skipping the `sw zero; jr` igRef stubs).

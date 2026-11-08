@@ -16,7 +16,7 @@ class igInfo : public igNamedObject {
 public:
     IG_DECLARE_META(igInfo)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual igObject* vfunc58(const char* name); /* 0x58: the object field called name (alch139) */
     igDirectory* _directory; /* 0x0C igObjectRefMetaField */
     bool _resolveState; /* 0x10 igBoolMetaField */
     unsigned char _pad11[0x3]; /* 0x11 not in the metadata */

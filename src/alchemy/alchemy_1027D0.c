@@ -5153,7 +5153,7 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureInfoFPCc);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc54__13igTextureInfoFv);
 
