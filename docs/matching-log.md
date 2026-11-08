@@ -2065,3 +2065,9 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - Signatures: igImageConvert's pure slot 0x58 is `bool vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height)` (igPsx2ImageConvert's override `0x1B7F70` renamed `...FUi21IG_GFX_TEXTURE_FORMAT21IG_GFX_TEXTURE_FORMATUiUi`); igImage's slot 0x70 is `void vfunc70(IG_GFX_TEXTURE_FORMAT)` (renamed `vfunc70__7igImageF21IG_GFX_TEXTURE_FORMAT`). Unit-local prototypes for `func_001A2F10` (format to seven bit counts) and `func_001A27B0` (image, format, width, height, then bytes per row, depth, image size).
 - Exact: `func_001A3750` (alpha doubler: `~(pixels[3] & 0xFF) << 1` gives the target's `andi 0xFF` before `nor`); `func_001A0890` (can-convert test: CLUT_INDEX8 to CLUT_INDEX4 needs a clut of at most 16 entries, compared signed: `(int)_numEntries > 16`); igImage 0x70 (locals declared in falling stack order: first declared sits highest); `func_001A4270` (forwards its last seven arguments to `func_001A27B0`; its one caller is igTgaLoader 0x54 passing `this`, so a module function with an `igImageLoader*` first parameter).
 - For a ruling: the `& 0xFF` mask on an `unsigned char` read in `func_001A3750`; the `(int)` cast on an unsigned field in `func_001A0890`.
+
+## alch87, 2026-11-08
+1 exact in `alchemy_1DDC30` (matched 6875 -> 6876), 1 NON_MATCHING added.
+- igVertexArrayHelper's qsort/bsearch comparator `0x231760`: keys mapped through `D_00474020` (an `igIntList*`, `_data` cast to `int*`); the two key reads are declared b first, as the target loads them.
+- `func_00231080(const int*, const int*)` typed and written in full (NON_MATCHING, 31 of 439 words: format word and loop counter swap s0/s1; hard-functions row). Globals `D_00474018`/`D_0047401C` are `igVertexArray*`.
+- Not started: `func_001FE720` and its igAnimationCombiner callers, the owner groups.
