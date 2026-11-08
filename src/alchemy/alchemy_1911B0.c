@@ -6141,15 +6141,69 @@ extern "C" igMetaObject** func_001ADCB0() {
     return table;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADD20);
+extern "C" igMetaObject** func_001ADD20() {
+    static char initialized;
+    static igMetaObject* table[8];
+    if (!initialized) {
+        table[0] = igFloatList::_Meta;
+        table[1] = igVec2fList::_Meta;
+        table[2] = igVec3fList::_Meta;
+        table[3] = igVec4fList::_Meta;
+        table[4] = igCharList::_Meta;
+        table[5] = igUnsignedCharList::_Meta;
+        table[6] = igShortList::_Meta;
+        table[7] = igUnsignedShortList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADDC0);
+extern "C" igMetaObject** func_001ADDC0() {
+    static char initialized;
+    static igMetaObject* table[3];
+    if (!initialized) {
+        table[0] = igUnsignedCharList::_Meta;
+        table[1] = D_004726F8;
+        table[2] = igVec4ucList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE10);
+extern "C" igMetaObject** func_001ADE10() {
+    static char initialized;
+    static igMetaObject* table[1];
+    if (!initialized) {
+        table[0] = igVec3fList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE40);
+extern "C" igMetaObject** func_001ADE40() {
+    static char initialized;
+    static igMetaObject* table[1];
+    if (!initialized) {
+        table[0] = igVec3fList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE70);
+extern "C" igMetaObject** func_001ADE70() {
+    static char initialized;
+    static igMetaObject* table[6];
+    if (!initialized) {
+        table[0] = igFloatList::_Meta;
+        table[1] = igVec2fList::_Meta;
+        table[2] = igCharList::_Meta;
+        table[3] = igUnsignedCharList::_Meta;
+        table[4] = igShortList::_Meta;
+        table[5] = igUnsignedShortList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
 extern "C" igMetaObject** func_001ADEF0() {
     return D_00471DC0;
