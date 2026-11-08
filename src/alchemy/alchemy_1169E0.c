@@ -8695,7 +8695,7 @@ igEventTracker* igAliasMemoryPool::vfunc14C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__17igAliasMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igAliasMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igAliasMemoryPoolFUiiiPCc);
 
 int igAliasMemoryPool::vfunc154() {
     return _poolIndex;
@@ -12211,7 +12211,7 @@ igEventTracker* igArenaMemoryPool::vfunc14C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igArenaMemoryPoolFUiiiPCc);
 
 int igArenaMemoryPool::vfunc154() {
     return _poolIndex;
@@ -12294,7 +12294,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001801E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igElfFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igElfFileFPCcPci);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001808C0);
 
@@ -12461,7 +12461,7 @@ igEventTracker* igMallocMemoryPool::vfunc14C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__18igMallocMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__18igMallocMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__18igMallocMemoryPoolFUiiiPCc);
 
 int igMallocMemoryPool::vfunc154() {
     return _poolIndex;
@@ -12493,7 +12493,9 @@ igResult igProgramFile::vfunc68() {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__13igProgramFileFv);
+igResult igProgramFile::vfunc6C(const char* name, char* buffer, int bufferSize) {
+    return D_0042B278;
+}
 
 void igProgramFile::vfunc70() {
 }
@@ -12621,7 +12623,11 @@ igEventTracker* igStackMemoryPool::vfunc14C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__17igStackMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igStackMemoryPoolFv);
+extern "C" void func_0014F7D0(unsigned int a, int b, int c, void* memory, unsigned long long size, const char* fileName);
+
+void igStackMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+    func_0014F7D0(a, b, c, _rawMemory, _stackPtr - (unsigned int)_rawMemory, fileName);
+}
 
 int igStackMemoryPool::vfunc154() {
     return _poolIndex;
@@ -13016,7 +13022,16 @@ void igPsx2Thread::vfuncD4() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2ThreadFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igPsx2ThreadFv);
+extern "C" unsigned char D_0046E9C8; /* set once the kernel thread layer is up (hand: alch68) */
+extern "C" void func_00260F10(int usec);
+
+igResult igPsx2Thread::vfunc5C(unsigned long long usec) {
+    if (D_0046E9C8) {
+        func_00260F10((int)(usec / 1000000));
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 void igPsx2Thread::vfunc60(void* result) {
     if (!_isMaster) {

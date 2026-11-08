@@ -26,7 +26,7 @@ public:
     IG_DECLARE_META(igPsx2Thread)
     virtual bool vfunc54(igThread* other); /* 0x54 */ /* hand: alch20 */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018AF70) */
-    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0018B010) */
+    virtual igResult vfunc5C(unsigned long long usec); /* 0x5C hand: alch68 args; twins1, the class's vtable fills this slot (func_0018B010) */
     virtual void vfunc60(void* result); /* 0x60 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018B070) */
     virtual igResult vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018B210) */ /* hand: alch63 igResult */
     virtual igResult vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018B500) */ /* hand: alch63 igResult */
