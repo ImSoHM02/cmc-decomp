@@ -571,7 +571,10 @@ s32 func_002C21E0(void) {
 
     if (preset != NULL) {
         if (op[1] & 1) {
-            func_002B2C00(D_004877F8, 0, 0, 3.141592f * preset->angle / 180.0f);
+            f32 angle = preset->angle;
+
+            angle = 3.141592f * angle / 180.0f;
+            func_002B2C00(D_004877F8, 0, 0, angle);
         }
         if (op[1] & 2) {
             func_002B2C70(D_004877F8, preset->unk30);
