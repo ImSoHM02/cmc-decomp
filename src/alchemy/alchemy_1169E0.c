@@ -12589,7 +12589,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001642B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164300);
+extern "C" void func_00164300(igPluginHelper* helper, const char* name, const char* location, igPluginRepository::LOCATION_TYPE type) {
+    igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
+    func_0015EC00(repository, name);
+    igPluginRepository* repo = repository;
+    repo->_location = location;
+    repository->_locationType = type;
+    func_00161B00(helper->_repositoryList, repository);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164420);
 
