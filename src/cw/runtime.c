@@ -1,4 +1,40 @@
 #include "common.h"
+typedef struct ThrowContext {
+    char pad00[0x14];
+    int unk14;
+    int unk18;
+    char pad1C[0x200 - 0x1C];
+    __int128 unk200;
+    char pad210[0x10];
+    unsigned int unk220;
+    unsigned int unk224;
+    int unk228;
+    int unk22C;
+    int unk230;
+    unsigned int unk234;
+} ThrowContext;
+typedef struct ExceptionRange {
+    void* unk0;
+    const unsigned char* table;
+} ExceptionRange;
+typedef struct RuntimeException { void* vtable; } RuntimeException;
+extern "C" char D_00425198[];
+extern "C" char D_00425218[];
+extern "C" char D_004251B0[];
+extern "C" char D_00425230[];
+extern "C" char D_0045BC30[];
+extern "C" char D_0045BC40[];
+extern "C" void (*D_003EC700)(void);
+extern "C" signed char D_003EC708;
+extern "C" void* malloc(unsigned int size);
+extern "C" void func_00102380(const char* type, void* object, void* destructor);
+extern "C" RuntimeException* func_001005F0(RuntimeException* self, int flags);
+extern "C" RuntimeException* func_00100530(RuntimeException* self, int flags);
+extern "C" const unsigned char* func_00100B20(const unsigned char* p, unsigned int* out);
+extern "C" void (*D_003EC718)(void);
+extern "C" void (*D_003EC710)(void);
+extern "C" void abort(void);
+extern "C" void free(void* p);
 extern "C" {
 int dpcmp(double a, double b);
 typedef void (*VoidFunc)(void);
@@ -36,9 +72,59 @@ extern "C" int _dpfgt(double a, double b) { return dpcmp(a, b) > 0; }
 
 extern "C" int func_001000E0(double a, double b) { return dpcmp(a, b) >= 0; }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100110);
+typedef struct ArrayHeader {
+    unsigned int size;
+    unsigned int count;
+    int pad08[2];
+} ArrayHeader;
+typedef void (*ArrayDestructor)(void* object, int flags);
+typedef void (*ArrayDelete)(void* block);
+typedef void (*ArraySizedDelete)(void* block, unsigned int size);
 
+#ifdef NON_MATCHING
+// docs/hard-functions.md (cw/runtime): the nop after the loop and register order.
+extern "C" void func_00100110(void* array, ArrayDestructor destructor, void* dealloc, int sized) {
+    unsigned int i;
+    char* p;
+    unsigned int count;
+    unsigned int size;
+    ArrayHeader* header;
+    if (array != 0) {
+        size = ((ArrayHeader*)array - 1)->size;
+        count = ((ArrayHeader*)array - 1)->count;
+        header = (ArrayHeader*)array - 1;
+        if (destructor != 0) {
+            p = (char*)array + count * size;
+            for (i = 0; i < count; i++) {
+                p -= size;
+                destructor(p, -1);
+            }
+        }
+        if (dealloc != 0) {
+            if (sized) {
+                ((ArraySizedDelete)dealloc)(header, (unsigned long long)(count * size) + sizeof(ArrayHeader));
+            } else {
+                ((ArrayDelete)dealloc)(header);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100110);
+#endif
+
+#ifdef NON_MATCHING
+// docs/hard-functions.md (cw/runtime): the nop after the loop.
+extern "C" void func_00100200(void* array, ArrayDestructor destructor, unsigned int size, unsigned int count) {
+    char* p;
+    for (p = (char*)array + size * count; count != 0; count--) {
+        p -= size;
+        destructor(p, -1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100200);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100270);
 
@@ -46,27 +132,50 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001003A0);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", __dl__FPv);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100530);
+extern "C" RuntimeException* func_00100530(RuntimeException* self, int flags) {
+    if (self != 0) {
+        self->vtable = D_0045BC20;
+        if ((short)flags > 0) {
+            operator delete(self);
+        }
+    }
+    return self;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100580);
+extern "C" const char* func_00100580(void) { return D_00425198; }
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100590);
 
+#ifdef NON_MATCHING
+extern "C" RuntimeException* func_001005F0(RuntimeException* self, int flags) {
+    if (self != 0) {
+        self->vtable = D_0045BC30;
+        if (self != 0) {
+            self->vtable = D_0045BC20;
+        }
+        if ((short)flags > 0) {
+            operator delete(self);
+        }
+    }
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001005F0);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100650);
+extern "C" const char* func_00100650(void) { return D_00425218; }
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100660);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100720);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100990);
+extern "C" void func_00100990(void) { D_003EC718(); }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001009C0);
+extern "C" void func_001009C0(void) { D_003EC710(); }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001009F0);
+extern "C" void func_001009F0(void) { D_003EC710(); }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100A20);
+extern "C" void func_00100A20(void) { abort(); }
 
 extern "C" void func_00100A40(void) {
     GlobalDestructorEntry* entry;
@@ -152,7 +261,22 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100E30);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001011A0);
 
+#ifdef NON_MATCHING
+extern "C" RuntimeException* func_00101370(RuntimeException* self, int flags) {
+    if (self != 0) {
+        self->vtable = D_0045BC40;
+        if (self != 0) {
+            self->vtable = D_0045BC20;
+        }
+        if ((short)flags > 0) {
+            operator delete(self);
+        }
+    }
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00101370);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001013D0);
 
@@ -168,7 +292,16 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102310);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102380);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102400);
+extern "C" const unsigned char* func_00102400(const unsigned char* p) {
+    unsigned int value;
+    int more = (signed char)p[0] & 0x40;
+    p = func_00100B20(p + 1, &value);
+    p = func_00100B20(p, &value);
+    if (more) {
+        p = func_00100B20(p, &value);
+    }
+    return p;
+}
 
 extern "C" int func_00102450(char* info) {
     *(char**)(info + 0xC) = D_0046E620;
@@ -176,11 +309,24 @@ extern "C" int func_00102450(char* info) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102470);
+extern "C" void func_00102470(ThrowContext* ctx, ExceptionRange* range) {
+    const unsigned char* p = range->table;
+    int more = (signed char)p[0] & 0x40;
+    ctx->unk230 = (signed char)p[0] & 0x20;
+    ctx->unk22C = (signed char)p[0] & 0x10;
+    ctx->unk228 = (signed char)p[0] & 0xF;
+    p = func_00100B20(p + 1, &ctx->unk220);
+    p = func_00100B20(p, &ctx->unk224);
+    if (ctx->unk230 != 0) {
+        ctx->unk18 = (int)ctx->unk200;
+    } else {
+        ctx->unk18 = ctx->unk14;
+    }
+    if (more) {
+        func_00100B20(p, &ctx->unk234);
+    } else {
+        ctx->unk234 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102520);
-
-extern "C" void func_00102790(void) { func_00100A40(); }
-
-extern "C" void func_001027A0(void) { func_00100AC0(D_0045BBD0, D_0045BC20, D_0046E620, D_0046E620); }
-
