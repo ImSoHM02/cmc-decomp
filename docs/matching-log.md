@@ -2666,3 +2666,10 @@ New C for small `INCLUDE_ASM` game functions in units earlier lanes had not work
 - NON_MATCHING with rows: `func_003D7310`, `func_003D7370` (kd4 `nop`), `func_003324D0`, `func_00332570` (`nop`s, registers; `UnkAnim.states` and `UnkAnimStateList` added), `func_002AA8E0`, `func_002AA950` (kd3; `UnkTimedObj.unk116`/`unk118`, `D_00415130`; prototypes now `(s32 arg0, s32 key)` with `func_002A72C0` passing its two arguments, as `func_002A7290` does), `func_002B5E80` (registers; `D_0048F810` retyped from `char[0x30]` to `UnkTrackSlot *`, `D_0048F82C` declared).
 - Loops in game code nearly all carry the game's `nop`s (kd4); the small open loop functions are poor targets for 2.3.
 - GATES game39: build OK, gates 4/4 passed, 0 WARN/HIT, 9 better (2 now 100%), 0 worse, 0 new; matched functions 7239 -> 7241.
+
+## game40, 2026-11-09
+
+- Medium functions (50-150 words) in `game_3BC880`, `game_317E20`, `game_32E630` with no row: `game_317E20` has none left; `game_32E630`'s `func_003322F0`/`func_003323E0` carry `cvt.w.s` (kd7), `func_00335150`/`func_00335580` were not tried.
+- No new exact functions. `func_003BE560` (`game_3BC880`) put in as NON_MATCHING (loop form, kd1, kd4); its declaration now returns `u16`.
+- `func_003C5880`/`func_003C5980`: kd7 plus a return narrowing 2.3 drops even for `return (s16)(...)`; kept as assembly (equiv_check WARN); the row describes the body.
+- `func_003BC9F0` reads a 0x6C-byte record per side at `D_0048FDE0` + 0x8C8 (`lhu` at 0, compared with the actor's 0x140); no type has that stride yet. Its control flow carries kd4 `nop`s.
