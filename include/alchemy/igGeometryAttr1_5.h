@@ -23,7 +23,7 @@ public:
     virtual void vfunc40(); /* 0x40 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual int vfunc78(unsigned int* format, int count, int access, igVisualContext* context); /* 0x78 */ /* hand: sig8 */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e); /* 0x88 */ /* hand: alch54 */

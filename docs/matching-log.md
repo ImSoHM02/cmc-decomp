@@ -2880,3 +2880,11 @@ Slot 0x4C bodies and a template base (from `5e04d04`), units `alchemy_1911B0`, `
 - Placeholder scan for the next lane: `build/sig6/argscan.py UNIT...` (110 in the two units; struct returns are false positives).
 - GATES sig6: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7354 -> 7357.
 - Scripts in `build/sig6/`: blocks `b1.txt`-`b3.txt`, `vtdump.py`, `vtfix.py` (sig4's copies, output path changed).
+
+## sig8
+Signature lane on alchemy_1911B0 and alchemy_1027D0 (from `4df3251`).
+- Slot 0x84 of igPointSpriteExt had no missing argument: `t0` is the fourth after `this` (`access`), already in sig3's signature. What was missing is the result: igVertexArray slot 0x58 returns the bytes it allocated (igPsx2VertexArray1_1's sums them in s1) and igPointSpriteExt 0x84 returns its total. Both slots (igVertexArray, igPsx2VertexArray1_1, igPointSpriteExt, igPsx2PointSpriteExt) now return `int`; no rename (the return type is not mangled). `igPsx2PointSpriteExt::vfunc84` returns both calls and stays exact.
+- `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` is in the source as NON_MATCHING, 6 diffs (block `build/sig8/b3.txt`, row): `void* positions = D_00470AA0->vfuncC4(bytes); _vertexArray->_vdata[16] = positions;` (the member is read after the call), `unsigned int i; int size; unsigned int bytes;` declared first; only the `units` multiply's registers differ. `int units` is worse (91).
+- `vfunc4C__17igGeometryAttr1_5FP12igMetaObject`: the target's temporary is the counting `igRef(T*)` (no 3.0b52 tag byte); an explicit `~igRef()` plus the taking constructor is 83 diffs (row updated).
+- Rename: `vfunc78__17igGeometryAttr1_5Fv` -> `vfunc78__17igGeometryAttr1_5FPUiiiP15igVisualContext` (base `igGeometryAttr::vfunc78` pure, retyped): creates `_vertexArray` from the pool when null and passes its four arguments to `igVertexArray::vfunc58`, returning its result.
+- Placeholder scan of alchemy_1027D0 (`build/sig8/argscan.py`, sig6's with the asm path relative to the worktree): `build/sig8/argscan_1027D0.txt`, 8 candidates (igGeometryAttr1_5 0x78/0x80/0x8C/0x90, igTextureAttr 0x8C/0x90, igTextureInfo 0x54/0x5C). igGeometryAttr1_5 0x8C/0x90 are twins (format bit 0x800000 / 0x400000, then vertex-array slot 0x90 / 0x84 for each element of a list passed in a2).
