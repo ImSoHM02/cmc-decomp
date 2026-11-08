@@ -5,6 +5,9 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVisualContext.h"
 
+/* The 24 bytes of _videoMode (0x544), set by slot 0x3E8 and read by slot 0x3EC. */ /* hand: alch114 (moved from alchemy_1911B0.c) */
+struct igPsx2VideoMode { unsigned char _00; unsigned char _01; int _04; int _08; float _0C; int _10; int _14; };
+
 class igIndexArray;
 class igIntList;
 class igMatrixStack;
@@ -290,11 +293,11 @@ public:
     virtual float vfunc3DC(); /* 0x3DC */ /* hand: alch5 */
     virtual void vfunc3E0(float farVal); /* 0x3E0 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDE70) */
     virtual float vfunc3E4(); /* 0x3E4 */ /* hand: alch5 */
-    virtual void vfunc3E8(); /* 0x3E8 placeholder, signature unknown */
+    virtual igResult vfunc3E8(const struct igPsx2VideoMode* mode); /* 0x3E8 */ /* hand: alch114 sets the video mode */
     virtual void vfunc3EC(struct igPsx2VideoMode* out); /* 0x3EC */ /* hand: alch19 */
     virtual void vfunc3F0(); /* 0x3F0 placeholder, signature unknown */
-    virtual void vfunc3F4(); /* 0x3F4 placeholder, signature unknown */
-    virtual void vfunc3F8(); /* 0x3F8 placeholder, signature unknown */
+    virtual bool vfunc3F4(int format); /* 0x3F4 */ /* hand: alch114 */
+    virtual bool vfunc3F8(int format); /* 0x3F8 */ /* hand: alch114 true for the formats the table accepts */
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404: copies image data into the texture's igImage; 1 when done */ /* hand: alch100 */

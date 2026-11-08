@@ -275,11 +275,11 @@ public:
     virtual float vfunc3DC() = 0; /* 0x3DC */ /* hand: alch5 */
     virtual void vfunc3E0(float farVal) = 0; /* 0x3E0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual float vfunc3E4() = 0; /* 0x3E4 */ /* hand: alch5 */
-    virtual void vfunc3E8() = 0; /* 0x3E8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual igResult vfunc3E8(const struct igPsx2VideoMode* mode) = 0; /* 0x3E8 pure (0 in the vtable) */ /* hand: igref1; alch114 signature from igPsx2VisualContext */
     virtual void vfunc3EC(struct igPsx2VideoMode* out) = 0; /* 0x3EC */ /* hand: alch19 */
     virtual void vfunc3F0() = 0; /* 0x3F0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc3F4() = 0; /* 0x3F4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc3F8() = 0; /* 0x3F8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc3F4(int format) = 0; /* 0x3F4 pure (0 in the vtable) */ /* hand: igref1; alch114 */
+    virtual bool vfunc3F8(int format) = 0; /* 0x3F8 pure (0 in the vtable) */ /* hand: igref1; alch114 */
     virtual void vfunc3FC() = 0; /* 0x3FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc400() = 0; /* 0x400 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404, returns 0 here (func_001C94C0); igPsx2: load image data into a texture */ /* hand: igref1, alch100 */
