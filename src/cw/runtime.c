@@ -1,16 +1,32 @@
 #include "common.h"
+extern "C" {
+int dpcmp(double a, double b);
+typedef void (*VoidFunc)(void);
+typedef struct GlobalDestructorEntry {
+    struct GlobalDestructorEntry* next;
+    void (*destructor)(void* object, int flags);
+    void* object;
+} GlobalDestructorEntry;
+extern GlobalDestructorEntry* D_0046EB00;
+extern char D_004253F8[];
+extern char D_0046E620[];
+extern VoidFunc D_0045BBD0[];
+extern VoidFunc D_0045BC20[];
+void func_00100A40(void);
+void func_00100AC0(VoidFunc* begin, VoidFunc* end, void* begin2, void* end2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", _d_utod);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", _dpfne);
+extern "C" int _dpfne(double a, double b) { return dpcmp(a, b) != 0; }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", _dpflt);
+extern "C" int _dpflt(double a, double b) { return dpcmp(a, b) < 0; }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", _dpfle);
+extern "C" int _dpfle(double a, double b) { return dpcmp(a, b) <= 0; }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", _dpfgt);
+extern "C" int _dpfgt(double a, double b) { return dpcmp(a, b) > 0; }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001000E0);
+extern "C" int func_001000E0(double a, double b) { return dpcmp(a, b) >= 0; }
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100110);
 
@@ -44,11 +60,28 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001009F0);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100A20);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100A40);
+extern "C" void func_00100A40(void) {
+    GlobalDestructorEntry* entry;
+    while ((entry = D_0046EB00) != 0) {
+        D_0046EB00 = entry->next;
+        entry->destructor(entry->object, -1);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100A90);
+extern "C" void* func_00100A90(void* object, void (*destructor)(void*, int), GlobalDestructorEntry* entry) {
+    entry->next = D_0046EB00;
+    entry->destructor = destructor;
+    entry->object = object;
+    D_0046EB00 = entry;
+    return object;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100AC0);
+extern "C" void func_00100AC0(VoidFunc* begin, VoidFunc* end, void* begin2, void* end2) {
+    VoidFunc* p;
+    for (p = begin; p < end; p++) {
+        (*p)();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100B20);
 
@@ -72,7 +105,7 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00101E20);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102140);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102300);
+extern "C" const char* func_00102300(void) { return D_004253F8; }
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102310);
 
@@ -80,13 +113,17 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102380);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102400);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102450);
+extern "C" int func_00102450(char* info) {
+    *(char**)(info + 0xC) = D_0046E620;
+    *(char**)(info + 0x10) = D_0046E620;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102470);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102520);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102790);
+extern "C" void func_00102790(void) { func_00100A40(); }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001027A0);
+extern "C" void func_001027A0(void) { func_00100AC0(D_0045BBD0, D_0045BC20, D_0046E620, D_0046E620); }
 
