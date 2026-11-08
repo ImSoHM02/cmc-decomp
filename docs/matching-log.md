@@ -1588,6 +1588,14 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch53, 2026-11-08
+`alchemy_1169E0`. 3 exact, all linked bare: 6488 -> 6491, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- **Slot 0xB8** is `bool (igObject* object1, igObject* object2)`, the fourth equality depth: igMetaField's `return 1;` and igCompoundMetaField's loop over `_fieldList` (the 0xAC loop calling 0xB8) are exact. Renamed `FP8igObjectP8igObject` in both.
+- **Slot 0x9C** is `void (igObject* object, int recurse, const char* indent)` (prints a field; the flag is tested with `beqz` only, so `int` or `bool` is open) and **slot 0xA0** `void (igObject* object, igMetaFieldVisitFunction function, void* userData)` with `typedef int (*igMetaFieldVisitFunction)(igObject*, igMetaField*, void*)` in `igMetaField.h` (`func_00160930` calls it and compares the result with 1). Renamed in igMetaField, igCompoundMetaField, igMemoryRefMetaField, igObjectRefMetaField, igRawRefMetaField (0x9C) and igMemoryRefArrayMetaField, igObjectRefArrayMetaField (0xA0). igMetaField's empty 0xA0 stays exact under the new name.
+- igCompoundMetaField 0x9C caches the count before the loop and compares unsigned (`sltu`): `unsigned int count = _fieldList->_count; for (unsigned int i = 0; i < count; i++)`. Its 0xA0 is the plain `int` loop that re-reads `_count`. Both exact at once.
+- Not done: igCompoundMetaField 0xA4 (sums `child->vfuncA4(a1, a2)`; the second argument goes to `func_0013C170` in igRawRefMetaField's override, type unknown), Arena `vfuncAC`, pool slot 0xEC.
+- Scripts: `build/alch53/s53.py` (slot 0xB8), `s53b.py` (slots 0x9C/0xA0), `od.py SYMBOL...` (objdiff percent of one symbol; rebuild `build/expected/alchemy/alchemy_1169E0.o` with ninja after a rename), `doc53.py`.
+
 ## alch51, 2026-11-08
 `alchemy_1169E0`. 12 exact, all linked bare: 6465 -> 6477, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - **Slots 0xAC/0xB0/0xB4 return `bool`**, not `int`. The direct callers of `func_00160650`/`750`/`850` mask the result with `andi 0xFF` before testing it, while igObjectRefMetaField returns the same result unmasked; an `int` slot returning a `bool` call adds the mask, and a `!strcmp(...)` in an `int` slot adds it too. With `bool` slots and `bool` helpers every override matches, and alch49's nine (igMetaField, igCompoundMetaField) stay exact. Changed in igMetaField, igCompoundMetaField, igMemoryRefMetaField, igObjectRefArrayMetaField, igObjectRefMetaField, igStringMetaField (the mangled names do not change).

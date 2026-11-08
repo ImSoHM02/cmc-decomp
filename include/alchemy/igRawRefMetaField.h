@@ -16,7 +16,7 @@ public:
     IG_DECLARE_META(igRawRefMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual void vfunc9C(); /* 9C: func_00165030 (vtab2) */
+    virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 9C: func_00165030 (vtab2) */
     virtual void vfuncA4(); /* A4: func_00165070 (vtab2) */
     igRawRefMetaField(); /* 0x11D560, out of line (hand: twins1) */
     igRawRefMetaField(igMetaObject* meta, int flag); /* 0x1650B0 (hand: alch13) */

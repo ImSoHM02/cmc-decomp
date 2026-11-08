@@ -26,7 +26,7 @@ public:
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfunc60(); /* 0x60 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int vfuncB8(); /* 0xB8 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual bool vfuncB8(igObject* object1, igObject* object2); /* B8: func_00139590 (vtab2) */
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual igObjectRef vfuncDC(); /* DC: func_00139AC0 (vtab2) */
@@ -40,8 +40,8 @@ public:
     virtual void vfunc8C(igObject* object, void* source); /* 8C: func_00138F80 (vtab2) */
     virtual void vfunc94(igObject* object, void* source); /* 94: func_00139010 (vtab2) */
     virtual void vfunc98(igObject* object, void* source); /* 98: func_001390A0 (vtab2) */
-    virtual void vfunc9C(); /* 9C: func_00139130 (vtab2) */
-    virtual void vfuncA0(); /* A0: func_001391D0 (vtab2) */
+    virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 9C: func_00139130 (vtab2) */
+    virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_001391D0 (vtab2) */
     virtual void vfuncA4(); /* A4: func_00139270 (vtab2) */
     virtual int vfuncA8(igObject* object1, igObject* object2); /* A8: func_00139310 (vtab2) */
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_001393B0 (vtab2) */
