@@ -195,7 +195,7 @@ public:
     virtual int vfunc29C() = 0; /* 0x29C */ /* hand: alch8 */
     virtual void vfunc2A0() = 0; /* 0x2A0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f) = 0; /* 0x2A4 */ /* hand: alch19 */
-    virtual void vfunc2A8() = 0; /* 0x2A8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc2A8() = 0; /* 0x2A8 pure (0 in the vtable); hand: alch182, return type from the override */ /* hand: igref1 */
     virtual void vfunc2AC() = 0; /* 0x2AC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2B0() = 0; /* 0x2B0 */ /* hand: alch19 */
     virtual void vfunc2B4(int mask) = 0; /* 0x2B4 */ /* hand: alch19 */
