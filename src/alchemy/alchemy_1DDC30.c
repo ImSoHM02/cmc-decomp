@@ -8725,7 +8725,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDat
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF840);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igAnimationDatabaseFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FFF80);
 
@@ -10329,7 +10329,7 @@ void func_00226F10() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226FE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderInfoFP9igIGBFileP8igObject);
 
 igObject* igShaderInfo::vfunc58(const char* name) {
     igObject* found = func_00161F90(_factoryList, igNamedObject_k_name, name);

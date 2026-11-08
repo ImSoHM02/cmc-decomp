@@ -18,7 +18,7 @@ class igThread; /* alch131 */
 class igThreadManager : public igObject {
 public:
     IG_DECLARE_META(igThreadManager)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual igThread* vfunc54() = 0; /* 0x54 the calling thread's igThread (igPsx2ThreadManager: found in _threadList by GetThreadId) */ /* hand: sig15 */
     virtual void vfunc58(igThread* thread); /* 0x58 adds a thread to _threadList (alch131) */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc28(); /* 28: func_0016DA70 (vtab2) */

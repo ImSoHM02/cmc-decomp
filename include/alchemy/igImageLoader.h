@@ -5,6 +5,9 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igImageUtils.h"
 
+class igStringObj; /* hand: sig15 */
+class igImage; /* hand: sig15 */
+
 /* igImageLoader: meta 0x004713F0, size 0x8, abstract, registered by func_00195DE0.
    vtable 0x00466EA0 (19 slots; from getMeta slot).
    Slots this class sets (offset: function):
@@ -13,6 +16,7 @@
 class igImageLoader : public igImageUtils {
 public:
     IG_DECLARE_META(igImageLoader)
+    virtual bool vfunc54(igStringObj* path, igImage* image) = 0; /* 0x54 load path into image (igTgaLoader, called by igPsx2Image::vfunc94); provisional */ /* hand: sig15 */
 };
 
 #endif

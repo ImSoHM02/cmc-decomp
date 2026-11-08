@@ -10401,7 +10401,7 @@ igResult igIGBFile::vfunc7C() {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__6igInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__6igInfoFP9igIGBFileP8igObject);
 
 igMetaObject* igInfo::getMeta() {
     return _Meta;

@@ -5,12 +5,16 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igLibrary; /* hand: sig15 */
+
 /* igLibraryLoader: meta 0x0046FC88, size 0x8, abstract, registered by func_00124A90.
    vtable not found (none).
 */
 class igLibraryLoader : public igObject {
 public:
     IG_DECLARE_META(igLibraryLoader) /* hand: twins1 */
+    virtual void vfunc54() = 0; /* 0x54 placeholder (no vtable in the executable) */ /* hand: sig15 */
+    virtual void vfunc58(igRef<igLibrary>* library) = 0; /* 0x58 igPluginHelper::vfunc24 passes each library of its list through a counted stack copy; result unused. Provisional: one caller, no implementation */ /* hand: sig15 */
 };
 
 #endif

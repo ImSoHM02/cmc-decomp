@@ -6516,7 +6516,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1500);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B15F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__11igTgaLoaderFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__11igTgaLoaderFP11igStringObjP7igImage);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2120);
 
@@ -7182,7 +7182,32 @@ int igPsx2Image::vfunc98(igFile* file) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+int igPsx2Image::vfunc9C(igFile* file) {
+    igRef<igImage> image(igImage::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    image->vfunc54(this, true);
+    func_001A37D0(image);
+    int word = 0x312A57F2;
+    unsigned int bits;
+    file->vfunc6C(&word, 4, 1);
+    file->vfunc6C(&_imageSize, 4, 1);
+    file->vfunc6C(&_px, 4, 1);
+    file->vfunc6C(&_py, 4, 1);
+    file->vfunc6C(&_pz, 4, 1);
+    file->vfunc6C(&_ps, 4, 1);
+    bits = _bitsRed << 24 | _bitsGrn << 16 | _bitsBlu << 8 | _bitsAlpha;
+    file->vfunc6C(&bits, 4, 1);
+    word = 0;
+    file->vfunc6C(&word, 4, 1);
+    file->vfunc6C(&word, 4, 1);
+    file->vfunc6C(image->_pImage, 1, _imageSize);
+    file->vfunc60();
+    igRef<igFile>::release(file);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__11igPsx2ImageFP6igFile);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFv);
 
@@ -7249,7 +7274,7 @@ bool igPsx2Image::vfuncAC() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMAT21IG_GFX_TEXTURE_FORMATUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageConvertFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMATb);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8370);
 
