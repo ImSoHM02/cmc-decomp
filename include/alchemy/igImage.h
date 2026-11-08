@@ -26,7 +26,7 @@ public:
     virtual void vfunc54(igImage* other, bool flag); /* 0x54 copy from other (other == this makes the pixels local) */ /* hand: alch34 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void vfunc60(igImage* source); /* 0x60 hand: alch73, vfunc90(source or this, func_001A33F0(format)) */
     virtual void vfunc64(unsigned char* image, int size); /* 0x64 */ /* hand: alch19 */
     virtual void vfunc68(unsigned short x); /* 0x68 */ /* hand: alch8 */
     virtual void vfunc6C(unsigned short y); /* 0x6C */ /* hand: alch8 */
@@ -38,7 +38,7 @@ public:
     virtual void vfunc84(unsigned short z); /* 0x84 */ /* hand: alch19 */
     virtual void vfunc88(int x, int y, const void* src); /* 0x88 */ /* hand: alch19 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc90(igImage* source, bool flag); /* 0x90 hand: alch73, from vfunc60 (flag: func_001A33F0 of the format) */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch19 */
     virtual int vfunc98(); /* 0x98 */ /* hand: alch19 */
     virtual int vfunc9C(); /* 0x9C */ /* hand: alch19 */

@@ -22,7 +22,7 @@ public:
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_001B7C50) */
     virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_001B7C60) */
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001B7D60) */
-    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B7E50) */
+    virtual void vfunc6C(unsigned char* data, int count); /* 0x6C hand: twins1, alch73: swaps red and blue of 16-bit 565 pixels in place */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B7EB0) */
     virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B7EC0) */
     virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001B7ED0) */
