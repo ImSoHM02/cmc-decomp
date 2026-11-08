@@ -69,14 +69,14 @@ extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
 extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern const float D_00437430[4];
 extern const float D_004372C8[3];
-/* hand: alch48. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments not read yet. */
-extern "C" void func_001D7F90();
-extern "C" void func_001D80B0();
-extern "C" void func_001D81A0();
+/* hand: alch48. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments of 0x1D80B0 and 0x1D81A0 read by alch70. */
+extern "C" void func_001D7F90(float* src, unsigned int count, float* weights, unsigned char* indices, unsigned int influences, igMatrix44f* matrices, char* dst, int dstStride);
+extern "C" void func_001D80B0(float* src, unsigned int count, float* weights, unsigned char* indices, int indexStride, igMatrix44f* matrices, char* dst, int dstStride);
+extern "C" void func_001D81A0(float* base, float** targets, float* weights, unsigned int count, unsigned int targetCount, float* dst, int dstStride);
 extern "C" void func_001D8250();
-extern "C" void (*D_00472738)();
-extern "C" void (*D_00472740)();
-extern "C" void (*D_00472748)();
+extern "C" void (*D_00472738)(float*, unsigned int, float*, unsigned char*, unsigned int, igMatrix44f*, char*, int);
+extern "C" void (*D_00472740)(float*, unsigned int, float*, unsigned char*, int, igMatrix44f*, char*, int);
+extern "C" void (*D_00472748)(float*, float**, float*, unsigned int, unsigned int, float*, int);
 extern "C" void (*D_00472750)();
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
@@ -2352,7 +2352,26 @@ int igVec4ucMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7F90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D80B0);
+/* One-matrix point transform: each point (stride 16) by the matrix its index byte names;
+   the weights argument of the blended twin (0x1D7F90) is not read. */
+void func_001D80B0(float* src, unsigned int count, float* weights, unsigned char* indices, int indexStride, igMatrix44f* matrices, char* dst, int dstStride) {
+    unsigned int i;
+    for (i = 0; i < count; i++) {
+        igMatrix44f* m = &matrices[*indices];
+        float x = src[0];
+        float y = src[1];
+        float z = src[2];
+        indices += indexStride;
+        src += 4;
+        float rx = m->m[3][0] + (x * m->m[0][0] + y * m->m[1][0] + z * m->m[2][0]);
+        float ry = m->m[3][1] + (x * m->m[0][1] + y * m->m[1][1] + z * m->m[2][1]);
+        float rz = m->m[3][2] + (x * m->m[0][2] + y * m->m[1][2] + z * m->m[2][2]);
+        ((float*)dst)[0] = rx;
+        ((float*)dst)[1] = ry;
+        ((float*)dst)[2] = rz;
+        dst += dstStride;
+    }
+}
 
 /* Installs the two point-transform routines (0x1D7F90, 0x1D80B0) in their pointers. */
 extern "C" void func_001D8170() {
