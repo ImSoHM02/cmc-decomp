@@ -2627,3 +2627,11 @@ CodeWarrior runtime: the exception classes, `operator new`/`delete`, the array c
 - Named `__unexpected` (`0x1011A0`): MWCC emits that call for an exception specification, with `fp + 0x20` as the argument, as the original does. `configure.py --split`, fresh build byte-identical.
 - GATES cwrt3: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (0 now 100%), 0 worse, 0 new; matched functions 7216 -> 7216.
 - Scripts in `build/cwrt3/`: `cc.sh SRC [COMPILER] [OPT]` (a standalone C++ file with the runtime's flags, to `out.txt`/`out.nm`), `t1.cpp` (classes, `operator delete`, the throw helper), `t2.cpp` (`operator new`), `t3.cpp` (exact loop functions, for flag checks); blocks `b7.txt`-`b10.txt`.
+
+## game39, 2026-11-09
+New C for small `INCLUDE_ASM` game functions in units earlier lanes had not worked (`game_3D6B00`, `game_32E630`, `game_3AC190`, `game_2C3500`) and the game38 open targets. 2 new exact, both linked (unguarded).
+- `game_3AC190` (1): `func_003AD670` (opcode: 0x80 while any of the 32 entries of `D_005053B0` has bit 0 set and bit 1 clear, else clear `D_005055B0` and 0x81). The entry pointer walked beside the index (`UnkWaitEntry *e = D_005053B0; for (i = 0; i < 32; i++, e++)`) gives the game's registers; `D_005053B0[i]` swaps the pointer and the index.
+- `game_2C3500` (1): `func_002C7A50` (`func_002AE340(D_004869B0, i)` for the 256 slots, returns 0x81).
+- NON_MATCHING with rows: `func_003D7310`, `func_003D7370` (kd4 `nop`), `func_003324D0`, `func_00332570` (`nop`s, registers; `UnkAnim.states` and `UnkAnimStateList` added), `func_002AA8E0`, `func_002AA950` (kd3; `UnkTimedObj.unk116`/`unk118`, `D_00415130`; prototypes now `(s32 arg0, s32 key)` with `func_002A72C0` passing its two arguments, as `func_002A7290` does), `func_002B5E80` (registers; `D_0048F810` retyped from `char[0x30]` to `UnkTrackSlot *`, `D_0048F82C` declared).
+- Loops in game code nearly all carry the game's `nop`s (kd4); the small open loop functions are poor targets for 2.3.
+- GATES game39: build OK, gates 4/4 passed, 0 WARN/HIT, 9 better (2 now 100%), 0 worse, 0 new; matched functions 7239 -> 7241.
