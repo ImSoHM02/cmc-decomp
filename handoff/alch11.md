@@ -1,30 +1,31 @@
-# alch11 chain hand-off (alchemy_1169E0), last lane alch107
+# alch11 chain hand-off (alchemy_1169E0), last lane alch110
 
-Done so far: alch11 75, alch13 63, alch15 74, alch17 17, alch20 195, alch23 45, alch30 17, alch33 7, alch39 10, alch41 3, alch46 12, alch49 9, alch51 12, alch53 3, alch56 3, alch57 3, alch63 30, alch64 20, alch68 23, alch72 26, alch76 17, alch78 17, alch80 10, alch91 4, alch93 6, alch96 5, alch99 2, alch102 1, alch107 2 (see `docs/matching-log.md` "## alch107").
+Done so far: alch11 75, alch13 63, alch15 74, alch17 17, alch20 195, alch23 45, alch30 17, alch33 7, alch39 10, alch41 3, alch46 12, alch49 9, alch51 12, alch53 3, alch56 3, alch57 3, alch63 30, alch64 20, alch68 23, alch72 26, alch76 17, alch78 17, alch80 10, alch91 4, alch93 6, alch96 5, alch99 2, alch102 1, alch107 2, alch110 4 (see `docs/matching-log.md` "## alch110").
 
 ## Tools
-`build/tools-shared/worker_tools/alch107/` (`asm.py NAME...`, `targets.py`, `owners.py`, `dis.py`, `callers.py`, `mkv.py` variant writer, `tryall.sh N...` runs try.sh on `b/vN.txt`); copy to `build/LANE/` and re-path `alch107` in gates.sh/eng.py/owners.py/row.py (don't overwrite the gates.sh setup writes; or re-path it). `targets.py 2000 > build/LANE/targets.txt`, then `owners.py` writes `owners.tsv`.
+`build/tools-shared/worker_tools/alch107/` (`asm.py NAME...`, `targets.py`, `owners.py`, `dis.py`, `callers.py`, `mkv.py`, `tryall.sh N...` on `b/vN.txt`). Copy only the scripts to `build/LANE/` (NOT gates.sh/report*.json, which setup writes; alch110 overwrote them and had to re-run `gates.sh --baseline`), then re-path `alch107` in them.
 
-## Done by alch107
-- Exact and linked: `igPsx2Media::vfunc74` (lever: inline `get(index)` accessor on the pool struct) and `igPsx2Media::vfunc60` (now `void vfunc60(void* handle)` in igMedia/igPsx2Media; symbol `...FPv`).
-- `igPsx2MediaHandle`/`igPsx2MediaHandlePool` are file-scope types before `vfunc60` in `alchemy_1169E0.c`; use them for the other igPsx2Media handle functions.
+## Done by alch110
+- Exact and linked: igPsx2Media `vfunc54` (int, take index), `vfunc58(int index)`, `vfunc64(void* handle, const void* buffer, int size)` (write), `vfunc70(void* handle, int offset, int whence)` (seek). Headers igMedia.h/igPsx2Media.h changed; `igStringRef` got a counting copy constructor in `igObject.h`.
+- Pool struct now sits before `vfunc54`; entry words `_path` (char*), `_mode`, `_fd`.
 
 ## Open targets, in order
-1. Rest of igPsx2Media with the pool struct: `vfunc58` (index back on the free list: `if (index < _capacity && index >= 0) { grow _free by 8 through func_0014F4F0 when _freeCount >= _freeCapacity; _free[_freeCount++] = index; }` between the `_sema` take/release; needs `vfunc58(int)` signature like vfunc60), `vfunc54`, `vfunc5C`, `vfunc64`, `vfunc70`.
-2. `vfunc94__11igMediaFileFv`: row in `hard-functions.md`; not retried.
-3. Owner groups by size from a fresh `owners.tsv`. Small ones not tried: `func_0016E130` (igMallocMemoryPool, `this->vfunc84(&arg)` with a 64-bit parameter), `vfunc64`/`vfunc58__16igObjectDirEntryFv` (signature change + igDirEntry renames), `func_0016CE90` (setter of field 8, called by `igElfFile::vfunc68`), `func_001558C0` (vtable setter of field 0xC).
-4. Older: igEventTracker `func_00145200`/`45270`/`452E0`, `func_00137770`, `func_0015DEB0`, `func_0013B940`.
+1. `vfunc5C__11igPsx2MediaFiRC11igStringRefi` (open): 19 diffs under NON_MATCHING, s0/s1 swap of the name/mode params. Row in `hard-functions.md` with the next three things to try.
+2. igPsx2Media `vfunc68`, `vfunc6C` (likely read and another RPC; same pattern as vfunc64/70: `_commandBuffer` send, `+16` receive, `func_00189270`), `vfunc08`/`vfunc0C`/`vfunc30`, `func_00189B90` (path conversion, strchr ':' and a 5-entry device table at `D_003F06E0`), `func_0018A3B0`.
+3. `vfunc94__11igMediaFileFv`: row in `hard-functions.md`; not retried.
+4. Owner groups by size from a fresh `owners.tsv` (small ones: `func_0016E130`, `vfunc64`/`vfunc58__16igObjectDirEntryFv`, `func_0016CE90`, `func_001558C0`).
+5. Older: igEventTracker `func_00145200`/`45270`/`452E0`, `func_00137770`, `func_0015DEB0`, `func_0013B940`.
 
 ## What worked
-- Register choice of a pointer feeding an index: an inline member accessor taking the index (the object becomes the inline's argument register).
-- Declarations that need `igResult` or class types go in the function's own block, not `//== @head`.
-- Range-checked getters: one `&&` condition. Min of two ints: ternary.
-- igResult-returning callees take a hidden return pointer in `a0` (a stack slot); declare them `igResult`.
+- Counter updates in their own statement (`x = a[n - 1]; n--;`, `a[n] = x; n++;`): `--`/`++` inside the subscript reorders the store.
+- Size arithmetic MWCC must not fold: two statements (`s = len + 5; s = (s + 15) & ~15;`).
+- Pointer feeding an index: the pool's inline `get(index)`. igResult callees take a hidden return pointer in `a0`; declare them `igResult`. Declarations using `igResult` go in the function's own block.
+- Min of two ints: ternary; range checks: one `&&`.
 
 ## Leave
 - `0x1262A0`..`0x126310`, `0x18D160`..`0x18D340` templates, `igRef<T>` destructor copies, `vfunc28` bodies, primitive 0xDC, `D_00470B60`'s class (so `vfunc190__17igArenaMemoryPoolFv` too).
 
 ## Avoid
-- Never run gates or try.sh while another gates run is going. Never type `python -`.
-- The harness refuses compound shell commands with heredocs plus other commands; write files with the Write tool.
-- Changing a virtual's type in a header renames its overrides: grep `src/`, fix `symbol_addrs.txt`, run `configure.py --split` before building.
+- Never run gates or try.sh while another gates run is going. Never type `python -`; write scripts with the Write tool (heredoc + other commands is refused).
+- Changing a virtual's type renames its overrides: grep `src/`, fix `symbol_addrs.txt` and the INCLUDE_ASM line, run `configure.py --split` before building.
+- The equiv_check WARN on `game/game_2D2310` `func_002D4DB0` (91.64 -> 91.50) appeared in alch110's gates without any game edit; check it on main before blaming this unit.

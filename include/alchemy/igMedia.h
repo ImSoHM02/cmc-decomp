@@ -13,14 +13,14 @@
 class igMedia : public igObject {
 public:
     IG_DECLARE_META(igMedia)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
-    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual int vfunc54() = 0; /* 0x54 pure (0 in the vtable); igPsx2Media takes a handle index off the free list (alch110) */
+    virtual void vfunc58(int index) = 0; /* 0x58 pure (0 in the vtable); igPsx2Media puts the index back on the free list (alch110) */
+    virtual igResult vfunc5C(int index, const igStringRef& name, int mode) = 0; /* 0x5C pure (0 in the vtable); igPsx2Media opens the file (alch110) */
     virtual void vfunc60(void* handle) = 0; /* 0x60 pure (0 in the vtable); igPsx2Media closes the handle (alch107) */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
+    virtual int vfunc64(void* handle, const void* buffer, int size) = 0; /* 0x64 pure (0 in the vtable); igPsx2Media writes (alch110) */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
+    virtual int vfunc70(void* handle, int offset, int whence) = 0; /* 0x70 pure (0 in the vtable); igPsx2Media seeks, 0 or -1 (alch110) */
     virtual int vfunc74(void* handle) = 0; /* 0x74 pure (0 in the vtable); igMediaFile::vfunc94 passes its file handle */ /* hand: alch93 */
     virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch10 */
 };
