@@ -7,6 +7,7 @@
 
 class igNonRefCountedThreadList;
 class igSemaphore;
+class igThread; /* alch131 */
 
 /* igThreadManager: meta 0x0046F418, size 0x10, abstract, registered by func_00118A40.
    vtable 0x0045F770 (22 slots; from getMeta slot).
@@ -18,7 +19,7 @@ class igThreadManager : public igObject {
 public:
     IG_DECLARE_META(igThreadManager)
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc58(igThread* thread); /* 0x58 adds a thread to _threadList (alch131) */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc28(); /* 28: func_0016DA70 (vtab2) */
     igNonRefCountedThreadList* _threadList; /* 0x08 igObjectRefMetaField */
