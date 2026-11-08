@@ -194,7 +194,28 @@ extern "C" void func_00241AD0(int i, int* out)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241AD0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241B60);
+extern int D_003F6CE0;
+
+extern "C" int func_00241B60(int i)
+{
+    Ps2Frac* e = &D_0047A430[i];
+    int size = (e->exp + (e->lo + e->mant)) / 8;
+    switch (i) {
+    case 0:
+    case 1:
+        size = size == 0 ? 12 : size * 3;
+        break;
+    case 2:
+        size = size == 0 ? 8 : size * 2;
+        break;
+    case 3:
+        size = size == 0 ? D_003F6CE0 * 4 : size * D_003F6CE0;
+        break;
+    case 4:
+        break;
+    }
+    return size;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241C40);
 
