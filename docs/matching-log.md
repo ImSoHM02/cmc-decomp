@@ -3110,3 +3110,11 @@ Signature lane on alchemy_1911B0 (from `1f56be2`). Renames with sig1's `rn.py` (
 - `func_001ADB10` is not a static table: it is an out-of-line `igRef<T>::~igRef()` copy (release of the word at 0, `operator delete` when the short flag is positive) with no caller in the asm; its T is unknown (name it with the ivt/twins1 work).
 - GATES sig14: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7430 -> 7431. vtfix diag: vtables 456, same 456, differ 0. unguard_loop alchemy_1911B0: 1 taken out of the guard.
 - Scripts in `build/sig14/`: `rn.py`, `sh.sh`, `vtfix.py` (paths set to sig14), pairs `p1.txt`-`p3.txt`, header edits `ed1.py`-`ed3.py`, block `b1.txt`, `docs.py`.
+
+## alch159, 2026-11-09
+Bodies lane on alchemy_1DDC30 (from `0304b57`), sig12's retypes and small bare functions.
+- Exact and linked (2; unguard_loop: 2 taken out of the guard, build byte-identical): `vfunc8C__16igHashedUserInfoFP13igPropertyKey` (3 -> 0: `igPropertyList* list = _propertyList; int index = list->sortedFind(search, func_00214920);` as in vfunc90, the element re-read through `_propertyList`), `vfunc6C__10igSkeletonFiPi` (next child bone: `while (*iterator < vfunc58()) { bone = data[*iterator]; (*iterator)++; if (bone->_parentIdx == index) return *iterator - 1; } return -1;`; `[(*iterator)++]` in the subscript is 9 diffs).
+- Guarded (rows): `vfunc74__19igVertexArrayHelperFP14igGeometryAttr` (de-indexes an attribute; only the second null test's branch shape differs; a named `unsigned int index = indices->vfunc80(i);` before `vfunc64` fixes the loop), `vfunc54__12igShaderDataFi` (30, loop entry layout and the bounds test's delay slot). `findBinding__11igAnimation...` row only (list re-read and a bool test).
+- Not started: `vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal` (own function-local static, NON_MATCHING only), igHashedUserInfo 0x94.
+- GATES alch159: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (2 now 100%), 0 worse, 0 new; matched functions 7432 -> 7434.
+- Scripts in `build/alch159/`: `sh.sh` (compact asm), `own.py` (alch155's, 100-300 bytes, writes `owners.tsv`); blocks `b1.txt` (vfunc74), `b2.txt` (vfunc54), `b3.txt` (vfunc8C), `b4.txt` (vfunc6C, findBinding).
