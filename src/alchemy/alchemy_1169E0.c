@@ -9972,15 +9972,21 @@ extern "C" void func_0014D250(void* block) {
     func_0014F610(block);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D260);
+extern "C" void func_0014D260(igLocationTable* table, int capacity) {
+    table->_capacity = capacity;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D270);
+extern "C" void func_0014D270(igLocationTable* table, int hashCapacity) {
+    table->_hashCapacity = hashCapacity;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D280);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D320);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D3E0);
+extern "C" bool func_0014D3E0(igLocationTable* table) {
+    return table->_capacity != 0;
+}
 
 int igLocationTable::vfunc54() {
     return _locations->_count / 5;
