@@ -10756,8 +10756,47 @@ struct igNamedPoolRecord {
     char _name[0x8C];
 };
 
-struct igNamedPoolTable {
-    unsigned char _unknown00[0x14];
+/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is func_0018CAD0); its
+   slots past igObject's are declared from the vtable at 0x460A00. */
+class igNamedPoolTable : public igObject {
+public:
+    virtual void vfunc0C();
+    virtual void vfunc30(bool reset);
+    virtual void vfunc44();
+    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual const char* vfunc60(int index); /* 0x60: func_001542E0 */
+    virtual const char* vfunc64(void* key); /* 0x64: func_00154320 */
+    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual int vfunc74(void* key); /* 0x74: func_00154590 */
+    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
+    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
+    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
+    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
+    virtual void vfuncC8(int index); /* 0xC8: called for each record */
+    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
+    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+
+    unsigned char _unknown08[0x0C];
     igNamedPoolRecord _records[40];
 };
 
@@ -10816,11 +10855,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155950);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155A40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155AB0);
+void igNamedPoolTable::vfunc44() {
+    vfuncBC();
+    vfuncD0();
+    for (int i = 39; i >= 0; i--) {
+        vfuncC8(i);
+    }
+    memset(_records, 0, sizeof(_records));
+    vfuncAC();
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155B40);
+void igNamedPoolTable::vfunc30(bool reset) {
+    memset(_records, 0, sizeof(_records));
+    vfuncAC();
+    igObject::vfunc30(reset);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155BA0);
+void igNamedPoolTable::vfunc0C() {
+    igObject::vfunc0C();
+    for (int i = 39; i >= 0; i--) {
+        vfuncC8(i);
+    }
+    memset(_records, 0, sizeof(_records));
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155C00);
 

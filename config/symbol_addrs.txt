@@ -8587,3 +8587,6 @@ vfunc3D0__19igPsx2VisualContextFRC7igVec4f = 0x001BDD10; // type:func
 vfunc3D8__19igPsx2VisualContextFf = 0x001BDE00; // type:func
 vfunc3E0__19igPsx2VisualContextFf = 0x001BDE70; // type:func
 vfunc1D0__19igPsx2VisualContextFUiUiiiii = 0x001C30F0; // type:func
+vfunc44__16igNamedPoolTableFv = 0x00155AB0; // type:func
+vfunc30__16igNamedPoolTableFb = 0x00155B40; // type:func
+vfunc0C__16igNamedPoolTableFv = 0x00155BA0; // type:func
