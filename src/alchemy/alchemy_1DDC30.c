@@ -9953,7 +9953,29 @@ void igMultiTextureShader::vfunc3C() {
     _isOptimized = false;
 }
 
+#ifdef NON_MATCHING
+void igMultiTextureShader::vfunc74() {
+    _numTextureStages = 1;
+    _isOptimized = false;
+    igAttrListList* list = _platformAttrLists;
+    int count = list->getCount();
+    int i;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->getCount();
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+    igShader::vfunc74();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__20igMultiTextureShaderFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002218E0);
 
@@ -10135,7 +10157,19 @@ extern "C" bool func_00226600(igShader* shader, unsigned int pass) {
     return (((unsigned int*)shader->_passMask->_data)[pass >> 5] & (1 << (pass & 31))) != 0;
 }
 
+#ifdef NON_MATCHING
+void igShader::vfunc74() {
+    for (int i = 0; i < _attrLists->getCount(); i++) {
+        igRef<igAttrList> list = ((igAttrList**)_attrLists->_data)[i];
+        unsigned int count = list->getCount();
+        for (unsigned int j = 0; j < count; j++) {
+            ((igAttr**)list->_data)[j]->vfunc68();
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__8igShaderFv);
+#endif
 
 void igShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
