@@ -9397,7 +9397,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EA50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 
-void igEnvironmentMapShader2::vfuncAC() {
+void igEnvironmentMapShader2::vfuncAC(igTraversal* traversal) {
 }
 
 igQuaternionfList* igTransformSequence::vfuncB0() {
@@ -10748,9 +10748,9 @@ void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int sr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__19igVertexArrayHelperFP10igGeometry);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFv);
 
@@ -10989,7 +10989,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC8__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFv);
 

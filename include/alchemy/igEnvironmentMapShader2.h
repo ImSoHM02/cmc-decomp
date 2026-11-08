@@ -39,7 +39,7 @@ public:
     virtual void setReflectionAmount(float reflectionAmount); /* 0xA0 */ /* hand: alch9 */
     virtual void setIsTransparent(bool isTransparent); /* 0xA4 */ /* hand: alch9 */
     virtual void vfuncA8(igTraversal* traversal); /* 0xA8 */ /* hand: alch14 */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: sig12, vfuncA8 passes its traversal; the Psx2 override reads a matrix at its 0xA4 */
     virtual void vfuncB0(int mode); /* 0xB0 */ /* hand: alch14 */
     virtual int vfuncB4(); /* 0xB4 */ /* hand: alch14 */
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */

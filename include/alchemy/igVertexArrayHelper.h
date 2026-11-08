@@ -8,6 +8,7 @@
 class igVertexArray;
 class igGeometryAttr; /* hand: alch126 */
 class igIndexArray; /* hand: alch126 */
+class igGeometry; /* hand: sig12 */
 
 /* igVertexArrayHelper: meta 0x004727B8, size 0x8, registered by func_001DDD10.
    vtable 0x00468DB0 (43 slots; from factory + getMeta slot).
@@ -31,8 +32,8 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igGeometryAttr* dst, igGeometryAttr* src, int arg); /* 0x6C */ /* hand: sig10, from the vfuncA8 call; the body reads a1-a3 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc74(igGeometryAttr* attr); /* 0x74 */ /* hand: sig12, provisional (body only): reads attr->_vertexArray and _indexArray */
+    virtual void vfunc78(igGeometry* geometry); /* 0x78 */ /* hand: sig12, provisional (body only, no caller found): slot 0x74 on each igGeometryAttr in geometry->_attributes */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */

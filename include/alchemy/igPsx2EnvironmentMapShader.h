@@ -26,7 +26,7 @@ public:
     virtual void vfuncC0(); /* C0: func_00235850 (vtab2) */
     virtual void vfuncC4(); /* C4: func_00235B40 (vtab2) */
     virtual void vfuncC8(); /* C8: func_00235D20 (vtab2) */
-    virtual void vfuncAC(); /* AC: func_00235DF0 (vtab2) */
+    virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: sig12, copies the traversal matrix at 0xA4 with the translation row reset to (0,0,0,1) into _envMapTexGenMatrix (slot 0x78) */
     virtual void vfuncB8(); /* B8: func_00235EA0 (vtab2) */
     igBlendFunctionAttr* _envMapBlendFunc; /* 0x70 igObjectRefMetaField */
     igTexGenMatrixAttr* _envMapTexGenMatrix; /* 0x74 igObjectRefMetaField */
