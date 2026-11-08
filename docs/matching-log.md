@@ -1970,6 +1970,18 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
 
+## alch129, 2026-11-08
+alchemy_1911B0: 7 new exact, all linked (`func_00199980`, `func_001A4720`, `vfuncB4__16igVertexArray1_1Fv`, `vfuncF0__16igVertexArray1_1Fv`, `func_001A8A10`, `func_001AFDC0`, `func_001B3D90`); `func_001A40D0` (12) and `func_001A5B90` (5) guarded. `tools/unguard_loop.sh`: 7 taken out of the guard, OK byte-identical. GATES alch129: build OK, gates 4/4 passed, 0 WARN/HIT, 9 better (7 now 100%), 0 worse, 0 new; matched functions 7194 -> 7201.
+- Header (igVertexArray1_1.h, tagged alch129): `vfuncF0` returns `int` (the bytes it allocated); the mangled name is unchanged.
+- `func_00199980` (igPsx2VideoMode clear, returns the pointer): exact with `_14` stored first, then `_00`, `_01`, `_0C`, `_10` (in field order `_14` lands last).
+- `func_001A4720` (a 0x7C-byte particle record cleared, 1.0f at 0x74/0x78): new unit struct `igPsx2Particle`; exact first try.
+- `vfuncB4` (last blend weight = max(0, 1 - the others)): exact with `unsigned int count = (unsigned char)(...)` (an `unsigned char` local re-masks), the inner loop `for (unsigned int w = 0; w + 1 < count; w++)`.
+- `vfuncF0`: exact only with `void*& buffer = _vdata[15]; buffer = _memPool->vfuncC4(bytes);` (the game takes the slot's address before the call; a plain `_vdata[15] = ...` gives 40), `unsigned char words` (re-masked in the game) and `int size = 0` after it. Same reference-local style as `vfuncE8`'s `void**& vdata`.
+- `func_001A8A10` (vertex data of the array's `_objList` that `func_001ADF00` accepts, appended to an `igRef<igObjectList>&`): the kind test as an `if`/`else` setting `data` (the `&&` ternary gives `bnez`, the nested ternary `movz`).
+- `func_001AFDC0` (first igVisualContext in `D_00471DC8`, declared `igObjectList*`) and `func_001B3D90` (CLUT copy, `switch (mode)`, 256-entry swizzle `src[(i & 0xE7) | (((i >> 1) & 0x8) | ((i & 0x8) << 1))]`): exact first try.
+- `func_001A5B90` (5) and `func_001A40D0` (12): rows in hard-functions.md. `func_001A5B90` copies the update table with a struct assignment of the extern `D_003F30A0` (a construct for a ruling). `func_001B6840` (25) not kept: equiv_check WARNs on the folded `+ 11`.
+- Blocks in `build/alch129/` (`e3` the seven, `e6` 40D0, `e9`/`e11` 5B90/6840).
+
 ## alch127, 2026-11-08
 alchemy_1911B0: 6 new exact, all linked (`func_001B01B0`, `func_001B37A0`, `func_001A3A70`, `func_001A3B40`, `vfunc5C__14igVertexArray2Fi`, `func_001AC0D0`). GATES alch127: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 7150 -> 7156. `tools/unguard_loop.sh`: 6 taken out of the guard over two runs, OK byte-identical.
 - Retype (`config/symbol_addrs.txt`, igVertexArray2.h, `configure.py --split`): `vfunc5C__14igVertexArray2Fv` -> `Fi` (`int vfunc5C(int index)`: the count of data set `index` of kind 1 when it is an igVec3fList or igVec4fList, else 0). Exact first try with `T::_Meta == data->_data->getMeta()` twice.
