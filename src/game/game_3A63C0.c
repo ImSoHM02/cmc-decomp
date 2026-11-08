@@ -6,7 +6,18 @@
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
+/* The object at D_005055C0: 16-bit values indexed by a script byte from 0x08. */
+typedef struct UnkValueTable {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ u16 values[256];
+} UnkValueTable;
+
 extern "C" {
+
+extern UnkValueTable *D_005055C0;
+extern char D_004934C0[];
+void func_00364D50(u8 index);
+void func_00397640(UnkActor *actor, char *arg1);
 
 extern u32 *D_005033A0;
 
@@ -61,11 +72,15 @@ s32 func_003A7220(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7290);
+extern "C" s32 func_003A7290(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A72A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7310);
+extern "C" s32 func_003A7310(void) {
+    return 1;
+}
 
 /* Script opcode: relative jump by a signed 16-bit little-endian operand. */
 s32 func_003A7320(void) {
@@ -82,7 +97,13 @@ s32 func_003A7360(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7380);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7460);
+extern "C" s32 func_003A7460(void) {
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
+
+    func_00364D50(D_00503230.current);
+    func_00397640(actor, D_004934C0);
+    return 1;
+}
 
 s32 func_003A74C0(void) {
     func_0035EFE0(D_005033A0);
@@ -115,7 +136,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8F70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9030);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9250);
+extern "C" s32 func_003A9250(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9260);
 
@@ -155,7 +178,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA5F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA6C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA800);
+extern "C" s32 func_003AA800(void) {
+    u8 *operand = &D_0048FD40.code[D_0048FD40.pos];
+
+    if (D_005055C0 != NULL) {
+        D_005055C0->values[operand[0]] = (operand[2] << 8) | operand[1];
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA860);
 
@@ -183,6 +214,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABFA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AC0A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AC170);
+extern "C" s32 func_003AC170(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AC180);
+extern "C" s32 func_003AC180(void) {
+    return 1;
+}
