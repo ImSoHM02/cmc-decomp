@@ -171,6 +171,7 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include "alchemy/igVec3fMetaField.h"
 #include "alchemy/igDoubleMetaField.h"
 #include <string.h>
+extern "C" short D_0046E804;
 extern "C" void func_00113D50(igTextureCubeAttr* attr, int a, int b);
 extern "C" igObjectRef func_0015D2C0(igMetaObject* meta);
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
@@ -4077,7 +4078,15 @@ void igAttr::vfunc30(bool reset) {
     _cachedAttrIndex = getMeta()->_id;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F340);
+extern "C" void func_0010F340(igMetaObject* meta) {
+    if (!igAttr::_Meta || !igAttr::_Meta->isRegistered()) {
+        igAttr::registerClass();
+    }
+    if (func_0015DE80(meta, igAttr::_Meta) && !meta->_abstractState) {
+        short id = D_0046E804++;
+        meta->_id = id;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc54__20igAttrDefaultManagerFv);
 
