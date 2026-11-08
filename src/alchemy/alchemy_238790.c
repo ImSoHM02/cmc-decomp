@@ -1217,18 +1217,15 @@ bool igDataPumpInfo::addDataPump(igDataPump* pump) {
     return true;
 }
 
-#ifdef NON_MATCHING
 bool igDataPumpInfo::removeDataPump(igDataPump* pump) {
-    int index = _dataPumpList->find(pump);
+    igDataPumpList* list = _dataPumpList;
+    int index = list->find(pump);
     if (index != -1) {
         _dataPumpList->removeAt(index);
         return true;
     }
     return false;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", removeDataPump__14igDataPumpInfoFP10igDataPump);
-#endif
 
 bool igDataPumpInfo::addDataPumps(igDataPumpList* list) {
     int i;

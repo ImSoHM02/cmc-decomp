@@ -33,7 +33,7 @@ public:
     virtual void vfunc80(IG_GFX_TEXTURE_WRAP arg); /* 0x80 */ /* hand: alch12 */
     virtual void vfunc84(IG_GFX_TEXTURE_WRAP arg); /* 0x84 */ /* hand: alch12 */
     virtual void vfunc88(igVisualContext* vc); /* 0x88: _vc = vc */ /* hand: alch54 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual char* vfunc8C(int unused, igMemoryPool* pool); /* 0x8C: sprintf description of the attr, copied into pool (D_00470AA0 when NULL); unused never read, the one caller passes 1 */ /* hand: alch175 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _bColor; /* 0x10 igUnsignedIntMetaField */
