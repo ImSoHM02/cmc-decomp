@@ -4654,7 +4654,15 @@ void igGeometry::registerClass() {
     func_0015E780(func_001EE610);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EE610);
+extern "C" igObjectRef func_001EE610() {
+    static igRegisterClassFunction dependencies[] = {igRenderListAttr::registerClass, NULL};
+    func_001DDC30();
+    igObjectRef list = func_0015E830(false, &igGeometry::_Meta, igAttrSet::arkRegister,
+                                     igAttrSet::getStaticMeta, igGeometry::getClassMeta, "igGeometry",
+                                     0x2C, igGeometry::instantiateVtable, NULL,
+                                     igGeometry::arkRegisterFields, func_001EE8A0, dependencies);
+    return list;
+}
 
 igMetaObject* igGeometry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {

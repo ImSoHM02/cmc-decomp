@@ -528,7 +528,9 @@ void igVertexBlendMatrixListAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103700);
+extern "C" igMetaObject* func_00103700() {
+    return igObjectList::_Meta;
+}
 
 igVertexBlendMatrixAttr* igVertexBlendMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1845,7 +1847,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107E30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107EB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107F30);
+extern "C" igMetaObject* func_00107F30() {
+    return igObject::_Meta;
+}
 
 void* igModelViewMatrixAttrList::instantiateVtable() {
     igModelViewMatrixAttrList* object = new (NULL) igModelViewMatrixAttrList;

@@ -1986,7 +1986,15 @@ void igParticleArray::registerClass() {
     func_0015E780(func_00194E30);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00194E30);
+extern "C" igObjectRef func_00194E30() {
+    static igRegisterClassFunction dependencies[] = {igParticleFormat::registerClass, igVertexArray::registerClass, func_00191EC0, igPointSpriteExt::registerClass, igPrimLengthArray::registerClass, NULL};
+    func_001918D0();
+    igObjectRef list = func_0015E830(false, &igParticleArray::_Meta, func_0015F280, func_00107F30,
+                                     igParticleArray::getClassMeta, "igParticleArray", 0x50,
+                                     igParticleArray::instantiateVtable, NULL,
+                                     igParticleArray::arkRegisterFields, NULL, dependencies);
+    return list;
+}
 
 igMetaObject* igParticleArray::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -8925,7 +8933,9 @@ extern "C" void func_001BD340(igPsx2VisualContext* context, bool enabled) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD3B0);
+extern "C" bool func_001BD3B0(igPsx2VisualContext* context) {
+    return context->_matrixOptimizationEnable;
+}
 
 void igPsx2VisualContext::vfunc370(bool enabled) {
     if (D_0046EA30) {
