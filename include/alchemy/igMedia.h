@@ -18,8 +18,8 @@ public:
     virtual igResult vfunc5C(int index, const igStringRef& name, int mode) = 0; /* 0x5C pure (0 in the vtable); igPsx2Media opens the file (alch110) */
     virtual void vfunc60(void* handle) = 0; /* 0x60 pure (0 in the vtable); igPsx2Media closes the handle (alch107) */
     virtual int vfunc64(void* handle, const void* buffer, int size) = 0; /* 0x64 pure (0 in the vtable); igPsx2Media writes (alch110) */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual int vfunc68(void* handle, void* buffer, int size) = 0; /* 0x68 pure (0 in the vtable); igPsx2Media reads and waits (alch113) */
+    virtual void vfunc6C(void* handle, void* buffer, int size, void* callback, int data) = 0; /* 0x6C pure (0 in the vtable); igPsx2Media reads without waiting (alch113) */
     virtual int vfunc70(void* handle, int offset, int whence) = 0; /* 0x70 pure (0 in the vtable); igPsx2Media seeks, 0 or -1 (alch110) */
     virtual int vfunc74(void* handle) = 0; /* 0x74 pure (0 in the vtable); igMediaFile::vfunc94 passes its file handle */ /* hand: alch93 */
     virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch10 */

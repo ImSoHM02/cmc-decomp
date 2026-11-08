@@ -26,8 +26,8 @@ public:
     virtual igResult vfunc5C(int index, const igStringRef& name, int mode); /* 0x5C hand: twins1, alch110, the class's vtable fills this slot (func_00189F30) */
     virtual void vfunc60(void* handle); /* 0x60 hand: twins1, alch107, the class's vtable fills this slot (func_0018A0F0) */
     virtual int vfunc64(void* handle, const void* buffer, int size); /* 0x64 hand: twins1, alch110, the class's vtable fills this slot (func_0018A180) */
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A470) */
-    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018A520) */
+    virtual int vfunc68(void* handle, void* buffer, int size); /* 0x68 hand: twins1, alch113, the class's vtable fills this slot (func_0018A470) */
+    virtual void vfunc6C(void* handle, void* buffer, int size, void* callback, int data); /* 0x6C hand: twins1, alch113, the class's vtable fills this slot (func_0018A520) */
     virtual int vfunc70(void* handle, int offset, int whence); /* 0x70 hand: twins1, alch110, the class's vtable fills this slot (func_0018A5D0) */
     virtual int vfunc74(void* handle); /* 0x74 hand: twins1, alch93, the class's vtable fills this slot (func_0018A6A0) */
     virtual int vfunc78(); /* 0x78 override; signature from igMedia */ /* hand: alch10 */
