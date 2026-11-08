@@ -3,10 +3,10 @@
 Read `docs/matching-log.md` "## alch87" and "## alch84". Rows: hard-functions `func_001FE720` (alch98), `func_00231080` (alch87), `findBinding__11igAnimation...` (alch84), "igCommonTraversal's time stack", "slot 0x20", the near-miss row for `0x22DD10`/`0x2375B0`.
 
 ## Done by alch98
-`0x1FEC30`, `0x1FF3B0`, `0x1FF4A0` exact (guarded, gates clean; unguard them with `tools/unguard_loop.sh`). `func_001FE720` typed in full and in the source as NON_MATCHING (registers and one `andi`; row). Prototypes `func_001FE720`/`func_001FEC30`, pools `D_00473BD8` (igAnimationState) and `D_00473BC0` (igAnimationCombinerBoneInfo) as `igObjectPool*`, `func_0022AF20`, `func_001FCA40`, `func_001FE350` are declared after the includes.
+`0x1FEC30`, `0x1FF3B0`, `0x1FF4A0` exact, unguarded and linked (executable byte-identical, gates clean). `func_001FE720` typed in full and in the source as NON_MATCHING (registers and one `andi`; row). Prototypes `func_001FE720`/`func_001FEC30`, pools `D_00473BD8` (igAnimationState) and `D_00473BC0` (igAnimationCombinerBoneInfo) as `igObjectPool*`, `func_0022AF20`, `func_001FCA40`, `func_001FE350` are declared after the includes.
 
 ## Open targets, in order
-1. Unguard the three exact wrappers (`tools/unguard_loop.sh alchemy/alchemy_1DDC30 build/<lane>/report.json`).
+1. (done) the three wrappers.
 2. `func_001FE720`: the row's next step (an inline pool get returning the object).
 3. `0x231080`: the next step in its row.
 4. Typed small ones: `0x203180`, `0x208730`, `0x209740` (traversal callbacks `(traversal, node)`), `0x204FC0`, `0x225D90` (see the alch87 hand-off notes in git history for the field hints).

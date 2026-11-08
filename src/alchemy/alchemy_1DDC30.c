@@ -8525,7 +8525,6 @@ extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animat
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE720);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority) {
     igAnimationBinding* binding;
     animation->getBinding(combiner->_animHierarchy, &binding);
@@ -8534,9 +8533,6 @@ extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animat
     }
     return func_001FE720(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority, binding);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEC30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FECE0);
 
@@ -8559,7 +8555,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF030);
 
-#ifdef NON_MATCHING
 extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, long blendDuration, float startRatio, float endRatio, long startTime) {
     bool result = func_001FEC30(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority);
     igAnimationStateList* list = combiner->_animationStateList;
@@ -8572,9 +8567,6 @@ extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animat
     state->_blendStartTime = 1;
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF3B0);
-#endif
 
 void igAnimationCombiner::vfunc24() {
     if (vfunc54()) {
@@ -8587,14 +8579,10 @@ bool igAnimationCombiner::vfunc54() {
     return _animationCacheMatrixArray != NULL;
 }
 
-#ifdef NON_MATCHING
 extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status) {
     int priority = animation->_priority;
     return func_001FEC30(combiner, animation, combineMode, transitionMode, status, &priority, false);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF4A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFv);
 
