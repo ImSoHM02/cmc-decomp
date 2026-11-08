@@ -8214,7 +8214,17 @@ unsigned short igMemoryDescriptorMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__27igMemoryDescriptorMetaFieldFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001321B0);
+extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void func_00161B00(igObjectList* list, igObject* object);
+extern "C" char D_004291F0[];
+extern "C" void func_001321B0(igObjectList* owner) {
+    igMetaField* field = (igMetaField*)func_00117A90(func_001523F0());
+    func_0015C570(field, D_004291F0);
+    field->_offset = 0;
+    func_0015C6B0(field);
+    func_00161B00(owner, field);
+    igRef<igMetaField>::release(field);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__15igStandardQueueFv);
 
@@ -10055,15 +10065,26 @@ extern "C" bool func_00146000(const char* path) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146060);
+extern "C" igStringRef** func_00145DC0();
+extern "C" void func_00146060(const char* path) {
+    if (path == NULL) {
+        igStringRef* ref = *func_00145DC0();
+        if (ref) {
+            ref->~igStringRef();
+            func_0014F610(ref);
+        }
+    } else {
+        **func_00145DC0() = path;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__10igPsx2FileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001461B0);
 
-extern "C" int** func_00145DC0();
-extern "C" int func_00146270() {
-    return **func_00145DC0();
+extern "C" igStringRef** func_00145DC0();
+extern "C" const char* func_00146270() {
+    return (*func_00145DC0())->_string;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001462A0);
@@ -10113,7 +10134,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146750);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001469A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146A20);
+extern "C" void func_00146A20(igIGBFile* file) {
+    if (file->_name._string == NULL || strcmp(file->_name._string, D_00427ED0) == 0) {
+        char* path = file->_file->_fileName._string;
+        int i = strlen(path) - 1;
+        while (i > 0 && path[i - 1] != '/' && path[i - 1] != '\\') {
+            i--;
+        }
+        file->_name = path + i;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146B20);
 
@@ -13988,7 +14018,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__18igMallocMemor
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__18igMallocMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igProgramFileFv);
+void igProgramFile::vfunc54() {
+    _fileName = (const char*)NULL;
+    _file = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igProgramFileFv);
 
@@ -15205,7 +15238,9 @@ igMetaObject* igPsx2File::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__10igPsx2FileFv);
+void igPsx2File::vfunc28() {
+    _prefix = D_00470C78;
+}
 
 igMetaObject* igPsx2CallStackTracer::getMeta() {
     return _Meta;
