@@ -8915,8 +8915,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraver
 
 #ifdef NON_MATCHING
 void igCommonTraversal::vfunc78(long time) {
+    int index = _timeStack->getCount();
     igLongStack* stack = _timeStack;
-    int index = stack->getCount();
     if (index < stack->getCapacity()) {
         stack->_count++;
     } else {
@@ -9825,9 +9825,9 @@ igNode* igNode::vfunc58(int index) {
 
 #ifdef NON_MATCHING
 bool igNode::vfunc7C(igNode* parent) {
-    igNonRefCountedNodeList* list = _parentList;
-    if (list) {
-        int index = list->getCount();
+    if (_parentList) {
+        int index = _parentList->getCount();
+        igNonRefCountedNodeList* list = _parentList;
         if (index < list->getCapacity()) {
             list->_count++;
         } else {
