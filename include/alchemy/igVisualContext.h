@@ -96,7 +96,7 @@ public:
     virtual void vfunc110(int prim, unsigned int count, unsigned int offset) = 0; /* 0x110, draw count primitives from vertex offset; the base particle draw (0x1A5770) loads both with lw */ /* hand: igref1, sig17 */
     virtual void vfunc114(int prim, unsigned int count, unsigned int offset); /* 0x114, passes its arguments to 0x110 (func_001C9460) */ /* hand: igref1, sig17 */
     virtual void vfunc118(int prim, unsigned int count, unsigned int offset); /* 0x118, draws through 0x110 with the index array unset (func_001AFD10) */ /* hand: igref1, sig17 */
-    virtual void vfunc11C(int prim, int stripCount, unsigned int offset, int lengthIndex) = 0; /* 0x11C, stripCount strips from the bound prim-length array starting at entry lengthIndex, vertices from offset (igPsx2VisualContext's override: slt loop bound, offset advanced by each length); names provisional */ /* hand: igref1, sig17 */
+    virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex) = 0; /* 0x11C, stripCount strips from the bound prim-length array starting at entry lengthIndex, vertices from offset (igPsx2VisualContext's override: slt loop bound, offset advanced by each length); offset is int, not unsigned: the base particle draw (0x1A5770) loads the unsigned _particleOffset before stripCount, the conversion order; names provisional */ /* hand: igref1, sig17 */
     virtual void vfunc120(bool enabled) = 0; /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124() = 0; /* 0x124 */ /* hand: alch5 */
     virtual void vfunc128() = 0; /* 0x128 placeholder, pure (0 in the vtable) */ /* hand: igref1 */

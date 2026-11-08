@@ -5251,7 +5251,66 @@ void igParticleArray::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igParticleArrayFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc6C__15igParticleArrayFv);
+void igParticleArray::vfunc6C() {
+    if (_currentTime > _particleLifeEnd || _currentTime < _particleLifeStart) {
+        return;
+    }
+    _context->vfuncE4(_internalVertexArray);
+    D_00471CD0 += _particleNum;
+    if (_pointSpriteInterface) {
+        _pointSpriteInterface->vfunc70();
+        _pointSpriteInterface->vfunc78(_particleNum, _particleOffset);
+        _pointSpriteInterface->vfunc74();
+    } else {
+        unsigned int count = 0;
+        bool strip = false;
+        int prim = 0;
+        switch (_particleFormat->_primType) {
+        case IG_GFX_DRAW_POINTS:
+            count = _particleNum;
+            break;
+        case IG_GFX_DRAW_LINES:
+            count = _particleNum / 2;
+            break;
+        case IG_GFX_DRAW_TRIANGLES:
+            count = _particleNum / 3;
+            break;
+        case IG_GFX_DRAW_LINE_STRIP:
+            strip = true;
+            if (!_primLengthArray) {
+                count = _particleNum - 1;
+            } else {
+                count = _primLengthArray->vfunc64(0) - 1;
+            }
+            break;
+        case IG_GFX_DRAW_TRIANGLE_STRIP:
+            prim = 1;
+            strip = true;
+            if (!_primLengthArray) {
+                count = _particleNum - 2;
+            } else {
+                count = _primLengthArray->vfunc64(0) - 2;
+            }
+            break;
+        case IG_GFX_DRAW_TRIANGLE_FAN:
+            strip = true;
+            prim = 2;
+            if (!_primLengthArray) {
+                count = _particleNum - 2;
+            } else {
+                count = _primLengthArray->vfunc64(0) - 2;
+            }
+            break;
+        }
+        if (strip && _primLengthArrayNum > 1) {
+            _context->vfuncF4(_primLengthArray);
+            _context->vfunc11C(prim, _primLengthArrayNum, _particleOffset, _primLengthArrayOffset);
+        } else {
+            _context->vfunc110(_particleFormat->_primType, count, _particleOffset);
+        }
+    }
+    _context->vfuncE4(NULL);
+}
 
 void igParticleArray::vfunc70(igPrimLengthArray* array, int num, int offset) {
     _primLengthArray = array;
@@ -7110,7 +7169,7 @@ igIndexArray* igPsx2VisualContext::vfuncF0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualContextFiUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc11C__19igPsx2VisualContextFiiUii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc11C__19igPsx2VisualContextFiiii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
 
