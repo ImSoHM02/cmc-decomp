@@ -1,12 +1,12 @@
 # alch19 chain hand-off (alchemy_1911B0)
 
-Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21, alch69 16, alch73 10, alch77 7, alch82 10, alch85 7, alch88 4, alch100 2 exact. Read `docs/matching-log.md` "## alch100" and "## alch88".
+Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21, alch69 16, alch73 10, alch77 7, alch82 10, alch85 7, alch88 4, alch100 2 exact; alch103 unguarded 3 (0 new exact), tried vfunc404 4 more ways and brought func_001A2F10 to 2 diffs (guarded). Read `docs/matching-log.md` "## alch103" and "## alch100".
 
 ## Open targets, in order
-1. Unguard: alch100's `func_0019FBC0`/`func_001A7470` are exact but still guarded: run `tools/unguard_loop.sh alchemy/alchemy_1911B0 build/<lane>/report.json` first.
-2. `vfunc404__19igPsx2VisualContextFiPUc` (asm; best C 13 diffs, kept out because behav_check gives a false HIT on it): slot already retyped; branches match; only the load order of the size product is left. Next steps in its hard-functions row; the C is `if (entry->_14 != 2 || entry->_48 == 0) return 0; entry->_34->vfunc64(image, D_003F3930[entry->_00] * (entry->_20 * entry->_24)); entry->_51 = true; return 1;` with `extern int D_003F3930[];`.
-3. Callers of `func_001A27B0`/`func_001A2F10` (declared in the unit's head); the two themselves are large (135 and 80 words) and unwritten: `func_001A27B0` image size calculator, `func_001A2F10` format to seven bit counts.
-4. `vfunc64__19igPsx2VisualContextFv` (144): blocked on igContext's placeholder 0x64 (`alchemy_1169E0.c`, another unit): retype both together (`igDriverDatabase*`) when that unit is free.
+1. Only `igPsx2VertexArray1_1::vfuncA0` is still guarded (its data); after any new exact, run `tools/unguard_loop.sh alchemy/alchemy_1911B0 build/<lane>/report.json` after the gates.
+2. `func_001A2F10` (2 diffs, in the source under NON_MATCHING: only the default branch to the epilogue is left; cases must end in `return`, not `break`; see its row; format to seven bit counts; outputs through a1, a2, a3, t0..t3; calls `func_001A36C0(format)` first and returns early when it is true) and `func_001A27B0` (image size calculator, returns -1 for format 0x8000): both are one big `switch` on the format compiled as a compare chain (no jump table); MWCC tests cases in reverse source order, so write the cases in the reverse of the asm's compare order. No m2c draft exists for this unit: read the .s by hand. Then their callers.
+3. `vfunc404__19igPsx2VisualContextFiPUc` (asm; 13 diffs): alch103 tried four spellings of the size product with no change; the row lists the untried ones (`unsigned` `_20`/`_24`, struct or 2D table). Low priority.
+4. `vfunc64__19igPsx2VisualContextFv` (144): blocked on igContext's placeholder 0x64 (`alchemy_1169E0.c`, another unit).
 5. Write-by-size: `build/tools-shared/worker_tools/alch88/` `lsown.py`, `sa.py`, `t/` (copy, replace the lane name), `t/targets.py 100000 > build/<lane>/targets.txt`, `lsown.py 0 140 > ls.txt`, read with `cut -c1-500`. Look at igPsx2VisualContext slot bodies whose signatures vtab8/vtab9 set.
 
 ## Skip
@@ -15,11 +15,12 @@ Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 1
 
 ## What worked
 - `tools/lane/try.sh alchemy/alchemy_1911B0 BLOCKS --keep [-v]`; for a guarded miss, `venv/Scripts/python.exe tools/lane/try.py put UNIT BLOCKS --guard`.
+- Don't run `try.sh` while the gates or the unguard loop build: they share the source file.
+- The harness refuses `for` loops around `bash tools/...` and heredocs that mix with other commands: one `try.sh` per call, blocks written with the Write tool.
 - A slot retype: header(s), `config/symbol_addrs.txt` name, `INCLUDE_ASM` name, then `configure.py --split` before the try (`build/alch100/ren404.py` is a template).
-- igPsx2TexEntry (unit-local struct) now names 0x14, 0x20, 0x24, 0x34 (`igImage*`), 0x48, 0x51.
-- Stack locals: the first declared local gets the highest stack slot. Switches: MWCC tests cases in reverse source order.
-- The setup's first build takes about 4 minutes, a gates run about 3: start gates in the background and write docs meanwhile.
-- The harness refuses compound commands that mix `git` with heredocs or `for` loops: one command per call, scripts written with the Write tool.
+- igPsx2TexEntry (unit-local struct) names 0x14, 0x20, 0x24, 0x34 (`igImage*`), 0x48, 0x51.
+- Stack locals: the first declared local gets the highest stack slot.
+- The setup's first build takes about 4 minutes, a gates run about 3, the unguard loop about 4: the 20-minute clock leaves room for very little else.
 
 ## Half-done
-Nothing uncommitted. Two constructs from alch88 still wait for a ruling.
+Nothing uncommitted; `func_001A2F10` is guarded in the source at 2 diffs. Two constructs from alch88 still wait for a ruling. Blocks: `build/tools-shared/worker_tools/alch103/b/` (`f2f10.txt` is the 230-diff func_001A2F10 C; read its hard-functions row).

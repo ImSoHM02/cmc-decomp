@@ -2238,3 +2238,10 @@ alchemy_1169E0: 1 exact (`func_00146270`).
 - `vfunc74__11igPsx2MediaFPv`: 4 diffs (register choice of the handle-pool pointer), left as asm; row in `hard-functions.md`. The C (all forms give the same 4 diffs):
   `_sema->vfunc7C(true); unsigned int* command = (unsigned int*)_commandBuffer; int* receive = (int*)(_commandBuffer + 16); command[0] = ((igPsx2MediaHandlePool*)_handlePool)->_handles[(int)handle]._fd; command[1] = 0; command[2] = 1; func_00189270(_connection, 4, command, 16, receive, 16, 1); int result = *receive; _sema->vfunc74(); return result;` with `struct igPsx2MediaHandle { int _0, _4, _fd; }`, `struct igPsx2MediaHandlePool { int _0, _4, _8; igPsx2MediaHandle* _handles; }` and `extern "C" igResult func_00189270(igPsx2IopRpcConnection*, int, void*, int, void*, int, int);` placed in the function's own block (as an `@head` block it failed with "illegal storage class": `igResult` is not declared yet at the head position).
 - `vfunc94__11igMediaFileFv`: no new attempt (time).
+
+## alch103, 2026-11-08
+alchemy_1911B0: 0 new exact; 3 unguarded and linked (gates before the loop: build OK, 4/4, 0 WARN/HIT, 6919 -> 6919; `tools/unguard_loop.sh`: 3 taken out of the guard, 1 kept, OK byte-identical).
+- Unguarded: `func_0019FBC0`, `func_001A7470` (alch100) and `getMeta__23igCustomStateCollectionFv`. Still guarded: `igPsx2VertexArray1_1::vfuncA0` (data).
+- `vfunc404__19igPsx2VisualContextFiPUc`: four more spellings of the size product (`_20 * _24 * D[_00]`, width/height locals, `size = _20 * _24; size *= D[_00];`, a `static inline` bytes-per-pixel helper) all give the same 13 diffs; ours always loads `_00` and the table first. Row updated; still asm.
+- `func_001A2F10` (format to bit counts): 2 diffs, kept under NON_MATCHING (gates after: build OK, 4/4, 0 WARN/HIT, 1 better). The lever was `return` at the end of every case instead of `break` (230 -> 2 diffs: with `break` MWCC merges case bodies and fills compare delay slots). Left: the default branch to the epilogue. Row updated; the bit-count table is in `game-engine.md`.
+- Blocks: `build/tools-shared/worker_tools/alch103/b/` (`v1.txt`..`v4.txt` vfunc404, `f2f10.txt`).

@@ -4123,14 +4123,10 @@ int igVisualContext::vfunc434(int field) {
     return -1;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0019FBC0() {
     func_001681D0(D_00470910, D_00434ED0, 0x80);
     func_0015B730(igImage_k_pImage, D_00434ED0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FBC0);
-#endif
 
 extern "C" void func_0019FC00(igImage* image, const igStringRef* name) {
     if (name->_string) {
@@ -4294,7 +4290,161 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A27B0);
 void igImage::vfuncA4() {
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001A2F10(IG_GFX_TEXTURE_FORMAT format, unsigned int* bitsInt, unsigned int* bitsIdx, unsigned int* bitsRed, unsigned int* bitsGrn, unsigned int* bitsBlu, unsigned int* bitsAlpha, unsigned int* bitsDepth) {
+    if (func_001A36C0(format)) {
+        return;
+    }
+    *bitsInt = 0;
+    *bitsIdx = 0;
+    *bitsRed = 0;
+    *bitsGrn = 0;
+    *bitsBlu = 0;
+    *bitsAlpha = 0;
+    *bitsDepth = 0;
+    switch (format) {
+    case IG_GFX_TEXTURE_FORMAT_L_8:
+    case IG_GFX_TEXTURE_FORMAT_TILED_L_8_GAMECUBE:
+        *bitsInt = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+        *bitsAlpha = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+    case IG_GFX_TEXTURE_FORMAT_TILED_LA_44_8_GAMECUBE:
+        *bitsInt = 4;
+        *bitsAlpha = 4;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+    case IG_GFX_TEXTURE_FORMAT_TILED_LA_88_16_GAMECUBE:
+        *bitsInt = 8;
+        *bitsAlpha = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGB_332_8:
+        *bitsRed = 3;
+        *bitsGrn = 3;
+        *bitsBlu = 2;
+        *bitsAlpha = 0;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_TILED_Z_8_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_Z_8:
+        *bitsDepth = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_TILED_Z_16_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_Z_16:
+        *bitsDepth = 16;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_Z_24:
+        *bitsDepth = 24;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_TILED_Z_32_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_Z_32:
+        *bitsDepth = 32;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+        *bitsRed = 8;
+        *bitsGrn = 8;
+        *bitsBlu = 8;
+        *bitsAlpha = 0;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_2222_8:
+        *bitsRed = 2;
+        *bitsGrn = 2;
+        *bitsBlu = 2;
+        *bitsAlpha = 2;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+        *bitsRed = 8;
+        *bitsGrn = 8;
+        *bitsBlu = 8;
+        *bitsAlpha = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+        *bitsRed = 5;
+        *bitsGrn = 5;
+        *bitsBlu = 5;
+        *bitsAlpha = 1;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_TILED_RGB_565_16_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+        *bitsRed = 5;
+        *bitsGrn = 6;
+        *bitsBlu = 5;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        *bitsRed = 4;
+        *bitsGrn = 4;
+        *bitsBlu = 4;
+        *bitsAlpha = 4;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_3328_16:
+        *bitsRed = 3;
+        *bitsGrn = 3;
+        *bitsBlu = 2;
+        *bitsAlpha = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_X_8:
+        *bitsIdx = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_X_4:
+        *bitsIdx = 4;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_XA_88_16:
+        *bitsIdx = 8;
+        *bitsAlpha = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5553_16:
+    case IG_GFX_TEXTURE_FORMAT_TILED_RGBA_5553_16_GAMECUBE:
+        *bitsRed = 4;
+        *bitsGrn = 4;
+        *bitsBlu = 4;
+        *bitsAlpha = 4;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_TILED_DXT1_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_RGB_DXT1:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_DXT1:
+        *bitsRed = 1;
+        *bitsGrn = 1;
+        *bitsBlu = 1;
+        *bitsAlpha = 1;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_DXT3:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_DXT5:
+        *bitsRed = 2;
+        *bitsGrn = 2;
+        *bitsBlu = 2;
+        *bitsAlpha = 2;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_V8U8_DX:
+        *bitsRed = 8;
+        *bitsGrn = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_V16U16_DX:
+        *bitsRed = 16;
+        *bitsGrn = 16;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_L6V5U5_DX:
+        *bitsRed = 5;
+        *bitsGrn = 5;
+        *bitsAlpha = 6;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_Q8W8V8U8_DX:
+        *bitsRed = 8;
+        *bitsGrn = 8;
+        *bitsBlu = 8;
+        *bitsAlpha = 8;
+        return;
+    case IG_GFX_TEXTURE_FORMAT_X8L8V8U8_DX:
+        *bitsRed = 8;
+        *bitsGrn = 8;
+        *bitsBlu = 8;
+        *bitsAlpha = 8;
+        return;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2F10);
+#endif
 
 /* The format of an image with the given number of 8-bit components. */
 extern "C" IG_GFX_TEXTURE_FORMAT func_001A3380(int components) {
@@ -4729,14 +4879,10 @@ void igVertexArray1_1::vfunc30(bool reset) {
     _memPool = func_00160E30(this);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001A7470() {
     func_001681D0(D_00470910, D_00435050, 0x10);
     func_0015B730(igVertexArray1_1_k_blendWeights, D_00435050);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7470);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A74B0);
 
@@ -7626,13 +7772,9 @@ igMetaObject* igImageUtils::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igCustomStateCollection::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__23igCustomStateCollectionFv);
-#endif
 
 igMetaObject* igCustomStateCollectionList::getMeta() {
     return _Meta;
