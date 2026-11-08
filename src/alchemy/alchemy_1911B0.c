@@ -6015,13 +6015,9 @@ float igPsx2VisualContext::vfunc2CC() {
     return _clearDepth;
 }
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc2D0(unsigned int arg) {
     _clearStencil = arg;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2D0__19igPsx2VisualContextFUi);
-#endif
 
 unsigned int igPsx2VisualContext::vfunc2D4() {
     return _clearStencil;
@@ -6190,7 +6186,6 @@ void igPsx2VisualContext::vfuncF8(const igVec4f* color) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF8__19igPsx2VisualContextFPC7igVec4f);
 #endif
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfuncFC(unsigned int color) {
     if (_currentColor == (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000) + (color & 0x1000000)) {
         D_00471F10++;
@@ -6198,9 +6193,6 @@ void igPsx2VisualContext::vfuncFC(unsigned int color) {
     _currentColor = (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000) + (color & 0x1000000);
     func_0024CF30(_currentColor);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncFC__19igPsx2VisualContextFUi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc100__19igPsx2VisualContextFv);
 
@@ -6601,7 +6593,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc144__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFv);
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
@@ -6619,9 +6610,6 @@ void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
         func_001BA250(this, light);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFiRC7igVec3f);
-#endif
 
 void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -7237,12 +7225,8 @@ IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::vfunc284() {
     return _stencilFunc;
 }
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) {
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc288__19igPsx2VisualContextF24IG_GFX_STENCIL_OPERATION24IG_GFX_STENCIL_OPERATION24IG_GFX_STENCIL_OPERATION);
-#endif
 
 void igPsx2VisualContext::vfunc28C() {
 }
