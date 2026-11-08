@@ -24,7 +24,7 @@ public:
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00189980) */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00189AC0) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00189F30) */
-    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018A0F0) */
+    virtual void vfunc60(void* handle); /* 0x60 hand: twins1, alch107, the class's vtable fills this slot (func_0018A0F0) */
     virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018A180) */
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A470) */
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018A520) */

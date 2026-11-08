@@ -13510,7 +13510,30 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00189B90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igPsx2MediaFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__11igPsx2MediaFv);
+/* Handle pool of igPsx2Media (_handlePool): u16 capacity, u16 free-list capacity, u16 free count,
+   the free-index list and the 12-byte entries; word 0x8 of an entry is the IOP-side file
+   descriptor. vfunc58 puts an index back on the free list (alch107). */
+struct igPsx2MediaHandle {
+    int _0;
+    int _4;
+    int _fd;
+};
+struct igPsx2MediaHandlePool {
+    unsigned short _capacity;
+    unsigned short _freeCapacity;
+    unsigned short _freeCount;
+    unsigned short* _free;
+    igPsx2MediaHandle* _handles;
+    igPsx2MediaHandle* get(int index) { return &_handles[index]; }
+};
+
+extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait);
+void igPsx2Media::vfunc60(void* handle) {
+    int receive;
+    _sema->vfunc7C(true);
+    func_001893F0(_connection, 3, ((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd, &receive, 1);
+    _sema->vfunc74();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igPsx2MediaFv);
 
@@ -13522,7 +13545,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igPsx2MediaFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igPsx2MediaFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__11igPsx2MediaFPv);
+extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
+int igPsx2Media::vfunc74(void* handle) {
+    _sema->vfunc7C(true);
+    unsigned int* command = (unsigned int*)_commandBuffer;
+    int* receive = (int*)(_commandBuffer + 16);
+    command[0] = ((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd;
+    command[1] = 0;
+    command[2] = 1;
+    func_00189270(_connection, 4, command, 16, receive, 16, 1);
+    int result = *receive;
+    _sema->vfunc74();
+    return result;
+}
 
 int igPsx2Media::vfunc78() {
     return 1;

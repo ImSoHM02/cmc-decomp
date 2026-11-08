@@ -2245,6 +2245,13 @@ alchemy_1169E0: 1 exact (`func_00146270`).
   `_sema->vfunc7C(true); unsigned int* command = (unsigned int*)_commandBuffer; int* receive = (int*)(_commandBuffer + 16); command[0] = ((igPsx2MediaHandlePool*)_handlePool)->_handles[(int)handle]._fd; command[1] = 0; command[2] = 1; func_00189270(_connection, 4, command, 16, receive, 16, 1); int result = *receive; _sema->vfunc74(); return result;` with `struct igPsx2MediaHandle { int _0, _4, _fd; }`, `struct igPsx2MediaHandlePool { int _0, _4, _8; igPsx2MediaHandle* _handles; }` and `extern "C" igResult func_00189270(igPsx2IopRpcConnection*, int, void*, int, void*, int, int);` placed in the function's own block (as an `@head` block it failed with "illegal storage class": `igResult` is not declared yet at the head position).
 - `vfunc94__11igMediaFileFv`: no new attempt (time).
 
+## alch107 (2026-11-08)
+alchemy_1169E0: 2 exact, both unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT, 2 better, 6931 -> 6933; `tools/unguard_loop.sh`: 2 taken out of the guard, 4 kept, OK byte-identical).
+- `vfunc74__11igPsx2MediaFPv` (alch102's 4 register diffs): the lever was an inline accessor on the handle pool, `igPsx2MediaHandle* get(int index) { return &_handles[index]; }`, called as `((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd`. The pool pointer becomes the inline's argument, so it lands in `a1` as in the target. Reading the fd into a local first, or the entry into a local, or the pool into a local, all match too once the accessor is used.
+- `vfunc60__11igPsx2MediaFPv` (new, exact on the first try): `int receive; _sema->vfunc7C(true); func_001893F0(_connection, 3, pool->get((int)handle)->_fd, &receive, 1); _sema->vfunc74();` with `extern "C" igResult func_001893F0(igPsx2IopRpcConnection*, int command, int value, int* receive, int wait);` in its block.
+- Type change: `igMedia::vfunc60` and `igPsx2Media::vfunc60` are `void vfunc60(void* handle)` (hand edits marked alch107); `vfunc60__11igPsx2MediaFv` -> `...FPv` in `config/symbol_addrs.txt`, `configure.py --split`. igMedia has no other subclass in `include/`.
+- The pool structs `igPsx2MediaHandle`/`igPsx2MediaHandlePool` are now unguarded file-scope types placed before `vfunc60` (layout from `vfunc58`, see `game-engine.md`). The `hard-functions.md` row of `vfunc74` is removed.
+
 ## alch103, 2026-11-08
 alchemy_1911B0: 0 new exact; 3 unguarded and linked (gates before the loop: build OK, 4/4, 0 WARN/HIT, 6919 -> 6919; `tools/unguard_loop.sh`: 3 taken out of the guard, 1 kept, OK byte-identical).
 - Unguarded: `func_0019FBC0`, `func_001A7470` (alch100) and `getMeta__23igCustomStateCollectionFv`. Still guarded: `igPsx2VertexArray1_1::vfuncA0` (data).
