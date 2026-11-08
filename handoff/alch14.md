@@ -1,20 +1,26 @@
-# alch14 chain hand-off (alchemy_1DDC30), after alch62
+# alch14 chain hand-off (alchemy_1DDC30), after alch79
 
-Read `docs/matching-log.md` "## alch62", "## alch55", then "## alch47". Rows: hard-functions "igCommonTraversal's time stack", "slot 0x20", `vfunc6C__22igTransformSequence1_5Fv`, the near-miss row for `0x22DD10`/`0x2375B0`.
+Read `docs/matching-log.md` "## alch79", "## alch62", "## alch55". Rows: hard-functions "igCommonTraversal's time stack", "slot 0x20", `vfunc6C__22igTransformSequence1_5Fv`, the near-miss row for `0x22DD10`/`0x2375B0`.
+
+## Done by alch79
+- igVertexArrayHelper slot 0x64 typed `(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format)` and written (forwards to `func_001A7020`, declared in this unit as `(dst, dstIndex, src, srcIndex, format)`).
+- `func_00213800` written (local typedef `igTraversalFunction`).
+- igTransformSource 0x5C-0x68 are members now (symbol_addrs has their mangled names).
 
 ## Open targets, in order
-1. **Now typed, bodies still asm (start here):** igTransformSequence1_5 `vfunc60`/`vfunc68` (`0x22E2D0`, `0x22DDF0`, large; `extra` is `&_lastTime`). The base module functions `func_001FDDE0`..`func_001FDF20` could become igTransformSource members now that the slots are typed (rename only; ask first).
-2. **Types still missing (alch47's list):** `0x21CE00` owner, sret `igRef` getters `0x202E40`/`0x21E160`/`0x21B260`, `vfunc58__15igShaderFactoryFv`'s class, `0x220BB0`'s class, `vfunc58__11igSceneInfoFv`, `0x203960`, `0x207860`, `0x224700`, `0x227F90`/`0x227FF0`, `0x1FF4A0`.
-3. **Signature unknown:** `vfunc64__19igVertexArrayHelperFv` (`a1..t1` reordered into `func_001A7020(a2, t0, a1, a3, t1)`: read `func_001A7020` in alchemy_1911B0 first), `0x213800` (tail call through `D_00473CB0->_data[arg->_18]`).
+1. **Owner needed first:** `0x1FC740` (searches a list at 0x10 for an element with key 0x8 == arg and flag 0x18 == 0, stores it through `a2` and returns its index; on a miss stores 0 and returns -1), `0x1FC6D0` (calls it, else `func_001FC5A0`), `0x1FC4F0`; all reached from `func_001FEC30` (animation). Find the class from `func_001FEC30`'s caller `0x1FF3B0` and its vtable before writing.
+2. **Big, typed, asm:** igTransformSequence1_5 `vfunc60`/`vfunc68` (`0x22E2D0`, `0x22DDF0`).
+3. **Types still missing (alch47's list):** `0x21CE00` owner, sret `igRef` getters `0x202E40`/`0x21E160`/`0x21B260`, `vfunc58__15igShaderFactoryFv`'s class, `0x220BB0`'s class, `vfunc58__11igSceneInfoFv`, `0x203960` (makes an igAABox, fills it through `0x2039C0`), `0x207860`, `0x224700`, `0x227F90`/`0x227FF0`, `0x1FF4A0`.
 4. **Blocked on one signature (alch55's list):** `vfunc58__18igCompileTraversalFv`, `vfunc6C__17igCommonTraversalFv`, igGeometry `vfunc40`/`vfunc68` (`D_00473D78`).
-5. **By size:** `build/alch62/t/targets.py 100000 > build/alch62/targets.txt`, then `build/alch62/lssm.py MIN MAX`. Under 100 bytes nothing easy is left (inline copies `0x1FEF00`/`0x1FEF10`, constructors in a row, `_Meta` getters, `sw zero` bodies). 110-200: loops over lists, instantiateVtable, constructors.
+5. **instantiateVtable** of igTransformStack / igTraversalFunctionList: need the unregistered template base class (vtables `0x46D5D0`, `0x46C570`) in the headers first.
 6. Near misses: `0x2375B0`, `0x22DD10`, `vfunc20__18igAttrStackManagerFi`, `vfunc6C__22igTransformSequence1_5Fv`.
 
 ## What worked
-- Placeholder slots typed from the module function the base vtable puts in the slot (`igTransformSource.h` header comment lists them), then forwards are one `return vfuncXX(...);`. Renames: `build/alch62/ren.py` pattern (symbol_addrs + INCLUDE_ASM), then `python configure.py` before `cmp.py`.
-- Counted setters, float-vector compares: see alch55's notes in the log.
+- Forwarders typed from the callee's body: read the callee's register use (which arg goes to which vtable call) and give the slot the reordered list; exact on the first build.
+- `build/alch79/put1.py NAME FILE` swaps one `INCLUDE_ASM` for a body file; `cmp.py NAME` compares; `nm` on `build/objdiff/src/alchemy/alchemy_1DDC30.c.o` gives the mangled name for symbol_addrs, then `configure.py`.
 
 ## Avoid
+- Under 220 bytes the rest is mostly `igRef` destructors (`beqz s1; lw a0,0(s1)` shape): skip unless `dtsolve.py` marks them `L`.
 - The push shape (`_count++` after `index = _count`), igRef fields in `&&`/`!` tests (rows).
 
 ## Half-done
