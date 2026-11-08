@@ -75,7 +75,6 @@ void func_0033E9C0(UnkLight *light, s32 on) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EA00);
 
 /* Misses: the game keeps the compare in $v1, 2.3 in $at (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 void func_0033EB10(UnkLight *light, s32 level) {
     if (level < 0) {
         level = 0;
@@ -85,9 +84,6 @@ void func_0033EB10(UnkLight *light, s32 level) {
     }
     light->level = level;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EB10);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EB40);
 
