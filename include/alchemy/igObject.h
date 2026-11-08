@@ -40,7 +40,7 @@ public:
     virtual void vfunc40(); /* 0x40 placeholder, signature unknown */
     virtual void vfunc44(); /* 0x44 placeholder, signature unknown */
     virtual void vfunc48(); /* 0x48 placeholder, signature unknown */
-    virtual void vfunc4C(); /* 0x4C placeholder, signature unknown */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta */
     virtual igMetaObject* getMeta(); /* 0x50 */
     /* Hand edits (lane alch1). */
     static igMetaObject* _Meta; /* 0x00470AF8 */

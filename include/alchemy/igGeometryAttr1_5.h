@@ -34,7 +34,7 @@ public:
     virtual unsigned int getPrimLength(int index); /* 0x9C override (0x116150) */ /* hand: alch12, vtab8 */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual igRef<igPrimLengthArray> vfuncA4(); /* 0xA4 override; signature from igGeometryAttr */ /* hand: alch12 */
-    virtual void vfunc4C(); /* 4C: func_00110C20 (vtab2) */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
     igRef<igPrimLengthArray> _stripLengths; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

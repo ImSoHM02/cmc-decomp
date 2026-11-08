@@ -11870,7 +11870,7 @@ void igObject::vfunc44() {
 void igObject::vfunc48() {
 }
 
-void igObject::vfunc4C() {
+void igObject::vfunc4C(igMetaObject* meta) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF40);

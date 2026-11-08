@@ -18,7 +18,7 @@ public:
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int vfuncF0(); /* 0xF0 allocates _vdata[15] (format bits 20..21 words per vertex), returns its size */ /* hand: toolsfix4, return type alch129 */
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */ /* hand: toolsfix4 */
-    virtual void vfunc4C(); /* 4C: func_001A7710 (vtab2) */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
     virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 */ /* hand: alch82 */
     virtual unsigned int* vfunc5C(); /* 0x5C */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual void vfunc84(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */ /* vtab7: in both vtables */

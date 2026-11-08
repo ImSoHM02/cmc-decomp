@@ -4943,7 +4943,20 @@ void igImage::vfunc68(unsigned short x) {
     _px = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3980);
+extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
+    image->vfunc70(format);
+    image->vfunc68(x);
+    image->vfunc6C(y);
+    image->vfunc78(100);
+    if (pixels != image->_pImage) {
+        image->vfunc74();
+        memcpy(image->_pImage, pixels, image->_imageSize);
+    } else {
+        image->_localImage = true;
+        func_001A19B0(image);
+    }
+    image->vfunc4C(igImage::_Meta);
+}
 
 /* Sets an image's size and format and takes its pixels: copies them unless they already are
    the image's buffer, which is then marked local (alch127). */
@@ -5315,7 +5328,7 @@ extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, const igVec2f* s
     ext->_vertexArray->vfuncD4(index, &copy);
 }
 
-void igPrimLengthArray1_1::vfunc4C() {
+void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
@@ -5353,7 +5366,7 @@ void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisu
     vfunc58(&format, count, access, context);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1FP12igMetaObject);
 
 void igVertexArray1_1::vfuncE4() {
 }
@@ -6837,7 +6850,7 @@ void igPsx2Image::vfunc48() {
     }
 }
 
-void igPsx2Image::vfunc4C() {
+void igPsx2Image::vfunc4C(igMetaObject* meta) {
     if (_order == 0x64 || _order == 0) {
         _order = 0x64;
         vfunc80();
@@ -9291,7 +9304,7 @@ void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__20igPsx2VertexArray1_1Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__20igPsx2VertexArray1_1FP12igMetaObject);
 
 void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
