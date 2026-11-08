@@ -229,6 +229,7 @@ _dpflt = 0x00100070; // type:func
 _dpfle = 0x00100090; // type:func
 _dpfgt = 0x001000C0; // type:func
 __dl__FPv = 0x001004F0; // type:func
+__unexpected = 0x001011A0; // type:func
 fptodp = 0x002A64A8; // type:func
 dpadd = 0x002A6990; // type:func
 dpsub = 0x002A69E8; // type:func

@@ -346,7 +346,7 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100CA0);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100E30);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001011A0);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __unexpected);
 
 #ifdef NON_MATCHING
 extern "C" RuntimeException* func_00101370(RuntimeException* self, int flags) {
