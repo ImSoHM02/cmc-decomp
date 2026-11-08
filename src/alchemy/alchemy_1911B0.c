@@ -4407,7 +4407,22 @@ void igPointSpriteExt::vfunc9C(int index, igVec4f* color) {
     _vertexArray->vfuncA8(index * 6, color);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__16igPointSpriteExtFv);
+void igPointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) {
+    igVec2f coord;
+    if (corner == 0) {
+        _vertexArray->vfuncC0(0, index * 6, value);
+    } else {
+        _vertexArray->vfuncC0(0, index * 6 + 3, value);
+    }
+    _vertexArray->vfuncC4(0, index * 6 + 1, &coord);
+    coord[corner] = (*value)[corner];
+    _vertexArray->vfuncC0(0, index * 6 + 1, &coord);
+    _vertexArray->vfuncC0(0, index * 6 + 5, &coord);
+    _vertexArray->vfuncC4(0, index * 6 + 2, &coord);
+    coord[!corner] = (*value)[!corner];
+    _vertexArray->vfuncC0(0, index * 6 + 2, &coord);
+    _vertexArray->vfuncC0(0, index * 6 + 4, &coord);
+}
 
 void igPointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
     if (corner == 0) {
@@ -5980,7 +5995,27 @@ void igPsx2PointSpriteExt::vfunc9C(int index, igVec4f* color) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__20igPsx2PointSpriteExtFv);
+void igPsx2PointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) {
+    if (_vertexArray->_usageFlags & 0x10) {
+        igVec2f coord0;
+        igVec2f coord1;
+        _vertexArray->vfuncC4(0, index, &coord0);
+        _vertexArray->vfuncC4(1, index, &coord1);
+        if (corner == 0) {
+            coord1.y = value->y;
+            coord0.x = value->x;
+            _vertexArray->vfuncC0(0, index, &coord0);
+            _vertexArray->vfuncC0(1, index, &coord1);
+        } else {
+            coord0.y = value->y;
+            coord1.x = value->x;
+            _vertexArray->vfuncC0(0, index, &coord0);
+            _vertexArray->vfuncC0(1, index, &coord1);
+        }
+    } else {
+        igPointSpriteExt::vfuncA0(corner, index, value);
+    }
+}
 
 void igPsx2PointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
@@ -6235,7 +6270,22 @@ void igPsx2VertexArray1_1::vfunc9C(int index, unsigned int color) {
     ((unsigned int*)_vdata[2])[index] = (color & 0xFFFFFF) | (((color >> 1) & 0x7F000000) + (color & 0x1000000));
 }
 
+#ifdef NON_MATCHING
+void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
+    float r = color->x;
+    float g = color->y;
+    float b = color->z;
+    float a = color->w;
+    float scale = 128.0f;
+    if (a > 1.0f) {
+        scale = 127.9f;
+    }
+    ((unsigned int*)_vdata[2])[index] = ((unsigned int)(scale * a) << 24) | ((unsigned int)(255.0f * b) << 16) |
+        ((unsigned int)(255.0f * g) << 8) | (unsigned int)(255.0f * r);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__20igPsx2VertexArray1_1FiPC7igVec4f);
+#endif
 
 unsigned int igPsx2VertexArray1_1::vfuncA4(int index) {
     unsigned int color = ((unsigned int*)_vdata[2])[index];
@@ -6243,7 +6293,18 @@ unsigned int igPsx2VertexArray1_1::vfuncA4(int index) {
     return (color & 0xFFFFFF) | (high + (((color & 0xFF000000) - high) << 1));
 }
 
+#ifdef NON_MATCHING
+void igPsx2VertexArray1_1::vfuncA8(int index, igVec4f* color) {
+    unsigned int packed = ((unsigned int*)_vdata[2])[index];
+    float scale = ((packed >> 24) > 128) ? 0.007843138f : 0.0078125f;
+    color->w = (float)((packed >> 24) & 0xFF) * scale;
+    color->z = 0.003921568f * (float)((packed >> 16) & 0xFF);
+    color->y = 0.003921568f * (float)((packed >> 8) & 0xFF);
+    color->x = 0.003921568f * (float)(packed & 0xFF);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igPsx2VertexArray1_1FiP7igVec4f);
+#endif
 
 void igPsx2VertexArray1_1::vfuncC0(int unit, int index, const igVec2f* value) {
     int slot = unit + 11;
@@ -6252,7 +6313,14 @@ void igPsx2VertexArray1_1::vfuncC0(int unit, int index, const igVec2f* value) {
     entry->y = value->y;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncC4__20igPsx2VertexArray1_1FiiP7igVec2f);
+void igPsx2VertexArray1_1::vfuncC4(int unit, int index, igVec2f* value) {
+    vfunc5C();
+    vfunc5C();
+    int slot = unit + 11;
+    igVec2f* entry = &((igVec2f*)_vdata[slot])[index];
+    value->x = entry->x;
+    value->y = entry->y;
+}
 
 igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
     int slot = unit + 11;
