@@ -6,6 +6,18 @@
 #include "alchemy/igObject.h"
 
 class igVisualContext; /* hand: igref1 */
+/* A lock request on one of a vertex array's components (hand: alch104). func_001A6FF0 zeroes it;
+   slot 0x64 locks (fills data and stride, and count when 0), slot 0x68 unlocks. */
+struct igVertexArrayLock {
+    int _access;             /* 0x00 */
+    int _component;          /* 0x04 0 positions, 1 normals, 2 colours, 3 texture coordinates */
+    int _first;              /* 0x08 */
+    unsigned int _count;     /* 0x0C */
+    unsigned char* _data;    /* 0x10 */
+    int _stride;             /* 0x14 */
+    int _unk18;              /* 0x18 */
+};
+extern "C" igVertexArrayLock* func_001A6FF0(igVertexArrayLock* lock);
 /* igVertexArray: meta 0x00471190, size 0x18, abstract, registered by func_00193B60.
    vtable 0x00466D00 (19 slots; from getMeta slot).
    Slots this class sets (offset: function):
@@ -18,8 +30,8 @@ public:
     virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1 */
     virtual unsigned int* vfunc5C() = 0; /* 0x5C */ /* hand: alch19 */
     virtual void vfunc60(unsigned int arg); /* 0x60 */ /* hand: alch12 */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc64(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: alch104 */
+    virtual void vfunc68(igVertexArrayLock* lock, int arg) = 0; /* 0x68 unlock, pure (0 in the vtable) */ /* hand: alch104 */
     virtual void vfunc6C(int index, const igVec3f* value) = 0; /* 0x6C hand: alch42 */
     virtual void vfunc70(int index, igVec3f* value) = 0; /* 0x70 hand: alch42 */
     virtual igVec3f* vfunc74(int index) = 0; /* 0x74 */ /* hand: alch19 */

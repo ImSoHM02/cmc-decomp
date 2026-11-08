@@ -2222,3 +2222,11 @@ alchemy_1DDC30: 1 exact, unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT,
 ## toolsfix9 (2026-11-08, written at the merge; nothing committed by the lane)
 - igCustomStateCollection.h brought to the generator's text (base `igTObjectList<igCustomState>`, forward declaration), keeping twins1's `igStringRef _name`; build byte-identical. `build/toolsfix9/probe_tobjlist.py` (worker_tools) shows all 60 typed object lists resolve.
 - Found: a full `tools/alchemy_meta.py` run rewrites 23 headers whose virtuals earlier lanes annotated as `/* C4: func_... (vtabN) */`; that form is not a `HAND_MARK`, so the annotations and some lane signatures would be lost. Do not regenerate headers until that is fixed (queued).
+
+## alch104, 2026-11-08
+alchemy_1027D0: no new exact functions. GATES: build OK, 4/4, 0 WARN/HIT, 1 better (0 now 100%), 0 worse; 6919 -> 6919.
+- `igVertexArrayLock` (new, in `include/alchemy/igVertexArray.h`): the 0x1C-byte lock request that `func_001A6FF0` zeroes (it returns the struct, a constructor), 0x00 access, 0x04 component, 0x08 first, 0x0C count, 0x10 data, 0x14 stride. igVertexArray slots 0x64/0x68 typed `(igVertexArrayLock* lock, int arg)` (lock/unlock), and igPsx2VertexArray1_1's overrides with them: renamed `vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki` (0x1C6180, asm) and `vfunc68__...FP17igVertexArrayLocki` (0x1C63F0, empty body) in `config/symbol_addrs.txt`.
+- `func_00111640` written under NON_MATCHING (14 of 72 words): the length is `sqrtf(v->dot(*v))` against the literal `5e-07f` (it is the gp-relative `D_0046E6A4`); MWCC fuses the sum into `adda.s`/`madd.s`, the target does not. Row in hard-functions.md.
+- `igAttrPool::vfunc30`: the aggregate initialiser with the four `getClassMeta()` calls does not inline them and copies a zero block with `lq` (78 diffs). Row in hard-functions.md.
+- game_312140's `UnkLock` is the same struct (its `func_001A6FF0` and the device's 0x64/0x68 calls); not merged here.
+- Scripts: `build/alch104/hdr.py` (the header and symbol edits), `ins.py`, `rows.py`, `docs.py`, blocks `b1.txt` (vfunc30), `b2.txt` (func_00111640).
