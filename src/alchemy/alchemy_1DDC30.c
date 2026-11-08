@@ -248,6 +248,8 @@ extern "C" int func_0022EA60(igTraversal* traversal, igNode* node); /* hand: alc
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time);
 extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand: alch47 */
 extern "C" int func_00226460(); /* hand: alch47, registers on first call (0x226460) */
+extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFrustCullScale */
+extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
 extern "C" void func_00213D90(igNode* node, int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
@@ -9123,7 +9125,12 @@ void igFrustCullTraversal::vfunc58() {
     igCommonTraversal::vfunc58();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212E70);
+
+extern "C" void func_00212E70(igFrustCullTraversal* traversal, igMatrix44f* modelView, igMatrix44f* projection) {
+    func_001D9B90(&traversal->_compMat, modelView, projection);
+    traversal->_curMVMat = modelView;
+    traversal->_curProjectionMat = projection;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212EC0);
 
@@ -9135,9 +9142,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213800);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213830);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213880);
+extern "C" bool func_00213830(igFrustCullTraversal* traversal, float scale) {
+    if (scale < traversal->_outerScissorWindowScale) {
+        if (scale >= 1.0f) {
+            traversal->_outerFrustCullScale = scale;
+            D_003F6878 = 1.0f / scale;
+            return true;
+        }
+    }
+    return false;
+}
+
+
+extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
+    if (traversal->_outerFrustCullScale < scale) {
+        if (scale >= 1.0f) {
+            traversal->_outerScissorWindowScale = scale;
+            D_003F6880 = 1.0f / scale;
+            return true;
+        }
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002138D0);
 
