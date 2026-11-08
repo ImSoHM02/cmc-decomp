@@ -446,10 +446,10 @@ s32 func_002C1600(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002C1690(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    f32 value = (s16)((op[1] << 8) | op[0]) / 10.0f;
+    f32 value = (s16)((op[1] << 8) | op[0]);
+    value /= 10.0f;
     if (op[2] != 0) {
         func_002B2C90(D_004877F8, value);
     } else {
@@ -458,9 +458,6 @@ s32 func_002C1690(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1690);
-#endif
 
 void func_002C1730(u8 code) {
     switch (code) {
@@ -567,14 +564,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1B50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1CA0);
 
-#ifdef NON_MATCHING
 s32 func_002C21E0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkCamPreset *preset = func_0036EA00(op[0]);
 
     if (preset != NULL) {
         if (op[1] & 1) {
-            func_002B2C00(D_004877F8, 0, 0, 3.141592f * preset->angle / 180.0f);
+            f32 angle = preset->angle;
+
+            angle = 3.141592f * angle / 180.0f;
+            func_002B2C00(D_004877F8, 0, 0, angle);
         }
         if (op[1] & 2) {
             func_002B2C70(D_004877F8, preset->unk30);
@@ -586,9 +585,6 @@ s32 func_002C21E0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C21E0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002C22E0(void) {

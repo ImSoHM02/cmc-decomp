@@ -2264,3 +2264,11 @@ alchemy_1DDC30: 0 new exact. GATES (after func_00209740 went in): build OK, 3/4 
 - `func_00203180`: its node class is the one whose meta is the unnamed bss pointer `D_00473000` (tested with `func_00160B00` in `func_00203400` before both calls; also read by `func_00207370`, `func_0020C020`, `func_0020C600`, `func_0021E930`). No registration in this unit, so the class is still unknown; not written.
 - Blocks: `build/alch106/v1.c` (the kept body), `v2.c` (inline helper), `v3.c` (local copy); `docs.py` (these doc edits).
 - `func_00204FC0`: written under NON_MATCHING (10 diffs, light and type temporaries in a1/a2 swapped); the owner is still unknown, so `(char* object)` like its neighbour `func_00204BE0`. The light at 0x88 is an `igLightAttr` (`_lightType` 0x0C, `_cachedPosition` 0x74, `_cachedDirection` 0x80). GATES after: build OK, 3/4 (only the func_00209740 WARN), 2 better. Blocks `v4.c` (kept), `v5.c`, `v6.c`.
+
+## game30, 2026-11-08
+First game lane on cpatch4 (`2.3-991202-ra_sd-k25-ge-hl-df-pl`). Near-miss map: 110 written game functions at 97% or more. Functions the switch left register-only that rows had down as known difference 21 or loop padding: `func_002C1690`, `func_003255E0`, `func_0038FBE0`, `func_00367350`, `func_00341CB0`.
+- `func_002C1690` exact and out of its guard (byte-identical build): `f32 value = (s16)((op[1] << 8) | op[0]); value /= 10.0f;`. The one-expression form converted straight into `$f12`; the game converts into `$f1` and divides into `$f12` (variable reuse, accepted).
+- `func_002C21E0` exact with the same lever: `f32 angle = preset->angle; angle = 3.141592f * angle / 180.0f;` puts the loaded angle and the product in one register (`$f1`, pi in `$f2`), where `3.141592f * preset->angle / 180.0f` swapped them. Worth trying on every float near miss whose only difference is an `$fN` pair around a load and its first operation.
+- `func_003255E0`, `func_0038FBE0`, `func_00367350`, `func_00341CB0`: one to three spellings each, no change; rows updated with what is left.
+- `build/game30/fdiff.py` (game25's) scores a body in place; `tools/lane/try.sh` reports "missing" for a function already under `NON_MATCHING`.
+- GATES game30: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 6931 -> 6933.
