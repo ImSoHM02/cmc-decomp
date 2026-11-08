@@ -4239,7 +4239,6 @@ bool igClut::vfunc54(const char* name) {
     return false;
 }
 
-#ifdef NON_MATCHING
 extern const char D_00434710[];
 
 extern "C" bool func_0019E840(igClut* clut, const char* name) {
@@ -4270,9 +4269,6 @@ extern "C" bool func_0019E840(igClut* clut, const char* name) {
     file->vfunc60();
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E840);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__20igExternalImageEntryFv);
 
@@ -5599,7 +5595,6 @@ void igVertexArray1_1::vfuncD8(int index, igVec2f* value) {
     value->y *= 2.0f;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001AE0F0(unsigned int* out, const unsigned int* format, const unsigned int* other);
 extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format);
 extern "C" void func_001A7C10(igVertexArray1_1* array);
@@ -5636,9 +5631,6 @@ int igVertexArray1_1::vfuncE0(unsigned int* format, int count, int access, igVis
     vfuncE4();
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__16igVertexArray1_1FPUiiiP15igVisualContext);
-#endif
 
 void igVertexArray1_1::vfunc84(int index, const igVec3f* value) {
     if (_vertexFormat & 0x400000) {
@@ -7261,7 +7253,6 @@ void igPsx2Image::vfunc54(igImage* other, bool flag) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__11igPsx2ImageFv);
 
-#ifdef NON_MATCHING
 extern const char D_00435698[];
 extern const char D_004356A0[];
 extern const char D_004356A8[];
@@ -7289,9 +7280,6 @@ bool igPsx2Image::vfunc94(const char* name) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc94__11igPsx2ImageFPCc);
-#endif
 
 int igPsx2Image::vfunc98(igFile* file) {
     int skipped;
