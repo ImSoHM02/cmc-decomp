@@ -138,7 +138,7 @@ def readme_section(cats):
     text += ["",
              "The game and the CodeWarrior runtime were built with a CodeWarrior build that is not",
              "public. Their functions are matched with the reconstructed compiler, the public",
-             "2.3-991202 build with one documented patch (`tools/mwcc_patch`), so they are counted",
+             "2.3-991202 build with two documented patches (`tools/mwcc_patch`), so they are counted",
              "apart.", ""]
     text += table(recon, "Total")
     text += ["",

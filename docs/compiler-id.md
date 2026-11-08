@@ -381,9 +381,27 @@ The builds differ in the reserved registers, which set `k`, the number of regist
 | `ra` reserved (`k` = 25) | 69 | 0 | 7 |
 | `ra` only taken out of the volatile list (`k` = 26) | 1 | 0 | 0 |
 
-The 7: `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`, all listed as register rows in `hard-functions.md`. Changing 69 of the 465 functions that disagree and none of the 950 that agree is hard to explain if the game's `k` were 26. It also fits `ra_sd`: both separate `ra` from the other registers, and 3.0 has both. At word level, 6 of the 7 are identical to the expected object and `func_00319760` differs in one relocated word (relocation names not compared). No byte patch exists yet, and adopting one is the owner's decision.
+The 7: `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`, all listed as register rows in `hard-functions.md`. Changing 69 of the 465 functions that disagree and none of the 950 that agree is hard to explain if the game's `k` were 26. It also fits `ra_sd`: both separate `ra` from the other registers, and 3.0 has both. At word level, 6 of the 7 are identical to the expected object and `func_00319760` differs in one relocated word (relocation names not compared). The byte patch `ra_reserved` (cpatch1, "Patches (cpatch1)" below) now does this in the build.
 
 In `2.3-991202-ra_sd`, `k` is computed at `0x491E30` from the reserved table at `0x508798` (32 bytes per class) and read at `0x4A4865` (scheduler), `0x4A593E` (simplify) and `0x4E7CA4`. A patch would have to reserve `$ra` when the table is filled, as `0x491DF0` does for the others.
+
+## Patches (cpatch1, 2026-11-08)
+
+The game and the runtime now build with `2.3-991202-ra_sd-k25`: 2.3-991202 with `ra_sd` and `ra_reserved` (`tools/mwcc_patch`). Counts are exact functions from objdiff, with the full build byte-identical for the adopted patch:
+
+| Patch | On top of | Gained | Changed, still missing | Lost | Adopted |
+|---|---|---:|---:|---:|---|
+| `ra_reserved` | `ra_sd` | 9 | 76 | 0 | yes |
+| `ge_vreg` | `ra_sd`, `ra_reserved` | 23 | 270 | 5 | no |
+
+- **`ra_reserved`** (difference 28). The register setup at `0x4A90D0` marks the reserved GPRs with 2 in the table at `0x508798`. The patch adds `$ra` (byte 31), as 3.0b52's setup does at `0x4C8C4E`. That gives `k` = 25 and leaves `$ra` out of the volatile list built at `0x4A9560`, which is the dumps1 experiment made permanent. Gained: its 7 functions, `func_003260A0` and `func_003ADD90`. The value 2 (3.0's) also keeps `$ra` out of the scheduler's register-pressure counts (`0x4A4A22`); the experiment used 1, and a build with 1 was not tried.
+- **`ge_vreg`** (difference 9). 2.3 lowers a branch on `x >= y` to a `bge` pseudo-instruction (0x3D0 to 0x3D6) that a later pass splits through `$at` (`0x4A1C82`). 2.3.3 emits `slt`, `sltu` or `slti` into a new virtual register and branches on that (its case at `0x496CC4`, helpers `0x489470`, `0x489290`, `0x4892E0`). The patch rewrites 2.3's case at `0x494914` the same way with 2.3's own emitters and its existing constant helper `0x487550`, whose 32-bit fallback it also changes. On test files it gives 2.3.3's registers for every `<`, `<=`, `>`, `>=` form tried, with constants and variables, signed and unsigned.
+  - It loses 5 exact functions whose C spells `>=` where the game has `$at`: `func_00326CB0` (`w - 1 < x`), `func_0032E8A0` (`index >= array->count`), `func_0034FF70` (`count >= 4`), `func_00393A00` (`level >= 10`) and `func_003C18D0` (`v >= 4`).
+  - Respelled as `x > w - 1`, `array->count <= index`, `count > 3`, `level > 9` and `v > 3`, all five compile to the game's instructions with the patch (a scratch trial; no source was changed). Adopting `ge_vreg` therefore needs those five edits in the same change, for a net gain of 18.
+- **Difference 8 is a rule 2.3.3 added.** 2.3.3 and 2.4 leave two slots between `mult`/`div` and `mfhi`/`mflo`, filled with `nop`s when nothing else fits, whether `#pragma dividefix` is on or off. 2.3 leaves none.
+  - In 2.3.3 the hazard pass that inserts the `nop`s (`0x4AA000` to `0x4AA1B0`; `nop` is opcode 0xBA, added by `0x4A9D50`) has a second rule: an opcode with flag 0x80000 (table at `0x54952A`) followed by one with flag 0x40000 adds 2.
+  - 2.3's pass (`0x4A75F4`, table at `0x50D246`) has only the first rule. A patch would add the second in a cave of about 60 bytes, once the 2.3 flag bits of `mult`/`div` and `mfhi`/`mflo` are read from the table at run time. Not built.
+- **Writing a patch.** Windows may load the compiler at another base (it has base relocations; the first `ra_reserved` build crashed on an absolute address in its cave). Caves therefore use only relative calls and jumps, find data relative to themselves, and no patch site may hold a relocated word. The caves sit in the zero bytes after the last function (`0x4E9926` to `0x4E9A00`); the three in use end at `0x4E99B2`.
 
 ## Inline settings (compid3)
 
