@@ -1,7 +1,6 @@
-# alch11 chain hand-off (alchemy_1169E0), last lane sig5
+# alch11 chain hand-off (alchemy_1169E0), last lane sig7
 
-Done so far: `docs/matching-log.md` "## sig5" (6 exact, linked, igFile 0x70/0x74 varargs rename), "## sig2", "## sig1",
-"## alch143", "## alch138", "## alch136", "## alch133", "## alch131". Nothing guarded waits.
+Done so far: `docs/matching-log.md` "## sig7", "## sig5", "## sig2", "## sig1", "## alch143".."## alch131". Nothing guarded waits.
 
 ## What worked
 - Meta-field bodies: copy parameters into locals declared in register order; parameters not copied take the
@@ -15,8 +14,9 @@ Done so far: `docs/matching-log.md` "## sig5" (6 exact, linked, igFile 0x70/0x74
 2. Row (hard-functions line 16): `func_0015C780`, `vfuncBC__17igStringMetaFieldFP8igObject` (block layout),
    `vfuncBC__19igCompoundMetaFieldFP8igObject` (one `addu v0,v0,zero`; slot 0xBC is int at `func_0015FAE0`, so not a wider return).
 3. igString C4 (168 lines): needs the string-pool inline (`D_00470A60`, `func_0014D190`, `func_0016BEE0`), like item 8.
-4. Placeholder scan: `python build/sig5/scan.py asm/nonmatchings/alchemy/alchemy_1169E0` lists 169 `vfunc*Fv` reading a1-a3
-   (igMemoryPool 0x100-0x134 family, igFile/igMediaFile/igPsx2File 0x54/0x5C, ...). Retype per slot from callers, then bodies.
+4. Placeholder scan: `python build/tools-shared/worker_tools/sig5/scan.py asm/nonmatchings/alchemy/alchemy_1169E0` (169 `vfunc*Fv` reading a1-a3).
+   Done: igMemoryPool 0xDC/0xE0, igFile 0x54 (`OpenMode`). Next: igFile 0x5C (Media/Psx2 return this/NULL, Memory 0/1: return type open),
+   Media/Psx2 0x54 bodies, igMemoryPool 0xF8 (type igEventTracker 0x60 first), 0xFC-0x134 (stack args), igFile 0x68-0x9C, rest by class.
 5. `vfunc6C__14igEventTrackerFiPi`, `vfuncBC__14igEventTrackerFii`, `init__17igArenaMemoryPoolFPvUlb`.
 6. `vfunc78__15igLocationTableFv` (76), `vfunc78__13igSymbolTableFv`, `func_0013ED10`, `vfunc74__16igCallStackTableFi`.
 7. igMediaFile/igPsx2File 0x70/0x74 bodies (now `FPCce`; big varargs bodies, not tried).
