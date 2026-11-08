@@ -1829,6 +1829,14 @@ Looked for byte patches for known differences 1, 4, 5 and 21 on the build's comp
 - **Skipped, signature unknown:** `vfunc64__19igVertexArrayHelperFv` (five arguments reordered into `func_001A7020`, alchemy_1911B0), `0x213800` (tail call through `D_00473CB0->_data[node->_18]`, owner unknown).
 - No misses. Scripts: `build/alch62/` (alch55's tools repointed, `ren.py` for the renames, `b1.txt`/`b2.txt` the bodies).
 
+## alch65, 2026-11-08
+Write-by-size in `alchemy_1911B0` (chain alch19): 21 exact, no `NON_MATCHING` added. 6642 -> 6663.
+- Exact: igVisualContext pool getters `func_001AEDA0`..`func_001AEDF0` (typed `igVisualContext*` parameter), `func_001AED90` (empty), `func_001ADEF0`, `func_001C86C0`, `func_001C5090`, `func_001C1050`, `func_001C2A60`, `func_001B6E70`, `igPsx2Image::vfuncAC`, `igPsx2MultiTextureExt::vfunc70`, `igExternalImageEntry::vfunc28`, `igPsx2VertexStream::vfunc38`, igVertexArray2Helper 0x70/0x7C/0x88/0x94.
+- Levers: igPsx2Image 0xAC is a `bool result = true` local set false in the last `else` (the `daddiu` 1 before the compare); a dynamic cast through `func_00160B00` written as `if (data && cast) list = data; else list = NULL;` (the ternary inverts the branch); `long value = sequence;` before the field reads in `func_001B6E70` (the target sign-extends first).
+- Signatures from evidence: igImage/igPsx2Image/igFileImagePng 0xAC `bool` (igFileImagePng stays exact); igVisualContext/igPsx2VisualContext 0x244 `(int unitID, int function)` (`func_001C4FB0` reads two); igVertexArray2Helper 0x70/0x7C/0x88/0x94 `igVec3f* (int index)` (renamed `...Fi` in `symbol_addrs.txt`); igPsx2VisualContext `int _unknown610` (was `_pad610[8]`).
+- Miss, back to `INCLUDE_ASM`: `func_001BD2E0` (a `float` local changes nothing; `$f0`/`$f1` still swapped).
+- Scripts: `build/alch65/` (alch61's `lsown.py`, `ts.sh`, `t/` with the lane path; `ren4.py` renames the four helper slots; blocks `b1.c`..`b7.c`).
+
 ## alch61, 2026-11-08
 Write-by-size in `alchemy_1911B0` (chain alch19): 14 exact, no `NON_MATCHING` added.
 - Exact: `func_001BE280`, `func_001BABC0`, `func_001BAE20` (igPsx2VisualContext setters; `_currentMaterial` read as `igPsx2Material*`), igPsx2ParticleArray 0x58 and 0x2C, igVisualContextCapabilityManager 0x54, igTrackedElementMetaField 0x28 and 0x54, igVisualContext 0x114 and 0x404, igPsx2VertexArray1_1 0x78 and 0x7C, igPrimLengthArray 0x54, igPsx2PointSpriteExt 0x74.

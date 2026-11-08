@@ -1,23 +1,28 @@
 # alch19 chain hand-off (alchemy_1911B0)
 
-Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14 exact; alch50 unguarded 0xA8. Read `docs/matching-log.md` "## alch61" and "## alch58".
+Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21 exact; alch50 unguarded 0xA8. Read `docs/matching-log.md` "## alch65" and "## alch61".
 
 ## Open targets, in order
-1. Write-by-size continues. `python build/<lane>/lsown.py 0 160` (copy `build/alch61/lsown.py`, refresh `targets.txt` with `t/targets.py 100000`). Most entries left under 128 bytes are `igRef` destructor copies (the 128-byte `dsll32 ... func_0015F5D0` shape: skip), getMeta copies (`0x1C97D0`..`0x1C9810`: skip) or unowned helpers.
-2. Quick ones with a known shape: `func_001C1050(igPsx2VisualContext*)` zeroes a field at 0x610 (inside `_pad610`, needs a member) and the 126 redundant-set counters from `D_00471F30`; `vfunc70__21igPsx2MultiTextureExtFiiUi` calls `_context` slot 0x244 with `(unitID, D_004356C0[stageType])` and `a3` still `stageType` (read `func_001C4FB0` for the slot's signature first); `vfunc350`/`vfunc420__15igVisualContextFv`; `func_001C2A60` (table lookup on bit 16).
-3. Misses (no rows): `vfuncAC__11igPsx2ImageFv`: the target sets 1 with `daddiu` (u8/u16 local rule) but `unsigned char result` adds `andi 0xFF` with `int` return; try `bool` or `unsigned char` return in igImage/igPsx2Image (no C callers). `func_001BD2E0`: both `128.0f * x` and `x * 128.0f` give `$f0`/`$f1` swapped (target loads the field into `$f1`); try a `float` local for the field.
+1. Write-by-size continues. Copy `build/alch65/lsown.py`, `ts.sh`, `t/` (replace the lane name), refresh `targets.txt` with `t/targets.py 100000`, then `lsown.py 0 200`; drop the `func_0015F5D0` lines (igRef destructor copies) and `0x1C97D0`..`0x1C9810` (getMeta copies).
+2. Quick ones with a known shape:
+   - `vfuncC8__20igVertexArray2HelperFv`: as alch65's 0x70/0x7C/0x88/0x94 (kind 9, `igFloatList`, `float*` return, index * 4); rename to `...Fi` in `symbol_addrs.txt`, the `INCLUDE_ASM` and the header, then a full build re-splits before `chk.py` finds it. The other helper slots (0x74, 0x78, 0x80...) are probably the same with other kinds and list types: read each.
+   - `vfunc420__15igVisualContextFv` (`_customStates` list of lists, `(int, unsigned int)` returns the element or 0) and `vfunc350__15igVisualContextFv` (`func_001DB2E0(&tmp, &_viewMatrixInverse, &_viewMatrixHint)` when `_viewMatrixDirty`, then `func_001D9F90(out, &_viewMatrixInverse)`; the 4-byte stack temp at sp+0x3C is unexplained).
+   - `vfunc10C__19igPsx2VisualContextFv`: returns by hidden pointer a 4-byte struct zeroed then set to `_vMask` (needs a type; none exists).
+   - `vfuncF8__19igPsx2VisualContextFv`: colour setter (`func_001DC8D0`, counter `D_00471F10` as `s64`, then `func_0024CF30(_currentColor)`); the compare is `(cur == rgb) | alpha`, odd: read it whole.
+   - `vfunc64__19igPsx2VisualContextFv`: five `func_0013C8F0(a1, i, D_004355E8/F0/F8)` calls, but slot 0x64 is an igContext placeholder: check subclasses before changing it.
+3. Misses (no rows): `func_001BD2E0` (alch61 and alch65): both operand orders and a `float` local give `$f0`/`$f1` swapped; the target loads the field into `$f1` before the constant into `$f0`. Next: the constant as a typed `const float` local or a different expression shape (`value * 128.0f` cast through `int` before?).
 4. Larger converters `0x1B8370`..`0x1B87C0`, `func_001B8900`/`8460`/`8840` (register numbering only, from alch58).
 5. igPsx2VertexArray1_1 0xA0 (`0x1C5D90`, `NON_MATCHING`): its `hard-functions.md` row.
 
 ## What worked
 - Blocks file of `//== NAME` + C, `t/put.py` to insert, `ts.sh BLOCKS [-v]` to score, `t/unput.py BLOCKS NAMES` to put the `INCLUDE_ASM` back.
-- A slot signature change renames the symbol: edit `config/symbol_addrs.txt`, the `INCLUDE_ASM` line and the block's `//==` name to the new mangled name before `put.py`; the next build re-splits and `chk.py` then finds both sides.
-- Signatures from evidence this lane: igVisualContext 0x8C `int`, 0x114 `(int, unsigned short, unsigned short)` (forwards to 0x110), 0x404 `int`; igVertexArray 0x78/0x7C `(int, const igVec3f*)`/`(int, igVec3f*)` (igPsx2VertexArray1_1 uses `_vdata[1]`); igPrimLengthArray 0x54 `unsigned int (unsigned int, unsigned int)`.
-- Setters on `igPsx2VisualContext` as before: compare, count in `D_...`, store, then the GS call.
+- Renames: write a small Python script (the harness refuses `sed` in a loop); see `build/alch65/ren4.py`.
+- `bool result = true; if ... else if ... else result = false; return result;` for a `daddiu` 1 set before the compares.
+- Dynamic casts via `func_00160B00` as `if (data && func_00160B00(data, T::_Meta)) list = (T*)data; else list = NULL;`.
 
 ## Avoid
-- `getMeta` definitions outside `NON_MATCHING`; the instantiateVtable bodies (lane ivt4); inline-constructor copies such as `__ct__11igMatrix44fFv`.
-- Never run gates while editing the unit. No compound `$(...)`, no `xargs sed` (the harness refuses it).
+- `getMeta` definitions outside `NON_MATCHING`; the instantiateVtable bodies (lane ivt4); inline copies (`__ct__11igMatrix44fFv`, the `lwc1`/`swc1` vec copies at `0x1A4CD0`, `0x1BE960`...); the `sw zero,0(a0)` igRef constructors at `0x1999A0`..; the static-list getters `0x1ADB90`..`0x1ADE70` (function-local statics would move `.bss`); `func_001B0420` (an empty `if`).
+- Never run gates while editing the unit.
 
 ## Half-done
 Nothing uncommitted. No gate proposals.
