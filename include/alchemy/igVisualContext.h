@@ -282,7 +282,7 @@ public:
     virtual void vfunc3F8() = 0; /* 0x3F8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc3FC() = 0; /* 0x3FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc400() = 0; /* 0x400 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual int vfunc404(); /* 0x404, returns 0 here (func_001C94C0) */ /* hand: igref1 */
+    virtual int vfunc404(int texture, unsigned char* image); /* 0x404, returns 0 here (func_001C94C0); igPsx2: load image data into a texture */ /* hand: igref1, alch100 */
     virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray2* vfunc40C(int index); /* 0x40C */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown (func_0019EC30) */ /* hand: igref1 */
