@@ -291,6 +291,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern "C" void func_00211920(igTextureCubeAttr* texture);
 extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
 /* hand: alch139. Reads a bool from the registry into value, defaultValue when unset. */
@@ -9404,7 +9405,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC8__23igEnvironmentM
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__23igEnvironmentMapShader2FP11igTraversal);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__23igEnvironmentMapShader2Fv);
+void igEnvironmentMapShader2::setEnvMapTexture(igTextureCubeAttr* envMapTexture) {
+    _envMapTexture = envMapTexture;
+    _envMapTexture->_applyType = igTextureCubeAttr::NOT_SET;
+    bool hasImage = _envMapTexture->getImage(0) != NULL;
+    if (!hasImage) {
+        func_00211920(_envMapTexture);
+    }
+    _configured = false;
+}
 
 void igEnvironmentMapShader2::setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind) {
     _diffuseTextureBind = diffuseTextureBind;
