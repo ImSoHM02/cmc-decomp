@@ -1,4 +1,7 @@
 #include "common.h"
+struct Ps2Thread;
+extern Ps2Thread* D_0047D6D0[];
+extern "C" void func_0025F640(Ps2Thread* thread);
 
 extern "C" void func_00258E80(int id, void* arg);
 
@@ -41,7 +44,7 @@ struct Ps2Thread {
     char _34[10];
     unsigned short _3E;
     char _40[6];
-    signed char _state : 7;
+    volatile signed char _state : 7;
     signed char _flag : 1;
     signed char _count;
     signed char _48;
@@ -149,16 +152,12 @@ extern "C" void func_0025C1C0(Ps2Thread* t)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0025C230(Ps2Thread* thread)
 {
     if (thread->_state == 2) {
         thread->_state = 3;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C230);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C270);
 
@@ -228,18 +227,13 @@ extern "C" void func_00260390(int* p, int value)
     p[9] = value;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_002603A0(Ps2Thread* thread)
 {
     if (thread->_state != 1) {
         thread->_state = 6;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002603A0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_002603E0(Ps2Thread* thread, int value)
 {
     if (thread->_state != 1) {
@@ -247,9 +241,6 @@ extern "C" void func_002603E0(Ps2Thread* thread, int value)
     }
     thread->_30 = value;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002603E0);
-#endif
 
 extern "C" void func_00260420(int bit)
 {
@@ -258,7 +249,32 @@ extern "C" void func_00260420(int bit)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260450);
+extern "C" void func_00260450(Ps2Thread* t)
+{
+    unsigned int mask;
+    int i;
+    if (t->_state == 4 || t->_state == 5 || t->_state == 1) {
+        return;
+    }
+    if (t->_48 == 0) {
+        return;
+    }
+    t->_48 = 0;
+    func_0025F640(t);
+    D_0047D718 &= ~1;
+    mask = D_0047D718;
+    i = 0;
+    while (mask != 0) {
+        mask >>= 1;
+        i++;
+        if (mask & 1) {
+            if (D_0047D6D0[i] != NULL && (D_0047D6D0[i]->_state == 3 || D_0047D6D0[i]->_state == 2)) {
+                func_0025F640(D_0047D6D0[i]);
+            }
+        }
+    }
+    D_0047D718 = 0;
+}
 
 extern "C" void func_00260580(int value)
 {

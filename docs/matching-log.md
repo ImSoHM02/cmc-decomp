@@ -2086,3 +2086,17 @@ alchemy_1027D0: no new bodies; 6 exact functions unguarded and linked (gates: bu
 - Vtable rows (headers only, checked against the original's tables with `build/alch90/vtdump.py`): 0x110A60 is `igGeometryAttr::vfunc68` (renamed from `vfunc68__17igGeometryAttr1_5Fv`; igGeometryAttr1_5 inherits it); igVisualAttribute declares 0x58/0x60 pure (0 in its vtable and in igGeometryAttr's); igGeometryAttr1_5's undefined placeholder overrides 0x5C/0x64/0x6C/0x70/0x74/0x84 removed (its vtable holds igAttr's and igGeometryAttr's). After that, `getMeta` of igVisualAttribute and igGeometryAttr1_5 unguarded and linked.
 - Left: `__vt__14igGeometryAttr` differs only at 0x9C: the original holds `getPrimLength__14igGeometryAttrFi` (0x110AD0, non-virtual in C) where C has the undefined `vfunc9C(unsigned int)`, so igGeometryAttr1_5's 0x9C override is `getPrimLength` too. Needs a member rename (orchestrator); then `igGeometryAttr::getMeta` unguards. `igImageMipMapList` (template) untouched.
 - Scripts: `build/alch90/vtdump.py` (original vtable by address, with names), `hdr.py`, `log_append.py`.
+
+## alch92, 2026-11-08
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathreshold 1`. Matched 6885 -> 6889, five functions newly linked.
+- `func_00251E10` linked. Cause of the misplacement: in C++ mode, 3.0.3 defers a function defined with a per-declaration
+  `extern "C"` that contains a struct assignment (one `Ps2RegPair` copy is enough; the 64-bit constant is not involved).
+  It is emitted after the next `asm` function (mwccgap's nop placeholder), or at the end of the file in a test with C
+  neighbours only. `-lang c`, C++ linkage, and the same definition inside an `extern "C" { ... }` block all keep source
+  order (test file `build/alch92/ordtest.c`). The unit now wraps `func_00251E10` in an `extern "C" { }` block: for a ruling.
+  The handbook calls this layer plain C, so `-lang c` for the PS2 layer is worth a test (needs the per-function
+  `extern "C"` removed or put behind `#ifdef __cplusplus`).
+- `func_00260450` (wake-up pass) exact and linked: `volatile signed char _state : 7;` on `Ps2Thread` (alch80-83 ruling)
+  plus re-reading `D_0047D6D0[i]` in the loop condition (field re-read; a local `p` gives 2 diffs: the game takes
+  `&p->_state` once). The `volatile` also made `func_0025C230`, `func_002603A0` and `func_002603E0` exact; all four unguarded.
+- Script: `build/alch92/order.sh UNIT [pattern]` prints a unit object's functions in emit order.
