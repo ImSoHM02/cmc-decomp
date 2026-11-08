@@ -10802,7 +10802,30 @@ extern "C" int func_0022ED30() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022ED40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igVertexArrayHelperFPUiPUi);
+/* hand: alch161. True when the vertex format other has every component of format: the flag bits
+   1, 2 and 4, and counts in bits 20-21, 4-7, 8-11 and 16-19 no smaller. */
+bool igVertexArrayHelper::vfunc80(unsigned int* format, unsigned int* other) {
+    unsigned int value = *format;
+    if ((value & 1) && !(*other & 1)) {
+        return false;
+    }
+    if ((value & 2) && !(*other & 2)) {
+        return false;
+    }
+    if ((value & 4) && !(*other & 4)) {
+        return false;
+    }
+    if ((unsigned char)((value & 0x300000) >> 20) > (unsigned char)((*other & 0x300000) >> 20)) {
+        return false;
+    }
+    if ((unsigned char)((value & 0xF0) >> 4) > (unsigned char)((*other & 0xF0) >> 4)) {
+        return false;
+    }
+    if ((unsigned char)((value & 0xF00) >> 8) > (unsigned char)((*other & 0xF00) >> 8)) {
+        return false;
+    }
+    return (unsigned char)((value & 0xF0000) >> 16) <= (unsigned char)((*other & 0xF0000) >> 16);
+}
 
 extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format);
 
@@ -11022,7 +11045,30 @@ extern "C" int func_00231A20(int value, igIntList* list, int arg) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231A20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc88__19igVertexArrayHelperFP10igGeometry);
+/* hand: alch161. Gives each non-indexed geometry attribute an index array: slot 0x84 builds the
+   indexed vertex array and its indices from the attribute's vertices. */
+void igVertexArrayHelper::vfunc88(igGeometry* geometry) {
+    igAttrList* attributes = geometry->_attributes;
+    for (int i = 0; i < attributes->_count; i++) {
+        igAttr* object = ((igAttr**)attributes->_data)[i];
+        igGeometryAttr* attr;
+        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+            attr = (igGeometryAttr*)object;
+        } else {
+            attr = NULL;
+        }
+        if (attr && !attr->_indexArray) {
+            igVertexArray* source = attr->_vertexArray;
+            if (source && source->_numVerts) {
+                igRef<igVertexArray> vertices(NULL);
+                igRef<igIndexArray> indices(NULL);
+                vfunc84(source, &vertices, &indices);
+                attr->_vertexArray = vertices;
+                attr->setIndexArray(indices);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231CC0);
 
