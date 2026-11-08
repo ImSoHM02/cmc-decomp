@@ -20,12 +20,12 @@ class igPsx2PointSpriteExt : public igPointSpriteExt {
 public:
     IG_DECLARE_META(igPsx2PointSpriteExt)
     virtual void vfunc7C(float arg); /* 0x7C */ /* hand: alch19 */
-    virtual bool vfuncAC(); /* 0xAC */ /* hand: alch19 */
+    virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: sig3, igPsx2PointSpriteExt::vfunc84 passes the format */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C override; signature from igPointSpriteExt */
-    virtual void vfunc78(); /* 78: func_001BF060 (vtab2) */
+    virtual void vfunc78(unsigned short count, unsigned short offset); /* 0x78 override */ /* hand: sig3 */
     virtual void vfunc70(); /* 70: func_001BF180 (vtab2) */
     virtual void vfunc74(); /* 74: func_001BF250 (vtab2) */
-    virtual void vfunc84(); /* 84: func_001BF2B0 (vtab2) */
+    virtual void vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 override */ /* hand: sig3 */
     virtual void vfunc88(int index, const igVec3f* value); /* 0x88 hand: alch42 */
     virtual void vfunc8C(int index, igVec3f* value); /* 0x8C hand: alch42 */
     virtual void vfunc90(int index, unsigned int color); /* 0x90 hand: alch42 */

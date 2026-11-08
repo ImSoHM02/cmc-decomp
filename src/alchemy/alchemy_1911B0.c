@@ -254,6 +254,9 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern "C" void func_0024D020(int value);
+extern "C" int func_0024D040();
+extern "C" int D_004357D0[];
 extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
@@ -5215,7 +5218,7 @@ void igPointSpriteExt::vfunc6C(igVisualContext* context) {
     _context = context;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPointSpriteExtFv);
 
@@ -5228,7 +5231,7 @@ void igPointSpriteExt::vfunc74() {
     _vertexArray = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUsUs);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6970);
 
@@ -6552,7 +6555,62 @@ void igPsx2VisualContext::vfunc84() {
     igVisualContext::vfunc84();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__19igPsx2VisualContextFi);
+int igPsx2VisualContext::vfunc8C(int capability) {
+    switch (capability) {
+    case 0:
+        return 0x280;
+    case 1:
+        return 0x1C0;
+    case 2:
+        return 0x18;
+    case 3:
+        return 8;
+    case 4:
+        return 0x20;
+    case 5:
+        return 0;
+    case 6:
+        return 0;
+    case 8:
+        return 1;
+    case 22:
+        return _maxStageNum;
+    case 7:
+        return 0x400;
+    case 9:
+        return 8;
+    case 10:
+        return 1;
+    case 11:
+        return 0;
+    case 12:
+        return 1;
+    case 13:
+        return 4;
+    case 14:
+        return 0;
+    case 15:
+        return 0;
+    case 16:
+        return 0;
+    case 17:
+        return 0;
+    case 23:
+        return 1;
+    case 21:
+        return 0;
+    case 18:
+    case 19:
+    case 20:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+        break;
+    }
+    return 0;
+}
 
 extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
     for (int i = ((Ps2DListTable*)context->_pDLists)->_count - 1; i > -1; i--) {
@@ -8609,7 +8667,19 @@ void igPsx2PointSpriteExt::vfunc6C(igVisualContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__20igPsx2PointSpriteExtFv);
+void igPsx2PointSpriteExt::vfunc78(unsigned short count, unsigned short offset) {
+    if (!(_vertexArray->_usageFlags & 0x10)) {
+        igPointSpriteExt::vfunc78(count, offset);
+        return;
+    }
+    unsigned char colorFormat = (*_vertexArray->vfunc5C() & 0xF0000) >> 16;
+    unsigned char texCoords = (*_vertexArray->vfunc5C() & 0x300000) >> 20;
+    int program = D_004357D0[texCoords | (colorFormat == 2) << 2];
+    if (func_0024D040() != program) {
+        func_0024D020(program);
+    }
+    _context->vfunc110(0x1000, count, offset);
+}
 
 void igPsx2PointSpriteExt::vfunc7C(float arg) {
     _spriteSize = arg;
@@ -8639,9 +8709,21 @@ void igPsx2PointSpriteExt::vfunc74() {
     _inSpriteMode = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__20igPsx2PointSpriteExtFv);
+void igPsx2PointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
+    _vertexArray = vertexArray;
+    if (!vfuncAC(format)) {
+        igPointSpriteExt::vfunc84(vertexArray, format, count, (access & ~0x10) | 4);
+        return;
+    }
+    unsigned int spriteFormat = *format;
+    if ((unsigned char)((*format & 0xF0000) >> 16) == 1) {
+        spriteFormat &= 0xFFF0FFFF;
+        spriteFormat |= 0x20000;
+    }
+    vertexArray->vfunc58(&spriteFormat, count, access | 0x10, _context);
+}
 
-bool igPsx2PointSpriteExt::vfuncAC() {
+bool igPsx2PointSpriteExt::vfuncAC(unsigned int* format) {
     return _spriteSizeSpace != 1;
 }
 
@@ -9621,7 +9703,7 @@ igMetaObject* igPointSpriteExt::getMeta() {
     return _Meta;
 }
 
-bool igPointSpriteExt::vfuncAC() {
+bool igPointSpriteExt::vfuncAC(unsigned int* format) {
     return false;
 }
 
