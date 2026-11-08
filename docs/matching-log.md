@@ -3342,3 +3342,11 @@ Lane on alchemy_1C9820 (chain alch12, from `562f922`).
 - GATES alch180: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7492 -> 7494.
 - Constructs for a ruling: none new (bool return of a compare, product locals).
 - Scripts in `build/alch180/`: `extract.py` (guarded bodies of a unit as a try.sh blocks file), `sizes.py LO HI` (bare functions of the unit by size), `ovr.py` (source override with a guarded body replaced, for `tools/mwdump.py`), `guard.py` (put a body in as NON_MATCHING), `t.sh`/`subasm.py` (alch174's dump for INCLUDE_ASM), `docs.py`; blocks `g0.txt` (all guarded bodies), `c1.txt`, `d1.txt`, `d2.txt`, `e1`-`e3.txt` (e3 exact), `f1`-`f4.txt` (f4 exact), `h1`-`h4.txt`.
+
+## alch183, 2026-11-09
+Lane on alchemy_1C9820 (chain alch12, from `f593180`).
+- Exact and linked (unguard_loop: 1 out of the guard, byte-identical): `func_001D66B0` (plane contains sphere, 4 diffs before). The last two tests as one `int result;` if/else-if/else chain (`result = 2`, `1`, `0`) then `return result;`. `if (d <= r) return 1; return 0;`, `if (d > r) return 0; return 1;` and a `? 1 : 0` all fold the tail into a bool (`bc1t; li 1; li 0; andi 0xFF`); `int result = 0;` first schedules the stores differently (9); `if (r >= 0) { ... }` around everything shares the return 0 (27).
+- `0x1D74A0`, `0x1D7010`, `0x1D7310`: one cause, dx and dy colours swapped (row). Not moved by C89 declarations, a `radius` local, the result chain or `igLengthSquared(dx, dy, dz)`; the 0x1D7310 chain with inline squares is 12 by try.sh but objdiff counts it worse (one word longer), not kept.
+- GATES alch183: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7496 -> 7497.
+- Constructs for a ruling: none new (a result variable assigned in an if/else chain).
+- Blocks in `build/alch183/`: `a1`-`a6.txt` (a6 exact), `b1`-`b7.txt` (0x1D74A0), `c1`-`c3.txt` (0x1D7310).
