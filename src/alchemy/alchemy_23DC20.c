@@ -24,8 +24,7 @@ struct Ps2Slot64 { int _00; int _04; int _08; int _0C; int _10[6]; int _28; int 
 
 extern int D_003F6CE0;
 extern int D_003F6CE8;
-struct Ps2Slot64W { s64 _00; int _08; int _0C; int _10[6]; int _28; int _2C[5]; };
-extern Ps2Slot64W D_00474420[];
+extern Ps2Slot64 D_00474420[];
 extern Ps2Slot64 D_00474438[];
 extern Ps2Slot64 D_0047443C[];
 extern Ps2Slot64 D_00474448[];
@@ -513,42 +512,6 @@ extern "C" void func_00241250(int a, int b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00241250);
 #endif
 
-#ifdef NON_MATCHING
-extern Ps2Slot64 D_00474428[];
-extern Ps2Slot64 D_0047442C[];
-extern Ps2Slot64 D_00474430[];
-extern Ps2Slot64 D_00474434[];
-extern Ps2Slot64 D_00474444[];
-extern Ps2Slot64 D_0047444C[];
-extern Ps2Slot64 D_00474450[];
-extern Ps2Slot64 D_00474454[];
-extern Ps2Slot64 D_00474458[];
-
-extern "C" int func_002412A0(int flags, unsigned int start, unsigned int end)
-{
-    int id = D_0047A420 + 1;
-    if (id >= 0x180) {
-        return -1;
-    }
-    D_0047A420 = id;
-    D_00474434[D_0047A420]._00 = start;
-    D_00474428[D_0047A420]._00 = (end - start) >> 3;
-    D_0047442C[D_0047A420]._00 = 0;
-    D_00474430[D_0047A420]._00 = D_0047A420;
-    D_00474440[D_0047A420]._00 = 0;
-    D_00474438[D_0047A420]._00 = 0;
-    D_0047443C[D_0047A420]._00 = 0;
-    D_00474420[D_0047A420]._00 = 0;
-    D_00474444[D_0047A420]._00 = 0;
-    D_00474448[D_0047A420]._00 = flags;
-    D_00474450[D_0047A420]._00 = 0;
-    D_00474458[D_0047A420]._00 = 0;
-    D_00474454[D_0047A420]._00 = 0;
-    D_0047444C[D_0047A420]._00 = 0;
-    return id;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002412A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002413E0);
