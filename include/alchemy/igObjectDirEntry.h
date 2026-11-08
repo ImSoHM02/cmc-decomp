@@ -24,7 +24,7 @@ public:
     virtual igDirEntry* vfunc60(); /* 60: func_00160F60 (vtab2) */
     virtual void vfunc64(); /* 64: func_00161350 (vtab2) */
     virtual void vfunc68(); /* 68: func_00161370 (vtab2) */
-    virtual void vfunc90(); /* 90: func_00161590 (vtab2) */
+    virtual void vfunc90(igIGBFile* file); /* 90: func_00161590 (vtab2) (alch125) */
     virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (vtab2) */
     virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (vtab2) */
     virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (vtab2) (alch123) */
