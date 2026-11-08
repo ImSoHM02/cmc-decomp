@@ -9706,12 +9706,11 @@ extern "C" int func_00214920(igProperty** a, igProperty** b) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214940);
 
 #ifdef NON_MATCHING
-/* sig12: near miss (3 diffs): the store of the probe to the stack comes before the load of
-   _propertyList; the target stores it in the call's delay slot (docs/hard-functions.md). */
 igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
     igProperty* search = func_00214940(this);
     search->_key = key;
-    int index = _propertyList->sortedFind(search, func_00214920);
+    igPropertyList* list = _propertyList;
+    int index = list->sortedFind(search, func_00214920);
     if (index == -1) {
         return NULL;
     }
@@ -10257,7 +10256,28 @@ bool igShader2::vfunc8C() {
     return !_configured;
 }
 
+#ifdef NON_MATCHING
+/* hand: alch159. Sets the pass count of the three per-pass lists and releases and clears the new child-list
+   slots. NON_MATCHING: the target's loop entry test sits after the body as its own block (row). */
+void igShaderData::vfunc54(int count) {
+    func_00161BB0(_attrPushLists, count);
+    func_00161BB0(_attrPopLists, count);
+    int oldCount = _childLists->_count;
+    func_00161BB0(_childLists, count);
+    for (int i = oldCount; i < count; i++) {
+        igNodeListList* lists = _childLists;
+        igObject* object = ((igObject**)lists->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+        if (lists->_count != 0 && i >= 0 && i < lists->_count) {
+            ((igObject**)lists->_data)[i] = NULL;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderDataFi);
+#endif
 
 void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
     func_00161B00(_attrPushLists, push);
@@ -10803,7 +10823,30 @@ void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
     }
 }
 
+#ifdef NON_MATCHING
+/* hand: alch159. Rebuilds an indexed attribute as plain vertices: a new vertex array in the source's format
+   with one vertex per index (slot 0x64 copies vertex index[i] to i), then drops the index array.
+   NON_MATCHING: the target tests indices with bnez around a `b` to the epilogue (row). */
+void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
+    igVertexArray* source = attr->_vertexArray;
+    igIndexArray* indices = attr->_indexArray;
+    if (source && indices) {
+        unsigned int* format = source->vfunc5C();
+        unsigned int count = indices->_numIndices;
+        igRef<igVertexArray> array(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        array->vfunc58(format, count, indices->_usageFlags, NULL);
+        for (unsigned int i = 0; i < count; i++) {
+            unsigned int index = indices->vfunc80(i);
+            vfunc64(source, array, index, i, format);
+        }
+        array->vfuncB4();
+        attr->_vertexArray = array;
+        attr->setIndexArray(NULL);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFv);
 
