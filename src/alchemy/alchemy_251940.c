@@ -92,8 +92,8 @@ extern "C" void func_00251DD0(int count)
 }
 
 extern s64 D_0047C4E8;
-#ifdef NON_MATCHING
-extern "C" void func_00251E10(void)
+extern "C" {
+void func_00251E10(void)
 {
     D_0047C420->_168 = D_0047C420->_160;
     D_0047C420->_178 = D_0047C420->_170;
@@ -104,9 +104,7 @@ extern "C" void func_00251E10(void)
     D_003F94D8 |= 0x40;
     D_0047C4E8 |= 0xA90200040000LL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251E10);
-#endif
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251EF0);
 
