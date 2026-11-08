@@ -59,6 +59,7 @@ extern "C" void func_001D1270();
 extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
 #include "alchemy/igMetaObject.h" /* hand: alch19 */
+#include "alchemy/igMemoryRefMetaField.h" /* hand: alch66 */
 /* hand: alch19. Module functions of this unit named by address; signatures read from the code. */
 extern "C" void func_001D9840(igVolume* volume, const igVec3f* point);
 extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float angle);
@@ -77,6 +78,9 @@ extern "C" void (*D_00472738)();
 extern "C" void (*D_00472740)();
 extern "C" void (*D_00472748)();
 extern "C" void (*D_00472750)();
+extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
+extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
+extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 /* hand: alch19 end */
 #include "alchemy/__internalObjectList.h" /* hand: alch6 */
 #include "alchemy/igEnumMetaField.h" /* hand: alch6 */
@@ -1351,7 +1355,24 @@ igMetaObject* igMatrix44fList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__15igMatrix44fListFv);
+igMetaField* igMatrix44fList_k_data;
+
+void igMatrix44fList::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    int index;
+    igMemoryRefMetaField* field;
+
+    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_00472648) {
+        igMatrix44fMetaField::registerClass();
+    }
+    field->_memType = D_00472648;
+    field->_memSize = 0;
+    field->_externalEnumStorage = &igMatrix44fList_k_data;
+    func_0015DAA0(meta, index, field);
+}
 
 igQuaternionfList* igQuaternionfList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1384,7 +1405,24 @@ igMetaObject* igQuaternionfList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__17igQuaternionfListFv);
+igMetaField* igQuaternionfList_k_data;
+
+void igQuaternionfList::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    int index;
+    igMemoryRefMetaField* field;
+
+    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_004725A0) {
+        igVec4fMetaField::registerClass();
+    }
+    field->_memType = D_004725A0;
+    field->_memSize = 0;
+    field->_externalEnumStorage = &igQuaternionfList_k_data;
+    func_0015DAA0(meta, index, field);
+}
 
 igVec4ucList* igVec4ucList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1417,7 +1455,24 @@ igMetaObject* igVec4ucList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__12igVec4ucListFv);
+igMetaField* igVec4ucList_k_data;
+
+void igVec4ucList::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    int index;
+    igMemoryRefMetaField* field;
+
+    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_00472590) {
+        igVec4ucMetaField::registerClass();
+    }
+    field->_memType = D_00472590;
+    field->_memSize = 0;
+    field->_externalEnumStorage = &igVec4ucList_k_data;
+    func_0015DAA0(meta, index, field);
+}
 
 void* igVec4fList::instantiateVtable() {
     igVec4fList* object = new (NULL) igVec4fList;
@@ -1445,7 +1500,24 @@ igMetaObject* igVec4fList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__11igVec4fListFv);
+igMetaField* igVec4fList_k_data;
+
+void igVec4fList::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    int index;
+    igMemoryRefMetaField* field;
+
+    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_004725A0) {
+        igVec4fMetaField::registerClass();
+    }
+    field->_memType = D_004725A0;
+    field->_memSize = 0;
+    field->_externalEnumStorage = &igVec4fList_k_data;
+    func_0015DAA0(meta, index, field);
+}
 
 void* igVec3fListList::instantiateVtable() {
     igVec3fListList* object = new (NULL) igVec3fListList;
@@ -1505,7 +1577,24 @@ igMetaObject* igVec3fList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__11igVec3fListFv);
+igMetaField* igVec3fList_k_data;
+
+void igVec3fList::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    int index;
+    igMemoryRefMetaField* field;
+
+    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_004725C8) {
+        igVec3fMetaField::registerClass();
+    }
+    field->_memType = D_004725C8;
+    field->_memSize = 0;
+    field->_externalEnumStorage = &igVec3fList_k_data;
+    func_0015DAA0(meta, index, field);
+}
 
 igVec2fList* igVec2fList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1538,7 +1627,24 @@ igMetaObject* igVec2fList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", arkRegisterFields__11igVec2fListFv);
+igMetaField* igVec2fList_k_data;
+
+void igVec2fList::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    int index;
+    igMemoryRefMetaField* field;
+
+    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_004725D8) {
+        igVec2fMetaField::registerClass();
+    }
+    field->_memType = D_004725D8;
+    field->_memSize = 0;
+    field->_externalEnumStorage = &igVec2fList_k_data;
+    func_0015DAA0(meta, index, field);
+}
 
 igAABox* igAABox::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -1651,7 +1757,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4890);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4A20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4A70);
+/* Box contains box: 0 outside, 1 overlapping, 2 inside. */
+extern "C" int func_001D4A70(igVolume* a, igVolume* b) {
+    igAABox* box = (igAABox*)a;
+    igAABox* other = (igAABox*)b;
+    if (box->_min.x > box->_max.x || other->_min.x > other->_max.x) {
+        return 0;
+    }
+    if (func_001D9710(a, b)) {
+        if (box->_min.x <= other->_min.x && box->_max.x >= other->_max.x &&
+            box->_min.y <= other->_min.y && box->_max.y >= other->_max.y &&
+            box->_min.z <= other->_min.z && box->_max.z >= other->_max.z) {
+            return 2;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4B70);
 
@@ -2655,9 +2777,37 @@ extern "C" void func_001DA270(igMatrix44f* matrix, const igVec3f* scale) {
     matrix->m[2][2] = scale->z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA290);
+/* Scales the first three rows. */
+extern "C" void func_001DA290(igMatrix44f* matrix, const igVec3f* scale) {
+    matrix->m[0][0] *= scale->x;
+    matrix->m[0][1] *= scale->x;
+    matrix->m[0][2] *= scale->x;
+    matrix->m[0][3] *= scale->x;
+    matrix->m[1][0] *= scale->y;
+    matrix->m[1][1] *= scale->y;
+    matrix->m[1][2] *= scale->y;
+    matrix->m[1][3] *= scale->y;
+    matrix->m[2][0] *= scale->z;
+    matrix->m[2][1] *= scale->z;
+    matrix->m[2][2] *= scale->z;
+    matrix->m[2][3] *= scale->z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA360);
+/* Scales the first three columns. */
+extern "C" void func_001DA360(igMatrix44f* matrix, const igVec3f* scale) {
+    matrix->m[0][0] *= scale->x;
+    matrix->m[0][1] *= scale->y;
+    matrix->m[0][2] *= scale->z;
+    matrix->m[1][0] *= scale->x;
+    matrix->m[1][1] *= scale->y;
+    matrix->m[1][2] *= scale->z;
+    matrix->m[2][0] *= scale->x;
+    matrix->m[2][1] *= scale->y;
+    matrix->m[2][2] *= scale->z;
+    matrix->m[3][0] *= scale->x;
+    matrix->m[3][1] *= scale->y;
+    matrix->m[3][2] *= scale->z;
+}
 
 /* Rotation by an angle about an axis: the 3x3 part from 0x1DA530, then the constant last row and column. */
 extern "C" void func_001DA430(igMatrix44f* matrix, const igVec3f* axis, float angle) {
