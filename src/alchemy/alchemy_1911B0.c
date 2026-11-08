@@ -7474,13 +7474,9 @@ igMetaObject* igVisualContextCapabilityManager::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVisualContext::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__15igVisualContextFv);
-#endif
 
 int igVisualContext::vfunc404() {
     return 0;
@@ -7509,13 +7505,9 @@ igMetaObject* igVertexArray2::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVertexArray1_1::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__16igVertexArray1_1Fv);
-#endif
 
 igMetaObject* igPrimLengthArray1_1::getMeta() {
     return _Meta;
@@ -7601,13 +7593,9 @@ igMetaObject* igPsx2LongList::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVertexArray::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__13igVertexArrayFv);
-#endif
 
 igMetaObject* igFileImage::getMeta() {
     return _Meta;
