@@ -6213,7 +6213,7 @@ int igVisualContextCapabilityManager::vfunc54(int capability) {
     return 0;
 }
 
-unsigned int igPrimLengthArray::vfunc54(unsigned int numStrips, unsigned int dataSize) {
+unsigned int igPrimLengthArray::vfunc54(unsigned int numStrips, unsigned int dataSize, int arg) {
     _dataSize = dataSize;
     _numStrips = numStrips;
     unsigned int size = _numStrips * 4;
