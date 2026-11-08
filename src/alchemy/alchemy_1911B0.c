@@ -247,6 +247,8 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern int D_00471F84; /* counts redundant material modes */
+extern "C" void func_00250B00(int mode);
 extern "C" void func_00261710(int x, int y, int w, int h, float nearZ, float farZ);
 /* hand: alch118. The PS2 driver's per-texture-unit draw state (0x1C0 bytes each), its current
    unit index and the pointer to the current unit's state (alchemy_23DC20.c). */
@@ -6861,7 +6863,42 @@ void igPsx2VisualContext::vfunc1AC(bool on) {
     func_0024E440(on);
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc184(unsigned int mode) {
+    if (((igPsx2Material*)_currentMaterial)->_4C == mode) {
+        D_00471F84++;
+    }
+    ((igPsx2Material*)_currentMaterial)->_4C = (IG_GFX_MATERIAL_COMPONENT)mode;
+    switch (mode) {
+    case 0:
+        func_0023DC70(0xC);
+        func_00250B00(0);
+        break;
+    case 1:
+        func_0023DC20(0xC);
+        func_00250B00(1);
+        break;
+    case 2:
+        func_0023DC20(0xC);
+        func_00250B00(4);
+        break;
+    case 3:
+        func_0023DC20(0xC);
+        func_00250B00(5);
+        break;
+    case 4:
+        func_0023DC20(0xC);
+        func_00250B00(3);
+        break;
+    case 5:
+        func_0023DC20(0xC);
+        func_00250B00(2);
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc184__19igPsx2VisualContextFUi);
+#endif
 
 IG_GFX_MATERIAL_COMPONENT igPsx2VisualContext::vfunc188() {
     return ((igPsx2Material*)_currentMaterial)->_4C;
