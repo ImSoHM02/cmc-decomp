@@ -185,7 +185,6 @@ s32 func_002E1C70(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002E1C80(void) {
     s32 left;
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
@@ -208,9 +207,6 @@ s32 func_002E1C80(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", func_002E1C80);
-#endif
 
 s32 func_002E1DA0(void) {
     return 1;
