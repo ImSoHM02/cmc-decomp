@@ -444,7 +444,7 @@ extern "C" igMetaEnum* func_001F7210();
 extern "C" void func_00163120(igMetaField* field, const char* value);
 extern igMetaObject* D_0046F1D8;
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
+extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_00118480();
