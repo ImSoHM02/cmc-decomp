@@ -383,3 +383,5 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_003BAE10` | `iop_alloc_or_hang` | function |  | game27 |
 | `func_003BAD20` | `movie_buffers_destroy` | function |  | game27 |
 | `func_003BBC50` | `movie_read_pump` | function |  | game27 |
+
+- `igNamedPoolTable` (alchemy_1169E0, vtable 0x460A00): an invented name (alch128). The class has no meta of its own and the image gives no name; rename it when evidence turns up.
