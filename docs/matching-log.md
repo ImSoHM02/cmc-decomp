@@ -2799,3 +2799,10 @@ Volume lane on alchemy_1C9820 and alchemy_1027D0 (from `96ba30c`).
 - Lever seen: `float len = ray->_len;` before the end point takes 0x1D73B0 from 46 to 13 diffs (the game loads the length once).
 - Skipped as blocked: the 16-48 byte template members at 0x1DD7C0+ and 0x116460+, igRef destructor copies, `vfuncDC` sprintf bodies (1169E0 null-test row), VU0 transforms 0x1DB710/0x1DB7E0, `func_00103A30` (by-value matrix; the constructor calls 0x1D9A20).
 - Scripts: `build/alch148/fresh.py UNIT MIN MAX` (bare INCLUDE_ASM functions by size with no hard-functions row), `guard.py UNIT BLOCKS NAME=comment...` (puts non-exact blocks in as NON_MATCHING).
+
+## alch149 (2026-11-09)
+- Exact and linked (unguard_loop, build byte-identical): `vfunc8C__7igImageFPUc21IG_GFX_TEXTURE_FORMATUiUsUs` (`0x1A3870`), `vfunc8C__11igPsx2ImageFPUc21IG_GFX_TEXTURE_FORMATUiUsUs` (`0x1B7B80`), `vfunc70__20igPsx2PointSpriteExtFv`, `func_001BE000` (4; matched 7302 -> 7306).
+- igImage slot 0x8C retyped from its code: `vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y)`, the sibling of `func_001A3A70` (format, x, y, order through slots 0x70/0x68/0x6C/0x78, then copy or adopt the pixels); igPsx2Image's override always calls slot 0x74 and copies. Config rename, then `configure.py --split` after the INCLUDE_ASM names are edited (a split run before that leaves no .s file for the new name).
+- `igPsx2PointSpriteExt::vfunc70` mirrors the exact vfunc74: `_vertexArray = _context->vfuncEC();` then the `_usageFlags & 0x10` test with qualified base calls, `_inSpriteMode = true`.
+- `func_001BE000`: the colour scaler value setter, `igVec4f::operator==` then member stores and `return func_0023F310(...)`; with a `bool` return MWCC adds `sltu` and a frame (58 vs 52), `int` is exact (tail `j`).
+- Gates: GATES alch149: build OK, gates 4/4 passed, 0 WARN/HIT.

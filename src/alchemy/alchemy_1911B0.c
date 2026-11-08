@@ -254,6 +254,7 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
@@ -4913,7 +4914,19 @@ extern "C" bool func_001A37D0(igImage* image) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__7igImageFv);
+void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
+    vfunc70(format);
+    vfunc68(x);
+    vfunc6C(y);
+    vfunc78(order);
+    if (pixels != _pImage) {
+        vfunc74();
+        memcpy(_pImage, pixels, _imageSize);
+    } else {
+        _localImage = true;
+        func_001A19B0(this);
+    }
+}
 
 void igImage::vfunc78(unsigned int arg) {
     _order = arg;
@@ -6797,7 +6810,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__11igPsx2ImageFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__11igPsx2ImageFv);
+void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
+    vfunc70(format);
+    vfunc68(x);
+    vfunc6C(y);
+    vfunc78(order);
+    vfunc74();
+    memcpy(_pImage, pixels, _imageSize);
+}
 
 void igPsx2ImageConvert::vfunc5C() {
 }
@@ -8470,7 +8490,16 @@ extern "C" bool func_001BDFA0(igPsx2VisualContext* context, int state) {
     return func_0023F310(D_003F31E0[state], &context->_colorScalerValue);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BE000);
+extern "C" int func_001BE000(igPsx2VisualContext* context, const igVec4f& value) {
+    if (context->_colorScalerValue == value) {
+        D_00472058++;
+    }
+    context->_colorScalerValue.x = value.x;
+    context->_colorScalerValue.y = value.y;
+    context->_colorScalerValue.z = value.z;
+    context->_colorScalerValue.w = value.w;
+    return func_0023F310(D_003F31E0[context->_colorScalerState], &context->_colorScalerValue);
+}
 
 extern "C" void func_001BE0D0(igPsx2VisualContext* context, bool on) {
     if (context->_colorClampState == on) {
@@ -8587,7 +8616,17 @@ void igPsx2PointSpriteExt::vfunc7C(float arg) {
     func_0024D050(arg * 0.5f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__20igPsx2PointSpriteExtFv);
+void igPsx2PointSpriteExt::vfunc70() {
+    _vertexArray = _context->vfuncEC();
+    if (!(_vertexArray->_usageFlags & 0x10)) {
+        igPointSpriteExt::vfunc70();
+        return;
+    }
+    if (_spriteSizeSpace == 1) {
+        igPointSpriteExt::vfunc70();
+    }
+    _inSpriteMode = true;
+}
 
 void igPsx2PointSpriteExt::vfunc74() {
     if (!(_vertexArray->_usageFlags & 0x10)) {

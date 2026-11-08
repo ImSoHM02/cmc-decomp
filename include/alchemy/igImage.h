@@ -37,7 +37,7 @@ public:
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(unsigned short z); /* 0x84 */ /* hand: alch19 */
     virtual void vfunc88(int x, int y, const void* src); /* 0x88 */ /* hand: alch19 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (alch149) */
     virtual void vfunc90(igImage* source, bool flag); /* 0x90 hand: alch73, from vfunc60 (flag: func_001A33F0 of the format) */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch19 */
     virtual int vfunc98(); /* 0x98 */ /* hand: alch19 */
