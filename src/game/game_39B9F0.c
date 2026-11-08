@@ -61,6 +61,18 @@ typedef struct UnkBits05221 {
     u8 bits : 4;
 } UnkBits05221;
 
+/* An item of the panel list D_005055B8 (view; game_3AC190 has more). */
+typedef struct UnkPanelItem39 {
+    /* 0x00 */ u8 unk00;
+    /* 0x01 */ u8 unk01;
+} UnkPanelItem39;
+
+/* The panel list D_005055B8 (view). */
+typedef struct UnkPanelList39 {
+    /* 0x000 */ UnkPanelItem39 *items[65];
+    /* 0x104 */ s32 current;
+} UnkPanelList39;
+
 /* A sub-script slot: func_0039FE10 starts one (func_0039DE40 finds the script). */
 typedef struct UnkSubScript {
     /* 0x00 */ s32 unk00;
@@ -157,7 +169,7 @@ s32 func_0039DB60(void); s32 func_0039F910(void); s32 func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void); s32 func_003A4640(void);
 s32 func_003A4780(void); s32 func_003A4B30(void); s32 func_003A4BC0(void); s32 func_003A4CC0(void);
-s32 func_003A4E30(void); s32 func_003A4EA0(void); s32 func_003A4EF0(void); void *func_003A5010(void *obj, s32 flags);
+s32 func_003A4E30(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(void); void *func_003A5010(void *obj, s32 flags);
 s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
 
 }

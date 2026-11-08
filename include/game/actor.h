@@ -94,7 +94,8 @@ typedef struct UnkActor {
     /* 0x07C */ char pad07C[4];
     /* 0x080 */ UnkTransform prev;
     /* 0x0B4 */ UnkTransform saved; /* func_002E0B70 copies cur here */
-    /* 0x0E8 */ char pad0E8[0x20];
+    /* 0x0E8 */ igVec4f unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
+    /* 0x0F8 */ char pad0F8[0x10];
     /* 0x108 */ void *unk108[4];
     /* 0x118 */ s32 unk118;
     /* 0x11C */ s32 unk11C;

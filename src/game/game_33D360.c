@@ -1,6 +1,7 @@
 #include "common.h"
 #include <string.h>
 #include "alchemy/igMetaObject.h"
+#include "alchemy/ssExBlendFunctionAttr.h"
 typedef struct UnkBits33D {
     /* 0x0 */ char padBits33D[4];
     /* 0x4 */ u32 bits;
@@ -15,10 +16,19 @@ typedef struct UnkRec33D {
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
+/* A colour with two words (func_0033E5C0 sets grey 0xCD, alpha 0x80). */
+typedef struct UnkLightColor {
+    /* 0x0 */ u8 r, g, b, a;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} UnkLightColor;
+
 typedef struct UnkLight {
     /* 0x00 */ char pad00[0x38];
     /* 0x38 */ u32 flags;
     /* 0x3C */ u8 level;
+    /* 0x3D */ char pad3D[7];
+    /* 0x44 */ UnkLightColor slots[4];
 } UnkLight;
 
 /* A bitset with its own storage. */
@@ -35,17 +45,30 @@ typedef struct UnkBankEntry33D {
     /* 0x3C */ char pad3C[0x6C];
 } UnkBankEntry33D;
 
+/* An object func_0033D810 resets while flags bit 0 is clear (view). */
+typedef struct UnkSlot33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[0x64];
+    /* 0x68 */ void *unk68;
+} UnkSlot33D;
+
 extern "C" {
 
 extern void *D_00503320;
 extern void *D_00503338;
 extern void *D_005032F0;
+extern void *D_005032E8;
+int func_0015D920(igMetaObject *meta, bool recursive);
 extern igMetaObject *_Meta__19igBlendFunctionAttr;
 
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
 s32 func_002B5EE0(u32 start, u32 end);
-void func_0033DB70(void *p);
+void func_0033DB70(UnkSlot33D *slot);
+s32 func_0033CFC0(void *p);
+void func_0033CB50(void *p, s32 arg1);
+void func_0033D810(UnkSlot33D *slot);
+void func_0033EC40(UnkLight *light);
 void func_0033F4F0(void *p);
 void func_0033E9C0(UnkLight *light, s32 on);
 void func_0033EB10(UnkLight *light, s32 level);
@@ -61,7 +84,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D660);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D730);
 
-extern "C" void *func_0033D7B0(void *obj, s32 flags) {
+extern "C" UnkSlot33D *func_0033D7B0(UnkSlot33D *obj, s32 flags) {
     if (obj) {
         func_0033DB70(obj);
         if ((s16)flags > 0) {
@@ -77,7 +100,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D8E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DA90);
 
+#ifdef NON_MATCHING
+void func_0033DB70(UnkSlot33D *slot) {
+    if (slot->flags & 1) {
+        if (slot->unk68 && func_0033CFC0(slot->unk68)) {
+            func_0033CB50(slot->unk68, 1);
+        }
+        slot->flags &= ~1;
+    }
+    func_0033D810(slot);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DB70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DBE0);
 
@@ -87,7 +122,27 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E320);
 
+#ifdef NON_MATCHING
+extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
+    UnkLightColor *c = light->slots;
+    UnkLightColor *end = light->slots + 4;
+
+    do {
+        c->r = 0xCD;
+        c->g = 0xCD;
+        c->b = 0xCD;
+        c->a = 0x80;
+        c->unk4 = 0;
+        c->unk8 = 0;
+        c++;
+    } while (c != end);
+    light->flags = 0;
+    func_0033EC40(light);
+    return light;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E5C0);
+#endif
 
 extern "C" void *func_0033E630(void *obj, s32 flags) {
     if (obj) {
@@ -209,7 +264,13 @@ extern "C" void *func_00340680(void) {
     return D_00503320;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
+    self->igObject::vfunc30(reset);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340690);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003406A0);
 
