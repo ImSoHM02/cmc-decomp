@@ -2,6 +2,13 @@
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
+extern "C" {
+s32 func_0032E310(s32 code, s32 start);
+s32 func_00393150(UnkActor *actor);
+s32 func_003A9260(void);
+s32 func_003A8F70(void);
+}
+
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -132,7 +139,24 @@ s32 func_003A8D10(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8D30);
 
+#ifdef NON_MATCHING
+/* Script opcode: when func_00393150 holds for the actor, relative jump by a signed 16-bit
+ * operand; else skip it. */
+s32 func_003A8F70(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = func_0032E310(op[0], 0);
+
+    if (func_00393150(&D_004FEA30[index])) {
+        D_0048FD40.pos++;
+        D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+        return 1;
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8F70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9030);
 
@@ -140,7 +164,23 @@ extern "C" s32 func_003A9250(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: counts the actor's info flag bit 6 down. */
+s32 func_003A9260(void) {
+    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    UnkActor *actor = &D_004FEA30[index];
+    UnkBits8 *bits = &actor->info->bits10;
+    s32 count = bits->bit6;
+
+    if (count > 0) {
+        bits->bit6 = count - 1;
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9260);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9300);
 
