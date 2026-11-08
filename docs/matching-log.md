@@ -1750,3 +1750,10 @@ Experiment: 2.4-001213 as the base for the game's compiler. Not adopted; the bui
 - The main blocker is 2.4's scheduler: 234 of the lost functions differ only in order inside blocks (2.4 moves the chain feeding a delay slot or a call argument ahead of stores and saves), 101 of them with another delay-slot fill. 37 more differ in block order.
 - 2.4's gains are mostly known differences 1, 4, 5 and 21. 4, 5 and 21 are `nop` slot rules; whether they come down to opcode flags, as `hilo_nops` did, is the next check, on 2.3.
 - Scripts: `build/cbase24/` (`try.sh`, `cmp.py`, `tally.py`, `schedkind.py`, `cc1.sh`; `pe.py`, `find.py`, `peek.py`, `relocs.py` copied from cpatch1 with the path changed).
+
+## game28, 2026-11-08
+Game units `game_2A7270`..`game_31DE60` under `2.3-991202-ra_sd-k25-ge-hl`, from `tools/struct_diag.py`'s near-miss map.
+- **Exact:** `func_002C3390` (the colour as a union's `u32` word, as game_2CB350; the 4-byte class by value gave a 0x30 frame), `func_002F67F0` (`u8 b = op[1]; u8 a = op[0];` as `func_002F6790`).
+- **Rows closed:** cpatch2's 14 gains in these units (`func_002BCBB0`, `func_002BCD30`, `func_002C32F0`, `func_002CF1B0`, `func_002CF360`, `func_002D8550`, `func_002DE600`, `func_002DE720`, `func_002DEC90`, `func_002E4530`, `func_002F59A0`, `func_002FAD90`, `func_0030A0A0`, `func_0030A170`) moved to `hard-functions-done.md`.
+- **Tried, left:** `func_002E0A80` (strict compare between two variables still `$v0`; the game `bnez $at`), `func_0030F5A0`/`func_0030F600` (one `addu` operand order, the `mflo` `nop` gone), `func_002CE980` (73 against 72 words; `on` and the `func_0032D660` prototype), `func_002F6B20` (one argument load order). Rows updated.
+- Scripts: `build/game28/` (`fdiff.py` and `q.py` from game27, `rows.py` row mover, `exact.py`, `guarded.py`).
