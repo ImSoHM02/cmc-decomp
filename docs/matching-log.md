@@ -1910,3 +1910,9 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - igArkCore: fields 0x40, 0x394, 0x398 added as `void*` (types unknown); getters `func_001691E0`, `func_00135570`, `func_00135580`.
 - igLocationTable helpers `func_0014D260`/`func_0014D270` (set `_capacity`/`_hashCapacity`) and `func_0014D3E0` (`_capacity != 0`), owner as a typed first parameter like igCallStackTable's.
 - Module functions: `func_00158180` (qsort comparator, `strcmp(*a, *b)`), `func_0016B5B0` (`strcasecmp`, declared `extern "C"` in the unit), `func_00152B70`/`func_0014DFB0` (setters of `D_003F02B8` (int mask) and `D_00470A68`), `func_00185E70`/`func_00185EB0` (`D_003F06A0`, -1 read as 0), `func_00186A60` (2-bit field array), `func_00188EC0`, `func_00189550` (`iSignalSema`), `func_00189590`.
+
+## alch74, 2026-11-08
+- Exact: `func_002621D0` (the watchdog, alch71's C with the four thread-shared globals `volatile`, ruled), `func_0023F1C0` (`switch (mode)` with cases 0, 1/2, 3), `func_0023FCC0` (`switch` with every case ending in `break`; a `return p` in case 1 also fills the next case's delay slot), `func_002613E0` (`do`/`while` over the name/value table; `int pos = 0;` declared before `int result = -1;`), `func_00241B60` (`size == 0 ? 12 : size * 3`; `size ? ... : ...` flips the branches), `func_002614B0`.
+- Misses, back to `INCLUDE_ASM` (forms in `handoff/ps2layer.md`): `func_00261A50` 99.9, `func_00240E00` 97.6, `func_00251EF0` 94.8, `func_00251FD0` 96.4, `func_00260FB0` 95.8, `func_0024A260` 90.9.
+- Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
+- Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).

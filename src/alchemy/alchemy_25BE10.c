@@ -338,9 +338,46 @@ extern "C" void func_002613D0()
     D_0047D8A0 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002613E0);
+extern "C" int strcmp(const char* a, const char* b);
+extern "C" int atoi(const char* s);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002614B0);
+extern "C" int func_002613E0(const char* name)
+{
+    int pos = 0;
+    int result = -1;
+    do {
+        if (strcmp(D_003F98F0 + pos, name) == 0) {
+            pos += strlen(D_003F98F0 + pos) + 1;
+            result = D_0047D8A0 + atoi(D_003F98F0 + pos);
+            break;
+        }
+        pos += strlen(D_003F98F0 + pos) + 1;
+        pos += strlen(D_003F98F0 + pos) + 1;
+    } while (pos < D_0047D898);
+    return result;
+}
+
+extern int D_0047D8C8;
+extern short D_0047A498;
+extern short D_0047A49A;
+extern int D_0047A4B0;
+extern float D_0047D8B0;
+extern float D_0047D8B4;
+extern float D_0047D8B8;
+extern float D_0047D8BC;
+extern float D_0047D8C0;
+extern float D_0047D8C4;
+extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax);
+
+extern "C" void func_002614B0(int value)
+{
+    D_0047D8C8 = value;
+    if (D_0047A49A == 0 && D_0047A498 > 0 && D_0047A4B0 == -1) {
+        D_0047D8B4 *= 2.0f;
+        D_0047D8BC *= 2.0f;
+    }
+    func_00261710((int)D_0047D8B0, (int)D_0047D8B4, (int)D_0047D8B8, (int)D_0047D8BC, D_0047D8C0, D_0047D8C4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261580);
 
