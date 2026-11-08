@@ -14358,13 +14358,74 @@ void* igStackMemoryPool::vfuncC4(unsigned int size) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__17igStackMemoryPoolFUiUs);
 
+#ifdef NON_MATCHING
+void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
+    unsigned int total = count * size;
+    if (total == 0) {
+        total = 1;
+    }
+    if (total == 0) {
+        return NULL;
+    }
+    unsigned int alignment = _alignment;
+    unsigned int mask = alignment - 1;
+    unsigned int stackPtr = _stackPtr;
+    unsigned int nextInt = _nextInt;
+    unsigned int padding = (alignment - (stackPtr & mask)) & mask;
+    unsigned int padded = total + padding;
+    if ((int)(nextInt - stackPtr) < (int)padded) {
+        return NULL;
+    }
+    void* block = (void*)(stackPtr + padding);
+    _stackPtr = stackPtr + padded;
+    *(unsigned int*)_nextInt = padded;
+    _nextInt -= 4;
+    memset(block, 0, total);
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__17igStackMemoryPoolFUiUi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__17igStackMemoryPoolFUiUiUs);
 
+#ifdef NON_MATCHING
+void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
+    void* newBlock = size != 0 ? vfuncC4(size) : NULL;
+    if (block != NULL) {
+        if (newBlock != NULL) {
+            unsigned int oldSize = vfunc13C(block);
+            unsigned int copySize = oldSize < size ? oldSize : size;
+            if (newBlock != NULL) {
+                memcpy(newBlock, block, copySize);
+            }
+        }
+        vfuncF4(block);
+    }
+    return newBlock;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__17igStackMemoryPoolFPvUi);
+#endif
 
+#ifdef NON_MATCHING
+void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
+    void* newBlock = size != 0 ? alloc(size, alignment) : NULL;
+    if (block != NULL) {
+        if (newBlock != NULL) {
+            unsigned int oldSize = vfunc13C(block);
+            unsigned int copySize = oldSize < size ? oldSize : size;
+            if (newBlock != NULL) {
+                memcpy(newBlock, block, copySize);
+            }
+        }
+        vfuncF4(block);
+    }
+    return newBlock;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__17igStackMemoryPoolFPvUiUs);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igStackMemoryPoolFv);
 
