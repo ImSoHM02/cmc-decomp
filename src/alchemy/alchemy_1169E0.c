@@ -235,6 +235,9 @@ extern "C" char D_00429FB0[]; /* the long scan format (hand: alch64) */
 extern "C" char D_0042B280[]; /* the short scan format (hand: alch64) */
 extern "C" char D_0042B2A0[]; /* the unsigned scan format (hand: alch64) */
 extern "C" char D_0042B2B0[]; /* the function-pointer scan format (hand: alch64) */
+extern "C" char D_004299D8[]; /* the 4-letter true word (hand: alch64) */
+extern "C" char D_004299E0[]; /* the 5-letter false word (hand: alch64) */
+extern "C" int strncasecmp(const char* a, const char* b, size_t length); /* hand: alch64 */
 extern "C" int sscanf(const char* string, const char* format, ...); /* hand: alch64 */
 /* The field printer (alch57): a printf to the log, then a flush. */ /* hand: alch57 */
 extern "C" void func_00164010(const char* format, ...);
@@ -8800,7 +8803,24 @@ unsigned short igBoolArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001373B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igBoolMetaFieldFPvPCc);
+int igBoolMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    int number = 0;
+    sscanf(string, D_004299D0, &number, &count);
+    if (count > 0) {
+        *(bool*)value = number != 0;
+        return count;
+    }
+    if (strncasecmp(D_004299D8, string, 4) == 0) {
+        *(bool*)value = true;
+        return 4;
+    }
+    if (strncasecmp(D_004299E0, string, 5) == 0) {
+        *(bool*)value = false;
+        return 5;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igBoolMetaFieldFPvi);
 
