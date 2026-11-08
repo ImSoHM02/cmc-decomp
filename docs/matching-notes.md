@@ -83,6 +83,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 ## 4. Register allocation and scheduling
 - Register puzzles: dump the compiler's internals (`tools/mwdump.py`, `Raikaru/mwccps2-debugger`).
 - What moves registers: declaration order, point, initialiser, scope; reused or fresh local; named local or expression; field re-read or cached; loop form; counter or derived index; operand order; store order; callee prototypes; local types.
+- **Saved-register order of two locals (3.0b52, reread2).** Locals get virtual registers in the order of their first assignment in the code, not their declaration. Simplify removes the nodes of degree < k in ascending vreg order, so the local assigned first is coloured last and gets the higher saved register; a node of degree >= k (25) is coloured before all of them. For "target keeps A in s1, B in s2" assign B first: `int index = _timeStack->getCount(); igLongStack* stack = _timeStack;` (the field load is shared). Exact on `vfunc78__17igCommonTraversalFl` and `vfunc7C__6igNodeFP6igNode`.
 - *(GC)* Constant CSE on temporaries only; scheduler ties by opcode class; blocks cut at 100 instructions; conditional code leaves loops of at most 25.
 - An unused stack slot is the unused end of a real object: map every offset first. Never-read stores are array elements or struct temps.
 
