@@ -33,10 +33,10 @@ public:
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018B0A0) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0) */
     virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018B8B0) */
-    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018B860) */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual bool vfunc78(); /* 0x78 hand: twins1, alch54 bool, the class's vtable fills this slot (func_0018B860) */
+    virtual igResult vfunc7C(void* function); /* 0x7C override; signature from igThread */ /* hand: alch54 */
     virtual void* vfunc80(); /* 0x80 override; signature from igThread */ /* hand: alch10 */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual igResult vfunc84(void* arg); /* 0x84 override; signature from igThread */ /* hand: alch54 */
     virtual void* vfunc88(); /* 0x88 override; signature from igThread */ /* hand: alch10 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void* vfunc90(); /* 0x90 override; signature from igThread */ /* hand: alch10 */
