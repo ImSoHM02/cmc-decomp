@@ -249,6 +249,8 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
 #include "alchemy/igUnsignedCharList.h"
+extern int D_003F31B0[]; /* render-list mode to packet kind (alch124) */
+extern "C" short* func_002441D0(int kind);
 extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component (alch127) */
 struct igPsx2ClutEntry { int _00; igRef<igObject> _04; int _08; int _0C; int _10; int _14; }; /* 0x18 bytes, entries of _pClutList's table at 0x0C (alch127) */
 extern "C" void func_0014F780(void* data);
@@ -6307,7 +6309,19 @@ extern "C" void func_001B5990(igPsx2VisualContext* context, int mode) {
     context->_renderlistMode = mode;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B59A0);
+extern "C" void func_001B59A0(igPsx2VisualContext* context) {
+    if (context->_currentDListHandle >= 0) {
+        Ps2DList* list = ((Ps2DListTable*)context->_pDLists)->_entries[context->_currentDListHandle]->_list;
+        short* packet = func_002441D0(D_003F31B0[context->_renderlistMode]);
+        int index = list->getCount();
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(short*));
+        }
+        list->packets()[index] = packet;
+    }
+}
 
 extern "C" void func_001B5A50(igPsx2VisualContext* context) {
     if (context->_currentDListHandle >= 0) {
