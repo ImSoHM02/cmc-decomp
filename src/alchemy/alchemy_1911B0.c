@@ -254,6 +254,9 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern int (*D_003F38C0[])[5]; /* GS alpha-blend settings per source mode, per destination mode: a, b, c, d, fix (-2: the unit's blend constant) */
+extern int D_00472074; /* counts redundant multi-pass count sets */
+extern "C" void func_00251DD0(int numPasses);
 extern int D_00472010; /* counts redundant matrix-optimisation sets */
 extern int D_004720AC[]; /* counts redundant projective-texture sets, per unit */
 extern "C" void func_001A7C10(igVertexArray1_1* array);
@@ -8501,7 +8504,33 @@ void igPsx2VisualContext::vfunc26C(int src, int dest) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD000);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD130);
+extern "C" void func_001BD130(igPsx2VisualContext* context, int unit) {
+    int a = 2;
+    int b = 2;
+    int c = 2;
+    int d = 0;
+    int fix = -1;
+    int (*table)[5] = D_003F38C0[context->_blendSrcMode[unit]];
+    if (table) {
+        int* entry = table[context->_blendDestMode[unit]];
+        a = entry[0];
+        b = entry[1];
+        c = entry[2];
+        d = entry[3];
+        fix = entry[4];
+        if (fix == -2) {
+            fix = context->_blendConst[unit];
+        }
+    }
+    if (fix == -1) {
+        a = 2;
+        b = 2;
+        c = 2;
+        d = 0;
+        fix = 0x80;
+    }
+    func_0023E920(a, b, c, d, fix);
+}
 
 void igPsx2VisualContext::vfunc358(bool enabled) {
     if (D_0046EA2C) {
@@ -8997,7 +9026,22 @@ extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix
     func_0023F270(matrix);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BE2B0);
+extern "C" void func_001BE2B0(igPsx2VisualContext* context, int numPasses) {
+    if (context->_bMultiPassNum == numPasses) {
+        D_00472074++;
+    }
+    context->_bMultiPassNum = numPasses;
+    func_00251DD0(context->_bMultiPassNum);
+    if (context->_bMultiPassNum > 1 && context->_pixelPipelineMode == IG_GFX_PIXEL_PIPELINE_MODE_PSX2_MULTISTAGE) {
+        if (!func_0023DCD0(0x17)) {
+            func_0023DC20(0x17);
+        }
+    } else {
+        if (func_0023DCD0(0x17)) {
+            func_0023DC70(0x17);
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 /* Hardware particle set-up, or the base's for formats the PS2 path does not draw (alch156; 11 diffs, registers: hard-functions row). */
