@@ -297,7 +297,7 @@ public:
     virtual void vfunc3F8(); /* 0x3F8 placeholder, signature unknown */
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
-    virtual int vfunc404(); /* 0x404, int as in igVisualContext */
+    virtual int vfunc404(int texture, unsigned char* image); /* 0x404: copies image data into the texture's igImage; 1 when done */ /* hand: alch100 */
     virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown */
     virtual void vfunc20(int arg); /* 20: func_001B41D0 (vtab2) */

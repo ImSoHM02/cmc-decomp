@@ -129,7 +129,7 @@ struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; fl
 struct igPsx2BufList { int _pad00[3]; igPsx2BufEntry* _data; igPsx2BufEntry* at(int index) { return &_data[index]; } };
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x24]; }; /* 0x90 bytes */
 struct igPsx2LightList { int _pad00[3]; igPsx2LightEntry* _data; igPsx2LightEntry* at(int index) { return &_data[index]; } };
-struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; char _pad14[0x1C]; int _30; char _pad34[0x1C]; bool _50; char _pad51[0x23]; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
+struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; int _20; int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; int _48; char _pad4C[4]; bool _50; bool _51; char _pad52[0x22]; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
@@ -247,6 +247,14 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/igEnumMetaField.h" /* hand: alch8 */
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
+#include "alchemy/igResource.h"
+/* igResource::_alignmentStrings/_alignmentValues: register a named alignment (0x1681D0, alchemy_1169E0),
+   and give a memory-ref field the alignment of that name (0x15B730, stored at field 0x44). */
+extern igResource* D_00470910;
+extern "C" void func_001681D0(igResource* resource, const char* name, int alignment);
+extern "C" void func_0015B730(igMetaField* field, const char* name);
+extern const char D_00434ED0[]; /* "ImageData" */
+extern const char D_00435050[]; /* "VertexArrayData" */
 extern "C" bool func_001A36C0(IG_GFX_TEXTURE_FORMAT format);
 extern "C" void func_001A2F10(IG_GFX_TEXTURE_FORMAT format, unsigned int* bitsInt, unsigned int* bitsIdx, unsigned int* bitsRed, unsigned int* bitsGrn, unsigned int* bitsBlu, unsigned int* bitsAlpha, unsigned int* bitsDepth);
 extern "C" void func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* bytesPerRow, unsigned int* depth, int* imageSize);
@@ -4115,7 +4123,14 @@ int igVisualContext::vfunc434(int field) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0019FBC0() {
+    func_001681D0(D_00470910, D_00434ED0, 0x80);
+    func_0015B730(igImage_k_pImage, D_00434ED0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FBC0);
+#endif
 
 extern "C" void func_0019FC00(igImage* image, const igStringRef* name) {
     if (name->_string) {
@@ -4714,7 +4729,14 @@ void igVertexArray1_1::vfunc30(bool reset) {
     _memPool = func_00160E30(this);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001A7470() {
+    func_001681D0(D_00470910, D_00435050, 0x10);
+    func_0015B730(igVertexArray1_1_k_blendWeights, D_00435050);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7470);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A74B0);
 
@@ -7032,7 +7054,7 @@ void igPsx2VisualContext::loadTexture(int texture, igImage* image) {
     vfunc208(texture, image, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc404__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc404__19igPsx2VisualContextFiPUc);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc208__19igPsx2VisualContextFiP7igImagei);
 
@@ -7473,7 +7495,7 @@ igMetaObject* igVisualContext::getMeta() {
     return _Meta;
 }
 
-int igVisualContext::vfunc404() {
+int igVisualContext::vfunc404(int texture, unsigned char* image) {
     return 0;
 }
 
