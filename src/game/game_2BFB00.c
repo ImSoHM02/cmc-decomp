@@ -564,7 +564,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1B50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1CA0);
 
-#ifdef NON_MATCHING
 s32 func_002C21E0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkCamPreset *preset = func_0036EA00(op[0]);
@@ -586,9 +585,6 @@ s32 func_002C21E0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C21E0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002C22E0(void) {

@@ -2255,6 +2255,7 @@ The game and the runtime build with `2.3-991202-ra_sd-k25-ge-hl-df-pl` (cpatch3'
 ## game30, 2026-11-08
 First game lane on cpatch4 (`2.3-991202-ra_sd-k25-ge-hl-df-pl`). Near-miss map: 110 written game functions at 97% or more. Functions the switch left register-only that rows had down as known difference 21 or loop padding: `func_002C1690`, `func_003255E0`, `func_0038FBE0`, `func_00367350`, `func_00341CB0`.
 - `func_002C1690` exact and out of its guard (byte-identical build): `f32 value = (s16)((op[1] << 8) | op[0]); value /= 10.0f;`. The one-expression form converted straight into `$f12`; the game converts into `$f1` and divides into `$f12` (variable reuse, accepted).
+- `func_002C21E0` exact with the same lever: `f32 angle = preset->angle; angle = 3.141592f * angle / 180.0f;` puts the loaded angle and the product in one register (`$f1`, pi in `$f2`), where `3.141592f * preset->angle / 180.0f` swapped them. Worth trying on every float near miss whose only difference is an `$fN` pair around a load and its first operation.
 - `func_003255E0`, `func_0038FBE0`, `func_00367350`, `func_00341CB0`: one to three spellings each, no change; rows updated with what is left.
 - `build/game30/fdiff.py` (game25's) scores a body in place; `tools/lane/try.sh` reports "missing" for a function already under `NON_MATCHING`.
-- GATES game30: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 6931 -> 6932.
+- GATES game30: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 6931 -> 6933.
