@@ -3342,3 +3342,11 @@ Lane on alchemy_1C9820 (chain alch12, from `562f922`).
 - GATES alch180: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7492 -> 7494.
 - Constructs for a ruling: none new (bool return of a compare, product locals).
 - Scripts in `build/alch180/`: `extract.py` (guarded bodies of a unit as a try.sh blocks file), `sizes.py LO HI` (bare functions of the unit by size), `ovr.py` (source override with a guarded body replaced, for `tools/mwdump.py`), `guard.py` (put a body in as NON_MATCHING), `t.sh`/`subasm.py` (alch174's dump for INCLUDE_ASM), `docs.py`; blocks `g0.txt` (all guarded bodies), `c1.txt`, `d1.txt`, `d2.txt`, `e1`-`e3.txt` (e3 exact), `f1`-`f4.txt` (f4 exact), `h1`-`h4.txt`.
+
+## alch181, 2026-11-09
+Volume lane on alchemy_1169E0 (from `f593180`); bodies only, no slot renames, no header changes.
+- Exact and linked (unguard_loop: 1 taken out of the guard, byte-identical): `vfunc60__15igLocationTableFUi` (alch178's l2 with `int found = -1;` declared before `int* table;`, `int i = 0;` initialised in its declaration, and the record read through a block-local `unsigned int* location = (unsigned int*)_locations->_data + entry * 5;` compared as `*location == key`). The allocator dump of l2 showed `found` coloured before `table` (MWCC colours later-declared locals first); the pointer local gives the target's `bne v1,s0`.
+- igSymbolTable 0x60: 62 -> 18 diffs in try (`s8.txt`: the backward scan reuses `index` as `index = start - 1;` instead of a new `slot`, which puts it in a2 with the -1 constant and moves the subtraction to the exit; reusing `i` gives 18 too). Not in src (row).
+- GATES alch181: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7496 -> 7497
+- Constructs for a ruling: a block-local pointer to the probed record (`location`) used only for the compare, as igSymbolTable's `symbol`; variable reuse of `index` for the backward scan (accepted kind).
+- Scripts in `build/alch181/`: `t.sh` + `subasm.py` (alch178's dump; LocationTable 0x60 is function 1124, SymbolTable 0x60 is 1420 in the dump list), blocks `l4`-`l6` (`l6` exact), `s7`-`s10`, dumps `d_l2b`, `d_s4b`, `d_s8b`; `rowfix.py`, `logadd.py`.
