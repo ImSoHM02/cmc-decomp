@@ -17,8 +17,8 @@ Last lane: alch183 (0x1D66B0 exact and linked; the other sphere tests share one 
 
 ## Open targets, in order
 1. Sphere tests `0x1D74A0` (6), `0x1D7010` (6), `0x1D7310` (13): only dx/dy colours swapped
-   (target dx f4, dy f5, dz f3). Do a `mwdump_read.py --sim` dump of `build/alch183/b1.txt`
-   first; 0x1D7310 also wants the result chain with inline squares (`c3.txt`, 12 by try.sh but
+   (target dx f4, dy f5, dz f3). Dump `build/alch183/d_b1`: x's values need numbers between
+   y's and z's (ours x < y < z, declaration order); see the row. 0x1D7310 also wants the result chain with inline squares (`c3.txt`, 12 by try.sh but
    one word longer than the target: its last block falls through, no `b`).
 2. `0x1D7F90` skinning (guarded, 38): only the fusion order (ours y, z, x; target x, y, z).
 3. Weighted adds (row "weighted adds", guarded): `0x1CC640`/`0x1CAB20`, `0x1C9EF0`/`0x1CA4D0`.
