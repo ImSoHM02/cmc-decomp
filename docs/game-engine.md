@@ -326,6 +326,7 @@ Battle-screen handlers (`game_34A070`, `game_353BD0`, table `D_00417200`): each 
 ## 4. Data and file formats
 - The ELF names 24 archives; 18 are on the disc (`D_MESS`, `D_SCE`, `D_BTTDAT`, `D_ANM`, `D_BTTUNI`, `D_SYS`, `D_SE`, `D_AUDIO`, `D_MAP`, `D_BTTFAC`, `D_MOJI`, `D_FACE`, `D_BTTF~1`, `D_CAM`, `D_EFF`, `D_MAPUNI`, `D_CHAR`, `D_MODEL`, all `.BIN`) plus `VOICE.BIN`. Six named ones are absent: `D_BTUNIT`, `D_RBG`, `D_BITM`, `D_EVENT`, `D_MOVIE`, `D_BGM`. Their name table is at `0x440a60`-`0x440be8`.
 - The archives mostly hold Alchemy IGB scene files (about 4,370), Sony sound banks, images and audio. The table-of-contents layout and the `Q_` image format are not decoded yet.
+- Alchemy's TGA loader reads its file through a 0x400-byte buffer (`_tempRow`; `func_001B1420` refills it with `_file->vfunc64(buffer, 1, 0x400)`, `func_001B14A0` returns the next byte or 0xFF at end of file). igPsx2ImageConvert slot 0x6C swaps the red and blue fields of 16-bit 565 pixels in place (alch73).
 
 ## 5. Text and fonts
 

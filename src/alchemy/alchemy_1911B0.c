@@ -178,6 +178,9 @@ extern "C" igVisualContext* func_001AFDC0();
 extern "C" void func_0014F610(void* data);
 extern "C" void func_001A19B0(igImage* image);
 extern "C" void* func_00160BE0(void* owner, int size, int align);
+extern "C" void* func_00160CD0(void* owner, void* data, int size, int align); /* hand: alch73, resizes owner-pool memory */
+extern "C" void func_00260590(unsigned int texture); /* hand: alch73, frees a frame-buffer texture */
+extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format);
 extern "C" void* memcpy(void* dst, const void* src, unsigned int size);
 extern "C" void func_001BA250(igPsx2VisualContext* context, igPsx2LightEntry* light);
 extern "C" void func_001C4EF0(igPsx2VisualContext* context);
@@ -4028,7 +4031,13 @@ void igClut::vfunc2C() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E750);
+extern "C" void func_0019E750(igClut* clut, unsigned int count) {
+    if (count != clut->_numEntries) {
+        clut->_pData = (unsigned char*)func_00160CD0(clut, clut->_pData, count * clut->_stride, 0x80);
+        clut->_numEntries = count;
+        clut->_clutSize = count * clut->_stride;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__6igClutFv);
 
@@ -4080,7 +4089,19 @@ int igVisualContext::vfunc434(int field) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FBC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FC00);
+extern "C" void func_0019FC00(igImage* image, const igStringRef* name) {
+    if (name->_string) {
+        int* header = (int*)name->_string - 2;
+        header[1]++;
+    }
+    if (image->_pNameString._string) {
+        int* header = (int*)image->_pNameString._string - 2;
+        if (--header[1] == 0) {
+            func_0016BEE0((void*)header[0], header);
+        }
+    }
+    image->_pNameString._string = name->_string;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__7igImageFP7igImageb);
 
@@ -4094,7 +4115,9 @@ int func_001A0310(int value, int limit, float scale) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0350);
+extern "C" void func_001A0350(igImage* image, igClut* clut) {
+    image->_pClut = clut;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFv);
 
@@ -4108,9 +4131,18 @@ int igImage::vfuncA0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__7igImageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc60__7igImageFv);
+void igImage::vfunc60(igImage* source) {
+    if (!source) {
+        source = this;
+    }
+    if (func_001A33F0(source->_pfmt)) {
+        vfunc90(source, true);
+    } else {
+        vfunc90(source, false);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__7igImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__7igImageFP7igImageb);
 
 void igImage::vfunc64(unsigned char* image, int size) {
     if (_pImage && _localImage) {
@@ -5249,11 +5281,26 @@ void igTgaLoader::vfunc2C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1360);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1420);
+extern "C" int func_001B1420(igTgaLoader* loader) {
+    int count = loader->_file->vfunc64(loader->_tempRow, 1, 0x400);
+    if (count == 0) {
+        return 0;
+    }
+    loader->_limitChar = count;
+    loader->_nextChar = 0;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1480);
+extern "C" bool func_001B1480(igTgaLoader* loader) {
+    return loader->_nextChar >= loader->_limitChar;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B14A0);
+extern "C" int func_001B14A0(igTgaLoader* loader) {
+    if (func_001B1480(loader) && !func_001B1420(loader)) {
+        return 0xFF;
+    }
+    return loader->_tempRow[loader->_nextChar++];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1500);
 
@@ -5627,7 +5674,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__18igPsx2ImageCon
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__18igPsx2ImageConvertFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc6C__18igPsx2ImageConvertFv);
+void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count) {
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = data[0];
+        pixel |= data[1] << 8;
+        unsigned int swapped = ((pixel & 0xF800) >> 11) | (pixel & 0x7E0) | ((pixel & 0x1F) << 11);
+        data[0] = swapped;
+        data[1] = (swapped & 0xFF00) >> 8;
+        data += 2;
+    }
+}
 
 void igPsx2ImageConvert::vfunc70() {
 }
@@ -5721,7 +5777,16 @@ extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B89B0);
+extern "C" void func_001B89B0(unsigned char* dst, const unsigned short* src, int count) {
+    for (int i = 0; i < count; i += 2) {
+        unsigned int first = src[0];
+        unsigned int second = src[1];
+        *dst = ((first & 0xC0) >> 2) | ((first >> 8) & 0xC0) | ((second & 0xC0) >> 6) |
+               (((second >> 8) & 0xC0) >> 4);
+        src += 2;
+        dst++;
+    }
+}
 
 extern "C" void func_001B8A20(void* dst, const void* src, int size) {
     memcpy(dst, src, size);
@@ -6585,7 +6650,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2CC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2EC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2F50);
+extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep) {
+    if (!keep) {
+        if (context->_frameBufferTexture[0]) {
+            func_00260590(context->_frameBufferTexture[0]);
+            context->_frameBufferTexture[0] = 0;
+        }
+        if (context->_frameBufferTexture[1]) {
+            func_00260590(context->_frameBufferTexture[1]);
+            context->_frameBufferTexture[1] = 0;
+        }
+        if (context->_frameBufferTexture[2]) {
+            func_00260590(context->_frameBufferTexture[2]);
+            context->_frameBufferTexture[2] = 0;
+        }
+    }
+}
 
 int igPsx2VisualContext::vfunc22C() {
     return 0;

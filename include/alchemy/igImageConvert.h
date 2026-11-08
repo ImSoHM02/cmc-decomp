@@ -18,7 +18,7 @@ public:
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual void vfunc6C(unsigned char* data, int count) = 0; /* 0x6C pure (0 in the vtable); alch73: signature from igPsx2ImageConvert */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
