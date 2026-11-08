@@ -5260,7 +5260,6 @@ unsigned int igParticleArray::vfunc58(void* data) {
     return _arrayIndex - 1;
 }
 
-#ifdef NON_MATCHING
 void igParticleArray::vfunc5C(void* data, unsigned int count) {
     igParticle* particle = (igParticle*)((char*)_particleArray + count * _particleDataSize);
     *particle = *(igParticle*)data;
@@ -5269,9 +5268,6 @@ void igParticleArray::vfunc5C(void* data, unsigned int count) {
         _arrayIndex = count + 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__15igParticleArrayFPvUi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec2fFRC7igVec2f);
 
