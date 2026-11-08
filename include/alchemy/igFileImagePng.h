@@ -19,7 +19,7 @@ public:
     virtual void vfunc2C(); /* 0x2C override; signature from igObject (func_001B0430) */ /* hand: alch31 */
     virtual void vfunc54(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B0440) */ /* hand: alch34 */
     virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
-    virtual void vfunc7C(); /* 7C: func_001B08E0 (vtab2) */
+    virtual bool vfunc7C(const char* name); /* 7C: func_001B08E0 (vtab2); igPsx2Image::vfunc94 tests the byte result */ /* hand: sig14 */
     igRef<igFile> _file; /* 0x5C igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
