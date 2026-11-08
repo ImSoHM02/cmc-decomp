@@ -291,6 +291,12 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern "C" void func_0015EC00(igObject* object, const char* name);
+extern "C" igRef<igObject> func_00168110(void* owner, const void* key);
+extern "C" void func_0013B8E0(igObject* list, igObject* item);
+extern "C" void* D_00470910;
+extern "C" const char D_0043AAD0[];
+extern "C" const char D_0042B208[];
 extern "C" void func_00211920(igTextureCubeAttr* texture);
 extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
@@ -10167,7 +10173,12 @@ void igShaderFactory::vfunc5C(FILE_CACHING_MODE mode) {
 void igShaderFactory::vfunc60() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226F10);
+void func_00226F10() {
+    igShaderFactoryList::registerClass();
+    igRef<igShaderInfo> info(igShaderInfo::instantiateFromPool(func_001523F0()), igTakeOver);
+    func_0015EC00(info, D_0043AAD0);
+    func_0013B8E0(func_00168110(D_00470910, D_0042B208), info);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226FE0);
 
