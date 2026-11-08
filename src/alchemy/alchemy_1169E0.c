@@ -13176,7 +13176,12 @@ bool igPsx2Semaphore::vfunc5C() {
     return _semaID != -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__15igPsx2SemaphoreFv);
+void igPsx2Semaphore::vfunc2C() {
+    if (vfunc5C()) {
+        vfunc58();
+    }
+    igObject::vfunc2C();
+}
 
 igMetaObject* igPsx2Media::getMeta() {
     return _Meta;
