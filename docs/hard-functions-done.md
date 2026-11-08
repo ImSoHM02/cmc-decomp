@@ -74,3 +74,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | game/game_2E2C60 | `func_002E2D50` | `s32 index = func_0032E310(op[0], 0);`, then the `id` local, then `UnkActor *actor = &D_004FEA30[index];` (the 2.3 register rule, reread4, 2026-11-09). |
 | game/game_3B1960 | `func_003B7950` | game41: `s32 index = func_0032E310(op[0], 0);`, `u8 flag = op[1];`, then the actor local (2.3 register rule). Exact, linked. |
 | game_38C400/game_39B9F0 (game26) | `func_003A60C0` | game41: `u8 *op` pointer and `s32 index = func_0032E310(op[1], 0);` before the call. Exact, linked. |
+| game/game_2E2C60 | `func_002E61A0` | game42: `z = (s8)op[3]` declared last, so its load ends `op`'s life and both share `v0` (dump: `op` is a temporary coloured after the operands) |

@@ -2489,6 +2489,17 @@ The 2.3 register rule (reread4) on the guarded game bodies `callidx.py` lists an
 - The other `callidx.py` bodies (`func_002D2310`, `func_002D62F0`, `func_002E0DA0`, `func_002F8760`, `func_002F9210`, `func_003429F0`, `func_00349300`, ...) are loop, `div1` or structure diffs, not this rule.
 - GATES game41: build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT (`func_003AA0C0`, known difference 1), 6 better (5 now 100%), 0 worse, 0 new; matched functions 7376 -> 7381. `tools/unguard_loop.sh` on `game/game_3A63C0` (3 out), `game/game_3B1960` (1), `game/game_39B9F0` (1): byte-identical.
 
+## game42, 2026-11-09
+Allocator dumps of the reread4 open register swaps (`build/game42/dd.sh`, reread4's script with the lane's paths).
+- `func_002E61A0` exact and linked: `s32 z = (s8)op[3];` declared after `x`. `op` here is a temporary (`v40`), coloured after the operand loads; with `z` loaded second its load overlaps `op`'s later uses, so `op` cannot take `v0`. Loaded last, `z` ends `op`'s life and both share `v0`, as in the game. game19's three load orders predate cpatch4.
+- Numbering, from the dumps: user locals are numbered in reverse declaration order (first declared highest, so coloured first); compiler-made variables (a propagated initialiser re-created by CSE, a loop-invariant load, a shared constant) are numbered below them and coloured after. Temporaries are numbered above all of them in code-selection order.
+- `func_00389CB0`: the three saved values are `op` `v33`, `side`, `target` (reverse declaration). `op` is always the lowest, whatever its declaration place or with no `kind` local: propagated and re-created. The game needs it in `$s0` (highest). Row updated.
+- `func_003842E0` (and `func_00384200`): the address `addu` (`v44`) is already numbered and coloured before the sum (`v43`); it is after the sum's `sw` in the pre-allocation order, so they do not interfere and the sum takes `v1`. Five spellings (no `side` local, `op += side` after the store, `u8 side` with `* 2` at each use, the bytes read first, the bytes in the other order) leave the order. Reading the bytes first keeps the loads before the store in the final code, so the game's loads really follow it. Row updated.
+- `func_002B5E80`: the hoisted `D_0048F82C` is a CSE variable `v34`, below `slot` `v36` and `i` `v35`; the game colours it first. `while`, `D_0048F82C >= i`, a `node` local: same; a `count` local adds an entry test. Row updated.
+- `func_00367350` (FPR): the shared 128.0f is temporary `v38`, coloured before `left` (`v35`), so it takes `$f1`; an `f32 scale` local is propagated, `right` declared first only swaps the two locals' numbers. Row updated.
+- `func_0030F5A0`: `start + data` spelling, same 1 diff (known). `func_002E09D0` looked at: as its row.
+- GATES game42: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7376 -> 7377. `tools/unguard_loop.sh game/game_2E2C60`: 1 out of the guard, byte-identical.
+
 ## reread4, 2026-11-09
 Allocator dumps of the game compiler's register-swap near misses.
 - `tools/mwdump.py` had no profile for `2.3-991202-ra_sd-k25-ge-hl-df-pl`. The patches are in place or in caves and touch none of the profile's hook addresses, so a copy of the `ra_sd` profile with the patched binary's SHA-256 works (`build/reread4/mkprof.py`); every dump passed "object identity: OK" and "registers against the object: OK". Committed as `tools/mwdump_profiles/mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl.json`.

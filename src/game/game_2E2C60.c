@@ -503,13 +503,12 @@ s32 func_002E6000(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6000);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002E61A0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i = op[0];
-    s32 z = (s8)op[3];
     u8 kind = op[1];
     s32 x = (s8)op[2];
+    s32 z = (s8)op[3];
 
     if (i < 0x20) {
         UnkActor *actor = &D_004FEA30[i];
@@ -523,9 +522,6 @@ s32 func_002E61A0(void) {
     D_0048FD40.pos += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E61A0);
-#endif
 
 s32 func_002E6270(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
