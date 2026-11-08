@@ -32,7 +32,7 @@ public:
     virtual void vfunc64(); /* 0x64 */ /* hand: alch19 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual void vfunc70(igPrimLengthArray* array, int num, int offset); /* 0x70 */ /* hand: alch82 */
     virtual unsigned int vfunc74(); /* 0x74 */ /* hand: alch19 */
     virtual igParticleFormat* vfunc78(); /* 0x78 */ /* hand: alch19 */
     virtual float vfunc7C(); /* 0x7C */ /* hand: alch8 */
