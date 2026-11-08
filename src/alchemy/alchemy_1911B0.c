@@ -6015,7 +6015,7 @@ extern "C" int func_00165800();
 extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list);
 extern "C" bool func_0013D410(igDriverDatabase* database, const char* a, const char* b);
 extern "C" void func_0013DC60(igDriverDatabase* database, igRegistry* registry, int section, int a);
-extern "C" void func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a);
+extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a);
 
 #ifdef NON_MATCHING
 void igVisualContext::vfunc74() {
