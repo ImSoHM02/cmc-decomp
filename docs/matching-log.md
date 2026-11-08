@@ -2479,6 +2479,16 @@ Second lane on the `game_2BFB00` float rows and four other register near misses.
 - Ruling asked: `pos.y = 0.4f + pos.y;` (constant-first sum where `+=` swaps the registers).
 - GATES game31: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 6936 -> 6939. `tools/unguard_loop.sh game/game_2BFB00`: 3 out of the guard, byte-identical.
 
+## reread4, 2026-11-09
+Allocator dumps of the game compiler's register-swap near misses.
+- `tools/mwdump.py` had no profile for `2.3-991202-ra_sd-k25-ge-hl-df-pl`. The patches are in place or in caves and touch none of the profile's hook addresses, so a copy of the `ra_sd` profile with the patched binary's SHA-256 works (`build/reread4/mkprof.py`); every dump passed "object identity: OK" and "registers against the object: OK". Committed as `tools/mwdump_profiles/mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl.json`.
+- `func_002D1B50` (2 diff): before pre-allocation scheduling, `lbu op[1]` sits after the index chain and the `lw` of `info`; nothing it overlaps is in `$v1`, so it takes `$v1` (game `$a0`). With `u8 index = func_0032E310(op[0], 0); UnkActor *actor = &D_004FEA30[index];` the load follows the `zext` of the index, overlaps the chain's `$v1`/`$v0` temporaries and takes `$a0`; the post-allocation scheduler moves it back down. Without the actor local (`D_004FEA30[index].info->id`) the registers are right but `0x130` is added before the `lw`. Exact; `func_002D1530` the same way, exact (the `owner` local dropped).
+- `func_002DCDD0` (5 diff): with the index local and `slot`, `id` declared before `actor`, the operand loads precede the chain; `op[3]` holds `$v1`, the chain takes `$a0`. Exact. The index local alone (actor declared before `slot`) changes nothing.
+- `func_00384200` (4): the game needs `op + side` coloured before the sum and live across the sum's store. `p = op + side;` and `op += side;` before `pos += side` put the `addu` first, but as named locals they are coloured last; open, row updated.
+- `func_002D2310`, `func_002D62F0` (operand handlers with an inline call index) differ in scheduling, not registers: left.
+- Rule in `matching-notes.md` section 4 ("2.3 register rule").
+- GATES reread4: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7368 -> 7371. `tools/unguard_loop.sh` on `game/game_2CF6A0` (2 out) and `game/game_2D9980` (1 out): byte-identical.
+
 ## game33, 2026-11-08
 Sweep of the 99%+ game register swaps with the declaration lever (game32). No new exact function.
 - `func_002D1B50` (2 diff): `u8 arg = op[0]` reused for `op[1]` and a `u16 id` local for the field change nothing; `func_002D1530` (6): `u8 jump;` declared first changes nothing. The operand still takes `$v1` (game `$a0`).
