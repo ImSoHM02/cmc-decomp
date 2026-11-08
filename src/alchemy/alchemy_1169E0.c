@@ -231,6 +231,10 @@ extern "C" char D_00429A08[]; /* "%d" (hand: alch57) */
 extern "C" char D_004299D0[]; /* the integer scan format, with a %n count (hand: alch64) */
 extern "C" char D_00429A50[]; /* the double scan format (hand: alch64) */
 extern "C" char D_00429EA8[]; /* the float scan format (hand: alch64) */
+extern "C" char D_00429FB0[]; /* the long scan format (hand: alch64) */
+extern "C" char D_0042B280[]; /* the short scan format (hand: alch64) */
+extern "C" char D_0042B2A0[]; /* the unsigned scan format (hand: alch64) */
+extern "C" char D_0042B2B0[]; /* the function-pointer scan format (hand: alch64) */
 extern "C" int sscanf(const char* string, const char* format, ...); /* hand: alch64 */
 /* The field printer (alch57): a printf to the log, then a flush. */ /* hand: alch57 */
 extern "C" void func_00164010(const char* format, ...);
@@ -9803,7 +9807,11 @@ unsigned short igLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igLongMetaFieldFPvPCc);
+int igLongMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429FB0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igLongMetaFieldFPvi);
 
@@ -11511,7 +11519,11 @@ unsigned short igShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__16igShortMetaFieldFPvPCc);
+int igShortMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B280, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igShortMetaFieldFPvi);
 
@@ -11824,7 +11836,13 @@ unsigned short igUnsignedCharArrayMetaField::vfunc5C() {
     return _num;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__23igUnsignedCharMetaFieldFPvPCc);
+int igUnsignedCharMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    int number = 0;
+    sscanf(string, D_0042B2A0, &number, &count);
+    *(unsigned char*)value = number;
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedCharMetaFieldFPvi);
 
@@ -11846,7 +11864,11 @@ unsigned short igUnsignedIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__22igUnsignedIntMetaFieldFPvPCc);
+int igUnsignedIntMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B2A0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__22igUnsignedIntMetaFieldFPvi);
 
@@ -11872,7 +11894,11 @@ unsigned short igUnsignedLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__23igUnsignedLongMetaFieldFPvPCc);
+int igUnsignedLongMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429FB0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedLongMetaFieldFPvi);
 
@@ -11896,7 +11922,11 @@ unsigned short igUnsignedShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__24igUnsignedShortMetaFieldFPvPCc);
+int igUnsignedShortMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B280, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__24igUnsignedShortMetaFieldFPvi);
 
@@ -11914,7 +11944,11 @@ int igUnsignedShortMetaField::vfunc64() {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__23igVirtualCFuncMetaFieldFPvPCc);
+int igVirtualCFuncMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B2B0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igVirtualCFuncMetaFieldFPvi);
 
