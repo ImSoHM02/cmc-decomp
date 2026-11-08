@@ -42,7 +42,7 @@ extern "C" char D_0045BC40[];
 extern "C" void (*D_003EC700)(void);
 extern "C" signed char D_003EC708;
 extern "C" void* malloc(unsigned int size);
-extern "C" void func_00102380(const char* type, void* object, void* destructor);
+extern "C" void __throw(const char* type, void* object, void* destructor);
 extern "C" RuntimeException* func_001005F0(RuntimeException* self, int flags);
 extern "C" RuntimeException* func_00100530(RuntimeException* self, int flags);
 extern "C" const unsigned char* func_00100B20(const unsigned char* p, unsigned int* out);
@@ -202,7 +202,7 @@ extern "C" const char* func_00100580(void) { return D_00425198; }
 extern "C" void func_00100590(void) throw(std::bad_alloc) {
     RuntimeException e;
     e.vtable = D_0045BC30;
-    func_00102380(D_004251B0, &e, (void*)func_001005F0);
+    __throw(D_004251B0, &e, (void*)func_001005F0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100590);
@@ -229,7 +229,7 @@ extern "C" const char* func_00100650(void) { return D_00425218; }
 
 #ifdef NON_MATCHING
 // docs/hard-functions.md (cw/runtime): operator new; loop entry jump and the $fp frame.
-extern "C" void* func_00100660(unsigned int size) {
+extern "C" void* __nw__FUi(unsigned int size) {
     void* p;
     if (size == 0) {
         size = 1;
@@ -244,14 +244,14 @@ extern "C" void* func_00100660(unsigned int size) {
         } else if (D_003EC708 != 0) {
             RuntimeException e;
             e.vtable = D_0045BC30;
-            func_00102380(D_00425230, &e, (void*)func_001005F0);
+            __throw(D_00425230, &e, (void*)func_001005F0);
         } else {
             return 0;
         }
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100660);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __nw__FUi);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100720);
@@ -377,7 +377,7 @@ extern "C" const char* func_00102300(void) { return D_004253F8; }
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102310);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102380);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __throw);
 
 extern "C" const unsigned char* func_00102400(const unsigned char* p) {
     unsigned int value;
