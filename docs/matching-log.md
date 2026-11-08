@@ -1970,3 +1970,15 @@ Unit `alchemy_1DDC30`, chain alch14. Two new exact, both one attempt; four bodie
 - Signatures: `vfuncE8(igIndexArray*)`, `vfunc408(igVertexArray2*, int)`, `vfunc350(igMatrix44f&)`, `vfunc118(int, unsigned short, unsigned short)` (base and symbols renamed). igPsx2VisualContext's own `vfunc350()`/`vfunc118()` placeholder declarations removed: its vtable holds the base functions in those slots.
 - Exact: `func_001A4030` (hand-off form), igPsx2VisualContext 0xE4/0xE8/0xF4/0x408, igVisualContext 0x350 (`m = _viewMatrixInverse;` through igMatrix44f's operator=), 0x118.
 - Miss, back to INCLUDE_ASM: `vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f`. Both `entry->x = value->x * 0.5f` and loading x/y into locals first give the 0.5f constant early; the target loads both components, then the table pointer, then builds 0.5f late (`lui; mtc1; nop`). Next: an igVec2f scale helper or `igVec2f v = *value;` copy then scale.
+
+## alch83, 2026-11-08
+
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathreshold 1`.
+- Exact and linked: `func_00240E90` (`int i;` declared before `int result = 1;` swaps `s0`/`s1`).
+- Exact in objdiff, behind `NON_MATCHING`: `func_00251E10` (six 8-byte struct copies through `D_0047C420`, then
+  `D_003F94D8 |= 0x40; D_0047C4E8 |= 0xA90200040000LL;`). Unguarded, the linked executable places its code after
+  `func_00251EF0` (the jal in `alchemy_23DC20` then points 0xE0 bytes later); cause not found. `Ps2DrawFrame` in
+  `alchemy_251940` now spells out the copied fields.
+- Misses, back to `INCLUDE_ASM` (forms in `handoff/ps2layer.md`): `func_00261A50` (a block scope for `done` puts it at
+  sp+0x30, the game has `lock` there), `func_00240E00`, `func_0024A260`, `func_00240D00`, `func_0024CF30`,
+  `func_00260450`, `func_0025BAB0`.
