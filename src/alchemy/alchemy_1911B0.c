@@ -247,6 +247,14 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/igEnumMetaField.h" /* hand: alch8 */
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
+#include "alchemy/igResource.h"
+/* igResource::_alignmentStrings/_alignmentValues: register a named alignment (0x1681D0, alchemy_1169E0),
+   and give a memory-ref field the alignment of that name (0x15B730, stored at field 0x44). */
+extern igResource* D_00470910;
+extern "C" void func_001681D0(igResource* resource, const char* name, int alignment);
+extern "C" void func_0015B730(igMetaField* field, const char* name);
+extern const char D_00434ED0[]; /* "ImageData" */
+extern const char D_00435050[]; /* "VertexArrayData" */
 extern "C" bool func_001A36C0(IG_GFX_TEXTURE_FORMAT format);
 extern "C" void func_001A2F10(IG_GFX_TEXTURE_FORMAT format, unsigned int* bitsInt, unsigned int* bitsIdx, unsigned int* bitsRed, unsigned int* bitsGrn, unsigned int* bitsBlu, unsigned int* bitsAlpha, unsigned int* bitsDepth);
 extern "C" void func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* bytesPerRow, unsigned int* depth, int* imageSize);
@@ -4115,7 +4123,14 @@ int igVisualContext::vfunc434(int field) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0019FBC0() {
+    func_001681D0(D_00470910, D_00434ED0, 0x80);
+    func_0015B730(igImage_k_pImage, D_00434ED0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FBC0);
+#endif
 
 extern "C" void func_0019FC00(igImage* image, const igStringRef* name) {
     if (name->_string) {
@@ -4714,7 +4729,14 @@ void igVertexArray1_1::vfunc30(bool reset) {
     _memPool = func_00160E30(this);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001A7470() {
+    func_001681D0(D_00470910, D_00435050, 0x10);
+    func_0015B730(igVertexArray1_1_k_blendWeights, D_00435050);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7470);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A74B0);
 
