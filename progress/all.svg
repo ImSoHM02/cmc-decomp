@@ -17,9 +17,9 @@
 <text x="668" y="75" fill="#222222">0.0%</text>
 <text x="8" y="101" fill="#222222">Game (reconstructed compiler)</text>
 <rect x="330" y="89" width="330" height="16" fill="#e4e4e4"/>
-<rect x="330" y="89" width="37.9" height="16" fill="#9cc3a4"/>
-<rect x="330" y="89" width="37.3" height="16" fill="#2f6b3a"/>
-<text x="668" y="101" fill="#222222">11.3%</text>
+<rect x="330" y="89" width="38.1" height="16" fill="#9cc3a4"/>
+<rect x="330" y="89" width="37.5" height="16" fill="#2f6b3a"/>
+<text x="668" y="101" fill="#222222">11.4%</text>
 <text x="8" y="127" fill="#222222">CodeWarrior runtime (reconstructed compiler)</text>
 <rect x="330" y="115" width="330" height="16" fill="#e4e4e4"/>
 <rect x="330" y="115" width="52.1" height="16" fill="#9cc3a4"/>
