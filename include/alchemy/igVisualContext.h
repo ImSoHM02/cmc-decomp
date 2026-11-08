@@ -161,7 +161,7 @@ public:
     virtual void vfunc238(bool on); /* 0x238 */ /* hand: alch19 */
     virtual void vfunc23C(); /* 0x23C placeholder, signature unknown (func_001B0030) */ /* hand: igref1 */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand: alch5 */
-    virtual void vfunc244() = 0; /* 0x244 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc244(int unitID, int function) = 0; /* 0x244 pure (0 in the vtable) */ /* hand: igref1; arguments: alch65 */
     virtual int vfunc248(int unitID) = 0; /* 0x248 */ /* hand: alch5 */
     virtual void vfunc24C() = 0; /* 0x24C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) = 0; /* 0x250 */ /* hand: alch5 */
