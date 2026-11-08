@@ -1,5 +1,17 @@
 #include "common.h"
-struct Ps2Sched { char _00[0x28]; unsigned int _28; char _2C[4]; unsigned int _30; };
+
+union Ps2VifWord { int _w; short _h; };
+extern Ps2VifWord D_003F6CF0;
+extern int D_003F6CF4;
+extern int D_003F6CF8;
+extern int D_003F6CFC;
+extern Ps2VifWord D_003F6D00;
+extern unsigned char D_003F6D02[];
+extern int D_003F6D08;
+extern int D_004743E0;
+extern short D_003F9500;
+extern "C" void func_0025BE80();
+struct Ps2Sched { char _00[0x24]; unsigned int _24; unsigned int _28; char _2C[4]; unsigned int _30; };
 extern Ps2Sched* D_0047A5A4;
 extern int D_0047A4D0;
 extern int D_00474330;
@@ -378,7 +390,74 @@ extern "C" void func_0023FE00(int a, int b)
     D_003F94D8 |= 0xA0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0023FE30()
+{
+    unsigned int flags = D_004742F0[D_0047A9D0];
+    if (((flags >> 9) & 1) && (D_003F94D8 & 0x20) && !((flags >> 22) & 1)) {
+        if (D_004743C0 == 0) {
+            return;
+        }
+        unsigned int cur = D_0047A5A4->_30;
+        if (D_0047A5A4->_24 < cur + D_004743C8 * 64 + 0x30) {
+            func_0025BE80();
+            cur = D_0047A5A4->_30;
+        }
+        int* p = (int*)cur;
+        unsigned int n = D_004743C8;
+        unsigned int blocks = ((n - 1) >> 6) + 1;
+        D_003F6CF0._h = blocks + n * 4;
+        p[0] = D_003F6CF0._w;
+        p[1] = D_003F6CF4;
+        p[2] = D_003F6CF8;
+        p[3] = D_003F6CFC;
+        int addr = D_003F9500;
+        __int128* src = (__int128*)D_004743C0;
+        __int128* q = (__int128*)(cur + 0x10);
+        while (blocks != 0) {
+            unsigned int cnt;
+            if (n < 64) {
+                cnt = n;
+            } else {
+                cnt = 64;
+            }
+            unsigned int qw = cnt * 4;
+            D_003F6D00._h = addr;
+            D_003F6D02[0] = qw;
+            __int128* s = src;
+            unsigned int i = 0;
+            ((int*)q)[0] = D_003F6D08;
+            ((int*)q)[1] = D_004743E0;
+            ((int*)q)[2] = D_004743E0;
+            ((int*)q)[3] = D_003F6D00._w;
+            q++;
+            while (i < cnt) {
+                q[0] = s[0];
+                q[1] = s[1];
+                q[2] = s[2];
+                q[3] = s[3];
+                i++;
+                s += 4;
+                q += 4;
+            }
+            n -= cnt;
+            blocks--;
+            addr += qw;
+            src += qw;
+        }
+        D_0047A5A4->_30 = (unsigned int)q;
+        if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
+            if (D_0047A4D0) {
+                func_00244560();
+            } else {
+                func_00244ED0(1);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FE30);
+#endif
 
 extern "C" void func_00240080(int value)
 {
