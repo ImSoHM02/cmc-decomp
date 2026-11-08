@@ -70,7 +70,6 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned int n);
 
 struct Ps2Slot64q { s64 _00; int _pad[9]; char* _2C; int _30[4]; };
 extern "C" int strcmp(const char* a, const char* b);
-struct Ps2Buffer { int _00[3]; int _0C; int _10; Ps2Buffer* _next; };
 extern Ps2Slot64q D_00474420[];
 struct Ps2Slot64c { int _00; int _pad[15]; };
 extern Ps2Slot64c D_00474444[];
@@ -504,53 +503,67 @@ extern "C" void func_00244D00(int handle)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244D50);
-
-extern "C" int func_00244D90(int* p)
+/* The render-list handle (igPsx2VertexStream::_renderListHandle, an int field): bytes in the chain. */
+extern "C" int func_00244D50(int handle)
 {
-    return p[3];
+    Ps2Node18* node = (Ps2Node18*)handle;
+    int total = node->_10 - node->_0C;
+    while ((node = node->_next) != 0) {
+        total -= 0x10;
+        total += node->_10 - node->_0C;
+    }
+    return total;
 }
 
-#ifdef NON_MATCHING
-extern "C" int func_00244DA0(Ps2Buffer* b, char* dst)
+/* The stream base of a render-list handle (igPsx2VertexStream::_stream, a raw ref). */
+extern "C" void* func_00244D90(int handle)
+{
+    Ps2Node18* node = (Ps2Node18*)handle;
+    return (void*)node->_0C;
+}
+
+/* Copies the handle's chain into dst, each later chunk over the previous one's 16-byte tail; returns the bytes. */
+extern "C" int func_00244DA0(int handle, unsigned char* dst)
 {
     int len;
     int total;
-    total = b->_10 - b->_0C;
-    memcpy(dst, (void*)b->_0C, total);
+    Ps2Node18* node = (Ps2Node18*)handle;
+    total = node->_10 - node->_0C;
+    memcpy(dst, (void*)node->_0C, total);
     dst += total;
-    while ((b = b->_next) != 0) {
+    while ((node = node->_next) != 0) {
         dst -= 0x10;
         total -= 0x10;
-        len = b->_10 - b->_0C;
-        memcpy(dst, (void*)b->_0C, len);
+        len = node->_10 - node->_0C;
+        memcpy(dst, (void*)node->_0C, len);
         dst += len;
         total += len;
     }
     return total;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244DA0);
-#endif
 
-extern "C" Ps2Node18* func_00244E30(Ps2Node18* src)
+/* A copy of the handle's 0x38-byte header (igPsx2VertexStream::_dmaBufferStruct, unsigned char*). */
+extern "C" unsigned char* func_00244E30(int handle)
 {
-    Ps2Node18* p = (Ps2Node18*)func_0018BD90(0x38, 9);
-    memcpy(p, src, 0x38);
-    return p;
+    Ps2Node18* node = (Ps2Node18*)handle;
+    unsigned char* copy = (unsigned char*)func_0018BD90(0x38, 9);
+    memcpy(copy, node, 0x38);
+    return copy;
 }
 
-extern "C" Ps2Node18* func_00244E80(int base, Ps2Node18* node)
+/* Rebuilds a handle from a saved buffer and header (_dmaBuffer, _dmaBufferStruct); returns the int handle. */
+extern "C" int func_00244E80(unsigned char* buffer, unsigned char* header)
 {
+    Ps2Node18* node = (Ps2Node18*)header;
     int len = node->_10 - node->_0C;
     node->_00 = 0;
     node->_08 = 0;
-    node->_0C = base;
-    node->_10 = base + len;
+    node->_0C = (int)buffer;
+    node->_10 = (int)buffer + len;
     node->_next = 0;
     node->_18 = 0;
     node->_1Cb1 = 0;
-    return node;
+    return (int)node;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244ED0);
