@@ -289,6 +289,13 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding);
+extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority);
+extern igObjectPool* D_00473BD8;
+extern igObjectPool* D_00473BC0;
+extern "C" void func_0022AF20(igObjectPool* pool, igObject* (*instantiate)(igMemoryPool* memoryPool));
+extern "C" int func_001FCA40(igAnimationBinding* binding, int bone);
+extern "C" void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone);
 extern igVertexArray* D_00474018; /* hand: alch87. The vertex array func_00231080 reads the first index from */
 extern igVertexArray* D_0047401C; /* hand: alch87. The vertex array func_00231080 reads the second index from */
 extern igIntList* D_00474020; /* hand: alch87. The vertex index list func_00231760 maps its keys through */
@@ -8401,9 +8408,131 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE500);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE5F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE720);
+#ifdef NON_MATCHING
+extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding) {
+    int priorityIndex = 0;
+    int boneCount;
+    igObjectPool* pool;
+    igAnimationState* state;
+    int i;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEC30);
+    combiner->_cacheValid = false;
+    boneCount = combiner->_animHierarchy->vfunc58();
+    if (combiner->_animationStateList->_count == 0) {
+        combineMode = 0;
+    }
+    pool = D_00473BD8;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igAnimationState::instantiateFromPool);
+    }
+    state = ((igAnimationState**)pool->_data)[pool->_freeIndex++];
+    state->_animation = animation;
+    state->_combineMode = (igAnimationState::CombineMode)combineMode;
+    state->_transitionMode = (igAnimationState::TransitionMode)transitionMode;
+    state->_status = (igAnimationState::Status)status;
+    state->_new = true;
+    state->_blendStartTime = 0;
+    func_00161B00(combiner->_animationStateList, state);
+    for (i = 0; i < boneCount; i++) {
+        int trackIndex = binding->_boneTrackIdxArray[i];
+        igAnimationTrack* track = NULL;
+        if (trackIndex != -1) {
+            track = ((igAnimationTrack**)animation->_trackList->_data)[trackIndex];
+        }
+        if (track) {
+            igObjectPool* infoPool = D_00473BC0;
+            igAnimationCombinerBoneInfo* info;
+            igTransformSource* source;
+            if (infoPool->_freeIndex >= infoPool->_count) {
+                func_0022AF20(infoPool, (igObject* (*)(igMemoryPool*))igAnimationCombinerBoneInfo::instantiateFromPool);
+            }
+            info = ((igAnimationCombinerBoneInfo**)infoPool->_data)[infoPool->_freeIndex++];
+            source = track->_source;
+            if (source) {
+                unsigned int index = binding->_boneTrackIdxArray[i];
+                igBitMask* mask = animation->_useAnimationTransBoolArray;
+                int useTranslation;
+                int priority;
+                int reflect;
+                if (mask) {
+                    useTranslation = (((unsigned int*)mask->_data)[index >> 5] & (1 << (index & 31))) != 0;
+                } else {
+                    useTranslation = false;
+                }
+                priority = priorities[priorityIndex];
+                info->_animationState = state;
+                info->_transformSource = source;
+                info->_priority = priority;
+                info->_useAnimationTranslation = useTranslation;
+                reflect = func_001FCA40(binding, i);
+                if (reflect != -1) {
+                    info->_reflect = reflect;
+                }
+                if (!useTranslation) {
+                    igVec3f* translation = &combiner->_animHierarchy->_boneTranslationArray[i];
+                    info->_constantTranslation.x = translation->x;
+                    info->_constantTranslation.y = translation->y;
+                    info->_constantTranslation.z = translation->z;
+                }
+            } else {
+                unsigned int index = binding->_boneTrackIdxArray[i];
+                igBitMask* mask = animation->_useAnimationTransBoolArray;
+                igVec4f* quaternion = &track->_constantQuaternion;
+                igVec3f* translation;
+                bool useTranslation;
+                int reflect;
+                int priority;
+                igVec4f reflected;
+                if (mask) {
+                    useTranslation = (((unsigned int*)mask->_data)[index >> 5] & (1 << (index & 31))) != 0;
+                } else {
+                    useTranslation = false;
+                }
+                if (useTranslation) {
+                    translation = &((igAnimationTrack**)animation->_trackList->_data)[index]->_constantTranslation;
+                } else {
+                    translation = &combiner->_animHierarchy->_boneTranslationArray[i];
+                }
+                reflect = func_001FCA40(binding, i);
+                if (reflect != -1) {
+                    reflected = *quaternion;
+                    quaternion = &reflected;
+                    reflected.x = -reflected.x;
+                    reflected.y = -reflected.y;
+                    reflected.z = -reflected.z;
+                    (&reflected.x)[reflect] = -(&reflected.x)[reflect];
+                }
+                priority = priorities[priorityIndex];
+                info->_animationState = state;
+                info->_constantQuaternion.x = quaternion->x;
+                info->_constantQuaternion.y = quaternion->y;
+                info->_constantQuaternion.z = quaternion->z;
+                info->_constantQuaternion.w = quaternion->w;
+                info->_constantTranslation.x = translation->x;
+                info->_constantTranslation.y = translation->y;
+                info->_constantTranslation.z = translation->z;
+                info->_priority = priority;
+            }
+            if (nextPriority) {
+                priorityIndex++;
+            }
+            func_001FE350(combiner, info, i);
+        }
+    }
+    return true;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE720);
+#endif
+
+extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority) {
+    igAnimationBinding* binding;
+    animation->getBinding(combiner->_animHierarchy, &binding);
+    if (!binding) {
+        return false;
+    }
+    return func_001FE720(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority, binding);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FECE0);
 
@@ -8426,7 +8555,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF030);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF3B0);
+extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, long blendDuration, float startRatio, float endRatio, long startTime) {
+    bool result = func_001FEC30(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority);
+    igAnimationStateList* list = combiner->_animationStateList;
+    int last = list->_count - 1;
+    igAnimationState* state = ((igAnimationState**)list->_data)[last];
+    state->_animationStartTime = startTime;
+    state->_blendStartRatio = startRatio;
+    state->_blendRatioRange = endRatio - startRatio;
+    state->_blendDuration = blendDuration;
+    state->_blendStartTime = 1;
+    return result;
+}
 
 void igAnimationCombiner::vfunc24() {
     if (vfunc54()) {
@@ -8439,7 +8579,10 @@ bool igAnimationCombiner::vfunc54() {
     return _animationCacheMatrixArray != NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF4A0);
+extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status) {
+    int priority = animation->_priority;
+    return func_001FEC30(combiner, animation, combineMode, transitionMode, status, &priority, false);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFv);
 
