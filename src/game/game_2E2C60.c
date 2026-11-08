@@ -121,8 +121,9 @@ s32 func_002E2CB0(void) {
 #ifdef NON_MATCHING
 s32 func_002E2D50(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
+    s32 index = func_0032E310(op[0], 0);
     s32 id = (u16)((op[2] << 8) | op[1]);
+    UnkActor *actor = &D_004FEA30[index];
 
     if (id == actor->info->id) {
         D_0048FD40.pos = (s16)((op[4] << 8) | op[3]);
