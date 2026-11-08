@@ -215,7 +215,33 @@ s32 func_002D2490(void) {
     return 1;
 }
 
+/* Turns actor op[0] to the angle op[1..2] / 1000; with op[3..4] zero the angle is relative to
+ * its stage entry's rotation and wrapped into [-pi, pi]. */
+#ifdef NON_MATCHING
+s32 func_002D24B0(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u16 absolute = op[4] << 8 | op[3];
+    s32 index = func_0032E310(op[0], 0);
+    UnkActor *actor = &D_004FEA30[index];
+    UnkStageEntry *entry = D_004869B0->entries[actor->entry];
+    f32 angle = (s16)(op[2] << 8 | op[1]) / 1000.0f;
+
+    if (absolute == 0) {
+        angle += entry->pose.t.rot.y;
+        while (angle < -3.141592f) {
+            angle += 6.283184f;
+        }
+        while (angle > 3.141592f) {
+            angle -= 6.283184f;
+        }
+    }
+    func_0032D640(index, &actor->cur.pos.x, angle);
+    D_0048FD40.pos += 7;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D24B0);
+#endif
 
 s32 func_002D2620(void) {
     return 1;

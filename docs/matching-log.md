@@ -2489,6 +2489,16 @@ The 2.3 register rule (reread4) on the guarded game bodies `callidx.py` lists an
 - The other `callidx.py` bodies (`func_002D2310`, `func_002D62F0`, `func_002E0DA0`, `func_002F8760`, `func_002F9210`, `func_003429F0`, `func_00349300`, ...) are loop, `div1` or structure diffs, not this rule.
 - GATES game41: build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT (`func_003AA0C0`, known difference 1), 6 better (5 now 100%), 0 worse, 0 new; matched functions 7376 -> 7381. `tools/unguard_loop.sh` on `game/game_3A63C0` (3 out), `game/game_3B1960` (1), `game/game_39B9F0` (1): byte-identical.
 
+## game46, 2026-11-09
+Register near misses and bare handlers in game code (chain game43). No function made exact.
+- `func_00389CB0` (game_385700): allocator dump of the committed body: `op` is the highest user variable (`v36`, `$s0` as in the game) but its first definition is the `code` load, so the load lands in `$s0`; the game loads `code` into a temporary. A `code` local (12), split assignment order (7) and no `side`/`target` locals (92) are worse. Row updated.
+- `func_002C25C0` (game_2BFB00): the same cell-index expression compiles in the game's `addu` order in game_35A5E0 `func_003651C0` and reversed in game_2D2310 `func_002D4DB0`; `void *` prototypes do not change it. Row updated.
+- `func_002D24B0` (game_2D2310) NonMatching, 46 diff: exact up to the angle test; the two angle-wrap `while` loops are the loop-form difference of `func_002D2630` (the game jumps into the test). The second loop is `while (angle > 3.141592f)` (our `c.le.s`/`bc1f` as the game).
+- Declaration order and 2.3 numbering: not re-tested beyond the 389CB0 dump, which agrees with game42 (first declared user variable highest, coloured first).
+- Skipped: `func_003A9260` (known difference 1, `blez` on a zero-extended byte), `func_003B79E0` (known difference 1), `func_002C73D0` (game_2C3500: needs a `follow` type for `func_002AF0F0`/`2AF070`/`2AF190`, which take `(UnkStageEntry *, pair)`, where `UnkStageEntry.follow` is declared `s32 (*)(UnkPose *, UnkStageEntry *)`; a header decision).
+- GATES game46: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7510 -> 7510
+- Scripts in `build/game46/`: `mk.sh` (389CB0 blocks from a declaration file), `wrap.sh`, `dd.sh`/`sub.py`/`fdiff.py` (reread4's, lane paths), `putnm.py` (game45's), `bareidx.py` (game43's), `docs46.py`; blocks `a.txt`, `b.txt`, `t1.txt`, `r1.txt`; dump `d_c0`.
+
 ## game45, 2026-11-09
 game43's leftovers (chain game43).
 - `game_2BFB00`: the unit's `UnkBoard` has `cells` at 0x30 (a local `UnkCamCell` view, 16 bytes, `s8 height` at 0x0C; including `board.h` clashes with its `UnkBoardView *D_005033A0`). `func_002C26B0`, `func_002C2630` and `func_002C25C0` take `igVec4f *`: the copy in `func_002C25C0` is igVec4f's member-wise copy constructor (a `UnkCamVec` struct copy batches the four `lwc1` first, 24 diff). `func_002C26B0` unchanged in code.
