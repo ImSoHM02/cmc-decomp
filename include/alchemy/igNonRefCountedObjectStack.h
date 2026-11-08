@@ -17,4 +17,10 @@ public:
     IG_DECLARE_META(igNonRefCountedObjectStack) /* hand edit, alch1 */
 };
 
+/* hand: sig4. Invented template between igNonRefCountedObjectStack and a typed stack
+   (igTransformStack, igAttrStack): the stacks' constructors store its vtable, a copy of the
+   base's with no slot of its own. */
+template <class T> class igTNonRefCountedObjectStack : public igNonRefCountedObjectStack {
+};
+
 #endif

@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectPool.h"
 
+class igTimeAttr; /* hand: sig4 */
+
 /* igTimeAttrPool: meta 0x00472CB8, size 0x20, registered by func_001E6640.
    vtable 0x0046C750 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046C7B0 between it and igObjectPool (probably a template instance).
+   Its base igTObjectPool<igTimeAttr> (vtable 0x0046C7B0) is the template instance between it and igObjectPool (hand: sig4).
    Slots this class sets (offset: function):
      0x50: func_002381C0
 */
-class igTimeAttrPool : public igObjectPool {
+class igTimeAttrPool : public igTObjectPool<igTimeAttr> { /* hand: sig4, template base */
 public:
     IG_DECLARE_META(igTimeAttrPool)
 };

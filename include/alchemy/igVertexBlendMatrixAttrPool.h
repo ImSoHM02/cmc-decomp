@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectPool.h"
 
+class igVertexBlendMatrixAttr; /* hand: sig4 */
+
 /* igVertexBlendMatrixAttrPool: meta 0x00472CA8, size 0x20, registered by func_001E6260.
    vtable 0x0046C8D0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046C930 between it and igObjectPool (probably a template instance).
+   Its base igTObjectPool<igVertexBlendMatrixAttr> (vtable 0x0046C930) is the template instance between it and igObjectPool (hand: sig4).
    Slots this class sets (offset: function):
      0x50: func_002381E0
 */
-class igVertexBlendMatrixAttrPool : public igObjectPool {
+class igVertexBlendMatrixAttrPool : public igTObjectPool<igVertexBlendMatrixAttr> { /* hand: sig4, template base */
 public:
     IG_DECLARE_META(igVertexBlendMatrixAttrPool)
 };

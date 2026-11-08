@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectPool.h"
 
+class igRenderPackage; /* hand: sig4 */
+
 /* igRenderPackagePool: meta 0x00472AD8, size 0x20, registered by func_001E2610.
    vtable 0x0046D1D0 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046D230 between it and igObjectPool (probably a template instance).
+   Its base igTObjectPool<igRenderPackage> (vtable 0x0046D230) is the template instance between it and igObjectPool (hand: sig4).
    Slots this class sets (offset: function):
      0x50: func_002382C0
 */
-class igRenderPackagePool : public igObjectPool {
+class igRenderPackagePool : public igTObjectPool<igRenderPackage> { /* hand: sig4, template base */
 public:
     IG_DECLARE_META(igRenderPackagePool)
 };
