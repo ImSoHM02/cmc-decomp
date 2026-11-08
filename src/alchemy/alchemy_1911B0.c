@@ -247,6 +247,19 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern int D_00471F84; /* counts redundant material modes */
+extern "C" void func_00250B00(int mode);
+extern "C" void func_00261710(int x, int y, int w, int h, float nearZ, float farZ);
+/* hand: alch118. The PS2 driver's per-texture-unit draw state (0x1C0 bytes each), its current
+   unit index and the pointer to the current unit's state (alchemy_23DC20.c). */
+struct Ps2UnitState { char _000[0x1C0]; };
+extern int D_0047A9D0;
+extern Ps2UnitState D_0047A9E0[];
+extern Ps2UnitState* D_0047C420;
+extern int D_00472078[]; /* counts redundant texture enables, per unit */
+extern int D_004720CC[]; /* counts redundant texture stage functions, per unit */
+extern int D_003F39B0[];
+extern "C" void func_0025CD00(int function);
 extern int D_00471F4C;
 extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix);
 extern int D_00471F54;
@@ -5975,7 +5988,18 @@ void igPsx2VisualContext::vfunc2A4(int a, int b, int c, int d, int e, int f) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2D8__19igPsx2VisualContextFiiiiff);
+void igPsx2VisualContext::vfunc2D8(int x, int y, int w, int h, float nearZ, float farZ) {
+    _iViewportX = x;
+    _iViewportY = y;
+    _iViewportW = w;
+    _iViewportH = h;
+    _viewportNear = nearZ;
+    _viewportFar = farZ;
+    if (_scissorType == IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT) {
+        func_001B34C0(this);
+    }
+    func_00261710(x, y, w, h, 1.0f - _viewportNear, 1.0f - _viewportFar);
+}
 
 void igPsx2VisualContext::vfunc2DC(int* x, int* y, int* w, int* h) {
     *x = _iViewportX;
@@ -6009,7 +6033,14 @@ void igPsx2VisualContext::vfunc2C0(int arg) {
     func_001DCC60(arg, 1, _uiClearColor);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2C8__19igPsx2VisualContextFf);
+void igPsx2VisualContext::vfunc2C8(float depth) {
+    _clearDepth = depth;
+    if (_depthTestFunc & 4) {
+        _uiClearDepth = (unsigned int)(2147483648.0f * _clearDepth);
+    } else {
+        _uiClearDepth = (unsigned int)(2147483648.0f * (1.0f - _clearDepth));
+    }
+}
 
 float igPsx2VisualContext::vfunc2CC() {
     return _clearDepth;
@@ -6824,7 +6855,38 @@ void igPsx2VisualContext::vfunc1AC(bool on) {
     func_0024E440(on);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc184__19igPsx2VisualContextFUi);
+void igPsx2VisualContext::vfunc184(unsigned int mode) {
+    if (((igPsx2Material*)_currentMaterial)->_4C == mode) {
+        D_00471F84++;
+    }
+    ((igPsx2Material*)_currentMaterial)->_4C = (IG_GFX_MATERIAL_COMPONENT)mode;
+    switch (mode) {
+    case 0:
+        func_0023DC70(0xC);
+        func_00250B00(0);
+        break;
+    case 1:
+        func_0023DC20(0xC);
+        func_00250B00(1);
+        break;
+    case 2:
+        func_0023DC20(0xC);
+        func_00250B00(4);
+        break;
+    case 3:
+        func_0023DC20(0xC);
+        func_00250B00(5);
+        break;
+    case 4:
+        func_0023DC20(0xC);
+        func_00250B00(3);
+        break;
+    case 5:
+        func_0023DC20(0xC);
+        func_00250B00(2);
+        break;
+    }
+}
 
 IG_GFX_MATERIAL_COMPONENT igPsx2VisualContext::vfunc188() {
     return ((igPsx2Material*)_currentMaterial)->_4C;
@@ -6859,7 +6921,25 @@ extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc310__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc314__19igPsx2VisualContextFv);
+int igPsx2VisualContext::vfunc314(int matrix) {
+    switch (matrix) {
+    case 0:
+        return _projMat->_capacity;
+    case 1:
+        return _mvMat->_capacity;
+    case 2:
+        return _texMat->_capacity;
+    case 10:
+        return _blendMat0->_capacity;
+    case 11:
+        return _blendMat1->_capacity;
+    case 12:
+        return _blendMat2->_capacity;
+    case 13:
+        return _blendMat3->_capacity;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc318__19igPsx2VisualContextFv);
 
@@ -7710,7 +7790,25 @@ int igPsx2VisualContext::vfunc22C() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1C8__19igPsx2VisualContextFib);
+void igPsx2VisualContext::vfunc1C8(int unitID, bool enabled) {
+    unitID = unitID < 15 ? unitID : 15;
+    if (unitID < 8) {
+        if (_texEnable[unitID] == enabled) {
+            D_00472078[unitID]++;
+        }
+    }
+    _texEnable[unitID] = enabled;
+    int stage = unitID > 1 ? unitID - 1 : 0;
+    D_0047A9D0 = unitID;
+    D_0047C420 = &D_0047A9E0[stage];
+    if (enabled) {
+        func_0023DC20(1);
+    } else {
+        func_0023DC70(1);
+    }
+    D_0047A9D0 = 0;
+    D_0047C420 = D_0047A9E0;
+}
 
 bool igPsx2VisualContext::vfunc1CC(int unitID) {
     unitID = unitID < 15 ? unitID : 15;
@@ -7842,7 +7940,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C4F20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C4FA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc244__19igPsx2VisualContextFii);
+void igPsx2VisualContext::vfunc244(int unitID, int function) {
+    unitID = unitID < 15 ? unitID : 15;
+    if (unitID < 8) {
+        if (_texStageFunc[unitID] == function) {
+            D_004720CC[unitID]++;
+        }
+    }
+    _texStageFunc[unitID] = function;
+    int stage = unitID > 1 ? unitID - 1 : 0;
+    D_0047A9D0 = unitID;
+    D_0047C420 = &D_0047A9E0[stage];
+    func_0025CD00(D_003F39B0[function]);
+    D_0047A9D0 = 0;
+    D_0047C420 = D_0047A9E0;
+}
 
 extern "C" void func_001C5090(igPsx2VisualContext* context, int a, int b) {
     func_001C50B0(context, 0, a, b);

@@ -1970,6 +1970,14 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
 
+## alch118, 2026-11-08
+alchemy_1911B0: 6 new exact (`vfunc314`, `vfunc2D8`, `vfunc1C8`, `vfunc244`, `vfunc2C8`, `vfunc184`). GATES alch118: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 6984 -> 6990.
+- Retype in `config/symbol_addrs.txt`, both headers and `configure.py --split`: `vfunc314__19igPsx2VisualContextFi` (`int vfunc314(int matrix)`, was a `Fv` placeholder). Exact first try: a `switch` returning `_projMat->_capacity` .. `_blendMat3->_capacity` for 0, 1, 2, 10..13, `return 0;` after.
+- `vfunc2D8` (viewport), `vfunc2C8` (clear depth: `(unsigned int)(2147483648.0f * x)` in both arms of an `if` on `_depthTestFunc & 4`) and `vfunc184` (material mode, a `switch` of six cases with `break`; the compiler's jump table links in place of `jtbl_00435770`) exact first try.
+- `vfunc1C8`/`vfunc244` (per-unit texture setters): `unitID = unitID < 15 ? unitID : 15;`, the counter inside `if (unitID < 8)`, then `int stage = unitID > 1 ? unitID - 1 : 0;` before `D_0047A9D0 = unitID; D_0047C420 = &D_0047A9E0[stage];`. The ternary written inline in the index (either sense) moves the `D_0047A9D0` store above it: 31 diffs. The local is a plain local (no new construct).
+- New declarations in the unit's `@head`: `struct Ps2UnitState` (0x1C0 bytes; alchemy_23DC20.c calls it `Ps2DrawCtx`), `D_0047A9D0`, `D_0047A9E0[]`, `D_0047C420`, counters `D_00472078[]`/`D_004720CC[]`/`D_00471F84`, `D_003F39B0[]`, `func_00261710`, `func_0025CD00`, `func_00250B00`.
+- Blocks in `build/alch118/` (`b1` 314, `b2`..`b4` 2D8/1C8/244, `b5` 2C8, `b6` 184).
+
 ## alch115, 2026-11-08
 alchemy_1911B0: 4 new exact, all linked (`vfunc154`, `vfuncFC`, `vfunc2D0`, `vfunc288`). GATES alch115: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 6976 -> 6980. `tools/unguard_loop.sh`: 4 taken out of the guard, 3 kept, OK byte-identical.
 - `vfunc154__19igPsx2VisualContextFiRC7igVec3f` (light position setter, 0x1B9D20) exact with the alch114 block and the two rulings applied: `igVec3f::operator==` (new in igTypes.h, as igVec4f's; tagged alch115) for the "unchanged" counter, and the matrix local as `float matrix[4][4]` passed to `vfunc334(1, *(igMatrix44f*)matrix)` and `func_001DC690(&light->_7C, &position, (igMatrix44f*)matrix)`.
