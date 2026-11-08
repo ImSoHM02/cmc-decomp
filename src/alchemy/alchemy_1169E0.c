@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern unsigned int D_003F0000;
 extern "C" int ChangeThreadPriority(int id, int priority);
 extern unsigned int D_003F06A8;
 extern "C" void func_0016C540(igStringTable* table);
@@ -9106,7 +9107,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTab
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
 
+#ifdef NON_MATCHING
+unsigned int* igCallStackTracer::vfunc58() {
+    setCount(1, sizeof(unsigned int));
+    set(0, D_003F0000);
+    return (unsigned int*)_data;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__17igCallStackTracerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__17igCallStackTracerFv);
 
@@ -9574,7 +9583,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DC10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DC60);
 
-extern "C" int func_0013DD80() {
+extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a) {
     return 1;
 }
 
