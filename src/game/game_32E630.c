@@ -115,11 +115,29 @@ public:
     virtual igObject *unk5C();
 };
 
+/* The playback state func_00332570 returns for an animation track (an igAnimationState:
+ * 0x14 is its _status). */
+typedef struct UnkAnimState {
+    /* 0x00 */ char pad00[0x14];
+    /* 0x14 */ s32 unk14;
+} UnkAnimState;
+
+/* The animation's state list (igAnimationCombiner::_animationStateList): a count at 0x08 and
+ * the states at 0x10. */
+typedef struct UnkAnimStateList {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 count;
+    /* 0x0C */ char pad0C[4];
+    /* 0x10 */ UnkAnimState **states;
+} UnkAnimStateList;
+
 /* The animation an animation track plays (made by instantiateFromPool__19igAnimationCombinerFP12igMemoryPool). */
 class UnkAnim : public igObject {
 public:
     /* 0x08 */ char pad08[4];
     /* 0x0C */ UnkAnimNode *node;
+    /* 0x10 */ char pad10[8];
+    /* 0x18 */ UnkAnimStateList *states;
 };
 
 typedef igRef<UnkAnim> UnkAnimRef;
@@ -191,12 +209,6 @@ typedef struct UnkSceneList {
     /* 0x0C */ char pad0C[4];
     /* 0x10 */ UnkSceneNode **nodes;
 } UnkSceneList;
-
-/* The playback state func_00332570 returns for an animation track. */
-typedef struct UnkAnimState {
-    /* 0x00 */ char pad00[0x14];
-    /* 0x14 */ s32 unk14;
-} UnkAnimState;
 
 /* The renderer object at D_004869B0 + 0x7610 (as game_337FF0). */
 typedef struct UnkStatus {
@@ -327,6 +339,7 @@ s32 func_00337140(UnkScene *scene);
 
 UnkLight *func_00334D60(UnkLight *light, s32 flags);
 UnkScene *func_00335A00(UnkScene *scene, s32 flags);
+void func_003324D0(UnkAnimTrack *track);
 void func_00332530(UnkAnimTrack *track);
 UnkAnimState *func_00332570(UnkAnimTrack *track);
 UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
@@ -648,7 +661,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003322F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003323E0);
 
+#ifdef NON_MATCHING
+/* Pauses an animation track (vtable 0x28 of D_0046E230): every state's status to 1. */
+void func_003324D0(UnkAnimTrack *track) {
+    UnkAnimStateList *list = track->holder->anim->states;
+    s32 i;
+    for (i = list->count - 1; i >= 0; i--) {
+        UnkAnimState *state = list->states[i];
+        if (state != NULL) {
+            state->unk14 = 1;
+        }
+    }
+    track->flags |= 8;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003324D0);
+#endif
 
 /* Resumes an animation track (vtable 0x2C of D_0046E230). */
 void func_00332530(UnkAnimTrack *track) {
@@ -656,7 +684,22 @@ void func_00332530(UnkAnimTrack *track) {
     track->flags &= ~8;
 }
 
+#ifdef NON_MATCHING
+/* The last state of the track's animation that is set, or NULL. */
+UnkAnimState *func_00332570(UnkAnimTrack *track) {
+    UnkAnimStateList *list = track->holder->anim->states;
+    s32 i;
+    for (i = list->count - 1; i >= 0; i--) {
+        UnkAnimState *state = list->states[i];
+        if (state != NULL) {
+            return state;
+        }
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332570);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003325D0);
 

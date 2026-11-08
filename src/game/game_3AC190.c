@@ -3,6 +3,15 @@
 #include "game/actor.h"
 #include "game/stage.h"
 #include "game/battle.h"
+extern "C" {
+/* The 32 entries of D_005053B0 (bit 0 used, bit 1 done), followed by the u16 D_005055B0. */
+typedef struct UnkWaitEntry {
+    /* 0x0 */ u16 flags;
+    /* 0x2 */ char pad2[0xE];
+} UnkWaitEntry;
+extern UnkWaitEntry D_005053B0[32];
+extern u16 D_005055B0;
+}
 
 /* Event-script opcode handlers: most are stubs that return 1; the ones here work on the battle
  * cards' list object D_005055B8, the camera and the attack state (docs/game-engine.md, "Event
@@ -170,7 +179,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD510);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD5C0);
 
+#ifdef NON_MATCHING
+s32 func_003AD670(void) {
+    UnkWaitEntry *e = D_005053B0;
+    s32 i;
+    for (i = 0; i < 32; i++, e++) {
+        if (e->flags & 1) {
+            if (!(e->flags & 2)) {
+                return 0x80;
+            }
+        }
+    }
+    D_005055B0 = 0;
+    return 0x81;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD670);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD6D0);
 
