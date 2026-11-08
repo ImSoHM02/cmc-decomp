@@ -2016,3 +2016,13 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - Exact: igGenericAttrDefaultManager 0x58, igGeometryMaskAttr 0x60 (`_mask = context->vfunc10C()._mask`), igGeometrySetAttr 0x68 (`_renderListHandle = -1` after the `if`, not inside), `func_00114410` (raw `igImage*` with a repeated `if (image)` around the release: for a ruling), `func_0010F340` (getClassMeta written out: the out-of-line `igAttr::getClassMeta` is not inlined; `short id = D_0046E804++;` local gives the single load: for a ruling).
 - Missed and left as INCLUDE_ASM: `vfunc30__10igAttrPoolFb` (a `igMetaObject* metas[4] = {...getClassMeta()...}` initialiser: the target zeroes 16 bytes with a byte loop and inlines getClassMeta; ours copies a constant block with `lq` and calls the getters).
 - Skipped: igMaterialAttr 0x7C-0x88 (colour setters clamping to two shared igVec4f constants at `D_004373E0`/`D_004373F0`, whose symbols are per-float).
+
+## alch84, 2026-11-08
+8 exact in `alchemy_1DDC30` (matched 6854 -> 6862), no NON_MATCHING added.
+- igAnimationCombiner: `0x1FEF00` (three floats into an `igVec3f*`) and `0x1FEF10` (four into an `igQuaternionf*`), out-of-line setters its update calls at 0x24/0x14 of the state; written as module functions with a typed first parameter.
+- igCommonTraversal's registration `0x2076C0` (function list `D_00473CB0`, then seven attribute classes' `registerClass`; the unit now includes `igVertexBlendStateAttr.h`), igTraversal's `0x22E9B0` (list `D_00473FF8`, then the registry flag "useScratchPadForTraversal" at `D_0046EA80`, its own value as the default).
+- igTransformSequence1_5 `0x22C600`: `_interpolationMethod` field defaults through `func_00138980(field, index, value)` (1, 3, 1).
+- igGroup `0x214250` (called by game code as a C function, so a module function): appends a child at the end through slot 0x84, returns the new count or -1.
+- igSorter's qsort comparators `0x227F90` (by `_distance`, far first: `d > 0.0f ? 1 : -1`, the `<= ? -1 : 1` spelling flips the branch) and `0x227FF0` (by `_sortingCache`, `(char*)` difference / 12) over `D_00473FB8`, the igRenderPackageList that `vfunc54__8igSorter` sorts.
+- Miss: `findBinding` (three forms, hard-functions row). Not started: `0x1FEC30`/`0x1FF4A0` (`func_001FE720` takes 8 arguments, t3 included, and a `bool` in t2; `0x1FEC30` passes only 7), `0x231760` (igVertexArrayHelper comparator: needs `func_00231080`'s types).
+- For a ruling: `(char*)` casts on a `void*` raw-ref field to get the 12-byte element division; the flipped float ternary.

@@ -1,29 +1,27 @@
-# alch14 chain hand-off (alchemy_1DDC30), after alch81
+# alch14 chain hand-off (alchemy_1DDC30), after alch84
 
-Read `docs/matching-log.md` "## alch81" and "## alch79". Rows: hard-functions "igCommonTraversal's time stack", "slot 0x20", `vfunc6C__22igTransformSequence1_5Fv`, the near-miss row for `0x22DD10`/`0x2375B0`.
+Read `docs/matching-log.md` "## alch84" and "## alch81". Rows: hard-functions `findBinding__11igAnimation...` (alch84), "igCommonTraversal's time stack", "slot 0x20", the near-miss row for `0x22DD10`/`0x2375B0`.
 
-## Owner groups (build/alch81/owners.tsv; rebuild with build/alch81/targets.py 100000 > targets.txt, then owners.py)
-584 bare INCLUDE_ASM: `?` 139, igCommonTraversal 44, igVertexArrayHelper 30, igTraversalFunctionList 29, igFrustCullTraversal 26, igTransformSequence1_5 23, igSorter 23, igPsx2EnvironmentMapShader 15, igAnimationCombiner 13. The 16-byte "caller" entries are `igRef<T>` constructors called from `instantiateVtable` (template copies; skip). The 128-byte "between" entries are mostly `igRef` destructors (skip unless dtsolve says `L`).
+## Owner groups
+Regenerate with the shared `worker_tools/alch81/targets.py` and `owners.py` (alch81's `owners.tsv` predates alch82-84). Most 16-byte "caller" entries are `igRef<T>` constructors or out-of-line class constructors (`0x1F2AB0` igTraversal, `0x1E6E60` igGroup) called from `instantiateVtable`; the 128-byte "between" entries are mostly `igRef` destructors. Skip both.
 
-## Done by alch81
-- Owner of the list lookups: igAnimation (members in `igAnimation.h`, mangled names in symbol_addrs). Exact: `getTrackIndex` (0x1FC4F0), `getBinding` (0x1FC6D0). Asm: `createBinding` (0x1FC5A0), `findBinding` (0x1FC740).
+## Done by alch84 (8 exact)
+`0x1FEF00`/`0x1FEF10` (igAnimationCombiner's vec3/quat setters), `0x2076C0`, `0x22E9B0`, `0x22C600`, `0x214250` (igGroup append, a C function for the game), igSorter comparators `0x227F90`/`0x227FF0`.
 
 ## Open targets, in order
-1. `findBinding__11igAnimation...` (0x1FC740): target re-reads `this->_bindingList` each pass and tests the binding's 0x18 field with `sltu v1,zero,v1; bnez`. Tried `!entry->_reflectTrack &&` and a bool local. Next: an inline bool getter of that field, or an inline list element getter.
-2. igAnimationCombiner around the lookups: `func_001FEC30` (this, igAnimation*, five more args forwarded to `func_001FE720`), `func_001FF3B0` (calls it, then sets the last igAnimationState's 0x48 = 1, 0x50 = f12, 0x54 = f13 - f12, 0x58 = t3, 0x60 = stack arg). Type `func_001FE720`'s arguments first; then `createBinding` (0x1FC5A0, about 300 bytes; it uses the hierarchy's slots 0x58/0x60 and `func_001FC970`).
-3. **Big, typed, asm:** igTransformSequence1_5 `vfunc60`/`vfunc68` (`0x22E2D0`, `0x22DDF0`).
-4. **Types still missing (alch47's list):** `0x21CE00` owner, sret `igRef` getters `0x202E40`/`0x21E160`/`0x21B260`, `vfunc58__15igShaderFactoryFv`'s class, `0x220BB0`'s class, `vfunc58__11igSceneInfoFv`, `0x203960`/`0x2039C0`, `0x207860`, `0x224700`, `0x227F90`/`0x227FF0`, `0x1FF4A0`.
-5. **Blocked on one signature (alch55's list):** `vfunc58__18igCompileTraversalFv`, `vfunc6C__17igCommonTraversalFv`, igGeometry `vfunc40`/`vfunc68`.
-6. **instantiateVtable** of igTransformStack / igTraversalFunctionList: need the template base (vtables `0x46D5D0`, `0x46C570`) in the headers.
-7. Near misses: `0x2375B0`, `0x22DD10`, `vfunc20__18igAttrStackManagerFi`, `vfunc6C__22igTransformSequence1_5Fv`.
+1. Typed small ones left: `0x231760` (igVertexArrayHelper qsort comparator over `D_00474020`; type `func_00231080(a, b)` first, it reads `D_00474018`/`D_0047401C`), `0x203180`, `0x208730`, `0x209740` (traversal callbacks `(traversal, node)`: confirm the node type from the callees `0x21FD90`/`0x209FF0`), `0x204FC0` (owner unknown: 0x88 is a light, 0x38..0x44 a vec4 set from its position (type 1, w = 1) or direction (w = 0)), `0x225D90` (owner unknown, 0x70..0x7C vec4, slot 0x78 of the object at 0xCC).
+2. igAnimationCombiner `0x1FEC30`/`0x1FF4A0`/`0x1FF3B0`: `func_001FE720` takes 8 arguments (t3 used; t2 stored as a byte, a bool), but `0x1FEC30` forwards only 7 (a0..t2). Type `0x1FE720` from its stores first. `0x1FF4A0` passes `&anim->_priority` copy and 0 as the last two.
+3. `findBinding` (0x1FC740): see the row; getters are folded, try the list re-read forms it names.
+4. `createBinding` (0x1FC5A0); then the alch81 list items 3-7 (TransformSequence1_5 `vfunc60`/`vfunc68`, missing types, signature-blocked slots, template instantiateVtable, near misses).
 
 ## What worked
-- Owner from field offsets: follow a caller's `this` field into the callee and match the offsets against generated headers (igAnimationState's 0x48..0x60 named `0x1FF3B0`'s stores at once).
-- New members: add the mangled names to symbol_addrs and rename the INCLUDE_ASM lines, run `configure.py --split`, then try.sh.
-- `tools/unguard_loop.sh` with `build/alch81/report.json` from a gates run after try.sh --keep (the setup baseline keeps new functions guarded).
+- Strings: `build/alch84/rdstr.py ADDR..` prints the C string at an address of `orig/` (read only); literals then pool correctly.
+- Comparators: the float compare `d > 0.0f ? 1 : -1` where the target branches to -1 on `c.le`.
+- `bash build/alch84/showasm.py NAME..` prints the unit's asm without the address columns.
+- `tools/unguard_loop.sh` once failed with PermissionError writing the source (a transient lock); rerunning it worked.
 
 ## Avoid
-- `if (!s) s = D;` before strcmp where the target sets up both arguments twice: use the ternary in the call.
+- Inline bool getters for `sltu`-then-`bnez` tests in loops: the bottomup inliner folds them (alch84, findBinding).
 
 ## Half-done
 Nothing uncommitted. No gate proposals.

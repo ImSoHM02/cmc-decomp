@@ -288,6 +288,10 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateSet.h" /* hand: names2 */
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
+#include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+extern igRenderPackageList* D_00473FB8; /* hand: alch84. The list igSorter::vfunc54 sorts */
+extern "C" void func_00138980(igMetaField* field, int index, int value); /* hand: alch84 */
+extern bool D_0046EA80; /* hand: alch84. The "useScratchPadForTraversal" registry flag */
 extern "C" char D_0042F108[]; /* "" for an unnamed track (hand: alch81) */
 
 /* hand: alch14. Module functions of this unit named by address; signatures read from the code. */
@@ -8399,9 +8403,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEC30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FECE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF00);
+extern "C" void func_001FEF00(igVec3f* v, float x, float y, float z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF10);
+extern "C" void func_001FEF10(igQuaternionf* q, float x, float y, float z, float w) {
+    q->x = x;
+    q->y = y;
+    q->z = z;
+    q->w = w;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF30);
 
@@ -8662,7 +8675,16 @@ void igCommonTraversal::vfunc20(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002076C0);
+extern "C" void func_002076C0() {
+    D_00473CB0 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
+    igAttr::registerClass();
+    igTextureBindAttr::registerClass();
+    igModelViewMatrixAttr::registerClass();
+    igVertexBlendMatrixAttr::registerClass();
+    igTextureMatrixAttr::registerClass();
+    igVertexBlendStateAttr::registerClass();
+    igVertexBlendMatrixListAttr::registerClass();
+}
 
 void func_00207720() {
     if (D_00473CB0) {
@@ -9238,7 +9260,13 @@ extern "C" void func_00214070(igGraphPath* path, igMatrix44f* matrix, long time)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__7igGroupFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214250);
+extern "C" int func_00214250(igGroup* group, igNode* child) {
+    int count = group->_childList ? group->_childList->_count : 0;
+    if (group->vfunc84(count, child)) {
+        return count + 1;
+    }
+    return -1;
+}
 
 bool igGroup::vfunc84(int index, igNode* child) {
     if (child == NULL) {
@@ -9854,9 +9882,17 @@ void igAttrSet::vfunc8C(igAttrList* attributes) {
     _attributes = attributes;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227F90);
+extern "C" int func_00227F90(const void* a, const void* b) {
+    igRenderPackage* first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
+    igRenderPackage* second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
+    return second->_distance - first->_distance > 0.0f ? 1 : -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227FF0);
+extern "C" int func_00227FF0(const void* a, const void* b) {
+    igRenderPackage* first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
+    igRenderPackage* second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
+    return ((char*)first->_sortingCache - (char*)second->_sortingCache) / 12;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228050);
 
@@ -10019,7 +10055,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__22igTransformSeq
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022C600);
+extern "C" void func_0022C600() {
+    igMetaObject* meta = igTransformSequence1_5::_Meta;
+    if (meta) {
+        igMetaField* field = func_0015DB50(meta, "_interpolationMethod");
+        if (field) {
+            func_00138980(field, 0, 1);
+            func_00138980(field, 1, 3);
+            func_00138980(field, 2, 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncDC__22igTransformSequence1_5Fv);
 
@@ -10098,7 +10144,10 @@ void igTraversal::vfunc20(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022E9B0);
+extern "C" void func_0022E9B0() {
+    D_00473FF8 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
+    func_001668A0(D_00470908->_registry, 7, "useScratchPadForTraversal", &D_0046EA80, D_0046EA80, 1);
+}
 
 void func_0022EA10() {
     if (D_00473FF8) {
