@@ -43,7 +43,7 @@ public:
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual void vfuncA0(igGeometry* geometry); /* 0xA0 */ /* hand: alch163, provisional (body only, no caller found): slot 0xA4 on each indexed triangle igGeometryAttr of geometry->_attributes */
     virtual void vfuncA4(igGeometryAttr* attr); /* 0xA4: indexed triangles at offset 0: vfuncB0 on the indices, then attr->vfunc94 */ /* hand: alch126 */
     virtual void vfuncA8(igGeometryAttr* source, int count); /* 0xA8 */ /* hand: sig10, creates a triangle igGeometryAttr of count triangles in the format of source and hands both to slot 0x6C */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
