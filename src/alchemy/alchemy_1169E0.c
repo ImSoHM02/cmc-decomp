@@ -9276,9 +9276,27 @@ bool igCompoundMetaField::vfuncB8(igObject* object1, igObject* object2) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__19igCompoundMetaFieldFP8igObject);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__19igCompoundMetaFieldFPvPvP11igDirectoryb);
+int igCompoundMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+    int size = 0;
+    int count = _fieldList->_count;
+    int base = _offset;
+    for (int i = 0; i < count; i++) {
+        igMetaField* field = ((igMetaField**)_fieldList->_data)[i];
+        size += field->vfuncC0((char*)data + field->_offset - base, (char*)memory + field->_offset - base, directory, swap);
+    }
+    return size;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__19igCompoundMetaFieldFPvPvP11igDirectoryb);
+int igCompoundMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+    int size = 0;
+    int count = _fieldList->_count;
+    int base = _offset;
+    for (int i = 0; i < count; i++) {
+        igMetaField* field = ((igMetaField**)_fieldList->_data)[i];
+        size += field->vfuncC4((char*)data + field->_offset - base, (char*)memory + field->_offset - base, directory, swap);
+    }
+    return size;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC8__19igCompoundMetaFieldFPvi);
 
@@ -11408,7 +11426,30 @@ bool igMemoryRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__20igMemoryRefMetaFieldFPvPvP11igDirectoryb);
+int igMemoryRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+    void** slot = (void**)data;
+    if (directory != NULL && *(int*)memory != -1) {
+        int index = *(int*)memory;
+        if (swap) {
+            if (!D_0046FCC8) {
+                igIntMetaField::registerClass();
+            }
+            D_0046FCC8->vfuncC8(&index, 1);
+        }
+        igDirEntry* entry = func_0013B450(directory, index);
+        if (entry != NULL) {
+            *slot = entry->_ref;
+            if (_memType == NULL && this != D_0046F9E0) {
+                _memType = ((igMemoryDirEntry*)entry)->_memType;
+            }
+        } else {
+            *slot = NULL;
+        }
+    } else {
+        *slot = NULL;
+    }
+    return 4;
+}
 
 bool igMemoryRefMetaField::vfuncB4(igObject* object1, igObject* object2) {
     int size;
@@ -12722,7 +12763,28 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__17igStringMetaFi
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__17igStringMetaFieldFPvPvP11igDirectoryb);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__17igStringMetaFieldFPvPvP11igDirectoryb);
+int igStringMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+    char** string = (char**)data;
+    char* cur = (char*)memory;
+    if (*string != NULL) {
+        int length = strlen(*string) + 1;
+        length = (length + 3) & ~3;
+        *(int*)cur = length;
+        if (swap) {
+            if (!D_0046FCC8) {
+                igIntMetaField::registerClass();
+            }
+            D_0046FCC8->vfuncC8(cur, 1);
+        }
+        cur += 4;
+        strcpy(cur, *string);
+        cur += length;
+    } else {
+        *(int*)cur = 0;
+        cur += 4;
+    }
+    return cur - (char*)memory;
+}
 
 void igStringMetaField::vfuncC8(void* data, int count) {
 }
