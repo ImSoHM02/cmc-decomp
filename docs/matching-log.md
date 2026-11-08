@@ -1666,3 +1666,13 @@ Byte patches to the reconstructed compiler (owner approval 2026-11-08). `docs/co
 - **`ge_vreg` written, not adopted.** 2.3.3's general-register rule for `x >= y` (difference 9): 23 gained, 5 exact lost. The five spell `>=` where the game has `$at`; respelling each (`count > 3` for `count >= 4`, `array->count <= index` for `index >= array->count`) brings them back under the patch.
 - **Difference 8 located, not patched.** The two slots between `mult`/`div` and `mfhi`/`mflo` come from a hazard rule 2.3.3 added, not from 2.4's `dividefix`.
 - Scripts: `build/cpatch1/` (`pe.py`, `trace.sh` for GDB call traces, `cmp.sh` and `cmp2.sh` for compiler comparisons, `trial.sh` for scratch source trials, `report.sh`, `refingerprint.py`).
+
+## cpatch2, 2026-11-08
+
+Two more byte patches to the reconstructed compiler, adopted; the build now uses `2.3-991202-ra_sd-k25-ge-hl`. `docs/compiler-id.md` "Patches" has the locations and counts. Matched functions 6,438 to 6,490, none lost, full build byte-identical after every step.
+- **`ge_vreg` adopted** (difference 9), with the five respellings the ruling names: `func_00326CB0` `x > w - 1`, `func_0032E8A0` `array->count <= index`, `func_0034FF70` `count > 3`, `func_00393A00` `level > 9`, `func_003C18D0` `v > 3`. All five stay exact. 23 gained. The inline `UnkGridBoard_index` got the same `x > w - 1`: the game's copy inlined in `func_00326E30` has `slt at` too.
+- **`hilo_nops` written and adopted** (difference 8). The opcode flags read under GDB show that 2.3.3 renumbered the HI/LO bits and turned 2.3's hazard rule round; swapping the two masks in 2.3's four tests gives 2.3.3's slots. 29 gained.
+- **`ra_reserved` value 1 against 2:** every game unit compiles to the same bytes and the report is identical; the build keeps 2.
+- **61 exact functions linked** (`tools/unguard_loop.sh` on 26 game units). `game_36EB00`'s two (`func_003722A0`, `func_00372D30`) stay guarded: unguarding either one makes the link fail with "small-data section exceeds 64KB", which `tools/cc.py` notes usually follows an undefined reference to an inline function's out-of-line copy. Not looked into further.
+- 102 `gate_known.txt` fingerprints moved and none passes now (`handoff/cpatch2-gate-proposals.txt`, reasons kept); with them applied, equiv, behav and defuse pass. Whether each finding is still the one its reason describes was not checked entry by entry.
+- Scripts: `build/cpatch2/` (`dumptab.sh` dumps compiler memory under GDB, `optab.py` lists the opcode table, `cmp.sh` compares compiler builds on one file, `objcmp.sh` compares two builds over every game unit, `rav1.py`, `dry.sh`, `unguard_all.sh`, `basegates.sh`, `findiff.py`, `refingerprint.py`).

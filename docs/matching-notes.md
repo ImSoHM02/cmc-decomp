@@ -35,8 +35,8 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 5. Epilogue: 2.3 moves `ld $ra` into the gap after `mtc1`, the game leaves `nop`s.
 6. Forward branch-likely: 2.3 `bnel` where the game has `beqz`, `nop`, `b` (`func_002B1F30`; open, may be C).
 7. Inline `cvt.w.s` where 2.3 calls `fptosi`.
-8. `nop`s between `div`/`multu` and `mfhi`/`mflo`. Not `dividefix`: 2.3.3's hazard pass has a rule 2.3 lacks; a small patch looks possible, not built (cpatch1).
-9. A compare in `$v0`/`$v1`; 2.3-991202 always uses `$at`; the game as 2.3.3 on: `x >= K` a general register, `x > K-1` `$at`. A named compare local is refused for game code (`contributing.md`). Patch `ge_vreg` gives 2.3.3's rule; not adopted, since 5 exact functions need `>=` respelled (cpatch1).
+8. **Closed by `hilo_nops` (cpatch2):** `nop`s between `div`/`multu` and `mfhi`/`mflo`. Not `dividefix`: 2.3.3 turned 2.3's HI/LO hazard rule round (a HI/LO write followed by `mfhi`/`mflo` gets two slots); the build's compiler does the same, 29 functions gained (`compiler-id.md` "Patches").
+9. **Closed by `ge_vreg` (cpatch2):** a compare in `$v0`/`$v1` where 2.3-991202 always uses `$at`; the game follows 2.3.3: `x >= K` a general register, `x > K-1` `$at`. The build's compiler has 2.3.3's rule, so spell the compare as the register shows (`>=` for a general register, `>` with K-1 for `$at`); a named compare local stays refused (`contributing.md`). 23 functions gained, five respelled.
 10. A switch's default block after the cases with a `nop` slot, and a trailing `default: return`.
 11. Constructors keeping `this` in a stack slot, reloaded per member (`game_32E630`).
 12. An address-taken `s8` parameter stored `sw`, read `lb`.
