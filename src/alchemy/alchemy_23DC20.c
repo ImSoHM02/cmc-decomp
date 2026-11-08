@@ -616,47 +616,6 @@ extern Ps2VifWord D_003F8C48;
 extern unsigned char D_003F8C4A[];
 extern int D_003F8C50;
 extern int D_0047A428;
-static inline void Ps2UploadSlot(Ps2Slot64* slot, int n, int base, bool buf)
-{
-    unsigned int addr = slot->_14;
-    slot->_20 = base;
-    int* p = (int*)D_0047A5A0[buf]->_30;
-    while (n > 0) {
-        int cnt = 0x100;
-        if (n < 0x100) {
-            cnt = n;
-        }
-        D_003F8C4A[0] = cnt;
-        D_003F8C30._h = cnt >> 1;
-        n -= cnt;
-        D_003F8C48._h = base;
-        D_003F8C34._b.addr = addr;
-        addr += cnt * 8;
-        base += cnt;
-        p[0] = D_003F8C20;
-        p[1] = D_003F8C24;
-        p[2] = D_003F8C28;
-        p[3] = D_003F8C2C;
-        p[4] = D_003F8C50;
-        p[5] = D_003F8C40;
-        p[6] = D_0047A428;
-        p[7] = D_003F8C48._w;
-        p += 8;
-        p[0] = D_003F8C30._w;
-        p[1] = D_003F8C34._w;
-        p[2] = D_003F8C38;
-        p[3] = D_003F8C3C;
-        p += 4;
-    }
-    D_0047A5A0[buf]->_30 = (unsigned int)p;
-    if (!(D_0047A5A0[buf]->_30 < D_0047A5A0[buf]->_28)) {
-        if (D_0047A4D0) {
-            func_00244560();
-        } else {
-            func_00244ED0(buf);
-        }
-    }
-}
 extern "C" int func_00240FA0(int index)
 {
     Ps2Slot64* slot = &D_00474420[index];
@@ -683,7 +642,44 @@ extern "C" int func_00240FA0(int index)
         if (D_00474418[dual] < D_00474410[dual]) {
             return 0;
         }
-        Ps2UploadSlot(slot, n, base, dual);
+        unsigned int addr = slot->_14;
+        slot->_20 = base;
+        int* p = (int*)D_0047A5A0[dual]->_30;
+        while (n > 0) {
+            int cnt = 0x100;
+            if (n < 0x100) {
+                cnt = n;
+            }
+            D_003F8C4A[0] = cnt;
+            D_003F8C30._h = cnt >> 1;
+            n -= cnt;
+            D_003F8C48._h = base;
+            D_003F8C34._b.addr = addr;
+            addr += cnt * 8;
+            base += cnt;
+            p[0] = D_003F8C20;
+            p[1] = D_003F8C24;
+            p[2] = D_003F8C28;
+            p[3] = D_003F8C2C;
+            p[4] = D_003F8C50;
+            p[5] = D_003F8C40;
+            p[6] = D_0047A428;
+            p[7] = D_003F8C48._w;
+            p += 8;
+            p[0] = D_003F8C30._w;
+            p[1] = D_003F8C34._w;
+            p[2] = D_003F8C38;
+            p[3] = D_003F8C3C;
+            p += 4;
+        }
+        D_0047A5A0[dual]->_30 = (unsigned int)p;
+        if (!(D_0047A5A0[dual]->_30 < D_0047A5A0[dual]->_28)) {
+            if (D_0047A4D0) {
+                func_00244560();
+            } else {
+                func_00244ED0(dual);
+            }
+        }
         slot->_0C |= 1;
     }
     return 1;

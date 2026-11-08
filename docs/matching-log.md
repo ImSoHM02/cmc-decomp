@@ -3234,3 +3234,14 @@ PS2 layer, 3.0.3-020716 (from `28d0173`).
 - `func_00241C40` not retried: the row's two next steps are a codegen-only pointer local set (refused by the brief) and reading p after the calls (the game reads it before them).
 - GATES alch168: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7466 -> 7468.
 - Scripts in `build/alch168/`: blocks `b1b.txt` (244D50, 244DA0), `b2.txt` (25EDC0 trial), `b3.txt` (240FA0), `b4.txt` (23E8F0 trial); `guard.py`, `unw.py`, `fresh.sh` (alch152 copies, path set), `docs.py`.
+
+## alch172, 2026-11-09
+PS2 layer, 3.0.3-020716 (from `57c5e77`). No new exact functions.
+- `func_0023DD00` takes no arguments: it reads the per-context tables `0x474360`/`0x474370` itself, and both callers (0x23E060, 0x23E8F0) leave a0/a1 unset for it. src now declares and calls `func_0023DD00()`; same bytes.
+- `func_00240FA0`: the upload part as `static inline void Ps2UploadSlot(Ps2Slot64*, int n, int base, bool buf)` called with the int `dual` gives the game's second `sltu` and the buffer number in a0 (139 diffs, block `b1.txt`); `bool dual` outside too gives 135 but loses that `sltu`; the counter test as a second inline was not inlined. Not kept: equiv_check WARNs on the `andi 0xff` the bool adds; src keeps alch168's 147 draft (row).
+- `func_0023E8F0`: a trial that kept a value in v0 for the whole body (a function-pointer call, refused, not kept) gives the game's a3/a2/v1 exactly; the game has something live in v0 (row).
+- `func_0023FE30`: looked only: the game never fills a delay slot from the fall-through in this function (it does fill from branch targets, with dead copies), while 0x240FA0 in the same unit does (row).
+- `func_0024DA70` (fresh, 246400): plain writer 43 diffs; `*p++`, `put32(&p, v)` and an integer cursor all fold the offsets the game steps in register pairs. Not in src (equiv_check WARN on the folded 0x40 step); new row.
+- `func_0023E920` not retried.
+- GATES alch172: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7475 -> 7475.
+- Scripts in `build/alch172/`: blocks `b1.txt` (240FA0 bool inline), `b1c.txt`, `b2.txt` (two inlines), `b3orig.txt` (alch168 draft), `b4.txt`/`b4b.txt` (23E8F0), `b5.txt` (23FE30 current draft), `b6.txt`/`b6b.txt`/`b6c.txt` (24DA70); `reguard.py` (replaces an existing NON_MATCHING region), `guard.py`, `unw.py`, `fresh.sh`.
