@@ -59,8 +59,8 @@ public:
     virtual void* vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 zeroed aligned array */ /* hand: igref1, alch33 */
     virtual void* vfuncD4(void* block, unsigned int size) = 0; /* 0xD4 */ /* hand: alch20 */
     virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 */ /* hand: alch20 */
-    virtual void vfuncDC(); /* 0xDC placeholder, signature unknown (func_00152A50) */ /* hand: igref1 */
-    virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown (func_00152AB0) */ /* hand: igref1 */
+    virtual char* vfuncDC(const char* string); /* 0xDC strdup through vfuncC4 */ /* hand: sig7 */
+    virtual char* vfuncE0(const char* string, unsigned short alignment); /* 0xE0 aligned strdup through alloc */ /* hand: sig7 */
     virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual igResult vfuncE8() = 0; /* 0xE8 */ /* hand: alch20 */
     virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: igref1 */

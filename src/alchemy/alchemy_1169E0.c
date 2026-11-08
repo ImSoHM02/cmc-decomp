@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" void func_00151C10(const char* name, void** buffer, int* size);
 extern "C" int D_003F0280;
 extern "C" igMemoryPool* func_0018BD60(int tag);
 extern "C" void func_0013B800(igDirectory* directory, igObject* info);
@@ -10494,7 +10495,7 @@ extern "C" void func_0014DFB0(void* value) {
     D_00470A68 = value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFQ26igFile8OpenMode);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__11igMediaFileFv);
 
@@ -10745,7 +10746,38 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151C10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151C80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151CD0);
+igResult igMemoryFile::vfunc54(OpenMode mode) {
+    if (_bIsOpen) {
+        return D_0042B270;
+    }
+    if (mode == kDefaultOpenMode) {
+        mode = _openMode;
+    }
+    switch (mode) {
+    case kWrite:
+    case kAppend:
+    case kReadWrite:
+    case kWriteBinary:
+    case kAppendBinary:
+        return D_0042B278;
+    default:
+        return D_0042B278;
+    case kRead:
+    case kReadBinary:
+        void* buffer;
+        int size;
+        func_00151C10(_fileName._string, &buffer, &size);
+        if (buffer == NULL) {
+            return D_0042B278;
+        }
+        _iSeekPosition = 0;
+        _buffer = buffer;
+        _iBufferSize = size;
+        _bIsOpen = true;
+        _fileHandle = buffer;
+        return D_0042B270;
+    }
+}
 
 void igMemoryFile::vfunc58() {
     _bIsOpen = false;
@@ -10917,9 +10949,17 @@ void* igMemoryPool::vfuncF0(unsigned int size) {
     return vfuncC4(size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__12igMemoryPoolFv);
+char* igMemoryPool::vfuncDC(const char* string) {
+    char* copy = (char*)vfuncC4(strlen(string) + 1);
+    strcpy(copy, string);
+    return copy;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__12igMemoryPoolFv);
+char* igMemoryPool::vfuncE0(const char* string, unsigned short alignment) {
+    char* copy = (char*)alloc(strlen(string) + 1, alignment);
+    strcpy(copy, string);
+    return copy;
+}
 
 igEventTracker* igMemoryPool::vfunc14C() {
     return NULL;
@@ -14261,7 +14301,7 @@ unsigned int* igPsx2CallStackTracer::vfunc74() {
     return (unsigned int*)_data;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFQ26igFile8OpenMode);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__10igPsx2FileFv);
 
