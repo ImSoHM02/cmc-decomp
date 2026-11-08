@@ -1978,3 +1978,11 @@ Unit `alchemy_1DDC30`, chain alch14. Two new exact, both one attempt; four bodie
 - Signatures: `vfuncE8(igIndexArray*)`, `vfunc408(igVertexArray2*, int)`, `vfunc350(igMatrix44f&)`, `vfunc118(int, unsigned short, unsigned short)` (base and symbols renamed). igPsx2VisualContext's own `vfunc350()`/`vfunc118()` placeholder declarations removed: its vtable holds the base functions in those slots.
 - Exact: `func_001A4030` (hand-off form), igPsx2VisualContext 0xE4/0xE8/0xF4/0x408, igVisualContext 0x350 (`m = _viewMatrixInverse;` through igMatrix44f's operator=), 0x118.
 - Miss, back to INCLUDE_ASM: `vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f`. Both `entry->x = value->x * 0.5f` and loading x/y into locals first give the 0.5f constant early; the target loads both components, then the table pointer, then builds 0.5f late (`lui; mtc1; nop`). Next: an igVec2f scale helper or `igVec2f v = *value;` copy then scale.
+
+## alch80
+
+10 exact in `alchemy_1169E0` (matched 6830 -> 6840), all still under `#ifdef NON_MATCHING`: `tools/unguard_loop.sh` put them back because the unguarded unit emits vtables with no address in the original (`__vt__9igIGBFile`, `__vt__17igAliasMemoryPool`, `__vt__11igDirectory`, `__vt__17igArenaMemoryPool`, `__vt__17igCallStackTracer`, from the 14 guarded functions earlier lanes left too).
+- igEventTracker: `vfuncA0` (`for (i = 0; i != -1; i = vfunc80(i)) vfunc9C(i);`), `vfuncB8(unsigned int hash)` (hash modulo `_hashIndex->_count`, 0 when empty), and the five name getters `func_00144400`..`func_00144540` (`if (i >= 0 && i < N) { int offset = tracker->_xOffsets[i]; if (offset != -1) return func_0016C770(tracker->_names, offset); } return 0;`; the early-return spelling missed).
+- igIGBFile: `vfunc78()` (`if (!_concreteState) func_0013C390(this); return D_0042B270;`), `func_0014A960` (frees `_basePath` through `_temporaryMemoryPool` slot 0xF4), `func_0014BC00` (returns -1).
+- Signatures from evidence, symbols renamed: igEventTracker `vfunc68(int, int*)` returning igResult, `vfunc80(int)` returning int, `vfunc9C(int)`, `vfuncB8(unsigned int)`; igIGBFile `vfunc78()` returning igResult.
+- Miss: `vfunc68__14igEventTrackerFiPi` (7-bit packed read from `_eventRecords`): three loop spellings give `sltu/xori` for the continue test where the target branches on `c & 0x80` directly, and an extra pointer register.
