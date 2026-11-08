@@ -1,0 +1,6 @@
+alch148 gate proposal: defuse_check WARN on alchemy/alchemy_1C9820 func_001D73B0 [fp 48cc9de0bf29]
+
+Proposed config/gate_known.txt line (same form as alch106's func_00209740 entry):
+alchemy/alchemy_1C9820 func_001D73B0 48cc9de0bf29: a consistent s1/s2 swap of the two parameters: ours keeps the sphere (a0) in s2 and the ray (a1) in s1, the game the ray in s2 and the sphere in s1; every use follows its register, so each call and load reads the same values
+
+If the orchestrator prefers, take the guarded body out instead (row in hard-functions.md keeps the C).
