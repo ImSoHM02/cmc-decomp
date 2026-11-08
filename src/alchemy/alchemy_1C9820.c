@@ -2046,7 +2046,16 @@ extern "C" bool func_001D6120(igPlane* plane, igSphere* sphere) {
            radius;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6190);
+/* Plane against plane: they meet unless the normals are opposite and the planes apart. */
+extern "C" bool func_001D6190(igPlane* a, igPlane* b) {
+    float x = a->_norm.x + b->_norm.x;
+    float y = a->_norm.y + b->_norm.y;
+    float z = a->_norm.z + b->_norm.z;
+    if (x * x + y * y + z * z < 5e-07f) {
+        return 0.0f <= a->_offset + b->_offset;
+    }
+    return true;
+}
 
 /* Plane against ray: the start or the end point on the inner side. */
 extern "C" bool func_001D6210(igPlane* plane, igRay* ray) {
@@ -2529,7 +2538,41 @@ int igVec4ucMetaField::vfunc64() {
     return 0x1;
 }
 
+#ifdef NON_MATCHING
+/* FP fusion order: the original fuses x first (row in hard-functions.md) */
+/* Blended point transform: each point (stride 16) summed over its influences, by the
+   matrix each index byte names, scaled by the weight; weights at or below 1e-4 skipped. */
+void func_001D7F90(float* src, unsigned int count, float* weights, unsigned char* indices, unsigned int influences, igMatrix44f* matrices, char* dst, int dstStride) {
+    unsigned int i;
+    for (i = 0; i < count; i++) {
+        float* out = (float*)dst;
+        out[0] = 0.0f;
+        out[1] = 0.0f;
+        out[2] = 0.0f;
+        unsigned int j;
+        for (j = 0; j < influences; j++) {
+            float w = *weights++;
+            unsigned char index = *indices++;
+            if (w > 1e-04f) {
+                igMatrix44f* m = &matrices[index];
+                float x = src[0];
+                float y = src[1];
+                float z = src[2];
+                float rx = (m->m[3][0] + (x * m->m[0][0] + y * m->m[1][0] + z * m->m[2][0])) * w;
+                float ry = (m->m[3][1] + (x * m->m[0][1] + y * m->m[1][1] + z * m->m[2][1])) * w;
+                float rz = (m->m[3][2] + (x * m->m[0][2] + y * m->m[1][2] + z * m->m[2][2])) * w;
+                out[0] += rx;
+                out[1] += ry;
+                out[2] += rz;
+            }
+        }
+        dst += dstStride;
+        src += 4;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7F90);
+#endif
 
 /* One-matrix point transform: each point (stride 16) by the matrix its index byte names;
    the weights argument of the blended twin (0x1D7F90) is not read. */
@@ -2558,7 +2601,27 @@ extern "C" void func_001D8170() {
     D_00472740 = func_001D80B0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D81A0);
+/* Morph of vec3 arrays: each output is the base plus the weighted targets, outputs a byte
+   stride apart. */
+extern "C" void func_001D81A0(float* base, float** targets, float* weights, unsigned int count,
+                              unsigned int targetCount, float* dst, int dstStride) {
+    for (unsigned int i = 0; i < count; i++) {
+        dst[0] = base[i * 3 + 0];
+        dst[1] = base[i * 3 + 1];
+        dst[2] = base[i * 3 + 2];
+        for (unsigned int j = 0; j < targetCount; j++) {
+            float w = weights[j];
+            float* target = targets[j] + i * 3;
+            float x = w * target[0];
+            float y = w * target[1];
+            float z = w * target[2];
+            dst[0] += x;
+            dst[1] += y;
+            dst[2] += z;
+        }
+        dst = (float*)((char*)dst + dstStride);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8250);
 
