@@ -21,7 +21,7 @@ public:
     IG_DECLARE_META(igLocationTable)
     virtual int vfunc54(); /* 0x54 location count (5 words per entry in _locations) */ /* hand: alch33 */
     virtual igResult vfunc58(int count); /* 0x58 sets the location count, 5 words each (alch131) */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual igResult vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x5C copies location index out (key, symbol name, word 2, source file name, word 4); D_0042B278 when out of range */ /* hand: alch187 */
     virtual int vfunc60(unsigned int key); /* 0x60 index of the location whose first word is key (hash probe through vfunc70), -1 if none; provisional, body only */ /* hand: sig16 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
