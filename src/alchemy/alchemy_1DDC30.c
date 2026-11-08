@@ -10330,7 +10330,6 @@ void func_00226F10() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226FE0);
 
-#ifdef NON_MATCHING
 bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     igShaderFactoryList* list = _factoryList;
     int index = list->find((igShaderFactory*)object);
@@ -10344,9 +10343,6 @@ bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     func_00145B40(file, this, factory->_name._string ? factory->_name._string : D_0042F108, object);
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderInfoFP9igIGBFileP8igObject);
-#endif
 
 igObject* igShaderInfo::vfunc58(const char* name) {
     igObject* found = func_00161F90(_factoryList, igNamedObject_k_name, name);
