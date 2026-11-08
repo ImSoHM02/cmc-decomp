@@ -13,18 +13,18 @@
 class igTimer : public igObject {
 public:
     IG_DECLARE_META(igTimer)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
-    virtual int vfunc58() = 0; /* 0x58 */ /* hand: alch10 */
-    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual double vfunc54() = 0; /* 0x54 */ /* hand: alch72, seconds from 0x58 */
+    virtual long vfunc58() = 0; /* 0x58 */ /* hand: alch10; long from 0x54 (alch72) */
+    virtual double vfunc5C() = 0; /* 0x5C */ /* hand: alch72, seconds from 0x60 */
     virtual long vfunc60() = 0; /* 0x60 */ /* hand: alch9 */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
+    virtual void vfunc78(double seconds) = 0; /* 0x78 */ /* hand: alch72, 0x7C in ns */
     virtual void vfunc7C(long value) = 0; /* 0x7C */ /* hand: alch20 */
-    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */
+    virtual double vfunc80() = 0; /* 0x80 */ /* hand: alch72, seconds from 0x84 */
     virtual long vfunc84() = 0; /* 0x84 */ /* hand: alch20 */
     virtual bool vfunc88() = 0; /* 0x88 */ /* hand: alch10 */
     virtual long vfunc8C() = 0; /* 0x8C */ /* hand: alch20 */
