@@ -4979,7 +4979,7 @@ const char* getFileName(const char* path) {
     return p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFiP12igMemoryPool);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__13igTextureAttrFv);
 
