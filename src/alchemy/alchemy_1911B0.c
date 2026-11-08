@@ -248,6 +248,12 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern int D_004720A4;
+extern int D_004720A8;
+extern int D_00472030;
+extern long D_00471F10;
+extern "C" void func_0024CF30(unsigned int color);
+extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 extern int D_00472048;
 extern int D_00472068;
 extern "C" void func_0023EF80(float red, float green, float blue);
@@ -6159,7 +6165,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPsx2DisableE
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc74__16igPsx2DisableExtFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF8__19igPsx2VisualContextFv);
+#ifdef NON_MATCHING
+/* 1 diff: the operands of the `or` that joins the compare and the alpha are swapped
+   (hard-functions.md). The game's `==` binds before `|`, as written here. */
+void igPsx2VisualContext::vfuncF8(const igVec4f* color) {
+    unsigned int packed = func_001DC8D0(color, 1);
+    unsigned int alpha = ((packed >> 1) & 0x7F000000) + (packed & 0x1000000);
+    unsigned int rgb = packed & 0xFFFFFF;
+    if (_currentColor == rgb | alpha) {
+        D_00471F10++;
+    }
+    _currentColor = rgb | alpha;
+    func_0024CF30(_currentColor);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF8__19igPsx2VisualContextFPC7igVec4f);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncFC__19igPsx2VisualContextFUi);
 
@@ -7133,7 +7154,32 @@ unsigned int igPsx2VisualContext::vfunc27C() {
     return _stencilRefVal;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc280(IG_GFX_STENCIL_FUNCTION func) {
+    switch (func) {
+    case IG_GFX_STENCIL_FUNCTION_NEVER:
+    case IG_GFX_STENCIL_FUNCTION_LESS:
+    case IG_GFX_STENCIL_FUNCTION_EQUAL:
+    case IG_GFX_STENCIL_FUNCTION_LEQUAL:
+    case IG_GFX_STENCIL_FUNCTION_GREATER:
+    case IG_GFX_STENCIL_FUNCTION_NOTEQUAL:
+    case IG_GFX_STENCIL_FUNCTION_GEQUAL:
+        if (_stencilState && !func_0023DCD0(4)) {
+            func_0023DC20(4);
+        }
+        break;
+    case IG_GFX_STENCIL_FUNCTION_ALWAYS:
+        func_0023DC70(4);
+        break;
+    }
+    if (_stencilFunc == func) {
+        D_00472030++;
+    }
+    _stencilFunc = func;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc280__19igPsx2VisualContextF23IG_GFX_STENCIL_FUNCTION);
+#endif
 
 IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::vfunc284() {
     return _stencilFunc;
@@ -7681,7 +7727,21 @@ int igPsx2VisualContext::vfunc228(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_08;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
+    if (((igPsx2TexList*)_pTexList)->at(texture)->_0C == arg1) {
+        D_004720A4++;
+    }
+    if (((igPsx2TexList*)_pTexList)->at(texture)->_10 == arg2) {
+        D_004720A8++;
+    }
+    ((igPsx2TexList*)_pTexList)->at(texture)->_0C = arg1;
+    ((igPsx2TexList*)_pTexList)->at(texture)->_10 = arg2;
+    ((igPsx2TexList*)_pTexList)->at(texture)->_50 = true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc214__19igPsx2VisualContextFiii);
+#endif
 
 void igPsx2VisualContext::vfunc218(int texture, int* a, int* b) {
     *a = ((igPsx2TexList*)_pTexList)->at(texture)->_0C;

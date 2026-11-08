@@ -87,7 +87,7 @@ public:
     virtual igVertexArray* vfuncEC() = 0; /* 0xEC */ /* hand: alch8 */
     virtual igIndexArray* vfuncF0() = 0; /* 0xF0 */ /* hand: alch8 */
     virtual void vfuncF4(igPrimLengthArray* array) = 0; /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
-    virtual void vfuncF8() = 0; /* 0xF8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfuncF8(const igVec4f* color) = 0; /* 0xF8 pure (0 in the vtable) */ /* hand: igref1; alch111 signature from igPsx2VisualContext */
     virtual void vfuncFC(unsigned int color) = 0; /* 0xFC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc100() = 0; /* 0x100 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual unsigned int vfunc104() = 0; /* 0x104 */ /* hand: alch5 */

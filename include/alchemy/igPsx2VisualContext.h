@@ -111,7 +111,7 @@ public:
     virtual igVertexArray* vfuncEC(); /* 0xEC override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual igIndexArray* vfuncF0(); /* 0xF0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfuncF4(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
-    virtual void vfuncF8(); /* 0xF8 placeholder, signature unknown */
+    virtual void vfuncF8(const igVec4f* color); /* 0xF8 */ /* hand: alch111 sets the current colour */
     virtual void vfuncFC(unsigned int color); /* 0xFC signature from 1027D0's calls */ /* hand: vtab8 (func_001B5CF0) */
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
     virtual unsigned int vfunc104(); /* 0x104 */ /* hand: alch5 */
