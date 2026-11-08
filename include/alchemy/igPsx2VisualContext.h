@@ -87,7 +87,7 @@ public:
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual int vfunc88(); /* 0x88 */ /* hand: alch19 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual int vfunc8C(); /* 0x8C, int from func_001B0290 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch19 */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
@@ -121,7 +121,7 @@ public:
     virtual void vfunc108(const unsigned int* mask); /* 0x108 */ /* hand: alch19 */
     virtual void vfunc10C(); /* 0x10C placeholder, signature unknown */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3); /* 0x110 */ /* hand: igref1 */
-    virtual void vfunc114(); /* 0x114 placeholder, signature unknown */
+    virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, inherited func_001C9460 */
     virtual void vfunc118(); /* 0x118 placeholder, signature unknown */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4); /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg); /* 0x120 */ /* hand: igref1 */
@@ -309,7 +309,7 @@ public:
     virtual void vfunc3F8(); /* 0x3F8 placeholder, signature unknown */
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
-    virtual void vfunc404(); /* 0x404 placeholder, signature unknown */
+    virtual int vfunc404(); /* 0x404, int as in igVisualContext */
     virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray2* vfunc40C(int index); /* 0x40C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown */

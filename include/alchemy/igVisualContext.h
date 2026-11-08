@@ -49,7 +49,7 @@ public:
     virtual void vfunc80(); /* 0x80 */ /* hand: alch2 */
     virtual void vfunc84(); /* 0x84 */ /* hand: alch2 */
     virtual int vfunc88(); /* 0x88 */ /* hand: alch19 */
-    virtual void vfunc8C() = 0; /* 0x8C */ /* hand: alch2 */
+    virtual int vfunc8C() = 0; /* 0x8C, int from func_001B0290 */ /* hand: alch2 */
     virtual void vfunc90() = 0; /* 0x90 */ /* hand: alch2 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch19 */
     virtual void vfunc98() = 0; /* 0x98 */ /* hand: alch2 */
@@ -85,7 +85,7 @@ public:
     virtual void vfunc108(const unsigned int* mask) = 0; /* 0x108 */ /* hand: alch19 */
     virtual void vfunc10C() = 0; /* 0x10C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3) = 0; /* 0x110 */ /* hand: igref1 */
-    virtual void vfunc114(); /* 0x114 placeholder, signature unknown (func_001C9460) */ /* hand: igref1 */
+    virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, passes its arguments to 0x110 (func_001C9460) */ /* hand: igref1 */
     virtual void vfunc118(); /* 0x118 placeholder, signature unknown (func_001AFD10) */ /* hand: igref1 */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4) = 0; /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg) = 0; /* 0x120 */ /* hand: igref1 */
@@ -273,7 +273,7 @@ public:
     virtual void vfunc3F8() = 0; /* 0x3F8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc3FC() = 0; /* 0x3FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc400() = 0; /* 0x400 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc404(); /* 0x404 placeholder, signature unknown (func_001C94C0) */ /* hand: igref1 */
+    virtual int vfunc404(); /* 0x404, returns 0 here (func_001C94C0) */ /* hand: igref1 */
     virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray2* vfunc40C(int index); /* 0x40C */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown (func_0019EC30) */ /* hand: igref1 */
