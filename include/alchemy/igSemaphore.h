@@ -24,7 +24,7 @@ public:
     virtual unsigned int vfunc70() = 0; /* 0x70 pure (0 in the vtable): current count */ /* hand: alch64 */
     virtual igResult vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc7C(bool wait) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: alch102 ruled igResult(bool wait) */
     virtual igResult vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
 };
