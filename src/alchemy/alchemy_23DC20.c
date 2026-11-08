@@ -131,7 +131,6 @@ extern "C" void func_0023E920(int a, int b, int c, int d, int fix)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E920);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0023EB10(int on)
 {
     if (D_0047A9D0 == 0) {
@@ -149,9 +148,6 @@ extern "C" void func_0023EB10(int on)
         D_0047C4E8 |= 0x80000000000LL;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EB10);
-#endif
 
 extern "C" void func_0023EC20(int on)
 {
@@ -160,7 +156,6 @@ extern "C" void func_0023EC20(int on)
     D_0047C4E8 |= 0x20000000000LL;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0023EC80(int method, int ref, int fail)
 {
     if (D_0047A9D0 == 0) {
@@ -184,11 +179,7 @@ extern "C" void func_0023EC80(int method, int ref, int fail)
         D_0047C4E8 |= 0x10000000000LL;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EC80);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0023EE60(int on)
 {
     if (D_0047A9D0 == 0) {
@@ -206,9 +197,6 @@ extern "C" void func_0023EE60(int on)
         D_0047C4E8 |= 0x10000000000LL;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EE60);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0023EF80(float r, float g, float b)
