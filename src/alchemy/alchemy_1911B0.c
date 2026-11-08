@@ -5928,11 +5928,56 @@ extern "C" igMetaObject** func_001ADB90() {
     return table;
 }
 
+#ifdef NON_MATCHING
+extern "C" igMetaObject** func_001ADC00() {
+    static char initialized;
+    static igMetaObject* table[2];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igUnsignedIntList::_Meta;
+        table[1] = igVec4ucList::_Meta;
+    }
+    return table;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC00);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" igMetaObject** func_001ADC40() {
+    static char initialized;
+    static igMetaObject* table[5];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igVec3fList::_Meta;
+        table[1] = igCharList::_Meta;
+        table[2] = igUnsignedCharList::_Meta;
+        table[3] = igShortList::_Meta;
+        table[4] = igUnsignedShortList::_Meta;
+    }
+    return table;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC40);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" igMetaObject** func_001ADCB0() {
+    static char initialized;
+    static igMetaObject* table[5];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igVec2fList::_Meta;
+        table[1] = igCharList::_Meta;
+        table[2] = igUnsignedCharList::_Meta;
+        table[3] = igShortList::_Meta;
+        table[4] = igUnsignedShortList::_Meta;
+    }
+    return table;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADCB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADD20);
 
