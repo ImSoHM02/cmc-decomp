@@ -1594,6 +1594,15 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch56, 2026-11-08
+`alchemy_1169E0`. 3 exact, all linked bare: 6554 -> 6557, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- **Slot 0xA4** is `int (igObject* object, igDirectory* directory)`: it adds the field's data to a directory and returns an index or -1. Renamed `FP8igObjectP11igDirectory` in igMetaField, igCompoundMetaField, igMemoryRefMetaField, igRawRefMetaField (`class igDirectory;` forward-declared in `igMetaField.h`).
+- Exact: igMetaField's `return _persistent == false ? -1 : 0;` (the original's `xor; sltiu; negu`; `_persistent ? 0 : -1` gives `sltu; xori; andi`), igCompoundMetaField's sum over `_fieldList` (plain `int` loop), igRawRefMetaField's `if (_persistent == true) return func_0013C170(directory, *(void**)(object + _offset), 0, 0); return -1;` (the original compares with 1).
+- Guarded: igMemoryRefMetaField's (99.27, one delay slot; row in `hard-functions.md`).
+- `func_0013C170` and `func_0013BF90` declared `extern "C"` next to their callers (directory add for an object and for a memory block).
+- **Slot 0xDC** (not renamed): `igStringRef vfuncDC(void* value, int arg)`, hidden return in `a0`. The rename touches `alchemy_1C9820.c` (five vector and matrix meta fields), outside this lane's files, and needs an `igStringRef(const char*)` constructor in `igObject.h` (igMetaField's body is `if (!_fieldName) null; else pool copy`).
+- Scripts: `build/alch56/s56.py` (slot 0xA4), `b1.c`..`b4.c` (blocks), `dis.py SYMBOL` (side-by-side disassembly), `doc56.py`; alch53's `od.py`, `ls2.py`, `rep.py`, `tr.sh`, `t/*.py` re-pathed.
+
 ## alch53, 2026-11-08
 `alchemy_1169E0`. 3 exact, all linked bare: 6488 -> 6491, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - **Slot 0xB8** is `bool (igObject* object1, igObject* object2)`, the fourth equality depth: igMetaField's `return 1;` and igCompoundMetaField's loop over `_fieldList` (the 0xAC loop calling 0xB8) are exact. Renamed `FP8igObjectP8igObject` in both.

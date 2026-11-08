@@ -7,6 +7,7 @@
 
 class igMetaObject;
 class igMetaField;
+class igDirectory;
 
 /* hand: alch53, the visitor of slot 0xA0 (func_00160930); returning 1 stops the walk */
 typedef int (*igMetaFieldVisitFunction)(igObject* object, igMetaField* field, void* userData);
@@ -50,7 +51,7 @@ public:
     virtual void vfunc98(igObject* object, void* source); /* 0x98 */ /* hand: alch49, as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
     virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual int vfuncA4(igObject* object, igDirectory* directory); /* 0xA4 */ /* hand: alch56, adds the field data to a directory, returns its index or -1 */
     virtual int vfuncA8(igObject* object1, igObject* object2); /* 0xA8 */ /* hand: alch20 */
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* 0xAC */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* 0xB0 */ /* hand: alch49, 1 when the field is equal in both objects */
