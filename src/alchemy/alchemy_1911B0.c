@@ -248,6 +248,10 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern "C" bool D_0046EA34; /* forces face culling off when set (alch108) */
+extern int D_00472014;
+extern int D_00472018;
+extern int D_003F31F8[]; /* IG_GFX_CULL_FACE_MODE to the device cull state (alch108) */
 extern "C" bool D_0046EA2C; /* forces alpha test off when set (alch108) */
 extern "C" bool D_0046EA38; /* forces depth test off when set (alch108) */
 extern int D_00471FFC;
@@ -7053,13 +7057,43 @@ IG_GFX_SHADING_MODE igPsx2VisualContext::vfunc384() {
     return _shadingMode;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc388(bool enabled) {
+    if (D_0046EA34) {
+        enabled = false;
+    }
+    if (_cullFaceEnable == enabled) {
+        D_00472014++;
+    }
+    _cullFaceEnable = enabled;
+    if (enabled) {
+        func_0023DC20(D_003F31F8[_cullFaceMode]);
+    } else {
+        func_0023DC70(D_003F31F8[_cullFaceMode]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc388__19igPsx2VisualContextFb);
+#endif
 
 bool igPsx2VisualContext::vfunc38C() {
     return _cullFaceEnable;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc390(IG_GFX_CULL_FACE_MODE mode) {
+    if (_cullFaceMode != mode && _cullFaceEnable) {
+        func_0023DC70(D_003F31F8[_cullFaceMode]);
+        func_0023DC20(D_003F31F8[mode]);
+    }
+    if (_cullFaceMode == mode) {
+        D_00472018++;
+    }
+    _cullFaceMode = mode;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc390__19igPsx2VisualContextF21IG_GFX_CULL_FACE_MODE);
+#endif
 
 IG_GFX_CULL_FACE_MODE igPsx2VisualContext::vfunc394() {
     return _cullFaceMode;
