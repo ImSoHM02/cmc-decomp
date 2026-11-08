@@ -811,6 +811,12 @@ Unit `alchemy_1C9820` (chain alch12), 20 minutes.
 - Behind `NON_MATCHING`: `arkRegisterFields__7igAABoxFv` and `func_001D5060` (code exact; their shared `.lit4` literals are discarded at the link when unguarded), `func_001D7010`, `func_001D7310`, `func_001D74A0` (FP registers only). Rows in `hard-functions.md`.
 - Matched functions 6190 -> 6194. Scripts: `build/alch35/` (alch31's set re-pointed), `docs35.py`.
 
+## alch55, 2026-11-08
+`alchemy_1DDC30`: 4 exact, all linked, none guarded. Gate: 4 better (4 now 100%), 0 worse, 6488 -> 6492, byte-identical, 0 WARN/HIT. Scripts in `build/alch55/`: alch47's set re-pointed (`cp47.py`), `ed1.py` (header and symbol edits), `b1.txt`, `b2.txt`, `docs55.py`.
+- **Counted-reference setters typed from the field they store:** igShader2's pure slots 0xA8/0xAC are `vfuncA8(igShaderData*)`/`vfuncAC(igShaderProcessor*)`; igSimpleShader's overrides are `_shaderData = shaderData;` and `_processor = processor;` (igRef assignment), exact. igAttrSet slot 0x8C is `vfunc8C(igAttrList*)`, `_attributes = attributes;`, exact. Renamed in `symbol_addrs.txt` and re-split.
+- **`vfunc6C__19igTransformSequenceFv`** (center of rotation is zero): `return !(x != Z[0] || y != Z[1] || z != Z[2]);` with `extern const float D_004372C8[3]` (the zero vector, as alchemy_1C9820 declares it), exact. The 1_5 override adds three null tests and stays asm (row).
+- **Not done:** `vfunc6C__17igCommonTraversalFv` is the same counted setter on `_sorter` (0x44), but the header has `igSorter*`, not `igRef`: retyping would give the class an igRef member, which changes what the compiler emits for it. `igNode::vfunc7C` is the push puzzle (row). `vfunc58__18igCompileTraversalFv` needs igTraversal slot 0x58's argument (every override passes `a1` on). The hand-off's type list is untouched.
+
 ## alch47, 2026-11-08
 `alchemy_1DDC30`: 10 exact, all linked, none guarded. Gate: 10 better (10 now 100%), 0 worse, 6429 -> 6439, byte-identical, 0 WARN/HIT. Scripts in `build/alch47/`: alch44's set re-pointed, `b1.txt`..`b5.txt` (the bodies), `docs47.py`.
 - **igSorter 0x08 is `_dlist` (`igDisplayListAttr*`, from `arkRegisterFields`' first field); `_pad08` became `_pad0C[0x78]`.** `0x2281D0` is `func_00200C80(manager, sorter->_dlist->_contents)`, exact. `func_00200C80`/`func_00200E70` now take `igNonRefCountedAttrList*` (the other caller passes igCommonTraversal's `_flushedAttrs`); `0x200E70` stays exact.
