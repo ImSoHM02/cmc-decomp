@@ -517,7 +517,9 @@ s32 func_003A6010(void) {
 
 #ifdef NON_MATCHING
 s32 func_003A60C0(void) {
-    func_002B03F0(D_004869B0->entries[D_005033A0->unkC8], &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos + 1], 0)], 0, 0);
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = func_0032E310(op[1], 0);
+    func_002B03F0(D_004869B0->entries[D_005033A0->unkC8], &D_004FEA30[index], 0, 0);
     D_0048FD40.pos += 2;
     return 1;
 }
