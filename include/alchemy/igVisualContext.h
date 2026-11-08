@@ -74,7 +74,7 @@ public:
     virtual int vfuncDC(int index) = 0; /* 0xDC */ /* hand: alch19 */
     virtual float vfuncE0(int index) = 0; /* 0xE0 */ /* hand: alch19 */
     virtual void vfuncE4(igVertexArray* array) = 0; /* 0xE4 sets _pVertexArray in igPsx2VisualContext (func_001B5ED0) */ /* hand: igref1 */
-    virtual void vfuncE8(int arg) = 0; /* 0xE8 */ /* hand: igref1 */
+    virtual void vfuncE8(igIndexArray* array) = 0; /* 0xE8 */ /* hand: igref1 */
     virtual igVertexArray* vfuncEC() = 0; /* 0xEC */ /* hand: alch8 */
     virtual igIndexArray* vfuncF0() = 0; /* 0xF0 */ /* hand: alch8 */
     virtual void vfuncF4(igPrimLengthArray* array) = 0; /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
@@ -86,7 +86,7 @@ public:
     virtual void vfunc10C() = 0; /* 0x10C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3) = 0; /* 0x110 */ /* hand: igref1 */
     virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, passes its arguments to 0x110 (func_001C9460) */ /* hand: igref1 */
-    virtual void vfunc118(); /* 0x118 placeholder, signature unknown (func_001AFD10) */ /* hand: igref1 */
+    virtual void vfunc118(int prim, unsigned short arg2, unsigned short arg3); /* 0x118, draws through 0x110 with the index array unset (func_001AFD10) */ /* hand: igref1 */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4) = 0; /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg) = 0; /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124() = 0; /* 0x124 */ /* hand: alch5 */
@@ -228,7 +228,7 @@ public:
     virtual bool vfunc344() = 0; /* 0x344 */ /* hand: alch5 */
     virtual void vfunc348(const igMatrix44f& m); /* 0x348 */ /* hand: alch8 */
     virtual void vfunc34C(igMatrix44f& m); /* 0x34C */ /* hand: alch8 */
-    virtual void vfunc350(); /* 0x350 placeholder, signature unknown (func_001B0230) */ /* hand: igref1 */
+    virtual void vfunc350(igMatrix44f& m); /* 0x350 copies the view matrix inverse, recomputing it when dirty (func_001B0230) */ /* hand: igref1 */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown (func_001AF480) */ /* hand: igref1 */
     virtual void vfunc358(int arg) = 0; /* 0x358 */ /* hand: igref1 */
     virtual bool vfunc35C() = 0; /* 0x35C */ /* hand: alch5 */
@@ -274,7 +274,7 @@ public:
     virtual void vfunc3FC() = 0; /* 0x3FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc400() = 0; /* 0x400 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual int vfunc404(); /* 0x404, returns 0 here (func_001C94C0) */ /* hand: igref1 */
-    virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
+    virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray2* vfunc40C(int index); /* 0x40C */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown (func_0019EC30) */ /* hand: igref1 */
     virtual int vfunc414(); /* 0x414 */ /* hand: alch8 */
@@ -314,7 +314,7 @@ public:
     igMatrix44f _viewMatrixHint; /* 0x6C igMatrix44fMetaField */
     igMatrix44f _viewMatrixInverse; /* 0xAC igMatrix44fMetaField */
     bool _viewMatrixDirty; /* 0xEC igBoolMetaField */
-    igVertexArray2* _vertexArray2[16]; /* 0xF0 igObjectRefArrayMetaField */
+    igRef<igVertexArray2> _vertexArray2[16]; /* 0xF0 igObjectRefArrayMetaField */
     igCustomStateCollectionList* _customStates; /* 0x130 igObjectRefMetaField */
     igCustomStateFieldList* _customFields; /* 0x134 igObjectRefMetaField */
     bool _ditherState; /* 0x138 igBoolMetaField */

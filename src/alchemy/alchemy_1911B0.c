@@ -4283,7 +4283,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3BE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3C90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A4030);
+/* Packs pairs of 4-bit values (one per source byte) into bytes, low nibble first. */
+extern "C" void func_001A4030(unsigned char* dst, const unsigned char* src, int count) {
+    int i;
+    for (i = 0; i < count - 1; i += 2) {
+        int value = src[0] & 0xF;
+        value |= src[1] << 4;
+        *dst = value;
+        src += 2;
+        dst++;
+    }
+    if (i < count) {
+        *dst = (*src & 0xF) << 4;
+    }
+}
 
 /* Image conversion entries for formats that are copied as they are (func_001B7F70's table). */
 extern "C" void func_001A4090(void* dst, const void* src, int size) {
@@ -5150,7 +5163,16 @@ void igVisualContext::vfunc70() {
 void igVisualContext::vfunc6C(igVisualContext* context) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc118__15igVisualContextFv);
+void igVisualContext::vfunc118(int prim, unsigned short arg2, unsigned short arg3) {
+    igIndexArray* indices = vfuncF0();
+    if (indices) {
+        vfuncE8(NULL);
+    }
+    vfunc110(prim, arg2, arg3);
+    if (indices) {
+        vfuncE8(indices);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AFDC0);
 
@@ -5174,7 +5196,7 @@ int igPsx2VisualContext::vfunc88() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualContextFii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualContextFP14igVertexArray2i);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B01B0);
 
@@ -5191,7 +5213,15 @@ void igPsx2VisualContext::vfunc34C(igMatrix44f& m) {
     m = _viewMatrixHint;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc350__15igVisualContextFv);
+extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
+
+void igVisualContext::vfunc350(igMatrix44f& m) {
+    if (_viewMatrixDirty) {
+        func_001DB2E0(&_viewMatrixInverse, &_viewMatrixHint);
+        _viewMatrixDirty = false;
+    }
+    m = _viewMatrixInverse;
+}
 
 int igVisualContextCapabilityManager::vfunc54() {
     if (_visualContext) {
@@ -5561,15 +5591,33 @@ void igPsx2VisualContext::vfunc108(const unsigned int* mask) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc10C__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE4__19igPsx2VisualContextFP13igVertexArray);
+void igPsx2VisualContext::vfuncE4(igVertexArray* array) {
+    if (_pVertexArray == array) {
+        D_00471F30[0]++;
+    }
+    _pVertexArray = array;
+    if (array) {
+        vfunc408(NULL, 0);
+    }
+}
 
 igVertexArray* igPsx2VisualContext::vfuncEC() {
     return _pVertexArray;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF4__19igPsx2VisualContextFP17igPrimLengthArray);
+void igPsx2VisualContext::vfuncF4(igPrimLengthArray* array) {
+    if (_pStripLengthArray == array) {
+        D_00471F30[1]++;
+    }
+    _pStripLengthArray = array;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE8__19igPsx2VisualContextFi);
+void igPsx2VisualContext::vfuncE8(igIndexArray* array) {
+    if (_pIndexArray == array) {
+        D_00471F30[2]++;
+    }
+    _pIndexArray = array;
+}
 
 igIndexArray* igPsx2VisualContext::vfuncF0() {
     return _pIndexArray;
@@ -6943,7 +6991,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexAr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__20igPsx2VertexArray1_1Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__19igPsx2VisualContextFii);
+void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
+    _vertexArray2[index] = array;
+    if (array) {
+        vfuncE4(NULL);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6610);
 

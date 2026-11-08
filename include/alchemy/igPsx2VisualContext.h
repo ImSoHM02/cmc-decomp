@@ -110,7 +110,7 @@ public:
     virtual int vfuncDC(int index); /* 0xDC */ /* hand: alch19 */
     virtual float vfuncE0(int index); /* 0xE0 */ /* hand: alch19 */
     virtual void vfuncE4(igVertexArray* array); /* 0xE4 sets _pVertexArray in igPsx2VisualContext (func_001B5ED0) */ /* hand: igref1 */
-    virtual void vfuncE8(int arg); /* 0xE8 */ /* hand: igref1 */
+    virtual void vfuncE8(igIndexArray* array); /* 0xE8 */ /* hand: igref1 */
     virtual igVertexArray* vfuncEC(); /* 0xEC override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual igIndexArray* vfuncF0(); /* 0xF0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfuncF4(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
@@ -122,7 +122,6 @@ public:
     virtual void vfunc10C(); /* 0x10C placeholder, signature unknown */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3); /* 0x110 */ /* hand: igref1 */
     virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, inherited func_001C9460 */
-    virtual void vfunc118(); /* 0x118 placeholder, signature unknown */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4); /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg); /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124(); /* 0x124 */ /* hand: alch5 */
@@ -264,7 +263,6 @@ public:
     virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
     virtual void vfunc348(const igMatrix44f& m); /* 0x348 override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc34C(igMatrix44f& m); /* 0x34C override; signature from igVisualContext */ /* hand: alch8 */
-    virtual void vfunc350(); /* 0x350 placeholder, signature unknown */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown */
     virtual void vfunc358(int arg); /* 0x358 */ /* hand: igref1 */
     virtual bool vfunc35C(); /* 0x35C */ /* hand: alch5 */
@@ -310,7 +308,7 @@ public:
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
     virtual int vfunc404(); /* 0x404, int as in igVisualContext */
-    virtual void vfunc408(int arg1, int arg2); /* 0x408 */ /* hand: igref1 */
+    virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray2* vfunc40C(int index); /* 0x40C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc410(); /* 0x410 placeholder, signature unknown */
     virtual int vfunc414(); /* 0x414 override; signature from igVisualContext */ /* hand: alch8 */
@@ -369,9 +367,9 @@ public:
     int _iViewportH; /* 0x3A0 igIntMetaField */
     float _viewportNear; /* 0x3A4 igFloatMetaField */
     float _viewportFar; /* 0x3A8 igFloatMetaField */
-    igPsx2VertexArray1_1* _pVertexArray; /* 0x3AC igObjectRefMetaField */
-    igIndexArray* _pIndexArray; /* 0x3B0 igObjectRefMetaField */
-    igPrimLengthArray* _pStripLengthArray; /* 0x3B4 igObjectRefMetaField */
+    igRef<igVertexArray> _pVertexArray; /* 0x3AC igObjectRefMetaField */
+    igRef<igIndexArray> _pIndexArray; /* 0x3B0 igObjectRefMetaField */
+    igRef<igPrimLengthArray> _pStripLengthArray; /* 0x3B4 igObjectRefMetaField */
     unsigned int _vMask; /* 0x3B8 igUnsignedIntMetaField */
     unsigned int _currentColor; /* 0x3BC igUnsignedIntMetaField */
     void* _pDLists; /* 0x3C0 igRawRefMetaField */
