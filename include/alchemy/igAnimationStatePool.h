@@ -5,13 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectPool.h"
 
+class igAnimationState; /* hand: sig4 */
+
 /* igAnimationStatePool: meta 0x004737A0, size 0x20, registered by func_001F6480.
    vtable 0x0046B140 (21 slots; from factory + getMeta slot).
-   Its constructor goes through an unregistered base with vtable 0x0046B1A0 between it and igObjectPool (probably a template instance).
+   Its base igTObjectPool<igAnimationState> (vtable 0x0046B1A0) is the template instance between it and igObjectPool (hand: sig4).
    Slots this class sets (offset: function):
      0x50: func_00237F40
 */
-class igAnimationStatePool : public igObjectPool {
+class igAnimationStatePool : public igTObjectPool<igAnimationState> { /* hand: sig4, template base */
 public:
     IG_DECLARE_META(igAnimationStatePool)
 };

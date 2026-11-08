@@ -19,4 +19,10 @@ public:
     unsigned char _pad1D[0x3]; /* 0x1D not in the metadata */
 };
 
+/* hand: sig4. Invented template between igObjectPool and a typed pool (igTimeAttrPool and 11
+   others): the pools' constructors store its vtable, a copy of igObjectPool's with no slot of
+   its own, before the pool's own. */
+template <class T> class igTObjectPool : public igObjectPool {
+};
+
 #endif
