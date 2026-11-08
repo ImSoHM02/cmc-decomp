@@ -2733,3 +2733,7 @@ PS2 layer, 3.0.3-020716. Exact and linked (6): `func_00257D30`, `func_00259A70`,
 - `func_0025B1F0`: plain; `D_0047D580` is re-read after its store without `volatile`.
 - NON_MATCHING drafts in src (rows): `func_00251EF0`, `func_00251FD0`, `func_00260FB0` (a `nop` after a load at a block end that the game lacks), `func_00246DA0` (bitfield VIF/GIF templates; inline packet helpers for a ruling). Row only: `func_0024D430`.
 - Scripts: `build/alch141/guard.py UNIT BLOCKS` (puts non-exact blocks in as NON_MATCHING), `unw.py`.
+
+## alch142 (2026-11-09, salvaged at the merge: the lane ended on an API timeout before reporting)
+- `func_001B8740` and `func_001B87C0` (RGBA32 to RGBA5551 / RGBA4444 with the PS2 alpha conversion) are exact with `i++, src++, dst++` in the `for` header (alch140's next step); linked by the orchestrator's `unguard_loop` run on main.
+- Uncommitted work at the timeout: a draft of the function-local static meta table `func_001ADB90` (`static char initialized; static igMetaObject* table[5];` filled on first call, with three list headers included). Not tested; saved as `build/tools-shared/worker_tools/alch142/uncommitted_static_table.diff`.
