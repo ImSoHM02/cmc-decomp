@@ -28,7 +28,29 @@ extern "C" void func_0018BDD0(Ps2Obj18* p, int tag);
 
 struct Ps2Attr { char _00[8]; unsigned char _08; unsigned char _09; unsigned char _0A; unsigned char _0B; unsigned char _0C; char _0D[3]; char* _10; char _14[4]; unsigned char _18; char _19[7]; short _20; short _22; short _24; short _26; short _28; short _2A; short _2C; };
 
-struct Ps2DrawFrame { char _00[0x1A8]; int _1A8; int _1AC; };
+struct Ps2RegPair { int _00; int _04; };
+struct Ps2RegShort4 { short _00; short _02; short _04; short _06; };
+struct Ps2DrawFrame {
+    char _000[0x88];
+    Ps2RegShort4 _088;
+    Ps2RegShort4 _090;
+    char _098[0x100 - 0x98];
+    Ps2RegPair _100;
+    Ps2RegPair _108;
+    char _110[0x138 - 0x110];
+    Ps2RegPair _138;
+    Ps2RegPair _140;
+    char _148[0x150 - 0x148];
+    Ps2RegPair _150;
+    Ps2RegPair _158;
+    Ps2RegPair _160;
+    Ps2RegPair _168;
+    Ps2RegPair _170;
+    Ps2RegPair _178;
+    char _180[0x1A8 - 0x180];
+    int _1A8;
+    int _1AC;
+};
 extern Ps2DrawFrame* D_0047C420;
 extern int D_0047D588;
 extern int D_0047D5A8;
@@ -69,7 +91,22 @@ extern "C" void func_00251DD0(int count)
     D_003F94D8 |= 0x191;
 }
 
+extern s64 D_0047C4E8;
+#ifdef NON_MATCHING
+extern "C" void func_00251E10(void)
+{
+    D_0047C420->_168 = D_0047C420->_160;
+    D_0047C420->_178 = D_0047C420->_170;
+    D_0047C420->_140 = D_0047C420->_138;
+    D_0047C420->_090 = D_0047C420->_088;
+    D_0047C420->_108 = D_0047C420->_100;
+    D_0047C420->_158 = D_0047C420->_150;
+    D_003F94D8 |= 0x40;
+    D_0047C4E8 |= 0xA90200040000LL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251E10);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251EF0);
 

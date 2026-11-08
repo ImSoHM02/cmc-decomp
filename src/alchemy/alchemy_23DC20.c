@@ -291,7 +291,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240D00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240E00);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240E90);
+extern "C" int func_00240FA0(int a);
+extern "C" void func_00240E00(int which);
+extern "C" void func_0025AF30();
+extern "C" int func_00240E90(int* a, int* b, int na, int nb)
+{
+    int i;
+    int result = 1;
+    for (i = 0; i < na; i++) {
+        if (!func_00240FA0(a[i])) {
+            break;
+        }
+    }
+    if (i != na) {
+        func_00240E00(1);
+        func_0025AF30();
+        result = 0;
+        for (i = 0; i < na; i++) {
+            if (!func_00240FA0(a[i])) {
+                return -1;
+            }
+        }
+        for (i = 0; i < nb; i++) {
+            if (!func_00240FA0(b[i])) {
+                return -1;
+            }
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240FA0);
 

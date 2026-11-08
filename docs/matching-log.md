@@ -1986,3 +1986,14 @@ Unit `alchemy_1DDC30`, chain alch14. Two new exact, both one attempt; four bodie
 - igIGBFile: `vfunc78()` (`if (!_concreteState) func_0013C390(this); return D_0042B270;`), `func_0014A960` (frees `_basePath` through `_temporaryMemoryPool` slot 0xF4), `func_0014BC00` (returns -1).
 - Signatures from evidence, symbols renamed: igEventTracker `vfunc68(int, int*)` returning igResult, `vfunc80(int)` returning int, `vfunc9C(int)`, `vfuncB8(unsigned int)`; igIGBFile `vfunc78()` returning igResult.
 - Miss: `vfunc68__14igEventTrackerFiPi` (7-bit packed read from `_eventRecords`): three loop spellings give `sltu/xori` for the continue test where the target branches on `c & 0x80` directly, and an extra pointer register.
+
+## alch83, 2026-11-08
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathreshold 1`.
+- Exact and linked: `func_00240E90` (`int i;` declared before `int result = 1;` swaps `s0`/`s1`).
+- Exact in objdiff, behind `NON_MATCHING`: `func_00251E10` (six 8-byte struct copies through `D_0047C420`, then
+  `D_003F94D8 |= 0x40; D_0047C4E8 |= 0xA90200040000LL;`). Unguarded, the linked executable places its code after
+  `func_00251EF0` (the jal in `alchemy_23DC20` then points 0xE0 bytes later); cause not found. `Ps2DrawFrame` in
+  `alchemy_251940` now spells out the copied fields.
+- Misses, back to `INCLUDE_ASM` (forms in `handoff/ps2layer.md`): `func_00261A50` (a block scope for `done` puts it at
+  sp+0x30, the game has `lock` there), `func_00240E00`, `func_0024A260`, `func_00240D00`, `func_0024CF30`,
+  `func_00260450`, `func_0025BAB0`.
