@@ -101,7 +101,7 @@ public:
     virtual bool vfunc124() = 0; /* 0x124 */ /* hand: alch5 */
     virtual void vfunc128() = 0; /* 0x128 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc12C(int lightId) = 0; /* 0x12C */ /* hand: alch5 */
-    virtual void vfunc130(int lightId, bool enabled) = 0; /* 0x130 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc130(int lightId, bool enabled) = 0; /* 0x130 returns whether the light is in the wanted state (alch122), pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc134(int lightId) = 0; /* 0x134 */ /* hand: alch5 */
     virtual int vfunc138(int lightId) = 0; /* 0x138 */ /* hand: alch19 */
     virtual void vfunc13C(int lightId, const igVec4f& color) = 0; /* 0x13C, pure (0 in the vtable) */ /* hand: igref1; signature alch122 */
@@ -221,7 +221,7 @@ public:
     virtual bool vfunc304(int handle) = 0; /* 0x304 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 (0x1AEE00); signature from 1027D0's calls of the Psx2 override */ /* hand: igref1 */
     virtual int vfunc30C(); /* 0x30C */ /* hand: alch8 */
-    virtual void vfunc310() = 0; /* 0x310 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc310(int matrix, int depth) = 0; /* 0x310, pure (0 in the vtable) */ /* hand: igref1; signature alch122 */
     virtual int vfunc314(int matrix) = 0; /* 0x314, pure (0 in the vtable) */ /* hand: igref1; signature alch118 */
     virtual void vfunc318() = 0; /* 0x318 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc31C() = 0; /* 0x31C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
