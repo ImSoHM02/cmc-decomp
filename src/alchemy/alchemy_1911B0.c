@@ -248,6 +248,8 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include <string.h>
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
+#include "alchemy/igUnsignedCharList.h"
+extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component (alch127) */
 struct igPsx2ClutEntry { int _00; igRef<igObject> _04; int _08; int _0C; int _10; int _14; }; /* 0x18 bytes, entries of _pClutList's table at 0x0C (alch127) */
 extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
@@ -5724,7 +5726,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ABF80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AC0D0);
+/* The byte count of a colour data set's components (alch127). */
+extern "C" int func_001AC0D0(void* entry) {
+    igVertexData* data = (igVertexData*)entry;
+    if (igUnsignedCharList::_Meta == data->_data->getMeta()) {
+        return data->_componentSize;
+    }
+    if (D_004726F8 == data->_data->getMeta()) {
+        return 3;
+    }
+    if (igVec4ucList::_Meta == data->_data->getMeta()) {
+        return 4;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE4__20igVertexArray2HelperFv);
 
