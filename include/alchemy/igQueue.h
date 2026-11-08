@@ -22,7 +22,7 @@ public:
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual bool vfunc6C() = 0; /* 0x6C pure (0 in the vtable): full, igStandardQueue compares the semaphore count with the capacity */ /* hand: alch192 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual unsigned int vfunc74() = 0; /* 0x74 */ /* hand: alch10 */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */

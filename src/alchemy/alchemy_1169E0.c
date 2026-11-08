@@ -8870,7 +8870,15 @@ igResult igAliasMemoryPool::vfuncE8() {
     return D_0042B278;
 }
 
+#ifdef NON_MATCHING
+void igAliasMemoryPool::vfuncEC() {
+    if (_aliasedMemoryPool) {
+        _aliasedMemoryPool->vfuncEC();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igAliasMemoryPoolFv);
+#endif
 
 void igAliasMemoryPool::vfuncF4(void* block) {
     vfunc180(block, -1, _alignment);
@@ -10107,7 +10115,14 @@ void igExternalDirEntry::vfunc28() {
     _refType = kObjectRef;
 }
 
+#ifdef NON_MATCHING
+void igExternalDirEntry::vfunc2C() {
+    vfunc54(NULL);
+    igObject::vfunc2C();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__18igExternalDirEntryFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__22igExternalIndexedEntryFv);
 
@@ -12471,7 +12486,14 @@ extern "C" igMemoryPool* func_00160E30(igObject* object) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160E40);
 
+#ifdef NON_MATCHING
+void igObjectDirEntry::vfunc2C() {
+    vfunc54(NULL);
+    igObject::vfunc2C();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__16igObjectDirEntryFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igObjectDirEntryFv);
 
@@ -14667,7 +14689,13 @@ unsigned long igStackMemoryPool::vfuncB0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB4__17igStackMemoryPoolFv);
 
+#ifdef NON_MATCHING
+unsigned long igStackMemoryPool::vfuncB8() {
+    return _totalSize - vfuncBC();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB8__17igStackMemoryPoolFv);
+#endif
 
 unsigned long igStackMemoryPool::vfuncBC() {
     long remaining = (long)_nextInt - (long)_stackPtr;
@@ -14896,7 +14924,13 @@ bool igStandardQueue::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__15igStandardQueueFv);
 
+#ifdef NON_MATCHING
+bool igStandardQueue::vfunc6C() {
+    return _capacity == _queueSema->vfunc70();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__15igStandardQueueFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igStandardQueueFv);
 
@@ -15821,7 +15855,15 @@ int igPsx2Thread::vfuncA4() {
     return 16;
 }
 
+#ifdef NON_MATCHING
+void igThread::vfunc2C() {
+    if (!_userStack && _stack) {
+        func_00160D80(this, _stack);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__8igThreadFv);
+#endif
 
 void* igThread::vfunc80() {
     return _function;
@@ -16134,7 +16176,14 @@ igMetaObject* igThread::getMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+void igThread::vfunc28() {
+    unsigned short align = vfuncA0();
+    _stack = func_00160BE0(this, _stackSize, align);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__8igThreadFv);
+#endif
 
 igMetaObject* igSymbolTable::getMeta() {
     return _Meta;

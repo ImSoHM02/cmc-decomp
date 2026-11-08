@@ -24,7 +24,7 @@ public:
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00185220) */
     virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_001854B0) */
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001855D0) */
-    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00185470) */
+    virtual bool vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00185470); bool (alch192) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001856E0) */
     virtual unsigned int vfunc74(); /* 0x74 override; signature from igQueue */ /* hand: alch10 */
     virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001857F0) */
