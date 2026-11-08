@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igVertexArray;
+
 /* igVertexArrayHelper: meta 0x004727B8, size 0x8, registered by func_001DDD10.
    vtable 0x00468DB0 (43 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -23,7 +25,7 @@ public:
     virtual void vfunc58(int arg); /* 0x58 */ /* hand: alch14 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual void vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format); /* 0x64 hand: alch79, forwards to func_001A7020 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
