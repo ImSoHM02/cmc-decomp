@@ -13657,9 +13657,30 @@ int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018A3B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igPsx2MediaFv);
+#ifdef NON_MATCHING
+extern "C" void func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result);
+int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
+    int result;
+    _sema->vfunc7C(true);
+    result = 0;
+    func_0018A3B0(this, handle, buffer, size, NULL, 3, GetThreadId(), &result);
+    _sema->vfunc74();
+    SleepThread();
+    return result;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igPsx2MediaFPvPvi);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igPsx2MediaFv);
+#ifdef NON_MATCHING
+void igPsx2Media::vfunc6C(void* handle, void* buffer, int size, void* callback, int data) {
+    _sema->vfunc7C(true);
+    func_0018A3B0(this, handle, buffer, size, callback, 3, data, NULL);
+    _sema->vfunc74();
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igPsx2MediaFPvPviPvi);
+#endif
 
 int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
     _sema->vfunc7C(true);
