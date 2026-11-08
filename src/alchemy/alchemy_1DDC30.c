@@ -11111,7 +11111,21 @@ void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB0__19igVertexArrayHelperFP12igIndexArray);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA0__19igVertexArrayHelperFv);
+/* hand: alch163. Splits each indexed triangle attribute of the geometry with slot 0xA4. */
+void igVertexArrayHelper::vfuncA0(igGeometry* geometry) {
+    for (int i = 0; i < geometry->_attributes->_count; i++) {
+        igAttr* object = ((igAttr**)geometry->_attributes->_data)[i];
+        igGeometryAttr* attr;
+        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+            attr = (igGeometryAttr*)object;
+        } else {
+            attr = NULL;
+        }
+        if (attr && attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_indexArray) {
+            vfuncA4(attr);
+        }
+    }
+}
 
 void igPsx2EnvironmentMapShader::vfunc20(int arg) {
     igEnvironmentMapShader2::vfunc20(arg);

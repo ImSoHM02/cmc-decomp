@@ -3156,3 +3156,12 @@ Cross-unit signature lane (from `55cd9a2`). Renames with sig14's `rn.py` (config
 - GATES sig15: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7441 -> 7443. vtfix diag: vtables 456, same 456, differ 0.
 - Needs a ruling: the provisional `igImageConvertFunc` typedef; `igLibraryLoader` 0x54 placeholder + 0x58 by pointer (or by value); `igRef<igFile>::release(file)` on a parameter (the callee drops a reference it was handed; precedent `igRef<igImage>::release(image)` in 1027D0).
 - Scripts in `build/sig15/`: `rn.py`, `sh.sh`, `vtfix.py` (sig14 copies, paths set to sig15), `ed1.py` (0x54/0x58 headers), `docs.py`, pairs `p1.txt`-`p4.txt`, blocks `b1.txt` (vfunc9C, exact), `b2.txt`/`b3.txt` (thread manager 0x54, b3 exact).
+
+## alch163, 2026-11-09
+Signature and body lane on alchemy_1DDC30 (from `aee093d`), igVertexArrayHelper's placeholder slots.
+- Rename (sig1's `rn.py`, header tagged `/* hand: alch163 */`, `configure.py --split`, fresh build byte-identical): slot 0xA0 `void vfuncA0(igGeometry* geometry)` (`...Fv` -> `...FP10igGeometry`; body only, provisional, no caller found).
+- Exact and linked (1; unguard_loop: 1 taken out of the guard, byte-identical): `vfuncA0__19igVertexArrayHelperFP10igGeometry` (first try: vfunc88's loop with the count read through `geometry->_attributes` in the test each pass, the `func_00160B00` cast, then `if (attr && attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_indexArray) vfuncA4(attr);`).
+- `findBinding__11igAnimation...`: `(entry->_reflectTrack != NULL) == false` and `!(entry->_reflectTrack ? true : false)` were 24 diffs each, not kept (row).
+- Typed from the bodies, not renamed (the list's element type is open): 0x5C and 0x60 are `(igGeometryAttr* attr, list)`, the list an igIntList or igUnsignedIntList of primitive numbers (count compared with `sltu`, elements only compared for equality). Handbook line added.
+- GATES alch163: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7451 -> 7452.
+- Scripts in `build/alch163/`: `sh.sh` (compact asm), `args.sh` (argument registers of placeholder slots), `rn.py`; blocks `b1.txt` (vfuncA0), `b2.txt` (findBinding trial).
