@@ -6,6 +6,7 @@
 #include "alchemy/igObject.h"
 
 class igClut;
+class igFile; /* hand: sig14 */
 
 /* igImage: meta 0x00471418, size 0x5C, abstract, registered by func_001964E0.
    vtable 0x00466500 (41 slots; from getMeta slot).
@@ -33,15 +34,15 @@ public:
     virtual void vfunc70(IG_GFX_TEXTURE_FORMAT format); /* 0x70 hand: alch88, sets the format and its bit counts and depth */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(unsigned int arg); /* 0x78 */ /* hand: alch8 */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual bool vfunc7C(const char* name); /* 0x7C load: clears the image, sets the name, then vfunc94(name); igFileImagePng reads a PNG */ /* hand: sig14 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(unsigned short z); /* 0x84 */ /* hand: alch19 */
     virtual void vfunc88(int x, int y, const void* src); /* 0x88 */ /* hand: alch19 */
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (alch149) */
     virtual void vfunc90(igImage* source, bool flag); /* 0x90 hand: alch73, from vfunc60 (flag: func_001A33F0 of the format) */
-    virtual int vfunc94(); /* 0x94 */ /* hand: alch19 */
-    virtual int vfunc98(); /* 0x98 */ /* hand: alch19 */
-    virtual int vfunc9C(); /* 0x9C */ /* hand: alch19 */
+    virtual bool vfunc94(const char* name); /* 0x94 load from a file name (igPsx2Image: TGA or PNG by extension) */ /* hand: sig14 */
+    virtual int vfunc98(igFile* file); /* 0x98 read from an open file (igPsx2Image: the words vfunc9C writes, through the file's slot 0x64, then closes it) */ /* hand: sig14 */
+    virtual int vfunc9C(igFile* file); /* 0x9C write to an open file (igPsx2Image: header words through the file's slot 0x6C) */ /* hand: sig14 */
     virtual int vfuncA0(); /* 0xA0 */ /* hand: alch19 */
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: alch105, called by func_001A27B0 to adjust the row size; empty in igImage */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */

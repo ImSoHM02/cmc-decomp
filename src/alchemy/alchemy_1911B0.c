@@ -4422,17 +4422,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__7igImageFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2180);
 
-int igImage::vfunc98() {
+int igImage::vfunc98(igFile* file) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__7igImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__7igImageFPCc);
 
-int igImage::vfunc94() {
-    return 0;
+bool igImage::vfunc94(const char* name) {
+    return false;
 }
 
-int igImage::vfunc9C() {
+int igImage::vfunc9C(igFile* file) {
     return 0;
 }
 
@@ -5565,7 +5565,7 @@ void igVertexArray1_1::vfuncD8(int index, igVec2f* value) {
     value->y *= 2.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__16igVertexArray1_1Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__16igVertexArray1_1FPUiiiP15igVisualContext);
 
 void igVertexArray1_1::vfunc84(int index, const igVec3f* value) {
     if (_vertexFormat & 0x400000) {
@@ -6477,7 +6477,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0490);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B05C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePngFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePngFPCc);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1240);
 
@@ -7152,11 +7152,37 @@ void igPsx2Image::vfunc54(igImage* other, bool flag) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__11igPsx2ImageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc94__11igPsx2ImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc94__11igPsx2ImageFPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc98__11igPsx2ImageFv);
+int igPsx2Image::vfunc98(igFile* file) {
+    int skipped;
+    unsigned int bits;
+    file->vfunc64(&_imageSize, 4, 1);
+    file->vfunc64(&_px, 4, 1);
+    file->vfunc64(&_py, 4, 1);
+    file->vfunc64(&_pz, 4, 1);
+    file->vfunc64(&_ps, 4, 1);
+    file->vfunc64(&bits, 4, 1);
+    _bitsRed = bits >> 24 & 0xFF;
+    _bitsGrn = bits >> 16 & 0xFF;
+    _bitsBlu = bits >> 8 & 0xFF;
+    _bitsAlpha = bits & 0xFF;
+    _bitsIdx = 0;
+    _bitsInt = 0;
+    _bitsDepth = 0;
+    file->vfunc64(&skipped, 4, 1);
+    file->vfunc64(&skipped, 4, 1);
+    _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+    _localImage = true;
+    file->vfunc64(_pImage, 1, _imageSize);
+    file->vfunc60();
+    _pfmt = func_001A3380(_pz);
+    _order = 0x66;
+    func_001A3B40(this);
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__11igPsx2ImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__11igPsx2ImageFP6igFile);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFv);
 
