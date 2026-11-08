@@ -5,6 +5,14 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igDataList;
+/* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
+   name unknown). */
+extern "C" void func_0013A370(igDataList* list, int capacity, int elementSize);
+/* hand: alch131. Sets _count to count, growing _data (doubling from 4, then steps of 0x400
+   elements) when count passes the capacity (0x13A480, name unknown). */
+extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
+
 /* igDataList: meta 0x004702D0, size 0x14, registered by func_0012B420.
    vtable 0x00461F90 (20 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -23,11 +31,24 @@ public:
        the field (the appends' re-read of _count, docs/matching-log.md "## reread1"). */
     int getCount() const { return _count; }
     int getCapacity() const { return _capacity; }
+    /* hand: alch131. Inlined in the slots that resize or empty a list (setCount(0) then
+       setCapacity(0) empties one); a negative count is ignored. */
+    void setCount(int count, int elementSize) {
+        if (count >= 0) {
+            if (count <= _capacity) {
+                _count = count;
+            } else {
+                func_0013A480(this, count, elementSize);
+            }
+        }
+    }
+    void setCapacity(int capacity, int elementSize) {
+        if (capacity >= _count) {
+            func_0013A370(this, capacity, elementSize);
+        }
+    }
 };
 
-/* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
-   name unknown). */
-extern "C" void func_0013A370(igDataList* list, int capacity, int elementSize);
 /* hand: alch3. Removes element index, moving the later ones down (0x13AA20, name unknown). */
 extern "C" void func_0013AA20(igDataList* list, int index);
 

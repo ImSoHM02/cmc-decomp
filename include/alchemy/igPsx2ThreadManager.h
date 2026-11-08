@@ -14,7 +14,7 @@ class igPsx2ThreadManager : public igThreadManager {
 public:
     IG_DECLARE_META(igPsx2ThreadManager)
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018BAD0) */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc58(igThread* thread); /* 0x58 adds a thread to _threadList (alch131) */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
 };
 

@@ -19,7 +19,7 @@ class igCallStackTable : public igObject {
 public:
     IG_DECLARE_META(igCallStackTable)
     virtual int vfunc54(); /* 0x54: counts the zero words in _callStacks */ /* hand: alch68 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual igResult vfunc58(int count); /* 0x58 keeps the first count call stacks (alch131) */
     virtual unsigned int* vfunc5C(int index); /* 0x5C: the call stack starting at index */ /* hand: alch68 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
