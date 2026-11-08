@@ -2218,3 +2218,6 @@ alchemy_1DDC30: 1 exact, unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT,
 - `func_001FE720`: the pool get as an inline `igObjectPool::get` member did not move it (213 diffs); reverted.
 - `func_00209740` (7 diffs, registers): body `igObject* result = func_00208A10(b, a); func_001D9F90((igMatrix44f*)((char*)b + D_00473030->_offset), (const igMatrix44f*)result); func_00209080(result, b, a);` with `extern igMetaField* D_00473030;`. Left as asm: defuse_check WARNs on the swapped argument moves. Row.
 - Scripts: `build/alch101/unguard1.py UNIT NAME OUT` (moves a NON_MATCHING body into a blocks file and leaves the bare INCLUDE_ASM, so `try.sh` can score a guarded function again).
+
+## cpatch4, 2026-11-08
+The game and the runtime build with `2.3-991202-ra_sd-k25-ge-hl-df-pl` (cpatch3's port of 2.3.3's `dividefix` and `padloop`, made by `tools/download_tools.py`; `config/cflags.txt`'s three game lines too): byte-identical, 6,919 to 6,930 exact, 11 gained and linked, none lost, 63 better and 30 worse; 27 gate fingerprints moved, `func_0038FBE0` got a defuse entry. Scripts: `build/cpatch4/` (`ug_all.sh` runs the unguard loop over units, `edit_hf.py`, `refingerprint.py` from cpatch3).

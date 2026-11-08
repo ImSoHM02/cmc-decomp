@@ -38,7 +38,8 @@ AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
 # mwccgap swaps each INCLUDE_ASM line for the assembled function, whatever the compiler.
 COMMON_FLAGS = "-c -Iinclude -Isrc"
 # The game and the runtime were built with a CodeWarrior build that is not public. They use the
-# reconstructed compiler (owner ruling 2026-11-06): 2.3-991202 with the ra_sd and ra_reserved patches
+# reconstructed compiler (owner rulings 2026-11-06 and 2026-11-08): 2.3-991202 with the ra_sd,
+# ra_reserved, ge_vreg and hilo_nops patches and 2.3.3's dividefix and padloop passes ported
 # (tools/mwcc_patch), one build for the whole region. C++ with exceptions off: the game is C++,
 # C-style code compiles to the same words as with -lang c, and exceptions on suppresses the
 # game's tail calls (docs/compiler-id.md).
