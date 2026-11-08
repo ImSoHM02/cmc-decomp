@@ -10502,7 +10502,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D800);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__22igTransformSequence1_5FR11igMatrix44fl);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__22igTransformSequence1_5Fv);
+long igTransformSequence1_5::vfunc74() {
+    int count = vfunc94();
+    long first = 0;
+    if (count) {
+        first = vfuncD8(0);
+    }
+    return _keyframeTimeOffset + first;
+}
 
 long igTransformSequence1_5::vfunc78() {
     return _keyframeTimeOffset + (vfunc94() ? _animationDuration + vfunc74() : 0);
