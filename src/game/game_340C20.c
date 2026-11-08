@@ -36,7 +36,7 @@ igMetaField *func_00127010(void);
 igMetaField *func_0012FF10(void);
 void func_001465F0(igMetaField *field, float value);
 void *func_00159600(int arg);
-void func_0015E080(void (*cleanup)(void), void *proxy);
+void func_0015E080(void (*cleanup)(void), igMetaObject *(*proxy)(void));
 igMetaObject *getStaticMeta__7igGroupFv(void);
 igObjectRef arkRegister__7igGroupFv(void);
 igObjectRef arkRegister__19igAnimationCombinerFv(void);
@@ -209,7 +209,7 @@ igMetaObject *func_003415B0(void) {
 
 /* The class has no fields of its own: it is written to files as an igAnimationCombiner. */
 void func_003415C0(void) {
-    func_0015E080(func_003415F0, D_00503330->_writeProxy = (void *)getClassMeta__19igAnimationCombinerFv);
+    func_0015E080(func_003415F0, D_00503330->_writeProxy = getClassMeta__19igAnimationCombinerFv);
 }
 
 void func_003415E0(void) {

@@ -2162,3 +2162,9 @@ alchemy_1169E0: 6 exact (gates: build OK, 0 WARN/HIT, 6 better, 0 worse; 6893 ->
 - Exact: `func_00146D80`, `func_00146E10`, `func_0014BCF0`, `igIGBFile::vfunc70`, `igIGBFile::vfunc7C` (`int count;` declared before `int i;`), `igPsx2File::vfunc94` (`fioLseek(handle, 0, 1)`).
 - Miss: `igMediaFile::vfunc94` (14 diffs, hard-functions row).
 - Scripts: `build/alch93/ren1.py` (the slot renames), alch91 tools re-pathed.
+
+## alch96, 2026-11-08
+alchemy_1169E0: 5 exact (gates: build OK, 4/4, 0 WARN/HIT, 5 better, 0 worse; 6901 -> 6906; unguarded, byte-identical).
+- Types: `igMetaObject::_writeProxy` is `igMetaObject* (*)()` (game_340C20's `func_003415C0` drops its `(void *)` cast, its local `func_0015E080` declaration takes that type); igElfFile `_header` is a new `igElfHeader` struct (ELF32 field names).
+- Exact: `igMemoryDirEntry::vfunc8C`, `igMemoryDirEntry::vfunc7C` (min as `n = n < remaining ? n : remaining;`; tail `remaining -= place - old; if (place < old) remaining = 0;`), `igObjectDirEntry::vfunc88`, `igObjectDirEntry::vfunc8C` (`int bufferSize = file->_objectBufferSize;` read before the call), `igEventTracker::vfunc68` (`int result; int shift = 0; result = 0;` gives t0/t1 and the init order).
+- Misses: `func_0017FB50`/`func_0017FC20` (2 diffs each, `bltz` delay slot; new row), `igMediaFile::vfunc94` (row updated).
