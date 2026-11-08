@@ -1,32 +1,30 @@
-# PS2 layer hand-off (alch141; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (alch145; units `alchemy_23DC20` to `alchemy_261EF0`)
 
-Read `docs/matching-log.md` "## alch141" and "## alch97". Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`,
-`-lang c++` (`-lang c` breaks the 8-byte struct copies). `func_00244690` now returns `int` everywhere.
+Read `docs/matching-log.md` "## alch145" and "## alch141". Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`,
+`-lang c++` (`-lang c` breaks the 8-byte struct copies).
 
 ## This lane
-- Exact and linked (6): `func_00257D30`, `func_00259A70`, `func_0025B1F0`, `func_00246400`, `func_00246520`,
-  `func_00241F60`. NON_MATCHING drafts in src with rows: `func_00251EF0`, `func_00251FD0`, `func_00260FB0`,
-  `func_00246DA0`. Row only: `func_0024D430`.
+- Exact and linked (1): `func_00251D90` (3x3 determinant, nine float args). NON_MATCHING drafts with rows:
+  `func_00252090` (6 diffs, colouring only), `func_00252140` (30 diffs, one re-read). Rows for 251EF0/251FD0 updated.
 
 ## Levers that work
-- `volatile signed char _state : 7;` on `Ps2Thread` (ruled); re-read a global array element instead of a local pointer.
-- A function with a struct assignment goes in an `extern "C" { }` block (emit order).
-- Declaration order of locals picks registers (first declared, lowest `t`/`a` register); small `switch`es: descending cases.
-- A constant-count loop with no entry branch: `do { } while` (`func_00240D00`, `func_00259A70`; for a ruling).
-- Search loops the game tests bound-first: `while (i < 10 && a[i] != 0) i++;` (`func_00246400`).
-- A value the game loads before a store: read it into a local first (`func_00246520`).
-- Packet templates written with `sb`/`sh` but copied with `lw`: `unsigned int` bitfield structs (`:16, :8, :8`).
-- A 16-byte `lq`/`sq` local copy: `struct { int x[4]; } __attribute__((aligned(16)))` works under 3.0.3.
-- `if (!(cur < lim))` gives `sltu`/`bnez`; `cur >= lim` gives `sltu`/`xori`/`beqz` (packet-full test).
-- Run `tools/unguard_loop.sh` with the gates' `build/<lane>/report.json`.
+- Loop from a parameter: rename it `start`, `for (i = start; i <= n; i++)` (hoists the base addresses as the game).
+- `n = bit23 ? D_0047C6F8 : 0`: the game's `b`+`lw` shape is `if (..) n = ..; else n = 0;`. Ternary and
+  `n = 0; if` give a fall-through with an extra `nop` after the `lw` (the 251EF0/251FD0/260FB0 `nop` puzzle is
+  still open: those have the fall-through shape in the game but without the `nop`).
+- Two bit tests on one word: read both into locals (`on`, `test`) before the `if` (the game's early `srl 10`).
+- Small `switch`: cases written 0,1,2,3 then 4 give the game's compare order 4,3,2,1,0.
+- From alch141: `volatile signed char _state : 7` on `Ps2Thread`; locals' declaration order picks registers;
+  `do { } while` for constant-count loops; bitfield packet templates; aligned 16-byte struct locals.
 
 ## Open targets, in order
-1. The extra `nop` after a load at the end of a block before a label (`func_00251EF0`, `func_00251FD0`,
-   `func_00260FB0`): one fix may close all three; rows have the next tries.
-2. `func_00246DA0` (43, twin `func_00246ED0`): row; the inline `put16/put8/put32` helpers need a ruling first.
-3. `func_00240E00` (13, colouring), `func_0024CF30` (22; match sibling `func_0024D050` first), `func_0024A260` (43).
-4. Untried: `func_00252090`, `func_00252140` (siblings of 251FD0), `func_0025BD00`, `func_002525C0`, `func_0023EB10`,
-   `func_0023EE60`. `unw.py 90 40` (copy in `build/tools-shared/worker_tools/alch74/`).
+1. `func_00252090`: only `n`/index temp colouring (`t3`/`t2` swapped). Row has the next tries.
+2. `func_00252140`: the game re-reads `D_0047D600[i]` through a kept address; try `int* p = &D_0047D600[i]`.
+3. The `nop` after a load at a fall-through join (`func_00251EF0`, `func_00251FD0`, `func_00260FB0`).
+4. `func_00246DA0` (twin `func_00246ED0`) with the put helpers (ruled provisionally); `func_0024D430` (row).
+5. Unworked: `func_0024A260` (54, fp), `func_0024CF30` (54; sibling `func_0024D050` first), `func_00240E00`,
+   `func_0025BD00`, `func_002525C0`, `func_0023EB10`, `func_0023EE60`. List: `python build/alch145/unw.py 90 40`
+   (copy of `build/tools-shared/worker_tools/alch141/unw.py`).
 
 ## Skip
 - `func_00245F70`, `func_0023FC10`, `func_00260B90`, `func_002468E0`, `func_002454F0` (hand-written); `func_00259480`,
@@ -34,7 +32,6 @@ Read `docs/matching-log.md` "## alch141" and "## alch97". Compiler: 3.0.3-020716
   `func_00244D50`, `func_0025DA50`, `func_00260350` (loop-padding row, alch26).
 
 ## Tooling notes
-- The worktree guard refuses compound shell lines and heredocs that write files: use the Write tool for blocks,
-  one try.sh per call. `//== @head` goes after the includes, before the unit's own structs: forward-declare them.
-- A helper `static inline` goes inside the function's block. Don't run try.sh while the gates build runs.
-- `build/alch141/guard.py UNIT BLOCKS` puts non-exact blocks in as NON_MATCHING (try.sh --keep only keeps exact ones).
+- The guard refuses compound git lines and heredocs that write files: Write tool for blocks, one try.sh per call.
+- `guard.py UNIT BLOCKS` (copy in `build/alch145/`) puts non-exact blocks in as NON_MATCHING.
+- Run `tools/unguard_loop.sh UNIT build/<lane>/report.json` after the gates.

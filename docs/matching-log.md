@@ -2733,3 +2733,10 @@ PS2 layer, 3.0.3-020716. Exact and linked (6): `func_00257D30`, `func_00259A70`,
 - `func_0025B1F0`: plain; `D_0047D580` is re-read after its store without `volatile`.
 - NON_MATCHING drafts in src (rows): `func_00251EF0`, `func_00251FD0`, `func_00260FB0` (a `nop` after a load at a block end that the game lacks), `func_00246DA0` (bitfield VIF/GIF templates; inline packet helpers for a ruling). Row only: `func_0024D430`.
 - Scripts: `build/alch141/guard.py UNIT BLOCKS` (puts non-exact blocks in as NON_MATCHING), `unw.py`.
+
+## alch145, 2026-11-09
+PS2 layer, 3.0.3-020716. Exact and linked (1): `func_00251D90` (alchemy_251940), the 3x3 determinant of nine float arguments (the ninth on the stack), written as the plain cofactor sum `a*(e*i - f*h) - d*(b*i - c*h) + g*(b*f - c*e)`. GATES: build OK, 4/4, 0 WARN/HIT, 3 better (1 now 100%), 0 worse; 7288 -> 7289; unguarded, byte-identical.
+- NON_MATCHING drafts in src (rows): `func_00252090` (6 diffs, colouring), `func_00252140` (30 diffs, a re-read of `D_0047D600[i]`).
+- Levers: a loop that starts at a parameter needs `for (i = start; ...)` with a separate local to hoist the base addresses (`for (; i <= n; ...)` on the parameter does not). `n = bit ? x : 0` as `if`/`else` gives `b`+`lw`; as ternary or `n = 0; if` a fall-through with an extra `nop` after the `lw`. Two bit tests read into locals first give the early `srl` of the second.
+- `n = 0; if (...) n = ...` on `func_00251EF0`/`func_00251FD0`: same `nop` (row updated).
+- No bare `INCLUDE_ASM` function left under 40 instructions in the six units except the Skip list; `func_0024A260`, `func_0024CF30` are the next unworked ones.
