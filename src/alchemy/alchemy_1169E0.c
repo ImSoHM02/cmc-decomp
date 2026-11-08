@@ -10917,9 +10917,17 @@ void* igMemoryPool::vfuncF0(unsigned int size) {
     return vfuncC4(size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__12igMemoryPoolFv);
+char* igMemoryPool::vfuncDC(const char* string) {
+    char* copy = (char*)vfuncC4(strlen(string) + 1);
+    strcpy(copy, string);
+    return copy;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__12igMemoryPoolFv);
+char* igMemoryPool::vfuncE0(const char* string, unsigned short alignment) {
+    char* copy = (char*)alloc(strlen(string) + 1, alignment);
+    strcpy(copy, string);
+    return copy;
+}
 
 igEventTracker* igMemoryPool::vfunc14C() {
     return NULL;
