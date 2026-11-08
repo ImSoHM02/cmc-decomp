@@ -233,6 +233,11 @@ extern "C" void func_00161B00(void* list, igObject* item);
 extern "C" void func_00161BB0(igDataList* list, int count);
 extern "C" void func_00161A50(igDataList* list);
 extern "C" int func_00213F20(igGraphPath* path);
+extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time);
+extern "C" int func_00161DD0(void* list, igObject* item, int start);
+extern "C" void func_00200C80(igAttrStackManager* manager, igIntList* list);
+extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta);
+extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time);
 extern igObject* D_00473BF8;
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
@@ -8402,9 +8407,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FFF80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200050);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002001D0);
+/* Adds a skeleton to the database's skeleton list. */
+extern "C" void func_002001D0(igAnimationDatabase* database, igSkeleton* skeleton) {
+    func_00161B00(database->_skeletonList, skeleton);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002001E0);
+extern "C" bool func_002001E0(igAnimationDatabase* database, igSkeleton* skeleton) {
+    return func_00161DD0(database->_skeletonList, skeleton, 0) > 0;
+}
 
 void igAttrSet::vfunc74() {
     unsigned int count = _attributes->_count;
@@ -8477,7 +8487,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200A30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200C80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200E70);
+extern "C" void func_00200E70(igAttrStackManager* manager, igIntList* list) {
+    list->_count = 0;
+    func_00200C80(manager, list);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200E80);
 
@@ -8633,7 +8646,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraver
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207CB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207D50);
+/* Pops the model-view matrix attribute off the traversal's attribute stacks. */
+extern "C" void func_00207D50(igCommonTraversal* traversal) {
+    func_00201C10(traversal->_attrStack, igModelViewMatrixAttr::_Meta);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFv);
 
@@ -8678,9 +8694,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208A10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209080);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002091E0);
+extern "C" int func_002091E0(igTraversal* traversal, igObject* object) {
+    return ((igActor*)object)->vfunc8C((igCommonTraversal*)traversal);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__7igActorFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__7igActorFP17igCommonTraversal);
 
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal) {
     func_0013AA20(traversal->_boneMatrixPaletteList, traversal->_boneMatrixPaletteList->_count - 1);
@@ -9129,7 +9147,10 @@ igMetaObject* igNode::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214070);
+/* Accumulates the whole path's transforms. */
+extern "C" void func_00214070(igGraphPath* path, igMatrix44f* matrix, long time) {
+    func_00213F30(path, func_00213F20(path), matrix, time);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__7igGroupFv);
 
@@ -9199,7 +9220,10 @@ void igGroup::vfunc64(const igMatrix44f* m) {
 void igNode::vfunc64(const igMatrix44f* m) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214920);
+/* Sort callback: orders properties by key. */
+extern "C" int func_00214920(igProperty** a, igProperty** b) {
+    return (*a)->_key->vfunc58((*b)->_key);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214940);
 
@@ -9227,7 +9251,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215EA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00217420);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00218DC0);
+extern "C" igObjectStringMap* func_00218DC0(igIniShaderFactory* factory, const char* name) {
+    return factory->_cachedObjects;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00218DD0);
 
@@ -9394,7 +9420,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021FD90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021FDE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__11igMorphBaseFv);
+unsigned int igMorphBase::vfunc5C(unsigned int index) {
+    return _stripLengths->vfunc64(index);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__15igMorphInstanceFPC11igMatrix44f);
 
@@ -9411,7 +9439,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220BF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220CF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220ED0);
+extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time) {
+    func_00220EE0(sequence, instance->_coef, time);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220EE0);
 
@@ -10319,7 +10349,9 @@ igMetaObject* igMorphBase::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__11igMorphBaseFv);
+void igMorphBase::vfunc58(unsigned int index, unsigned int length) {
+    _stripLengths->vfunc60(index, length);
+}
 
 igMetaObject* igLightStateSet::getMeta() {
     return _Meta;

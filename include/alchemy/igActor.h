@@ -9,6 +9,7 @@ class igAnimationDatabase;
 class igAnimationModifierList;
 class igAnimationSystem;
 class igAppearance;
+class igCommonTraversal;
 
 /* igActor: meta 0x00473B20, size 0x100, registered by func_001FB6D0.
    vtable 0x0046A3D0 (34 slots; from factory + getMeta slot).
@@ -19,7 +20,7 @@ class igActor : public igGroup {
 public:
     IG_DECLARE_META(igActor)
     virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual int vfunc8C(igCommonTraversal* traversal); /* 0x8C hand: alch44, the traversal apply at 0x2091E0 forwards to it */
     igRef<igAnimationSystem> _animationSystem; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f* _boneMatrixCacheArray; /* 0x24 igMemoryRefMetaField of igMatrix44fMetaField */
     igMatrix44f* _blendMatrixCacheArray; /* 0x28 igMemoryRefMetaField of igMatrix44fMetaField */
