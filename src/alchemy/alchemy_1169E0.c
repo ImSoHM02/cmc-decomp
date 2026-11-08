@@ -13577,13 +13577,9 @@ igMetaObject* igPsx2ThreadManager::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2Thread::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__12igPsx2ThreadFv);
-#endif
 
 int igPsx2Thread::vfuncA0() {
     return 16;
@@ -13747,13 +13743,9 @@ igMetaObject* igStandardQueue::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igStackMemoryPool::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__17igStackMemoryPoolFv);
-#endif
 
 bool igStackMemoryPool::vfunc5C() {
     return _isAlchemyMemory;
