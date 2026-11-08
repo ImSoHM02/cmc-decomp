@@ -5959,7 +5959,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2270);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", createRenderDestination__19igPsx2VisualContextFP25igRenderDestinationFormat);
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfuncB4(int id) {
     igPsx2BufEntry* entry = ((igPsx2BufList*)_pBufList)->at(id);
     if (entry->_24 > -1) {
@@ -5976,9 +5975,6 @@ void igPsx2VisualContext::vfuncB4(int id) {
         list->_activeCount++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB4__19igPsx2VisualContextFi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB8__19igPsx2VisualContextFv);
 
@@ -6210,7 +6206,6 @@ bool igPsx2VisualContext::vfunc300() {
     return _dlistErrors == false;
 }
 
-#ifdef NON_MATCHING
 bool igPsx2VisualContext::vfunc304(int handle) {
     Ps2DList* list = ((Ps2DListTable*)_pDLists)->_entries[handle]->_list;
     if (list->_count > 0) {
@@ -6232,9 +6227,6 @@ bool igPsx2VisualContext::vfunc304(int handle) {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc304__19igPsx2VisualContextFi);
-#endif
 
 extern "C" void func_001B5990(igPsx2VisualContext* context, int mode) {
     context->_renderlistMode = mode;
@@ -7154,7 +7146,6 @@ int igPsx2VisualContext::vfunc314(int matrix) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc318__19igPsx2VisualContextFi);
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc31C(int matrix) {
     switch (matrix) {
     case 0:
@@ -7183,9 +7174,6 @@ void igPsx2VisualContext::vfunc31C(int matrix) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc31C__19igPsx2VisualContextFi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc320__19igPsx2VisualContextFiP11igMatrix44f);
 
