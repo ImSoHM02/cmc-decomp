@@ -635,7 +635,6 @@ s32 func_002D1510(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Jumps (absolute offset op[3..4], plus 3) when the owner of actor op[1] is op[2] (op[0] != 0)
  * or is not (op[0] == 0). */
 s32 func_002D1530(void) {
@@ -657,9 +656,6 @@ s32 func_002D1530(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1530);
-#endif
 
 s32 func_002D1600(void) {
     D_0048FD40.pos += 1;
@@ -781,7 +777,6 @@ s32 func_002D1A60(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Jumps (absolute offset op[2..3], plus 4) when actor op[0]'s card id is op[1]. */
 s32 func_002D1B50(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
@@ -794,9 +789,6 @@ s32 func_002D1B50(void) {
     D_0048FD40.pos += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1B50);
-#endif
 
 s32 func_002D1C00(void) {
     return 1;
