@@ -1446,6 +1446,20 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `tools/unguard_loop.sh` then linked 27 functions, 324 bytes (`build/vtab1/measure2.py`
   against `89daeae`): `alchemy_1027D0` 11, `1169E0` 6, `1911B0` 4, `1DDC30` 6.
 
+## vtab4 (2026-11-08): last shared slots, igMemoryPool and igFile 0x98
+Same vtables 405 -> 422 of 456 (`build/vtab4/vtfix.py diag`); every batch byte-identical, gates
+clean, no score move.
+- `shared.py` rounds: `igRefMetaField` 0x80/0xC0/0xC4, `igExternalDirEntry` then `igDirEntry` 0x28,
+  `igThread` 0x28, `igVertexArray1_1` 0x4C, `igVisualContext` 0x20/0x24.
+- Exact `extern "C"` bodies `func_00152150`/`func_00152160` are now `igMemoryPool::vfunc28/2C`;
+  their callers `igMallocMemoryPool::vfunc28/2C` call them qualified (`igMemoryPool::vfunc28()`),
+  the same code (`j` with `this` still in `$a0`). `func_001AE1B0` is `igVisualContext::vfunc08`
+  (still `INCLUDE_ASM`); `igPsx2VisualContext::vfunc08` calls it qualified.
+- `func_00145F30` is `igFile::vfunc98` (0x98 of `igFile`, `igMediaFile`, `igMemoryFile`,
+  `igPsx2File`); the three subclass placeholders, defined and called nowhere, went.
+- `tools/unguard_loop.sh` then linked 17 functions, 204 bytes in `alchemy_1169E0` (`measure2.py`;
+  2 of them the `igMediaFile`, `igPsx2File` getMetas).
+
 ## vtab3 (2026-11-08): shared slots named in the holders' common base
 Same vtables 358 -> 405 of 456 (`build/vtab3/vtfix.py diag`); every batch byte-identical, gates
 clean, no score move anywhere.
