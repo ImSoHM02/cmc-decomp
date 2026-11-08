@@ -18,7 +18,7 @@ public:
     IG_DECLARE_META(igStringTable)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc5C(int hashCapacity); /* 0x5C sets the hash capacity and rebuilds _hashIndex (alch131) */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     igRef<igCharListNoClean> _strings; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

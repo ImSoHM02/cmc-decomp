@@ -9073,7 +9073,32 @@ int igCallStackTable::vfunc54() {
     return zeros;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igCallStackTableFv);
+#ifdef NON_MATCHING
+igResult igCallStackTable::vfunc58(int count) {
+    int i;
+    int found;
+    igUnsignedIntListNoClean* stacks = _callStacks;
+    unsigned int* data = (unsigned int*)stacks->_data;
+    int size = stacks->_count;
+    found = 0;
+    if (count == 0) {
+        stacks->setCount(0, sizeof(unsigned int));
+        return D_0042B270;
+    }
+    for (i = 0; i < size; i++) {
+        if (*data == 0) {
+            found++;
+            if (found == count) {
+                stacks->setCount(i + 1, sizeof(unsigned int));
+                return D_0042B270;
+            }
+        }
+    }
+    return D_0042B278;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igCallStackTableFi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igCallStackTableFi);
 
@@ -11897,7 +11922,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161B00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161B60);
 
+#ifdef NON_MATCHING
+extern "C" void func_00161BB0(igObjectList* list, int count) {
+    int oldCount = list->_count;
+    if (count <= oldCount) {
+        for (int i = count; i < oldCount; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                object->_refCount--;
+                if ((object->_refCount & 0x7FFFFF) == 0) {
+                    func_0015F5D0(object);
+                }
+            }
+        }
+        for (int i = count; i < oldCount; i++) {
+            ((igObject**)list->_data)[i] = NULL;
+        }
+        list->_count = count;
+    } else {
+        list->setCount(count, sizeof(igObject*));
+        memset((igObject**)list->_data + oldCount, 0, (count - oldCount) * sizeof(igObject*));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161BB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161CD0);
 
@@ -12618,7 +12667,33 @@ extern "C" void func_0016C5F0(igStringTable* table) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C620);
 
+#ifdef NON_MATCHING
+extern "C" igResult func_0016C670(igStringTable* table, int count) {
+    int i;
+    int found;
+    igCharListNoClean* strings = table->_strings;
+    char* data = (char*)strings->_data;
+    int size = strings->_count;
+    found = 0;
+    if (count == 0) {
+        strings->setCount(0, sizeof(char));
+        table->vfunc5C(table->_hashCapacity);
+        return D_0042B270;
+    }
+    for (i = 0; i < size; i++) {
+        if (*data == 0) {
+            found++;
+            if (found == count) {
+                strings->setCount(i + 1, sizeof(char));
+                return D_0042B270;
+            }
+        }
+    }
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C670);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C770);
 
@@ -12642,7 +12717,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableF
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igStringTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igStringTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igStringTableFi);
 
 unsigned short igStructMetaField::vfunc5C() {
     return _size;
