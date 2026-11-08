@@ -15,7 +15,7 @@ class igClut : public igObject {
 public:
     IG_DECLARE_META(igClut)
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch19 */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual bool vfunc54(const char* name); /* 0x54 */ /* hand: alch85, loads by file extension */
     virtual bool vfunc58(); /* 0x58 */ /* hand: alch19 */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch19 */
     int _fmt; /* 0x08 igEnumMetaField */

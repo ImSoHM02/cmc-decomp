@@ -2004,3 +2004,8 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - `igVec4f::operator==` added to `igTypes.h` (member-wise `&&`): the material colour setters keep a 0/1 bool per compare, the shape of an inlined bool function. For a ruling.
 - Exact: igVertexArray1_1 0x30/0x54, igParticleArray 0x2C/0x70, igPointSpriteExt 0x74, igPsx2ScissorExt 0x70 (`x, y, w, h` locals for the viewport fallback), igPsx2VisualContext 0x24 (module calls taking the context first), 0x18C/0x194/0x19C.
 - Misses, back to INCLUDE_ASM: `vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f` (`igVec2f v = *value;` goes through the stack, 20 vs 14; float locals give 13 vs 14 with 0.5f built first and the products swapped). `vfunc1A4__19igPsx2VisualContextFRC7igVec4f` (28 diff): the target keeps `int* p = &material->_48` and puts the `|= 1` branch first; see the hand-off.
+
+## alch85, 2026-11-08
+7 exact in `alchemy_1911B0` (matched 6854 -> 6861), one honest attempt each (a second for two), no NON_MATCHING added.
+- Exact: igPsx2VisualContext 0x1A4 (`int* flags = &material->_48` taken twice, the `|= 1` branch first) and 0x1C0 (kept `void* arg`: `game_31DE60.c` passes a `char[16]`; a `const igVec4f&` view of it); igImage 0x40 (name moved into `_pNameString`); igClut 0x54 retyped `bool (const char* name)` and renamed `vfunc54__6igClutFPCc` (loads when the extension matches one of two strings); `func_001A36D0` (switch, case 7 first, the five other alpha formats `break`); `func_001A37D0` (now `bool`; `&&` for the CLUT test); `func_001A3580` (row repack; `int x; unsigned int y;` then the two pointers declared at the block top give the target's registers).
+- Misses: `func_001A3750` (only `andi 0xFF` before the `nor` is missing with `~pixels[3] << 1`).
