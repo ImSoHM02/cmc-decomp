@@ -1,5 +1,15 @@
 #include "common.h"
 
+struct Ps2Alarm { int _00; Ps2Alarm* _04; s64 _08; void (*_10)(Ps2Alarm*, int); int _14; };
+extern Ps2Alarm* D_0047D510;
+extern Ps2Alarm* D_0047D518;
+extern Ps2Alarm* D_0047D520;
+extern int D_0047D570;
+extern "C" void func_00258E80(int count, Ps2Alarm** list);
+extern "C" int DIntr(void);
+extern "C" int EIntr(void);
+extern "C" s64 func_00246390();
+
 extern unsigned int D_004742F0[];
 extern unsigned int D_0047CD38;
 extern unsigned int D_0047CD48;
@@ -477,7 +487,30 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B670);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BAB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BBC0);
+extern "C" void func_0025BBC0(void (*fn)(Ps2Alarm*, int), int arg)
+{
+    Ps2Alarm* a;
+    D_0047D570++;
+    if (D_0047D520 == NULL) {
+        func_00258E80(9, &D_0047D520);
+    }
+    DIntr();
+    a = D_0047D520;
+    D_0047D520 = a->_04;
+    EIntr();
+    a->_08 = func_00246390();
+    a->_10 = fn;
+    a->_14 = arg;
+    a->_04 = NULL;
+    DIntr();
+    if (D_0047D510) {
+        D_0047D510->_04 = a;
+    } else {
+        D_0047D518 = a;
+    }
+    D_0047D510 = a;
+    EIntr();
+}
 
 extern "C" int func_0025BC90(int flag)
 {
