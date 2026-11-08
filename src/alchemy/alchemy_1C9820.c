@@ -61,6 +61,13 @@ extern "C" void func_001D3FA0();
 #include "alchemy/igMetaObject.h" /* hand: alch19 */
 /* hand: alch19. Module functions of this unit named by address; signatures read from the code. */
 extern "C" void func_001D9840(igVolume* volume, const igVec3f* point);
+extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float angle);
+extern "C" void func_001DA6A0(igMatrix44f* matrix, float x, float y, float z);
+extern "C" void func_001DA910(igMatrix44f* matrix, const igQuaternionf* quat);
+extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
+extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+extern const float D_00437430[4];
+extern const float D_004372C8[3];
 /* hand: alch19 end */
 #include "alchemy/__internalObjectList.h" /* hand: alch6 */
 #include "alchemy/igEnumMetaField.h" /* hand: alch6 */
@@ -2529,7 +2536,27 @@ extern "C" void func_001D9A20(igMatrix44f* matrix) {
     matrix->m[3][3] = 1.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9A70);
+/* Transposes the matrix in place, through a raw stack copy. */
+extern "C" void func_001D9A70(igMatrix44f* matrix) {
+    float t[4][4];
+    t[0][0] = matrix->m[0][0];
+    t[0][1] = matrix->m[1][0];
+    t[0][2] = matrix->m[2][0];
+    t[0][3] = matrix->m[3][0];
+    t[1][0] = matrix->m[0][1];
+    t[1][1] = matrix->m[1][1];
+    t[1][2] = matrix->m[2][1];
+    t[1][3] = matrix->m[3][1];
+    t[2][0] = matrix->m[0][2];
+    t[2][1] = matrix->m[1][2];
+    t[2][2] = matrix->m[2][2];
+    t[2][3] = matrix->m[3][2];
+    t[3][0] = matrix->m[0][3];
+    t[3][1] = matrix->m[1][3];
+    t[3][2] = matrix->m[2][3];
+    t[3][3] = matrix->m[3][3];
+    func_001D9F90(matrix, (igMatrix44f*)t);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9B10);
 
@@ -2594,19 +2621,59 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA290);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA360);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA430);
+/* Rotation by an angle about an axis: the 3x3 part from 0x1DA530, then the constant last row and column. */
+extern "C" void func_001DA430(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+    func_001DA530(matrix, axis, angle);
+    matrix->m[3][0] = D_00437430[0];
+    matrix->m[3][1] = D_00437430[1];
+    matrix->m[3][2] = D_00437430[2];
+    matrix->m[3][3] = D_00437430[3];
+    matrix->m[0][3] = D_004372C8[0];
+    matrix->m[1][3] = D_004372C8[1];
+    matrix->m[2][3] = D_004372C8[2];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA4B0);
+/* Rotation from three angles: the 3x3 part from 0x1DA6A0, then the constant last row and column. */
+extern "C" void func_001DA4B0(igMatrix44f* matrix, float x, float y, float z) {
+    func_001DA6A0(matrix, x, y, z);
+    matrix->m[3][0] = D_00437430[0];
+    matrix->m[3][1] = D_00437430[1];
+    matrix->m[3][2] = D_00437430[2];
+    matrix->m[3][3] = D_00437430[3];
+    matrix->m[0][3] = D_004372C8[0];
+    matrix->m[1][3] = D_004372C8[1];
+    matrix->m[2][3] = D_004372C8[2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA530);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA6A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA810);
+/* Multiplies by a rotation about an axis (0x1D9D70 order). */
+extern "C" void func_001DA810(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+    float rotation[4][4];
+    func_001DA430((igMatrix44f*)rotation, axis, angle);
+    func_001D9D70(matrix, (igMatrix44f*)rotation);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA850);
+/* Multiplies by a rotation about an axis (0x1D9B90 order). */
+extern "C" void func_001DA850(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+    float rotation[4][4];
+    func_001DA430((igMatrix44f*)rotation, axis, angle);
+    func_001D9B90(matrix, matrix, (igMatrix44f*)rotation);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA890);
+/* Rotation from a quaternion: the 3x3 part from 0x1DA910, then the constant last row and column. */
+extern "C" void func_001DA890(igMatrix44f* matrix, const igQuaternionf* quat) {
+    func_001DA910(matrix, quat);
+    matrix->m[3][0] = D_00437430[0];
+    matrix->m[3][1] = D_00437430[1];
+    matrix->m[3][2] = D_00437430[2];
+    matrix->m[3][3] = D_00437430[3];
+    matrix->m[0][3] = D_004372C8[0];
+    matrix->m[1][3] = D_004372C8[1];
+    matrix->m[2][3] = D_004372C8[2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA910);
 
