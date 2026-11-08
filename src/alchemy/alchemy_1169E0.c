@@ -228,6 +228,10 @@ extern "C" void func_0015E2E0(void* object);
 #include <string.h>
 #include <stdio.h>
 extern "C" char D_00429A08[]; /* "%d" (hand: alch57) */
+extern "C" char D_004299D0[]; /* the integer scan format, with a %n count (hand: alch64) */
+extern "C" char D_00429A50[]; /* the double scan format (hand: alch64) */
+extern "C" char D_00429EA8[]; /* the float scan format (hand: alch64) */
+extern "C" int sscanf(const char* string, const char* format, ...); /* hand: alch64 */
 /* The field printer (alch57): a printf to the log, then a flush. */ /* hand: alch57 */
 extern "C" void func_00164010(const char* format, ...);
 extern "C" void func_00164260();
@@ -8864,7 +8868,13 @@ unsigned short igCharArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00138980);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igCharMetaFieldFPvPCc);
+int igCharMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    int number = 0;
+    sscanf(string, D_004299D0, &number, &count);
+    *(char*)value = number;
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igCharMetaFieldFPvi);
 
@@ -9197,7 +9207,11 @@ unsigned short igDoubleArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__17igDoubleMetaFieldFPvPCc);
+int igDoubleMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429A50, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__17igDoubleMetaFieldFPvi);
 
@@ -9521,7 +9535,11 @@ unsigned short igFloatArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC8__21igFloatArrayMetaFieldFPvi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__16igFloatMetaFieldFPvPCc);
+int igFloatMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429EA8, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igFloatMetaFieldFPvi);
 
@@ -9675,7 +9693,11 @@ unsigned short igIntArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014C990);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__14igIntMetaFieldFPvPCc);
+int igIntMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_004299D0, value, &count);
+    return count;
+}
 
 #ifdef NON_MATCHING
 /* The original keeps the inlined constructor's null test on the buffer address (row in hard-functions.md). */
