@@ -2616,3 +2616,14 @@ The unit's `func_0013A480` callers (alchemy_1169E0, 40 at the start). 15 exact a
 - Renames (config + `configure.py --split`): `vfunc58__15igLocationTableFi`, `vfunc58__15igThreadManagerFP8igThread`, `vfunc58__19igPsx2ThreadManagerFP8igThread`, `vfunc5C__13igStringTableFi`, `vfunc58__16igCallStackTableFi`. Header signatures: igLocationTable/igCallStackTable 0x58 `igResult (int)`, igStringTable 0x5C `void (int)`, igThreadManager 0x58 `void (igThread*)`, igCallStackTracer 0x58 and igPsx2CallStackTracer 0x58/0x74 `unsigned int* ()`.
 - Left: `func_0013A500`/`func_0013A800` and igPsx2ThreadManager 0x58 (rows), `vfunc58__17igCallStackTracerFv` (after set-count 1 it tests `_count != 0` and `0 < _count` on one load before storing `D_003F0000` to element 0; not tried).
 - Scripts: `build/alch131/grow.py` (the unit's INCLUDE_ASM functions calling `func_0013A480`, by size), blocks `b1.txt`..`b5.txt`, `docs131.py`.
+
+## alch133, 2026-11-09
+
+- `func_0013DD80` now has the four parameters its `alchemy_1911B0.c` caller passes (igDriverDatabase*, igRegistry*, int, int; unused, as the `func_0013BBF0` ruling); still exact.
+- Exact and linked (unguard_loop: 4 out): `vfunc58__17igCallStackTracerFv`, `func_0013DA50`, `vfunc58__14igEventTrackerFv`, `func_0014A3B0`. The unit's `func_0013A480` callers left: 21 (grow.py; was 25).
+- `vfunc58__17igCallStackTracerFv`: written out (`int count = _count; if (count != 0 && 0 < count) ...`) it is exact too; committed with a new `igTDataList<T>::set(int index, const T& value)` inline (count through `getCount()`, `count != 0 && index < count`). A `T value` parameter loads `D_003F0000` before the test (8 diffs); `const T&` matches. Needs a ruling (new inline).
+- `func_0013DA50`: `void* item;` declared before the list local gives the target's s0/s1; `_dbIndex` set through a `const char*` local with the `D_003F0408` fallback (as `func_0013C910`).
+- `vfunc58__14igEventTrackerFv`: new `igEventTracker::isFlagSet(int mask) const { return (_flags & mask) ? true : false; }`. `!= 0` or a plain `return _flags & mask;` lose the `sltu` (54 diffs); the ternary keeps it. Needs a ruling (new inline; boolean ternary).
+- `func_0014A3B0`: `_refList.instantiate(pool)` then `setCount(count, 4)`, loop calling slot 0x6C. igDirEntry slot 0x6C renamed to take the igIGBFile (config + `configure.py --split`): `vfunc6C__10igDirEntryFP9igIGBFile` and the four overrides (igExternalDirEntry, igExternalInfoEntry, igMemoryDirEntry, igObjectDirEntry; igMemoryDirEntry's reads file fields 0xB8/0xF0 from a1).
+- Looked at, not tried: `func_0016C390` (igStringRefList-style resize: releases counted strings at -4 and fills with the string pool's empty string from `D_00470A60`, made on first use by `func_0014D240`/`func_0014D040`; needs the string-pool inline first).
+- GATES alch133: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better, matched functions 7239 -> 7243.
