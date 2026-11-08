@@ -2223,6 +2223,12 @@ alchemy_1DDC30: 1 exact, unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT,
 - igCustomStateCollection.h brought to the generator's text (base `igTObjectList<igCustomState>`, forward declaration), keeping twins1's `igStringRef _name`; build byte-identical. `build/toolsfix9/probe_tobjlist.py` (worker_tools) shows all 60 typed object lists resolve.
 - Found: a full `tools/alchemy_meta.py` run rewrites 23 headers whose virtuals earlier lanes annotated as `/* C4: func_... (vtabN) */`; that form is not a `HAND_MARK`, so the annotations and some lane signatures would be lost. Do not regenerate headers until that is fixed (queued).
 
+## alch105, 2026-11-08
+alchemy_1911B0: 1 new exact, `func_001A27B0` (image size calculator, 465 words). Gates: build OK, 4/4, 0 WARN/HIT, 1 better, 6920 -> 6921; unguard loop below.
+- Levers: the block-size clamps as `bw = bw > 1 ? bw : 1;` (the `if (bw < 2) bw = 1;` form gives 427 diffs: MWCC lays the if out the other way and then merges identical case bodies, 408 words against 465); in the 32/64-byte block cases `bh = height >> n;` comes right after `bw = width >> 2;` and before the clamp, in the 8/16-byte ones after it; the tail is `height * *bytesPerRow` (operand order shows in `mult`). Cases in the reverse of the compare order, block cases end in `return *imageSize;`, plain ones in `break` to the shared tail, `default: return *imageSize;` inside the switch.
+- Retype: `igImage::vfuncA4(int* bytesPerRow)` (was a placeholder; `vfuncA4__7igImageFPi` in `symbol_addrs.txt`, then `configure.py --split`). The prototype's last three parameters are imageSize, depth, bytesPerRow; the names in vfunc70 and `func_001A4270` follow.
+- Not reached: `func_001A2F10` (still 2 diffs, guarded), vfunc404.
+
 ## alch104, 2026-11-08
 alchemy_1027D0: no new exact functions. GATES: build OK, 4/4, 0 WARN/HIT, 1 better (0 now 100%), 0 worse; 6919 -> 6919.
 - `igVertexArrayLock` (new, in `include/alchemy/igVertexArray.h`): the 0x1C-byte lock request that `func_001A6FF0` zeroes (it returns the struct, a constructor), 0x00 access, 0x04 component, 0x08 first, 0x0C count, 0x10 data, 0x14 stride. igVertexArray slots 0x64/0x68 typed `(igVertexArrayLock* lock, int arg)` (lock/unlock), and igPsx2VertexArray1_1's overrides with them: renamed `vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki` (0x1C6180, asm) and `vfunc68__...FP17igVertexArrayLocki` (0x1C63F0, empty body) in `config/symbol_addrs.txt`.
