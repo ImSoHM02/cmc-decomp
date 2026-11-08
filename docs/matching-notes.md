@@ -199,6 +199,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - A constructor is out of line only if its class's `instantiateVtable` calls it (or there is none).
 - Typed lists and stacks derive from invented templates (`igTDataList<T>` and three more), one per vtable.
 - Template instances follow a file's functions in reverse order of first use; one mid-unit stays `INCLUDE_ASM` (`tools/cc.py` drops the weak copies).
+- `igRef<T>` copies (destructor, `igRef()`) come right after the first function that needs them, callees first, even when that function inlines every call; an original file emits each once. All copies have the same bytes, so name one by what our C emits there (`.mwcats_` section order, `build/refcopy1/cand.py`), drop its `INCLUDE_ASM`, and the extra weak copies go `.dead`. Groups after a class's last function (`arkRegisterFields`, `getClassMeta`) are not emitted by our C. (log: refcopy1)
 - A tail-call argument in a temp before `move a0, a1`: the parameter's type differs from the field's (enum, `unsigned int`); address-argument registers follow the parameter list.
 
 ## 6. Headers and shared types
