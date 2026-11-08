@@ -2218,3 +2218,10 @@ alchemy_1DDC30: 1 exact, unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT,
 - `func_001FE720`: the pool get as an inline `igObjectPool::get` member did not move it (213 diffs); reverted.
 - `func_00209740` (7 diffs, registers): body `igObject* result = func_00208A10(b, a); func_001D9F90((igMatrix44f*)((char*)b + D_00473030->_offset), (const igMatrix44f*)result); func_00209080(result, b, a);` with `extern igMetaField* D_00473030;`. Left as asm: defuse_check WARNs on the swapped argument moves. Row.
 - Scripts: `build/alch101/unguard1.py UNIT NAME OUT` (moves a NON_MATCHING body into a blocks file and leaves the bare INCLUDE_ASM, so `try.sh` can score a guarded function again).
+
+## alch103, 2026-11-08
+alchemy_1911B0: 0 new exact; 3 unguarded and linked (gates before the loop: build OK, 4/4, 0 WARN/HIT, 6919 -> 6919; `tools/unguard_loop.sh`: 3 taken out of the guard, 1 kept, OK byte-identical).
+- Unguarded: `func_0019FBC0`, `func_001A7470` (alch100) and `getMeta__23igCustomStateCollectionFv`. Still guarded: `igPsx2VertexArray1_1::vfuncA0` (data).
+- `vfunc404__19igPsx2VisualContextFiPUc`: four more spellings of the size product (`_20 * _24 * D[_00]`, width/height locals, `size = _20 * _24; size *= D[_00];`, a `static inline` bytes-per-pixel helper) all give the same 13 diffs; ours always loads `_00` and the table first. Row updated; still asm.
+- `func_001A2F10` (format to bit counts): first C (switch, labels in reverse compare order) 230 diffs, 259 words against the game's 281: the game keeps redundant case-body first instructions and unfilled delay slots. Row added; the bit-count table is in `game-engine.md`.
+- Blocks: `build/tools-shared/worker_tools/alch103/b/` (`v1.txt`..`v4.txt` vfunc404, `f2f10.txt`).

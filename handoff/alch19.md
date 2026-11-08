@@ -1,10 +1,10 @@
 # alch19 chain hand-off (alchemy_1911B0)
 
-Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21, alch69 16, alch73 10, alch77 7, alch82 10, alch85 7, alch88 4, alch100 2 exact; alch103 ran the unguard loop and 4 more vfunc404 tries. Read `docs/matching-log.md` "## alch103" and "## alch100".
+Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21, alch69 16, alch73 10, alch77 7, alch82 10, alch85 7, alch88 4, alch100 2 exact; alch103 unguarded 3 (0 new exact), tried vfunc404 4 more ways and wrote a first func_001A2F10 (230 diffs). Read `docs/matching-log.md` "## alch103" and "## alch100".
 
 ## Open targets, in order
-1. If `docs/matching-log.md` "## alch103" says the unguard loop left anything guarded, run `tools/unguard_loop.sh alchemy/alchemy_1911B0 build/<lane>/report.json` after the gates.
-2. `func_001A2F10` (format to seven bit counts; outputs through a1, a2, a3, t0..t3; calls `func_001A36C0(format)` first and returns early when it is false) and `func_001A27B0` (image size calculator, returns -1 for format 0x8000): both are one big `switch` on the format compiled as a compare chain (no jump table); MWCC tests cases in reverse source order, so write the cases in the reverse of the asm's compare order. No m2c draft exists for this unit: read the .s by hand. Then their callers.
+1. Only `igPsx2VertexArray1_1::vfuncA0` is still guarded (its data); after any new exact, run `tools/unguard_loop.sh alchemy/alchemy_1911B0 build/<lane>/report.json` after the gates.
+2. `func_001A2F10` (first C at 230 diffs, see its row; format to seven bit counts; outputs through a1, a2, a3, t0..t3; calls `func_001A36C0(format)` first and returns early when it is true) and `func_001A27B0` (image size calculator, returns -1 for format 0x8000): both are one big `switch` on the format compiled as a compare chain (no jump table); MWCC tests cases in reverse source order, so write the cases in the reverse of the asm's compare order. No m2c draft exists for this unit: read the .s by hand. Then their callers.
 3. `vfunc404__19igPsx2VisualContextFiPUc` (asm; 13 diffs): alch103 tried four spellings of the size product with no change; the row lists the untried ones (`unsigned` `_20`/`_24`, struct or 2D table). Low priority.
 4. `vfunc64__19igPsx2VisualContextFv` (144): blocked on igContext's placeholder 0x64 (`alchemy_1169E0.c`, another unit).
 5. Write-by-size: `build/tools-shared/worker_tools/alch88/` `lsown.py`, `sa.py`, `t/` (copy, replace the lane name), `t/targets.py 100000 > build/<lane>/targets.txt`, `lsown.py 0 140 > ls.txt`, read with `cut -c1-500`. Look at igPsx2VisualContext slot bodies whose signatures vtab8/vtab9 set.
@@ -23,4 +23,4 @@ Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 1
 - The setup's first build takes about 4 minutes, a gates run about 3, the unguard loop about 4: the 20-minute clock leaves room for very little else.
 
 ## Half-done
-Nothing uncommitted. Two constructs from alch88 still wait for a ruling. vfunc404 tries: `build/alch103/b/v1.txt`..`v4.txt` (worktree only).
+Nothing uncommitted. Two constructs from alch88 still wait for a ruling. Blocks: `build/tools-shared/worker_tools/alch103/b/` (`f2f10.txt` is the 230-diff func_001A2F10 C; read its hard-functions row).
