@@ -3467,3 +3467,29 @@ Volume lane on alchemy_1169E0 (chain alch11v, from `66cfbd0`).
 - Guarded: `vfunc13C__18igMallocMemoryPoolFPv` (12 diffs, `m1`-`m5.txt`) with `struct igMallocBlockHeader` in `include/alchemy/igMallocMemoryPool.h`; every bit-field access matches, only the arm order of the last test differs, and early returns both ways, a ternary and a result local both ways all give the same layout.
 - GATES alch187: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7508 -> 7508.
 - Scripts in `build/alch187/`: `t.sh` + `subasm.py` (alch184's dump), `findf.sh` (finds a dump's function index by a code-selection pattern when the short name repeats), `docs.py`.
+
+## triage1
+
+Why `alchemy_1169E0` has 501 open functions under 200 bytes (and `alchemy_1DDC30` 170), from main `0d0cc96`'s report. Scripts in `build/triage1/`: `tri.py UNIT REPORT OUT` (one pass: category per open function, guarded or bare, hard row, callers, data refs), `tri2.py UNIT TSV` (asm shape: leaf, `jalr`, calls to `func_` only, calls to named code), `twins.py TSV...` (identical normalised asm across all Alchemy open asm), `twin2.py` (igRef copies), `proto.py TSV UNIT` (`func_` rows that already have an `extern "C"` prototype), `genc8.py` (the vfuncC8 family's blocks). Every open function under 200 bytes in both units is bare `INCLUDE_ASM` except 4+5 guarded; 24 (1169E0) and 13 (1DDC30) have hard rows.
+
+| Category (1169E0 / 1DDC30) | Count | Examples | Blocker and lever | Lane kind |
+|---|---|---|---|---|
+| Unnamed `func_` called by `jal` | 267 / 57 | `func_0014DF40`, `func_0016B000`, `func_00185920` | none for the 58 (1169E0) with an `extern "C"` prototype already in the unit (44 typed, 14 `()`): plain bodies. The rest: their callers are mostly asm too, so the owner and parameter types come from reading the callers; shapes: 90 call only other `func_`, 88 make a virtual call, 47 call named code, 42 leaves | body lane (prototyped first), then type-research lane |
+| Meta-field members (`*MetaField` classes) | 75 / 0 | `vfuncC8__20igBoolArrayMetaFieldFPvi`, `vfunc28__19igCompoundMetaFieldFv`, `vfunc7C__14igRefMetaFieldFv` | twin families: 16 array `vfuncC8` (now exact), 3 `vfunc28` 8-byte tail calls, pairs (`vfunc88`/`vfunc90` of igStringMetaField, `vfunc7C`/`vfunc80` of igRefMetaField, `vfuncDC` long/ulong); 36 make virtual calls, some on placeholder slots (`vfuncD4` reads a1/a2) | body lane by family |
+| Named members, plain | 54 / 13 | `vfunc190__17igArenaMemoryPoolFv`, `vfunc58__8igFolderFv`, `vfunc28__15igThreadManagerFv` | 27 virtual calls on slots whose signatures may be placeholders; twins (`vfunc58/5C/60__8igFolder` = `vfunc58__15igShaderFactory`) | body lane |
+| `Fv` placeholder slots reading a1-a3 | 48 / 1 | `vfunc64__16igObjectDirEntryFv`, `vfuncE4__17igAliasMemoryPoolFv`, `vfunc98__6igFileFv` | the slot's signature (with every override) first | signature lane (sig*) |
+| Unnamed `func_` in vtables only | 17 / 4 | `func_00186A40`, `func_00185E40`, `func_0013DC10` | the owning class's slot name and signature | rename lane |
+| Tiny `func_` stubs (8-12 bytes) | 14 / 52 | `func_001262A0`, `func_00160E30`, `func_0013FE00` | 8 / 52 are the out-of-line `igRef<T>()` constructor copies (`sw zero; return this`, identical to `func_001054E0`) and need the template-copy placement; `func_00160E30` (165 callers) is `func_00152790(byte 7 of the object)`, the pool index in `_refCount`'s top byte, which needs igObject's count word split (header-wide) | blocked (template copies, igObject header) |
+| Generated per class | 14 / 4 | `getMeta__12igMemoryFileFv`, `__ct__8igObjectFv`, `instantiateVtable__11igMediaFileFv` | the class's vtable or file layout (igFile family, unguard1's vtable list) | blocked by vtables |
+| `igRef<T>` destructor copies | 9 / 31 (+2 / +16 unnamed copies) | `__dt__26igRef<17igCallStackTracer>Fv`, `__dt__24igRef<15igLocationTable>Fv` | mid-unit weak copies: they link only when their first C user (usually the class's `instantiateVtable`) is C and the copy follows it (log "How the copies link") | blocked behind generated code |
+| `func_` with no references | 3 / 8 | `func_0018AC00`, `func_0013D960` | 2 / 8 are igRef destructor copies | blocked |
+
+Twins: 147 open functions across Alchemy share the igRef destructor's asm and 66 the igRef constructor's, so in `alchemy_1DDC30` 99 of the 170 are the two igRef copies.
+
+Trials (`tools/lane/try.sh alchemy/alchemy_1169E0 build/triage1/bN.txt --keep`):
+- Meta-field family: `vfuncC8__20igBoolArrayMetaFieldFPvi` plain (`count * _num` after the call) 16 diffs; `int num = _num;` before the registration test EXACT (a field read into a local before a call, alch96-98 ruling: the target reads `_num` before the call). All 16 `vfuncC8__*ArrayMetaFieldFPvi` from `genc8.py`, exact and linked: `int num = _num; if (!D_elem) Elem::registerClass(); D_elem->vfuncC8(data, count * num);`.
+- Prototyped `func_`: `func_00160D30` and `func_00160D80` (identical: `if (block) func_00160E30(object)->vfuncF4(block);`) and `func_0016E2D0` (`field->vfunc84(&value);` with an `unsigned short` parameter) exact first try, linked. `func_0016C770` (igStringTable offset lookup) 22 diffs after two shapes (early returns; nested ifs with a result reset), not kept: the target's `return NULL` blocks are shared (`daddu v0,zero; b end`), so try one `return NULL` at the end reached by `&&` tests.
+- Not tried, needs a callee signature: `func_00159600` (`func_001595F0()->vfunc54(index)`; `func_001595F0` is declared `void`).
+- Yield: a family lane does 10-20 per 20 minutes when a twin group exists; prototyped `func_` bodies about 4-6 per 20 minutes (3 of 4 first try).
+- Exact and linked (19): the 16 array `vfuncC8`, `func_00160D30`, `func_00160D80`, `func_0016E2D0`.
+- GATES triage1: build OK, gates 4/4 passed, 0 WARN/HIT, 19 better (19 now 100%), 0 worse, 0 new; matched functions 7509 -> 7528. unguard_loop: byte-identical.
