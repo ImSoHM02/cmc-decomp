@@ -61,7 +61,7 @@ extern int D_00474398;
 extern int D_004743A0;
 extern int D_004743A8;
 extern int D_004743B0;
-extern "C" void func_0023DD00(int a, int b);
+extern "C" void func_0023DD00();
 
 struct Ps2ListNode { int _00; Ps2ListNode* _next; int _08; int _0C; };
 extern unsigned int D_004742F0[];
@@ -134,7 +134,7 @@ extern "C" void func_0023E8F0(int a, int b)
 {
     D_00474360[D_0047A9D0] = a;
     D_00474370[D_0047A9D0] = b;
-    func_0023DD00(a, b);
+    func_0023DD00();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E8F0);
