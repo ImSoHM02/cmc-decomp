@@ -1,5 +1,13 @@
 #include "common.h"
 
+extern int D_0047A550;
+extern int D_0047D764;
+extern int D_0047D898;
+extern int D_003FCB48;
+extern char D_003F98F0[];
+extern "C" int WaitSema(int sema);
+extern "C" unsigned int strlen(const char* s);
+
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
 struct Ps2DrawMode { char _00[0xD8]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
 extern Ps2DrawMode* D_0047C420;
@@ -264,7 +272,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261070);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002611A0);
 
+#ifdef NON_MATCHING
+extern "C" int func_00261340(int a, int b)
+{
+    int i;
+    int len = strlen(D_003F98F0);
+    D_0047D8A0 = b;
+    if (D_003FCB48) {
+        D_0047D898 = len;
+        for (i = 0; i < len; i++) {
+            if (D_003F98F0[i] == ';') {
+                D_003F98F0[i] = 0;
+            }
+        }
+        D_003FCB48 = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261340);
+#endif
 
 extern "C" void func_002613D0()
 {
@@ -286,7 +313,22 @@ extern "C" int func_00261A40()
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261A50);
 
+#ifdef NON_MATCHING
+extern "C" void func_00261B10(int x)
+{
+    int end;
+    int start;
+    func_00260E50(&start);
+    D_0047A550 = D_0047DC10;
+    WaitSema(D_0047DC10);
+    D_0047A550 = -1;
+    func_00260E50(&end);
+    D_0047DC18 = x;
+    D_0047D764 += end - start;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261B10);
+#endif
 
 extern "C" void func_00261B90()
 {

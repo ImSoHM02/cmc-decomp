@@ -1,5 +1,10 @@
 #include "common.h"
-struct Ps2Slot64 { int _00; int _pad[15]; };
+
+extern "C" void func_0024D190(int count);
+extern "C" void func_0024D170();
+extern int D_00474410[];
+extern int D_0047A420;
+struct Ps2Slot64 { int _00; int _04; int _08; int _0C; int _10[6]; int _28; int _2C[5]; };
 
 extern int D_003F6CE0;
 extern int D_003F6CE8;
@@ -67,7 +72,22 @@ extern "C" int func_0023DCD0(int state)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023DD00);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023DFE0);
+extern "C" void func_0023DFE0()
+{
+    int i = 0;
+    int j;
+    do {
+        func_0024D190(i);
+        j = 0;
+        do {
+            func_0023E060(j, 0);
+            j++;
+        } while (j < 28);
+        D_004742F0[i] = 0;
+        i++;
+    } while (i < 16);
+    func_0024D170();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E060);
 

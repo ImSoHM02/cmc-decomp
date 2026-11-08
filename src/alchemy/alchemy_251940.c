@@ -1,5 +1,7 @@
 #include "common.h"
 
+struct Ps2Attr { char _00[0xC]; unsigned char _0C; char _0D[3]; char* _10; char _14[0xC]; short _20; short _22; short _24; short _26[3]; short _2C; };
+
 struct Ps2DrawFrame { char _00[0x1A8]; int _1A8; int _1AC; };
 extern Ps2DrawFrame* D_0047C420;
 extern int D_0047D588;

@@ -21,7 +21,7 @@ extern "C" unsigned int strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" void func_0024D4D0(int count, Ps2Pair* values);
 extern "C" void func_00245DA0(int a, int (*fn)(), int c);
-struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18; unsigned char _1Cb0 : 1; unsigned char _1Cb1 : 1; char _1D[0x1B]; };
+struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18; unsigned char _1Cb0 : 1; unsigned char _1Cb1 : 1; unsigned char _1Cb2 : 1; char _1D[0x1B]; };
 
 struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short mant : 15; unsigned short hi : 1; };
 extern Ps2Frac D_0047A430[];
@@ -174,7 +174,19 @@ extern "C" int func_00241A80(int i, int* out)
     return nz != 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00241AD0(int i, int* out)
+{
+    Ps2Frac* e = &D_0047A430[i];
+    if ((e->exp + (e->lo + e->mant)) / 8) {
+        *out = (1 << (23 - e->exp)) + (e->lo ? 1 << e->mant : 0);
+    } else {
+        *out = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241AD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241B60);
 
@@ -277,7 +289,20 @@ extern "C" void func_00244100(Ps2Node18* node)
     D_0047A4D8 = node;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244120);
+extern "C" Ps2Node18* func_00244120()
+{
+    Ps2Node18* node;
+    if (!D_0047A4D8) {
+        func_00258E80(13, &D_0047A4D8);
+    }
+    node = D_0047A4D8;
+    D_0047A4D8 = node->_next;
+    node->_00 = 0;
+    node->_18 = 0;
+    node->_1Cb1 = 1;
+    node->_1Cb2 = 0;
+    return node;
+}
 
 extern "C" void func_002441B0()
 {
