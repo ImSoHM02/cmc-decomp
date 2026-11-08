@@ -12969,7 +12969,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F6D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F750);
 
+#ifdef NON_MATCHING
+void igElfFile::vfunc54() {
+    igProgramFile::vfunc54();
+    memset(&_header, 0, sizeof(_header));
+    _sectionHeaderStringTableSize = 0;
+    _sectionHeaderStringTable = NULL;
+    _sectionHeaderCount = 0;
+    _sectionHeaders = NULL;
+    _symbolStringTableSize = 0;
+    _symbolStringTable = NULL;
+    _symbolCount = 0;
+    _symbols = NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__9igElfFileFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__9igElfFileFv);
 
