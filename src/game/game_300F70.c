@@ -1,5 +1,19 @@
 #include "common.h"
 #include <string.h>
+typedef struct UnkVec3f300 {
+    f32 x, y, z;
+} UnkVec3f300;
+typedef struct UnkVec4f300 {
+    f32 x, y, z, w;
+} UnkVec4f300;
+typedef struct UnkSlots1400 {
+    /* 0x0000 */ char padSlots1400[0x1400];
+    /* 0x1400 */ void *slots[1];
+} UnkSlots1400;
+typedef struct UnkFlags30 {
+    /* 0x00 */ char padFlags30[0x30];
+    /* 0x30 */ u32 flags;
+} UnkFlags30;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -28,6 +42,7 @@ extern "C" {
 extern UnkMgr3A88 *D_004FDFD0;
 
 void *func_0014F420(u32 size);
+void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
 void func_00304940(s32 id);
 UnkEntry *func_003049C0(s32 id);
 void func_00305A30(void);
@@ -44,15 +59,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301730);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301D90);
+extern "C" s32 func_00301D90(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301DA0);
+extern "C" s32 func_00301DA0(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301DB0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003023F0);
+extern "C" s32 func_003023F0(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302400);
+extern "C" s32 func_00302400(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302410);
 
@@ -172,13 +195,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306850);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309AE0);
+extern "C" void func_00309AE0(u8 *rgba, u8 r, u8 g, u8 b, u8 a) {
+    rgba[0] = r;
+    rgba[1] = g;
+    rgba[2] = b;
+    rgba[3] = a;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B00);
+extern "C" void func_00309B00(void *item, s32 time, s32 mode, f32 x, f32 y, f32 z) {
+    UnkVec4f300 scale;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B40);
+    scale.x = x;
+    scale.y = y;
+    scale.z = z;
+    scale.w = 1.0f;
+    func_002AFF50(item, &scale, time, mode);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B50);
+extern "C" void *func_00309B40(UnkSlots1400 *owner, s32 i) {
+    return owner->slots[i];
+}
+
+extern "C" void func_00309B50(UnkFlags30 *obj) {
+    obj->flags |= 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B60);
 
