@@ -5564,13 +5564,9 @@ unsigned int igGeometryAttr1_5::getPrimLength(int index) {
     return _stripLengths->vfunc64(index);
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igGeometryAttr::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__14igGeometryAttrFv);
-#endif
 
 igMetaObject* igGenericAttrDefaultManager::getMeta() {
     return _Meta;
