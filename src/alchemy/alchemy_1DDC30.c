@@ -289,6 +289,8 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding);
+extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority);
 extern igVertexArray* D_00474018; /* hand: alch87. The vertex array func_00231080 reads the first index from */
 extern igVertexArray* D_0047401C; /* hand: alch87. The vertex array func_00231080 reads the second index from */
 extern igIntList* D_00474020; /* hand: alch87. The vertex index list func_00231760 maps its keys through */
@@ -8403,7 +8405,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE5F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE720);
 
+#ifdef NON_MATCHING
+extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority) {
+    igAnimationBinding* binding;
+    animation->getBinding(combiner->_animHierarchy, &binding);
+    if (!binding) {
+        return false;
+    }
+    return func_001FE720(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority, binding);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEC30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FECE0);
 
@@ -8426,7 +8439,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF030);
 
+#ifdef NON_MATCHING
+extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, long blendDuration, float startRatio, float endRatio, long startTime) {
+    bool result = func_001FEC30(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority);
+    igAnimationStateList* list = combiner->_animationStateList;
+    int last = list->_count - 1;
+    igAnimationState* state = ((igAnimationState**)list->_data)[last];
+    state->_animationStartTime = startTime;
+    state->_blendStartRatio = startRatio;
+    state->_blendRatioRange = endRatio - startRatio;
+    state->_blendDuration = blendDuration;
+    state->_blendStartTime = 1;
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF3B0);
+#endif
 
 void igAnimationCombiner::vfunc24() {
     if (vfunc54()) {
@@ -8439,7 +8467,14 @@ bool igAnimationCombiner::vfunc54() {
     return _animationCacheMatrixArray != NULL;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status) {
+    int priority = animation->_priority;
+    return func_001FEC30(combiner, animation, combineMode, transitionMode, status, &priority, false);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF4A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFv);
 
