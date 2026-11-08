@@ -248,6 +248,10 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern int D_00472048;
+extern int D_00472068;
+extern "C" void func_0023EF80(float red, float green, float blue);
+extern "C" int func_0023DCD0(int state);
 extern "C" bool D_0046EA34; /* forces face culling off when set (alch108) */
 extern int D_00472014;
 extern int D_00472018;
@@ -7282,7 +7286,20 @@ IG_GFX_FOG_MODE igPsx2VisualContext::vfunc3CC() {
     return _fogMode;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc3D0(const igVec4f& color) {
+    if (_fogColor == color) {
+        D_00472048++;
+    }
+    _fogColor.x = color.x;
+    _fogColor.y = color.y;
+    _fogColor.z = color.z;
+    _fogColor.w = color.w;
+    func_0023EF80(color.x, color.y, color.z);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3D0__19igPsx2VisualContextFRC7igVec4f);
+#endif
 
 void igPsx2VisualContext::vfunc3D4(igVec4f& color) {
     color.x = _fogColor.x;
@@ -7374,7 +7391,25 @@ extern "C" void func_001BE160(igPsx2VisualContext* context, bool on) {
     func_0023EB10(on);
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
+    if (_pixelPipelineMode == mode) {
+        D_00472068++;
+    }
+    _pixelPipelineMode = mode;
+    if (_bMultiPassNum > 1 && _pixelPipelineMode == 3) {
+        if (!func_0023DCD0(0x17)) {
+            func_0023DC20(0x17);
+        }
+    } else {
+        if (func_0023DCD0(0x17)) {
+            func_0023DC70(0x17);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc23C__19igPsx2VisualContextF26IG_GFX_PIXEL_PIPELINE_MODE);
+#endif
 
 void igPsx2VisualContext::vfunc238(bool on) {
     if (_ditherState == on) {
