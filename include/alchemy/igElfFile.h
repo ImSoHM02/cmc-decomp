@@ -5,6 +5,24 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igProgramFile.h"
 
+/* hand: alch96. The ELF32 file header as igElfFile reads it (52 bytes, the standard layout). */
+struct igElfHeader {
+    unsigned char e_ident[16];
+    unsigned short e_type;
+    unsigned short e_machine;
+    unsigned int e_version;
+    unsigned int e_entry;
+    unsigned int e_phoff;
+    unsigned int e_shoff;
+    unsigned int e_flags;
+    unsigned short e_ehsize;
+    unsigned short e_phentsize;
+    unsigned short e_phnum;
+    unsigned short e_shentsize;
+    unsigned short e_shnum;
+    unsigned short e_shstrndx;
+};
+
 /* igElfFile: meta 0x004706A0, size 0x64, registered by func_00131830.
    vtable 0x0045ECD0 (29 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -24,7 +42,7 @@ public:
     virtual void vfunc70(); /* 70: func_001809E0 (vtab2) */
     virtual void vfunc74(); /* 74: func_00180C70 (vtab2) */
     virtual void vfunc78(); /* 78: func_00180E70 (vtab2) */
-    unsigned char _header[52]; /* 0x10 igStructMetaField */
+    igElfHeader _header; /* 0x10 igStructMetaField (hand: alch96, the ELF32 file header) */
     int _sectionHeaderStringTableSize; /* 0x44 igIntMetaField */
     unsigned char* _sectionHeaderStringTable; /* 0x48 igStructMetaField (pointer, alch91) */
     int _sectionHeaderCount; /* 0x4C igIntMetaField */

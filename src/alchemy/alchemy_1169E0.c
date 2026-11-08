@@ -416,6 +416,9 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta);
+extern "C" int func_0015E3E0(igMetaObjectList* list, igMetaObject* meta);
+extern "C" int func_0015FAE0(igObject* object);
 extern "C" int fioLseek(int fd, int offset, int whence);
 extern "C" void func_00169B10(igResource* resource, const char* name);
 extern "C" igResult func_0014BCF0(igIGBFile* file);
@@ -9635,7 +9638,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__14igEventTrackerFiPi);
+igResult igEventTracker::vfunc68(int offset, int* value) {
+    const signed char* p = (const signed char*)_eventRecords->_data + offset;
+    int result;
+    int shift = 0;
+    result = 0;
+    for (;;) {
+        signed char c = *p;
+        result |= (c & 0x7F) << shift;
+        p++;
+        if ((c & 0x80) == 0) {
+            break;
+        }
+        shift += 7;
+    }
+    *value = result;
+    if (*value >= 32) {
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__14igEventTrackerFv);
 
@@ -10390,7 +10412,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEnt
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__16igMemoryDirEntryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__16igMemoryDirEntryFP9igIGBFile);
+void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
+    file->_memoryRefCount++;
+    file->_memoryRefBufferSize += (_memSize + 3) & ~3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryDirEntryFv);
 
@@ -10398,7 +10423,46 @@ igMetaObject* igMemoryDirEntry::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__16igMemoryDirEntryFP9igIGBFile);
+void igMemoryDirEntry::vfunc7C(igIGBFile* file) {
+    int done = 0;
+    int size = _memSize;
+    char* dst = (char*)_ref;
+    int chunkSize = file->_chunkSize;
+    int place = file->_memoryBufferPlace;
+    int copied = file->_memoryBytesCopied;
+    int remaining = file->_bytesRemainingInChunk;
+    char* chunk = file->_chunk;
+    int old;
+    while (done < size) {
+        int n;
+        if (remaining == 0) {
+            if (file->_memoryRefBufferSize < chunkSize + copied) {
+                chunkSize = file->_memoryRefBufferSize - copied;
+            }
+            copied += chunkSize * file->_file->vfunc64(chunk, chunkSize, 1);
+            remaining = chunkSize;
+        }
+        n = size - done;
+        n = n < remaining ? n : remaining;
+        memcpy(dst, chunk + place, n);
+        place = (place + n) % chunkSize;
+        dst += n;
+        remaining -= n;
+        done += n;
+    }
+    old = place;
+    if (chunkSize > 0) {
+        place = ((place + 3) & ~3) % chunkSize;
+    }
+    remaining -= place - old;
+    if (place < old) {
+        remaining = 0;
+    }
+    file->_chunkSize = chunkSize;
+    file->_memoryBufferPlace = place;
+    file->_memoryBytesCopied = copied;
+    file->_bytesRemainingInChunk = remaining;
+}
 
 void igMemoryDirEntry::vfunc80() {
 }
@@ -11509,9 +11573,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__16igObjectDirEnt
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__16igObjectDirEntryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__16igObjectDirEntryFP9igIGBFile);
+void igObjectDirEntry::vfunc88(igIGBFile* file) {
+    igObject* object = (igObject*)_ref;
+    if (object != NULL) {
+        igMetaObject* (*proxy)() = object->getMeta()->_writeProxy;
+        if (proxy != NULL) {
+            func_001613B0(this, proxy());
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__16igObjectDirEntryFP9igIGBFile);
+void igObjectDirEntry::vfunc8C(igIGBFile* file) {
+    igObject* object = (igObject*)_ref;
+    igMetaObject* meta = object->getMeta();
+    if (meta->_writeProxy != NULL) {
+        meta = meta->_writeProxy();
+    }
+    _typeMetaIndex = func_0015E3E0(file->_metaObjectListInFile, meta);
+    int bufferSize = file->_objectBufferSize;
+    file->_objectBufferSize = bufferSize + func_0015FAE0(object);
+    file->_objectCount++;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__16igObjectDirEntryFv);
 
