@@ -291,6 +291,13 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern igMetaField* igLightAttr_k_position; /* hand: alch155 */
+extern igMetaField* igLightAttr_k_direction; /* hand: alch155 */
+extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix); /* hand: alch155 */
+extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix); /* hand: alch155 */
+extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch155 */
+extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
+extern "C" void func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
 extern "C" void func_0015EC00(igObject* object, const char* name);
 extern "C" igRef<igObject> func_00168110(void* owner, const void* key);
 extern "C" void func_0013B8E0(igObject* list, igObject* item);
@@ -8371,7 +8378,33 @@ int igAnimation::getTrackIndex(const char* name) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+/* alch155: registers only (count, bound, i in s1, s0, s2 in the original); see hard-functions.md. */
+int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
+    igAnimationBinding* created = igAnimationBinding::instantiateFromPool(NULL);
+    func_001FC970(created, hierarchy);
+    int count = hierarchy->vfunc58();
+    int bound = 0;
+    for (int i = 0; i < count; i++) {
+        int index = getTrackIndex(hierarchy->vfunc60(i));
+        if (index != -1) {
+            bound++;
+        }
+        created->_boneTrackIdxArray[i] = index;
+    }
+    if (bound) {
+        created->_bindCount = bound;
+        func_00161B00(_bindingList, created);
+        *binding = created;
+    } else {
+        *binding = NULL;
+    }
+    igObjectRef::release(created);
+    return bound;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", createBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
+#endif
 
 int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* found = NULL;
@@ -9794,7 +9827,11 @@ void func_0021CF00() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CF50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc30__20igIntersectTraversalFb);
+void igIntersectTraversal::vfunc30(bool reset) {
+    igTraversal::vfunc30(reset);
+    _volumes = func_001D8EC0(func_00160E30(this));
+    func_0021D1D0(this);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
 
@@ -9854,7 +9891,18 @@ void igLightSet::vfunc74() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igLightSetFPC11igMatrix44f);
+void igLightSet::vfunc64(const igMatrix44f* m) {
+    unsigned int count = _lights->getCount();
+    for (unsigned int i = 0; i < count; i++) {
+        igLightAttr* light = ((igLightAttr**)_lights->_data)[i];
+        igVec3f position;
+        func_001DC690(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), m);
+        light->setPosition(position);
+        igVec3f direction;
+        func_001DC620(&direction, (igVec3f*)((char*)light + igLightAttr_k_direction->_offset), m);
+        light->setDirection(direction);
+    }
+}
 
 void igLightStateSet::vfunc20(int arg) {
     igGroup::vfunc20(arg);
@@ -9935,7 +9983,25 @@ void igMultiTextureShader::vfunc3C() {
     _isOptimized = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__20igMultiTextureShaderFv);
+void igMultiTextureShader::vfunc74() {
+    _numTextureStages = 1;
+    _isOptimized = false;
+    igAttrListList* list = _platformAttrLists;
+    int count = list->getCount();
+    int i;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->getCount();
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+    igShader::vfunc74();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002218E0);
 
@@ -10117,7 +10183,15 @@ extern "C" bool func_00226600(igShader* shader, unsigned int pass) {
     return (((unsigned int*)shader->_passMask->_data)[pass >> 5] & (1 << (pass & 31))) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__8igShaderFv);
+void igShader::vfunc74() {
+    for (int i = 0; i < _attrLists->getCount(); i++) {
+        igRef<igAttrList> list = ((igAttrList**)_attrLists->_data)[i];
+        unsigned int count = list->getCount();
+        for (unsigned int j = 0; j < count; j++) {
+            ((igAttr**)list->_data)[j]->vfunc68();
+        }
+    }
+}
 
 void igShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
