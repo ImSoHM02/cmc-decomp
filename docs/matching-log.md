@@ -2500,6 +2500,15 @@ Allocator dumps of the reread4 open register swaps (`build/game42/dd.sh`, reread
 - `func_0030F5A0`: `start + data` spelling, same 1 diff (known). `func_002E09D0` looked at: as its row.
 - GATES game42: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7376 -> 7377. `tools/unguard_loop.sh game/game_2E2C60`: 1 out of the guard, byte-identical.
 
+## game44, 2026-11-09
+Guarded near misses with the 2.3 register dumps (chain game42). No function exact.
+- `func_002B5E80`: `D_0048F810` and `D_0048F82C` are one 0x30-byte block-heap object (address passed to `func_002B78D0`, which fills 0x0-0x28); declared `UnkTrackHeap` (`slots`, `last` at 0x1C). Relocations still resolve to `D_0048F82C`. Codegen unchanged (10 diff), also with a `heap` pointer local.
+- `func_00389CB0`: 7 -> 2 words. `u8 *op = D_0048FD40.code;`, then `op += D_0048FD40.pos;` ahead of the `side`/`target` assignments keeps `op` a user variable in `$s0`; left: the `code` load lands in `$s0` directly (game `$v1`). Single-definition forms are propagated again.
+- `func_00367350`, `func_003255E0`: FPR dumps show colouring by highest number first; the game colours the variable (`left`, the first u32 conversion) before the constant temporary. A float constant local is propagated in both. Rows corrected (00367350: game constant `$f2`, `left` `$f1`).
+- `func_002E0A80`: the game's `slt $at; bnez` is the `blt` pseudo; every `if` form branches on the negated compare and `ge_vreg` gives `$v0`. Left as a compiler question.
+- GATES game44: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7396 -> 7396.
+- Scripts in `build/game44/`: `dd.sh`, `sub.py`, `fdiff.py` (game42's, lane paths), `docs44.py`, try blocks `c1.c`-`c7.c`, `m0.c`, `m5.c`, `p0.c`, `p1.c`, `q0.c`, `t1.c`, `t2.c`.
+
 ## reread4, 2026-11-09
 Allocator dumps of the game compiler's register-swap near misses.
 - `tools/mwdump.py` had no profile for `2.3-991202-ra_sd-k25-ge-hl-df-pl`. The patches are in place or in caves and touch none of the profile's hook addresses, so a copy of the `ra_sd` profile with the patched binary's SHA-256 works (`build/reread4/mkprof.py`); every dump passed "object identity: OK" and "registers against the object: OK". Committed as `tools/mwdump_profiles/mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl.json`.
