@@ -187,7 +187,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FB10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FC10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FCC0);
+extern s64 D_004743B8;
+extern "C" void func_0023F780(int p);
+extern "C" void func_0023F880(int p, int arg);
+extern "C" void func_0023F9E0(int p, int arg);
+extern "C" void func_0023FB10(int p, int arg);
+extern "C" void func_0023FC10(int p, int arg);
+
+extern "C" int func_0023FCC0(int p, int type, int arg)
+{
+    if (type == 4) {
+        D_004743B8 += p;
+    }
+    switch (type) {
+    case 1:
+        func_0023FC10(p, arg);
+        break;
+    case 2:
+        func_0023FB10(p, arg);
+        break;
+    case 3:
+        func_0023F9E0(p, arg);
+        break;
+    case 4:
+        func_0023F880(p, arg);
+        break;
+    default:
+        func_0023F780(p);
+        break;
+    }
+    return p;
+}
 
 extern "C" void func_0023FD90(int a, int b)
 {
