@@ -18,7 +18,7 @@
 class igPsx2File : public igFile {
 public:
     IG_DECLARE_META(igPsx2File)
-    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00186DB0) */
+    virtual igResult vfunc54(OpenMode mode); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00186DB0) */ /* hand: sig7 */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001870D0) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00187140) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00187390) */

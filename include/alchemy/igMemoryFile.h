@@ -17,7 +17,7 @@
 class igMemoryFile : public igFile {
 public:
     IG_DECLARE_META(igMemoryFile)
-    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00151CD0) */
+    virtual igResult vfunc54(OpenMode mode); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00151CD0) */ /* hand: sig7 */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00151DC0) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00151DD0) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00151EB0) */
