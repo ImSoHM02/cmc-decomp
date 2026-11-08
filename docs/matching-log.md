@@ -2251,3 +2251,10 @@ The game and the runtime build with `2.3-991202-ra_sd-k25-ge-hl-df-pl` (cpatch3'
 
 ## toolsfix10 (2026-11-08)
 - `tools/alchemy_meta.py`: `HAND_MARK` also takes a lowercase lane tag in parentheses inside a one-line comment (`/\*[^*\n]*\((?-i:[a-z]{3,}\d+)[;,)]`, as in `/* C4: func_00169F50 (vtab2) */`, `(vtab5; returns 0/1)`, `(game3)`). A full `--out` run before the change wrote no comment matching it. After the change a plain run keeps all 23 headers toolsfix9 listed (311 kept, generated versions in `build/alchemy_meta/include/alchemy/`); `git status -s` showed only the tool itself changed, and the fresh build printed the OK line. Headers may be regenerated again.
+
+## game30, 2026-11-08
+First game lane on cpatch4 (`2.3-991202-ra_sd-k25-ge-hl-df-pl`). Near-miss map: 110 written game functions at 97% or more. Functions the switch left register-only that rows had down as known difference 21 or loop padding: `func_002C1690`, `func_003255E0`, `func_0038FBE0`, `func_00367350`, `func_00341CB0`.
+- `func_002C1690` exact and out of its guard (byte-identical build): `f32 value = (s16)((op[1] << 8) | op[0]); value /= 10.0f;`. The one-expression form converted straight into `$f12`; the game converts into `$f1` and divides into `$f12` (variable reuse, accepted).
+- `func_003255E0`, `func_0038FBE0`, `func_00367350`, `func_00341CB0`: one to three spellings each, no change; rows updated with what is left.
+- `build/game30/fdiff.py` (game25's) scores a body in place; `tools/lane/try.sh` reports "missing" for a function already under `NON_MATCHING`.
+- GATES game30: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 6931 -> 6932.
