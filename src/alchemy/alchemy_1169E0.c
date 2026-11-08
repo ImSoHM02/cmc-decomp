@@ -10692,7 +10692,7 @@ int igLocationTable::vfunc60(unsigned int key) {
     return found;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igLocationTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igLocationTableFUiPciPiPciPi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__15igLocationTableFv);
 
@@ -13500,7 +13500,7 @@ igResult igSymbolTable::vfunc58(int count) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igSymbolTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igSymbolTableFiPciPUiPUiPci);
 
 int igSymbolTable::vfunc60(unsigned int address) {
     int start = vfunc70(address);

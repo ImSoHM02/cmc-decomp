@@ -21,7 +21,7 @@ public:
     IG_DECLARE_META(igSymbolTable)
     virtual int vfunc54(); /* 0x54 */ /* hand: alch20 */
     virtual igResult vfunc58(int count); /* 0x58 sets the symbol count (alch123) */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual igResult vfunc5C(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize); /* 0x5C copies symbol index out (name, address, size, source file name); zeroes the outputs and returns D_0042B278 when out of range; provisional, body only */ /* hand: sig19 */
     virtual int vfunc60(unsigned int address); /* 0x60 index of the symbol whose range holds address (hash probe through vfunc70), -1 if none; provisional, body only */ /* hand: sig16 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
