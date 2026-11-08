@@ -1970,6 +1970,14 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
 
+## alch109, 2026-11-08
+`alchemy_1C9820` (chain alch12). No new exact functions (6932 -> 6932); gates 4/4, 0 WARN/HIT. Rows in `hard-functions.md` for `0x1D6E20`, `0x1D7830`, `0x1DC2B0`, `0x1D6A40`.
+- Inline boundaries stop MWCC reusing an earlier load. With the empty test through a test-only inline (`return s->_radius < 0.0f;`), `0x1D7830` reloads `_radius` after the centre loads as the target does (42 -> 38 diffs). Taking `0x1DC2B0`'s length through a test-only inline makes it reload `out->x` after the sum, which matches the target's normalise part. Both inlines are unruled, so the C stays out.
+- `0x1D6E20`: y-first locals per row (15) and a `const float* row` (13, the same) did not change the row 1-2 colouring.
+- `0x1D6A40`: `(float)5e-07` pools with `5e-07f` in one `.lit4` (MWCC merges literals by value in a unit), and `extern float D_0046E714` loads through `lui`/`lo`. The original has two `5e-07f` pool copies, each with users in other units.
+- `0x1DC2B0` is a quaternion nlerp along the shorter arc: `(out, a, b, t)`, `b` negated when `dot(a, b) < 0`, then `out = (1 - t) a + t b` normalised. The branch-delay slot is the only part left: the target fills it from the fall-through (`-1.0f` `lui`) and ours from the join block.
+- Scripts: `build/alch109/perm.py` (writes `p_*.c`, one block per order of the `dx`/`dy`/`dz` declarations) and `perm.sh` (scores them with `try.sh`; ends with `PERM END`). Blocks `c2.c`-`c4.c` (0x1D6E20), `d1.c`-`d4.c` (0x1D7830), `e1.c`/`e2.c` (0x1D6A40), `f1.c`-`f4.c` (0x1DC2B0).
+
 ## alch95, 2026-11-08
 `alchemy_1C9820` (chain alch12). Exact and linked (2): `func_001D7510` (sphere extend by box), `func_001D70A0` (sphere against ray). 6893 -> 6895.
 - `func_001D7510`: written-out differences with `dy` declared before `dx` (then `dz`) and `sqrtf(dx * dx + dy * dy + dz * dz)`; the target's register colouring follows the declaration order (dx-first and `igVec3f d` + `dot` both swap the x/y registers).
