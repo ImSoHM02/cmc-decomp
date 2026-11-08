@@ -391,6 +391,19 @@ extern "C" int iSuspendThread(int threadId);
 extern "C" int ResumeThread(int threadId);
 extern "C" int iResumeThread(int threadId);
 extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result);
+/* The EE kernel's semaphore status block (ReferSemaStatus fills it; the count comes first). */
+struct igPsx2SemaStatus {
+    int count;
+    int maxCount;
+    int initCount;
+    int waitThreads;
+    unsigned int attr;
+    unsigned int option;
+};
+extern "C" int ReferSemaStatus(int semaId, igPsx2SemaStatus* status);
+extern "C" int ReferThreadStatus(int threadId, void* status);
+extern "C" igThreadManager* D_00470B30;
+extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
@@ -12415,9 +12428,20 @@ igResult igStackMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__17igStackMemoryPoolFv);
+void igStackMemoryPool::vfunc70() {
+    if (_rawMemory) {
+        _stackPtr = (unsigned int)_rawMemory;
+        _nextInt = _stackPtr + _totalSize - 4;
+        _nextInt -= _nextInt & 3;
+        _isActive = true;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__17igStackMemoryPoolFv);
+void igStackMemoryPool::vfunc74() {
+    _stackPtr = (unsigned int)_rawMemory;
+    _nextInt = _stackPtr + _totalSize - 4;
+    _nextInt -= _nextInt & 3;
+}
 
 void igStackMemoryPool::vfunc78() {
     vfunc74();
@@ -12829,7 +12853,14 @@ unsigned int igPsx2Semaphore::vfunc6C() {
     return _maxCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__15igPsx2SemaphoreFv);
+unsigned int igPsx2Semaphore::vfunc70() {
+    if (_semaID < 0) {
+        return _initCount;
+    }
+    igPsx2SemaStatus status;
+    ReferSemaStatus(_semaID, &status);
+    return status.count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__15igPsx2SemaphoreFv);
 
@@ -12951,9 +12982,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__12igPsx2ThreadFQ
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__12igPsx2ThreadFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__12igPsx2ThreadFv);
+bool igPsx2Thread::vfunc78() {
+    bool running = false;
+    if (_threadID != -1 && (ReferThreadStatus(_threadID, NULL) & 0xF)) {
+        running = true;
+    }
+    return running;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__12igPsx2ThreadFv);
+igResult igPsx2Thread::vfunc74() {
+    if (!_isMaster && vfunc78()) {
+        return vfuncA8();
+    }
+    return D_0042B278;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__12igPsx2ThreadFv);
 
@@ -12977,7 +13019,10 @@ extern "C" void func_0018BAA0(igPsx2Thread* thread) {
     thread->_atStoppingPoint = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BAB0);
+extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
+    thread->_result = result;
+    func_0018BB50(D_00470B30, thread);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__19igPsx2ThreadManagerFv);
 
