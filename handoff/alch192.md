@@ -1,29 +1,28 @@
-# alch192 hand-off (chain alch11v)
+# alch195 hand-off (chain alch11v)
 
-Read `docs/matching-log.md` "## alch192". Blocks in `build/alch192/` (`b1`-`b6.txt`); tools as triage1's
-(`build/tools-shared/worker_tools/triage1/t1169.tsv`, `alch157/show.py` for a compact asm listing).
+Read `docs/matching-log.md` "## alch195" (and "## alch192" for the earlier levers). Blocks in `build/alch195/`
+(`b1`-`b5.txt`); tools as triage1's (`build/tools-shared/worker_tools/triage1/t1169.tsv` is stale: many of its
+`named-plain` rows are now C; check `grep -c "INCLUDE_ASM.*NAME)"` first).
 
-Done in `alchemy_1169E0`, exact and linked: igFolder 0x58/0x5C/0x60, `func_00160E30` (pool index via the new
-igObject count-word union), igDirEntry/igExternalDirEntry/igRegistry 0x28, igDriverDatabase/igExternalDirEntry/
-igObjectDirEntry/igThread 0x2C, igThread 0x28, igAliasMemoryPool 0xEC, igStackMemoryPool 0xB8,
-igStandardQueue 0x6C, igContext 0x5C, igThreadManager 0x28.
+Done, exact and linked: igShaderFactory/igIniShaderFactory 0x58 (renamed `...FPCc`, typed
+`igRef<igStringObj> vfunc58(const char* name)`), igCallStackTracer 0x5C (igArkCore 0x50 now `_symbolTable`),
+igStackMemoryPool 0xB4, igCallStackTable 0x5C, igStandardQueue 0x28/0x2C, igPsx2IopRpcConnection 0x2C.
 
-Open named-plain targets in 1169E0, smallest first (from `t1169.tsv`, category `named-plain`):
-1. `vfunc190__17igArenaMemoryPoolFv` (24 bytes): tail call `D_00470B60->slot 0x30`; type `D_00470B60` first.
-2. `vfunc5C__17igCallStackTracerFv` (76): `D_00470908` (igArkCore) field 0x50 is an object whose slot 0x54
-   returns a pointer (likely the igThreadManager, `vfunc54` = current thread); returns `obj && obj->vfunc54()`.
-   Needs `_unknown44` in `igArkCore.h` split with a 0x50 field (evidence: also read by `func_00157810` and
-   igCallStackTracer 0x64).
-3. `vfuncB4__17igStackMemoryPoolFv` (80): sums the header words (`& 0x7FFFFFFF`) between two pointers.
-4. igStandardQueue 0x2C/0x28, igPsx2IopRpcConnection 0x28/0x2C, `vfunc5C__16igCallStackTableFi`, then up.
+Open targets in 1169E0, smallest first:
+1. `vfunc94__11igMediaFileFv` (68 bytes): 14 diffs after three tries; see its `hard-functions.md` row.
+2. `vfunc190__17igArenaMemoryPoolFv` (24): tail call into `D_00470B60` slot 0x30 passing a1 on. Declare the
+   class of the static object at `0x470CC8` (vtable `0x45E430`, base `0x45E850`, ctor `0x18AC00`; game-engine.md
+   alch76 bullet), find slot 0x30's argument from its caller, then rename (`...Fv` becomes the typed name).
+3. `vfunc28__22igPsx2IopRpcConnectionFv` (80): `_sifData = func_00160BA0(this, 0x28)` then a 24-byte SemaParam
+   local copied from `D_003F06C0` (.data of this unit) for `CreateSema`; needs an orchestrator convention for
+   local aggregate initializers held in asm data.
+4. `__nw__8igObjectFUiP12igMemoryPool` (64), `__nw__8igObjectFUiiP12igMemoryPool` (68),
+   `vfunc28__12igPsx2ThreadFv` (88), `vfunc64__16igCallStackTableFv` (96), `vfunc24__20__internalObjectListFv` (96).
 
-Skip (placeholder signature first, for a signature lane): `vfunc54__12igMemoryPoolFv` (reads a2: calls the
-hook `D_00470A90` or returns `a2 == 4`); `vfunc58__15igShaderFactoryFv` (twin of igFolder 0x58: returns an
-empty `igRef<T>`, but its igIniShaderFactory override reads a1 and a2, so the slot takes arguments and the
-mangled names change; type them from the override's callers and rename both in 1DDC30).
+Skip (signature lane): `vfunc54__12igMemoryPoolFv` (reads a2).
 
-What worked: the plain spelling first try for most; a slot's return type from its override's asm
-(hidden return pointer in a0); `if (x <= 0) return NULL; return y;` where the target branches `bgtz` over
-`v0 = 0` (the ternary gave `blez`). igThread 0x28 keeps `unsigned short align = vfuncA0();` (target masks
-with `andi 0xFFFF`): needs a ruling; the alternative is `unsigned short align` in `func_00160BE0`'s prototype.
-No half-done work in the tree.
+What worked: `if (x && f()) return true; return false;` where `return x && f();` gives `sltu`; an early
+`if (!flag) return total;` where the wrapping `if (flag) {}` gave `beqz`; one combined `||` guard for
+igCallStackTable 0x5C; `igRef<T> value = NULL;` where the target does the addRef test on the null local.
+Needs a ruling: igStackMemoryPool 0xB4 declares `unsigned int ptr;` before `entry` and assigns it after
+(register order a1/a2). No half-done work in the tree.
