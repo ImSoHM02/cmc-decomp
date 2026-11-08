@@ -232,6 +232,7 @@ extern "C" void func_00163AB0(void* map);
 extern "C" void func_00161B00(void* list, igObject* item);
 extern "C" void func_00161BB0(igDataList* list, int count);
 extern "C" void func_00161A50(igDataList* list);
+extern "C" int func_00213F20(igGraphPath* path);
 extern igObject* D_00473BF8;
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
@@ -9105,13 +9106,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igGeometryFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213D90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213E60);
+/* The last node of a graph path. */
+extern "C" igNode* func_00213E60(igGraphPath* path) {
+    igNodeList* list = path->_path;
+    int index = list->_count - 1;
+    return ((igNode**)list->_data)[index];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213E80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213EF0);
+extern "C" bool func_00213EF0(igGraphPath* path) {
+    return func_00213F20(path) == 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213F20);
+extern "C" int func_00213F20(igGraphPath* path) {
+    return path->_path->_count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213F30);
 
