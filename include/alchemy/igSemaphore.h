@@ -14,7 +14,7 @@ class igSemaphore : public igNamedObject {
 public:
     IG_DECLARE_META(igSemaphore)
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch20 */
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable); igResult from igPsx2Media::vfunc30 (alch116) */
     virtual igResult vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch20 */
     virtual igResult vfunc60(unsigned int initCount) = 0; /* 0x60 pure (0 in the vtable): sets _initCount */ /* hand: alch63 */
