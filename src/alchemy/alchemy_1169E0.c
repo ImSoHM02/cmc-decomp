@@ -416,6 +416,10 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" void func_0014D320(igLocationTable* table);
+extern "C" void func_0013FC50(igEventTracker* tracker, int a);
+extern "C" void* func_0013E110(igDriverDatabase* database);
+extern "C" igMemoryPool* func_00160E30(igObject* object);
 extern unsigned int D_003F0000;
 extern "C" int ChangeThreadPriority(int id, int priority);
 extern unsigned int D_003F06A8;
@@ -9575,7 +9579,33 @@ extern "C" void func_0013DA40(igDriverDatabase* database) {
     func_0016AD40(database->_rawDatabase);
 }
 
+#ifdef NON_MATCHING
+extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
+    void* item;
+    igDataList* list = igDataList::instantiateFromPool(func_00160E30(database));
+    database->_currentLine = 1;
+    const char* string = database->_rawDatabase->_buffer;
+    if (!string) {
+        string = D_003F0408;
+    }
+    database->_dbIndex = (void*)string;
+    do {
+        item = func_0013E110(database);
+        if (item) {
+            int index = list->getCount();
+            if (index < list->getCapacity()) {
+                list->_count++;
+            } else {
+                func_0013A480(list, index + 1, sizeof(void*));
+            }
+            ((void**)list->_data)[index] = item;
+        }
+    } while (item);
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DA50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
 
@@ -9700,7 +9730,28 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FF20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__14igEventTrackerFv);
 
+#ifdef NON_MATCHING
+void igEventTracker::vfunc58() {
+    if (!isFlagSet(2)) {
+        _flags |= 2;
+        func_0016C540(_groups);
+        func_0016C540(_classNames);
+        func_0016C540(_sourceFileNames);
+        func_0016C540(_annotations);
+        func_0016C540(_sourceFileNames);
+        func_001376A0(_callStacks);
+        if (_callStackTracer->vfunc5C()) {
+            func_0014D320(_locations);
+        }
+        _eventRecords->setCount(0, sizeof(char));
+        _eventRecords->setCapacity(0, sizeof(char));
+        func_0013FC50(this, 0);
+        _flags &= ~2;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__14igEventTrackerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__14igEventTrackerFv);
 

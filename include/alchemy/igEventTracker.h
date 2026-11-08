@@ -89,6 +89,8 @@ public:
     int _eventTagOffset; /* 0x2424 igIntMetaField */
     char _eventClassName[256]; /* 0x2428 igCharArrayMetaField */
     int _eventClassNameOffset; /* 0x2528 igIntMetaField */
+    /* hand: alch133. Flag test, a bool (andi, sltu) in vfunc58, written with a ternary. */
+    bool isFlagSet(int mask) const { return (_flags & mask) ? true : false; }
 };
 
 #endif
