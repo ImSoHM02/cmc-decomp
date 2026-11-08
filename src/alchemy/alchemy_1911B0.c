@@ -199,7 +199,7 @@ extern int D_003F31E0[];
 extern "C" int func_0023F310(int mode, igVec4f* value);
 extern int D_003F31C0[];
 extern "C" void func_0023EC80(int func, int ref, int arg);
-extern "C" void func_001C50B0(igPsx2VisualContext* context, int a, int b, int c); /* alch65 */
+extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* alch65; bool from the body (alch167) */
 extern int D_004356C0[]; /* alch65: stage type to texture function */
 extern int D_00471F30[]; /* alch65: 126 redundant-set counters */
 extern igMetaObject* D_00471DC0[]; /* alch65 */
@@ -7441,7 +7441,21 @@ extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8580);
+extern "C" void func_001B8580(unsigned int* dst, const unsigned char* src, int count, const unsigned char* alphaSrc) {
+    unsigned int* d = dst + count - 1;
+    const unsigned char* s = src + count * 3 - 3;
+    unsigned int alpha = 0x80000000;
+    if (alphaSrc) {
+        unsigned int a = *alphaSrc;
+        alpha = (a >> 1) + (a & 1);
+        alpha <<= 24;
+    }
+    for (int i = 0; i < count; i++) {
+        *d = alpha | s[2] << 16 | s[1] << 8 | s[0];
+        s -= 3;
+        d--;
+    }
+}
 
 extern "C" void func_001B8610(unsigned short* dst, const unsigned char* src, int count, const unsigned char* alphaSrc) {
     unsigned int alpha = 0x8000;
@@ -9700,11 +9714,27 @@ void igPsx2VisualContext::vfunc244(int unitID, int function) {
     D_0047C420 = D_0047A9E0;
 }
 
-extern "C" void func_001C5090(igPsx2VisualContext* context, int a, int b) {
+extern "C" void func_001C5090(igPsx2VisualContext* context, int a, bool b) {
     func_001C50B0(context, 0, a, b);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C50B0);
+extern "C" void func_0025CE20(int mode, int flag);
+extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent) {
+    unitID = unitID < 15 ? unitID : 15;
+    if (unitID < 8) {
+        if (context->_texStageFunc[unitID] == function) {
+            D_004720CC[unitID]++;
+        }
+    }
+    context->_texStageFunc[unitID] = function;
+    int stage = unitID > 1 ? unitID - 1 : 0;
+    D_0047A9D0 = unitID;
+    D_0047C420 = &D_0047A9E0[stage];
+    context->_bTextureColorComponent = colorComponent;
+    func_0025CE20(D_003F39B0[function], colorComponent);
+    D_0047A9D0 = 0;
+    D_0047C420 = D_0047A9E0;
+}
 
 int igPsx2VisualContext::vfunc248(int unitID) {
     unitID = unitID < 15 ? unitID : 15;
@@ -9968,7 +9998,19 @@ void igPsx2VertexArray2::vfunc58() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7C60);
+extern const char D_004369A8[]; /* "DMABuffer_PS2" */
+extern const char D_00433F78[]; /* "_dmaBuffer" */
+extern "C" void func_001C7C60() {
+    func_001681D0(D_00470910, D_004369A8, 0x10);
+    igMetaField* field = func_0015DB50(igPsx2VertexStream::_Meta, D_00433F78);
+    igMemoryRefMetaField* memoryField;
+    if (field && func_00160B00(field, igMemoryRefMetaField::_Meta)) {
+        memoryField = (igMemoryRefMetaField*)field;
+    } else {
+        memoryField = NULL;
+    }
+    func_0015B730(memoryField, D_004369A8);
+}
 
 void igPsx2VertexStream::vfunc38() {
     if (_isConfigured && _renderListHandle) {
