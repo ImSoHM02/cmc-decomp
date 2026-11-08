@@ -26,8 +26,8 @@ public:
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */ /* hand: toolsfix4 */
-    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual bool vfunc84(void* a, igVec3f* b, igVec3f* c, void* d); /* 0x84: calls 0x88 with first/count = -1 */ /* hand: alch54 */
+    virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) = 0; /* 0x88: ray test over the prims (func_001D5100 per triangle) */ /* hand: alch54 */
     virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */

@@ -26,7 +26,7 @@ public:
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
     virtual void vfunc78(igVisualContext* context); /* 0x78 */ /* hand: alch12 */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc7C(igTextureAttr* texture); /* 0x7C: _texture = texture */ /* hand: alch54 */
     igRef<igTextureAttr> _texture; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _unitID; /* 0x10 igIntMetaField */
 };

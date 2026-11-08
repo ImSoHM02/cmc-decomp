@@ -1727,3 +1727,12 @@ Two more byte patches to the reconstructed compiler, adopted; the build now uses
 - **61 exact functions linked** (`tools/unguard_loop.sh` on 26 game units). `game_36EB00`'s two (`func_003722A0`, `func_00372D30`) stay guarded: unguarding either one makes the link fail with "small-data section exceeds 64KB", which `tools/cc.py` notes usually follows an undefined reference to an inline function's out-of-line copy. Not looked into further.
 - 102 `gate_known.txt` fingerprints moved and none passes now (`handoff/cpatch2-gate-proposals.txt`, reasons kept); with them applied, equiv, behav and defuse pass. Whether each finding is still the one its reason describes was not checked entry by entry.
 - Scripts: `build/cpatch2/` (`dumptab.sh` dumps compiler memory under GDB, `optab.py` lists the opcode table, `cmp.sh` compares compiler builds on one file, `objcmp.sh` compares two builds over every game unit, `rav1.py`, `dry.sh`, `unguard_all.sh`, `basegates.sh`, `findiff.py`, `refingerprint.py`).
+
+## alch54, 2026-11-08
+alchemy_1027D0, slot signatures: 7 exact, all bare C. Headers changed (with the overrides' mangled names in `config/symbol_addrs.txt` and a re-split):
+- `igGeometryAttr` and `igGeometryAttr1_5` 0x84/0x88: `bool vfunc84(void*, igVec3f*, igVec3f*, void*)`, `bool vfunc88(void*, igVec3f*, igVec3f*, int* first, int* count, void*, bool)` (0x88 is a ray test over the prims, one `func_001D5100` call per triangle, and returns a `bool` local). `0x111030` renamed to `vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb`. The first and last pointers' types are still unknown (`void*`).
+- igRef setters `_field = arg`: igTextureAttr 0x88, igRenderListAttr 0x78, igLightAttr 0x98 (`igVisualContext*`), igTextureBindAttr 0x7C (`igTextureAttr*`).
+- igThread (and igPsx2Thread's redeclarations): 0x78 `bool`, 0x7C/0x84 `igResult f(void*)`. The bodies need `if (!vfunc78()) { _field = arg; return D_0042B270; } return D_0042B278;`: the early-failure form inverts the branch. The unit now includes `igThread.h`.
+- **Exact:** `igGeometryAttr::vfunc84`, the four setters, `igThread::vfunc7C`/`vfunc84`. Gates: 7 better, 0 worse, 0 WARN/HIT.
+- **Tried, reverted:** `_cubeImage` as `igRef<igImage>[6]` for `func_00114410`: the inlined `operator=` reloads `_ptr` after the test, the target tests one load twice (row in `hard-functions.md`).
+- Scripts: `build/alch54/` (alch52's set, plus `sig.py` header edits, `ren.py` symbol and INCLUDE_ASM renames).

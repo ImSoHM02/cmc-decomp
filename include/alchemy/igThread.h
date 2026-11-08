@@ -51,10 +51,10 @@ public:
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand: alch54 */
+    virtual igResult vfunc7C(void* function); /* 0x7C: sets _function unless running */ /* hand: alch54 */
     virtual void* vfunc80(); /* 0x80 */ /* hand: alch10 */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual igResult vfunc84(void* arg); /* 0x84: sets _arg unless running */ /* hand: alch54 */
     virtual void* vfunc88(); /* 0x88 */ /* hand: alch10 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void* vfunc90(); /* 0x90 */ /* hand: alch10 */
