@@ -71,13 +71,22 @@ typedef struct UnkSize {
     /* 0x0 */ u8 width;
 } UnkSize;
 
-/* The board D_005033A0 (view, as game_2E1850's UnkBoard): the current cell at 0x40, two
+/* A board cell (view of board.h's UnkBoardCell, 16 bytes): its height at 0x0C. */
+typedef struct UnkCamCell {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ s8 height;
+    /* 0x0D */ char pad0D[3];
+} UnkCamCell;
+
+/* The board D_005033A0 (view, as game_2E1850's UnkBoard): the cells at 0x30, the current cell at 0x40, two
  * camera modes at 0x45/0x46. */
 typedef struct UnkBoard {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ UnkSize *sizes[8];
     /* 0x24 */ s32 size;
-    /* 0x28 */ char pad28[0x18];
+    /* 0x28 */ char pad28[8];
+    /* 0x30 */ UnkCamCell *cells;
+    /* 0x34 */ char pad34[0xC];
     /* 0x40 */ s32 unk40;
     /* 0x44 */ char pad44[1];
     /* 0x45 */ u8 unk45;
@@ -150,8 +159,9 @@ s32 func_0032E310(s32 code, s32 start);
 void func_002BFC30(UnkCamState *dst, UnkCamState *src);
 UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
 UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
-s32 func_002C2630(UnkBoard *board, UnkCamVec *pos);
-UnkCamVec *func_002C26B0(UnkCamVec *dst, UnkCamVec *src);
+s32 func_002C2630(UnkBoard *board, igVec4f *pos);
+s8 func_002C25C0(UnkBoard *board, igVec4f *pos);
+igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);
 void func_002C1730(u8 code);
 s32 func_002BFB00(void); s32 func_002BFD50(void); s32 func_002BFDC0(void); s32 func_002BFEA0(void);
 s32 func_002C0040(void); s32 func_002C0050(void); s32 func_002C0060(void); s32 func_002C0070(void);
@@ -161,7 +171,7 @@ s32 func_002C0E80(void); s32 func_002C0F20(void); s32 func_002C0FE0(void); s32 f
 s32 func_002C1340(void); s32 func_002C1410(void); s32 func_002C1500(void); s32 func_002C1600(void);
 s32 func_002C1690(void); s32 func_002C1840(void); s32 func_002C1980(void); s32 func_002C19C0(void);
 s32 func_002C1A30(void); s32 func_002C1B50(void); s32 func_002C1CA0(void); s32 func_002C21E0(void);
-s32 func_002C22E0(void); s32 func_002C2420(void); s32 func_002C24B0(void); s32 func_002C25C0(void);
+s32 func_002C22E0(void); s32 func_002C2420(void); s32 func_002C24B0(void);
 s32 func_002C26E0(void); s32 func_002C2710(void); s32 func_002C27E0(void); s32 func_002C2840(void);
 s32 func_002C2990(void); s32 func_002C2A30(void); s32 func_002C2AB0(void); s32 func_002C2B50(void);
 s32 func_002C2C20(void); s32 func_002C3210(void); s32 func_002C3240(void); s32 func_002C3250(void);
@@ -631,10 +641,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2420);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C24B0);
 
+/* The height of the board cell under a position. */
+#ifdef NON_MATCHING
+s8 func_002C25C0(UnkBoard *board, igVec4f *pos) {
+    igVec4f copy(*pos);
+    igVec4f out;
+    return board->cells[func_002C2630(board, func_002C26B0(&out, &copy))].height;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C25C0);
+#endif
 
 #ifdef NON_MATCHING
-s32 func_002C2630(UnkBoard *board, UnkCamVec *pos) {
+s32 func_002C2630(UnkBoard *board, igVec4f *pos) {
     s32 x = pos->x;
     s32 z = pos->z;
     return x / 10 + z / 10 * board->sizes[board->size]->width;
@@ -643,7 +662,7 @@ s32 func_002C2630(UnkBoard *board, UnkCamVec *pos) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2630);
 #endif
 
-UnkCamVec *func_002C26B0(UnkCamVec *dst, UnkCamVec *src) {
+igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
