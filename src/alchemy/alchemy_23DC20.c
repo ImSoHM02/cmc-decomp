@@ -1,4 +1,6 @@
 #include "common.h"
+
+extern short D_0047C6D0[];
 extern int D_0047C6F8;
 
 extern "C" void func_0024D190(int count);
@@ -103,7 +105,31 @@ extern "C" void func_0023E8F0(int a, int b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E8F0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0023E920(int a, int b, int c, int d, int fix)
+{
+    D_0047C6D0[D_0047A9D0] = a | b << 2 | c << 4 | d << 6 | fix << 8;
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_110a = a;
+        D_0047C420->_110b = b;
+        D_0047C420->_110c = c;
+        D_0047C420->_110d = d;
+        D_0047C420->_114 = fix;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x400000000LL;
+    } else {
+        D_0047C420->_118a = a;
+        D_0047C420->_118b = b;
+        D_0047C420->_118c = c;
+        D_0047C420->_118d = d;
+        D_0047C420->_11C = fix;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x800000000LL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E920);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0023EB10(int on)
@@ -184,7 +210,18 @@ extern "C" void func_0023EE60(int on)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EE60);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0023EF80(float r, float g, float b)
+{
+    D_0047C420->_0E0 = (unsigned int)(r * 255.0f);
+    D_0047C420->_0E1 = (unsigned int)(g * 255.0f);
+    D_0047C420->_0E2 = (unsigned int)(b * 255.0f);
+    D_003F94D8 |= 0x40;
+    D_0047C4E8 |= 0x10000000;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EF80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F0C0);
 
