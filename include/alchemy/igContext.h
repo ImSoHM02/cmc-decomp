@@ -21,7 +21,7 @@ public:
     IG_DECLARE_META(igContext)
     virtual bool vfunc54(int capability); /* 0x54 */ /* hand: alch7 */
     virtual int vfunc58(); /* 0x58 */ /* hand: alch10 */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual igContextExtInfoList* vfunc5C(); /* 0x5C the extension list, built by func_00139D80 on first use; NULL when it has no extensions */ /* hand: alch192 */
     virtual igContextExt* vfunc60(const char* name); /* 0x60 the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual int vfunc68() = 0; /* 0x68 */ /* hand: alch10 */

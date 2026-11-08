@@ -51,7 +51,13 @@ public:
     static void* operator new(size_t size, int extra, igMemoryPool* pool); /* 0x15F4A0: extra bytes before the object (hand: alch11) */
     static void operator delete(void* object); /* 0x15F530 */
     /* vptr at 0x00 */
-    int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */
+    union {
+        int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */
+        struct {
+            unsigned char _countLow[3];
+            unsigned char _poolIndex; /* 0x07 the pool index, the top byte of the count word (hand: alch192) */
+        } _countBytes;
+    };
 };
 
 /* Hand edits below (lane alch1). */

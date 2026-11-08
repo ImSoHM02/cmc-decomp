@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igStringRefList;
+
 /* igFolder: meta 0x0046FF10, size 0xC, registered by func_00126E00.
    vtable 0x00461480 (23 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -15,9 +17,9 @@ class igFolder : public igObject {
 public:
     IG_DECLARE_META(igFolder)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual igRef<igStringRefList> vfunc58(); /* 0x58 */ /* hand: alch192, igPsx2Folder fills an igStringRefList from fioDopen */
+    virtual igRef<igStringRefList> vfunc5C(); /* 0x5C */ /* hand: alch192, as 0x58 */
+    virtual igRef<igStringRefList> vfunc60(); /* 0x60 */ /* hand: alch192, as 0x58 */
     igStringRef _folderName; /* 0x08 igStringMetaField (hand: twins1, counted string) */
 };
 
