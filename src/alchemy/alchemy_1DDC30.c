@@ -8754,15 +8754,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203220);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203400);
 
-extern "C" void func_002039C0(void* a, void* b, igAABox* box);
+extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox* box);
 
-extern "C" igAABox* func_00203960(void* a, void* b) {
+extern "C" igAABox* func_00203960(igBoundingBoxesMaker* maker, igObject* b) {
     igAABox* box = igAABox::instantiateFromPool(NULL);
-    func_002039C0(a, b, box);
+    func_002039C0(maker, b, box);
     return box;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002039C0);
+/* igBoundingBoxesMaker: empties box and _skinnedBox, then fills them (func_00203400). */
+extern "C" void func_00203400(igAABox* box, igAABox* skinnedBox, igObject* b, int depth, bool useWholeAnimation, bool setBoundingBoxes, long time);
+
+extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox* box) {
+    maker->_setBoundingBoxes = false;
+    box->_min.x = box->_min.y = box->_min.z = 3.4028235e+38f;
+    box->_max.x = box->_max.y = box->_max.z = -3.4028235e+38f;
+    igAABox* skinnedBox = maker->_skinnedBox;
+    skinnedBox->_min.x = skinnedBox->_min.y = skinnedBox->_min.z = 3.4028235e+38f;
+    skinnedBox->_max.x = skinnedBox->_max.y = skinnedBox->_max.z = -3.4028235e+38f;
+    func_00203400(box, maker->_skinnedBox, b, 0, maker->_useWholeAnimation, maker->_setBoundingBoxes, maker->_time);
+}
 
 #ifdef NON_MATCHING
 long igCommonTraversal::vfunc60() {
