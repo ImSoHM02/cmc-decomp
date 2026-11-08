@@ -2089,7 +2089,6 @@ extern "C" int func_001D62A0(igPlane* plane, igSphere* sphere) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D63A0);
 
-#ifdef NON_MATCHING
 /* Plane contains sphere: 2 wholly inside, 1 crossing, 0 outside. */
 extern "C" int func_001D66B0(igVolume* a, igVolume* b) {
     igPlane* plane = (igPlane*)a;
@@ -2100,17 +2099,16 @@ extern "C" int func_001D66B0(igVolume* a, igVolume* b) {
     }
     float distance = plane->_norm.x * sphere->_center.x + plane->_norm.y * sphere->_center.y +
                      plane->_norm.z * sphere->_center.z - plane->_offset;
+    int result;
     if (distance <= -radius) {
-        return 2;
+        result = 2;
+    } else if (distance <= radius) {
+        result = 1;
+    } else {
+        result = 0;
     }
-    if (distance <= radius) {
-        return 1;
-    }
-    return 0;
+    return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D66B0);
-#endif
 
 /* Plane against a segment from the ray's start to start + dir: 2 both inside, 1 one, 0 none. */
 extern "C" int func_001D6740(igPlane* plane, igRay* ray) {
