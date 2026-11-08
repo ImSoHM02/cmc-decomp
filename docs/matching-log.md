@@ -2489,6 +2489,16 @@ The 2.3 register rule (reread4) on the guarded game bodies `callidx.py` lists an
 - The other `callidx.py` bodies (`func_002D2310`, `func_002D62F0`, `func_002E0DA0`, `func_002F8760`, `func_002F9210`, `func_003429F0`, `func_00349300`, ...) are loop, `div1` or structure diffs, not this rule.
 - GATES game41: build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT (`func_003AA0C0`, known difference 1), 6 better (5 now 100%), 0 worse, 0 new; matched functions 7376 -> 7381. `tools/unguard_loop.sh` on `game/game_3A63C0` (3 out), `game/game_3B1960` (1), `game/game_39B9F0` (1): byte-identical.
 
+## game45, 2026-11-09
+game43's leftovers (chain game43).
+- `game_2BFB00`: the unit's `UnkBoard` has `cells` at 0x30 (a local `UnkCamCell` view, 16 bytes, `s8 height` at 0x0C; including `board.h` clashes with its `UnkBoardView *D_005033A0`). `func_002C26B0`, `func_002C2630` and `func_002C25C0` take `igVec4f *`: the copy in `func_002C25C0` is igVec4f's member-wise copy constructor (a `UnkCamVec` struct copy batches the four `lwc1` first, 24 diff). `func_002C26B0` unchanged in code.
+- `func_002C25C0` NonMatching, 1 diff: the `addu` takes `index*16, cells` (game `cells, index*16`) in every pointer spelling (call inline, `s32`/`u32 cell` local, `cell[board->cells]`, `board->cells + cell`, a `cells` local after the call). A by-value return (`igVec4f func_002C26B0(igVec4f)` with `const igVec4f &` for 2630/25C0) gives the game's `addu` order but passes `&ret` (game `$v0`) and swaps the slots, 8 diff. Row updated.
+- `func_002C24B0`: by-value return 20 diff, by-value argument with an `out` local 19 diff (the argument copy highest); stays assembly.
+- `func_003A7EF0` (game_3A63C0) NonMatching, 3 diff, all known difference 1 (`slti` on the `u8` level for 3, 6, 8): the tier mapping needs its own `u16 card` with an `else card = id;` arm (without it the `id` register carries the result, 11 diff); `D_0041AB90` viewed as `UnkCardDef` (`u16 unk00 : 12; u16 kind : 3;`, as game_35A5E0); the jump adds `(s16)(op[2k + 1] << 8 | 2k + op[2k])`. The equivalence gates pass it without a WARN.
+- Not done: `func_003AA1D0` (the same tier mapping, then the record's halfword bits 4-11 compared with 5 and the owner byte picking `D_004FEA30` or `D_00500E30` into `D_00503234`; it reads `D_0041AB90` as an 8-bit field at bits 4-11, which needs a second view or a field split).
+- GATES game45: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7408 -> 7408.
+- Scripts in `build/game45/`: `t3.sh` (several try blocks, one score line each), `putnm.py` (a blocks file in as NON_MATCHING bodies), `row.py`, `docs45.py`; blocks `a1`-`a6`, `b1`, `c1`, `d1`-`d3`.
+
 ## game43, 2026-11-09
 Bare call-index handlers from `bareidx.py`, with the battle card record worked out.
 - `UnkBattleCard` (10 bytes at `D_0048FDE0 + 0x198`): the halfword at 6 starts with `level : 4` and `flag4 : 1` (the old `unk6_0 : 6`; written with `lbu`/`sb` and masks 0xF/-0x10 and 0x10/-0x11, the narrowed access MWCC gives a `u16` bit-field that fits a byte); the byte at 3 is `exp`. `func_002D7320` reads `.level` now (was `unk6_0 & 0xF`).
