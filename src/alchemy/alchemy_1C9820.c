@@ -97,9 +97,7 @@ extern "C" void func_001DC690(igVec3f* dst, const igVec3f* src, const igMatrix44
    from the entries the file registers; the return of the ray-intersection entries is unknown. */
 class igVolume;
 class igRay;
-typedef bool (*igIntersectionFunction)(igVolume* a, igVolume* b);
 typedef void (*igExtendByFunction)(igVolume* a, igVolume* b);
-typedef int (*igContainsFunction)(igVolume* a, igVolume* b);
 typedef bool (*igRayIntersectionFunction)(igVolume* volume, igRay* ray);
 typedef void (*igExtendByRayFunction)(igVolume* volume, igRay* ray);
 typedef int (*igContainsRayFunction)(igVolume* volume, igRay* ray);
@@ -124,7 +122,7 @@ extern "C" igGetCenterFunctionList* D_004727B0;
 extern "C" igIntersectionFunction func_001D91E0(igMetaObject* a, igMetaObject* b);
 extern "C" igExtendByFunction func_001D9230(igMetaObject* a, igMetaObject* b);
 extern "C" igRayIntersectionFunction func_001D9280(igMetaObject* meta);
-extern "C" bool func_001D9710(igVolume* a, igVolume* b);
+extern "C" int func_001D9710(igVolume* a, igVolume* b);
 extern "C" igContainsVecFunction func_001D92A0(igMetaObject* meta);
 extern "C" igExtendByVecFunction func_001D92C0(igMetaObject* meta);
 extern "C" igTransformFunction func_001D92E0(igMetaObject* meta);
@@ -1821,31 +1819,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4890);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4A20);
 
 /* Box contains box: 0 outside, 1 overlapping, 2 inside. */
-extern "C" int func_001D4A70(igVolume* a, igVolume* b) {
+extern "C" igVolumeContainment func_001D4A70(igVolume* a, igVolume* b) {
     igAABox* box = (igAABox*)a;
     igAABox* other = (igAABox*)b;
     if (box->_min.x > box->_max.x || other->_min.x > other->_max.x) {
-        return 0;
+        return IG_VOLUME_OUTSIDE;
     }
     if (func_001D9710(a, b)) {
         if (box->_min.x <= other->_min.x && box->_max.x >= other->_max.x &&
             box->_min.y <= other->_min.y && box->_max.y >= other->_max.y &&
             box->_min.z <= other->_min.z && box->_max.z >= other->_max.z) {
-            return 2;
+            return IG_VOLUME_INSIDE;
         }
-        return 1;
+        return IG_VOLUME_OVERLAP;
     }
-    return 0;
+    return IG_VOLUME_OUTSIDE;
 }
 
 #ifdef NON_MATCHING
 /* the original squares every distance before the first compare (row in hard-functions.md) */
 /* Box contains sphere: 0 outside, 1 overlapping, 2 inside (every face at least a radius away). */
-extern "C" int func_001D4B70(igVolume* a, igVolume* b) {
+extern "C" igVolumeContainment func_001D4B70(igVolume* a, igVolume* b) {
     igAABox* box = (igAABox*)a;
     igSphere* sphere = (igSphere*)b;
     if (!func_001D46C0(a, b)) {
-        return 0;
+        return IG_VOLUME_OUTSIDE;
     }
     float dxMin = sphere->_center.x - box->_min.x;
     float dxMax = sphere->_center.x - box->_max.x;
@@ -1856,9 +1854,9 @@ extern "C" int func_001D4B70(igVolume* a, igVolume* b) {
     float radius2 = sphere->_radius * sphere->_radius;
     if (radius2 <= dxMin * dxMin && radius2 <= dyMin * dyMin && radius2 <= dzMin * dzMin &&
         radius2 <= dxMax * dxMax && radius2 <= dyMax * dyMax && radius2 <= dzMax * dzMax) {
-        return 2;
+        return IG_VOLUME_INSIDE;
     }
-    return 1;
+    return IG_VOLUME_OVERLAP;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4B70);
@@ -2312,16 +2310,23 @@ extern "C" int func_001D70A0(igSphere* sphere, igRay* ray) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D71A0);
+/* Sphere contains plane: never inside; overlapping when the plane crosses the sphere. */
+extern "C" igVolumeContainment func_001D71A0(igVolume* a, igVolume* b) {
+    igSphere* sphere = (igSphere*)a;
+    if (sphere->_radius < 0.0f) {
+        return IG_VOLUME_OUTSIDE;
+    }
+    return func_001D9710(b, a) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D71F0);
 
 /* Sphere contains sphere: 2 inside, 1 overlapping, 0 outside. */
-extern "C" int func_001D7310(igVolume* a, igVolume* b) {
+extern "C" igVolumeContainment func_001D7310(igVolume* a, igVolume* b) {
     igSphere* sphere = (igSphere*)a;
     igSphere* other = (igSphere*)b;
     if (sphere->_radius < 0.0f) {
-        return 0;
+        return IG_VOLUME_OUTSIDE;
     }
     float dy = sphere->_center.y - other->_center.y;
     float dx = sphere->_center.x - other->_center.x;
@@ -2329,12 +2334,12 @@ extern "C" int func_001D7310(igVolume* a, igVolume* b) {
     float distance = dx * dx + dy * dy + dz * dz;
     if (other->_radius <= sphere->_radius &&
         distance <= (sphere->_radius - other->_radius) * (sphere->_radius - other->_radius)) {
-        return 2;
+        return IG_VOLUME_INSIDE;
     }
     if (distance <= (sphere->_radius + other->_radius) * (sphere->_radius + other->_radius)) {
-        return 1;
+        return IG_VOLUME_OVERLAP;
     }
-    return 0;
+    return IG_VOLUME_OUTSIDE;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D73B0);
@@ -2859,7 +2864,7 @@ extern "C" int func_001D96C0(igVolume* volume, const igVec3f* point) {
 }
 
 /* Intersection through the volume class's table entry. */
-extern "C" bool func_001D9710(igVolume* a, igVolume* b) {
+extern "C" int func_001D9710(igVolume* a, igVolume* b) {
     return func_001D91E0(a->getMeta(), b->getMeta())(a, b);
 }
 
