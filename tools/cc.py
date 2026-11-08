@@ -177,6 +177,7 @@ def main():
         if r.returncode == 0:
             sys.path.insert(0, str(MWCCGAP.parent))
             count_weak_functions()
+            split_literal_copies(Path(out), src)
             name_data_refs(Path(out), src)
             write_depfile(mwcc, [*flags, "-DNON_MATCHING"], src, out, env)
         sys.exit(r.returncode)
@@ -977,6 +978,8 @@ def name_data_refs(path, src, placement=None):
             place = (sym.st_shndx, sym.st_value + mine_add - add)
             if extern or place[1] < 0:
                 place = (0, 0)
+            if name not in new_syms and sym.name == name and place == (sym.st_shndx, sym.st_value):
+                new_syms[name] = (rel.symbol_index, place)  # already so named (split_literal_copies)
             if name not in new_syms:
                 s = Symbol(0, place[1], 0, (2 << 4 | 1) if place[0] else 1 << 4, 0, place[0])
                 s.name = name
@@ -1013,6 +1016,7 @@ def place_data(path, src):
     unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
     asm_kinds = {"." + f.name[len(Path(unit).name) + 1:].split(".")[0]
                  for f in (ROOT / "asm" / "data").glob(unit + "_*.s")}
+    split_literal_copies(path, src)
     elf = Elf(path.read_bytes())
     # $gp float literals live in the program's one literal pool, an assembly piece shared by
     # all units (asm/data/data_46E620...): placed there too, whatever the unit. A game unit
@@ -1049,6 +1053,81 @@ def place_data(path, src):
         sec = elf.sections[i]
         sec.sh_name = elf.add_sh_symbol(f".cplace.{sec.name[1:]}.{placement[i]:08X}")
     path.write_bytes(elf.pack())
+
+
+def split_literal_copies(path, src):
+    """Give a $gp literal one section per pool copy its users load (lane units5).
+
+    The original's literal pool was built by the linker and holds some values twice:
+    func_001D62A0 loads 5e-07f from D_0046E6A4 and func_001D6A40, in the same unit, from
+    D_0046E714. The two copies' users interleave and both have users in other files, so the
+    copies are not one per file. MWCC gives the object one .lit4 section per value, which can
+    take only one address. Here a literal section whose loads name different pool addresses
+    in the original's assembly (paired as name_data_refs() pairs them) is copied once per
+    further address, each copy with a WEAK global named after its address (as
+    pool_literal_symbols() names them), and those loads are moved to their copy. A copy is
+    made only where the image holds the section's bytes, so nothing is placed wrong."""
+    from mwccgap.elf import Elf, RelocationRecord, Section, Symbol
+
+    unit = Path(src).as_posix()
+    if not unit.startswith("src/") or not IMAGE.exists():
+        return
+    unit = unit[len("src/"):].rsplit(".", 1)[0]
+    elf = Elf(path.read_bytes())
+    secs, syms = elf.sections, elf.symtab.symbols
+    lits = {i for i, s in enumerate(secs) if s.name in LIT_KINDS and s.sh_size}
+    if not lits:
+        return
+    image = IMAGE.read_bytes()
+    addrs = symbol_addresses()
+    by_addr = {}
+    for n, a in addrs.items():
+        by_addr.setdefault(a, n)
+    rels = {}
+    for r in secs:
+        if isinstance(r, RelocationRecord):
+            rels.setdefault(r.sh_info, []).extend(r.relocations)
+    wants = {}  # literal section -> {pool address: [relocations]}
+    for fsym in syms:
+        if fsym.type != 2 or fsym.st_shndx == 0 or fsym.st_shndx not in rels:
+            continue
+        refs = asm_refs(unit, fsym.name)
+        if not refs:
+            continue
+        mine = sorted((r for r in rels[fsym.st_shndx] if asm_kind(r) in ASM_KIND.values()),
+                      key=lambda r: r.r_offset)
+        if [asm_kind(r) for r in mine] == [k for _, k, _, _ in refs]:
+            pairs = list(zip(mine, refs))
+        else:
+            at = {(o, k): (o, k, n, a) for o, k, n, a in refs}
+            pairs = [(r, at[(r.r_offset, asm_kind(r))]) for r in mine if (r.r_offset, asm_kind(r)) in at]
+        for rel, (_, kind, name, add) in pairs:
+            sym = syms[rel.symbol_index]
+            if sym.st_shndx not in lits or sym.st_value or kind != R_MIPS_GPREL16:
+                continue
+            m = NAME_ADDR.match(name)
+            want = addrs.get(name, int(m.group(1), 16) if m else None)
+            if want is not None:
+                wants.setdefault(sym.st_shndx, {}).setdefault(want + add, []).append(rel)
+    changed = False
+    for i, by_want in wants.items():
+        data = bytes(secs[i].data[:secs[i].sh_size])
+        same = [a for a in by_want if image[a - 0x100000 + 0x80:][:len(data)] == data]
+        for a in sorted(same)[1:] if len(same) == len(by_want) else ():
+            dup = Section(secs[i].sh_name, secs[i].sh_type, secs[i].sh_flags, 0, 0, secs[i].sh_size,
+                          secs[i].sh_link, secs[i].sh_info, secs[i].sh_addralign,
+                          secs[i].sh_entsize, data)
+            dup.name = secs[i].name
+            k = elf.add_section(dup)
+            s = Symbol(0, 0, len(data), (STB_WEAK << 4) | 1, 0, k)
+            s.name = by_addr.get(a, f"D_{a:08X}")
+            idx = elf.add_symbol(s, force=True)
+            for rel in by_want[a]:
+                rel.symbol_index = idx
+                rel.r_info = (idx << 8) | rel.reloc_type
+            changed = True
+    if changed:
+        path.write_bytes(elf.pack())
 
 
 def pool_literal_symbols(elf, lits, placement):
