@@ -14358,7 +14358,6 @@ void* igStackMemoryPool::vfuncC4(unsigned int size) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__17igStackMemoryPoolFUiUs);
 
-#ifdef NON_MATCHING
 void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
     if (total == 0) {
@@ -14383,13 +14382,9 @@ void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     memset(block, 0, total);
     return block;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__17igStackMemoryPoolFUiUi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__17igStackMemoryPoolFUiUiUs);
 
-#ifdef NON_MATCHING
 void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
     void* newBlock = size != 0 ? vfuncC4(size) : NULL;
     if (block != NULL) {
@@ -14404,11 +14399,7 @@ void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
     }
     return newBlock;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__17igStackMemoryPoolFPvUi);
-#endif
 
-#ifdef NON_MATCHING
 void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
     void* newBlock = size != 0 ? alloc(size, alignment) : NULL;
     if (block != NULL) {
@@ -14423,9 +14414,6 @@ void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
     }
     return newBlock;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__17igStackMemoryPoolFPvUiUs);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igStackMemoryPoolFv);
 
