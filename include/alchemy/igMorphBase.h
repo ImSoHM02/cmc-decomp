@@ -21,8 +21,8 @@ class igMorphBase : public igObject {
 public:
     IG_DECLARE_META(igMorphBase)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc58(unsigned int index, unsigned int length); /* 0x58 hand: alch44, forwards to _stripLengths */
+    virtual unsigned int vfunc5C(unsigned int index); /* 0x5C hand: alch44, forwards to _stripLengths */
     igRef<igVertexArray> _vertexArray; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igIndexArray> _indexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _vertCount; /* 0x10 igIntMetaField */
