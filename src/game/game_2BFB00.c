@@ -449,7 +449,8 @@ s32 func_002C1600(void) {
 #ifdef NON_MATCHING
 s32 func_002C1690(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    f32 value = (s16)((op[1] << 8) | op[0]) / 10.0f;
+    f32 value = (s16)((op[1] << 8) | op[0]);
+    value /= 10.0f;
     if (op[2] != 0) {
         func_002B2C90(D_004877F8, value);
     } else {
