@@ -19,7 +19,7 @@ public:
     virtual void vfunc28(); /* 0x28 */ /* hand: alch19 */
     virtual void vfunc2C(); /* 0x2C override; signature from igObject (func_001B7070) */ /* hand: alch31 */
     virtual void vfunc48(); /* 0x48 override; signature from igObject (func_001B6FB0) */ /* hand: alch31 */
-    virtual void vfunc4C(); /* 0x4C override; signature from igObject (func_001B7000) */ /* hand: alch31 */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
     virtual void vfunc54(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B7080) */ /* hand: alch34 */
     virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
     virtual int vfuncA0(); /* A0: func_001B70C0 (vtab2) */

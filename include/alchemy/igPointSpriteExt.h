@@ -23,10 +23,10 @@ public:
     virtual void vfunc6C(igVisualContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001A5D70) */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(unsigned short count, unsigned short offset); /* 0x78 */ /* hand: sig3, igPsx2PointSpriteExt passes both to igVisualContext::vfunc110 */
     virtual void vfunc7C(float arg); /* 0x7C */ /* hand: alch12 */
     virtual void vfunc80(IG_GFX_SPRITE_SIZE_SPACE arg); /* 0x80 */ /* hand: alch12 */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 */ /* hand: sig3, igPsx2PointSpriteExt passes them to igVertexArray::vfunc58 */
     virtual void vfunc88(int index, const igVec3f* value); /* 0x88 hand: alch42 */
     virtual void vfunc8C(int index, igVec3f* value); /* 0x8C hand: alch42 */
     virtual void vfunc90(int index, unsigned int color); /* 0x90 hand: alch42 */
@@ -36,7 +36,7 @@ public:
     virtual void vfuncA0(int corner, int index, const igVec2f* value); /* 0xA0 hand: alch45 */
     virtual void vfuncA4(int corner, int index, igVec2f* value); /* 0xA4 hand: alch42 */
     virtual igVec2f* vfuncA8(int corner, int index); /* 0xA8 hand: alch42 */
-    virtual bool vfuncAC(); /* 0xAC */ /* hand: alch19 */
+    virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: sig3, igPsx2PointSpriteExt::vfunc84 passes the format */
     igVisualContext* _context; /* 0x14 igObjectRefMetaField */
     igRef<igVertexArray> _vertexArray; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     float _spriteSize; /* 0x1C igFloatMetaField */

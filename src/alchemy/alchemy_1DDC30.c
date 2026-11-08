@@ -10298,7 +10298,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B1E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B3D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc4C__18igTimeTransform1_5Fv);
+void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
+    if (igTimeTransform::_Meta == meta) {
+        _scaleFloat = _scale;
+        _biasLong = 1000000000 * _bias;
+    }
+}
 
 long igTimeTransform1_5::vfunc9C(long time) {
     float scaled = (unsigned int)(time >> 18);
@@ -10376,7 +10381,7 @@ igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc4C__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc4C__22igTransformSequence1_5FP12igMetaObject);
 
 void igTransformSequence1_5::vfuncF0(long offset) {
     _keyframeTimeOffset = offset;

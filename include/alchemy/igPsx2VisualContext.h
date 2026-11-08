@@ -87,7 +87,7 @@ public:
     virtual igResult vfunc78(); /* 0x78 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc08(); /* 08: func_001B41C0 (vtab3) */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual int vfunc8C(); /* 0x8C, int from func_001B0290 */
+    virtual int vfunc8C(int capability); /* 0x8C */ /* hand: sig3 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch19 */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */

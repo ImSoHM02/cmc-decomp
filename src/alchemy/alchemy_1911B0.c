@@ -254,6 +254,9 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern "C" void func_0024D020(int value);
+extern "C" int func_0024D040();
+extern "C" int D_004357D0[];
 extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
@@ -4239,7 +4242,7 @@ void igExternalImageEntry::vfunc28() {
     func_001454D0(this, D_0042B1F0);
 }
 
-int igGenericCapabilityManager::vfunc54() {
+int igGenericCapabilityManager::vfunc54(int capability) {
     return 1;
 }
 
@@ -4940,7 +4943,20 @@ void igImage::vfunc68(unsigned short x) {
     _px = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3980);
+extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
+    image->vfunc70(format);
+    image->vfunc68(x);
+    image->vfunc6C(y);
+    image->vfunc78(100);
+    if (pixels != image->_pImage) {
+        image->vfunc74();
+        memcpy(image->_pImage, pixels, image->_imageSize);
+    } else {
+        image->_localImage = true;
+        func_001A19B0(image);
+    }
+    image->vfunc4C(igImage::_Meta);
+}
 
 /* Sets an image's size and format and takes its pixels: copies them unless they already are
    the image's buffer, which is then marked local (alch127). */
@@ -5215,7 +5231,7 @@ void igPointSpriteExt::vfunc6C(igVisualContext* context) {
     _context = context;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPointSpriteExtFv);
 
@@ -5228,7 +5244,7 @@ void igPointSpriteExt::vfunc74() {
     _vertexArray = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUsUs);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6970);
 
@@ -5312,7 +5328,7 @@ extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, const igVec2f* s
     ext->_vertexArray->vfuncD4(index, &copy);
 }
 
-void igPrimLengthArray1_1::vfunc4C() {
+void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
@@ -5350,7 +5366,7 @@ void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisu
     vfunc58(&format, count, access, context);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1FP12igMetaObject);
 
 void igVertexArray1_1::vfuncE4() {
 }
@@ -6188,9 +6204,9 @@ void igVisualContext::vfunc350(igMatrix44f& m) {
     m = _viewMatrixInverse;
 }
 
-int igVisualContextCapabilityManager::vfunc54() {
+int igVisualContextCapabilityManager::vfunc54(int capability) {
     if (_visualContext) {
-        return _visualContext->vfunc8C();
+        return _visualContext->vfunc8C(capability);
     }
     return 0;
 }
@@ -6552,7 +6568,62 @@ void igPsx2VisualContext::vfunc84() {
     igVisualContext::vfunc84();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__19igPsx2VisualContextFv);
+int igPsx2VisualContext::vfunc8C(int capability) {
+    switch (capability) {
+    case 0:
+        return 0x280;
+    case 1:
+        return 0x1C0;
+    case 2:
+        return 0x18;
+    case 3:
+        return 8;
+    case 4:
+        return 0x20;
+    case 5:
+        return 0;
+    case 6:
+        return 0;
+    case 8:
+        return 1;
+    case 22:
+        return _maxStageNum;
+    case 7:
+        return 0x400;
+    case 9:
+        return 8;
+    case 10:
+        return 1;
+    case 11:
+        return 0;
+    case 12:
+        return 1;
+    case 13:
+        return 4;
+    case 14:
+        return 0;
+    case 15:
+        return 0;
+    case 16:
+        return 0;
+    case 17:
+        return 0;
+    case 23:
+        return 1;
+    case 21:
+        return 0;
+    case 18:
+    case 19:
+    case 20:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+        break;
+    }
+    return 0;
+}
 
 extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
     for (int i = ((Ps2DListTable*)context->_pDLists)->_count - 1; i > -1; i--) {
@@ -6779,7 +6850,7 @@ void igPsx2Image::vfunc48() {
     }
 }
 
-void igPsx2Image::vfunc4C() {
+void igPsx2Image::vfunc4C(igMetaObject* meta) {
     if (_order == 0x64 || _order == 0) {
         _order = 0x64;
         vfunc80();
@@ -8609,7 +8680,19 @@ void igPsx2PointSpriteExt::vfunc6C(igVisualContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__20igPsx2PointSpriteExtFv);
+void igPsx2PointSpriteExt::vfunc78(unsigned short count, unsigned short offset) {
+    if (!(_vertexArray->_usageFlags & 0x10)) {
+        igPointSpriteExt::vfunc78(count, offset);
+        return;
+    }
+    unsigned char colorFormat = (*_vertexArray->vfunc5C() & 0xF0000) >> 16;
+    unsigned char texCoords = (*_vertexArray->vfunc5C() & 0x300000) >> 20;
+    int program = D_004357D0[texCoords | (colorFormat == 2) << 2];
+    if (func_0024D040() != program) {
+        func_0024D020(program);
+    }
+    _context->vfunc110(0x1000, count, offset);
+}
 
 void igPsx2PointSpriteExt::vfunc7C(float arg) {
     _spriteSize = arg;
@@ -8639,9 +8722,21 @@ void igPsx2PointSpriteExt::vfunc74() {
     _inSpriteMode = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__20igPsx2PointSpriteExtFv);
+void igPsx2PointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
+    _vertexArray = vertexArray;
+    if (!vfuncAC(format)) {
+        igPointSpriteExt::vfunc84(vertexArray, format, count, (access & ~0x10) | 4);
+        return;
+    }
+    unsigned int spriteFormat = *format;
+    if ((unsigned char)((*format & 0xF0000) >> 16) == 1) {
+        spriteFormat &= 0xFFF0FFFF;
+        spriteFormat |= 0x20000;
+    }
+    vertexArray->vfunc58(&spriteFormat, count, access | 0x10, _context);
+}
 
-bool igPsx2PointSpriteExt::vfuncAC() {
+bool igPsx2PointSpriteExt::vfuncAC(unsigned int* format) {
     return _spriteSizeSpace != 1;
 }
 
@@ -9209,7 +9304,7 @@ void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__20igPsx2VertexArray1_1Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__20igPsx2VertexArray1_1FP12igMetaObject);
 
 void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
@@ -9621,7 +9716,7 @@ igMetaObject* igPointSpriteExt::getMeta() {
     return _Meta;
 }
 
-bool igPointSpriteExt::vfuncAC() {
+bool igPointSpriteExt::vfuncAC(unsigned int* format) {
     return false;
 }
 

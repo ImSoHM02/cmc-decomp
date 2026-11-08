@@ -14,7 +14,7 @@
 class igPrimLengthArray1_1 : public igPrimLengthArray {
 public:
     IG_DECLARE_META(igPrimLengthArray1_1)
-    virtual void vfunc4C(); /* 0x4C */ /* hand: alch19 */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
 };
 
 #endif
