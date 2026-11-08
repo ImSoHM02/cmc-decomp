@@ -326,7 +326,6 @@ extern "C" s32 func_002B76D0(s32 n) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B76D0);
 #endif
 
-#ifdef NON_MATCHING
 /* Divides v by the length of dir. */
 extern "C" void func_002B7700(UnkVec2f *v, UnkVec2f *dir) {
     f32 len = sqrtf(dir->x * dir->x + dir->y * dir->y);
@@ -334,6 +333,3 @@ extern "C" void func_002B7700(UnkVec2f *v, UnkVec2f *dir) {
     v->x /= len;
     v->y /= len;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B7700);
-#endif

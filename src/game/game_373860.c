@@ -393,7 +393,6 @@ extern "C" s32 func_00377B20(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B20);
 #endif
 
-#ifdef NON_MATCHING
 /* Turns D_00437420 by the actor's matrix into unkE8 and returns it. */
 extern "C" f32 *func_00377B90(UnkActor *actor) {
     igMatrix44f m;
@@ -407,9 +406,6 @@ extern "C" f32 *func_00377B90(UnkActor *actor) {
     actor->unkE8.w = v.w;
     return &actor->unkE8.x;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B90);
-#endif
 
 void func_00377C00(UnkActor *actor) {
     func_0033A190(D_004869B0->entries[actor->entry]);

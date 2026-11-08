@@ -100,7 +100,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D8E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DA90);
 
-#ifdef NON_MATCHING
 void func_0033DB70(UnkSlot33D *slot) {
     if (slot->flags & 1) {
         if (slot->unk68 && func_0033CFC0(slot->unk68)) {
@@ -110,9 +109,6 @@ void func_0033DB70(UnkSlot33D *slot) {
     }
     func_0033D810(slot);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DB70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DBE0);
 
@@ -122,7 +118,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E320);
 
-#ifdef NON_MATCHING
 extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
     UnkLightColor *c = light->slots;
     UnkLightColor *end = light->slots + 4;
@@ -140,9 +135,6 @@ extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
     func_0033EC40(light);
     return light;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E5C0);
-#endif
 
 extern "C" void *func_0033E630(void *obj, s32 flags) {
     if (obj) {
@@ -274,13 +266,9 @@ extern "C" void *func_00340680(void) {
     return D_00503320;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
     self->igObject::vfunc30(reset);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340690);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003406A0);
 

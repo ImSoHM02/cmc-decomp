@@ -334,7 +334,6 @@ s32 func_002A8E40(void) {
     return D_004864C8->unk54();
 }
 
-#ifdef NON_MATCHING
 extern "C" UnkCursor *func_002A8E60(UnkCursor *cursor, s32 x, s32 y) {
     f32 zero = 0.0f;
 
@@ -349,9 +348,6 @@ extern "C" UnkCursor *func_002A8E60(UnkCursor *cursor, s32 x, s32 y) {
     func_002A8F20(cursor, cursor->unk08, zero, zero, zero, zero);
     return cursor;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8E60);
-#endif
 
 void func_002A8EC0(UnkCursor *cursor, s32 x, s32 y) {
     cursor->x = x;
