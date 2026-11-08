@@ -266,9 +266,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B52D0);
 #ifdef NON_MATCHING
 /* The tracked node of a value's address, or NULL. */
 UnkTrackNode *func_002B5E80(void *value) {
-    UnkTrackSlot *slot = D_0048F810;
+    UnkTrackSlot *slot = D_0048F810.slots;
     s32 i;
-    for (i = 0; i <= D_0048F82C; i++, slot++) {
+    for (i = 0; i <= D_0048F810.last; i++, slot++) {
         if (slot->node != NULL && slot->node->value == value) {
             return slot->node;
         }
