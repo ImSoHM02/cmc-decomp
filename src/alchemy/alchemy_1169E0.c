@@ -10560,7 +10560,42 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFQ2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__11igMediaFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igMediaFileFPCcPCc);
+extern "C" char D_00429AE8[];
+extern "C" char D_0042A038[];
+extern "C" char D_00429710[];
+extern "C" char D_0042A040[];
+extern "C" char D_0042A048[];
+extern "C" char D_0042A050[];
+extern "C" char D_0042A058[];
+extern "C" char D_0042A060[];
+extern "C" char D_0042A068[];
+extern "C" char D_0042A070[];
+extern "C" char D_0042A078[];
+extern "C" char D_0042A080[];
+igFile* igMediaFile::vfunc5C(const char* name, const char* mode) {
+    igResult result;
+    func_00145E90(this, name);
+    if (strcmp(mode, D_00429AE8) == 0) {
+        result = vfunc54(kRead);
+    } else if (strcmp(mode, D_0042A038) == 0) {
+        result = vfunc54(kReadBinary);
+    } else if (strcmp(mode, D_00429710) == 0) {
+        result = vfunc54(kWrite);
+    } else if (strcmp(mode, D_0042A040) == 0) {
+        result = vfunc54(kWriteBinary);
+    } else if (strcmp(mode, D_0042A048) == 0 || strcmp(mode, D_0042A050) == 0) {
+        result = vfunc54(kReadWrite);
+    } else if (strcmp(mode, D_0042A058) == 0 || strcmp(mode, D_0042A060) == 0) {
+        result = vfunc54(kReadWriteBinary);
+    } else if (strcmp(mode, D_0042A068) == 0 || strcmp(mode, D_0042A070) == 0) {
+        result = vfunc54(kAppend);
+    } else if (strcmp(mode, D_0042A078) == 0 || strcmp(mode, D_0042A080) == 0) {
+        result = vfunc54(kAppendBinary);
+    } else {
+        return NULL;
+    }
+    return result == D_0042B278 ? NULL : this;
+}
 
 void igMediaFile::vfunc60() {
     vfunc58();
@@ -10844,7 +10879,20 @@ void igMemoryFile::vfunc58() {
     _bIsOpen = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igMemoryFileFPCcPCc);
+extern "C" char D_00429AE8[];
+extern "C" char D_0042A038[];
+igFile* igMemoryFile::vfunc5C(const char* name, const char* mode) {
+    bool opened;
+    func_00145E90(this, name);
+    if (strcmp(mode, D_00429AE8) == 0) {
+        opened = vfunc54(kRead) == D_0042B270;
+    } else if (strcmp(mode, D_0042A038) == 0) {
+        opened = vfunc54(kReadBinary) == D_0042B270;
+    } else {
+        return NULL;
+    }
+    return opened ? this : NULL;
+}
 
 void igMemoryFile::vfunc60() {
     vfunc58();
@@ -14423,7 +14471,30 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFQ26
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__10igPsx2FileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__10igPsx2FileFPCcPCc);
+igFile* igPsx2File::vfunc5C(const char* name, const char* mode) {
+    igResult result;
+    func_00145E90(this, name);
+    if (strcmp(mode, D_00429AE8) == 0) {
+        result = vfunc54(kRead);
+    } else if (strcmp(mode, D_0042A038) == 0) {
+        result = vfunc54(kReadBinary);
+    } else if (strcmp(mode, D_00429710) == 0) {
+        result = vfunc54(kWrite);
+    } else if (strcmp(mode, D_0042A040) == 0) {
+        result = vfunc54(kWriteBinary);
+    } else if (strcmp(mode, D_0042A048) == 0 || strcmp(mode, D_0042A050) == 0) {
+        result = vfunc54(kReadWrite);
+    } else if (strcmp(mode, D_0042A058) == 0 || strcmp(mode, D_0042A060) == 0) {
+        result = vfunc54(kReadWriteBinary);
+    } else if (strcmp(mode, D_0042A068) == 0 || strcmp(mode, D_0042A070) == 0) {
+        result = vfunc54(kAppend);
+    } else if (strcmp(mode, D_0042A078) == 0 || strcmp(mode, D_0042A080) == 0) {
+        result = vfunc54(kAppendBinary);
+    } else {
+        return NULL;
+    }
+    return result == D_0042B278 ? NULL : this;
+}
 
 void igPsx2File::vfunc60() {
     vfunc58();
