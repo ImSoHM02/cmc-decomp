@@ -248,6 +248,18 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern "C" bool D_0046EA3C; /* forces fog off when set (alch108) */
+extern "C" bool D_0046EA24; /* forces blending off when set (alch108) */
+extern "C" bool D_0046EA30; /* forces clipping off when set (alch108) */
+extern "C" bool D_0046EA28; /* forces vertex blending off when set (alch108) */
+extern "C" bool D_0046EA18; /* forces lighting off when set (alch108) */
+extern int D_0047203C;
+extern int D_00471F94;
+extern long D_00471F28;
+extern long D_00471F18;
+extern long D_00471EB8;
+extern int D_00471F8C;
+extern int D_00471F90;
 /* Bytes per pixel by igPsx2TexEntry format (_00). */
 extern int D_003F3930[];
 /* igResource::_alignmentStrings/_alignmentValues: register a named alignment (0x1681D0, alchemy_1169E0),
@@ -6488,7 +6500,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8FF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B9200);
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc120(bool enabled) {
+    if (_bLightingEnabled == enabled) {
+        D_00471EB8++;
+    }
+    if (D_0046EA18) {
+        enabled = false;
+    }
+    _bLightingEnabled = enabled;
+    if (_bLightingEnabled == true) {
+        func_0023DC20(8);
+    } else {
+        func_0023DC70(8);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc120__19igPsx2VisualContextFb);
+#endif
 
 bool igPsx2VisualContext::vfunc124() {
     return _bLightingEnabled;
@@ -6770,25 +6799,82 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BC9C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BCAC0);
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc338(int unitID, bool enabled) {
+    if (_textureMatrixState == enabled) {
+        D_00471F8C++;
+    }
+    _textureMatrixState = enabled;
+    if (enabled) {
+        func_0023DC20(0xD);
+    } else {
+        func_0023DC70(0xD);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc338__19igPsx2VisualContextFib);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BCB80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__19igPsx2VisualContextFv);
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc1B8(bool enabled) {
+    if (_bNormalizeNormalsState == enabled) {
+        D_00471F90++;
+    }
+    _bNormalizeNormalsState = enabled;
+    if (enabled == true) {
+        func_0023DC20(0x12);
+    } else {
+        func_0023DC70(0x12);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1B8__19igPsx2VisualContextFb);
+#endif
 
 bool igPsx2VisualContext::vfunc1BC() {
     return _bNormalizeNormalsState;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc340(bool begin) {
+    if (D_0046EA28) {
+        begin = false;
+    }
+    if (_bVertexBlendingEnabled == begin) {
+        D_00471F18++;
+    }
+    _bVertexBlendingEnabled = begin;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc340__19igPsx2VisualContextFb);
+#endif
 
 bool igPsx2VisualContext::vfunc344() {
     return _bVertexBlendingEnabled;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc254(bool enabled) {
+    if (D_0046EA24) {
+        enabled = false;
+    }
+    if (_bBlendingEnabled == enabled) {
+        D_00471F94++;
+    }
+    _bBlendingEnabled = enabled;
+    if (_bBlendingEnabled) {
+        func_0023DC20(2);
+    } else {
+        func_0023DC70(2);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc254__19igPsx2VisualContextFb);
+#endif
 
 bool igPsx2VisualContext::vfunc258() {
     return _bBlendingEnabled;
@@ -6870,7 +6956,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD340);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD3B0);
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc370(bool enabled) {
+    if (D_0046EA30) {
+        enabled = false;
+    }
+    if (_clippingEnable == enabled) {
+        D_00471F28++;
+    }
+    _clippingEnable = enabled;
+    if (enabled == true) {
+        func_0023DC20(6);
+    } else {
+        func_0023DC70(6);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc370__19igPsx2VisualContextFb);
+#endif
 
 bool igPsx2VisualContext::vfunc374() {
     return _clippingEnable;
@@ -7011,7 +7114,24 @@ extern "C" void func_001BDB80(igPsx2VisualContext* context, int sides) {
     context->_renderSides = sides;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc3B8(bool enabled) {
+    if (D_0046EA3C) {
+        enabled = false;
+    }
+    if (_fogEnable == enabled) {
+        D_0047203C++;
+    }
+    _fogEnable = enabled;
+    if (enabled) {
+        func_0023DC20(7);
+    } else {
+        func_0023DC70(7);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3B8__19igPsx2VisualContextFb);
+#endif
 
 bool igPsx2VisualContext::vfunc3BC() {
     return _fogEnable;
