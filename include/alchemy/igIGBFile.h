@@ -45,7 +45,7 @@ public:
     igObjectList* _entryPool; /* 0x58 igObjectRefMetaField */
     int _magicCookie; /* 0x5C igIntMetaField */
     int _magicVersion; /* 0x60 igIntMetaField */
-    igFile* _file; /* 0x64 igObjectRefMetaField */
+    igRef<igFile> _file; /* 0x64 igObjectRefMetaField */ /* hand: sig11, counted reference (func_00146750) */
     bool _hasTemplates; /* 0x68 igBoolMetaField */
     int _entryCount; /* 0x6C igIntMetaField */
     int _indexBufferSize; /* 0x70 igIntMetaField */

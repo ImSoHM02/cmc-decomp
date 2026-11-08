@@ -10137,7 +10137,30 @@ extern "C" int func_001466F0(igIGBFile* file, int* header) {
     return value;
 }
 
+#ifdef NON_MATCHING
+extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::OpenMode mode) {
+    if (name == NULL && file->_file == NULL) {
+        return D_0042B278;
+    }
+    if (name == NULL && file->_file != NULL) {
+        return file->_file->vfunc54(mode);
+    }
+    if (file->_file == NULL && name != NULL) {
+        file->_file = igRef<igFile>(igFile::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
+        if (file->_file == NULL) {
+            return D_0042B278;
+        }
+        func_00145E90(file->_file, name);
+        return file->_file->vfunc54(mode);
+    }
+    file->_file->vfunc58();
+    file->_file = igRef<igFile>(igFile::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
+    func_00145E90(file->_file, name);
+    return file->_file->vfunc54(mode);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146750);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001469A0);
 
