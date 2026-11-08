@@ -247,6 +247,8 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern int D_00471F4C;
+extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix);
 extern int D_00471F54;
 extern int D_004720A4;
 extern int D_004720A8;
@@ -6013,7 +6015,9 @@ float igPsx2VisualContext::vfunc2CC() {
     return _clearDepth;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2D0__19igPsx2VisualContextFUi);
+void igPsx2VisualContext::vfunc2D0(unsigned int arg) {
+    _clearStencil = arg;
+}
 
 unsigned int igPsx2VisualContext::vfunc2D4() {
     return _clearStencil;
@@ -6182,7 +6186,13 @@ void igPsx2VisualContext::vfuncF8(const igVec4f* color) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF8__19igPsx2VisualContextFPC7igVec4f);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncFC__19igPsx2VisualContextFUi);
+void igPsx2VisualContext::vfuncFC(unsigned int color) {
+    if (_currentColor == (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000) + (color & 0x1000000)) {
+        D_00471F10++;
+    }
+    _currentColor = (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000) + (color & 0x1000000);
+    func_0024CF30(_currentColor);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc100__19igPsx2VisualContextFv);
 
@@ -6583,7 +6593,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc144__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFiRC7igVec3f);
+void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
+    igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
+    if (light) {
+        if (light->_0C == position) {
+            D_00471F4C++;
+        }
+        light->_0C.x = position.x;
+        light->_0C.y = position.y;
+        light->_0C.z = position.z;
+        if (light->_08) {
+            float matrix[4][4];
+            vfunc334(1, *(igMatrix44f*)matrix);
+            func_001DC690(&light->_7C, &position, (igMatrix44f*)matrix);
+        }
+        func_001BA250(this, light);
+    }
+}
 
 void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -7199,7 +7225,8 @@ IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::vfunc284() {
     return _stencilFunc;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc288__19igPsx2VisualContextF24IG_GFX_STENCIL_OPERATION24IG_GFX_STENCIL_OPERATION24IG_GFX_STENCIL_OPERATION);
+void igPsx2VisualContext::vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) {
+}
 
 void igPsx2VisualContext::vfunc28C() {
 }

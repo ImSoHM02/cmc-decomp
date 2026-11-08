@@ -24,6 +24,10 @@ struct igVec3f {
     /* hand: alch6. Component by index (the box-sphere test, 0x1D46C0, walks the axes). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
+    /* hand: alch115. Member-wise equality, as igVec4f's (igPsx2VisualContext's light position setter, 0x154). */
+    bool operator==(const igVec3f& other) const {
+        return x == other.x && y == other.y && z == other.z;
+    }
 };
 struct igVec4f {
     float x, y, z, w;

@@ -1970,6 +1970,15 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
 
+## alch115, 2026-11-08
+alchemy_1911B0: 4 new exact, all linked (`vfunc154`, `vfuncFC`, `vfunc2D0`, `vfunc288`). GATES alch115: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 6976 -> 6980. `tools/unguard_loop.sh`: 4 taken out of the guard, 3 kept, OK byte-identical.
+- `vfunc154__19igPsx2VisualContextFiRC7igVec3f` (light position setter, 0x1B9D20) exact with the alch114 block and the two rulings applied: `igVec3f::operator==` (new in igTypes.h, as igVec4f's; tagged alch115) for the "unchanged" counter, and the matrix local as `float matrix[4][4]` passed to `vfunc334(1, *(igMatrix44f*)matrix)` and `func_001DC690(&light->_7C, &position, (igMatrix44f*)matrix)`.
+- `vfuncFC__19igPsx2VisualContextFUi` (0x1B5CF0, packed colour setter) exact with no locals: `if (_currentColor == (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000) + (color & 0x1000000))` (the game's `==` binds before `|`), then the same expression stored to `_currentColor`. With `alpha`/`rgb` locals (as vfuncF8) the `or` operands swap (1 diff); an `rgb` local alone 13 diffs; an `alpha` local alone 1 diff.
+- `vfunc2D0` (`_clearStencil = arg;`) and `vfunc288` (empty body, three stencil operations) exact first try.
+- `vfuncF8` with the written-out form on `packed`: still the 1 diff (row updated).
+- `vfunc174`: `x != 1.0f` first, all `x != const`, and a struct assignment for the stores: all 9 diffs (new row in hard-functions.md).
+- Blocks in `build/alch115/b/` (`a1` vfunc154, `c1`..`c4` vfuncFC, `f1` vfuncF8, `a2`..`a5` vfunc174, `s1` 2D0/288).
+
 ## alch114, 2026-11-08
 alchemy_1911B0: 2 new exact (`vfunc3E8`, `vfunc3F8`, both linked); `vfunc3F4` retyped and still exact. GATES alch114: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 6969 -> 6971. `tools/unguard_loop.sh`: 2 taken out of the guard, 3 kept, OK byte-identical.
 - `igPsx2VideoMode` moved from the unit's source into `include/alchemy/igPsx2VisualContext.h` (tagged alch114). Retypes in `config/symbol_addrs.txt` and both headers, then `configure.py --split`: `vfunc3E8__19igPsx2VisualContextFPC15igPsx2VideoMode` (`igResult vfunc3E8(const igPsx2VideoMode* mode)`), `vfunc3F4__19igPsx2VisualContextFi` and `vfunc3F8__19igPsx2VisualContextFi` (`bool (int format)`), `vfunc154__19igPsx2VisualContextFiRC7igVec3f` and `vfunc174__...FiRC7igVec3f` (`void (int lightId, const igVec3f&)`, the setters of 0x158/0x178).
