@@ -1,4 +1,5 @@
 #include "common.h"
+extern int D_0047C6F8;
 
 extern "C" void func_0024D190(int count);
 extern "C" void func_0024D170();
@@ -13,7 +14,7 @@ extern Ps2Slot64 D_00474438[];
 extern Ps2Slot64 D_0047443C[];
 extern Ps2Slot64 D_00474448[];
 
-struct Ps2DrawCtx { char _000[0x120]; s64 _120; char _128[8]; unsigned char _130b0 : 1; char _131[0x17]; unsigned char _148b0 : 1; char _149[0x77]; };
+struct Ps2DrawCtx { char _000[0x120]; s64 _120; char _128[8]; unsigned char _130b0 : 1; char _131[8]; unsigned char _139p : 7; unsigned char _139b7 : 1; char _13A[7]; unsigned char _141p : 7; unsigned char _141b7 : 1; char _142[6]; unsigned char _148b0 : 1; char _149[7]; unsigned char _150b0 : 1; char _151[7]; unsigned char _158b0 : 1; char _159[0x67]; };
 extern Ps2DrawCtx* D_0047C420;
 extern s64 D_0047C4E8;
 extern unsigned char D_00474360[];
@@ -104,7 +105,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E8F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E920);
 
+#ifdef NON_MATCHING
+extern "C" void func_0023EB10(int on)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_150b0 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x40000000000LL;
+        if (D_0047C6F8) {
+            D_0047C420->_158b0 = on;
+            D_003F94D8 |= 0x40;
+            D_0047C4E8 |= 0x80000000000LL;
+        }
+    } else {
+        D_0047C420->_158b0 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x80000000000LL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EB10);
+#endif
 
 extern "C" void func_0023EC20(int on)
 {
@@ -115,7 +136,27 @@ extern "C" void func_0023EC20(int on)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EC80);
 
+#ifdef NON_MATCHING
+extern "C" void func_0023EE60(int on)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_139b7 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x8000000000LL;
+        if (D_0047C6F8) {
+            D_0047C420->_141b7 = on;
+            D_003F94D8 |= 0x40;
+            D_0047C4E8 |= 0x10000000000LL;
+        }
+    } else {
+        D_0047C420->_141b7 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x10000000000LL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EE60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EF80);
 
