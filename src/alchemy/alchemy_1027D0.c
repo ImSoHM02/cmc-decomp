@@ -171,6 +171,7 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include "alchemy/igVec3fMetaField.h"
 #include "alchemy/igDoubleMetaField.h"
 #include <string.h>
+extern "C" igMemoryPool* func_00160E30(igObject* object);
 extern "C" igAttrPool* func_0010FB20();
 extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr);
 extern const float D_004373E0[4];
@@ -4389,7 +4390,13 @@ void igGeometryAttr1_5::vfunc60(igVisualContext* context) {
     igGeometryAttr::vfunc60(context);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc78__17igGeometryAttr1_5Fv);
+int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVisualContext* context) {
+    if (_vertexArray == NULL) {
+        _vertexArray = igVertexArray::instantiateFromPool(func_00160E30(this));
+        igRef<igVertexArray>::release(_vertexArray);
+    }
+    return _vertexArray->vfunc58(format, count, access, context);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc4C__17igGeometryAttr1_5FP12igMetaObject);
 

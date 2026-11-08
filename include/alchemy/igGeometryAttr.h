@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVisualAttribute.h"
 
+class igVisualContext; /* hand: sig8 */
+
 class igIndexArray;
 class igUnsignedIntList;
 class igVec3fList;
@@ -23,7 +25,7 @@ public:
     virtual void vfunc60(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void vfunc68(); /* 0x68 override (0x110A60; the vtable holds it, igGeometryAttr1_5 inherits it) */ /* hand: alch90 */
     void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand: alch5 */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual int vfunc78(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x78 */ /* hand: sig8, igGeometryAttr1_5 creates its vertex array and passes all four to igVertexArray::vfunc58 */
     virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual bool vfunc84(void* a, igVec3f* b, igVec3f* c, void* d); /* 0x84: calls 0x88 with first/count = -1 */ /* hand: alch54 */

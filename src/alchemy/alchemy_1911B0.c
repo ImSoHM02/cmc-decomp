@@ -254,6 +254,7 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern "C" igMemoryPool* D_00470AA0;
 extern "C" void func_001A74B0(igVertexArray1_1* array);
 extern "C" void func_001C5980(igPsx2VertexArray1_1* array);
 extern "C" void func_0024D020(int value);
@@ -5233,7 +5234,59 @@ void igPointSpriteExt::vfunc6C(igVisualContext* context) {
     _context = context;
 }
 
+#ifdef NON_MATCHING
+int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
+    unsigned int i;
+    int size;
+    unsigned int bytes;
+    _vertexArray = vertexArray;
+    unsigned int spriteFormat = *format;
+    if ((unsigned char)((*format & 0xF0000) >> 16) == 0) {
+        spriteFormat &= 0xFFF0FFFF;
+        spriteFormat |= 0x10000;
+    }
+    unsigned int vertexCount = count * 6;
+    size = _vertexArray->vfunc58(&spriteFormat, vertexCount, access, NULL);
+    bytes = count * 12;
+    void* positions = D_00470AA0->vfuncC4(bytes);
+    _vertexArray->_vdata[16] = positions;
+    size += bytes;
+    unsigned char units = (*format & 0x300000) >> 20;
+    if (units) {
+        bytes = units * (count * 24);
+        if (_vertexArray->_vdata[15] != NULL) {
+            func_0014F610(_vertexArray->_vdata[15]);
+            size -= bytes;
+            _vertexArray->_vdata[15] = NULL;
+        }
+        bytes = count * ((unsigned char)((*format & 0x300000) >> 20) * 4);
+        void* coords = ((igVertexArray1_1*)vertexArray)->_memPool->vfuncC4(bytes);
+        _vertexArray->_vdata[15] = coords;
+        size += bytes;
+    }
+    for (i = 0; i < vertexCount; i++) {
+        igVec2f zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        _vertexArray->vfuncC0(0, i, &zero);
+    }
+    if ((unsigned char)((*format & 0xF0000) >> 16) == 0) {
+        for (i = 0; i < (unsigned int)count; i++) {
+            igVec2f zero;
+            zero.x = 0.0f;
+            zero.y = 0.0f;
+            vfuncA0(0, i, &zero);
+            igVec2f one;
+            one.x = 1.0f;
+            one.y = 1.0f;
+            vfuncA0(1, i, &one);
+        }
+    }
+    return size;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPointSpriteExtFv);
 
@@ -8724,18 +8777,17 @@ void igPsx2PointSpriteExt::vfunc74() {
     _inSpriteMode = false;
 }
 
-void igPsx2PointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
+int igPsx2PointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
     _vertexArray = vertexArray;
     if (!vfuncAC(format)) {
-        igPointSpriteExt::vfunc84(vertexArray, format, count, (access & ~0x10) | 4);
-        return;
+        return igPointSpriteExt::vfunc84(vertexArray, format, count, (access & ~0x10) | 4);
     }
     unsigned int spriteFormat = *format;
     if ((unsigned char)((*format & 0xF0000) >> 16) == 1) {
         spriteFormat &= 0xFFF0FFFF;
         spriteFormat |= 0x20000;
     }
-    vertexArray->vfunc58(&spriteFormat, count, access | 0x10, _context);
+    return vertexArray->vfunc58(&spriteFormat, count, access | 0x10, _context);
 }
 
 bool igPsx2PointSpriteExt::vfuncAC(unsigned int* format) {

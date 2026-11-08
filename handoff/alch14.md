@@ -1,6 +1,6 @@
-# alch14 chain hand-off (alchemy_1DDC30), after sig6
+# alch14 chain hand-off (alchemy_1DDC30), after sig8
 
-Read the log's "## sig6", "sig4", "alch147", "alch144", "alch139", "alch135", "reread2"; rows
+Read the log's "## sig8" (nothing here; placeholder scan still open), "## sig6", "sig4", "alch147", "alch144", "alch139", "alch135", "reread2"; rows
 for `func_00231A20`, `func_00201D50` and `vfunc40__22igTransformSequence1_5Fv` (0x2375B0).
 
 ## Done
