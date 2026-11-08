@@ -4146,7 +4146,6 @@ bool igClut::vfunc58() {
     return result;
 }
 
-#ifdef NON_MATCHING
 extern "C" bool func_0019E3E0(igClut* clut) {
     unsigned int i;
     unsigned char* data;
@@ -4164,9 +4163,6 @@ extern "C" bool func_0019E3E0(igClut* clut) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E3E0);
-#endif
 
 extern "C" bool func_0019E450(igClut* clut) {
     if (clut->_isAlphaScaled) {
@@ -4190,7 +4186,6 @@ extern "C" bool func_0019E650(igClut* clut) {
     return true;
 }
 
-#ifdef NON_MATCHING
 extern "C" bool func_0019E6A0(igClut* clut) {
     unsigned int i;
     unsigned char* data;
@@ -4208,9 +4203,6 @@ extern "C" bool func_0019E6A0(igClut* clut) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E6A0);
-#endif
 
 void igClut::vfunc2C() {
     if (_pData) {
@@ -5922,7 +5914,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB10);
 
-#ifdef NON_MATCHING
 extern "C" igMetaObject** func_001ADB90() {
     static char initialized;
     static igMetaObject* table[5];
@@ -5936,9 +5927,6 @@ extern "C" igMetaObject** func_001ADB90() {
     }
     return table;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB90);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC00);
 
@@ -6847,7 +6835,6 @@ extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int 
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int count) {
     unsigned char* d;
     const unsigned short* s;
@@ -6862,9 +6849,6 @@ extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int
         d -= 3;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8460);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
@@ -6948,7 +6932,6 @@ extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = *src;
@@ -6960,9 +6943,6 @@ extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int 
         dst++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8900);
-#endif
 
 extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
