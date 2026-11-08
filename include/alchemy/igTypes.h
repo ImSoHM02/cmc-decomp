@@ -8,11 +8,18 @@
    are inferred from the sizes the field offsets show. */
 struct igVec2f {
     float x, y;
+    /* hand: vecops1. As igVec3f's: an empty default constructor and a member-wise copy
+       constructor (0x1BE960, called by igPsx2ParticleArray slot 0x64's record copy). */
+    igVec2f() {}
+    igVec2f(const igVec2f& other) : x(other.x), y(other.y) {}
     /* hand: alch153. As igVec3f's (the morph weighted adds 0x1C9EF0, 0x1CA4D0). */
     void set(float a, float b) { x = a; y = b; }
     /* hand: alch45. Component by index (igPointSpriteExt slot 0xA0, 0x1A6D20, picks the axis by corner). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
+    /* hand: vecops1. Member-wise assignment returning *this (alch170 ruling): a record's
+       implicit assignment calls it out of line (0x1A4CD0, from igParticleArray slot 0x5C). */
+    igVec2f& operator=(const igVec2f& o) { x = o.x; y = o.y; return *this; }
 };
 /* hand: alch3. An empty default constructor and a member-wise copy constructor (ruling, alch3):
    the data pumps' sources return them by value with float-by-float copies (0x23D2A0, 0x23D770). */
@@ -30,6 +37,8 @@ struct igVec3f {
     bool operator==(const igVec3f& other) const {
         return x == other.x && y == other.y && z == other.z;
     }
+    /* hand: vecops1. As igVec2f's (0x1A4D20). */
+    igVec3f& operator=(const igVec3f& o) { x = o.x; y = o.y; z = o.z; return *this; }
 };
 struct igVec4f {
     float x, y, z, w;
@@ -43,6 +52,8 @@ struct igVec4f {
     bool operator==(const igVec4f& other) const {
         return x == other.x && y == other.y && z == other.z && w == other.w;
     }
+    /* hand: vecops1. As igVec2f's (0x1A4CF0). */
+    igVec4f& operator=(const igVec4f& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
 };
 struct igVec4uc { unsigned char x, y, z, w; };
 struct igQuaternionf { /* hand: alch4 (igQuaternionfList's element; layout inferred) */

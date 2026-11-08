@@ -5260,7 +5260,14 @@ unsigned int igParticleArray::vfunc58(void* data) {
     return _arrayIndex - 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__15igParticleArrayFPvUi);
+void igParticleArray::vfunc5C(void* data, unsigned int count) {
+    igParticle* particle = (igParticle*)((char*)_particleArray + count * _particleDataSize);
+    *particle = *(igParticle*)data;
+    _setConstant = false;
+    if (_arrayIndex <= count) {
+        _arrayIndex = count + 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec2fFRC7igVec2f);
 
@@ -5275,7 +5282,7 @@ float* igParticleArray::vfunc60(unsigned int index) {
     return (float*)((char*)_particleArray + index * _particleDataSize);
 }
 
-void igParticleArray::vfunc64() {
+void igParticleArray::vfunc64(const igParticle& particle) {
     _setConstant = false;
 }
 
@@ -9285,13 +9292,16 @@ unsigned int igPsx2ParticleArray::vfunc58(void* data) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc60__19igPsx2ParticleArrayFUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__19igPsx2ParticleArrayFv);
+void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
+    igParticle copy(particle);
+    vfunc5C(&copy, _currentEditIndex);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BE960);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec2fFRC7igVec2f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BE980);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec4fFRC7igVec4f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BE9B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec3fFRC7igVec3f);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__19igPsx2ParticleArrayFPvUi);
 

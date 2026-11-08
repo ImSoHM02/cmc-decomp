@@ -25,12 +25,21 @@ typedef struct UnkBits8 {
     u8 bit7 : 1;
 } UnkBits8;
 
+/* A 4-float vector of the game's own: igVec4f's layout and member-wise copy constructor, but
+ * the implicit assignment (a whole-vector assignment in the game, `pos = other->cur.pos` in
+ * game_35A5E0, does not compile as a call of igVec4f's member-wise operator=; vecops1). */
+typedef struct UnkActorVec4 {
+    f32 x, y, z, w;
+    UnkActorVec4() {}
+    UnkActorVec4(const UnkActorVec4 &other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
+} UnkActorVec4;
+
 /* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
  * previous frame's at 0x80 (func_0032E440). */
 typedef struct UnkTransform {
-    /* 0x00 */ igVec4f pos;
-    /* 0x10 */ igVec4f rot;
-    /* 0x20 */ igVec4f scale;
+    /* 0x00 */ UnkActorVec4 pos;
+    /* 0x10 */ UnkActorVec4 rot;
+    /* 0x20 */ UnkActorVec4 scale;
     /* 0x30 */ u32 flags;
 } UnkTransform;
 
