@@ -7,11 +7,15 @@
 UNIT is a source path under src/ without .c (alchemy/alchemy_1C9820). BLOCKS holds blocks, each
 starting with a line "//== NAME", NAME being the second argument of the INCLUDE_ASM line the block
 replaces. A block whose first line is "#nm" goes in as #ifdef NON_MATCHING / #else INCLUDE_ASM /
-#endif. A block named "@head" holds lines (declarations, #include lines) inserted after the last
-#include before the first INCLUDE_ASM, each once.
+#endif. A block named "@head" (declarations, #include lines) is inserted as one piece after the
+last #include before the first INCLUDE_ASM; it is skipped only when its whole text is already in
+the source (no line-by-line de-duplication, so struct heads and extern "C" { } pairs stay whole).
 
-put replaces only a bare INCLUDE_ASM line (not one in a NON_MATCHING #else). --only puts just the
-named blocks, --guard puts every block guarded.
+put replaces the function's bare INCLUDE_ASM line or, when the function already has a guarded
+body, its whole "#ifdef NON_MATCHING / body / #else / INCLUDE_ASM / #endif" region (guarded
+again with the same INCLUDE_ASM line for "#nm" blocks and --guard). A block whose function is
+in neither form is a FAIL line, put exits 1 and leaves the source unchanged. --only puts just
+the named blocks, --guard puts every block guarded.
 
 score builds the unit's objdiff base object and its expected object and compares each block's
 function instruction by instruction (branch targets relative, relocations by symbol, section
@@ -41,6 +45,32 @@ def blocks(path):
     return list(zip(parts[1::2], parts[2::2]))
 
 
+def guarded_region(src, name):
+    """(start, end, INCLUDE_ASM line) of the "#ifdef NON_MATCHING / body / #else /
+    INCLUDE_ASM(.., name); / #endif" region of name, or None when there is none. Raises
+    ValueError when the #else does not belong to an #ifdef NON_MATCHING of that plain form."""
+    m = re.search(r'^#else\n(INCLUDE_ASM\("[^"]+", ' + re.escape(name) + r"\);)\n#endif$", src, re.M)
+    if not m:
+        return None
+    # Walk back from the #else to its #ifdef NON_MATCHING, skipping nested #if ... #endif.
+    depth, at = 0, m.start()
+    while at > 0:
+        ls = src.rfind("\n", 0, at - 1) + 1
+        line = src[ls:at - 1]
+        at = ls
+        if line.startswith("#endif"):
+            depth += 1
+        elif line.startswith("#if"):
+            if depth == 0:
+                if line.strip() != "#ifdef NON_MATCHING":
+                    raise ValueError(f"{name}: its #else belongs to '{line.strip()}', not #ifdef NON_MATCHING")
+                return ls, m.end(), m.group(1)
+            depth -= 1
+        elif line.startswith(("#else", "#elif")) and depth == 0:
+            raise ValueError(f"{name}: a second '{line.strip()}' in its NON_MATCHING region")
+    raise ValueError(f"{name}: no #ifdef NON_MATCHING before its #else")
+
+
 def put(args):
     p = ROOT / "src" / f"{args.unit}.c"
     src = p.read_bytes().decode("utf8")
@@ -50,30 +80,49 @@ def put(args):
             continue
         body = body.strip("\n")
         if name == HEAD:
+            # One piece (a struct's lone "}", an extern "C" { ... } pair), put in once: skipped
+            # only when the same text is already in the source.
+            if not body.strip():
+                continue
+            if body in src:
+                print(f"put {HEAD}: already in the source, skipped")
+                continue
             first = src.find("\nINCLUDE_ASM(")
             inc = [m.end() for m in re.finditer(r"^#include [^\n]*\n", src[:first if first >= 0 else len(src)],
                                                 re.M)]
             at = inc[-1] if inc else 0
-            new = [l for l in body.splitlines() if l.strip() and l not in src]
-            src = src[:at] + "".join(l + "\n" for l in new) + src[at:]
-            print(f"put {HEAD}: {len(new)} lines")
+            src = src[:at] + body + "\n" + src[at:]
+            print(f"put {HEAD}: {len(body.splitlines())} lines")
             continue
         m = re.search(r'(?<!#else\n)^INCLUDE_ASM\("([^"]+)", ' + re.escape(name) + r"\);$", src, re.M)
-        if not m:
-            print("missing", name)
-            bad += 1
-            continue
+        if m:
+            start, end, line, how = m.start(), m.end(), m.group(0), ""
+        else:
+            try:
+                g = guarded_region(src, name)
+            except ValueError as e:
+                print(f"FAIL {e}")
+                bad += 1
+                continue
+            if g is None:
+                print(f"FAIL {name}: no INCLUDE_ASM line and no #ifdef NON_MATCHING body for it in src/{args.unit}.c")
+                bad += 1
+                continue
+            start, end, line = g
+            how = ", replacing its NON_MATCHING body"
         if body.startswith("#nm\n"):
             body = body[4:]
         elif not args.guard:
-            src = src[:m.start()] + body + src[m.end():]
-            print("put", name)
+            src = src[:start] + body + src[end:]
+            print(f"put {name}{how}")
             continue
-        line = m.group(0)
-        src = src[:m.start()] + f"#ifdef NON_MATCHING\n{body}\n#else\n{line}\n#endif" + src[m.end():]
-        print("put", name, "(guarded)")
+        src = src[:start] + f"#ifdef NON_MATCHING\n{body}\n#else\n{line}\n#endif" + src[end:]
+        print(f"put {name} (guarded{how})")
+    if bad:
+        print(f"put: {bad} block(s) failed; src/{args.unit}.c left unchanged")
+        return 1
     p.write_bytes(src.encode("utf8"))
-    return 1 if bad else 0
+    return 0
 
 
 def funcs(path):
