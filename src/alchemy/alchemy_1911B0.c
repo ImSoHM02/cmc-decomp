@@ -5163,7 +5163,16 @@ void igVisualContext::vfunc70() {
 void igVisualContext::vfunc6C(igVisualContext* context) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc118__15igVisualContextFv);
+void igVisualContext::vfunc118(int prim, unsigned short arg2, unsigned short arg3) {
+    igIndexArray* indices = vfuncF0();
+    if (indices) {
+        vfuncE8(NULL);
+    }
+    vfunc110(prim, arg2, arg3);
+    if (indices) {
+        vfuncE8(indices);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AFDC0);
 
@@ -5204,7 +5213,15 @@ void igPsx2VisualContext::vfunc34C(igMatrix44f& m) {
     m = _viewMatrixHint;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc350__15igVisualContextFv);
+extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
+
+void igVisualContext::vfunc350(igMatrix44f& m) {
+    if (_viewMatrixDirty) {
+        func_001DB2E0(&_viewMatrixInverse, &_viewMatrixHint);
+        _viewMatrixDirty = false;
+    }
+    m = _viewMatrixInverse;
+}
 
 int igVisualContextCapabilityManager::vfunc54() {
     if (_visualContext) {

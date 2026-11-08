@@ -122,7 +122,6 @@ public:
     virtual void vfunc10C(); /* 0x10C placeholder, signature unknown */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3); /* 0x110 */ /* hand: igref1 */
     virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, inherited func_001C9460 */
-    virtual void vfunc118(); /* 0x118 placeholder, signature unknown */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4); /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg); /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124(); /* 0x124 */ /* hand: alch5 */
@@ -264,7 +263,6 @@ public:
     virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
     virtual void vfunc348(const igMatrix44f& m); /* 0x348 override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc34C(igMatrix44f& m); /* 0x34C override; signature from igVisualContext */ /* hand: alch8 */
-    virtual void vfunc350(); /* 0x350 placeholder, signature unknown */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown */
     virtual void vfunc358(int arg); /* 0x358 */ /* hand: igref1 */
     virtual bool vfunc35C(); /* 0x35C */ /* hand: alch5 */

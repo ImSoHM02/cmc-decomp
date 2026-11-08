@@ -86,7 +86,7 @@ public:
     virtual void vfunc10C() = 0; /* 0x10C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3) = 0; /* 0x110 */ /* hand: igref1 */
     virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, passes its arguments to 0x110 (func_001C9460) */ /* hand: igref1 */
-    virtual void vfunc118(); /* 0x118 placeholder, signature unknown (func_001AFD10) */ /* hand: igref1 */
+    virtual void vfunc118(int prim, unsigned short arg2, unsigned short arg3); /* 0x118, draws through 0x110 with the index array unset (func_001AFD10) */ /* hand: igref1 */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4) = 0; /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg) = 0; /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124() = 0; /* 0x124 */ /* hand: alch5 */
@@ -228,7 +228,7 @@ public:
     virtual bool vfunc344() = 0; /* 0x344 */ /* hand: alch5 */
     virtual void vfunc348(const igMatrix44f& m); /* 0x348 */ /* hand: alch8 */
     virtual void vfunc34C(igMatrix44f& m); /* 0x34C */ /* hand: alch8 */
-    virtual void vfunc350(); /* 0x350 placeholder, signature unknown (func_001B0230) */ /* hand: igref1 */
+    virtual void vfunc350(igMatrix44f& m); /* 0x350 copies the view matrix inverse, recomputing it when dirty (func_001B0230) */ /* hand: igref1 */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown (func_001AF480) */ /* hand: igref1 */
     virtual void vfunc358(int arg) = 0; /* 0x358 */ /* hand: igref1 */
     virtual bool vfunc35C() = 0; /* 0x35C */ /* hand: alch5 */
