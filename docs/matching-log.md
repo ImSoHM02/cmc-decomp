@@ -1872,3 +1872,11 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 9 exact and linked, no `NON_MA
 - Lever for the accessors: `char* p = a->_10 + 12;` then `int row = i / a->_24; int col = i % a->_24;` as locals (order picks `mflo`/`mfhi` first) and one `p += ...;` per term; a single expression folds the `+ 12` to the end, and without the locals the `mult` operands swap. Copies are `switch (count)` with falling-through cases 3, 2, 1.
 - Miss, back to `INCLUDE_ASM`: `func_0024D430` 95.3 (details in `handoff/ps2layer.md`); its `NON_MATCHING` C drew an `equiv_check` WARN on the `0x1000E010` read, so it was dropped.
 - Scripts: `build/alch67/` (alch59's `unw.py`, `put.py`, `chk.sh`, `dis.sh`, `score.py` and alch60's `gprel.sh` with the lane path; `b1.c`..`b6.c` blocks).
+
+## alch69, 2026-11-08
+
+`alchemy_1911B0`: 16 exact and linked, no `NON_MATCHING` added. 6701 -> 6717.
+- Exact: igVertexArray2Helper slots 0x68/0x6C, 0x74/0x78, 0x80/0x84, 0x8C/0x90 (set and copy out an `igVec3fList` element of vertex data kinds 1, 3, 7, 8), 0xB8/0xBC/0xC0 (`igVec2fList` of kind 4, with the unit as `func_001A8930`'s third argument), 0xC4/0xC8 (`igFloatList` of kind 9), 0xCC/0xD0 (`igVec2fList` of kind 9), 0xA0 (kind 2 colour from an `igUnsignedIntList` or `igVec4ucList`, else 0). Signatures changed in `igVertexArray2Helper.h`, `symbol_addrs.txt` and the `INCLUDE_ASM` names (`build/alch69/ren5.py`).
+- Levers: the setters check `list->_count != 0 && index >= 0 && index < list->_count` and copy per component (`dst->x = value->x;`); 0xA0 compares `igUnsignedIntList::_Meta == data->getMeta()` with the meta first (it is loaded into `$s0` before the virtual call). The alch65 dynamic-cast form (`if (data && func_00160B00(...)) list = ...; else list = NULL;`) holds for all of them.
+- Miss, back to `INCLUDE_ASM`: igPsx2VertexArray1_1 0xD4 (`0x1A8090`, now named `vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f`): `x`/`y` locals then `0.5f * x` give 13 of 14 lines off; the target loads `_vdata` first, both components, then the constant, and multiplies `x * 0.5f`. `func_001BD2E0` got its `hard-functions.md` row.
+- Scripts: `build/alch69/` (alch65's `lsown.py`, `ts.sh`, `t/` with the lane path; `gen1.py` writes `b1.c`; `ren5.py`, `ren6.py`, `addrow.py`, `docs69.py`).
