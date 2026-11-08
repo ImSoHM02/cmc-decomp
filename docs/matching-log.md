@@ -2694,3 +2694,13 @@ CodeWarrior runtime: the two ruled names, the compiler-id entries, the throw dis
 - Types added to the unit: `IndexEntry`, `ExceptionRange` (24 bytes), `HandlerRecord`, `CatchInfo`, named fields of `ThrowContext`; `func_00102450` takes `(range, pc)` (the pc is in `a1` at the call; still exact).
 - GATES cwrt4: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7247 -> 7247.
 - Blocks in `build/cwrt4/`: `c2.txt`-`c7.txt` (`func_00100CA0` variants), `d1.txt`, `d2.txt` (`func_00102140`).
+
+## alch139
+
+Volume lane on `alchemy_1DDC30` (from `5d8fc04`).
+- Exact and linked: `vfunc44__23igTraversalFunctionListFv` (plain `_count < _capacity` trim), `igSceneInfo::vfunc58`, `igShaderInfo::vfunc58`, `vfunc24__26igPsx2EnvironmentMapShaderFv`, `vfunc28__15igCompiledGraphFv`.
+- igInfo slot 0x58 is `igObject* vfunc58(const char* name)` (igInfo's own body at 0x14C8A0 returns the object field of that name through the meta). Renamed `Fv` -> `FPCc` for igInfo, igSceneInfo, igShaderInfo, igTextureInfo and igAnimationDatabase (symbol_addrs, INCLUDE_ASM lines, headers). Every igInfo subclass that declares slot 0x58 has to change with it, or its vtable gets a new slot (igAnimationDatabase's did: the build failed on `__vt__19igAnimationDatabase`).
+- `vfunc28__15igCompiledGraphFv`: the registry pointer is loaded before the flag, as in `igVisualContext` (alchemy_1911B0): `igRegistry* registry = D_00470908->_registry; bool value = D_0046E7A0;` (7 diffs the other way round).
+- Not written: `vfunc58__18igCompileTraversalFv` passes its argument on to `igTraversal::vfunc58`, so igTraversal slot 0x58 takes one (probably `apply`'s `igNode*`): a rename of the five `vfunc58__..TraversalFv` symbols first. igGeometry `vfunc40`/`vfunc68`/`vfunc6C` store 0/1/2 into 0x18 of the object at `this + D_00473D78->_offset` (an unidentified meta field). `vfunc4C__18igTimeTransform1_5Fv` needs igObject slot 0x4C's argument (compared with `igTimeTransform::_Meta`).
+- GATES alch139: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 7250 -> 7255.
+- Scripts: `build/alch139/own.py` (alch126's, output path changed), `build/alch139/lst.py` (owners.tsv with a compact asm fingerprint, skipping the `sw zero; jr` igRef stubs).
