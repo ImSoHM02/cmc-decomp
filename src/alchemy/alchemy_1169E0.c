@@ -8214,7 +8214,21 @@ unsigned short igMemoryDescriptorMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__27igMemoryDescriptorMetaFieldFv);
 
+#ifdef NON_MATCHING
+extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void func_00161B00(igObjectList* list, igObject* object);
+extern "C" char D_004291F0[];
+extern "C" void func_001321B0(igObjectList* owner) {
+    igMetaField* field = (igMetaField*)func_00117A90(func_001523F0());
+    func_0015C570(field, D_004291F0);
+    field->_offset = 0;
+    func_0015C6B0(field);
+    func_00161B00(owner, field);
+    igRef<igMetaField>::release(field);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001321B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__15igStandardQueueFv);
 
@@ -10128,7 +10142,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146750);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001469A0);
 
+#ifdef NON_MATCHING
+extern "C" void func_00146A20(igIGBFile* file) {
+    if (file->_name._string == NULL || strcmp(file->_name._string, D_00427ED0) == 0) {
+        char* path = file->_file->_fileName._string;
+        int i = strlen(path) - 1;
+        while (i > 0 && path[i - 1] != '/' && path[i - 1] != '\\') {
+            i--;
+        }
+        file->_name = path + i;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146A20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146B20);
 
