@@ -244,6 +244,7 @@ extern "C" void func_00200570(igMetaObject* meta);
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" const char* D_003F0408; /* the string used when a counted string is empty (hand: alch47) */
+extern const float D_004372C8[3]; /* the zero vector (hand: alch55, also alchemy_1C9820) */
 extern "C" int func_0022EA60(igTraversal* traversal, igNode* node); /* hand: alch47, traverses node (0x22EA60) */
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time);
 extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand: alch47 */
@@ -9782,9 +9783,13 @@ void igSimpleShader::vfunc98(igTraversal* traversal) {
     _processor->vfunc60(this, traversal);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__14igSimpleShaderFv);
+void igSimpleShader::vfuncA8(igShaderData* shaderData) {
+    _shaderData = shaderData;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__14igSimpleShaderFv);
+void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
+    _processor = processor;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
@@ -9824,7 +9829,9 @@ extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__9igAttrSetFv);
+void igAttrSet::vfunc8C(igAttrList* attributes) {
+    _attributes = attributes;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227F90);
 
@@ -9960,7 +9967,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igTransformSeq
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__19igTransformSequenceFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igTransformSequenceFv);
+
+bool igTransformSequence::vfunc6C() {
+    return !(_centerOfRotation.x != D_004372C8[0] || _centerOfRotation.y != D_004372C8[1] ||
+             _centerOfRotation.z != D_004372C8[2]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igTransformSequenceFPC11igMatrix44f);
 
