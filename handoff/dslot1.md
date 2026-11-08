@@ -29,3 +29,5 @@ in a function turns off every such pull in it.
   changes, predecessor-edge counts per stage. FUNC is a substring of the CodeGen name ("vfunc54";
   "a|b" for several).
 - `build/dslot2/x86dis.py EXE START END`: capstone listing of a PE range (run with `-I`).
+
+GATES dslot2: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better, 0 worse, 0 new (7496 -> 7496).
