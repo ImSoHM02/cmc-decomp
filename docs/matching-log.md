@@ -2079,3 +2079,17 @@ alchemy_1027D0: 5 exact (gates: build OK, 0 WARN/HIT, 5 better, 0 worse; 6875 ->
 - Miss: `igAttrPool::vfunc30` (`= {0}` is dropped, `memset` is a call; the target's byte loop behind a null test is unexplained).
 - Tooling: after a mangled-name rename, `configure.py --split` with the source final; splat moves any function with a C body (guarded too) to `asm/matchings/`.
 - Scripts: `build/alch89/ren.py`, `genmat.py`.
+
+## alch92, 2026-11-08
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathreshold 1`. Matched 6885 -> 6889, five functions newly linked.
+- `func_00251E10` linked. Cause of the misplacement: in C++ mode, 3.0.3 defers a function defined with a per-declaration
+  `extern "C"` that contains a struct assignment (one `Ps2RegPair` copy is enough; the 64-bit constant is not involved).
+  It is emitted after the next `asm` function (mwccgap's nop placeholder), or at the end of the file in a test with C
+  neighbours only. `-lang c`, C++ linkage, and the same definition inside an `extern "C" { ... }` block all keep source
+  order (test file `build/alch92/ordtest.c`). The unit now wraps `func_00251E10` in an `extern "C" { }` block: for a ruling.
+  The handbook calls this layer plain C, so `-lang c` for the PS2 layer is worth a test (needs the per-function
+  `extern "C"` removed or put behind `#ifdef __cplusplus`).
+- `func_00260450` (wake-up pass) exact and linked: `volatile signed char _state : 7;` on `Ps2Thread` (alch80-83 ruling)
+  plus re-reading `D_0047D6D0[i]` in the loop condition (field re-read; a local `p` gives 2 diffs: the game takes
+  `&p->_state` once). The `volatile` also made `func_0025C230`, `func_002603A0` and `func_002603E0` exact; all four unguarded.
+- Script: `build/alch92/order.sh UNIT [pattern]` prints a unit object's functions in emit order.
