@@ -735,7 +735,6 @@ extern "C" int func_0025BC90(int flag)
     return D_0047D588;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0025BD00(unsigned int target)
 {
     unsigned int end;
@@ -758,6 +757,3 @@ extern "C" void func_0025BD00(unsigned int target)
     EIntr();
     D_0047D5A8--;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BD00);
-#endif
