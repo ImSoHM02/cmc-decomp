@@ -1758,7 +1758,12 @@ igMetaObject* igPsx2PointSpriteExt::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__15igParticleArrayFv);
+void* igParticleArray::instantiateVtable() {
+    igParticleArray* object = new (NULL) igParticleArray;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00194D20);
 
@@ -2697,9 +2702,12 @@ igMetaObject* igGenericCapabilityManager::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__20igExternalImageEntryFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00197D10);
+void* igExternalImageEntry::instantiateVtable() {
+    igExternalImageEntry* object = new (NULL) igExternalImageEntry;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igExternalImageEntry::registerClass() {
     func_0015E780(arkRegister);
@@ -3025,9 +3033,12 @@ igFileImagePng* igFileImagePng::instantiateFromPool(igMemoryPool* pool) {
     return (igFileImagePng*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__14igFileImagePngFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00198F20);
+void* igFileImagePng::instantiateVtable() {
+    igFileImagePng* object = new (NULL) igFileImagePng;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igFileImagePng::registerClass() {
     func_0015E780(arkRegister);
@@ -3229,9 +3240,12 @@ extern "C" void func_0019AF70() {
     func_001C7C60();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__18igPsx2VertexArray2Fv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019B030);
+void* igPsx2VertexArray2::instantiateVtable() {
+    igPsx2VertexArray2* object = new (NULL) igPsx2VertexArray2;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2VertexArray2::registerClass() {
     func_0015E780(arkRegister);
@@ -3479,9 +3493,12 @@ void igPsx2PointSpriteExt::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__19igPsx2ParticleArrayFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019C700);
+void* igPsx2ParticleArray::instantiateVtable() {
+    igPsx2ParticleArray* object = new (NULL) igPsx2ParticleArray;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2ParticleArray::registerClass() {
     func_0015E780(arkRegister);
@@ -3727,7 +3744,12 @@ void igPsx2ImageConvert::arkRegisterFields() {
     _Meta->_writeProxy = igImageConvert::getClassMeta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__11igPsx2ImageFv);
+void* igPsx2Image::instantiateVtable() {
+    igPsx2Image* object = new (NULL) igPsx2Image;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2Image::registerClass() {
     func_0015E780(arkRegister);
