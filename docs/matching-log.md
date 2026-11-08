@@ -2659,6 +2659,13 @@ Investigation of the s1/s2 swap in the append callers (`vfunc78__17igCommonTrave
 - Looked at, not tried: `func_0016C390` (igStringRefList-style resize: releases counted strings at -4 and fills with the string pool's empty string from `D_00470A60`, made on first use by `func_0014D240`/`func_0014D040`; needs the string-pool inline first).
 - GATES alch133: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better, matched functions 7239 -> 7243.
 
+## alch136, 2026-11-09
+- No new exact functions. `alchemy_1911B0.c` now declares `func_0013DD80` as returning `int`, like its definition.
+- `vfunc58__19igPsx2ThreadManagerFP8igThread`: the mwdump shows the locals numbered in first-assignment order (id, priority, list, index) and coloured in descending vreg order, so id gets s3. The target colours id first (s0), which needs id's vreg after the list and index. An assignment inside the argument (`ChangeThreadPriority(id = GetThreadId(), 1)`, 18 diffs) and a trial `igTDataList<T>::append` inline (17 diffs, same colouring, so an inline's locals do not get later vregs) change nothing. Declaring the four locals at the top without initialisers (priority, list, id, index) gives 10 diffs: declaration order does move priority and list to the target's s3/s2, but id/index stay swapped in every order tried. Committed under NON_MATCHING; row updated.
+- `func_0013A500`/`func_0013A800`: the tests as four separate `return` statements give the same 41/43 diffs as alch131's forms. Row updated.
+- `vfuncC0__14igEventTrackerFv` takes a size (a1): `func_0013FDF0(this, size)`, then `_hashIndex` setCapacity/setCount(size, 4), filled with `D_003F0280`, then the `_eventRecords` walk calls slot 0x6C as `igResult vfunc6C(int offset, int* value)` (sret at sp+0x78) and, on `D_0042B270`, slot 0xBC as `vfuncBC(value, offset)`. It needs those three slots renamed first (config + `configure.py --split`); not started.
+- GATES alch136: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7247 -> 7247.
+
 ## game39, 2026-11-09
 New C for small `INCLUDE_ASM` game functions in units earlier lanes had not worked (`game_3D6B00`, `game_32E630`, `game_3AC190`, `game_2C3500`) and the game38 open targets. 2 new exact, both linked (unguarded).
 - `game_3AC190` (1): `func_003AD670` (opcode: 0x80 while any of the 32 entries of `D_005053B0` has bit 0 set and bit 1 clear, else clear `D_005055B0` and 0x81). The entry pointer walked beside the index (`UnkWaitEntry *e = D_005053B0; for (i = 0; i < 32; i++, e++)`) gives the game's registers; `D_005053B0[i]` swaps the pointer and the index.
