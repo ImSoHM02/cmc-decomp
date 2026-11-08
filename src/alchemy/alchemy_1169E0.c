@@ -10551,7 +10551,35 @@ igResult igLocationTable::vfunc58(int count) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__15igLocationTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__15igLocationTableFUi);
+int igLocationTable::vfunc60(unsigned int key) {
+    int index = vfunc70(key);
+    igIntListNoClean* hash = _hashIndex;
+    int entry;
+    int count;
+    int i = 0;
+    int found = -1;
+    int* table;
+    count = hash->_count;
+    table = (int*)hash->_data;
+    for (;;) {
+        entry = table[index];
+        if (entry == -1) {
+            return found;
+        }
+        unsigned int* location = (unsigned int*)_locations->_data + entry * 5;
+        if (*location == key) {
+            found = entry;
+            break;
+        }
+        if (++index >= count) {
+            index = 0;
+        }
+        if (++i >= count) {
+            break;
+        }
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igLocationTableFv);
 
