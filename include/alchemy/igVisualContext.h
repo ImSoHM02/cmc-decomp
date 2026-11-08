@@ -141,7 +141,7 @@ public:
     virtual void vfunc1C4(igVec4f& color) = 0; /* 0x1C4 */ /* hand: alch19 */
     virtual void vfunc1C8(int unitID, bool enabled) = 0; /* 0x1C8 */ /* hand: igref1 */
     virtual bool vfunc1CC(int unitID) = 0; /* 0x1CC */ /* hand: alch5 */
-    virtual void vfunc1D0() = 0; /* 0x1D0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) = 0; /* 0x1D0 pure (0 in the vtable) */ /* hand: vtab9 */
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) = 0; /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8() = 0; /* 0x1D8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc1DC() = 0; /* 0x1DC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -214,7 +214,7 @@ public:
     virtual void vfunc2E8(int* x, int* y, int* w, int* h) = 0; /* 0x2E8 */ /* hand: alch8 */
     virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type) = 0; /* 0x2EC */ /* hand: alch8 */
     virtual IG_GFX_SCISSOR_TYPE vfunc2F0(); /* 0x2F0 */ /* hand: alch12 */
-    virtual void vfunc2F4() = 0; /* 0x2F4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual int vfunc2F4() = 0; /* 0x2F4 pure (0 in the vtable); returns a render-list handle */ /* hand: vtab9 */
     virtual void vfunc2F8(int handle) = 0; /* 0x2F8 */ /* hand: alch5 */
     virtual void vfunc2FC(int list) = 0; /* 0x2FC */ /* hand: alch19 */
     virtual bool vfunc300() = 0; /* 0x300 */ /* hand: alch19 */

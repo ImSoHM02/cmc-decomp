@@ -149,7 +149,6 @@ extern "C" void func_001DCC60(int arg, int count, unsigned int value);
 extern "C" void func_0024D430();
 extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
 extern "C" void func_001B5B20();
-extern "C" int func_001C30F0(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
 extern "C" void func_002400B0(int flags, unsigned int color, unsigned int depth);
 extern "C" void func_0023FE00(void* data, int count);
 extern "C" int func_0025BC90(int arg);
@@ -6985,8 +6984,8 @@ int igPsx2VisualContext::createTexture(unsigned int width, unsigned int height, 
     return func_001C3100(this, width, height, format, arg3, arg4, 1);
 }
 
-extern "C" int func_001C30F0(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) {
-    return func_001C3100(context, width, height, format, arg3, arg4, arg5);
+int igPsx2VisualContext::vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) {
+    return func_001C3100(this, width, height, format, arg3, arg4, arg5);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3100);

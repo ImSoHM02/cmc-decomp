@@ -4433,13 +4433,49 @@ void igGeometryMaskAttr::vfunc60(igVisualContext* context) {
     _mask = context->vfunc10C()._mask;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112170);
+extern "C" igObject* func_00160B00(igObject* object, igMetaObject* meta);
+
+extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context) {
+    bool ok;
+    int handle = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2F4();
+    if (handle < 0) {
+        attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
+        return false;
+    }
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2FC(handle);
+    ok = true;
+    igGeometryAttrList* list = attr->_geometryAttrList;
+    igGeometryAttr** it = (igGeometryAttr**)list->_data;
+    igGeometryAttr** end = it + list->_count;
+    for (; it < end; it++) {
+        if (!func_00160B00(*it, igGeometryAttr::_Meta)) {
+            ok = false;
+            break;
+        }
+        (*it)->vfunc58(context);
+    }
+    bool closed = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc300();
+    if (closed && ok) {
+        attr->setVc(context);
+        attr->_renderListHandle = handle;
+        if (attr->_renderListState == igGeometrySetAttr::USE_RENDER_LIST_DELETE_ORIGINAL) {
+            list = attr->_geometryAttrList;
+            it = (igGeometryAttr**)list->_data;
+            end = it + list->_count;
+            for (; it < end; it++) {
+                (*it)->_vertexArray->vfunc2C();
+            }
+        }
+    } else {
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2F8(handle);
+        attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
+    }
+    return ok;
+}
 
 void igGeometrySetAttr::setVc(igVisualContext* vc) {
     _vc = vc;
 }
-
-extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context);
 
 void igGeometrySetAttr::vfunc58(igVisualContext* context) {
     bool drawn = false;
