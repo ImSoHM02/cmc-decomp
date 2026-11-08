@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" igStringRef func_0015BE60(igMetaEnum* metaEnum, int value);
 extern "C" void func_00162460(igObjectRefArrayMetaField* field, igObject* object, int index, igObject* value);
 extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object);
 extern "C" void* func_0014F6C0(void* block);
@@ -9874,7 +9875,9 @@ extern "C" void func_0013F9F0(igMetaField* field, int* value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igEnumMetaFieldFPvPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igEnumMetaFieldFPvi);
+igStringRef igEnumMetaField::vfuncDC(void* value, int arg) {
+    return func_0015BE60(_getMetaEnumFunction(), *(int*)value);
+}
 
 igEnumMetaField::igEnumMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 4;
@@ -13454,7 +13457,19 @@ extern "C" void func_0016A420(igMetaField* field, const char* value) {
     *(igStringRef*)field->_default = value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__17igStringMetaFieldFP8igObject);
+int igStringMetaField::vfuncBC(igObject* object) {
+    if (!_persistent) {
+        return 0;
+    }
+    int size = 0;
+    size += sizeof(int);
+    const char* string = *(const char**)((char*)object + _offset);
+    if (string) {
+        int length = strlen(string) + 1;
+        size += (length + 3) & ~3;
+    }
+    return size;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__17igStringMetaFieldFPvPvP11igDirectoryb);
 

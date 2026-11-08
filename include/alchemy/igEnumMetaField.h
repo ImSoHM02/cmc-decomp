@@ -21,7 +21,7 @@ public:
     virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_0013FAC0 (vtab2) */
     igEnumMetaField(); /* 0x128E90, out of line (hand: twins1) */
     igEnumMetaField(igMetaObject* meta, int flag); /* 0x13FB10 (hand: alch13) */
-    void* _getMetaEnumFunction; /* 0x34 igRawRefMetaField */
+    igMetaEnum* (*_getMetaEnumFunction)(); /* 0x34 igRawRefMetaField */ /* hand: alch194, returns the enum (stores and the 0xDC call) */
 };
 
 #endif
