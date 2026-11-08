@@ -94,7 +94,7 @@ public:
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
     virtual void vfunc140(); /* 0x140 placeholder, signature unknown */
-    virtual void vfunc144(); /* 0x144 placeholder, signature unknown */
+    virtual void vfunc144(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
     virtual void vfunc148(); /* 0x148 placeholder, signature unknown */
     virtual igEventTracker* vfunc14C(); /* 0x14C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc150(); /* 0x150 placeholder, signature unknown */

@@ -1872,3 +1872,11 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 9 exact and linked, no `NON_MA
 - Lever for the accessors: `char* p = a->_10 + 12;` then `int row = i / a->_24; int col = i % a->_24;` as locals (order picks `mflo`/`mfhi` first) and one `p += ...;` per term; a single expression folds the `+ 12` to the end, and without the locals the `mult` operands swap. Copies are `switch (count)` with falling-through cases 3, 2, 1.
 - Miss, back to `INCLUDE_ASM`: `func_0024D430` 95.3 (details in `handoff/ps2layer.md`); its `NON_MATCHING` C drew an `equiv_check` WARN on the `0x1000E010` read, so it was dropped.
 - Scripts: `build/alch67/` (alch59's `unw.py`, `put.py`, `chk.sh`, `dis.sh`, `score.py` and alch60's `gprel.sh` with the lane path; `b1.c`..`b6.c` blocks).
+
+## alch68, 2026-11-08
+`alchemy_1169E0`. 23 exact, all written bare (no `NON_MATCHING`); gates: build OK, 4/4, 0 WARN/HIT, 6662 -> 6685.
+- Slot signatures from the bodies, renamed in headers, `symbol_addrs.txt` and the unit: igThread/igPsx2Thread 0x5C `igResult (unsigned long long usec)` (`FUx`); igProgramFile/igElfFile 0x6C `igResult (const char* name, char* buffer, int bufferSize)` (`FPCcPci`); igMemoryPool 0x144 and its Alias/Arena/Malloc/Stack overrides `void (unsigned int, int, int, const char* fileName)` (`FUiiiPCc`; the first argument is clamped to 8 with `sltiu` in `func_0014F7D0`); igCallStackTable 0x54 `int ()`, 0x5C `unsigned int* (int index)` (`Fi`), 0x74 `void (int hashCapacity)` (`Fi`).
+- Exact: igPsx2Thread 0x5C (`func_00260F10((int)(usec / 1000000))` behind the `$gp` byte `D_0046E9C8`), igProgramFile 0x6C, igStackMemoryPool 0x144 (tail call, the size argument is `unsigned long long`: `dsll32`/`dsrl32`).
+- Exact: the 16 lazy enum-meta getters (`func_00118D20` .. `func_00134EA0`): `if (!S) S = func_0015BF90(name, names, values, count); return S;` with the strings and tables declared `extern "C"` from the asm (`build/alch68/genenum.py` writes them).
+- Exact: igCallStackTable helpers `func_00137620`/`func_00137630` (set `_capacity`/`_hashCapacity`, owner as a typed first parameter), `func_00137640` (needs `int capacity` loaded first), 0x54 (pointer walk; `data++, i++` in that order).
+- Left: igCallStackTable 0x5C (nested `index >= 0 && index < count` forms give `slt v0` and an extra branch; the original has `slt at`/`beqz`); back to `INCLUDE_ASM`.

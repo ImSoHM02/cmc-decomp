@@ -20,7 +20,7 @@ public:
     virtual void vfunc5C(); /* 5C: func_0017FAC0 (vtab2) */
     virtual igResult vfunc64(void* buffer, int size, int count); /* 64: func_0017FC60 (vtab2) */
     virtual igResult vfunc68(); /* 68: func_0017FF60 (vtab2) */
-    virtual void vfunc6C(); /* 6C: func_00180430 (vtab2) */
+    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize); /* 6C: func_00180430 (vtab2) */ /* hand: alch68 args */
     virtual void vfunc70(); /* 70: func_001809E0 (vtab2) */
     virtual void vfunc74(); /* 74: func_00180C70 (vtab2) */
     virtual void vfunc78(); /* 78: func_00180E70 (vtab2) */

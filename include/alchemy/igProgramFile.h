@@ -23,7 +23,7 @@ public:
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual igResult vfunc64(void* buffer, int size, int count); /* 0x64 */ /* hand: alch20, alch33 */
     virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize); /* 0x6C */ /* hand: alch68 args from igElfFile's override */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */

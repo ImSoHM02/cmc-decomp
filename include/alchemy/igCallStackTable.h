@@ -18,15 +18,15 @@ class igUnsignedIntListNoClean;
 class igCallStackTable : public igObject {
 public:
     IG_DECLARE_META(igCallStackTable)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual int vfunc54(); /* 0x54: counts the zero words in _callStacks */ /* hand: alch68 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual unsigned int* vfunc5C(int index); /* 0x5C: the call stack starting at index */ /* hand: alch68 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual void vfunc74(int hashCapacity); /* 0x74: sets _hashCapacity and rebuilds _hashIndex */ /* hand: alch68 */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     igRef<igUnsignedIntListNoClean> _callStacks; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
