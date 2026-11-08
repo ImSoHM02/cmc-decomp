@@ -2847,3 +2847,11 @@ Template lane on `alchemy_1DDC30` (from `b328ebe`).
 - `vfunc40__22igTransformSequence1_5Fv`: 7 register diffs with a `list` local and with `_timeListLong->` twice (row updated). The brief's 13th pool is not in this unit (`igAttrPool` derives from igObject directly).
 - GATES sig4: build OK, gates 4/4 passed, 0 WARN/HIT, 13 better (13 now 100%), 0 worse, 0 new; matched functions 7316 -> 7329. Unguarded, byte-identical.
 - Scripts in `build/sig4/`: `pools.py` (template vtable and element class per pool), `hdr.py`, `syms.py`, `mk.py` (blocks), `vtdump.py`/`vtfix.py` (copies, output path changed).
+
+## alch151, 2026-11-09
+PS2 layer, 3.0.3-020716, medium functions (from `5e04d04`).
+- Exact and linked (1): `func_0023F310` (alchemy_23DC20), a 0x30-byte packet writer. Levers: the flush `func_00244560` takes no arguments (its body never reads a0; with `(1)` our compile repeats `li a0,1` in the `jal` slot), `if (!(cur < limit))` for the flush test (`>=` gives an `xori`), and `return 1` (the `li v0,1` at the end). A local `Ps2Sched` view in 23DC20 with the limit at 0x28 and the cursor at 0x30 as `unsigned int`.
+- NON_MATCHING drafts kept: `func_0025C070` (2 diffs: the `lw` pair narrowed to `lhu` for a short store; gate flags it, value-equivalent, proposal in `handoff/alch151-gate-proposals.txt`), `func_00244560` (8 diffs, s0/s2 swap between the old and new list node).
+- Bodies taken out after gate WARN/HIT (rows): `func_002412A0` (the game re-reads `D_0047A420` after storing it), `func_002525C0` (the game keeps each pointer step as its own `addiu`).
+- Type changes: `Ps2Thread` (25BE10) gains `int _34; int _38; unsigned short _40;` in place of padding; `func_0025D510`'s first two params are `unsigned char` (a caller passes 0x80 as `li a1,128`; the body is the same `sb`); a `Ps2DmaTagHi` union (`addr : 31; spr : 1`) for the DMA tag word at `D_003F8D54` (gives the `dsll32`/`dsrl32` field insert).
+- Scripts: `build/alch151/` blocks `b1.txt`-`b5.txt`, `fresh.sh`, `unw.py`, `guard.py` (copies of alch150's).

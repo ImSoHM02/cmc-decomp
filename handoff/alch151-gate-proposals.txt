@@ -1,0 +1,8 @@
+alch151 gate proposals (NON_MATCHING drafts whose flags are value-equivalent)
+
+func_0025C070 (alchemy_25BE10), HIT fp eed4350cc940 and WARN fp a55091d07c6f
+  The only difference is the store t->_40 = D_0047D640 - t->_38 (sh to +0x40 of the thread record
+  that func_0025BF70 returns). The game loads both operands as words (lw) and stores the low half;
+  our compile narrows the loads to lhu. The store keeps bits 0-15 only, and bits 0-15 of a - b depend
+  only on bits 0-15 of a and b, so the same 16-bit value arrives at +0x40. Every other call and store
+  is the same (objdiff: 2 diffs, both the two loads). Proposal: mark both fingerprints KNOWN.
