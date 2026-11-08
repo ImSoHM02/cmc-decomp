@@ -2166,7 +2166,32 @@ extern "C" bool func_001D7010(igVolume* a, igVolume* b) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7010);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D70A0);
+/* Sphere against ray: 1 when the ray meets the sphere's surface within its length. */
+extern "C" int func_001D70A0(igSphere* sphere, igRay* ray) {
+    float r = sphere->_radius;
+    if (r < 0.0f) {
+        return 0;
+    }
+    igVec3f d;
+    d.x = sphere->_center.x - ray->_pos.x;
+    d.y = sphere->_center.y - ray->_pos.y;
+    d.z = sphere->_center.z - ray->_pos.z;
+    float b = d.dot(ray->_dir);
+    float disc = r * r + b * b - d.x * d.x - d.y * d.y - d.z * d.z;
+    if (disc < 0.0f) {
+        return 0;
+    }
+    disc = sqrtf(disc);
+    float t = b - disc;
+    if (0.0f <= t && t <= ray->_len) {
+        return 1;
+    }
+    t = b + disc;
+    if (0.0f <= t && t <= ray->_len) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D71A0);
 
@@ -2221,7 +2246,25 @@ extern "C" int func_001D74A0(igVolume* volume, const igVec3f* point) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D74A0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7510);
+/* Extends the sphere by a box: an empty sphere becomes the box's bounding sphere, otherwise
+   the sphere is extended by the box's eight corners. */
+extern "C" void func_001D7510(igSphere* sphere, igAABox* box) {
+    if (box->_min.x <= box->_max.x) {
+        if (sphere->_radius < 0.0f) {
+            sphere->_center.x = 0.5f * box->_min.x + 0.5f * box->_max.x;
+            sphere->_center.y = 0.5f * box->_min.y + 0.5f * box->_max.y;
+            sphere->_center.z = 0.5f * box->_min.z + 0.5f * box->_max.z;
+            float dy = sphere->_center.y - box->_max.y;
+            float dx = sphere->_center.x - box->_max.x;
+            float dz = sphere->_center.z - box->_max.z;
+            sphere->_radius = sqrtf(dx * dx + dy * dy + dz * dz);
+        } else {
+            igVec3f corners[8];
+            func_001D41C0(box, corners);
+            func_001D9890(sphere, corners, 8);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7600);
 
