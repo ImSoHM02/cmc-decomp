@@ -32,9 +32,9 @@ public:
     virtual void vfunc94(igObject* object, void* source); /* 94: func_00162BD0 (vtab2) */
     virtual void vfuncC0(); /* C0: func_00162C50 (vtab2) */
     virtual void vfuncA0(); /* A0: func_00162D10 (vtab2) */
-    virtual void vfuncAC(); /* AC: func_00162DA0 (vtab2) */
-    virtual void vfuncB0(); /* B0: func_00162E60 (vtab2) */
-    virtual void vfuncB4(); /* B4: func_00162F20 (vtab2) */
+    virtual int vfuncAC(igObject* object1, igObject* object2); /* AC: func_00162DA0 (vtab2) */
+    virtual int vfuncB0(igObject* object1, igObject* object2); /* B0: func_00162E60 (vtab2) */
+    virtual int vfuncB4(igObject* object1, igObject* object2); /* B4: func_00162F20 (vtab2) */
     int _num; /* 0x44 igIntMetaField */
 };
 
