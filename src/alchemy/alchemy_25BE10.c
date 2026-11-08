@@ -54,9 +54,12 @@ struct Ps2Thread {
     int _28;
     int _2C;
     int _30;
-    char _34[10];
+    int _34;
+    int _38;
+    char _3C[2];
     unsigned short _3E;
-    char _40[6];
+    unsigned short _40;
+    char _42[4];
     volatile signed char _state : 7;
     signed char _flag : 1;
     signed char _count;
@@ -156,7 +159,58 @@ extern "C" void func_0025C020(Ps2Thread* t)
     D_0047D6B8 = t;
 }
 
+#ifdef NON_MATCHING
+extern unsigned int D_0047D640;
+extern Ps2Thread* D_0047D6C0;
+extern Ps2Thread* D_0047D6C8;
+extern int D_0047D668;
+extern int D_003F8C80;
+extern char D_0043B620[];
+extern char D_0043B640[];
+extern char D_0043B660[];
+extern "C" int printf(const char* fmt, ...);
+extern "C" void func_00243C10(int* out);
+extern "C" int func_00246460(s64 value);
+extern "C" int func_00246480(s64 value);
+extern "C" void func_00246400(int (*fn)(s64), char* name);
+extern "C" void func_0025D510(unsigned char a, unsigned char b, int c);
+
+extern "C" void func_0025C070()
+{
+    unsigned int i;
+    Ps2Thread* t;
+    D_0047D6B8 = NULL;
+    D_0047D640 = 0x4000;
+    i = 0;
+    do {
+        D_0047D6D0[i] = NULL;
+        i++;
+    } while (i < 17);
+    D_0047D718 = 0;
+    func_00258E80(10, &D_0047D6B8);
+    t = func_0025BF70();
+    D_0047D6C0 = t;
+    t->_18 = NULL;
+    D_0047D6C0->_1C = 0;
+    func_00243C10(&t->_38);
+    t->_40 = D_0047D640 - t->_38;
+    D_0047D6C8 = D_0047D6C0;
+    D_0047D668 = t->_38;
+    if (D_003F8C80) {
+        printf(D_0043B620, D_0047D668);
+        func_00246400(func_00246480, D_0043B640);
+        func_00246400(func_00246460, D_0043B660);
+    }
+    i = 0;
+    do {
+        D_0047D670[i] = 0;
+        i++;
+    } while (i < 16);
+    func_0025D510(0, 0x80, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C070);
+#endif
 
 extern "C" void func_0025C1C0(Ps2Thread* t)
 {
@@ -265,7 +319,7 @@ extern "C" void func_0025D3E0(int enable, int method, int ref)
     }
 }
 
-extern "C" void func_0025D510(char a, char b, int c)
+extern "C" void func_0025D510(unsigned char a, unsigned char b, int c)
 {
     D_0047C420->_D8 = a;
     D_0047C420->_DC = b;

@@ -1,4 +1,17 @@
 #include "common.h"
+struct Ps2Sched { char _00[0x28]; unsigned int _28; char _2C[4]; unsigned int _30; };
+extern Ps2Sched* D_0047A5A4;
+extern int D_0047A4D0;
+extern int D_00474330;
+extern int D_00474388;
+extern int D_003F6CC0;
+extern int D_003F6CC4;
+extern int D_003F6CC8;
+extern int D_003F6CCC;
+extern int D_003F6CD0;
+extern int D_003F6CD8;
+extern "C" void func_00244560();
+extern "C" void func_00244ED0(int a);
 
 extern short D_0047C6D0[];
 extern int D_0047C6F8;
@@ -256,7 +269,35 @@ extern "C" void func_0023F2B0(int on)
     D_0047C4E8 |= 0x4000000000LL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F310);
+extern "C" int func_0023F310(int on, float* v)
+{
+    if (on) {
+        int* p = (int*)D_0047A5A4->_30;
+        p[0] = D_003F6CC0;
+        p[1] = D_003F6CC4;
+        p[2] = D_003F6CC8;
+        p[3] = D_003F6CCC;
+        p[4] = D_003F6CD0;
+        p[5] = D_00474388;
+        p[6] = D_00474388;
+        p[7] = D_003F6CD8;
+        ((float*)p)[8] = v[0];
+        ((float*)p)[9] = v[1];
+        ((float*)p)[10] = v[2];
+        ((float*)p)[11] = v[3];
+        D_0047A5A4->_30 = (unsigned int)p + 0x30;
+        if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
+            if (D_0047A4D0) {
+                func_00244560();
+            } else {
+                func_00244ED0(1);
+            }
+        }
+    }
+    D_00474330 = on;
+    D_003F94D8 |= 0x11;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F440);
 

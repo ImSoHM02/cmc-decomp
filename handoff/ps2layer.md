@@ -1,38 +1,33 @@
-# PS2 layer hand-off (alch150; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (alch151; units `alchemy_23DC20` to `alchemy_261EF0`)
 
-Read `docs/matching-log.md` "## alch150" and "## alch145". Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`,
-`-lang c++` (`-lang c` breaks the 8-byte struct copies). Handbook §2.9 has the GS register mirror map (alch150 line).
+Read `docs/matching-log.md` "## alch151" and "## alch150". Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`,
+`-lang c++`. Handbook §2.9 has the GS register mirror map (alch150) and the packet cursor/flush (alch151).
 
 ## This lane
-- Exact and linked (8): `func_0023EB10`, `func_0023EE60`, `func_0023EC80` (23DC20), `func_0025CD00`, `func_0025CE20`,
-  `func_0025D250`, `func_0025D3E0` (25BE10), `func_0025BD00` (251940). Drafts with rows: `func_0023EF80`,
-  `func_0023E920`, `func_0025EDC0`.
+- Exact and linked (1): `func_0023F310` (23DC20). Drafts in src with rows: `func_0025C070` (2 diffs, gate proposal
+  `handoff/alch151-gate-proposals.txt`), `func_00244560` (8 diffs). Rows only (bodies out): `func_002412A0`, `func_002525C0`.
 
 ## Levers that work
-- GS-register setters: give the context struct the bitfields (`unsigned short` bitfields where a field crosses a
-  byte; MWCC still uses byte accesses for in-byte fields), write the context-1 branch out again. Plain body after that.
-- 8-byte `ld`/`sd` copies: the member type needs an `s64` (`union Ps2GsReg { s64 _v; int _w[2]; short _h[4]; }` in
-  25BE10). A local pointer for a run of copies avoids the reloads.
-- `volatile` on semaphore ids and interrupt mask words that the game re-reads (`func_0025BD00`).
-- From alch145: a loop from a parameter needs a separate loop local; `if`/`else` for `b`+`lw`; bit tests into locals
-  first; small `switch` cases in source order 0..N. From alch141: locals' declaration order picks registers.
-- `@head` lines go above the unit's struct definitions: declarations that use a unit struct go in the function block.
+- Packet writers ending in the flush: `if (!(s->_30 < s->_28)) { if (D_0047A4D0) func_00244560(); else func_00244ED0(1); }`.
+  `func_00244560` has no parameters. Writers return what the asm leaves in v0 (`func_0023F310` returns 1).
+- 31-bit DMA tag address fields: a bitfield `addr : 31` in a union over the word gives `dsll32`/`dsrl32`.
+- A constant passed as `li a1,128` to a `char` param: the callee's param is `unsigned char`.
+- From alch150: GS setters need the context struct's bitfields; `Ps2GsReg` for `ld`/`sd`; `volatile` on semaphore ids.
 
 ## Open targets, in order
-1. `func_0025EDC0` (46 diffs, one load order at the 0xB0 store; row has next tries).
-2. `func_0023E920` (re-read of `D_0047A9D0` after a u16 store; row).
-3. The FP-compare `nop` (`func_0023EF80`, `func_0024A260`): ours puts a `nop` between `c.cond.s` and `bc1t`.
-4. alch145's list: `func_00252090`, `func_00252140`, the fall-through `nop` (251EF0/251FD0/260FB0), `func_00246DA0`.
-5. Unworked 60-150: `python build/alch150/unw.py 150 60`, or `bash build/alch150/fresh.sh 150 60` for rows without a
-   hard-functions row. Likely next setters: `func_0025CFA0` (64-bit bitfields), `func_0023F310`, `func_002412A0`.
+1. `func_0023FE30` (137, 23DC20): the same flush tail as `func_0023F310`, plus a qword-copy loop (`lq`/`sq`, needs a
+   128-bit type) and a GIF tag `sh`/`sb` into `D_003F6D00`/`D_003F6D02`. Start from `func_0023F310`'s block (b1.txt).
+2. Writers with the same flush: `func_0023F0C0`, `func_00240FA0`, `func_00241C40`, `func_00248680`, `func_0024A720`,
+   `func_0024C220` (grep `func_00244560` in asm). `func_002525C0` row: pointer steps not folded, try struct writes.
+3. `func_0025EDC0`, `func_0023E920` (rows), then `bash build/alch151/fresh.sh 150 60`.
 
 ## Skip
-- `func_00245F70`, `func_0023FC10`, `func_00260B90`, `func_002468E0`, `func_002454F0` (hand-written); `func_00259480`,
-  `func_00241EB0`, `func_00258D90` (jump tables in asm data); `func_00244BE0`; `func_00261A50` (row);
-  `func_00244D50`, `func_0025DA50`, `func_00260350` (loop-padding row, alch26).
-- `func_00261070` (timer setup through stack shorts), `func_0024E050` (byte-clear loop, intc): not worth a medium lane.
+- alch150's Skip list still holds: `func_00245F70`, `func_0023FC10`, `func_00260B90`, `func_002468E0`, `func_002454F0`,
+  `func_00259480`, `func_00241EB0`, `func_00258D90`, `func_00244BE0`, `func_00261A50`, `func_00244D50`, `func_0025DA50`,
+  `func_00260350`, `func_00261070`, `func_0024E050`.
 
 ## Tooling notes
-- The guard refuses compound git lines, `$var` sed paths and heredocs that write files: Write tool for blocks.
-- `guard.py UNIT BLOCKS` (copy in `build/alch150/`) puts non-exact blocks in as NON_MATCHING.
+- The guard refuses compound git lines, heredocs that write files and `cd && python script` lines: use the Write and
+  Edit tools for blocks and docs.
+- `guard.py UNIT BLOCKS` puts non-exact blocks in as NON_MATCHING; take a draft out if the gates flag it.
 - Run `tools/unguard_loop.sh UNIT build/<lane>/report.json` after the gates.
