@@ -8505,3 +8505,4 @@ vfunc28__12igMemoryPoolFv = 0x00152150; // type:func
 vfunc2C__12igMemoryPoolFv = 0x00152160; // type:func
 vfunc08__15igVisualContextFv = 0x001AE1B0; // type:func
 vfunc28__10igDirEntryFv = 0x0013AF70; // type:func
+vfunc98__6igFileFv = 0x00145F30; // type:func
