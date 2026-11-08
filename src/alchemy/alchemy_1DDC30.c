@@ -9827,15 +9827,11 @@ void func_0021CF00() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CF50);
 
-#ifdef NON_MATCHING
 void igIntersectTraversal::vfunc30(bool reset) {
     igTraversal::vfunc30(reset);
     _volumes = func_001D8EC0(func_00160E30(this));
     func_0021D1D0(this);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc30__20igIntersectTraversalFb);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
 
@@ -9895,7 +9891,6 @@ void igLightSet::vfunc74() {
     }
 }
 
-#ifdef NON_MATCHING
 void igLightSet::vfunc64(const igMatrix44f* m) {
     unsigned int count = _lights->getCount();
     for (unsigned int i = 0; i < count; i++) {
@@ -9908,9 +9903,6 @@ void igLightSet::vfunc64(const igMatrix44f* m) {
         light->setDirection(direction);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igLightSetFPC11igMatrix44f);
-#endif
 
 void igLightStateSet::vfunc20(int arg) {
     igGroup::vfunc20(arg);
@@ -9980,7 +9972,6 @@ void igMultiTextureShader::vfunc3C() {
     _isOptimized = false;
 }
 
-#ifdef NON_MATCHING
 void igMultiTextureShader::vfunc74() {
     _numTextureStages = 1;
     _isOptimized = false;
@@ -10000,9 +9991,6 @@ void igMultiTextureShader::vfunc74() {
     list->_count = 0;
     igShader::vfunc74();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__20igMultiTextureShaderFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002218E0);
 
@@ -10184,7 +10172,6 @@ extern "C" bool func_00226600(igShader* shader, unsigned int pass) {
     return (((unsigned int*)shader->_passMask->_data)[pass >> 5] & (1 << (pass & 31))) != 0;
 }
 
-#ifdef NON_MATCHING
 void igShader::vfunc74() {
     for (int i = 0; i < _attrLists->getCount(); i++) {
         igRef<igAttrList> list = ((igAttrList**)_attrLists->_data)[i];
@@ -10194,9 +10181,6 @@ void igShader::vfunc74() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__8igShaderFv);
-#endif
 
 void igShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
