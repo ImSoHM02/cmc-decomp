@@ -2700,3 +2700,14 @@ CodeWarrior runtime: the two ruled names, the compiler-id entries, the throw dis
 - No new exact functions. `func_003BE560` (`game_3BC880`) put in as NON_MATCHING (loop form, kd1, kd4); its declaration now returns `u16`.
 - `func_003C5880`/`func_003C5980`: kd7 plus a return narrowing 2.3 drops even for `return (s16)(...)`; kept as assembly (equiv_check WARN); the row describes the body.
 - `func_003BC9F0` reads a 0x6C-byte record per side at `D_0048FDE0` + 0x8C8 (`lhu` at 0, compared with the actor's 0x140); no type has that stride yet. Its control flow carries kd4 `nop`s.
+
+## alch141, 2026-11-09
+PS2 layer, 3.0.3-020716. Exact and linked (6): `func_00257D30`, `func_00259A70`, `func_0025B1F0` (alchemy_251940), `func_00246400`, `func_00246520` (alchemy_246400), `func_00241F60` (alchemy_241750). GATES: build OK, 4/4, 0 WARN/HIT, 10 better (6 now 100%), 0 worse; 7250 -> 7256; unguarded, byte-identical.
+- Types: `func_00244690` returns `int` (alch124 ruling). `func_0025AF60` takes `(Ps2Alarm*, int)` (it is queued with `func_0025BBC0`; parameters unused, code unchanged).
+- `func_00259A70`: the 256-word clear is a `do { } while (i < 0x100);` (the `for` adds an entry branch), as alch97's `func_00240D00`.
+- `func_00257D30`: locals `bit, i, r` in that order (the reverse order rotates three registers); returns `s64` from `(int)~r`.
+- `func_00246400`: `while (i < 10 && D_0047A870[i]._00 != 0) i++;` (a `for` with `break` puts the load before the bound test); `D_0047A874` resolves as `D_0047A870[i]._04`.
+- `func_00246520`: read `s->_00` into a local before the bit-2 write (the game loads it first).
+- `func_0025B1F0`: plain; `D_0047D580` is re-read after its store without `volatile`.
+- NON_MATCHING drafts in src (rows): `func_00251EF0`, `func_00251FD0`, `func_00260FB0` (a `nop` after a load at a block end that the game lacks), `func_00246DA0` (bitfield VIF/GIF templates; inline packet helpers for a ruling). Row only: `func_0024D430`.
+- Scripts: `build/alch141/guard.py UNIT BLOCKS` (puts non-exact blocks in as NON_MATCHING), `unw.py`.
