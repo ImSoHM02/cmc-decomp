@@ -9545,7 +9545,9 @@ extern "C" igObject* func_0013C380(igObjectList* list, const char* name) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C390);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C450);
+extern "C" void func_0013C450(igDirectory* directory, const char* name) {
+    directory->_name = name;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igDirectoryFv);
 
@@ -10023,7 +10025,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145B40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145DC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145E90);
+extern "C" void func_00145E90(igFile* file, const char* name) {
+    file->_fileName = name;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__6igFileFv);
 
@@ -11822,7 +11826,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D850);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D920);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D9B0);
+extern "C" void func_0015D9B0(igMetaObject* meta, const char* name) {
+    meta->_name = name;
+}
 
 extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field) {
     func_0014CFB0(meta->_metaFields, field);
