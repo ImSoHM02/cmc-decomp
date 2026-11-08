@@ -480,7 +480,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
 s32 func_0034FF70(UnkTextBuf *pkt) {
     s32 count = D_004934D0.count;
-    if (count >= 4) {
+    if (count > 3) {
         func_0030A2E0(pkt, 0x1A0);
     } else {
         func_0030A2E0(pkt, 0x1A0 - (4 - count) * 0x38);

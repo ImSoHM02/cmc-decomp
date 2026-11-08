@@ -426,7 +426,7 @@ s32 func_003C18C0(UnkAI *ai, UnkActor *actor) {
 
 s32 func_003C18D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     s32 v = (s16)value;
-    if (v >= 4) {
+    if (v > 3) {
         return 15;
     }
     return (s16)(v * 5);

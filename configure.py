@@ -42,7 +42,7 @@ COMMON_FLAGS = "-c -Iinclude -Isrc"
 # (tools/mwcc_patch), one build for the whole region. C++ with exceptions off: the game is C++,
 # C-style code compiles to the same words as with -lang c, and exceptions on suppresses the
 # game's tail calls (docs/compiler-id.md).
-RECONSTRUCTED = ("2.3-991202-ra_sd-k25", "-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off")
+RECONSTRUCTED = ("2.3-991202-ra_sd-k25-ge", "-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off")
 # Alchemy: exceptions off (its code has tail calls, which 3.0b38 drops with exceptions on, and
 # the image has no exception tables), RTTI off (its vtables' typeinfo word is 0), strings with
 # the read-only data (-str readonly: they sit in .rodata). docs/building.md "C++ sections".

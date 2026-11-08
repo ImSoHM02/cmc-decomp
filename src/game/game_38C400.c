@@ -470,7 +470,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393950);
 void func_00393A00(UnkActor *actor, s32 level) {
     if (level <= 0) {
         actor->info->level = 1;
-    } else if (level >= 10) {
+    } else if (level > 9) {
         actor->info->level = 9;
     } else {
         actor->info->level = level;

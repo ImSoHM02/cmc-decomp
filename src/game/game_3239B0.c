@@ -845,7 +845,7 @@ s32 func_00326CB0(s32 x, s32 z) {
     }
     size = D_005033A0->sizes[D_005033A0->size];
     w = size->w;
-    if (w - 1 < x || size->h - 1 < z) {
+    if (x > w - 1 || size->h - 1 < z) {
         return -1;
     }
     return x + z * w;

@@ -412,7 +412,7 @@ s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
     s32 count;
     u32 size;
 
-    if (index >= array->count && array->count < (count = index + 1)) {
+    if (array->count <= index && array->count < (count = index + 1)) {
         count = (count + 3) & ~3;
         size = count * sizeof(UnkObjRef);
         if (array->count == 0) {
