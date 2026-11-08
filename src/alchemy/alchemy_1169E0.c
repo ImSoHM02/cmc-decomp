@@ -9577,7 +9577,7 @@ extern "C" void func_0013C450(igDirectory* directory, const char* name) {
     directory->_name = name;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igDirectoryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igDirectoryFP18igExternalDirEntry);
 
 extern "C" int func_0013C590(igDirectory* directory) {
     return directory->_infoList->_count;
@@ -10937,11 +10937,11 @@ int igMemoryDictionary::vfunc6C() {
     return _count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__18igMemoryDictionaryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__18igMemoryDictionaryFUiPUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__18igMemoryDictionaryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__18igMemoryDictionaryFUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__18igMemoryDictionaryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__18igMemoryDictionaryFUi);
 
 unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     if (_capacity != 0) {
@@ -10950,7 +10950,7 @@ unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMemoryDictionaryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMemoryDictionaryFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00150E90);
 

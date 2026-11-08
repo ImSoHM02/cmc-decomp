@@ -7,6 +7,7 @@
 #include "alchemy/igDirEntry.h"
 
 class igDirectoryList;
+class igExternalDirEntry; /* hand: sig19 */
 class igInfoList;
 class igPointerList;
 class igResource;
@@ -21,7 +22,7 @@ class igShortListList;
 class igDirectory : public igTObjectList<igDirEntry> { /* hand: vtab5, template base at 0x00463BE0 (slot 0x58: vfunc58__27igTObjectList<10igDirEntry>Fv) */
 public:
     IG_DECLARE_META(igDirectory)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual bool vfunc5C(igExternalDirEntry* entry); /* 0x5C resolves an external entry: finds it by _entryName (or _entryIndex when unnamed), passes the found entry's _ref to entry->vfunc54, true when found; provisional, body only */ /* hand: sig19 */
     virtual void vfunc2C(); /* 2C: func_0013B150 (vtab2) */
     igStringRef _name; /* 0x14 igStringMetaField (hand: twins1, counted string) */
     igRef<igDirectoryList> _externalDirectoryList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
