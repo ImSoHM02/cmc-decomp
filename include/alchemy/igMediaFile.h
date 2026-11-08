@@ -26,8 +26,8 @@ public:
     virtual int vfunc64(void* buffer, int size, int count); /* 0x64 read */ /* hand: alch20, alch33 */
     virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
     virtual int vfunc6C(); /* 0x6C override; signature from igFile */ /* hand: toolsfix6 */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual int vfunc70(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand: sig5 */
+    virtual int vfunc74(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand: sig5 */
     virtual int vfunc78(); /* 0x78 */ /* hand: alch20 */
     virtual int vfunc7C(); /* 0x7C getc */ /* (alch120) */
     virtual int vfunc80(int c); /* 0x80 override; ungetc(c) (alch123) */
