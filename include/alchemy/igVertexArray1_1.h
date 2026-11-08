@@ -18,6 +18,7 @@ public:
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */ /* hand: toolsfix4 */
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc4C(); /* 4C: func_001A7710 (vtab2) */
     igRef<igMemoryPool> _memPool; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _vertexFormat; /* 0x1C igStructMetaField (hand: alch31, the 32-bit vertex format) */
     float* _blendWeights; /* 0x20 igMemoryRefMetaField of igFloatMetaField */

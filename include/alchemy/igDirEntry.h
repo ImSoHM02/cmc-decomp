@@ -45,6 +45,7 @@ public:
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual igObject* vfunc98(); /* 0x98 */ /* hand: alch20 */
+    virtual void vfunc28(); /* 28: func_0013AF70 (vtab2) */
     int _index; /* 0x0C igIntMetaField */
     ResolveMethod _resolveMethod; /* 0x10 igEnumMetaField enum ResolveMethod */
     RefType _refType; /* 0x14 igEnumMetaField enum RefType */

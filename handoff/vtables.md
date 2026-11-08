@@ -1,4 +1,22 @@
-# Vtables that still differ (unguard1, vtab1, vtab2, vtab3, 2026-11-08)
+# Vtables that still differ (unguard1, vtab1-vtab4, 2026-11-08)
+
+vtab4: 422 of 456 match (405 at start); the table below is regenerated (`build/vtab4/vtsum.py`,
+then `hand.py`; vtab3's tools copied with paths repointed). Done: `igRefMetaField` 0x80/0xC0/0xC4,
+`igExternalDirEntry`/`igDirEntry` 0x28 (two `shared.py` rounds), `igThread` 0x28,
+`igVertexArray1_1` 0x4C, `igVisualContext` 0x08/0x20/0x24, `igMemoryPool` 0x28/0x2C (the
+`extern "C"` bodies are now the members; `igMallocMemoryPool::vfunc28/2C` and
+`igPsx2VisualContext::vfunc08` call `igMemoryPool::vfunc28()` etc. qualified), and 0x98 of the
+`igFile` family: `func_00145F30` sits at 0x98 of `igFile`, `igMediaFile`, `igMemoryFile` and
+`igPsx2File`, so it is `igFile::vfunc98` and the three subclass placeholders went. Open, in order:
+`igPsx2LongTimer`/`igLongTimer` (the eight `func_0018C0B0`..`func_0018C410` sit in both vtables and
+right after `igPsx2LongTimer::getMeta`; `igLongTimer` declares them pure in C: read the bodies, then
+probably declare them non-pure in `igLongTimer` and drop the subclass placeholders),
+`igMemoryPool` 0x14C/0x154/0x158 (naming: alch39's slots, check with it), `igTransformSource`
+0x5C-0x68 (naming), `igVisualContext` 0x84 (naming), template lists (`func_00116590`,
+`func_002383C0`: `addover.py` finds no base line; they need a `vfunc58` in the template header
+`igTObjectList<T>` specialised per class, or an explicit specialisation; not tried), and the
+`extra` rows (`igAliasMemoryPool`, `igArenaMemoryPool`, `igStackMemoryPool`, `igPsx2Thread`,
+`igPsx2VisualContext`: run `rmextra.py` from a vtab1 worktree after checking callers).
 
 vtab3: 405 of 456 match (358 at start); the table below is regenerated (`vtsum.py` now writes
 `vtsum.md` itself; then `hand.py`). New `build/vtab3/shared.py [REGEX]`: for each original
@@ -75,33 +93,16 @@ then the first two slots as offset, C name, original name.
 | `alchemy_1027D0` | `igGeometryAttr1_5` | 6 | 0 / 6 / 0 / 0 / 0 | 0x5c: `vfunc5C__17igGeometryAttr1_5Fs`, `vfunc5C__6igAttrFs`; 0x64: `vfunc64__17igGeometryAttr1_5Fv`, `vfunc64__6igAttrFv` |
 | `alchemy_1027D0` | `igImageMipMapList` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__23igTObjectList<7igImage>Fv`, `func_00116590` |
 | `alchemy_1027D0` | `igVisualAttribute` | 2 | 0 / 0 / 0 / 2 / 0 | 0x58: `vfunc58__6igAttrFP15igVisualContext`, `0x00000000`; 0x60: `vfunc60__6igAttrFP15igVisualContext`, `0x00000000` |
-| `alchemy_1169E0` | `igAliasMemoryPool` | 30 | 2 / 28 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_00152150`; 0x2c: `vfunc2C__8igObjectFv`, `func_00152160` |
-| `alchemy_1169E0` | `igArenaMemoryPool` | 21 | 2 / 19 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_00152150`; 0x2c: `vfunc2C__8igObjectFv`, `func_00152160` |
+| `alchemy_1169E0` | `igAliasMemoryPool` | 28 | 0 / 28 / 0 / 0 / 0 | 0x64: `vfunc64__17igAliasMemoryPoolFv`, `vfunc64__12igMemoryPoolFv`; 0x68: `vfunc68__17igAliasMemoryPoolFv`, `vfunc68__12igMemoryPoolFv` |
+| `alchemy_1169E0` | `igArenaMemoryPool` | 19 | 0 / 19 / 0 / 0 / 0 | 0x68: `vfunc68__17igArenaMemoryPoolFv`, `vfunc68__12igMemoryPoolFv`; 0xdc: `vfuncDC__17igArenaMemoryPoolFv`, `vfuncDC__12igMemoryPoolFv` |
 | `alchemy_1169E0` | `igCallStackTracer` | 1 | 0 / 0 / 1 / 0 / 0 | 0x5c: `vfunc5C__17igCallStackTracerFv`, `func_001380A0` |
-| `alchemy_1169E0` | `igDirEntry` | 1 | 1 / 0 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_0013AF70` |
 | `alchemy_1169E0` | `igDirectory` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__12igObjectListFv`, `vfunc58__27igTObjectList<10igDirEntry>Fv` |
-| `alchemy_1169E0` | `igExternalDirEntry` | 1 | 1 / 0 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_001459D0` |
-| `alchemy_1169E0` | `igExternalIndexedEntry` | 1 | 1 / 0 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_0013AF70` |
-| `alchemy_1169E0` | `igExternalInfoEntry` | 1 | 1 / 0 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_0013AF70` |
 | `alchemy_1169E0` | `igIGBFile` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__12igObjectListFv`, `vfunc58__27igTObjectList<10igDirEntry>Fv` |
 | `alchemy_1169E0` | `igLongTimer` | 8 | 0 / 0 / 0 / 8 / 0 | 0x54: `0x00000000`, `func_0018C0B0`; 0x5c: `0x00000000`, `func_0018C1A0` |
-| `alchemy_1169E0` | `igMediaFile` | 1 | 0 / 0 / 1 / 0 / 0 | 0x98: `vfunc98__11igMediaFileFv`, `func_00145F30` |
-| `alchemy_1169E0` | `igMemoryDirEntry` | 1 | 1 / 0 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_0013AF70` |
-| `alchemy_1169E0` | `igMemoryPool` | 5 | 2 / 0 / 3 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_00152150`; 0x2c: `vfunc2C__8igObjectFv`, `func_00152160` |
-| `alchemy_1169E0` | `igMemoryRefArrayMetaField` | 1 | 1 / 0 / 0 / 0 / 0 | 0x80: `vfunc80__11igMetaFieldFv`, `func_00165160` |
-| `alchemy_1169E0` | `igMemoryRefMetaField` | 2 | 2 / 0 / 0 / 0 / 0 | 0x80: `vfunc80__11igMetaFieldFv`, `func_00165160`; 0xc0: `vfuncC0__11igMetaFieldFv`, `func_00165250` |
-| `alchemy_1169E0` | `igObjectDirEntry` | 1 | 1 / 0 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_0013AF70` |
-| `alchemy_1169E0` | `igObjectRefMetaField` | 1 | 1 / 0 / 0 / 0 / 0 | 0xc0: `vfuncC0__11igMetaFieldFv`, `func_00165250` |
-| `alchemy_1169E0` | `igPsx2File` | 1 | 0 / 0 / 1 / 0 / 0 | 0x98: `vfunc98__10igPsx2FileFv`, `func_00145F30` |
+| `alchemy_1169E0` | `igMemoryPool` | 3 | 0 / 0 / 3 / 0 / 0 | 0x14c: `vfunc14C__12igMemoryPoolFv`, `func_00152B20`; 0x154: `vfunc154__12igMemoryPoolFv`, `func_001526E0` |
 | `alchemy_1169E0` | `igPsx2LongTimer` | 13 | 0 / 5 / 8 / 0 / 0 | 0x54: `vfunc54__15igPsx2LongTimerFv`, `func_0018C0B0`; 0x5c: `vfunc5C__15igPsx2LongTimerFv`, `func_0018C1A0` |
 | `alchemy_1169E0` | `igPsx2Thread` | 11 | 0 / 11 / 0 / 0 / 0 | 0x7c: `vfunc7C__12igPsx2ThreadFv`, `vfunc7C__8igThreadFv`; 0x80: `vfunc80__12igPsx2ThreadFv`, `vfunc80__8igThreadFv` |
-| `alchemy_1169E0` | `igRawRefArrayMetaField` | 1 | 1 / 0 / 0 / 0 / 0 | 0x80: `vfunc80__11igMetaFieldFv`, `func_00165160` |
-| `alchemy_1169E0` | `igRawRefMetaField` | 3 | 3 / 0 / 0 / 0 / 0 | 0x80: `vfunc80__11igMetaFieldFv`, `func_00165160`; 0xc0: `vfuncC0__11igMetaFieldFv`, `func_00165250` |
-| `alchemy_1169E0` | `igRefMetaField` | 3 | 3 / 0 / 0 / 0 / 0 | 0x80: `vfunc80__11igMetaFieldFv`, `func_00165160`; 0xc0: `vfuncC0__11igMetaFieldFv`, `func_00165250` |
-| `alchemy_1169E0` | `igStackMemoryPool` | 32 | 2 / 30 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_00152150`; 0x2c: `vfunc2C__8igObjectFv`, `func_00152160` |
-| `alchemy_1169E0` | `igStringArrayMetaField` | 1 | 1 / 0 / 0 / 0 / 0 | 0x80: `vfunc80__11igMetaFieldFv`, `func_00165160` |
-| `alchemy_1169E0` | `igStringMetaField` | 1 | 1 / 0 / 0 / 0 / 0 | 0x80: `vfunc80__11igMetaFieldFv`, `func_00165160` |
-| `alchemy_1169E0` | `igThread` | 1 | 1 / 0 / 0 / 0 / 0 | 0x28: `vfunc28__8igObjectFv`, `func_0018C840` |
+| `alchemy_1169E0` | `igStackMemoryPool` | 30 | 0 / 30 / 0 / 0 / 0 | 0x64: `vfunc64__17igStackMemoryPoolFv`, `vfunc64__12igMemoryPoolFv`; 0x68: `vfunc68__17igStackMemoryPoolFv`, `vfunc68__12igMemoryPoolFv` |
 | `alchemy_1911B0` | `igCustomStateCollection` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__12igObjectListFv`, `vfunc58__30igTObjectList<13igCustomState>Fv` |
 | `alchemy_1911B0` | `igPointSpriteExt` | 1 | 0 / 1 / 0 / 0 / 0 | 0x68: `vfunc68__16igPointSpriteExtFv`, `vfunc68__12igContextExtFv` |
 | `alchemy_1911B0` | `igPsx2BlendEquationExt` | 1 | 0 / 1 / 0 / 0 / 0 | 0x68: `vfunc68__22igPsx2BlendEquationExtFv`, `vfunc68__12igContextExtFv` |
@@ -114,8 +115,8 @@ then the first two slots as offset, C name, original name.
 | `alchemy_1911B0` | `igPsx2VertexArray1_1` | 6 | 0 / 2 / 4 / 0 / 0 | 0x54: `vfunc54__20igPsx2VertexArray1_1Fv`, `func_001A76A0`; 0xb4: `vfuncB4__20igPsx2VertexArray1_1Fv`, `func_001A7E90` |
 | `alchemy_1911B0` | `igPsx2VisualContext` | 48 | 0 / 11 / 37 / 0 / 0 | 0xfc: `vfuncFC__19igPsx2VisualContextFv`, `func_001B5CF0`; 0x114: `vfunc114__19igPsx2VisualContextFv`, `vfunc114__15igVisualContextFv` |
 | `alchemy_1911B0` | `igVertexArray` | 1 | 0 / 0 / 0 / 0 / 1 | 0x60: `vfunc60__13igVertexArrayFUi`, `vfunc60__20igPsx2VertexArray1_1FUi` |
-| `alchemy_1911B0` | `igVertexArray1_1` | 23 | 1 / 0 / 0 / 21 / 1 | 0x4c: `vfunc4C__8igObjectFv`, `func_001A7710`; 0x54: `0x00000000`, `func_001A76A0` |
-| `alchemy_1911B0` | `igVisualContext` | 16 | 3 / 0 / 1 / 0 / 12 | 0x8: `vfunc08__8igObjectFv`, `func_001AE1B0`; 0x20: `vfunc20__8igObjectFi`, `func_001AEB70` |
+| `alchemy_1911B0` | `igVertexArray1_1` | 22 | 0 / 0 / 0 / 21 / 1 | 0x54: `0x00000000`, `func_001A76A0`; 0x5c: `0x00000000`, `vfunc5C__20igPsx2VertexArray1_1Fv` |
+| `alchemy_1911B0` | `igVisualContext` | 13 | 0 / 0 / 1 / 0 / 12 | 0x7c: `vfunc7C__15igVisualContextFv`, `vfunc7C__19igPsx2VisualContextFv`; 0x80: `vfunc80__15igVisualContextFv`, `vfunc80__19igPsx2VisualContextFv` |
 | `alchemy_1DDC30` | `igAnimationCombinerList` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__36igTObjectList<19igAnimationCombiner>Fv`, `func_002383C0` |
 | `alchemy_1DDC30` | `igInterpretedShader` | 3 | 3 / 0 / 0 / 0 / 0 | 0x9c: `vfunc9C__14igSimpleShaderFv`, `vfunc9C__9igShader2Fv`; 0xa0: `setUseRenderPackage__14igSimpleShaderFb`, `setUseRenderPackage__9igShader2Fb` |
 | `alchemy_1DDC30` | `igSimpleShader` | 3 | 0 / 3 / 0 / 0 / 0 | 0x9c: `vfunc9C__14igSimpleShaderFv`, `vfunc9C__9igShader2Fv`; 0xa0: `setUseRenderPackage__14igSimpleShaderFb`, `setUseRenderPackage__9igShader2Fb` |

@@ -21,6 +21,8 @@ public:
     };
     IG_DECLARE_META(igMemoryPool)
     igMemoryPool(); /* 0x1225B0, out of line (hand: alch13) */
+    virtual void vfunc28(); /* 28: func_00152150 (vtab4) */
+    virtual void vfunc2C(); /* 2C: func_00152160 (vtab4) */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual igResult init(void* block, unsigned int size, int arg) = 0; /* 0x58 */ /* hand: igref1 */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch10 */
