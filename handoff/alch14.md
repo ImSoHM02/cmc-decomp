@@ -5,7 +5,7 @@ and "## reread2"; rows in hard-functions.md for `func_00231A20`, `func_00201D50`
 `vfunc40__22igTransformSequence1_5Fv` row (0x2375B0).
 
 ## Done by sig4 (exact, linked)
-- `igTObjectPool<T>` (igObjectPool.h): the 12 pool `instantiateVtable` bodies; instance vtables
+- `igTObjectPool<T>` (igObjectPool.h): the 12 pool `instantiateVtable` bodies and `igTNonRefCountedObjectStack<T>` for igTransformStack; instance vtables
   named in `config/symbol_addrs.txt` (required for the link). `vfunc74__22igTransformSequence1_5Fv`.
 
 ## Open targets, in order (guarded near misses: unchanged from alch135)
@@ -19,7 +19,7 @@ Volume candidates (`build/alch147/lst.py` after `own.py`; copy both from
 - Near misses: igTransformSequence1_5 `vfunc40` (registers only, two more tries by sig4, see
   row), `findBinding__11igAnimation...`, `vfunc80__6igNodeFP6igNode` (try the find/remove
   inlines on `igTNonRefCountedObjectList<T>` with `T* const&`).
-- `igTransformStack` / `igAttrStack` `instantiateVtable` over `igNonRefCountedObjectStack`:
+- `igAttrStack` `instantiateVtable` (60 words, members too) over `igTNonRefCountedObjectStack<T>` (sig4 did igTransformStack):
   same recipe as the pools (an empty template, instance vtables named in symbol_addrs).
 - igCommonTraversal vfunc58 (calls `func_00201EF0`); igGeometry vfunc40/68/6C once
   `D_00473D78` is identified; `vfunc4C__18igTimeTransform1_5Fv` needs igObject slot 0x4C's arg.

@@ -6425,6 +6425,7 @@ __vt__31igTObjectPool<14igMatrixObject> = 0x0046CAB0; // type:u32
 __vt__36igTObjectPool<19igTextureMatrixAttr> = 0x0046CB70; // type:u32
 __vt__36igTObjectPool<19igBlendMatricesAttr> = 0x0046CC30; // type:u32
 __vt__32igTObjectPool<15igRenderPackage> = 0x0046D230; // type:u32
+__vt__42igTNonRefCountedObjectStack<11igTransform> = 0x0046D5D0; // type:u32
 __vt__19igEventProducerList = 0x00464D20; // type:u32
 __vt__32igTObjectList<15igEventProducer> = 0x00464D80; // type:u32
 vfunc58__29igTObjectList<12igController>Fv = 0x00191160; // type:func

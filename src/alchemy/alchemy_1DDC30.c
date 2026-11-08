@@ -974,7 +974,12 @@ igMetaObject* igNonRefCountedTransformList::getClassMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__16igTransformStackFv);
+void* igTransformStack::instantiateVtable() {
+    igTransformStack* object = new (NULL) igTransformStack;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTransformStack::registerClass() {
     func_0015E780(arkRegister);
