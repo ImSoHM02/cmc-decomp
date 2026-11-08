@@ -3547,6 +3547,8 @@ Named members in alchemy_1169E0 (chain alch11v, from `b91bfa6`). Blocks `build/a
 - igMemoryDictionary 0x64: two tries, not kept. Per-index loops 21 diffs (the target reads `list->_count` once more after `_data`, holds it in a3, and walks the pairs with a pointer +8); a `count` local and `data += 2` 28 diffs (CSE merges the two count reads). Next: the count through `getCount()`, or the second loop over a `{key, value}` pair pointer.
 - Placeholder that reads arguments (signature lane): `vfunc64__16igCallStackTableFv` (forwards a1: `if (vfunc68(x) == -1) vfunc60(x);`).
 - GATES alch197 (round 1, first 4): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7607 -> 7611. unguard_loop: 4 out of the guard, byte-identical.
+- GATES alch197 (round 2, all 6): build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 7607 -> 7613. unguard_loop: 2 more out of the guard (igPsx2File 0x58, igMediaFile 0x78), byte-identical.
+- Exact and linked (6): igObject new(size, extra, pool), igPsx2Thread 0x28, __internalObjectList 0x24, igPsx2IopRpcConnection 0x28, igPsx2File 0x58, igMediaFile 0x78.
 
 ## alch195
 Named members in alchemy_1169E0 plus the igShaderFactory 0x58 slot in alchemy_1DDC30 (chain alch11v, from `57acd6b`). Blocks `build/alch195/b1`-`b5.txt` with `tools/lane/try.sh`.

@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" int fioClose(int fd);
 extern "C" igStringRef func_0015BE60(igMetaEnum* metaEnum, int value);
 extern "C" void func_00162460(igObjectRefArrayMetaField* field, igObject* object, int index, igObject* value);
 extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object);
@@ -10992,7 +10993,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFPCvii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__11igMediaFileFv);
+int igMediaFile::vfunc78() {
+    if (_isBinary) {
+        return 0;
+    }
+    if (_write) {
+        _media->vfunc70(_fileHandle, 0, 0);
+        _media->vfunc64(_fileHandle, _fBuf, _fileSize);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igMediaFileFPCce);
 
@@ -15430,7 +15440,20 @@ unsigned int* igPsx2CallStackTracer::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFQ26igFile8OpenMode);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__10igPsx2FileFv);
+void igPsx2File::vfunc58() {
+    if ((int)_fileHandle >= 0) {
+        vfunc78();
+        fioClose((int)_fileHandle);
+        _fileHandle = (void*)-1;
+        if (_fBuf != NULL) {
+            func_00160D80(this, _fBuf);
+        }
+        _fBuf = NULL;
+        _bufSize = 0;
+        _bufPos = 0;
+        _isOpen = 0;
+    }
+}
 
 igFile* igPsx2File::vfunc5C(const char* name, const char* mode) {
     igResult result;
