@@ -4706,7 +4706,18 @@ void igMaterialAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B4(_ambient, _diffuse, _specular, _emission, _shininess);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc60__14igMaterialAttrFP15igVisualContext);
+void igMaterialAttr::vfunc60(igVisualContext* context) {
+    igVec4f color;
+    context->vfunc1A0(color);
+    vfunc84(color);
+    context->vfunc190(color);
+    vfunc7C(color);
+    context->vfunc1A8(color);
+    vfunc88(color);
+    context->vfunc198(color);
+    vfunc80(color);
+    setShininess(context->vfunc180());
+}
 
 void igMaterialModeAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc184(_mode);
@@ -5786,13 +5797,9 @@ igMetaObject* igDataList::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igImageMipMapList::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igImageMipMapListFv);
-#endif
 
 igMetaObject* igNamedObject::getMeta() {
     return _Meta;

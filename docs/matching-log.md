@@ -2767,3 +2767,11 @@ Volume lane on alchemy_1169E0 (64-200 byte bodies). Exact and linked (2): `func_
 - Function-local static meta tables: alch142's draft was exact as written; `tools/cc.py`'s data placement already puts the guard byte at its `$gp` address and the array at its `D_00471Cxx` bss address, so unguard_loop links them with the build byte-identical; no tool change needed. `0x1ADC00`/`0x1ADC40`/`0x1ADCB0` the same way. `0x1ADD20` (8 entries) 4 diff, registers; `0x1ADDC0` needs a name for `D_004726F8`.
 - `0x1B8370` 2 diff: `for (int i = 0; i < count; i++, s--, d--) { int index = *s; if (index >= max) index = max; *d = table[index]; }` with alch140's declarations; MWCC fills the clamp branch's delay slot from the join (`sll`), the target has `nop`.
 - Gates: GATES alch146: build OK, gates 4/4 passed, 0 WARN/HIT.
+
+## alch148, 2026-11-09
+Volume lane on alchemy_1C9820 and alchemy_1027D0 (from `96ba30c`).
+- Exact and linked (2, alchemy_1027D0): `vfunc60__14igMaterialAttrFP15igVisualContext` (one `igVec4f color` local passed to the context's getters 0x1A0/0x190/0x1A8/0x198 and this class's setters 0x84/0x7C/0x88/0x80, then `setShininess(context->vfunc180())`); `getMeta__17igImageMipMapListFv` was already exact and `unguard_loop` linked it.
+- NON_MATCHING drafts in alchemy_1C9820 (rows): `func_001D41C0` (box corners, FP colours), `func_001DBE00` (quaternion to matrix), `func_001D4B70` (box contains sphere), `func_001D73B0` (sphere contains ray: s1/s2 swap only; defuse WARN proposed as known in `handoff/alch148-gate-proposals.txt`). `func_001D4C60` (box contains ray) gives the same 13-word swap and stays bare.
+- Lever seen: `float len = ray->_len;` before the end point takes 0x1D73B0 from 46 to 13 diffs (the game loads the length once).
+- Skipped as blocked: the 16-48 byte template members at 0x1DD7C0+ and 0x116460+, igRef destructor copies, `vfuncDC` sprintf bodies (1169E0 null-test row), VU0 transforms 0x1DB710/0x1DB7E0, `func_00103A30` (by-value matrix; the constructor calls 0x1D9A20).
+- Scripts: `build/alch148/fresh.py UNIT MIN MAX` (bare INCLUDE_ASM functions by size with no hard-functions row), `guard.py UNIT BLOCKS NAME=comment...` (puts non-exact blocks in as NON_MATCHING).

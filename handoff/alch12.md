@@ -1,7 +1,6 @@
 # alch12 chain hand-off (alchemy_1C9820)
 
-Last lane: alch117 (no new exact functions; source unchanged). alch112's hand-off is in git
-history.
+Last lane: alch148 (volume; no exact functions here, four bodies guarded with rows).
 
 ## Helpers available
 - `igFabs`, `igDet2x2`, `igDet3x3` in `include/alchemy/igMath.h`; `sqrtf` from `<math.h>`.
@@ -14,9 +13,11 @@ history.
   order with a `nop` after `mtc1 0.5f`; the target does x first, then interleaves z and y.
 
 ## Open targets, in order
-1. alch70's list (untouched for several lanes, start here): `0x1D81A0`, `0x1D41C0`/`0x1D4290`,
-   `0x1D73B0` with `0x1D4C60`, `0x1D7F90`, `0x1D4B70`, `0x1DBE00`; then by size.
-   `0x1DB3E0` (adjoint, Graphics Gems I) if still unwritten.
+1. alch70's list. Done by alch148 as NON_MATCHING with rows: `0x1D41C0` (FP colours only),
+   `0x1D73B0` (s1/s2 swap only; `0x1D4C60` is the same body for boxes, left bare, block in the
+   row), `0x1D4B70`, `0x1DBE00`. Still unwritten: `0x1D81A0`, `0x1D4290`, `0x1D7F90`; then by
+   size. `0x1DB3E0` (adjoint, Graphics Gems I) if still unwritten. Skip `0x1DB710`/`0x1DB7E0`
+   (VU0 macro code), the `vfuncDC` sprintf bodies (the 1169E0 null-test row) and `0x1DD7C0+`.
 2. `0x1D7830`: try the far point through an `igVec3f` scale-add inline returning by value, or a
    lerp-style member with 0.5f (header member, needs a ruling). Best block so far:
    `build/alch117/b/c_33.c` (32).
@@ -34,5 +35,6 @@ history.
   plus a build: write scripts with the Write tool, run git commands on their own.
 
 ## Half-done
-Nothing uncommitted. Rows: `hard-functions.md` alchemy_1C9820 rows for 0x1D6E20, 0x1D7830;
-`matching-log.md` "## alch117".
+Nothing uncommitted. Rows: `hard-functions.md` alchemy_1C9820 rows for 0x1D6E20, 0x1D7830,
+0x1D41C0, 0x1DBE00, 0x1D4B70, 0x1D73B0; `matching-log.md` "## alch148". 0x1D73B0's defuse WARN
+is proposed as known in `handoff/alch148-gate-proposals.txt`.
