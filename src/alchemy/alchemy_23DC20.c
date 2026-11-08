@@ -14,7 +14,7 @@ extern Ps2Slot64 D_00474438[];
 extern Ps2Slot64 D_0047443C[];
 extern Ps2Slot64 D_00474448[];
 
-struct Ps2DrawCtx { char _000[0x120]; s64 _120; char _128[8]; unsigned char _130b0 : 1; char _131[8]; unsigned char _139p : 7; unsigned char _139b7 : 1; char _13A[7]; unsigned char _141p : 7; unsigned char _141b7 : 1; char _142[6]; unsigned char _148b0 : 1; char _149[7]; unsigned char _150b0 : 1; char _151[7]; unsigned char _158b0 : 1; char _159[0x67]; };
+struct Ps2DrawCtx { char _000[0xE0]; unsigned char _0E0; unsigned char _0E1; unsigned char _0E2; char _0E3[0x2D]; unsigned char _110a : 2; unsigned char _110b : 2; unsigned char _110c : 2; unsigned char _110d : 2; char _111[3]; unsigned char _114; char _115[3]; unsigned char _118a : 2; unsigned char _118b : 2; unsigned char _118c : 2; unsigned char _118d : 2; char _119[3]; unsigned char _11C; char _11D[3]; s64 _120; char _128[8]; unsigned char _130b0 : 1; char _131[7]; unsigned short _138b0 : 1; unsigned short _138b1 : 3; unsigned short _138b4 : 8; unsigned short _138b12 : 2; unsigned short _138b14 : 1; unsigned short _139b7 : 1; char _13A[6]; unsigned short _140b0 : 1; unsigned short _140b1 : 3; unsigned short _140b4 : 8; unsigned short _140b12 : 2; unsigned short _140b14 : 1; unsigned short _141b7 : 1; char _142[6]; unsigned char _148b0 : 1; char _149[7]; unsigned char _150b0 : 1; char _151[7]; unsigned char _158b0 : 1; char _159[0x67]; };
 extern Ps2DrawCtx* D_0047C420;
 extern s64 D_0047C4E8;
 extern unsigned char D_00474360[];
@@ -134,7 +134,33 @@ extern "C" void func_0023EC20(int on)
     D_0047C4E8 |= 0x20000000000LL;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0023EC80(int method, int ref, int fail)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_138b1 = method;
+        D_0047C420->_138b4 = ref;
+        D_0047C420->_138b12 = fail;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x8000000000LL;
+        if (D_0047C6F8) {
+            D_0047C420->_140b1 = method;
+            D_0047C420->_140b4 = ref;
+            D_0047C420->_140b12 = fail;
+            D_003F94D8 |= 0x40;
+            D_0047C4E8 |= 0x10000000000LL;
+        }
+    } else {
+        D_0047C420->_140b1 = method;
+        D_0047C420->_140b4 = ref;
+        D_0047C420->_140b12 = fail;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x10000000000LL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EC80);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0023EE60(int on)
