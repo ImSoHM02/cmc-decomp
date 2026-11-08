@@ -47,7 +47,7 @@ public:
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch10 */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */ /* hand: toolsfix4 */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
     igStringRef _fileName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     ReadMode _readMode; /* 0x10 igEnumMetaField enum ReadMode */
     OpenMode _openMode; /* 0x14 igEnumMetaField enum OpenMode */

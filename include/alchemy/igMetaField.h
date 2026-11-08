@@ -40,7 +40,7 @@ public:
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(igObject* object); /* 0x70 */ /* hand: alch20 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(igObject* object); /* 0x78 clears the field in object (string slots released) */ /* hand: sig11 */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(const void* value); /* 0x84 */ /* hand: alch6 */
