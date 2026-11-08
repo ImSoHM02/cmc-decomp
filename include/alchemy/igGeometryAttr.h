@@ -23,7 +23,6 @@ public:
     virtual void vfunc60(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void vfunc68(); /* 0x68 override (0x110A60; the vtable holds it, igGeometryAttr1_5 inherits it) */ /* hand: alch90 */
     void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand: alch5 */
-    unsigned int getPrimLength(int index); /* 0x110AD0 */ /* hand: alch5 */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
@@ -33,7 +32,7 @@ public:
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual unsigned int vfunc9C(unsigned int index); /* 0x9C */ /* hand: alch12 */
+    virtual unsigned int getPrimLength(int index); /* 0x9C (0x110AD0) */ /* hand: alch5, vtab8 */
     virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual igRef<igPrimLengthArray> vfuncA4() = 0; /* 0xA4 */ /* hand: alch12 */
     igRef<igVertexArray> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

@@ -156,7 +156,6 @@ extern "C" void func_0010E2C0();
 extern "C" void func_0010E2D0();
 extern "C" void func_0015E090(void (*function)(igMetaObject* meta));
 extern "C" void func_00160D80(igObject* object, void* memory);
-extern "C" void func_001C39D0(igVisualContext* context, int texId, int unitID);
 extern igRef<igAttrPool> D_0046F2B8;
 extern igRef<igModelViewMatrixAttr> D_0046F308;
 
@@ -192,59 +191,20 @@ extern "C" {
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
                    unsigned char blendConstant, int blendStage);
 bool func_001BD3B0(igVisualContext* context);
-void func_001C4FB0(igVisualContext* context, int unitID, int mode);
 void vfunc2B4__19igPsx2VisualContextFi(igVisualContext* context, unsigned int clearMode);
-void func_001B2FF0(igVisualContext* context, int x, int y, int w, int h, float nearZ, float farZ);
 void vfunc2BC__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int color);
-void func_001B3320(igVisualContext* context, float depth);
-void func_001B3400(igVisualContext* context, unsigned int stencil);
-bool func_001B5880(igVisualContext* context, int handle);
-void func_001B5CF0(igVisualContext* context, unsigned int color);
 void vfunc108__19igPsx2VisualContextFPCUi(igVisualContext* context, unsigned int* mask);
-void func_001B9320(igVisualContext* context, bool enabled);
-void func_001B9650(igVisualContext* context, int lightId, bool enabled);
-void func_001BA820(igVisualContext* context, const igVec4f& ambient, const igVec4f& diffuse,
-                   const igVec4f& specular, const igVec4f& emission, float shininess);
-void func_001BAC20(igVisualContext* context, unsigned int mode);
-void func_001BB5F0(igVisualContext* context, int index, const igMatrix44f& matrix);
 void func_001BC9C0(igVisualContext* context, int index, const igMatrix44f& matrix);
-void func_001BCB20(igVisualContext* context, int unitID, bool enabled);
-void func_001BCDF0(igVisualContext* context, bool enabled);
-void func_001BCE60(igVisualContext* context, bool enabled);
-void func_001BCEB0(igVisualContext* context, bool enabled);
-void func_001BD1D0(igVisualContext* context, bool enabled);
 void vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(igVisualContext* context, unsigned int func);
 void vfunc368__19igPsx2VisualContextFf(igVisualContext* context, float refValue);
 void func_001BD340(igVisualContext* context, bool enabled);
-void func_001BD3C0(igVisualContext* context, bool enabled);
 void vfunc378__19igPsx2VisualContextFbbbb(igVisualContext* context, bool red, bool green, bool blue, bool alpha);
-void func_001BD4E0(igVisualContext* context, unsigned int mode);
-void func_001BD560(igVisualContext* context, bool enabled);
-void func_001BD600(igVisualContext* context, IG_GFX_CULL_FACE_MODE mode);
-void func_001BD6B0(igVisualContext* context, bool enabled);
 void vfunc3A8__19igPsx2VisualContextFb(igVisualContext* context, bool enabled);
-void func_001BD910(igVisualContext* context, bool enabled);
 void vfunc278__19igPsx2VisualContextFi(igVisualContext* context, unsigned int refVal);
-void func_001BD9D0(igVisualContext* context, IG_GFX_STENCIL_FUNCTION func);
-void func_001BDA90(igVisualContext* context, IG_GFX_STENCIL_OPERATION stenFail,
-                   IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail);
 void vfunc290__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int readMask);
 void vfunc298__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int writeMask);
-void func_001BDBB0(igVisualContext* context, bool enabled);
-void func_001BDC30(igVisualContext* context, float density);
-void func_001BDCA0(igVisualContext* context, unsigned int mode);
-void func_001BDD10(igVisualContext* context, const igVec4f& color);
-void func_001BDE00(igVisualContext* context, float nearVal);
-void func_001BDE70(igVisualContext* context, float farVal);
-void func_001BE190(igVisualContext* context, IG_GFX_PIXEL_PIPELINE_MODE mode);
 void func_001BE2B0(igVisualContext* context, int numPasses);
-void func_001C2FD0(igVisualContext* context, int unitID, bool enabled);
-void func_001C39D0(igVisualContext* context, int texId, int unitID);
-void func_001C4250(igVisualContext* context, int texId);
 void func_001C4F20(igVisualContext* context, int unitID, bool projective);
-void func_001C51C0(igVisualContext* context, int unitID, unsigned int mode,
-                   int texCoordIndex);
-void func_001C86D0(igVisualContext* context, unsigned int count, igMatrix44f* matrices);
 }
 
 /* The file's module-init flag (0x46E800). */
@@ -4049,7 +4009,7 @@ void igAlphaFunctionAttr::setFunc(IG_GFX_ALPHA_FUNCTION func) {
 }
 
 void igAlphaStateAttr::vfunc58(igVisualContext* context) {
-    func_001BD1D0(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc358(_enabled);
 }
 
 void igAlphaStateAttr::vfunc60(igVisualContext* context) {
@@ -4187,21 +4147,21 @@ bool igBlendFunctionAttr::vfunc74(igVisualContext* context) {
 }
 
 void igBlendMatricesAttr::vfunc58(igVisualContext* context) {
-    func_001C86D0(context, _currentMatrixCount, _matrixCache);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(_currentMatrixCount, _matrixCache);
 }
 
 void igBlendMatricesAttr::vfunc60(igVisualContext* context) {
 }
 
 void igBlendMatrixPaletteAttr::vfunc58(igVisualContext* context) {
-    func_001C86D0(context, _currentMatrixCount, _matrixCache);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(_currentMatrixCount, _matrixCache);
 }
 
 void igBlendMatrixPaletteAttr::vfunc60(igVisualContext* context) {
 }
 
 void igBlendStateAttr::vfunc58(igVisualContext* context) {
-    func_001BCEB0(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc254(_enabled);
 }
 
 void igBlendStateAttr::vfunc60(igVisualContext* context) {
@@ -4213,9 +4173,9 @@ void igBlendStateAttr::setEnabled(bool enabled) {
 }
 
 void igClearAttr::vfunc58(igVisualContext* context) {
-    func_001B3320(context, _depthF);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2C8(_depthF);
     vfunc2BC__19igPsx2VisualContextFUi(context, _colorPacked);
-    func_001B3400(context, _stencil);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2D0(_stencil);
     if (_clearMode) {
         vfunc2B4__19igPsx2VisualContextFi(context, _clearMode);
     }
@@ -4242,7 +4202,7 @@ void igClearAttr::vfunc40() {
 }
 
 void igClippingStateAttr::vfunc58(igVisualContext* context) {
-    func_001BD3C0(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc370(_enabled);
 }
 
 void igClippingStateAttr::vfunc60(igVisualContext* context) {
@@ -4264,7 +4224,7 @@ void igColorAttr::vfunc40() {
 }
 
 void igColorAttr::vfunc58(igVisualContext* context) {
-    func_001B5CF0(context, _colorPacked);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfuncFC(_colorPacked);
 }
 
 void igColorAttr::vfunc60(igVisualContext* context) {
@@ -4309,8 +4269,8 @@ void igCullFaceAttr::setEnabled(bool enabled) {
 }
 
 void igCullFaceAttr::vfunc58(igVisualContext* context) {
-    func_001BD560(context, _enabled);
-    func_001BD600(context, _mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc388(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc390(_mode);
 }
 
 void igDepthStateAttr::vfunc60(igVisualContext* context) {
@@ -4322,7 +4282,7 @@ void igDepthStateAttr::setEnabled(bool enabled) {
 }
 
 void igDepthStateAttr::vfunc58(igVisualContext* context) {
-    func_001BD6B0(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc398(_enabled);
 }
 
 void igDepthWriteStateAttr::vfunc58(igVisualContext* context) {
@@ -4363,11 +4323,11 @@ void igAttr::vfunc6C(igVisualContext* context) {
 }
 
 void igFogAttr::vfunc58(igVisualContext* context) {
-    func_001BDCA0(context, _mode);
-    func_001BDC30(context, _density);
-    func_001BDD10(context, _color);
-    func_001BDE00(context, _nearVal);
-    func_001BDE70(context, _farVal);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3C8(_mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3C0(_density);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3D0(_color);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3D8(_nearVal);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3E0(_farVal);
 }
 
 void igFogAttr::vfunc60(igVisualContext* context) {
@@ -4382,7 +4342,7 @@ void igFogAttr::vfunc60(igVisualContext* context) {
 }
 
 void igFogStateAttr::vfunc58(igVisualContext* context) {
-    func_001BDBB0(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3B8(_enabled);
 }
 
 void igFogStateAttr::vfunc60(igVisualContext* context) {
@@ -4488,7 +4448,7 @@ void igGeometrySetAttr::vfunc58(igVisualContext* context) {
             drawn = func_00112170(this, context);
         }
         if (_renderListHandle >= 0 && _drawState) {
-            drawn = func_001B5880(context, _renderListHandle);
+            drawn = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc304(_renderListHandle);
         }
     }
     if (!drawn && _drawState) {
@@ -4600,7 +4560,7 @@ void igLightStateAttr::vfunc58(igVisualContext* context) {
         if (_light->_lightId == -1) {
             _light->vfunc58(context);
         }
-        func_001B9650(context, _light->_lightId, _enabled);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc130(_light->_lightId, _enabled);
     }
 }
 
@@ -4621,7 +4581,7 @@ void igLightStateAttr::vfunc6C(igVisualContext* context) {
 }
 
 void igLightingStateAttr::vfunc58(igVisualContext* context) {
-    func_001B9320(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc120(_enabled);
 }
 
 void igLightingStateAttr::vfunc60(igVisualContext* context) {
@@ -4685,13 +4645,13 @@ void igMaterialAttr::vfunc80(const igVec4f& color) {
 }
 
 void igMaterialAttr::vfunc58(igVisualContext* context) {
-    func_001BA820(context, _ambient, _diffuse, _specular, _emission, _shininess);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B4(_ambient, _diffuse, _specular, _emission, _shininess);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc60__14igMaterialAttrFP15igVisualContext);
 
 void igMaterialModeAttr::vfunc58(igVisualContext* context) {
-    func_001BAC20(context, _mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc184(_mode);
 }
 
 void igMaterialModeAttr::vfunc60(igVisualContext* context) {
@@ -4711,7 +4671,7 @@ void igMatrixOptStateAttr::setEnabled(bool enabled) {
 }
 
 void igModelViewMatrixAttr::vfunc58(igVisualContext* context) {
-    func_001BB5F0(context, 1, _m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(1, &_m);
 }
 
 void func_00113150() {
@@ -4738,7 +4698,7 @@ void igModelViewMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-void igPsx2VertexArray1_1::vfunc60(unsigned int arg) {
+void igVertexArray::vfunc60(unsigned int arg) {
     _usageFlags = arg;
 }
 
@@ -4755,7 +4715,7 @@ void igMultiPassStateAttr::setNumPasses(int numPasses) {
 }
 
 void igNormalizeNormalsStateAttr::vfunc58(igVisualContext* context) {
-    func_001BCDF0(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B8(_enabled);
 }
 
 void igNormalizeNormalsStateAttr::vfunc60(igVisualContext* context) {
@@ -4767,7 +4727,7 @@ float igParticleArray::vfunc8C() {
 }
 
 void igPixelPipelineModeAttr::vfunc58(igVisualContext* context) {
-    func_001BE190(context, _pipelineMode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc23C(_pipelineMode);
 }
 
 void igPixelPipelineModeAttr::vfunc60(igVisualContext* context) {
@@ -4779,7 +4739,7 @@ void igPointSpriteExt::vfunc7C(float arg) {
 }
 
 void igProjectionMatrixAttr::vfunc58(igVisualContext* context) {
-    func_001BB5F0(context, 0, _m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(0, &_m);
 }
 
 void igProjectionMatrixAttr::vfunc60(igVisualContext* context) {
@@ -4797,7 +4757,7 @@ void igVisualContext::vfuncB4() {
 
 void igRenderListAttr::vfunc58(igVisualContext* context) {
     if (_handle >= 0) {
-        func_001B5880(context, _handle);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc304(_handle);
     }
 }
 
@@ -4817,12 +4777,12 @@ void igRenderListAttr::vfunc68() {
     _vc = NULL;
 }
 
-IG_GFX_SCISSOR_TYPE igPsx2VisualContext::vfunc2F0() {
+IG_GFX_SCISSOR_TYPE igVisualContext::vfunc2F0() {
     return _scissorType;
 }
 
 void igShadeModelAttr::vfunc58(igVisualContext* context) {
-    func_001BD4E0(context, _mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc380(_mode);
 }
 
 void igShadeModelAttr::vfunc60(igVisualContext* context) {
@@ -4838,9 +4798,9 @@ void igPointSpriteExt::vfunc80(IG_GFX_SPRITE_SIZE_SPACE arg) {
 }
 
 void igStencilFunctionAttr::vfunc58(igVisualContext* context) {
-    func_001BDA90(context, _stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc288(_stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
     vfunc278__19igPsx2VisualContextFi(context, _refVal);
-    func_001BD9D0(context, _func);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc280(_func);
     vfunc290__19igPsx2VisualContextFUi(context, _readMask);
     vfunc298__19igPsx2VisualContextFUi(context, _writeMask);
 }
@@ -4859,7 +4819,7 @@ void igStencilFunctionAttr::setRefVal(unsigned int refVal) {
 }
 
 void igStencilStateAttr::vfunc58(igVisualContext* context) {
-    func_001BD910(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc270(_enabled);
 }
 
 void igStencilStateAttr::vfunc60(igVisualContext* context) {
@@ -4969,16 +4929,16 @@ void igTextureBindAttr::vfunc6C(igVisualContext* context) {
 }
 
 void igTextureBindAttr::vfunc78(igVisualContext* context) {
-    func_001C39D0(context, _texture ? _texture->_texId : -1, _unitID);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(_texture ? _texture->_texId : -1, _unitID);
 }
 
 void igTextureBindAttr::vfunc58(igVisualContext* context) {
     if (!_texture) {
-        func_001C39D0(context, -1, _unitID);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(-1, _unitID);
     } else {
         _texture->vfunc58(context);
         if (_texture->_texId >= 0) {
-            func_001C39D0(context, _texture->_texId, _unitID);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(_texture->_texId, _unitID);
         }
     }
 }
@@ -5009,7 +4969,7 @@ extern "C" void func_001141C0() {
 }
 
 void igTextureCoordSourceAttr::vfunc58(igVisualContext* context) {
-    func_001C51C0(context, _unitID, _mode, _texCoordIndex);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc24C(_unitID, _mode, _texCoordIndex);
 }
 
 bool igTextureCoordSourceAttr::vfunc74(igVisualContext* context) {
@@ -5123,7 +5083,7 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     if (sMultiTextureExt) {
         TEXTURE_FUNCTION_TYPE functionType = _functionType;
         if (_call_state == 2) {
-            func_001C4FB0(context, _unitID, _mode);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc244(_unitID, _mode);
         } else {
             if (_unitID > 0) {
                 sMultiTextureExt->vfunc74(_unitID, functionType, _mode);
@@ -5131,7 +5091,7 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
             sMultiTextureExt->vfunc70(_unitID, functionType, _type);
         }
     } else {
-        func_001C4FB0(context, _unitID, _mode);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc244(_unitID, _mode);
     }
 }
 
@@ -5143,7 +5103,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc5C__13igTextureInfoF
 
 void igTextureMatrixAttr::vfunc58(igVisualContext* context) {
     func_001C4F20(context, _unitID, _isProjective);
-    func_001BB5F0(context, _unitID + 2, _m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(_unitID + 2, &_m);
 }
 
 void igTextureMatrixAttr::unitIDInvariance(igTextureMatrixAttr* attr) {
@@ -5182,7 +5142,7 @@ void igTextureMatrixStateAttr::unitIDInvariance(igTextureMatrixStateAttr* attr) 
 }
 
 void igTextureMatrixStateAttr::vfunc58(igVisualContext* context) {
-    func_001BCB20(context, _unitID, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc338(_unitID, _enabled);
 }
 
 void igTextureMatrixStateAttr::vfunc40() {
@@ -5212,7 +5172,7 @@ void igTextureStateAttr::unitIDInvariance(igTextureStateAttr* attr) {
 }
 
 void igTextureStateAttr::vfunc58(igVisualContext* context) {
-    func_001C2FD0(context, _unitID, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1C8(_unitID, _enabled);
 }
 
 void igTextureStateAttr::vfunc40() {
@@ -5239,7 +5199,7 @@ bool igTextureStateAttr::vfunc74(igVisualContext* context) {
 
 void igTextureUnloadAttr::vfunc58(igVisualContext* context) {
     if (_texture && _texture->_texId != -1) {
-        func_001C4250(context, _texture->_texId);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1FC(_texture->_texId);
     }
 }
 
@@ -5273,7 +5233,7 @@ void igTimeAttr::vfunc60(igVisualContext* context) {
 }
 
 void igVertexBlendMatrixAttr::vfunc58(igVisualContext* context) {
-    func_001BB5F0(context, _blendMatID + 10, _m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(_blendMatID + 10, &_m);
 }
 
 void igVertexBlendMatrixAttr::blendMatIDInvariance(igVertexBlendMatrixAttr* attr) {
@@ -5317,7 +5277,7 @@ void igVertexBlendMatrixListAttr::vfunc2C() {
 }
 
 void igVertexBlendStateAttr::vfunc58(igVisualContext* context) {
-    func_001BCE60(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc340(_enabled);
 }
 
 void igVertexBlendStateAttr::vfunc60(igVisualContext* context) {
@@ -5329,7 +5289,7 @@ void igVertexBlendStateAttr::setEnabled(bool enabled) {
 }
 
 void igViewportAttr::vfunc58(igVisualContext* context) {
-    func_001B2FF0(context, _x, _y, _w, _h, _nearZ, _farZ);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2D8(_x, _y, _w, _h, _nearZ, _farZ);
 }
 
 void igViewportAttr::vfunc60(igVisualContext* context) {
@@ -5600,7 +5560,7 @@ igRef<igPrimLengthArray> igGeometryAttr1_5::vfuncA4() {
     return _stripLengths;
 }
 
-unsigned int igGeometryAttr1_5::vfunc9C(unsigned int index) {
+unsigned int igGeometryAttr1_5::getPrimLength(int index) {
     return _stripLengths->vfunc64(index);
 }
 
