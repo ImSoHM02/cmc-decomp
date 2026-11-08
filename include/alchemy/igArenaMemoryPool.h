@@ -16,6 +16,8 @@ struct igArenaState {
     int _value7F0;
     char _pad7F4[0x808 - 0x7F4];
     unsigned int _size808;
+    void* _start80C; /* hand: alch63, vfunc198 */
+    void* _end810; /* hand: alch63, vfunc19C */
 };
 
 /* igArenaMemoryPool: meta 0x00470558, size 0x90, registered by func_00130D10.
@@ -134,8 +136,8 @@ public:
     virtual void vfunc18C(); /* 0x18C placeholder, signature unknown */
     virtual void vfunc190(); /* 0x190 placeholder, signature unknown */
     virtual void vfunc194(); /* 0x194 placeholder, signature unknown */
-    virtual void vfunc198(); /* 0x198 placeholder, signature unknown */
-    virtual void vfunc19C(); /* 0x19C placeholder, signature unknown */
+    virtual void* vfunc198(); /* 0x198 */ /* hand: alch63 */
+    virtual void* vfunc19C(); /* 0x19C */ /* hand: alch63 */
     virtual void vfunc1A0(); /* 0x1A0 placeholder, signature unknown */
     virtual void vfunc08(); /* 08: func_0017E200 (vtab2) */
     virtual void vfunc0C(); /* 0C: func_0017E320 (vtab2) */

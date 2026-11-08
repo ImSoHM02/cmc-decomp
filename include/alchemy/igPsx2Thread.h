@@ -28,9 +28,9 @@ public:
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018AF70) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_0018B010) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018B070) */
-    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018B210) */
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018B500) */
-    virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018B0A0) */
+    virtual igResult vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018B210) */ /* hand: alch63 igResult */
+    virtual igResult vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018B500) */ /* hand: alch63 igResult */
+    virtual igResult vfunc6C(); /* 0x6C hand: alch63 igResult; twins1, the class's vtable fills this slot (func_0018B0A0) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0) */
     virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018B8B0) */
     virtual bool vfunc78(); /* 0x78 hand: twins1, alch54 bool, the class's vtable fills this slot (func_0018B860) */
@@ -47,10 +47,10 @@ public:
     virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand: toolsfix6 */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
+    virtual igResult vfuncB0(); /* 0xB0 placeholder, signature unknown */ /* hand: alch63 igResult */
+    virtual igResult vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* hand: alch63 igResult */
+    virtual igResult vfuncB8(); /* 0xB8 placeholder, signature unknown */ /* hand: alch63 igResult */
+    virtual igResult vfuncBC(); /* 0xBC placeholder, signature unknown */ /* hand: alch63 igResult */
     virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand: alch20 */
     virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand: alch20 */
     virtual igResult vfuncC8(); /* 0xC8 */ /* hand: alch20 */
