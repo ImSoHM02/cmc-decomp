@@ -255,7 +255,8 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
 #include "alchemy/igStringObj.h"
-struct igPsx2ContextNode { char _pad00[0xC]; igObject* _object; char _pad10[0x3A8]; igPsx2ContextNode* _next; }; /* hand: alch176. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
+extern "C" void func_0024CC30(void* arg);
+struct igPsx2ContextNode { char _pad00[8]; int _08; igObject* _object; bool _10; char _pad11[7]; char _18[0x390]; long _3A8; char _pad3B0[8]; igPsx2ContextNode* _next; }; /* hand: alch176. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
 extern "C" void func_001BD340(igPsx2VisualContext* context, bool enabled);
 extern "C" unsigned int func_0025FE20(int arg0, int w, int h, int z, int kind);
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep);
@@ -4202,7 +4203,28 @@ extern "C" bool func_0019E450(igClut* clut) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E490);
 
+#ifdef NON_MATCHING
+/* Copies src's palette settings into clut, and its entries too when copyData is set (alch182). */
+extern "C" void func_0019E5A0(igClut* clut, igClut* src, bool copyData) {
+    if (clut != src) {
+        if (clut->_pData != NULL) {
+            func_00160D80(clut, clut->_pData);
+            clut->_pData = NULL;
+        }
+        clut->_fmt = src->_fmt;
+        clut->_numEntries = src->_numEntries;
+        clut->_stride = src->_stride;
+        clut->_clutSize = src->_clutSize;
+        clut->_isAlphaScaled = src->_isAlphaScaled;
+        if (copyData) {
+            clut->_pData = (unsigned char*)func_00160BE0(clut, clut->_clutSize, 0x80);
+            memcpy(clut->_pData, src->_pData, clut->_clutSize);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E5A0);
+#endif
 
 extern "C" bool func_0019E650(igClut* clut) {
     if (!clut->_isAlphaScaled) {
@@ -5039,7 +5061,47 @@ extern "C" bool func_001A3B40(igImage* image) {
     return true;
 }
 
+#ifdef NON_MATCHING
+/* Copies a compressed image's 16-byte blocks out in 2x2 groups: two blocks of a block row, then
+   the two below them (alch182; called by func_001A3C90 when _compressed is set). */
+extern "C" void func_001A3BE0(igImage* image, long* dst) {
+    int blocksX = (int)image->_px >> 2;
+    int blocksY = (int)image->_py >> 2;
+    long* row = (long*)image->_pImage;
+    long* next = row + blocksX * 2;
+    int x;
+    int y;
+    for (y = 0; y < blocksY; y += 2) {
+        for (x = 0; x < blocksX; x += 2) {
+            long lo;
+            long hi;
+            lo = row[0];
+            hi = row[1];
+            dst[0] = lo;
+            dst[1] = hi;
+            lo = row[2];
+            hi = row[3];
+            dst[2] = lo;
+            dst[3] = hi;
+            row += 4;
+            lo = next[0];
+            hi = next[1];
+            dst[4] = lo;
+            dst[5] = hi;
+            lo = next[2];
+            hi = next[3];
+            dst[6] = lo;
+            dst[7] = hi;
+            next += 4;
+            dst += 8;
+        }
+        row += blocksX * 2;
+        next += blocksX * 2;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3BE0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3C90);
 
@@ -7248,7 +7310,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6840);
 
+#ifdef NON_MATCHING
+bool igPsx2VisualContext::vfunc2A8() {
+    igPsx2ContextNode* node;
+    if (_showFrameRate) {
+        _frameStartTime = _timer->vfunc60();
+    }
+    node = _unknown610;
+    if (node != NULL) {
+        for (; node != NULL; node = node->_next) {
+            if (node->_10) {
+                if (node->_08 == 0) {
+                    func_0024CC30(node->_18);
+                    node->_3A8 = _timer->vfunc60();
+                }
+                node->_08--;
+            }
+        }
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2A8__19igPsx2VisualContextFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2AC__19igPsx2VisualContextFv);
 

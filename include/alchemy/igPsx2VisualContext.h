@@ -219,7 +219,7 @@ public:
     virtual int vfunc29C(); /* 0x29C override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc2A0(); /* 0x2A0 placeholder, signature unknown */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f); /* 0x2A4 */ /* hand: alch19 */
-    virtual void vfunc2A8(); /* 0x2A8 placeholder, signature unknown */
+    virtual bool vfunc2A8(); /* 0x2A8 hand: alch182, returns true; ticks the node list at 0x610 */
     virtual void vfunc2AC(); /* 0x2AC placeholder, signature unknown */
     virtual void vfunc2B0(); /* 0x2B0 */ /* hand: alch19 */
     virtual void vfunc2B4(int mask); /* 0x2B4 */ /* hand: alch19 */
