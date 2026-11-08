@@ -3118,3 +3118,11 @@ Bodies lane on alchemy_1DDC30 (from `0304b57`), sig12's retypes and small bare f
 - Not started: `vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal` (own function-local static, NON_MATCHING only), igHashedUserInfo 0x94.
 - GATES alch159: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (2 now 100%), 0 worse, 0 new; matched functions 7432 -> 7434.
 - Scripts in `build/alch159/`: `sh.sh` (compact asm), `own.py` (alch155's, 100-300 bytes, writes `owners.tsv`); blocks `b1.txt` (vfunc74), `b2.txt` (vfunc54), `b3.txt` (vfunc8C), `b4.txt` (vfunc6C, findBinding).
+
+## alch160, 2026-11-09
+Volume lane on alchemy_1169E0 (from `55cd9a2`); bodies plus the two ruled inline trials.
+- Exact and linked (3; unguard_loop: 3 taken out of the guard, build byte-identical): `vfuncCC__17igArenaMemoryPoolFUiUi` and `vfuncD0__17igArenaMemoryPoolFUiUiUs` (19 -> 0 each: the ruled bool accessor `bool isPoolOptionSet(int mask) const { return (_poolOptionFlags & mask) ? true : false; }` in `igArenaMemoryPool.h`, the same shape as igEventTracker's `isFlagSet`; `if (isPoolOptionSet(2) || !isPoolOptionSet(4)) memset(block, 0, total);`, one load shared by both tests), `vfunc58__6igInfoFPCc` (6 -> 0: `return field == NULL ? NULL : *(igObject**)((char*)this + field->_offset);` after the `name` test; first try).
+- `func_00164300`: sig13's `repo` local replaced by an inline `void setLocation(const char* location) { _location = location; }` on igPluginRepository (`repository->setLocation(location);`); the function stays exact (gates 0 worse), so the switch is kept as the ruling asked.
+- igStackMemoryPool push family: plain bodies, two attempts; C4 at 7 diffs (stackPtr/mask registers swapped), alloc at 31 (the target's repeated size test). Row updated.
+- Needs a ruling: the ternary `return field == NULL ? NULL : ...;` in igInfo::vfunc58 (the `if` forms put the NULL return at the tail).
+- Scripts in `build/alch160/`: `docs.py`; blocks `b1.txt` (arena), `b2.txt`, `b4.txt` (stack), `b3.txt` (igInfo), `k1.txt` (kept).

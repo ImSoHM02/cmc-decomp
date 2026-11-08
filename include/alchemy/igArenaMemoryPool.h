@@ -148,6 +148,8 @@ public:
     unsigned long _allocedBytesHighWithOverhead; /* 0x80 igUnsignedLongMetaField */
     int _netAllocsHigh; /* 0x88 igIntMetaField */
     unsigned int _smallestChunkSize; /* 0x8C igUnsignedIntMetaField */
+    /* hand: alch160. Pool option test, a bool (andi, sltu) in vfuncCC/vfuncD0, as igEventTracker::isFlagSet. */
+    bool isPoolOptionSet(int mask) const { return (_poolOptionFlags & mask) ? true : false; }
 };
 
 #endif
