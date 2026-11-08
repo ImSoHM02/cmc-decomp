@@ -262,6 +262,8 @@ extern "C" igMetaEnum* func_001956C0();
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaEnum* func_00195720();
 extern "C" igMetaEnum* func_001050A0();
+extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
+                                     int count);
 extern "C" igMetaEnum* func_001915D0();
 extern "C" igMetaEnum* func_00191630();
 extern "C" igMetaEnum* func_001912D0();
@@ -1011,7 +1013,25 @@ void func_00105090() {
     func_00114520();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001050A0);
+static igMetaEnum* sApplyTypeMetaEnum;
+
+/* getMetaEnum of igTextureCubeAttr::ApplyType. */
+extern "C" igMetaEnum* func_001050A0() {
+    static const char* names[] = {
+        "NOT_SET",
+        "CUBE_MAP",
+        "SPHERE_MAP",
+    };
+    static int values[] = {
+        igTextureCubeAttr::NOT_SET,
+        igTextureCubeAttr::CUBE_MAP,
+        igTextureCubeAttr::SPHERE_MAP,
+    };
+    if (!sApplyTypeMetaEnum) {
+        sApplyTypeMetaEnum = func_0015BF90("ApplyType", names, values, 3);
+    }
+    return sApplyTypeMetaEnum;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igTextureCubeAttrFv);
 
@@ -2471,7 +2491,25 @@ void igLightAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109CE0);
+static igMetaEnum* sAttrFlagsMetaEnum;
+
+/* getMetaEnum of igGeometrySetAttr::ATTR_FLAGS. */
+extern "C" igMetaEnum* func_00109CE0() {
+    static const char* names[] = {
+        "IMMEDIATE",
+        "USE_RENDER_LIST",
+        "USE_RENDER_LIST_DELETE_ORIGINAL",
+    };
+    static int values[] = {
+        igGeometrySetAttr::IMMEDIATE,
+        igGeometrySetAttr::USE_RENDER_LIST,
+        igGeometrySetAttr::USE_RENDER_LIST_DELETE_ORIGINAL,
+    };
+    if (!sAttrFlagsMetaEnum) {
+        sAttrFlagsMetaEnum = func_0015BF90("ATTR_FLAGS", names, values, 3);
+    }
+    return sAttrFlagsMetaEnum;
+}
 
 void* igGeometrySetAttr::instantiateVtable() {
     igGeometrySetAttr* object = new (NULL) igGeometrySetAttr;
@@ -4043,7 +4081,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F4F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FAA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FB20);
+extern "C" igMemoryPool* func_001523F0();
+
+extern "C" igAttrPool* func_0010FB20() {
+    if (!D_0046F2B8) {
+        D_0046F2B8.instantiate(func_001523F0());
+    }
+    return D_0046F2B8;
+}
 
 void func_0010FBB0() {
     D_0046F2B8 = NULL;
@@ -4405,7 +4450,13 @@ void igGeometrySetAttr::setVc(igVisualContext* vc) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometrySetAttrFP15igVisualContext);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc6C__17igGeometrySetAttrFP15igVisualContext);
+extern "C" int func_00112170(igGeometrySetAttr* attr, igVisualContext* context);
+
+void igGeometrySetAttr::vfunc6C(igVisualContext* context) {
+    if (_renderListState && _renderListHandle == -1) {
+        func_00112170(this, context);
+    }
+}
 
 void igGeometrySetAttr::vfunc2C() {
     vfunc68();
@@ -4566,7 +4617,12 @@ void igModelViewMatrixAttr::vfunc58(igVisualContext* context) {
 void func_00113150() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113160);
+extern "C" igModelViewMatrixAttr* func_00113160() {
+    if (!D_0046F308) {
+        D_0046F308.instantiate(func_001523F0());
+    }
+    return D_0046F308;
+}
 
 void func_001131F0() {
     D_0046F308 = NULL;
@@ -4636,7 +4692,8 @@ void igProjectionMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfuncB4__15igVisualContextFv);
+void igVisualContext::vfuncB4() {
+}
 
 void igRenderListAttr::vfunc58(igVisualContext* context) {
     if (_handle >= 0) {
@@ -4731,7 +4788,13 @@ void igTexGenMatrixAttr::vfunc58(igVisualContext* context) {
     func_001BC9C0(context, 0xE, m);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc60__18igTexGenMatrixAttrFP15igVisualContext);
+extern "C" void func_001BCAC0(igVisualContext* context, int type, igMatrix44f* matrix);
+
+void igTexGenMatrixAttr::vfunc60(igVisualContext* context) {
+    igMatrix44f matrix;
+    func_001BCAC0(context, 0xE, &matrix);
+    m = matrix;
+}
 
 /* The file name in a path: the text after the last '\\' or '/' (NULL for no path). */
 const char* getFileName(const char* path) {
@@ -4836,7 +4899,14 @@ void igTextureBindAttr::vfunc5C(short unitID) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114110);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001141C0);
+extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
+extern "C" void func_00114110(bool fastApply);
+
+extern "C" void func_001141C0() {
+    bool fastApply = false;
+    func_001668A0(D_00470908->_registry, 7, "enableIgTextureAttrFastApply", &fastApply, false, 0);
+    func_00114110(fastApply);
+}
 
 void igTextureCoordSourceAttr::vfunc58(igVisualContext* context) {
     func_001C51C0(context, _unitID, _mode, _texCoordIndex);
@@ -4890,7 +4960,11 @@ void igTextureFunctionAttr::vfunc40() {
     igAttr::vfunc5C(_unitID);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114520);
+extern "C" igMetaEnum* func_0019CB40();
+
+extern "C" void func_00114520() {
+    ((igEnumMetaField*)igTextureFunctionAttr_k_mode)->_getMetaEnumFunction = func_0019CB40;
+}
 
 void igTextureFunctionAttr::vfunc28() {
     igObject::vfunc28();
@@ -4971,7 +5045,14 @@ void igTextureMatrixAttr::vfunc5C(short unitID) {
     igAttr::vfunc5C(unitID);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc60__19igTextureMatrixAttrFP15igVisualContext);
+extern "C" bool func_001C4FA0(igVisualContext* context, int unitID);
+
+void igTextureMatrixAttr::vfunc60(igVisualContext* context) {
+    igMatrix44f matrix;
+    context->vfunc334(_unitID + 2, matrix);
+    setM(matrix);
+    _isProjective = func_001C4FA0(context, _unitID);
+}
 
 void igTextureMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
