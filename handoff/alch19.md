@@ -8,6 +8,7 @@ Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 1
 3. `func_001C8800` (guarded, 7 diffs, frame only): read `vfunc60__18igPsx2VertexStreamFv`'s stack temporaries first.
 4. Slot 0x4C: sig6 did igPsx2VertexArray1_1's and igTransformSequence1_5's. Left: `vfunc4C__16igVertexArray1_1FP12igMetaObject` (136 words, ignores `meta`, needs `func_001A75C0` typed) and `vfunc4C__17igGeometryAttr1_5FP12igMetaObject` (1027D0; needs the retypes in "## sig6").
 5. igPointSpriteExt base: `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` has a fifth argument (`t0`, passed on as `igVertexArray::vfunc58`'s fourth) and returns the summed byte size: retype slot 0x84 (base and igPsx2PointSpriteExt, which passes 4 arguments today) before the body. `vfunc78__16igPointSpriteExtFUsUs` (big, sprite corners) not tried.
+5b. Placeholder scan: `python build/sig6/argscan.py alchemy_1911B0 alchemy_1DDC30` lists the `vfunc*Fv` whose asm reads a1-a3 before the first call (110; struct returns such as `igPsx2VisualContext::vfunc10C` are false positives: a0 is the result). Retype small ones from evidence, base and every override (skip slots with overrides in 1169E0).
 6. `vfunc60__18igPsx2VertexStreamFv`, `vfunc20__19igPsx2VisualContextFi`, `vfunc54`/`vfuncEC__20igVertexArray2HelperFv`; `vfunc318` (row).
 7. By size: `build/alch149/targets.txt` style list (`t/targets.py 600` from worker_tools/alch108, `show.py` with your targets path).
 

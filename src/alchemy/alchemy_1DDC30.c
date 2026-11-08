@@ -6466,16 +6466,12 @@ igAttrStack* igAttrStack::instantiateFromPool(igMemoryPool* pool) {
     return (igAttrStack*)func_0015D620(_Meta, pool);
 }
 
-#ifdef NON_MATCHING
 void* igAttrStack::instantiateVtable() {
     igAttrStack* object = new (NULL) igAttrStack;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__11igAttrStackFv);
-#endif
 
 void igAttrStack::registerClass() {
     func_0015E780(arkRegister);
@@ -10455,7 +10451,6 @@ igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     return NULL;
 }
 
-#ifdef NON_MATCHING
 void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
     if (igTransformSequence::_Meta == meta) {
         if (_timeList) {
@@ -10480,9 +10475,6 @@ void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
     _interpolationMethod[1] = 3;
     _interpolationMethod[2] = 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc4C__22igTransformSequence1_5FP12igMetaObject);
-#endif
 
 void igTransformSequence1_5::vfuncF0(long offset) {
     _keyframeTimeOffset = offset;

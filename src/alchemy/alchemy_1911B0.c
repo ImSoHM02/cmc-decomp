@@ -9306,7 +9306,6 @@ void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1Fv);
 
-#ifdef NON_MATCHING
 void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
     func_001A74B0(this);
     if (igVertexArray::_Meta == meta) {
@@ -9322,9 +9321,6 @@ void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__20igPsx2VertexArray1_1FP12igMetaObject);
-#endif
 
 void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;

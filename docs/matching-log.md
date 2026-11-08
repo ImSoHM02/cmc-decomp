@@ -2847,3 +2847,14 @@ Template lane on `alchemy_1DDC30` (from `b328ebe`).
 - `vfunc40__22igTransformSequence1_5Fv`: 7 register diffs with a `list` local and with `_timeListLong->` twice (row updated). The brief's 13th pool is not in this unit (`igAttrPool` derives from igObject directly).
 - GATES sig4: build OK, gates 4/4 passed, 0 WARN/HIT, 13 better (13 now 100%), 0 worse, 0 new; matched functions 7316 -> 7329. Unguarded, byte-identical.
 - Scripts in `build/sig4/`: `pools.py` (template vtable and element class per pool), `hdr.py`, `syms.py`, `mk.py` (blocks), `vtdump.py`/`vtfix.py` (copies, output path changed).
+
+## sig6
+Slot 0x4C bodies and a template base (from `5e04d04`), units `alchemy_1911B0`, `alchemy_1DDC30`.
+- Exact: `vfunc4C__20igPsx2VertexArray1_1FP12igMetaObject` (`func_001A74B0(this); if (igVertexArray::_Meta == meta) igVertexArray1_1::vfunc4C(meta); func_001C5980(this);` then the colour loop of slot 0x9C over `_vdata[2]`; the loop walks a pointer, `*colors++ = ...`, and `unsigned int i;` must be declared before `colors` (else i and the pointer swap t1/t2); both helpers declared `extern "C"` in the unit). `vfunc4C__22igTransformSequence1_5FP12igMetaObject` (the igLongList append inline written as in `igCommonTraversal::vfunc78`, `int index = _timeListLong->getCount();` before `igLongList* list = _timeListLong;`; `if (_startTime >= 0.0)` calls the runtime's `>=` helper).
+- Rename: `func_001000E0` -> `_dpfge` (config and `src/cw/runtime.c`): MWCC emits `_dpfge` for a double `>=`, like its named siblings `_dpfgt`/`_dpfle`.
+- `instantiateVtable__11igAttrStackFv` over sig4's `igTNonRefCountedObjectStack<igAttr>` (T from the dependencies; vtable `0x46B380` equals igTransformStack's instance vtable slot for slot, `build/sig6/vtdump.py`), `__vt__36igTNonRefCountedObjectStack<6igAttr> = 0x0046B380` named. The inlined `igRef` destructor of `_default` comes out by itself.
+- Not done: `vfunc4C__17igGeometryAttr1_5FP12igMetaObject` needs `igGeometryAttr::vfunc98` retyped (`(int index, unsigned int length)`, called with `jal`, so a qualified `igGeometryAttr1_5::vfunc98`) and `igPrimLengthArray::vfunc54` called with a third argument 0 (body ignores it). `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` takes a fifth argument (`t0`, passed to `igVertexArray::vfunc58` as its fourth) and returns the summed byte size (`v0`): a retype of slot 0x84 and its PS2 override first. `vfunc4C__16igVertexArray1_1` ignores `meta` (136 words, uses `func_001A75C0`).
+- vtfix diag after: vtables 456, same 456, differ 0. All three linked by `tools/unguard_loop.sh` (byte-identical).
+- Placeholder scan for the next lane: `build/sig6/argscan.py UNIT...` (110 in the two units; struct returns are false positives).
+- GATES sig6: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7354 -> 7357.
+- Scripts in `build/sig6/`: blocks `b1.txt`-`b3.txt`, `vtdump.py`, `vtfix.py` (sig4's copies, output path changed).
