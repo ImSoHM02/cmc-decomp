@@ -2224,7 +2224,7 @@ alchemy_1DDC30: 1 exact, unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT,
 - Found: a full `tools/alchemy_meta.py` run rewrites 23 headers whose virtuals earlier lanes annotated as `/* C4: func_... (vtabN) */`; that form is not a `HAND_MARK`, so the annotations and some lane signatures would be lost. Do not regenerate headers until that is fixed (queued).
 
 ## alch105, 2026-11-08
-alchemy_1911B0: 1 new exact, `func_001A27B0` (image size calculator, 465 words). Gates: build OK, 4/4, 0 WARN/HIT, 1 better, 6920 -> 6921; unguard loop below.
+alchemy_1911B0: 1 new exact, `func_001A27B0` (image size calculator, 465 words). Gates: build OK, 4/4, 0 WARN/HIT, 1 better, 6920 -> 6921; `tools/unguard_loop.sh`: 1 taken out of the guard (func_001A27B0, linked), 2 kept, OK byte-identical.
 - Levers: the block-size clamps as `bw = bw > 1 ? bw : 1;` (the `if (bw < 2) bw = 1;` form gives 427 diffs: MWCC lays the if out the other way and then merges identical case bodies, 408 words against 465); in the 32/64-byte block cases `bh = height >> n;` comes right after `bw = width >> 2;` and before the clamp, in the 8/16-byte ones after it; the tail is `height * *bytesPerRow` (operand order shows in `mult`). Cases in the reverse of the compare order, block cases end in `return *imageSize;`, plain ones in `break` to the shared tail, `default: return *imageSize;` inside the switch.
 - Retype: `igImage::vfuncA4(int* bytesPerRow)` (was a placeholder; `vfuncA4__7igImageFPi` in `symbol_addrs.txt`, then `configure.py --split`). The prototype's last three parameters are imageSize, depth, bytesPerRow; the names in vfunc70 and `func_001A4270` follow.
 - Not reached: `func_001A2F10` (still 2 diffs, guarded), vfunc404.

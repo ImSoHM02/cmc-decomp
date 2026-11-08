@@ -4285,7 +4285,6 @@ void igImage::vfunc2C() {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* imageSize, unsigned int* depth, int* bytesPerRow) {
     int bw;
     int bh;
@@ -4490,9 +4489,6 @@ extern "C" int func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsig
     *imageSize = height * *bytesPerRow;
     return *imageSize;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A27B0);
-#endif
 
 void igImage::vfuncA4(int* bytesPerRow) {
 }

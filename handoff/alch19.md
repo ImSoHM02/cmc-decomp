@@ -3,7 +3,7 @@
 Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21, alch69 16, alch73 10, alch77 7, alch82 10, alch85 7, alch88 4, alch100 2 exact; alch103 unguarded 3; alch105 1 (`func_001A27B0`, 465 words). Read `docs/matching-log.md` "## alch105" and "## alch103".
 
 ## Open targets, in order
-1. If `func_001A27B0` is still guarded (see the alch105 log line), run the gates and then `tools/unguard_loop.sh alchemy/alchemy_1911B0 build/<lane>/report.json`. `igPsx2VertexArray1_1::vfuncA0` stays guarded (its data).
+1. `func_001A27B0` is linked (alch105 unguarded it). After any new exact, run the gates and then `tools/unguard_loop.sh alchemy/alchemy_1911B0 build/<lane>/report.json`. `igPsx2VertexArray1_1::vfuncA0` stays guarded (its data).
 2. `func_001A2F10` (2 diffs, guarded; the default branch to the epilogue). Its sister `func_001A27B0` matched with `default: return *imageSize;` inside the switch (a non-void return); the 2F10 default is a void return. Try the row's untried steps (one case falling through to the end, `== 0` early test, a `bool` local).
 3. Callers of `func_001A27B0`/`func_001A2F10` now have real signatures: `func_001A27B0(image, format, width, height, int* imageSize, unsigned* depth, int* bytesPerRow)` returns int.
 4. `vfunc404__19igPsx2VisualContextFiPUc` (asm; 13 diffs): untried `unsigned` `_20`/`_24` (header change), struct or 2D table. Low priority.
