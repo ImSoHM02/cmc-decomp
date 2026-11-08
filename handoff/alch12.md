@@ -20,8 +20,8 @@ Last lane: sig18 (the ruled retype: intersection `int`, contains `igVolumeContai
 ## Open targets, in order
 1. `0x1D4A20` (3, row "box and sphere against plane"): needs the target's `andi` before `movz`.
    Body in the row; a guarded ternary draws an equiv_check WARN, so keep it out until exact.
-2. Retype the exact intersection bodies (`0x1D4770`, `0x1D4830`, `0x1D6EF0`, `0x1D6FA0`,
-   `0x1D7010`, ...) from `bool` to `int` only if each stays exact (not `0x1D6190`, ruled bool).
+2. The exact intersection bodies keep `bool` (sig18: `int` changes 24 bytes in `0x1D4770`..
+   `0x1D7010`); the table type stays `int` (0x1D9710, 0x1D71A0 need it).
    ContainsVec/ContainsRay (`_i` instances, 0x4685C0, 0x468440) may also return the enum: not ruled.
 3. `0x1C9EF0` (8): `a + prod` with prod selected first (alch188 w5). Then `0x1CA4D0`.
 4. `0x1D7F90` skinning (38, row). `0x1CC640`/`0x1CAB20`, `0x1D41C0` (24), `0x1DBE00` (23).
