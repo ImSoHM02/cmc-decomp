@@ -10089,7 +10089,14 @@ extern "C" const char* func_00146270() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001462A0);
 
+#ifdef NON_MATCHING
+const char* igMediaFile::vfunc9C(const char* name) {
+    _completeFilename = name;
+    return name;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__11igMediaFileFPCc);
+#endif
 
 unsigned short igFloatArrayMetaField::vfunc5C() {
     return _num * 4;
@@ -12820,7 +12827,19 @@ int igStringArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* direc
     return (cur - start + 3) & ~3;
 }
 
+#ifdef NON_MATCHING
+void igStringArrayMetaField::vfunc78(igObject* object) {
+    if (_destruct) {
+        igStringRef* slot = (igStringRef*)((char*)object + _offset);
+        for (int i = 0; i < _num; i++) {
+            *slot = (const char*)NULL;
+            slot++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__22igStringArrayMetaFieldFP8igObject);
+#endif
 
 unsigned short igStringArrayMetaField::vfunc5C() {
     return _num * 4;
