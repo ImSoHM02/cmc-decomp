@@ -1044,10 +1044,52 @@ def place_data(path, src):
                   file=sys.stderr)
         path.unlink()
         sys.exit(1)
+    pool_literal_symbols(elf, [i for i in wanted if elf.sections[i].name in LIT_KINDS], placement)
     for i in wanted:
         sec = elf.sections[i]
         sec.sh_name = elf.add_sh_symbol(f".cplace.{sec.name[1:]}.{placement[i]:08X}")
     path.write_bytes(elf.pack())
+
+
+def pool_literal_symbols(elf, lits, placement):
+    """Let several units' copies of one pooled $gp literal link to a single copy (lane ivt4).
+
+    CodeWarrior's linker pooled the units' float literals: igLightAttr's 0.6f (alchemy_1027D0)
+    and func_001B8F40's (alchemy_1911B0) both load D_0046E6D0. Each placed literal section gets
+    a WEAK global symbol named after its pool address (D_XXXXXXXX, or its symbol_addrs name),
+    and the loads that reach it through a local symbol at its start go through that name
+    instead. tools/data_place.py then keeps the first copy in link order in the pool, checks
+    that each later copy has the same bytes, and leaves the later ones out of the script (the
+    /DISCARD/ rule drops them); their loads resolve by name to the kept copy. The bytes were
+    proved equal to the image's by name_data_refs() before the section got its address."""
+    from mwccgap.elf import RelocationRecord, Symbol
+    if not lits:
+        return
+    syms = elf.symtab.symbols
+    by_addr = {}
+    for n, a in symbol_addresses().items():
+        by_addr.setdefault(a, n)
+    for i in lits:
+        name = by_addr.get(placement[i], f"D_{placement[i]:08X}")
+        idx = next((k for k, s in enumerate(syms) if s.name == name and s.bind != 0), None)
+        if idx is None:
+            s = Symbol(0, 0, elf.sections[i].sh_size, (STB_WEAK << 4) | 1, 0, i)
+            s.name = name
+            idx = elf.add_symbol(s, force=True)
+        elif syms[idx].st_shndx == 0:  # the unit's assembly names it: define it here
+            s = syms[idx]
+            s.st_info, s.bind, s.type = (STB_WEAK << 4) | 1, STB_WEAK, 1
+            s.st_shndx, s.st_value, s.st_size = i, 0, elf.sections[i].sh_size
+        else:
+            continue
+        for r in elf.sections:
+            if not isinstance(r, RelocationRecord):
+                continue
+            for rel in r.relocations:
+                old = syms[rel.symbol_index]
+                if old.st_shndx == i and old.bind == 0 and old.st_value == 0:
+                    rel.symbol_index = idx
+                    rel.r_info = (idx << 8) | rel.reloc_type
 
 
 FUNC_ALIGN = 16

@@ -250,12 +250,53 @@ def placed_sections(c_obj):
     return out
 
 
+LIT_PLACE = re.compile(r"^\.cplace\.lit[48]\.")
+
+
+def pool_literals(placed):
+    """Keep one copy of each pooled $gp literal that several C objects place (lane ivt4).
+
+    CodeWarrior's linker kept one copy of a float literal for all units (D_0046E6D0, 0.6f, is
+    loaded by alchemy_1027D0 and alchemy_1911B0). tools/cc.py gives each placed literal a weak
+    global symbol named after its address and points the loads at it; the first object in link
+    order keeps its section, which defines the symbol ld picks. A later copy must have the
+    same size and bytes, and no load of it may still use a local symbol; it is left out of the
+    script, so the /DISCARD/ rule drops it, and its loads reach the kept copy by name."""
+    kept, out = {}, []
+    for p in placed:
+        vram, size, sec, _, c_obj = p
+        first = kept.get((vram, sec)) if LIT_PLACE.match(sec) else None
+        if first is None:
+            if LIT_PLACE.match(sec):
+                kept[(vram, sec)] = p
+            out.append(p)
+            continue
+        a, b = Obj(ROOT / first[4]), Obj(ROOT / c_obj)
+        ia = next(i for i, s in enumerate(a.sections) if s["name"] == sec)
+        ib = next(i for i, s in enumerate(b.sections) if s["name"] == sec)
+        sa, sb = a.sections[ia], b.sections[ib]
+        if size != first[1] or a.raw[sa["off"]:sa["off"] + size] != b.raw[sb["off"]:sb["off"] + size]:
+            sys.exit(f"data_place: {c_obj} {sec} differs from {first[4]}'s copy of the pooled literal")
+        syms = b.symbols()
+        if not any(s["shndx"] == ib and s["info"] >> 4 == 2 for s in syms):
+            sys.exit(f"data_place: {c_obj} {sec}: no weak symbol to resolve to {first[4]}'s copy")
+        for k, s in enumerate(b.sections):
+            if s["type"] == SHT_REL:
+                for _, info in b.rels(s["info"]):
+                    t = syms[info >> 8]
+                    if t["shndx"] == ib and t["info"] >> 4 == 0:
+                        sys.exit(f"data_place: {c_obj} {sec}: a load still uses a local symbol of the"
+                                 f" duplicate pooled literal")
+    return out
+
+
 def carve(script):
     """The linker script with every placed section in its piece, or the script as it was."""
     placed = []
-    for c_obj in sorted(set(C_OBJ.findall(script))):
+    for c_obj in dict.fromkeys(C_OBJ.findall(script)):  # link order: the order ld loads them
         if (ROOT / c_obj).exists():
             placed.extend((*p, c_obj) for p in placed_sections(c_obj))
+    placed = pool_literals(placed)
     if not placed:
         return script
     addrs = symbol_table()

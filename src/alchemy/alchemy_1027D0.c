@@ -2320,7 +2320,6 @@ igMetaObject* igLightAttr::getClassMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaField* igLightAttr_k_lightType;
 igMetaField* igLightAttr_k_lightId;
 igMetaField* igLightAttr_k_position;
@@ -2471,9 +2470,6 @@ void igLightAttr::arkRegisterFields() {
     }
     func_0015DBF0(meta, names, slots, offsets, first);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igLightAttrFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109CE0);
 
