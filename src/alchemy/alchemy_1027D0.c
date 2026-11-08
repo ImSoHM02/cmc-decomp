@@ -148,13 +148,13 @@ extern "C" void func_001131F0();
 extern "C" void func_0010FC10();
 extern "C" void func_0010FBB0();
 extern "C" void func_0010F290();
-extern "C" void func_0010F340();
+extern "C" void func_0010F340(igMetaObject* meta);
 extern "C" void func_0010EBE0();
 extern "C" void func_00108430();
 extern "C" void func_00108440();
 extern "C" void func_0010E2C0();
 extern "C" void func_0010E2D0();
-extern "C" void func_0015E090(void (*function)());
+extern "C" void func_0015E090(void (*function)(igMetaObject* meta));
 extern "C" void func_00160D80(igObject* object, void* memory);
 extern "C" void func_001C39D0(igVisualContext* context, int texId, int unitID);
 extern igRef<igAttrPool> D_0046F2B8;
@@ -171,6 +171,9 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include "alchemy/igVec3fMetaField.h"
 #include "alchemy/igDoubleMetaField.h"
 #include <string.h>
+extern "C" void func_00113D50(igTextureCubeAttr* attr, int a, int b);
+extern "C" igObjectRef func_0015D2C0(igMetaObject* meta);
+extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
 
 extern "C" igMetaField* func_0011B460(); /* makes an igShortMetaField (alchemy_1169E0) */
 extern "C" void func_00169EA0(igMetaField* field, short value); /* a short field's default */
@@ -4373,7 +4376,11 @@ void igFogStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__27igGenericAttrDefaultManagerFv);
+igRef<igAttr> igGenericAttrDefaultManager::vfunc58(igMetaObject* meta, short unitID) {
+    func_0015DE80(meta, igAttr::_Meta);
+    igObjectRef object = func_0015D2C0(meta);
+    return (igAttr*)object._ptr;
+}
 
 void igGeometryAttr::setIndexArray(igIndexArray* indexArray) {
     _indexArray = indexArray;
@@ -4445,7 +4452,9 @@ void igGeometryMaskAttr::vfunc58(igVisualContext* context) {
     vfunc108__19igPsx2VisualContextFPCUi(context, &mask);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc60__18igGeometryMaskAttrFP15igVisualContext);
+void igGeometryMaskAttr::vfunc60(igVisualContext* context) {
+    _mask = context->vfunc10C()._mask;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00112170);
 
@@ -4486,7 +4495,18 @@ void igGeometrySetAttr::vfunc2C() {
     igObject::vfunc2C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc68__17igGeometrySetAttrFv);
+void igGeometrySetAttr::vfunc68() {
+    if (_geometryAttrList) {
+        for (int i = 0; i < _geometryAttrList->_count; i++) {
+            ((igGeometryAttr**)_geometryAttrList->_data)[i]->vfunc68();
+        }
+    }
+    if (_renderListHandle != -1) {
+        _vc->vfunc2F8(_renderListHandle);
+    }
+    _renderListHandle = -1;
+    _vc = NULL;
+}
 
 void igGeometrySetAttr::vfunc60(igVisualContext* context) {
 }
@@ -4967,7 +4987,22 @@ void igTextureCubeAttr::vfunc2C() {
     igTextureAttr::vfunc2C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114410);
+extern "C" void func_00114410(igTextureCubeAttr* attr, int mode) {
+    if (mode == 1) {
+        for (int i = 0; i < 6; i++) {
+            igImage** slot = &attr->_cubeImage[i];
+            igImage* image = *slot;
+            if (image) {
+                if (image) {
+                    igRef<igImage>::release(image);
+                }
+                *slot = NULL;
+            }
+        }
+    } else if (mode == 2) {
+        func_00113D50(attr, 0, 0);
+    }
+}
 
 void igTextureFunctionAttr::unitIDInvariance(igTextureFunctionAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
@@ -5252,7 +5287,7 @@ void igViewportAttr::vfunc60(igVisualContext* context) {
     _farZ = farZ;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__33igVisualContextAttrDefaultManagerFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__33igVisualContextAttrDefaultManagerFP12igMetaObjects);
 
 void igAttr::vfunc60(igVisualContext* context) {
 }
