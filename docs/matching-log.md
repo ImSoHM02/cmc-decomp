@@ -1784,6 +1784,7 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 27-40 instruction bodies.
   `func_0025AF60` (`d = (unsigned int)(now - D_0047D5B0)` into an `s64`).
 - Behind `NON_MATCHING` with rows: `func_0024E660`, `func_0024E480`, `func_002462E0` (they differ
   only in `$gp` access to `D_0046EA90`..`98`: the layer's `.sdata` block needs a placement decision),
-  `func_00244DA0` 97.9 (parameter registers), `func_0025BED0` 86.9.
+  `func_00244DA0` 97.9 (parameter registers), `func_0025BED0` 86.9, `func_00252510` 99.0 (registers
+  in one branch).
 - Skipped: `func_0024D430` (`$gp`), `func_00241EB0` (switch table in assembly data),
   `func_0023FC10` (VU0 macro code, likely hand-written).

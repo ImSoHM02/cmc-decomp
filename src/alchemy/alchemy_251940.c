@@ -1,5 +1,9 @@
 #include "common.h"
 
+extern unsigned int D_004742F0[];
+extern unsigned int D_0047CD38;
+extern unsigned int D_0047CD48;
+
 extern int D_0047D530;
 extern unsigned int D_0047D5B0;
 extern s64 D_0047D5C0;
@@ -67,7 +71,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252140);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252230);
 
+#ifdef NON_MATCHING
+extern "C" void func_00252510(int i, unsigned int* a, unsigned int* b)
+{
+    if (i > 0) {
+        if ((D_004742F0[i] >> 1) & 1) {
+            *a = D_0047CD38 | 0x1080000;
+            *b = D_0047CD48 | 0x1080000;
+        } else {
+            *a = (D_0047CD38 | 0x1000000) & ~0x80000;
+            *b = (D_0047CD48 | 0x1000000) & ~0x80000;
+        }
+    } else {
+        *a = D_0047CD38;
+        *b = D_0047CD48;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252510);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002525C0);
 
