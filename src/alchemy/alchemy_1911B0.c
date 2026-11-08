@@ -5141,7 +5141,76 @@ extern "C" void func_001A4720(igPsx2Particle* p) {
     p->_74 = 1.0f; p->_78 = 1.0f;
 }
 
+#ifdef NON_MATCHING
+/* Sets the array up for maxNum particles; returns the vertex bytes (alch156; 8 diffs, registers: hard-functions row). */
+extern "C" void func_00160A30(igObject* dst, igObject* src, int deep);
+extern "C" void* func_0014F420(size_t size);
+extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format);
+
+int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end) {
+    int size = 0;
+    _particleLifeStart = start;
+    _particleLifeEnd = end;
+    _currentTime = 0.0f;
+    _context = context;
+    _maxNum = maxNum;
+    if (_particleFormat == NULL) {
+        _particleFormat.instantiate(func_00160E30(this));
+    }
+    func_00160A30(_particleFormat, format, 1);
+    if (_particleDataSize == 0) {
+        _particleDataSize = 0x7C;
+    }
+    if (_particleArray == NULL) {
+        _particleArray = (float*)func_0014F420(_particleDataSize * maxNum);
+    }
+    if (_particleArray && context) {
+        size = _particleDataSize * maxNum;
+        _internalVertexArray = igRef<igVertexArray>(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        unsigned int vertexFormat = 0;
+        vertexFormat |= 1;
+        vertexFormat &= ~2;
+        if (_particleFormat->_color) {
+            vertexFormat |= 4;
+        }
+        if (_particleFormat->_textureCoord) {
+            vertexFormat &= ~0xF0000;
+            vertexFormat |= 0x10000;
+        }
+        if (_particleFormat->_spriteType) {
+            int sizes = 0;
+            if (_particleFormat->_height) {
+                sizes += 2;
+            } else if (_particleFormat->_width) {
+                sizes += 1;
+            }
+            unsigned char units = sizes;
+            if (units) {
+                vertexFormat &= ~0x300000;
+                vertexFormat |= units << 20;
+            } else {
+                vertexFormat &= ~0x300000;
+            }
+            if (_pointSpriteInterface == NULL) {
+                _pointSpriteInterface = (igPointSpriteExt*)_context->vfunc60("igPointSpriteExt");
+            }
+            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+            size += _pointSpriteInterface->vfunc84(_internalVertexArray, &vertexFormat, maxNum, 4);
+        } else {
+            size += _internalVertexArray->vfunc58(&vertexFormat, maxNum, 4, NULL);
+        }
+        if (_updateFunction == NULL) {
+            func_001A5B90(this, &vertexFormat);
+        }
+    }
+    if (size > 0) {
+        _configured = true;
+    }
+    return size;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff);
+#endif
 
 unsigned int igParticleArray::vfunc58(void* data) {
     vfunc5C(data, _arrayIndex);
@@ -6072,15 +6141,69 @@ extern "C" igMetaObject** func_001ADCB0() {
     return table;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADD20);
+extern "C" igMetaObject** func_001ADD20() {
+    static char initialized;
+    static igMetaObject* table[8];
+    if (!initialized) {
+        table[0] = igFloatList::_Meta;
+        table[1] = igVec2fList::_Meta;
+        table[2] = igVec3fList::_Meta;
+        table[3] = igVec4fList::_Meta;
+        table[4] = igCharList::_Meta;
+        table[5] = igUnsignedCharList::_Meta;
+        table[6] = igShortList::_Meta;
+        table[7] = igUnsignedShortList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADDC0);
+extern "C" igMetaObject** func_001ADDC0() {
+    static char initialized;
+    static igMetaObject* table[3];
+    if (!initialized) {
+        table[0] = igUnsignedCharList::_Meta;
+        table[1] = D_004726F8;
+        table[2] = igVec4ucList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE10);
+extern "C" igMetaObject** func_001ADE10() {
+    static char initialized;
+    static igMetaObject* table[1];
+    if (!initialized) {
+        table[0] = igVec3fList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE40);
+extern "C" igMetaObject** func_001ADE40() {
+    static char initialized;
+    static igMetaObject* table[1];
+    if (!initialized) {
+        table[0] = igVec3fList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADE70);
+extern "C" igMetaObject** func_001ADE70() {
+    static char initialized;
+    static igMetaObject* table[6];
+    if (!initialized) {
+        table[0] = igFloatList::_Meta;
+        table[1] = igVec2fList::_Meta;
+        table[2] = igCharList::_Meta;
+        table[3] = igUnsignedCharList::_Meta;
+        table[4] = igShortList::_Meta;
+        table[5] = igUnsignedShortList::_Meta;
+        initialized = 1;
+    }
+    return table;
+}
 
 extern "C" igMetaObject** func_001ADEF0() {
     return D_00471DC0;
@@ -8794,7 +8917,33 @@ extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BE2B0);
 
+#ifdef NON_MATCHING
+/* Hardware particle set-up, or the base's for formats the PS2 path does not draw (alch156; 11 diffs, registers: hard-functions row). */
+extern "C" void func_00160A30(igObject* dst, igObject* src, int deep);
+extern "C" int func_001BEC20(igPsx2ParticleArray* array);
+int igPsx2ParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end) {
+    if (_particleFormat == NULL) {
+        _particleFormat = igRef<igParticleFormat>(igParticleFormat::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    }
+    func_00160A30(_particleFormat, format, 1);
+    if ((_particleFormat->_textureCoord && _particleFormat->_spriteType) || (_particleFormat->_spriteSpace == 1 && _particleFormat->_spriteType)
+        || (_particleFormat->_primType == 4 && !_particleFormat->_spriteType && _primLengthArrayNum > 1)) {
+        return igParticleArray::vfunc54(format, maxNum, context, start, end);
+    }
+    _particleLifeStart = start;
+    _particleLifeEnd = end;
+    _currentTime = 0.0f;
+    _context = context;
+    _maxNum = maxNum;
+    _hardwareSupport = true;
+    if (_particleDataSize == 0) {
+        _particleDataSize = 0x7C;
+    }
+    return func_001BEC20(this);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__19igPsx2ParticleArrayFP16igParticleFormatUiP15igVisualContextff);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__19igPsx2ParticleArrayFv);
 
