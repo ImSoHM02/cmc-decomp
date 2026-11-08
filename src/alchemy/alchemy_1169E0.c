@@ -13519,7 +13519,6 @@ struct igPsx2MediaHandlePool {
     igPsx2MediaHandle* get(int index) { return &_handles[index]; }
 };
 
-#ifdef NON_MATCHING
 int igPsx2Media::vfunc54() {
     _sema->vfunc7C(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
@@ -13541,11 +13540,7 @@ int igPsx2Media::vfunc54() {
     _sema->vfunc74();
     return index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igPsx2MediaFv);
-#endif
 
-#ifdef NON_MATCHING
 void igPsx2Media::vfunc58(int index) {
     _sema->vfunc7C(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
@@ -13559,9 +13554,6 @@ void igPsx2Media::vfunc58(int index) {
     }
     _sema->vfunc74();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__11igPsx2MediaFi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00189B90);
 
@@ -13617,7 +13609,6 @@ void igPsx2Media::vfunc60(void* handle) {
     _sema->vfunc74();
 }
 
-#ifdef NON_MATCHING
 extern "C" void* func_00160BE0(void* owner, int size, int align);
 extern "C" void SyncDCache(void* start, void* end);
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
@@ -13663,9 +13654,6 @@ int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
     _sema->vfunc74();
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igPsx2MediaFPvPCvi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018A3B0);
 
@@ -13673,7 +13661,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igPsx2MediaFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igPsx2MediaFv);
 
-#ifdef NON_MATCHING
 int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
     _sema->vfunc7C(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
@@ -13686,9 +13673,6 @@ int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
     _sema->vfunc74();
     return result < 0 ? -1 : 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igPsx2MediaFPvii);
-#endif
 
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
 int igPsx2Media::vfunc74(void* handle) {
