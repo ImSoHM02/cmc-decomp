@@ -3528,6 +3528,16 @@ Meta-field family lane on alchemy_1169E0 (chain alch11v, from `9692bc9`). Famili
 - Not tried: the `Fv` placeholder slots that read a1 (igMetaField 0x74/0x7C/0x80/0xD4/0xE0/0xE4 and their overrides: igCompound 0x74/0x7C/0x80, igRef 0x7C/0x80/0xE0/0xE4, igObjectRef 0x74/0x80, igObjectRefArray 0x74/0x80, igMemoryRef 0x74); the vfuncDC sprintf family (hard row alch57); igEnumMetaField 0xDC (calls `_getMetaEnumFunction`, a `void*` member).
 - GATES alch191: build OK, gates 4/4 passed, 0 WARN/HIT, 24 better (24 now 100%), 0 worse, 0 new; matched functions 7529 -> 7553. unguard_loop: all 24 out of the guard, byte-identical. Scripts: `build/alch191/fam.py`, `cat.py`, `docs.py`.
 
+## alch194
+Meta-field members in alchemy_1169E0 (chain alch11v, from `57acd6b`). Blocks `build/alch194/b1`-`b3.txt` with `tools/lane/try.sh`.
+- Exact and linked (2): igStringMetaField 0xBC (the ruled accumulator, written `int size = 0; size += sizeof(int);`, same code as `+= 4`), igEnumMetaField 0xDC (`return func_0015BE60(_getMetaEnumFunction(), *(int*)value);`, first try).
+- `_getMetaEnumFunction` (igEnumMetaField +0x34) retyped `igMetaEnum* (*)()` in `igEnumMetaField.h` (hand: alch194); every store in Alchemy already assigned an `igMetaEnum* f()`; the four `(void *)` casts in `game_3D4F40.c` were dropped (same code). New unit-local prototype in @head: `igStringRef func_0015BE60(igMetaEnum*, int)`.
+- igStringMetaField 0xA8: three more spellings (nested 13 diffs; `if (s2) return strcmp; return 1;` and `!s2 ? 1 : strcmp` 3 diffs each); row updated.
+- Not reached: the placeholder slot renames (igMetaField 0x74/0x7C/0x80/0xD4/0xE0/0xE4 and overrides), igRawRefMetaField 0x9C.
+- GATES alch194: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7585 -> 7587. unguard_loop: 2 out of the guard, byte-identical.
+- igMetaField 0xC8 (byte swap of `count` elements of `_size` bytes, skipped when `_size == 1`): exact on the third try, linked (block `b4.txt`). `int i = 0;` must be declared after `int size = _size;` and before the size test (the target zeroes `i` in the `beq` delay slot), with `j` declared at the top: `i` declared first or initialised in the `for` gave register-only diffs (t3-t6 rotated).
+- GATES alch194 (round 2): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7585 -> 7588. unguard_loop: 1 more out of the guard, byte-identical.
+
 ## alch192
 Named plain members in alchemy_1169E0 (chain alch11v, from `9692bc9`), triage1's "named members, no other blocker" list, smallest first. Blocks `build/alch192/b1`-`b6.txt` with `tools/lane/try.sh`.
 - igFolder 0x58/0x5C/0x60 (`return NULL;` into an `igRef<igStringRefList>` return slot) exact first try. The slots are typed `igRef<igStringRefList>` in `igFolder.h` and `igPsx2Folder.h` from the igPsx2Folder overrides (all three build an igStringRefList from `fioDopen`); the return type is not in the mangled name. The igShaderFactory twin (`vfunc58__15igShaderFactoryFv`, same 8 instructions) was not done: its igIniShaderFactory override reads a1 and a2, so the slot takes arguments and both names change (signature lane).
