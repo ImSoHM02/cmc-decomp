@@ -251,6 +251,9 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
 #include "alchemy/igUnsignedCharList.h"
+#include "alchemy/igCharList.h"
+#include "alchemy/igShortList.h"
+#include "alchemy/igUnsignedShortList.h"
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
@@ -4143,7 +4146,23 @@ bool igClut::vfunc58() {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E3E0);
+extern "C" bool func_0019E3E0(igClut* clut) {
+    unsigned int i;
+    unsigned char* data;
+    bool result = false;
+    if (clut->_fmt == 7) {
+        data = clut->_pData;
+        for (i = 0; i < clut->_numEntries; i++) {
+            unsigned int alpha = data[3];
+            data[3] = (alpha & 0x80) ? ~(unsigned char)alpha << 1 : alpha << 1;
+            data += 4;
+        }
+        result = true;
+    } else if (clut->_fmt != 5) {
+        return false;
+    }
+    return result;
+}
 
 extern "C" bool func_0019E450(igClut* clut) {
     if (clut->_isAlphaScaled) {
@@ -4167,7 +4186,23 @@ extern "C" bool func_0019E650(igClut* clut) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E6A0);
+extern "C" bool func_0019E6A0(igClut* clut) {
+    unsigned int i;
+    unsigned char* data;
+    bool result = false;
+    if (clut->_fmt == 7) {
+        data = clut->_pData;
+        for (i = 0; i < clut->_numEntries; i++) {
+            int alpha = data[3];
+            data[3] = (alpha >> 1) + (alpha & 1);
+            data += 4;
+        }
+        result = true;
+    } else if (clut->_fmt != 5) {
+        return false;
+    }
+    return result;
+}
 
 void igClut::vfunc2C() {
     if (_pData) {
@@ -5879,13 +5914,58 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB90);
+extern "C" igMetaObject** func_001ADB90() {
+    static char initialized;
+    static igMetaObject* table[5];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igVec3fList::_Meta;
+        table[1] = igCharList::_Meta;
+        table[2] = igUnsignedCharList::_Meta;
+        table[3] = igShortList::_Meta;
+        table[4] = igUnsignedShortList::_Meta;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC00);
+extern "C" igMetaObject** func_001ADC00() {
+    static char initialized;
+    static igMetaObject* table[2];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igUnsignedIntList::_Meta;
+        table[1] = igVec4ucList::_Meta;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC40);
+extern "C" igMetaObject** func_001ADC40() {
+    static char initialized;
+    static igMetaObject* table[5];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igVec3fList::_Meta;
+        table[1] = igCharList::_Meta;
+        table[2] = igUnsignedCharList::_Meta;
+        table[3] = igShortList::_Meta;
+        table[4] = igUnsignedShortList::_Meta;
+    }
+    return table;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADCB0);
+extern "C" igMetaObject** func_001ADCB0() {
+    static char initialized;
+    static igMetaObject* table[5];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igVec2fList::_Meta;
+        table[1] = igCharList::_Meta;
+        table[2] = igUnsignedCharList::_Meta;
+        table[3] = igShortList::_Meta;
+        table[4] = igUnsignedShortList::_Meta;
+    }
+    return table;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADD20);
 
@@ -6788,7 +6868,20 @@ extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8460);
+extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int count) {
+    unsigned char* d;
+    const unsigned short* s;
+    d = dst + count * 3 - 3;
+    s = src + count - 1;
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *s;
+        d[0] = (pixel & 0x1F) << 3;
+        d[1] = (pixel >> 3) & 0xFC;
+        d[2] = (pixel >> 8) & 0xF8;
+        s--;
+        d -= 3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
@@ -6872,7 +6965,17 @@ extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8900);
+extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int count) {
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *src;
+        unsigned int l = pixel & 0xFF;
+        unsigned int a = pixel & 0xFF00;
+        unsigned int alpha = (a >> 9) + ((a >> 8) & 1);
+        *dst = alpha << 24 | l << 16 | l << 8 | l;
+        src++;
+        dst++;
+    }
+}
 
 extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
