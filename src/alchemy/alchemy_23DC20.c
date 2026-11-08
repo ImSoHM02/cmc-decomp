@@ -61,7 +61,7 @@ extern int D_00474398;
 extern int D_004743A0;
 extern int D_004743A8;
 extern int D_004743B0;
-extern "C" void func_0023DD00(int a, int b);
+extern "C" void func_0023DD00();
 
 struct Ps2ListNode { int _00; Ps2ListNode* _next; int _08; int _0C; };
 extern unsigned int D_004742F0[];
@@ -134,7 +134,7 @@ extern "C" void func_0023E8F0(int a, int b)
 {
     D_00474360[D_0047A9D0] = a;
     D_00474370[D_0047A9D0] = b;
-    func_0023DD00(a, b);
+    func_0023DD00();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E8F0);
@@ -616,6 +616,47 @@ extern Ps2VifWord D_003F8C48;
 extern unsigned char D_003F8C4A[];
 extern int D_003F8C50;
 extern int D_0047A428;
+static inline void Ps2UploadSlot(Ps2Slot64* slot, int n, int base, bool buf)
+{
+    unsigned int addr = slot->_14;
+    slot->_20 = base;
+    int* p = (int*)D_0047A5A0[buf]->_30;
+    while (n > 0) {
+        int cnt = 0x100;
+        if (n < 0x100) {
+            cnt = n;
+        }
+        D_003F8C4A[0] = cnt;
+        D_003F8C30._h = cnt >> 1;
+        n -= cnt;
+        D_003F8C48._h = base;
+        D_003F8C34._b.addr = addr;
+        addr += cnt * 8;
+        base += cnt;
+        p[0] = D_003F8C20;
+        p[1] = D_003F8C24;
+        p[2] = D_003F8C28;
+        p[3] = D_003F8C2C;
+        p[4] = D_003F8C50;
+        p[5] = D_003F8C40;
+        p[6] = D_0047A428;
+        p[7] = D_003F8C48._w;
+        p += 8;
+        p[0] = D_003F8C30._w;
+        p[1] = D_003F8C34._w;
+        p[2] = D_003F8C38;
+        p[3] = D_003F8C3C;
+        p += 4;
+    }
+    D_0047A5A0[buf]->_30 = (unsigned int)p;
+    if (!(D_0047A5A0[buf]->_30 < D_0047A5A0[buf]->_28)) {
+        if (D_0047A4D0) {
+            func_00244560();
+        } else {
+            func_00244ED0(buf);
+        }
+    }
+}
 extern "C" int func_00240FA0(int index)
 {
     Ps2Slot64* slot = &D_00474420[index];
@@ -642,44 +683,7 @@ extern "C" int func_00240FA0(int index)
         if (D_00474418[dual] < D_00474410[dual]) {
             return 0;
         }
-        unsigned int addr = slot->_14;
-        slot->_20 = base;
-        int* p = (int*)D_0047A5A0[dual]->_30;
-        while (n > 0) {
-            int cnt = 0x100;
-            if (n < 0x100) {
-                cnt = n;
-            }
-            D_003F8C4A[0] = cnt;
-            D_003F8C30._h = cnt >> 1;
-            n -= cnt;
-            D_003F8C48._h = base;
-            D_003F8C34._b.addr = addr;
-            addr += cnt * 8;
-            base += cnt;
-            p[0] = D_003F8C20;
-            p[1] = D_003F8C24;
-            p[2] = D_003F8C28;
-            p[3] = D_003F8C2C;
-            p[4] = D_003F8C50;
-            p[5] = D_003F8C40;
-            p[6] = D_0047A428;
-            p[7] = D_003F8C48._w;
-            p += 8;
-            p[0] = D_003F8C30._w;
-            p[1] = D_003F8C34._w;
-            p[2] = D_003F8C38;
-            p[3] = D_003F8C3C;
-            p += 4;
-        }
-        D_0047A5A0[dual]->_30 = (unsigned int)p;
-        if (!(D_0047A5A0[dual]->_30 < D_0047A5A0[dual]->_28)) {
-            if (D_0047A4D0) {
-                func_00244560();
-            } else {
-                func_00244ED0(dual);
-            }
-        }
+        Ps2UploadSlot(slot, n, base, dual);
         slot->_0C |= 1;
     }
     return 1;
