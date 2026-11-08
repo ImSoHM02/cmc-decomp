@@ -13391,7 +13391,64 @@ igResult igSymbolTable::vfunc58(int count) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igSymbolTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__13igSymbolTableFUi);
+int igSymbolTable::vfunc60(unsigned int address) {
+    int start = vfunc70(address);
+    int index = start;
+    igIntListNoClean* hash = _hashIndex;
+    unsigned int* symbol;
+    int entry;
+    int count;
+    unsigned int end;
+    int i = 0;
+    int* table;
+    count = hash->_count;
+    table = (int*)hash->_data;
+    for (;;) {
+        entry = table[index];
+        if (entry == -1) {
+            break;
+        }
+        symbol = (unsigned int*)_symbols->_data + entry * 4;
+        if (symbol[2] != 0) {
+            end = symbol[1] + symbol[2];
+        } else {
+            end = symbol[1] + symbol[2] + 1;
+        }
+        if (address >= symbol[1] && address <= end) {
+            return entry;
+        }
+        if (++index >= count) {
+            index = 0;
+        }
+        if (++i >= count) {
+            return -1;
+        }
+    }
+    index = start - 1;
+    while (index > 0) {
+        if (((int*)hash->_data)[index] != -1) {
+            break;
+        }
+        index--;
+    }
+    while (index > 0) {
+        entry = ((int*)hash->_data)[index];
+        if (entry == -1) {
+            return -1;
+        }
+        symbol = (unsigned int*)_symbols->_data + entry * 4;
+        if (symbol[2] != 0) {
+            end = symbol[1] + symbol[2];
+        } else {
+            end = symbol[1] + symbol[2] + 1;
+        }
+        if (address >= symbol[1] && address <= end) {
+            return entry;
+        }
+        index--;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__13igSymbolTableFv);
 
