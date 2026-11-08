@@ -6466,7 +6466,16 @@ igAttrStack* igAttrStack::instantiateFromPool(igMemoryPool* pool) {
     return (igAttrStack*)func_0015D620(_Meta, pool);
 }
 
+#ifdef NON_MATCHING
+void* igAttrStack::instantiateVtable() {
+    igAttrStack* object = new (NULL) igAttrStack;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__11igAttrStackFv);
+#endif
 
 void igAttrStack::registerClass() {
     func_0015E780(arkRegister);

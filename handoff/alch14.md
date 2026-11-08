@@ -8,6 +8,10 @@ and "## reread2"; rows in hard-functions.md for `func_00231A20`, `func_00201D50`
 - `igTObjectPool<T>` (igObjectPool.h): the 12 pool `instantiateVtable` bodies and `igTNonRefCountedObjectStack<T>` for igTransformStack; instance vtables
   named in `config/symbol_addrs.txt` (required for the link). `vfunc74__22igTransformSequence1_5Fv`.
 
+## Done by sig6 (read "## sig6")
+- `igTransformSequence1_5::vfunc4C`, `igAttrStack::instantiateVtable` over
+  `igTNonRefCountedObjectStack<igAttr>`; `func_001000E0` named `_dpfge` (double `>=`).
+
 ## Open targets, in order (guarded near misses: unchanged from alch135)
 1. `func_00231A20` (guarded, 9 diffs, registers only): `last` must share s0 with `arg`
    and `found`. Next: allocator dump with `reread2/t.sh`, or one variable for last/found.
@@ -19,10 +23,9 @@ Volume candidates (`build/alch147/lst.py` after `own.py`; copy both from
 - Near misses: igTransformSequence1_5 `vfunc40` (registers only, two more tries by sig4, see
   row), `findBinding__11igAnimation...`, `vfunc80__6igNodeFP6igNode` (try the find/remove
   inlines on `igTNonRefCountedObjectList<T>` with `T* const&`).
-- `igAttrStack` `instantiateVtable` (60 words, members too) over `igTNonRefCountedObjectStack<T>` (sig4 did igTransformStack):
-  same recipe as the pools (an empty template, instance vtables named in symbol_addrs).
 - igCommonTraversal vfunc58 (calls `func_00201EF0`); igGeometry vfunc40/68/6C once
-  `D_00473D78` is identified; `vfunc4C__18igTimeTransform1_5Fv` needs igObject slot 0x4C's arg.
+  `D_00473D78` is identified.
+- Placeholder scan (sig6 target 4, not started): `vfunc*Fv` here whose asm reads a1-a3.
 - igSkeleton `vfunc6C__10igSkeletonFiPi` (160 bytes), igShaderFactory `vfunc54`,
   igTransformSequence1_5 `vfunc6C` (float compares against D_004372C8.. then the three lists).
 
