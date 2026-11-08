@@ -179,8 +179,3 @@ extern "C" int func_00102450(char* info) {
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102470);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102520);
-
-extern "C" void func_00102790(void) { func_00100A40(); }
-
-extern "C" void func_001027A0(void) { func_00100AC0(D_0045BBD0, D_0045BC20, D_0046E620, D_0046E620); }
-
