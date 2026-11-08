@@ -2767,3 +2767,10 @@ Volume lane on alchemy_1169E0 (64-200 byte bodies). Exact and linked (2): `func_
 - Function-local static meta tables: alch142's draft was exact as written; `tools/cc.py`'s data placement already puts the guard byte at its `$gp` address and the array at its `D_00471Cxx` bss address, so unguard_loop links them with the build byte-identical; no tool change needed. `0x1ADC00`/`0x1ADC40`/`0x1ADCB0` the same way. `0x1ADD20` (8 entries) 4 diff, registers; `0x1ADDC0` needs a name for `D_004726F8`.
 - `0x1B8370` 2 diff: `for (int i = 0; i < count; i++, s--, d--) { int index = *s; if (index >= max) index = max; *d = table[index]; }` with alch140's declarations; MWCC fills the clamp branch's delay slot from the join (`sll`), the target has `nop`.
 - Gates: GATES alch146: build OK, gates 4/4 passed, 0 WARN/HIT.
+
+## alch149 (2026-11-09)
+- Exact and linked (unguard_loop, build byte-identical): `vfunc8C__7igImageFPUc21IG_GFX_TEXTURE_FORMATUiUsUs` (`0x1A3870`), `vfunc8C__11igPsx2ImageFPUc21IG_GFX_TEXTURE_FORMATUiUsUs` (`0x1B7B80`), `vfunc70__20igPsx2PointSpriteExtFv`, `func_001BE000` (4; matched 7302 -> 7306).
+- igImage slot 0x8C retyped from its code: `vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y)`, the sibling of `func_001A3A70` (format, x, y, order through slots 0x70/0x68/0x6C/0x78, then copy or adopt the pixels); igPsx2Image's override always calls slot 0x74 and copies. Config rename, then `configure.py --split` after the INCLUDE_ASM names are edited (a split run before that leaves no .s file for the new name).
+- `igPsx2PointSpriteExt::vfunc70` mirrors the exact vfunc74: `_vertexArray = _context->vfuncEC();` then the `_usageFlags & 0x10` test with qualified base calls, `_inSpriteMode = true`.
+- `func_001BE000`: the colour scaler value setter, `igVec4f::operator==` then member stores and `return func_0023F310(...)`; with a `bool` return MWCC adds `sltu` and a frame (58 vs 52), `int` is exact (tail `j`).
+- Gates: GATES alch149: build OK, gates 4/4 passed, 0 WARN/HIT.
