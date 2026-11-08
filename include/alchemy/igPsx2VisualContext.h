@@ -119,7 +119,7 @@ public:
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
     virtual unsigned int vfunc104(); /* 0x104 */ /* hand: alch5 */
     virtual void vfunc108(const unsigned int* mask); /* 0x108 */ /* hand: alch19 */
-    virtual void vfunc10C(); /* 0x10C placeholder, signature unknown */
+    virtual igVisualMask vfunc10C(); /* 0x10C */ /* hand: alch86 */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3); /* 0x110 */ /* hand: igref1 */
     virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, inherited func_001C9460 */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4); /* 0x11C */ /* hand: igref1 */

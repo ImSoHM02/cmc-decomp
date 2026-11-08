@@ -7446,7 +7446,7 @@ igVertexArray1_1_k_memPool = 0x00471188; // type:s32
 // the C's vtable gives that class's own member (build/unguard1/vtfix.py).
 vfunc54__20igAttrDefaultManagerFv = 0x0010F3C0; // type:func
 vfunc30__10igAttrPoolFb = 0x0010FC60; // type:func
-vfunc58__27igGenericAttrDefaultManagerFv = 0x001108E0; // type:func
+vfunc58__27igGenericAttrDefaultManagerFP12igMetaObjects = 0x001108E0; // type:func
 vfunc78__17igGeometryAttr1_5Fv = 0x00110B10; // type:func
 vfunc58__17igGeometryAttr1_5FP15igVisualContext = 0x00110D90; // type:func
 vfunc94__17igGeometryAttr1_5Fv = 0x00110EF0; // type:func
@@ -7477,7 +7477,7 @@ vfunc58__17igTextureCubeAttrFP15igVisualContext = 0x00114300; // type:func
 vfunc5C__13igTextureInfoFv = 0x00114C80; // type:func
 vfunc60__19igTextureMatrixAttrFP15igVisualContext = 0x00114E90; // type:func
 vfunc58__27igVertexBlendMatrixListAttrFP15igVisualContext = 0x00115730; // type:func
-vfunc58__33igVisualContextAttrDefaultManagerFv = 0x001159D0; // type:func
+vfunc58__33igVisualContextAttrDefaultManagerFP12igMetaObjects = 0x001159D0; // type:func
 vfunc88__13igTextureAttrFP15igVisualContext = 0x00115D30; // type:func
 vfunc7C__17igTextureBindAttrFP13igTextureAttr = 0x00115DF0; // type:func
 vfunc78__16igRenderListAttrFP15igVisualContext = 0x00115F40; // type:func

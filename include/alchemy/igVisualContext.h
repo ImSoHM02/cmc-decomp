@@ -15,6 +15,15 @@ class igPrimLengthArray; /* hand: igref1 */
 class igVertexArray; /* hand: igref1 */
 class igIndexArray; /* hand: alch8 */
 
+/* hand: alch86. Slot 0x10C's result, a 4-byte mask returned by value through a hidden pointer
+   (igGeometryMaskAttr::vfunc60 reads it into _mask; igPsx2VisualContext's 0x10C stores 0, then
+   _vMask). Class name unknown. */
+class igVisualMask {
+public:
+    igVisualMask() : _mask(0) {}
+    unsigned int _mask;
+};
+
 /* igVisualContext: meta 0x00470FB0, size 0x140, abstract, registered by func_00191ED0.
    vtable 0x00465BB0 (28 slots; from getMeta slot; 269 in the data: hand: igref1).
    Slots this class sets (offset: function):
@@ -83,7 +92,7 @@ public:
     virtual void vfunc100() = 0; /* 0x100 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual unsigned int vfunc104() = 0; /* 0x104 */ /* hand: alch5 */
     virtual void vfunc108(const unsigned int* mask) = 0; /* 0x108 */ /* hand: alch19 */
-    virtual void vfunc10C() = 0; /* 0x10C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual igVisualMask vfunc10C() = 0; /* 0x10C, pure (0 in the vtable) */ /* hand: igref1, alch86 */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3) = 0; /* 0x110 */ /* hand: igref1 */
     virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, passes its arguments to 0x110 (func_001C9460) */ /* hand: igref1 */
     virtual void vfunc118(int prim, unsigned short arg2, unsigned short arg3); /* 0x118, draws through 0x110 with the index array unset (func_001AFD10) */ /* hand: igref1 */
