@@ -1,32 +1,31 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-Last lane: alch181 (from `f593180`). 1 exact (igLocationTable vfunc60).
+Last lane: alch184 (from `7881c63`). 2 exact and linked: igSymbolTable vfunc60, igAliasMemoryPool vfunc140.
 ## Done this lane
-- LocationTable 0x60: `build/alch181/l6.txt`. Levers: the dump's colouring order (later-declared locals
-  are coloured first: `found` before `table` fixed found/table), `int i = 0;` in the declaration (li/move
-  order), and the record through a block-local pointer `location` (compare order `bne v1,s0`).
-- Dump: `bash build/alch181/t.sh UNIT MANGLED BODY` (body without the `//==` line) finds the function by
-  short name and fails when it repeats; list with `mwdump_read.py DIR --function 0` and read the index by
-  hand (LocationTable 0x60 is 1124, SymbolTable 0x60 is 1420 now).
-## Half done
-- igSymbolTable 0x60: `build/alch181/s8.txt` 18 diffs (backward scan reuses `index = start - 1;`; slot,
-  count, entry, the exit and the instruction count right). Left: probe i t1/t0, table t0/a3, end a3/t1,
-  and the second scan's symbol temporaries. `end` declared at the top changes nothing (its webs get new
-  numbers after all declared locals: `d_s8b`). Next: an inline range test shared by both loops, or the
-  second scan reading the fields into its own locals. Three attempts this lane (s7, s8/s9, s10).
+- SymbolTable 0x60 (`build/alch184/s15.txt`): `unsigned int* symbol;` before `entry`, `unsigned int end;`
+  between `count` and `i`, both loops `if (symbol[2] != 0) end = ...; else end = ... + 1;`. Lever: a
+  top-declared local assigned in an if/else keeps its declaration number (a ternary result does not).
+- AliasMemoryPool 0x140 (`a3.txt`): `if (_isReassignable) { if (_poolIndex == pool->vfunc164()) return
+  true; } else { ...; if (func_00152280(block, &pool) == D_0042B270) return pool == this; } return false;`
+  with `extern "C" igResult func_00152280(void*, igMemoryPool**)` in the unit's head. The shared final
+  `return false` keeps the branches; `return true; return false;` folds to xor/sltiu.
 ## Avoid / open
-- igAliasMemoryPool 0x140 (35): `_poolIndex` kept in `s1` across slot 0x164; check 0x164 first.
 - igMallocMemoryPool 0x13C/0x140: its header IS a bitfield (`lbu 3; dsll32 24; dsrl32 31` for
   bit 31, a 19-bit size at bits 5-23 by `dsll32 8; dsrl32 13`, plus 12 bits from the halfword at
   +8 shifted by 19); the header sits 4 or 12 bytes below the block (bit 31 of the word below it).
+- igLocationTable 0x5C (72 instructions): only igLocationTable declares it (no subclasses), so the
+  rename is in reach; needs the eight-argument signature below and a symbol rename (sig16 `rn.py`).
+- Dump: `bash build/alch184/t.sh UNIT MANGLED BODY` picks the first function of that short name; read
+  the index by hand (`mwdump_read.py DIR --function 0`; SymbolTable 0x60 was 1420).
 
 ## Open targets (smallest first, typed slots; `python <shared>/worker_tools/alch158/cand.py`)
-- igSymbolTable 0x60 (s8 above),
-  igArenaMemoryPool 0x13C/0x140, igMallocMemoryPool 0x13C/0x140, igAliasMemoryPool 0x140,
+- igLocationTable 0x5C (signature lane list), igArenaMemoryPool 0x13C/0x140,
+  igMallocMemoryPool 0x13C/0x140,
   igEventTracker 0x74/0x6C/0xA4/0xAC/0x9C, igLocationTable 0x78,
   igPsx2Thread 0xC0/0xC4, igPsx2Semaphore 0x7C, igMetaObject 0x40/0x2C, igObject ctor,
   igContext 0x60, igMemoryPoolContextInfo 0x64, igMallocMemoryPool 0xD8/0xEC,
   igObjectDirEntry/igExternalDirEntry/igExternalInfoEntry 0x6C.
 - Excluded while sig15 runs: igObject slot 0x48, the igFile family (slots 0x64/0x6C).
+- Leave `func_0014AD20` and the shared cast template to dcast1.
 
 ## Signature lane list
 - igLocationTable 0x5C: `igResult (int index, unsigned int* key, char* file, int fileSize,
@@ -36,5 +35,5 @@ Last lane: alch181 (from `f593180`). 1 exact (igLocationTable vfunc60).
 - igArenaState: fields at 0x7F4, 0x7FC, 0x800 (stored by igArenaMemoryPool::init).
 
 ## Rows to read
-- `docs/hard-functions.md`: igSymbolTable 0x60 (the old LocationTable row, alch181 at its end),
-  igAliasMemoryPool 0x140. `docs/matching-log.md` "## alch181".
+- `docs/hard-functions.md`: igMallocMemoryPool rows; the SymbolTable 0x60 and AliasMemoryPool 0x140
+  rows end with alch184's levers. `docs/matching-log.md` "## alch184".
