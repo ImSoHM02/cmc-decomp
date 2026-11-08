@@ -1,4 +1,11 @@
 #include "common.h"
+extern unsigned int D_0047D590;
+extern volatile int D_0047D550;
+extern int D_0047A550;
+extern unsigned int D_0047D754;
+extern volatile int D_0047EC40;
+extern volatile int D_0047EC48;
+extern "C" int WaitSema(int sema);
 extern int D_0047D600[];
 
 extern unsigned int D_004742F0[];
@@ -728,4 +735,29 @@ extern "C" int func_0025BC90(int flag)
     return D_0047D588;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0025BD00(unsigned int target)
+{
+    unsigned int end;
+    unsigned int start;
+    func_0025BE80();
+    DIntr();
+    D_0047EC40 |= 8;
+    EIntr();
+    while (D_0047D590 < target) {
+        func_00260E50(&start);
+        D_0047A550 = D_0047D550;
+        WaitSema(D_0047D550);
+        D_0047A550 = -1;
+        func_00260E50(&end);
+        D_0047D754 += end - start;
+    }
+    DIntr();
+    D_0047EC40 &= ~8;
+    D_0047EC48 &= ~8;
+    EIntr();
+    D_0047D5A8--;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BD00);
+#endif
