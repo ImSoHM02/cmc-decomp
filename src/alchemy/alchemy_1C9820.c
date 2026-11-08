@@ -1,4 +1,5 @@
 #include "common.h"
+#include <math.h>
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igAABox.h"
@@ -15,6 +16,7 @@
 #include "alchemy/igIsEmptyFunctionList.h"
 #include "alchemy/igMatrix44fList.h"
 #include "alchemy/igMatrix44fMetaField.h"
+#include "alchemy/igMath.h"
 #include "alchemy/igMetaField.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igPlane.h"
@@ -81,6 +83,8 @@ extern "C" void (*D_00472750)();
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
+extern "C" void func_001DB3E0(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]);
+extern "C" float func_001DB640(const igMatrix44f* m);
 /* hand: alch19 end */
 #include "alchemy/__internalObjectList.h" /* hand: alch6 */
 #include "alchemy/igEnumMetaField.h" /* hand: alch6 */
@@ -1973,7 +1977,23 @@ extern "C" bool func_001D6210(igPlane* plane, igRay* ray) {
            0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D62A0);
+/* Plane against sphere: 0 outside, 1 not parallel to the plane through the centre direction,
+   2 inside (the sphere's centre direction parallel or antiparallel to the normal). */
+extern "C" int func_001D62A0(igPlane* plane, igSphere* sphere) {
+    float d = plane->_norm.dot(sphere->_center);
+    if (igFabs(d - 1.0f) < 5e-07f) {
+        return sphere->_radius > plane->_offset ? 2 : 0;
+    }
+    if (igFabs(d + 1.0f) < 5e-07f) {
+        float r = sphere->_radius;
+        igVec3f p;
+        p.x = r * sphere->_center.x;
+        p.y = r * sphere->_center.y;
+        p.z = r * sphere->_center.z;
+        return func_001D67F0(plane, &p) ? 2 : 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D63A0);
 
@@ -2882,7 +2902,27 @@ extern "C" void func_001DA890(igMatrix44f* matrix, const igQuaternionf* quat) {
     matrix->m[2][3] = D_004372C8[2];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA910);
+/* Rotation part of a matrix from a quaternion, normalised first. */
+extern "C" void func_001DA910(igMatrix44f* m, const igQuaternionf* q) {
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    float inv = 1.0f / sqrtf(x * x + y * y + z * z + w * w);
+    x *= inv;
+    y *= inv;
+    z *= inv;
+    w *= inv;
+    m->m[0][0] = 1.0f - 2.0f * (y * y + z * z);
+    m->m[0][1] = 2.0f * (x * y - z * w);
+    m->m[0][2] = 2.0f * (z * x + y * w);
+    m->m[1][0] = 2.0f * (x * y + z * w);
+    m->m[1][1] = 1.0f - 2.0f * (z * z + x * x);
+    m->m[1][2] = 2.0f * (y * z - x * w);
+    m->m[2][0] = 2.0f * (z * x - y * w);
+    m->m[2][1] = 2.0f * (y * z + x * w);
+    m->m[2][2] = 1.0f - 2.0f * (y * y + x * x);
+}
 
 /* Orthographic projection matrix. */
 extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
@@ -2939,7 +2979,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DACB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DAFD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB2E0);
+/* Matrix inverse: the adjoint scaled by one over the determinant; failure for a determinant
+   below the smallest normal float. */
+extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src) {
+    float adj[4][4];
+    func_001DB3E0(dst, src, adj);
+    float det = func_001DB640(src);
+    if (igFabs(det) < 1.17549435e-38f) {
+        return D_0042B278;
+    }
+    float inv = 1.0f / det;
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            dst->m[i][j] = inv * adj[i][j];
+        }
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB3E0);
 

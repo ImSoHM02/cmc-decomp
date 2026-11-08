@@ -8,4 +8,9 @@ double fabs(double x);
 double sqrt(double x);
 double log(double x);
 
+#ifdef __cplusplus
+/* MWCC emits sqrt.s for this declaration (the Alchemy math code, alch75). */
+extern "C" float sqrtf(float x);
+#endif
+
 #endif

@@ -1916,3 +1916,13 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Misses, back to `INCLUDE_ASM` (forms in `handoff/ps2layer.md`): `func_00261A50` 99.9, `func_00240E00` 97.6, `func_00251EF0` 94.8, `func_00251FD0` 96.4, `func_00260FB0` 95.8, `func_0024A260` 90.9.
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
+
+## alch75, 2026-11-08
+`alchemy_1C9820` (chain alch12), the two math helpers. Exact and linked (3): `func_001D62A0` (plane against sphere), `func_001DB2E0` (matrix inverse returning `igResult`), `func_001DA910` (rotation from a normalised quaternion). 6742 -> 6745.
+- `fabs`: `igFabs` in the new `include/alchemy/igMath.h`, a `union igFloatBits { float f; struct { unsigned mantissa : 23, exponent : 8, sign : 1; } bits; }` with `u.bits.sign = 0` gives the target's stack byte 3 `and -0x81` / `or (0 & 1) << 7` exactly (MWCC allocates bitfields from bit 0 here).
+- `sqrt.s`: `extern "C" float sqrtf(float x);` (added to `include/math.h` under `__cplusplus`; the unit includes `<math.h>`) emits `sqrt.s` inline.
+- `func_001D62A0` needs the dot product through an inline (`igVec3f::dot`, added to `igTypes.h`): written out, MWCC reuses the centre's `x` load for the later scaled point. Construct for a ruling.
+- `func_001DB2E0`: the adjoint local is `float adj[4][4]` (an `igMatrix44f` local calls the identity constructor); `func_001DB3E0(self, src, adj)` does not read its first argument.
+- `func_001D6A40` (ray from two points, C in `build/alch75/b3.c`): only the `5e-07f` literal differs: once `func_001D62A0` links, the literal pools with its `D_0046E6A4` instead of `D_0046E714` (equiv_check WARN), so back to `INCLUDE_ASM`. The test is `5e-07f < ray->_len` (`>` gives `c.le`/`bc1t`).
+- Back to `INCLUDE_ASM` (C in `build/alch75/b2.c`, `b3miss.c`): `func_001D7510` (x/y difference registers swapped; `igVec3f d` and reused locals the same), `func_001D6E20` (row 1/2 load registers), `func_001D70A0` (`sqrt` result and `b - s` registers swapped; one `t` or `t1`/`t2` the same).
+- Scripts: `build/alch75/` (alch70's `try1.sh`, `inc2.py`, `insdecl.py`, `t/`; `guard.py` wraps bare C in `NON_MATCHING`, `unput.py` restores `INCLUDE_ASM`, `bdiff.py` finds differing bytes of two files).
