@@ -28,11 +28,11 @@ Flags per region and file: the box at the top of `docs/compiler-id.md`; flag rul
 
 ### Known compiler differences, 2.3-991202-ra_sd
 No C spelling gives these: a function missing only on them goes `NonMatching`, its row and `gate_known.txt` entry citing the number. 1-6: `docs/compiler-id.md`. 2, 4, 7, 8: MIPS backend switches of 2.4 on (`usefloatacc`, `padloop`, `fast_fptosi`, `dividefix`).
-1. Narrow unsigned compares: 2.3 `sltu`/`sltiu` on a zero-extended `u8`/`u16` plus `andi`, the game `slt`/`slti`, one extension (re-masks `u8`/`s8` parameters); a switch bias as two `addi`.
+1. Narrow unsigned compares: 2.3 `sltu`/`sltiu` on a zero-extended `u8`/`u16` plus `andi`, the game `slt`/`slti`, one extension (re-masks `u8`/`s8` parameters); a switch bias as two `addi`. 2.3.3 applies the integer promotions in the front end (cpatch3, `compiler-id.md` "Differences 1, 4, 5 and 21"); not a byte patch.
 2. Float multiply-add: 2.3 `mula.s`/`madda.s`, the game `mul.s`, `mul.s`, `adda.s`, `madd.s`.
 3. Loop induction: 2.3 walks a pointer (or starts an offset with `sll r, zero, 2`); the game adds base to a byte offset in the loop.
-4. Short-loop padding: the game pads short loops with `nop`s, the loop branch's slot empty; loop guards differ with it.
-5. Epilogue: 2.3 moves `ld $ra` into the gap after `mtc1`, the game leaves `nop`s.
+4. Short-loop padding: the game pads short loops with `nop`s, the loop branch's slot empty; loop guards differ with it. This is 2.3.3's `padloop` pass (loops of up to six instructions padded to seven), which 2.3 lacks: a port, not a byte patch (cpatch3; the experimental port gains 4, not adopted). `nop`s in long loops (`func_0035E540`) are something else; neither 2.3.3 nor 2.4 gives them.
+5. Epilogue: 2.3 moves `ld $ra` into the gap after `mtc1`, the game leaves `nop`s. The `nop`s are 2.3.3's `dividefix` pass (`div.s` kept out of delay slots and away from a block's end), which 2.3 lacks (cpatch3; the experimental port gains 7, not adopted).
 6. Forward branch-likely: 2.3 `bnel` where the game has `beqz`, `nop`, `b` (`func_002B1F30`; open, may be C).
 7. Inline `cvt.w.s` where 2.3 calls `fptosi`.
 8. **Closed by `hilo_nops` (cpatch2):** `nop`s between `div`/`multu` and `mfhi`/`mflo`. Not `dividefix`: 2.3.3 turned 2.3's HI/LO hazard rule round (a HI/LO write followed by `mfhi`/`mflo` gets two slots); the build's compiler does the same, 29 functions gained (`compiler-id.md` "Patches").
@@ -48,7 +48,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. With calls as operands 2.3 gives `li 1`.
 19. The original instruction kept after a branch-likely slot fill (`func_0031B560`).
 20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use (`func_002F8A50`, `func_0031C4C0`).
-21. `nop`s after `mtc1` and between `div.s` and a call (`func_002F8950`; recheck it: `func_002FB390`'s `nop` went under a one-object view).
+21. `nop`s after `mtc1` and between `div.s` and a call (`func_002F8950`; recheck it: `func_002FB390`'s `nop` went under a one-object view). Between `div.s` and a call: `dividefix`, as 5 (cpatch3). After `mtc1` in `func_0036E010`: open; 2.3.3 doesn't give it and 2.4 does.
 22. The second pipeline: `div1`/`mflo1` (`func_002F9210`), `mult1` (`func_0036A820`, `func_0036A8B0`, `func_0031F830`).
 23. **Not a difference:** `D_0048FD98` and `D_0048FD9C` are one object; a real struct gives the order (`func_002FB390`).
 24. A constant reused from a case compare's register (`andi a0, v1, 1`, `func_002E2440`). (tried: log)
