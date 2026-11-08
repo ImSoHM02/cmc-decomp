@@ -8,7 +8,7 @@ Last lane: alch95 (2 exact: `func_001D7510`, `func_001D70A0`). alch75's hand-off
 
 ## Open targets, in order
 1. `0x1D6E20` sphere transform: only FP register colouring of rows 1-2 left (13 diffs). Next: row terms as locals declared y first, or a `const float* row` local per row. Row in `hard-functions.md`.
-2. `0x1D7830` sphere extend by point: C in the alch95 report; the else branch keeps the first `_radius` load, the target reloads it after the centre loads. Next: an early `return` in the empty branch, or another inline for the empty test. Row in `hard-functions.md`.
+2. `0x1D7830` sphere extend by point: C in the alch95 report; the else branch keeps the first `_radius` load, the target reloads it after the centre loads. An early `return` did not help; next: the empty test through an inline member. Row in `hard-functions.md`.
 3. `0x1DC2B0`: not looked at.
 4. `0x1D6A40` (C in alch75 `b3.c`): exact but for the `5e-07f` literal pooling with `func_001D62A0`'s `D_0046E6A4` instead of the target's `D_0046E714`; check `tools/cc.py` pooled-literal handling first.
 5. `0x1DB640` 4x4 determinant: `mula`/`msub` 2x2 minors of rows 2-3 first, then rows 1 and 0; not tried.
