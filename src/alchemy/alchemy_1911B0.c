@@ -7182,7 +7182,6 @@ int igPsx2Image::vfunc98(igFile* file) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 int igPsx2Image::vfunc9C(igFile* file) {
     igRef<igImage> image(igImage::instantiateFromPool(func_00160E30(this)), igTakeOver);
     image->vfunc54(this, true);
@@ -7205,9 +7204,6 @@ int igPsx2Image::vfunc9C(igFile* file) {
     igRef<igFile>::release(file);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__11igPsx2ImageFP6igFile);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFv);
 
