@@ -1,4 +1,6 @@
 #include "common.h"
+extern int D_003FCC40;
+extern "C" unsigned short* func_00241EB0(unsigned short* p);
 
 extern char D_0047A760[];
 extern char D_0046EA90;
@@ -235,7 +237,18 @@ extern "C" int func_00241E80()
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241EB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241F60);
+extern "C" int func_00241F60(unsigned short* p)
+{
+    int saved = D_003FCC40;
+    int n = 0;
+    D_003FCC40 = 1;
+    while (p != NULL) {
+        n += *p + 1;
+        p = func_00241EB0(p);
+    }
+    D_003FCC40 = saved;
+    return n;
+}
 
 extern "C" void func_00241FD0()
 {
@@ -343,7 +356,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244350);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244560);
 
-extern "C" short func_00244690(short* p)
+extern "C" int func_00244690(short* p)
 {
     return p[0x18];
 }

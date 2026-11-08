@@ -1,5 +1,22 @@
 #include "common.h"
 
+extern unsigned int D_004742F0[];
+extern int D_0047A9D0;
+extern int D_0047C6F8;
+extern int D_0047D670[];
+struct Ps2Alarm;
+extern int D_0047D0B0[];
+extern int D_0047D4B0;
+extern int D_0047D4F8;
+extern int D_0047D4B8;
+extern int D_0047D578;
+extern int D_0047D580;
+extern int D_0047D538;
+extern s64 D_0047D5D8;
+extern short D_0047A49E;
+extern "C" void func_0025BBC0(void (*fn)(Ps2Alarm*, int), int arg);
+extern "C" void func_0025BE80();
+
 struct Ps2Alarm { int _00; Ps2Alarm* _04; s64 _08; void (*_10)(Ps2Alarm*, int); int _14; };
 extern Ps2Alarm* D_0047D510;
 extern Ps2Alarm* D_0047D518;
@@ -106,9 +123,53 @@ void func_00251E10(void)
 }
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_00251EF0(int r, int on, int test)
+{
+    int b;
+    unsigned int f;
+    int n = ((D_004742F0[D_0047A9D0] >> 23) & 1) ? D_0047C6F8 : 0;
+    int i;
+    for (i = 0; i <= n; i++) {
+        f = D_004742F0[i];
+        b = (f >> 1) & 1;
+        if ((on != b || (test ? (f >> 10) & 1 : 0)) && r) {
+            r = 0;
+            break;
+        }
+        if (on == b && (test ? !((f >> 10) & 1) : 1) && !r) {
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251EF0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" int func_00251FD0(int r)
+{
+    int b;
+    int n = ((D_004742F0[D_0047A9D0] >> 23) & 1) ? D_0047C6F8 : 0;
+    int i;
+    for (i = 0; i <= n; i++) {
+        b = (D_004742F0[i] >> 1) & 1;
+        if ((!b || D_0047D670[i] != 1) && r) {
+            r = 0;
+            break;
+        }
+        if (b && D_0047D670[i] != 1 && !r) {
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251FD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252090);
 
@@ -388,7 +449,27 @@ extern "C" Ps2Buffer* func_00257CF0(Ps2Buffer* node, s64 key)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257CF0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257D30);
+extern "C" s64 func_00257D30(unsigned int x)
+{
+    unsigned int bit;
+    unsigned int i;
+    unsigned int r = x;
+    for (i = 0; i < 32; i++) {
+        bit = 1 << i;
+        if (x & bit) {
+            break;
+        }
+        r |= bit;
+    }
+    for (i = 31;; i--) {
+        bit = 1 << i;
+        if (x & bit) {
+            break;
+        }
+        r |= bit;
+    }
+    return (int)~r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257D90);
 
@@ -455,7 +536,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259550);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259590);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259A70);
+extern "C" void func_00259A70()
+{
+    int i;
+    i = 0;
+    do {
+        D_0047D0B0[i] = 0;
+        i++;
+    } while (i < 0x100);
+    D_0047D4B0 = 0;
+    D_0047D4F8 = 0;
+    D_0047D4B8 = 0;
+    D_0047D4C0 = 0;
+    D_0047D4C8 = 0;
+    D_0047D4D0 = 0;
+    D_0047D4D8 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259AE0);
 
@@ -469,7 +565,7 @@ extern "C" void func_0025AF30()
     D_0047D4D8 = -1;
 }
 
-extern "C" void func_0025AF60(void)
+extern "C" void func_0025AF60(Ps2Alarm* alarm, int arg)
 {
     unsigned int now;
     s64 d;
@@ -488,7 +584,14 @@ extern "C" void func_0025AF60(void)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B000);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B1F0);
+extern "C" void func_0025B1F0()
+{
+    D_0047D580 = D_0047D578;
+    D_0047D538 = D_0047A49E;
+    D_0047D5D8 = D_0047D580 + 1;
+    func_0025BBC0(func_0025AF60, 0);
+    func_0025BE80();
+}
 
 extern "C" int func_0025B260(s64 value)
 {

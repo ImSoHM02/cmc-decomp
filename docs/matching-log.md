@@ -2722,3 +2722,14 @@ Volume lane on `alchemy_1DDC30` (from `5d8fc04`).
 - Not written: `vfunc58__18igCompileTraversalFv` passes its argument on to `igTraversal::vfunc58`, so igTraversal slot 0x58 takes one (probably `apply`'s `igNode*`): a rename of the five `vfunc58__..TraversalFv` symbols first. igGeometry `vfunc40`/`vfunc68`/`vfunc6C` store 0/1/2 into 0x18 of the object at `this + D_00473D78->_offset` (an unidentified meta field). `vfunc4C__18igTimeTransform1_5Fv` needs igObject slot 0x4C's argument (compared with `igTimeTransform::_Meta`).
 - GATES alch139: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 7250 -> 7255.
 - Scripts: `build/alch139/own.py` (alch126's, output path changed), `build/alch139/lst.py` (owners.tsv with a compact asm fingerprint, skipping the `sw zero; jr` igRef stubs).
+
+## alch141, 2026-11-09
+PS2 layer, 3.0.3-020716. Exact and linked (6): `func_00257D30`, `func_00259A70`, `func_0025B1F0` (alchemy_251940), `func_00246400`, `func_00246520` (alchemy_246400), `func_00241F60` (alchemy_241750). GATES: build OK, 4/4, 0 WARN/HIT, 10 better (6 now 100%), 0 worse; 7250 -> 7256; unguarded, byte-identical.
+- Types: `func_00244690` returns `int` (alch124 ruling). `func_0025AF60` takes `(Ps2Alarm*, int)` (it is queued with `func_0025BBC0`; parameters unused, code unchanged).
+- `func_00259A70`: the 256-word clear is a `do { } while (i < 0x100);` (the `for` adds an entry branch), as alch97's `func_00240D00`.
+- `func_00257D30`: locals `bit, i, r` in that order (the reverse order rotates three registers); returns `s64` from `(int)~r`.
+- `func_00246400`: `while (i < 10 && D_0047A870[i]._00 != 0) i++;` (a `for` with `break` puts the load before the bound test); `D_0047A874` resolves as `D_0047A870[i]._04`.
+- `func_00246520`: read `s->_00` into a local before the bit-2 write (the game loads it first).
+- `func_0025B1F0`: plain; `D_0047D580` is re-read after its store without `volatile`.
+- NON_MATCHING drafts in src (rows): `func_00251EF0`, `func_00251FD0`, `func_00260FB0` (a `nop` after a load at a block end that the game lacks), `func_00246DA0` (bitfield VIF/GIF templates; inline packet helpers for a ruling). Row only: `func_0024D430`.
+- Scripts: `build/alch141/guard.py UNIT BLOCKS` (puts non-exact blocks in as NON_MATCHING), `unw.py`.
