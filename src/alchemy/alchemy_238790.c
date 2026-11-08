@@ -1219,7 +1219,8 @@ bool igDataPumpInfo::addDataPump(igDataPump* pump) {
 
 #ifdef NON_MATCHING
 bool igDataPumpInfo::removeDataPump(igDataPump* pump) {
-    int index = _dataPumpList->find(pump);
+    igDataPumpList* list = _dataPumpList;
+    int index = list->find(pump);
     if (index != -1) {
         _dataPumpList->removeAt(index);
         return true;
