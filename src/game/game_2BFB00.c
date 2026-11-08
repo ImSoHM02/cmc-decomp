@@ -349,20 +349,18 @@ s32 func_002C0910(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002C0920(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkCamVec pos;
+    u16 time = (op[7] << 8) | op[6];
+    u16 mode = (op[9] << 8) | op[8];
     pos.x = (s16)((op[1] << 8) | op[0]);
     pos.y = (s16)((op[3] << 8) | op[2]);
     pos.z = (s16)((op[5] << 8) | op[4]);
-    func_002B2810(D_004877F8, &pos, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+    func_002B2810(D_004877F8, &pos, time, mode);
     D_0048FD40.pos += 10;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0920);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0A10);
 
@@ -485,13 +483,15 @@ void func_002C1730(u8 code) {
 s32 func_002C1840(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkCamVec pos;
+    u16 time = (op[7] << 8) | op[6];
+    u16 mode = (op[9] << 8) | op[8];
     pos.x = 0.1f * (s16)((op[1] << 8) | op[0]);
     pos.y = 0.1f * (s16)((op[3] << 8) | op[2]);
     pos.z = 0.1f * (s16)((op[5] << 8) | op[4]);
     pos.x += D_004877F8->cur.pos.x;
     pos.y += D_004877F8->cur.pos.y;
     pos.z += D_004877F8->cur.pos.z;
-    func_002B2810(D_004877F8, &pos, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+    func_002B2810(D_004877F8, &pos, time, mode);
     D_0048FD40.pos += 10;
     return 1;
 }
@@ -544,23 +544,24 @@ s32 func_002C1A30(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1A30);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002C1B50(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
     UnkCamVec pos;
+    u16 time = (op[8] << 8) | op[7];
+    u16 mode = (op[10] << 8) | op[9];
 
-    pos.x = (s16)((op[2] << 8) | op[1]) + actor->cur.pos.x;
-    pos.y = (s16)((op[4] << 8) | op[3]) + actor->cur.pos.y;
-    pos.z = (s16)((op[6] << 8) | op[5]) + actor->cur.pos.z;
-    pos.y += 0.4f;
-    func_002B2810(D_004877F8, &pos, (op[8] << 8) | op[7], (op[10] << 8) | op[9]);
+    f32 x = (s16)((op[2] << 8) | op[1]);
+    pos.x = x + actor->cur.pos.x;
+    f32 y = (s16)((op[4] << 8) | op[3]);
+    pos.y = y + actor->cur.pos.y;
+    f32 z = (s16)((op[6] << 8) | op[5]);
+    pos.z = z + actor->cur.pos.z;
+    pos.y = 0.4f + pos.y;
+    func_002B2810(D_004877F8, &pos, time, mode);
     D_0048FD40.pos += 11;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1B50);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1CA0);
 
@@ -750,19 +751,17 @@ s32 func_002C2AB0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002C2B50(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     f32 xy[2];
+    u16 time = (op[5] << 8) | op[4];
+    u16 mode = (op[7] << 8) | op[6];
     xy[0] = (s16)((op[1] << 8) | op[0]);
     xy[1] = (s16)((op[3] << 8) | op[2]);
-    func_002B2CB0(D_004877F8, xy, (op[5] << 8) | op[4], (op[7] << 8) | op[6]);
+    func_002B2CB0(D_004877F8, xy, time, mode);
     D_0048FD40.pos += 8;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2B50);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2C20);
 

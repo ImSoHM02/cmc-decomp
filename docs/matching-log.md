@@ -2295,3 +2295,12 @@ First game lane on cpatch4 (`2.3-991202-ra_sd-k25-ge-hl-df-pl`). Near-miss map: 
 - `func_003255E0`, `func_0038FBE0`, `func_00367350`, `func_00341CB0`: one to three spellings each, no change; rows updated with what is left.
 - `build/game30/fdiff.py` (game25's) scores a body in place; `tools/lane/try.sh` reports "missing" for a function already under `NON_MATCHING`.
 - GATES game30: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 6931 -> 6933.
+
+## game31, 2026-11-08
+Second lane on the `game_2BFB00` float rows and four other register near misses.
+- `func_002C0920`, `func_002C2B50` exact and linked: the two `u16` call operands read into locals (`u16 time = (op[7] << 8) | op[6]; u16 mode = ...;`) before the vector is built. With the operands inline in the call, ours loaded them after the floats; the game loads them right after the first pair of bytes and schedules the `cvt.s.w` without a `nop`. Same shape as `func_002BFB00`'s locals.
+- `func_002C1B50` exact and linked: the same locals, then per component `f32 x = (s16)(...); pos.x = x + actor->cur.pos.x;` (the conversion as the left operand of `add.s`; written inline, both operand orders gave `actor + conv`), and `pos.y = 0.4f + pos.y;` (puts the constant in `$f1`, as the game has it). The three locals declared together were hoisted and scheduled differently (60 diff).
+- `func_002C1840`: 73 -> 3 with the locals; only the `pos.x += cam x` registers are left.
+- `func_002C1410`, `func_002C1340`, `func_002DCDD0`, `func_0031C5A0`, `func_00367350`: two or three spellings each, no change; rows updated. `func_002C1A30` is known difference 7 (inline `trunc.w.s` where 2.3 calls `fptosi`).
+- Ruling asked: `pos.y = 0.4f + pos.y;` (constant-first sum where `+=` swaps the registers).
+- GATES game31: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 6936 -> 6939. `tools/unguard_loop.sh game/game_2BFB00`: 3 out of the guard, byte-identical.
