@@ -2046,7 +2046,16 @@ extern "C" bool func_001D6120(igPlane* plane, igSphere* sphere) {
            radius;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6190);
+/* Plane against plane: they meet unless the normals are opposite and the planes apart. */
+extern "C" bool func_001D6190(igPlane* a, igPlane* b) {
+    float x = a->_norm.x + b->_norm.x;
+    float y = a->_norm.y + b->_norm.y;
+    float z = a->_norm.z + b->_norm.z;
+    if (x * x + y * y + z * z < 5e-07f) {
+        return 0.0f <= a->_offset + b->_offset;
+    }
+    return true;
+}
 
 /* Plane against ray: the start or the end point on the inner side. */
 extern "C" bool func_001D6210(igPlane* plane, igRay* ray) {
@@ -2558,7 +2567,32 @@ extern "C" void func_001D8170() {
     D_00472740 = func_001D80B0;
 }
 
+#ifdef NON_MATCHING
+/* FP registers of the inner loop only (row in hard-functions.md) */
+/* Morph of vec3 arrays: each output is the base plus the weighted targets, outputs a byte
+   stride apart. */
+extern "C" void func_001D81A0(float* base, float** targets, float* weights, unsigned int count,
+                              unsigned int targetCount, float* dst, int dstStride) {
+    for (unsigned int i = 0; i < count; i++) {
+        dst[0] = base[i * 3 + 0];
+        dst[1] = base[i * 3 + 1];
+        dst[2] = base[i * 3 + 2];
+        for (unsigned int j = 0; j < targetCount; j++) {
+            float w = weights[j];
+            float* target = targets[j] + i * 3;
+            float x = target[0];
+            float y = target[1];
+            float z = target[2];
+            dst[0] += w * x;
+            dst[1] += w * y;
+            dst[2] += w * z;
+        }
+        dst = (float*)((char*)dst + dstStride);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D81A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8250);
 
