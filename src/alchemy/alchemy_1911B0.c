@@ -5262,11 +5262,11 @@ unsigned int igParticleArray::vfunc58(void* data) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__15igParticleArrayFPvUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A4CD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec2fFRC7igVec2f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A4CF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec4fFRC7igVec4f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A4D20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec3fFRC7igVec3f);
 
 float* igParticleArray::vfunc60(unsigned int index) {
     if (index >= _arrayIndex) {
