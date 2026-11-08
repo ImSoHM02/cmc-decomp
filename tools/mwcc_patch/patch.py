@@ -62,6 +62,51 @@ _CAVE23R = (h("50 e800000000 58")           # push eax; call next; next: pop eax
             + h("0f8e") + rel32(_C23R + 0x19, 0x4A9262)  # jle 0x4a9262 (the replaced jle)
             + jmp(_C23R + 0x19, 0x4A91F5))  # back after the replaced code
 
+
+def call(at, to):
+    """`call to` (e8 rel32) placed at `at`."""
+    return b"\xe8" + rel32(at + 5, to)
+
+
+# ge_vreg: 2.3.3-000906's rule for a branch on `x >= y`. 2.3-991202's compare-and-branch lowering
+# (0x494xxx) makes a bge/bgeu pseudo-instruction (0x3d0..0x3d6), which a later pass splits into
+# slt/slti into $at plus a branch. 2.3.3 instead emits the compare into a new virtual register and
+# a beqz/bnez on it (its 0x496cc4 case, helpers 0x489470, 0x489290 and 0x4892e0), so the allocator
+# colours it ($v0, ...). `x > K-1`, `x < y` and `x <= y` keep the pseudo and $at in both builds.
+# The patch makes 2.3 do the same with its own emitters (slt 0x4868f0, sltu 0x486920, branch
+# 0x487f40, slti/sltiu for a constant via 0x487550, which already exists in 2.3):
+#   1. the GE case of the lowering at 0x494914 is rewritten in place as 2.3.3's (the lhs node is in
+#      [esp+0x14] in 2.3, [esp+0x20] in 2.3.3; the other slots are the same);
+#   2. 0x487550's fallback (a constant that doesn't fit 16 bits) makes slt/sltu plus the branch
+#      instead of the pseudo, as 2.3.3's 0x489470 does;
+#   3. a cave routine for both, `slt[u] tmp, a, b; branch 0x2a tmp` (2.3.3's 0x489290/0x4892e0),
+#      unsigned when al is not 0. Only relative calls and jumps, so it needs no relocation.
+_GE_R = 0x4E9980                          # the cave routine (after ra_reserved's)
+_GE_ROUT = (h("83ec24 89e1")              # sub esp,0x24 (operand buffer); mov ecx,esp
+            + h("ff74242c ff74242c 51")   # push b; push a; push &buf
+            + h("84c0 7407")              # test al,al; je slt
+            + call(_GE_R + 0x12, 0x486920) + h("eb05")   # call sltu emitter; jmp branch
+            + call(_GE_R + 0x19, 0x4868F0)               # slt: call slt emitter
+            + h("ff74243c 8d4c2410 51 6a2a")             # push label; push &buf; push 0x2a
+            + call(_GE_R + 0x29, 0x487F40)               # call the branch emitter
+            + h("83c43c c3"))                            # add esp,0x3c; ret
+_GE_D = 0x494914                          # the GE case in the lowering, 0x65 bytes to 0x494979
+_GE_DISP = (h("807c244c03 7529")          # cmp byte [esp+0x4c],3 (rhs a constant); jne var
+            + h("8b442414 8d54244c 8b400a 83c20a")   # eax = lhs node; edx = &rhs+0xa; eax = type
+            + h("ffb424b0000000 50 8d442430 52 50")  # push label; push type; push &const; push &lhs
+            + call(_GE_D + 0x23, 0x487550) + h("83c410")  # the 2.3 GE-constant helper
+            + jmp(_GE_D + 0x2B, 0x494C41)
+            + h("8a442424")                          # var: al = unsigned flag
+            + h("ffb424b0000000 8d4c2450 51 8d4c2430 51")  # push label; push &rhs; push &lhs
+            + call(_GE_D + 0x45, _GE_R) + h("83c40c")
+            + jmp(_GE_D + 0x4D, 0x494C41))
+_GE_DISP += h("cc") * (0x65 - len(_GE_DISP))
+_GE_F = 0x4875D5                          # 0x487550's fallback, 0x2a bytes to 0x4875ff
+_GE_FALL = (h("56") + call(_GE_F + 1, 0x42DD70) + h("59")   # push type; call is_unsigned; pop ecx
+            + h("8d4c2404 53 51 55")                         # push label; push &const reg; push lhs
+            + call(_GE_F + 0xE, _GE_R) + h("83c40c"))
+_GE_FALL += h("90") * (0x2A - len(_GE_FALL))
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -109,6 +154,16 @@ BASES = {
                 ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # as ra_sd; applied once
                 (0x4A91EF, h("31c985db7e6d"), jmp(0x4A91EF, _C23R) + h("90")),
                 (_C23R, bytes(len(_CAVE23R)), _CAVE23R),
+            ]),
+            "ge_vreg": ("branch on x >= y through a general register, as 2.3.3 (not $at); apply with ra_sd", [
+                ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # as ra_sd; applied once
+                (_GE_D, h("807c244c03751c807c242400740eb8d6030000eb218d842000000000b8d2030000eb13"
+                          "807c2424007407b8d4030000eb05b8d003000066898424940000008d44244c8d4c2428"
+                          "ffb424b00000005051") + h("0fb78424a000000050e89f36ffff83c410e9c8020000"),
+                 _GE_DISP),
+                (_GE_F, h("56e89567faff84c0597407b9d4030000eb05b9d00300008d4424045350550fb7c150"
+                          "e8140a000083c410"), _GE_FALL),
+                (_GE_R, bytes(len(_GE_ROUT)), _GE_ROUT),
             ]),
         },
     },
