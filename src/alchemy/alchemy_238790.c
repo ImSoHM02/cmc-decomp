@@ -1537,31 +1537,23 @@ igVec4f* igDataPumpVec4fSource::getValues(int index) {
     return &((igVec4f*)_v4fList->_data)[_sourceCount * index];
 }
 
-#ifdef NON_MATCHING
 int igMatrixStack::pushPreMultiply(const igMatrix44f* m) {
-    if (_count == 0) {
+    if (getCount() == 0) {
         return push(m);
     }
     int index = pushTop();
     func_001D9D70(getTop(), m);
     return index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", pushPreMultiply__13igMatrixStackFPC11igMatrix44f);
-#endif
 
-#ifdef NON_MATCHING
 int igMatrixStack::pushPostMultiply(const igMatrix44f* m) {
-    if (_count == 0) {
+    if (getCount() == 0) {
         return push(m);
     }
     int index = pushTop();
     func_001D9B90(getTop(), getTop(), m);
     return index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", pushPostMultiply__13igMatrixStackFPC11igMatrix44f);
-#endif
 
 void igMatrixStack::preMultiplyTop(const igMatrix44f* m) {
     func_001D9D70(getTop(), m);
