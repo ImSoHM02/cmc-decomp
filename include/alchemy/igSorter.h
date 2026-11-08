@@ -25,7 +25,8 @@ public:
     virtual void vfunc54(igAttrStackManager* attrStack); /* 0x54 */ /* hand: alch9 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc20(int arg); /* 20: func_00228ED0 (vtab1) */
-    unsigned char _pad08[0x7C]; /* 0x08 not in the metadata */
+    igDisplayListAttr* _dlist; /* 0x08 igObjectRefMetaField (hand: alch47, from igSorter::arkRegisterFields) */
+    unsigned char _pad0C[0x78]; /* 0x0C */
 };
 
 #endif
