@@ -154,7 +154,7 @@ inline s32 UnkGridBoard_index(UnkGridBoard *board, s32 x, s32 z) {
     }
     size = board->sizes[board->size];
     w = size->w;
-    if (w - 1 < x || size->h - 1 < z) {
+    if (x > w - 1 || size->h - 1 < z) {
         return -1;
     }
     return x + z * w;
