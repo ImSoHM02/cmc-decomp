@@ -2758,6 +2758,17 @@ Volume lane on `alchemy_1DDC30` (from `96ba30c`).
 - Not for a volume lane: the 13 igXxxAttrPool-style `instantiateVtable` functions (176 bytes) inline a constructor chain through an unregistered template base with its own vtable (0x0046C7B0 for igTimeAttrPool); that template class comes first. `func_0021CE00`, `func_00220BB0`, `func_00225D90` have unknown owners.
 - Scripts: `build/alch147/own.py`, `lst.py` (alch139's, output paths changed).
 
+## sig2, 2026-11-09
+Bodies for the igMetaField slots sig1 retyped, on alchemy_1169E0 (from `b328ebe`). No renames this lane.
+- Exact and linked (11; unguard_loop twice, build byte-identical): the array overrides `vfuncC4`/`vfuncC0` of igRawRefArrayMetaField, igStringArrayMetaField, igMemoryRefArrayMetaField, igObjectRefArrayMetaField (8), `vfuncC4__20igObjectRefMetaFieldFPvPvP11igDirectoryb`, `vfuncBC__11igMetaFieldFP8igObject`, `vfuncC4__14igRefMetaFieldFPvPvP11igDirectoryb`.
+- Array overrides: `char* item = (char*)data; char* cur = (char*)memory; char* start = cur;` declared in that order (item s3, cur s2, start s1), loop `cur += Base::vfuncC4(item, cur, directory, swap); item += 4;`, `return cur - start;` (C0: `(cur - start + 3) & ~3`). The base is the direct parent, qualified; where it does not override the slot the call binds to igRefMetaField's. Advancing the parameters in place gives 10 diffs (parameters take the high registers).
+- `igMetaField::vfuncBC`: `int size; if (!_persistent || _isRunTime) { size = 0; } else { size = (_size + 3) & ~3; } return size;` (the `?:` return gives 10 diffs).
+- `igRefMetaField::vfuncC4`: `void** slot = (void**)data;` first (puts directory in s1, the slot in s0), one `if (directory != NULL && *(int*)memory != -1)` test, then `int index = *(int*)memory;` (nested ifs with the index read first store and reload it, 36 diffs); the swap is `if (!D_0046FCC8) igIntMetaField::registerClass(); D_0046FCC8->vfuncC8(&index, 1);`.
+- Left bare (row updated): `func_0015C780`, `vfuncBC__17igStringMetaFieldFP8igObject` (block layout), `vfuncBC__19igCompoundMetaFieldFP8igObject` (one sign-extension `addu`).
+- Not started: igCompound C0/C4, igString C0/C4, igMemoryRef C4, igRef C0, the varargs slots 0x70/0x74 (the rename touches igFile, igMediaFile, igMemoryFile, igPsx2File; check every override's body first), task 3 (placeholder scan).
+- GATES sig2: build OK, gates 4/4 passed, 0 WARN/HIT, 11 better (11 now 100%), 0 worse, 0 new; matched functions 7316 -> 7327.
+- Blocks in `build/sig2/b1.txt`-`b5.txt` (b3 and b5 are the exact ones).
+
 ## sig1, 2026-11-09
 Signature sweep on alchemy_1169E0: three slot retypes, each renamed in `config/symbol_addrs.txt` and the `INCLUDE_ASM`/definition lines (`build/sig1/rn.py PAIRS`), `configure.py --split`, fresh build byte-identical after each. Then 7 exact, all linked (unguard_loop: 7 taken out of the guard, byte-identical).
 - igMetaField (10 headers, tagged `hand: sig1`): `int vfuncBC(igObject*)`, `int vfuncC0(void* data, void* memory, igDirectory*, bool swap)`, `int vfuncC4(same)`, `int vfuncD0(igObject*, const char*)`. Renamed 22 overrides `...Fv` -> `...FP8igObject` (BC: igMetaField, igCompound, igString), `...FPvPvP11igDirectoryb` (C0/C4 of igMetaField, igCompound, igMemoryRefArray, igMemoryRef (C4), igObjectRefArray, igObjectRef (C4), igRawRefArray, igRef, igStringArray, igString), `vfuncD0__11igMetaFieldFP8igObjectPCc`. `bool` for the last argument is a choice: every body tests it with a plain `beqz` and every caller passes a register through, so `int` would compile the same.
