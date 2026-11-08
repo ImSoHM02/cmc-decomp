@@ -9491,7 +9491,15 @@ void igDirEntry::vfunc70() {
 void igDirEntry::vfunc6C(igIGBFile* file) {
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0015EC00(void* object, const char* name);
+void igDirEntry::vfunc28() {
+    igObject::vfunc28();
+    func_0015EC00(this, NULL);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__10igDirEntryFv);
+#endif
 
 void igDirEntry::vfunc54(void* arg) {
     _ref = arg;
@@ -9629,7 +9637,15 @@ int igDoubleMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__16igDriverDatabaseFv);
 
+#ifdef NON_MATCHING
+extern "C" void func_0013DA40(igDriverDatabase* database);
+void igDriverDatabase::vfunc2C() {
+    func_0013DA40(this);
+    igObject::vfunc2C();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__16igDriverDatabaseFv);
+#endif
 
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 
@@ -10093,7 +10109,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__18igExternalDirE
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__18igExternalDirEntryFv);
 
+#ifdef NON_MATCHING
+void igExternalDirEntry::vfunc28() {
+    igDirEntry::vfunc28();
+    _resolveMethod = kGlobal;
+    _refType = kObjectRef;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__18igExternalDirEntryFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__18igExternalDirEntryFv);
 
@@ -12865,7 +12889,13 @@ extern "C" void func_00164300(igPluginHelper* helper, const char* name, const ch
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164420);
 
+#ifdef NON_MATCHING
+igRef<igStringRefList> igFolder::vfunc58() {
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__8igFolderFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001646F0);
 
@@ -13013,7 +13043,14 @@ extern "C" int func_00165800() {
     return 1;
 }
 
+#ifdef NON_MATCHING
+void igRegistry::vfunc28() {
+    igObject::vfunc28();
+    func_00161BB0(_valueTable, 0x100);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__10igRegistryFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
 
@@ -16310,9 +16347,21 @@ igMetaObject* igFolder::getMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+igRef<igStringRefList> igFolder::vfunc5C() {
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__8igFolderFv);
+#endif
 
+#ifdef NON_MATCHING
+igRef<igStringRefList> igFolder::vfunc60() {
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__8igFolderFv);
+#endif
 
 igMetaObject* igFloatMetaField::getMeta() {
     return _Meta;
