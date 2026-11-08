@@ -8,6 +8,7 @@
 class igNamedObjectList;
 class igShaderData;
 class igSimpleShader;
+class igStringObj; /* hand: alch195 */
 
 /* igShaderFactory: meta 0x00472BE0, size 0x18, registered by func_001E4CA0.
    vtable 0x004694F0 (24 slots; from factory + getMeta slot).
@@ -25,7 +26,7 @@ public:
     };
     IG_DECLARE_META(igShaderFactory)
     virtual bool vfunc54(igSimpleShader* shader, igShaderData* data, void* arg); /* 0x54 */ /* hand: sig10, from the igInterpretedShaderProcessor slot 0x58 call and the igIniShaderFactory override */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual igRef<igStringObj> vfunc58(const char* name); /* 0x58 */ /* hand: alch195, from the igIniShaderFactory override (registry lookup of name) */
     virtual void vfunc5C(FILE_CACHING_MODE mode); /* 0x5C */ /* hand: alch14 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */

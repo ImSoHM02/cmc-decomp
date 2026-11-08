@@ -297,6 +297,9 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
+extern "C" const char D_0043A8C0[]; /* hand: alch195, the empty default string */
+extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: alch195, loads _interface unless loaded and !reload */
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a); /* hand: alch195, as in alchemy_18D5C0 */
 extern "C" bool func_001FF840(igAnimationDatabase* database, igObject* list, igIGBFile* file, igObject* object); /* dcast2: one list's entries against object */
 extern "C" int func_0013BC80(igDirectory* directory, igMetaField* field, igObject* value); /* dcast2: index of the entry whose field holds value */
 extern igMetaField* igDirEntry_k_ref;
@@ -9820,7 +9823,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214EE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002157C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__18igIniShaderFactoryFv);
+igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
+    igRef<igStringObj> value = NULL;
+    if (!func_00214EE0(this, false)) {
+        return NULL;
+    }
+    if (!func_001661C0(_interface, _interfaceSection, name, &value, D_0043A8C0, 0)) {
+        return NULL;
+    }
+    return value;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215A90);
 
@@ -10374,7 +10386,9 @@ bool igShaderFactory::vfunc54(igSimpleShader* shader, igShaderData* data, void* 
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__15igShaderFactoryFv);
+igRef<igStringObj> igShaderFactory::vfunc58(const char* name) {
+    return NULL;
+}
 
 void igShaderFactory::vfunc5C(FILE_CACHING_MODE mode) {
     if (mode != _fileCachingMode) {

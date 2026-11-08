@@ -23,7 +23,7 @@ public:
     virtual void vfunc40(); /* hand: alch18 */
     virtual void vfunc60(); /* hand: alch18 */
     virtual bool vfunc54(igSimpleShader* shader, igShaderData* data, void* arg); /* 54: func_0021B290 (vtab2) */ /* hand: sig10 */
-    virtual void vfunc58(); /* 58: func_002158F0 (vtab2) */
+    virtual igRef<igStringObj> vfunc58(const char* name); /* 58: func_002158F0 (vtab2) */ /* hand: alch195 */
     virtual void vfunc64(); /* 64: func_0021B5A0 (vtab2) */
     igStringRef _implementationName; /* 0x18 igStringMetaField (hand: twins1, counted string) */
     igRef<igRegistry> _implementation; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
