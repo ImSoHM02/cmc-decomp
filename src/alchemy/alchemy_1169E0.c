@@ -376,6 +376,9 @@ extern __internalObjectList* D_00470AE8;
 extern "C" void func_0014CFB0(__internalObjectList* list, igObject* object);
 extern "C" int D_003F0428;
 extern "C" int SleepThread(void);
+extern "C" int GetThreadId(void);
+extern "C" void* func_00160BA0(igObject* object, unsigned int size);
+extern "C" void func_00160D80(igObject* object, void* block);
 extern "C" int DeleteSema(int semaId);
 extern "C" int SignalSema(int semaId);
 extern "C" int iSignalSema(int semaId);
@@ -12527,9 +12530,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__15igStandardQueu
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__15igStandardQueueFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__15igStandardQueueFv);
+void igStandardQueue::vfunc54() {
+    _data = (void**)func_00160BA0(this, _capacity * sizeof(void*));
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__15igStandardQueueFv);
+void igStandardQueue::vfunc58() {
+    func_00160D80(this, _data);
+    _data = 0;
+}
 
 bool igStandardQueue::vfunc5C() {
     return _data != 0;
@@ -12876,7 +12884,11 @@ bool igPsx2Thread::vfunc54(igThread* other) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__12igPsx2ThreadFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__12igPsx2ThreadFv);
+void igPsx2Thread::vfuncD4() {
+    _threadID = GetThreadId();
+    func_00160D80(this, _stack);
+    _stack = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2ThreadFv);
 
@@ -12939,7 +12951,9 @@ void igPsx2Thread::vfuncDC() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BA60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BAA0);
+extern "C" void func_0018BAA0(igPsx2Thread* thread) {
+    thread->_atStoppingPoint = false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BAB0);
 
