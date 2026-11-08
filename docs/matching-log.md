@@ -2464,3 +2464,12 @@ New C for small `INCLUDE_ASM` game functions, from the m2c drafts. 20 new exact,
 - Ruled `i + owner->slots`: no change on `func_00377D50` or `func_003746D0` (rows updated); the other addu-family functions were not tried in this lane.
 - @head declarations moved into each unit's `extern "C" {` block.
 - GATES game35: build OK, gates 4/4 passed, 0 WARN/HIT, 21 better (20 now 100%), 0 worse, 0 new; matched functions 7057 -> 7077.
+
+## cwrt2, 2026-11-08
+The runtime is cut in two (ruled after cwrt1), and 9 more functions are linked from C.
+- Cut at `0x102790`: `src/cw/runtime.c` (`0x100000`-`0x102790`, `-Cpp_exceptions on`, its own `config/cflags.txt` line) and `src/cw/runtime2.c` (`func_00102790`, `func_001027A0`, region default: exceptions off). Evidence: frames kept around the last call (`0x100990`-`0x100A20`) and the landing pad in `__dl__FPv` need exceptions on; the two tail jumps need it off. The 16 functions already linked compile to the same words with exceptions on. The compiler then emits `.exceptix` entries, which `linker/main.ld` drops; the image's exception index range is empty (start and end both `0x46E620`). Fresh build OK, `tools/split_check.py` unchanged.
+- Exact and linked (9): `func_00100990`, `func_001009C0`, `func_001009F0` (call a handler pointer, `D_003EC718` / `D_003EC710`), `func_00100A20` (`abort()`), `func_00100530` (base destructor: vtable `D_0045BC20`, `operator delete` when `(short)flags > 0`; the original re-extends the 16-bit flag, so `int flags` with a `(short)` cast), `func_00100580`, `func_00100650` (return a string), `func_00102400` (skips two or three numbers of an exception-table entry), `func_00102470` (reads an entry's header byte and numbers into the throw context; its `lq` of the saved register at 0x200 is an `__int128` field).
+- Exact but guarded, waiting for a ruling: `func_001005F0`, `func_00101370` (derived destructors with the base body written out, inner null test included). Calling `func_00100530` does not inline.
+- NonMatching: `func_00100110`, `func_00100200` (array destroy loops; one extra post-loop `nop` in the original). Not written: `__dl__FPv`, `func_00100590`, `func_00100660` (landing-pad layout; rows in `docs/hard-functions.md`).
+- New constructs for a ruling: the `(short)flags` narrowing of an `int` parameter, `__int128` for a saved 128-bit register slot, `(unsigned long long)` widening in `func_00100110` (NonMatching only).
+- GATES cwrt2: build OK, gates 4/4 passed, 0 WARN/HIT, 13 better (11 now 100%), 0 worse, 0 new; matched functions 7105 -> 7116.
