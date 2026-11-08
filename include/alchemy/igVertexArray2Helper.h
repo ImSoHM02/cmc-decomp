@@ -29,33 +29,33 @@ public:
     virtual int vfunc5C(); /* 0x5C */ /* hand: alch19 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual int vfunc64(); /* 0x64 */ /* hand: alch19 */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc68(int index, const igVec3f* value); /* 0x68 hand: alch69, sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc6C(int index, igVec3f* out); /* 0x6C hand: alch69, copies out an igVec3fList element of a vertex data kind */
     virtual igVec3f* vfunc70(int index); /* 0x70 hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc74(int index, const igVec3f* value); /* 0x74 hand: alch69, sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc78(int index, igVec3f* out); /* 0x78 hand: alch69, copies out an igVec3fList element of a vertex data kind */
     virtual igVec3f* vfunc7C(int index); /* 0x7C hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc80(int index, const igVec3f* value); /* 0x80 hand: alch69, sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc84(int index, igVec3f* out); /* 0x84 hand: alch69, copies out an igVec3fList element of a vertex data kind */
     virtual igVec3f* vfunc88(int index); /* 0x88 hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc8C(int index, const igVec3f* value); /* 0x8C hand: alch69, sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc90(int index, igVec3f* out); /* 0x90 hand: alch69, copies out an igVec3fList element of a vertex data kind */
     virtual igVec3f* vfunc94(int index); /* 0x94 hand: alch65, an igVec3fList element of a vertex data kind */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual unsigned int vfuncA0(int index); /* 0xA0 hand: alch69, a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
-    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+    virtual void vfuncB8(int unit, int index, const igVec2f* value); /* 0xB8 hand: alch69, sets an igVec2fList element of kind 4 (texture coordinates) */
+    virtual void vfuncBC(int unit, int index, igVec2f* out); /* 0xBC hand: alch69, copies out an igVec2fList element of kind 4 */
+    virtual igVec2f* vfuncC0(int unit, int index); /* 0xC0 hand: alch69, an igVec2fList element of kind 4 */
+    virtual void vfuncC4(int index, float value); /* 0xC4 hand: alch69, sets an igFloatList element of kind 9 */
+    virtual float vfuncC8(int index); /* 0xC8 hand: alch69, an igFloatList element of kind 9 */
+    virtual void vfuncCC(int index, const igVec2f* value); /* 0xCC hand: alch69, sets an igVec2fList element of kind 9 */
+    virtual void vfuncD0(int index, igVec2f* out); /* 0xD0 hand: alch69, copies out an igVec2fList element of kind 9 */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
     virtual int vfuncDC(); /* 0xDC */ /* hand: alch19 */
