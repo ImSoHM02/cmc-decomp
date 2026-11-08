@@ -797,6 +797,13 @@ Investigation, no source change. Scripts in `build/inline1/`: `allivt.py [PRAGMA
 - **No loss elsewhere.** Bottom-up on, with and without `inline_max_size(224)`: every function of `alchemy_1DDC30` (970 exact), `alchemy_18D5C0` (144), `alchemy_1027D0` (682) and `alchemy_1169E0` (1420) compiles to the same code.
 - **Still missing (23):** 15 template-base bodies (12 pools, igTransformStack, igAttrStack, igTraversalFunctionList: unchanged reason) and igSorter, igCommonTraversal, igCompiledGraph, igMorphInstance, igPlanarShadowShader, igPsx2EnvironmentMapShader (ours smaller: more is inlined in the original), igFrustCullTraversal, igCompileTraversal (not read).
 
+## alch48, 2026-11-08
+
+Unit `alchemy_1C9820` (chain alch12), 20 minutes. Gate: 9 better (8 now 100%), 0 worse, 6429 -> 6437, byte-identical; one WARN on `func_001D66B0` (`andi 0xFF` on a 0/1 value), proposed in `handoff/alch48-gate-proposals.txt`.
+- Exact (8): `func_001D9A70` (transpose), `func_001DA430`, `func_001DA4B0`, `func_001DA890` (rotation from axis-angle, three angles, quaternion: the 3x3 helper, then the last row from `D_00437430` and the last column from `D_004372C8`), `func_001DA810`, `func_001DA850` (multiply by an axis rotation, `0x1D9D70` and `0x1D9B90` orders), `func_001D8170`, `func_001D83D0` (store two routines in function pointers). Lever for the matrix ones: matrix1's raw `float t[4][4]` local passed as `(igMatrix44f*)t`, which skips the identity constructor; the rotation makers take the matrix pointer first. The constants are `extern const float D_00437430[4]`/`D_004372C8[3]` (unit rodata, still asm): objdiff resolves `D_00437430+4` to `D_00437434`.
+- Behind `NON_MATCHING`: `func_001D66B0` (plane contains sphere; the last `return 1; return 0;` folds into a bool). Not kept: an inline squared-distance helper on `igVec3f` (swaps x and y), int locals and ternaries for `0x1D4A20`/`0x1D71A0`. Rows updated.
+- Scripts: `build/alch48/` (alch35's set re-pointed, `try2.sh` + `ung.py` to retry a guarded body, `docs48.py`).
+
 ## alch35, 2026-11-08
 
 Unit `alchemy_1C9820` (chain alch12), 20 minutes.
