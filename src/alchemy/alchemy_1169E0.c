@@ -10407,7 +10407,13 @@ igMetaObject* igInfo::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__6igInfoFPCc);
+igObject* igInfo::vfunc58(const char* name) {
+    if (!name) {
+        return NULL;
+    }
+    igMetaField* field = func_0015DB50(getMeta(), name);
+    return field == NULL ? NULL : *(igObject**)((char*)this + field->_offset);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC8__19igIntArrayMetaFieldFPvi);
 
@@ -12636,8 +12642,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001642B0);
 extern "C" void func_00164300(igPluginHelper* helper, const char* name, const char* location, igPluginRepository::LOCATION_TYPE type) {
     igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
     func_0015EC00(repository, name);
-    igPluginRepository* repo = repository;
-    repo->_location = location;
+    repository->setLocation(location);
     repository->_locationType = type;
     func_00161B00(helper->_repositoryList, repository);
 }
@@ -13782,9 +13787,27 @@ void* igArenaMemoryPool::alloc(unsigned int size, unsigned short align) {
     return vfunc184(0, size, align);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__17igArenaMemoryPoolFUiUi);
+void* igArenaMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
+    unsigned int total = count * size;
+    void* block = vfunc184(NULL, total, _alignment);
+    if (block != NULL && total != 0) {
+        if (isPoolOptionSet(2) || !isPoolOptionSet(4)) {
+            memset(block, 0, total);
+        }
+    }
+    return block;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__17igArenaMemoryPoolFUiUiUs);
+void* igArenaMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
+    unsigned int total = count * size;
+    void* block = vfunc184(NULL, total, alignment);
+    if (block != NULL && total != 0) {
+        if (isPoolOptionSet(2) || !isPoolOptionSet(4)) {
+            memset(block, 0, total);
+        }
+    }
+    return block;
+}
 
 void* igArenaMemoryPool::vfuncD4(void* block, unsigned int size) {
     return vfunc184(block, size, _alignment);
