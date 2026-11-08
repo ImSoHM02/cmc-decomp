@@ -2733,3 +2733,10 @@ PS2 layer, 3.0.3-020716. Exact and linked (6): `func_00257D30`, `func_00259A70`,
 - `func_0025B1F0`: plain; `D_0047D580` is re-read after its store without `volatile`.
 - NON_MATCHING drafts in src (rows): `func_00251EF0`, `func_00251FD0`, `func_00260FB0` (a `nop` after a load at a block end that the game lacks), `func_00246DA0` (bitfield VIF/GIF templates; inline packet helpers for a ruling). Row only: `func_0024D430`.
 - Scripts: `build/alch141/guard.py UNIT BLOCKS` (puts non-exact blocks in as NON_MATCHING), `unw.py`.
+
+## alch144
+Volume lane on `alchemy_1DDC30` (from `9565c0f`); short run (setup and the rename took most of the clock).
+- igTraversal slot 0x58 is `void vfunc58(igNode* node)`: `apply__11igTraversalFP6igNode` calls it with its node in `a1`, and igCommonTraversal/igCompileTraversal keep `a1` across their calls and pass it on to `igTraversal::vfunc58`. Renamed `Fv` -> `FP6igNode` for igTraversal, igCommonTraversal, igCompileTraversal, igFrustCullTraversal and igIntersectTraversal (symbol_addrs, INCLUDE_ASM lines, headers, the three C bodies), then `configure.py --split`. The already-exact tail calls stay exact.
+- Exact and linked: `vfunc58__18igCompileTraversalFP6igNode` (plain body: `func_00207D50(this); func_002281D0(_sorter, _attrStack); if (_userTimeState) vfunc7C(); igTraversal::vfunc58(node);`).
+- GATES alch144: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7288 -> 7289. Unguarded, byte-identical.
+- Not started: `vfunc58__17igCommonTraversalFP6igNode` (reads lists through the object at 0x150 and calls `func_00201EF0`, one of the open near misses).
