@@ -1717,7 +1717,22 @@ extern "C" void func_001D3FA0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D3FB0);
 
+#ifdef NON_MATCHING
+/* FP registers of the middle corners swapped (f1/f2) (row in hard-functions.md) */
+/* The box's eight corners, min first and max last. */
+extern "C" void func_001D41C0(igAABox* box, igVec3f* corners) {
+    corners[0] = box->_min;
+    corners[1].set(box->_min.x, box->_min.y, box->_max.z);
+    corners[2].set(box->_min.x, box->_max.y, box->_min.z);
+    corners[3].set(box->_min.x, box->_max.y, box->_max.z);
+    corners[4].set(box->_max.x, box->_min.y, box->_min.z);
+    corners[5].set(box->_max.x, box->_min.y, box->_max.z);
+    corners[6].set(box->_max.x, box->_max.y, box->_min.z);
+    corners[7] = box->_max;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D41C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4290);
 
@@ -1779,7 +1794,31 @@ extern "C" int func_001D4A70(igVolume* a, igVolume* b) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+/* the original squares every distance before the first compare (row in hard-functions.md) */
+/* Box contains sphere: 0 outside, 1 overlapping, 2 inside (every face at least a radius away). */
+extern "C" int func_001D4B70(igVolume* a, igVolume* b) {
+    igAABox* box = (igAABox*)a;
+    igSphere* sphere = (igSphere*)b;
+    if (!func_001D46C0(a, b)) {
+        return 0;
+    }
+    float dxMin = sphere->_center.x - box->_min.x;
+    float dxMax = sphere->_center.x - box->_max.x;
+    float dyMin = sphere->_center.y - box->_min.y;
+    float dyMax = sphere->_center.y - box->_max.y;
+    float dzMin = sphere->_center.z - box->_min.z;
+    float dzMax = sphere->_center.z - box->_max.z;
+    float radius2 = sphere->_radius * sphere->_radius;
+    if (radius2 <= dxMin * dxMin && radius2 <= dyMin * dyMin && radius2 <= dzMin * dzMin &&
+        radius2 <= dxMax * dxMax && radius2 <= dyMax * dyMax && radius2 <= dzMax * dzMax) {
+        return 2;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4B70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4C60);
 
@@ -2240,7 +2279,34 @@ extern "C" int func_001D7310(igVolume* a, igVolume* b) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7310);
 #endif
 
+#ifdef NON_MATCHING
+/* the sphere and the ray swap s1/s2 (row in hard-functions.md) */
+extern "C" int func_001D96C0(igVolume* volume, const igVec3f* point);
+extern "C" bool func_001D9780(igVolume* volume, igRay* ray);
+
+/* Sphere contains ray: 2 when both ends are inside, 1 when one is or the ray crosses it, else 0. */
+extern "C" int func_001D73B0(igVolume* volume, igRay* ray) {
+    if (((igSphere*)volume)->_radius < 0.0f) {
+        return 0;
+    }
+    bool startInside = func_001D96C0(volume, &ray->_pos) != 0;
+    float len = ray->_len;
+    igVec3f end;
+    end.x = ray->_pos.x + len * ray->_dir.x;
+    end.y = ray->_pos.y + len * ray->_dir.y;
+    end.z = ray->_pos.z + len * ray->_dir.z;
+    bool endInside = func_001D96C0(volume, &end) != 0;
+    if (startInside && endInside) {
+        return 2;
+    }
+    if (startInside || endInside || func_001D9780(volume, ray)) {
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D73B0);
+#endif
 
 #ifdef NON_MATCHING
 /* Sphere contains point: 2 inside, 0 outside. */
@@ -3093,7 +3159,42 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBAC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBCE0);
 
+#ifdef NON_MATCHING
+/* FP registers and multiply order differ (row in hard-functions.md) */
+/* Rotation matrix of a unit quaternion (row-major, no translation). */
+extern "C" void func_001DBE00(const igQuaternionf* q, igMatrix44f* m) {
+    float x2 = 2.0f * q->x;
+    float y2 = 2.0f * q->y;
+    float z2 = 2.0f * q->z;
+    float wx = x2 * q->w;
+    float xx = x2 * q->x;
+    float wy = y2 * q->w;
+    float wz = z2 * q->w;
+    float xy = y2 * q->x;
+    float xz = z2 * q->x;
+    float zz = z2 * q->z;
+    float yy = y2 * q->y;
+    float yz = z2 * q->y;
+    m->m[0][0] = 1.0f - (yy + zz);
+    m->m[0][1] = xy - wz;
+    m->m[0][2] = xz + wy;
+    m->m[1][0] = xy + wz;
+    m->m[1][1] = 1.0f - (xx + zz);
+    m->m[1][2] = yz - wx;
+    m->m[2][0] = xz - wy;
+    m->m[2][1] = yz + wx;
+    m->m[2][2] = 1.0f - (xx + yy);
+    m->m[0][3] = 0.0f;
+    m->m[1][3] = 0.0f;
+    m->m[2][3] = 0.0f;
+    m->m[3][0] = 0.0f;
+    m->m[3][1] = 0.0f;
+    m->m[3][2] = 0.0f;
+    m->m[3][3] = 1.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBE00);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBED0);
 
