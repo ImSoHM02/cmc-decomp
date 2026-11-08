@@ -1710,3 +1710,13 @@ alchemy_1027D0, bodies by size: 11 exact, all bare C (no guard). `igGeometrySetA
 - **Left, needs a type:** `igGeometryMaskAttr::vfunc60` reads slot 0x10C's result through a hidden return pointer: 0x10C returns a 4-byte class by value whose constructor zeroes it (igPsx2VisualContext 0x10C stores 0, then `_vMask`).
 - Skipped: weak igRef destructor copies and template members at 0x116460-0x116960 and 0x10FC20/0x10FC50, `func_00114110` (pointer-to-member tables).
 - Scripts: `build/alch52/` (`lsown.py`, `ts.sh`, `t/put.py`, `t/chk.py`, `t/targets.py`, adapted from alch45 to this unit).
+
+## alch54, 2026-11-08
+
+alchemy_1027D0, slot signatures: 7 exact, all bare C. Headers changed (with the overrides' mangled names in `config/symbol_addrs.txt` and a re-split):
+- `igGeometryAttr` and `igGeometryAttr1_5` 0x84/0x88: `bool vfunc84(void*, igVec3f*, igVec3f*, void*)`, `bool vfunc88(void*, igVec3f*, igVec3f*, int* first, int* count, void*, bool)` (0x88 is a ray test over the prims, one `func_001D5100` call per triangle, and returns a `bool` local). `0x111030` renamed to `vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb`. The first and last pointers' types are still unknown (`void*`).
+- igRef setters `_field = arg`: igTextureAttr 0x88, igRenderListAttr 0x78, igLightAttr 0x98 (`igVisualContext*`), igTextureBindAttr 0x7C (`igTextureAttr*`).
+- igThread (and igPsx2Thread's redeclarations): 0x78 `bool`, 0x7C/0x84 `igResult f(void*)`. The bodies need `if (!vfunc78()) { _field = arg; return D_0042B270; } return D_0042B278;`: the early-failure form inverts the branch. The unit now includes `igThread.h`.
+- **Exact:** `igGeometryAttr::vfunc84`, the four setters, `igThread::vfunc7C`/`vfunc84`. Gates: 7 better, 0 worse, 0 WARN/HIT.
+- **Tried, reverted:** `_cubeImage` as `igRef<igImage>[6]` for `func_00114410`: the inlined `operator=` reloads `_ptr` after the test, the target tests one load twice (row in `hard-functions.md`).
+- Scripts: `build/alch54/` (alch52's set, plus `sig.py` header edits, `ren.py` symbol and INCLUDE_ASM renames).
