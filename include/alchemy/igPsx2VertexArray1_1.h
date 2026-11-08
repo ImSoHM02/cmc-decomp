@@ -37,8 +37,8 @@ public:
     virtual void vfunc6C(int index, const igVec3f* value); /* 0x6C hand: alch42 */
     virtual void vfunc70(int index, igVec3f* value); /* 0x70 hand: alch42 */
     virtual igVec3f* vfunc74(int index); /* 0x74 */ /* hand: alch19 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc78(int index, const igVec3f* value); /* 0x78 */
+    virtual void vfunc7C(int index, igVec3f* value); /* 0x7C */
     virtual igVec3f* vfunc80(int index); /* 0x80 */ /* hand: alch19 */
     virtual void vfunc84(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */
     virtual void vfunc88(int index, igVec3f* value); /* 0x88 */ /* hand: alch19 */

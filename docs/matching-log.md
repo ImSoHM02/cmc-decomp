@@ -1820,3 +1820,10 @@ Looked for byte patches for known differences 1, 4, 5 and 21 on the build's comp
 - **Signature change from evidence:** slot 0x58's `extra` is `int*` (was `int`): 1_5's 0x5C passes `this + 0x28` (`&_lastTime`) in `a3` to 0x60, which hands it on to 0x58 unchanged. Renamed in `symbol_addrs.txt` (`...flii` to `...flPii` for both 0x58 bodies, plus the eleven slot names); both 0x58 bodies and `func_001FDF20`/`func_001FDEA0` stay exact.
 - **Skipped, signature unknown:** `vfunc64__19igVertexArrayHelperFv` (five arguments reordered into `func_001A7020`, alchemy_1911B0), `0x213800` (tail call through `D_00473CB0->_data[node->_18]`, owner unknown).
 - No misses. Scripts: `build/alch62/` (alch55's tools repointed, `ren.py` for the renames, `b1.txt`/`b2.txt` the bodies).
+
+## alch61, 2026-11-08
+Write-by-size in `alchemy_1911B0` (chain alch19): 14 exact, no `NON_MATCHING` added.
+- Exact: `func_001BE280`, `func_001BABC0`, `func_001BAE20` (igPsx2VisualContext setters; `_currentMaterial` read as `igPsx2Material*`), igPsx2ParticleArray 0x58 and 0x2C, igVisualContextCapabilityManager 0x54, igTrackedElementMetaField 0x28 and 0x54, igVisualContext 0x114 and 0x404, igPsx2VertexArray1_1 0x78 and 0x7C, igPrimLengthArray 0x54, igPsx2PointSpriteExt 0x74.
+- Signatures from evidence (headers and `symbol_addrs.txt`): igVisualContext/igPsx2VisualContext 0x8C `int` (0x54 returns it), 0x114 `(int, unsigned short, unsigned short)`, 0x404 `int`; igVertexArray/igPsx2VertexArray1_1 0x78 `(int, const igVec3f*)`, 0x7C `(int, igVec3f*)`; igPrimLengthArray 0x54 `unsigned int (unsigned int, unsigned int)`.
+- Misses, back to `INCLUDE_ASM`: `vfuncAC__11igPsx2ImageFv` (`daddiu` for the 1; an `unsigned char` local adds `andi 0xFF` with an `int` return), `func_001BD2E0` (`$f0`/`$f1` swapped in either operand order). Next tries are in `handoff/alch19.md`.
+- Scripts: `build/alch61/` (`lsown.py`, `ts.sh`, `t/` from alch58 with the lane path; `b1.c`..`b4.c` blocks).
