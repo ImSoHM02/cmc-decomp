@@ -1970,6 +1970,12 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
 
+## alch95, 2026-11-08
+`alchemy_1C9820` (chain alch12). Exact and linked (2): `func_001D7510` (sphere extend by box), `func_001D70A0` (sphere against ray). 6893 -> 6895.
+- `func_001D7510`: written-out differences with `dy` declared before `dx` (then `dz`) and `sqrtf(dx * dx + dy * dy + dz * dz)`; the target's register colouring follows the declaration order (dx-first and `igVec3f d` + `dot` both swap the x/y registers).
+- `func_001D70A0`: `disc = sqrtf(disc);` (the variable reused for the root), one `t` for `b - disc` then `b + disc`, `igVec3f d` with `d.dot(ray->_dir)` for `b`. A separate `s` or `s = b + s` keeps the colours swapped.
+- Not matched: `func_001D6E20` (colouring of rows 1-2, four forms), `func_001D7830` (the else branch reuses the first `_radius` load; the target reloads it): rows in `hard-functions.md`.
+
 ## alch75, 2026-11-08
 `alchemy_1C9820` (chain alch12), the two math helpers. Exact and linked (3): `func_001D62A0` (plane against sphere), `func_001DB2E0` (matrix inverse returning `igResult`), `func_001DA910` (rotation from a normalised quaternion). 6742 -> 6745.
 - `fabs`: `igFabs` in the new `include/alchemy/igMath.h`, a `union igFloatBits { float f; struct { unsigned mantissa : 23, exponent : 8, sign : 1; } bits; }` with `u.bits.sign = 0` gives the target's stack byte 3 `and -0x81` / `or (0 & 1) << 7` exactly (MWCC allocates bitfields from bit 0 here).
