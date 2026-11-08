@@ -16,7 +16,15 @@ void func_00100A40(void);
 void func_00100AC0(VoidFunc* begin, VoidFunc* end, void* begin2, void* end2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", _d_utod);
+extern "C" double _d_utod(unsigned int x) {
+    unsigned long long v = x;
+    double d;
+    if ((long long)v > 0) {
+        return (double)(long long)v;
+    }
+    d = (double)(long long)((v >> 1) | (v & 1));
+    return d + d;
+}
 
 extern "C" int _dpfne(double a, double b) { return dpcmp(a, b) != 0; }
 
@@ -83,9 +91,49 @@ extern "C" void func_00100AC0(VoidFunc* begin, VoidFunc* end, void* begin2, void
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100B20);
+extern "C" const unsigned char* func_00100B20(const unsigned char* p, unsigned int* out) {
+    unsigned int c = p[0];
+    unsigned int b1;
+    unsigned int b2;
+    if (!(c & 1)) {
+        *out = c >> 1;
+        return p + 1;
+    }
+    b1 = p[1];
+    if (!(c & 2)) {
+        *out = ((c >> 2) << 8) | b1;
+        return p + 2;
+    }
+    b2 = p[2];
+    if (!(c & 4)) {
+        *out = ((c >> 3) << 16) | (b1 << 8) | b2;
+        return p + 3;
+    }
+    *out = ((c >> 3) << 24) | (b1 << 16) | (b2 << 8) | p[3];
+    return p + 4;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100BC0);
+extern "C" const unsigned char* func_00100BC0(const unsigned char* p, int* out) {
+    int c = (signed char)p[0];
+    unsigned int b1;
+    unsigned int b2;
+    if (!(c & 1)) {
+        *out = c >> 1;
+        return p + 1;
+    }
+    b1 = p[1];
+    if (!(c & 2)) {
+        *out = ((c >> 2) << 8) | b1;
+        return p + 2;
+    }
+    b2 = p[2];
+    if (!(c & 4)) {
+        *out = ((c >> 3) << 16) | (b1 << 8) | b2;
+        return p + 3;
+    }
+    *out = ((c >> 3) << 24) | (b1 << 16) | (b2 << 8) | p[3];
+    return p + 4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100C60);
 
