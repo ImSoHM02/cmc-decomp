@@ -4398,7 +4398,18 @@ int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVi
     return _vertexArray->vfunc58(format, count, access, context);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc4C__17igGeometryAttr1_5FP12igMetaObject);
+void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
+    if (igGeometryAttr::_Meta == meta && _primLengths) {
+        if (_stripLengths) {
+            igRef<igPrimLengthArray>::release(_stripLengths);
+        }
+        _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _stripLengths->vfunc54(_primLengths->_count, 0x20, 0);
+        for (int i = 0; i < _primLengths->_count; i++) {
+            igGeometryAttr1_5::vfunc98(i, igGeometryAttr::getPrimLength(i));
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
 

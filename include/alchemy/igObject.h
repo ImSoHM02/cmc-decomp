@@ -62,6 +62,12 @@ extern "C" void func_0015F5D0(igObject* object);
 /* hand: alchfix1. Empty tag of igRef's taking constructor (alch2's proposal; passed explicitly
    since igref1). */
 struct igTakeReference {};
+/* hand: igref3. A declared tag object, as std::nothrow: passing it to igRef's taking constructor
+   copies no byte under 3.0b52 (an empty struct), so it is never defined or referenced. The
+   tagless take-over sites (vfunc4C__17igGeometryAttr1_5FP12igMetaObject, vfunc74__15igVisualContextFv,
+   func_00146750) use it; the 25 sites with the zero byte in the call's delay slot are a
+   value-initialised temporary, igTakeReference(). */
+extern const igTakeReference igTakeOver;
 
 /* Counted reference to an igObject, for Alchemy and the game alike. Every use is inlined: the
    copy adds one to the count at +4, the destructor takes one off and frees the object when the

@@ -6189,7 +6189,7 @@ extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, i
 void igVisualContext::vfunc74() {
     igRegistry* registry = D_00470908->_registry;
     igDriverDatabase* database = D_00470908->_driverDatabase;
-    igRef<igContextList> list(igContextList::instantiateFromPool(func_001AEDC0(this)), igTakeReference());
+    igRef<igContextList> list(igContextList::instantiateFromPool(func_001AEDC0(this)), igTakeOver);
     bool ignore = false;
     func_001668A0(registry, 4, D_004351A0, &ignore, false, 1);
     if (ignore) {
