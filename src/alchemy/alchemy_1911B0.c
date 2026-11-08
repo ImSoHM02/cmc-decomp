@@ -249,6 +249,8 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
 #include "alchemy/igUnsignedCharList.h"
+struct igParticleUpdateTable { void* _functions[2][3][3][2]; }; /* update functions by position, colour, width and texture coordinate kind (alch129) */
+extern igParticleUpdateTable D_003F30A0;
 extern igObjectList* D_00471DC8; /* a list of objects; func_001AFDC0 returns its first visual context (alch129) */
 extern "C" void func_00161BB0(igDataList* list, int count);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
@@ -3297,7 +3299,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199880);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199900);
 
-#ifdef NON_MATCHING
 /* Clears a video mode record (igPsx2VisualContext::_videoMode) (alch129). */
 extern "C" igPsx2VideoMode* func_00199980(igPsx2VideoMode* mode) {
     mode->_14 = 0;
@@ -3307,9 +3308,6 @@ extern "C" igPsx2VideoMode* func_00199980(igPsx2VideoMode* mode) {
     mode->_10 = 0;
     return mode;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199980);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001999A0);
 
@@ -5044,7 +5042,6 @@ void igIndexArray::vfunc64() {
 void igIndexArray::vfunc68() {
 }
 
-#ifdef NON_MATCHING
 /* Clears a particle record; the two scales at 0x74 and 0x78 start at 1 (alch129). */
 extern "C" void func_001A4720(igPsx2Particle* p) {
     p->_00.x = 0.0f; p->_00.y = 0.0f; p->_00.z = 0.0f;
@@ -5057,9 +5054,6 @@ extern "C" void func_001A4720(igPsx2Particle* p) {
     p->_64 = 0.0f; p->_68 = 0.0f; p->_6C = 0.0f; p->_70 = 0.0f;
     p->_74 = 1.0f; p->_78 = 1.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A4720);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff);
 
@@ -5127,7 +5121,30 @@ void igParticleArray::vfunc40() {
     }
 }
 
+#ifdef NON_MATCHING
+/* Picks a particle array's update function from its format (alch129). */
+extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format) {
+    int texCoord = (unsigned char)((*format & 0x300000) >> 20) - 1;
+    int position = array->_particleFormat->_position - 2;
+    int color = array->_particleFormat->_color - 1;
+    int width = array->_particleFormat->_width - 1;
+    if (color < 0) {
+        color = 0;
+    }
+    if (width < 0) {
+        width = 0;
+    }
+    if (texCoord < 0) {
+        texCoord = 0;
+    }
+    igParticleUpdateTable table = D_003F30A0;
+    if (position >= 0) {
+        array->_updateFunction = table._functions[position][color][width][texCoord];
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A5B90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__15igParticleArrayFv);
 
@@ -5293,7 +5310,6 @@ float igVertexArray1_1::vfuncB0(int weight, int vertex) {
     return weights[weight + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)];
 }
 
-#ifdef NON_MATCHING
 /* Sets each vertex's last blend weight to 1 minus the others, at least 0 (alch129). */
 void igVertexArray1_1::vfuncB4() {
     unsigned int count = (unsigned char)((*vfunc5C() & 0xF0) >> 4);
@@ -5313,9 +5329,6 @@ void igVertexArray1_1::vfuncB4() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB4__16igVertexArray1_1Fv);
-#endif
 
 void igVertexArray1_1::vfuncB8(int index, int vertex, unsigned char value) {
     unsigned char* indices = _blendIndices;
@@ -5409,7 +5422,6 @@ void igVertexArray1_1::vfuncE8() {
     }
 }
 
-#ifdef NON_MATCHING
 /* Allocates _vdata[15] with format bits 20..21 words per vertex; returns the bytes allocated (alch129). */
 int igVertexArray1_1::vfuncF0() {
     unsigned char words = (*vfunc5C() & 0x300000) >> 20;
@@ -5423,9 +5435,6 @@ int igVertexArray1_1::vfuncF0() {
     _vdata[16] = NULL;
     return size;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF0__16igVertexArray1_1Fv);
-#endif
 
 void igVertexArray1_1::vfuncEC() {
     void**& vdata = _vdata;
@@ -5483,7 +5492,6 @@ extern "C" igVertexData* func_001A88C0(igVertexDataList* list, IG_VERTEX_COMPONE
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8930);
 
-#ifdef NON_MATCHING
 /* Collects the vertex data of an array that func_001ADF00 accepts into list (alch129). */
 extern "C" void func_001A8A10(igVertexArray2* array, igRef<igObjectList>& list) {
     func_00161BB0(list, 0);
@@ -5500,9 +5508,6 @@ extern "C" void func_001A8A10(igVertexArray2* array, igRef<igObjectList>& list) 
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8A10);
-#endif
 
 int igVertexArray2::vfunc5C(int index) {
     igVertexData* data = (igVertexData*)func_001A8930(this, 1, index);
@@ -5953,7 +5958,6 @@ void igVisualContext::vfunc118(int prim, unsigned short arg2, unsigned short arg
     }
 }
 
-#ifdef NON_MATCHING
 /* Returns the first visual context in D_00471DC8, or NULL (alch129). */
 extern "C" igVisualContext* func_001AFDC0() {
     igVisualContext* context = NULL;
@@ -5967,9 +5971,6 @@ extern "C" igVisualContext* func_001AFDC0() {
     }
     return context;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AFDC0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc74__15igVisualContextFv);
 
@@ -6334,7 +6335,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3A40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3BE0);
 
-#ifdef NON_MATCHING
 /* Copies a CLUT: 16 entries for mode 0, 256 entries for mode 1 with bits 3 and 4 of the index swapped (alch129). */
 extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned int* dst, unsigned int* src) {
     switch (mode) {
@@ -6350,9 +6350,6 @@ extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned i
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3D90);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
 
