@@ -291,6 +291,8 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern "C" int strcasecmp(const char* a, const char* b);
+extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
 /* hand: alch139. Reads a bool from the registry into value, defaultValue when unset. */
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern bool D_0046E7A0; /* hand: alch139. The "generateCompileGraphBounds" registry flag */
@@ -10139,7 +10141,16 @@ int igSkeleton::vfunc58() {
     return _boneInfoList->_count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igSkeletonFv);
+int igSkeleton::vfunc64(const char* name) {
+    int i;
+    for (i = 0; i < _boneInfoList->_count; i++) {
+        const char* boneName = ((igSkeletonBoneInfo**)_boneInfoList->_data)[i]->_name._string;
+        if (strcasecmp(boneName ? boneName : D_0042F108, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__10igSkeletonFiPi);
 
@@ -10821,7 +10832,18 @@ bool igTransformSequence1_5::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc64(q, t, time);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc88__22igTransformSequence1_5Fv);
+void igTransformSequence1_5::vfunc88(int index) {
+    func_0013A690(_timeListLong, index, sizeof(long));
+    if (_drivenChannels & 1) {
+        func_0013A690(_xlateList, index, sizeof(igVec3f));
+    }
+    if (_drivenChannels & 2 || _drivenChannels & 4) {
+        func_0013A690(_quatList, index, sizeof(igQuaternionf));
+    }
+    if (_drivenChannels & 8) {
+        func_0013A690(_scaleList, index, sizeof(igVec3f));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__22igTransformSequence1_5Fv);
 
