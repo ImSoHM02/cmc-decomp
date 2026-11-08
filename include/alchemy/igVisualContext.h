@@ -110,7 +110,7 @@ public:
     virtual void vfunc148(int lightId, igVec4f& color) = 0; /* 0x148 */ /* hand: alch19 */
     virtual void vfunc14C() = 0; /* 0x14C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc150(int lightId, igVec4f& color) = 0; /* 0x150 */ /* hand: alch19 */
-    virtual void vfunc154() = 0; /* 0x154 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc154(int lightId, const igVec3f& position) = 0; /* 0x154 pure (0 in the vtable) */ /* hand: igref1; alch114 */
     virtual void vfunc158(int lightId, igVec3f& position) = 0; /* 0x158 */ /* hand: alch19 */
     virtual void vfunc15C() = 0; /* 0x15C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc160(int lightId, igVec3f& direction) = 0; /* 0x160 */ /* hand: alch19 */
@@ -118,7 +118,7 @@ public:
     virtual float vfunc168(int lightId) = 0; /* 0x168 */ /* hand: alch19 */
     virtual void vfunc16C(int lightId, float value) = 0; /* 0x16C */ /* hand: alch19 */
     virtual float vfunc170() = 0; /* 0x170 */ /* hand: alch19 */
-    virtual void vfunc174() = 0; /* 0x174 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc174(int lightId, const igVec3f& attenuation) = 0; /* 0x174 pure (0 in the vtable) */ /* hand: igref1; alch114 */
     virtual void vfunc178(int lightId, igVec3f& attenuation) = 0; /* 0x178 */ /* hand: alch19 */
     virtual void vfunc17C(float value) = 0; /* 0x17C */ /* hand: alch19 */
     virtual float vfunc180() = 0; /* 0x180 */ /* hand: alch19 */
@@ -275,11 +275,11 @@ public:
     virtual float vfunc3DC() = 0; /* 0x3DC */ /* hand: alch5 */
     virtual void vfunc3E0(float farVal) = 0; /* 0x3E0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual float vfunc3E4() = 0; /* 0x3E4 */ /* hand: alch5 */
-    virtual void vfunc3E8() = 0; /* 0x3E8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual igResult vfunc3E8(const struct igPsx2VideoMode* mode) = 0; /* 0x3E8 pure (0 in the vtable) */ /* hand: igref1; alch114 signature from igPsx2VisualContext */
     virtual void vfunc3EC(struct igPsx2VideoMode* out) = 0; /* 0x3EC */ /* hand: alch19 */
     virtual void vfunc3F0() = 0; /* 0x3F0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc3F4() = 0; /* 0x3F4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc3F8() = 0; /* 0x3F8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc3F4(int format) = 0; /* 0x3F4 pure (0 in the vtable) */ /* hand: igref1; alch114 */
+    virtual bool vfunc3F8(int format) = 0; /* 0x3F8 pure (0 in the vtable) */ /* hand: igref1; alch114 */
     virtual void vfunc3FC() = 0; /* 0x3FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc400() = 0; /* 0x400 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404, returns 0 here (func_001C94C0); igPsx2: load image data into a texture */ /* hand: igref1, alch100 */

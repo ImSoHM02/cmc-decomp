@@ -127,7 +127,7 @@ extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _pad20[4]; }; /* 0x30 bytes, read from the accessors */
 struct igPsx2BufList { int _pad00[3]; igPsx2BufEntry* _data; igPsx2BufEntry* at(int index) { return &_data[index]; } };
-struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x1C]; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 4 spot cone on, 8 changed (alch111) */
+struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x10]; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { int _pad00[3]; igPsx2LightEntry* _data; igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; int _48; char _pad4C[4]; bool _50; bool _51; char _pad52[0x22]; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
@@ -159,7 +159,6 @@ extern "C" bool func_0019E3E0(igClut* clut);
 extern "C" bool func_0019E6A0(igClut* clut);
 extern "C" bool func_0019E450(igClut* clut);
 extern "C" void func_00160D80(void* owner, void* data);
-struct igPsx2VideoMode { unsigned char _00; unsigned char _01; int _04; int _08; float _0C; int _10; int _14; }; /* the 24 bytes of _videoMode, read from slots 0x3E8 and 0x3EC */
 extern "C" void func_0024E6D0(int light, void* position);
 extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material);
 extern "C" void func_0023DC20(int state);
@@ -6584,7 +6583,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc144__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFiRC7igVec3f);
 
 void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -6618,7 +6617,7 @@ void igPsx2VisualContext::vfunc16C(int lightId, float value) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc174__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc174__19igPsx2VisualContextFiRC7igVec3f);
 
 void igPsx2VisualContext::vfunc140(int lightId, igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -7329,7 +7328,23 @@ float igPsx2VisualContext::vfunc3E4() {
     return _fogFar;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3E8__19igPsx2VisualContextFv);
+igResult igPsx2VisualContext::vfunc3E8(const igPsx2VideoMode* mode) {
+    if (_iContextOpen == true) {
+        return D_0042B278;
+    }
+    if (mode == NULL) {
+        return D_0042B278;
+    }
+    igPsx2VideoMode* videoMode = (igPsx2VideoMode*)_videoMode;
+    videoMode->_00 = mode->_00;
+    videoMode->_01 = mode->_01;
+    videoMode->_04 = mode->_04;
+    videoMode->_08 = mode->_08;
+    videoMode->_0C = mode->_0C;
+    videoMode->_10 = mode->_10;
+    videoMode->_14 = mode->_14;
+    return D_0042B270;
+}
 
 void igPsx2VisualContext::vfunc3EC(igPsx2VideoMode* out) {
     igPsx2VideoMode* mode = (igPsx2VideoMode*)_videoMode;
@@ -7576,11 +7591,40 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BF7D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BFC20);
 
-void igPsx2VisualContext::vfunc3F4() {
-    vfunc3F8();
+bool igPsx2VisualContext::vfunc3F4(int format) {
+    return vfunc3F8(format);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3F8__19igPsx2VisualContextFv);
+bool igPsx2VisualContext::vfunc3F8(int format) {
+    bool result = false;
+    switch (format) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+    case 8: case 16: case 17: case 20: case 23: case 24: case 30: case 31:
+    case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39:
+    case 40: case 41: case 42: case 43: case 44: case 45: case 46: case 47:
+    case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55:
+    case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63:
+    case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71:
+    case 72: case 73: case 74: case 75: case 76: case 77: case 78: case 79:
+    case 80: case 81: case 82: case 83: case 84: case 85: case 86: case 87:
+    case 88: case 89: case 90: case 91: case 92: case 93: case 94: case 95:
+    case 96: case 97: case 98: case 99: case 100: case 101: case 102: case 103:
+    case 104: case 105: case 106: case 107: case 108: case 109: case 110: case 111:
+    case 112: case 113: case 114: case 115: case 116: case 117: case 118: case 119:
+    case 120: case 121: case 122: case 123: case 124: case 125: case 126: case 127:
+    case 128: case 129: case 130: case 131: case 132: case 133: case 134: case 135:
+    case 136: case 137: case 138: case 139: case 140: case 141: case 142: case 143:
+    case 144: case 145: case 146: case 147: case 148: case 149: case 150: case 151:
+    case 152: case 153: case 154: case 155: case 156: case 157: case 158: case 159:
+    case 160: case 161: case 162: case 163: case 164: case 165: case 166: case 167:
+    case 168: case 169: case 170: case 171: case 172: case 173: case 174: case 175:
+    case 176: case 177: case 178: case 179: case 180: case 181: case 182: case 183:
+    case 184: case 185: case 186: case 187: case 188: case 190:
+        result = true;
+        break;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3F0__19igPsx2VisualContextFv);
 
