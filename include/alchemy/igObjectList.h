@@ -55,12 +55,17 @@ public:
             insert(index, item);
         }
     }
-    /* Index of an element, -1 if absent (igDataPumpInfo::removeDataPump, NON_MATCHING). */
-    int find(igObject* const& item) {
+    /* hand: alch171. Index of an element, -1 if absent. The item is a by-value parameter whose
+       address goes to the search: the original stores it to the stack after reading the list
+       and loads it once before the loop (igShaderInfo 0x54, igDataPumpInfo::removeDataPump). */
+    int find(T* item) {
+        return find(&item);
+    }
+    int find(T* const* item) {
         int count = _count;
         int i;
         for (i = 0; i < count; i++) {
-            if (((igObject**)_data)[i] == item) {
+            if (*item == ((T**)_data)[i]) {
                 return i;
             }
         }
