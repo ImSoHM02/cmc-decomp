@@ -4123,14 +4123,10 @@ int igVisualContext::vfunc434(int field) {
     return -1;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0019FBC0() {
     func_001681D0(D_00470910, D_00434ED0, 0x80);
     func_0015B730(igImage_k_pImage, D_00434ED0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019FBC0);
-#endif
 
 extern "C" void func_0019FC00(igImage* image, const igStringRef* name) {
     if (name->_string) {
@@ -4729,14 +4725,10 @@ void igVertexArray1_1::vfunc30(bool reset) {
     _memPool = func_00160E30(this);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001A7470() {
     func_001681D0(D_00470910, D_00435050, 0x10);
     func_0015B730(igVertexArray1_1_k_blendWeights, D_00435050);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7470);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A74B0);
 
@@ -7626,13 +7618,9 @@ igMetaObject* igImageUtils::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igCustomStateCollection::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__23igCustomStateCollectionFv);
-#endif
 
 igMetaObject* igCustomStateCollectionList::getMeta() {
     return _Meta;
