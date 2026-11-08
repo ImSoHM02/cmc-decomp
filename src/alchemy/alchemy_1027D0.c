@@ -4412,7 +4412,7 @@ bool igGeometryAttr::vfunc84(void* a, igVec3f* b, igVec3f* c, void* d) {
     return vfunc88(a, b, c, &first, &count, d, false);
 }
 
-void igGeometryAttr1_5::vfunc68() {
+void igGeometryAttr::vfunc68() {
     if (_vertexArray) {
         _vertexArray->vfuncDC();
     }
@@ -5792,13 +5792,9 @@ igMetaObject* igObjectList::vfunc58() {
     return igObject::_Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igVisualAttribute::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igVisualAttributeFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116460);
 
