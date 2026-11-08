@@ -8998,21 +8998,41 @@ int igBoolMetaField::vfunc64() {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137620);
+extern "C" void func_00137620(igCallStackTable* table, int capacity) {
+    table->_capacity = capacity;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137630);
+extern "C" void func_00137630(igCallStackTable* table, int hashCapacity) {
+    table->_hashCapacity = hashCapacity;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137640);
+extern "C" void func_00137640(igCallStackTable* table) {
+    int capacity = table->_capacity;
+    if (capacity >= table->_callStacks->_count) {
+        func_0013A370(table->_callStacks, capacity, 4);
+    }
+    table->vfunc74(table->_hashCapacity);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001376A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137770);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__16igCallStackTableFv);
+int igCallStackTable::vfunc54() {
+    int zeros = 0;
+    unsigned int* data = (unsigned int*)_callStacks->_data;
+    int count = _callStacks->_count;
+    for (int i = 0; i < count; data++, i++) {
+        if (*data == 0) {
+            zeros++;
+        }
+    }
+    return zeros;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igCallStackTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igCallStackTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igCallStackTableFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igCallStackTableFv);
 
@@ -9024,7 +9044,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igCallStackTab
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__17igCallStackTracerFv);
 
