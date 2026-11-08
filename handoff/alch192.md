@@ -6,7 +6,7 @@ Read `docs/matching-log.md` "## alch197" (and "## alch195", "## alch192" for ear
 
 Done, exact: igObject new(size, extra, pool), igPsx2Thread 0x28, __internalObjectList 0x24
 (`_Meta->isRegistered()`), igPsx2IopRpcConnection 0x28 (provisional `SemaParam param = D_003F06C0;`),
-igPsx2File 0x58, igMediaFile 0x78 (the last two guarded, check that they are unguarded on the branch).
+igPsx2File 0x58, igMediaFile 0x78; all six linked (unguarded), gates 0 worse. No half-done work in the tree.
 
 Open targets in 1169E0, smallest first:
 1. `__nw__8igObjectFUiP12igMemoryPool` (64): misnamed, it is `operator new(size_t, int extra)` on
