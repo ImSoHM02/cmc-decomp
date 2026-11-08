@@ -8859,7 +8859,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__19igCompoundMeta
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__19igCompoundMetaFieldFP8igObjectPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__19igCompoundMetaFieldFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__19igCompoundMetaFieldFP8igObjectPv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__19igCompoundMetaFieldFv);
 
@@ -10427,7 +10427,7 @@ void igMetaField::vfunc8C(igObject* object, void* source) {
     memcpy((char*)object + _offset, (char*)source + _offset, _size);
 }
 
-void igMetaField::vfunc94() {
+void igMetaField::vfunc94(igObject* object, void* source) {
     func_0015C5E0();
 }
 
@@ -10474,7 +10474,15 @@ int igMetaField::vfuncB8() {
     return 1;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_0015CFF0(igMetaField* field, igObject* object1, igObject* object2);
+
+int igMetaField::vfuncA8(igObject* object1, igObject* object2) {
+    return !func_0015CFF0(this, object1, object2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__11igMetaFieldFP8igObjectP8igObject);
+#endif
 
 void igMetaField::vfuncA0() {
 }
@@ -10849,7 +10857,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__25igObjectRefArr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__25igObjectRefArrayMetaFieldFP8igObjectPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__25igObjectRefArrayMetaFieldFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__25igObjectRefArrayMetaFieldFP8igObjectPv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__25igObjectRefArrayMetaFieldFv);
 
@@ -10911,7 +10919,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__20igObjectRefMet
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__20igObjectRefMetaFieldFP8igObjectPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__20igObjectRefMetaFieldFv);
+#ifdef NON_MATCHING
+void igObjectRefMetaField::vfunc94(igObject* object, void* source) {
+    igObject* ref = *(igObject**)((char*)object + _offset);
+    if (ref != NULL) {
+        func_0015F840(ref);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__20igObjectRefMetaFieldFP8igObjectPv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__20igObjectRefMetaFieldFv);
 

@@ -38,7 +38,7 @@ public:
     virtual void vfunc80(); /* 80: func_00138E70 (vtab2) */
     virtual void vfunc88(igObject* object, void* source); /* 88: func_00138EF0 (vtab2) */
     virtual void vfunc8C(igObject* object, void* source); /* 8C: func_00138F80 (vtab2) */
-    virtual void vfunc94(); /* 94: func_00139010 (vtab2) */
+    virtual void vfunc94(igObject* object, void* source); /* 94: func_00139010 (vtab2) */
     virtual void vfunc98(); /* 98: func_001390A0 (vtab2) */
     virtual void vfunc9C(); /* 9C: func_00139130 (vtab2) */
     virtual void vfuncA0(); /* A0: func_001391D0 (vtab2) */
