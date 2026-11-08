@@ -1742,3 +1742,11 @@ alchemy_1027D0, slot signatures: 7 exact, all bare C. Headers changed (with the 
 - **Exact:** `igGeometryAttr::vfunc84`, the four setters, `igThread::vfunc7C`/`vfunc84`. Gates: 7 better, 0 worse, 0 WARN/HIT.
 - **Tried, reverted:** `_cubeImage` as `igRef<igImage>[6]` for `func_00114410`: the inlined `operator=` reloads `_ptr` after the test, the target tests one load twice (row in `hard-functions.md`).
 - Scripts: `build/alch54/` (alch52's set, plus `sig.py` header edits, `ren.py` symbol and INCLUDE_ASM renames).
+
+## game28, 2026-11-08
+
+Game units `game_2A7270`..`game_31DE60` under `2.3-991202-ra_sd-k25-ge-hl`, from `tools/struct_diag.py`'s near-miss map.
+- **Exact:** `func_002C3390` (the colour as a union's `u32` word, as game_2CB350; the 4-byte class by value gave a 0x30 frame), `func_002F67F0` (`u8 b = op[1]; u8 a = op[0];` as `func_002F6790`).
+- **Rows closed:** cpatch2's 14 gains in these units (`func_002BCBB0`, `func_002BCD30`, `func_002C32F0`, `func_002CF1B0`, `func_002CF360`, `func_002D8550`, `func_002DE600`, `func_002DE720`, `func_002DEC90`, `func_002E4530`, `func_002F59A0`, `func_002FAD90`, `func_0030A0A0`, `func_0030A170`) moved to `hard-functions-done.md`.
+- **Tried, left:** `func_002E0A80` (strict compare between two variables still `$v0`; the game `bnez $at`), `func_0030F5A0`/`func_0030F600` (one `addu` operand order, the `mflo` `nop` gone), `func_002CE980` (73 against 72 words; `on` and the `func_0032D660` prototype), `func_002F6B20` (one argument load order). Rows updated.
+- Scripts: `build/game28/` (`fdiff.py` and `q.py` from game27, `rows.py` row mover, `exact.py`, `guarded.py`).

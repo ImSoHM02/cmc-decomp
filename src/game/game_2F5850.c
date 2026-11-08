@@ -534,19 +534,17 @@ s32 func_002F6790(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002F67F0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 b = op[1];
+    u8 a = op[0];
 
-    if (func_002DF250(D_00493880, op[0], op[1]) != 0) {
+    if (func_002DF250(D_00493880, a, b) != 0) {
         D_0048FD40.pos += 2;
         return 1;
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F67F0);
-#endif
 
 s32 func_002F6850(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];

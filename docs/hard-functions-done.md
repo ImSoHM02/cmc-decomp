@@ -37,3 +37,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | game/game_2E2C60 | `func_002E4530` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
 | game/game_2CB350 | `func_002CF1B0`, `func_002CF360` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
 | game/game_2BB7A0 | `func_002BCBB0`, `func_002BCD30` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2F5850 | `func_002F67F0` | `u8 b = op[1]; u8 a = op[0];` passed to the call, as `func_002F6790` (exact under cpatch2's compiler; game28). |
