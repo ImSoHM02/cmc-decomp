@@ -10514,9 +10514,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__11igMediaFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igMediaFileFPCce);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__11igMediaFileFPCce);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__11igMediaFileFv);
 
@@ -10778,9 +10778,13 @@ int igMemoryFile::vfunc6C() {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151F70);
+int igMemoryFile::vfunc70(const char* format, ...) {
+    return -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151FA0);
+int igMemoryFile::vfunc74(const char* format, ...) {
+    return -1;
+}
 
 int igMemoryFile::vfunc78() {
     return 0;
@@ -14283,9 +14287,9 @@ int igPsx2File::vfunc78() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__10igPsx2FileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__10igPsx2FileFPCce);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__10igPsx2FileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__10igPsx2FileFPCce);
 
 extern "C" int fioRead(int fd, void* buffer, int size);
 int igPsx2File::vfunc7C() {
