@@ -2220,7 +2220,7 @@ alchemy_1DDC30: 1 exact, unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT,
 - Scripts: `build/alch101/unguard1.py UNIT NAME OUT` (moves a NON_MATCHING body into a blocks file and leaves the bare INCLUDE_ASM, so `try.sh` can score a guarded function again).
 
 ## alch104, 2026-11-08
-alchemy_1027D0: no new exact functions. GATES: see the report (build byte-identical required).
+alchemy_1027D0: no new exact functions. GATES: build OK, 4/4, 0 WARN/HIT, 1 better (0 now 100%), 0 worse; 6919 -> 6919.
 - `igVertexArrayLock` (new, in `include/alchemy/igVertexArray.h`): the 0x1C-byte lock request that `func_001A6FF0` zeroes (it returns the struct, a constructor), 0x00 access, 0x04 component, 0x08 first, 0x0C count, 0x10 data, 0x14 stride. igVertexArray slots 0x64/0x68 typed `(igVertexArrayLock* lock, int arg)` (lock/unlock), and igPsx2VertexArray1_1's overrides with them: renamed `vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki` (0x1C6180, asm) and `vfunc68__...FP17igVertexArrayLocki` (0x1C63F0, empty body) in `config/symbol_addrs.txt`.
 - `func_00111640` written under NON_MATCHING (14 of 72 words): the length is `sqrtf(v->dot(*v))` against the literal `5e-07f` (it is the gp-relative `D_0046E6A4`); MWCC fuses the sum into `adda.s`/`madd.s`, the target does not. Row in hard-functions.md.
 - `igAttrPool::vfunc30`: the aggregate initialiser with the four `getClassMeta()` calls does not inline them and copies a zero block with `lq` (78 diffs). Row in hard-functions.md.
