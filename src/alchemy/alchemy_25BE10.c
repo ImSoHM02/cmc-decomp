@@ -1,4 +1,6 @@
 #include "common.h"
+extern int D_0047D670[];
+extern "C" void func_002525C0();
 
 struct Ps2Delta { int _00; int _04; Ps2Delta* _08; };
 extern Ps2Delta* D_0047D880;
@@ -21,7 +23,7 @@ extern "C" int WaitSema(int sema);
 extern "C" unsigned int strlen(const char* s);
 
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
-struct Ps2DrawMode { char _00[0xD8]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
+struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 3; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 3; unsigned char _3Cb3 : 2; char _3D[0x9B]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
 extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
@@ -173,7 +175,29 @@ extern "C" void func_0025CCB0(int v)
     D_0047C6C8 |= (v & 3) << sh;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0025CD00(int mode)
+{
+    func_0025CCB0(mode);
+    if (D_0047A9D0 == 0) {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_34b3 = mode;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x40;
+    } else {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_3Cb3 = mode;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x80;
+        if (D_0047A9D0 == 1) {
+            func_002525C0();
+        }
+    }
+    D_003F94D8 |= 0x11;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CD00);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CE20);
 
