@@ -1970,6 +1970,17 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
 
+## alch127, 2026-11-08
+alchemy_1911B0: 6 new exact, all linked (`func_001B01B0`, `func_001B37A0`, `func_001A3A70`, `func_001A3B40`, `vfunc5C__14igVertexArray2Fi`, `func_001AC0D0`). GATES alch127: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 7150 -> 7156. `tools/unguard_loop.sh`: 6 taken out of the guard over two runs, OK byte-identical.
+- Retype (`config/symbol_addrs.txt`, igVertexArray2.h, `configure.py --split`): `vfunc5C__14igVertexArray2Fv` -> `Fi` (`int vfunc5C(int index)`: the count of data set `index` of kind 1 when it is an igVec3fList or igVec4fList, else 0). Exact first try with `T::_Meta == data->_data->getMeta()` twice.
+- `func_001B01B0`: `extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array) { return array->_internalBuffer; }` (the hidden result pointer in a0, the copy constructor's re-read). Exact first try; a member getter of igVertexArray2 when its name is known.
+- `func_001B37A0`: new unit struct `igPsx2ClutEntry` (0x18 bytes, `igRef<igObject> _04`; the table at `_pClutList` + 0x0C, from `func_001B3BE0`); `entry->_04 = NULL; entry->_08 = 0; entry->_14 = 0;` (igRef's `operator=(T*)` folds to the release). Exact first try.
+- `func_001A3A70` (image setter: `vfunc68(x)`, `vfunc6C(y)`, `func_001A19A0`, `vfunc70(format)`, then copy the pixels with `vfunc74()` + `memcpy(_pImage, pixels, _imageSize)` unless they are `_pImage`, which sets `_localImage` and calls `func_001A19B0`). Exact first try, x and y `unsigned short`.
+- `func_001A3B40`: the twin of `func_001A37D0` (func_001A36D0, func_0019E650); its prototype now returns `bool`. Exact first try.
+- `func_001AC0D0` (component byte count of a colour data set: `_componentSize` for igUnsignedCharList, 3 for `D_004726F8`'s list class, 4 for igVec4ucList, else 0): `void* entry` kept for the existing prototype, cast to `igVertexData*` in a local. Exact first try. `D_004726F8` is declared `igMetaObject*` in the unit (a meta, class unknown: proposal below).
+- `func_001B59A0`: four more forms, all 23 diffs (hard-functions row, blocks `c1`..`c4`). `vfunc318` not tried (waits on the same re-read).
+- Blocks in `build/alch127/` (`d1` 1B01B0/1B37A0, `d2` 1A3A70/1A3B40, `d3` vfunc5C, `d4` 1AC0D0).
+
 ## alch124, 2026-11-08
 alchemy_1911B0: 4 new exact, all linked (`vfunc304`, `vfunc31C`, `vfuncB4` of igPsx2VisualContext, `func_001B53F0`). GATES alch124: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7105 -> 7109. `tools/unguard_loop.sh`: 4 taken out of the guard over two runs, OK byte-identical.
 - Retypes (`config/symbol_addrs.txt`, both headers, `configure.py --split`): `vfuncB4__19igPsx2VisualContextFi` and its base `vfuncB4__15igVisualContextFi` (`void (int id)`; the base's empty body in alchemy_1027D0.c takes the parameter), `vfunc318__19igPsx2VisualContextFi`, `vfunc31C__19igPsx2VisualContextFi` (`void (int matrix)`).

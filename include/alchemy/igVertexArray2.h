@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igVertexArray2)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual int vfunc5C(int index); /* 0x5C: the vertex count of data set index (igVec3fList or igVec4fList positions), 0 otherwise (alch127) */
     igRef<igObject> _internalBuffer; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igObjectList> _objList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igVertexStream> _vertexStream; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
