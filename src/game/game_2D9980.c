@@ -386,8 +386,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DAB00);
 #ifdef NON_MATCHING
 s32 func_002DADA0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    s32 id;
     s32 i = op[0];
-    s32 id = (u16)((op[3] << 8) | op[2]);
+    id = (u16)((op[3] << 8) | op[2]);
     UnkActor *actor = &D_004FEA30[i];
 
     actor->info->owner = i / 16;
