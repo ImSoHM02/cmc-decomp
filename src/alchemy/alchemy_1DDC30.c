@@ -291,6 +291,19 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+#include <stdio.h> /* dcast2 */
+#include "alchemy/igAnimation.h" /* dcast2 */
+#include "alchemy/igAnimationList.h" /* dcast2 */
+#include "alchemy/igAnimationTrack.h" /* dcast2 */
+#include "alchemy/igAnimationTrackList.h" /* dcast2 */
+#include "alchemy/igDirectory.h" /* dcast2 */
+extern "C" bool func_001FF840(igAnimationDatabase* database, igObject* list, igIGBFile* file, igObject* object); /* dcast2: one list's entries against object */
+extern "C" int func_0013BC80(igDirectory* directory, igMetaField* field, igObject* value); /* dcast2: index of the entry whose field holds value */
+extern igMetaField* igDirEntry_k_ref;
+extern "C" igMetaField* D_00473BE8; /* dcast2: igAnimation's track-list field, looked up once */
+extern "C" const char D_0043A3B0[];
+extern "C" const char D_0043A768[];
+extern "C" const char D_0043A758[];
 extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* hand: alch171 (alch165) */
 extern "C" igProperty* func_00214940(igHashedUserInfo* info); /* hand: sig12, creates _searchProperty on first use and returns it */
 extern igMetaField* igLightAttr_k_position; /* hand: alch155 */
@@ -8726,7 +8739,55 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDat
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF840);
 
+#ifdef NON_MATCHING
+bool igAnimationDatabase::vfunc54(igIGBFile* file, igObject* object) {
+    if (object == this) {
+        return func_00145B40(file, this, _name._string ? _name._string : D_0042F108, object);
+    }
+    if (func_001FF840(this, _animationList, file, object) == true) {
+        return true;
+    }
+    if (func_001FF840(this, _skeletonList, file, object) == true) {
+        return true;
+    }
+    if (func_001FF840(this, _skinList, file, object) == true) {
+        return true;
+    }
+    if (func_001FF840(this, _appearanceList, file, object) == true) {
+        return true;
+    }
+    if (func_001FF840(this, _combinerList, file, object) == true) {
+        return true;
+    }
+    igRef<igObject> ref(object);
+    igRef<igTransformSource> source(igDynamicCast<igTransformSource>(ref));
+    if (source && func_0013BC80(_directory, igDirEntry_k_ref, object) < _directory->_count) {
+        if (D_00473BE8 == NULL) {
+            igMetaField* field = func_0015DB50(igAnimation::_Meta, D_0043A3B0);
+            D_00473BE8 = igDynamicCast<igObjectRefMetaField>(field);
+        }
+        int i;
+        int count = _animationList->_count;
+        for (i = 0; i < count; i++) {
+            igRef<igAnimation> animation(((igAnimation**)_animationList->_data)[i]);
+            igObject* list = *(igObject**)((char*)(igAnimation*)animation + D_00473BE8->_offset);
+            igRef<igAnimationTrackList> tracks(igDynamicCast<igAnimationTrackList>(list));
+            int j;
+            int trackCount = tracks->_count;
+            for (j = 0; j < trackCount; j++) {
+                if (((igAnimationTrack**)tracks->_data)[j]->_source == (igTransformSource*)source) {
+                    char name[0x1000];
+                    sprintf(name, D_0043A768, D_0043A758, animation->_name._string ? animation->_name._string : D_0042F108);
+                    return func_00145B40(file, this, name, object);
+                }
+            }
+        }
+    }
+    return false;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FFF80);
 
