@@ -6586,7 +6586,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFv);
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
@@ -6606,9 +6605,6 @@ void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
         func_001BA250(this, light);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc164__19igPsx2VisualContextFif);
-#endif
 
 void igPsx2VisualContext::vfunc16C(int lightId, float value) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -7177,7 +7173,6 @@ unsigned int igPsx2VisualContext::vfunc27C() {
     return _stencilRefVal;
 }
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc280(IG_GFX_STENCIL_FUNCTION func) {
     switch (func) {
     case IG_GFX_STENCIL_FUNCTION_NEVER:
@@ -7200,9 +7195,6 @@ void igPsx2VisualContext::vfunc280(IG_GFX_STENCIL_FUNCTION func) {
     }
     _stencilFunc = func;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc280__19igPsx2VisualContextF23IG_GFX_STENCIL_FUNCTION);
-#endif
 
 IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::vfunc284() {
     return _stencilFunc;
@@ -7750,7 +7742,6 @@ int igPsx2VisualContext::vfunc228(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_08;
 }
 
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
     if (((igPsx2TexList*)_pTexList)->at(texture)->_0C == arg1) {
         D_004720A4++;
@@ -7762,9 +7753,6 @@ void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
     ((igPsx2TexList*)_pTexList)->at(texture)->_10 = arg2;
     ((igPsx2TexList*)_pTexList)->at(texture)->_50 = true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc214__19igPsx2VisualContextFiii);
-#endif
 
 void igPsx2VisualContext::vfunc218(int texture, int* a, int* b) {
     *a = ((igPsx2TexList*)_pTexList)->at(texture)->_0C;
