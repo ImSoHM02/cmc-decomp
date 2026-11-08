@@ -2682,3 +2682,15 @@ alchemy_1DDC30's `func_0013A480` callers, smallest first. 3 exact, all linked (u
 - `func_00231A20` (append, `func_002317C0` places the new last index, remove the last when it moved): guarded, 9 diffs, registers only (row).
 - `func_00201D50` (attr push with `_cachedOverride`): an inline `igTDataStack<T>::push(const T&)`, also through an `igTDataStack<igMatrixOptStateAttr*>` cast, does not spill `attr` (48 diffs, `attr` in a fifth saved register); not kept (row).
 - Scripts in `build/alch135/`: blocks `b1.txt`-`b7.txt`, `g231.c`.
+
+## cwrt4, 2026-11-09
+CodeWarrior runtime: the two ruled names, the compiler-id entries, the throw dispatch. No new exact function.
+- Named `__nw__FUi` (`0x100660`) and `__throw` (`0x102380`) in `config/symbol_addrs.txt`; the four game callers of `operator new` and the runtime's uses renamed; `configure.py --split`, fresh build byte-identical.
+- **Class form of `func_001005F0`/`func_00101370` not swapped in.** A guarded block `std::bad_alloc::~bad_alloc() {}` defines `__dt__Q23std9bad_allocFv`, so try.py finds no `func_001005F0` in the base object ("not found (base)") and a NON_MATCHING build would leave `func_001005F0` undefined. The swap needs the addresses renamed first: `__dt__Q23std9bad_allocFv` (`0x1005F0`), `__dt__Q23std13bad_exceptionFv` (`0x101370`), and for the inlined base `__dt__Q23std9exceptionFv` (`0x100530`, now exact as `extern "C"`). cwrt2's written-out bodies stay.
+- The third class is `std::bad_exception` (type record `0x4253F0`, `what()` = `func_00102300`).
+- `docs/compiler-id.md`: differences 29 (short destructor flag) and 30 (exception-spec pad placement; numbered 7 and 8 by the lane, renumbered at the merge so they don't clash with the matching-notes list).
+- `func_00100CA0` (throw dispatch) NonMatching, 70 diffs (95 vs 100 instructions). Apart from register order it misses on two points (row): the handler record's type offset is stored through a computed address and then null-checked into the same slot, and the 8-byte adjustment is read with `ld` before the pointer-type branch. A `long long` copy (`offset = adjust`) gives the `dsll32`/`dsra32` that equiv_check wants; an 8-byte struct copy adds a stack slot (144-byte frame).
+- `func_00102140` (index lookup) written (95 diffs, 106 vs 110) but **not committed**: equiv_check WARN (constants differ: original `sll 32`, `sra 32`). The original converts the pc to `int` twice (around `& ~1`); `void*`, `unsigned int` and a `long long` parameter all give no extension. The body is in `build/cwrt4/d1.txt` in the lane's worktree. The original also jumps to the found-entry code from inside the search loop, where a `break` costs a move.
+- Types added to the unit: `IndexEntry`, `ExceptionRange` (24 bytes), `HandlerRecord`, `CatchInfo`, named fields of `ThrowContext`; `func_00102450` takes `(range, pc)` (the pc is in `a1` at the call; still exact).
+- GATES cwrt4: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7247 -> 7247.
+- Blocks in `build/cwrt4/`: `c2.txt`-`c7.txt` (`func_00100CA0` variants), `d1.txt`, `d2.txt` (`func_00102140`).

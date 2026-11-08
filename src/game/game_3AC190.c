@@ -89,7 +89,7 @@ typedef struct UnkAngleTable {
 
 extern const UnkAngleTable D_004245F0;
 
-void *func_00100660(u32 size);
+void *__nw__FUi(u32 size);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void func_002D77C0(UnkTempActor *actor);
 void func_002FF330(s32 a, s32 b, s32 c, f32 d);
@@ -323,7 +323,7 @@ s32 func_003ADFA0(void) {
 
 s32 func_003ADFD0(void) {
     if (D_0048FD40.code[D_0048FD40.pos] != 0) {
-        UnkPanelList *list = (UnkPanelList *)func_00100660(0x108);
+        UnkPanelList *list = (UnkPanelList *)__nw__FUi(0x108);
         if (list != NULL) {
             list = func_003A4B00(list);
         }

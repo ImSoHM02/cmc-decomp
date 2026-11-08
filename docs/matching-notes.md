@@ -56,6 +56,8 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 26. **Not a difference:** `D_0048FF30` and `D_004906C0` are one object, and a load after a store into an object repeats (`func_002E06D0`, which still misses on its loop).
 27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object; a real struct gives the order (`func_002F77D0`).
 28. **Closed by `ra_reserved` (cpatch1):** the build's compiler reserves `ra` (`k` = 25); 9 functions gained. It was colouring that fits `ra` reserved: `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`, `func_0031D0B0`, `func_0035ED20`, `func_0035E3E0`.
+29. Short destructor flag (CodeWarrior runtime, cwrt3/cwrt4): the runtime's compiler re-extends a deleting destructor's hidden flag as 16-bit (`dsll32`/`dsra32`), 2.3 tests it as an `int` (`func_001005F0`, `func_00101370`). `docs/compiler-id.md` "Remaining differences" 29.
+30. Exception-specification landing pad (runtime): the original keeps the pad between the call and the epilogue with a branch over it; 2.3 puts it after the epilogue (`__dl__FPv` 0x1004F0, `func_00100590`, `__nw__FUi`). `docs/compiler-id.md` 30.
 
 ## 3. Data and pool layout
 - *(GC)* Three or more objects of one section defined earlier share one base anchor. `.bss`: uninitialised globals in reverse definition order, zero-initialised scalars first (conflict: see log).

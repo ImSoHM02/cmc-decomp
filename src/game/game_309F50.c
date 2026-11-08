@@ -71,7 +71,7 @@ void func_00318810(u16 flag);
 
 int rand(void);
 void srand(unsigned int seed);
-void *func_00100660(u32 size);
+void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 UnkGlyphList *func_00341C30(UnkGlyphList *list);
 void func_00341C40(void *list, s32 flags);
@@ -1098,7 +1098,7 @@ s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color)
     s32 index;
     s32 *k;
 
-    k = (s32 *)func_00100660(4);
+    k = (s32 *)__nw__FUi(4);
     if (k != NULL) {
         *k = key | 0xC0000;
     }

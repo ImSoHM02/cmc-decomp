@@ -1,6 +1,10 @@
 #include "common.h"
 typedef struct ThrowContext {
-    char pad00[0x14];
+    const char* type;
+    void* object;
+    void* destructor;
+    void* unkC;
+    void* unk10;
     int unk14;
     int unk18;
     char pad1C[0x200 - 0x1C];
@@ -13,10 +17,46 @@ typedef struct ThrowContext {
     int unk230;
     unsigned int unk234;
 } ThrowContext;
+// One entry of the exception index: a code range and its table (inline when bit 0 of size is set).
+typedef struct IndexEntry {
+    unsigned int start;
+    unsigned int size;
+    unsigned int table;
+} IndexEntry;
 typedef struct ExceptionRange {
-    void* unk0;
+    char* unk0;
     const unsigned char* table;
+    const unsigned char* action;
+    IndexEntry* indexBegin;
+    IndexEntry* indexEnd;
+    int unk14;
 } ExceptionRange;
+extern "C" int func_00102450(ExceptionRange* range, void* pc);
+extern "C" const unsigned char* func_00102400(const unsigned char* p);
+extern "C" void func_00102140(void* pc, ExceptionRange* range);
+// The catch record a handler finds at its frame offset.
+typedef struct CatchInfo {
+    void* object;
+    const char* type;
+    void* destructor;
+    void* unkC;
+    void* unk10;
+} CatchInfo;
+
+extern "C" void func_001009C0(void);
+extern "C" void* func_001013D0(ThrowContext* ctx, ExceptionRange* range);
+// A handler's record in the exception table: a 32-bit type offset, then two packed numbers.
+typedef struct HandlerRecord {
+    int typeOffset;
+    unsigned int target;
+    int catchOffset;
+} HandlerRecord;
+extern "C" const unsigned char* func_00100E30(ThrowContext* ctx, ExceptionRange* range, long long* adjust);
+extern "C" const unsigned char* func_00100BC0(const unsigned char* p, int* out);
+extern "C" const unsigned char* func_00100B20(const unsigned char* p, unsigned int* out);
+extern "C" void func_001015A0(ThrowContext* ctx, ExceptionRange* range, const unsigned char* handler);
+extern "C" void func_00102310(ThrowContext* ctx, ExceptionRange* range, char* target);
+extern "C" void func_00102470(ThrowContext* ctx, ExceptionRange* range);
 typedef struct RuntimeException { void* vtable; } RuntimeException;
 // The thrown classes (type names from the image's strings: std::exception, std::bad_alloc).
 namespace std {
@@ -42,7 +82,7 @@ extern "C" char D_0045BC40[];
 extern "C" void (*D_003EC700)(void);
 extern "C" signed char D_003EC708;
 extern "C" void* malloc(unsigned int size);
-extern "C" void func_00102380(const char* type, void* object, void* destructor);
+extern "C" void __throw(const char* type, void* object, void* destructor);
 extern "C" RuntimeException* func_001005F0(RuntimeException* self, int flags);
 extern "C" RuntimeException* func_00100530(RuntimeException* self, int flags);
 extern "C" const unsigned char* func_00100B20(const unsigned char* p, unsigned int* out);
@@ -202,7 +242,7 @@ extern "C" const char* func_00100580(void) { return D_00425198; }
 extern "C" void func_00100590(void) throw(std::bad_alloc) {
     RuntimeException e;
     e.vtable = D_0045BC30;
-    func_00102380(D_004251B0, &e, (void*)func_001005F0);
+    __throw(D_004251B0, &e, (void*)func_001005F0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100590);
@@ -229,7 +269,7 @@ extern "C" const char* func_00100650(void) { return D_00425218; }
 
 #ifdef NON_MATCHING
 // docs/hard-functions.md (cw/runtime): operator new; loop entry jump and the $fp frame.
-extern "C" void* func_00100660(unsigned int size) {
+extern "C" void* __nw__FUi(unsigned int size) {
     void* p;
     if (size == 0) {
         size = 1;
@@ -244,14 +284,14 @@ extern "C" void* func_00100660(unsigned int size) {
         } else if (D_003EC708 != 0) {
             RuntimeException e;
             e.vtable = D_0045BC30;
-            func_00102380(D_00425230, &e, (void*)func_001005F0);
+            __throw(D_00425230, &e, (void*)func_001005F0);
         } else {
             return 0;
         }
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100660);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __nw__FUi);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100720);
@@ -342,7 +382,49 @@ extern "C" void func_00100C60(DestroyRecord* record) {
     }
 }
 
+#ifdef NON_MATCHING
+// docs/hard-functions.md (cw/runtime): the handler record's stores and the 8-byte adjustment.
+// Called by __throw with the thrown object's context: finds the handler, fills its catch record
+// and jumps to it.
+extern "C" void func_00100CA0(ThrowContext* ctx) {
+    ExceptionRange range;
+    HandlerRecord record;
+    long long adjust;
+    long long offset;
+    const unsigned char* handler;
+    const unsigned char* p;
+    CatchInfo* info;
+    func_00102140(ctx->unk10, &range);
+    if (range.table == 0) {
+        func_001009C0();
+    }
+    func_00102470(ctx, &range);
+    if (ctx->type == 0) {
+        ctx->unkC = func_001013D0(ctx, &range);
+    } else {
+        ctx->unkC = 0;
+    }
+    handler = func_00100E30(ctx, &range, &adjust);
+    record.typeOffset = handler[1] | (handler[2] << 8) | (handler[3] << 16) | (handler[4] << 24);
+    p = func_00100B20(handler + 5, &record.target);
+    func_00100BC0(p, &record.catchOffset);
+    func_001015A0(ctx, &range, handler);
+    info = (CatchInfo*)(ctx->unk18 + record.catchOffset);
+    info->object = ctx->object;
+    info->type = ctx->type;
+    info->destructor = ctx->destructor;
+    offset = adjust;
+    if (*ctx->type == '*') {
+        info->unkC = &info->unk10;
+        info->unk10 = (void*)(*(int*)ctx->object + (int)offset);
+    } else {
+        info->unkC = (char*)ctx->object + offset;
+    }
+    func_00102310(ctx, &range, range.unk0 + record.target);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100CA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100E30);
 
@@ -377,7 +459,7 @@ extern "C" const char* func_00102300(void) { return D_004253F8; }
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102310);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00102380);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __throw);
 
 extern "C" const unsigned char* func_00102400(const unsigned char* p) {
     unsigned int value;
@@ -390,9 +472,9 @@ extern "C" const unsigned char* func_00102400(const unsigned char* p) {
     return p;
 }
 
-extern "C" int func_00102450(char* info) {
-    *(char**)(info + 0xC) = D_0046E620;
-    *(char**)(info + 0x10) = D_0046E620;
+extern "C" int func_00102450(ExceptionRange* range, void* pc) {
+    range->indexBegin = (IndexEntry*)D_0046E620;
+    range->indexEnd = (IndexEntry*)D_0046E620;
     return 1;
 }
 

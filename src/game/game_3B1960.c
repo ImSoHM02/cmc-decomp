@@ -81,7 +81,7 @@ s32 func_00318890(u16 flag);
 s32 func_003189D0(u16 first, u16 count);
 void func_0039B9F0(u8 actor, u16 id, u8 level, u8 exp);
 void func_00393C50(void);
-void *func_00100660(u32 size);
+void *__nw__FUi(u32 size);
 void func_003B8750(UnkLoader *loader);
 
 s32 func_003B1960(void);
@@ -495,7 +495,7 @@ s32 func_003B84A0(void) {
 
 void func_003B84C0(void) {
     if (D_005056F0 == 0) {
-        UnkLoader *loader = (UnkLoader *)func_00100660(0x30);
+        UnkLoader *loader = (UnkLoader *)__nw__FUi(0x30);
         if (loader != 0) {
             loader = func_003B8540(loader);
         }
