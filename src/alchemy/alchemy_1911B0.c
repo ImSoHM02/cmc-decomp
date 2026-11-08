@@ -7351,7 +7351,25 @@ extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
+#ifdef NON_MATCHING
+extern "C" void func_001B8580(unsigned int* dst, const unsigned char* src, int count, const unsigned char* alphaSrc) {
+    unsigned int* d = dst + count - 1;
+    const unsigned char* s = src + count * 3 - 3;
+    unsigned int alpha = 0x80000000;
+    if (alphaSrc) {
+        unsigned int a = *alphaSrc;
+        alpha = (a >> 1) + (a & 1);
+        alpha <<= 24;
+    }
+    for (int i = 0; i < count; i++) {
+        *d = alpha | s[2] << 16 | s[1] << 8 | s[0];
+        s -= 3;
+        d--;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8580);
+#endif
 
 extern "C" void func_001B8610(unsigned short* dst, const unsigned char* src, int count, const unsigned char* alphaSrc) {
     unsigned int alpha = 0x8000;
