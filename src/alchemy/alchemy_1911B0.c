@@ -6777,7 +6777,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageCon
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8370);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B83E0);
+extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int count) {
+    unsigned int* d = dst + count - 1;
+    const unsigned short* s = src + count - 1;
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *s;
+        *d = ((pixel & 0x8000) >> 8) << 24 | (pixel & 0x7C00) << 9 | (pixel & 0x3E0) << 6 | (pixel & 0x1F) << 3;
+        s--;
+        d--;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8460);
 
@@ -6785,7 +6794,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8580);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8610);
+extern "C" void func_001B8610(unsigned short* dst, const unsigned char* src, int count, const unsigned char* alphaSrc) {
+    unsigned int alpha = 0x8000;
+    if (alphaSrc) {
+        alpha = (*alphaSrc & 0x80) << 8;
+        alpha &= 0x8000;
+    }
+    for (int i = 0; i < count; i++) {
+        *dst = alpha | (src[2] & 0xF8) << 7 | (src[1] & 0xF8) << 2 | (src[0] & 0xF8u) >> 3;
+        src += 3;
+        dst++;
+    }
+}
 
 extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int count) {
     for (int i = 0; i < count; i++) {
@@ -6810,7 +6830,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8740);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B87C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8840);
+extern "C" void func_001B8840(unsigned short* dst, const unsigned char* src, int count) {
+    unsigned short* d;
+    const unsigned char* s;
+    s = src + count - 1;
+    d = dst + count - 1;
+    for (int i = 0; i < count; i++) {
+        unsigned int lo;
+        unsigned int hi;
+        unsigned int pixel = *s;
+        hi = pixel & 0xF0;
+        lo = pixel & 0xF;
+        hi |= hi >> 4;
+        lo |= lo << 4;
+        *d = hi << 8 | lo;
+        s--;
+        d--;
+    }
+}
 
 extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
