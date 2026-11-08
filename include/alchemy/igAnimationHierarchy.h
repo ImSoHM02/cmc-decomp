@@ -17,7 +17,7 @@ public:
     virtual int vfunc58() = 0; /* 0x58 */ /* hand: alch9 */
     virtual int vfunc5C() = 0; /* 0x5C */ /* hand: alch14 */
     virtual const char* vfunc60(int index) = 0; /* 0x60, pure (0 in the vtable) */ /* hand: alch121, from igSkeleton */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
+    virtual int vfunc64(const char* name) = 0; /* 0x64 pure (0 in the vtable); bone index by name, from igSkeleton (alch147) */
     virtual int vfunc68(int index) = 0; /* 0x68 */ /* hand: alch9 */
     virtual int vfunc6C(int index, int* iterator) = 0; /* 0x6C */ /* hand: alch14 */
     virtual int vfunc70(int index) = 0; /* 0x70 */ /* hand: alch14 */

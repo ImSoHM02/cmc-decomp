@@ -21,7 +21,7 @@ public:
     virtual int vfunc58(); /* 0x58 */ /* hand: alch9 */
     virtual int vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00237750) */
     virtual const char* vfunc60(int index); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00237760) */ /* bone name (alch121) */
-    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00227C20) */
+    virtual int vfunc64(const char* name); /* 0x64: index of the bone named name, -1 if none (alch147) */
     virtual int vfunc68(int index); /* 0x68 */ /* hand: alch9 */
     virtual int vfunc6C(int index, int* iterator); /* 0x6C */ /* hand: alch14 */
     virtual int vfunc70(int index); /* 0x70 */ /* hand: alch14 */
