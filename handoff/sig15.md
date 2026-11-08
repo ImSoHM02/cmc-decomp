@@ -22,7 +22,7 @@ Branch from main `55cd9a2`. Read `docs/matching-log.md` "## sig15" first.
    then take over 0x8/0x20/0x24/0x28/0x1C and `_memPool`, zero the array's fields, `vfunc4C(_Meta); vfuncE4(); return result;`
 2. `vfunc94__11igPsx2ImageFPCc` (1911B0), now that igImageLoader 0x54 is typed.
 3. `func_0019E840` (1911B0), uses 0x5C/0x60 and the write.
-4. `vfunc54__19igPsx2ThreadManagerFv` (1169E0): block `build/sig15/b2.txt` (needs a `func_0015ECA0` prototype; see the log for its score).
+4. (done: igPsx2ThreadManager 0x54 exact and linked, `build/sig15/b3.txt`)
 5. igInfo 0x54 bodies (`vfunc54__6igInfoFP9igIGBFileP8igObject`, 1169E0) once `func_00145B40` has a prototype.
 
 ## Avoid

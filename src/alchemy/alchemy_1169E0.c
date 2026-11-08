@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value);
 extern "C" void func_00168570(igResource* resource);
 extern "C" unsigned int func_0014F670(void* block);
 extern "C" int D_003F0008;
@@ -15215,7 +15216,16 @@ extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
     func_0018BB50(D_00470B30, thread);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__19igPsx2ThreadManagerFv);
+igThread* igPsx2ThreadManager::vfunc54() {
+    int priority;
+    igThread* thread;
+    int id;
+    id = GetThreadId();
+    priority = ChangeThreadPriority(id, 1);
+    thread = (igThread*)func_0015ECA0(_threadList, igPsx2Thread_k_threadID, GetThreadId());
+    ChangeThreadPriority(id, priority);
+    return thread;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BB50);
 
