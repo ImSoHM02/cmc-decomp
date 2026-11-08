@@ -12296,7 +12296,26 @@ extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField*
     field->vfunc58(object, data + source->_offset);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC8__11igMetaFieldFPvi);
+void igMetaField::vfuncC8(void* data, int count) {
+    int size = _size;
+    int i = 0;
+    int j;
+    if (size == 1) {
+        return;
+    }
+    int half = size >> 1;
+    for (; i < count; i++) {
+        int first = i * size;
+        int last = (i + 1) * size - 1;
+        for (j = 0; j < half; j++) {
+            unsigned char* a = (unsigned char*)data + (j + first);
+            unsigned char* b = (unsigned char*)data + (last - j);
+            unsigned char t = *a;
+            *a = *b;
+            *b = t;
+        }
+    }
+}
 
 void igMetaField::vfuncCC(igObject* object) {
     vfuncC8((char*)object + _offset, 1);
