@@ -1516,6 +1516,24 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `tools/unguard_loop.sh` then linked 27 functions, 324 bytes (`build/vtab1/measure2.py`
   against `89daeae`): `alchemy_1027D0` 11, `1169E0` 6, `1911B0` 4, `1DDC30` 6.
 
+## vtab6 (2026-11-08): the last alchemy_1169E0 blockers, context extensions
+Same vtables 431 -> 441 of 456 (`build/vtab6/vtfix.py diag`); every batch byte-identical, gates
+clean, no score move.
+- `igMemoryPool` 0x14C/0x154/0x158: the exact `extern "C"` bodies `func_00152B20`,
+  `func_001526E0`, `func_001526F0` became `vfunc14C` (returns `NULL`), `vfunc154`
+  (`return func_00152700(this);`, a tail call; `func_00152700` takes the pool and returns an int)
+  and `vfunc158(int)` (empty), named in `config/symbol_addrs.txt`.
+- `igPsx2LongTimer`: the 13 placeholder overrides (0x54, 0x5C..0x88) went; igLongTimer already
+  declared them non-pure with real signatures, and the original's vtable holds igLongTimer's.
+- igCallStackTracer and igPsx2CallStackTracer 0x5C return `bool` (ruled); the override is
+  `return igCallStackTracer::vfunc5C();`, still exact.
+- `tools/unguard_loop.sh` linked `igMemoryPool::getMeta` and `igPsx2LongTimer::getMeta`.
+  The other four of vtab5's "six" were never exact (74.0, 82.5, 99.3, 88.7 in the start report);
+  all four have hard-function rows already.
+- The seven context extensions (`igPointSpriteExt`, `igPsx2DisableExt`, `igPsx2BlendEquationExt`,
+  `igPsx2DecalExt`, `igPsx2MultiTextureExt`, `igPsx2ScissorExt`, `igPsx2UserUCodeExt`) lost a
+  0x68 placeholder nothing defined; the original's vtables hold `igContextExt::vfunc68`.
+
 ## vtab5 (2026-11-08): the alchemy_1169E0 blocker vtables
 Same vtables 424 -> 431 of 456 (`build/vtab5/vtfix.py diag`); every batch byte-identical, gates
 clean.
