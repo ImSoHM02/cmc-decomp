@@ -4239,7 +4239,7 @@ void igExternalImageEntry::vfunc28() {
     func_001454D0(this, D_0042B1F0);
 }
 
-int igGenericCapabilityManager::vfunc54() {
+int igGenericCapabilityManager::vfunc54(int capability) {
     return 1;
 }
 
@@ -6188,9 +6188,9 @@ void igVisualContext::vfunc350(igMatrix44f& m) {
     m = _viewMatrixInverse;
 }
 
-int igVisualContextCapabilityManager::vfunc54() {
+int igVisualContextCapabilityManager::vfunc54(int capability) {
     if (_visualContext) {
-        return _visualContext->vfunc8C();
+        return _visualContext->vfunc8C(capability);
     }
     return 0;
 }
@@ -6552,7 +6552,7 @@ void igPsx2VisualContext::vfunc84() {
     igVisualContext::vfunc84();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__19igPsx2VisualContextFi);
 
 extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
     for (int i = ((Ps2DListTable*)context->_pDLists)->_count - 1; i > -1; i--) {

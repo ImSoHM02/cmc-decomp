@@ -13,7 +13,7 @@
 class igCapabilityManager : public igObject {
 public:
     IG_DECLARE_META(igCapabilityManager)
-    virtual int vfunc54() = 0; /* 0x54 */ /* hand: alch8 */
+    virtual int vfunc54(int capability) = 0; /* 0x54 */ /* hand: sig3, forwarded to igVisualContext::vfunc8C */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
 };
 

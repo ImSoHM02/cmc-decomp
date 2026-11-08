@@ -15,7 +15,7 @@ class igVisualContext;
 class igVisualContextCapabilityManager : public igCapabilityManager {
 public:
     IG_DECLARE_META(igVisualContextCapabilityManager)
-    virtual int vfunc54(); /* 0x54 override; signature from igCapabilityManager */ /* hand: alch8 */
+    virtual int vfunc54(int capability); /* 0x54 override; signature from igCapabilityManager */ /* hand: sig3 */
     igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
