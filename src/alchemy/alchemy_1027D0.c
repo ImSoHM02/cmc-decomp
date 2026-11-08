@@ -1,4 +1,5 @@
 #include "common.h"
+#include <math.h>
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igAlphaFunctionAttr.h"
@@ -4398,7 +4399,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc94__17igGeometryAttr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb);
 
+#ifdef NON_MATCHING
+/* Transforms one vec3 component of a vertex array (1 normals) by a matrix and normalizes each.
+   alch104: only the length's sum differs (MWCC fuses it into adda.s/madd.s, the target has
+   separate mul.s/add.s, y*y first); see hard-functions.md. */
+extern "C" void func_001DB710(igMatrix44f* matrix, igVec3f* dst, igVec3f* src, int count);
+
+extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatrix44f* matrix) {
+    igVertexArrayLock lock;
+    func_001A6FF0(&lock);
+    lock._component = component;
+    lock._access = 0;
+    vertexArray->vfunc64(&lock, 0);
+    igVec3f* v = (igVec3f*)lock._data;
+    for (unsigned int i = 0; i < lock._count; i++) {
+        func_001DB710(matrix, v, v, 1);
+        float length = sqrtf(v->dot(*v));
+        if (length > 5e-07f) {
+            float scale = 1.0f / length;
+            v->x *= scale;
+            v->y *= scale;
+            v->z *= scale;
+        }
+        v = (igVec3f*)((unsigned char*)v + lock._stride);
+    }
+    vertexArray->vfunc68(&lock, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00111640);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__17igGeometryAttr1_5Fv);
 

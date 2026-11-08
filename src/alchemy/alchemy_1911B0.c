@@ -7254,9 +7254,9 @@ igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
     return &((igVec2f*)_vdata[slot])[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexArray1_1Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki);
 
-void igPsx2VertexArray1_1::vfunc68() {
+void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1Fv);
