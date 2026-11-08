@@ -287,7 +287,43 @@ extern "C" void func_00240CE0(Ps2ListNode* node)
     node->_08 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240D00);
+extern int D_00474414;
+extern int D_00474418;
+extern int D_0047441C;
+extern char D_003F6D60[];
+extern char vu1_entry_UCODE_BEGIN[];
+extern "C" unsigned int strlen(const char* s);
+extern "C" int func_00261340(int a, int b);
+extern "C" void func_002413E0(int a);
+extern "C" void func_002613D0();
+extern "C" void func_002570B0();
+extern "C" void func_00240D00(int a, int b)
+{
+    int i;
+    int j;
+    int len;
+    D_00474410[0] = 0;
+    D_00474414 = 0;
+    D_00474418 = 0x200;
+    D_0047441C = 0x800;
+    i = 0;
+    do {
+        D_00474420[i]._08 = -1;
+        i++;
+    } while (i < 0x180);
+    D_0047A420 = -1;
+    len = strlen(D_003F6D60);
+    for (j = 0; j < len; j++) {
+        if (D_003F6D60[j] == '.') {
+            D_003F6D60[j] = '\n';
+        }
+    }
+    if (a && func_00261340(b, (int)vu1_entry_UCODE_BEGIN)) {
+        func_002413E0(a);
+        func_002613D0();
+        func_002570B0();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240E00);
 
