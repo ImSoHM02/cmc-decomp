@@ -57,12 +57,12 @@ public:
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* 0xB0 */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* 0xB4 */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool vfuncB8(igObject* object1, igObject* object2); /* 0xB8 */ /* hand: alch53, 1 when the field is equal in both objects (fourth depth) */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
+    virtual int vfuncBC(igObject* object); /* 0xBC */ /* hand: sig1, size of the field's extra data, 4-aligned */
+    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC0 */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void vfuncC8(void* data, int count); /* 0xC8 */ /* hand: alch6 */
     virtual void vfuncCC(igObject* object); /* 0xCC */ /* hand: alch23 */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+    virtual int vfuncD0(igObject* object, const char* string); /* 0xD0 */ /* hand: sig1, parses string into the object's field through 0xD8 */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 */ /* hand: alch6 */
     virtual igStringRef vfuncDC(void* value, int arg); /* 0xDC */ /* hand: alch20 */

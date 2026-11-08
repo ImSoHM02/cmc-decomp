@@ -30,7 +30,7 @@ public:
     virtual void vfunc2C(); /* 2C: func_0016A180 (vtab2) */
     virtual void vfunc28(); /* 28: func_0016A1B0 (vtab2) */
     virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_0016A3E0 (vtab2) */
-    virtual void vfuncBC(); /* BC: func_0016A4C0 (vtab2) */
+    virtual int vfuncBC(igObject* object); /* BC: func_0016A4C0 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
     virtual void vfunc68(igObject* object); /* 68: func_0016A870 (vtab2) */
     virtual void vfunc88(igObject* object, void* source); /* 88: func_0016A940 (vtab2) */
     virtual void vfunc90(igObject* object, void* source); /* 90: func_0016A9B0 (vtab2) */
@@ -38,8 +38,8 @@ public:
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_0016AAD0 (vtab2) */
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_0016AB30 (vtab2) */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_0016AB90 (vtab2) */
-    virtual void vfuncC4(); /* C4: func_0016A530 (vtab2) */
-    virtual void vfuncC0(); /* C0: func_0016A780 (vtab2) */
+    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0016A530 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0016A780 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual void vfunc78(); /* 78: func_0016AA80 (vtab2) */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     igStringMetaField(igMetaObject* meta, int flag); /* 0x16ABF0 (hand: alch13) */

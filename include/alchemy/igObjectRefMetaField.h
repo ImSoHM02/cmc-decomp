@@ -29,7 +29,7 @@ public:
     virtual void vfunc2C(); /* 2C: func_00162FE0 (vtab2) */
     virtual void vfunc28(); /* 28: func_00163010 (vtab2) */
     virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 9C: func_00163650 (vtab2) */
-    virtual void vfuncC4(); /* C4: func_001631A0 (vtab2) */
+    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001631A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void vfunc74(); /* 74: func_00163200 (vtab2) */
     virtual void vfunc78(); /* 78: func_001632E0 (vtab2) */
     virtual void vfunc80(); /* 80: func_00163340 (vtab2) */

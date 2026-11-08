@@ -32,7 +32,7 @@ public:
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_0015BA10 (vtab2) */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_0015BC10 (vtab2) */
     virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015B560 (vtab2) */
-    virtual void vfuncC4(); /* C4: func_0015BB30 (vtab2) */
+    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0015BB30 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     igMemoryRefMetaField(); /* 0x1212B0, out of line (hand: twins1) */
     igMemoryRefMetaField(igMetaObject* meta, int flag); /* 0x15BCE0 (hand: alch13) */
     int _memSize; /* 0x38 igIntMetaField */

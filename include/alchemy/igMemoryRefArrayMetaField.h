@@ -17,8 +17,8 @@ public:
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */
-    virtual void vfuncC4(); /* C4: func_0015AC20 (vtab2) */
-    virtual void vfuncC0(); /* C0: func_0015ACC0 (vtab2) */
+    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0015AC20 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0015ACC0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015AD80 (vtab2) */
     int _num; /* 0x50 igIntMetaField */
 };
