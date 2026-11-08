@@ -160,6 +160,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 ### Reading a dump
 
 `tools/mwdump_read.py` shows the colouring order, first coloured first; `--sim` reproduces it (`compiler-id.md`; wording: log). In one sweep the higher virtual register gets the lower register; **one neighbour more or less can swap two registers** (`func_0032E6F0`). `k` is 25 for 3.0b52 and, it seems, the game, 26 in 2.3: `--sim --k 25`. Numbers: arguments, named locals by declaration, inner blocks, temporaries; a plain `T *p = arg;` is propagated: no lever.
+- **A `lui $at` in a conditional branch's delay slot (dslot1, 3.0b52 dumps).** In PCode the instruction just before a branch is its slot. A global's `lui r1` gets there in the nop-fill stage (between `after-postallocation-scheduling` and `after-nop-fill`), which can pull the first instruction of the fall-through block up (`func_001466F0`: B1's `lui` goes before B0's `beq`). The scheduler doesn't put it there. Rule not found yet: in the igTextureInfo 0x54 trial the call block and the join both start with `lui r1` at that stage, and the filler still puts `nop`. Of the 139 matched pulls, only 1 follows a `lw rX,N($sp)` test, and all six open cases (alch179) follow an igRef re-read (`matching-log.md` "## dslot1").
 
 ## 5. Structure and inlining patterns
 - An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`; a shared tail a `goto`. Probe shapes in a ten-line file.
