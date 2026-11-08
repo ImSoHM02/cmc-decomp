@@ -9878,7 +9878,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146B20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146C40);
 
-#ifdef NON_MATCHING
 extern "C" igResult func_00146D80(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -9887,11 +9886,7 @@ extern "C" igResult func_00146D80(igIGBFile* file) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146D80);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" igResult func_00146E10(igIGBFile* file) {
     int i;
     file->_objectCount = 0;
@@ -9903,9 +9898,6 @@ extern "C" igResult func_00146E10(igIGBFile* file) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146E10);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146EA0);
 
@@ -10027,7 +10019,6 @@ extern "C" int func_0014BC00(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014BC40);
 
-#ifdef NON_MATCHING
 extern "C" igResult func_0014BCF0(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -10035,9 +10026,6 @@ extern "C" igResult func_0014BCF0(igIGBFile* file) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014BCF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igIGBFileFv);
 
@@ -10048,7 +10036,6 @@ igResult igIGBFile::vfunc78() {
     return D_0042B270;
 }
 
-#ifdef NON_MATCHING
 igResult igIGBFile::vfunc70() {
     if (!_readFilePostProcessedState) {
         igResult result = func_0014BCF0(this);
@@ -10060,9 +10047,6 @@ igResult igIGBFile::vfunc70() {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__9igIGBFileFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__9igIGBFileFv);
 
@@ -10070,7 +10054,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__9igIGBFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014C620);
 
-#ifdef NON_MATCHING
 igResult igIGBFile::vfunc7C() {
     int count;
     int i;
@@ -10083,9 +10066,6 @@ igResult igIGBFile::vfunc7C() {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__9igIGBFileFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__6igInfoFv);
 
@@ -13336,16 +13316,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__10igPsx2FileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__10igPsx2FileFv);
 
-#ifdef NON_MATCHING
 int igPsx2File::vfunc94() {
     if (_isBinary) {
         return fioLseek((int)_fileHandle, 0, 1);
     }
     return _bufPos;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__10igPsx2FileFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00187EB0);
 
