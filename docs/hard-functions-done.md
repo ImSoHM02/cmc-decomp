@@ -72,3 +72,5 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | game/game_2CF6A0 | `func_002D1530`, `func_002D1B50` | The call result in its own `u8 index` local, then `UnkActor *actor = &D_004FEA30[index];`: the operand load moves before the address chain in the pre-allocation order and takes `$a0` (reread4, 2026-11-09). |
 | game/game_2D9980 | `func_002DCDD0` | `u8 index = func_0032E310(op[0], 0);`, then `slot` and `id`, then `UnkActor *actor = &D_004FEA30[index];`: the switch operand holds `$v1` across the chain (reread4, 2026-11-09). |
 | game/game_2E2C60 | `func_002E2D50` | `s32 index = func_0032E310(op[0], 0);`, then the `id` local, then `UnkActor *actor = &D_004FEA30[index];` (the 2.3 register rule, reread4, 2026-11-09). |
+| game/game_3B1960 | `func_003B7950` | game41: `s32 index = func_0032E310(op[0], 0);`, `u8 flag = op[1];`, then the actor local (2.3 register rule). Exact, linked. |
+| game_38C400/game_39B9F0 (game26) | `func_003A60C0` | game41: `u8 *op` pointer and `s32 index = func_0032E310(op[1], 0);` before the call. Exact, linked. |
