@@ -3088,3 +3088,13 @@ Signature and body lane on alchemy_1169E0's igFile family (from `8dfd68e`).
 - Needs a ruling: igResult's empty default constructor; `func_00164300`'s raw pointer local used for one store next to a store through the igRef.
 - GATES sig13: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7421 -> 7425. vtfix diag: vtables 456, same 456, differ 0.
 - Scripts in `build/sig13/`: `rn.py`, `t.sh`, `sh.sh`, `vtfix.py` (paths moved to sig13), `ed1.py` (holder operators, reverted), `ed2.py` (0x5C headers), `ed3.py` (rows), pairs `p1.txt`/`p2.txt`, blocks `b1.txt`-`b7.txt` (`b4`, `b6`, `b7` exact).
+
+## alch158, 2026-11-09
+Volume lane on alchemy_1169E0 (from `1f56be2`); bodies only, no header or slot changes.
+- Exact and linked (2; unguard_loop: 2 taken out of the guard, build byte-identical): `vfunc44__20__internalObjectListFv` (clears the slots past `_count` up to the capacity, `func_0014F670(_data) / sizeof(igObject*)` or 0 with no `_data`, written in the loop test; first try), `vfunc2C__10igResourceFv` (`if (_asyncLoadState == 1) func_00168570(this);`, both counted refs set to NULL, then `igObject::vfunc2C()`; first try).
+- Forward declarations at the head of the unit: `func_0014F670` (defined later) and `extern "C" void func_00168570(igResource*)` (the async-load cancel step, an INCLUDE_ASM).
+- igStackMemoryPool push family: the provisional helper made 0 of 4 exact in two attempts and is not kept (row updated).
+- Left with rows: igArenaMemoryPool CC/D0 (bool-materialised flag tests), igInfo::vfunc58 (branch layout).
+- Skipped (placeholder slots): igPsx2ThreadManager slot 0x54 returns the thread found by `func_0015ECA0(_threadList, igPsx2Thread_k_threadID, GetThreadId())` (declared `void`); igPluginHelper::vfunc24 calls igLibraryLoader slot 0x58 with an `igRef<igLibrary>*` (not declared); igArenaMemoryPool::init stores igArenaState 0x7F4/0x7FC/0x800 (not in the struct yet). igMallocMemoryPool 0x13C needs a block header bitfield struct.
+- GATES alch158: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7430 -> 7432.
+- Scripts in `build/alch158/`: `cand.py`, `show.py` (copied from alch157), `mk6.py`, `docs.py`; blocks `b6`-`b13.txt`.
