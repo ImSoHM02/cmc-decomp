@@ -10402,7 +10402,23 @@ igResult igIGBFile::vfunc7C() {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object);
+
+bool igInfo::vfunc54(igIGBFile* file, igObject* object) {
+    igMetaObject* meta = getMeta();
+    for (int i = 0; i < func_0015E070(meta); i++) {
+        igMetaField* field = func_0015DB30(meta, i);
+        if (func_00160B00(field, igRefMetaField::_Meta) && *(igObject**)((char*)this + field->_offset) == object) {
+            func_00145B40(file, this, field->_fieldName._string, object);
+            return true;
+        }
+    }
+    return false;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__6igInfoFP9igIGBFileP8igObject);
+#endif
 
 igMetaObject* igInfo::getMeta() {
     return _Meta;

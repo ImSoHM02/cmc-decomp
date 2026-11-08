@@ -494,8 +494,10 @@ extern "C" void func_00244CB0(Ps2Node18* node)
     func_00244100(node);
 }
 
-extern "C" void func_00244D00(Ps2Node18* node)
+/* The render-list handle igPsx2VertexStream keeps in its int field (alch165). */
+extern "C" void func_00244D00(int handle)
 {
+    Ps2Node18* node = (Ps2Node18*)handle;
     func_00246550(1, node->_00);
     if (node->_1Cb1) {
         func_00244CB0(node);
