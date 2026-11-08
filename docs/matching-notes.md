@@ -147,7 +147,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 
 ### Alchemy, 3.0b52
 - `bnez a0` around `b end`, `li v0, 1` in the slot: `if (p == NULL) { return true; } else { return p->f(); }`; other spellings give `beqz`.
-- Compare register: `x >= K`: `slti v0,v0,K; bnez v0`; `x > K-1`, `if (x < K) { }`: `$at`.
+- Compare register: `x >= K`: `slti v0,v0,K; bnez v0`; `x > K-1`, `if (x < K) { }`: `$at`. Two variables (alch166): `start > x` and `start <= x` give `sltu at`; `x < start` and `x >= start` a general register.
 - Function-scope locals number in reverse declaration order.
 - A small sparse `switch` is a compare chain in reverse case order, bodies in source order.
 - Two copies of a block sitting differently: write both out, no helper.

@@ -1,28 +1,29 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-
-Last lane: sig16 (from `aee093d`). Signatures plus 1 exact and linked, GATES 4/4, 0 WARN/HIT.
-
+Last lane: alch166 (from `42fe1c1`). 3 exact (igStackMemoryPool 0x13C, 0xF4, 0xC4).
 ## Done this lane
-- igMemoryPool slot 0x140 is `bool vfunc140(void* block)` (base and the alias, arena, malloc and
-  stack overrides renamed `...FPv`); igLocationTable/igSymbolTable 0x60 are `int vfunc60(unsigned
-  int)` (provisional, bodies only). vtfix 456 same.
-- `igStackMemoryPool::vfunc140` exact (range test with the 64-bit `_totalSize`).
+- Stack pool block header: the target reads it as a plain word with masks (`*header & 0x7FFFFFFF`
+  gives `dsll32`/`dsrl32 1`; `& 0x80000000` and `|= 0x80000000` give `lui 0x8000; and/or` on the
+  word). The ruled bitfield struct gives `lbu`/`sb` for the flag: taken out, not in the source.
+- `$at` compares with variables: `start > (unsigned int)block` / `start <= block` give
+  `sltu at`; `block < start` / `block >= start` give a general register (matching-notes rule).
+- 0x13C: `start` declared before `size`; C4: `mask = alignment - 1` right after `_alignment`.
 
 ## Avoid / open
-- igStackMemoryPool 0x13C (10, registers) and igLocationTable 0x60 (16, registers): two attempts
-  each, rows in `docs/hard-functions.md`. 0x13C needs a header bitfield struct
-  (`size : 31; freed : 1;`): proposed, waits for a ruling; it would also serve 0xF4.
-- igAliasMemoryPool 0x140 (35): the target keeps `_poolIndex` in `s1` across the slot 0x164 call;
-  check slot 0x164's real signature before another try.
-- igStackMemoryPool push family: C4 at 7 diffs (next: compute `mask` before reading
-  `_stackPtr`); alloc/D0 wait for a ruling. Blocks `build/alch160/b4.txt`.
+- igLocationTable 0x60 (16): `break` on an empty bucket is worse (35). Write igSymbolTable 0x60
+  first (same probe plus a range test and a backward scan) and copy its spelling.
+  igCallStackTable 0x60 is an unrelated append.
+- igStackMemoryPool alloc/D0/CC: all repeat the `size == 0` test; wait for a ruling on how that is
+  written. CC = calloc (`count * elemSize`, C4 push, `memset` with the padded size).
+- igAliasMemoryPool 0x140 (35): `_poolIndex` kept in `s1` across slot 0x164; check 0x164 first.
+- igMallocMemoryPool 0x13C/0x140: its header IS a bitfield (`lbu 3; dsll32 24; dsrl32 31` for
+  bit 31, a 19-bit size at bits 5-23 by `dsll32 8; dsrl32 13`, plus 12 bits from the halfword at
+  +8 shifted by 19); the header sits 4 or 12 bytes below the block (bit 31 of the word below it).
 
 ## Open targets (smallest first, typed slots; `python <shared>/worker_tools/alch158/cand.py`)
-- igStackMemoryPool 0xD4/0xD8/0xF4 (0x140 now typed), igArenaMemoryPool 0x13C/0x140,
-  igMallocMemoryPool 0x140 (needs the same block header struct as its 0x13C), igSymbolTable 0x60,
-  igEventTracker 0x74/0x6C/0xA4/0xAC/0x9C, igLocationTable 0x78, igPsx2Thread 0xC0/0xC4,
-  igPsx2Semaphore 0x7C, igMetaObject 0x40/0x2C, igObject ctor, igContext 0x60,
-  igMemoryPoolContextInfo 0x64, igMallocMemoryPool 0xD8/0xEC,
+- igStackMemoryPool 0xD4/0xD8, igArenaMemoryPool 0x13C/0x140, igMallocMemoryPool 0x13C/0x140,
+  igSymbolTable 0x60, igEventTracker 0x74/0x6C/0xA4/0xAC/0x9C, igLocationTable 0x78,
+  igPsx2Thread 0xC0/0xC4, igPsx2Semaphore 0x7C, igMetaObject 0x40/0x2C, igObject ctor,
+  igContext 0x60, igMemoryPoolContextInfo 0x64, igMallocMemoryPool 0xD8/0xEC,
   igObjectDirEntry/igExternalDirEntry/igExternalInfoEntry 0x6C.
 - Excluded while sig15 runs: igObject slot 0x48, the igFile family (slots 0x64/0x6C).
 
@@ -34,5 +35,6 @@ Last lane: sig16 (from `aee093d`). Signatures plus 1 exact and linked, GATES 4/4
 - igArenaState: fields at 0x7F4, 0x7FC, 0x800 (stored by igArenaMemoryPool::init).
 
 ## Rows to read
-- `docs/hard-functions.md`: igStackMemoryPool push row and the three sig16 rows after it.
-- `docs/matching-log.md` "## sig16".
+- `docs/hard-functions.md`: igStackMemoryPool push row (alloc/CC/D0), igLocationTable 0x60,
+  igAliasMemoryPool 0x140. `docs/matching-log.md` "## alch166". Blocks `build/alch166/b5.txt`
+  (13C+F4), `b7.txt` (C4), `b6.txt` (LocationTable try).
