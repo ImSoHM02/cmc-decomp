@@ -254,6 +254,9 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern "C" unsigned int func_0025FE20(int arg0, int w, int h, int z, int kind);
+extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep);
+extern "C" void func_00243B90(int* w, int* h, int* x, int* y);
 extern int (*D_003F38C0[])[5]; /* GS alpha-blend settings per source mode, per destination mode: a, b, c, d, fix (-2: the unit's blend constant) */
 extern int D_00472074; /* counts redundant multi-pass count sets */
 extern "C" void func_00251DD0(int numPasses);
@@ -9345,7 +9348,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2AB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2CC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2EC0);
+extern "C" void func_001C2EC0(igPsx2VisualContext* context) {
+    int w;
+    int h;
+    int x;
+    int y;
+    func_001C2F50(context, 0);
+    func_00243B90(&w, &h, &x, &y);
+    context->_frameBufferTexture[0] = func_0025FE20(0, w, h, x, 1);
+    context->_frameBufferTexture[1] = func_0025FE20(0, w, h, x, 2);
+    context->_frameBufferTexture[2] = func_0025FE20(0, w, h, y, 3);
+}
 
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep) {
     if (!keep) {
