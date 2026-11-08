@@ -26,7 +26,7 @@ public:
     virtual unsigned int vfunc70(); /* 0x70 hand: alch64 unsigned int; twins1, the class's vtable fills this slot (func_0018A800) */
     virtual igResult vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A980) */ /* hand: alch63 igResult */
     virtual igResult vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018A9F0) */ /* hand: alch63 igResult */
-    virtual void vfunc7C(); /* 0x7C hand: twins1, the class's vtable fills this slot (func_0018AA60) */
+    virtual igResult vfunc7C(bool wait); /* 0x7C hand: twins1, the class's vtable fills this slot (func_0018AA60) */ /* hand: alch102 ruled igResult(bool wait) */
     virtual igResult vfunc80(); /* 0x80 hand: twins1, the class's vtable fills this slot (func_0018AB90) */ /* hand: alch63 igResult */
     virtual igResult vfunc84(); /* 0x84 hand: twins1, the class's vtable fills this slot (func_0018AB20) */ /* hand: alch63 igResult */
     virtual void vfunc2C(); /* 2C: func_0018C030 (vtab1) */

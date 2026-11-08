@@ -2230,3 +2230,11 @@ alchemy_1027D0: no new exact functions. GATES: build OK, 4/4, 0 WARN/HIT, 1 bett
 - `igAttrPool::vfunc30`: the aggregate initialiser with the four `getClassMeta()` calls does not inline them and copies a zero block with `lq` (78 diffs). Row in hard-functions.md.
 - game_312140's `UnkLock` is the same struct (its `func_001A6FF0` and the device's 0x64/0x68 calls); not merged here.
 - Scripts: `build/alch104/hdr.py` (the header and symbol edits), `ins.py`, `rows.py`, `docs.py`, blocks `b1.txt` (vfunc30), `b2.txt` (func_00111640).
+
+## alch102 (2026-11-08)
+alchemy_1169E0: 1 exact (`func_00146270`).
+- Rename (ruled): `igSemaphore`/`igPsx2Semaphore` slot 0x7C declared `igResult vfunc7C(bool wait)`; `vfunc7C__15igPsx2SemaphoreFv` -> `...Fb` in `config/symbol_addrs.txt`, `configure.py --split`, build byte-identical (gates 4/4, 0 WARN/HIT).
+- Exact: `func_00146270` (igPsx2File/igMediaFile helper) `return **func_00145DC0();` with `extern "C" int** func_00145DC0();` (0x145DC0 is a no-argument singleton getter: a 4-byte object at `D_00470958` created on first use).
+- `vfunc74__11igPsx2MediaFPv`: 4 diffs (register choice of the handle-pool pointer), left as asm; row in `hard-functions.md`. The C (all forms give the same 4 diffs):
+  `_sema->vfunc7C(true); unsigned int* command = (unsigned int*)_commandBuffer; int* receive = (int*)(_commandBuffer + 16); command[0] = ((igPsx2MediaHandlePool*)_handlePool)->_handles[(int)handle]._fd; command[1] = 0; command[2] = 1; func_00189270(_connection, 4, command, 16, receive, 16, 1); int result = *receive; _sema->vfunc74(); return result;` with `struct igPsx2MediaHandle { int _0, _4, _fd; }`, `struct igPsx2MediaHandlePool { int _0, _4, _8; igPsx2MediaHandle* _handles; }` and `extern "C" igResult func_00189270(igPsx2IopRpcConnection*, int, void*, int, void*, int, int);` placed in the function's own block (as an `@head` block it failed with "illegal storage class": `igResult` is not declared yet at the head position).
+- `vfunc94__11igMediaFileFv`: no new attempt (time).
