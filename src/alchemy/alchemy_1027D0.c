@@ -5592,13 +5592,9 @@ igMetaObject* igGeometryMaskAttr::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igGeometryAttr1_5::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getMeta__17igGeometryAttr1_5Fv);
-#endif
 
 igRef<igPrimLengthArray> igGeometryAttr1_5::vfuncA4() {
     return _stripLengths;
