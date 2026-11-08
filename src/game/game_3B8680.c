@@ -120,7 +120,7 @@ s32 func_003BAAB0(void); s32 func_003BABE0(void);
  s32 func_003BAEC0(void); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
-s32 func_003BC7C0(void); s32 func_003BC850(void);
+s32 func_003BC7C0(void); char *func_003BC850(char *p);
 
 }
 
@@ -478,4 +478,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC7C0);
 
+#ifdef NON_MATCHING
+/* Returns the start of the next line. */
+char *func_003BC850(char *p) {
+    while (*p != '\n') {
+        p++;
+    }
+    return p + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC850);
+#endif

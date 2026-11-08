@@ -109,6 +109,9 @@ void func_00373860(UnkKeyItem *item, s32 on);
 s32 func_00377660(void);
 void func_003777B0(UnkActor *actor, u32 mask, s32 mode);
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos);
+extern const igVec4f D_00437420;
+void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
+void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
 void func_00377C00(UnkActor *actor);
 void func_00377CB0(UnkActor *actor);
 s32 func_003B8580(s32 handle, s32 mask, s32 arg2);
@@ -380,9 +383,29 @@ void func_00377AD0(UnkShort3 *out, UnkVec3 *pos) {
     *out = func_00326BD0(pos->x, pos->z);
 }
 
+#ifdef NON_MATCHING
+/* The board cell under the actor: x and z in tenths, row-major by the board's width. */
+extern "C" s32 func_00377B20(UnkActor *actor) {
+    return (s16)(actor->cur.pos.x / 10.0f)
+         + (s16)(actor->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B20);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B90);
+/* Turns D_00437420 by the actor's matrix into unkE8 and returns it. */
+extern "C" f32 *func_00377B90(UnkActor *actor) {
+    igMatrix44f m;
+    igVec4f v;
+
+    func_002AFEB0(actor, &m);
+    func_001DD370(&v, &D_00437420, &m);
+    actor->unkE8.x = v.x;
+    actor->unkE8.y = v.y;
+    actor->unkE8.z = v.z;
+    actor->unkE8.w = v.w;
+    return &actor->unkE8.x;
+}
 
 void func_00377C00(UnkActor *actor) {
     func_0033A190(D_004869B0->entries[actor->entry]);
