@@ -251,6 +251,9 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
 #include "alchemy/igUnsignedCharList.h"
+#include "alchemy/igCharList.h"
+#include "alchemy/igShortList.h"
+#include "alchemy/igUnsignedShortList.h"
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
@@ -5919,7 +5922,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB10);
 
+#ifdef NON_MATCHING
+extern "C" igMetaObject** func_001ADB90() {
+    static char initialized;
+    static igMetaObject* table[5];
+    if (!initialized) {
+        initialized = 1;
+        table[0] = igVec3fList::_Meta;
+        table[1] = igCharList::_Meta;
+        table[2] = igUnsignedCharList::_Meta;
+        table[3] = igShortList::_Meta;
+        table[4] = igUnsignedShortList::_Meta;
+    }
+    return table;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC00);
 
