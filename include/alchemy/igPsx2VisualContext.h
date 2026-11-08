@@ -243,7 +243,7 @@ public:
     virtual bool vfunc304(int handle); /* 0x304 signature from 1027D0's calls */ /* hand: vtab8 (func_001B5880) */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 signature from 1027D0's calls */ /* hand: vtab8 (func_001C86D0) */
     virtual void vfunc310(); /* 0x310 placeholder, signature unknown */
-    virtual void vfunc314(); /* 0x314 placeholder, signature unknown */
+    virtual int vfunc314(int matrix); /* 0x314 */ /* hand: alch118 capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
     virtual void vfunc318(); /* 0x318 placeholder, signature unknown */
     virtual void vfunc31C(); /* 0x31C placeholder, signature unknown */
     virtual void vfunc320(int index, igMatrix44f* matrix); /* 0x320 */ /* hand: igref1 */

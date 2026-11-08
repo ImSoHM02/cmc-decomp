@@ -222,7 +222,7 @@ public:
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 (0x1AEE00); signature from 1027D0's calls of the Psx2 override */ /* hand: igref1 */
     virtual int vfunc30C(); /* 0x30C */ /* hand: alch8 */
     virtual void vfunc310() = 0; /* 0x310 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc314() = 0; /* 0x314 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual int vfunc314(int matrix) = 0; /* 0x314, pure (0 in the vtable) */ /* hand: igref1; signature alch118 */
     virtual void vfunc318() = 0; /* 0x318 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc31C() = 0; /* 0x31C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc320(int index, igMatrix44f* matrix) = 0; /* 0x320 */ /* hand: igref1 */

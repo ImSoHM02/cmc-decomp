@@ -6859,7 +6859,29 @@ extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc310__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc314__19igPsx2VisualContextFv);
+#ifdef NON_MATCHING
+int igPsx2VisualContext::vfunc314(int matrix) {
+    switch (matrix) {
+    case 0:
+        return _projMat->_capacity;
+    case 1:
+        return _mvMat->_capacity;
+    case 2:
+        return _texMat->_capacity;
+    case 10:
+        return _blendMat0->_capacity;
+    case 11:
+        return _blendMat1->_capacity;
+    case 12:
+        return _blendMat2->_capacity;
+    case 13:
+        return _blendMat3->_capacity;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc314__19igPsx2VisualContextFi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc318__19igPsx2VisualContextFv);
 
