@@ -2419,3 +2419,12 @@ Unit-boundary lane on `alchemy_1C9820`, asked to cut it where the two `5e-07f` c
 - Hand-written, staying `INCLUDE_ASM`: `func_00102310` (restores `$s0`-`$s7`, `$fp`, `$f20`-`$f31` and `$sp` from a context block and jumps to `$a2`; spimdisasm marks it handwritten, it uses `sub`) and `func_00102380` (saves the same registers into a 0x2C0 frame and calls `func_00100CA0` with it; never returns).
 - Then `_d_utod` (zero-extend, `(long long)v > 0`, else halve keeping the low bit and add the double to itself) and the two exception-table number decoders `func_00100B20`/`func_00100BC0` (bytes read into locals between the tests, one return per case; an if/else chain with one return gives 9 diffs). `func_00100C60` (`{object, _4, destructor}` record, both non-null, then `destructor(object, -1)`). 16 linked in all.
 - GATES cwrt1: build OK, gates 4/4 passed, 0 WARN/HIT, 16 better (16 now 100%), 0 worse, 0 new; matched functions 6984 -> 7000.
+
+## game34, 2026-11-08
+New C for the small `INCLUDE_ASM` functions of `game_2E7D50` and `game_373860`, smallest first, from the m2c drafts. 32 new exact functions, all linked (unguarded).
+- `game_2E7D50` (20): eleven handlers that only return 1 or 0x80, three that call one function and return 0x81, two more step dispatchers (`jtbl_00415F10`, `jtbl_00415F80`, as `func_002E8AE0`), `func_002E8B10` (step 0 of `func_002E8AE0`: returns 1, so `s32`), `func_002F0010` (twelve float copies and a word), `func_002F2380`, `func_002F53A0` (the round in `D_0048FDE0.vars`).
+- `game_373860` (12): one-line accessors, two tail calls to `func_0031FDB0` and two to `func_0014F780`, the voice-bank wrappers `func_00376EA0`/`func_00376F00`, `func_00377690` (`!= 0` of `func_003B8680`), the empty `func_003777A0`. `UnkKeyItem` gains `unk98`.
+- Try-tool note: `@head` lines are put in once each and dropped when the unit already has the same line (`extern "C" {`, `}`, `char pad00[0x38];`); give every `@head` declaration its own `extern "C"` and unique pad names.
+- NonMatching with rows: `func_00377530`, `func_003776C0` (known difference 3), `func_00377180` (registers and a delay slot), `func_00377D50` (1 diff, `addu` operand order).
+- Left: `func_002F4250` passes an unset `$a0` to `func_003D4D00` after `func_003D4DD0(1)` (it would need an uninitialised argument; not written). `func_002F57F0` copies a 13-entry handler table from `D_00416000` (the `func_002E7D50` case: data in assembly).
+- GATES game34: build OK, gates 4/4 passed, 0 WARN/HIT, 36 better (32 now 100%), 0 worse, 0 new; matched functions 6984 -> 7016.
