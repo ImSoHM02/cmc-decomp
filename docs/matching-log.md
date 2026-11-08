@@ -1775,3 +1775,15 @@ Game units `game_32*`..`game_3D*` after cpatch2 (`2.3-991202-ra_sd-k25-ge-hl`). 
 - **Tried, reverted** (rows updated): `func_00326C60` (board local, index local), `func_003252B0` (struct copy, `igVec4f` temporary, member stores), `func_00378090` (default arguments), `func_0037AEF0` (`code[pos++]` inside the store, `s32 op`).
 - **Candidates for known differences:** (a) the game materialises `-1.0f` (`$f13`) before `0.0f` (`$f12`) and copies `$f15` before `$f14` at every `func_00377E30(..., 0.0f, -1.0f, 0.0f, -1.0f)` call (`func_00378090`, `func_002D4DB0`, `func_002DB0F0`, `func_002D2730`); (b) `cells[x + z * w]` with `u16` index loads: the game adds base first (`addu v1, cells, idx`), 2.3 index first (`func_00326C60`, `func_0037EDB0`), while `func_0036A610` with `s32` parameters is exact base-first.
 - Scripts: `build/game29/` (`fdiff.py` from game25, `dry.sh` unguard dry runs, `openrows.py` rows of exact functions, `guarded.py`, `rows.py`/`closerows.py`/`close2.py`/`close3.py` doc edits).
+
+## alch59, 2026-11-08
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 27-40 instruction bodies.
+- Exact: `func_00258290` (declare `slot`, `next`, `o`, `i` in that order for the game's registers),
+  `func_00261F30` (`if (old > 2)`: `>= 3` gives `slti v1` where the game has `slti at`; a 48-byte
+  `Ps2ThreadParam` copy gives the `lq`/`sq` loop), `func_0025BF70` (`Ps2Thread` gains `_2C`, `_48`),
+  `func_0025AF60` (`d = (unsigned int)(now - D_0047D5B0)` into an `s64`).
+- Behind `NON_MATCHING` with rows: `func_0024E660`, `func_0024E480`, `func_002462E0` (they differ
+  only in `$gp` access to `D_0046EA90`..`98`: the layer's `.sdata` block needs a placement decision),
+  `func_00244DA0` 97.9 (parameter registers), `func_0025BED0` 86.9.
+- Skipped: `func_0024D430` (`$gp`), `func_00241EB0` (switch table in assembly data),
+  `func_0023FC10` (VU0 macro code, likely hand-written).
