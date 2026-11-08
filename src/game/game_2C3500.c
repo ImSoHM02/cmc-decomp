@@ -152,7 +152,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7590);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C77C0);
 
-#ifdef NON_MATCHING
 s32 func_002C7A50(void) {
     s32 i;
     for (i = 0; i < 0x100; i++) {
@@ -160,9 +159,6 @@ s32 func_002C7A50(void) {
     }
     return 0x81;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7A50);
-#endif
 
 /* Matches, but its handler table template (D_004154F0) is in the data the image keeps as
  * assembly; it links from C once this unit's .rodata is split. */
