@@ -257,7 +257,7 @@ extern const char D_00434ED0[]; /* "ImageData" */
 extern const char D_00435050[]; /* "VertexArrayData" */
 extern "C" bool func_001A36C0(IG_GFX_TEXTURE_FORMAT format);
 extern "C" void func_001A2F10(IG_GFX_TEXTURE_FORMAT format, unsigned int* bitsInt, unsigned int* bitsIdx, unsigned int* bitsRed, unsigned int* bitsGrn, unsigned int* bitsBlu, unsigned int* bitsAlpha, unsigned int* bitsDepth);
-extern "C" void func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* bytesPerRow, unsigned int* depth, int* imageSize);
+extern "C" int func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* imageSize, unsigned int* depth, int* bytesPerRow);
 extern "C" void func_001A3580(igImage* image);
 extern "C" const char* func_001A4290(const char* name);
 extern "C" bool func_0019E840(igClut* clut, const char* name);
@@ -4185,8 +4185,8 @@ int igImage::vfuncA0() {
 }
 
 void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
-    int bytesPerRow;
     int imageSize;
+    int bytesPerRow;
     unsigned int bitsInt;
     unsigned int bitsIdx;
     unsigned int bitsRed;
@@ -4205,7 +4205,7 @@ void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
         _bitsBlu = bitsBlu;
         _bitsAlpha = bitsAlpha;
         _bitsDepth = bitsDepth;
-        func_001A27B0(this, _pfmt, _px, _py, &bytesPerRow, &depth, &imageSize);
+        func_001A27B0(this, _pfmt, _px, _py, &imageSize, &depth, &bytesPerRow);
         _pz = depth;
     }
 }
@@ -4285,9 +4285,216 @@ void igImage::vfunc2C() {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* imageSize, unsigned int* depth, int* bytesPerRow) {
+    int bw;
+    int bh;
+    if (format == 0x8000) {
+        return -1;
+    }
+    switch (format) {
+    case 0x0:
+        *depth = 1;
+        *bytesPerRow = width;
+        break;
+    case 0x1:
+        *depth = 1;
+        *bytesPerRow = width;
+        break;
+    case 0x2:
+        *depth = 2;
+        *bytesPerRow = width;
+        break;
+    case 0x3:
+        *depth = 2;
+        *bytesPerRow = width * 2;
+        break;
+    case 0x4:
+        *depth = 3;
+        *bytesPerRow = width;
+        break;
+    case 0x5:
+        *depth = 3;
+        *bytesPerRow = width * 3;
+        break;
+    case 0x11:
+        *depth = 1;
+        *bytesPerRow = width;
+        break;
+    case 0x12:
+        *depth = 2;
+        *bytesPerRow = width * 2;
+        break;
+    case 0x13:
+        *depth = 3;
+        *bytesPerRow = width * 3;
+        break;
+    case 0x14:
+        *depth = 4;
+        *bytesPerRow = width * 4;
+        break;
+    case 0x6:
+        *depth = 4;
+        *bytesPerRow = width;
+        break;
+    case 0x7:
+        *depth = 4;
+        *bytesPerRow = width * 4;
+        break;
+    case 0x8:
+        *depth = 4;
+        *bytesPerRow = width * 2;
+        break;
+    case 0xA:
+        *depth = 3;
+        *bytesPerRow = width * 2;
+        break;
+    case 0x9:
+        *depth = 4;
+        *bytesPerRow = width * 2;
+        break;
+    case 0xB:
+        *depth = 4;
+        *bytesPerRow = width * 2;
+        break;
+    case 0x10000:
+        *depth = 1;
+        *bytesPerRow = width;
+        break;
+    case 0x10001:
+        *depth = 1;
+        *bytesPerRow = (width + 1) >> 1;
+        break;
+    case 0x10002:
+        *depth = 2;
+        *bytesPerRow = width * 2;
+        break;
+    case 0xC:
+    case 0x15:
+        *depth = 4;
+        bw = width >> 2;
+        bh = height >> 2;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 32;
+        *bytesPerRow = bw * 8;
+        return *imageSize;
+    case 0x18:
+        *depth = 2;
+        bw = width >> 2;
+        bh = height >> 2;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 32;
+        *bytesPerRow = bw * 8;
+        return *imageSize;
+    case 0x17:
+        *depth = 1;
+        bw = width >> 2;
+        bh = height >> 3;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 32;
+        *bytesPerRow = bw * 4;
+        return *imageSize;
+    case 0x19:
+        *depth = 2;
+        bw = width >> 2;
+        bh = height >> 3;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 32;
+        *bytesPerRow = bw * 4;
+        return *imageSize;
+    case 0x16:
+        *depth = 3;
+        bw = width >> 2;
+        bh = height >> 2;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 32;
+        *bytesPerRow = bw * 8;
+        return *imageSize;
+    case 0x1A:
+        *depth = 1;
+        bw = width >> 2;
+        bh = height >> 3;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 64;
+        *bytesPerRow = bw * 4;
+        return *imageSize;
+    case 0x1B:
+        *depth = 1;
+        bw = width >> 2;
+        bh = height >> 2;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 32;
+        *bytesPerRow = bw * 8;
+        return *imageSize;
+    case 0x1C:
+        *depth = 1;
+        bw = width >> 2;
+        bh = height >> 2;
+        bw = bw > 1 ? bw : 1;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 64;
+        *bytesPerRow = bw * 16;
+        return *imageSize;
+    case 0x22:
+    case 0xD:
+    case 0xE:
+        *depth = 4;
+        bw = width >> 2;
+        bw = bw > 1 ? bw : 1;
+        bh = height >> 2;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 8;
+        *bytesPerRow = bw * 8;
+        return *imageSize;
+    case 0xF:
+    case 0x10:
+        *depth = 4;
+        bw = width >> 2;
+        bw = bw > 1 ? bw : 1;
+        bh = height >> 2;
+        bh = bh > 1 ? bh : 1;
+        *imageSize = bw * bh * 16;
+        *bytesPerRow = bw * 16;
+        return *imageSize;
+    case 0x1D:
+        *depth = 2;
+        *bytesPerRow = width * 2;
+        break;
+    case 0x1E:
+        *depth = 2;
+        *bytesPerRow = width * 4;
+        break;
+    case 0x1F:
+        *depth = 3;
+        *bytesPerRow = width * 2;
+        break;
+    case 0x20:
+        *depth = 4;
+        *bytesPerRow = width * 4;
+        break;
+    case 0x21:
+        *depth = 4;
+        *bytesPerRow = width * 4;
+        break;
+    default:
+        return *imageSize;
+    }
+    image->vfuncA4(bytesPerRow);
+    *imageSize = height * *bytesPerRow;
+    return *imageSize;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A27B0);
+#endif
 
-void igImage::vfuncA4() {
+void igImage::vfuncA4(int* bytesPerRow) {
 }
 
 #ifdef NON_MATCHING
@@ -4620,8 +4827,8 @@ extern "C" void func_001A4260(void* self, igImage* image, unsigned char* data) {
     image->_pImage = data;
 }
 
-extern "C" void func_001A4270(igImageLoader* loader, igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* bytesPerRow, unsigned int* depth, int* imageSize) {
-    func_001A27B0(image, format, width, height, bytesPerRow, depth, imageSize);
+extern "C" void func_001A4270(igImageLoader* loader, igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* imageSize, unsigned int* depth, int* bytesPerRow) {
+    func_001A27B0(image, format, width, height, imageSize, depth, bytesPerRow);
 }
 
 /* The extension of a file name: the last "." and what follows, or NULL. */
