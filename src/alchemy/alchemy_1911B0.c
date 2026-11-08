@@ -10148,7 +10148,27 @@ IG_GFX_PIXEL_PIPELINE_MODE igPsx2VisualContext::vfunc240() {
     return _pixelPipelineMode;
 }
 
+#ifdef NON_MATCHING
+/* Converts the alpha byte of each colour in src into dst for a GS range: 0x80 halves it with
+   rounding, 0xFF doubles it (alch177). The caller passes both lists by value (addRef, release
+   after). */
+extern "C" void func_001C8420(igRef<igUnsignedIntList> src, igRef<igUnsignedIntList> dst, int range) {
+    for (unsigned int i = 0; i < src->getCount(); i++) {
+        unsigned int c = ((unsigned int*)src->_data)[i];
+        if (range == 0x80) {
+            c = (c & 0xFFFFFF) | (((c >> 1) & 0x7F000000) + (c & 0x1000000));
+        } else if (range == 0xFF) {
+            unsigned int high = (c & 0x80000000) >> 7;
+            c = (c & 0xFFFFFF) | (high + (((c & 0xFF000000) - high) << 1));
+        }
+        if (dst->getCount() != 0 && (int)i >= 0 && (int)i < dst->getCount()) {
+            ((unsigned int*)dst->_data)[i] = c;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8420);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFv);
 

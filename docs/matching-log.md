@@ -3309,3 +3309,12 @@ Lane on alchemy_1911B0 (from `0ea6f5f`).
 - GATES alch176: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7479 -> 7482. unguard_loop: 3 taken out of the guard, byte-identical (all three linked).
 - Constructs for a ruling: the never-advancing list loop in `func_001C1090` (the bug is in the target); the `0.6f` literal for the `$gp` literal-pool load at 0x46E6D0 (sdata) instead of an extern.
 - Scripts in `build/alch176/`: `p1.txt` (rename pairs for sig17's `rn.py`), blocks `b1.txt`-`b4.txt` (`b2lit.txt` is the exact light reset, `b4.txt` the untried 0x1C8420 draft), `docs.py`, `ho.py`.
+
+## alch177, 2026-11-09
+Lane on alchemy_1911B0 (from `562f922`).
+- `func_001C8420` guarded NON_MATCHING at 3 of 49 (row): alch176's draft scored 9; `unsigned int i` gives the loop's `sltu`, and the setter's `bltz`/`slt` then need `(int)i >= 0 && (int)i < ...` (8); reading `dst->getCount()` twice in the test (as an inlined `set` would) fixes the t3/t4 colouring (3, the same as a `list` pointer local). Left: the preheader emits `li 255` after the `lui`s for 0x80000000/0xFF000000 (target: right after `li 128`); a `switch` (48), the 0xFF branch without `high`, and `0xFF == range` do not move it.
+- `func_001B84D0` (row): the sibling's `alpha <<= 24;` (14, unchanged), the masks inline (15), in-place nibble doubling of g, r, b (20). Not exact.
+- `func_001B8370`, `func_001C8800`: not retried.
+- Constructs for a ruling: the `(int)i` casts in `func_001C8420`'s bounds test (the loop compares unsigned, the test signed).
+- GATES alch177: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7492 -> 7492 (after `configure.py --split`).
+- Scripts and blocks in `build/alch177/`: `b1.txt`-`b10.txt` (0x1C8420; `b7.txt` is the kept body), `c1.txt`-`c5.txt` (0x1B84D0).
