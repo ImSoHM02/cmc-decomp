@@ -9841,9 +9841,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__6igFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145F90);
 
+#ifdef NON_MATCHING
+extern "C" bool func_00145FA0(const char* path) {
+    if (path == NULL) {
+        return false;
+    }
+    if (path[0] == '/' || path[0] == '\\') {
+        return true;
+    }
+    return strchr(path, ':') != NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145FA0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" bool func_00146000(const char* path) {
+    if (path == NULL) {
+        return false;
+    }
+    if (strchr(path, '/') == NULL && strchr(path, '\\') == NULL) {
+        return false;
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146000);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146060);
 
@@ -12354,7 +12378,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C770);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C7D0);
 
+#ifdef NON_MATCHING
+extern "C" int func_0016C8F0(igStringTable* table, const char* string);
+extern "C" int func_0016C7D0(igStringTable* table, const char* string);
+extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
+    int index = func_0016C8F0(table, string);
+    if (index != -1) {
+        return index;
+    }
+    return func_0016C7D0(table, string);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C8A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C8F0);
 
@@ -12878,9 +12914,34 @@ void* igArenaMemoryPool::vfunc19C() {
     return _arenaState->_end810;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0017F5E0(unsigned short* value) {
+    unsigned short swapped;
+    unsigned char* src = (unsigned char*)value;
+    ((unsigned char*)&swapped)[0] = src[1];
+    ((unsigned char*)&swapped)[1] = src[0];
+    *value = swapped;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F5E0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0017F610(unsigned int* value) {
+    union {
+        unsigned int word;
+        unsigned char bytes[4];
+    } swap;
+    unsigned char* src = (unsigned char*)value;
+    swap.bytes[0] = src[3];
+    swap.bytes[1] = src[2];
+    swap.bytes[2] = src[1];
+    swap.bytes[3] = src[0];
+    *value = swap.word;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F610);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F650);
 
@@ -13516,7 +13577,23 @@ int igPsx2File::vfunc94() {
     return _bufPos;
 }
 
+#ifdef NON_MATCHING
+extern "C" int D_00470C80;
+extern "C" char D_0042EF48[];
+extern "C" char D_0042EF50[];
+extern "C" char* D_00470C78;
+extern "C" void func_00187EB0() {
+    if (D_00470C80 == 0) {
+        if (D_00470C78 == NULL) {
+            D_00470C78 = D_0042EF48;
+        }
+    } else {
+        D_00470C78 = D_0042EF50;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00187EB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00187F00);
 
