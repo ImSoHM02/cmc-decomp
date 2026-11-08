@@ -14356,7 +14356,30 @@ void* igStackMemoryPool::vfuncC4(unsigned int size) {
     return (void*)(stackPtr + padding);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__17igStackMemoryPoolFUiUs);
+void* igStackMemoryPool::alloc(unsigned int size, unsigned short align) {
+    if (size == 0) {
+        size = 1;
+    }
+    unsigned short poolAlignment = _alignment;
+    if (size == 0) {
+        return NULL;
+    }
+    align = align > poolAlignment ? align : poolAlignment;
+    unsigned int mask;
+    unsigned int alignment = align;
+    mask = alignment - 1;
+    unsigned int nextInt = _nextInt;
+    unsigned int stackPtr = _stackPtr;
+    unsigned int padding = (alignment - (stackPtr & mask)) & mask;
+    size += padding;
+    if ((int)(nextInt - stackPtr) < (int)size) {
+        return NULL;
+    }
+    _stackPtr = stackPtr + size;
+    *(unsigned int*)_nextInt = size;
+    _nextInt -= 4;
+    return (void*)(stackPtr + padding);
+}
 
 void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
