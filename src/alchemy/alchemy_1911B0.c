@@ -127,7 +127,7 @@ extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _pad20[4]; }; /* 0x30 bytes, read from the accessors */
 struct igPsx2BufList { int _pad00[3]; igPsx2BufEntry* _data; igPsx2BufEntry* at(int index) { return &_data[index]; } };
-struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x24]; }; /* 0x90 bytes */
+struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x1C]; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 4 spot cone on, 8 changed (alch111) */
 struct igPsx2LightList { int _pad00[3]; igPsx2LightEntry* _data; igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; int _48; char _pad4C[4]; bool _50; bool _51; char _pad52[0x22]; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
@@ -248,6 +248,13 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern int D_00471F54;
+extern int D_004720A4;
+extern int D_004720A8;
+extern int D_00472030;
+extern long D_00471F10;
+extern "C" void func_0024CF30(unsigned int color);
+extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 extern int D_00472048;
 extern int D_00472068;
 extern "C" void func_0023EF80(float red, float green, float blue);
@@ -6159,7 +6166,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPsx2DisableE
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc74__16igPsx2DisableExtFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF8__19igPsx2VisualContextFv);
+#ifdef NON_MATCHING
+/* 1 diff: the operands of the `or` that joins the compare and the alpha are swapped
+   (hard-functions.md). The game's `==` binds before `|`, as written here. */
+void igPsx2VisualContext::vfuncF8(const igVec4f* color) {
+    unsigned int packed = func_001DC8D0(color, 1);
+    unsigned int alpha = ((packed >> 1) & 0x7F000000) + (packed & 0x1000000);
+    unsigned int rgb = packed & 0xFFFFFF;
+    if (_currentColor == rgb | alpha) {
+        D_00471F10++;
+    }
+    _currentColor = rgb | alpha;
+    func_0024CF30(_currentColor);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF8__19igPsx2VisualContextFPC7igVec4f);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncFC__19igPsx2VisualContextFUi);
 
@@ -6564,7 +6586,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc164__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
+    igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
+    if (light) {
+        int flags = light->_88;
+        if (light->_5C == cutoff) {
+            D_00471F54++;
+        }
+        light->_5C = cutoff;
+        if (light->_08 == 2 && cutoff != 180.0f) {
+            light->_88 |= 4;
+        } else {
+            light->_88 &= ~4;
+        }
+        if (flags != light->_88) {
+            light->_88 |= 8;
+        }
+        func_001BA250(this, light);
+    }
+}
 
 void igPsx2VisualContext::vfunc16C(int lightId, float value) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -7133,7 +7173,28 @@ unsigned int igPsx2VisualContext::vfunc27C() {
     return _stencilRefVal;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc280__19igPsx2VisualContextF23IG_GFX_STENCIL_FUNCTION);
+void igPsx2VisualContext::vfunc280(IG_GFX_STENCIL_FUNCTION func) {
+    switch (func) {
+    case IG_GFX_STENCIL_FUNCTION_NEVER:
+    case IG_GFX_STENCIL_FUNCTION_LESS:
+    case IG_GFX_STENCIL_FUNCTION_EQUAL:
+    case IG_GFX_STENCIL_FUNCTION_LEQUAL:
+    case IG_GFX_STENCIL_FUNCTION_GREATER:
+    case IG_GFX_STENCIL_FUNCTION_NOTEQUAL:
+    case IG_GFX_STENCIL_FUNCTION_GEQUAL:
+        if (_stencilState && !func_0023DCD0(4)) {
+            func_0023DC20(4);
+        }
+        break;
+    case IG_GFX_STENCIL_FUNCTION_ALWAYS:
+        func_0023DC70(4);
+        break;
+    }
+    if (_stencilFunc == func) {
+        D_00472030++;
+    }
+    _stencilFunc = func;
+}
 
 IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::vfunc284() {
     return _stencilFunc;
@@ -7681,7 +7742,17 @@ int igPsx2VisualContext::vfunc228(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_08;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc214__19igPsx2VisualContextFiii);
+void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
+    if (((igPsx2TexList*)_pTexList)->at(texture)->_0C == arg1) {
+        D_004720A4++;
+    }
+    if (((igPsx2TexList*)_pTexList)->at(texture)->_10 == arg2) {
+        D_004720A8++;
+    }
+    ((igPsx2TexList*)_pTexList)->at(texture)->_0C = arg1;
+    ((igPsx2TexList*)_pTexList)->at(texture)->_10 = arg2;
+    ((igPsx2TexList*)_pTexList)->at(texture)->_50 = true;
+}
 
 void igPsx2VisualContext::vfunc218(int texture, int* a, int* b) {
     *a = ((igPsx2TexList*)_pTexList)->at(texture)->_0C;
