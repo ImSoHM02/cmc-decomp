@@ -1,6 +1,22 @@
 #include "common.h"
 #include "game/actor.h"
 #include "game/stage.h"
+extern "C" void func_0014F780(void *p);
+extern "C" void func_0031FDB0(s32 *slot, s32 value);
+extern "C" s32 func_003B8680(s32 handle);
+typedef struct UnkKeySlots {
+    /* 0x00 */ char padSlots[0x38];
+    /* 0x38 */ s32 key38;
+    /* 0x3C */ char padSlots3C[0x3C];
+    /* 0x78 */ s32 key78;
+} UnkKeySlots;
+typedef struct UnkEntryA8 {
+    /* 0x00 */ char data[0xA8];
+} UnkEntryA8;
+typedef struct UnkEntryList {
+    /* 0x00 */ char head[0xC];
+    /* 0x0C */ UnkEntryA8 entries[1];
+} UnkEntryList;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -9,6 +25,8 @@
 typedef struct UnkKeyItem {
     /* 0x00 */ char pad00[0x38];
     /* 0x38 */ u32 flags;
+    /* 0x3C */ char pad3C[0x5C];
+    /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
 } UnkKeyItem;
 
 typedef struct UnkShort3 {
@@ -44,19 +62,33 @@ void func_00373860(UnkKeyItem *item, s32 on) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373890);
+extern "C" void func_00373890(UnkKeyItem *item, s32 value) {
+    if (item->flags & 1) {
+        item->unk98 = value;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003738B0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373AE0);
+extern "C" s32 func_00373AE0(s32 *table, s32 i) {
+    return table[i];
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373AF0);
+extern "C" void func_00373AF0(UnkKeySlots *obj, s32 value) {
+    func_0031FDB0(&obj->key78, value);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373B00);
+extern "C" UnkEntryA8 *func_00373B00(UnkEntryList *list, s32 i) {
+    return &list->entries[i];
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373B20);
+extern "C" void func_00373B20(UnkKeySlots *obj, s32 value) {
+    func_0031FDB0(&obj->key38, value);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373B30);
+extern "C" s32 func_00373B30(s32 *table, s32 i) {
+    return table[i];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373B40);
 
@@ -68,9 +100,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374410);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374520);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746B0);
+extern "C" void func_003746B0(void *p) {
+    func_0014F780(p);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746C0);
+extern "C" void func_003746C0(void *p) {
+    func_0014F780(p);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746D0);
 
@@ -134,13 +170,16 @@ s32 func_00377660(void) {
     return func_003B8580(D_005056F0, 0x600000, 0) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377690);
+extern "C" s32 func_00377690(void) {
+    return func_003B8680(D_005056F0) != 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003776C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377720);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003777A0);
+extern "C" void func_003777A0(void) {
+}
 
 /* Sets the flags to `mask` (mode < 0), sets the bits of `mask` (mode > 0) or clears them
  * (mode 0). */

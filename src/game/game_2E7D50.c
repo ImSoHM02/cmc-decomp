@@ -1,6 +1,12 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/cardman.h"
+#include "game/battle.h"
+extern "C" s32 (*jtbl_00415F10[])(void);
+extern "C" s32 (*jtbl_00415F80[])(void);
+extern "C" void func_003D4CA0(void);
+extern "C" void func_003D4CD0(void);
+extern "C" void func_003D3340(void);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -71,21 +77,35 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8B70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9000);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E91B0);
+extern "C" s32 func_002E91B0(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E91C0);
+extern "C" s32 func_002E91C0(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E91D0);
+extern "C" s32 func_002E91D0(void) {
+    return jtbl_00415F10[D_0048FD40.args[0]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9200);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E96C0);
+extern "C" s32 func_002E96C0(void) {
+    return 0x80;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E96D0);
+extern "C" s32 func_002E96D0(void) {
+    return 0x80;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E96E0);
+extern "C" s32 func_002E96E0(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E96F0);
+extern "C" s32 func_002E96F0(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9700);
 
@@ -131,11 +151,15 @@ UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0110);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F06D0);
+extern "C" s32 func_002F06D0(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F06E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F07C0);
+extern "C" s32 func_002F07C0(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F07D0);
 
@@ -145,9 +169,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0E00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F15C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1610);
+extern "C" s32 func_002F1610(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1620);
+extern "C" s32 func_002F1620(void) {
+    return 1;
+}
 
 s32 func_002F1630(void) {
     D_0048FD40.pos++;
@@ -174,7 +202,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F28F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F29D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2AA0);
+extern "C" s32 func_002F2AA0(void) {
+    return jtbl_00415F80[D_0048FD40.args[0]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2AD0);
 
@@ -194,7 +224,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4170);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4250);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4290);
+extern "C" s32 func_002F4290(void) {
+    return 0x80;
+}
 
 s32 func_002F42A0(void) {
     func_003D4AC0();
@@ -215,9 +247,15 @@ s32 func_002F4C90(void) {
     return 0x81;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CB0);
+extern "C" s32 func_002F4CB0(void) {
+    func_003D4CA0();
+    return 0x81;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CD0);
+extern "C" s32 func_002F4CD0(void) {
+    func_003D4CD0();
+    return 0x81;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CF0);
 
@@ -233,9 +271,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F52A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5310);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F53A0);
+extern "C" s32 func_002F53A0(void) {
+    D_0048FDE0.vars.round = D_0048FD40.code[D_0048FD40.pos];
+    D_0048FD40.pos++;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F53E0);
+extern "C" s32 func_002F53E0(void) {
+    func_003D3340();
+    return 0x81;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5400);
 
