@@ -1,7 +1,4 @@
-# Hand-off: chain cwrt (CodeWarrior runtime, `0x100000`-`0x1027D0`)
-
-Last lane: cwrt2. Merge its branch and start from here.
-
+# Hand-off: chain cwrt (CodeWarrior runtime, `0x100000`-`0x1027D0`); last lane cwrt2, merge its branch
 ## State
 - Two units: `src/cw/runtime.c` (`0x100000`-`0x102790`, `-Cpp_exceptions on`, own line in
   `config/cflags.txt`) and `src/cw/runtime2.c` (`func_00102790`, `func_001027A0`, exceptions off).
