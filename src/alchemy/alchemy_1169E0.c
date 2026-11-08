@@ -10980,11 +10980,45 @@ int igObjectRefMetaField::vfuncA8(igObject* object1, igObject* object2) {
     return *(int*)((char*)object1 + _offset) - *(int*)((char*)object2 + _offset);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__20igObjectRefMetaFieldFP8igObjectP8igObject);
+extern "C" int func_00160650(igObject* object1, igObject* object2);
+extern "C" int func_00160750(igObject* object1, igObject* object2);
+extern "C" int func_00160850(igObject* object1, igObject* object2);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB0__20igObjectRefMetaFieldFP8igObjectP8igObject);
+int igObjectRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
+    igObject* field1 = *(igObject**)((char*)object1 + _offset);
+    igObject* field2 = *(igObject**)((char*)object2 + _offset);
+    if (field1 == field2) {
+        return 1;
+    }
+    if (!field1 || !field2) {
+        return 0;
+    }
+    return func_00160850(field1, field2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB4__20igObjectRefMetaFieldFP8igObjectP8igObject);
+int igObjectRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
+    igObject* field1 = *(igObject**)((char*)object1 + _offset);
+    igObject* field2 = *(igObject**)((char*)object2 + _offset);
+    if (field1 == field2) {
+        return 1;
+    }
+    if (!field1 || !field2) {
+        return 0;
+    }
+    return func_00160650(field1, field2);
+}
+
+int igObjectRefMetaField::vfuncB4(igObject* object1, igObject* object2) {
+    igObject* field1 = *(igObject**)((char*)object1 + _offset);
+    igObject* field2 = *(igObject**)((char*)object2 + _offset);
+    if (field1 == field2) {
+        return 1;
+    } else if (field1 == 0 || field2 == 0) {
+        return 0;
+    } else {
+        return func_00160750(field1, field2);
+    }
+}
 
 igObjectRefMetaField::igObjectRefMetaField(igMetaObject* meta, int flag) : igRefMetaField(meta, flag) {
     _refCounted = true;
@@ -11305,11 +11339,53 @@ void igStringMetaField::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__17igStringMetaFieldFv);
 
+#ifdef NON_MATCHING
+int igStringMetaField::vfuncAC(igObject* object1, igObject* object2) {
+    const char* field1 = *(const char**)((char*)object1 + _offset);
+    const char* field2 = *(const char**)((char*)object2 + _offset);
+    if (field1 == field2) {
+        return 1;
+    }
+    if (!field1 || !field2) {
+        return 0;
+    }
+    return strcmp(field1, field2) == 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igStringMetaFieldFP8igObjectP8igObject);
+#endif
 
+#ifdef NON_MATCHING
+int igStringMetaField::vfuncB0(igObject* object1, igObject* object2) {
+    const char* field1 = *(const char**)((char*)object1 + _offset);
+    const char* field2 = *(const char**)((char*)object2 + _offset);
+    if (field1 == field2) {
+        return 1;
+    }
+    if (!field1 || !field2) {
+        return 0;
+    }
+    return strcmp(field1, field2) == 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB0__17igStringMetaFieldFP8igObjectP8igObject);
+#endif
 
+#ifdef NON_MATCHING
+int igStringMetaField::vfuncB4(igObject* object1, igObject* object2) {
+    const char* field1 = *(const char**)((char*)object1 + _offset);
+    const char* field2 = *(const char**)((char*)object2 + _offset);
+    if (field1 == field2) {
+        return 1;
+    }
+    if (!field1 || !field2) {
+        return 0;
+    }
+    return strcmp(field1, field2) == 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB4__17igStringMetaFieldFP8igObjectP8igObject);
+#endif
 
 igStringMetaField::igStringMetaField(igMetaObject* meta, int flag) : igRefMetaField(meta, flag) {
     _size = 4;
