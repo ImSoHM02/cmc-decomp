@@ -3353,3 +3353,11 @@ Delay-slot `lui $at` investigation (from `afa6b77`); no source change.
 - Next: find the nop-fill routine (the stage between `after-postallocation-scheduling` and `after-nop-fill`) in the 3.0b52 compiler and read its condition for pulling a successor's first instruction past a load. Compare it with the igMemoryFile vfunc54 case, which pulls past a stack load: dump it and diff its test block's flags and operands against t2's B2.
 - GATES dslot1: no source change (docs only); gates run at the end, line in the hand-off.
 - Scripts in `build/dslot1/`: `scan2.py` (addRef tests: slot and join head), `scan3.py`/`scan5.py` (lui-at slot fills by source: fall-through or target; scan5 also prints the test's previous instruction), `scan4.py` (empty slots next to a lui at), `sub.py` (a blocks file into a source copy for `mwdump.py --src-override`), trials `t2.txt`, `t3.txt`, `t5.txt`.
+
+## alch183, 2026-11-09
+Lane on alchemy_1C9820 (chain alch12, from `f593180`).
+- Exact and linked (unguard_loop: 1 out of the guard, byte-identical): `func_001D66B0` (plane contains sphere, 4 diffs before). The last two tests as one `int result;` if/else-if/else chain (`result = 2`, `1`, `0`) then `return result;`. `if (d <= r) return 1; return 0;`, `if (d > r) return 0; return 1;` and a `? 1 : 0` all fold the tail into a bool (`bc1t; li 1; li 0; andi 0xFF`); `int result = 0;` first schedules the stores differently (9); `if (r >= 0) { ... }` around everything shares the return 0 (27).
+- `0x1D74A0`, `0x1D7010`, `0x1D7310`: one cause, dx and dy colours swapped (row). Not moved by C89 declarations, a `radius` local, the result chain or `igLengthSquared(dx, dy, dz)`; the 0x1D7310 chain with inline squares is 12 by try.sh but objdiff counts it worse (one word longer), not kept.
+- GATES alch183: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7496 -> 7497.
+- Constructs for a ruling: none new (a result variable assigned in an if/else chain).
+- Blocks in `build/alch183/`: `a1`-`a6.txt` (a6 exact), `b1`-`b7.txt` (0x1D74A0), `c1`-`c3.txt` (0x1D7310).
