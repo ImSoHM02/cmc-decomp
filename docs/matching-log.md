@@ -1516,6 +1516,23 @@ batch built byte-identical with clean gates and no score moves anywhere.
 - `tools/unguard_loop.sh` then linked 27 functions, 324 bytes (`build/vtab1/measure2.py`
   against `89daeae`): `alchemy_1027D0` 11, `1169E0` 6, `1911B0` 4, `1DDC30` 6.
 
+## vtab7 (2026-11-08): base-class slots in 1911B0 and 1DDC30
+Same vtables 441 -> 446 of 456 (`build/vtab7/vtfix.py diag`); both batches byte-identical, gates
+clean, no score move.
+- igVisualContext, igVertexArray1_1, igTransformSequence: functions config named after the Psx2
+  or 1_5 subclass sat at the same slot of the base's own vtable; the bodies only use base fields.
+  The qualifier, `INCLUDE_ASM` and config names moved to the base and the subclass declarations
+  went. `func_001AED90` (empty, `extern "C"`) is `igVisualContext::vfunc84`; the subclass calls
+  it qualified (`j` with `this` in `$a0`, as vtab4's igMemoryPool). `func_001A7E90` and
+  `func_001A8120` are `igVertexArray1_1::vfuncB4`/`vfuncE0` (placeholders `()`; E0's body takes
+  four more arguments it hands to `vfunc58`, signature open). igTransformSequence declares 0x5C
+  and 0x64 pure again (0 in its vtable).
+- Placeholder overrides nothing defined: igPsx2VisualContext 0x114, 0x410, 0x41C-0x434;
+  igPsx2VertexArray1_1 0xF0/0xF4; igSimpleShader 0x9C/0xA0/0xA4; igTransformSequence1_5 0x70.
+- Open (other lanes' files): igVisualContext 0x2F0 and igVertexArray 0x60 (bodies in
+  `alchemy_1027D0.c` under the subclass qualifier), igPsx2VisualContext's 37 `func_` slots
+  (called by name from 1027D0). See `handoff/vtables.md`.
+
 ## vtab6 (2026-11-08): the last alchemy_1169E0 blockers, context extensions
 Same vtables 431 -> 441 of 456 (`build/vtab6/vtfix.py diag`); every batch byte-identical, gates
 clean, no score move.
