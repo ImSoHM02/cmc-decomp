@@ -34,6 +34,8 @@ struct igVec4f {
     igVec4f() {}
     igVec4f(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
     igVec4f(const igVec4f& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
+    /* hand: reread3. As igVec3f's (the morph weighted add 0x1CA770). */
+    void set(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
     /* hand: alch82. Member-wise equality: igPsx2VisualContext's material colour setters
        (0x1BA360..) compare the four components with a bool kept per step. */
     bool operator==(const igVec4f& other) const {

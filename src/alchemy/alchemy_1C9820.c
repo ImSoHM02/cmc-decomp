@@ -243,7 +243,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA4D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA510);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA770);
+/* Weighted add of four floats, out = a + b * t (as func_001C9F40). */
+extern "C" void func_001CA770(igVec4f* out, const igVec4f* a, const igVec4f* b, float t) {
+    out->set(a->x + b->x * t, a->y + b->y * t, a->z + b->z * t, a->w + b->w * t);
+}
 
 extern "C" float* func_001CA7D0(UnkMorphVertex* vertex) {
     return vertex->_34;
