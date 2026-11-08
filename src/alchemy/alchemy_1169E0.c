@@ -416,6 +416,8 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" void func_00168570(igResource* resource);
+extern "C" unsigned int func_0014F670(void* block);
 extern "C" int D_003F0008;
 /* (strpool1) Stores a counted string into the object's field (0x16A360, name unknown); the string
    arrives by value. */
@@ -10462,7 +10464,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CE70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CEC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc44__20__internalObjectListFv);
+void __internalObjectList::vfunc44() {
+    for (int i = _count; i < (_data ? (int)(func_0014F670(_data) / sizeof(igObject*)) : 0); i++) {
+        _data[i] = NULL;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CFB0);
 
@@ -12809,7 +12815,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168400);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168570);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__10igResourceFv);
+void igResource::vfunc2C() {
+    if (_asyncLoadState == 1) {
+        func_00168570(this);
+    }
+    _alignmentStrings = NULL;
+    _alignmentValues = NULL;
+    igObject::vfunc2C();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168720);
 
