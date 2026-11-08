@@ -9620,13 +9620,9 @@ extern "C" void func_0013FC40() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FC50);
 
-#ifdef NON_MATCHING
 extern "C" void func_0013FDF0(igEventTracker* tracker, int capacity) {
     tracker->_capacity = capacity;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FDF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FE00);
 
@@ -9841,7 +9837,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__6igFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145F90);
 
-#ifdef NON_MATCHING
 extern "C" bool func_00145FA0(const char* path) {
     if (path == NULL) {
         return false;
@@ -9851,11 +9846,7 @@ extern "C" bool func_00145FA0(const char* path) {
     }
     return strchr(path, ':') != NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145FA0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" bool func_00146000(const char* path) {
     if (path == NULL) {
         return false;
@@ -9865,9 +9856,6 @@ extern "C" bool func_00146000(const char* path) {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146000);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146060);
 
@@ -12341,34 +12329,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__15igStringRefLis
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C390);
 
-#ifdef NON_MATCHING
 extern "C" void func_0016C4C0(igStringTable* table, int capacity) {
     table->_capacity = capacity;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C4C0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0016C4D0(igStringTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C4D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C4E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C540);
 
-#ifdef NON_MATCHING
 extern "C" igResult func_0016C670(igStringTable* table, int capacity);
 extern "C" void func_0016C5F0(igStringTable* table) {
     func_0016C670(table, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C5F0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C620);
 
@@ -12378,7 +12354,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C770);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C7D0);
 
-#ifdef NON_MATCHING
 extern "C" int func_0016C8F0(igStringTable* table, const char* string);
 extern "C" int func_0016C7D0(igStringTable* table, const char* string);
 extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
@@ -12388,9 +12363,6 @@ extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
     }
     return func_0016C7D0(table, string);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C8A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C8F0);
 
@@ -12416,21 +12388,13 @@ int igStructMetaField::vfunc64() {
     return _alignment;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0016CE90(igSymbolTable* table, int capacity) {
     table->_capacity = capacity;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016CE90);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0016CEA0(igSymbolTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016CEA0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016CEB0);
 
@@ -12778,36 +12742,24 @@ void* igArenaMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0017C3A0(igArenaMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017C3A0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0017C3E0(igArenaMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017C3E0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void* func_0017C410(igArenaMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017C410);
-#endif
 
 void* igArenaMemoryPool::vfuncC4(unsigned int size) {
     return vfunc184(0, size, _alignment);
@@ -12914,7 +12866,6 @@ void* igArenaMemoryPool::vfunc19C() {
     return _arenaState->_end810;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0017F5E0(unsigned short* value) {
     unsigned short swapped;
     unsigned char* src = (unsigned char*)value;
@@ -12922,11 +12873,7 @@ extern "C" void func_0017F5E0(unsigned short* value) {
     ((unsigned char*)&swapped)[1] = src[0];
     *value = swapped;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F5E0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0017F610(unsigned int* value) {
     union {
         unsigned int word;
@@ -12939,9 +12886,6 @@ extern "C" void func_0017F610(unsigned int* value) {
     swap.bytes[3] = src[0];
     *value = swap.word;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F610);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F650);
 
@@ -13110,46 +13054,30 @@ void* igMallocMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001814F0(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001814F0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00181530(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00181530);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00181570(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00181570);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void* func_001815A0(igMallocMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001815A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__18igMallocMemoryPoolFUi);
 
@@ -13577,7 +13505,6 @@ int igPsx2File::vfunc94() {
     return _bufPos;
 }
 
-#ifdef NON_MATCHING
 extern "C" int D_00470C80;
 extern "C" char D_0042EF48[];
 extern "C" char D_0042EF50[];
@@ -13591,9 +13518,6 @@ extern "C" void func_00187EB0() {
         D_00470C78 = D_0042EF50;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00187EB0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00187F00);
 

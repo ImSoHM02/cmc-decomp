@@ -3,7 +3,7 @@
 Done so far: see `docs/matching-log.md` "## alch119", "## alch116", "## alch113".
 
 ## State
-See "## alch119" for whether the unguard loop ran; anything still under NON_MATCHING from alch119 is exact and only waits for `tools/unguard_loop.sh`.
+Nothing guarded is waiting: alch119 ran `tools/unguard_loop.sh` (19 unguarded, byte-identical).
 
 ## Tools
 `build/tools-shared/worker_tools/alch113/` (`asm.py NAME...`, `targets.py`, `owners.py`, `dis.py`, `callers.py`). Copy single scripts to `build/LANE/` and `sed -i 's#build/alch113#build/LANE#'` them; owners.py reads `build/LANE/targets.txt` (from `targets.py 200`). alch119's blocks are in its worktree `build/alch119/b/` (v1..v4, k2).
