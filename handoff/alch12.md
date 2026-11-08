@@ -21,7 +21,7 @@ hand-off is in git history.
    assigned in another order (the 0x1DB640 lever).
 2. `0x1D7830` (38): far point computed y,z,x (target x,z,y); try the same split-declaration
    lever on dx/dy/dz and the far point, or an if/else shape.
-3. `0x1D6A40`: leave (literal needs a unit split, ruled tooling).
+3. `0x1D6A40`: done (units5: `tools/cc.py` gives the literal one section per pool copy; no unit split, the unit is still `alchemy_1C9820`).
 4. alch70's list: `0x1D81A0`, `0x1D41C0`/`0x1D4290`, `0x1D73B0` with `0x1D4C60`, `0x1D7F90`,
    `0x1D4B70`, `0x1DBE00`; then by size. Graphics Gems I code (inverse.c, det, adjoint) may
    be the source of other matrix helpers here: `0x1DB3E0` (adjoint) is the next guess.
@@ -36,5 +36,5 @@ hand-off is in git history.
   plus a build. Write files with the Write tool and loop inside a script file.
 
 ## Half-done
-Nothing uncommitted. Rows: `hard-functions.md` alchemy_1C9820 rows for 0x1D6E20, 0x1D7830,
-0x1D6A40; `matching-log.md` "## alch112".
+Nothing uncommitted. Rows: `hard-functions.md` alchemy_1C9820 rows for 0x1D6E20, 0x1D7830;
+`matching-log.md` "## alch112", "## units5".

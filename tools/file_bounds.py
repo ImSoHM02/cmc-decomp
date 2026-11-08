@@ -21,7 +21,11 @@ the .data items it takes the address of (Alchemy reaches its field-name strings 
   * duplicate literals: Metrowerks pools equal strings (and float constants) only
     within one file and the linker does not merge them across files, so two
     functions using two copies of one string are in different files; when only one
-    possible cut lies between them it is CERTAIN.
+    possible cut lies between them it is CERTAIN. The $gp float pool (.lit,
+    0x46E680-0x46E728) is not used: the linker built it, its entries serve several
+    files and some values sit there twice with interleaved users (units5,
+    docs/game-engine.md 8.2). Its copies are all closer than 0x100, so the filter
+    below dropped them before; now they are left out by name.
 
 Only addresses and counts are printed, never game bytes.
 """
@@ -177,10 +181,9 @@ def analyse(img, starts, lo, hi, span):
                 elif any((img.word(b) & 0xFC00003F) == 0x00000008
                          for b in range(a, min(a + 40, bounds[i + 1]), 4)):
                     items.setdefault(sec, set()).add(t)          # switch table
-            elif sec in (".rodata", ".lit") and kind in ("fload", "gpfload"):
+            elif sec == ".rodata" and kind in ("fload", "gpfload"):
                 values.setdefault(("flt", img.word(t)), set()).add(t)
-                if sec == ".rodata":
-                    items.setdefault(sec, set()).add(t)
+                items.setdefault(sec, set()).add(t)
             elif sec == ".data" and kind == "addr":
                 items.setdefault(sec, set()).add(t)
                 for p, st in array_strings(t):
