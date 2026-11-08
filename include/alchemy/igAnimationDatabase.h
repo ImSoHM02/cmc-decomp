@@ -19,7 +19,7 @@ class igSkinList;
 class igAnimationDatabase : public igInfo {
 public:
     IG_DECLARE_META(igAnimationDatabase)
-    virtual void vfunc54(); /* 54: func_001FFA50 (vtab2) */
+    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 54: func_001FFA50 (vtab2) */ /* hand: sig15 */
     virtual igObject* vfunc58(const char* name); /* 58: func_001FF4D0 (vtab2) (alch139) */
     igRef<igSkeletonList> _skeletonList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAnimationList> _animationList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */

@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igImageUtils.h"
 
+typedef void (*igImageConvertFunc)(void* dst, const void* src, int count); /* hand: sig15 */
+
 /* igImageConvert: meta 0x004713F8, size 0x8, abstract, registered by func_00195F60.
    vtable 0x00466A10 (19 slots; from getMeta slot).
    Slots this class sets (offset: function):
@@ -13,6 +15,10 @@
 class igImageConvert : public igImageUtils {
 public:
     IG_DECLARE_META(igImageConvert)
+    /* 0x54: the pixel converter for a format, one way or the other (igPsx2ImageConvert's returns
+       func_001B8840-style routines or NULL; order is not read). Provisional: one implementation;
+       the converters' own pointer types differ, so the type is generic. */ /* hand: sig15 */
+    virtual igImageConvertFunc vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) = 0;
     virtual bool vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; alch88: can convert, from func_001A0890 and igPsx2ImageConvert */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */

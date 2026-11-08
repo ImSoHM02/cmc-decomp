@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value);
 extern "C" void func_00168570(igResource* resource);
 extern "C" unsigned int func_0014F670(void* block);
 extern "C" int D_003F0008;
@@ -10401,7 +10402,7 @@ igResult igIGBFile::vfunc7C() {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__6igInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__6igInfoFP9igIGBFileP8igObject);
 
 igMetaObject* igInfo::getMeta() {
     return _Meta;
@@ -10648,7 +10649,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFPv
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFPCvii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__11igMediaFileFv);
 
@@ -10956,7 +10957,7 @@ int igMemoryFile::vfunc64(void* buffer, int size, int count) {
     return bytes / size;
 }
 
-int igMemoryFile::vfunc6C() {
+int igMemoryFile::vfunc6C(const void* buffer, int size, int count) {
     return -1;
 }
 
@@ -12138,7 +12139,7 @@ void igObject::vfunc3C() {
 void igObject::vfunc44() {
 }
 
-void igObject::vfunc48() {
+void igObject::vfunc48(igMetaObject* meta) {
 }
 
 void igObject::vfunc4C(igMetaObject* meta) {
@@ -14592,7 +14593,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001873A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__10igPsx2FileFPvii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__10igPsx2FileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__10igPsx2FileFPCvii);
 
 extern "C" int fioWrite(int fd, const void* buffer, int size);
 int igPsx2File::vfunc78() {
@@ -15238,7 +15239,16 @@ extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
     func_0018BB50(D_00470B30, thread);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__19igPsx2ThreadManagerFv);
+igThread* igPsx2ThreadManager::vfunc54() {
+    int priority;
+    igThread* thread;
+    int id;
+    id = GetThreadId();
+    priority = ChangeThreadPriority(id, 1);
+    thread = (igThread*)func_0015ECA0(_threadList, igPsx2Thread_k_threadID, GetThreadId());
+    ChangeThreadPriority(id, priority);
+    return thread;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BB50);
 
