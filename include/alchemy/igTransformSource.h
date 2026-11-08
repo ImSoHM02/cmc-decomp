@@ -16,11 +16,11 @@ class igTransformSource : public igObject {
 public:
     IG_DECLARE_META(igTransformSource)
     virtual bool vfunc54(igMatrix44f& m, long time) = 0; /* 0x54 */ /* hand: alch9 */
-    virtual bool vfunc58(igMatrix44f& m, long time, int extra, int extra2); /* 0x58 */ /* hand: matrix1 */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* hand: matrix1; extra int* (alch62: 1_5 slot 0x5C passes &_lastTime) */
+    virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: alch62, from func_001FDE50 */
+    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: alch62, from func_001FDF20 */
+    virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: alch62, from func_001FDDE0 */
+    virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: alch62, from func_001FDEA0 */
     virtual bool vfunc6C(); /* 0x6C */ /* hand: alch9 */
     virtual void vfunc70(const igMatrix44f* m); /* 0x70 */ /* hand: alch9 */
     virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
