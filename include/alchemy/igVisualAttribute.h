@@ -13,6 +13,8 @@
 class igVisualAttribute : public igAttr {
 public:
     IG_DECLARE_META(igVisualAttribute)
+    virtual void vfunc58(igVisualContext* context) = 0; /* 0x58: pure in the vtable */ /* hand: alch90 */
+    virtual void vfunc60(igVisualContext* context) = 0; /* 0x60: pure in the vtable */ /* hand: alch90 */
 };
 
 #endif
