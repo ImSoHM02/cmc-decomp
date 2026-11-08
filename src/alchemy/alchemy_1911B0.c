@@ -4143,7 +4143,27 @@ bool igClut::vfunc58() {
     return result;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_0019E3E0(igClut* clut) {
+    unsigned int i;
+    unsigned char* data;
+    bool result = false;
+    if (clut->_fmt == 7) {
+        data = clut->_pData;
+        for (i = 0; i < clut->_numEntries; i++) {
+            unsigned int alpha = data[3];
+            data[3] = (alpha & 0x80) ? ~(unsigned char)alpha << 1 : alpha << 1;
+            data += 4;
+        }
+        result = true;
+    } else if (clut->_fmt != 5) {
+        return false;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E3E0);
+#endif
 
 extern "C" bool func_0019E450(igClut* clut) {
     if (clut->_isAlphaScaled) {
@@ -4167,7 +4187,27 @@ extern "C" bool func_0019E650(igClut* clut) {
     return true;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_0019E6A0(igClut* clut) {
+    unsigned int i;
+    unsigned char* data;
+    bool result = false;
+    if (clut->_fmt == 7) {
+        data = clut->_pData;
+        for (i = 0; i < clut->_numEntries; i++) {
+            int alpha = data[3];
+            data[3] = (alpha >> 1) + (alpha & 1);
+            data += 4;
+        }
+        result = true;
+    } else if (clut->_fmt != 5) {
+        return false;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E6A0);
+#endif
 
 void igClut::vfunc2C() {
     if (_pData) {
