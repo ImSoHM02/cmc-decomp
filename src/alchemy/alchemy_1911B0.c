@@ -251,6 +251,13 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
 #include "alchemy/igUnsignedCharList.h"
+extern "C" void func_001C8700(igPsx2VisualContext* context);
+extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
+extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
+extern "C" int func_002466C0(int channel, long sequence);
+extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, unsigned char weightCount);
+extern "C" void func_0023FCC0(unsigned int count, unsigned char weightCount, void* dest, int matrixCount);
+extern long D_003F39C0;
 extern "C" void func_001D9A70(igMatrix44f* matrix);
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern const char D_004350F0[]; /* "showFrameRate" */
@@ -9091,9 +9098,142 @@ void igPsx2VisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8700);
 
+#ifdef NON_MATCHING
+extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendIndex, void* matrices, void* normalMatrices, void** verts, void** norms, int matrixCount) {
+    int i;
+    int found;
+    int count;
+    unsigned int* format;
+    long sequence;
+    *verts = 0;
+    *norms = 0;
+    format = array->vfunc5C();
+    if (blendIndex == array->_blendIndex) {
+        *verts = ((void**)array->_pBlendedVertsList->_data)[array->_lastArrayUsed];
+        if (*format & 2) {
+            *norms = ((void**)array->_pBlendedNormsList->_data)[array->_lastArrayUsed];
+        }
+        return;
+    }
+    array->_blendIndex = blendIndex;
+    i = 0;
+    count = array->_pWaitSeqList->getCount();
+    found = -1;
+    for (; i < count; i++) {
+        sequence = ((long*)array->_pWaitSeqList->_data)[i];
+        if (found > -1 && func_002466C0(1, sequence) > 0) {
+            func_0013A690(array->_pWaitSeqList, i, 8);
+            func_0014F610(((void**)array->_pBlendedVertsList->_data)[i]);
+            func_0013AA20(array->_pBlendedVertsList, i);
+            if (*format & 2) {
+                func_0014F610(((void**)array->_pBlendedNormsList->_data)[i]);
+                func_0013AA20(array->_pBlendedNormsList, i);
+            }
+            i--;
+            count--;
+        } else if (func_002466C0(1, sequence) > 0) {
+            *verts = ((void**)array->_pBlendedVertsList->_data)[i];
+            found = i;
+            if (*format & 2) {
+                *norms = ((void**)array->_pBlendedNormsList->_data)[i];
+            }
+        }
+    }
+    if (found < 0) {
+        igPsx2LongList* seqList = array->_pWaitSeqList;
+        found = seqList->getCount();
+        if (found < seqList->getCapacity()) {
+            seqList->_count++;
+        } else {
+            func_0013A480(seqList, found + 1, 8);
+        }
+        ((long*)seqList->_data)[found] = D_003F39C0;
+        *verts = func_00160E30(array)->vfuncC4(array->_numVerts * sizeof(igVec3f));
+        igPointerList* list = array->_pBlendedVertsList;
+        int index = list->getCount();
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, 4);
+        }
+        ((void**)list->_data)[index] = *verts;
+        if (*format & 2) {
+            *norms = func_00160E30(array)->vfuncC4(array->_numVerts * sizeof(igVec3f));
+            igPointerList* normList = array->_pBlendedNormsList;
+            int normIndex = normList->getCount();
+            if (normIndex < normList->getCapacity()) {
+                normList->_count++;
+            } else {
+                func_0013A480(normList, normIndex + 1, 4);
+            }
+            ((void**)normList->_data)[normIndex] = *norms;
+        }
+    }
+    array->_lastArrayUsed = found;
+    void* positions = array->_vdata[0] ? array->_vdata[0] : 0;
+    void* normals = array->_vdata[1] ? array->_vdata[1] : 0;
+    float* weights = array->_blendWeights;
+    if (array->_blendIndices) {
+        func_0023F750(positions, matrices, weights, array->_blendIndices, (*format & 0xF0) >> 4);
+        func_0023FCC0(array->_numVerts, (*format & 0xF0) >> 4, *verts, matrixCount);
+        if ((*format & 2) && normalMatrices) {
+            func_0023F750(normals, normalMatrices, weights, array->_blendIndices, (*format & 0xF0) >> 4);
+            func_0023FCC0(array->_numVerts, 1, *norms, matrixCount);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8800);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* stream, int count) {
+    igVertexDataList* list = stream->_vertexDataList;
+    igRef<igVertexData> texCoordData = NULL;
+    igVertexData* normals = NULL;
+    igRef<igVertexData> normalData = NULL;
+    igVertexData* weights = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)5, 0);
+    igVertexData* indices = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)6, 0);
+    if (context->_bLightingEnabled || context->_texCoordSource[0] == 2) {
+        if (context->_inverseTransposeNeedValidation) {
+            func_001C8700(context);
+        }
+        normalData = func_001A88C0(list, (IG_VERTEX_COMPONENT_TYPE)3, 0, 0x7734);
+        if (!normalData) {
+            igRef<igVec3fList> data(igVec3fList::instantiateFromPool(NULL), igTakeReference());
+            data->setCount(count, sizeof(igVec3f));
+            normalData.instantiate(NULL);
+            normalData->_data = data;
+            normalData->_componentType = (IG_VERTEX_COMPONENT_TYPE)3;
+            normalData->_userID = 0x7734;
+            func_00161B00(list, normalData);
+            normals = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)3, 0);
+            normals->_componentIndex = 0x7734;
+        } else {
+            normals = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)3, 0x7734);
+        }
+    }
+    igVertexData* texCoords;
+    texCoordData = func_001A88C0(list, (IG_VERTEX_COMPONENT_TYPE)1, 0, 0x7734);
+    if (!texCoordData) {
+        igRef<igVec3fList> data(igVec3fList::instantiateFromPool(NULL), igTakeReference());
+        data->setCount(count, sizeof(igVec3f));
+        texCoordData.instantiate(NULL);
+        texCoordData->_data = data;
+        texCoordData->_componentType = (IG_VERTEX_COMPONENT_TYPE)1;
+        texCoordData->_userID = 0x7734;
+        func_00161B00(list, texCoordData);
+        texCoords = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0);
+        texCoords->_componentIndex = 0x7734;
+    } else {
+        texCoords = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0x7734);
+    }
+    func_001C86C0(stream);
+    func_001C9140(context, texCoords, texCoordData, normals, normalData, weights, indices, func_001AC0D0(indices));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8C30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C9140);
 
