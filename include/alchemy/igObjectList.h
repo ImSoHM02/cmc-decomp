@@ -51,7 +51,7 @@ public:
     }
     void sortedInsert(T* item, int (*compare)(T**, T**)) {
         int index = func_0013AB90(this, &item, (void*)compare);
-        if (index == _count || compare(&item, &((T**)_data)[index]) != 0) {
+        if (_count == index || compare(&item, &((T**)_data)[index]) != 0) {
             insert(index, item);
         }
     }
