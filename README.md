@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 22.55% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 22.58% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -23,9 +23,9 @@ zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
 | zlib and libpng | 91 KB | 164 | 99.38% (149) | 99.38% (149) |
-| Alchemy | 1,362 KB | 7,570 | 31.02% (5,039) | 31.89% (5,252) |
+| Alchemy | 1,362 KB | 7,570 | 31.04% (5,041) | 31.92% (5,254) |
 | Sony SDK and libc (assembly for now) | 184 KB | 873 | 0.00% (0) | 0.00% (0) |
-| Total | 1,637 KB | 8,607 | 31.32% (5,188) | 32.05% (5,401) |
+| Total | 1,637 KB | 8,607 | 31.34% (5,190) | 32.07% (5,403) |
 
 The game and the CodeWarrior runtime were built with a CodeWarrior build that is not
 public. Their functions are matched with the reconstructed compiler, the public
@@ -34,10 +34,10 @@ public. Their functions are matched with the reconstructed compiler, the public
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 10.78% (1,529) | 10.96% (1,531) |
+| Game | 1,201 KB | 3,310 | 10.82% (1,531) | 11.00% (1,533) |
 | CodeWarrior runtime | 10 KB | 45 | 0.00% (0) | 0.00% (0) |
-| Total | 1,211 KB | 3,355 | 10.70% (1,529) | 10.88% (1,531) |
+| Total | 1,211 KB | 3,355 | 10.73% (1,531) | 10.91% (1,533) |
 
-All code: 2,847 KB in 11,962 functions, 22.55% linked (6,717) and 23.05% matched one by one (6,932).
+All code: 2,847 KB in 11,962 functions, 22.58% linked (6,721) and 23.07% matched one by one (6,936).
 
 <!-- progress:end -->
