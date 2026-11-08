@@ -10724,7 +10724,13 @@ int igIntMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__20__internalObjectListFP12igMetaObjecti);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc24__20__internalObjectListFv);
+void __internalObjectList::vfunc24() {
+    if (_Meta != NULL && _Meta->isRegistered()) {
+        return;
+    }
+    func_00160E30(this)->vfuncF4(_data);
+    _data = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CC20);
 
@@ -12590,7 +12596,12 @@ extern "C" igObjectRef func_0015F280() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F2C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __nw__8igObjectFUiiP12igMemoryPool);
+void* igObject::operator new(size_t size, int extra, igMemoryPool* pool) {
+    if (pool == NULL) {
+        pool = D_00470AA0;
+    }
+    return (char*)pool->vfuncC4(size + extra) + extra;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __nw__8igObjectFUiP12igMemoryPool);
 
@@ -15557,7 +15568,22 @@ extern "C" void func_00188EC0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188EF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__22igPsx2IopRpcConnectionFv);
+struct SemaParam {
+    int count;
+    int max_count;
+    int init_count;
+    int wait_threads;
+    unsigned int attr;
+    unsigned int option;
+};
+extern "C" SemaParam D_003F06C0;
+extern "C" int CreateSema(SemaParam* param);
+
+void igPsx2IopRpcConnection::vfunc28() {
+    _sifData = func_00160BA0(this, 0x28);
+    SemaParam param = D_003F06C0;
+    _sema = CreateSema(&param);
+}
 
 void igPsx2IopRpcConnection::vfunc2C() {
     if (_dataMemory) {
@@ -15994,7 +16020,11 @@ bool igPsx2Thread::vfunc54(igThread* other) {
     return _threadID == ((igPsx2Thread*)other)->_threadID;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__12igPsx2ThreadFv);
+void igPsx2Thread::vfunc28() {
+    unsigned short align = vfuncA0();
+    _stack = func_00160BE0(this, _stackSize, align);
+    _threadDoneSema->vfunc60(0);
+}
 
 void igPsx2Thread::vfuncD4() {
     _threadID = GetThreadId();
