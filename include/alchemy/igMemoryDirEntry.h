@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igMemoryDirEntry)
     virtual void vfunc74(); /* 0x74 */ /* hand: alch20 */
     virtual igObject* vfunc98(); /* 0x98 */ /* hand: alch20 */
-    virtual void vfunc80(); /* 0x80 */ /* hand: alch10 */
+    virtual void vfunc80(bool useTypeMeta); /* 0x80 (alch123) */
     virtual void vfunc6C(); /* 6C: func_00150F00 (vtab2) */
     virtual void vfunc94(); /* 94: func_001510D0 (vtab2) */
     virtual void vfunc8C(igIGBFile* file); /* 8C: func_001513E0 (vtab2) */

@@ -40,7 +40,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(igIGBFile* file); /* 0x7C hand: alch93, callers pass the file */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc80(bool useTypeMeta); /* 0x80 (alch123) */
     virtual void vfunc84(igIGBFile* file); /* 0x84 hand: alch93, callers pass the file */
     virtual void vfunc88(igIGBFile* file); /* 0x88 hand: alch93, callers pass the file */
     virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: alch93, callers pass the file */
