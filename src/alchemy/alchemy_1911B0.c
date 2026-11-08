@@ -254,6 +254,8 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern "C" void func_001A74B0(igVertexArray1_1* array);
+extern "C" void func_001C5980(igPsx2VertexArray1_1* array);
 extern "C" void func_0024D020(int value);
 extern "C" int func_0024D040();
 extern "C" int D_004357D0[];
@@ -9304,7 +9306,25 @@ void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1Fv);
 
+#ifdef NON_MATCHING
+void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
+    func_001A74B0(this);
+    if (igVertexArray::_Meta == meta) {
+        igVertexArray1_1::vfunc4C(meta);
+    }
+    func_001C5980(this);
+    if (_vertexFormat & 4) {
+        unsigned int i;
+        unsigned int* colors = (unsigned int*)_vdata[2];
+        for (i = 0; i < _numVerts; i++) {
+            unsigned int color = *colors;
+            *colors++ = (color & 0xFFFFFF) | (((color >> 1) & 0x7F000000) + (color & 0x1000000));
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__20igPsx2VertexArray1_1FP12igMetaObject);
+#endif
 
 void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;

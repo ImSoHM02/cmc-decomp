@@ -125,7 +125,7 @@ extern "C" int _dpfle(double a, double b) { return dpcmp(a, b) <= 0; }
 
 extern "C" int _dpfgt(double a, double b) { return dpcmp(a, b) > 0; }
 
-extern "C" int func_001000E0(double a, double b) { return dpcmp(a, b) >= 0; }
+extern "C" int _dpfge(double a, double b) { return dpcmp(a, b) >= 0; }
 
 typedef struct ArrayHeader {
     unsigned int size;

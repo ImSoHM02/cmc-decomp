@@ -10446,7 +10446,34 @@ igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     return NULL;
 }
 
+#ifdef NON_MATCHING
+void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
+    if (igTransformSequence::_Meta == meta) {
+        if (_timeList) {
+            for (int i = 0; i < _timeList->getCount(); i++) {
+                long time = 1000000000 * ((double*)_timeList->_data)[i];
+                int index = _timeListLong->getCount();
+                igLongList* list = _timeListLong;
+                if (index < list->getCapacity()) {
+                    list->_count++;
+                } else {
+                    func_0013A480(list, index + 1, sizeof(long));
+                }
+                ((long*)list->_data)[index] = time;
+            }
+            _timeList->_count = 0;
+        }
+        if (_startTime >= 0.0) {
+            vfuncF0(1000000000 * _startTime);
+        }
+    }
+    _interpolationMethod[0] = 1;
+    _interpolationMethod[1] = 3;
+    _interpolationMethod[2] = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc4C__22igTransformSequence1_5FP12igMetaObject);
+#endif
 
 void igTransformSequence1_5::vfuncF0(long offset) {
     _keyframeTimeOffset = offset;
