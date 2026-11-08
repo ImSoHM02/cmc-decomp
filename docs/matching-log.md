@@ -1872,3 +1872,11 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 9 exact and linked, no `NON_MA
 - Lever for the accessors: `char* p = a->_10 + 12;` then `int row = i / a->_24; int col = i % a->_24;` as locals (order picks `mflo`/`mfhi` first) and one `p += ...;` per term; a single expression folds the `+ 12` to the end, and without the locals the `mult` operands swap. Copies are `switch (count)` with falling-through cases 3, 2, 1.
 - Miss, back to `INCLUDE_ASM`: `func_0024D430` 95.3 (details in `handoff/ps2layer.md`); its `NON_MATCHING` C drew an `equiv_check` WARN on the `0x1000E010` read, so it was dropped.
 - Scripts: `build/alch67/` (alch59's `unw.py`, `put.py`, `chk.sh`, `dis.sh`, `score.py` and alch60's `gprel.sh` with the lane path; `b1.c`..`b6.c` blocks).
+
+## alch70, 2026-11-08
+`alchemy_1C9820` (chain alch12), new bodies by size.
+- Exact and linked (1): `func_001D80B0` (one-matrix point transform: per point, the matrix its index byte names; results into `rx`/`ry`/`rz` locals, then the three stores; the weights argument is not read). 6701 -> 6702.
+- Arguments read, declarations and pointer types updated: `func_001D7F90` (blended twin: `src, count, weights, indices, influences, matrices, dst, dstStride`), `func_001D81A0` (blend of 3-float points: `base, targets, weights, count, targetCount, dst, dstStride`), and the pointers `D_00472738`, `D_00472740`, `D_00472748`.
+- Back to `INCLUDE_ASM` (details in `handoff/alch12.md`): `func_001D81A0` (FP registers only), `func_001D41C0` (box corners: `f1`/`f2` swapped for y/z in each `set`; an `igVec3f(float, float, float)` constructor gives the same), `func_001D73B0` (sphere contains ray: `s1`/`s2` swapped as in `0x1D4C60`, typed or with both parameters downcast), `func_001D7F90` (scheduling and registers; the `0.0001f` literal does reference `D_0046E6A8`).
+- Not tried: `sqrt.s` users (`0x1D7510`, `0x1D7830`, `0x1DA910`, `0x1DC2B0`, `0x1D70A0`; nothing in `include/` declares `sqrtf`), the sign-bit bitfield `fabs` pattern (`0x1D62A0`, `0x1DB2E0`), the jump-table switch `0x1D4290`, `0x1DB640` (4x4 determinant).
+- Scripts: `build/alch70/` (alch66's `try1.sh`, `inc2.py`, `insdecl.py`, `lsown.py`, `t/` with the lane path; `b1.c`..`b4.c` blocks).

@@ -70,11 +70,11 @@ extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMa
 extern const float D_00437430[4];
 extern const float D_004372C8[3];
 /* hand: alch48. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments of 0x1D80B0 and 0x1D81A0 read by alch70. */
-extern "C" void func_001D7F90();
+extern "C" void func_001D7F90(float* src, unsigned int count, float* weights, unsigned char* indices, unsigned int influences, igMatrix44f* matrices, char* dst, int dstStride);
 extern "C" void func_001D80B0(float* src, unsigned int count, float* weights, unsigned char* indices, int indexStride, igMatrix44f* matrices, char* dst, int dstStride);
 extern "C" void func_001D81A0(float* base, float** targets, float* weights, unsigned int count, unsigned int targetCount, float* dst, int dstStride);
 extern "C" void func_001D8250();
-extern "C" void (*D_00472738)();
+extern "C" void (*D_00472738)(float*, unsigned int, float*, unsigned char*, unsigned int, igMatrix44f*, char*, int);
 extern "C" void (*D_00472740)(float*, unsigned int, float*, unsigned char*, int, igMatrix44f*, char*, int);
 extern "C" void (*D_00472748)(float*, float**, float*, unsigned int, unsigned int, float*, int);
 extern "C" void (*D_00472750)();
