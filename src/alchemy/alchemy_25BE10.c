@@ -23,7 +23,7 @@ extern "C" int WaitSema(int sema);
 extern "C" unsigned int strlen(const char* s);
 
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
-struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 3; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 3; unsigned char _3Cb3 : 2; char _3D[0x9B]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
+struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 3; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 3; unsigned char _3Cb3 : 2; char _3D[0x2B]; unsigned char _68b0 : 1; char _69; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned char _70b0 : 1; char _71; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x62]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
 extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
@@ -205,7 +205,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CFA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D250);
 
+#ifdef NON_MATCHING
+extern "C" void func_0025D3E0(int enable, int method, int ref)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_68b0 = enable;
+        D_0047C420->_6Ab3 = method;
+        D_0047C420->_6Clo = ref;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x2000;
+    } else {
+        D_0047C420->_70b0 = enable;
+        D_0047C420->_72b3 = method;
+        D_0047C420->_74lo = ref;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x4000;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D3E0);
+#endif
 
 extern "C" void func_0025D510(char a, char b, int c)
 {
