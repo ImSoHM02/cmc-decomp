@@ -479,6 +479,7 @@ Open functions that a lane couldn't match within the attempt cap, the fakematch 
 | game_38C400/game_39B9F0 (game26) | `func_003A4A20` | 20, kd9 | One pass | `slt v0` before `bnez` | Known difference 9 | NON_MATCHING |
 | game_38C400/game_39B9F0 (game26) | `func_003A4A80` | 23 | Actor local | 2.3 folds the first `actor->info` to the `D_00502EE0` address, the game reads through `s0` | Actor passed in through an inline if the game repeats this block | NON_MATCHING |
 | game_38C400/game_39B9F0 (game26) | `func_003A60C0` | 36 | One pass, nested call | Load order around the call's result | Take the actor index in a local first, as `func_003A6010` does | NON_MATCHING |
+| alchemy_251940 (alch94) | `func_0025BAB0` | 31 diffs (2 words short), loop test | Plain `Ps2Alarm*` global (55 diffs: the body reuses the test's load); `Ps2Alarm* volatile D_0047D518` with `while ((a = D_0047D518) != NULL && a->_08 == key) { a = D_0047D518; a->_10(a, a->_14); a = D_0047D518; ... }` (31 diffs); `key == a->_08`, `!(a == NULL)` (same 31); `for (;;)` with a top `break`, and a `?:` test (33) | Everything but the loop test matches. The game computes `a == NULL` as a value (`sltu v0,zero,v1; xori v0,1; bnez v0`) before `ld 8(v1)` and `beq s0,v0`; ours branches with `beqz` | An inline helper returning `D_0047D518 == NULL` (a materialised bool), with and without the `volatile`; dump the loop test | INCLUDE_ASM (no C kept) |
 
 ## Fakematches (accepted with evidence)
 

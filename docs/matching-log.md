@@ -2113,6 +2113,18 @@ alchemy_1027D0: no new bodies; 6 exact functions unguarded and linked (gates: bu
 - Left: `__vt__14igGeometryAttr` differs only at 0x9C: the original holds `getPrimLength__14igGeometryAttrFi` (0x110AD0, non-virtual in C) where C has the undefined `vfunc9C(unsigned int)`, so igGeometryAttr1_5's 0x9C override is `getPrimLength` too. Needs a member rename (orchestrator); then `igGeometryAttr::getMeta` unguards. `igImageMipMapList` (template) untouched.
 - Scripts: `build/alch90/vtdump.py` (original vtable by address, with names), `hdr.py`, `log_append.py`.
 
+## alch94, 2026-11-08
+PS2 layer, 3.0.3-020716 `-O4,s -sdatathreshold 1`. No new matches (6889 stays).
+- `-lang c` test (ruled): all six PS2-layer units converted mechanically (`extern "C"` dropped, the `extern "C" { }`
+  block removed, `typedef struct X X;` for every struct; script `build/alch94/toc.py`). Everything compiled, but the
+  build was not byte-identical: one run of 154 bytes, all inside `func_00251E10`. In C mode 3.0.3 copies the 8-byte
+  `Ps2RegPair`/`Ps2RegShort4` structs through FPU registers (`lwc1`/`swc1`), the game (and C++ mode) through `lw`/`sw`
+  and `lh`/`sh`. No other linked function moved. Switch reverted; the units stay `-lang c++`. So the per-declaration
+  `extern "C"` and the `extern "C" { }` block around `func_00251E10` are the matching form for now.
+- `func_0025BAB0` (alarm handler) left as asm after three attempts; row in `hard-functions.md`. `Ps2Alarm* volatile
+  D_0047D518` (the global itself volatile, not `volatile Ps2Alarm*`) takes it from 55 to 31 diffs: only the loop test is
+  left (the game materialises `a == NULL` with `sltu`/`xori` before branching).
+
 ## alch92, 2026-11-08
 PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathreshold 1`. Matched 6885 -> 6889, five functions newly linked.
 - `func_00251E10` linked. Cause of the misplacement: in C++ mode, 3.0.3 defers a function defined with a per-declaration
