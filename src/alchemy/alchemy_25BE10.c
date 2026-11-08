@@ -338,7 +338,24 @@ extern "C" void func_002613D0()
     D_0047D8A0 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002613E0);
+extern "C" int strcmp(const char* a, const char* b);
+extern "C" int atoi(const char* s);
+
+extern "C" int func_002613E0(const char* name)
+{
+    int pos = 0;
+    int result = -1;
+    do {
+        if (strcmp(D_003F98F0 + pos, name) == 0) {
+            pos += strlen(D_003F98F0 + pos) + 1;
+            result = D_0047D8A0 + atoi(D_003F98F0 + pos);
+            break;
+        }
+        pos += strlen(D_003F98F0 + pos) + 1;
+        pos += strlen(D_003F98F0 + pos) + 1;
+    } while (pos < D_0047D898);
+    return result;
+}
 
 extern int D_0047D8C8;
 extern short D_0047A498;
