@@ -7721,7 +7721,6 @@ void igPsx2ScissorExt::vfunc7C(int* x, int* y, int* w, int* h) {
     *h = _scissorHeight;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001B8F40(igPsx2LightEntry* light) {
     light->_00 = 0;
     light->_0C.set(0.0f, 0.0f, 0.0f);
@@ -7745,9 +7744,6 @@ extern "C" void func_001B8F40(igPsx2LightEntry* light) {
     light->_7C.set(0.0f, 0.0f, 0.0f);
     light->_88 = 8;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8F40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8FF0);
 
@@ -8628,7 +8624,6 @@ void igPsx2VisualContext::vfunc338(int unitID, bool enabled) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001BCB80(igPsx2VisualContext* context) {
     context->vfunc310(0, 4);
     context->vfunc310(1, 4);
@@ -8637,9 +8632,6 @@ extern "C" void func_001BCB80(igPsx2VisualContext* context) {
     context->vfunc354(-1);
     func_001BD340(context, true);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BCB80);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__19igPsx2VisualContextFi);
 
@@ -9550,7 +9542,6 @@ extern "C" void func_001C1050(igPsx2VisualContext* context) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
     igPsx2ContextNode* node = context->_unknown610;
     if (node != NULL) {
@@ -9563,9 +9554,6 @@ extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
     }
     context->_unknown610 = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1090);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1120);
 
