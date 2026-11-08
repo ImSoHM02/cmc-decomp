@@ -254,6 +254,10 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern "C" bool D_0046EA40;
+extern "C" bool D_0046EA44;
+extern "C" bool D_0046EA48;
+extern "C" bool D_0046EA54;
 extern "C" igMemoryPool* D_00470AA0;
 extern "C" void func_001A74B0(igVertexArray1_1* array);
 extern "C" void func_001C5980(igPsx2VertexArray1_1* array);
@@ -6774,9 +6778,89 @@ void igPsx2DisableExt::vfunc6C(igVisualContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPsx2DisableExtFv);
+int igPsx2DisableExt::vfunc70(int which) {
+    int result = -1;
+    switch (which) {
+    case 0:
+        result = D_0046EA54;
+        break;
+    case 1:
+        result = D_0046EA18;
+        break;
+    case 2:
+        result = D_0046EA24;
+        break;
+    case 4:
+        result = D_0046EA3C;
+        break;
+    case 5:
+        result = D_0046EA38;
+        break;
+    case 6:
+        result = D_0046EA28;
+        break;
+    case 7:
+        result = D_0046EA2C;
+        break;
+    case 8:
+        result = D_0046EA30;
+        break;
+    case 9:
+        result = D_0046EA34;
+        break;
+    case 10:
+        result = D_0046EA48;
+        break;
+    case 11:
+        result = D_0046EA40;
+        break;
+    case 12:
+        result = D_0046EA44;
+        break;
+    }
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc74__16igPsx2DisableExtFv);
+void igPsx2DisableExt::vfunc74(int which, bool value) {
+    switch (which) {
+    case 0:
+        D_0046EA54 = value;
+        break;
+    case 1:
+        D_0046EA18 = value;
+        break;
+    case 2:
+        D_0046EA24 = value;
+        break;
+    case 4:
+        D_0046EA3C = value;
+        break;
+    case 5:
+        D_0046EA38 = value;
+        break;
+    case 6:
+        D_0046EA28 = value;
+        break;
+    case 7:
+        D_0046EA2C = value;
+        break;
+    case 8:
+        D_0046EA30 = value;
+        break;
+    case 9:
+        D_0046EA34 = value;
+        break;
+    case 10:
+        D_0046EA48 = value;
+        break;
+    case 11:
+        D_0046EA40 = value;
+        break;
+    case 12:
+        D_0046EA44 = value;
+        break;
+    }
+}
 
 #ifdef NON_MATCHING
 /* 1 diff: the operands of the `or` that joins the compare and the alpha are swapped
@@ -9828,7 +9912,7 @@ igMetaObject* igDisableExt::getMeta() {
     return _Meta;
 }
 
-int igDisableExt::vfunc70() {
+int igDisableExt::vfunc70(int which) {
     return -1;
 }
 
