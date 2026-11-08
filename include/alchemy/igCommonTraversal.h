@@ -48,7 +48,7 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igSorter* sorter); /* 0x6C */ /* hand: alch121, sets _sorter */
     virtual void vfunc70(); /* 0x70 */ /* hand: alch9 */
-    virtual void vfunc58(); /* 0x58 */ /* hand: alch22 */
+    virtual void vfunc58(igNode* node); /* 0x58 */ /* hand: alch22 */ /* node: alch144 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(long time); /* 0x78 */ /* hand: alch9 */
     virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */

@@ -17,7 +17,7 @@ class igFrustCullTraversal : public igCommonTraversal {
 public:
     IG_DECLARE_META(igFrustCullTraversal)
     virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void vfunc58(); /* hand: alch18 */
+    virtual void vfunc58(igNode* node); /* hand: alch18 */ /* node: alch144 */
     virtual void vfunc74(); /* hand: alch18 */
     igAABox* _boundingBox; /* 0x1D8 igObjectRefMetaField */
     igMatrix44f _compMat; /* 0x1DC igMatrix44fMetaField */

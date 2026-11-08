@@ -2744,3 +2744,10 @@ PS2 layer, 3.0.3-020716. Exact and linked (1): `func_00251D90` (alchemy_251940),
 - Levers: a loop that starts at a parameter needs `for (i = start; ...)` with a separate local to hoist the base addresses (`for (; i <= n; ...)` on the parameter does not). `n = bit ? x : 0` as `if`/`else` gives `b`+`lw`; as ternary or `n = 0; if` a fall-through with an extra `nop` after the `lw`. Two bit tests read into locals first give the early `srl` of the second.
 - `n = 0; if (...) n = ...` on `func_00251EF0`/`func_00251FD0`: same `nop` (row updated).
 - No bare `INCLUDE_ASM` function left under 40 instructions in the six units except the Skip list; `func_0024A260`, `func_0024CF30` are the next unworked ones.
+
+## alch144
+Volume lane on `alchemy_1DDC30` (from `9565c0f`); short run (setup and the rename took most of the clock).
+- igTraversal slot 0x58 is `void vfunc58(igNode* node)`: `apply__11igTraversalFP6igNode` calls it with its node in `a1`, and igCommonTraversal/igCompileTraversal keep `a1` across their calls and pass it on to `igTraversal::vfunc58`. Renamed `Fv` -> `FP6igNode` for igTraversal, igCommonTraversal, igCompileTraversal, igFrustCullTraversal and igIntersectTraversal (symbol_addrs, INCLUDE_ASM lines, headers, the three C bodies), then `configure.py --split`. The already-exact tail calls stay exact.
+- Exact and linked: `vfunc58__18igCompileTraversalFP6igNode` (plain body: `func_00207D50(this); func_002281D0(_sorter, _attrStack); if (_userTimeState) vfunc7C(); igTraversal::vfunc58(node);`).
+- GATES alch144: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7288 -> 7289. Unguarded, byte-identical.
+- Not started: `vfunc58__17igCommonTraversalFP6igNode` (reads lists through the object at 0x150 and calls `func_00201EF0`, one of the open near misses).
