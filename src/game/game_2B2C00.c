@@ -26,7 +26,21 @@ extern "C" {
 
 f32 sqrtf(f32 x);
 extern char D_00487810[0x8000];
-extern char D_0048F810[0x30];
+/* A tracked value (func_002B6360 sets its callback): the value's address at 0x04. */
+typedef struct UnkTrackNode {
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ void *value;
+} UnkTrackNode;
+
+/* An entry of the table D_0048F810 points to (8 bytes each; D_0048F82C is the last index). */
+typedef struct UnkTrackSlot {
+    /* 0x00 */ UnkTrackNode *node;
+    /* 0x04 */ char pad04[4];
+} UnkTrackSlot;
+
+extern UnkTrackSlot *D_0048F810;
+extern s32 D_0048F82C;
+UnkTrackNode *func_002B5E80(void *value);
 extern char D_0048F840[4];
 extern s32 D_0048F844;
 
@@ -242,7 +256,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4E30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B52D0);
 
+#ifdef NON_MATCHING
+/* The tracked node of a value's address, or NULL. */
+UnkTrackNode *func_002B5E80(void *value) {
+    UnkTrackSlot *slot = D_0048F810;
+    s32 i;
+    for (i = 0; i <= D_0048F82C; i++, slot++) {
+        if (slot->node != NULL && slot->node->value == value) {
+            return slot->node;
+        }
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5E80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5EE0);
 

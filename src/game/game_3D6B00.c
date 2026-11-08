@@ -142,6 +142,8 @@ void *memset(void *dst, int value, unsigned int size);
 
 void func_003D7090(u16 count);
 void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2);
+void func_003D7310(u8 *out);
+void func_003D7370(u16 *out);
 void func_003D73D0(void);
 s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 spuAddr, s32 spuSize,
                   void *startData, s32 startAddr, s32 startSize);
@@ -201,9 +203,27 @@ void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D71A0);
 
+#ifdef NON_MATCHING
+void func_003D7310(u8 *out) {
+    s32 i;
+    for (i = 0; i < D_0050AAD0.count; i++) {
+        out[i] = D_0050AAD0.entries[D_0050AAD0.order[i]].id;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7310);
+#endif
 
+#ifdef NON_MATCHING
+void func_003D7370(u16 *out) {
+    s32 i;
+    for (i = 0; i < D_0050AAD0.count; i++) {
+        out[i] = D_0050AAD0.entries[D_0050AAD0.order[i]].id;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7370);
+#endif
 
 void func_003D73D0(void) {
     if (D_0050AAD0.entries != NULL) {

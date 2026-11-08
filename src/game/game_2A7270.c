@@ -115,7 +115,10 @@ typedef struct UnkTimedSlot {
 
 /* D_00486550 and D_004866A8 (0x158 bytes apart): two timed slots at 0x138 each. */
 typedef struct UnkTimedObj {
-    /* 0x000 */ char pad000[0x138];
+    /* 0x000 */ char pad000[0x116];
+    /* 0x116 */ u16 unk116;
+    /* 0x118 */ u16 unk118;
+    /* 0x11A */ char pad11A[0x1E];
     /* 0x138 */ UnkTimedSlot slots[2];
 } UnkTimedObj;
 
@@ -126,6 +129,8 @@ void func_002A8F20(UnkCursor *cursor, char *area, f32 a, f32 b, f32 c, f32 d);
 extern UnkBig *D_00486518;
 extern UnkTimedObj D_00486550;
 extern UnkTimedObj D_004866A8;
+/* The 16 keys whose bits func_002AA8E0 and func_002AA950 set and clear. */
+extern s32 D_00415130[16];
 extern UnkBits8 D_00492640;
 extern s64 D_00493380;
 
@@ -164,8 +169,8 @@ void func_002A8ED0(UnkCursor *cursor, s32 x, s32 y);
 void func_002A8EF0(UnkCursor *cursor, s32 x, s32 y);
 void func_002A8F00(UnkCursor *cursor, s32 x, s32 y);
 void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom);
-void func_002AA8E0(void);
-void func_002AA950(void);
+void func_002AA8E0(s32 arg0, s32 key);
+void func_002AA950(s32 arg0, s32 key);
 u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
 u32 func_002AB2F0(UnkFlagsObj *obj, u32 mask, s32 mode);
 
@@ -183,11 +188,11 @@ void func_002A7290(s32 arg0, s32 arg1) {
         D_004864C0 = 1;
         break;
     }
-    func_002AA8E0();
+    func_002AA8E0(arg0, arg1);
 }
 
-void func_002A72C0(void) {
-    func_002AA950();
+void func_002A72C0(s32 arg0, s32 key) {
+    func_002AA950(arg0, key);
 }
 
 void func_002A72D0(s32 arg0, UnkEvent *event, s32 mode) {
@@ -458,9 +463,39 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA850);
 
+#ifdef NON_MATCHING
+/* Sets the bit of every entry of D_00415130 equal to key in both masks of D_00486550. */
+void func_002AA8E0(s32 arg0, s32 key) {
+    UnkTimedObj *obj = &D_00486550;
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (key == D_00415130[i]) {
+            u16 bit = 1 << i;
+            obj->unk118 |= bit;
+            obj->unk116 |= bit;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA8E0);
+#endif
 
+#ifdef NON_MATCHING
+/* Clears the bit of every entry of D_00415130 equal to key in both masks of D_00486550. */
+void func_002AA950(s32 arg0, s32 key) {
+    UnkTimedObj *obj = &D_00486550;
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (key == D_00415130[i]) {
+            u16 mask = ~(1 << i);
+            obj->unk118 &= mask;
+            obj->unk116 &= mask;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA950);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
 
