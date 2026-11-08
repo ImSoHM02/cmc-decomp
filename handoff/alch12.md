@@ -1,40 +1,38 @@
 # alch12 chain hand-off (alchemy_1C9820)
 
-Last lane: alch112 (2 exact and linked: `0x1DC2B0` nlerp, `0x1DB640` determinant). alch109's
-hand-off is in git history.
+Last lane: alch117 (no new exact functions; source unchanged). alch112's hand-off is in git
+history.
 
 ## Helpers available
-- `igFabs`, `igDet2x2`, `igDet3x3` (Graphics Gems I form) in `include/alchemy/igMath.h`;
-  `sqrtf` from `<math.h>` (emits `sqrt.s`; igTypes.h now includes it).
+- `igFabs`, `igDet2x2`, `igDet3x3` in `include/alchemy/igMath.h`; `sqrtf` from `<math.h>`.
 - `igVec3f::dot`, `igQuaternionf::length()` in `igTypes.h`; `igSphere::isEmpty()` in `igSphere.h`.
-  The det inlines are free functions (like `igFabs`): ruling asked for.
 
 ## Key findings
-- Inline function boundaries stop MWCC reusing loads made before them (alch109).
-- `0x1DB640`: register colouring follows the order of the declaration list, the load order
-  follows the assignments. `float a1, a2, ..., d4;` in one list, then assigned row by row, was
-  the lever (Graphics Gems style). Try this split on other colouring puzzles.
-- `0x1DC2B0`: an if/else loading `b` in both arms fixed the delay slot and `mul` operand order.
+- The split declaration lever (one list, assignments after) fixed 0x1DB640 only. On 0x1D7830 it
+  moves colours (38 -> 32) but not the structure; on 0x1D6E20 it is worse (19-23 vs 13).
+- 0x1D7830 is 61 vs 60 in every form tried: our far point chain is emitted in reverse source
+  order with a `nop` after `mtc1 0.5f`; the target does x first, then interleaves z and y.
 
 ## Open targets, in order
-1. `0x1D6E20` (13 colouring diffs): try the matrix elements as locals declared in one list and
-   assigned in another order (the 0x1DB640 lever).
-2. `0x1D7830` (38): far point computed y,z,x (target x,z,y); try the same split-declaration
-   lever on dx/dy/dz and the far point, or an if/else shape.
-3. `0x1D6A40`: done (units5: `tools/cc.py` gives the literal one section per pool copy; no unit split, the unit is still `alchemy_1C9820`).
-4. alch70's list: `0x1D81A0`, `0x1D41C0`/`0x1D4290`, `0x1D73B0` with `0x1D4C60`, `0x1D7F90`,
-   `0x1D4B70`, `0x1DBE00`; then by size. Graphics Gems I code (inverse.c, det, adjoint) may
-   be the source of other matrix helpers here: `0x1DB3E0` (adjoint) is the next guess.
+1. alch70's list (untouched for several lanes, start here): `0x1D81A0`, `0x1D41C0`/`0x1D4290`,
+   `0x1D73B0` with `0x1D4C60`, `0x1D7F90`, `0x1D4B70`, `0x1DBE00`; then by size.
+   `0x1DB3E0` (adjoint, Graphics Gems I) if still unwritten.
+2. `0x1D7830`: try the far point through an `igVec3f` scale-add inline returning by value, or a
+   lerp-style member with 0.5f (header member, needs a ruling). Best block so far:
+   `build/alch117/b/c_33.c` (32).
+3. `0x1D6E20` (13): `s0`/`s1`/`s2` (and `max`) split in all 6 orders: 13 each, no change. Low
+   priority; next idea is the row lengths through a `matrix` row member inline returning float.
 
 ## What worked
-- `tools/lane/try.sh alchemy/alchemy_1C9820 BLOCKS [--keep]` (1-2 s per run);
-  `build/alch112/runv.sh PREFIX` scores every `build/alch112/b/PREFIX*.c`.
-- Then `bash build/<lane>/gates.sh`, then `tools/unguard_loop.sh` (about 30 s here).
+- `tools/lane/try.sh alchemy/alchemy_1C9820 BLOCKS [--keep]`; `build/alch117/runv.sh PREFIX`
+  scores every `build/alch117/b/PREFIX*.c`. Generators: `gen7830.py`, `genb.py`, `genc.py`,
+  `gend.py` (0x1D7830), `gene.py` (0x1D6E20).
+- Don't run try.sh while gates.sh runs (both build the unit).
 
 ## Avoid
-- The worktree guard refuses compound commands with loops, `$(...)` arithmetic or heredocs
-  plus a build. Write files with the Write tool and loop inside a script file.
+- The worktree guard refuses compound commands with `git` plus a pipe or subshell, and heredocs
+  plus a build: write scripts with the Write tool, run git commands on their own.
 
 ## Half-done
 Nothing uncommitted. Rows: `hard-functions.md` alchemy_1C9820 rows for 0x1D6E20, 0x1D7830;
-`matching-log.md` "## alch112", "## units5".
+`matching-log.md` "## alch117".
