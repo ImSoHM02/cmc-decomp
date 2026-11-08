@@ -239,7 +239,7 @@ extern "C" void func_001B03B0(void* png, unsigned char* data, unsigned int lengt
 extern "C" void func_001B0400();
 extern "C" void func_001B0410();
 extern "C" bool func_001A37D0(igImage* image);
-extern "C" void func_001A3B40(igImage* image);
+extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650 of the CLUT (alch127) */
 /* hand: alch19 end */
 #include "alchemy/igTextureFunctionAttr.h" /* hand: alch8 (its enums' meta getters are here) */
 #include "alchemy/igObjectRefMetaField.h" /* hand: alch8 */
@@ -247,6 +247,8 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+#include "alchemy/igVec4fList.h"
+struct igPsx2ClutEntry { int _00; igRef<igObject> _04; int _08; int _0C; int _10; int _14; }; /* 0x18 bytes, entries of _pClutList's table at 0x0C (alch127) */
 extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
@@ -4859,9 +4861,34 @@ void igImage::vfunc68(unsigned short x) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3980);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3A70);
+/* Sets an image's size and format and takes its pixels: copies them unless they already are
+   the image's buffer, which is then marked local (alch127). */
+extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
+    image->vfunc68(x);
+    image->vfunc6C(y);
+    func_001A19A0(image);
+    image->vfunc70(format);
+    if (pixels != image->_pImage) {
+        image->vfunc74();
+        memcpy(image->_pImage, pixels, image->_imageSize);
+    } else {
+        image->_localImage = true;
+        func_001A19B0(image);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3B40);
+extern "C" bool func_001A3B40(igImage* image) {
+    if (!func_001A3680(image->_pfmt) && !func_001A33F0(image->_pfmt)) {
+        return true;
+    }
+    if (image->_pImage) {
+        func_001A36D0(image->_pImage, image->_px * image->_py, image->_pfmt);
+    }
+    if (func_001A33F0(image->_pfmt) && image->_pClut) {
+        return func_0019E650(image->_pClut);
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3BE0);
 
@@ -5365,7 +5392,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8930);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8A10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__14igVertexArray2Fv);
+int igVertexArray2::vfunc5C(int index) {
+    igVertexData* data = (igVertexData*)func_001A8930(this, 1, index);
+    if (data) {
+        if (igVec3fList::_Meta == data->_data->getMeta()) {
+            return data->_data->_count;
+        }
+        if (igVec4fList::_Meta == data->_data->getMeta()) {
+            return data->_data->_count;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2Fv);
 
@@ -5814,7 +5852,10 @@ int igVisualContext::vfunc88() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualContextFP14igVertexArray2i);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B01B0);
+/* Returns a counted reference to a vertex array's internal buffer (alch127). */
+extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array) {
+    return array->_internalBuffer;
+}
 
 igVertexArray2* igVisualContext::vfunc40C(int index) {
     return _vertexArray2[index];
@@ -6137,7 +6178,12 @@ void igPsx2VisualContext::vfunc2EC(IG_GFX_SCISSOR_TYPE type) {
     func_001B34C0(this);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B37A0);
+/* Clears a CLUT entry, dropping its reference (alch127). */
+extern "C" void func_001B37A0(igPsx2ClutEntry* entry) {
+    entry->_04 = NULL;
+    entry->_08 = 0;
+    entry->_14 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3800);
 
