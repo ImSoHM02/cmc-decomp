@@ -183,7 +183,6 @@ extern "C" void func_0025CCB0(int v)
     D_0047C6C8 |= (v & 3) << sh;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0025CD00(int mode)
 {
     func_0025CCB0(mode);
@@ -203,11 +202,7 @@ extern "C" void func_0025CD00(int mode)
     }
     D_003F94D8 |= 0x11;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CD00);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0025CE20(int mode, int flag)
 {
     func_0025CCB0(mode);
@@ -229,13 +224,9 @@ extern "C" void func_0025CE20(int mode, int flag)
     }
     D_003F94D8 |= 0x11;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CE20);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CFA0);
 
-#ifdef NON_MATCHING
 extern "C" void func_0025D250(int enable, int func)
 {
     if (D_0047A9D0 == 0) {
@@ -256,11 +247,7 @@ extern "C" void func_0025D250(int enable, int func)
         D_0047C4E8 |= 0x4000;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D250);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0025D3E0(int enable, int method, int ref)
 {
     if (D_0047A9D0 == 0) {
@@ -277,9 +264,6 @@ extern "C" void func_0025D3E0(int enable, int method, int ref)
         D_0047C4E8 |= 0x4000;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D3E0);
-#endif
 
 extern "C" void func_0025D510(char a, char b, int c)
 {
