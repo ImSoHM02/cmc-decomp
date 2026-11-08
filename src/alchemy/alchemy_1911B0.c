@@ -125,8 +125,8 @@ extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
-struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _pad20[4]; }; /* 0x30 bytes, read from the accessors */
-struct igPsx2BufList { int _pad00[3]; igPsx2BufEntry* _data; igPsx2BufEntry* at(int index) { return &_data[index]; } };
+struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; int _pad28[2]; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124) */
+struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ igPsx2BufEntry* at(int index) { return &_data[index]; } };
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x10]; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of the lights switched on (alch122) */ igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; unsigned int* _48; unsigned int _4C; bool _50; bool _51; char _pad52[0x12]; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
@@ -247,6 +247,15 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
 #include "alchemy/igResource.h"
+extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
+/* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
+struct Ps2DList { char _00[8]; int _count; char _0C[4]; short** _packets; };
+struct Ps2DListEntry { Ps2DList* _list; };
+struct Ps2DListTable { char _00[0xC]; Ps2DListEntry** _entries; };
+extern "C" int func_001BF7D0(igPsx2VisualContext* context, int a, int b, short* packet, int handle);
+extern "C" int func_00244690(short* packet); /* returns the packet's short at 0x30 widened (alch124: the callers here do not sign-extend) */
+extern "C" void func_002446B0(short* packet);
+extern "C" void func_0023FD90(int a, int b);
 extern int D_004720EC[]; /* counts redundant texture coordinate source sets, per unit */
 extern int D_0047210C[]; /* counts redundant texture coordinate index sets, per unit */
 extern "C" void func_0025BED0(int source);
@@ -5950,7 +5959,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2270);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", createRenderDestination__19igPsx2VisualContextFP25igRenderDestinationFormat);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB4__19igPsx2VisualContextFv);
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfuncB4(int id) {
+    igPsx2BufEntry* entry = ((igPsx2BufList*)_pBufList)->at(id);
+    if (entry->_24 > -1) {
+        freeTexture(entry->_24);
+    }
+    igPsx2BufList* list = (igPsx2BufList*)_pBufList;
+    if (id < list->_count && id >= 0) {
+        if (list->_activeCount >= list->_activeCapacity) {
+            igMemoryPool* pool = func_0014F6B0(list);
+            list->_activeCapacity += 8;
+            list->_active = (unsigned short*)pool->vfuncD4(list->_active, list->_activeCapacity * 2);
+        }
+        list->_active[list->_activeCount] = id;
+        list->_activeCount++;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB4__19igPsx2VisualContextFi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB8__19igPsx2VisualContextFv);
 
@@ -6182,7 +6210,31 @@ bool igPsx2VisualContext::vfunc300() {
     return _dlistErrors == false;
 }
 
+#ifdef NON_MATCHING
+bool igPsx2VisualContext::vfunc304(int handle) {
+    Ps2DList* list = ((Ps2DListTable*)_pDLists)->_entries[handle]->_list;
+    if (list->_count > 0) {
+        int result = func_001BF7D0(this, 0, 0, list->_packets[0], handle);
+        if (result == 1 || result == 3) {
+            return false;
+        }
+        int first = 0;
+        if (result == 2) {
+            first = func_00244690(list->_packets[0]);
+        }
+        for (int i = 0; i < list->_count; i++) {
+            int id = func_00244690(list->_packets[i]);
+            if (result == 2 && first != id) {
+                func_0023FD90(id, id);
+            }
+            func_002446B0(list->_packets[i]);
+        }
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc304__19igPsx2VisualContextFi);
+#endif
 
 extern "C" void func_001B5990(igPsx2VisualContext* context, int mode) {
     context->_renderlistMode = mode;
@@ -7100,9 +7152,40 @@ int igPsx2VisualContext::vfunc314(int matrix) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc318__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc318__19igPsx2VisualContextFi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc31C__19igPsx2VisualContextFv);
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc31C(int matrix) {
+    switch (matrix) {
+    case 0:
+        _projMat->_count--;
+        func_002515F0(3, _projMat->getTop());
+        break;
+    case 1:
+        _mvMat->_count--;
+        func_002515F0(0, _mvMat->getTop());
+        break;
+    case 2:
+        _texMat->pop();
+        func_002515F0(4, _texMat->getTop());
+        break;
+    case 10:
+        _blendMat0->pop();
+        break;
+    case 11:
+        _blendMat1->pop();
+        break;
+    case 12:
+        _blendMat2->pop();
+        break;
+    case 13:
+        _blendMat3->pop();
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc31C__19igPsx2VisualContextFi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc320__19igPsx2VisualContextFiP11igMatrix44f);
 

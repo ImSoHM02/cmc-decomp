@@ -68,7 +68,7 @@ public:
     virtual void vfuncA8() = 0; /* 0xA8 */ /* hand: alch2 */
     virtual int vfuncAC() = 0; /* 0xAC */ /* hand: alch19 */
     virtual int createRenderDestination(igRenderDestinationFormat* format) = 0; /* 0xB0 */ /* hand: alch2 */
-    virtual void vfuncB4(); /* 0xB4 */ /* hand: alch2 */
+    virtual void vfuncB4(int id); /* 0xB4 */ /* hand: alch2; (int id) alch124 */
     virtual void vfuncB8() = 0; /* 0xB8 */ /* hand: alch2 */
     virtual void vfuncBC() = 0; /* 0xBC */ /* hand: alch2 */
     virtual int getRenderDestination() = 0; /* 0xC0 */ /* hand: alch2 */
@@ -223,8 +223,8 @@ public:
     virtual int vfunc30C(); /* 0x30C */ /* hand: alch8 */
     virtual void vfunc310(int matrix, int depth) = 0; /* 0x310, pure (0 in the vtable) */ /* hand: igref1; signature alch122 */
     virtual int vfunc314(int matrix) = 0; /* 0x314, pure (0 in the vtable) */ /* hand: igref1; signature alch118 */
-    virtual void vfunc318() = 0; /* 0x318 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc31C() = 0; /* 0x31C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc318(int matrix) = 0; /* 0x318 pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
+    virtual void vfunc31C(int matrix) = 0; /* 0x31C pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
     virtual void vfunc320(int index, igMatrix44f* matrix) = 0; /* 0x320 */ /* hand: igref1 */
     virtual void vfunc324() = 0; /* 0x324 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc328() = 0; /* 0x328 placeholder, pure (0 in the vtable) */ /* hand: igref1 */

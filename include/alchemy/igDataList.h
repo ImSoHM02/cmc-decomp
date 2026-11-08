@@ -53,6 +53,11 @@ public:
             func_0013A370(this, _count, sizeof(T));
         }
     }
+    /* Removes the top element and returns a copy of it (alch124). */
+    T pop() {
+        _count--;
+        return ((T*)_data)[_count];
+    }
 };
 
 #endif
