@@ -3235,6 +3235,13 @@ PS2 layer, 3.0.3-020716 (from `28d0173`).
 - GATES alch168: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7466 -> 7468.
 - Scripts in `build/alch168/`: blocks `b1b.txt` (244D50, 244DA0), `b2.txt` (25EDC0 trial), `b3.txt` (240FA0), `b4.txt` (23E8F0 trial); `guard.py`, `unw.py`, `fresh.sh` (alch152 copies, path set), `docs.py`.
 
+## alch178, 2026-11-09
+Volume lane on alchemy_1169E0 (from `562f922`); bodies only, no slot renames, no header changes.
+- Exact and linked (unguard_loop: 1 taken out of the guard, byte-identical): `vfuncD0__17igStackMemoryPoolFUiUiUs` (`unsigned int padding;` and `unsigned int mask;` declared C89-style before `unsigned int alignment = align > poolAlignment ? align : poolAlignment;`, then `mask = alignment - 1;`, nextInt, stackPtr, `padding = ...;`). The dump of the 12-diff spelling showed `padding` coloured before alignment and stackPtr (it took a1); declaring it first fixes the order. Uses the ruled C89 declaration construct only.
+- igLocationTable 0x60: 16 -> 9 diffs in try (`l2.txt`: SymbolTable's `for (;;)` probe with `int found = -1;` declared after `table`, `return found;` on an empty bucket, `found = entry; break;` on a hit); not in src (no gates run on it). igSymbolTable 0x60: three declaration orders, 62 each (row).
+- GATES alch178: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7492 -> 7493
+- Scripts in `build/alch178/`: `t.sh` + `subasm.py` (alch174's allocator dump; stack pool D0 is function 1555 now); blocks `d1`-`d12` (D0; `d12` exact), `s4`-`s6` (SymbolTable), `l1`-`l3` (LocationTable 0x60; `l2` best).
+
 ## alch174, 2026-11-09
 Volume lane on alchemy_1169E0 (from `0ea6f5f`); bodies only, no slot renames, no header changes.
 - Exact and linked (1; unguard_loop): `alloc__17igStackMemoryPoolFUiUs` (alch170's b4 with `unsigned int mask;` declared before `unsigned int alignment = align;`, then `mask = alignment - 1;`, and `nextInt` read before `stackPtr`). Construct for a ruling: a local declared without an initialiser one line before its first assignment, chosen for the colouring (MWCC numbers locals in declaration order and colours the later ones first; stackPtr > alignment > mask gives the target's a2/a3/t0).
