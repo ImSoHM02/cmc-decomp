@@ -36,7 +36,7 @@ public:
     virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8 */ /* hand: alch14 */
     virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC */ /* hand: alch9 */
     virtual igQuaternionfList* vfuncB0(); /* 0xB0 */ /* hand: alch14 */
-    virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB4(int index, const igVec3f& value) = 0; /* 0xB4, pure (0 in the vtable) */ /* hand: toolsfix4; signature alch121, from igTransformSequence1_5 */
     virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand: alch9 */
     virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC */ /* hand: alch14 */
     virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0 */ /* hand: alch9 */
