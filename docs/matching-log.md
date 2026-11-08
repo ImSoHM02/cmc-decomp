@@ -2174,3 +2174,10 @@ PS2 layer, 3.0.3-020716 `-O4,s -sdatathreshold 1`. Exact and linked (1): `func_0
 - `func_00240E00` (13): the bound `D_0047A420` goes in a local (read once); only the colouring is left.
 - `func_0024A260` (43): an extra `nop` between `c.eq.s` and `bc1t` in all three spellings.
 - Blocks in `build/alch97/` (`dd_b.txt` exact, `cf_d.txt`, `ee_b.txt`, `ee_e.txt`, `ab_c.txt`).
+
+## vtab9 (2026-11-08)
+Same vtables 452 -> 453 of 456 (`build/vtab9/vtfix.py diag`); the 3 left are the template vtables (igImageMipMapList, igCustomStateCollection, igAnimationCombinerList). GATES (before the last unguard): build OK, 4/4, 0 WARN/HIT, 1 better, 0 worse; 6901 -> 6902.
+- `unguard_loop.sh` linked 5 getMetas: igGeometryAttr (1027D0); igVisualContext, igVertexArray, igVertexArray1_1, and after the 0x1D0 fix igPsx2VisualContext (1911B0).
+- igPsx2VisualContext 0x1D0 (`func_001C30F0`) is `int vfunc1D0(unsigned int, unsigned int, int, int, int, int)` (createTexture with the last argument passed through); igVisualContext's pure slot took the same signature. 0x2F4 returns `int` (render-list handle) in both classes. Build stayed byte-identical.
+- `func_00112170` exact in C. Levers: `bool ok;` declared before `int handle` (otherwise handle and ok swap s1/s2); 0x300's result stored in a `bool closed` local before `if (closed && ok)` gives the target's `andi v0,v0,0xff` (testing the call directly drops it; `== true` adds a compare).
+- Scripts: `build/vtab9/s1d0.py`, `f112170.py` (the edits), `odiff2.sh UNIT SYMBOL START STOP` (object vs original disassembly), `vtfix.py` (vtab7's, re-pathed).
