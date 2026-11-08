@@ -9561,13 +9561,23 @@ void igShader::vfunc20(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226590);
+/* The attribute at index in one pass of a shader. */
+extern "C" igAttr* func_00226590(igShader* shader, int pass, int index) {
+    igAttrList* list = ((igAttrList**)shader->_attrLists->_data)[pass];
+    return ((igAttr**)list->_data)[index];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002265C0);
+extern "C" igMatrix44f* func_002265C0(igShader* shader, int pass) {
+    return (igMatrix44f*)shader->_transformList->_data + pass;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002265E0);
+extern "C" igModelViewMatrixAttr* func_002265E0(igShader* shader, int pass) {
+    return ((igModelViewMatrixAttr**)shader->_mvmList->_data)[pass];
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226600);
+extern "C" bool func_00226600(igShader* shader, unsigned int pass) {
+    return (((unsigned int*)shader->_passMask->_data)[pass >> 5] & (1 << (pass & 31))) != 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__8igShaderFv);
 
