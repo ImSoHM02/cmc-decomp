@@ -1910,3 +1910,13 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - igArkCore: fields 0x40, 0x394, 0x398 added as `void*` (types unknown); getters `func_001691E0`, `func_00135570`, `func_00135580`.
 - igLocationTable helpers `func_0014D260`/`func_0014D270` (set `_capacity`/`_hashCapacity`) and `func_0014D3E0` (`_capacity != 0`), owner as a typed first parameter like igCallStackTable's.
 - Module functions: `func_00158180` (qsort comparator, `strcmp(*a, *b)`), `func_0016B5B0` (`strcasecmp`, declared `extern "C"` in the unit), `func_00152B70`/`func_0014DFB0` (setters of `D_003F02B8` (int mask) and `D_00470A68`), `func_00185E70`/`func_00185EB0` (`D_003F06A0`, -1 read as 0), `func_00186A60` (2-bit field array), `func_00188EC0`, `func_00189550` (`iSignalSema`), `func_00189590`.
+
+## alch76, 2026-11-08
+
+17 exact in `alchemy_1169E0` (matched 6768 -> 6785), one honest attempt each, no NON_MATCHING added.
+- igArkCore: field 0x30 added as `igMemoryPool* _unknown30` (an igArenaMemoryPool made by `func_00155C00`); `func_0015AB70`/`func_0015AB90` allocate and free through its slots 0xC4/0xF4.
+- `D_00470C70` typed `unsigned int` (readers compare it with `sltu`); `func_00185EC0` returns it.
+- `func_00135F80` is `igMediaFile::getStaticMeta` (symbol added; `func_00135790` takes its address).
+- Owner as a typed first parameter: igMemoryPoolContextInfo `func_001596C0` (count), `func_001596D0` (element), `func_00159750` (append through `func_00161B00`), `func_00159760` (`func_00161CD0(list, item, 0)`, igResult discarded); igDirectory `func_0013C590` (info count), `func_0013B8E0` (append info, set `_directory`); igDriverDatabase `func_0013DA40` (`func_0016AD40(_rawDatabase)`), `func_0013C8F0`, `func_0013C910` (`_buffer` or `D_003F0408`, written `if (!s) s = D; return s;`); igStringObj `func_0016AD40` (free `_buffer`, zero both fields); igIGBFile `func_0014B490`, `func_001484C0` (`igResult`, `_autoOpened` test then `func_001469A0`); igObject `func_00160BA0` (`func_00160E30(object)->vfuncC4(size)`).
+- Miss, back to INCLUDE_ASM: `func_0013B940` (igDirectory info by index with bounds): both `if (index < 0) return 0; if (index < count) ...` (bgez + b) and `if (index >= 0 && index < count)` (one instruction short) differ; the target tests `slti at,a1,0` and has the zero return last. Next: a result variable (`igInfo* info = 0; if (...) info = ...; return info;`).
+- Not done: `D_00470B60`'s class (vtable `0x45E430`, a full class of about 36 slots: see the handbook line), so `func_00186C60`/`func_00186C90` and igArenaMemoryPool 0x190 stay; `D_00470A80` (object built in `__sinit`, destructor `0x18D540`) for `func_0014DF40`.
