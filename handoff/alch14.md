@@ -1,27 +1,41 @@
-# alch14 chain hand-off (alchemy_1DDC30), after alch126
+# alch14 chain hand-off (alchemy_1DDC30), after alch130
 
-Read `docs/matching-log.md` "## alch126" and "## alch121". Rows: hard-functions `vfunc94__10igGeometryFv` (alch121, alch126), `func_00209740`, `func_00204FC0` (alch106), `func_00231080` (alch87).
+Read `docs/matching-log.md` "## reread1" and "## alch130". Rows: hard-functions "slot 0x20"
+(igSorter part still open) and `vfunc78__17igCommonTraversalFl` (now also covers vfunc7C).
 
-## Done by alch126
-- 6 exact, unguarded and linked: `func_00202E40`, `func_0021E160` (igGeometryAttr ref getters), `func_0021B260` (first string of an igStringRefList), `func_0020DB70` (igCompiledGraph compile function), `func_002039C0` (igBoundingBoxesMaker), `igVertexArrayHelper::vfuncA4(igGeometryAttr*)`.
-- Signatures: igGeometryAttr(1_5)::vfunc94(IG_GFX_DRAW, unsigned int, unsigned int), igVertexArrayHelper vfuncA4/vfuncB0 (symbol_addrs renamed, split rerun).
+## Done by alch130
+- `vfunc20__18igAttrStackManagerFi` exact, unguarded, linked: read `D_00470908->_registry`
+  into a local before `bool simple = _simpleLightMgr;`.
+- `vfunc7C__6igNodeFP6igNode` written, guarded (11 of 31 words, the s1/s2 swap).
 
 ## Open targets, in order
-1. `build/tools-shared/worker_tools/alch121/own.py` (copy to `build/<lane>/`, sed `alch121` -> lane) lists bare INCLUDE_ASMs <= 200 bytes by size; `sa.py NAME` prints compact asm. Skip igRef ctors/dtors (16/128 bytes), 0x2383xx template members, pool `instantiateVtable`s.
-2. Small ones with unknown owners: `func_0021CE00` (`a0->0x74->_data[index]`; a0 is a child of an igGroup in `0x2098A0`), `func_00220BB0` (0x34 igMorphSequence*, 0x2C igFloatList*, `func_00220EE0(_34, _2C, time)` then `func_002209F0(this)`). Find the class from its callers or the meta field offsets before writing.
-3. `vfunc58__15igShaderFactoryFv`: returns a null counted ref (hidden return pointer a0, `this` a1, a name in a2 in igIniShaderFactory's override `0x2158F0`). Needs the ref's type from the override's success path, then both headers, symbol_addrs and split.
-4. `vfunc58__11igSceneInfoFv`/`vfunc58__12igShaderInfoFv` (need `igInfo::vfunc58(const char*)` and all overrides renamed).
-5. alch106's list: `0x231080`, `0x203180`, `0x225D90`, `0x204FC0`.
-6. `0x203400` (igBoundingBoxesMaker fill, 0xC0 frame): args are now known from `0x2039C0` (box, skinnedBox, node, depth 0, useWholeAnimation, setBoundingBoxes, time).
+1. The s1/s2 swap (vfunc78, vfunc7C): target keeps the list in s1 and the index in s2; the
+   append form gives the reverse whenever the list is loaded from `this` with `this` dead
+   afterwards. Tried: inline `igTDataStack<T>::push(T)` and `push(const T&)`, `int index;`
+   declared first, null test on the field with the local inside the `if`. Next: an allocator
+   dump (`tools/mwdump.py`) of vfunc7C against vfunc20 (which colours right).
+2. `func_00201A90` (attr push, 49 diffs): target spills `attr` to 0x5C(sp) and reloads it
+   after the grow call, so `attr` is address-taken in the original (a by-reference push?).
+   My block `build/alch130/b7.c` has the right slot math
+   (`attr->_cachedUnitID + _attrStackIndexTable[attr->_cachedAttrIndex]`) and the call
+   `func_00201EF0(manager, stack, slot, attr)`; the 2nd parameter should be `igAttr*`
+   (the extern says igMatrixOptStateAttr*). A `push(const T&)` on igTDataStack did not
+   change the output (check igNonRefCountedObjectStack's base first).
+3. Other bare callers, smallest first: `build/alch130/callers.txt` (asm line counts):
+   `vfunc74__19igInterpretedShaderFv` (ref assign from instantiateFromPool without addRef,
+   then an inline `setCount(0)`-like on 0x2C: `if (cap < 0) grow(list, 0, 4) else _count = 0`),
+   `func_00231A20`, `func_00229AA0`, `func_0022EC60`, `func_00201D50`, ...
+4. The previous hand-off's list (own.py volume, `func_0021CE00`, `func_00220BB0`, ...).
 
 ## What worked
-- Free `extern "C"` functions with an owner-typed first parameter; igRef/igStringRef return by value matches out-of-line inline getters.
-- Chained `x = y = z = constant` stores give the game's z,y,x store order; a local for a field-held pointer stops MWCC reloading it between chains.
-- Signature change: header (base and pure slots too), `symbol_addrs.txt`, the INCLUDE_ASM name (other units too), `configure.py --split`.
+- When the target loads a global before a field byte, a local for the global's field read
+  first lets the scheduler put the byte load in the load's latency.
+- `build/alch130/strip.py NAME` moves a guarded body to `g_NAME.c` so `tools/lane/try.sh`
+  really compiles a block for it; `guard.py BLOCKFILE` puts it back guarded.
 
 ## Avoid
-- `igGeometry::vfunc94`: six loop forms are 34 diffs (row); don't retry without a matched model of the `sltu at,zero,n` guard.
-- Heredocs with `cat >` (guard refuses); use the Write tool and script files.
+- try.sh on a function that still has a guarded body (scores the old body).
+- Heredocs with `cat >` and `python -c` multi-statement commands (guards refuse); use scripts.
 
 ## Half-done
-Nothing uncommitted. Blocks in `build/alch126/` (gitignored).
+Nothing uncommitted besides gitignored blocks in `build/alch130/`.

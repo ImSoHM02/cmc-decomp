@@ -2581,3 +2581,12 @@ Investigation of the appends' `_count` re-read (`func_001B59A0`, `vfunc318`, `pu
 - `vfunc78__17igCommonTraversalFl`: guarded body now the accessor form: 23 -> 10 diffs, all the s1/s2 swap (target: stack in s1, index in s2; ours the reverse). Tried for the swap: no `stack` local (30 words), all reads through accessors, index from `getCount() - 1` after the append (28 words).
 - `vfunc20__18igAttrStackManagerFi`: guarded body's append in the accessor form; the append matches, 7 diffs left in the `func_001668A0` call's argument loads (`D_00470908` before the `_simpleLightMgr` byte, `move t1,zero` first). Final GATES reread1: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (1 now 100%), 0 worse, 0 new; matched functions 7194 -> 7195.
 - Scripts in `build/reread1/`: `cc2.sh` (compile a standalone C++ file with any listed compiler and print each function), `regs.sh` (the unit's headers and flags plus one body), `sweep.sh` (compilers x flags), `mk6.py`, `fn.py`.
+
+## alch130, 2026-11-09
+alchemy_1DDC30's `func_0013A480` callers (59 asm files), with reread1's `getCount()`/`getCapacity()` append.
+- `vfunc20__18igAttrStackManagerFi` exact and linked: the 7 call-argument diffs go with `igRegistry* registry = D_00470908->_registry;` before `bool simple = _simpleLightMgr;` (the `D_00470908` load comes first, the scheduler fills its latency with the `lbu`).
+- `vfunc78__17igCommonTraversalFl`: still 10 diffs, the s1/s2 swap. Tried an inline `igTDataStack<T>::push(T)` (and `const T&`) member and `int index;` declared first: same swap. Header change not kept.
+- `vfunc7C__6igNodeFP6igNode` (append to `_parentList` when set, return true): guarded, 11 of 31 words, the same swap (list s2 / index s1, target the reverse); the null test on the field with the local inside the `if` gives the same.
+- The swap is now in two functions and is the one thing between the append form and an exact match in the small callers; vfunc20 (list from a global, `this` live in s0) colours it right.
+- GATES alch130: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7216 -> 7217. unguard_loop: 1 taken out of the guard, byte-identical.
+- Scripts in `build/alch130/`: `strip.py NAME` (move a guarded body to `g_NAME.c` so try.sh compiles a block for it), `guard.py BLOCKFILE` (put a block back guarded), `rows.py`, `docs.py`.
