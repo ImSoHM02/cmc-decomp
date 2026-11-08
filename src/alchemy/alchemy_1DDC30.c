@@ -288,6 +288,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateSet.h" /* hand: names2 */
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
+extern "C" char D_0042F108[]; /* "" for an unnamed track (hand: alch81) */
 
 /* hand: alch14. Module functions of this unit named by address; signatures read from the code. */
 extern "C" void func_0015E090(void (*function)(igMetaObject*));
@@ -8240,13 +8241,31 @@ void igPsx2EnvironmentMapShader::arkRegisterFields() {
     _Meta->_writeProxy = igEnvironmentMapShader2::getClassMeta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC4F0);
+int igAnimation::getTrackIndex(const char* name) {
+    int i;
+    int count = _trackList->_count;
+    for (i = 0; i < count; i++) {
+        const char* trackName = ((igAnimationTrack**)_trackList->_data)[i]->_name._string;
+        if (strcmp(trackName ? trackName : D_0042F108, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC5A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", createBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC6D0);
+int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
+    igAnimationBinding* found = NULL;
+    findBinding(hierarchy, &found);
+    if (found) {
+        *binding = found;
+        return found->_bindCount;
+    }
+    return createBinding(hierarchy, binding);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC740);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
 
 void igTransformSequence1_5::vfunc108() {
     _drivenChannels &= ~8;
@@ -9658,13 +9677,9 @@ extern "C" int func_002264F0(igMetaObject* meta) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTransformSource::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__17igTransformSourceFv);
-#endif
 
 void igShader::vfunc20(int arg) {
     igGroup::vfunc20(arg);

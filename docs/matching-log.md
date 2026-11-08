@@ -1943,6 +1943,14 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Miss, back to INCLUDE_ASM: `func_0013B940` (igDirectory info by index with bounds): both `if (index < 0) return 0; if (index < count) ...` (bgez + b) and `if (index >= 0 && index < count)` (one instruction short) differ; the target tests `slti at,a1,0` and has the zero return last. Next: a result variable (`igInfo* info = 0; if (...) info = ...; return info;`).
 - Not done: `D_00470B60`'s class (vtable `0x45E430`, a full class of about 36 slots: see the handbook line), so `func_00186C60`/`func_00186C90` and igArenaMemoryPool 0x190 stay; `D_00470A80` (object built in `__sinit`, destructor `0x18D540`) for `func_0014DF40`.
 
+## alch81, 2026-11-08
+
+Unit `alchemy_1DDC30`, chain alch14. Owner hunt with alch78's `owners.py`/`targets.py` (copied to `build/alch81/`, pointed at this unit): 584 bare `INCLUDE_ASM` functions; groups `?` 139, igCommonTraversal 44, igVertexArrayHelper 30, igTraversalFunctionList 29, igFrustCullTraversal 26, igTransformSequence1_5 23, igSorter 23 (`build/alch81/owners.tsv`). Nearly all 16-byte "caller" members are `igRef<T>` constructors called from `instantiateVtable` (`sw zero,0(a0); jr ra; move v0,a0`): template copies, skipped.
+- Owner of the hand-off's list lookups: igAnimation. `func_001FEC30` passes its second argument and `this->_animHierarchy` (igAnimationSystem 0x0C); the callee reads its receiver's 0x10 as a list whose elements hold the hierarchy at 0x8 and `_bindCount` at 0x10 (igAnimationBinding), and `0x1FC4F0` reads 0x14 as a list of named objects (igAnimationTrack). `0x1FC5A0` makes an igAnimationBinding (`instantiateFromPool__18igAnimationBinding`) and fills `_boneTrackIdxArray` from `0x1FC4F0`. Four non-virtual members declared in `igAnimation.h`, mangled names in symbol_addrs: `getTrackIndex` (0x1FC4F0), `createBinding` (0x1FC5A0, asm), `getBinding` (0x1FC6D0), `findBinding` (0x1FC740, asm).
+- Exact: `getTrackIndex` (`strcmp(trackName ? trackName : D_0042F108, name)`: the `if (!s) s = D;` form puts the default load first, the ternary gives the target's two argument setups), `getBinding` (local `found = NULL`, `findBinding`, else `createBinding`).
+- Miss, INCLUDE_ASM under its mangled name: `findBinding`. Both `!entry->_reflectTrack && ...` and a `bool` local give `bnez` on the field and keep `_bindingList` in a register; the target re-reads `this->_bindingList` each pass and tests `sltu v1,zero,v1` before `bnez`. Next: an inline bool test of the binding's 0x18 field, or the element fetched through an inline list getter.
+- Tooling: `tools/unguard_loop.sh` needs a report of the current source; with the setup baseline it keeps new exact functions guarded ("not exact"). Run the gates first, then the loop with `build/LANE/report.json`.
+
 ## alch79, 2026-11-08
 
 Unit `alchemy_1DDC30`, chain alch14. Two new exact, both one attempt; four bodies renamed.
