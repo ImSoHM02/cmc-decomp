@@ -110,8 +110,8 @@ public:
     virtual unsigned long vfunc170(); /* 0x170 */ /* hand: alch20 */
     virtual unsigned long vfunc174(); /* 0x174 */ /* hand: alch20 */
     virtual unsigned long vfunc178(); /* 0x178 */ /* hand: alch20 */
-    virtual void vfunc17C(); /* 0x17C placeholder, signature unknown */
-    virtual void vfunc180(); /* 0x180 placeholder, signature unknown */
+    virtual igResult vfunc17C(); /* 0x17C */ /* locked vfunc180 (alch120) */
+    virtual igResult vfunc180(); /* 0x180 */ /* (alch120) */
     virtual void* vfunc184(void* block, unsigned int size, unsigned short alignment); /* 0x184 */ /* hand: alch20 */
     virtual void vfunc188(); /* 0x188 placeholder, signature unknown */
     virtual void vfunc18C(); /* 0x18C placeholder, signature unknown */

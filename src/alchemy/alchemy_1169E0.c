@@ -12602,9 +12602,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001713F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc17C__17igArenaMemoryPoolFv);
+extern "C" void func_0017C3A0(igArenaMemoryPool* pool);
+extern "C" void func_0017C3E0(igArenaMemoryPool* pool);
+igResult igArenaMemoryPool::vfunc17C() {
+    func_0017C3A0(this);
+    igResult result = vfunc180();
+    func_0017C3E0(this);
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc180__17igArenaMemoryPoolFv);
+extern "C" igResult func_001717B0(igArenaMemoryPool* pool);
+extern "C" void func_0016FEC0(igArenaMemoryPool* pool);
+igResult igArenaMemoryPool::vfunc180() {
+    igResult result = func_001717B0(this);
+    func_0016FEC0(this);
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001717B0);
 
@@ -12630,15 +12643,41 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00178860);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017A600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017BA70);
+extern "C" void func_00177EE0(igArenaMemoryPool* pool);
+extern "C" void func_00173680(igArenaMemoryPool* pool, int arg);
+extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
+    func_00177EE0(pool);
+    func_00173680(pool, arg);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igArenaMemoryPoolFP16igMemoryPoolInfo);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__17igArenaMemoryPoolFv);
+void igArenaMemoryPool::vfunc74() {
+    if (_size != 0) {
+        _allocedBytes = 0;
+        _allocedBytesWithOverhead = 0;
+        _allocedBytesHigh = 0;
+        _allocedBytesHighWithOverhead = 0;
+        _systemAllocated = 0;
+        _nAllocs = 0;
+        _nFrees = 0;
+        _netAllocsHigh = 0;
+        if (_arenaState != NULL) {
+            memset(_arenaState, 0, 0x814);
+        }
+    } else {
+        func_0017BA70(this, 0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__17igArenaMemoryPoolFv);
+void igArenaMemoryPool::vfunc78() {
+    if (_isActive) {
+        _isActive = false;
+        vfunc74();
+    }
+}
 
 bool igArenaMemoryPool::vfunc7C() {
     return _isActive;
@@ -12668,7 +12707,13 @@ unsigned long igArenaMemoryPool::vfunc88() {
     return _arenaState->_size808;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__17igArenaMemoryPoolFUl);
+igResult igArenaMemoryPool::vfunc9C(unsigned long size) {
+    if (_size == 0 || size <= _size) {
+        _maxSize = size;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 unsigned long igArenaMemoryPool::vfuncA0() {
     return _maxSize;
@@ -12834,7 +12879,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__17igArenaMemoryPoolFv);
+void igArenaMemoryPool::vfunc0C() {
+    vfunc16C();
+    igObject::vfunc0C();
+}
 
 void igArenaMemoryPool::vfunc30(bool reset) {
     igObject::vfunc30(reset);
@@ -12893,7 +12941,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F6D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__9igElfFileFv);
+void igElfFile::vfunc54() {
+    igProgramFile::vfunc54();
+    memset(&_header, 0, sizeof(_header));
+    _sectionHeaderStringTableSize = 0;
+    _sectionHeaderStringTable = NULL;
+    _sectionHeaderCount = 0;
+    _sectionHeaders = NULL;
+    _symbolStringTableSize = 0;
+    _symbolStringTable = NULL;
+    _symbolCount = 0;
+    _symbols = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__9igElfFileFv);
 
@@ -13083,9 +13142,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__18igMallocMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__18igMallocMemoryPoolFUiUs);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__18igMallocMemoryPoolFUiUi);
+void* igMallocMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
+    void* block = vfuncC4(count * size);
+    if (block != NULL) {
+        memset(block, 0, count * size);
+    }
+    return block;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__18igMallocMemoryPoolFUiUiUs);
+void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
+    void* block = alloc(count * size, alignment);
+    if (block != NULL) {
+        memset(block, 0, count * size);
+    }
+    return block;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__18igMallocMemoryPoolFPvUi);
 
@@ -13480,13 +13551,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__10igPsx2FileFPvi
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__10igPsx2FileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__10igPsx2FileFv);
+extern "C" int fioWrite(int fd, const void* buffer, int size);
+int igPsx2File::vfunc78() {
+    if (_isBinary) {
+        return 0;
+    }
+    fioLseek((int)_fileHandle, 0, 0);
+    fioWrite((int)_fileHandle, _fBuf, _fileSize);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__10igPsx2FileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__10igPsx2FileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__10igPsx2FileFv);
+extern "C" int fioRead(int fd, void* buffer, int size);
+int igPsx2File::vfunc7C() {
+    if (_isBinary) {
+        int c;
+        fioRead((int)_fileHandle, &c, 1);
+        return c;
+    }
+    if (_bufPos >= _fileSize) {
+        return -1;
+    }
+    _bufPos++;
+    return _fBuf[_bufPos - 1];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__10igPsx2FileFv);
 
