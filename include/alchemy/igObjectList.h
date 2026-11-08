@@ -8,6 +8,11 @@
 /* hand: alch9. Inserts count elements from items at index, moving the later ones up (0x13A800,
    name unknown). */
 extern "C" void func_0013A800(igDataList* list, int index, int count, void* items);
+/* hand: sig12. Binary searches of a list sorted with compare (called with pointers to two
+   elements): the index of an equal element or -1 (0x13AAA0), and the index to insert item at
+   (0x13AB90). Prototypes from registers only. */
+extern "C" int func_0013AAA0(igDataList* list, void* item, void* compare);
+extern "C" int func_0013AB90(igDataList* list, void* item, void* compare);
 
 /* igObjectList: meta 0x0046F7D0, size 0x14, registered by func_0011F6F0.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).
@@ -38,6 +43,18 @@ public:
 template <class T> class igTObjectList : public igObjectList {
 public:
     virtual igMetaObject* vfunc58() { return T::_Meta; }
+    /* hand: sig12, provisional (igHashedUserInfo 0x8C/0x90/0x94): sorted search and unique
+       insert. The item is a by-value parameter: the original stores it to the stack just before
+       the search, not at entry, and the insert's copy is taken from that slot. */
+    int sortedFind(T* item, int (*compare)(T**, T**)) {
+        return func_0013AAA0(this, &item, (void*)compare);
+    }
+    void sortedInsert(T* item, int (*compare)(T**, T**)) {
+        int index = func_0013AB90(this, &item, (void*)compare);
+        if (index == _count || compare(&item, &((T**)_data)[index]) != 0) {
+            insert(index, item);
+        }
+    }
     /* Index of an element, -1 if absent (igDataPumpInfo::removeDataPump, NON_MATCHING). */
     int find(igObject* const& item) {
         int count = _count;
