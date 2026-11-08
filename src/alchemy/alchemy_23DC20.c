@@ -1,4 +1,14 @@
 #include "common.h"
+extern int D_003F6CA0;
+extern int D_003F6CA4;
+extern int D_003F6CA8;
+extern int D_003F6CAC;
+extern int D_003F6CB0;
+extern int D_003F6CB8;
+extern int D_00474380;
+extern float D_003F6C88;
+extern float D_003F6C8C;
+extern float D_003F6C90;
 
 union Ps2VifWord { int _w; short _h; };
 extern Ps2VifWord D_003F6CF0;
@@ -236,11 +246,32 @@ extern "C" void func_0023EF80(float r, float g, float b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EF80);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F0C0);
+extern "C" void func_0023F0C0()
+{
+    int* p = (int*)D_0047A5A4->_30;
+    p[0] = D_003F6CA0;
+    p[1] = D_003F6CA4;
+    p[2] = D_003F6CA8;
+    p[3] = D_003F6CAC;
+    p[4] = D_003F6CB8;
+    p[5] = D_00474380;
+    p[6] = D_00474380;
+    p[7] = D_00474380;
+    p[8] = D_003F6CB0;
+    ((float*)p)[9] = D_003F6C88;
+    ((float*)p)[10] = D_003F6C8C;
+    ((float*)p)[11] = D_003F6C90;
+    D_0047A5A4->_30 = (unsigned int)p + 0x30;
+    if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
+        if (D_0047A4D0) {
+            func_00244560();
+        } else {
+            func_00244ED0(1);
+        }
+    }
+}
 
 extern int D_00474338;
-extern float D_003F6C88;
-extern float D_003F6C8C;
 extern "C" void func_0023F0C0();
 
 extern "C" void func_0023F1C0(int mode, float lo, float hi, float value)
