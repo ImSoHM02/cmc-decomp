@@ -1594,6 +1594,15 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch57, 2026-11-08
+`alchemy_1169E0` (and the 0xDC lines of `alchemy_1C9820`). 3 exact, all linked bare: 6560 -> 6563, byte-identical, 1 WARN (proposed), no score move outside the unit.
+- **Slot 0xDC** renamed `igStringRef vfuncDC(void* value, int arg)` (`FPvi`) in 23 meta-field classes, both units, headers and `symbol_addrs.txt` (script `build/alch57/s57.py`). igRefMetaField's stays exact as `return igStringRef();`.
+- `igStringRef(const char* string)` added to `igObject.h`: `char* copy;` set to null or to the pool copy, then one store `_string = copy;` (storing in each arm gives two `sw`).
+- Exact: igMetaField 0xDC `return igStringRef(_fieldName._string);`; igMetaField 0x9C (local `igStringRef value = vfuncDC(object + _offset, 0)`, `indent = &D_0046E83C` when null, `func_00164010(D_0042AD90, indent, name, value._string)`, `func_00164260()`); igObjectRefMetaField 0x9C (then `func_001602C0(child, recurse, indent)` when `recurse` and the child are set).
+- `D_0046E83C` is 4 zero bytes in this unit's `.sbss` used as an empty string: `extern "C" char D_0046E83C;` gives the `gp` address, `char D_0046E83C[4]` and `[]` give `lui/addiu`.
+- Guarded: igIntMetaField 0xDC (74.0, the original keeps the null test on the stack buffer), igRawRefMetaField 0x9C (82.5, one load order). Rows in `hard-functions.md`.
+- Scripts: `build/alch57/s57.py` (slot 0xDC), `ed1.py`..`ed3.py` (bodies), `doc57.py`; alch56's `od.py`, `dis.py`, `ls2.py`, `rep.py`.
+
 ## alch56, 2026-11-08
 `alchemy_1169E0`. 3 exact, all linked bare: 6554 -> 6557, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - **Slot 0xA4** is `int (igObject* object, igDirectory* directory)`: it adds the field's data to a directory and returns an index or -1. Renamed `FP8igObjectP11igDirectory` in igMetaField, igCompoundMetaField, igMemoryRefMetaField, igRawRefMetaField (`class igDirectory;` forward-declared in `igMetaField.h`).
