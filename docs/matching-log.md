@@ -3393,3 +3393,13 @@ Lane on alchemy_1911B0 (chain alch19, from `f593180`).
 - GATES alch182: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7496 -> 7499 (after configure.py --split). unguard_loop: 3 taken out of the guard (all three linked), byte-identical.
 - Constructs for a ruling: the guard `if (node != NULL)` around a `for` with the same test (vfunc2A8); `lo`/`hi` copy locals and `(int)` on an unsigned field before `>>` (func_001A3BE0).
 - Scripts and blocks in `build/alch182/`: `a1.txt`/`a2.txt` (0x1C8420), `c1.txt`/`c2.txt` (0x1B84D0), `e1.txt`/`e2.txt` (vfunc2A8, e2 exact), `f1`-`f4.txt` (0x1A3BE0, f4 exact), `g1.txt` (0x19E5A0, exact), `rows.py`, `docs.py`, `log.py`.
+
+## alch185, 2026-11-09
+Lane on alchemy_1911B0 (chain alch19, from `7881c63`).
+- Exact and linked (unguard_loop: 1 taken out of the guard, byte-identical): `vfuncA4__20igVertexArray2HelperFii` (renamed from `...Fv`; first try). igVertexArray2Helper derives from igNamedObject, not igVertexArrayHelper, so slot 0xA4 is its own (no overrides); typed `void vfuncA4(int index, int arg)`. Body: vfuncA0's lookup with `func_001DCC60(arg, 1, colour)` in an if / else-if on the two list metas.
+- `func_001C8420` (row): `tools/mwdump.py` of the guarded body (`build/alch185/d_a0`). Up to `after-macro-expansion-b` each constant sits in its block (0x80 in the header block B1, 0x7F000000/0x1000000 in the 0x80 arm B2, 0xFF in the else test B3, 0x80000000/0xFF000000 in the 0xFF arm B4). The loop-invariant hoist (between that stage and `before-preallocation-scheduling`) writes the preheader as B1, B4, B3, B2; the target's is B1, B3, B4, B2. Same CFG in both, so the walk order comes from block or predecessor list order the dump does not show. No spelling tried; next is reading the hoist pass's block walk.
+- `func_001B84D0` (row): masks declared b, r, g: 15; `g`/`r` pre-shifted with `g << 4 | g`: 19 (alch182's `c1`, 14, is still the best).
+- `func_001C8800`: dumped only (`build/alch185/d_f0`, from the guarded body); not read further.
+- GATES alch185: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7501 -> 7502 (after configure.py --split).
+- norow.py's smallest bare entries are `igRef<T>` destructor copies (`func_001AA060`, `func_00194D20`, ...), the hand-off's ivt-work skip; the next real ones start at 144 bytes.
+- Scripts and blocks in `build/alch185/`: `p1.txt` (rename pair, with sig17's `rn.py`), `v1.txt` (exact), `b1.txt`/`b2.txt` (0x1B84D0), `rows.py`, dumps `d_a0`, `d_f0`.
