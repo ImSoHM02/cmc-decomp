@@ -187,10 +187,10 @@ s32 func_002E1C70(void) {
 
 #ifdef NON_MATCHING
 s32 func_002E1C80(void) {
+    s32 left;
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[1], 0)];
     UnkSlotState *state = &D_004FE0E0.attackerState;
-    s32 left;
 
     if (op[0] != 0) {
         left = actor->info->unk08 - state->unk0A;
