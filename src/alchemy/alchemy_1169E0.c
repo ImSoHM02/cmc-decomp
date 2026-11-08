@@ -8718,7 +8718,7 @@ void* igAliasMemoryPool::vfunc60() {
     return 0;
 }
 
-igResult igAliasMemoryPool::init(void* block, unsigned int size, int arg) {
+igResult igAliasMemoryPool::init(void* block, unsigned long size, bool arg) {
     return D_0042B278;
 }
 
@@ -13165,7 +13165,7 @@ void* igArenaMemoryPool::vfunc60() {
     return _rawMemory;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", init__17igArenaMemoryPoolFPvUii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", init__17igArenaMemoryPoolFPvUlb);
 
 bool igArenaMemoryPool::vfunc5C() {
     return _isAlchemyMemory;
@@ -13768,7 +13768,7 @@ unsigned int igStackMemoryPool::vfunc98() {
     return _elementSize;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", init__17igStackMemoryPoolFPvUii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", init__17igStackMemoryPoolFPvUlb);
 
 void* igStackMemoryPool::vfunc60() {
     return _rawMemory;
@@ -14955,7 +14955,7 @@ bool igMallocMemoryPool::vfunc7C() {
     return _isActive;
 }
 
-igResult igMallocMemoryPool::init(void* block, unsigned int size, int arg) {
+igResult igMallocMemoryPool::init(void* block, unsigned long size, bool arg) {
     return D_0042B278;
 }
 

@@ -36,7 +36,7 @@ public:
     IG_DECLARE_META(igMallocMemoryPool)
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch20 */
     virtual void vfunc28(); /* 0x28 */ /* hand: alch20 */
-    virtual igResult init(void* block, unsigned int size, int arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018C680) */ /* hand: igref1 */
+    virtual igResult init(void* block, unsigned long size, bool arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018C680) */ /* hand: igref1; sig1, size and arg from the overrides' sd/sb stores */
     virtual bool vfunc5C(); /* 0x5C override; signature from igMemoryPool */ /* hand: alch10 */
     virtual void* vfunc60(); /* 0x60 override; signature from igMemoryPool */ /* hand: alch10 */
     virtual int vfunc6C(); /* 0x6C override; signature from igMemoryPool */ /* hand: toolsfix6 */
