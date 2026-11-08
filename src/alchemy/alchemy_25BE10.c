@@ -23,7 +23,7 @@ extern "C" int WaitSema(int sema);
 extern "C" unsigned int strlen(const char* s);
 
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
-struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 3; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 3; unsigned char _3Cb3 : 2; char _3D[0x2B]; unsigned char _68b0 : 1; char _69; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned char _70b0 : 1; char _71; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x62]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
+struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 2; unsigned char _34b2 : 1; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 2; unsigned char _3Cb2 : 1; unsigned char _3Cb3 : 2; char _3D[0x2B]; unsigned char _68b0 : 1; char _69; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned char _70b0 : 1; char _71; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x62]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
 extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
@@ -199,7 +199,31 @@ extern "C" void func_0025CD00(int mode)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CD00);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0025CE20(int mode, int flag)
+{
+    func_0025CCB0(mode);
+    if (D_0047A9D0 == 0) {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_34b3 = mode;
+        D_0047C420->_34b2 = flag;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x40;
+    } else {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_3Cb3 = mode;
+        D_0047C420->_3Cb2 = flag;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x80;
+        if (D_0047A9D0 == 1) {
+            func_002525C0();
+        }
+    }
+    D_003F94D8 |= 0x11;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CE20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CFA0);
 
