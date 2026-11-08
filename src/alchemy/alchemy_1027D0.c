@@ -5215,7 +5215,6 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureInfoFPCc);
 
-#ifdef NON_MATCHING
 bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     bool result = false;
     char* desc;
@@ -5250,9 +5249,6 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc54__13igTextureInfoFP9igIGBFileP8igObject);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc5C__13igTextureInfoFv);
 
