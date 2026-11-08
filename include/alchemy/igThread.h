@@ -50,7 +50,7 @@ public:
     virtual igResult vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfunc6C() = 0; /* 0x6C pure (0 in the vtable); igPsx2Thread returns D_0042B270 */ /* hand: alch63 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc74() = 0; /* 0x74 pure (0 in the vtable) */ /* hand: alch64 igResult */
     virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand: alch54 */
     virtual igResult vfunc7C(void* function); /* 0x7C: sets _function unless running */ /* hand: alch54 */
     virtual void* vfunc80(); /* 0x80 */ /* hand: alch10 */
@@ -63,7 +63,7 @@ public:
     virtual void vfunc9C() = 0; /* 0x9C placeholder, pure (0 in the vtable) */
     virtual int vfuncA0() = 0; /* 0xA0 */ /* hand: alch10 */
     virtual int vfuncA4() = 0; /* 0xA4 */ /* hand: alch10 */
-    virtual void vfuncA8() = 0; /* 0xA8 placeholder, pure (0 in the vtable) */
+    virtual igResult vfuncA8() = 0; /* 0xA8 pure (0 in the vtable) */ /* hand: alch64 igResult */
     virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
     virtual igResult vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */

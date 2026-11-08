@@ -32,7 +32,7 @@ public:
     virtual igResult vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018B500) */ /* hand: alch63 igResult */
     virtual igResult vfunc6C(); /* 0x6C hand: alch63 igResult; twins1, the class's vtable fills this slot (func_0018B0A0) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0) */
-    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018B8B0) */
+    virtual igResult vfunc74(); /* 0x74 hand: alch64 igResult; twins1, the class's vtable fills this slot (func_0018B8B0) */
     virtual bool vfunc78(); /* 0x78 hand: twins1, alch54 bool, the class's vtable fills this slot (func_0018B860) */
     virtual igResult vfunc7C(void* function); /* 0x7C override; signature from igThread */ /* hand: alch54 */
     virtual void* vfunc80(); /* 0x80 override; signature from igThread */ /* hand: alch10 */
@@ -45,7 +45,7 @@ public:
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand: toolsfix6 */
     virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand: toolsfix6 */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual igResult vfuncA8(); /* 0xA8 */ /* hand: alch64 igResult */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual igResult vfuncB0(); /* 0xB0 placeholder, signature unknown */ /* hand: alch63 igResult */
     virtual igResult vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* hand: alch63 igResult */

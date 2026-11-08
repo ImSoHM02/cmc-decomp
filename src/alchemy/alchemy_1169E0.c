@@ -228,6 +228,17 @@ extern "C" void func_0015E2E0(void* object);
 #include <string.h>
 #include <stdio.h>
 extern "C" char D_00429A08[]; /* "%d" (hand: alch57) */
+extern "C" char D_004299D0[]; /* the integer scan format, with a %n count (hand: alch64) */
+extern "C" char D_00429A50[]; /* the double scan format (hand: alch64) */
+extern "C" char D_00429EA8[]; /* the float scan format (hand: alch64) */
+extern "C" char D_00429FB0[]; /* the long scan format (hand: alch64) */
+extern "C" char D_0042B280[]; /* the short scan format (hand: alch64) */
+extern "C" char D_0042B2A0[]; /* the unsigned scan format (hand: alch64) */
+extern "C" char D_0042B2B0[]; /* the function-pointer scan format (hand: alch64) */
+extern "C" char D_004299D8[]; /* the 4-letter true word (hand: alch64) */
+extern "C" char D_004299E0[]; /* the 5-letter false word (hand: alch64) */
+extern "C" int strncasecmp(const char* a, const char* b, size_t length); /* hand: alch64 */
+extern "C" int sscanf(const char* string, const char* format, ...); /* hand: alch64 */
 /* The field printer (alch57): a printf to the log, then a flush. */ /* hand: alch57 */
 extern "C" void func_00164010(const char* format, ...);
 extern "C" void func_00164260();
@@ -391,6 +402,19 @@ extern "C" int iSuspendThread(int threadId);
 extern "C" int ResumeThread(int threadId);
 extern "C" int iResumeThread(int threadId);
 extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result);
+/* The EE kernel's semaphore status block (ReferSemaStatus fills it; the count comes first). */
+struct igPsx2SemaStatus {
+    int count;
+    int maxCount;
+    int initCount;
+    int waitThreads;
+    unsigned int attr;
+    unsigned int option;
+};
+extern "C" int ReferSemaStatus(int semaId, igPsx2SemaStatus* status);
+extern "C" int ReferThreadStatus(int threadId, void* status);
+extern "C" igThreadManager* D_00470B30;
+extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
@@ -8779,7 +8803,24 @@ unsigned short igBoolArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001373B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igBoolMetaFieldFPvPCc);
+int igBoolMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    int number = 0;
+    sscanf(string, D_004299D0, &number, &count);
+    if (count > 0) {
+        *(bool*)value = number != 0;
+        return count;
+    }
+    if (strncasecmp(D_004299D8, string, 4) == 0) {
+        *(bool*)value = true;
+        return 4;
+    }
+    if (strncasecmp(D_004299E0, string, 5) == 0) {
+        *(bool*)value = false;
+        return 5;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igBoolMetaFieldFPvi);
 
@@ -8851,7 +8892,13 @@ unsigned short igCharArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00138980);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igCharMetaFieldFPvPCc);
+int igCharMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    int number = 0;
+    sscanf(string, D_004299D0, &number, &count);
+    *(char*)value = number;
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igCharMetaFieldFPvi);
 
@@ -9184,7 +9231,11 @@ unsigned short igDoubleArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__17igDoubleMetaFieldFPvPCc);
+int igDoubleMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429A50, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__17igDoubleMetaFieldFPvi);
 
@@ -9508,7 +9559,11 @@ unsigned short igFloatArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC8__21igFloatArrayMetaFieldFPvi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__16igFloatMetaFieldFPvPCc);
+int igFloatMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429EA8, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igFloatMetaFieldFPvi);
 
@@ -9600,7 +9655,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A3B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A4A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__9igIGBFileFv);
+char* igIGBFile::vfunc64() {
+    if (_file->_openMode == igFile::kReadBinary) {
+        return _chunk + _chunkPlace;
+    }
+    return _objectBufferPlace;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igIGBFileFv);
 
@@ -9662,7 +9722,11 @@ unsigned short igIntArrayMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014C990);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__14igIntMetaFieldFPvPCc);
+int igIntMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_004299D0, value, &count);
+    return count;
+}
 
 #ifdef NON_MATCHING
 /* The original keeps the inlined constructor's null test on the buffer address (row in hard-functions.md). */
@@ -9768,7 +9832,11 @@ unsigned short igLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igLongMetaFieldFPvPCc);
+int igLongMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429FB0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igLongMetaFieldFPvi);
 
@@ -11476,7 +11544,11 @@ unsigned short igShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__16igShortMetaFieldFPvPCc);
+int igShortMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B280, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igShortMetaFieldFPvi);
 
@@ -11789,7 +11861,13 @@ unsigned short igUnsignedCharArrayMetaField::vfunc5C() {
     return _num;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__23igUnsignedCharMetaFieldFPvPCc);
+int igUnsignedCharMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    int number = 0;
+    sscanf(string, D_0042B2A0, &number, &count);
+    *(unsigned char*)value = number;
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedCharMetaFieldFPvi);
 
@@ -11811,7 +11889,11 @@ unsigned short igUnsignedIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__22igUnsignedIntMetaFieldFPvPCc);
+int igUnsignedIntMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B2A0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__22igUnsignedIntMetaFieldFPvi);
 
@@ -11837,7 +11919,11 @@ unsigned short igUnsignedLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__23igUnsignedLongMetaFieldFPvPCc);
+int igUnsignedLongMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_00429FB0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedLongMetaFieldFPvi);
 
@@ -11861,7 +11947,11 @@ unsigned short igUnsignedShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__24igUnsignedShortMetaFieldFPvPCc);
+int igUnsignedShortMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B280, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__24igUnsignedShortMetaFieldFPvi);
 
@@ -11879,7 +11969,11 @@ int igUnsignedShortMetaField::vfunc64() {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__23igVirtualCFuncMetaFieldFPvPCc);
+int igVirtualCFuncMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    sscanf(string, D_0042B2B0, value, &count);
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igVirtualCFuncMetaFieldFPvi);
 
@@ -12415,9 +12509,20 @@ igResult igStackMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__17igStackMemoryPoolFv);
+void igStackMemoryPool::vfunc70() {
+    if (_rawMemory) {
+        _stackPtr = (unsigned int)_rawMemory;
+        _nextInt = _stackPtr + _totalSize - 4;
+        _nextInt -= _nextInt & 3;
+        _isActive = true;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__17igStackMemoryPoolFv);
+void igStackMemoryPool::vfunc74() {
+    _stackPtr = (unsigned int)_rawMemory;
+    _nextInt = _stackPtr + _totalSize - 4;
+    _nextInt -= _nextInt & 3;
+}
 
 void igStackMemoryPool::vfunc78() {
     vfunc74();
@@ -12829,7 +12934,14 @@ unsigned int igPsx2Semaphore::vfunc6C() {
     return _maxCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__15igPsx2SemaphoreFv);
+unsigned int igPsx2Semaphore::vfunc70() {
+    if (_semaID < 0) {
+        return _initCount;
+    }
+    igPsx2SemaStatus status;
+    ReferSemaStatus(_semaID, &status);
+    return status.count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__15igPsx2SemaphoreFv);
 
@@ -12951,9 +13063,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__12igPsx2ThreadFQ
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__12igPsx2ThreadFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__12igPsx2ThreadFv);
+bool igPsx2Thread::vfunc78() {
+    bool running = false;
+    if (_threadID != -1 && (ReferThreadStatus(_threadID, NULL) & 0xF)) {
+        running = true;
+    }
+    return running;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__12igPsx2ThreadFv);
+igResult igPsx2Thread::vfunc74() {
+    if (!_isMaster && vfunc78()) {
+        return vfuncA8();
+    }
+    return D_0042B278;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__12igPsx2ThreadFv);
 
@@ -12977,7 +13100,10 @@ extern "C" void func_0018BAA0(igPsx2Thread* thread) {
     thread->_atStoppingPoint = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BAB0);
+extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
+    thread->_result = result;
+    func_0018BB50(D_00470B30, thread);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__19igPsx2ThreadManagerFv);
 
@@ -13055,7 +13181,12 @@ bool igPsx2Semaphore::vfunc5C() {
     return _semaID != -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__15igPsx2SemaphoreFv);
+void igPsx2Semaphore::vfunc2C() {
+    if (vfunc5C()) {
+        vfunc58();
+    }
+    igObject::vfunc2C();
+}
 
 igMetaObject* igPsx2Media::getMeta() {
     return _Meta;
