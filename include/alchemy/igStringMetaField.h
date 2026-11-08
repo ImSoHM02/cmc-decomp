@@ -40,7 +40,7 @@ public:
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_0016AB90 (vtab2) */
     virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0016A530 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0016A780 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
-    virtual void vfunc78(); /* 78: func_0016AA80 (vtab2) */
+    virtual void vfunc78(igObject* object); /* 78: func_0016AA80 (vtab2) */ /* hand: sig11 */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     igStringMetaField(igMetaObject* meta, int flag); /* 0x16ABF0 (hand: alch13) */
     bool _refCounted; /* 0x38 igBoolMetaField */

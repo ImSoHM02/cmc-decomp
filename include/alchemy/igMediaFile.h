@@ -36,7 +36,7 @@ public:
     virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
     bool _isBinary; /* 0x2C igBoolMetaField */
     bool _isOpen; /* 0x2D igBoolMetaField */
     bool _write; /* 0x2E igBoolMetaField */

@@ -33,7 +33,7 @@ public:
     virtual void vfunc68(igObject* object); /* 68: func_00138BF0 (vtab2) */
     virtual void vfunc70(igObject* object); /* 70: func_00138C70 (vtab2) */
     virtual void vfunc74(); /* 74: func_00138CF0 (vtab2) */
-    virtual void vfunc78(); /* 78: func_00138D70 (vtab2) */
+    virtual void vfunc78(igObject* object); /* 78: func_00138D70 (vtab2) */ /* hand: sig11 */
     virtual void vfunc7C(); /* 7C: func_00138DF0 (vtab2) */
     virtual void vfunc80(); /* 80: func_00138E70 (vtab2) */
     virtual void vfunc88(igObject* object, void* source); /* 88: func_00138EF0 (vtab2) */
