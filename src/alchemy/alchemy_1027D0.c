@@ -171,6 +171,10 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include "alchemy/igVec3fMetaField.h"
 #include "alchemy/igDoubleMetaField.h"
 #include <string.h>
+extern "C" igAttrPool* func_0010FB20();
+extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr);
+extern const float D_004373E0[4];
+extern const float D_004373F0[4];
 extern "C" short D_0046E804;
 extern "C" void func_00113D50(igTextureCubeAttr* attr, int a, int b);
 extern "C" igObjectRef func_0015D2C0(igMetaObject* meta);
@@ -4088,7 +4092,11 @@ extern "C" void func_0010F340(igMetaObject* meta) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc54__20igAttrDefaultManagerFv);
+igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, short unitID) {
+    igRef<igAttr> attr = vfunc58(meta, unitID);
+    igRef<igAttr> result = func_0010F4F0(func_0010FB20(), attr);
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F4F0);
 
@@ -4628,13 +4636,69 @@ void igMaterialAttr::setShininess(float shininess) {
     _shininess = shininess;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__14igMaterialAttrFv);
+#ifdef NON_MATCHING
+void igMaterialAttr::vfunc7C(const igVec4f& color) {
+    _diffuse = color;
+    if (_diffuse.x < D_004373E0[0]) _diffuse.x = D_004373E0[0];
+    if (_diffuse.y < D_004373E0[1]) _diffuse.y = D_004373E0[1];
+    if (_diffuse.z < D_004373E0[2]) _diffuse.z = D_004373E0[2];
+    if (_diffuse.w < D_004373E0[3]) _diffuse.w = D_004373E0[3];
+    if (_diffuse.x > D_004373F0[0]) _diffuse.x = D_004373F0[0];
+    if (_diffuse.y > D_004373F0[1]) _diffuse.y = D_004373F0[1];
+    if (_diffuse.z > D_004373F0[2]) _diffuse.z = D_004373F0[2];
+    if (_diffuse.w > D_004373F0[3]) _diffuse.w = D_004373F0[3];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__14igMaterialAttrFRC7igVec4f);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__14igMaterialAttrFv);
+#ifdef NON_MATCHING
+void igMaterialAttr::vfunc88(const igVec4f& color) {
+    _specular = color;
+    if (_specular.x < D_004373E0[0]) _specular.x = D_004373E0[0];
+    if (_specular.y < D_004373E0[1]) _specular.y = D_004373E0[1];
+    if (_specular.z < D_004373E0[2]) _specular.z = D_004373E0[2];
+    if (_specular.w < D_004373E0[3]) _specular.w = D_004373E0[3];
+    if (_specular.x > D_004373F0[0]) _specular.x = D_004373F0[0];
+    if (_specular.y > D_004373F0[1]) _specular.y = D_004373F0[1];
+    if (_specular.z > D_004373F0[2]) _specular.z = D_004373F0[2];
+    if (_specular.w > D_004373F0[3]) _specular.w = D_004373F0[3];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__14igMaterialAttrFRC7igVec4f);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc84__14igMaterialAttrFv);
+#ifdef NON_MATCHING
+void igMaterialAttr::vfunc84(const igVec4f& color) {
+    _ambient = color;
+    if (_ambient.x < D_004373E0[0]) _ambient.x = D_004373E0[0];
+    if (_ambient.y < D_004373E0[1]) _ambient.y = D_004373E0[1];
+    if (_ambient.z < D_004373E0[2]) _ambient.z = D_004373E0[2];
+    if (_ambient.w < D_004373E0[3]) _ambient.w = D_004373E0[3];
+    if (_ambient.x > D_004373F0[0]) _ambient.x = D_004373F0[0];
+    if (_ambient.y > D_004373F0[1]) _ambient.y = D_004373F0[1];
+    if (_ambient.z > D_004373F0[2]) _ambient.z = D_004373F0[2];
+    if (_ambient.w > D_004373F0[3]) _ambient.w = D_004373F0[3];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc84__14igMaterialAttrFRC7igVec4f);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc80__14igMaterialAttrFv);
+#ifdef NON_MATCHING
+void igMaterialAttr::vfunc80(const igVec4f& color) {
+    _emission = color;
+    if (_emission.x < D_004373E0[0]) _emission.x = D_004373E0[0];
+    if (_emission.y < D_004373E0[1]) _emission.y = D_004373E0[1];
+    if (_emission.z < D_004373E0[2]) _emission.z = D_004373E0[2];
+    if (_emission.w < D_004373E0[3]) _emission.w = D_004373E0[3];
+    if (_emission.x > D_004373F0[0]) _emission.x = D_004373F0[0];
+    if (_emission.y > D_004373F0[1]) _emission.y = D_004373F0[1];
+    if (_emission.z > D_004373F0[2]) _emission.z = D_004373F0[2];
+    if (_emission.w > D_004373F0[3]) _emission.w = D_004373F0[3];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc80__14igMaterialAttrFRC7igVec4f);
+#endif
 
 void igMaterialAttr::vfunc58(igVisualContext* context) {
     func_001BA820(context, _ambient, _diffuse, _specular, _emission, _shininess);

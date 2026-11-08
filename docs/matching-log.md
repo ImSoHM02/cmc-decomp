@@ -2041,3 +2041,11 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - igSorter's qsort comparators `0x227F90` (by `_distance`, far first: `d > 0.0f ? 1 : -1`, the `<= ? -1 : 1` spelling flips the branch) and `0x227FF0` (by `_sortingCache`, `(char*)` difference / 12) over `D_00473FB8`, the igRenderPackageList that `vfunc54__8igSorter` sorts.
 - Miss: `findBinding` (three forms, hard-functions row). Not started: `0x1FEC30`/`0x1FF4A0` (`func_001FE720` takes 8 arguments, t3 included, and a `bool` in t2; `0x1FEC30` passes only 7), `0x231760` (igVertexArrayHelper comparator: needs `func_00231080`'s types).
 - For a ruling: `(char*)` casts on a `void*` raw-ref field to get the 12-byte element division; the flipped float ternary.
+
+## alch89, 2026-11-08
+alchemy_1027D0: 5 exact (gates: build OK, 0 WARN/HIT, 5 better, 0 worse; 6875 -> 6880).
+- igMaterialAttr 0x7C/0x80/0x84/0x88 `void (const igVec4f& color)` (renamed `...FRC7igVec4f`): set `_diffuse`/`_emission`/`_ambient`/`_specular`, then clamp each component to `D_004373E0[4]` (`<`) and `D_004373F0[4]` (`>`), declared `extern const float [4]` (provisional ruling). Still guarded: unguard next lane.
+- `igAttrDefaultManager::vfunc54` `igRef<igAttr> (igMetaObject* meta, short unitID)` (renamed `...FP12igMetaObjects`): named locals `attr = vfunc58(meta, unitID)` and `result = func_0010F4F0(func_0010FB20(), attr)`; `func_0010F4F0` declared `extern "C" igRef<igAttr> (igAttrPool*, igRef<igAttr>)`. Unguarded.
+- Miss: `igAttrPool::vfunc30` (`= {0}` is dropped, `memset` is a call; the target's byte loop behind a null test is unexplained).
+- Tooling: after a mangled-name rename, `configure.py --split` with the source final; splat moves any function with a C body (guarded too) to `asm/matchings/`.
+- Scripts: `build/alch89/ren.py`, `genmat.py`.
