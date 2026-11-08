@@ -2850,3 +2850,13 @@ Template lane on `alchemy_1DDC30` (from `b328ebe`).
 
 ## toolsfix12
 - `tools/alchemy_meta.py` now generates sig4's template bases (`TYPED_BASE`): a class over `igObjectPool` or `igNonRefCountedObjectStack` whose intermediate vtable equals the base's slot for slot and whose registration lists exactly one dependency (each entry's `registerClass` is `lui a0 / j 0x15E780 / addiu a0`, read directly since the tracker skips `j` tail calls) derives from `igTObjectPool<T>` / `igTNonRefCountedObjectStack<T>` with T that class, and the base header declares the template. The 13 class headers and `igObjectPool.h` generate equal to the tracked ones apart from the `hand: sig4` markers; `igNonRefCountedObjectStack.h` too, apart from its older alch1/alch3 marks. `igAttrStack` (same intermediate, three dependencies) keeps its plain base. A run changes no tracked file; fresh build byte-identical. Scripts: `build/toolsfix12/probe.py`, `probe2.py`, `cmp.sh`.
+
+## reread3, 2026-11-09
+
+How 3.0b52 numbers float virtual registers (unit `alchemy_1C9820`, dumps with `tools/mwdump.py`; scripts `build/reread3/run.sh`, `sub.py`, `cmp.py`).
+
+- `0x1D41C0` (`corners[i].set(min.x, min.y, max.z)`): after code selection the arguments are loaded z, y, x into temporaries; z and y are copied into `set`'s parameter variables (v33, v32 for the first call: parameter order, all twelve made before any temporary), x is substituted directly (v49). Colouring goes from the highest number down, so x gets f0, then z (higher of the pair) f1, y f2. The original has y f1, z f2.
+- `0x1D6E20` written out: each element is used twice, so the loads become CSE variables, numbered in evaluation order `m01, m00, m02` per row (v36-v44), after the named `s0..s2` (v32-v34). Swapping a row's terms renumbers the pair but also swaps the `adda` operands. Elements as declared locals: numbered in declaration order (v32-v40), before `s0..s2`.
+- Through `igLengthSquared(float x, float y, float z)`: all three become parameter variables in parameter order (row 0 v33-v35, row 1 v36-v38, row 2 v39-v41) and the function is exact. The same lever made the morph weighted adds `0x1C9F40` (igVec3f::set) and `0x1CA770` (new igVec4f::set) exact; `0x1C9EF0` through an igVec2f::set was 12 bytes off and is back to asm.
+- Tried without result: `0x1DBE00` with the components in named locals (`float x = q->x, ...`): the early `zz` multiply goes away (24 -> 23 lines by `build/reread3/cmp.py`), registers still off; the sphere functions `0x1D7010`, `0x1D7310`, `0x1D74A0` through `igLengthSquared(c.x - o.x, ...)`: worse (12-21 lines).
+- Rule in `matching-notes.md` section 4 ("FP register numbers"). Gates: 4/4, 0 WARN/HIT, 7354 -> 7357.

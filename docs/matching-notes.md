@@ -153,6 +153,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - A call taking a header's first word and the header: counted-string release (two arguments).
 - `srlv` test of an `unsigned short` field: an `unsigned int` local.
 - Interpolation factors are named locals; by-value vector results stay in FP registers if declared, then assigned.
+- **FP register numbers (3.0b52, reread3).** Same rule as for integers: in one colouring sweep the higher virtual register is coloured first and takes the lowest free `$f`. What numbers the float values: (1) named locals, by declaration in one list, before everything else; (2) an inline's by-value parameters, which become variables at inlining time, numbered in parameter order, per call in call order, still before all temporaries (an argument used once and evaluated last, the first one, is substituted instead); (3) temporaries and CSE'd repeated loads, in evaluation order, which is right to left for call arguments and `b, a, c` for `a*a + b*b + c*c`. A float-only near miss whose instructions are all right is usually a value numbered as a temporary where the original had it as an inline's parameter (or the reverse): pass the values through the member or helper (`igVec3f::set(a + b * t, ...)`, `igLengthSquared(m00, m01, m02)`). Exact so: `0x1D6E20`, `0x1C9F40`, `0x1CA770`. `0x1D41C0` (set with loads) shows the reverse: y and z as `set`'s parameter variables, x substituted, where the original numbers z < y < x.
 
 ### Reading a dump
 
