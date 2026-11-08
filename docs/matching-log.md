@@ -2327,3 +2327,13 @@ Second lane on the `game_2BFB00` float rows and four other register near misses.
 - `func_002C1410`, `func_002C1340`, `func_002DCDD0`, `func_0031C5A0`, `func_00367350`: two or three spellings each, no change; rows updated. `func_002C1A30` is known difference 7 (inline `trunc.w.s` where 2.3 calls `fptosi`).
 - Ruling asked: `pos.y = 0.4f + pos.y;` (constant-first sum where `+=` swaps the registers).
 - GATES game31: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 6936 -> 6939. `tools/unguard_loop.sh game/game_2BFB00`: 3 out of the guard, byte-identical.
+
+## game32, 2026-11-08
+Third lane on the opcode-handler family, then a sweep of the 99%+ game near misses with byte-assembled operands (`build/game32/nmops.py` lists the guarded bodies that have them).
+- `func_002DADA0` exact and linked: `s32 id;` declared before `s32 i = op[0];` and assigned after it. In the other order the two saved registers swapped (`i` in `$s0`, the game `$s1`); declaring and assigning `id` first gave the registers but moved the loads.
+- `func_002E1C80` exact and linked: `s32 left;` declared first, before `op`. Under cpatch4 the `nop` before `mflo` that the row blamed is gone; only the `actor`/`left` swap (`$a0`/`$a1`) was left.
+- Lever: on a register swap between two locals, declare the one the game puts in the other register first, without an initialiser, and assign it where it was. It did not move `func_00389CB0` or `func_002E61A0` (rows updated).
+- `func_002C1840`: three more spellings of the x sum (an `f32` local for the scaled x, a copy of `pos.x`, the cam x in a local), all 3 diff; `cam.x + pos.x` with the x local is 2 diff. Past the cap.
+- `func_003B1780`: now 1 diff (`sltiu` against `slti`, known difference 1). An `s32 exp` local or `(s32)` on the field makes it exact; not committed (it copies known difference 1 into the source, as game19b's ruling refuses for the cast pair). Ruling asked.
+- The other operand handlers at 99%+ (`func_002E0A80`, `func_002D1B50`, `func_002D1530`, `func_0037EDB0`, `func_00384200`, `func_003842E0`, `func_00373660`, `func_002DFF50`, `func_0033BB80`, `func_002F6B20`) are compare-register, `addu`/`or` operand-order or argument-load ties already past the cap; `func_002CF970`/`func_002CFC50` wait on the `0.1f` data move.
+- GATES game32: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 6964 -> 6966. `tools/unguard_loop.sh` on `game/game_2D9980` and `game/game_2E1850`: 1 out of the guard each, byte-identical.
