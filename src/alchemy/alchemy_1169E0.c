@@ -12602,9 +12602,30 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001713F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__17igArenaMemoryPoolFv);
 
+#ifdef NON_MATCHING
+extern "C" void func_0017C3A0(igArenaMemoryPool* pool);
+extern "C" void func_0017C3E0(igArenaMemoryPool* pool);
+igResult igArenaMemoryPool::vfunc17C() {
+    func_0017C3A0(this);
+    igResult result = vfunc180();
+    func_0017C3E0(this);
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc17C__17igArenaMemoryPoolFv);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" igResult func_001717B0(igArenaMemoryPool* pool);
+extern "C" void func_0016FEC0(igArenaMemoryPool* pool);
+igResult igArenaMemoryPool::vfunc180() {
+    igResult result = func_001717B0(this);
+    func_0016FEC0(this);
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc180__17igArenaMemoryPoolFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001717B0);
 
@@ -12630,15 +12651,53 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00178860);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017A600);
 
+#ifdef NON_MATCHING
+extern "C" void func_00177EE0(igArenaMemoryPool* pool);
+extern "C" void func_00173680(igArenaMemoryPool* pool, int arg);
+extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
+    func_00177EE0(pool);
+    func_00173680(pool, arg);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017BA70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igArenaMemoryPoolFP16igMemoryPoolInfo);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__17igArenaMemoryPoolFv);
 
+#ifdef NON_MATCHING
+void igArenaMemoryPool::vfunc74() {
+    if (_size != 0) {
+        _allocedBytes = 0;
+        _allocedBytesWithOverhead = 0;
+        _allocedBytesHigh = 0;
+        _allocedBytesHighWithOverhead = 0;
+        _systemAllocated = 0;
+        _nAllocs = 0;
+        _nFrees = 0;
+        _netAllocsHigh = 0;
+        if (_arenaState != NULL) {
+            memset(_arenaState, 0, 0x814);
+        }
+    } else {
+        func_0017BA70(this, 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__17igArenaMemoryPoolFv);
+#endif
 
+#ifdef NON_MATCHING
+void igArenaMemoryPool::vfunc78() {
+    if (_isActive) {
+        _isActive = false;
+        vfunc74();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__17igArenaMemoryPoolFv);
+#endif
 
 bool igArenaMemoryPool::vfunc7C() {
     return _isActive;
@@ -12668,7 +12727,17 @@ unsigned long igArenaMemoryPool::vfunc88() {
     return _arenaState->_size808;
 }
 
+#ifdef NON_MATCHING
+igResult igArenaMemoryPool::vfunc9C(unsigned long size) {
+    if (_size == 0 || size <= _size) {
+        _maxSize = size;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__17igArenaMemoryPoolFUl);
+#endif
 
 unsigned long igArenaMemoryPool::vfuncA0() {
     return _maxSize;
@@ -12834,7 +12903,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFv);
 
+#ifdef NON_MATCHING
+void igArenaMemoryPool::vfunc0C() {
+    vfunc16C();
+    igObject::vfunc0C();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__17igArenaMemoryPoolFv);
+#endif
 
 void igArenaMemoryPool::vfunc30(bool reset) {
     igObject::vfunc30(reset);
@@ -13083,9 +13159,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__18igMallocMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__18igMallocMemoryPoolFUiUs);
 
+#ifdef NON_MATCHING
+void* igMallocMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
+    void* block = vfuncC4(count * size);
+    if (block != NULL) {
+        memset(block, 0, count * size);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__18igMallocMemoryPoolFUiUi);
+#endif
 
+#ifdef NON_MATCHING
+void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
+    void* block = alloc(count * size, alignment);
+    if (block != NULL) {
+        memset(block, 0, count * size);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__18igMallocMemoryPoolFUiUiUs);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__18igMallocMemoryPoolFPvUi);
 
