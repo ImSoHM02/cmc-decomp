@@ -17,7 +17,6 @@ void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
 s32 func_003A63C0(void);
 s32 func_0032E310(s32 code, s32 start);
 s32 func_00393150(UnkActor *actor);
-s32 func_003A9260(void);
 s32 func_003A8F70(void);
 }
 
@@ -197,23 +196,7 @@ extern "C" s32 func_003A9250(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
-/* Script opcode: counts the actor's info flag bit 6 down. */
-s32 func_003A9260(void) {
-    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
-    UnkActor *actor = &D_004FEA30[index];
-    UnkBits8 *bits = &actor->info->bits10;
-    s32 count = bits->bit6;
-
-    if (count > 0) {
-        bits->bit6 = count - 1;
-    }
-    D_0048FD40.pos++;
-    return 1;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9260);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9300);
 
