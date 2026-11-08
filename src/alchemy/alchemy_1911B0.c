@@ -250,7 +250,7 @@ extern "C" void func_001A3B40(igImage* image);
 extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
-struct Ps2DList { char _00[8]; int _count; char _0C[4]; short** _packets; };
+struct Ps2DList : igDataList { short** packets() { return (short**)_data; } }; /* alch124: igDataList layout, GS packet pointers */
 struct Ps2DListEntry { Ps2DList* _list; };
 struct Ps2DListTable { unsigned short _count; char _02[6]; void* _08; Ps2DListEntry** _entries; };
 extern "C" int func_001BF7D0(igPsx2VisualContext* context, int a, int b, short* packet, int handle);
@@ -6223,20 +6223,20 @@ bool igPsx2VisualContext::vfunc300() {
 bool igPsx2VisualContext::vfunc304(int handle) {
     Ps2DList* list = ((Ps2DListTable*)_pDLists)->_entries[handle]->_list;
     if (list->_count > 0) {
-        int result = func_001BF7D0(this, 0, 0, list->_packets[0], handle);
+        int result = func_001BF7D0(this, 0, 0, list->packets()[0], handle);
         if (result == 1 || result == 3) {
             return false;
         }
         int first = 0;
         if (result == 2) {
-            first = func_00244690(list->_packets[0]);
+            first = func_00244690(list->packets()[0]);
         }
         for (int i = 0; i < list->_count; i++) {
-            int id = func_00244690(list->_packets[i]);
+            int id = func_00244690(list->packets()[i]);
             if (result == 2 && first != id) {
                 func_0023FD90(id, id);
             }
-            func_002446B0(list->_packets[i]);
+            func_002446B0(list->packets()[i]);
         }
     }
     return true;
