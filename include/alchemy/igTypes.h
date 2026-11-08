@@ -8,6 +8,10 @@
    are inferred from the sizes the field offsets show. */
 struct igVec2f {
     float x, y;
+    /* hand: vecops1. As igVec3f's: an empty default constructor and a member-wise copy
+       constructor (0x1BE960, called by igPsx2ParticleArray slot 0x64's record copy). */
+    igVec2f() {}
+    igVec2f(const igVec2f& other) : x(other.x), y(other.y) {}
     /* hand: alch153. As igVec3f's (the morph weighted adds 0x1C9EF0, 0x1CA4D0). */
     void set(float a, float b) { x = a; y = b; }
     /* hand: alch45. Component by index (igPointSpriteExt slot 0xA0, 0x1A6D20, picks the axis by corner). */

@@ -45,7 +45,7 @@ public:
     virtual unsigned int vfunc58(void* data); /* 0x58 */ /* hand: alch19 */
     virtual void vfunc5C(void* data, unsigned int count); /* 0x5C */ /* hand: alch19 */
     virtual float* vfunc60(unsigned int index); /* 0x60 */ /* hand: alch19 */
-    virtual void vfunc64(); /* 0x64 */ /* hand: alch19 */
+    virtual void vfunc64(const igParticle& particle); /* 0x64: a particle record (the Psx2 override stores a copy at its edit index) */ /* hand: alch19, vecops1 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(igPrimLengthArray* array, int num, int offset); /* 0x70 */ /* hand: alch82 */
