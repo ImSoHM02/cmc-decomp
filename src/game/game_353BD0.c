@@ -182,20 +182,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003543B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00354A60);
 
-#ifdef NON_MATCHING
 s32 func_00354F90(UnkTextBuf *pkt) {
     if (D_0048FDE0.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0xD;
     } else {
         pkt->data[pkt->writePos++] = 0xE;
     }
-    pkt->data[pkt->writePos++] = (s8)D_004934D0.values[1] + 0xF;
+    s32 value = (s8)D_004934D0.values[1];
+    pkt->data[pkt->writePos++] = value + 0xF;
     pkt->data[pkt->writePos++] = 0x13;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00354F90);
-#endif
 
 s32 func_00355020(UnkTextBuf *pkt) {
     if (D_0048FDE0.vars.side == 0) {

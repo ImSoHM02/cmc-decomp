@@ -38,3 +38,24 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | game/game_2CB350 | `func_002CF1B0`, `func_002CF360` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
 | game/game_2BB7A0 | `func_002BCBB0`, `func_002BCD30` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
 | game/game_2F5850 | `func_002F67F0` | `u8 b = op[1]; u8 a = op[0];` passed to the call, as `func_002F6790` (exact under cpatch2's compiler; game28). |
+| game/game_378090 | `func_00378140` | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8); the saved-register order went with it (game29, 2026-11-08). |
+| game/game_33D360 | `func_0033EB10` | Exact with the cpatch2 compiler: `ge_vreg` puts the compare in a general register (known difference 9) (game29, 2026-11-08). |
+| game/game_3D4F40 | `func_003D69D0` | Exact with the cpatch2 compiler: `ge_vreg` puts the compare in a general register (known difference 9) (game29, 2026-11-08). |
+| game/game_341B00 | `func_003427C0`, `func_00342890` (twins) | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8) (game29, 2026-11-08). |
+| game/game_341B00 | `func_00344110` | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8) (game29, 2026-11-08). |
+| game/game_3D3290 | `func_003D4D00`, `func_003D37F0` | Exact with the cpatch2 compiler: `ge_vreg` puts the compare in a general register (known difference 9) (game29, 2026-11-08). |
+| game/game_3BC880 | `func_003C1330`, `func_003C13D0`, `func_003C1480`, `func_003C1510`, `func_003C15A0`, `func_003C1630`, `func_003C1BB0`, `func_003C1C40`, `func_003C2430`, `func_003C2B80` | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8) (game29, 2026-11-08). |
+| game/game_3BC880 | `func_003C2B40` | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8) (game29, 2026-11-08). |
+| game/game_3BC880 | `func_003C2C10`, `func_003C2CB0`, `func_003C2D50`, `func_003C2E00`, `func_003C2E90`, `func_003C34E0` | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8) (game29, 2026-11-08). |
+| game/game_3BC880 | `func_003C3410` | Exact with the cpatch2 compiler: `ge_vreg` puts the compare in a general register (known difference 9) (game29, 2026-11-08). |
+| game/game_34A070 | `func_00351C50` | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8) (game29, 2026-11-08). |
+| game/game_353BD0 | `func_00357D80` | Exact with the cpatch2 compiler: `hilo_nops` drops the `nop`s between `div` and `mfhi`/`mflo` (known difference 8) (game29, 2026-11-08). |
+| game/game_353BD0 | `func_00354F90` | `s32 value = (s8)D_004934D0.values[1];` before the store, the accepted `func_00353BD0` form (game22 ruling): the game's `lb` (game29, 2026-11-08). |
+| game/game_340C20 | `func_00340C60`, `func_00340CA0`, `func_00340E20`, `func_00340FA0`, `func_00341130`, `func_00341420`, `func_00341790`, `func_00341920` | Linked by data placement (place2, `a93a303`); exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_340C20 | `func_00340C60` | Linked by data placement (place2, `a93a303`) with its `.sbss` bytes; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_3D4F40 | `func_003D4F70` | Linked with its `.sbss` static; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_3D6B00 | `func_003D8720` | Linked with the unit; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_32E630 | `func_0032E6F0` | The register swap went with the compiler patches; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_32E630 | `func_0032E8A0` | The register swap went with the compiler patches; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_3239B0 | `func_003260A0` | The colouring went with the compiler patches; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
+| game/game_3239B0 | `func_00326970` | The colouring went with the compiler patches; exact and linked at 1d72330; the row was still open (game29, 2026-11-08). |
