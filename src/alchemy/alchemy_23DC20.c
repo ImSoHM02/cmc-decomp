@@ -121,7 +121,34 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EF80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F0C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F1C0);
+extern int D_00474338;
+extern float D_003F6C88;
+extern float D_003F6C8C;
+extern "C" void func_0023F0C0();
+
+extern "C" void func_0023F1C0(int mode, float lo, float hi, float value)
+{
+    float scale;
+    if (D_00474338 != mode) {
+        D_00474338 = mode;
+        D_003F94D8 |= 1;
+    }
+    switch (mode) {
+    case 0:
+        scale = -255.0f / (hi - lo);
+        D_003F6C88 = scale;
+        D_003F6C8C = 255.0f - scale * lo;
+        break;
+    case 1:
+    case 2:
+        D_003F6C88 = value;
+        D_003F6C8C = value;
+        break;
+    case 3:
+        break;
+    }
+    func_0023F0C0();
+}
 
 extern "C" void func_0023F270(s64 value)
 {
