@@ -19,9 +19,9 @@ public:
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0018A840) */
     virtual igResult vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018A900) */ /* hand: alch63 igResult */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch20 */
-    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0018A760) */
+    virtual igResult vfunc60(unsigned int initCount); /* 0x60 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018A760) */
     virtual unsigned int vfunc64(); /* 0x64 override; signature from igSemaphore */ /* hand: alch10 */
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A7B0) */
+    virtual igResult vfunc68(unsigned int maxCount); /* 0x68 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018A7B0) */
     virtual unsigned int vfunc6C(); /* 0x6C override; signature from igSemaphore */ /* hand: alch10 */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018A800) */
     virtual igResult vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A980) */ /* hand: alch63 igResult */

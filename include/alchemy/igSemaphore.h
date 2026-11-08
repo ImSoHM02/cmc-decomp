@@ -17,9 +17,9 @@ public:
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     virtual igResult vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch20 */
-    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc60(unsigned int initCount) = 0; /* 0x60 pure (0 in the vtable): sets _initCount */ /* hand: alch63 */
     virtual unsigned int vfunc64() = 0; /* 0x64 */ /* hand: alch10 */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc68(unsigned int maxCount) = 0; /* 0x68 pure (0 in the vtable): sets _maxCount */ /* hand: alch63 */
     virtual unsigned int vfunc6C() = 0; /* 0x6C */ /* hand: alch10 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual igResult vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */

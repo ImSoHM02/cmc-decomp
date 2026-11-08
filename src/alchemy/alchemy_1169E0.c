@@ -12805,13 +12805,25 @@ int igPsx2Media::vfunc78() {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__15igPsx2SemaphoreFv);
+igResult igPsx2Semaphore::vfunc60(unsigned int initCount) {
+    if (_semaID == -1) {
+        _initCount = initCount;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 unsigned int igPsx2Semaphore::vfunc64() {
     return _initCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__15igPsx2SemaphoreFv);
+igResult igPsx2Semaphore::vfunc68(unsigned int maxCount) {
+    if (_semaID == -1) {
+        _maxCount = maxCount;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 unsigned int igPsx2Semaphore::vfunc6C() {
     return _maxCount;
@@ -12894,7 +12906,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2ThreadFv
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igPsx2ThreadFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__12igPsx2ThreadFv);
+void igPsx2Thread::vfunc60(void* result) {
+    if (!_isMaster) {
+        func_0018BAB0(this, result);
+    }
+}
 
 igResult igPsx2Thread::vfunc6C() {
     SleepThread();
@@ -12941,7 +12957,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__12igPsx2ThreadFv
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__12igPsx2ThreadFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__12igPsx2ThreadFv);
+igResult igPsx2Thread::vfuncD8(int deferred) {
+    if (!_isMaster) {
+        _isDeferred = deferred == 1;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 void igPsx2Thread::vfuncDC() {
     if (_stopRequested) {
