@@ -61,7 +61,7 @@ public:
     virtual void vfuncD4(int index, const igVec2f* value) = 0; /* 0xD4 */ /* hand: alch19 */
     virtual void vfuncD8(int index, igVec2f* value) = 0; /* 0xD8 */ /* hand: alch19 */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncE0() = 0; /* 0xE0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual int vfuncE0(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0xE0, pure; igVertexArray1_1 rebuilds itself with slot 0x58's arguments and returns its result */ /* hand: sig14 */
     virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncE8() = 0; /* 0xE8 */ /* hand: alch19 */
     virtual void vfuncEC() = 0; /* 0xEC */ /* hand: alch19 */
