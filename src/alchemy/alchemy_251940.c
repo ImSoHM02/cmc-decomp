@@ -271,53 +271,7 @@ extern "C" void func_00252510(int i, unsigned int* a, unsigned int* b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252510);
 #endif
 
-#ifdef NON_MATCHING
-struct Ps2Sched { char _00[0x28]; unsigned int _28; char _2C[4]; unsigned int _30; };
-extern Ps2Sched* D_0047A5A4;
-extern int D_0047A4D0;
-extern int D_003F93D0;
-extern int D_003F93D4;
-extern int D_003F93D8;
-extern int D_003F93DC;
-extern int D_003F93E0;
-extern int D_003F93E8;
-extern int D_003F93F0;
-extern int D_0047AA18;
-extern int D_0047AA1C;
-extern "C" void func_00244560();
-extern "C" void func_00244ED0(int a);
-
-extern "C" void func_002525C0()
-{
-    int* p = (int*)D_0047A5A4->_30;
-    p[0] = D_003F93D0;
-    p[1] = D_003F93D4;
-    p[2] = D_003F93D8;
-    p[3] = D_003F93DC;
-    p[4] = D_003F93E0;
-    p += 5;
-    p[0] = D_003F93E8;
-    p[1] = 0x0F0F0F0F;
-    p += 2;
-    p[0] = D_003F93F0;
-    p[1] = 0;
-    p += 2;
-    p[0] = 0;
-    p[1] = D_0047AA18;
-    p += 2;
-    p[0] = D_0047AA1C;
-    D_0047A5A4->_30 = (unsigned int)(p + 1);
-    if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
-        if (D_0047A4D0) {
-            func_00244560();
-        } else {
-            func_00244ED0(1);
-        }
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002525C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002526D0);
 
