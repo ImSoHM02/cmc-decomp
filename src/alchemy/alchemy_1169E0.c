@@ -9111,15 +9111,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTab
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
 
-#ifdef NON_MATCHING
 unsigned int* igCallStackTracer::vfunc58() {
     setCount(1, sizeof(unsigned int));
     set(0, D_003F0000);
     return (unsigned int*)_data;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__17igCallStackTracerFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__17igCallStackTracerFv);
 
@@ -9579,7 +9575,6 @@ extern "C" void func_0013DA40(igDriverDatabase* database) {
     func_0016AD40(database->_rawDatabase);
 }
 
-#ifdef NON_MATCHING
 extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
     void* item;
     igDataList* list = igDataList::instantiateFromPool(func_00160E30(database));
@@ -9603,9 +9598,6 @@ extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
     } while (item);
     return list;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DA50);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
 
@@ -9730,7 +9722,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FF20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__14igEventTrackerFv);
 
-#ifdef NON_MATCHING
 void igEventTracker::vfunc58() {
     if (!isFlagSet(2)) {
         _flags |= 2;
@@ -9749,9 +9740,6 @@ void igEventTracker::vfunc58() {
         _flags &= ~2;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__14igEventTrackerFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__14igEventTrackerFv);
 
@@ -10128,7 +10116,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00149F10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A140);
 
-#ifdef NON_MATCHING
 extern "C" igResult func_0014A3B0(igIGBFile* file) {
     int count = file->_count;
     igMemoryPool* pool = file->_temporaryMemoryPool;
@@ -10140,9 +10127,6 @@ extern "C" igResult func_0014A3B0(igIGBFile* file) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A3B0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A4A0);
 
