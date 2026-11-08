@@ -68,6 +68,15 @@ extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
 extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern const float D_00437430[4];
 extern const float D_004372C8[3];
+/* hand: alch48. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments not read yet. */
+extern "C" void func_001D7F90();
+extern "C" void func_001D80B0();
+extern "C" void func_001D81A0();
+extern "C" void func_001D8250();
+extern "C" void (*D_00472738)();
+extern "C" void (*D_00472740)();
+extern "C" void (*D_00472748)();
+extern "C" void (*D_00472750)();
 /* hand: alch19 end */
 #include "alchemy/__internalObjectList.h" /* hand: alch6 */
 #include "alchemy/igEnumMetaField.h" /* hand: alch6 */
@@ -1846,7 +1855,28 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D62A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D63A0);
 
+#ifdef NON_MATCHING
+/* Plane contains sphere: 2 wholly inside, 1 crossing, 0 outside. */
+extern "C" int func_001D66B0(igVolume* a, igVolume* b) {
+    igPlane* plane = (igPlane*)a;
+    igSphere* sphere = (igSphere*)b;
+    float radius = sphere->_radius;
+    if (radius < 0.0f) {
+        return 0;
+    }
+    float distance = plane->_norm.x * sphere->_center.x + plane->_norm.y * sphere->_center.y +
+                     plane->_norm.z * sphere->_center.z - plane->_offset;
+    if (distance <= -radius) {
+        return 2;
+    }
+    if (distance <= radius) {
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D66B0);
+#endif
 
 /* Plane against a segment from the ray's start to start + dir: 2 both inside, 1 one, 0 none. */
 extern "C" int func_001D6740(igPlane* plane, igRay* ray) {
@@ -2202,13 +2232,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7F90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D80B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8170);
+/* Installs the two point-transform routines (0x1D7F90, 0x1D80B0) in their pointers. */
+extern "C" void func_001D8170() {
+    D_00472738 = func_001D7F90;
+    D_00472740 = func_001D80B0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D81A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8250);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D83D0);
+/* Installs the two blend routines (0x1D81A0, 0x1D8250) in their pointers. */
+extern "C" void func_001D83D0() {
+    D_00472748 = func_001D81A0;
+    D_00472750 = func_001D8250;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8400);
 

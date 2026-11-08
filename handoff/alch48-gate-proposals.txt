@@ -1,0 +1,2 @@
+# alch48 proposals for config/gate_known.txt (read the assembly behind each)
+equiv  alchemy/alchemy_1C9820:func_001D66B0  cebf2e5296a8  2026-11-08  last test: ours li v0,1 / move v0,zero then andi v0,v0,0xff (MWCC folds if-return-1-return-0 into a bool), the original branches to li v0,1 or move v0,zero; v0 is 0 or 1 before the andi, so the 0xff mask changes nothing
