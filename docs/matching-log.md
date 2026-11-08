@@ -2888,3 +2888,14 @@ How 3.0b52 numbers float virtual registers (unit `alchemy_1C9820`, dumps with `t
 - Through `igLengthSquared(float x, float y, float z)`: all three become parameter variables in parameter order (row 0 v33-v35, row 1 v36-v38, row 2 v39-v41) and the function is exact. The same lever made the morph weighted adds `0x1C9F40` (igVec3f::set) and `0x1CA770` (new igVec4f::set) exact; `0x1C9EF0` through an igVec2f::set was 12 bytes off and is back to asm.
 - Tried without result: `0x1DBE00` with the components in named locals (`float x = q->x, ...`): the early `zz` multiply goes away (24 -> 23 lines by `build/reread3/cmp.py`), registers still off; the sphere functions `0x1D7010`, `0x1D7310`, `0x1D74A0` through `igLengthSquared(c.x - o.x, ...)`: worse (12-21 lines).
 - Rule in `matching-notes.md` section 4 ("FP register numbers"). Gates: 4/4, 0 WARN/HIT, 7354 -> 7357.
+
+## alch152, 2026-11-09
+PS2 layer, 3.0.3-020716, packet writers (from `4df3251`).
+- Exact and linked (1): `func_0023F0C0` (alchemy_23DC20), a 0x30-byte packet writer with the alch151 flush tail: plain stores, `void`, nothing beyond alch151's levers (no-argument `func_00244560()`, `if (!(cur < limit))`).
+- NON_MATCHING drafts in src (rows): `func_0023FE30` (132 diffs: the game leaves the condition branches' delay slots as `nop` and gives the `D_004743C0 == 0` return its own epilogue jump; the body is otherwise in the game's shape), `func_00241C40` (27 diffs, register-only: s0-s4 assigned in the opposite order).
+- Type changes: `Ps2Sched` (23DC20) gains `unsigned int _24` (a reserve limit, checked before `func_0025BE80()`); `Ps2Sched` (241750) gains `unsigned int _28`. New in 23DC20: `union Ps2VifWord { int _w; short _h; }` for the VIF tag words `D_003F6CF0`/`D_003F6D00`; in 241750: `Ps2FracLo`/`Ps2FracHi` (the two halves of a `Ps2Frac` at their own symbols `D_0047A434`/`D_0047A436`), `Ps2VifCmd { cmd : 7; irq : 1; }`, `union Ps2VifCode`.
+- One-byte globals the game addresses with `lui`/`%lo` (`D_003F6D02`, `D_003F8C7A`, `D_003F8C7B`) are declared as arrays: a scalar `unsigned char` falls under `-sdatathreshold 1` and comes out gp-relative. Needs a ruling (array spelling of a byte global).
+- `__int128` gives the `lq`/`sq` qword copies.
+- `func_00240FA0` looked at, not started: it calls `func_00244ED0` with nothing set in a0 (no `li a0,1`); the cursor is read through `D_0047A5A0[i]`.
+- GATES alch152: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (1 now 100%), 0 worse, 0 new; matched functions 7364 -> 7365. unguard_loop on alchemy_23DC20, byte-identical.
+- Scripts in `build/alch152/`: blocks `b1.txt` (FE30), `b2.txt` (F0C0), `b3.txt` (1C40), `guard.py`, `unw.py`, `fresh.sh` (alch151 copies).

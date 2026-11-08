@@ -1,4 +1,24 @@
 #include "common.h"
+
+struct Ps2FracLo { unsigned short lo : 1; unsigned short exp : 15; };
+struct Ps2FracHi { unsigned short mant : 15; unsigned short hi : 1; };
+struct Ps2VifCmd { unsigned char cmd : 7; unsigned char irq : 1; };
+union Ps2VifCode { int _w; unsigned short _imm; };
+extern Ps2FracLo D_0047A434;
+extern Ps2FracHi D_0047A436;
+extern unsigned int D_0047A8C8;
+extern int D_003F8C60;
+extern int D_003F8C64;
+extern int D_003F8C68;
+extern int D_003F8C6C;
+extern int D_003F8C70;
+extern Ps2VifCode D_003F8C78;
+extern unsigned char D_003F8C7A[];
+extern Ps2VifCmd D_003F8C7B[];
+extern int D_0047A448;
+extern int D_0047A4D0;
+extern "C" void func_00244560();
+extern "C" void func_00244ED0(int a);
 extern int D_003FCC40;
 extern "C" unsigned short* func_00241EB0(unsigned short* p);
 
@@ -17,7 +37,7 @@ extern short D_0047A498;
 struct Ps2NameSlot { char* _00; int _pad[15]; };
 struct Ps2Pair { int _0; int _4; };
 struct Ps2DrawRegs { char _00[0x88]; short _88; char _8A[2]; short _8C; char _8E[2]; short _90; char _92[2]; short _94; char _96[0xCD]; unsigned char _163; char _164[0xF]; unsigned char _173; };
-struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
+struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;
 extern Ps2DrawRegs* D_0047C420;
 extern Ps2Pair D_003F8D00;
@@ -219,7 +239,60 @@ extern "C" int func_00241B60(int i)
     return size;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00241C40()
+{
+    int* p = (int*)D_0047A5A4->_30;
+    int v[5];
+    func_00241AD0(0, &v[0]);
+    func_00241AD0(1, &v[1]);
+    func_00241AD0(2, &v[2]);
+    func_00241AD0(3, &v[3]);
+    func_00241AD0(4, &v[4]);
+    unsigned int flags = D_0047A8C8;
+    if (!(flags & 0x21)) {
+        v[1] = 0;
+    }
+    if (!(flags & 0x24)) {
+        v[2] = 0;
+    }
+    if (!(flags & 0x28)) {
+        v[3] = 0;
+    }
+    if (!(flags & 0xE0)) {
+        v[4] = 0;
+    }
+    p[0] = D_003F8C60;
+    p[1] = D_003F8C64;
+    p[2] = D_003F8C68;
+    p[3] = D_003F8C6C;
+    D_003F8C78._imm = 30;
+    D_003F8C7A[0] = 1;
+    D_003F8C7B[0].cmd = 0x6C;
+    p[4] = D_003F8C70;
+    p[5] = D_0047A448;
+    p[6] = D_0047A448;
+    p[7] = D_003F8C78._w;
+    ((float*)p)[8] = v[0];
+    if (D_0047A436.mant + D_0047A434.exp) {
+        ((float*)p)[9] = v[1];
+    } else {
+        ((float*)p)[9] = v[4];
+    }
+    ((float*)p)[10] = v[2];
+    ((float*)p)[11] = v[3];
+    D_0047A5A4->_30 = (int)p + 0x30;
+    if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
+        if (D_0047A4D0) {
+            func_00244560();
+        } else {
+            func_00244ED0(1);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241C40);
+#endif
 
 extern "C" void func_00241E60(int value)
 {
