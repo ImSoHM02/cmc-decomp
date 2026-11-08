@@ -9705,7 +9705,6 @@ extern "C" int func_00214920(igProperty** a, igProperty** b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214940);
 
-#ifdef NON_MATCHING
 igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
     igProperty* search = func_00214940(this);
     search->_key = key;
@@ -9716,9 +9715,6 @@ igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
     }
     return ((igProperty**)_propertyList->_data)[index];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__16igHashedUserInfoFP13igPropertyKey);
-#endif
 
 igResult igHashedUserInfo::vfunc90(igPropertyKey* key) {
     igProperty* search = func_00214940(this);
@@ -10393,7 +10389,16 @@ int igSkeleton::vfunc64(const char* name) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__10igSkeletonFiPi);
+int igSkeleton::vfunc6C(int index, int* iterator) {
+    while (*iterator < vfunc58()) {
+        igSkeletonBoneInfo* bone = ((igSkeletonBoneInfo**)_boneInfoList->_data)[*iterator];
+        (*iterator)++;
+        if (bone->_parentIdx == index) {
+            return *iterator - 1;
+        }
+    }
+    return -1;
+}
 
 int igSkeleton::vfunc74(int index, int n) {
     int iterator = 0;
