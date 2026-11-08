@@ -22,7 +22,7 @@ public:
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc68(int flags, bool on); /* 0x68 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void vfunc74(); /* 0x74 */ /* hand: alch14 */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual unsigned int vfunc94(); /* 0x94 */ /* hand: alch121, triangle count */
     virtual void vfunc6C(int arg); /* 6C: func_00213AB0 (vtab2) */
     igRef<igRenderListAttr> _renderList; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
 };

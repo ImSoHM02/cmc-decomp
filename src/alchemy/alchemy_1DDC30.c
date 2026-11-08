@@ -219,6 +219,7 @@ extern "C" void func_001F2050();
 extern "C" void func_001F36F0();
 extern "C" void func_001F5080();
 /* tools/alchemy_twins.py: end */
+#include "alchemy/igGeometryAttr.h" /* hand: alch121 (igGeometry::vfunc94) */
 #include "alchemy/igGroup.h" /* hand: alch19 */
 /* hand: alch22. Module functions of this unit named by address; signatures read from the code. */
 extern "C" void func_00224A60(igObject* a, igObject* b);
@@ -9434,7 +9435,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__10igGeometryFib)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igGeometryFPC11igMatrix44f);
 
+#ifdef NON_MATCHING
+unsigned int igGeometry::vfunc94() {
+    igAttrList* list = _attributes;
+    unsigned int count = 0;
+    for (unsigned int i = 0; i < list->_count; i++) {
+        igGeometryAttr* attr = (igGeometryAttr*)((igAttr**)list->_data)[i];
+        if (attr->_primType == IG_GFX_DRAW_TRIANGLES) {
+            count += attr->_numPrims;
+        } else if (attr->_primType == IG_GFX_DRAW_TRIANGLE_STRIP) {
+            count += attr->_vertexArray->_numVerts - attr->_numPrims * 2;
+        }
+    }
+    return count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igGeometryFv);
 
@@ -10073,7 +10090,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igSkeletonFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__10igSkeletonFiPi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igSkeletonFv);
+#ifdef NON_MATCHING
+int igSkeleton::vfunc74(int index, int n) {
+    int iterator = 0;
+    int count = 0;
+    int result;
+    do {
+        result = vfunc6C(index, &iterator);
+        if (result != -1 && count == n) {
+            return result;
+        }
+        count++;
+    } while (result != -1);
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igSkeletonFii);
+#endif
 
 int igSkeleton::vfunc70(int index) {
     int iterator = 0;
