@@ -16,7 +16,7 @@ struct Ps2Obj18 { char _00[0x14]; Ps2Obj18* _14; };
 extern Ps2Obj18* D_0047CA40[];
 extern "C" void func_0018BDD0(Ps2Obj18* p, int tag);
 
-struct Ps2Attr { char _00[0xC]; unsigned char _0C; char _0D[3]; char* _10; char _14[0xC]; short _20; short _22; short _24; short _26[3]; short _2C; };
+struct Ps2Attr { char _00[8]; unsigned char _08; unsigned char _09; unsigned char _0A; unsigned char _0B; unsigned char _0C; char _0D[3]; char* _10; char _14[4]; unsigned char _18; char _19[7]; short _20; short _22; short _24; short _26; short _28; short _2A; short _2C; };
 
 struct Ps2DrawFrame { char _00[0x1A8]; int _1A8; int _1AC; };
 extern Ps2DrawFrame* D_0047C420;
@@ -97,21 +97,213 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002526D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252B70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252F40);
+extern "C" void func_00252F40(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+{
+    char* p = a->_10 + 12;
+    int row = i / a->_24;
+    int col = i % a->_24;
+    p += row * a->_20;
+    p += a->_26;
+    p += col * a->_08 * 12;
+    switch (a->_08) {
+    case 3:
+        ((float*)p)[6] = v2[0];
+        ((float*)p)[7] = v2[1];
+        ((float*)p)[8] = v2[2];
+    case 2:
+        ((float*)p)[3] = v1[0];
+        ((float*)p)[4] = v1[1];
+        ((float*)p)[5] = v1[2];
+    case 1:
+        ((float*)p)[0] = v0[0];
+        ((float*)p)[1] = v0[1];
+        ((float*)p)[2] = v0[2];
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253000);
+extern "C" void func_00253000(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+{
+    char* p = a->_10 + 12;
+    int row = i / a->_24;
+    int col = i % a->_24;
+    p += row * a->_20;
+    p += a->_28;
+    p += col * a->_09 * 16;
+    switch (a->_09) {
+    case 3:
+        ((float*)p)[8] = v2[0] * 255.0f;
+        ((float*)p)[9] = v2[1] * 255.0f;
+        ((float*)p)[10] = v2[2] * 255.0f;
+        ((float*)p)[11] = v2[3] * 128.0f;
+    case 2:
+        ((float*)p)[4] = v1[0] * 255.0f;
+        ((float*)p)[5] = v1[1] * 255.0f;
+        ((float*)p)[6] = v1[2] * 255.0f;
+        ((float*)p)[7] = v1[3] * 128.0f;
+    case 1:
+        ((float*)p)[0] = v0[0] * 255.0f;
+        ((float*)p)[1] = v0[1] * 255.0f;
+        ((float*)p)[2] = v0[2] * 255.0f;
+        ((float*)p)[3] = v0[3] * 128.0f;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253140);
+extern "C" void func_00253140(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+{
+    char* p = a->_10 + 12;
+    int col = i % a->_24;
+    int row = i / a->_24;
+    p += row * a->_20;
+    p += a->_2A;
+    if (a->_18 == 1) {
+        p += col * a->_0A * 4;
+        switch (a->_0A) {
+        case 3:
+            ((float*)p)[2] = v2[0] * 0.5f;
+        case 2:
+            ((float*)p)[1] = v1[0] * 0.5f;
+        case 1:
+            ((float*)p)[0] = v0[0] * 0.5f;
+            break;
+        }
+    } else {
+        p += col * a->_0B * 8;
+        switch (a->_0B) {
+        case 3:
+            ((float*)p)[4] = v2[0] * 0.5f;
+            ((float*)p)[5] = v2[1] * 0.5f;
+        case 2:
+            ((float*)p)[2] = v1[0] * 0.5f;
+            ((float*)p)[3] = v1[1] * 0.5f;
+        case 1:
+            ((float*)p)[0] = v0[0] * 0.5f;
+            ((float*)p)[1] = v0[1] * 0.5f;
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002532B0);
+extern "C" void func_002532B0(Ps2Attr* a, int i, float* v)
+{
+    char* p = a->_10 + 12;
+    int row = i / a->_24;
+    int col = i % a->_24;
+    p += row * a->_20;
+    p += a->_2C;
+    p += col * a->_0C * 8;
+    switch (a->_0C) {
+    case 1:
+        ((float*)p)[0] = v[0];
+        ((float*)p)[1] = v[1];
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253320);
+extern "C" void func_00253320(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+{
+    char* p = a->_10 + 12;
+    int row = i / a->_24;
+    int col = i % a->_24;
+    p += row * a->_20;
+    p += a->_26;
+    p += col * a->_08 * 12;
+    switch (a->_08) {
+    case 3:
+        v2[0] = ((float*)p)[6];
+        v2[1] = ((float*)p)[7];
+        v2[2] = ((float*)p)[8];
+    case 2:
+        v1[0] = ((float*)p)[3];
+        v1[1] = ((float*)p)[4];
+        v1[2] = ((float*)p)[5];
+    case 1:
+        v0[0] = ((float*)p)[0];
+        v0[1] = ((float*)p)[1];
+        v0[2] = ((float*)p)[2];
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002533E0);
+extern "C" void func_002533E0(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+{
+    char* p = a->_10 + 12;
+    int row = i / a->_24;
+    int col = i % a->_24;
+    p += row * a->_20;
+    p += a->_28;
+    p += col * a->_09 * 16;
+    switch (a->_09) {
+    case 3:
+        v2[0] = ((float*)p)[8] * (1.0f / 255.0f);
+        v2[1] = ((float*)p)[9] * (1.0f / 255.0f);
+        v2[2] = ((float*)p)[10] * (1.0f / 255.0f);
+        v2[3] = ((float*)p)[11] * (1.0f / 128.0f);
+    case 2:
+        v1[0] = ((float*)p)[4] * (1.0f / 255.0f);
+        v1[1] = ((float*)p)[5] * (1.0f / 255.0f);
+        v1[2] = ((float*)p)[6] * (1.0f / 255.0f);
+        v1[3] = ((float*)p)[7] * (1.0f / 128.0f);
+    case 1:
+        v0[0] = ((float*)p)[0] * (1.0f / 255.0f);
+        v0[1] = ((float*)p)[1] * (1.0f / 255.0f);
+        v0[2] = ((float*)p)[2] * (1.0f / 255.0f);
+        v0[3] = ((float*)p)[3] * (1.0f / 128.0f);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253530);
+extern "C" void func_00253530(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+{
+    char* p = a->_10 + 12;
+    int col = i % a->_24;
+    int row = i / a->_24;
+    p += row * a->_20;
+    p += a->_2A;
+    if (a->_18 == 1) {
+        p += col * a->_0A * 4;
+        switch (a->_0A) {
+        case 3:
+            v2[0] = ((float*)p)[2] * 2.0f;
+        case 2:
+            v1[0] = ((float*)p)[1] * 2.0f;
+        case 1:
+            v0[0] = ((float*)p)[0] * 2.0f;
+            break;
+        }
+    } else {
+        p += col * a->_0B * 8;
+        switch (a->_0B) {
+        case 3:
+            v2[0] = ((float*)p)[4] * 2.0f;
+            v2[1] = ((float*)p)[5] * 2.0f;
+        case 2:
+            v1[0] = ((float*)p)[2] * 2.0f;
+            v1[1] = ((float*)p)[3] * 2.0f;
+        case 1:
+            v0[0] = ((float*)p)[0] * 2.0f;
+            v0[1] = ((float*)p)[1] * 2.0f;
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002536A0);
+extern "C" void func_002536A0(Ps2Attr* a, int i, float* v)
+{
+    char* p = a->_10 + 12;
+    int row = i / a->_24;
+    int col = i % a->_24;
+    p += row * a->_20;
+    p += a->_2C;
+    p += col * a->_0C * 8;
+    switch (a->_0C) {
+    case 1:
+        v[0] = ((float*)p)[0];
+        v[1] = ((float*)p)[1];
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253710);
 
