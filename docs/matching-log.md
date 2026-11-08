@@ -1850,3 +1850,10 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): small-data threshold.
 - `-sdatathreshold 1` for the six units. The layer reaches only 1-byte variables through `$gp` (`lb`/`lbu`/`sb` on `0x46E7B0`, `0x46E7B4`, `0x46EA8C`-`0x46EA98`) plus literals it only loads (`lwc1` on `0x46E6B4`..`0x46E6D4`, `ld` on `0x46E680`/`688`); its shorts at `0x47A490`-`0x47A4A0`, ints, pointers, floats and `s64`s go through `lui`. 2 shrinks the text by 0x20 (the shorts move to `$gp`), 8 also moves every int extern; 1 is byte-identical with no function lost.
 - Linked exact: `func_0024E480`, `func_002462E0` (alch59's C), `func_0024E660` (`D_0047C5A0++` and `D_0046EA94 = 0` before the `D_0047CA58` and `D_003F92E0` stores). 6588 -> 6591.
 - Scripts: `build/alch60/` (`gprel.sh` lists `$gp` relocations in the six objects, `secs.sh` their data sections, `shift.py` the first map symbol linked off its name address, `fscore.py` scores named functions).
+
+## alch66, 2026-11-08
+`alchemy_1C9820` (chain alch12), new bodies by size.
+- Exact and linked (9): the six math lists' `arkRegisterFields` (`igMatrix44fList`, `igQuaternionfList`, `igVec4ucList`, `igVec4fList`, `igVec3fList`, `igVec2fList`) in igIntList's form, with `<Class>_k_data` storage at `0x4726B8`/`6C8`/`6D8`/`6E8`/`708`/`718` (new symbol names); `func_001DA290` (rows 0-2 scaled by a vector) and `func_001DA360` (columns 0-2); `func_001D4A70` (box contains box: `if (intersects) { ...return 2; return 1; } return 0;`). 6642 -> 6651.
+- Back to `INCLUDE_ASM`: `func_001DBE00` (quaternion to matrix, 24 words: the `zz` product scheduled first), `func_001D4B70` (box contains sphere: the target does all six subtractions, then the squares, before the compares), `func_001D4C60` (box contains ray: only `s1`/`s2` swapped in both the typed and callback forms).
+- A symbol change re-splits on the next ninja: a function that was C at that moment stays in `asm/matchings` after it goes back to `INCLUDE_ASM`. Run `python configure.py --split` after such a try.
+- Scripts: `build/alch66/` (alch48's `try1.sh`, `inc2.py`, `insdecl.py`, `lsown.py`, `t/` with the lane path; `gen1.py` writes the list blocks; `b1.c`..`b3c.c` blocks).
