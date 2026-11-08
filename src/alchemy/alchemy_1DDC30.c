@@ -291,6 +291,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* hand: alch171 (alch165) */
 extern "C" igProperty* func_00214940(igHashedUserInfo* info); /* hand: sig12, creates _searchProperty on first use and returns it */
 extern igMetaField* igLightAttr_k_position; /* hand: alch155 */
 extern igMetaField* igLightAttr_k_direction; /* hand: alch155 */
@@ -10329,7 +10330,19 @@ void func_00226F10() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226FE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderInfoFP9igIGBFileP8igObject);
+bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
+    igShaderFactoryList* list = _factoryList;
+    int index = list->find((igShaderFactory*)object);
+    if (index == -1) {
+        return false;
+    }
+    igShaderFactory* factory = ((igShaderFactory**)_factoryList->_data)[index];
+    if (factory->_fileCachingMode == igShaderFactory::PERSISTENT_CACHE) {
+        return false;
+    }
+    func_00145B40(file, this, factory->_name._string ? factory->_name._string : D_0042F108, object);
+    return true;
+}
 
 igObject* igShaderInfo::vfunc58(const char* name) {
     igObject* found = func_00161F90(_factoryList, igNamedObject_k_name, name);
