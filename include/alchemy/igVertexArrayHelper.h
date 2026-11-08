@@ -29,7 +29,7 @@ public:
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format); /* 0x64 hand: alch79, forwards to func_001A7020 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc6C(igGeometryAttr* dst, igGeometryAttr* src, int arg); /* 0x6C */ /* hand: sig10, from the vfuncA8 call; the body reads a1-a3 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
@@ -44,7 +44,7 @@ public:
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual void vfuncA4(igGeometryAttr* attr); /* 0xA4: indexed triangles at offset 0: vfuncB0 on the indices, then attr->vfunc94 */ /* hand: alch126 */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual void vfuncA8(igGeometryAttr* source, int count); /* 0xA8 */ /* hand: sig10, creates a triangle igGeometryAttr of count triangles in the format of source and hands both to slot 0x6C */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(igIndexArray* indices); /* 0xB0 */ /* hand: alch126 */
 };

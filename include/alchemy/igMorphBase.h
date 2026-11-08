@@ -20,7 +20,7 @@ class igVertexArray;
 class igMorphBase : public igObject {
 public:
     IG_DECLARE_META(igMorphBase)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual bool vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset); /* 0x54 */ /* hand: sig10, stores the three fields like igGeometryAttr1_5 slot 0x94 */
     virtual void vfunc58(unsigned int index, unsigned int length); /* 0x58 hand: alch44, forwards to _stripLengths */
     virtual unsigned int vfunc5C(unsigned int index); /* 0x5C hand: alch44, forwards to _stripLengths */
     igRef<igVertexArray> _vertexArray; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */

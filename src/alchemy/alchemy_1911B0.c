@@ -5671,7 +5671,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AA060);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc60__20igVertexArray2HelperFv);
+void igVertexArray2Helper::vfunc60(unsigned int flags) {
+    IG_VERTEX_ACCESS_MODE mode = IG_VERTEX_ACCESS_READ_WRITE;
+    if (flags & 1) {
+        mode = IG_VERTEX_ACCESS_WRITE;
+    }
+    if (_vertexArray) {
+        if (_vertexArray->_vertexStream) {
+            _vertexArray->_vertexStream->_accessMode = mode;
+        } else {
+            igRef<igVertexStream> stream(igVertexStream::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            if (stream) {
+                stream->_accessMode = mode;
+                igVertexArray2* array = _vertexArray;
+                array->_vertexStream = stream;
+            }
+        }
+    }
+}
 
 int igVertexArray2Helper::vfunc64() {
     int result = 0;

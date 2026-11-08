@@ -1,5 +1,6 @@
 # alch14 chain hand-off (alchemy_1DDC30), after sig8
 
+sig10 (read "## sig10"): slots retyped and written, exact and linked: igShaderFactory 0x54 `(igSimpleShader*, igShaderData*, void*)` (Ini override renamed too, still asm), igMorphBase 0x54, igVertexArrayHelper 0xA8 (and 0x6C retyped, body asm). Next take-over candidates: `func_0021C130` (igDriverDatabase, counted temp at 0x4C with a NULL start), then `build/igref3/scan.py alchemy_1DDC30`.
 Read the log's "## sig8" (nothing here; placeholder scan still open), "## sig6", "sig4", "alch147", "alch144", "alch139", "alch135", "reread2"; rows
 for `func_00231A20`, `func_00201D50` and `vfunc40__22igTransformSequence1_5Fv` (0x2375B0).
 
