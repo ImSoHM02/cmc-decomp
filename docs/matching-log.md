@@ -2079,3 +2079,10 @@ alchemy_1027D0: 5 exact (gates: build OK, 0 WARN/HIT, 5 better, 0 worse; 6875 ->
 - Miss: `igAttrPool::vfunc30` (`= {0}` is dropped, `memset` is a call; the target's byte loop behind a null test is unexplained).
 - Tooling: after a mangled-name rename, `configure.py --split` with the source final; splat moves any function with a C body (guarded too) to `asm/matchings/`.
 - Scripts: `build/alch89/ren.py`, `genmat.py`.
+
+## alch90, 2026-11-08
+alchemy_1027D0: no new bodies; 6 exact functions unguarded and linked (gates: build OK, 0 WARN/HIT, 0 worse; 6885 -> 6885).
+- Unguarded igMaterialAttr 0x7C/0x80/0x84/0x88: the full-build byte check passes with the per-float relocations (`D_004373E4` ... against `D_004373E0[1]`).
+- Vtable rows (headers only, checked against the original's tables with `build/alch90/vtdump.py`): 0x110A60 is `igGeometryAttr::vfunc68` (renamed from `vfunc68__17igGeometryAttr1_5Fv`; igGeometryAttr1_5 inherits it); igVisualAttribute declares 0x58/0x60 pure (0 in its vtable and in igGeometryAttr's); igGeometryAttr1_5's undefined placeholder overrides 0x5C/0x64/0x6C/0x70/0x74/0x84 removed (its vtable holds igAttr's and igGeometryAttr's). After that, `getMeta` of igVisualAttribute and igGeometryAttr1_5 unguarded and linked.
+- Left: `__vt__14igGeometryAttr` differs only at 0x9C: the original holds `getPrimLength__14igGeometryAttrFi` (0x110AD0, non-virtual in C) where C has the undefined `vfunc9C(unsigned int)`, so igGeometryAttr1_5's 0x9C override is `getPrimLength` too. Needs a member rename (orchestrator); then `igGeometryAttr::getMeta` unguards. `igImageMipMapList` (template) untouched.
+- Scripts: `build/alch90/vtdump.py` (original vtable by address, with names), `hdr.py`, `log_append.py`.
