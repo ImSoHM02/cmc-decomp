@@ -1865,3 +1865,10 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): small-data threshold.
 - Back to `INCLUDE_ASM`: `func_001DBE00` (quaternion to matrix, 24 words: the `zz` product scheduled first), `func_001D4B70` (box contains sphere: the target does all six subtractions, then the squares, before the compares), `func_001D4C60` (box contains ray: only `s1`/`s2` swapped in both the typed and callback forms).
 - A symbol change re-splits on the next ninja: a function that was C at that moment stays in `asm/matchings` after it goes back to `INCLUDE_ASM`. Run `python configure.py --split` after such a try.
 - Scripts: `build/alch66/` (alch48's `try1.sh`, `inc2.py`, `insdecl.py`, `lsown.py`, `t/` with the lane path; `gen1.py` writes the list blocks; `b1.c`..`b3c.c` blocks).
+
+## alch67, 2026-11-08
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 9 exact and linked, no `NON_MATCHING` added. 6642 -> 6651.
+- Exact: `func_0024E610` (`D_0046EA94 != 1` guard, the `$gp` byte), and eight `Ps2Attr` vertex-attribute accessors in `alchemy_251940`: `func_002532B0`/`func_002536A0` (UV set/get), `func_00252F40`/`func_00253320` (three `vec3` slots), `func_00253000`/`func_002533E0` (colours, `* 255.0f`/`* 128.0f` and `* (1.0f / 255.0f)`/`* (1.0f / 128.0f)`), `func_00253140`/`func_00253530` (weights, `* 0.5f`/`* 2.0f`, one or two floats by `_18`).
+- Lever for the accessors: `char* p = a->_10 + 12;` then `int row = i / a->_24; int col = i % a->_24;` as locals (order picks `mflo`/`mfhi` first) and one `p += ...;` per term; a single expression folds the `+ 12` to the end, and without the locals the `mult` operands swap. Copies are `switch (count)` with falling-through cases 3, 2, 1.
+- Miss, back to `INCLUDE_ASM`: `func_0024D430` 95.3 (details in `handoff/ps2layer.md`); its `NON_MATCHING` C drew an `equiv_check` WARN on the `0x1000E010` read, so it was dropped.
+- Scripts: `build/alch67/` (alch59's `unw.py`, `put.py`, `chk.sh`, `dis.sh`, `score.py` and alch60's `gprel.sh` with the lane path; `b1.c`..`b6.c` blocks).

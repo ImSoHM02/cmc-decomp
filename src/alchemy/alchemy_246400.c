@@ -363,7 +363,15 @@ extern "C" void func_0024E590(int i)
     D_003F94D8 |= 0x84;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E610);
+extern "C" void func_0024E610(void)
+{
+    if (D_0046EA94 != 1) {
+        D_0046EA94 = 1;
+        D_003F92E0 = 1;
+        D_0047C5A0++;
+        D_003F94D8 |= 0x97;
+    }
+}
 
 extern "C" void func_0024E660(void)
 {
