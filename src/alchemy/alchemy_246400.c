@@ -1,5 +1,16 @@
 #include "common.h"
 
+extern char D_0046EA94;
+extern char D_0046EA98;
+extern s64 D_0047C5A0;
+extern s64 D_0047CA58;
+struct Ps2Res2;
+extern Ps2Res2* D_0047C604;
+extern int D_0047C608;
+extern int D_0047C610;
+extern "C" void func_0023DC70(int n);
+extern "C" void func_0024E660(void);
+
 struct Ps2Res { char _00[0x7C]; int _7C; int _80; };
 struct Ps2Res2 { char _00[0x44]; int _44; };
 extern Ps2Res* D_0047C5E0[];
@@ -306,7 +317,27 @@ extern "C" void func_0024E440(int on)
     D_0047C5B0++;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0024E480(void)
+{
+    int i = 0;
+    do {
+        D_0047C5E0[i] = 0;
+        i++;
+    } while (i < 8);
+    D_0047C600[0] = 0;
+    D_0047C604 = 0;
+    D_003F94D8 |= 4;
+    func_0023DC70(12);
+    D_003F92E0 = 1;
+    D_0046EA98 = 0;
+    D_0047C608 = 0;
+    D_0047C610 = 0;
+    func_0024E660();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E480);
+#endif
 
 extern "C" void func_0024E510(int i)
 {
@@ -338,7 +369,20 @@ extern "C" void func_0024E590(int i)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E610);
 
+#ifdef NON_MATCHING
+extern "C" void func_0024E660(void)
+{
+    if (D_0046EA94) {
+        D_0046EA94 = 0;
+        D_003F92E0 = 1;
+        D_0047C5A0++;
+        D_0047CA58 &= ~0xE180;
+        D_003F94D8 |= 0x97;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E660);
+#endif
 
 extern "C" void func_0024E6D0(int i, Ps2Res* r)
 {

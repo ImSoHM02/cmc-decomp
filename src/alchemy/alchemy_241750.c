@@ -1,5 +1,11 @@
 #include "common.h"
 
+extern char D_0047A760[];
+extern char D_0046EA90;
+extern int D_0047A560;
+extern "C" int func_00245ED0(int ch);
+extern "C" void func_00246090(int ch);
+
 extern int D_0047A420;
 
 extern short D_0047A490;
@@ -27,7 +33,7 @@ struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short 
 extern Ps2Frac D_0047A430[];
 struct Ps2Item { s64 _00; int _08; Ps2Item* _0C; int (*_10)(s64 arg); };
 struct Ps2Link { int _00; Ps2Link* _04; };
-struct Ps2Chan { char _00[0x10]; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; };
+struct Ps2Chan { char _00[0x10]; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; char _1C[0x24]; unsigned char _40; };
 extern Ps2Chan* D_0047A600[];
 extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
@@ -354,7 +360,27 @@ extern "C" int func_00244D90(int* p)
     return p[3];
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_00244DA0(Ps2Buffer* b, char* dst)
+{
+    int len;
+    int total;
+    total = b->_10 - b->_0C;
+    memcpy(dst, (void*)b->_0C, total);
+    dst += total;
+    while ((b = b->_next) != 0) {
+        dst -= 0x10;
+        total -= 0x10;
+        len = b->_10 - b->_0C;
+        memcpy(dst, (void*)b->_0C, len);
+        dst += len;
+        total += len;
+    }
+    return total;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244DA0);
+#endif
 
 extern "C" Ps2Node18* func_00244E30(Ps2Node18* src)
 {
@@ -456,7 +482,20 @@ extern "C" void func_00246040(int ch)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00246090);
 
+#ifdef NON_MATCHING
+extern "C" void func_002462E0(int ch)
+{
+    Ps2Chan* c = D_0047A600[ch];
+    if (D_0047A760[ch] && (c->_40 & 1) && func_00245ED0(ch) && !D_0046EA90) {
+        func_00246090(ch);
+        if (ch == 1) {
+            D_0047A560++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002462E0);
+#endif
 
 extern "C" int func_00246380()
 {

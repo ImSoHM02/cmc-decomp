@@ -1783,3 +1783,16 @@ Game units `game_32*`..`game_3D*` after cpatch2 (`2.3-991202-ra_sd-k25-ge-hl`). 
 - **Missed after one attempt, back to `INCLUDE_ASM` (no rows):** `func_001B8900`, `func_001B8460`, `func_001B8840` (register numbering in the loops, 12-15 lines); `vfuncAC__11igPsx2ImageFv` (two early `return 1` give a different layout; the target sets `v0 = 1` in the first branch's delay slot and `v0 = 0` only on the fall-through, so try one `int result = 1;` with `else result = 0;`); `func_001BD2E0` (3 lines: `128.0f * _alphaVal` loads into swapped `$f0`/`$f1`; try `_alphaVal * 128.0f`).
 - **Skipped:** `vfunc54__32igVisualContextCapabilityManagerFv` needs igVisualContext slot 0x8C to return `int` (now `void`, pure); `func_001BABC0` needs a type for `_currentMaterial` (0x540, `void*`, first word compared and stored).
 - Gates: `build OK, gates 4/4 passed, 0 WARN/HIT, 21 better, 0 worse; matched functions 6560 -> 6581`. Scripts: `build/alch58/` (`lsown.py`, `ts.sh`, `t/` from alch50 repointed, plus `t/unput.py` to put `INCLUDE_ASM` back for a blocks file).
+
+## alch59, 2026-11-08
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 27-40 instruction bodies.
+- Exact: `func_00258290` (declare `slot`, `next`, `o`, `i` in that order for the game's registers),
+  `func_00261F30` (`if (old > 2)`: `>= 3` gives `slti v1` where the game has `slti at`; a 48-byte
+  `Ps2ThreadParam` copy gives the `lq`/`sq` loop), `func_0025BF70` (`Ps2Thread` gains `_2C`, `_48`),
+  `func_0025AF60` (`d = (unsigned int)(now - D_0047D5B0)` into an `s64`).
+- Behind `NON_MATCHING` with rows: `func_0024E660`, `func_0024E480`, `func_002462E0` (they differ
+  only in `$gp` access to `D_0046EA90`..`98`: the layer's `.sdata` block needs a placement decision),
+  `func_00244DA0` 97.9 (parameter registers), `func_0025BED0` 86.9, `func_00252510` 99.0 (registers
+  in one branch).
+- Skipped: `func_0024D430` (`$gp`), `func_00241EB0` (switch table in assembly data),
+  `func_0023FC10` (VU0 macro code, likely hand-written).

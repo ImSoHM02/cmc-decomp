@@ -1,5 +1,11 @@
 #include "common.h"
 
+extern "C" void func_00258E80(int id, void* arg);
+
+extern int D_0047D600[];
+extern unsigned int D_004742F0[];
+extern s64 D_0047C6C0;
+
 extern int D_0047A550;
 extern int D_0047D764;
 extern int D_0047D898;
@@ -29,7 +35,8 @@ struct Ps2Thread {
     int _1C;
     Ps2Thread* _next;
     int _24;
-    char _28[8];
+    int _28;
+    int _2C;
     int _30;
     char _34[10];
     unsigned short _3E;
@@ -37,6 +44,7 @@ struct Ps2Thread {
     signed char _state : 7;
     signed char _flag : 1;
     signed char _count;
+    signed char _48;
 };
 
 struct Ps2Sched { char _00[0x20]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
@@ -80,14 +88,46 @@ extern "C" void func_0025BE80()
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0025BED0(int v)
+{
+    int sh = D_0047A9D0 * 4;
+    int bits;
+    D_0047D600[D_0047A9D0] = v;
+    D_0047C6C0 &= ~((s64)0xF << sh);
+    D_003F94D8 |= 0x111;
+    bits = ((v << 1) | ((D_004742F0[D_0047A9D0] >> 10) & 1)) & 0xF;
+    D_0047C6C0 |= (s64)bits << sh;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BED0);
+#endif
 
 extern "C" unsigned short func_0025BF60(unsigned short* p)
 {
     return p[0x1F];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BF70);
+extern "C" Ps2Thread* func_0025BF70(void)
+{
+    Ps2Thread* t;
+    if (!D_0047D6B8) {
+        func_00258E80(10, &D_0047D6B8);
+    }
+    D_0047D660++;
+    t = D_0047D6B8;
+    D_0047D6B8 = t->_18;
+    t->_state = 0;
+    t->_08 = 0;
+    t->_00 = 0;
+    t->_flag = 0;
+    t->_24 = 0;
+    t->_next = 0;
+    t->_2C = 0;
+    t->_48 = 0;
+    t->_count = 0;
+    return t;
+}
 
 extern "C" void func_0025C020(Ps2Thread* t)
 {
