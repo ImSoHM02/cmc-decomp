@@ -640,11 +640,11 @@ s32 func_002D1510(void) {
  * or is not (op[0] == 0). */
 s32 func_002D1530(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[1], 0)];
-    s32 owner = actor->info->owner;
+    u8 index = func_0032E310(op[1], 0);
+    UnkActor *actor = &D_004FEA30[index];
     u8 jump = 0;
 
-    if (op[2] == owner) {
+    if (op[2] == actor->info->owner) {
         if (op[0] != 0) {
             jump = 1;
         }
@@ -785,7 +785,8 @@ s32 func_002D1A60(void) {
 /* Jumps (absolute offset op[2..3], plus 4) when actor op[0]'s card id is op[1]. */
 s32 func_002D1B50(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
+    u8 index = func_0032E310(op[0], 0);
+    UnkActor *actor = &D_004FEA30[index];
 
     if (op[1] == actor->info->id) {
         D_0048FD40.pos = (s16)((op[3] << 8) | op[2]);
