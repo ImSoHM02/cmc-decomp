@@ -4148,7 +4148,23 @@ extern "C" void func_001A0350(igImage* image, igClut* clut) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0890);
+extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igImageConvert** converter) {
+    bool ok = false;
+    if (format == image->_pfmt) {
+        return true;
+    }
+    if ((*converter)->vfunc58(image->_order, image->_pfmt, format, image->_px, image->_py)) {
+        ok = true;
+        if (image->_pfmt == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8 && format == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4) {
+            if (!image->_pClut) {
+                ok = false;
+            } else if ((int)image->_pClut->_numEntries > 16) {
+                ok = false;
+            }
+        }
+    }
+    return ok;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0950);
 
@@ -4325,7 +4341,21 @@ extern "C" void func_001A36D0(unsigned char* pixels, int count, IG_GFX_TEXTURE_F
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3750);
+extern "C" void func_001A3750(unsigned char* pixels, int count, IG_GFX_TEXTURE_FORMAT format) {
+    switch (format) {
+    case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+        for (int i = 0; i < count; i++) {
+            pixels[3] = (pixels[3] & 0x80) ? ~(pixels[3] & 0xFF) << 1 : pixels[3] << 1;
+            pixels += 4;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        break;
+    }
+}
 
 extern "C" bool func_001A37D0(igImage* image) {
     if (!func_001A3680(image->_pfmt) && !func_001A33F0(image->_pfmt)) {
@@ -5887,7 +5917,7 @@ bool igPsx2Image::vfuncAC() {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMAT21IG_GFX_TEXTURE_FORMATUiUi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageConvertFv);
 

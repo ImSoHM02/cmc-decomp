@@ -13,7 +13,7 @@
 class igImageConvert : public igImageUtils {
 public:
     IG_DECLARE_META(igImageConvert)
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual bool vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; alch88: can convert, from func_001A0890 and igPsx2ImageConvert */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
