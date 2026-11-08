@@ -17,6 +17,8 @@ struct igVec3f {
     igVec3f() {}
     igVec3f(const igVec3f& other) : x(other.x), y(other.y), z(other.z) {}
     void set(float a, float b, float c) { x = a; y = b; z = c; }
+    /* hand: alch75. Dot product (0x1D62A0 does not reuse its loads). */
+    float dot(const igVec3f& o) const { return x * o.x + y * o.y + z * o.z; }
     /* hand: alch6. Component by index (the box-sphere test, 0x1D46C0, walks the axes). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
