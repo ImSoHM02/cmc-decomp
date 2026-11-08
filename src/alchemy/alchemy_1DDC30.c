@@ -8338,7 +8338,7 @@ extern "C" bool func_001FDE50(igTransformSource* self, igQuaternionf* q, long ti
     return ok;
 }
 
-extern "C" bool func_001FDEA0(igTransformSource* self, igQuaternionf* q, igVec3f* t, long time, int extra, int extra2) {
+extern "C" bool func_001FDEA0(igTransformSource* self, igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = self->vfunc58(*(igMatrix44f*)m, time, extra, extra2);
     func_001DBAC0(q, (const igMatrix44f*)m);
@@ -8346,11 +8346,11 @@ extern "C" bool func_001FDEA0(igTransformSource* self, igQuaternionf* q, igVec3f
     return ok;
 }
 
-bool igTransformSource::vfunc58(igMatrix44f& m, long time, int extra, int extra2) {
+bool igTransformSource::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
     return vfunc54(m, time);
 }
 
-extern "C" bool func_001FDF20(igTransformSource* self, igQuaternionf* q, long time, int extra, int extra2) {
+extern "C" bool func_001FDF20(igTransformSource* self, igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = self->vfunc58(*(igMatrix44f*)m, time, extra, extra2);
     func_001DBAC0(q, (const igMatrix44f*)m);
@@ -10048,13 +10048,19 @@ long igTransformSequence1_5::vfunc78() {
     return _keyframeTimeOffset + (vfunc94() ? _animationDuration + vfunc74() : 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__22igTransformSequence1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__22igTransformSequence1_5Fv);
+bool igTransformSequence1_5::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
+    return vfunc68(q, t, time, &_lastTime, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__22igTransformSequence1_5FP13igQuaternionfP7igVec3flPii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__22igTransformSequence1_5Fv);
+
+bool igTransformSequence1_5::vfunc5C(igQuaternionf* q, long time) {
+    return vfunc60(q, time, &_lastTime, 0);
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__22igTransformSequence1_5FP13igQuaternionflPii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__22igTransformSequence1_5Fv);
 
@@ -10243,9 +10249,15 @@ igMetaObject* igTransformSequence1_5::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__22igTransformSequence1_5Fv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncCC__22igTransformSequence1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncD0__22igTransformSequence1_5Fv);
+bool igTransformSequence1_5::vfuncCC(igQuaternionf* q, long time) {
+    return vfunc5C(q, time);
+}
+
+
+bool igTransformSequence1_5::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
+    return vfunc64(q, t, time);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc88__22igTransformSequence1_5Fv);
 
@@ -10297,7 +10309,7 @@ void igTransformSequence1_5::vfuncF8(long duration) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__22igTransformSequence1_5Fv);
 
-bool igTransformSequence1_5::vfunc58(igMatrix44f& m, long time, int extra, int extra2) {
+bool igTransformSequence1_5::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
     return vfunc54(m, time);
 }
 
@@ -10317,11 +10329,23 @@ igMetaObject* igTransformSequence::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igTransformSequenceFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igTransformSequenceFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncCC__19igTransformSequenceFv);
+bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
+    float m[4][4];
+    bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
+    func_001DBAC0(q, (const igMatrix44f*)m);
+    return ok;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncD0__19igTransformSequenceFv);
+
+bool igTransformSequence::vfuncCC(igQuaternionf* q, long time) {
+    return vfunc5C(q, time);
+}
+
+
+bool igTransformSequence::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
+    return vfunc64(q, t, time);
+}
 
 void igTransform::setM(const igMatrix44f& m) {
     _m = m;

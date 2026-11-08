@@ -32,11 +32,11 @@ public:
     IG_DECLARE_META(igTransformSequence1_5)
     virtual void vfunc40(); /* hand: alch18 */
     virtual bool vfunc54(igMatrix44f& m, long time); /* 0x54 */ /* hand: alch9 */
-    virtual bool vfunc58(igMatrix44f& m, long time, int extra, int extra2); /* 0x58 */ /* hand: matrix1 */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* hand: matrix1; extra int* (alch62: 1_5 slot 0x5C passes &_lastTime) */
+    virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: alch62, from func_001FDE50 */
+    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: alch62, from func_001FDF20 */
+    virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: alch62, from func_001FDDE0 */
+    virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: alch62, from func_001FDEA0 */
     virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual void vfunc70(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand: alch9 */
     virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
@@ -61,8 +61,8 @@ public:
     virtual igVec3f* vfuncC0(int index); /* 0xC0 */ /* hand: alch9 */
     virtual igVec3fList* vfuncC4(); /* 0xC4 placeholder, signature unknown */
     virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand: alch9 */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+    virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand: alch62 */
+    virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand: alch62 */
     virtual void vfuncD4(int index, long time); /* 0xD4 */ /* hand: alch14 */
     virtual long vfuncD8(int index); /* 0xD8 */ /* hand: alch9 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */

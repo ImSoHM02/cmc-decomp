@@ -39,8 +39,8 @@ public:
     virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0 */ /* hand: alch9 */
     virtual igVec3fList* vfuncC4(); /* 0xC4 */ /* hand: alch14 */
     virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand: alch9 */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */ /* hand: toolsfix4 */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand: alch62 */
+    virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand: alch62 */
     virtual void vfuncD4(int index, long time) = 0; /* 0xD4 */ /* hand: alch14 */
     virtual long vfuncD8(int index) = 0; /* 0xD8 */ /* hand: alch9 */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
@@ -52,7 +52,7 @@ public:
     virtual long vfuncF4() = 0; /* 0xF4 */ /* hand: alch9 */
     virtual void vfuncF8(long duration) = 0; /* 0xF8 */ /* hand: alch9 */
     virtual long vfuncFC() = 0; /* 0xFC */ /* hand: alch14 */
-    virtual void vfunc60(); /* 60: func_00237630 (vtab2) */
+    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 60: func_00237630 (vtab2) */ /* hand: alch62 */
     igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
