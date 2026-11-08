@@ -20,6 +20,22 @@ class igVisualContext;
      0x74: func_001A5A80  0x78: func_001A5A70  0x7C: func_001C92B0  0x80: func_001C92C0
      0x84: func_001C92D0  0x88: func_001C92E0  0x8C: func_00113360  0x90: func_001A5C60
 */
+/* hand: alch169. One particle record (0x7C bytes; layout from the member copies in slots 0x5C
+   and 0x64, 0x1A4BE0 and 0x1BE890; the members' meaning is not known yet). */
+struct igParticle {
+    igVec3f _00;
+    igVec3f _0C;
+    igVec3f _18;
+    igVec4f _24;
+    igVec4f _34;
+    igVec4f _44;
+    igVec2f _54;
+    igVec2f _5C;
+    igVec2f _64;
+    igVec2f _6C;
+    igVec2f _74;
+};
+
 class igParticleArray : public igObject {
 public:
     IG_DECLARE_META(igParticleArray)
