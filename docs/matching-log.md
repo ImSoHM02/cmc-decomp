@@ -1538,6 +1538,15 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch41, 2026-11-08
+`alchemy_1169E0`. 3 exact, all linked: 6313 -> 6316, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- **Pool slot 0xAC** is `igResult vfuncAC(igMemoryPoolInfo* info)`: the overrides read `info` at 0x20 (`_maxSize`, passed to slot 0x9C when non-zero), 0x3C/0x44/0x4C (`_releaseOptions`, `_releaseChecking`, `_releaseMessages`, parsed with `strstr` into the pool's option flags, heap check level and message level). Renamed `FP16igMemoryPoolInfo` in the five pool classes.
+- Exact: `igMemoryPool::vfuncAC`, and the alias and stack overrides as `igResult result = igMemoryPool::vfuncAC(info); return result;` (a plain `return call;` becomes a tail jump; the original copies through a temporary).
+- Guarded: igMallocMemoryPool's (row in `hard-functions.md`). Arena's (0x17BAB0) not written.
+- `include/string.h` gained `strstr`.
+- After renaming an `INCLUDE_ASM` that sits behind `NON_MATCHING`, run `configure.py --split`: the split stamp does not see source edits, and the build stops on a missing `.s`.
+- Scripts: `build/alch41/s41.py` (signature change), `rep.py` + `tr.sh BLOCKS.c` (replace written bodies, compile, score), `doc41.py`.
+
 ## alch39, 2026-11-08
 `alchemy_1169E0`. 10 exact, all linked: 6300 -> 6310, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - **igMemoryPool slot 0x13C** is `unsigned int vfunc13C(void* block)`: the size of a block, read from bitfields of its header (Malloc/Stack bodies, `dsll32/dsrl32`); `func_0014F670` returns it unextended. Overrides renamed `FPv` in the four pool classes; `func_0014F670` is exact as an `extern "C"` wrapper over `func_00152580()`.
