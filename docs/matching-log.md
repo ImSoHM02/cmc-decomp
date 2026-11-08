@@ -2287,6 +2287,14 @@ alchemy_1169E0: 1 exact (`func_00146270`).
   `_sema->vfunc7C(true); unsigned int* command = (unsigned int*)_commandBuffer; int* receive = (int*)(_commandBuffer + 16); command[0] = ((igPsx2MediaHandlePool*)_handlePool)->_handles[(int)handle]._fd; command[1] = 0; command[2] = 1; func_00189270(_connection, 4, command, 16, receive, 16, 1); int result = *receive; _sema->vfunc74(); return result;` with `struct igPsx2MediaHandle { int _0, _4, _fd; }`, `struct igPsx2MediaHandlePool { int _0, _4, _8; igPsx2MediaHandle* _handles; }` and `extern "C" igResult func_00189270(igPsx2IopRpcConnection*, int, void*, int, void*, int, int);` placed in the function's own block (as an `@head` block it failed with "illegal storage class": `igResult` is not declared yet at the head position).
 - `vfunc94__11igMediaFileFv`: no new attempt (time).
 
+## alch116 (2026-11-08)
+alchemy_1169E0: 4 new exact, 6 unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT, 4 better, 6976 -> 6980; `tools/unguard_loop.sh`: 6 taken out of the guard, 5 kept, OK byte-identical).
+- `vfunc08__11igPsx2MediaFv`, `vfunc0C__11igPsx2MediaFv`, `func_0018A3B0` (read RPC, now `int`): exact on the first try. The pool structs moved before `vfunc08` (`movepool.py`).
+- `vfunc30__11igPsx2MediaFb`: exact with `if (D_00470C80 == 0) { ... } else { ... }` (the `!= 0` order puts the blocks the other way round). Needed `igSemaphore`/`igPsx2Semaphore::vfunc54` as `igResult` (hand edits marked alch116).
+- alch113's `vfunc68`/`vfunc6C` unguarded and linked.
+- `func_00189B90`: 169 diffs, not kept (row). The handle entry's `_path` is now `igStringRef`.
+- Not tried: vfunc5C's last attempt, `vfunc94__11igMediaFileFv`, owner groups. Scripts `build/alch116/` (`movepool.py`, `docs.py`, blocks `b/v1`, `v2`, `v4`).
+
 ## alch113 (2026-11-08)
 alchemy_1169E0: 2 exact, still guarded (the unguard loop was not run: out of time). GATES alch113: build OK, gates 3/4 passed (failed: defuse_check, 1 WARN, the vfunc5C register permutation), 3 better (2 now 100%), 0 worse; 6964 -> 6966.
 - `vfunc68__11igPsx2MediaFPvPvi` (`int vfunc68(void* handle, void* buffer, int size)`, blocking read: `func_0018A3B0(this, handle, buffer, size, NULL, 3, GetThreadId(), &result)` then `SleepThread()`) and `vfunc6C__11igPsx2MediaFPvPviPvi` (`void vfunc6C(handle, buffer, size, void* callback, int data)`, the same call with the caller's callback/data and no result): exact on the first try. Headers igMedia.h/igPsx2Media.h (alch113 tags), `symbol_addrs.txt` renamed, `configure.py --split`.
