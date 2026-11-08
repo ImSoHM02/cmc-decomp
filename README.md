@@ -23,9 +23,9 @@ zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
 | zlib and libpng | 91 KB | 164 | 99.38% (149) | 99.38% (149) |
-| Alchemy | 1,362 KB | 7,570 | 35.23% (5,402) | 36.10% (5,613) |
+| Alchemy | 1,362 KB | 7,570 | 35.24% (5,403) | 36.12% (5,614) |
 | Sony SDK and libc (assembly for now) | 184 KB | 873 | 0.00% (0) | 0.00% (0) |
-| Total | 1,637 KB | 8,607 | 34.82% (5,551) | 35.55% (5,762) |
+| Total | 1,637 KB | 8,607 | 34.84% (5,552) | 35.57% (5,763) |
 
 The game and the CodeWarrior runtime were built with a CodeWarrior build that is not
 public. Their functions are matched with the reconstructed compiler, the public
@@ -38,6 +38,6 @@ public. Their functions are matched with the reconstructed compiler, the public
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 15.79% (27) |
 | Total | 1,211 KB | 3,355 | 11.54% (1,687) | 11.74% (1,691) |
 
-All code: 2,847 KB in 11,962 functions, 24.93% linked (7,238) and 25.43% matched one by one (7,453).
+All code: 2,847 KB in 11,962 functions, 24.93% linked (7,239) and 25.43% matched one by one (7,454).
 
 <!-- progress:end -->
