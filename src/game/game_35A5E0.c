@@ -20,7 +20,7 @@ typedef struct UnkVec3 {
     f32 z;
 } UnkVec3;
 
-typedef igVec4f UnkVec4;
+typedef UnkActorVec4 UnkVec4; /* hand: vecops1 (the actors' vector type, not igVec4f) */
 
 /* The records of the terrain table around D_004198EC (0x1C bytes; a bonus at 0x06). */
 typedef struct UnkTerrain {
