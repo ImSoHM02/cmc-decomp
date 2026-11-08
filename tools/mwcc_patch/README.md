@@ -46,9 +46,11 @@ The 2.x compilers emit every callee-saved GPR save and restore from one routine 
 
 The opcode indices come from each build's opcode registration table. Output hashes: 2.3 + `ra_sd` = `f79720367e9c75b1e8ee0dbc4b564804b6829fe87599a13b50c9afd30b3bda5f`, 2.3.3 + `ra_sd` = `db293eedc0ddad1be8f290fc49819cc030de46f4a57342f01317c72d5ea6539c`, 2.4 + `ra_sd` = `7d295f51ab25295ca12c604b8917fd6e0c85ed47cc35e409111a7090e3c4e26a`.
 
-### `ra_reserved` (2.3-991202, with `ra_sd`)
+### `ra_reserved` (2.3-991202 and 2.4-001213, with `ra_sd`)
 
 Reserves `$ra` from allocation, as 3.0 does, so `k` is 25. The register setup at `0x4a90d0` writes 2 into the reserved table at `0x508798` for `zero`, `at`, `k0`, `k1`, `gp` and `sp`. The patch replaces `xor ecx,ecx; test ebx,ebx; jle` at file offset `0xa85ef` (just after those stores, on every path) with a `jmp` to a cave at `0x4e9960` that also writes 2 to byte 31, then runs the replaced instructions. The cave finds the table relative to itself (`call`/`pop`), because the compiler can be loaded at another base and new code gets no relocation entries. The volatile list built later from the same table then leaves `$ra` out. Output hash with `ra_sd`: `b597e0ef7812dd614d2d8bdf0e15a7ec93f3a01ceb8d60b06984b7556053cd63`.
+
+In 2.4 the same stores are at `0x4af415` and the table is at `0x5629b8`. The patch replaces `xor eax,eax; jmp short 0x4af488; mov eax,eax` at file offset `0xae87a` (reached on every path; the 2-byte filler before the loop at `0x4af480` is not a branch target, and no relocated word is in the six bytes) with a `jmp` to a cave at `0x505360`, after `ra_sd`'s, that writes 2 to byte 31 (`0x5629d7`) and then runs the replaced instructions. Output hash with `ra_sd`: `6af51d3bbfd1b7064e5f0fe97fce9218358c1332d64fa2b13f4c541e1bf738f1`. Lane cbase24 used it for the 2.4 experiment (`docs/compiler-id.md`, "2.4 base (cbase24)"); the build does not use it.
 
 ### `ge_vreg` (2.3-991202, with `ra_sd`)
 
