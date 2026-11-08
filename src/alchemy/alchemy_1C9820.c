@@ -2111,26 +2111,7 @@ extern "C" void func_001D6A10(igPlane* plane, igVec3f* center) {
     center->z = offset * plane->_norm.z;
 }
 
-/* Ray from one point to another: the direction is normalised unless the length is tiny. */
-#ifdef NON_MATCHING
-extern "C" void func_001D6A40(igRay* ray, const igVec3f* from, const igVec3f* to) {
-    ray->_pos.x = from->x;
-    ray->_pos.y = from->y;
-    ray->_pos.z = from->z;
-    ray->_dir.x = to->x - from->x;
-    ray->_dir.y = to->y - from->y;
-    ray->_dir.z = to->z - from->z;
-    ray->_len = sqrtf(ray->_dir.x * ray->_dir.x + ray->_dir.y * ray->_dir.y + ray->_dir.z * ray->_dir.z);
-    if (5e-07f < ray->_len) {
-        float inv = 1.0f / ray->_len;
-        ray->_dir.x *= inv;
-        ray->_dir.y *= inv;
-        ray->_dir.z *= inv;
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6A40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6AF0);
 

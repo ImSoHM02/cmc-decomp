@@ -1,6 +1,6 @@
 # alch12 chain hand-off (alchemy_1C9820)
 
-Last lane: alch75 (3 exact: `func_001D62A0`, `func_001DB2E0`, `func_001DA910`; `func_001D6A40` in `NON_MATCHING`). alch70's hand-off is at `8131388`.
+Last lane: alch75 (3 exact: `func_001D62A0`, `func_001DB2E0`, `func_001DA910`). alch70's hand-off is at `8131388`.
 
 ## Helpers now available
 - `igFabs(float)` in `include/alchemy/igMath.h` (union with a sign bitfield; exact for the stack byte-3 pattern).
@@ -13,7 +13,7 @@ Last lane: alch75 (3 exact: `func_001D62A0`, `func_001DB2E0`, `func_001DA910`; `
    - `0x1D70A0` sphere against ray: `sqrt` result and `b - s` registers swapped. Next: the `dot` member for `b`, or `if (t >= 0.0f && ...)` spellings.
    - `0x1D6E20` sphere transform: row-length register colouring. Next: a row length through `dot` on the rows.
    - `0x1D7830`, `0x1DC2B0`: not looked at.
-2. `0x1D6A40`: exact but for the `5e-07f` literal (`D_0046E714`, same value as `D_0046E6A4`); find how the target got two separate pool entries.
+2. `0x1D6A40` (back in `INCLUDE_ASM`, C in alch75 `b3.c`): exact but for the `5e-07f` literal, which pools with `func_001D62A0`'s `D_0046E6A4` instead of the target's separate `D_0046E714`; find how the original kept two pool entries.
 3. `0x1DB640` 4x4 determinant: `mula`/`msub` 2x2 minors of rows 2-3 first (`m[2][0]*m[3][3] - m[3][0]*m[2][3]` ...), then rows 1 and 0; not tried.
 4. alch70's list: `0x1D81A0`, `0x1D41C0`/`0x1D4290`, `0x1D73B0` with `0x1D4C60`, `0x1D7F90`, `0x1D4B70`, `0x1DBE00`; by size `t/targets.py 100000`.
 
