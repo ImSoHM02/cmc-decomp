@@ -1,6 +1,15 @@
 #include "common.h"
 #include "game/actor.h"
 #include "game/stage.h"
+typedef struct UnkRefObj {
+    /* 0x00 */ char padRef[0x28];
+    /* 0x28 */ u16 refs;
+} UnkRefObj;
+typedef struct UnkRefSlots {
+    /* 0x000 */ char padRefSlots[0x108];
+    /* 0x108 */ UnkRefObj *slots[1];
+} UnkRefSlots;
+extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i);
 typedef struct UnkVoiceBank {
     /* 0x00 */ char padBank[0x3C];
     /* 0x3C */ void **voices; /* func_00371B20's array */
@@ -293,7 +302,20 @@ void func_00377CB0(UnkActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377CD0);
 
+#ifdef NON_MATCHING
+extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
+    UnkRefObj **slot = &owner->slots[i];
+    UnkRefObj *cur = *slot;
+
+    if (cur != 0 && cur != obj) {
+        func_00377DB0(owner, i);
+    }
+    *slot = obj;
+    obj->refs++;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377D50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377DB0);
 
