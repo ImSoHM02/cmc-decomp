@@ -9,7 +9,7 @@
 typedef struct UnkCursor {
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
-    /* 0x08 */ char pad08[0x20];
+    /* 0x08 */ char unk08[0x20]; /* filled by func_002A8F20 */
     /* 0x28 */ s32 pressX;
     /* 0x2C */ s32 pressY;
     /* 0x30 */ s32 curX;
@@ -120,6 +120,8 @@ typedef struct UnkTimedObj {
 } UnkTimedObj;
 
 extern "C" {
+
+void func_002A8F20(UnkCursor *cursor, char *area, f32 a, f32 b, f32 c, f32 d);
 
 extern UnkBig *D_00486518;
 extern UnkTimedObj D_00486550;
@@ -332,7 +334,24 @@ s32 func_002A8E40(void) {
     return D_004864C8->unk54();
 }
 
+#ifdef NON_MATCHING
+extern "C" UnkCursor *func_002A8E60(UnkCursor *cursor, s32 x, s32 y) {
+    f32 zero = 0.0f;
+
+    cursor->pressX = 0;
+    cursor->pressY = 0;
+    cursor->curX = 0;
+    cursor->curY = 0;
+    cursor->pressed = 0;
+    cursor->unk3C = 0;
+    cursor->x = x;
+    cursor->y = y;
+    func_002A8F20(cursor, cursor->unk08, zero, zero, zero, zero);
+    return cursor;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8E60);
+#endif
 
 void func_002A8EC0(UnkCursor *cursor, s32 x, s32 y) {
     cursor->x = x;

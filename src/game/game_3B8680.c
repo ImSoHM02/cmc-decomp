@@ -478,4 +478,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC7C0);
 
+#ifdef NON_MATCHING
+/* Returns the start of the next line. */
+char *func_003BC850(char *p) {
+    while (*p != '\n') {
+        p++;
+    }
+    return p + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC850);
+#endif

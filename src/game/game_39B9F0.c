@@ -455,9 +455,37 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4BC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4CC0);
 
+#ifdef NON_MATCHING
+/* Finds the next item after *out whose byte 0 is id. */
+s32 func_003A4E30(UnkPanelList39 *list, u8 id, s32 *out) {
+    s32 i;
+    for (i = *out + 1; i < 64; i++) {
+        if (list->items[i] && list->items[i]->unk00 == id) {
+            *out = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4E30);
+#endif
 
+#ifdef NON_MATCHING
+/* Finds the first item whose byte 1 is id. */
+s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out) {
+    s32 i;
+    for (i = 0; i < 64; i++) {
+        if (list->items[i]->unk01 == id) {
+            *out = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EF0);
 

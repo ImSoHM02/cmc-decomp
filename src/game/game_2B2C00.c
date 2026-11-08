@@ -18,8 +18,13 @@ typedef struct UnkPair {
     /* 0x20 */ s32 unk20;
 } UnkPair;
 
+typedef struct UnkVec2f {
+    f32 x, y;
+} UnkVec2f;
+
 extern "C" {
 
+f32 sqrtf(f32 x);
 extern char D_00487810[0x8000];
 extern char D_0048F810[0x30];
 extern char D_0048F840[4];
@@ -303,6 +308,32 @@ s32 func_002B76A0(s32 n) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B76A0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B76D0);
+#ifdef NON_MATCHING
+/* The largest power of two not above n (0 for n < 1). */
+extern "C" s32 func_002B76D0(s32 n) {
+    s32 p = 1;
 
+    for (;;) {
+        if (n < p) {
+            p >>= 1;
+            break;
+        }
+        p <<= 1;
+    }
+    return p;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B76D0);
+#endif
+
+#ifdef NON_MATCHING
+/* Divides v by the length of dir. */
+extern "C" void func_002B7700(UnkVec2f *v, UnkVec2f *dir) {
+    f32 len = sqrtf(dir->x * dir->x + dir->y * dir->y);
+
+    v->x /= len;
+    v->y /= len;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B7700);
+#endif

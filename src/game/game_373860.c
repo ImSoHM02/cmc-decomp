@@ -383,7 +383,15 @@ void func_00377AD0(UnkShort3 *out, UnkVec3 *pos) {
     *out = func_00326BD0(pos->x, pos->z);
 }
 
+#ifdef NON_MATCHING
+/* The board cell under the actor: x and z in tenths, row-major by the board's width. */
+extern "C" s32 func_00377B20(UnkActor *actor) {
+    return (s16)(actor->cur.pos.x / 10.0f)
+         + (s16)(actor->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B20);
+#endif
 
 #ifdef NON_MATCHING
 /* Turns D_00437420 by the actor's matrix into unkE8 and returns it. */

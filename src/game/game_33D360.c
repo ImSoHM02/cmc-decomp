@@ -258,7 +258,17 @@ extern "C" void func_00340610(void) {
     }
 }
 
+#ifdef NON_MATCHING
+/* ssExBlendFunctionAttr's 0x2C slot: igBlendFunctionAttr's own, clearing this unit's cached pointer. */
+extern "C" void func_00340630(ssExBlendFunctionAttr *self) {
+    if (!func_0015D920(self->getMeta(), true)) {
+        D_005032E8 = NULL;
+    }
+    self->igBlendFunctionAttr::vfunc2C();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340630);
+#endif
 
 extern "C" void *func_00340680(void) {
     return D_00503320;
