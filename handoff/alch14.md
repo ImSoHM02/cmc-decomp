@@ -1,39 +1,35 @@
-# alch14 chain hand-off (alchemy_1DDC30), after alch155
+# alch14 chain hand-off (alchemy_1DDC30), after sig12
 
-sig10 (read "## sig10"): slots retyped and written, exact and linked: igShaderFactory 0x54 `(igSimpleShader*, igShaderData*, void*)` (Ini override renamed too, still asm), igMorphBase 0x54, igVertexArrayHelper 0xA8 (and 0x6C retyped, body asm). Next take-over candidates: `func_0021C130` (igDriverDatabase, counted temp at 0x4C with a NULL start), then `build/igref3/scan.py alchemy_1DDC30`.
+Read the log's "## sig12", "## sig10", "## alch155"; rows for `vfunc8C__16igHashedUserInfo...`,
+`vfunc94__16igHashedUserInfo...` (sig12), `createBinding__11igAnimation...`, `vfunc24__18igAttrStackManagerFv`,
+`func_00231A20`.
 
-Read the log's "## alch155", "## sig10", "## sig8", "## sig6", "sig4", "alch147", "alch139", "alch135", "reread2"; rows
-for `createBinding__11igAnimation...`, `vfunc24__18igAttrStackManagerFv`, `func_00231A20`, `func_00201D50`
-and `vfunc40__22igTransformSequence1_5Fv` (0x2375B0).
+## Done (sig12)
+- Retyped (all overrides renamed, build byte-identical, vtfix 456 same): igEnvironmentMapShader2/igPsx2EnvironmentMapShader
+  0xAC `(igTraversal*)`, igVertexArrayHelper 0x74 `(igGeometryAttr*)` and 0x78 `(igGeometry*)`, igUserInfo/igHashedUserInfo
+  0x8C `igProperty* (igPropertyKey*)`, 0x90 `igResult (igPropertyKey*)`, 0x94 `igResult (igProperty*)`; igShaderData 0x54 `(int count)`.
+- Exact: `vfunc78__19igVertexArrayHelperFP10igGeometry`, `vfunc90__16igHashedUserInfoFP13igPropertyKey` (uses the provisional
+  `igTObjectList<T>::sortedFind`, awaiting a ruling). Guarded near misses: igHashedUserInfo 0x8C (3), 0x94 (35).
 
-## Done (alch155)
-- Exact and linked: `vfunc64__10igLightSetFPC11igMatrix44f`, `vfunc30__20igIntersectTraversalFb`,
-  `vfunc74__8igShaderFv`, `vfunc74__20igMultiTextureShaderFv`. Guarded: `createBinding` (12, registers).
-
-## Open targets, in order (guarded near misses: unchanged from alch135)
-1. `func_00231A20` (guarded, 9 diffs, registers only): `last` must share s0 with `arg` and `found`.
-2. `createBinding__11igAnimation...` (guarded, 12, registers: `i` must take s2). Allocator dump.
-3. `vfunc24__18igAttrStackManagerFv` and `vfunc80__6igNodeFP6igNode`: one `find(T* const&)` spelling
-   that keeps the argument's temporary in memory would do both (row).
-4. `func_0022AA20` (not started): see alch135's notes in the log; find a1's type first.
-5. `func_0020DF70`, `func_00201EF0`, `func_0022AB20`, then callers.txt by size.
-6. `func_00201A90` / `func_00201D50` / `func_00201B60` (attr spilled to 0x5C).
-Volume: `python build/alch155/own.py` (alch147's for 200-600 bytes; writes `build/alch155/owners.tsv`).
-Of the 200-600-byte set, named non-placeholder bodies are nearly used up; the rest need:
-- Placeholder retypes (bodies read a1/a2): igHashedUserInfo 0x8C/0x90/0x94, igShaderData 0x54/0x5C,
-  igShaderInfo 0x54, igTransformSequence1_5 0x90/0x100, igVertexArrayHelper 0xA0/0xA8,
-  igInterpretedShaderProcessor 0x58 (a2), igGeometryAttr 0x7C (called with a matrix by
-  `vfunc64__10igGeometryFPC11igMatrix44f`), igTransformSequence 0x80/0x84 (used by its vfunc70).
-- Field typing: igSorter 0x40-0x58 (`vfunc20__8igSorterFi`).
-- `igRef<T>` member retypes for the inlined constructors in the 200+-byte `instantiateVtable`s.
-- Near misses from before: igTransformSequence1_5 `vfunc40`, `findBinding__11igAnimation...`.
+## Open targets, in order
+1. igHashedUserInfo 0x8C (3 diffs, one store's schedule) and 0x94 (registers): rows.
+2. Write `vfunc54__12igShaderDataFi` (resizes
+   0x08/0x0C/0x14 with `func_00161BB0`, then releases and clears child-list slots old count..count with a bounds test). Retype candidates left (`sig5/scan.py`):
+   igTransformSequence1_5 0x90/0xEC, igTransformSequence 0x80/0x84, igSimpleShader 0x90, igNode 0x78 (many overrides: check
+   1169E0/1911B0 lanes first), igIniShaderFactory 0x58, igCompileTraversal/igCommonTraversal 0x54/0x68.
+   Avoid igInfo 0x54 (igShaderInfo override): igInfo has overrides in 1027D0 (igTextureInfo) and other units.
+   False positive: `vfunc94__10igGeometryFv` (a1/a2 are loop-invariant constants 3/4; really no arguments).
+3. `vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal`: body has a guarded function-local static igVec4f
+   (`D_0043AB00`, guard `D_0046EA84`): own data, so NON_MATCHING only.
+4. `vfunc74__19igVertexArrayHelperFP14igGeometryAttr` (108 instructions, now typed).
+5. From alch155: `func_00231A20` (9, registers), `createBinding` (12), `vfunc24__18igAttrStackManagerFv`/`vfunc80__6igNodeFP6igNode`
+   (a `find(T* const&)` spelling), `func_0022AA20`, `func_0020DF70`, `func_00201EF0`, `func_0022AB20`, `func_00201A90`/`D50`/`B60`.
 
 ## What worked
-- `unsigned int count = list->getCount()` with an unsigned index when the loop tests with `sltu`.
-- A callee returning `igRef<T>` by value (declared so) gives the frame temporary plus
-  `operator=(const igRef&)`; release-all-and-clear: `igInterfaceManager::removeAllDevices`'s spelling.
-- Template base that overrides nothing; slot signature renames: see the log's sig4/sig6.
+- A by-value inline parameter explains a value stored to the stack just before a call that takes its address (not at entry):
+  `sortedFind(T* item, ...) { return func_0013AAA0(this, &item, (void*)compare); }` (vfunc90 exact; 41 -> 3 diffs on 0x8C).
+- An `if (index >= 0) { ...; return ok; } return fail;` order where the target branches with `bltz` to the failure.
 
-Avoid: `apply__11igTraversalFP6igNode` (switches `$sp`, needs asm); `git` or heredocs inside compound
-shell commands (the guard refuses them; use Write and plain commands); the 16-byte `_Meta` getters;
-unknown-owner functions before type work. Half-done: nothing uncommitted.
+Avoid: `git` or heredocs inside compound shell commands (the guard refuses them); vtfix.py must sit in `build/<lane>/`
+(its ROOT is three levels up) with its `sig9` paths changed to the lane. Half-done: nothing uncommitted.
+Scripts: `build/sig12/` (rn.py, vtfix.py, pairs p1/p2, blocks b1/b4).

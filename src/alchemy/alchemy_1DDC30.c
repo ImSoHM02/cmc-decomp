@@ -9721,7 +9721,6 @@ igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__16igHashedUserInfoFP13igPropertyKey);
 #endif
 
-#ifdef NON_MATCHING
 igResult igHashedUserInfo::vfunc90(igPropertyKey* key) {
     igProperty* search = func_00214940(this);
     search->_key = key;
@@ -9733,9 +9732,6 @@ igResult igHashedUserInfo::vfunc90(igPropertyKey* key) {
     }
     return D_0042B278;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__16igHashedUserInfoFP13igPropertyKey);
-#endif
 
 #ifdef NON_MATCHING
 /* sig12: near miss (35 diffs): count and index swap s0/s2, and the insert's copy is scheduled
@@ -10261,7 +10257,7 @@ bool igShader2::vfunc8C() {
     return !_configured;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderDataFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderDataFi);
 
 void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
     func_00161B00(_attrPushLists, push);
@@ -10791,7 +10787,6 @@ void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int sr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFv);
 
-#ifdef NON_MATCHING
 void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
     unsigned int count = geometry->_attributes->getCount();
     for (unsigned int i = 0; i < count; i++) {
@@ -10807,9 +10802,6 @@ void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__19igVertexArrayHelperFP10igGeometry);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 
