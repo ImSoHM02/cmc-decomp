@@ -1462,7 +1462,6 @@ void func_00322F80(UnkSprite *sprite, s32 arg) {
     func_00322DA0(sprite, arg);
 }
 
-#ifdef NON_MATCHING
 s32 func_00322FC0(UnkDrawState *state) {
     igVisualContext *renderer = D_00486518->renderer;
     igObjectRef context = UnkScene_psx2Context(renderer);
@@ -1474,8 +1473,5 @@ s32 func_00322FC0(UnkDrawState *state) {
     func_001C3BE0(context, 0, 0);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322FC0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003230F0);

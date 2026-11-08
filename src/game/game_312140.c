@@ -605,7 +605,6 @@ void func_003155B0(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors,
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003155B0);
 #endif
 
-#ifdef NON_MATCHING
 igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
     igRef<ssBlendFunctionAttr> function(ssBlendFunctionAttr::instantiateFromPool(NULL),
                                         igTakeReference());
@@ -634,9 +633,6 @@ igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
     }
     return function;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00315820);
-#endif
 
 igRef<UnkRefObject> func_00315A60(UnkOwner *owner, s32 mode) {
     igRef<UnkRefObject> attr((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),

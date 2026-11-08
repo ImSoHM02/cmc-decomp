@@ -654,7 +654,6 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325D30);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state) {
     UnkLight *light;
     UnkLight **slot = &set->lights[index];
@@ -671,9 +670,6 @@ s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAt
     set->count++;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003260A0);
-#endif
 
 s32 func_00326140(UnkLightSet *set, s32 index) {
     if (index) {

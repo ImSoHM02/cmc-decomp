@@ -1030,7 +1030,6 @@ s32 func_002DE5B0(s32 n, s32 base) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE5B0);
 #endif
 
-#ifdef NON_MATCHING
 void func_002DE600(s32 mode) {
     s32 i;
 
@@ -1060,11 +1059,7 @@ void func_002DE600(s32 mode) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE600);
-#endif
 
-#ifdef NON_MATCHING
 /* Moves to the next (or previous) of the four variable blocks of D_00415178, wrapping around;
  * the value at 0x20 goes along. */
 void func_002DE720(s32 n) {
@@ -1080,9 +1075,6 @@ void func_002DE720(s32 n) {
     }
     D_004935B0[8] = value;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE720);
-#endif
 
 /* Allocates the block's buffer `slot`, freeing the one it had; bit `slot` of 0x28 marks it. */
 s32 func_002DE7A0(u8 slot, s32 size) {
@@ -1120,7 +1112,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE860);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE910);
 
-#ifdef NON_MATCHING
 void func_002DEC90(UnkScriptThreads *threads, s32 i, u8 *code) {
     UnkScriptThread *thread;
 
@@ -1146,9 +1137,6 @@ void func_002DEC90(UnkScriptThreads *threads, s32 i, u8 *code) {
     threads->items[i] = thread;
     threads->last = i;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DEC90);
-#endif
 
 void func_002DEDC0(UnkScriptThreads *threads, s32 i) {
     if (i == 0xFE) {

@@ -321,7 +321,6 @@ void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 at
     func_0032C2A0(state, actor, other);
 }
 
-#ifdef NON_MATCHING
 void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
     state->unk0E = 100;
     if (rand() % 100 < state->unk10) {
@@ -380,9 +379,6 @@ void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
     }
     func_0032BFF0(state, other);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C2A0);
-#endif
 
 s32 func_0032C5C0(void) {
     return 0;
