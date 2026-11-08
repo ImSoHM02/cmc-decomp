@@ -44,7 +44,7 @@ public:
     virtual void vfunc84(igIGBFile* file); /* 0x84 hand: alch93, callers pass the file */
     virtual void vfunc88(igIGBFile* file); /* 0x88 hand: alch93, callers pass the file */
     virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: alch93, callers pass the file */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc90(igIGBFile* file); /* 0x90 (alch125) reads the entry's object at the file's read place */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual igObject* vfunc98(); /* 0x98 */ /* hand: alch20 */
     virtual void vfunc28(); /* 28: func_0013AF70 (vtab2) */

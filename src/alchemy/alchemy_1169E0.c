@@ -9323,7 +9323,7 @@ igObject* igDirEntry::vfunc98() {
 void igDirEntry::vfunc94() {
 }
 
-void igDirEntry::vfunc90() {
+void igDirEntry::vfunc90(igIGBFile* file) {
 }
 
 void igDirEntry::vfunc88(igIGBFile* file) {
@@ -10020,7 +10020,7 @@ char* igIGBFile::vfunc64() {
     return _objectBufferPlace;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igIGBFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igIGBFileFPc);
 
 extern "C" igResult func_0014A960(igIGBFile* file) {
     file->_temporaryMemoryPool->vfuncF4(file->_basePath);
@@ -10749,9 +10749,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154110);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154220);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001542E0);
+/* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
+   40 named records of 0x90 bytes at 0x14: a key word, then a name. */
+struct igNamedPoolRecord {
+    void* _key;
+    char _name[0x8C];
+};
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154320);
+struct igNamedPoolTable {
+    unsigned char _unknown00[0x14];
+    igNamedPoolRecord _records[40];
+};
+
+extern "C" const char* func_001542E0(igNamedPoolTable* table, int index) {
+    if (index >= 0 && index < 40) {
+        return table->_records[index]._name;
+    }
+    return D_00427ED0;
+}
+
+extern "C" const char* func_00154320(igNamedPoolTable* table, void* key) {
+    if (key != NULL) {
+        for (int i = 0; i < 40; i++) {
+            if (table->_records[i]._key == key) {
+                return table->_records[i]._name;
+            }
+        }
+    }
+    return D_00427ED0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154370);
 
@@ -10759,7 +10785,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001543F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154480);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154590);
+extern "C" int func_00154590(igNamedPoolTable* table, void* key) {
+    if (key != NULL) {
+        for (int i = 0; i < 40; i++) {
+            if (key == table->_records[i]._key) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001545E0);
 
@@ -11604,7 +11639,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001613B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__16igObjectDirEntryFPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__16igObjectDirEntryFv);
+extern "C" int func_0015FBB0(void* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
+void igObjectDirEntry::vfunc90(igIGBFile* file) {
+    char* place = file->vfunc64();
+    int size = func_0015FBB0(_ref, place, file, file->_metaObjectListInFile, file->_endianSwap);
+    file->vfunc60(place + size);
+}
 
 void igObjectDirEntry::vfunc88(igIGBFile* file) {
     igObject* object = (igObject*)_ref;
