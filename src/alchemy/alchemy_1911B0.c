@@ -249,6 +249,10 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/igEnumMetaField.h" /* hand: alch8 */
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
+extern int D_00471F68;
+extern int D_00471F6C;
+extern int D_00471F70;
+extern int D_00471F74;
 extern "C" void func_001A75C0(unsigned int* format, unsigned int flags);
 extern "C" void func_001B2270(igPsx2VisualContext* context, int arg);
 extern "C" void func_001C2CC0(igPsx2VisualContext* context, int arg);
@@ -6091,7 +6095,17 @@ extern "C" void func_001BA250(igPsx2VisualContext* context, igPsx2LightEntry* li
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BA280);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc18C__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc18C(const igVec4f& color) {
+    if (((igPsx2Material*)_currentMaterial)->_14 == color) {
+        D_00471F68++;
+    }
+    igPsx2Material* material = (igPsx2Material*)_currentMaterial;
+    material->_14.x = color.x;
+    material->_14.y = color.y;
+    material->_14.z = color.z;
+    material->_14.w = color.w;
+    func_001BAE20(this, _currentMaterial);
+}
 
 void igPsx2VisualContext::vfunc190(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
@@ -6101,7 +6115,17 @@ void igPsx2VisualContext::vfunc190(igVec4f& color) {
     color.w = material->_14.w;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc19C__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc19C(const igVec4f& color) {
+    if (((igPsx2Material*)_currentMaterial)->_04 == color) {
+        D_00471F6C++;
+    }
+    igPsx2Material* material = (igPsx2Material*)_currentMaterial;
+    material->_04.x = color.x;
+    material->_04.y = color.y;
+    material->_04.z = color.z;
+    material->_04.w = color.w;
+    func_001BAE20(this, _currentMaterial);
+}
 
 void igPsx2VisualContext::vfunc1A0(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
@@ -6111,7 +6135,17 @@ void igPsx2VisualContext::vfunc1A0(igVec4f& color) {
     color.w = material->_04.w;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc194__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc194(const igVec4f& color) {
+    if (((igPsx2Material*)_currentMaterial)->_34 == color) {
+        D_00471F70++;
+    }
+    igPsx2Material* material = (igPsx2Material*)_currentMaterial;
+    material->_34.x = color.x;
+    material->_34.y = color.y;
+    material->_34.z = color.z;
+    material->_34.w = color.w;
+    func_001BAE20(this, _currentMaterial);
+}
 
 void igPsx2VisualContext::vfunc198(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
@@ -6121,7 +6155,7 @@ void igPsx2VisualContext::vfunc198(igVec4f& color) {
     color.w = material->_34.w;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1A4__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1A4__19igPsx2VisualContextFRC7igVec4f);
 
 void igPsx2VisualContext::vfunc1A8(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;

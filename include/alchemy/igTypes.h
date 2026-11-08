@@ -28,6 +28,11 @@ struct igVec4f {
     igVec4f() {}
     igVec4f(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
     igVec4f(const igVec4f& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
+    /* hand: alch82. Member-wise equality: igPsx2VisualContext's material colour setters
+       (0x1BA360..) compare the four components with a bool kept per step. */
+    bool operator==(const igVec4f& other) const {
+        return x == other.x && y == other.y && z == other.z && w == other.w;
+    }
 };
 struct igVec4uc { unsigned char x, y, z, w; };
 struct igQuaternionf { float x, y, z, w; }; /* hand: alch4 (igQuaternionfList's element; layout inferred) */

@@ -115,13 +115,13 @@ public:
     virtual float vfunc180() = 0; /* 0x180 */ /* hand: alch19 */
     virtual void vfunc184() = 0; /* 0x184 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual IG_GFX_MATERIAL_COMPONENT vfunc188() = 0; /* 0x188 */ /* hand: alch5 */
-    virtual void vfunc18C() = 0; /* 0x18C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc18C(const igVec4f& color) = 0; /* 0x18C pure (0 in the vtable) */ /* hand: igref1; argument: alch82 */
     virtual void vfunc190(igVec4f& color) = 0; /* 0x190 */ /* hand: alch19 */
-    virtual void vfunc194() = 0; /* 0x194 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc194(const igVec4f& color) = 0; /* 0x194 pure (0 in the vtable) */ /* hand: igref1; argument: alch82 */
     virtual void vfunc198(igVec4f& color) = 0; /* 0x198 */ /* hand: alch19 */
-    virtual void vfunc19C() = 0; /* 0x19C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc19C(const igVec4f& color) = 0; /* 0x19C pure (0 in the vtable) */ /* hand: igref1; argument: alch82 */
     virtual void vfunc1A0(igVec4f& color) = 0; /* 0x1A0 */ /* hand: alch19 */
-    virtual void vfunc1A4() = 0; /* 0x1A4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc1A4(const igVec4f& color) = 0; /* 0x1A4 pure (0 in the vtable) */ /* hand: igref1; argument: alch82 */
     virtual void vfunc1A8(igVec4f& color) = 0; /* 0x1A8 */ /* hand: alch19 */
     virtual void vfunc1AC(bool on) = 0; /* 0x1AC */ /* hand: alch19 */
     virtual bool vfunc1B0() = 0; /* 0x1B0 */ /* hand: alch8 */
