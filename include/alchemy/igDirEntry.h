@@ -35,7 +35,7 @@ public:
     virtual igDirEntry* vfunc60(); /* 0x60 */ /* hand: alch20 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc6C(igIGBFile* file); /* 0x6C (alch133): func_0014A3B0 passes the file */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */

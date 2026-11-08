@@ -416,6 +416,11 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" void func_0014D320(igLocationTable* table);
+extern "C" void func_0013FC50(igEventTracker* tracker, int a);
+extern "C" void* func_0013E110(igDriverDatabase* database);
+extern "C" igMemoryPool* func_00160E30(igObject* object);
+extern unsigned int D_003F0000;
 extern "C" int ChangeThreadPriority(int id, int priority);
 extern unsigned int D_003F06A8;
 extern "C" void func_0016C540(igStringTable* table);
@@ -9106,7 +9111,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTab
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__17igCallStackTracerFv);
+unsigned int* igCallStackTracer::vfunc58() {
+    setCount(1, sizeof(unsigned int));
+    set(0, D_003F0000);
+    return (unsigned int*)_data;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__17igCallStackTracerFv);
 
@@ -9409,7 +9418,7 @@ void igDirEntry::vfunc78() {
 void igDirEntry::vfunc70() {
 }
 
-void igDirEntry::vfunc6C() {
+void igDirEntry::vfunc6C(igIGBFile* file) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__10igDirEntryFv);
@@ -9566,7 +9575,29 @@ extern "C" void func_0013DA40(igDriverDatabase* database) {
     func_0016AD40(database->_rawDatabase);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DA50);
+extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
+    void* item;
+    igDataList* list = igDataList::instantiateFromPool(func_00160E30(database));
+    database->_currentLine = 1;
+    const char* string = database->_rawDatabase->_buffer;
+    if (!string) {
+        string = D_003F0408;
+    }
+    database->_dbIndex = (void*)string;
+    do {
+        item = func_0013E110(database);
+        if (item) {
+            int index = list->getCount();
+            if (index < list->getCapacity()) {
+                list->_count++;
+            } else {
+                func_0013A480(list, index + 1, sizeof(void*));
+            }
+            ((void**)list->_data)[index] = item;
+        }
+    } while (item);
+    return list;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
 
@@ -9574,7 +9605,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DC10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DC60);
 
-extern "C" int func_0013DD80() {
+extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a) {
     return 1;
 }
 
@@ -9691,7 +9722,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FF20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__14igEventTrackerFv);
+void igEventTracker::vfunc58() {
+    if (!isFlagSet(2)) {
+        _flags |= 2;
+        func_0016C540(_groups);
+        func_0016C540(_classNames);
+        func_0016C540(_sourceFileNames);
+        func_0016C540(_annotations);
+        func_0016C540(_sourceFileNames);
+        func_001376A0(_callStacks);
+        if (_callStackTracer->vfunc5C()) {
+            func_0014D320(_locations);
+        }
+        _eventRecords->setCount(0, sizeof(char));
+        _eventRecords->setCapacity(0, sizeof(char));
+        func_0013FC50(this, 0);
+        _flags &= ~2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__14igEventTrackerFv);
 
@@ -9868,7 +9916,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145300);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145340);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__18igExternalDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__18igExternalDirEntryFP9igIGBFile);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001454D0);
 
@@ -9884,7 +9932,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__18igExternalDirE
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__22igExternalIndexedEntryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__19igExternalInfoEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__19igExternalInfoEntryFP9igIGBFile);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145B40);
 
@@ -10068,7 +10116,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00149F10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A140);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A3B0);
+extern "C" igResult func_0014A3B0(igIGBFile* file) {
+    int count = file->_count;
+    igMemoryPool* pool = file->_temporaryMemoryPool;
+    int i;
+    file->_refList.instantiate(pool);
+    file->_refList->setCount(count, sizeof(void*));
+    for (i = 0; i < count; i++) {
+        func_0013B450(file, i)->vfunc6C(file);
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A4A0);
 
@@ -10529,7 +10587,7 @@ igObject* igMemoryDirEntry::vfunc98() {
     return func_00160B00(_memType, igRefMetaField::_Meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFP9igIGBFile);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__16igMemoryDirEntryFv);
 
@@ -11874,7 +11932,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igObjectDirEnt
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igObjectDirEntryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igObjectDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igObjectDirEntryFP9igIGBFile);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igObjectDirEntryFv);
 

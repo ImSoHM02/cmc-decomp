@@ -30,7 +30,7 @@ public:
     virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (vtab2) (alch123) */
     virtual void vfunc74(); /* 74: func_00161760 (vtab2) */
     virtual void vfunc78(); /* 78: func_001617E0 (vtab2) */
-    virtual void vfunc6C(); /* 6C: func_00161860 (vtab2) */
+    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (vtab2; file argument alch133) */
     virtual void vfunc58(); /* 58: func_001619F0 (vtab2) */
     virtual void vfunc5C(); /* 5C: func_00161A10 (vtab2) */
     igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */

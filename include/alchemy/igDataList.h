@@ -69,6 +69,14 @@ public:
         }
     }
     virtual int vfunc54() { return sizeof(T); } /* 0x54 */
+    /* hand: alch133. Stores value at index when the list holds that index (inlined in
+       igCallStackTracer::vfunc58). */
+    void set(int index, const T& value) {
+        int count = getCount();
+        if (count != 0 && index < count) {
+            ((T*)_data)[index] = value;
+        }
+    }
 };
 
 template <class T> class igTDataStack : public igDataList {
