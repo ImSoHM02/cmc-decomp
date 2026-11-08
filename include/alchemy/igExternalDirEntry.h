@@ -19,6 +19,7 @@ public:
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual void vfunc6C(); /* 6C: func_001453C0 (vtab2) */
     virtual void vfunc2C(); /* 2C: func_00145A00 (vtab2) */
+    virtual void vfunc28(); /* 28: func_001459D0 (vtab2) */
     igStringRef _directoryName; /* 0x1C igStringMetaField (hand: twins1, counted string) */
     igStringRef _entryName; /* 0x20 igStringMetaField (hand: twins1, counted string) */
     int _entryIndex; /* 0x24 igIntMetaField */

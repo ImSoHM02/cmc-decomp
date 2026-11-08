@@ -27,6 +27,9 @@ public:
     virtual void vfunc7C(); /* 7C: func_00165120 (vtab2) */
     virtual void vfuncE0(); /* E0: func_00165430 (vtab2) */
     virtual void vfuncE4(); /* E4: func_00165660 (vtab2) */
+    virtual void vfunc80(); /* 80: func_00165160 (vtab2) */
+    virtual void vfuncC4(); /* C4: func_001651A0 (vtab2) */
+    virtual void vfuncC0(); /* C0: func_00165250 (vtab2) */
     bool _construct; /* 0x34 igBoolMetaField */
     bool _destruct; /* 0x35 igBoolMetaField */
     unsigned char _pad36[0x2]; /* 0x36 not in the metadata */

@@ -78,6 +78,7 @@ public:
     virtual void vfuncD8() = 0; /* 0xD8 placeholder, pure (0 in the vtable) */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */
     virtual void vfunc2C(); /* 2C: func_0018BEA0 (vtab2) */
+    virtual void vfunc28(); /* 28: func_0018C840 (vtab2) */
     Type _type; /* 0x0C igEnumMetaField enum Type */
     Scope _scope; /* 0x10 igEnumMetaField enum Scope */
     State _state; /* 0x14 igEnumMetaField enum State */
