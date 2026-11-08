@@ -17,7 +17,6 @@ class igRawRefMetaField;
 class igPsx2UserUCodeExt : public igUserUCodeExt {
 public:
     IG_DECLARE_META(igPsx2UserUCodeExt)
-    virtual int vfunc68(); /* 0x68 override; signature from igContext */ /* hand: alch10 */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001C5700) */
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
     igRef<igIntMetaField> _currentDListHandle; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */

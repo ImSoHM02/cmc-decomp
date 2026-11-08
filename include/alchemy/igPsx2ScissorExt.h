@@ -16,7 +16,6 @@ class igPsx2VisualContext;
 class igPsx2ScissorExt : public igScissorExt {
 public:
     IG_DECLARE_META(igPsx2ScissorExt)
-    virtual int vfunc68(); /* 0x68 override; signature from igContext */ /* hand: alch10 */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B8E10) */
     virtual void vfunc70(bool enable); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B8E20) */ /* hand: alch82 */
     virtual bool vfunc74(); /* 0x74 override; signature from igScissorExt */ /* hand: alch8 */
