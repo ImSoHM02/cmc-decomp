@@ -1,5 +1,8 @@
 #include "common.h"
 
+extern short D_0047C6D0[];
+extern int D_0047C6F8;
+
 extern "C" void func_0024D190(int count);
 extern "C" void func_0024D170();
 extern int D_00474410[];
@@ -13,7 +16,7 @@ extern Ps2Slot64 D_00474438[];
 extern Ps2Slot64 D_0047443C[];
 extern Ps2Slot64 D_00474448[];
 
-struct Ps2DrawCtx { char _000[0x120]; s64 _120; char _128[8]; unsigned char _130b0 : 1; char _131[0x17]; unsigned char _148b0 : 1; char _149[0x77]; };
+struct Ps2DrawCtx { char _000[0xE0]; unsigned char _0E0; unsigned char _0E1; unsigned char _0E2; char _0E3[0x2D]; unsigned char _110a : 2; unsigned char _110b : 2; unsigned char _110c : 2; unsigned char _110d : 2; char _111[3]; unsigned char _114; char _115[3]; unsigned char _118a : 2; unsigned char _118b : 2; unsigned char _118c : 2; unsigned char _118d : 2; char _119[3]; unsigned char _11C; char _11D[3]; s64 _120; char _128[8]; unsigned char _130b0 : 1; char _131[7]; unsigned short _138b0 : 1; unsigned short _138b1 : 3; unsigned short _138b4 : 8; unsigned short _138b12 : 2; unsigned short _138b14 : 1; unsigned short _139b7 : 1; char _13A[6]; unsigned short _140b0 : 1; unsigned short _140b1 : 3; unsigned short _140b4 : 8; unsigned short _140b12 : 2; unsigned short _140b14 : 1; unsigned short _141b7 : 1; char _142[6]; unsigned char _148b0 : 1; char _149[7]; unsigned char _150b0 : 1; char _151[7]; unsigned char _158b0 : 1; char _159[0x67]; };
 extern Ps2DrawCtx* D_0047C420;
 extern s64 D_0047C4E8;
 extern unsigned char D_00474360[];
@@ -102,9 +105,49 @@ extern "C" void func_0023E8F0(int a, int b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E8F0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0023E920(int a, int b, int c, int d, int fix)
+{
+    D_0047C6D0[D_0047A9D0] = a | b << 2 | c << 4 | d << 6 | fix << 8;
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_110a = a;
+        D_0047C420->_110b = b;
+        D_0047C420->_110c = c;
+        D_0047C420->_110d = d;
+        D_0047C420->_114 = fix;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x400000000LL;
+    } else {
+        D_0047C420->_118a = a;
+        D_0047C420->_118b = b;
+        D_0047C420->_118c = c;
+        D_0047C420->_118d = d;
+        D_0047C420->_11C = fix;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x800000000LL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E920);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EB10);
+extern "C" void func_0023EB10(int on)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_150b0 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x40000000000LL;
+        if (D_0047C6F8) {
+            D_0047C420->_158b0 = on;
+            D_003F94D8 |= 0x40;
+            D_0047C4E8 |= 0x80000000000LL;
+        }
+    } else {
+        D_0047C420->_158b0 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x80000000000LL;
+    }
+}
 
 extern "C" void func_0023EC20(int on)
 {
@@ -113,11 +156,60 @@ extern "C" void func_0023EC20(int on)
     D_0047C4E8 |= 0x20000000000LL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EC80);
+extern "C" void func_0023EC80(int method, int ref, int fail)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_138b1 = method;
+        D_0047C420->_138b4 = ref;
+        D_0047C420->_138b12 = fail;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x8000000000LL;
+        if (D_0047C6F8) {
+            D_0047C420->_140b1 = method;
+            D_0047C420->_140b4 = ref;
+            D_0047C420->_140b12 = fail;
+            D_003F94D8 |= 0x40;
+            D_0047C4E8 |= 0x10000000000LL;
+        }
+    } else {
+        D_0047C420->_140b1 = method;
+        D_0047C420->_140b4 = ref;
+        D_0047C420->_140b12 = fail;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x10000000000LL;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EE60);
+extern "C" void func_0023EE60(int on)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_139b7 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x8000000000LL;
+        if (D_0047C6F8) {
+            D_0047C420->_141b7 = on;
+            D_003F94D8 |= 0x40;
+            D_0047C4E8 |= 0x10000000000LL;
+        }
+    } else {
+        D_0047C420->_141b7 = on;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x10000000000LL;
+    }
+}
 
+#ifdef NON_MATCHING
+extern "C" void func_0023EF80(float r, float g, float b)
+{
+    D_0047C420->_0E0 = (unsigned int)(r * 255.0f);
+    D_0047C420->_0E1 = (unsigned int)(g * 255.0f);
+    D_0047C420->_0E2 = (unsigned int)(b * 255.0f);
+    D_003F94D8 |= 0x40;
+    D_0047C4E8 |= 0x10000000;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EF80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F0C0);
 

@@ -1,5 +1,14 @@
 #include "common.h"
 
+extern int D_0047A4B0;
+extern int D_0047A4B8;
+extern short D_0047A490;
+extern short D_0047A492;
+extern int D_0047D728;
+extern int D_0047D730;
+extern int D_0047D670[];
+extern "C" void func_002525C0();
+
 struct Ps2Delta { int _00; int _04; Ps2Delta* _08; };
 extern Ps2Delta* D_0047D880;
 struct Ps2Thread;
@@ -21,7 +30,8 @@ extern "C" int WaitSema(int sema);
 extern "C" unsigned int strlen(const char* s);
 
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
-struct Ps2DrawMode { char _00[0xD8]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
+union Ps2GsReg { s64 _v; int _w[2]; short _h[4]; };
+struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 2; unsigned char _34b2 : 1; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 2; unsigned char _3Cb2 : 1; unsigned char _3Cb3 : 2; char _3D[0x2B]; unsigned short _68b0 : 1; unsigned short _68b1 : 1; unsigned short _68b2 : 3; unsigned short _68b5 : 1; unsigned short _68b6 : 3; unsigned short _68b9 : 7; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned short _70b0 : 1; unsigned short _70b1 : 1; unsigned short _70b2 : 3; unsigned short _70b5 : 1; unsigned short _70b6 : 3; unsigned short _70b9 : 7; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x12]; Ps2GsReg _088; Ps2GsReg _090; char _098[0x18]; s64 _0B0; char _0B8[0x20]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; char _DD[0x83]; Ps2GsReg _160; Ps2GsReg _168; Ps2GsReg _170; Ps2GsReg _178; };
 extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
@@ -173,15 +183,87 @@ extern "C" void func_0025CCB0(int v)
     D_0047C6C8 |= (v & 3) << sh;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CD00);
+extern "C" void func_0025CD00(int mode)
+{
+    func_0025CCB0(mode);
+    if (D_0047A9D0 == 0) {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_34b3 = mode;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x40;
+    } else {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_3Cb3 = mode;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x80;
+        if (D_0047A9D0 == 1) {
+            func_002525C0();
+        }
+    }
+    D_003F94D8 |= 0x11;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CE20);
+extern "C" void func_0025CE20(int mode, int flag)
+{
+    func_0025CCB0(mode);
+    if (D_0047A9D0 == 0) {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_34b3 = mode;
+        D_0047C420->_34b2 = flag;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x40;
+    } else {
+        D_0047D670[D_0047A9D0] = mode;
+        D_0047C420->_3Cb3 = mode;
+        D_0047C420->_3Cb2 = flag;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x80;
+        if (D_0047A9D0 == 1) {
+            func_002525C0();
+        }
+    }
+    D_003F94D8 |= 0x11;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CFA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D250);
+extern "C" void func_0025D250(int enable, int func)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_68b5 = enable;
+        D_0047C420->_68b6 = func;
+        if (D_0047C420->_68b6 == 1 || D_0047C420->_68b6 == 0) {
+            D_0047C420->_68b2 = 0;
+        }
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x2000;
+    } else {
+        D_0047C420->_70b5 = enable;
+        D_0047C420->_70b6 = func;
+        if (D_0047C420->_70b6 == 1 || D_0047C420->_70b6 == 0) {
+            D_0047C420->_70b2 = 0;
+        }
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x4000;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D3E0);
+extern "C" void func_0025D3E0(int enable, int method, int ref)
+{
+    if (D_0047A9D0 == 0) {
+        D_0047C420->_68b0 = enable;
+        D_0047C420->_6Ab3 = method;
+        D_0047C420->_6Clo = ref;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x2000;
+    } else {
+        D_0047C420->_70b0 = enable;
+        D_0047C420->_72b3 = method;
+        D_0047C420->_74lo = ref;
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x4000;
+    }
+}
 
 extern "C" void func_0025D510(char a, char b, int c)
 {
@@ -204,7 +286,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025E640);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EA10);
 
+#ifdef NON_MATCHING
+extern Ps2GsReg D_003F9880[];
+extern s64 D_0047D738;
+extern Ps2GsReg D_003F9890[];
+extern "C" void func_0024D4D0(int count, Ps2GsReg* values);
+
+extern "C" void func_0025EDC0()
+{
+    int dual = (D_004742F0[D_0047A9D0] >> 23) & 1;
+    if (D_0047A4B0 != -1) {
+        D_0047C420->_160._w[0] = D_0047D728;
+        D_0047C420->_170._w[0] = D_0047D730;
+        D_0047C420->_0B0 = D_0047D738;
+        D_0047C420->_088._h[0] = (0x800 - (D_0047A490 >> 1)) << 4;
+        D_0047C420->_088._h[2] = (0x800 - (D_0047A492 >> 1)) << 4;
+        if (dual) {
+            Ps2DrawMode* c = D_0047C420;
+            c->_168 = c->_160;
+            c->_090 = c->_088;
+            c->_178 = c->_170;
+            func_0024D4D0(3, D_003F9890);
+        }
+        func_0024D4D0(4, D_003F9880);
+        D_0047A4B0 = -1;
+        D_0047A4B8 = -1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EDC0);
+#endif
 
 extern "C" s64 func_0025EEE0(s64* p)
 {
