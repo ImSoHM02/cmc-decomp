@@ -4,7 +4,12 @@
 
 /* Math types named by Alchemy's meta-field classes (igVec3fMetaField...). Their members
    are inferred from the sizes the field offsets show. */
-struct igVec2f { float x, y; };
+struct igVec2f {
+    float x, y;
+    /* hand: alch45. Component by index (igPointSpriteExt slot 0xA0, 0x1A6D20, picks the axis by corner). */
+    float& operator[](int i) { return (&x)[i]; }
+    const float& operator[](int i) const { return (&x)[i]; }
+};
 /* hand: alch3. An empty default constructor and a member-wise copy constructor (ruling, alch3):
    the data pumps' sources return them by value with float-by-float copies (0x23D2A0, 0x23D770). */
 struct igVec3f {

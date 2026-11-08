@@ -32,7 +32,7 @@ public:
     virtual void vfunc94(int index, const igVec4f* color); /* 0x94 hand: alch42 */
     virtual unsigned int vfunc98(int index); /* 0x98 hand: alch42 */
     virtual void vfunc9C(int index, igVec4f* color); /* 0x9C hand: alch42 */
-    virtual void vfuncA0(); /* A0: func_001BF5F0 (vtab2) */
+    virtual void vfuncA0(int corner, int index, const igVec2f* value); /* 0xA0 hand: alch45 */
     virtual void vfuncA4(int corner, int index, igVec2f* value); /* 0xA4 hand: alch42 */
     virtual igVec2f* vfuncA8(int corner, int index); /* 0xA8 hand: alch42 */
     igPsx2VisualContext* _context; /* 0x188 igObjectRefMetaField */
