@@ -11032,7 +11032,16 @@ extern "C" void* func_0014F4C0(unsigned int count, unsigned int size, unsigned s
     return D_00470AA0->vfuncD0(count, size, alignment);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F4F0);
+extern "C" void* func_0014F4F0(void* block, size_t size) {
+    if (!block) {
+        return func_0014F420(size);
+    }
+    igMemoryPool* pool = func_00152580();
+    if (pool) {
+        return pool->vfuncD4(block, size);
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F570);
 

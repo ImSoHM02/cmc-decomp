@@ -4,7 +4,7 @@ Read `docs/matching-log.md` "## alch193" and "## alch190". Unit `src/alchemy/alc
 `func_` list from `build/tools-shared/worker_tools/triage1/proto.py TSV alchemy_1169E0` (run from the
 worktree root; filter it to names that still have an `INCLUDE_ASM` line).
 
-Done (alch193): `func_0015ECA0`, `func_0013AA20`, `func_0013A480`, `func_0016C770`, `func_00163120`,
+Done (alch193): `func_0014F4F0`, `func_0015ECA0`, `func_0013AA20`, `func_0013A480`, `func_0016C770`, `func_00163120`,
 all exact and linked. alch190 did 14 more.
 
 Open, in order:
@@ -15,7 +15,7 @@ Open, in order:
 2. `func_00136FE0(core, fn)`: loops `fn` over `core`+0x18's list, then `func_0014CFB0(core->+0x2C, fn)`;
    `func_0014CFB0` is prototyped `(__internalObjectList*, igObject*)`; settle its second parameter
    from its body and callers first (no function-pointer casts).
-3. By size from proto.py: `func_001469A0`, `func_0014F4F0`, `func_0016A360`, `func_0015C5E0`,
+3. By size from proto.py: `func_001469A0`, `func_0016A360`, `func_0015C5E0`,
    `func_0015DB70`, `func_0015C6B0`, `func_0014CFB0`, `func_0015DAA0`, `func_001891E0`.
 
 Blocked or needing types (from alch190): `func_00160B00` (fix `igMemoryDirEntry::vfunc98`'s return first),
