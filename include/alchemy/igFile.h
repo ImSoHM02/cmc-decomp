@@ -40,7 +40,7 @@ public:
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch20 */
     virtual int vfunc7C() = 0; /* 0x7C getc, pure (0 in the vtable) */ /* hand: toolsfix4 */ /* int (alch120) */
-    virtual int vfunc80() = 0; /* 0x80 */ /* hand: alch10 */
+    virtual int vfunc80(int c) = 0; /* 0x80 ungetc(c) (alch123) */
     virtual int vfunc84() = 0; /* 0x84 */ /* hand: alch10 */
     virtual int vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
     virtual int vfunc8C() = 0; /* 0x8C */ /* hand: alch10 */

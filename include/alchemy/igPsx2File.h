@@ -29,7 +29,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual int vfunc78(); /* 0x78 */ /* hand: alch20 */
     virtual int vfunc7C(); /* 0x7C getc */ /* (alch120) */
-    virtual int vfunc80(); /* 0x80 override; signature from igFile */ /* hand: toolsfix6 */
+    virtual int vfunc80(int c); /* 0x80 override; ungetc(c) (alch123) */
     virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
     virtual int vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
