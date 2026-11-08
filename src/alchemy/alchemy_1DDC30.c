@@ -8323,24 +8323,24 @@ void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
 extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m);
 extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation);
 
-extern "C" bool func_001FDDE0(igTransformSource* self, igQuaternionf* q, igVec3f* t, long time) {
+bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     float m[4][4];
-    bool ok = self->vfunc54(*(igMatrix44f*)m, time);
+    bool ok = vfunc54(*(igMatrix44f*)m, time);
     func_001DBAC0(q, (const igMatrix44f*)m);
     func_001DA0D0((const igMatrix44f*)m, t);
     return ok;
 }
 
-extern "C" bool func_001FDE50(igTransformSource* self, igQuaternionf* q, long time) {
+bool igTransformSource::vfunc5C(igQuaternionf* q, long time) {
     float m[4][4];
-    bool ok = self->vfunc54(*(igMatrix44f*)m, time);
+    bool ok = vfunc54(*(igMatrix44f*)m, time);
     func_001DBAC0(q, (const igMatrix44f*)m);
     return ok;
 }
 
-extern "C" bool func_001FDEA0(igTransformSource* self, igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2) {
+bool igTransformSource::vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2) {
     float m[4][4];
-    bool ok = self->vfunc58(*(igMatrix44f*)m, time, extra, extra2);
+    bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
     func_001DBAC0(q, (const igMatrix44f*)m);
     func_001DA0D0((const igMatrix44f*)m, t);
     return ok;
@@ -8350,9 +8350,9 @@ bool igTransformSource::vfunc58(igMatrix44f& m, long time, int* extra, int extra
     return vfunc54(m, time);
 }
 
-extern "C" bool func_001FDF20(igTransformSource* self, igQuaternionf* q, long time, int* extra, int extra2) {
+bool igTransformSource::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
-    bool ok = self->vfunc58(*(igMatrix44f*)m, time, extra, extra2);
+    bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
     func_001DBAC0(q, (const igMatrix44f*)m);
     return ok;
 }
@@ -9141,7 +9141,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213800);
+typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node);
+
+/* hand: alch79. igFrustCullTraversal's function for igPlanarShadowShader (registered by
+   func_00212D80): runs the D_00473CB0 list's function at the node's _handle. */
+extern "C" int func_00213800(igTraversal* traversal, igPlanarShadowShader* shader) {
+    return ((igTraversalFunction*)D_00473CB0->_data)[shader->_handle](traversal, shader);
+}
 
 
 extern "C" bool func_00213830(igFrustCullTraversal* traversal, float scale) {
@@ -10105,7 +10111,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022ED40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__19igVertexArrayHelperFv);
+extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format);
+
+void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format) {
+    func_001A7020(dst, dstIndex, src, srcIndex, format);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFv);
 
