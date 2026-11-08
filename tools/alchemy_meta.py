@@ -1019,15 +1019,15 @@ DATA_LIST_ELEMENT = {  # class: (C++ type, mangled, size)
 }
 # The volume operation tables (lane alch6, docs/game-engine.md 2.6): igTDataList<T> with T a
 # function pointer, typedef'd in the list's header. class: (typedef, return, parameters,
-# mangled); MWCC 3.0b52 mangles bool (*)(igVolume*, igVolume*) as PFP8igVolumeP8igVolume_b.
+# mangled); MWCC 3.0b52 mangles int (*)(igVolume*, igVolume*) as PFP8igVolumeP8igVolume_i.
 # The classes the parameters name are declared ahead (FUNCTION_LIST_CLASSES).
 FUNCTION_LIST_ELEMENT = {
-    "igIntersectionFunctionList": ("igIntersectionFunction", "bool", "igVolume* a, igVolume* b",
-                                   "PFP8igVolumeP8igVolume_b"),
+    "igIntersectionFunctionList": ("igIntersectionFunction", "int", "igVolume* a, igVolume* b",
+                                   "PFP8igVolumeP8igVolume_i"),
     "igExtendByFunctionList": ("igExtendByFunction", "void", "igVolume* a, igVolume* b",
                                "PFP8igVolumeP8igVolume_v"),
-    "igContainsFunctionList": ("igContainsFunction", "int", "igVolume* a, igVolume* b",
-                               "PFP8igVolumeP8igVolume_i"),
+    "igContainsFunctionList": ("igContainsFunction", "igVolumeContainment", "igVolume* a, igVolume* b",
+                               "PFP8igVolumeP8igVolume_19igVolumeContainment"),
     "igRayIntersectionFunctionList": ("igRayIntersectionFunction", "bool",
                                       "igVolume* volume, igRay* ray", "PFP8igVolumeP5igRay_b"),
     "igExtendByRayFunctionList": ("igExtendByRayFunction", "void", "igVolume* volume, igRay* ray",

@@ -8,7 +8,13 @@
 class igVolume;
 
 /* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
-typedef int (*igContainsFunction)(igVolume* a, igVolume* b);
+/* hand: sig18. How much of b lies in a (invented name; docs/proposed-names.md). */
+enum igVolumeContainment {
+    IG_VOLUME_OUTSIDE = 0,
+    IG_VOLUME_OVERLAP = 1,
+    IG_VOLUME_INSIDE = 2
+};
+typedef igVolumeContainment (*igContainsFunction)(igVolume* a, igVolume* b);
 
 /* igContainsFunctionList: meta 0x00472698, size 0x14, registered by func_001D2540.
    vtable 0x004681A0 (20 slots; from factory + getMeta slot).

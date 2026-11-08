@@ -8,7 +8,7 @@
 class igVolume;
 
 /* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
-typedef bool (*igIntersectionFunction)(igVolume* a, igVolume* b);
+typedef int (*igIntersectionFunction)(igVolume* a, igVolume* b);
 
 /* igIntersectionFunctionList: meta 0x004726A8, size 0x14, registered by func_001D2920.
    vtable 0x00468020 (20 slots; from factory + getMeta slot).
