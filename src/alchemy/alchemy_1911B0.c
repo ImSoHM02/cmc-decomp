@@ -5367,9 +5367,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8580);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8610);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8690);
+extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int count) {
+    for (int i = 0; i < count; i++) {
+        *dst = ((src[2] & 0xF8) << 8 | (src[1] & 0xFC) << 3) | (src[0] & 0xF8u) >> 3;
+        src += 3;
+        dst++;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B86F0);
+extern "C" void func_001B86F0(unsigned char* dst, const unsigned int* src, int count) {
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *src;
+        dst[0] = pixel;
+        dst[1] = (pixel & 0xFF00) >> 8;
+        dst[2] = (pixel & 0xFF0000) >> 16;
+        src++;
+        dst += 3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8740);
 
@@ -5377,11 +5392,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B87C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8840);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B88B0);
+extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int count) {
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *src;
+        *dst = ((pixel >> 8) & 0xF0) | ((pixel & 0xF0) >> 4);
+        src++;
+        dst++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8900);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8960);
+extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int count) {
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *src;
+        *dst = ((pixel >> 4) & 0xF) | ((pixel >> 8) & 0xF0);
+        src++;
+        dst++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B89B0);
 
@@ -5389,9 +5418,23 @@ extern "C" void func_001B8A20(void* dst, const void* src, int size) {
     memcpy(dst, src, size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8A30);
+extern "C" void func_001B8A30(unsigned char* dst, const unsigned char* src, int count) {
+    for (int i = 0; i < count; i += 2) {
+        unsigned char a = src[0];
+        unsigned char b = src[1];
+        *dst = (a & 0xC0) | ((a & 0xC) << 2) | ((b & 0xC0u) >> 4) | ((b & 0xCu) >> 2);
+        src += 2;
+        dst++;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8A90);
+extern "C" void func_001B8A90(unsigned char* dst, const unsigned char* src, int count) {
+    for (int i = 0; i < count; i += 2) {
+        *dst = (src[0] & 0xF0) | ((src[1] & 0xF0u) >> 4);
+        src += 2;
+        dst++;
+    }
+}
 
 extern "C" void func_001B8AE0(void* dst, const void* src, int size) {
     if (dst != src) {
