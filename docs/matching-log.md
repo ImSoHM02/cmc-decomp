@@ -2079,3 +2079,14 @@ alchemy_1027D0: 5 exact (gates: build OK, 0 WARN/HIT, 5 better, 0 worse; 6875 ->
 - Miss: `igAttrPool::vfunc30` (`= {0}` is dropped, `memset` is a call; the target's byte loop behind a null test is unexplained).
 - Tooling: after a mangled-name rename, `configure.py --split` with the source final; splat moves any function with a C body (guarded too) to `asm/matchings/`.
 - Scripts: `build/alch89/ren.py`, `genmat.py`.
+
+## alch91, 2026-11-08
+alchemy_1169E0: 4 exact, unguarded (gates: build OK, 0 WARN/HIT, 4 better, 0 worse; 6885 -> 6889).
+- `igPsx2Media::vfunc20(int)`: `igObject::vfunc20(arg); func_0014DFB0(this);`.
+- `func_001466F0(igIGBFile*, int* header)`: reads `header[1]` into a local, byte-swaps it through `D_0046FCC8->vfuncC8(&value, 1)` when `_endianSwap`.
+- `func_00148600(igIGBFile*)` returning igResult: `_infoListPlace = func_0013BBF0(file, file->_infoList, NULL, 0)` when the info list is not empty. `func_0013BBF0` declared `int (igDirectory*, igObject*, const char* name, int)`: both callers pass a 4th argument 0 that the body never reads.
+- `func_001808C0(int value, igElfName* names)`: scan of `{value, name}` pairs ending at a null name, default `D_00427ED0`. `igElfName` is a unit-local struct (name for a ruling).
+- igElfFile: `_sectionHeaderStringTable`/`_sectionHeaders`/`_symbolStringTable`/`_symbols` retyped from `unsigned char[4]` to `unsigned char*` (the getters load them as pointers).
+- Misses (left as asm): `func_0017FB50`/`func_0017FC20` (igElfFile section/symbol getters, `index <= count`): nested ifs leave 2-3 diffs (the target's out-of-range path has its own `v0 = 0` after a `bltz` with a nop slot); early returns and a ternary were worse. `vfunc68__14igEventTrackerFiPi`: `int c` with `(c & 0x80) == 0` and `if (*value >= 32) return D_0042B278;` fixes the loop shape and the tail; 8 diffs left, register allocation only (target keeps the pointer in `offset`'s a2).
+- Blocked by placeholder slots: igDirEntry 0x7C/0x84/0x88/0x8C take the directory (igIGBFile) as an argument (`func_00146D80`, `func_00146E10`, `vfunc7C__9igIGBFileFv`, `func_0014BCF0`, so `vfunc70`); igMedia 0x74 takes the file handle and returns int (`vfunc94__11igMediaFileFv`). Each needs renames of the overrides' mangled names.
+- Scripts: `build/alch91/asm.py` (compact asm of unit functions), alch80's tools re-pathed.
