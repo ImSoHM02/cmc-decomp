@@ -1980,6 +1980,12 @@ alchemy_1911B0: 2 new exact (`vfunc3E8`, `vfunc3F8`, both linked); `vfunc3F4` re
 - `vfuncF8`: `int same` temp and `int alpha`: same 1 diff; row updated.
 - Scripts and blocks: `build/alch114/` (`gen3f8.py`; blocks `b/f1.txt`, `f2.txt`, `v1.txt`, `v2.txt`, `l1.txt`, `l2.txt`).
 
+## alch117, 2026-11-08
+`alchemy_1C9820` (chain alch12). No new exact functions; the source is unchanged. Rows updated in `hard-functions.md` for `0x1D7830` and `0x1D6E20`.
+- `func_001D7830`: alch112's split declaration lever on `dx`/`dy`/`dz` (36 orders) gives 35 at best (`float dz, dy, dx;` assigned y, x, z); with the far point split too, 34; with `r` and `len` in the same list, 32. The instruction count stays 61 against 60: our far point chain comes out in reverse source order and leaves a `nop` after `mtc1` of `0.5f`, where the target computes x first and interleaves z and y. Centre locals (`cx`/`cy`/`cz`) with the midpoint in one expression or updated in place: 37-41.
+- `func_001D6E20`: the nine elements as Graphics Gems style locals (one list, assigned after) are worse than the written-out sums: 19-23 against 13 for every declaration order tried.
+- Scripts: `build/alch117/` (`runv.sh PREFIX` scores `b/PREFIX*.c`; `gen7830.py`, `genb.py`, `genc.py`, `gend.py` for 0x1D7830; `gene.py` for 0x1D6E20).
+
 ## alch112, 2026-11-08
 `alchemy_1C9820` (chain alch12). Exact and guarded (2): `func_001DC2B0` (quaternion nlerp), `func_001DB640` (4x4 determinant). Gates 4/4, 0 WARN/HIT, 0 worse; 6957 -> 6959.
 - `func_001DC2B0`: an `if`/`else` that loads `b` in each arm (`bx = -1.0f * b->x` ... else `bx = b->x` ...) with the dot product read straight from `a`/`b`, and the length through the new `igQuaternionf::length()` member. The single-load form with a conditional negation keeps the `bc1f` delay slot and the `mul` operand order wrong whatever the spelling (`-1.0f * bx`, `bx * -1.0f`, a `neg` local, a test inline: all 52).
