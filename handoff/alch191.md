@@ -3,9 +3,9 @@
 Read `docs/matching-log.md` "## alch191" and "## alch194", and the alch191/alch194 rows in
 `docs/hard-functions.md` (igRawRefMetaField 0x9C, igStringMetaField 0xA8). Scripts: alch191's
 `fam.py` (open MetaField INCLUDE_ASM grouped by normalised asm), `cat.py OUT BLOCKS...`; blocks in
-`build/alch194/b1`-`b3.txt`.
+`build/alch194/b1`-`b4.txt`.
 
-Done so far: alch191 24 exact; alch194 igStringMetaField 0xBC (`size += sizeof(int)` accumulator, ruled)
+Done so far: alch191 24 exact; alch194 igStringMetaField 0xBC (`size += sizeof(int)` accumulator, ruled),
 igEnumMetaField 0xDC and igMetaField 0xC8, all linked. `_getMetaEnumFunction` is now `igMetaEnum* (*)()` (hand: alch194).
 
 Open, in order:
