@@ -19,7 +19,7 @@ public:
     virtual int vfunc64(); /* 0x64 */ /* hand: alch6 */
     virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */
     virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
-    virtual igObjectRef vfuncDC(); /* DC: func_001D7DA0 (vtab2) */
+    virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_001D7DA0 (vtab2) */
 };
 
 #endif

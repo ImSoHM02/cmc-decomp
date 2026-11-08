@@ -1,0 +1,1 @@
+equiv  alchemy/alchemy_1169E0:vfuncDC__14igIntMetaFieldFPvi  440570c63933  2026-11-08  the original tests the stack buffer's address (addiu v1,sp,0x20; bnez v1) before the pool copy and stores null when it is zero; our inlined igStringRef(const char*) folds that test away since a stack address is never null, so the null path is unreachable in both (alch57)

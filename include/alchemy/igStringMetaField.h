@@ -29,7 +29,7 @@ public:
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfunc2C(); /* 2C: func_0016A180 (vtab2) */
     virtual void vfunc28(); /* 28: func_0016A1B0 (vtab2) */
-    virtual igObjectRef vfuncDC(); /* DC: func_0016A3E0 (vtab2) */
+    virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_0016A3E0 (vtab2) */
     virtual void vfuncBC(); /* BC: func_0016A4C0 (vtab2) */
     virtual void vfunc68(igObject* object); /* 68: func_0016A870 (vtab2) */
     virtual void vfunc88(igObject* object, void* source); /* 88: func_0016A940 (vtab2) */

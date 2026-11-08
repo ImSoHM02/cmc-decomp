@@ -18,7 +18,7 @@ public:
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual igObjectRef vfuncDC(); /* DC: func_001374E0 (vtab2) */
+    virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_001374E0 (vtab2) */
     igBoolMetaField(); /* 0x12FF70, out of line (hand: twins1) */
     igBoolMetaField(igMetaObject* meta, int flag); /* 0x137590 (hand: alch11) */
 };
