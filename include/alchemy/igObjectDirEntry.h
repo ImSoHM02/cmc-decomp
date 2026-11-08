@@ -18,15 +18,15 @@ class igMetaObject;
 class igObjectDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igObjectDirEntry)
-    virtual void vfunc84(); /* 0x84 */ /* hand: alch20 */
+    virtual void vfunc84(igIGBFile* file); /* 0x84 */ /* hand: alch20 */
     virtual void vfunc54(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand: toolsfix6 */
     virtual void vfunc2C(); /* 2C: func_00160F20 (vtab2) */
     virtual igDirEntry* vfunc60(); /* 60: func_00160F60 (vtab2) */
     virtual void vfunc64(); /* 64: func_00161350 (vtab2) */
     virtual void vfunc68(); /* 68: func_00161370 (vtab2) */
     virtual void vfunc90(); /* 90: func_00161590 (vtab2) */
-    virtual void vfunc88(); /* 88: func_00161600 (vtab2) */
-    virtual void vfunc8C(); /* 8C: func_00161660 (vtab2) */
+    virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (vtab2) */
+    virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (vtab2) */
     virtual void vfunc80(); /* 80: func_001616F0 (vtab2) */
     virtual void vfunc74(); /* 74: func_00161760 (vtab2) */
     virtual void vfunc78(); /* 78: func_001617E0 (vtab2) */

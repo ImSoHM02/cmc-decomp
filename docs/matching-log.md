@@ -2155,3 +2155,10 @@ alchemy_1169E0: 4 exact, unguarded (gates: build OK, 0 WARN/HIT, 4 better, 0 wor
 - `igVisualContext::vfunc2F0` (0x113560) and `igVertexArray::vfunc60` (0x1132C0) moved to their base classes.
 - 36 of igPsx2VisualContext's 37 `func_` slots are members now; 1027D0 calls them qualified (`((igPsx2VisualContext*)context)->igPsx2VisualContext::vfuncNN(...)`), matching the target's direct `jal`s. Five parameters had to be `bool` (0x120, 0x1C8, 0x254, 0x340, 0x358): with `int`, five callers lost byte identity. igVisualContext's 0x23C and 0x308 took the real signatures. Left: 0x1D0 (`func_001C30F0`, not called from 1027D0) and `func_00112170`.
 - Not run: `unguard_loop.sh` on 1027D0 and 1911B0 (first item of `handoff/vtables.md`).
+
+## alch93, 2026-11-08
+alchemy_1169E0: 6 exact (gates: build OK, 0 WARN/HIT, 6 better, 0 worse; 6893 -> 6899).
+- igDirEntry 0x7C/0x84/0x88/0x8C retyped `void (igIGBFile* file)`, overrides renamed `...FP9igIGBFile`; igMedia 0x74 `int (void* handle)` (`vfunc74__11igPsx2MediaFPv`); `func_0013B450`/`func_0013B310` `igDirEntry* (igDirectory*, int)`.
+- Exact: `func_00146D80`, `func_00146E10`, `func_0014BCF0`, `igIGBFile::vfunc70`, `igIGBFile::vfunc7C` (`int count;` declared before `int i;`), `igPsx2File::vfunc94` (`fioLseek(handle, 0, 1)`).
+- Miss: `igMediaFile::vfunc94` (14 diffs, hard-functions row).
+- Scripts: `build/alch93/ren1.py` (the slot renames), alch91 tools re-pathed.
