@@ -2599,6 +2599,12 @@ alchemy_1DDC30's `func_0013A480` callers (59 asm files), with reread1's `getCoun
 - GATES alch130: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7216 -> 7217. unguard_loop: 1 taken out of the guard, byte-identical.
 - Scripts in `build/alch130/`: `strip.py NAME` (move a guarded body to `g_NAME.c` so try.sh compiles a block for it), `guard.py BLOCKFILE` (put a block back guarded), `rows.py`, `docs.py`.
 
+## alch137, 2026-11-09
+alchemy_1911B0: `vfunc318__19igPsx2VisualContextFi` and `func_001C8800` (both guarded). No new exact function, no source change; rows updated. GATES alch137: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7247 -> 7247.
+- `vfunc318`: mwdump shows case 0's `stack` keeps the variable's number (v34, the first web) and is coloured last (s1); the other cases' webs are renumbered after the inline indexes and get s0. Probes: `_projMat->pushTop()` in case 0 (the swap moves to case 1), a dead `stack = 0` (removed before the webs), case 0 last in the source (cases are laid out in source order). Row has the numbers.
+- `func_001C8800`: the dump has only `matrices`/`matrixCount` spilled, so the target's extra 16 bytes are not spill slots. A `const T&` `append` inline left the code and frame unchanged (reverted). `vfunc60__18igPsx2VertexStreamFv` has the same 0xC0 frame with struct temporaries in memory before null tests: the likely source of both the `_vdata` null tests and the frame.
+- Scripts in `build/alch137/`: `t.sh` (reread2's dump script, paths changed), `sub.py`; probes `a.txt`, `c.txt`, `d.txt` (vfunc318), `e.txt` (append), `vb.txt`/`vc.txt`/`v8800.txt` (dump bodies).
+
 ## alch134, 2026-11-09
 alchemy_1911B0's `func_0013A480` callers, smallest first. No new exact function; two guarded drafts. GATES alch134: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7239 -> 7239.
 - `func_001C8800` (igPsx2VertexArray1_1 blending, 7 diffs, frame size only): `return` after the first case, `found > -1`, the locals' declaration order (`int i; int found; int count; unsigned int* format;`) fixed the s-registers, `_vdata[n] ? _vdata[n] : 0` gives the null tests. The target's frame is 16 bytes larger (row in hard-functions.md).
