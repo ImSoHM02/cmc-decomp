@@ -360,7 +360,6 @@ extern "C" void func_0015C5E0();
 extern "C" void func_0014F660(void* block);
 extern "C" void func_0016BD00(void* block);
 extern "C" void func_0016C2A0(void* block);
-extern "C" void func_001380A0();
 extern "C" void func_00189590();
 extern "C" igMetaEnum* func_00118D20();
 extern "C" igMetaEnum* func_00118D80();
@@ -9070,7 +9069,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTab
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__17igCallStackTracerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001380A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__17igCallStackTracerFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__17igCallStackTracerFv);
 
@@ -13249,7 +13248,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186C90);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__21igPsx2CallStackTracerFv);
 
 void igPsx2CallStackTracer::vfunc5C() {
-    func_001380A0();
+    igCallStackTracer::vfunc5C();
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__21igPsx2CallStackTracerFv);

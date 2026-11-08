@@ -4,6 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
+#include "alchemy/igDirEntry.h"
 
 class igDirectoryList;
 class igInfoList;
@@ -17,7 +18,7 @@ class igShortListList;
    Slots this class sets (offset: function):
      0x2C: func_0013B150  0x50: func_0018CD40  0x5C: func_0013C4F0
 */
-class igDirectory : public igObjectList {
+class igDirectory : public igTObjectList<igDirEntry> { /* hand: vtab5, template base at 0x00463BE0 (slot 0x58: vfunc58__27igTObjectList<10igDirEntry>Fv) */
 public:
     IG_DECLARE_META(igDirectory)
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
