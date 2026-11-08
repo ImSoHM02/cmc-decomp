@@ -30,7 +30,7 @@ public:
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) = 0; /* 0x88: ray test over the prims (func_001D5100 per triangle) */ /* hand: alch54 */
     virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfunc94() = 0; /* 0x94 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) = 0; /* 0x94 (igGeometryAttr1_5: 0x110EF0) */ /* hand: alch126 */
     virtual void vfunc98() = 0; /* 0x98 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual unsigned int getPrimLength(int index); /* 0x9C (0x110AD0) */ /* hand: alch5, vtab8 */
     virtual void vfuncA0() = 0; /* 0xA0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */

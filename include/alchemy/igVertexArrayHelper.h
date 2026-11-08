@@ -6,6 +6,8 @@
 #include "alchemy/igObject.h"
 
 class igVertexArray;
+class igGeometryAttr; /* hand: alch126 */
+class igIndexArray; /* hand: alch126 */
 
 /* igVertexArrayHelper: meta 0x004727B8, size 0x8, registered by func_001DDD10.
    vtable 0x00468DB0 (43 slots; from factory + getMeta slot).
@@ -41,10 +43,10 @@ public:
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual void vfuncA4(igGeometryAttr* attr); /* 0xA4: indexed triangles at offset 0: vfuncB0 on the indices, then attr->vfunc94 */ /* hand: alch126 */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual void vfuncB0(igIndexArray* indices); /* 0xB0 */ /* hand: alch126 */
 };
 
 #endif

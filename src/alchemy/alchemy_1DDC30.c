@@ -290,6 +290,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+#include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
 extern igMetaField* D_00473030;
 extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
 extern "C" void func_0021FD90(igMorphInstance* instance, long time);
@@ -8730,7 +8731,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202AD0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202C60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202E40);
+/* igGeometryAttr's vertex array as a counted reference (out-of-line copy of an inline getter). */
+extern "C" igRef<igVertexArray> func_00202E40(igGeometryAttr* attr) {
+    return attr->_vertexArray;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202E70);
 
@@ -9197,7 +9201,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020D8F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DA10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DB70);
+/* igCompileTraversal's function for igCompiledGraph (registered by func_0020C020). */
+extern "C" int func_0022ED40(igTraversal* traversal, igNode* node);
+
+extern "C" int func_0020DB70(igTraversal* traversal, igCompiledGraph* graph) {
+    if (graph->_compiledList->_count > 0) {
+        graph->vfunc74();
+    }
+    if (func_0022ED40(traversal, graph) == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 extern "C" int func_0020DBE0() {
     return 0;
@@ -9582,7 +9597,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021B260);
+/* The first string of a string list, counted. */
+extern "C" igStringRef func_0021B260(igStringRefList* list) {
+    return ((igStringRef*)list->_data)[0];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igIniShaderFactoryFv);
 
@@ -9664,7 +9682,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D310);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D7D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021E160);
+/* igGeometryAttr's index array as a counted reference. */
+extern "C" igRef<igIndexArray> func_0021E160(igGeometryAttr* attr) {
+    return attr->_indexArray;
+}
 
 extern "C" int func_0021E190() {
     return 0;
@@ -10583,9 +10604,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA4__19igVertexArrayHelperFv);
+void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
+    if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {
+        vfuncB0(attr->_indexArray);
+        attr->vfunc94(IG_GFX_DRAW_TRIANGLES, attr->_indexArray->_numIndices / 3, 0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB0__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB0__19igVertexArrayHelperFP12igIndexArray);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA0__19igVertexArrayHelperFv);
 
