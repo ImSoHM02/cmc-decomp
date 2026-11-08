@@ -8802,7 +8802,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204CE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204D80);
 
+#ifdef NON_MATCHING
+extern "C" void func_00204FC0(char* object) {
+    igLightAttr* light = *(igLightAttr**)(object + 0x88);
+    if (light != NULL) {
+        if (light->_lightType == IG_GFX_LIGHT_TYPE_POINT) {
+            *(igVec3f*)(object + 0x38) = light->_cachedPosition;
+            *(float*)(object + 0x44) = 1.0f;
+        } else {
+            *(igVec3f*)(object + 0x38) = light->_cachedDirection;
+            *(float*)(object + 0x44) = 0.0f;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204FC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205030);
 
