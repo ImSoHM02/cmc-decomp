@@ -1345,6 +1345,15 @@ Lever for the PS2 layer's loops under 3.0.3 -O4,s: **declaration order picks the
   that sits just before a loop-head label; the game has none.
 - `func_00241250`: the game's relocations name `D_00474438`, `D_0047443C`, `D_00474448` separately, so a single
   struct over 0x474420 would change them; it stays at 89.5.
+
+## alch43, 2026-11-08
+Cut short by a session restart: one batch of eight 27-34 instruction bodies.
+- Exact: `func_0023DFE0` (two counted loops as `do { } while (i < 16)` / `(j < 28)`; `for` gives a top test),
+  `func_00244120` (pops a `Ps2Node18` from `D_0047A4D8`; new bit-field `_1Cb2`).
+- Wrapped with rows: `func_00261340` 98.8, `func_00261B10` 93.3, `func_00241AD0` 86.7.
+- Back to `INCLUDE_ASM` (attempts in the hand-off): `func_00240E00` 47.2 (the game reads `D_0047A420` once
+  before the loop), `func_002532B0` / `func_002536A0` 76.4 (a `switch` on `_0C` with one case).
+- `alchemy_23DC20`'s `Ps2Slot64` now names `_08`, `_0C`, `_28`; `alchemy_251940` declares `Ps2Attr`.
 ## views2 (2026-11-08): the script state as one object everywhere
 `game/scriptstate.h`'s `UnkScriptState` moved into `game/script.h`; `scriptstate.h` now only
 includes it. One mechanical rewrite (`build/views2/fold.py`, comments skipped) put the 23 units
