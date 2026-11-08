@@ -1,40 +1,36 @@
-# Hand-off: chain cwrt (CodeWarrior runtime, `0x100000`-`0x1027D0`); last lane cwrt2, merge its branch
+# Hand-off: chain cwrt (CodeWarrior runtime, `0x100000`-`0x1027D0`); last lane cwrt3, merge its branch
 ## State
-- Two units: `src/cw/runtime.c` (`0x100000`-`0x102790`, `-Cpp_exceptions on`, own line in
-  `config/cflags.txt`) and `src/cw/runtime2.c` (`func_00102790`, `func_001027A0`, exceptions off).
-  `.exceptix` from the first is dropped by `linker/main.ld`; the image's index range is empty.
-- 25 of 45 linked from C. Guarded exact, waiting for a ruling: `func_001005F0`, `func_00101370`
-  (base destructor body written out inline). NonMatching: `func_00100110`, `func_00100200`.
-- Hand-written, stay `INCLUDE_ASM`: `func_00102310` (context restore), `func_00102380` (throw: saves
-  the context, calls `func_00100CA0`).
+- Two units: `src/cw/runtime.c` (`-Cpp_exceptions on`) and `src/cw/runtime2.c` (exceptions off).
+- 25 of 45 linked from C (unchanged in cwrt3). Guarded exact: `func_001005F0`, `func_00101370`
+  (cwrt2's written-out base body). NonMatching C (equivalent, gates clean): `func_00100110`,
+  `func_00100200`, `func_00100270`, `__dl__FPv`, `func_00100590`, `func_00100660` (operator new).
+- `0x1011A0` is now `__unexpected`. Hand-written, stay `INCLUDE_ASM`: `func_00102310`,
+  `func_00102380` (MWCC's `__throw`: same arguments as a compiled `throw`; rename proposed).
+- `std::exception` / `std::bad_alloc` declared as classes in the unit (type strings in the image).
+
+## Main finding: the rest of the matched-but-missing code is the compiler
+- 2.3.3-000906 gives the original's exception-spec pad layout and the 16-bit destructor flag
+  re-extension; the project's 2.3 build gives neither (any `-O4` mode). 2.3.3 saves `$ra` with `sq`,
+  so the runtime was built by something between them. Class destructors on 2.3 lose two words
+  (`dsll32`/`dsra32`), so the ruled class form can't link `func_001005F0`/`func_00101370` today.
+- The post-loop and in-loop `nop`s (`0x100110`, `0x100200`, `0x100270`) are mechanism 4 / long-loop
+  nops (`matching-notes.md`), not source. Don't spend more spellings on them.
+- Next for the orchestrator: a cpatch lane (2.3.3's pad placement and short destructor flag in the
+  project's build), or a ruling to accept cwrt2's written-out destructors.
 
 ## Open targets, in order
-1. Ask for the ruling on `func_001005F0`/`func_00101370`; if accepted, `tools/unguard_loop.sh
-   cw/runtime REPORT` links them.
-2. `__dl__FPv`, `func_00100590`, `func_00100660`: landing-pad layout and the `$fp` frame. Row in
-   `docs/hard-functions.md`. Needs `func_001011A0` renamed `__unexpected` (MWCC emits that name) and
-   probably the thrown objects as C++ classes with destructors (vtables `0x45BC20`/`30`/`40`).
-3. `func_00100110`/`func_00100200`: one post-loop `nop` the compiler doesn't emit (row).
-4. `func_00100270` (array construct with a cleanup, spills to the stack), `func_001003A0`,
-   `func_00100720`, then the unwinder: `func_00100CA0`, `func_00100E30`, `func_001011A0`,
-   `func_001013D0`, `func_001015A0`, `func_00101E20`, `func_00102140`, `func_00102520`.
+1. The unwinder, all still `INCLUDE_ASM`: `func_001003A0`, `func_00100720`, `func_00100CA0`,
+   `func_00100E30`, `__unexpected`, `func_001013D0`, `func_001015A0`, `func_00101E20`,
+   `func_00102140`, `func_00102520`. Check each for exception-spec pads first (compiler-blocked).
+2. Read the third class name (vtable `0x45BC40`, type record at `0x4253F0`).
 
-## What worked
-- The four one-call functions were exact as soon as the file had exceptions on.
-- 16-bit destructor flags: `int flags` and `(short)flags > 0` (the original re-extends; ruling asked).
-- `__int128` compiles to `lq`; a saved-register slot read as `(int)ctx->unk200` gives `lq`+`dsll32`/`dsra32`.
-- `(unsigned long long)(count * size) + sizeof(ArrayHeader)` gives the original's 64-bit add words.
-- `@head` lines: give each declaration its own `extern "C"` (the unit's `extern "C" {` line is
-  dropped as a duplicate, so a block in the head loses its linkage).
+## What worked / avoid
+- Inline bodies of a helper class go in the `@head`; a `Class::~Class()` line inside a `func_`
+  block makes try.py look for the member's mangled name ("not found (base)").
+- `constructed(elemCount)` in the initialiser gives the original's re-read of the count.
+- `operator new` as `for (;;) { p = malloc(size); if (p) return p; ... }`: a `while` with the call
+  in the condition makes 2.3 copy the call (equiv_check WARN on call count).
+- `-O4,s` for the unit breaks the exact `func_00100AC0`.
+- Standalone compiles: `bash build/cwrt3/cc.sh FILE [COMPILER] [OPT]` (worktree; `t1.cpp`-`t3.cpp`).
 
-## Half done
-- `func_00100270` (`build/cwrt2/b6.txt`): a local cleanup struct with a destructor (fields: base,
-  size, count, destructor, constructed = count, then 0 in the loop). It compiles (adds a `.exception`
-  action table, dropped like `.exceptix`, and an out-of-line `__dt__21ArrayConstructCleanupFv`), but
-  try.sh scores it "not found (base)"; not looked into. Avoid head lines that repeat a line already in
-  the unit (`    unsigned int size;`, `    }`): try.py drops them.
-
-## Avoid
-- Calling `func_00100530(self, 0)` from the derived destructors: no inlining, 24 diffs.
-
-Blocks: `build/cwrt2/b1.txt`..`b5.txt` (worktree). Log: `docs/matching-log.md` "## cwrt2".
+Rows: `docs/hard-functions.md` cw/runtime (four rows). Log: `docs/matching-log.md` "## cwrt3".

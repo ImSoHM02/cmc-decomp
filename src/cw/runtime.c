@@ -18,6 +18,21 @@ typedef struct ExceptionRange {
     const unsigned char* table;
 } ExceptionRange;
 typedef struct RuntimeException { void* vtable; } RuntimeException;
+// The thrown classes (type names from the image's strings: std::exception, std::bad_alloc).
+namespace std {
+class exception {
+public:
+    exception() {}
+    virtual ~exception() {}
+    virtual const char* what() const;
+};
+class bad_alloc : public exception {
+public:
+    bad_alloc() {}
+    virtual ~bad_alloc() {}
+    virtual const char* what() const;
+};
+}
 extern "C" char D_00425198[];
 extern "C" char D_00425218[];
 extern "C" char D_004251B0[];
@@ -126,11 +141,49 @@ extern "C" void func_00100200(void* array, ArrayDestructor destructor, unsigned 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100200);
 #endif
 
+typedef void (*ArrayConstructor)(void* object, int flags);
+struct ArrayConstructCleanup {
+    char* base;
+    unsigned int elemSize;
+    unsigned int elemCount;
+    void (*elemDestructor)(void*, int);
+    unsigned int constructed;
+    ArrayConstructCleanup(char* a, unsigned int s, unsigned int n, void (*d)(void*, int))
+        : base(a), elemSize(s), elemCount(n), elemDestructor(d), constructed(elemCount) {}
+    ~ArrayConstructCleanup() {
+        if (constructed < elemCount && elemDestructor != 0) {
+            char* p = base + elemSize * constructed;
+            while (constructed != 0) {
+                p -= elemSize;
+                elemDestructor(p, -1);
+                constructed--;
+            }
+        }
+    }
+};
+
+#ifdef NON_MATCHING
+// docs/hard-functions.md (cw/runtime): base/size registers and the loop nops.
+extern "C" void func_00100270(void* array, ArrayConstructor constructor, void (*destructor)(void*, int), unsigned int size, unsigned int count) {
+    ArrayConstructCleanup cleanup((char*)array, size, count, destructor);
+    char* p = (char*)array;
+    for (cleanup.constructed = 0; cleanup.constructed < count; cleanup.constructed++) {
+        constructor(p, 1);
+        p += size;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100270);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001003A0);
 
+#ifdef NON_MATCHING
+// docs/hard-functions.md (cw/runtime): landing-pad layout of the exception specification.
+void operator delete(void* p) throw() { free(p); }
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", __dl__FPv);
+#endif
 
 extern "C" RuntimeException* func_00100530(RuntimeException* self, int flags) {
     if (self != 0) {
@@ -144,7 +197,16 @@ extern "C" RuntimeException* func_00100530(RuntimeException* self, int flags) {
 
 extern "C" const char* func_00100580(void) { return D_00425198; }
 
+#ifdef NON_MATCHING
+// docs/hard-functions.md (cw/runtime): landing-pad layout; throws std::bad_alloc.
+extern "C" void func_00100590(void) throw(std::bad_alloc) {
+    RuntimeException e;
+    e.vtable = D_0045BC30;
+    func_00102380(D_004251B0, &e, (void*)func_001005F0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100590);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" RuntimeException* func_001005F0(RuntimeException* self, int flags) {
@@ -165,7 +227,32 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001005F0);
 
 extern "C" const char* func_00100650(void) { return D_00425218; }
 
+#ifdef NON_MATCHING
+// docs/hard-functions.md (cw/runtime): operator new; loop entry jump and the $fp frame.
+extern "C" void* func_00100660(unsigned int size) {
+    void* p;
+    if (size == 0) {
+        size = 1;
+    }
+    for (;;) {
+        p = malloc(size);
+        if (p != 0) {
+            return p;
+        }
+        if (D_003EC700 != 0) {
+            D_003EC700();
+        } else if (D_003EC708 != 0) {
+            RuntimeException e;
+            e.vtable = D_0045BC30;
+            func_00102380(D_00425230, &e, (void*)func_001005F0);
+        } else {
+            return 0;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100660);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100720);
 
@@ -259,7 +346,7 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100CA0);
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100E30);
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001011A0);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __unexpected);
 
 #ifdef NON_MATCHING
 extern "C" RuntimeException* func_00101370(RuntimeException* self, int flags) {
