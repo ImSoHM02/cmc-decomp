@@ -22,14 +22,14 @@ public:
     virtual void vfunc58(int capacity); /* 0x58 */ /* hand: alch20 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual void vfunc64(); /* 0x64 clears every entry (key D_003F02A8, value -1), _count and _cachedIndex */ /* hand: sig19 */
     virtual bool vfunc68(); /* 0x68 */ /* hand: alch20 */
     virtual int vfunc6C(); /* 0x6C */ /* hand: alch20 */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual igResult vfunc70(unsigned int key, unsigned int* value); /* 0x70 lookup: _cachedIndex first, then the hash probe from vfunc7C; D_0042B278 when absent; provisional, body only */ /* hand: sig19 */
+    virtual igResult vfunc74(unsigned int key, unsigned int value); /* 0x74 insert or replace; returns vfunc80(capacity * 2) when the empty pair was found after at least half the capacity in probes; provisional, body only */ /* hand: sig19 */
+    virtual igResult vfunc78(unsigned int key); /* 0x78 remove (value -1 or -2 tombstone); D_0042B278 when absent; provisional, body only */ /* hand: sig19 */
     virtual unsigned int vfunc7C(unsigned int key); /* 0x7C hash bucket: key % _capacity, 0 when empty */ /* hand: alch39 */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual igResult vfunc80(int capacity); /* 0x80 rehash into a new entry list of capacity pairs (stores _capacity); provisional, body only */ /* hand: sig19 */
     int _capacity; /* 0x08 igIntMetaField */
     int _count; /* 0x0C igIntMetaField */
     igRef<igUnsignedIntListNoClean> _memoryEntries; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
