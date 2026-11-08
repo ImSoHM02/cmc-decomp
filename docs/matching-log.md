@@ -1880,3 +1880,11 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 9 exact and linked, no `NON_MA
 - Exact: the 16 lazy enum-meta getters (`func_00118D20` .. `func_00134EA0`): `if (!S) S = func_0015BF90(name, names, values, count); return S;` with the strings and tables declared `extern "C"` from the asm (`build/alch68/genenum.py` writes them).
 - Exact: igCallStackTable helpers `func_00137620`/`func_00137630` (set `_capacity`/`_hashCapacity`, owner as a typed first parameter), `func_00137640` (needs `int capacity` loaded first), 0x54 (pointer walk; `data++, i++` in that order).
 - Left: igCallStackTable 0x5C (nested `index >= 0 && index < count` forms give `slt v0` and an extra branch; the original has `slt at`/`beqz`); back to `INCLUDE_ASM`.
+
+## alch72, 2026-11-08
+
+- 23 exact (score 6724 -> 6747), all linked; gates 4/4, 0 WARN/HIT.
+- igTimer slot signatures from igLongTimer's bodies: 0x58 `long` (0x54 passes its result straight to `__moddi3`; `int` adds `dsll32`/`dsra32`), 0x54/0x5C/0x80 `double`, 0x78 `(double seconds)`; igPsx2LongTimer's redeclarations follow. igLongTimer 0x54/0x5C/0x80: `long ticks = vfuncNN(); return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;` (the compiler emits the `%` half first). 0x78: `vfunc7C(1000000000 * seconds);`. 0x60/0x64/0x68/0x6C/0x74 plain field code in source order.
+- `igContext::vfunc54` written as the ruled empty `bool` body.
+- igArkCore: fields 0x40, 0x394, 0x398 added as `void*` (types unknown); getters `func_001691E0`, `func_00135570`, `func_00135580`.
+- Module functions: `func_00158180` (qsort comparator, `strcmp(*a, *b)`), `func_0016B5B0` (`strcasecmp`, declared `extern "C"` in the unit), `func_00152B70`/`func_0014DFB0` (setters of `D_003F02B8` (int mask) and `D_00470A68`), `func_00185E70`/`func_00185EB0` (`D_003F06A0`, -1 read as 0), `func_00186A60` (2-bit field array), `func_00188EC0`, `func_00189550` (`iSignalSema`), `func_00189590`.
