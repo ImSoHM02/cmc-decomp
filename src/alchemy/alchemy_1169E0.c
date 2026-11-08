@@ -9652,16 +9652,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFv);
 
-#ifdef NON_MATCHING
 unsigned int igEventTracker::vfuncB8(unsigned int hash) {
     if (_hashIndex->_count) {
         return hash % _hashIndex->_count;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB8__14igEventTrackerFUi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__14igEventTrackerFv);
 
@@ -9669,7 +9665,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__14igEventTrackerFv);
 
-#ifdef NON_MATCHING
 extern "C" const char* func_00144400(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_eventFormatOffsets[type];
@@ -9679,11 +9674,7 @@ extern "C" const char* func_00144400(igEventTracker* tracker, int type) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00144400);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" const char* func_00144450(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_eventTypeNameOffsets[type];
@@ -9693,11 +9684,7 @@ extern "C" const char* func_00144450(igEventTracker* tracker, int type) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00144450);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" const char* func_001444A0(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_markerTypeNameOffsets[type];
@@ -9707,11 +9694,7 @@ extern "C" const char* func_001444A0(igEventTracker* tracker, int type) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001444A0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" const char* func_001444F0(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 16) {
         int offset = tracker->_notificationTypeNameOffsets[type];
@@ -9721,11 +9704,7 @@ extern "C" const char* func_001444F0(igEventTracker* tracker, int type) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001444F0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
     if (code >= 0 && code < 64) {
         int offset = tracker->_notificationCodeNameOffsets[code];
@@ -9735,9 +9714,6 @@ extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00144540);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__14igEventTrackerFv);
 
@@ -9745,16 +9721,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__14igEventTrackerFi);
 
-#ifdef NON_MATCHING
 void igEventTracker::vfuncA0() {
     int i;
     for (i = 0; i != -1; i = vfunc80(i)) {
         vfunc9C(i);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__14igEventTrackerFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__14igEventTrackerFv);
 
@@ -9972,15 +9944,11 @@ char* igIGBFile::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igIGBFileFv);
 
-#ifdef NON_MATCHING
 extern "C" igResult func_0014A960(igIGBFile* file) {
     file->_temporaryMemoryPool->vfuncF4(file->_basePath);
     file->_basePath = 0;
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A960);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A9B0);
 
@@ -10006,7 +9974,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B760);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B870);
 
-#ifdef NON_MATCHING
 extern "C" int func_0014BC00(igIGBFile* file) {
     func_0014B4C0(file);
     file->_loadPendingState = false;
@@ -10014,9 +9981,6 @@ extern "C" int func_0014BC00(igIGBFile* file) {
     func_0014B490(file);
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014BC00);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014BC40);
 
@@ -10024,16 +9988,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014BCF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igIGBFileFv);
 
-#ifdef NON_MATCHING
 igResult igIGBFile::vfunc78() {
     if (!_concreteState) {
         func_0013C390(this);
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__9igIGBFileFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__9igIGBFileFv);
 
@@ -13864,13 +13824,9 @@ igMetaObject* igElfFile::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igArenaMemoryPool::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__17igArenaMemoryPoolFv);
-#endif
 
 int igArenaMemoryPool::vfunc138() {
     return 1;
@@ -14144,13 +14100,9 @@ igMetaField* igIntArrayMetaField::vfunc54() {
     return D_0046FCD8;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igIGBFile::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__9igIGBFileFv);
-#endif
 
 igMetaObject* igFolder::getMeta() {
     return _Meta;
@@ -14230,13 +14182,9 @@ igMetaField* igDoubleArrayMetaField::vfunc54() {
     return D_004701F0;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igDirectory::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__11igDirectoryFv);
-#endif
 
 igMetaObject* igCharMetaField::getMeta() {
     return _Meta;
@@ -14254,13 +14202,9 @@ igMetaField* igCharArrayMetaField::vfunc54() {
     return D_00470460;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igCallStackTracer::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__17igCallStackTracerFv);
-#endif
 
 igMetaObject* igCallStackTable::getMeta() {
     return _Meta;
@@ -14282,13 +14226,9 @@ igMetaField* igBoolArrayMetaField::vfunc54() {
     return D_004704B8;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igAliasMemoryPool::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__17igAliasMemoryPoolFv);
-#endif
 
 int igAliasMemoryPool::vfunc138() {
     return 1;
