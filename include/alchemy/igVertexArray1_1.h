@@ -16,7 +16,7 @@ class igVertexArray1_1 : public igVertexArray {
 public:
     IG_DECLARE_META(igVertexArray1_1)
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual int vfuncF0(); /* 0xF0 allocates _vdata[15] (format bits 20..21 words per vertex), returns its size */ /* hand: toolsfix4, return type alch129 */
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */ /* hand: toolsfix4 */
     virtual void vfunc4C(); /* 4C: func_001A7710 (vtab2) */
     virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 */ /* hand: alch82 */
