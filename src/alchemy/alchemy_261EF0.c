@@ -1,5 +1,18 @@
 #include "common.h"
 
+extern char D_0043B890[];
+extern char D_0043B8B0[];
+extern char D_0043B8D0[];
+extern volatile int D_003FCC40;
+extern volatile int D_0047EC40;
+extern volatile int D_0047EC48;
+extern volatile int D_0047EC50;
+extern "C" int printf(const char* format, ...);
+extern "C" void abort(void);
+extern "C" void exit(int status);
+extern "C" void func_00260EF0(int ticks);
+extern "C" void func_00261FD0();
+
 struct Ps2ThreadParam { int status; void* entry; void* stack; int stackSize; void* gpReg; int initPriority; int currentPriority; unsigned int attr; unsigned int option; int waitType; int waitId; int wakeupCount; };
 extern Ps2ThreadParam D_003FCC50;
 extern int D_003FCC38;
@@ -45,4 +58,24 @@ extern "C" void func_00261F30(void)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_261EF0", func_00261FD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_261EF0", func_002621D0);
+extern "C" void func_002621D0(void)
+{
+    printf(D_0043B890);
+    for (;;) {
+        func_00260EF0(4);
+        if (D_003FCC40) {
+            continue;
+        }
+        if (D_0047EC48) {
+            printf(D_0043B8B0, D_0047EC48);
+            func_00261FD0();
+            abort();
+        }
+        D_0047EC48 = D_0047EC40;
+        if (++D_0047EC50 >= 60) {
+            printf(D_0043B8D0);
+            abort();
+            exit(1);
+        }
+    }
+}
