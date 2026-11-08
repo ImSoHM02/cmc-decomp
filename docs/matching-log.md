@@ -3034,3 +3034,11 @@ Signature lane on alchemy_1911B0, alchemy_1DDC30 and alchemy_1027D0 (from `ecaeb
 - `vfunc74__15igVisualContextFv`: dumped, not changed (row: all locals are high-degree nodes coloured from the highest vreg down; index needs the lowest number).
 - GATES sig10: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7400 -> 7404. unguard_loop: alchemy_1DDC30 3, alchemy_1911B0 1; byte-identical. vtfix diag: vtables 456, same 456, differ 0.
 - Scripts and blocks in `build/sig10/`: pairs `p1.txt`-`p4.txt`, blocks `b1.txt`-`b4.txt` (all kept), `scan.py` outputs `s1.txt`-`s3.txt` (1911B0, 1DDC30, 1027D0).
+
+## alch157, 2026-11-09
+Volume lane on alchemy_1169E0 (from `c9d7095`); bodies only, no header or slot changes.
+- Exact and linked (4; unguard_loop: 4 taken out of the guard, build byte-identical): `vfunc54__16igObjectDirEntryFPv` and `vfunc54__18igExternalDirEntryFPv` (the counted override of igDirEntry's raw `_ref` store: `igObject* object = (igObject*)arg; if (object) igRef<igObject>::addRef(object); if (_ref) igRef<igObject>::release((igObject*)_ref); _ref = object;`, first try), `vfunc80__14igEventTrackerFi` (next record index: `count < index` gives -1, the type byte read with `*p++` and tested `(unsigned int)... >= 0x20`, the length byte `> D_003F0008` gives -1, `index += length + 2`, -1 at or past the count; `p[1]` instead of the post-increment is 18 diffs), `vfuncA4__17igArenaMemoryPoolFUi` (`_preSize = size; _poolPreSized = 0; if (vfunc7C()) vfuncF4(vfuncC4(0x10)); return D_0042B270;`, first try).
+- `D_003F0008` declared `extern "C" int` at the head of the unit (the record length limit that `vfunc6C` also tests).
+- Left: the igStackMemoryPool push family (C4, alloc, CC, D0), row in `docs/hard-functions.md`.
+- GATES alch157: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7412 -> 7416.
+- Scripts in `build/alch157/`: `cand.py` (bare 100-400-byte functions with typed names, by owner; `PH` marks `Fv` names that read `a1`-`a3` before the first call, rough), `show.py NAME...` (compact asm), `app.py` (appends the doc pieces); blocks `b4.txt`, `b5.txt` (kept), `b1`-`b3` (stack push probes).
