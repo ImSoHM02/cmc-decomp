@@ -189,7 +189,7 @@ void func_001B2FF0(igVisualContext* context, int x, int y, int w, int h, float n
 void vfunc2BC__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int color);
 void func_001B3320(igVisualContext* context, float depth);
 void func_001B3400(igVisualContext* context, unsigned int stencil);
-void func_001B5880(igVisualContext* context, int handle);
+bool func_001B5880(igVisualContext* context, int handle);
 void func_001B5CF0(igVisualContext* context, unsigned int color);
 void vfunc108__19igPsx2VisualContextFPCUi(igVisualContext* context, unsigned int* mask);
 void func_001B9320(igVisualContext* context, bool enabled);
@@ -4448,9 +4448,27 @@ void igGeometrySetAttr::setVc(igVisualContext* vc) {
     _vc = vc;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometrySetAttrFP15igVisualContext);
+extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context);
 
-extern "C" int func_00112170(igGeometrySetAttr* attr, igVisualContext* context);
+void igGeometrySetAttr::vfunc58(igVisualContext* context) {
+    bool drawn = false;
+    if (_renderListState) {
+        if (_renderListHandle == -1) {
+            drawn = func_00112170(this, context);
+        }
+        if (_renderListHandle >= 0 && _drawState) {
+            drawn = func_001B5880(context, _renderListHandle);
+        }
+    }
+    if (!drawn && _drawState) {
+        igGeometryAttrList* list = _geometryAttrList;
+        igGeometryAttr** it = (igGeometryAttr**)list->_data;
+        igGeometryAttr** end = it + list->_count;
+        for (; it < end; it++) {
+            (*it)->vfunc58(context);
+        }
+    }
+}
 
 void igGeometrySetAttr::vfunc6C(igVisualContext* context) {
     if (_renderListState && _renderListHandle == -1) {
