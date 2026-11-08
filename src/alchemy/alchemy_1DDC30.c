@@ -289,6 +289,8 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
+extern "C" void func_0021FD90(igMorphInstance* instance, long time);
 extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding);
 extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority);
 extern igObjectPool* D_00473BD8;
@@ -8906,7 +8908,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002084F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208650);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208730);
+extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) {
+    if (instance->_flags & 0x20) {
+        return 0;
+    }
+    func_0021FD90(instance, traversal->vfunc60());
+    return func_00209FF0(traversal, instance);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002087A0);
 

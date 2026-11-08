@@ -2192,3 +2192,10 @@ alchemy_1169E0: 5 exact (gates: build OK, 4/4, 0 WARN/HIT, 5 better, 0 worse; 69
 - Types: `igMetaObject::_writeProxy` is `igMetaObject* (*)()` (game_340C20's `func_003415C0` drops its `(void *)` cast, its local `func_0015E080` declaration takes that type); igElfFile `_header` is a new `igElfHeader` struct (ELF32 field names).
 - Exact: `igMemoryDirEntry::vfunc8C`, `igMemoryDirEntry::vfunc7C` (min as `n = n < remaining ? n : remaining;`; tail `remaining -= place - old; if (place < old) remaining = 0;`), `igObjectDirEntry::vfunc88`, `igObjectDirEntry::vfunc8C` (`int bufferSize = file->_objectBufferSize;` read before the call), `igEventTracker::vfunc68` (`int result; int shift = 0; result = 0;` gives t0/t1 and the init order).
 - Misses: `func_0017FB50`/`func_0017FC20` (2 diffs each, `bltz` delay slot; new row), `igMediaFile::vfunc94` (row updated).
+
+## alch101 (2026-11-08)
+alchemy_1DDC30: 1 exact, unguarded and linked (gates: build OK, 4/4, 0 WARN/HIT, 1 better, 0 worse; 6911 -> 6912).
+- `func_00208730(igTraversal*, igMorphInstance*)`: igMorphInstance traversal callback. Returns 0 when `_flags & 0x20`, else `func_0021FD90(instance, traversal->vfunc60())` (the time) and `return func_00209FF0(traversal, instance)`. `func_00209FF0` declared `int (igTraversal*, igGeometry*)` after the includes (it tests 0x24 and `_flags & 0x20` first, then walks the attrs).
+- `func_001FE720`: the pool get as an inline `igObjectPool::get` member did not move it (213 diffs); reverted.
+- `func_00209740` (7 diffs, registers): body `igObject* result = func_00208A10(b, a); func_001D9F90((igMatrix44f*)((char*)b + D_00473030->_offset), (const igMatrix44f*)result); func_00209080(result, b, a);` with `extern igMetaField* D_00473030;`. Left as asm: defuse_check WARNs on the swapped argument moves. Row.
+- Scripts: `build/alch101/unguard1.py UNIT NAME OUT` (moves a NON_MATCHING body into a blocks file and leaves the bare INCLUDE_ASM, so `try.sh` can score a guarded function again).
