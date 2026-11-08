@@ -289,6 +289,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+extern igMetaField* D_00473030;
 extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
 extern "C" void func_0021FD90(igMorphInstance* instance, long time);
 extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding);
@@ -8948,7 +8949,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209660);
 
+#ifdef NON_MATCHING
+extern "C" void func_00209740(igObject* a, igObject* b) {
+    igObject* result = func_00208A10(b, a);
+    igMatrix44f* matrix = (igMatrix44f*)((char*)b + D_00473030->_offset);
+    func_001D9F90(matrix, (const igMatrix44f*)result);
+    func_00209080(result, b, a);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209740);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002097B0);
 

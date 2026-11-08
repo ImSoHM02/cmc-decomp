@@ -1,0 +1,18 @@
+alch106 gate proposal: defuse_check WARN on alchemy/alchemy_1DDC30 func_00209740 [fp eef0da8d4e4a]
+
+Proposed config/gate_known.txt line (same form as the func_00244DA0 entry at line 206):
+alchemy/alchemy_1DDC30 func_00209740 eef0da8d4e4a: a consistent s1/s2 swap of the two parameters: ours keeps a (a0) in s2 and b (a1) in s1, the game b in s2 and a in s1; every use follows its register, so each call reads the same values
+
+Def-use at each call (ours | game):
+- entry:        s2 = a0 (a), s1 = a1 (b)        | s2 = a1 (b), s1 = a0 (a)
+- 0x20 func_00208A10: a0 = s1 = b, a1 = s2 = a   | a0 = s2 = b, a1 = s1 = a
+- 0x3C func_001D9F90: a0 = s1 + offset = b + off, a1 = s0 = result | a0 = s2 + offset = b + off, a1 = s0 = result
+- 0x4C func_00209080: a0 = s0 = result, a1 = s1 = b, a2 = s2 = a | a0 = s0 = result, a1 = s2 = b, a2 = s1 = a
+Every other instruction is identical (27 vs 27 words, 7 differ, all register fields of the moves/addu above).
+equiv_check and behav_check report nothing for it (equiv 0 WARN, behav 0 HIT in the alch106 gates run).
+
+Body (src/alchemy/alchemy_1DDC30.c, under NON_MATCHING):
+    igObject* result = func_00208A10(b, a);
+    igMatrix44f* matrix = (igMatrix44f*)((char*)b + D_00473030->_offset);
+    func_001D9F90(matrix, (const igMatrix44f*)result);
+    func_00209080(result, b, a);
