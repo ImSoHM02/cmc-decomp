@@ -736,9 +736,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DCB40);
 #ifdef NON_MATCHING
 s32 func_002DCDD0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
+    u8 index = func_0032E310(op[0], 0);
     u8 slot = op[1];
     s32 id = op[4];
+    UnkActor *actor = &D_004FEA30[index];
 
     switch (op[3]) {
     case 0:
