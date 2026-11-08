@@ -20,7 +20,8 @@ history.
 2. `0x1D7830`: try the far point through an `igVec3f` scale-add inline returning by value, or a
    lerp-style member with 0.5f (header member, needs a ruling). Best block so far:
    `build/alch117/b/c_33.c` (32).
-3. `0x1D6E20` (13): try only `s0`/`s1`/`s2` split (`float s1, s2, s0;` assigned in row order).
+3. `0x1D6E20` (13): `s0`/`s1`/`s2` (and `max`) split in all 6 orders: 13 each, no change. Low
+   priority; next idea is the row lengths through a `matrix` row member inline returning float.
 
 ## What worked
 - `tools/lane/try.sh alchemy/alchemy_1C9820 BLOCKS [--keep]`; `build/alch117/runv.sh PREFIX`
