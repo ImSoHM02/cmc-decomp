@@ -14601,7 +14601,30 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__19igPsx2ThreadMa
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BB50);
 
+#ifdef NON_MATCHING
+/* 10 diffs: registers (id s1 and index s0; the target has id s0 and index s1). See
+   docs/hard-functions.md (alch136). */
+void igPsx2ThreadManager::vfunc58(igThread* thread) {
+    int priority;
+    igNonRefCountedThreadList* list;
+    int id;
+    int index;
+    thread->_refCount++;
+    id = GetThreadId();
+    priority = ChangeThreadPriority(id, 1);
+    list = _threadList;
+    index = list->getCount();
+    if (index < list->getCapacity()) {
+        list->_count++;
+    } else {
+        func_0013A480(list, index + 1, sizeof(igThread*));
+    }
+    ((igThread**)list->_data)[index] = thread;
+    ChangeThreadPriority(id, priority);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__19igPsx2ThreadManagerFP8igThread);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__19igPsx2ThreadManagerFv);
 

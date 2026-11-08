@@ -22,8 +22,8 @@ Done so far: `docs/matching-log.md` "## alch136" (no new exact; `func_0013DD80` 
    `vfunc74__16igCallStackTableFi` (124).
 3. `func_0016C390`: needs the string-pool inline first (see "## alch133").
 4. Remaining `func_0013A480` callers (grow.py, 21).
-5. Rows: `vfunc58__19igPsx2ThreadManagerFP8igThread` (id must get its vreg after list and index;
-   three forms tried, 17-18 diffs), `func_0013A500`/`func_0013A800` (three forms tried in total).
+5. Rows: `vfunc58__19igPsx2ThreadManagerFP8igThread` (guarded, 10 diffs: locals declared at the
+   top without initialisers; only id/index swapped), `func_0013A500`/`func_0013A800` (three forms tried in total).
    Only take them up with a new idea from the row's "next" text.
 
 ## Leave
