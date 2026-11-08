@@ -5862,7 +5862,27 @@ void igVertexArray1_1::vfuncEC() {
     }
 }
 
+#ifdef NON_MATCHING
+int igVertexArray1_1::vfuncF4() {
+    unsigned int format = *vfunc5C();
+    int size = 0;
+    if (format & 0x400000) {
+        void*& buffer = _vdata[17];
+        int bytes = _numVerts * 12;
+        buffer = _memPool->vfuncC4(bytes);
+        size += bytes;
+    }
+    if (format & 0x800000) {
+        void*& buffer = _vdata[18];
+        int bytes = _numVerts * 12;
+        buffer = _memPool->vfuncC4(bytes);
+        size += bytes;
+    }
+    return size;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF4__16igVertexArray1_1Fv);
+#endif
 
 extern "C" {
 static int func_001A87E0(igVertexData* data, IG_VERTEX_COMPONENT_TYPE type, unsigned int index, int userID) {
@@ -5904,7 +5924,29 @@ extern "C" igVertexData* func_001A88C0(igVertexDataList* list, IG_VERTEX_COMPONE
     return found;
 }
 
+#ifdef NON_MATCHING
+void* func_001A8930(igVertexArray2* array, int kind, int index)
+{
+    int count = array->_objList->_count;
+    igVertexData* result = NULL;
+    for (int i = 0; i < count; i++) {
+        igObject* item = ((igObject**)array->_objList->_data)[i];
+        igVertexData* data;
+        if (item && func_00160B00(item, igVertexData::_Meta)) {
+            data = (igVertexData*)item;
+        } else {
+            data = NULL;
+        }
+        if (kind == data->_componentType && index == data->_componentIndex) {
+            result = data;
+            break;
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8930);
+#endif
 
 /* Collects the vertex data of an array that func_001ADF00 accepts into list (alch129). */
 extern "C" void func_001A8A10(igVertexArray2* array, igRef<igObjectList>& list) {

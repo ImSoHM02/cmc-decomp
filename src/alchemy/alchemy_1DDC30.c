@@ -297,6 +297,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
+extern "C" void* memset(void* dst, int c, unsigned int n);
 extern "C" const char D_0043A8C0[]; /* hand: alch195, the empty default string */
 extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: alch195, loads _interface unless loaded and !reload */
 extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a); /* hand: alch195, as in alchemy_18D5C0 */
@@ -8912,7 +8913,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201FF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202500);
 
+#ifdef NON_MATCHING
+void func_00202750(igBitMask* mask)
+{
+    int count = mask->_count;
+    unsigned int* data = (unsigned int*)mask->_data;
+    switch (count) {
+    case 16: data[15] = 0xFFFFFFFF;
+    case 15: data[14] = 0xFFFFFFFF;
+    case 14: data[13] = 0xFFFFFFFF;
+    case 13: data[12] = 0xFFFFFFFF;
+    case 12: data[11] = 0xFFFFFFFF;
+    case 11: data[10] = 0xFFFFFFFF;
+    case 10: data[9] = 0xFFFFFFFF;
+    case 9: data[8] = 0xFFFFFFFF;
+    case 8: data[7] = 0xFFFFFFFF;
+    case 7: data[6] = 0xFFFFFFFF;
+    case 6: data[5] = 0xFFFFFFFF;
+    case 5: data[4] = 0xFFFFFFFF;
+    case 4: data[3] = 0xFFFFFFFF;
+    case 3: data[2] = 0xFFFFFFFF;
+    case 2: data[1] = 0xFFFFFFFF;
+    case 1: data[0] = 0xFFFFFFFF;
+    case 0: break;
+    default: memset(data, 0xFF, count * 4);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202750);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202820);
 
