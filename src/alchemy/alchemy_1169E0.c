@@ -416,6 +416,10 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" void func_00162460(igObjectRefArrayMetaField* field, igObject* object, int index, igObject* value);
+extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object);
+extern "C" void* func_0014F6C0(void* block);
+extern "C" void func_0015B000(igMemoryRefMetaField* field, igObject* object);
 extern "C" void func_0012B170(igObjectList* owner);
 extern "C" void func_001321B0(igObjectList* owner);
 extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction function, void* userData);
@@ -11764,7 +11768,13 @@ extern "C" void func_0015AEA0(igMetaField* field, int value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__20igMemoryRefMetaFieldFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__20igMemoryRefMetaFieldFP8igObject);
+void igMemoryRefMetaField::vfunc78(igObject* object) {
+    if (_destruct) {
+        func_0015B0B0(this, object);
+        func_0014F610(*(void**)((char*)object + _offset));
+        *(void**)((char*)object + _offset) = NULL;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B000);
 
@@ -11774,7 +11784,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__20igMemoryRefMet
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__20igMemoryRefMetaFieldFP8igObjectPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__20igMemoryRefMetaFieldFP8igObjectPv);
+void igMemoryRefMetaField::vfunc90(igObject* object, void* source) {
+    func_0015B0B0(this, object);
+    if (_releaseOnCopy) {
+        void* block = *(void**)((char*)object + _offset);
+        if (block) {
+            func_0014F790(block);
+        }
+    }
+    void* from = *(void**)((char*)source + _offset);
+    void* copy;
+    if (!from) {
+        copy = NULL;
+    } else {
+        copy = func_0014F6C0(from);
+    }
+    *(void**)((char*)object + _offset) = copy;
+    func_0015B000(this, object);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__20igMemoryRefMetaFieldFP8igObjectiPCc);
 
@@ -11936,7 +11963,12 @@ extern "C" void func_0015C3A0(igMetaField* field, const char* name, igMetaField*
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C490);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__11igMetaFieldFPCv);
+void igMetaField::vfunc84(const void* value) {
+    func_0015C490(this);
+    if (value) {
+        memcpy(_default, value, _size);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C570);
 
@@ -12659,9 +12691,17 @@ void igObjectRefArrayMetaField::vfunc68(igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__25igObjectRefArrayMetaFieldFP8igObject);
+void igObjectRefArrayMetaField::vfunc70(igObject* object) {
+    for (int i = 0; i < _num; i++) {
+        func_00162460(this, object, i, ((igObject**)_default)[i]);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__25igObjectRefArrayMetaFieldFP8igObjectPv);
+void igObjectRefArrayMetaField::vfunc8C(igObject* object, void* source) {
+    for (int i = 0; i < _num; i++) {
+        func_00162460(this, object, i, ((igObject**)((char*)source + _offset))[i]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__25igObjectRefArrayMetaFieldFP8igObjectPv);
 
@@ -12776,7 +12816,14 @@ int igObjectRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directo
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__20igObjectRefMetaFieldFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__20igObjectRefMetaFieldFP8igObject);
+void igObjectRefMetaField::vfunc78(igObject* object) {
+    if (_destruct) {
+        igObject* ref = *(igObject**)((char*)object + _offset);
+        if (ref) {
+            igObjectRef::release(ref);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__20igObjectRefMetaFieldFv);
 
