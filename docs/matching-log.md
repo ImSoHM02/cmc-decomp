@@ -2041,3 +2041,9 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - igSorter's qsort comparators `0x227F90` (by `_distance`, far first: `d > 0.0f ? 1 : -1`, the `<= ? -1 : 1` spelling flips the branch) and `0x227FF0` (by `_sortingCache`, `(char*)` difference / 12) over `D_00473FB8`, the igRenderPackageList that `vfunc54__8igSorter` sorts.
 - Miss: `findBinding` (three forms, hard-functions row). Not started: `0x1FEC30`/`0x1FF4A0` (`func_001FE720` takes 8 arguments, t3 included, and a `bool` in t2; `0x1FEC30` passes only 7), `0x231760` (igVertexArrayHelper comparator: needs `func_00231080`'s types).
 - For a ruling: `(char*)` casts on a `void*` raw-ref field to get the 12-byte element division; the flipped float ternary.
+
+## alch87, 2026-11-08
+1 exact in `alchemy_1DDC30` (matched 6875 -> 6876), 1 NON_MATCHING added.
+- igVertexArrayHelper's qsort/bsearch comparator `0x231760`: keys mapped through `D_00474020` (an `igIntList*`, `_data` cast to `int*`); the two key reads are declared b first, as the target loads them.
+- `func_00231080(const int*, const int*)` typed and written in full (NON_MATCHING, 31 of 439 words: format word and loop counter swap s0/s1; hard-functions row). Globals `D_00474018`/`D_0047401C` are `igVertexArray*`.
+- Not started: `func_001FE720` and its igAnimationCombiner callers, the owner groups.

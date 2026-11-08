@@ -1,27 +1,27 @@
-# alch14 chain hand-off (alchemy_1DDC30), after alch84
+# alch14 chain hand-off (alchemy_1DDC30), after alch87
 
-Read `docs/matching-log.md` "## alch84" and "## alch81". Rows: hard-functions `findBinding__11igAnimation...` (alch84), "igCommonTraversal's time stack", "slot 0x20", the near-miss row for `0x22DD10`/`0x2375B0`.
+Read `docs/matching-log.md` "## alch87" and "## alch84". Rows: hard-functions `func_00231080` (alch87), `findBinding__11igAnimation...` (alch84), "igCommonTraversal's time stack", "slot 0x20", the near-miss row for `0x22DD10`/`0x2375B0`.
 
-## Owner groups
-Regenerate with the shared `worker_tools/alch81/targets.py` and `owners.py` (alch81's `owners.tsv` predates alch82-84). Most 16-byte "caller" entries are `igRef<T>` constructors or out-of-line class constructors (`0x1F2AB0` igTraversal, `0x1E6E60` igGroup) called from `instantiateVtable`; the 128-byte "between" entries are mostly `igRef` destructors. Skip both.
-
-## Done by alch84 (8 exact)
-`0x1FEF00`/`0x1FEF10` (igAnimationCombiner's vec3/quat setters), `0x2076C0`, `0x22E9B0`, `0x22C600`, `0x214250` (igGroup append, a C function for the game), igSorter comparators `0x227F90`/`0x227FF0`.
+## Done by alch87
+`0x231760` exact (igVertexArrayHelper comparator). `0x231080` typed and in the source as NON_MATCHING (31 of 439 words, an s0/s1 swap between the format word and the loop counter). Globals `D_00474018`/`D_0047401C` (`igVertexArray*`), `D_00474020` (`igIntList*`) and the `func_00231080` prototype are declared after the includes.
 
 ## Open targets, in order
-1. Typed small ones left: `0x231760` (igVertexArrayHelper qsort comparator over `D_00474020`; type `func_00231080(a, b)` first, it reads `D_00474018`/`D_0047401C`), `0x203180`, `0x208730`, `0x209740` (traversal callbacks `(traversal, node)`: confirm the node type from the callees `0x21FD90`/`0x209FF0`), `0x204FC0` (owner unknown: 0x88 is a light, 0x38..0x44 a vec4 set from its position (type 1, w = 1) or direction (w = 0)), `0x225D90` (owner unknown, 0x70..0x7C vec4, slot 0x78 of the object at 0xCC).
-2. igAnimationCombiner `0x1FEC30`/`0x1FF4A0`/`0x1FF3B0`: `func_001FE720` takes 8 arguments (t3 used; t2 stored as a byte, a bool), but `0x1FEC30` forwards only 7 (a0..t2). Type `0x1FE720` from its stores first. `0x1FF4A0` passes `&anim->_priority` copy and 0 as the last two.
-3. `findBinding` (0x1FC740): see the row; getters are folded, try the list re-read forms it names.
-4. `createBinding` (0x1FC5A0); then the alch81 list items 3-7 (TransformSequence1_5 `vfunc60`/`vfunc68`, missing types, signature-blocked slots, template instantiateVtable, near misses).
+1. igAnimationCombiner: type `func_001FE720` first (352 lines, 8 arguments, t3 included, t2 stored as a byte, a bool), from its stores; then `0x1FEC30` (forwards only 7, a0..t2), `0x1FF4A0` (passes `&anim->_priority` copy and 0 as the last two), `0x1FF3B0`.
+2. `0x231080`: the next step in its row (format as a small class with `unsigned char` getters, or counts read inline in the loop conditions).
+3. Typed small ones: `0x203180`, `0x208730`, `0x209740` (traversal callbacks `(traversal, node)`: confirm the node type from callees `0x21FD90`/`0x209FF0`), `0x204FC0` (owner unknown: 0x88 a light, 0x38..0x44 a vec4 from its position (w = 1) or direction (w = 0)), `0x225D90` (owner unknown, 0x70..0x7C vec4, slot 0x78 of the object at 0xCC).
+4. Owner groups (`worker_tools/alch81/owners.py`, regenerate first): igCommonTraversal, igVertexArrayHelper, igFrustCullTraversal, igTransformSequence1_5, igSorter, igPsx2EnvironmentMapShader. Skip `igRef<T>` constructors/destructors and template members.
+5. `findBinding` (0x1FC740): see the row. `createBinding` (0x1FC5A0).
 
 ## What worked
-- Strings: `build/alch84/rdstr.py ADDR..` prints the C string at an address of `orig/` (read only); literals then pool correctly.
-- Comparators: the float compare `d > 0.0f ? 1 : -1` where the target branches to -1 on `c.le`.
-- `bash build/alch84/showasm.py NAME..` prints the unit's asm without the address columns.
-- `tools/unguard_loop.sh` once failed with PermissionError writing the source (a transient lock); rerunning it worked.
+- Register order of block-top declarations: the first declared gets the highest s register (ia, ib, va, vb gave s5, s4, s3, s2), except variables the allocator coalesces.
+- Comparisons that the target does with `sltu` on `andi 0xFF` values: hold the `unsigned char` result in an `unsigned int`.
+- `if (a < b) return 1; if (a > b) return -1;` gives the target's `c.lt.s`/`bc1f` then `c.le.s`/`bc1t` pairs.
+- `try.py put UNIT BLOCKS --only NAME --guard` puts a near miss in as NON_MATCHING after `try.sh --keep`.
+- `build/alch84/rdstr.py`, `showasm.py` (alch84) for strings and asm.
 
 ## Avoid
-- Inline bool getters for `sltu`-then-`bnez` tests in loops: the bottomup inliner folds them (alch84, findBinding).
+- Inline bool getters for `sltu`-then-`bnez` tests in loops: the bottomup inliner folds them (alch84).
+- Compound shell commands: the worktree guard refuses them; write scripts with the Write tool.
 
 ## Half-done
 Nothing uncommitted. No gate proposals.
