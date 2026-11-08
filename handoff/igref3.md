@@ -10,7 +10,11 @@ Read: `docs/matching-log.md` "## igref3"; hard-functions rows `vfunc74__15igVisu
   (temp takes over, `operator=(const igRef&)` counts, releases old, stores, temp released).
 - Release, create, store uncounted: `ref.instantiate(pool)` (igref2).
 
+## Done here
+vfunc4C, vfunc98, vfunc94 of igGeometryAttr1_5 (alchemy_1027D0), func_00226F10 (alchemy_1DDC30).
+
 ## Open targets, in order
+0. `build/igref3/scan.py UNIT` over the other Alchemy units: tagless take-overs to write.
 1. `func_00146750` (alchemy_1169E0, other lane's unit): igref2's probe body with `igTakeOver`.
 2. `igShaderFactory::vfunc54` (`0x226DE0`): needs a rename to take an argument (orchestrator);
    body sketched in the log.
