@@ -21,7 +21,7 @@ public:
     IG_DECLARE_META(igMemoryRefMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual void vfunc74(); /* 74: func_0015AED0 (vtab2) */
+    virtual void vfunc74(igObject* object); /* 74: func_0015AED0 (vtab2) */ /* hand: sig20 */
     virtual void vfunc78(igObject* object); /* 78: func_0015AFA0 (vtab2) */ /* hand: sig11 */
     virtual void vfunc68(igObject* object); /* 68: func_0015B180 (vtab2) */
     virtual void vfunc88(igObject* object, void* source); /* 88: func_0015B210 (vtab2) */

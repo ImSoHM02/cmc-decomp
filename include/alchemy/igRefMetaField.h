@@ -24,10 +24,10 @@ public:
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */
     virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */
-    virtual void vfunc7C(); /* 7C: func_00165120 (vtab2) */
-    virtual void vfuncE0(); /* E0: func_00165430 (vtab2) */
-    virtual void vfuncE4(); /* E4: func_00165660 (vtab2) */
-    virtual void vfunc80(); /* 80: func_00165160 (vtab2) */
+    virtual void vfunc7C(igObject* object); /* 7C: func_00165120 (vtab2) */ /* hand: sig20 */
+    virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* E0: func_00165430 (vtab2) */ /* hand: sig20, provisional (bodies only) */
+    virtual int vfuncE4(const char* string, void* value, int count, int arg); /* E4: func_00165660 (vtab2) */ /* hand: sig20, provisional (bodies only) */
+    virtual void vfunc80(igObject* object); /* 80: func_00165160 (vtab2) */ /* hand: sig20 */
     virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001651A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00165250 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     bool _construct; /* 0x34 igBoolMetaField */
