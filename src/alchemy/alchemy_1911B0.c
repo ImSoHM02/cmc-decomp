@@ -4605,13 +4605,45 @@ void igPsx2VertexArray1_1::vfuncEC() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF4__16igVertexArray1_1Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A87E0);
+extern "C" {
+static int func_001A87E0(igVertexData* data, IG_VERTEX_COMPONENT_TYPE type, unsigned int index, int userID) {
+    if (type == data->_componentType && index == data->_componentIndex) {
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8810);
+static int func_001A8810(igVertexData* data, IG_VERTEX_COMPONENT_TYPE type, unsigned int index, int userID) {
+    if (type == data->_componentType && userID == data->_userID && index == data->_componentIndex) {
+        return 1;
+    }
+    return 0;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8850);
+extern "C" igVertexData* func_001A8850(igVertexDataList* list, IG_VERTEX_COMPONENT_TYPE type, unsigned int index) {
+    igVertexData* found = NULL;
+    for (int i = 0; i < list->_count; i++) {
+        igVertexData* data = ((igVertexData**)list->_data)[i];
+        if (func_001A87E0(data, type, index, 0)) {
+            found = data;
+            break;
+        }
+    }
+    return found;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A88C0);
+extern "C" igVertexData* func_001A88C0(igVertexDataList* list, IG_VERTEX_COMPONENT_TYPE type, int userID, unsigned int index) {
+    igVertexData* found = NULL;
+    for (int i = 0; i < list->_count; i++) {
+        igVertexData* data = ((igVertexData**)list->_data)[i];
+        if (func_001A8810(data, type, index, userID)) {
+            found = data;
+            break;
+        }
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8930);
 
