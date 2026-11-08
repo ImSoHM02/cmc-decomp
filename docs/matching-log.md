@@ -1997,3 +1997,10 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - Misses, back to `INCLUDE_ASM` (forms in `handoff/ps2layer.md`): `func_00261A50` (a block scope for `done` puts it at
   sp+0x30, the game has `lock` there), `func_00240E00`, `func_0024A260`, `func_00240D00`, `func_0024CF30`,
   `func_00260450`, `func_0025BAB0`.
+
+## alch82, 2026-11-08
+10 exact in `alchemy_1911B0` (matched 6830 -> 6840), one honest attempt each, no NON_MATCHING added.
+- Signatures: igVertexArray's pure slot 0x54 is `(unsigned int flags, int count, int access, igVisualContext* context)`, set by igVertexArray1_1 (`func_001A76A0` renamed `vfunc54__16igVertexArray1_1FUiiiP15igVisualContext`; igPsx2VertexArray1_1's placeholder dropped, its vtable inherits the slot). `igParticleArray::vfunc70(igPrimLengthArray*, int, int)`, `igScissorExt`/`igPsx2ScissorExt::vfunc70(bool)`, and igVisualContext slots 0x18C/0x194/0x19C/0x1A4 `(const igVec4f& color)`; symbols renamed.
+- `igVec4f::operator==` added to `igTypes.h` (member-wise `&&`): the material colour setters keep a 0/1 bool per compare, the shape of an inlined bool function. For a ruling.
+- Exact: igVertexArray1_1 0x30/0x54, igParticleArray 0x2C/0x70, igPointSpriteExt 0x74, igPsx2ScissorExt 0x70 (`x, y, w, h` locals for the viewport fallback), igPsx2VisualContext 0x24 (module calls taking the context first), 0x18C/0x194/0x19C.
+- Misses, back to INCLUDE_ASM: `vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f` (`igVec2f v = *value;` goes through the stack, 20 vs 14; float locals give 13 vs 14 with 0.5f built first and the products swapped). `vfunc1A4__19igPsx2VisualContextFRC7igVec4f` (28 diff): the target keeps `int* p = &material->_48` and puts the `|= 1` branch first; see the hand-off.

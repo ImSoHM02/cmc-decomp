@@ -150,13 +150,13 @@ public:
     virtual float vfunc180(); /* 0x180 */ /* hand: alch19 */
     virtual void vfunc184(); /* 0x184 placeholder, signature unknown */
     virtual IG_GFX_MATERIAL_COMPONENT vfunc188(); /* 0x188 */ /* hand: alch5 */
-    virtual void vfunc18C(); /* 0x18C placeholder, signature unknown */
+    virtual void vfunc18C(const igVec4f& color); /* 0x18C */ /* hand: alch82, sets a material colour */
     virtual void vfunc190(igVec4f& color); /* 0x190 */ /* hand: alch19 */
-    virtual void vfunc194(); /* 0x194 placeholder, signature unknown */
+    virtual void vfunc194(const igVec4f& color); /* 0x194 */ /* hand: alch82, sets a material colour */
     virtual void vfunc198(igVec4f& color); /* 0x198 */ /* hand: alch19 */
-    virtual void vfunc19C(); /* 0x19C placeholder, signature unknown */
+    virtual void vfunc19C(const igVec4f& color); /* 0x19C */ /* hand: alch82, sets a material colour */
     virtual void vfunc1A0(igVec4f& color); /* 0x1A0 */ /* hand: alch19 */
-    virtual void vfunc1A4(); /* 0x1A4 placeholder, signature unknown */
+    virtual void vfunc1A4(const igVec4f& color); /* 0x1A4 */ /* hand: alch82, sets a material colour */
     virtual void vfunc1A8(igVec4f& color); /* 0x1A8 */ /* hand: alch19 */
     virtual void vfunc1AC(bool on); /* 0x1AC */ /* hand: alch19 */
     virtual bool vfunc1B0(); /* 0x1B0 override; signature from igVisualContext */ /* hand: toolsfix6 */

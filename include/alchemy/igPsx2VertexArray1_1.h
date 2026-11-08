@@ -28,7 +28,6 @@ class igPsx2VertexArray1_1 : public igVertexArray1_1 {
 public:
     IG_DECLARE_META(igPsx2VertexArray1_1)
     virtual void vfunc28(); /* 0x28 */ /* hand: alch19 */
-    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001A76A0) */
     virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001C58D0) */ /* hand: igref1 */
     virtual unsigned int* vfunc5C(); /* 0x5C */ /* hand: alch19 */
     virtual void vfunc60(unsigned int arg); /* 0x60 override; signature from igVertexArray */ /* hand: alch12 */
