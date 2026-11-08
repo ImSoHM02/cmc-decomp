@@ -249,6 +249,9 @@ extern "C" void func_001A3B40(igImage* image);
 #include "alchemy/igEnumMetaField.h" /* hand: alch8 */
 #include "alchemy/__internalObjectList.h" /* hand: alch8 */
 #include <string.h>
+extern "C" bool func_001A36C0(IG_GFX_TEXTURE_FORMAT format);
+extern "C" void func_001A2F10(IG_GFX_TEXTURE_FORMAT format, unsigned int* bitsInt, unsigned int* bitsIdx, unsigned int* bitsRed, unsigned int* bitsGrn, unsigned int* bitsBlu, unsigned int* bitsAlpha, unsigned int* bitsDepth);
+extern "C" void func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* bytesPerRow, unsigned int* depth, int* imageSize);
 extern "C" void func_001A3580(igImage* image);
 extern "C" const char* func_001A4290(const char* name);
 extern "C" bool func_0019E840(igClut* clut, const char* name);
@@ -4148,7 +4151,23 @@ extern "C" void func_001A0350(igImage* image, igClut* clut) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0890);
+extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igImageConvert** converter) {
+    bool ok = false;
+    if (format == image->_pfmt) {
+        return true;
+    }
+    if ((*converter)->vfunc58(image->_order, image->_pfmt, format, image->_px, image->_py)) {
+        ok = true;
+        if (image->_pfmt == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8 && format == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4) {
+            if (!image->_pClut) {
+                ok = false;
+            } else if ((int)image->_pClut->_numEntries > 16) {
+                ok = false;
+            }
+        }
+    }
+    return ok;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0950);
 
@@ -4156,7 +4175,31 @@ int igImage::vfuncA0() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__7igImageFv);
+void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
+    int bytesPerRow;
+    int imageSize;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    unsigned int depth;
+    _pfmt = format;
+    if (!func_001A36C0(_pfmt)) {
+        func_001A2F10(_pfmt, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+        _bitsInt = bitsInt;
+        _bitsIdx = bitsIdx;
+        _bitsRed = bitsRed;
+        _bitsGrn = bitsGrn;
+        _bitsBlu = bitsBlu;
+        _bitsAlpha = bitsAlpha;
+        _bitsDepth = bitsDepth;
+        func_001A27B0(this, _pfmt, _px, _py, &bytesPerRow, &depth, &imageSize);
+        _pz = depth;
+    }
+}
 
 void igImage::vfunc60(igImage* source) {
     if (!source) {
@@ -4325,7 +4368,21 @@ extern "C" void func_001A36D0(unsigned char* pixels, int count, IG_GFX_TEXTURE_F
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3750);
+extern "C" void func_001A3750(unsigned char* pixels, int count, IG_GFX_TEXTURE_FORMAT format) {
+    switch (format) {
+    case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+        for (int i = 0; i < count; i++) {
+            pixels[3] = (pixels[3] & 0x80) ? ~(pixels[3] & 0xFF) << 1 : pixels[3] << 1;
+            pixels += 4;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        break;
+    }
+}
 
 extern "C" bool func_001A37D0(igImage* image) {
     if (!func_001A3680(image->_pfmt) && !func_001A33F0(image->_pfmt)) {
@@ -4400,7 +4457,9 @@ extern "C" void func_001A4260(void* self, igImage* image, unsigned char* data) {
     image->_pImage = data;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A4270);
+extern "C" void func_001A4270(igImageLoader* loader, igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* bytesPerRow, unsigned int* depth, int* imageSize) {
+    func_001A27B0(image, format, width, height, bytesPerRow, depth, imageSize);
+}
 
 /* The extension of a file name: the last "." and what follows, or NULL. */
 extern "C" const char* func_001A4290(const char* name) {
@@ -5887,7 +5946,7 @@ bool igPsx2Image::vfuncAC() {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMAT21IG_GFX_TEXTURE_FORMATUiUi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageConvertFv);
 

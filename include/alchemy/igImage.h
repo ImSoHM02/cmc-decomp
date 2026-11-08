@@ -30,7 +30,7 @@ public:
     virtual void vfunc64(unsigned char* image, int size); /* 0x64 */ /* hand: alch19 */
     virtual void vfunc68(unsigned short x); /* 0x68 */ /* hand: alch8 */
     virtual void vfunc6C(unsigned short y); /* 0x6C */ /* hand: alch8 */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual void vfunc70(IG_GFX_TEXTURE_FORMAT format); /* 0x70 hand: alch88, sets the format and its bit counts and depth */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(unsigned int arg); /* 0x78 */ /* hand: alch8 */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
