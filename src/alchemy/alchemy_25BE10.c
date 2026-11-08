@@ -1,4 +1,11 @@
 #include "common.h"
+
+extern int D_0047A4B0;
+extern int D_0047A4B8;
+extern short D_0047A490;
+extern short D_0047A492;
+extern int D_0047D728;
+extern int D_0047D730;
 extern int D_0047D670[];
 extern "C" void func_002525C0();
 
@@ -23,7 +30,8 @@ extern "C" int WaitSema(int sema);
 extern "C" unsigned int strlen(const char* s);
 
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
-struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 2; unsigned char _34b2 : 1; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 2; unsigned char _3Cb2 : 1; unsigned char _3Cb3 : 2; char _3D[0x2B]; unsigned short _68b0 : 1; unsigned short _68b1 : 1; unsigned short _68b2 : 3; unsigned short _68b5 : 1; unsigned short _68b6 : 3; unsigned short _68b9 : 7; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned short _70b0 : 1; unsigned short _70b1 : 1; unsigned short _70b2 : 3; unsigned short _70b5 : 1; unsigned short _70b6 : 3; unsigned short _70b9 : 7; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x62]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; };
+union Ps2GsReg { s64 _v; int _w[2]; short _h[4]; };
+struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 2; unsigned char _34b2 : 1; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 2; unsigned char _3Cb2 : 1; unsigned char _3Cb3 : 2; char _3D[0x2B]; unsigned short _68b0 : 1; unsigned short _68b1 : 1; unsigned short _68b2 : 3; unsigned short _68b5 : 1; unsigned short _68b6 : 3; unsigned short _68b9 : 7; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned short _70b0 : 1; unsigned short _70b1 : 1; unsigned short _70b2 : 3; unsigned short _70b5 : 1; unsigned short _70b6 : 3; unsigned short _70b9 : 7; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x12]; Ps2GsReg _088; Ps2GsReg _090; char _098[0x18]; s64 _0B0; char _0B8[0x20]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; char _DD[0x83]; Ps2GsReg _160; Ps2GsReg _168; Ps2GsReg _170; Ps2GsReg _178; };
 extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
@@ -294,7 +302,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025E640);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EA10);
 
+#ifdef NON_MATCHING
+extern Ps2GsReg D_003F9880[];
+extern s64 D_0047D738;
+extern Ps2GsReg D_003F9890[];
+extern "C" void func_0024D4D0(int count, Ps2GsReg* values);
+
+extern "C" void func_0025EDC0()
+{
+    int dual = (D_004742F0[D_0047A9D0] >> 23) & 1;
+    if (D_0047A4B0 != -1) {
+        D_0047C420->_160._w[0] = D_0047D728;
+        D_0047C420->_170._w[0] = D_0047D730;
+        D_0047C420->_0B0 = D_0047D738;
+        D_0047C420->_088._h[0] = (0x800 - (D_0047A490 >> 1)) << 4;
+        D_0047C420->_088._h[2] = (0x800 - (D_0047A492 >> 1)) << 4;
+        if (dual) {
+            Ps2DrawMode* c = D_0047C420;
+            c->_168 = c->_160;
+            c->_090 = c->_088;
+            c->_178 = c->_170;
+            func_0024D4D0(3, D_003F9890);
+        }
+        func_0024D4D0(4, D_003F9880);
+        D_0047A4B0 = -1;
+        D_0047A4B8 = -1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EDC0);
+#endif
 
 extern "C" s64 func_0025EEE0(s64* p)
 {
