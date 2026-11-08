@@ -6,6 +6,10 @@
 #include "alchemy/igObject.h"
 
 class igMetaObject;
+class igMetaField;
+
+/* hand: alch53, the visitor of slot 0xA0 (func_00160930); returning 1 stops the walk */
+typedef int (*igMetaFieldVisitFunction)(igObject* object, igMetaField* field, void* userData);
 
 /* igMetaField: meta 0x0046F920, size 0x34, abstract, registered by func_00120BE0.
    vtable 0x00460650 (56 slots; from getMeta slot).
@@ -44,14 +48,14 @@ public:
     virtual void vfunc90(igObject* object, void* source); /* 0x90 */ /* hand: alch20 */
     virtual void vfunc94(igObject* object, void* source); /* 0x94 */ /* hand: alch46, func_0015C970 dispatches 0x88..0x98 with the same arguments */
     virtual void vfunc98(igObject* object, void* source); /* 0x98 */ /* hand: alch49, as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 0x9C placeholder, signature unknown */
+    virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* 0xA0 placeholder, signature unknown */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual int vfuncA8(igObject* object1, igObject* object2); /* 0xA8 */ /* hand: alch20 */
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* 0xAC */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* 0xB0 */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* 0xB4 */ /* hand: alch49, 1 when the field is equal in both objects */
-    virtual int vfuncB8(); /* 0xB8 */ /* hand: alch10 */
+    virtual bool vfuncB8(igObject* object1, igObject* object2); /* 0xB8 */ /* hand: alch53, 1 when the field is equal in both objects (fourth depth) */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
     virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */

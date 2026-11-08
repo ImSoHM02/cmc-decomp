@@ -19,7 +19,7 @@ public:
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */
     virtual void vfuncC4(); /* C4: func_0015AC20 (vtab2) */
     virtual void vfuncC0(); /* C0: func_0015ACC0 (vtab2) */
-    virtual void vfuncA0(); /* A0: func_0015AD80 (vtab2) */
+    virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015AD80 (vtab2) */
     int _num; /* 0x50 igIntMetaField */
 };
 

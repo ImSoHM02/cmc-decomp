@@ -26,12 +26,12 @@ public:
     virtual void vfunc68(igObject* object); /* 68: func_0015B180 (vtab2) */
     virtual void vfunc88(igObject* object, void* source); /* 88: func_0015B210 (vtab2) */
     virtual void vfunc90(igObject* object, void* source); /* 90: func_0015B3C0 (vtab2) */
-    virtual void vfunc9C(); /* 9C: func_0015B460 (vtab2) */
+    virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 9C: func_0015B460 (vtab2) */
     virtual void vfuncA4(); /* A4: func_0015B880 (vtab2) */
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_0015B9F0 (vtab2) */
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_0015BA10 (vtab2) */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_0015BC10 (vtab2) */
-    virtual void vfuncA0(); /* A0: func_0015B560 (vtab2) */
+    virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015B560 (vtab2) */
     virtual void vfuncC4(); /* C4: func_0015BB30 (vtab2) */
     igMemoryRefMetaField(); /* 0x1212B0, out of line (hand: twins1) */
     igMemoryRefMetaField(igMetaObject* meta, int flag); /* 0x15BCE0 (hand: alch13) */
