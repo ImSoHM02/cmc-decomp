@@ -201,6 +201,17 @@ returns its parent's `_Meta`), not a reversed data order.
 - `alchemy_1C9820` may hold more than one file: its module init is at `0x1CF120`, not at its
   start. Nothing splits it: one tail covers all its classes, its `.sbss` is the one flag, and
   no string has two copies inside it (none has inside any of the seven files).
+  The two `5e-07f` copies in the `$gp` pool do not split it either (units5, 2026-11-08; no cut
+  made). Their users interleave: `0x46E6A4` serves `0x1D4890`–`0x1D62A0`, `0x1D7600` and
+  `0x1DC690`, `0x46E714` serves `0x1D6A40` and `0x1DA530`, so one file per copy would need four
+  boundaries between `0x1D62A0` and `0x1DC690`. Each copy also serves another file (`0x111640` in
+  `alchemy_1027D0`, `0x2209F0` in `alchemy_1DDC30`). The pool was built by the linker, which
+  shares entries between files, and a value that appears twice there says nothing about where a
+  file ends (`docs/game-engine.md` 8.2). `tools/file_bounds.py` now leaves the pool out by name
+  (its copies, all closer than 0x100, never counted). Over all of Alchemy it finds no
+  certain cut (2,704 possible, 79 duplicate-literal pairs that need at least 6 cuts).
+  `func_001D6A40` was matched without a cut: `tools/cc.py` now gives a literal one section per
+  pool copy its loads name.
 - `0x23DC20`–`0x262280`: no tails, no `.sbss`-flag inits, few strings (the PS2 layer:
   `vfprintf`, VU1 entry names, `NTSC`, swap-buffer predicates). Its `.data` users overlap from
   `0x246400` to `0x261EF0`, so those four guessed units may be one file; its `.rodata` runs in

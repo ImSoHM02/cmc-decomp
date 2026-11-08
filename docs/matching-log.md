@@ -2327,3 +2327,12 @@ Second lane on the `game_2BFB00` float rows and four other register near misses.
 - `func_002C1410`, `func_002C1340`, `func_002DCDD0`, `func_0031C5A0`, `func_00367350`: two or three spellings each, no change; rows updated. `func_002C1A30` is known difference 7 (inline `trunc.w.s` where 2.3 calls `fptosi`).
 - Ruling asked: `pos.y = 0.4f + pos.y;` (constant-first sum where `+=` swaps the registers).
 - GATES game31: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 6936 -> 6939. `tools/unguard_loop.sh game/game_2BFB00`: 3 out of the guard, byte-identical.
+
+## units5, 2026-11-08
+
+Unit-boundary lane on `alchemy_1C9820`, asked to cut it where the two `5e-07f` copies in the `$gp` pool (`D_0046E6A4`, `D_0046E714`) put a file boundary. No cut: the evidence does not give one.
+- The pool `0x46E680`-`0x46E728` is the linker's: its order is not link order and most entries serve several files (`0x46E6EC`: `0x1D3EE0` and `0x203220`; `0x46E6D0`: `0x109950`, `0x1B8F40`, `0x2239D0`). The `5e-07f` copies' users interleave inside the unit (`0x46E6A4`: `0x1D4890`-`0x1D62A0`, `0x1D7600`, `0x1DC690`; `0x46E714`: `0x1D6A40`, `0x1DA530`), and each copy also serves another file (`0x111640`, `0x2209F0`). Another value sits twice too (`0x46E6CC`, `0x46E710`), and one double twice for a single function (`0x24EF10`). `build/units5/lit_users.py` lists each pool word's users (value hashes only).
+- `tools/file_bounds.py --region alchemy`: 2,704 possible cuts, 0 certain, 79 duplicate-literal pairs needing at least 6 cuts. It never counted pool copies (all closer than its 0x100 filter); it now leaves the pool out by name, same output. Of the counted pairs 84 come from strings and 2 from `.rodata` floats (`build/units5/pair_kinds.py`).
+- `tools/cc.py` `split_literal_copies`: a literal section whose loads name different pool addresses in the original's assembly gets one copy per address (weak `D_XXXXXXXX`, as `pool_literal_symbols` names them), only where the image holds the same bytes there. It runs before `name_data_refs` on the objdiff base object and at the start of `place_data`.
+- `func_001D6A40` with alch75's `b3.c` unchanged: 1 diff before, EXACT after; `tools/unguard_loop.sh alchemy/alchemy_1C9820`: 1 out of the guard, byte-identical.
+- GATES units5: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 6969 -> 6970.
