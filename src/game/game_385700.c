@@ -621,10 +621,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389A30);
 
 #ifdef NON_MATCHING
 s32 func_00389CB0(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *target = D_004FE0E0.target;
-    UnkSlotState *side = &D_004FE0E0.attackerState;
-    u8 kind = op[0];
+    u8 *op = D_0048FD40.code;
+    UnkSlotState *side;
+    UnkActor *target;
+    u8 kind;
+
+    op += D_0048FD40.pos;
+    side = &D_004FE0E0.attackerState;
+    target = D_004FE0E0.target;
+    kind = op[0];
 
     if (kind == 0 && D_0048FDE0.vars.side == 0 && side->unk15 != 0 && target->info->id == 0x115) {
         D_0048FD40.pos += 1;

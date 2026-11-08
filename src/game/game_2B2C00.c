@@ -38,8 +38,15 @@ typedef struct UnkTrackSlot {
     /* 0x04 */ char pad04[4];
 } UnkTrackSlot;
 
-extern UnkTrackSlot *D_0048F810;
-extern s32 D_0048F82C;
+/* The track heap (block heap of func_002B78D0, set up by func_002B4C50). */
+typedef struct UnkTrackHeap {
+    /* 0x00 */ UnkTrackSlot *slots;
+    /* 0x04 */ char pad04[0x18];
+    /* 0x1C */ s32 last;
+    /* 0x20 */ char pad20[0x10];
+} UnkTrackHeap;
+
+extern UnkTrackHeap D_0048F810;
 UnkTrackNode *func_002B5E80(void *value);
 extern char D_0048F840[4];
 extern s32 D_0048F844;
@@ -259,9 +266,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B52D0);
 #ifdef NON_MATCHING
 /* The tracked node of a value's address, or NULL. */
 UnkTrackNode *func_002B5E80(void *value) {
-    UnkTrackSlot *slot = D_0048F810;
+    UnkTrackSlot *slot = D_0048F810.slots;
     s32 i;
-    for (i = 0; i <= D_0048F82C; i++, slot++) {
+    for (i = 0; i <= D_0048F810.last; i++, slot++) {
         if (slot->node != NULL && slot->node->value == value) {
             return slot->node;
         }
