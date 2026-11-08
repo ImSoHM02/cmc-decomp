@@ -2,6 +2,8 @@
 #ifndef ALCHEMY_IGTYPES_H
 #define ALCHEMY_IGTYPES_H
 
+#include <math.h> /* hand: alch112 (sqrtf for igQuaternionf::length) */
+
 /* Math types named by Alchemy's meta-field classes (igVec3fMetaField...). Their members
    are inferred from the sizes the field offsets show. */
 struct igVec2f {
@@ -35,7 +37,11 @@ struct igVec4f {
     }
 };
 struct igVec4uc { unsigned char x, y, z, w; };
-struct igQuaternionf { float x, y, z, w; }; /* hand: alch4 (igQuaternionfList's element; layout inferred) */
+struct igQuaternionf { /* hand: alch4 (igQuaternionfList's element; layout inferred) */
+    float x, y, z, w;
+    /* hand: alch112. Length (the nlerp 0x1DC2B0 reloads the components after its sum). */
+    float length() const { return sqrtf(x * x + y * y + z * z + w * w); }
+};
 /* hand: alchfix1. The default constructor sets the identity through 0x1D9A20 (its only code:
    1.0f on the diagonal, zeros elsewhere; Alchemy's makeIdentity, unnamed here). Every
    instantiateVtable of a class with a matrix member calls it, and the game calls it right

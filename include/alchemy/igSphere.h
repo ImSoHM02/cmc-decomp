@@ -15,6 +15,8 @@ public:
     IG_DECLARE_META(igSphere)
     igVec3f _center; /* 0x08 igVec3fMetaField */
     float _radius; /* 0x14 igFloatMetaField */
+    /* hand: alch112. Empty test (0x1D7830 reloads _radius after it). */
+    bool isEmpty() const { return _radius < 0.0f; }
 };
 
 #endif

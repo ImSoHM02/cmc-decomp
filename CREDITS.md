@@ -50,6 +50,13 @@ public sources. Only names, numbers and the order of functions were taken; no co
 - GCC's libgcc (`libgcc2.c`, `fp-bit.c`; GPL with the runtime exception): the DImode, conversion
   and soft-float routine names, including the GOFAST names (`dpadd`, `fptodp`, `fptoui`).
 
+## Algorithms
+
+- Alchemy's 4x4 determinant (`0x1DB640`), and the inverse and adjoint around it, follow Richard Carling's
+  "Matrix Inversion" gem in *Graphics Gems* (Academic Press, 1990): `det4x4` expanded through `det3x3`
+  and `det2x2`. Our `igDet2x2`/`igDet3x3` (`include/alchemy/igMath.h`) and `func_001DB640` are written
+  from the game's code in that form. The Graphics Gems code may be used in any program; credit is given here.
+
 ## Prior work this setup learned from
 
 - [decomp-kit](https://github.com/kira-502/decomp-kit) and
