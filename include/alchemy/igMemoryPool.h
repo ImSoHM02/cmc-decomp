@@ -84,7 +84,7 @@ public:
     virtual void vfunc134(); /* 0x134 placeholder, signature unknown (func_00153BD0) */ /* hand: igref1 */
     virtual int vfunc138() = 0; /* 0x138 */ /* hand: alch10 */
     virtual unsigned int vfunc13C(void* block) = 0; /* 0x13C a block's size, read from its header */ /* hand: igref1, alch39 */
-    virtual void vfunc140() = 0; /* 0x140 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc140(void* block) = 0; /* 0x140 true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand: igref1, sig16 */
     virtual void vfunc144(unsigned int a, int b, int c, const char* fileName) = 0; /* 0x144 pure (0 in the vtable): dump to a file */ /* hand: alch68 args */ /* hand: igref1 */
     virtual void vfunc148(); /* 0x148 placeholder, signature unknown (func_00152850) */ /* hand: igref1 */
     virtual igEventTracker* vfunc14C(); /* 0x14C */ /* hand: alch10 */
