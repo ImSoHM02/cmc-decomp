@@ -14,6 +14,9 @@ build/alchemy_meta/include/alchemy/ to merge by hand; --force overwrites the han
 Virtual slot signatures a lane wrote in a tracked header carry down: the class keeps its own,
 and each subclass that sets the slot declares the override with the nearest base's
 (virtual_decls; the kept headers' merge: worker_tools/toolsfix6/merge_overrides.py).
+Typed bases come from the code: igTObjectList/igTDataList/igTDataStack (template_base), and
+igTObjectPool<T>/igTNonRefCountedObjectStack<T> (TYPED_BASE, declared in the base's header) for a
+pool or stack whose intermediate vtable copies the base's, T its one registration dependency.
 
 Alchemy builds its meta-objects at run time; nothing is a static table. Every class has a
 registration function that calls igMetaObject's register routine (REGISTER below) with the
@@ -1050,17 +1053,66 @@ DATA_STACK_ELEMENT = {
     "igNonRefCountedObjectStack": ("igObject*", "P8igObject", 4),
     "igMatrixStack": ("igMatrix44f", "11igMatrix44f", 64), "igLongStack": ("long", "l", 8),
 }
+# igTObjectPool<T> and igTNonRefCountedObjectStack<T> (lane sig4, toolsfix12): between the base
+# and a pool or typed stack whose intermediate vtable is the base's, slot for slot. T is the one
+# class the registration lists as its dependency (the deps table at [sp+0x20] holds registerClass
+# functions, each `REGISTER_CLASS(arkRegister)`), a naming choice: nothing in the code reads it.
+# igAttrStack has the same intermediate but three dependencies, so it keeps its plain base.
+# base: (template, the declaration's comment in the base header)
+TYPED_BASE = {
+    "igObjectPool": ("igTObjectPool", [
+        "/* Invented template between igObjectPool and a typed pool (igTimeAttrPool and 11",
+        "   others): the pools' constructors store its vtable, a copy of igObjectPool's with no slot of",
+        "   its own, before the pool's own. */"]),
+    "igNonRefCountedObjectStack": ("igTNonRefCountedObjectStack", [
+        "/* Invented template between igNonRefCountedObjectStack and a typed stack",
+        "   (igTransformStack, igAttrStack): the stacks' constructors store its vtable, a copy of the",
+        "   base's with no slot of its own. */"]),
+}
+REGISTER_CLASS = 0x15E780    # registers a class through its arkRegister (a0)
 
 
-def template_base(an, c, meta_class):
+def dependency_classes(an, c, register_class):
+    """The classes c's registration lists as dependencies (each entry a registerClass that
+    passes the class's arkRegister to REGISTER_CLASS), or None when one is not recognised.
+    register_class maps an arkRegister address to its class name."""
+    a, out = c.get("dependency_list"), []
+    if not isinstance(a, int):
+        return []
+    while an.img.word(a):
+        f = an.img.word(a)
+        hits = [e[3][0] for e in an.events(f) if e[0] == "call" and e[2] == REGISTER_CLASS]
+        lui, j, addiu = (an.img.word(f + k) for k in (0, 4, 8))
+        if not hits and lui >> 16 == 0x3C04 and j == 0x08000000 | (REGISTER_CLASS >> 2) \
+                and addiu >> 16 == 0x2484:      # lui a0, hi / j REGISTER_CLASS / addiu a0, a0, lo
+            hits = [((lui & 0xFFFF) << 16) + s16(addiu & 0xFFFF)]   # (the tracker skips j tail calls)
+        if len(hits) != 1 or hits[0] not in register_class:
+            return None
+        out.append(register_class[hits[0]])
+        a += 4
+    return out
+
+
+def template_base(an, c, meta_class, by_name=None, register_class=None):
     """The template instance between class c and its parent, when the code shows its argument:
     dict(template, arg (C++), marg (mangled), cls (the instance's mangled class name),
     vtable, members {slot: function}, elem (a class whose header the instance needs)), or None.
-    meta_class maps a meta global to its class name."""
+    meta_class maps a meta global to its class name; by_name and register_class (arkRegister
+    address -> class) are needed for the TYPED_BASE templates."""
     iv, p = c.get("intermediate"), c.get("parent")
     if not iv:
         return None
-    if p in ("igObjectList", "igNonRefCountedObjectList"):
+    if p in TYPED_BASE and by_name and register_class:
+        pv = by_name[p].get("vtable")
+        if not pv or an.vtable_slots(iv) != an.vtable_slots(pv) or \
+                [an.img.word(iv + k) for k in (0, 4)] != [an.img.word(pv + k) for k in (0, 4)]:
+            return None
+        deps = dependency_classes(an, c, register_class)
+        if not deps or len(deps) != 1:
+            return None
+        x = deps[0]
+        t = dict(template=TYPED_BASE[p][0], arg=x, marg=f"{len(x)}{x}", members={}, elem=x)
+    elif p in ("igObjectList", "igNonRefCountedObjectList"):
         x = meta_class(an.returned_global(an.img.word(iv + 0x58)))
         if not x or x == "igObject":
             return None
@@ -1119,6 +1171,10 @@ def write_outputs(model, an, notes=False, force=False):
     headers = {"igTypes.h": "\n".join(enum_lines)}
 
     problems_all = {}
+    register_class = {c["register"]: c["name"] for c in classes if c.get("register")}
+    tbs = {c["name"]: template_base(an, c, meta_class.get, by_name, register_class) for c in classes}
+    typed_used = {tb["header"] for tb in tbs.values() if tb and tb["template"] in
+                  {v[0] for v in TYPED_BASE.values()}}
     for c in classes:
         n = c["name"]
         p = by_name.get(c.get("parent"))
@@ -1132,7 +1188,7 @@ def write_outputs(model, an, notes=False, force=False):
             problems_all[n] = probs
         guard = "ALCHEMY_" + re.sub(r"\W", "_", n).upper() + "_H"
         L = [gen, f"#ifndef {guard}", f"#define {guard}", "", '#include "alchemy/igTypes.h"']
-        tb = template_base(an, c, meta_class.get)
+        tb = tbs[n]
         if tb:
             L.append(f'#include "alchemy/{tb["header"]}.h"')
         elif p:
@@ -1178,6 +1234,9 @@ def write_outputs(model, an, notes=False, force=False):
             L += virtual_decls(c, p, by_name, sigs)
         L += members
         L.append("};")
+        if n in typed_used:
+            tmpl, comment = TYPED_BASE[n]
+            L += [""] + comment + [f"template <class T> class {tmpl} : public {n} {{", "};"]
         L += ["", "#endif", ""]
         headers[f"{n}.h"] = "\n".join(L)
     write_headers(inc, headers, force)
