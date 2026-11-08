@@ -9720,7 +9720,7 @@ extern "C" igStringRef func_0021B260(igStringRefList* list) {
     return ((igStringRef*)list->_data)[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igIniShaderFactoryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igIniShaderFactoryFP14igSimpleShaderP12igShaderDataPv);
 
 void igIniShaderFactory::vfunc60() {
     func_00163AB0(_fileCache);
@@ -9870,7 +9870,18 @@ void igLightStateSet::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021ED20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__11igMorphBaseFv);
+bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
+    _primType = primType;
+    _numPrims = numPrims;
+    _offset = offset;
+    if (_primType == 4 || _primType == 5 || _primType == 2) {
+        if (_stripLengths == NULL) {
+            _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        }
+        _stripLengths->vfunc54(numPrims, 0x20, 0);
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F110);
 
@@ -10157,7 +10168,14 @@ void igShaderData::vfunc40() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__15igShaderFactoryFv);
+bool igShaderFactory::vfunc54(igSimpleShader* shader, igShaderData* data, void* arg) {
+    igShaderData* shaderData = shader->_shaderData;
+    igRef<igAttrList> list(igAttrList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    shaderData->vfunc5C();
+    shaderData->vfunc58(list, list, NULL);
+    shader->vfunc74();
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__15igShaderFactoryFv);
 

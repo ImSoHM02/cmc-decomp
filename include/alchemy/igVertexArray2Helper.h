@@ -27,7 +27,7 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual int vfunc58(); /* 0x58 */ /* hand: alch19 */
     virtual int vfunc5C(); /* 0x5C */ /* hand: alch19 */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void vfunc60(unsigned int flags); /* 0x60 */ /* hand: sig10, the body tests bit 0 of a1 */
     virtual int vfunc64(); /* 0x64 */ /* hand: alch19 */
     virtual void vfunc68(int index, const igVec3f* value); /* 0x68 hand: alch69, sets an igVec3fList element of a vertex data kind */
     virtual void vfunc6C(int index, igVec3f* out); /* 0x6C hand: alch69, copies out an igVec3fList element of a vertex data kind */
