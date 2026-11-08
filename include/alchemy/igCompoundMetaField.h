@@ -24,7 +24,7 @@ public:
     IG_DECLARE_META(igCompoundMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short vfunc60(); /* 0x60 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int vfunc60(); /* 0x60 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfuncB8(); /* 0xB8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
@@ -39,7 +39,7 @@ public:
     virtual void vfunc88(igObject* object, void* source); /* 88: func_00138EF0 (vtab2) */
     virtual void vfunc8C(igObject* object, void* source); /* 8C: func_00138F80 (vtab2) */
     virtual void vfunc94(igObject* object, void* source); /* 94: func_00139010 (vtab2) */
-    virtual void vfunc98(); /* 98: func_001390A0 (vtab2) */
+    virtual void vfunc98(igObject* object, void* source); /* 98: func_001390A0 (vtab2) */
     virtual void vfunc9C(); /* 9C: func_00139130 (vtab2) */
     virtual void vfuncA0(); /* A0: func_001391D0 (vtab2) */
     virtual void vfuncA4(); /* A4: func_00139270 (vtab2) */

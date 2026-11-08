@@ -8837,7 +8837,7 @@ int igCharMetaField::vfunc64() {
     return 1;
 }
 
-unsigned short igCompoundMetaField::vfunc60() {
+int igCompoundMetaField::vfunc60() {
     return _size;
 }
 
@@ -8855,13 +8855,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__19igCompoundMeta
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__19igCompoundMetaFieldFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__19igCompoundMetaFieldFP8igObjectPv);
+void igCompoundMetaField::vfunc88(igObject* object, void* source) {
+    for (int i = 0; i < _fieldList->_count; i++) {
+        ((igMetaField**)_fieldList->_data)[i]->vfunc88(object, source);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__19igCompoundMetaFieldFP8igObjectPv);
+void igCompoundMetaField::vfunc8C(igObject* object, void* source) {
+    for (int i = 0; i < _fieldList->_count; i++) {
+        ((igMetaField**)_fieldList->_data)[i]->vfunc8C(object, source);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__19igCompoundMetaFieldFP8igObjectPv);
+void igCompoundMetaField::vfunc94(igObject* object, void* source) {
+    for (int i = 0; i < _fieldList->_count; i++) {
+        ((igMetaField**)_fieldList->_data)[i]->vfunc94(object, source);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__19igCompoundMetaFieldFv);
+void igCompoundMetaField::vfunc98(igObject* object, void* source) {
+    for (int i = 0; i < _fieldList->_count; i++) {
+        ((igMetaField**)_fieldList->_data)[i]->vfunc98(object, source);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__19igCompoundMetaFieldFv);
 
@@ -10431,10 +10447,13 @@ void igMetaField::vfunc94(igObject* object, void* source) {
     func_0015C5E0();
 }
 
-void igMetaField::vfunc98() {
+void igMetaField::vfunc98(igObject* object, void* source) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__11igMetaFieldFv);
+int igMetaField::vfunc60() {
+    unsigned short size = vfunc5C();
+    return size;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__11igMetaFieldFv);
 
