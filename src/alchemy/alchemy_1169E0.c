@@ -9541,7 +9541,15 @@ extern "C" void* func_0013B320(igDirectory* directory, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B360);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B450);
+extern "C" igDirEntry* func_0013B450(igDirectory* dir, int index) {
+    if (dir->_refList) {
+        igDirEntry* entry = ((igDirEntry**)dir->_data)[index];
+        entry->vfunc54(func_0013B320(dir, index));
+        entry->_index = index;
+        return entry;
+    }
+    return ((igDirEntry**)dir->_data)[index];
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B4D0);
 
@@ -11120,7 +11128,17 @@ extern "C" void func_00151B00() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151B50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151C10);
+extern "C" void func_00151C10(const char* name, void** buffer, int* size) {
+    *buffer = NULL;
+    *size = 0;
+    if (D_00470A88) {
+        igMemoryFileEntry* entry = (igMemoryFileEntry*)func_00161F90(D_00470A88, igNamedObject_k_name, name);
+        if (entry) {
+            *buffer = entry->_buffer;
+            *size = entry->_size;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151C80);
 
