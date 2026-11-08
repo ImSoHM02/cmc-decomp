@@ -1742,3 +1742,11 @@ alchemy_1027D0, slot signatures: 7 exact, all bare C. Headers changed (with the 
 - **Exact:** `igGeometryAttr::vfunc84`, the four setters, `igThread::vfunc7C`/`vfunc84`. Gates: 7 better, 0 worse, 0 WARN/HIT.
 - **Tried, reverted:** `_cubeImage` as `igRef<igImage>[6]` for `func_00114410`: the inlined `operator=` reloads `_ptr` after the test, the target tests one load twice (row in `hard-functions.md`).
 - Scripts: `build/alch54/` (alch52's set, plus `sig.py` header edits, `ren.py` symbol and INCLUDE_ASM renames).
+
+## cbase24, 2026-11-08
+Experiment: 2.4-001213 as the base for the game's compiler. Not adopted; the build and `config/` are unchanged. `docs/compiler-id.md` "2.4 base (cbase24)" has the table.
+- Every game unit built on 2.4 + `ra_sd`, with and without `ra_reserved` and the pragmas gcevid1 named (`conditional_move off`, `fast_fptosi on`, `inline_bottom_up on`, `opt_unroll_count 8`, given through `-prefix`). Best: 1,228 exact of 2,219 written game functions against the build's 1,517; 45 gained, 334 lost. Loop functions: 18 exact on both (11 gained, 11 lost). No 2.4 build links byte-identical.
+- **`ra_reserved` ported to 2.4** (`tools/mwcc_patch`, cave at `0x505360`, table at `0x5629b8`): 3 gained, none lost on 2.4. `ge_vreg` and `hilo_nops` aren't needed on 2.4.
+- The main blocker is 2.4's scheduler: 234 of the lost functions differ only in order inside blocks (2.4 moves the chain feeding a delay slot or a call argument ahead of stores and saves), 101 of them with another delay-slot fill. 37 more differ in block order.
+- 2.4's gains are mostly known differences 1, 4, 5 and 21. 4, 5 and 21 are `nop` slot rules; whether they come down to opcode flags, as `hilo_nops` did, is the next check, on 2.3.
+- Scripts: `build/cbase24/` (`try.sh`, `cmp.py`, `tally.py`, `schedkind.py`, `cc1.sh`; `pe.py`, `find.py`, `peek.py`, `relocs.py` copied from cpatch1 with the path changed).

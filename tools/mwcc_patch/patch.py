@@ -131,6 +131,16 @@ _CAVE24 = (h("6a1d 53 6a00 55")            # push 0x1d; push ebx; push 0; push e
            + h("50")                      # push: push eax
            + jmp(_C24 + 0x1F, 0x4A4B0B))  # back to the call of the instruction builder
 
+# ra_reserved for 2.4: the register setup at 0x4af3xx marks zero, at, k0, k1, gp and sp with 2 in the
+# reserved table at 0x5629b8, as 2.3 does at 0x508798. The patch diverts `xor eax,eax; jmp short
+# 0x4af488; mov eax,eax` at 0x4af47a (reached on every path, no relocated word; the 2-byte filler
+# before the loop at 0x4af480 is not a branch target) to a cave that stores 2 for $ra (byte 31).
+_C24R = 0x505360
+_CAVE24R = (h("50 e800000000 58")            # push eax; call next; next: pop eax (eax = _C24R + 6)
+            + h("c680") + struct.pack("<i", 0x5629D7 - (_C24R + 6)) + h("02")  # mov byte [table+31],2
+            + h("58 31c0")                   # pop eax; xor eax,eax (the replaced code)
+            + jmp(_C24R + 0x11, 0x4AF488))   # the replaced jmp short
+
 BASES = {
     "3.0-011126": {
         "sha256": "0e16a5d6205101f840f85c02664f21cd63b39a0dec2dff417b3a61b4477f0e00",
@@ -199,6 +209,11 @@ BASES = {
                 ("hdr", 0x180, h("2a431000"), h("00441000")),  # .text VirtualSize to cover the cave
                 (0x4A4B02, h("6a1d536a005589f050"), jmp(0x4A4B02, _C24) + h("90909090")),
                 (_C24, bytes(len(_CAVE24)), _CAVE24),
+            ]),
+            "ra_reserved": ("reserve $ra from allocation (k = 25), as 3.0 does; apply with ra_sd", [
+                ("hdr", 0x180, h("2a431000"), h("00441000")),  # as ra_sd; applied once
+                (0x4AF47A, h("31c0eb0a89c0"), jmp(0x4AF47A, _C24R) + h("90")),
+                (_C24R, bytes(len(_CAVE24R)), _CAVE24R),
             ]),
         },
     },

@@ -468,6 +468,39 @@ A sweep of every pragma on 2.4 (108 names) and 3.0 (111 names) found only `condi
 
 Open: which build first has bottom-up on by default (3.0.1-020123, 3.0.3-020716, 3.0b38 and 3.0b50 have the pragma strings and weren't run), and whether Alchemy's `-inline level=8` ruling is really bottom-up.
 
+## 2.4 base (cbase24, 2026-11-08)
+
+The question was whether 2.4-001213, patched as far as it needs, would be a better base than `2.3-991202-ra_sd-k25-ge-hl`. It is not. Every game unit was built with the region flags on each candidate, through the normal objdiff objects (C written for the current compiler, so the comparison favours it), and compared function by function with the build at `229133b`. Counts cover the 2,219 written game functions (exact ones and those behind `NON_MATCHING`); 318 of them have a loop (a branch back inside the function in the original).
+
+| Compiler | Exact | Gained | Lost | Changed, still missing | Exact with a loop (gained, lost) |
+|---|---:|---:|---:|---:|---|
+| `2.3-991202-ra_sd-k25-ge-hl` (the build) | 1,517 | | | | 18 |
+| 2.4 + `ra_sd` | 1,061 | 22 | 478 | 615 | 13 (6, 11) |
+| 2.4 + `ra_sd`, `conditional_move off` | 1,223 | 42 | 336 | 564 | 18 (11, 11) |
+| 2.4 + `ra_sd` + `ra_reserved`, `conditional_move off` | 1,226 | 43 | 334 | 558 | 18 (11, 11) |
+| the same with `fast_fptosi on`, `inline_bottom_up on`, `opt_unroll_count 8` | 1,228 | 45 | 334 | 560 | 18 (11, 11) |
+
+The pragmas were given through `-prefix`, not written into any source. No 2.4 build links byte-identical. With 2.4 + `ra_sd` alone, four units don't build because `tools/cc.py` finds a `.rodata` object with no address in the original (`game_2F5850`, `game_309F50`, `game_36DCC0`, `game_36EB00`); with `conditional_move off` they build again.
+
+**What 2.4 needs.** `ra_sd` exists. `ra_reserved` is ported (`tools/mwcc_patch`, 2.4's table at `0x5629b8`): 3 gained and none lost against 2.4 + `ra_sd`. `ge_vreg` and `hilo_nops` aren't needed, since 2.4 already has 2.3.3's rules; no lost function shows difference 8 or 9. `conditional_move off` would need its default changed in the binary, which wasn't done because the numbers above settle the question without it. The losses on the best 2.4 build, classified by `tools/struct_diag.py`:
+
+| Kind | Lost |
+|---|---:|
+| order inside blocks only | 234 |
+| blocks and control flow | 37 |
+| memory or load order | 18 |
+| delay slot | 6 |
+| extensions | 6 |
+| opcodes | 10 |
+| other (constants, counts, copies, frame, `nop`s, registers, re-read, known differences with order) | 21 |
+| not classified | 2 |
+
+The 234 are 2.4's list scheduler. Where 2.3 (and the game) keep a store or a register save first and the ALU work after it, 2.4 moves the chain that feeds a later use (a delay slot, a call argument) ahead of it: `func_002A8ED0` (`li $v1, 1` before the last `sw`), `func_002AC2E0` (`sll`/`addu` between the `sq` saves), `func_002B9F60`. 101 of the 234 also fill a delay slot with a different instruction (`func_0031FDC0`: `paddub $a1` in the `jalr` slot where the game has `addiu $a2, 1`). This is the scheduler that "Patched build experiment" found 2.3.3 and 2.4 changed and the game did not; keeping 2.3's would mean moving 2.3's scheduler into 2.4, a compiler port.
+
+**What 2.4 gains.** The 45 functions it gains over the build are mostly known differences that 2.4 doesn't have: difference 1 (narrow unsigned compares) in 14, 4 (short-loop padding) in 9, 21 (`nop`s after `mtc1`) in 5, 5 (epilogue `ld $ra`) in 3, and 2, 3 and 19 once each. 16 of them miss today on known differences alone (`func_002F7050`, `func_00300EB0`, `func_003B1780`, `func_003182B0`, `func_002DE860` and others). Differences 4, 5 and 21 are about `nop` slots, which in `hilo_nops` came down to opcode flag bits, so they may be patchable into 2.3 the same way; that is the next thing to check, not 2.4.
+
+**The call.** Keep 2.3-991202 + the four patches. 2.4 loses 334 exact functions for 45, the loop functions don't move (18 exact on both), and the full build isn't byte-identical. Scripts: `build/cbase24/` (`try.sh` builds the game units with another compiler and restores the configuration, `cmp.py` compares two reports over the written functions and loops, `tally.py` and `schedkind.py` classify the lost ones, `cc1.sh` compiles one file).
+
 ## Alchemy's inliner (inline1, inline2, 2026-11-08)
 
 Alchemy's own units (the seven on 3.0b52 in `config/cflags.txt`; not the PS2 layer `alchemy_23DC20` to `alchemy_261EF0`, zlib or libpng) build with `-inline level=8,bottomup` and `-prefix config/alchemy_prefix.h`, which holds only `#pragma inline_max_size(240)`. The size limit has no command-line form; a prefix file is how a CodeWarrior project would have set it. `-prefix` gives objects byte-identical to the pragma written at the top of the unit (`build/inline2/prefix_test.py`), and ninja tracks the file through the depfile.
