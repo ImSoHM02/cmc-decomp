@@ -3013,6 +3013,7 @@ vfunc60__12igMemoryFileFv = 0x00151EB0; // type:func
 vfunc64__12igMemoryFileFPvii = 0x00151EC0; // type:func
 vfunc6C__12igMemoryFileFv = 0x00151F60; // type:func
 vfunc78__12igMemoryFileFv = 0x00151FD0; // type:func
+vfunc7C__12igMemoryFileFv = 0x00151FE0; // type:func
 vfunc84__12igMemoryFileFv = 0x00152030; // type:func
 vfunc88__12igMemoryFileFv = 0x00152040; // type:func
 vfunc8C__12igMemoryFileFv = 0x00152050; // type:func

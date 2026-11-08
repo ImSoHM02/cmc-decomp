@@ -10,7 +10,7 @@
    Slots this class sets (offset: function):
      0x50: func_0018CAE0  0x54: func_00151CD0  0x58: func_00151DC0  0x5C: func_00151DD0
      0x60: func_00151EB0  0x64: func_00151EC0  0x68: func_00146160  0x6C: func_00151F60
-     0x70: func_00151F70  0x74: func_00151FA0  0x78: func_00151FD0  0x7C: func_00151FE0
+     0x70: func_00151F70  0x74: func_00151FA0  0x78: func_00151FD0  0x7C: vfunc7C
      0x80: func_001520E0  0x84: func_00152030  0x88: func_00152040  0x8C: func_00152050
      0x90: func_00152060  0x94: func_001520D0  0x98: func_00145F30  0x9C: func_001463E0
 */
@@ -27,7 +27,7 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual int vfunc78(); /* 0x78 */ /* hand: alch20 */
-    virtual int vfunc7C(); /* 0x7C getc */ /* (alch120) */
+    virtual int vfunc7C(); /* 0x7C getc */ /* (alch120) */ /* hand: body and symbol rename (alch143) */
     virtual int vfunc80(int c); /* 0x80 override; ungetc(c) (alch123) */
     virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
     virtual int vfunc88(); /* 0x88 */ /* hand: alch20 */

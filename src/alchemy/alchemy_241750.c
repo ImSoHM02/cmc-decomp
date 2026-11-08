@@ -40,7 +40,7 @@ extern Ps2Chan* D_0047A600[];
 extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
 extern char D_0043B290[];
-extern "C" void func_0018BDD0(int p, int tag);
+extern "C" void func_0018BDD0(void* block, int tag);
 extern "C" void* func_0018BD90(int size, int tag);
 extern "C" void func_00246550(int a, s64 b);
 extern "C" void func_00244CB0(Ps2Node18* node);
@@ -160,7 +160,7 @@ extern "C" void func_002419A0()
     for (i = 0; i <= D_0047A420; i++) {
         p = &D_00474420[i]._2C;
         if (*p) {
-            func_0018BDD0((int)*p, 4);
+            func_0018BDD0(*p, 4);
             *p = 0;
         }
     }
@@ -375,7 +375,7 @@ extern "C" void func_00244CB0(Ps2Node18* node)
     if (node->_next) {
         func_00244CB0(node->_next);
     }
-    func_0018BDD0(node->_0C, 9);
+    func_0018BDD0((void*)node->_0C, 9);
     func_00244100(node);
 }
 
