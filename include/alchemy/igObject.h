@@ -179,6 +179,23 @@ extern "C" void* D_00470A60; /* hand: alch2 */
 class igStringRef {
 public:
     igStringRef() : _string(NULL) {}
+    /* A counted copy from the pool, or null for a null string (meta-field slot 0xDC; alch57). */ /* hand: alch57 */
+    igStringRef(const char* string) {
+        char* copy;
+        if (!string) {
+            copy = NULL;
+        } else {
+            if (!D_00470A60) {
+                void* pool = func_0014D240(0x10);
+                if (pool) {
+                    pool = func_0014D040(pool);
+                }
+                D_00470A60 = pool;
+            }
+            copy = func_0014D190(D_00470A60, string);
+        }
+        _string = copy;
+    }
     ~igStringRef() {
         if (_string) {
             int* header = (int*)_string - 2;
