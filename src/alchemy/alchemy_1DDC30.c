@@ -235,7 +235,7 @@ extern "C" void func_00161A50(igDataList* list);
 extern "C" int func_00213F20(igGraphPath* path);
 extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time);
 extern "C" int func_00161DD0(void* list, igObject* item, int start);
-extern "C" void func_00200C80(igAttrStackManager* manager, igIntList* list);
+extern "C" void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list);
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta);
 extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time);
 extern igObject* D_00473BF8;
@@ -243,6 +243,13 @@ extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
 extern "C" int strcmp(const char* a, const char* b);
+extern "C" const char* D_003F0408; /* the string used when a counted string is empty (hand: alch47) */
+extern "C" int func_0022EA60(igTraversal* traversal, igNode* node); /* hand: alch47, traverses node (0x22EA60) */
+extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time);
+extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand: alch47 */
+extern "C" int func_00226460(); /* hand: alch47, registers on first call (0x226460) */
+extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFrustCullScale */
+extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
 extern "C" void func_00213D90(igNode* node, int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
@@ -8487,7 +8494,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200A30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200C80);
 
-extern "C" void func_00200E70(igAttrStackManager* manager, igIntList* list) {
+extern "C" void func_00200E70(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
     list->_count = 0;
     func_00200C80(manager, list);
 }
@@ -8583,9 +8590,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204750);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204AB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204B50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204BB0);
+extern "C" void func_00204B50(char* object, int index, int on) {
+    if (index < 8) {
+        if (on) {
+            *(unsigned char*)(object + 0x40) |= (unsigned char)(1 << index);
+        } else {
+            *(unsigned char*)(object + 0x40) &= (unsigned char)~(1 << index);
+        }
+    }
+}
+
+
+extern "C" unsigned char func_00204BB0(char* object, int index) {
+    if (index >= 8) {
+        return 0;
+    }
+    return *(unsigned char*)(object + 0x40) & (1 << index);
+}
 
 extern "C" int func_00204BE0(char* object) {
     return *(unsigned char*)(object + 0x40);
@@ -8674,7 +8696,18 @@ void igCommonTraversal::vfunc7C() {
     _timeStack->_count--;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208110);
+
+extern "C" int func_00208110(igNamedObject** a, igNamedObject** b) {
+    const char* nameA = (*a)->_name._string;
+    if (!nameA) {
+        nameA = D_003F0408;
+    }
+    const char* nameB = (*b)->_name._string;
+    if (!nameB) {
+        nameB = D_003F0408;
+    }
+    return strcmp(nameA, nameB);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208140);
 
@@ -9092,7 +9125,12 @@ void igFrustCullTraversal::vfunc58() {
     igCommonTraversal::vfunc58();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212E70);
+
+extern "C" void func_00212E70(igFrustCullTraversal* traversal, igMatrix44f* modelView, igMatrix44f* projection) {
+    func_001D9B90(&traversal->_compMat, modelView, projection);
+    traversal->_curMVMat = modelView;
+    traversal->_curProjectionMat = projection;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212EC0);
 
@@ -9104,9 +9142,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213800);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213830);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213880);
+extern "C" bool func_00213830(igFrustCullTraversal* traversal, float scale) {
+    if (scale < traversal->_outerScissorWindowScale) {
+        if (scale >= 1.0f) {
+            traversal->_outerFrustCullScale = scale;
+            D_003F6878 = 1.0f / scale;
+            return true;
+        }
+    }
+    return false;
+}
+
+
+extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
+    if (traversal->_outerFrustCullScale < scale) {
+        if (scale >= 1.0f) {
+            traversal->_outerScissorWindowScale = scale;
+            D_003F6880 = 1.0f / scale;
+            return true;
+        }
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002138D0);
 
@@ -9416,7 +9474,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F110);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F4D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021FD90);
+
+extern "C" void func_0021FD90(igMorphInstance* instance, long time) {
+    if (instance->_morphSeq) {
+        func_00220ED0(instance->_morphSeq, instance, time);
+    }
+    if (instance->_morphVa) {
+        func_0021F4D0(instance);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021FDE0);
 
@@ -9574,7 +9640,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225DF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226460);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002264F0);
+
+extern "C" int func_002264F0(igMetaObject* meta) {
+    if (meta == igLightAttr::_Meta) {
+        return 1;
+    }
+    if (meta == igLightStateAttr::_Meta) {
+        return func_00226460();
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 igMetaObject* igTransformSource::getMeta() {
@@ -9738,7 +9813,14 @@ int igSkeleton::vfunc70(int index) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E60);
+
+extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
+    int result = 0;
+    if (skin->_skinnedGraph) {
+        result = func_0022EA60(traversal, skin->_skinnedGraph);
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E90);
 
@@ -9752,7 +9834,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228050);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002280E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002281D0);
+
+extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager) {
+    func_00200C80(manager, sorter->_dlist->_contents);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002281E0);
 
