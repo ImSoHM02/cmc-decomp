@@ -1583,6 +1583,14 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch49, 2026-11-08
+`alchemy_1169E0`. 9 exact, all linked bare: 6429 -> 6438, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- **`igMetaField::vfunc60`** is `int` returning an `unsigned short` local set from `vfunc5C()`: the `andi 0xFFFF` after the call is the local's conversion. igCompoundMetaField's override (`return _size;`) changed to `int` with it, same code.
+- **Slot 0x98** is `void (igObject* object, void* source)` like 0x88..0x94 (igCompoundMetaField's override passes both on; `func_0015C970` dispatches it with the same arguments). Renamed `FP8igObjectPv` in igMetaField and igCompoundMetaField.
+- **Slots 0xAC/0xB0/0xB4** are `int (igObject* object1, igObject* object2)`, 1 when the field is equal in both objects: igMetaField's 0xAC compares `_size` bytes at `_offset` (0xB0/0xB4 forward to it), igCompoundMetaField's return 0 at the first child that differs, igObjectRefMetaField's and igStringMetaField's compare the stored pointers and call `func_00160850` for two non-null ones. Renamed `FP8igObjectP8igObject` in igMetaField, igCompoundMetaField, igMemoryRefMetaField, igObjectRefArrayMetaField, igObjectRefMetaField, igStringMetaField.
+- Exact: `igMetaField::vfunc60`, `vfuncAC`; igCompoundMetaField `vfunc88`, `vfunc8C`, `vfunc94`, `vfunc98`, `vfuncAC`, `vfuncB0`, `vfuncB4` (one loop over `_fieldList`).
+- Scripts: `build/alch49/s49.py` (slot 0x98), `s49b.py` (slots 0xAC..0xB4), `c4.py`, `c5.py`, `c6.py` (bodies), `doc49.py`; alch46's `ls2.py`, `rep.py`, `tr.sh`, `t/*.py` re-pathed.
+
 ## alch46, 2026-11-08
 `alchemy_1169E0`. 12 exact, all linked: 6396 -> 6408, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - **Default setters.** Ten `extern "C"` wrappers (`func_001375E0` bool, `00138B10` char, `0013C700` double, `001465F0` float, `0014CB20` int, `0014DDE0` long, `0015AEA0` int, `00169EA0` short, `0016DD70` unsigned char, `0016DF50` unsigned int) are `field->vfunc84(&value);` with the value spilled to the stack; exact bare at once, with the types the `arkRegisterFields` callers in `alchemy_1027D0` already declared.

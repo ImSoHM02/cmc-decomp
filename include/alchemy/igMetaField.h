@@ -29,7 +29,7 @@ public:
     virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 hand: alch3, sets the field of object from value (igDataPump::update) */
     virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */
-    virtual unsigned short vfunc60(); /* 0x60 */ /* hand: alch10 */
+    virtual int vfunc60(); /* 0x60 */ /* hand: alch10; int from the andi of the 0x5C result (alch49) */
     virtual int vfunc64(); /* 0x64 */ /* hand: alch6 */
     virtual void vfunc68(igObject* object); /* 0x68 */ /* hand: alch20 */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
@@ -43,14 +43,14 @@ public:
     virtual void vfunc8C(igObject* object, void* source); /* 0x8C */ /* hand: alch20 */
     virtual void vfunc90(igObject* object, void* source); /* 0x90 */ /* hand: alch20 */
     virtual void vfunc94(igObject* object, void* source); /* 0x94 */ /* hand: alch46, func_0015C970 dispatches 0x88..0x98 with the same arguments */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc98(igObject* object, void* source); /* 0x98 */ /* hand: alch49, as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual int vfuncA8(igObject* object1, igObject* object2); /* 0xA8 */ /* hand: alch20 */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual int vfuncAC(igObject* object1, igObject* object2); /* 0xAC */ /* hand: alch49, 1 when the field is equal in both objects */
+    virtual int vfuncB0(igObject* object1, igObject* object2); /* 0xB0 */ /* hand: alch49, 1 when the field is equal in both objects */
+    virtual int vfuncB4(igObject* object1, igObject* object2); /* 0xB4 */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual int vfuncB8(); /* 0xB8 */ /* hand: alch10 */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
