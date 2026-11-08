@@ -9896,7 +9896,23 @@ void igPsx2VertexArray2::vfunc58() {
     }
 }
 
+#ifdef NON_MATCHING
+extern const char D_004369A8[]; /* "DMABuffer_PS2" */
+extern const char D_00433F78[]; /* "_dmaBuffer" */
+extern "C" void func_001C7C60() {
+    func_001681D0(D_00470910, D_004369A8, 0x10);
+    igMetaField* field = func_0015DB50(igPsx2VertexStream::_Meta, D_00433F78);
+    igMemoryRefMetaField* memoryField;
+    if (field && func_00160B00(field, igMemoryRefMetaField::_Meta)) {
+        memoryField = (igMemoryRefMetaField*)field;
+    } else {
+        memoryField = NULL;
+    }
+    func_0015B730(memoryField, D_004369A8);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7C60);
+#endif
 
 void igPsx2VertexStream::vfunc38() {
     if (_isConfigured && _renderListHandle) {
