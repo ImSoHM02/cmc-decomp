@@ -28,15 +28,15 @@ public:
     virtual void vfunc7C(float arg); /* 0x7C */ /* hand: alch12 */
     virtual void vfunc80(IG_GFX_SPRITE_SIZE_SPACE arg); /* 0x80 */ /* hand: alch12 */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual void vfunc88(int index, const igVec3f* value); /* 0x88 hand: alch42 */
+    virtual void vfunc8C(int index, igVec3f* value); /* 0x8C hand: alch42 */
+    virtual void vfunc90(int index, unsigned int color); /* 0x90 hand: alch42 */
+    virtual void vfunc94(int index, const igVec4f* color); /* 0x94 hand: alch42 */
+    virtual unsigned int vfunc98(int index); /* 0x98 hand: alch42 */
+    virtual void vfunc9C(int index, igVec4f* color); /* 0x9C hand: alch42 */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual void vfuncA4(int corner, int index, igVec2f* value); /* 0xA4 hand: alch42 */
+    virtual igVec2f* vfuncA8(int corner, int index); /* 0xA8 hand: alch42 */
     virtual bool vfuncAC(); /* 0xAC */ /* hand: alch19 */
     igVisualContext* _context; /* 0x14 igObjectRefMetaField */
     igRef<igVertexArray> _vertexArray; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
