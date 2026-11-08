@@ -4,6 +4,19 @@
 #include "game/actor.h"
 #include "game/stage.h"
 
+/* The 14-byte card records of D_0041AB90 (view, as game_35A5E0's): a 3-bit kind at bits
+ * 12-14 of the first halfword. */
+typedef struct UnkCardDef {
+    /* 0x00 */ u16 unk00 : 12;
+    /* 0x00 */ u16 kind : 3;
+    /* 0x02 */ char pad02[0xC];
+} UnkCardDef;
+
+extern "C" {
+extern UnkCardDef D_0041AB90[];
+s32 func_003A7EF0(void);
+}
+
 extern "C" {
 extern u8 D_004933B0[];
 s32 func_0039A3E0(UnkActor *actor, u8 *list, u16 *count);
@@ -154,7 +167,39 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7DA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7E20);
 
+/* Script opcode: a jump by the kind of the player's card (actor 0xFE), id 0x115 mapped to its
+ * level tier first; the operands are a table of 16-bit offsets indexed by the kind. */
+#ifdef NON_MATCHING
+s32 func_003A7EF0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[func_0032E310(0xFE, 0)];
+    UnkActorInfo *info = actor->info;
+    u16 id = info->id;
+    u16 card;
+    u16 kind;
+    if (id == 0x115) {
+        u8 level = info->level;
+        u8 tier;
+        if (level < 3) {
+            tier = 0;
+        } else if (level < 6) {
+            tier = 1;
+        } else if (level < 8) {
+            tier = 2;
+        } else {
+            tier = 3;
+        }
+        card = tier + (actor->unk136 * 4 + 0x136);
+    } else {
+        card = id;
+    }
+    kind = D_0041AB90[card].kind;
+    D_0048FD40.pos += (s16)(op[kind * 2 + 1] << 8 | kind * 2 + op[kind * 2]);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7EF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8010);
 
