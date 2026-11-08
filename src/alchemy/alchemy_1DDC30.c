@@ -289,6 +289,10 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+extern igVertexArray* D_00474018; /* hand: alch87. The vertex array func_00231080 reads the first index from */
+extern igVertexArray* D_0047401C; /* hand: alch87. The vertex array func_00231080 reads the second index from */
+extern igIntList* D_00474020; /* hand: alch87. The vertex index list func_00231760 maps its keys through */
+extern "C" int func_00231080(const int* a, const int* b); /* hand: alch87. Compares two vertices attribute by attribute */
 extern igRenderPackageList* D_00473FB8; /* hand: alch84. The list igSorter::vfunc54 sorts */
 extern "C" void func_00138980(igMetaField* field, int index, int value); /* hand: alch84 */
 extern bool D_0046EA80; /* hand: alch84. The "useScratchPadForTraversal" registry flag */
@@ -10201,9 +10205,135 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igVertexArrayHelperFii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231080);
+#ifdef NON_MATCHING
+extern "C" int func_00231080(const int* a, const int* b)
+{
+    unsigned int i;
+    int ia;
+    int ib;
+    igVertexArray* va;
+    igVertexArray* vb;
+    unsigned int color;
+    unsigned int format;
+    unsigned char count;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231760);
+    va = D_00474018;
+    ia = *a;
+    ib = *b;
+    vb = D_0047401C;
+    format = *va->vfunc5C();
+    unsigned char texType;
+
+    if (format & 0x1) {
+        igVec3f pa;
+        igVec3f pb;
+        va->vfunc70(ia, &pa);
+        vb->vfunc70(ib, &pb);
+        if (pa[0] < pb[0]) return 1;
+        if (pa[0] > pb[0]) return -1;
+        if (pa[1] < pb[1]) return 1;
+        if (pa[1] > pb[1]) return -1;
+        if (pa[2] < pb[2]) return 1;
+        if (pa[2] > pb[2]) return -1;
+    }
+    if (format & 0x2) {
+        igVec3f na;
+        igVec3f nb;
+        va->vfunc7C(ia, &na);
+        vb->vfunc7C(ib, &nb);
+        if (na[0] < nb[0]) return 1;
+        if (na[0] > nb[0]) return -1;
+        if (na[1] < nb[1]) return 1;
+        if (na[1] > nb[1]) return -1;
+        if (na[2] < nb[2]) return 1;
+        if (na[2] > nb[2]) return -1;
+    }
+    if (format & 0x4) {
+        unsigned int cb;
+        color = va->vfuncA4(ia);
+        cb = vb->vfuncA4(ib);
+        if (color < cb) return 1;
+        if (color > cb) return -1;
+    }
+    count = (format & 0xF0) >> 4;
+    for (i = 0; i < count; i++) {
+        float wa = va->vfuncB0(i, ia);
+        float wb = vb->vfuncB0(i, ib);
+        if (wa < wb) return 1;
+        if (wa > wb) return -1;
+    }
+    count = (format & 0xF00) >> 8;
+    for (i = 0; i < count; i++) {
+        unsigned int xa = va->vfuncBC(i, ia);
+        unsigned int xb = vb->vfuncBC(i, ib);
+        if (xa < xb) return 1;
+        if (xa > xb) return -1;
+    }
+    count = (format & 0xF0000) >> 16;
+    for (i = 0; i < count; i++) {
+        igVec2f ta;
+        igVec2f tb;
+        va->vfuncC4(i, ia, &ta);
+        vb->vfuncC4(i, ib, &tb);
+        if (ta[0] < tb[0]) return 1;
+        if (ta[0] > tb[0]) return -1;
+        if (ta[1] < tb[1]) return 1;
+        if (ta[1] > tb[1]) return -1;
+    }
+    texType = (format & 0x300000) >> 20;
+    if (texType == 1) {
+        float sa = va->vfuncD0(ia);
+        float sb = vb->vfuncD0(ib);
+        if (sa < sb) return 1;
+        if (sa > sb) return -1;
+    } else if (texType == 2) {
+        igVec2f sa;
+        igVec2f sb;
+        va->vfuncD8(ia, &sa);
+        vb->vfuncD8(ib, &sb);
+        if (sa[0] < sb[0]) return 1;
+        if (sa[0] > sb[0]) return -1;
+        if (sa[1] < sb[1]) return 1;
+        if (sa[1] > sb[1]) return -1;
+    }
+    if (format & 0x800000) {
+        igVec3f ua;
+        igVec3f ub;
+        va->vfunc94(ia, &ua);
+        vb->vfunc94(ib, &ub);
+        if (ua[0] < ub[0]) return 1;
+        if (ua[0] > ub[0]) return -1;
+        if (ua[1] < ub[1]) return 1;
+        if (ua[1] > ub[1]) return -1;
+        if (ua[2] < ub[2]) return 1;
+        if (ua[2] > ub[2]) return -1;
+    }
+    if (format & 0x400000) {
+        igVec3f ua;
+        igVec3f ub;
+        va->vfunc88(ia, &ua);
+        vb->vfunc88(ib, &ub);
+        if (ua[0] < ub[0]) return 1;
+        if (ua[0] > ub[0]) return -1;
+        if (ua[1] < ub[1]) return 1;
+        if (ua[1] > ub[1]) return -1;
+        if (ua[2] < ub[2]) return 1;
+        if (ua[2] > ub[2]) return -1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231080);
+#endif
+
+extern "C" int func_00231760(const void* a, const void* b)
+{
+    int ib = *(const int*)b;
+    int ia = *(const int*)a;
+    int ka = ((int*)D_00474020->_data)[ia];
+    int kb = ((int*)D_00474020->_data)[ib];
+    return func_00231080(&ka, &kb);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002317C0);
 
