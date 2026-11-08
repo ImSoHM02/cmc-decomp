@@ -2004,3 +2004,11 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`), 3.0.3-020716 `-O4,s -sdatathre
 - `igVec4f::operator==` added to `igTypes.h` (member-wise `&&`): the material colour setters keep a 0/1 bool per compare, the shape of an inlined bool function. For a ruling.
 - Exact: igVertexArray1_1 0x30/0x54, igParticleArray 0x2C/0x70, igPointSpriteExt 0x74, igPsx2ScissorExt 0x70 (`x, y, w, h` locals for the viewport fallback), igPsx2VisualContext 0x24 (module calls taking the context first), 0x18C/0x194/0x19C.
 - Misses, back to INCLUDE_ASM: `vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f` (`igVec2f v = *value;` goes through the stack, 20 vs 14; float locals give 13 vs 14 with 0.5f built first and the products swapped). `vfunc1A4__19igPsx2VisualContextFRC7igVec4f` (28 diff): the target keeps `int* p = &material->_48` and puts the `|= 1` branch first; see the hand-off.
+
+## alch86
+
+5 exact in `alchemy_1027D0` (matched 6854 -> 6859), all linked, no NON_MATCHING added.
+- Signatures: igAttrDefaultManager's pure slot 0x58 is `igRef<igAttr> vfunc58(igMetaObject* meta, short unitID)` (generic and visual-context managers renamed `...FP12igMetaObjects`; 0x1159D0 sign-extends the short). igVisualContext's slot 0x10C returns `igVisualMask` (new 4-byte class in `igVisualContext.h`, name provisional) by value; igPsx2VisualContext redeclares it (symbol unchanged).
+- Exact: igGenericAttrDefaultManager 0x58, igGeometryMaskAttr 0x60 (`_mask = context->vfunc10C()._mask`), igGeometrySetAttr 0x68 (`_renderListHandle = -1` after the `if`, not inside), `func_00114410` (raw `igImage*` with a repeated `if (image)` around the release: for a ruling), `func_0010F340` (getClassMeta written out: the out-of-line `igAttr::getClassMeta` is not inlined; `short id = D_0046E804++;` local gives the single load: for a ruling).
+- Missed and left as INCLUDE_ASM: `vfunc30__10igAttrPoolFb` (a `igMetaObject* metas[4] = {...getClassMeta()...}` initialiser: the target zeroes 16 bytes with a byte loop and inlines getClassMeta; ours copies a constant block with `lq` and calls the getters).
+- Skipped: igMaterialAttr 0x7C-0x88 (colour setters clamping to two shared igVec4f constants at `D_004373E0`/`D_004373F0`, whose symbols are per-float).
