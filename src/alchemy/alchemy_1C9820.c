@@ -201,7 +201,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9A30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9C90);
 
+#ifdef NON_MATCHING
+/* FP registers only: the original numbers each a component above b * t (row in hard-functions.md) */
+/* Weighted add of two floats, out = a + b * t (as func_001C9F40). */
+extern "C" void func_001C9EF0(igVec2f* out, const igVec2f* a, const igVec2f* b, float t) {
+    out->set(a->x + b->x * t, a->y + b->y * t);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9EF0);
+#endif
 
 extern "C" float* func_001C9F20(UnkMorphVertex* vertex) {
     return vertex->_5C;
@@ -239,7 +247,16 @@ extern "C" float* func_001CA230(UnkMorphVertex* vertex) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA240);
 
+#ifdef NON_MATCHING
+/* FP registers only (row in hard-functions.md) */
+/* Two-weight add of two floats, out = a + b * t + c * u. */
+extern "C" void func_001CA4D0(igVec2f* out, const igVec2f* a, const igVec2f* b, const igVec2f* c,
+                              float t, float u) {
+    out->set(a->x + b->x * t + c->x * u, a->y + b->y * t + c->y * u);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA4D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA510);
 
@@ -262,7 +279,17 @@ extern "C" void func_001CAB00(float* out, const float* a, const float* b, float 
     out[0] = a[0] + b[0] * t;
 }
 
+#ifdef NON_MATCHING
+/* the original fuses only x into adda/madd (row in hard-functions.md) */
+/* Two-weight add of four floats, out = a + b * t + c * u. */
+extern "C" void func_001CAB20(igVec4f* out, const igVec4f* a, const igVec4f* b, const igVec4f* c,
+                              float t, float u) {
+    out->set(a->x + b->x * t + c->x * u, a->y + b->y * t + c->y * u, a->z + b->z * t + c->z * u,
+             a->w + b->w * t + c->w * u);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CAB20);
+#endif
 
 extern "C" float* func_001CABA0(UnkMorphVertex* vertex) {
     return vertex->_44;
@@ -286,7 +313,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC100);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC450);
 
+#ifdef NON_MATCHING
+/* the original fuses only x into adda/madd (row in hard-functions.md) */
+/* Two-weight add of three floats, out = a + b * t + c * u. */
+extern "C" void func_001CC640(igVec3f* out, const igVec3f* a, const igVec3f* b, const igVec3f* c,
+                              float t, float u) {
+    out->set(a->x + b->x * t + c->x * u, a->y + b->y * t + c->y * u, a->z + b->z * t + c->z * u);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC640);
+#endif
 
 extern "C" float* func_001CC6A0(UnkMorphVertex* vertex) {
     return vertex->_18;

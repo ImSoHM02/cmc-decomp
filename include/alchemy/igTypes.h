@@ -8,6 +8,8 @@
    are inferred from the sizes the field offsets show. */
 struct igVec2f {
     float x, y;
+    /* hand: alch153. As igVec3f's (the morph weighted adds 0x1C9EF0, 0x1CA4D0). */
+    void set(float a, float b) { x = a; y = b; }
     /* hand: alch45. Component by index (igPointSpriteExt slot 0xA0, 0x1A6D20, picks the axis by corner). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
