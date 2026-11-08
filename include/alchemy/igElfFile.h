@@ -26,13 +26,13 @@ public:
     virtual void vfunc78(); /* 78: func_00180E70 (vtab2) */
     unsigned char _header[52]; /* 0x10 igStructMetaField */
     int _sectionHeaderStringTableSize; /* 0x44 igIntMetaField */
-    unsigned char _sectionHeaderStringTable[4]; /* 0x48 igStructMetaField */
+    unsigned char* _sectionHeaderStringTable; /* 0x48 igStructMetaField (pointer, alch91) */
     int _sectionHeaderCount; /* 0x4C igIntMetaField */
-    unsigned char _sectionHeaders[4]; /* 0x50 igStructMetaField */
+    unsigned char* _sectionHeaders; /* 0x50 igStructMetaField (pointer, alch91) */
     int _symbolStringTableSize; /* 0x54 igIntMetaField */
-    unsigned char _symbolStringTable[4]; /* 0x58 igStructMetaField */
+    unsigned char* _symbolStringTable; /* 0x58 igStructMetaField (pointer, alch91) */
     int _symbolCount; /* 0x5C igIntMetaField */
-    unsigned char _symbols[4]; /* 0x60 igStructMetaField */
+    unsigned char* _symbols; /* 0x60 igStructMetaField (pointer, alch91) */
 };
 
 #endif

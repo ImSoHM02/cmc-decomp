@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" int func_0013BBF0(igDirectory* dir, igObject* object, const char* name, int flags);
 extern "C" const char* func_0016C770(igStringTable* table, int offset);
 extern "C" void func_0013C390(igDirectory* dir);
 extern "C" void func_0014B4C0(igIGBFile* file);
@@ -9853,7 +9854,16 @@ int igFloatMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__8igFolderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001466F0);
+extern "C" int func_001466F0(igIGBFile* file, int* header) {
+    int value = header[1];
+    if (file->_endianSwap) {
+        if (!D_0046FCC8) {
+            igIntMetaField::registerClass();
+        }
+        D_0046FCC8->vfuncC8(&value, 1);
+    }
+    return value;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146750);
 
@@ -9902,7 +9912,13 @@ extern "C" igResult func_001484C0(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148500);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148600);
+extern "C" igResult func_00148600(igIGBFile* file) {
+    if (file->_infoList->_count > 0) {
+        file->_infoListPlace = func_0013BBF0(file, file->_infoList, NULL, 0);
+        file->_hasInfo = true;
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igIGBFileFv);
 
@@ -12698,7 +12714,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001801E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igElfFileFPCcPci);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001808C0);
+struct igElfName {
+    int value;
+    const char* name;
+};
+extern "C" const char* func_001808C0(int value, igElfName* names) {
+    for (; names->name; names++) {
+        if (names->value == value) {
+            return names->name;
+        }
+    }
+    return D_00427ED0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180900);
 
@@ -13318,7 +13345,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__11igPsx2MediaFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__11igPsx2MediaFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc20__11igPsx2MediaFi);
+void igPsx2Media::vfunc20(int arg) {
+    igObject::vfunc20(arg);
+    func_0014DFB0(this);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__11igPsx2MediaFb);
 
