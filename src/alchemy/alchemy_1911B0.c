@@ -254,6 +254,13 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igCharList.h"
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
+extern int D_00472010; /* counts redundant matrix-optimisation sets */
+extern int D_004720AC[]; /* counts redundant projective-texture sets, per unit */
+extern "C" void func_001A7C10(igVertexArray1_1* array);
+extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array);
+extern "C" long D_00471CD0;
+extern "C" void func_00253710(void* format, unsigned int num, unsigned int offset, float time);
+extern "C" long func_00246520();
 extern "C" bool D_0046EA40;
 extern "C" bool D_0046EA44;
 extern "C" bool D_0046EA48;
@@ -8542,7 +8549,20 @@ float igPsx2VisualContext::vfunc36C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD2E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD340);
+extern "C" void func_001BD340(igPsx2VisualContext* context, bool enabled) {
+    if (D_0046EA40) {
+        enabled = false;
+    }
+    if (context->_matrixOptimizationEnable == enabled) {
+        D_00472010++;
+    }
+    context->_matrixOptimizationEnable = enabled;
+    if (enabled == true) {
+        func_0023DC70(0x13);
+    } else {
+        func_0023DC20(0x13);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD3B0);
 
@@ -9009,7 +9029,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__19igPsx2Particle
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__19igPsx2ParticleArrayFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc6C__19igPsx2ParticleArrayFv);
+void igPsx2ParticleArray::vfunc6C() {
+    if (!_hardwareSupport) {
+        igParticleArray::vfunc6C();
+        return;
+    }
+    if (_currentTime > _particleLifeEnd || _currentTime < _particleLifeStart) {
+        return;
+    }
+    D_00471CD0 += _particleNum;
+    if (func_0023DCD0(0x17)) {
+        func_0023DC70(0x17);
+    }
+    func_00253710(_ps2ParticleFormat, _particleNum, _particleOffset, _currentTime);
+    if (_bSynchronize) {
+        _lSequence = func_00246520();
+    }
+}
 
 unsigned int igPsx2ParticleArray::vfunc58(void* data) {
     vfunc5C(data, _arrayIndex);
@@ -9462,7 +9498,21 @@ extern "C" void func_001C4EF0(igPsx2VisualContext* context) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C4F20);
+extern "C" void func_001C4F20(igPsx2VisualContext* context, int unitID, bool projective) {
+    if (unitID < 8) {
+        if (context->_currentTextureProjectiveState[unitID] == projective) {
+            D_004720AC[unitID]++;
+        }
+    }
+    context->_currentTextureProjectiveState[unitID] = projective;
+    if (unitID == 0) {
+        if (projective) {
+            func_0023DC20(0x1A);
+        } else {
+            func_0023DC70(0x1A);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C4FA0);
 
@@ -9560,7 +9610,19 @@ void igPsx2VertexArray1_1::vfunc28() {
     igObject::vfunc28();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2C__20igPsx2VertexArray1_1Fv);
+void igPsx2VertexArray1_1::vfunc2C() {
+    if (_usageFlags & 4) {
+        func_00246550(1, _lSequence);
+    }
+    if (_vdata) {
+        func_001A7C10(this);
+        func_00160D80(this, _vdata);
+        _vdata = NULL;
+        _numVerts = 0;
+    }
+    func_001C5AC0(this);
+    igObject::vfunc2C();
+}
 
 void igPsx2VertexArray1_1::vfuncDC() {
 }
