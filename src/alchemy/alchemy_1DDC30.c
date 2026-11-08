@@ -417,7 +417,6 @@ void func_002017F0(igAttrStackManager* manager);
 void func_00222830(igNode* node, int flags);
 }
 
-#ifdef NON_MATCHING
 /* The file's module-init flag (0x46EA64, the first word of the unit's .sbss). */
 static bool sModuleInitialised;
 
@@ -426,9 +425,6 @@ extern "C" void func_001DDC30() {
         sModuleInitialised = true;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001DDC30);
-#endif
 
 igVertexArrayHelper* igVertexArrayHelper::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -8754,7 +8750,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203220);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203400);
 
-#ifdef NON_MATCHING
 extern "C" void func_002039C0(void* a, void* b, igAABox* box);
 
 extern "C" igAABox* func_00203960(void* a, void* b) {
@@ -8762,9 +8757,6 @@ extern "C" igAABox* func_00203960(void* a, void* b) {
     func_002039C0(a, b, box);
     return box;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203960);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002039C0);
 
@@ -8889,16 +8881,12 @@ void igCommonTraversal::vfunc70() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__17igCommonTraversalFv);
 
-#ifdef NON_MATCHING
 extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
 
 extern "C" void func_00207860(igCommonTraversal* traversal, const igMatrix44f* viewMat) {
     func_001D9F90(&traversal->_viewMat, viewMat);
     func_001DB2E0(&traversal->_viewMatInv, viewMat);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207860);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002078B0);
 
@@ -9435,23 +9423,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__10igGeometryFib)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igGeometryFPC11igMatrix44f);
 
-#ifdef NON_MATCHING
-unsigned int igGeometry::vfunc94() {
-    igAttrList* list = _attributes;
-    unsigned int count = 0;
-    for (unsigned int i = 0; i < list->_count; i++) {
-        igGeometryAttr* attr = (igGeometryAttr*)((igAttr**)list->_data)[i];
-        if (attr->_primType == IG_GFX_DRAW_TRIANGLES) {
-            count += attr->_numPrims;
-        } else if (attr->_primType == IG_GFX_DRAW_TRIANGLE_STRIP) {
-            count += attr->_vertexArray->_numVerts - attr->_numPrims * 2;
-        }
-    }
-    return count;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igGeometryFv);
 
@@ -9883,7 +9855,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224380);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224540);
 
-#ifdef NON_MATCHING
 extern "C" void func_002280E0(void* a, int b, int c);
 
 extern "C" void func_00224700(char* object, char* other) {
@@ -9892,9 +9863,6 @@ extern "C" void func_00224700(char* object, char* other) {
         func_002280E0(*(void**)(other + 0x44), *(int*)(object + 0xE8), *(int*)(other + 0x34));
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224700);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224760);
 
@@ -10090,7 +10058,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igSkeletonFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__10igSkeletonFiPi);
 
-#ifdef NON_MATCHING
 int igSkeleton::vfunc74(int index, int n) {
     int iterator = 0;
     int count = 0;
@@ -10104,9 +10071,6 @@ int igSkeleton::vfunc74(int index, int n) {
     } while (result != -1);
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igSkeletonFii);
-#endif
 
 int igSkeleton::vfunc70(int index) {
     int iterator = 0;
@@ -10738,7 +10702,6 @@ void igTransformSequence1_5::vfuncA8(int index, const igQuaternionf& value) {
     }
 }
 
-#ifdef NON_MATCHING
 void igTransformSequence1_5::vfuncB4(int index, const igVec3f& value) {
     if (_drivenChannels & 4) {
         float z = value.z;
@@ -10751,9 +10714,6 @@ void igTransformSequence1_5::vfuncB4(int index, const igVec3f& value) {
         q->w = 0.0f;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB4__22igTransformSequence1_5FiRC7igVec3f);
-#endif
 
 void igTransformSequence1_5::vfuncBC(int index, const igVec3f& value) {
     if (_drivenChannels & 8) {
@@ -10855,7 +10815,6 @@ int igSkeleton::vfunc5C() {
     return _jointCount;
 }
 
-#ifdef NON_MATCHING
 const char* igSkeleton::vfunc60(int index) {
     const char* name = ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_name._string;
     if (name) {
@@ -10863,9 +10822,6 @@ const char* igSkeleton::vfunc60(int index) {
     }
     return D_0042F108;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__10igSkeletonFi);
-#endif
 
 int igSkeleton::vfunc68(int index) {
     return ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_parentIdx;
@@ -10976,13 +10932,9 @@ igMetaObject* igFrustCullTraversal::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 void igCommonTraversal::vfunc6C(igSorter* sorter) {
     _sorter = sorter;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__17igCommonTraversalFP8igSorter);
-#endif
 
 #ifdef NON_MATCHING
 void igCommonTraversal::vfunc64(long time) {
@@ -11114,13 +11066,9 @@ bool igAnimationSystem::vfunc54() {
     return _animHierarchy != NULL;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igAnimationCombinerList::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__23igAnimationCombinerListFv);
-#endif
 
 igMetaObject* igAnimationCombinerBoneInfo::getMeta() {
     return _Meta;
