@@ -291,6 +291,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern "C" igProperty* func_00214940(igHashedUserInfo* info); /* hand: sig12, creates _searchProperty on first use and returns it */
 extern igMetaField* igLightAttr_k_position; /* hand: alch155 */
 extern igMetaField* igLightAttr_k_direction; /* hand: alch155 */
 extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix); /* hand: alch155 */
@@ -9397,7 +9398,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EA50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 
-void igEnvironmentMapShader2::vfuncAC() {
+void igEnvironmentMapShader2::vfuncAC(igTraversal* traversal) {
 }
 
 igQuaternionfList* igTransformSequence::vfuncB0() {
@@ -9704,11 +9705,49 @@ extern "C" int func_00214920(igProperty** a, igProperty** b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214940);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__16igHashedUserInfoFv);
+#ifdef NON_MATCHING
+/* sig12: near miss (3 diffs): the store of the probe to the stack comes before the load of
+   _propertyList; the target stores it in the call's delay slot (docs/hard-functions.md). */
+igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
+    igProperty* search = func_00214940(this);
+    search->_key = key;
+    int index = _propertyList->sortedFind(search, func_00214920);
+    if (index == -1) {
+        return NULL;
+    }
+    return ((igProperty**)_propertyList->_data)[index];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__16igHashedUserInfoFP13igPropertyKey);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__16igHashedUserInfoFv);
+igResult igHashedUserInfo::vfunc90(igPropertyKey* key) {
+    igProperty* search = func_00214940(this);
+    search->_key = key;
+    igPropertyList* list = _propertyList;
+    int index = list->sortedFind(search, func_00214920);
+    if (index >= 0) {
+        list->removeAt(index);
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__16igHashedUserInfoFv);
+#ifdef NON_MATCHING
+/* sig12: near miss (35 diffs): count and index swap s0/s2, and the insert's copy is scheduled
+   differently (docs/hard-functions.md). */
+igResult igHashedUserInfo::vfunc94(igProperty* property) {
+    igPropertyList* list = _propertyList;
+    int count = list->getCount();
+    list->sortedInsert(property, func_00214920);
+    if (count == _propertyList->getCount()) {
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__16igHashedUserInfoFP10igProperty);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214CC0);
 
@@ -10218,7 +10257,7 @@ bool igShader2::vfunc8C() {
     return !_configured;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderDataFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderDataFi);
 
 void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
     func_00161B00(_attrPushLists, push);
@@ -10748,9 +10787,23 @@ void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int sr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__19igVertexArrayHelperFv);
+void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
+    unsigned int count = geometry->_attributes->getCount();
+    for (unsigned int i = 0; i < count; i++) {
+        igAttr* object = ((igAttr**)geometry->_attributes->_data)[i];
+        igGeometryAttr* attr;
+        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+            attr = (igGeometryAttr*)object;
+        } else {
+            attr = NULL;
+        }
+        if (attr) {
+            vfunc74(attr);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFv);
 
@@ -10989,7 +11042,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC8__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFv);
 
