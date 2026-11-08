@@ -1,41 +1,40 @@
 # alch12 chain hand-off (alchemy_1C9820)
 
-Last lane: alch109 (0 exact; 4 functions narrowed). alch95's hand-off is in git history.
+Last lane: alch112 (2 exact and linked: `0x1DC2B0` nlerp, `0x1DB640` determinant). alch109's
+hand-off is in git history.
 
 ## Helpers available
-- `igFabs(float)` in `include/alchemy/igMath.h`; `sqrtf` from `<math.h>` (emits `sqrt.s`).
-- `igVec3f::dot(const igVec3f&)` in `igTypes.h` (accepted).
+- `igFabs`, `igDet2x2`, `igDet3x3` (Graphics Gems I form) in `include/alchemy/igMath.h`;
+  `sqrtf` from `<math.h>` (emits `sqrt.s`; igTypes.h now includes it).
+- `igVec3f::dot`, `igQuaternionf::length()` in `igTypes.h`; `igSphere::isEmpty()` in `igSphere.h`.
+  The det inlines are free functions (like `igFabs`): ruling asked for.
 
-## Key finding (alch109)
-An inline function boundary stops MWCC reusing a load made before it. The target reloads
-fields this way in `0x1D7830` (`_radius`) and `0x1DC2B0` (`out->x`). Test-only inlines in a
-`//== @head` block reproduce both. New inlines need a ruling first: ask the orchestrator for an
-igSphere empty-test member and an igQuaternionf length/normalise member before committing.
+## Key findings
+- Inline function boundaries stop MWCC reusing loads made before them (alch109).
+- `0x1DB640`: register colouring follows the order of the declaration list, the load order
+  follows the assignments. `float a1, a2, ..., d4;` in one list, then assigned row by row, was
+  the lever (Graphics Gems style). Try this split on other colouring puzzles.
+- `0x1DC2B0`: an if/else loading `b` in both arms fixed the delay slot and `mul` operand order.
 
 ## Open targets, in order
-1. `0x1DC2B0` quaternion nlerp: only the `bc1f` delay slot and the `-1.0f` mul operand order
-   are left once the length goes through an inline. C in the `hard-functions.md` row.
-   Next: negate through a quaternion-scale inline on fields, or the lerp through an inline.
-2. `0x1D7830`: with the inline empty test, 38 diffs: load order and far-point order are left.
-   Next: far point and midpoint through `igVec3f` inlines.
-3. `0x1D6E20`: 13 colouring diffs; next: row lengths through an inline per row.
-4. `0x1D6A40`: literal-copy question (two `5e-07f` pool copies); spellings don't make a second
-   `.lit4`. Probably a question for the orchestrator or tools (`tools/cc.py` placement).
-5. `0x1DB640` 4x4 determinant: not tried.
-6. alch70's list: `0x1D81A0`, `0x1D41C0`/`0x1D4290`, `0x1D73B0` with `0x1D4C60`, `0x1D7F90`,
-   `0x1D4B70`, `0x1DBE00`; then by size.
+1. `0x1D6E20` (13 colouring diffs): try the matrix elements as locals declared in one list and
+   assigned in another order (the 0x1DB640 lever).
+2. `0x1D7830` (38): far point computed y,z,x (target x,z,y); try the same split-declaration
+   lever on dx/dy/dz and the far point, or an if/else shape.
+3. `0x1D6A40`: leave (literal needs a unit split, ruled tooling).
+4. alch70's list: `0x1D81A0`, `0x1D41C0`/`0x1D4290`, `0x1D73B0` with `0x1D4C60`, `0x1D7F90`,
+   `0x1D4B70`, `0x1DBE00`; then by size. Graphics Gems I code (inverse.c, det, adjoint) may
+   be the source of other matrix helpers here: `0x1DB3E0` (adjoint) is the next guess.
 
 ## What worked
-- `tools/lane/try.sh alchemy/alchemy_1C9820 BLOCKS [--keep]`; then `bash build/<lane>/gates.sh`,
-  then `tools/unguard_loop.sh`.
-- `@head` lines are inserted once each, and lines already in the file are skipped (a lone `}`
-  gets dropped). Write a head inline on one line.
-- Declaration order of locals drives FP colouring (0x1D7510); variable reuse for results.
+- `tools/lane/try.sh alchemy/alchemy_1C9820 BLOCKS [--keep]` (1-2 s per run);
+  `build/alch112/runv.sh PREFIX` scores every `build/alch112/b/PREFIX*.c`.
+- Then `bash build/<lane>/gates.sh`, then `tools/unguard_loop.sh` (about 30 s here).
 
 ## Avoid
-- The worktree guard refuses compound commands with loops, `$(...)`-computed command names or
-  heredocs plus a build. Write files with the Write tool, or loop inside a script file.
+- The worktree guard refuses compound commands with loops, `$(...)` arithmetic or heredocs
+  plus a build. Write files with the Write tool and loop inside a script file.
 
 ## Half-done
-Nothing uncommitted. Rows to read: `hard-functions.md`, alchemy_1C9820 rows for 0x1D6E20,
-0x1D7830, 0x1DC2B0, 0x1D6A40.
+Nothing uncommitted. Rows: `hard-functions.md` alchemy_1C9820 rows for 0x1D6E20, 0x1D7830,
+0x1D6A40; `matching-log.md` "## alch112".

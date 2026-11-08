@@ -1970,6 +1970,14 @@ PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): 1 exact and linked, no `NON_MA
 - Skipped: `func_00245F70` (an `mfc0 $12` interrupt-status read, hand-written in the original), `func_00259480` (jump table `jtbl_0043B560` in assembly data), `func_0024CF30` (GS packet template: a halfword store into a word that is then copied; needs a union, not tried).
 - Scripts: `build/alch74/` (alch71's `put.py`, `chk.sh`, `cmp.py`, `dis.sh`, `score.py`, `unw.py`, `wrap.py` with the lane path; alch71's `b2.c`, `b3.c`, `b4.c`, `b6.c`).
 
+## alch112, 2026-11-08
+`alchemy_1C9820` (chain alch12). Exact and guarded (2): `func_001DC2B0` (quaternion nlerp), `func_001DB640` (4x4 determinant). Gates 4/4, 0 WARN/HIT, 0 worse; 6957 -> 6959.
+- `func_001DC2B0`: an `if`/`else` that loads `b` in each arm (`bx = -1.0f * b->x` ... else `bx = b->x` ...) with the dot product read straight from `a`/`b`, and the length through the new `igQuaternionf::length()` member. The single-load form with a conditional negation keeps the `bc1f` delay slot and the `mul` operand order wrong whatever the spelling (`-1.0f * bx`, `bx * -1.0f`, a `neg` local, a test inline: all 52).
+- `func_001DB640` is Graphics Gems I's `det4x4`: `float a1, a2, a3, a4, b1, ..., d4;` declared in one list, assigned row by row (`a1 = m[0][0]; b1 = m[0][1]; ...`), then `a1 * det3x3(b2, b3, b4, c2, c3, c4, d2, d3, d4) - b1 * ... + c1 * ... - d1 * ...` with `det3x3`/`det2x2` (`a * d - b * c`) as inlines (`igDet3x3`/`igDet2x2` in `igMath.h`). Minors as locals: 42; the inlines with initialised locals: 49 (instructions right, colours wrong); locals declared column by column with initialisers: 2 (two loads swapped); split declaration and assignment: exact. The register colouring follows the declaration list, the load order the assignments.
+- Not matched: `func_001D7830` (38), `func_001D6E20` (13): rows in `hard-functions.md`.
+- Headers: `igQuaternionf::length()` (igTypes.h now includes `<math.h>`), `igSphere::isEmpty()`, `igDet2x2`/`igDet3x3` (free inlines next to `igFabs`; need a ruling).
+- Scripts: `build/alch112/` (`runv.sh PREFIX` scores every `b/PREFIX*.c` block, ends `RUNV END`; `gen7830.py`, `gen6e20.py`, `genk*.py` block generators).
+
 ## alch109, 2026-11-08
 `alchemy_1C9820` (chain alch12). No new exact functions (6932 -> 6932); gates 4/4, 0 WARN/HIT. Rows in `hard-functions.md` for `0x1D6E20`, `0x1D7830`, `0x1DC2B0`, `0x1D6A40`.
 - Inline boundaries stop MWCC reusing an earlier load. With the empty test through a test-only inline (`return s->_radius < 0.0f;`), `0x1D7830` reloads `_radius` after the centre loads as the target does (42 -> 38 diffs). Taking `0x1DC2B0`'s length through a test-only inline makes it reload `out->x` after the sum, which matches the target's normalise part. Both inlines are unruled, so the C stays out.
