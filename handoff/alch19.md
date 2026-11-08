@@ -1,13 +1,14 @@
 # alch19 chain hand-off (alchemy_1911B0)
 
-Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21, alch69 16, alch73 10, alch77 7, alch82 10, alch85 7, alch88 4, alch100 2, alch105 1, alch108 21, alch111 3, alch114 2, alch115 4, alch118 6, alch122 8, alch124 4, alch127 6, alch129 7, alch132 7, alch134 0, alch137 0, alch140 3, alch142 2, alch146 8, alch149 4, sig3 5 exact and linked (`igPsx2VisualContext::vfunc8C`, `igPsx2PointSpriteExt::vfunc78`/`vfunc84`, `func_001A3980`, and `igTimeTransform1_5::vfunc4C` in alchemy_1DDC30). Read `docs/matching-log.md` "## sig3", "## alch149".
+Done: alch19 106, alch21 58, alch24 18, alch31 11, alch34 2, alch42 22, alch45 10, alch58 21, alch61 14, alch65 21, alch69 16, alch73 10, alch77 7, alch82 10, alch85 7, alch88 4, alch100 2, alch105 1, alch108 21, alch111 3, alch114 2, alch115 4, alch118 6, alch122 8, alch124 4, alch127 6, alch129 7, alch132 7, alch134 0, alch137 0, alch140 3, alch142 2, alch146 8, alch149 4, sig6 1 (`igPsx2VertexArray1_1::vfunc4C`; read "## sig6"), sig3 5 exact and linked (`igPsx2VisualContext::vfunc8C`, `igPsx2PointSpriteExt::vfunc78`/`vfunc84`, `func_001A3980`, and `igTimeTransform1_5::vfunc4C` in alchemy_1DDC30). Read `docs/matching-log.md` "## sig3", "## alch149".
 
 ## Open targets, in order
 1. Static meta tables left: `func_001ADD20` (8 entries, 4 diff, registers; row), `func_001ADDC0` (needs a name for `D_004726F8`). Same pattern near `0x1ADB10`-`0x1ADE10`.
 2. `func_001B8370` (2 diff, delay-slot fill from the join; row).
 3. `func_001C8800` (guarded, 7 diffs, frame only): read `vfunc60__18igPsx2VertexStreamFv`'s stack temporaries first.
-4. Now unblocked by sig3's slot 0x4C retype (`vfunc4C(igMetaObject* meta)`): `vfunc4C__20igPsx2VertexArray1_1FP12igMetaObject` (48 lines), `vfunc4C__16igVertexArray1_1FP12igMetaObject` (136), and in other units `vfunc4C__22igTransformSequence1_5FP12igMetaObject` (1DDC30) and `vfunc4C__17igGeometryAttr1_5FP12igMetaObject` (1027D0). Pattern: `if (Base::_Meta == meta) { ... }` (this operand order is the exact one).
-5. igPointSpriteExt base bodies now typed: `vfunc78__16igPointSpriteExtFUsUs` (big, sprite corners) and `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii`.
+4. Slot 0x4C: sig6 did igPsx2VertexArray1_1's and igTransformSequence1_5's. Left: `vfunc4C__16igVertexArray1_1FP12igMetaObject` (136 words, ignores `meta`, needs `func_001A75C0` typed) and `vfunc4C__17igGeometryAttr1_5FP12igMetaObject` (1027D0; needs the retypes in "## sig6").
+5. igPointSpriteExt base: `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` has a fifth argument (`t0`, passed on as `igVertexArray::vfunc58`'s fourth) and returns the summed byte size: retype slot 0x84 (base and igPsx2PointSpriteExt, which passes 4 arguments today) before the body. `vfunc78__16igPointSpriteExtFUsUs` (big, sprite corners) not tried.
+5b. Placeholder scan: `python build/sig6/argscan.py alchemy_1911B0 alchemy_1DDC30` lists the `vfunc*Fv` whose asm reads a1-a3 before the first call (110; struct returns such as `igPsx2VisualContext::vfunc10C` are false positives: a0 is the result). Retype small ones from evidence, base and every override (skip slots with overrides in 1169E0).
 6. `vfunc60__18igPsx2VertexStreamFv`, `vfunc20__19igPsx2VisualContextFi`, `vfunc54`/`vfuncEC__20igVertexArray2HelperFv`; `vfunc318` (row).
 7. By size: `build/alch149/targets.txt` style list (`t/targets.py 600` from worker_tools/alch108, `show.py` with your targets path).
 

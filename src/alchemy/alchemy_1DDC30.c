@@ -6466,7 +6466,12 @@ igAttrStack* igAttrStack::instantiateFromPool(igMemoryPool* pool) {
     return (igAttrStack*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__11igAttrStackFv);
+void* igAttrStack::instantiateVtable() {
+    igAttrStack* object = new (NULL) igAttrStack;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAttrStack::registerClass() {
     func_0015E780(arkRegister);
@@ -10446,7 +10451,30 @@ igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc4C__22igTransformSequence1_5FP12igMetaObject);
+void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
+    if (igTransformSequence::_Meta == meta) {
+        if (_timeList) {
+            for (int i = 0; i < _timeList->getCount(); i++) {
+                long time = 1000000000 * ((double*)_timeList->_data)[i];
+                int index = _timeListLong->getCount();
+                igLongList* list = _timeListLong;
+                if (index < list->getCapacity()) {
+                    list->_count++;
+                } else {
+                    func_0013A480(list, index + 1, sizeof(long));
+                }
+                ((long*)list->_data)[index] = time;
+            }
+            _timeList->_count = 0;
+        }
+        if (_startTime >= 0.0) {
+            vfuncF0(1000000000 * _startTime);
+        }
+    }
+    _interpolationMethod[0] = 1;
+    _interpolationMethod[1] = 3;
+    _interpolationMethod[2] = 1;
+}
 
 void igTransformSequence1_5::vfuncF0(long offset) {
     _keyframeTimeOffset = offset;

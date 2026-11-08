@@ -14,7 +14,7 @@ class igRenderPackage;
    Slots this class sets (offset: function):
      0x50: func_00237F70
 */
-class igAttrStack : public igNonRefCountedObjectStack {
+class igAttrStack : public igTNonRefCountedObjectStack<igAttr> { /* hand: sig6, template base (vtable 0x46B380 equals the base's) */
 public:
     IG_DECLARE_META(igAttrStack)
     igRef<igAttr> _default; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
