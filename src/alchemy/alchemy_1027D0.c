@@ -4395,7 +4395,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc4C__17igGeometryAttr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc94__17igGeometryAttr1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc94__17igGeometryAttr1_5F11IG_GFX_DRAWUiUi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb);
 

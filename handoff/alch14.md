@@ -1,25 +1,27 @@
-# alch14 chain hand-off (alchemy_1DDC30), after alch121
+# alch14 chain hand-off (alchemy_1DDC30), after alch126
 
-Read `docs/matching-log.md` "## alch121" (and "## alch106" for the older open targets). Rows: hard-functions `vfunc94__10igGeometryFv` (alch121), `func_00209740`, `func_00204FC0` (alch106), `func_00231080` (alch87).
+Read `docs/matching-log.md` "## alch126" and "## alch121". Rows: hard-functions `vfunc94__10igGeometryFv` (alch121, alch126), `func_00209740`, `func_00204FC0` (alch106), `func_00231080` (alch87).
 
-## Done by alch121
-- 8 exact, unguarded and linked (byte-identical): `func_001DDC30`, `func_00207860`, `func_00203960`, `func_00224700`, `igSkeleton::vfunc60`/`vfunc74`, `igCommonTraversal::vfunc6C`, `igTransformSequence1_5::vfuncB4` (z/y/x locals: ruling asked).
-- Signature changes and renames in `symbol_addrs.txt` (see the log); `_sorter` is now `igRef<igSorter>`.
+## Done by alch126
+- 6 exact, unguarded and linked: `func_00202E40`, `func_0021E160` (igGeometryAttr ref getters), `func_0021B260` (first string of an igStringRefList), `func_0020DB70` (igCompiledGraph compile function), `func_002039C0` (igBoundingBoxesMaker), `igVertexArrayHelper::vfuncA4(igGeometryAttr*)`.
+- Signatures: igGeometryAttr(1_5)::vfunc94(IG_GFX_DRAW, unsigned int, unsigned int), igVertexArrayHelper vfuncA4/vfuncB0 (symbol_addrs renamed, split rerun).
 
 ## Open targets, in order
-1. Regenerate the list with alch121's `own.py` (gitignored in the alch121 worktree's `build/alch121/`; the orchestrator was asked to copy it to `worker_tools/alch121/`). Sorted by size; skip the 16-byte `sw zero,0(a0); return a0` (igRef ctors) and the 128-byte release+`__dl__` (igRef dtors), the 0x2383xx template members and the pool `instantiateVtable`s.
-2. Small ones seen but not written: `func_0021CE00` (`this->0x74->_data[index]`, called by 0x2098A0), `func_00202E40`/`func_0021E160` (return a counted ref of field 0xC/0x10 by value: hidden return pointer in a0), `func_0021B260` (same for an `igStringRef` at `0x10->_data[0]`, count at -4), `func_0020DB70`, `func_00220BB0` (0x34 sequence, 0x2C list: not igMorphInstance's layout), `func_002039C0` (resets an igAABox to the empty box, tail call 0x203400).
-3. Named members with known owners: `vfuncA4__19igVertexArrayHelperFv` (geometry attr with triangles, offset 0 and an index array: `this->vfuncB0(attr->_indexArray)`, then `attr->vfunc94(3, indexCount / 3, 0)`), `vfunc58__11igSceneInfoFv`/`vfunc58__12igShaderInfoFv` (need `igInfo::vfunc58(const char*)` and renames of every override), `vfunc58__15igShaderFactoryFv` (returns a null ref; igIniShaderFactory's override takes an argument).
-4. alch106's list: `0x231080`, `0x203180`, `0x225D90`, `0x204FC0`.
+1. `build/tools-shared/worker_tools/alch121/own.py` (copy to `build/<lane>/`, sed `alch121` -> lane) lists bare INCLUDE_ASMs <= 200 bytes by size; `sa.py NAME` prints compact asm. Skip igRef ctors/dtors (16/128 bytes), 0x2383xx template members, pool `instantiateVtable`s.
+2. Small ones with unknown owners: `func_0021CE00` (`a0->0x74->_data[index]`; a0 is a child of an igGroup in `0x2098A0`), `func_00220BB0` (0x34 igMorphSequence*, 0x2C igFloatList*, `func_00220EE0(_34, _2C, time)` then `func_002209F0(this)`). Find the class from its callers or the meta field offsets before writing.
+3. `vfunc58__15igShaderFactoryFv`: returns a null counted ref (hidden return pointer a0, `this` a1, a name in a2 in igIniShaderFactory's override `0x2158F0`). Needs the ref's type from the override's success path, then both headers, symbol_addrs and split.
+4. `vfunc58__11igSceneInfoFv`/`vfunc58__12igShaderInfoFv` (need `igInfo::vfunc58(const char*)` and all overrides renamed).
+5. alch106's list: `0x231080`, `0x203180`, `0x225D90`, `0x204FC0`.
+6. `0x203400` (igBoundingBoxesMaker fill, 0xC0 frame): args are now known from `0x2039C0` (box, skinnedBox, node, depth 0, useWholeAnimation, setBoundingBoxes, time).
 
 ## What worked
-- Owner-typed first parameter, several per blocks file, `try.sh --keep`, then gates, then `tools/unguard_loop.sh`.
-- A member signature change: header (base too, pure slots included), `symbol_addrs.txt`, the INCLUDE_ASM name in the unit, then `configure.py --split` (about a minute).
-- A unit's module flag as a file `static bool` in the function's own block links at the start of the unit's `.sbss`.
+- Free `extern "C"` functions with an owner-typed first parameter; igRef/igStringRef return by value matches out-of-line inline getters.
+- Chained `x = y = z = constant` stores give the game's z,y,x store order; a local for a field-held pointer stops MWCC reloading it between chains.
+- Signature change: header (base and pure slots too), `symbol_addrs.txt`, the INCLUDE_ASM name (other units too), `configure.py --split`.
 
 ## Avoid
-- Heredocs and `&&` chains with `cat >`: the worktree guard refuses them; use the Write tool.
-- Loops whose game version has a `0 < count` guard: equiv_check WARNs on our shape.
+- `igGeometry::vfunc94`: six loop forms are 34 diffs (row); don't retry without a matched model of the `sltu at,zero,n` guard.
+- Heredocs with `cat >` (guard refuses); use the Write tool and script files.
 
 ## Half-done
-Nothing uncommitted. Blocks in `build/alch121/` (gitignored).
+Nothing uncommitted. Blocks in `build/alch126/` (gitignored).
