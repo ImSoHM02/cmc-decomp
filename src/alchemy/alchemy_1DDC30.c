@@ -8645,7 +8645,6 @@ void igAttrStackManager::vfunc54() {
     }
 }
 
-#ifdef NON_MATCHING
 void igAttrStackManager::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
@@ -8660,14 +8659,12 @@ void igAttrStackManager::vfunc20(int arg) {
             func_0013A480(list, index + 1, sizeof(igAttrStackManager*));
         }
         ((igAttrStackManager**)list->_data)[index] = this;
+        igRegistry* registry = D_00470908->_registry;
         bool simple = _simpleLightMgr;
-        func_001668A0(D_00470908->_registry, 7, "simpleLightManagementState", &simple, false, 0);
+        func_001668A0(registry, 7, "simpleLightManagementState", &simple, false, 0);
         _simpleLightMgr = simple;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__18igAttrStackManagerFi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc24__18igAttrStackManagerFv);
 
@@ -9826,7 +9823,23 @@ igNode* igNode::vfunc58(int index) {
     return ((igNode**)_parentList->_data)[index];
 }
 
+#ifdef NON_MATCHING
+bool igNode::vfunc7C(igNode* parent) {
+    igNonRefCountedNodeList* list = _parentList;
+    if (list) {
+        int index = list->getCount();
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igNode*));
+        }
+        ((igNode**)list->_data)[index] = parent;
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__6igNodeFP6igNode);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__6igNodeFP6igNode);
 
