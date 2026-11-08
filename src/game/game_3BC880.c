@@ -124,7 +124,7 @@ extern const u8 D_004206D0[][8];
 /* D_004FEA30[16].unk136. */
 extern u8 D_00500F66;
 s16 func_003C5880(UnkAI *ai, UnkActor *actor);
-s16 func_003BE560(UnkAI *ai);
+u16 func_003BE560(UnkAI *ai);
 void func_003BC9F0(UnkAI *ai, s32 arg1);
 void func_003BE380(UnkAI *ai, s32 arg1);
 void func_003C1000(UnkAI *ai, s32 criterion, s32 weight);
@@ -275,7 +275,51 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BD880);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BE380);
 
+#ifdef NON_MATCHING
+/* The element whose terrain bonuses add up highest over the whole board (the first on a tie). */
+u16 func_003BE560(UnkAI *ai) {
+    u16 sums[8];
+    UnkBoard *board;
+    UnkCell *cell;
+    const u8 *bonus;
+    s32 i;
+    u16 best;
+    u16 element;
+
+    sums[0] = 0;
+    sums[1] = 0;
+    sums[2] = 0;
+    sums[3] = 0;
+    sums[4] = 0;
+    sums[5] = 0;
+    sums[6] = 0;
+    sums[7] = 0;
+    board = D_005033A0;
+    cell = board->cells;
+    for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++, cell++) {
+        bonus = D_0041BE60[(cell->id & 0xFF) + D_00421610[(cell->id >> 8) & 0xFF]];
+        sums[0] += bonus[0];
+        sums[1] += bonus[1];
+        sums[2] += bonus[2];
+        sums[3] += bonus[3];
+        sums[4] += bonus[4];
+        sums[5] += bonus[5];
+        sums[6] += bonus[6];
+        sums[7] += bonus[7];
+    }
+    element = 0;
+    best = 0;
+    for (i = 0; i < 8; i++) {
+        if (best < sums[i]) {
+            best = sums[i];
+            element = i;
+        }
+    }
+    return element;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BE560);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BE720);
 

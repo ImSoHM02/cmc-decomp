@@ -2694,3 +2694,9 @@ CodeWarrior runtime: the two ruled names, the compiler-id entries, the throw dis
 - Types added to the unit: `IndexEntry`, `ExceptionRange` (24 bytes), `HandlerRecord`, `CatchInfo`, named fields of `ThrowContext`; `func_00102450` takes `(range, pc)` (the pc is in `a1` at the call; still exact).
 - GATES cwrt4: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (0 now 100%), 0 worse, 0 new; matched functions 7247 -> 7247.
 - Blocks in `build/cwrt4/`: `c2.txt`-`c7.txt` (`func_00100CA0` variants), `d1.txt`, `d2.txt` (`func_00102140`).
+
+## game40, 2026-11-09
+- Medium functions (50-150 words) in `game_3BC880`, `game_317E20`, `game_32E630` with no row: `game_317E20` has none left; `game_32E630`'s `func_003322F0`/`func_003323E0` carry `cvt.w.s` (kd7), `func_00335150`/`func_00335580` were not tried.
+- No new exact functions. `func_003BE560` (`game_3BC880`) put in as NON_MATCHING (loop form, kd1, kd4); its declaration now returns `u16`.
+- `func_003C5880`/`func_003C5980`: kd7 plus a return narrowing 2.3 drops even for `return (s16)(...)`; kept as assembly (equiv_check WARN); the row describes the body.
+- `func_003BC9F0` reads a 0x6C-byte record per side at `D_0048FDE0` + 0x8C8 (`lhu` at 0, compared with the actor's 0x140); no type has that stride yet. Its control flow carries kd4 `nop`s.
