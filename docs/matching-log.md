@@ -1594,6 +1594,15 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch64, 2026-11-08
+`alchemy_1169E0`. 20 exact, all written bare (no `NON_MATCHING`); gate line in the lane report.
+- Slot return types from the bodies (mangled names unchanged): igSemaphore/igPsx2Semaphore 0x70 `unsigned int`; igThread/igPsx2Thread 0x74 and 0xA8 `igResult`; igIGBFile 0x64 `char*`.
+- Exact: igPsx2Semaphore 0x70 (status block `igPsx2SemaStatus` declared in the unit), 0x2C (`if (vfunc5C()) vfunc58(); igObject::vfunc2C();`, the call goes to igObject's, not igSemaphore's); igPsx2Thread 0x74, 0x78 (`bool running = false; if (...) running = true; return running;`); `func_0018BAB0`; igStackMemoryPool 0x70, 0x74; igIGBFile 0x64; slot 0xD8 of the int, double, float, char, long, short, unsigned int/long/short/char, virtual C function and bool meta fields.
+- 0xD8 scanners: `int count = 0; sscanf(string, FORMAT, value, &count); return count;`. The char-sized ones declare `int count` before `int number` (the other order swaps the two stack slots).
+- Declared in the unit: `sscanf`, `strncasecmp` (the project's `stdio.h`/`string.h` lack them), the scan formats `D_004299D0`, `D_00429A50`, `D_00429EA8`, `D_00429FB0`, `D_0042B280`, `D_0042B2A0`, `D_0042B2B0`, the bool words `D_004299D8`/`D_004299E0`, `ReferSemaStatus`, `ReferThreadStatus`, `D_00470B30` (`igThreadManager*`), `func_0018BB50`.
+- Left: igProgramFile 0x6C (takes arguments: igElfFile's override reads `a2`, `a3`, `t0`), igStackMemoryPool 0x144 (four arguments to `func_0014F7D0`), igArenaMemoryPool 0x190 (passes `a1`), igPsx2Thread 0x5C (64-bit microseconds in `a2`): all need a slot rename.
+- Scripts: `build/alch64/` (alch63's `tr.sh`, `chk.py`, `put.py`, `rep.py`, `ls2.py`, `targets.py` re-pathed; `b1.c`..`b7.c`; `doc64.py`).
+
 ## alch63, 2026-11-08
 `alchemy_1169E0`. 30 exact, all written bare (no `NON_MATCHING`): 6588 -> 6618, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - Slot signatures from the bodies (hidden `igResult` pointer in `a0`, `this` in `a1`): igSemaphore/igPsx2Semaphore 0x58, 0x74, 0x78, 0x80, 0x84 and igThread/igPsx2Thread 0x64, 0x68, 0x6C, 0xB0..0xBC return `igResult` (mangled names unchanged). Renamed from their argument use (`symbol_addrs.txt`, script `s63.py`): igSemaphore 0x60/0x68 `igResult (unsigned int)` (`FUi`, set `_initCount`/`_maxCount` while `_semaID == -1`), igThread 0x60 `void (void* result)` (`FPv`), 0xD8 `igResult (int deferred)` (`Fi`, `_isDeferred = deferred == 1`). igArenaMemoryPool 0x198/0x19C return `void*`; `igArenaState` gains `_start80C`/`_end810`.
