@@ -46,7 +46,7 @@ public:
     virtual long vfunc60(); /* 0x60 override; signature from igTraversal */
     virtual void vfunc64(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual void vfunc6C(igSorter* sorter); /* 0x6C */ /* hand: alch121, sets _sorter */
     virtual void vfunc70(); /* 0x70 */ /* hand: alch9 */
     virtual void vfunc58(); /* 0x58 */ /* hand: alch22 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
@@ -62,7 +62,7 @@ public:
     igTransformStack* _transformStack; /* 0x38 igObjectRefMetaField */
     igVisualContext* _vc; /* 0x3C igObjectRefMetaField */
     igNonRefCountedAttrList* _flushedAttrs; /* 0x40 igObjectRefMetaField */
-    igSorter* _sorter; /* 0x44 igObjectRefMetaField */
+    igRef<igSorter> _sorter; /* 0x44 igObjectRefMetaField (hand: alch121, counted reference, from vfunc6C) */
     igModelViewMatrixAttrPool* _matrixPool; /* 0x48 igObjectRefMetaField */
     igTimeAttrPool* _timePool; /* 0x4C igObjectRefMetaField */
     igVertexBlendMatrixAttrPool* _blendMatrixPool; /* 0x50 igObjectRefMetaField */

@@ -51,7 +51,7 @@ public:
     virtual igVec3fList* vfuncA4(); /* 0xA4 */ /* hand: alch14 */
     virtual void vfuncA8(int index, const igQuaternionf& value); /* 0xA8 */ /* hand: alch14 */
     virtual igQuaternionf* vfuncAC(int index); /* 0xAC */ /* hand: alch9 */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual void vfuncB4(int index, const igVec3f& value); /* 0xB4 */ /* hand: alch121 */
     virtual igQuaternionf* vfuncB8(int index); /* 0xB8 */ /* hand: alch9 */
     virtual void vfuncBC(int index, const igVec3f& value); /* 0xBC */ /* hand: alch14 */
     virtual igVec3f* vfuncC0(int index); /* 0xC0 */ /* hand: alch9 */
