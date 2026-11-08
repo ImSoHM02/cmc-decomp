@@ -1,6 +1,6 @@
 # alch12 chain hand-off (alchemy_1C9820)
 
-Last lane: alch183 (0x1D66B0 exact and linked; the other sphere tests share one dx/dy colour swap).
+Last lane: alch186 (sphere tests 0x1D74A0, 0x1D7010, 0x1D7310 exact and linked: `dy` declared before `dx`).
 
 ## Helpers available
 - `igFabs`, `igDet2x2`, `igDet3x3`, `igLengthSquared` in `include/alchemy/igMath.h`.
@@ -8,37 +8,37 @@ Last lane: alch183 (0x1D66B0 exact and linked; the other sphere tests share one 
 - vecops1: inline member-wise `operator=` and copy constructors on igVec2f/3f/4f.
 
 ## Key findings
-- alch153: adda/madd fusion happens at macro expansion in code-selection order; the first
-  `a + m1` / `+ m2` pair holds the one ACC until its `madd`.
-- alch180: a branchy 0/1 with no `andi` in a bool function is `return <float compare>`.
-- alch183: in an `int` function, `if (c) return 1; return 0;` (and `? 1 : 0`, `if (!c) return 0`)
-  folds into a bool with `andi 0xFF`; an `int result;` if/else-if/else chain over 2/1/0 keeps
-  the target's plain branches (`bc1f end` with `v0 = 0` in the slot; `b end; li v0, 1`).
+- alch153: adda/madd fusion happens at macro expansion in code-selection order.
+- alch183: in an `int` function `if (c) return 1; return 0;` folds into a bool (`andi 0xFF`);
+  an `int result;` if/else chain keeps plain branches.
+- alch186: named locals are numbered in declaration order, below all temporaries; FPR colouring
+  runs from the highest number down. The forwarder substitutes a single-use local into its use
+  when nothing in between kills its loads (the first `set` parameter, the first of rx/ry/rz),
+  so that component is evaluated last. `b * t + a` is canonicalised to `a + b * t`.
 
 ## Open targets, in order
-1. Sphere tests `0x1D74A0` (6), `0x1D7010` (6), `0x1D7310` (13): only dx/dy colours swapped
-   (target dx f4, dy f5, dz f3). Dump `build/alch183/d_b1`: x's values need numbers between
-   y's and z's (ours x < y < z, declaration order); see the row. 0x1D7310 also wants the result chain with inline squares (`c3.txt`, 12 by try.sh but
-   one word longer than the target: its last block falls through, no `b`).
-2. `0x1D7F90` skinning (guarded, 38): only the fusion order (ours y, z, x; target x, y, z).
-3. Weighted adds (row "weighted adds", guarded): `0x1CC640`/`0x1CAB20`, `0x1C9EF0`/`0x1CA4D0`.
-4. `0x1D41C0` (24), `0x1DBE00` (23 with component locals, not kept), `0x1D7830`, `0x1D6E20`.
+1. `0x1C9EF0` (8): `--sim` on `build/alch186/d_9ef0` says only "each `a` load after its product"
+   is missing (y-first is already right). Needs an unnamed product temporary evaluated before
+   `a`'s load (an inline taking the product as its first argument?). Then `0x1CA4D0` the same way.
+2. `0x1D7F90` skinning (38): forwarding, not fusion (row). Find a form where rx is not forwarded
+   into `out[0] += rx`; check code-selection order in a dump first. Then `w * (...)` operand order.
+3. `0x1D4A20`/`0x1D71A0` (bare, row "box and sphere against plane"): retype `igIntersectionFunction`
+   and `func_001D9710` to `int` (keep 0x1D9710 and 0x1D3FB0's registrations exact).
+4. `0x1CC640`/`0x1CAB20` (weighted adds row), `0x1D41C0` (24), `0x1DBE00` (23), `0x1D7830`, `0x1D6E20`.
 5. Bare by size (`sizes.py 100 300`): `0x1D9F90` (matrix copy, 128-bit), `0x1DB9E0`,
    `0x1DC3C0`, `0x1D5FB0`, `0x1D4290`, `0x1D8400`, `0x1D6AF0`, `0x1D71F0`, `0x1DB8C0`,
    `0x1DBCE0`, `0x1DBF80`, then `0x1D4C60`/`0x1D73B0` (row). Skip `0x1D9B10`,
    `0x1DB710`/`0x1DB7E0`, `0x1D8250` (VU0), the `vfuncDC` sprintf bodies, `0x1D90E0`/`0x1D9160`, `0x1DD7C0+`.
 
 ## What worked
-- `tools/lane/try.sh alchemy/alchemy_1C9820 BLOCKS [-v]`, then gates and `tools/unguard_loop.sh`.
-  try.sh's diff count can disagree with the gates' objdiff score: run the gates before keeping
-  a changed guarded body (alch183's 0x1D7310 c3 was "12" but a gate "worse").
-- Scripts in `build/tools-shared/worker_tools/alch180/` (main checkout): `extract.py`, `ovr.py`
-  (then `tools/mwdump.py ... --src-override`, `tools/mwdump_read.py DIR --class FPR`), `guard.py`, `sizes.py`.
+- `tools/lane/try.sh alchemy/alchemy_1C9820 BLOCKS [-v] [--keep]`, gates, `tools/unguard_loop.sh`.
+- Dump a guarded body directly: `python tools/mwdump.py src/alchemy/alchemy_1C9820.c FUNC --out DIR`
+  (NON_MATCHING is on); a block: `alch183/ovr.py` then `--src-override`. Read with
+  `tools/mwdump_read.py DIR --stage after-code-selection` and `--class FPR --sim --what renum:A:B`.
 
 ## Avoid
-- The worktree guard refuses heredocs, `cd X && sed > file` chains and `git` in pipelines:
-  write block files with the editor, run `bash build/alch183/gates.sh` plainly.
+- `git` in compound commands or pipelines (the worktree guard refuses); run it plainly.
 
 ## Half-done
-Nothing uncommitted. Rows: hard-functions.md alchemy_1C9820 "sphere functions" (alch183 part),
-`func_001D7F90`, 0x1D41C0, 0x1DBE00, "weighted adds"; matching-log "## alch183".
+Nothing uncommitted. Rows: hard-functions.md alchemy_1C9820 "sphere functions" (can move to done),
+`func_001D7F90`, "weighted adds", "box and sphere against plane"; matching-log "## alch186".
