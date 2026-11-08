@@ -5,7 +5,7 @@ Done so far: `docs/matching-log.md` "## strpool1", "## sig7", "## sig5", "## sig
 ## What worked
 - String pool: no new inline needed. `igStringRef(const char*)` (null test, intern) and `operator=(const char*)`
   (intern, release old, store) in `igObject.h` are the whole sequence. Setters are `obj->_field = name;`; a slot
-  cleared to the pool's empty string is `= (const char*)NULL`; a counted copy passed by value is a call to a
+  released and cleared is `= (const char*)NULL` (`0x14D190` returns NULL for NULL); a counted copy passed by value is a call to a
   function declared with an `igStringRef` parameter given a `char*` (implicit constructor temporary).
 - Meta-field bodies: copy parameters into locals declared in register order; parameters not copied take the
   high registers first, then locals in declaration order (igString D8: `igStringRef* ref = (igStringRef*)value;`).
