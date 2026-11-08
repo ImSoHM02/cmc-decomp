@@ -1,4 +1,5 @@
 #include "common.h"
+extern int D_0047D600[];
 
 extern unsigned int D_004742F0[];
 extern int D_0047A9D0;
@@ -100,7 +101,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251940);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251BA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251D90);
+extern "C" float func_00251D90(float a, float b, float c, float d, float e, float f, float g, float h, float i)
+{
+    return a * (e * i - f * h) - d * (b * i - c * h) + g * (b * f - c * e);
+}
 
 extern "C" void func_00251DD0(int count)
 {
@@ -171,9 +175,72 @@ extern "C" int func_00251FD0(int r)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251FD0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" int func_00252090(int start)
+{
+    unsigned int f;
+    int on;
+    int test;
+    int r = 0;
+    int i;
+    int n;
+    if ((D_004742F0[D_0047A9D0] >> 23) & 1)
+        n = D_0047C6F8;
+    else
+        n = 0;
+    for (i = start; i <= n; i++) {
+        f = D_004742F0[i];
+        on = (f >> 1) & 1;
+        test = (f >> 10) & 1;
+        if (on && test && (D_0047D600[i] == 1 || D_0047D600[i] == 3)) {
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252090);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" int func_00252140(void)
+{
+    unsigned int f;
+    int on;
+    int test;
+    int r = -1;
+    int i;
+    int n;
+    if ((D_004742F0[D_0047A9D0] >> 23) & 1)
+        n = D_0047C6F8;
+    else
+        n = 0;
+    for (i = 0; i <= n; i++) {
+        f = D_004742F0[i];
+        on = (f >> 1) & 1;
+        test = (f >> 10) & 1;
+        if (on && test) {
+            switch (D_0047D600[i]) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                if (r == 4)
+                    break;
+                r = D_0047D600[i];
+                break;
+            case 4:
+                r = 4;
+                break;
+            }
+        }
+    }
+    return r;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252140);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252230);
 
