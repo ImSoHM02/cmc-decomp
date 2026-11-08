@@ -1,15 +1,12 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-
 Last lane: alch166 (from `42fe1c1`). 3 exact (igStackMemoryPool 0x13C, 0xF4, 0xC4).
-
 ## Done this lane
 - Stack pool block header: the target reads it as a plain word with masks (`*header & 0x7FFFFFFF`
   gives `dsll32`/`dsrl32 1`; `& 0x80000000` and `|= 0x80000000` give `lui 0x8000; and/or` on the
   word). The ruled bitfield struct gives `lbu`/`sb` for the flag: taken out, not in the source.
 - `$at` compares with variables: `start > (unsigned int)block` / `start <= block` give
   `sltu at`; `block < start` / `block >= start` give a general register (matching-notes rule).
-- 0x13C: `start` declared before `size` (locals number in reverse declaration order).
-- C4: `unsigned int mask = alignment - 1;` right after the `_alignment` read.
+- 0x13C: `start` declared before `size`; C4: `mask = alignment - 1` right after `_alignment`.
 
 ## Avoid / open
 - igLocationTable 0x60 (16): `break` on an empty bucket is worse (35). Write igSymbolTable 0x60
@@ -18,7 +15,9 @@ Last lane: alch166 (from `42fe1c1`). 3 exact (igStackMemoryPool 0x13C, 0xF4, 0xC
 - igStackMemoryPool alloc/D0/CC: all repeat the `size == 0` test; wait for a ruling on how that is
   written. CC = calloc (`count * elemSize`, C4 push, `memset` with the padded size).
 - igAliasMemoryPool 0x140 (35): `_poolIndex` kept in `s1` across slot 0x164; check 0x164 first.
-- igMallocMemoryPool 0x13C/0x140: try the masked header word (as the stack pool) now.
+- igMallocMemoryPool 0x13C/0x140: its header IS a bitfield (`lbu 3; dsll32 24; dsrl32 31` for
+  bit 31, a 19-bit size at bits 5-23 by `dsll32 8; dsrl32 13`, plus 12 bits from the halfword at
+  +8 shifted by 19); the header sits 4 or 12 bytes below the block (bit 31 of the word below it).
 
 ## Open targets (smallest first, typed slots; `python <shared>/worker_tools/alch158/cand.py`)
 - igStackMemoryPool 0xD4/0xD8, igArenaMemoryPool 0x13C/0x140, igMallocMemoryPool 0x13C/0x140,
