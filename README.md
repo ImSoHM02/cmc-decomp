@@ -29,15 +29,15 @@ zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was 
 
 The game and the CodeWarrior runtime were built with a CodeWarrior build that is not
 public. Their functions are matched with the reconstructed compiler, the public
-2.3-991202 build with one documented patch (`tools/mwcc_patch`), so they are counted
+2.3-991202 build with two documented patches (`tools/mwcc_patch`), so they are counted
 apart.
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 9.38% (1,454) | 9.56% (1,456) |
+| Game | 1,201 KB | 3,310 | 9.38% (1,454) | 9.79% (1,465) |
 | CodeWarrior runtime | 10 KB | 45 | 0.00% (0) | 0.00% (0) |
-| Total | 1,211 KB | 3,355 | 9.30% (1,454) | 9.48% (1,456) |
+| Total | 1,211 KB | 3,355 | 9.30% (1,454) | 9.71% (1,465) |
 
-All code: 2,847 KB in 11,962 functions, 20.47% linked (6,185) and 20.98% matched one by one (6,429).
+All code: 2,847 KB in 11,962 functions, 20.47% linked (6,185) and 21.08% matched one by one (6,438).
 
 <!-- progress:end -->
