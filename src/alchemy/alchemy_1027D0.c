@@ -191,18 +191,11 @@ extern "C" {
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
                    unsigned char blendConstant, int blendStage);
 bool func_001BD3B0(igVisualContext* context);
-void vfunc2B4__19igPsx2VisualContextFi(igVisualContext* context, unsigned int clearMode);
-void vfunc2BC__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int color);
-void vfunc108__19igPsx2VisualContextFPCUi(igVisualContext* context, unsigned int* mask);
 void func_001BC9C0(igVisualContext* context, int index, const igMatrix44f& matrix);
+/* vtab10: kept by mangled name. As a member call the enum argument is loaded after the
+   context moves to a0 (lw a1,12(s1)); the target loads it first (lw a1,12(a0)). */
 void vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(igVisualContext* context, unsigned int func);
-void vfunc368__19igPsx2VisualContextFf(igVisualContext* context, float refValue);
 void func_001BD340(igVisualContext* context, bool enabled);
-void vfunc378__19igPsx2VisualContextFbbbb(igVisualContext* context, bool red, bool green, bool blue, bool alpha);
-void vfunc3A8__19igPsx2VisualContextFb(igVisualContext* context, bool enabled);
-void vfunc278__19igPsx2VisualContextFi(igVisualContext* context, unsigned int refVal);
-void vfunc290__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int readMask);
-void vfunc298__19igPsx2VisualContextFUi(igVisualContext* context, unsigned int writeMask);
 void func_001BE2B0(igVisualContext* context, int numPasses);
 void func_001C4F20(igVisualContext* context, int unitID, bool projective);
 }
@@ -3992,7 +3985,7 @@ void igAlphaFunctionAttr::arkRegisterFields() {
 
 void igAlphaFunctionAttr::vfunc58(igVisualContext* context) {
     vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(context, _func);
-    vfunc368__19igPsx2VisualContextFf(context, _refValue);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc368(_refValue);
 }
 
 void igAlphaFunctionAttr::vfunc60(igVisualContext* context) {
@@ -4174,10 +4167,10 @@ void igBlendStateAttr::setEnabled(bool enabled) {
 
 void igClearAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2C8(_depthF);
-    vfunc2BC__19igPsx2VisualContextFUi(context, _colorPacked);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2BC(_colorPacked);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2D0(_stencil);
     if (_clearMode) {
-        vfunc2B4__19igPsx2VisualContextFi(context, _clearMode);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2B4(_clearMode);
     }
 }
 
@@ -4243,7 +4236,7 @@ void igColorMaskAttr::vfunc78(bool red, bool green, bool blue, bool alpha) {
 }
 
 void igColorMaskAttr::vfunc58(igVisualContext* context) {
-    vfunc378__19igPsx2VisualContextFbbbb(context, _red, _green, _blue, _alpha);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc378(_red, _green, _blue, _alpha);
 }
 
 void igColorMaskAttr::vfunc60(igVisualContext* context) {
@@ -4286,7 +4279,7 @@ void igDepthStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igDepthWriteStateAttr::vfunc58(igVisualContext* context) {
-    vfunc3A8__19igPsx2VisualContextFb(context, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3A8(_enabled);
 }
 
 void igDepthWriteStateAttr::vfunc60(igVisualContext* context) {
@@ -4426,7 +4419,7 @@ void igVertexArray2::vfunc58() {
 
 void igGeometryMaskAttr::vfunc58(igVisualContext* context) {
     unsigned int mask = _mask;
-    vfunc108__19igPsx2VisualContextFPCUi(context, &mask);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc108(&mask);
 }
 
 void igGeometryMaskAttr::vfunc60(igVisualContext* context) {
@@ -4835,10 +4828,10 @@ void igPointSpriteExt::vfunc80(IG_GFX_SPRITE_SIZE_SPACE arg) {
 
 void igStencilFunctionAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc288(_stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
-    vfunc278__19igPsx2VisualContextFi(context, _refVal);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc278(_refVal);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc280(_func);
-    vfunc290__19igPsx2VisualContextFUi(context, _readMask);
-    vfunc298__19igPsx2VisualContextFUi(context, _writeMask);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc290(_readMask);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc298(_writeMask);
 }
 
 void igStencilFunctionAttr::vfunc60(igVisualContext* context) {
