@@ -5218,27 +5218,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureInfoF
 #ifdef NON_MATCHING
 bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     bool result = false;
+    char* desc;
+    char* name;
     igRef<igObject> ref(object);
-    igRef<igTextureAttr> attr((igTextureAttr*)(ref && func_00160B00(ref, igTextureAttr::_Meta) ? (igObject*)ref : NULL));
+    igRef<igTextureAttr> attr(igDynamicCast<igTextureAttr>(ref));
     igMemoryPool* pool = D_00470AA0;
     if (attr) {
-        char* name = attr->vfunc8C(1, pool);
+        char* attrName = attr->vfunc8C(1, pool);
         igTextureList* list = _textureList;
-        if (list->find(attr) != -1 || vfunc58(name)) {
-            result = func_00145B40(file, this, name, object);
+        if (list->find(attr) != -1 || vfunc58(attrName)) {
+            result = func_00145B40(file, this, attrName, object);
         }
-        pool->vfuncF4(name);
+        pool->vfuncF4(attrName);
     } else {
-        igRef<igImage> image((igImage*)(ref && func_00160B00(ref, igImage::_Meta) ? (igObject*)ref : NULL));
+        igRef<igImage> image(igDynamicCast<igImage>(ref));
         if (D_0046F328 == NULL) {
             igMetaField* field = func_0015DB50(igTextureAttr::_Meta, D_00425880);
-            D_0046F328 = field && func_00160B00(field, igObjectRefMetaField::_Meta) ? field : NULL;
+            D_0046F328 = igDynamicCast<igObjectRefMetaField>(field);
         }
         if (image) {
             igRef<igTextureAttr> owner((igTextureAttr*)func_00162050(_textureList, D_0046F328, image));
             if (owner) {
-                char* desc = owner->vfunc8C(1, pool);
-                char* name = (char*)pool->vfuncC4(strlen(desc) + 1 + strlen(D_003ED758));
+                desc = owner->vfunc8C(1, pool);
+                name = (char*)pool->vfuncC4(strlen(desc) + 1 + strlen(D_003ED758));
                 sprintf(name, D_00426358, D_003ED758, desc);
                 result = func_00145B40(file, this, name, object);
                 pool->vfuncF4(name);
