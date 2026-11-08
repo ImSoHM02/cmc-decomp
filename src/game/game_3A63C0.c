@@ -52,7 +52,6 @@ s32 func_003A9470(void);
 
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: attaches stage entry op[0] (0xFF: the first of D_004FE910) to actor op[1] and
  * moves it to 2 below the actor's height. */
 s32 func_003A63C0(void) {
@@ -72,9 +71,6 @@ s32 func_003A63C0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A63C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A64B0);
 
@@ -171,7 +167,6 @@ s32 func_003A8D10(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8D30);
 
-#ifdef NON_MATCHING
 /* Script opcode: when func_00393150 holds for the actor, relative jump by a signed 16-bit
  * operand; else skip it. */
 s32 func_003A8F70(void) {
@@ -186,9 +181,6 @@ s32 func_003A8F70(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8F70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9030);
 
@@ -216,7 +208,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A96E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9A30);
 
-#ifdef NON_MATCHING
 /* Script opcode: when func_0039A4C0 holds for actor 0xFE and the list, calls the signed 16-bit
  * relative target (the return address pushed); else skips the operand. */
 s32 func_003A9BC0(void) {
@@ -234,9 +225,6 @@ s32 func_003A9BC0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9BC0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9CC0);
 

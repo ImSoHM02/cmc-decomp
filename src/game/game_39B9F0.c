@@ -515,7 +515,6 @@ s32 func_003A6010(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_003A60C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 index = func_0032E310(op[1], 0);
@@ -523,9 +522,6 @@ s32 func_003A60C0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A60C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A6150);
 
