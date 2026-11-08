@@ -9292,14 +9292,10 @@ unsigned int igPsx2ParticleArray::vfunc58(void* data) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc60__19igPsx2ParticleArrayFUi);
 
-#ifdef NON_MATCHING
 void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
     igParticle copy(particle);
     vfunc5C(&copy, _currentEditIndex);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__19igPsx2ParticleArrayFRC10igParticle);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec2fFRC7igVec2f);
 
