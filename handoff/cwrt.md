@@ -30,6 +30,13 @@ Last lane: cwrt2. Merge its branch and start from here.
 - `@head` lines: give each declaration its own `extern "C"` (the unit's `extern "C" {` line is
   dropped as a duplicate, so a block in the head loses its linkage).
 
+## Half done
+- `func_00100270` (`build/cwrt2/b6.txt`): a local cleanup struct with a destructor (fields: base,
+  size, count, destructor, constructed = count, then 0 in the loop). It compiles (adds a `.exception`
+  action table, dropped like `.exceptix`, and an out-of-line `__dt__21ArrayConstructCleanupFv`), but
+  try.sh scores it "not found (base)"; not looked into. Avoid head lines that repeat a line already in
+  the unit (`    unsigned int size;`, `    }`): try.py drops them.
+
 ## Avoid
 - Calling `func_00100530(self, 0)` from the derived destructors: no inlining, 24 diffs.
 
