@@ -2248,3 +2248,6 @@ alchemy_1911B0: 0 new exact; 3 unguarded and linked (gates before the loop: buil
 
 ## cpatch4, 2026-11-08
 The game and the runtime build with `2.3-991202-ra_sd-k25-ge-hl-df-pl` (cpatch3's port of 2.3.3's `dividefix` and `padloop`, made by `tools/download_tools.py`; `config/cflags.txt`'s three game lines too): byte-identical, 6,919 to 6,930 exact, 11 gained and linked, none lost, 63 better and 30 worse; 27 gate fingerprints moved, `func_0038FBE0` got a defuse entry. Scripts: `build/cpatch4/` (`ug_all.sh` runs the unguard loop over units, `edit_hf.py`, `refingerprint.py` from cpatch3).
+
+## toolsfix10 (2026-11-08)
+- `tools/alchemy_meta.py`: `HAND_MARK` also takes a lowercase lane tag in parentheses inside a one-line comment (`/\*[^*\n]*\((?-i:[a-z]{3,}\d+)[;,)]`, as in `/* C4: func_00169F50 (vtab2) */`, `(vtab5; returns 0/1)`, `(game3)`). A full `--out` run before the change wrote no comment matching it. After the change a plain run keeps all 23 headers toolsfix9 listed (311 kept, generated versions in `build/alchemy_meta/include/alchemy/`); `git status -s` showed only the tool itself changed, and the fresh build printed the OK line. Headers may be regenerated again.
