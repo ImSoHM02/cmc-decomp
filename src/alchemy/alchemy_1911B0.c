@@ -7117,13 +7117,9 @@ void igPsx2VisualContext::vfunc1DC() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc6C__18igPsx2UserUCodeExtFP15igVisualContext);
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2VisualContext::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__19igPsx2VisualContextFv);
-#endif
 
 void igPsx2VertexArray1_1::vfunc28() {
     igObject::vfunc28();
