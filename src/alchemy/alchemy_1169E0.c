@@ -11619,7 +11619,18 @@ unsigned short igMetaField::vfunc5C() {
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0015C490(igMetaField* field);
+extern "C" void func_0015C3A0(igMetaField* field, const char* name, igMetaField** slot, int offset, igMetaObject* meta) {
+    func_0015C570(field, name);
+    field->_externalEnumStorage = slot;
+    field->_offset = offset;
+    field->_parentMetaObject = meta;
+    func_0015C490(field);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C3A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C490);
 
@@ -12172,7 +12183,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igObjectDirEnt
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igObjectDirEntryFv);
 
+#ifdef NON_MATCHING
+extern "C" char D_00426D68[];
+extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta) {
+    entry->_typeMeta = meta;
+    if (meta) {
+        entry->_typeMetaName = meta->_name._string;
+    } else {
+        entry->_typeMetaName = D_00426D68;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001613B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__16igObjectDirEntryFPv);
 
