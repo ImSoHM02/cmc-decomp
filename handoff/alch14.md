@@ -1,29 +1,27 @@
-# alch14 chain hand-off (alchemy_1DDC30), after alch98
+# alch14 chain hand-off (alchemy_1DDC30), after alch101
 
-Read `docs/matching-log.md` "## alch87" and "## alch84". Rows: hard-functions `func_001FE720` (alch98), `func_00231080` (alch87), `findBinding__11igAnimation...` (alch84), "igCommonTraversal's time stack", "slot 0x20", the near-miss row for `0x22DD10`/`0x2375B0`.
+Read `docs/matching-log.md` "## alch101", "## alch98" and "## alch87". Rows: hard-functions `func_001FE720`, `func_00209740` (alch101), `func_00231080` (alch87), "igCommonTraversal's time stack".
 
-## Done by alch98
-`0x1FEC30`, `0x1FF3B0`, `0x1FF4A0` exact, unguarded and linked (executable byte-identical, gates clean). `func_001FE720` typed in full and in the source as NON_MATCHING (registers and one `andi`; row). Prototypes `func_001FE720`/`func_001FEC30`, pools `D_00473BD8` (igAnimationState) and `D_00473BC0` (igAnimationCombinerBoneInfo) as `igObjectPool*`, `func_0022AF20`, `func_001FCA40`, `func_001FE350` are declared after the includes.
+## Done by alch101
+`func_00208730` exact, unguarded and linked (executable byte-identical, gates clean). `func_00209FF0` (`int (igTraversal*, igGeometry*)`) and `func_0021FD90` declared after the includes.
 
 ## Open targets, in order
-1. (done) the three wrappers.
-2. `func_001FE720`: the row's next step (an inline pool get returning the object).
-3. `0x231080`: the next step in its row.
-4. Typed small ones: `0x203180`, `0x208730`, `0x209740` (traversal callbacks `(traversal, node)`), `0x204FC0`, `0x225D90` (see the alch87 hand-off notes in git history for the field hints).
-5. Owner groups (`worker_tools/alch81/owners.py`, regenerate first): igCommonTraversal, igVertexArrayHelper, igFrustCullTraversal, igTransformSequence1_5, igSorter, igPsx2EnvironmentMapShader. Skip `igRef<T>` constructors/destructors and template members.
-6. `findBinding` (0x1FC740), `createBinding` (0x1FC5A0), and the other igAnimationCombiner callers of `0x1FE350`/`0x1FE5F0`.
+1. `0x231080`: the next step in its row (allocator dump; format word as a class with `unsigned char` getters).
+2. Typed small ones: `0x203180` (`(igAABox* box, X* node, arg)`: if `node->0x60 == 0` then `node->vfunc94(arg)` and `func_001D43A0(box, (igMatrix44f*)&node->0x20)`; return 1; called twice from `0x203400`, find X there), `0x204FC0`, `0x225D90` (hints in alch87's hand-off in git history: `git show 83d047a:handoff/alch14.md`).
+3. `0x209740`: 7 register diffs, body in the alch101 log section; needs the parameter registers swapped (row).
+4. Owner groups (`worker_tools/alch81/owners.py`, regenerate first): igCommonTraversal, igVertexArrayHelper, igFrustCullTraversal, igTransformSequence1_5, igSorter, igPsx2EnvironmentMapShader. Skip `igRef<T>` constructors/destructors and template members.
+5. `func_001FE720`: the inline pool get did not move it (213); only the `igBitMask` inline or an allocator dump is left.
 
 ## What worked
-- `_data[count - 1]`: MWCC folds the `- 1` into the load offset (`lw -4(a1)`); the target computes the index first: `int last = list->_count - 1;` then `_data[last]` (0x1FF3B0).
-- Register order of block-top declarations: the first declared gets the highest s register, except variables the allocator coalesces.
-- Comparisons that the target does with `sltu` on `andi 0xFF` values: hold the `unsigned char` result in an `unsigned int`.
-- `try.py put UNIT BLOCKS --only NAME --guard` puts a near miss in as NON_MATCHING after `try.sh --keep`.
-- `build/tools-shared/worker_tools/alch84/showasm.py NAME` (run from the worktree root) prints a function's asm.
+- Traversal callbacks: `int (igTraversal* traversal, Node* node)`; the time is `traversal->vfunc60()` (long).
+- `build/alch101/unguard1.py UNIT NAME OUT` moves a NON_MATCHING body into a blocks file (bare INCLUDE_ASM left) so `try.sh` can score it; `try.py put ... --guard` puts it back.
+- `showasm.py` hides `nop` delay slots: a line after `jalr` with normal indentation is not in the slot.
 
 ## Avoid
-- Inline bool getters for `sltu`-then-`bnez` tests in loops: the bottomup inliner folds them (alch84).
-- Compound shell commands and `sed` with file-path programs: the worktree guard refuses them.
-- Running `try.sh` while the gates build runs: try.sh edits `src/` in place.
+- Editing headers while setup's first build runs (it broke the first setup).
+- Declaring `func_0022AF20` in `igObjectPool.h`: game_3D4F40.c declares it with `void*` (overload error) unless that is changed too.
+- Swapped parameter registers fail defuse_check (WARN, even when equivalent): such bodies cannot stay in as NON_MATCHING.
+- Compound shell commands with git: the worktree guard refuses them.
 
 ## Half-done
-Nothing uncommitted. Open question: `func_001FF3B0` stores 1 into `_blendStartTime` (0x48, a long) from the header's field names; the field name may be wrong.
+Nothing uncommitted.
