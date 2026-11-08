@@ -127,7 +127,7 @@ extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _pad20[4]; }; /* 0x30 bytes, read from the accessors */
 struct igPsx2BufList { int _pad00[3]; igPsx2BufEntry* _data; igPsx2BufEntry* at(int index) { return &_data[index]; } };
-struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x1C]; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 4 spot cone on, 8 changed (alch111) */
+struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; int _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; char _pad6C[0x10]; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { int _pad00[3]; igPsx2LightEntry* _data; igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; int _48; char _pad4C[4]; bool _50; bool _51; char _pad52[0x22]; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
@@ -6583,7 +6583,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc144__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc154__19igPsx2VisualContextFiRC7igVec3f);
 
 void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -6617,7 +6617,7 @@ void igPsx2VisualContext::vfunc16C(int lightId, float value) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc174__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc174__19igPsx2VisualContextFiRC7igVec3f);
 
 void igPsx2VisualContext::vfunc140(int lightId, igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
@@ -7328,7 +7328,6 @@ float igPsx2VisualContext::vfunc3E4() {
     return _fogFar;
 }
 
-#ifdef NON_MATCHING
 igResult igPsx2VisualContext::vfunc3E8(const igPsx2VideoMode* mode) {
     if (_iContextOpen == true) {
         return D_0042B278;
@@ -7346,9 +7345,6 @@ igResult igPsx2VisualContext::vfunc3E8(const igPsx2VideoMode* mode) {
     videoMode->_14 = mode->_14;
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3E8__19igPsx2VisualContextFPC15igPsx2VideoMode);
-#endif
 
 void igPsx2VisualContext::vfunc3EC(igPsx2VideoMode* out) {
     igPsx2VideoMode* mode = (igPsx2VideoMode*)_videoMode;
@@ -7599,7 +7595,6 @@ bool igPsx2VisualContext::vfunc3F4(int format) {
     return vfunc3F8(format);
 }
 
-#ifdef NON_MATCHING
 bool igPsx2VisualContext::vfunc3F8(int format) {
     bool result = false;
     switch (format) {
@@ -7630,9 +7625,6 @@ bool igPsx2VisualContext::vfunc3F8(int format) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3F8__19igPsx2VisualContextFi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3F0__19igPsx2VisualContextFv);
 

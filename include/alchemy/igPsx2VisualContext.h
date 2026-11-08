@@ -135,7 +135,7 @@ public:
     virtual void vfunc148(int lightId, igVec4f& color); /* 0x148 */ /* hand: alch19 */
     virtual void vfunc14C(); /* 0x14C placeholder, signature unknown */
     virtual void vfunc150(int lightId, igVec4f& color); /* 0x150 */ /* hand: alch19 */
-    virtual void vfunc154(); /* 0x154 placeholder, signature unknown */
+    virtual void vfunc154(int lightId, const igVec3f& position); /* 0x154 */ /* hand: alch114 */
     virtual void vfunc158(int lightId, igVec3f& position); /* 0x158 */ /* hand: alch19 */
     virtual void vfunc15C(); /* 0x15C placeholder, signature unknown */
     virtual void vfunc160(int lightId, igVec3f& direction); /* 0x160 */ /* hand: alch19 */
@@ -143,7 +143,7 @@ public:
     virtual float vfunc168(int lightId); /* 0x168 */ /* hand: alch19 */
     virtual void vfunc16C(int lightId, float value); /* 0x16C */ /* hand: alch19 */
     virtual float vfunc170(); /* 0x170 */ /* hand: alch19 */
-    virtual void vfunc174(); /* 0x174 placeholder, signature unknown */
+    virtual void vfunc174(int lightId, const igVec3f& attenuation); /* 0x174 */ /* hand: alch114 */
     virtual void vfunc178(int lightId, igVec3f& attenuation); /* 0x178 */ /* hand: alch19 */
     virtual void vfunc17C(float value); /* 0x17C */ /* hand: alch19 */
     virtual float vfunc180(); /* 0x180 */ /* hand: alch19 */
