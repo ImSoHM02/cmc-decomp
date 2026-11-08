@@ -291,7 +291,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7810);
 #endif
 
 /* Accounts for `n` bytes written: the header first, then the ring. */
-#ifdef NON_MATCHING
 void func_003D78D0(UnkSoundStream *stream, s32 n) {
     if (stream->state == 0) {
         u32 count = sizeof(stream->header) - stream->headerFill;
@@ -309,9 +308,6 @@ void func_003D78D0(UnkSoundStream *stream, s32 n) {
     stream->filled += n;
     stream->total += n;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D78D0);
-#endif
 
 s32 func_003D7960(UnkSoundStream *stream) {
     return stream->spuSent >= stream->spuSize;
@@ -352,7 +348,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7B40);
 
 /* Copies the EE ring's two pieces (src1, m1 and src2, m2) into the SPU ring's two pieces
  * (dst1, n1 and dst2, n2), clipped to the room there; returns the bytes sent. */
-#ifdef NON_MATCHING
 s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2, s32 m2) {
     s32 rest;
 
@@ -381,9 +376,6 @@ s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2
     }
     return m1 + m2;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7C20);
-#endif
 
 /* Copies `size` bytes to IOP memory at `dst` over SIF DMA and waits for it. */
 #ifdef NON_MATCHING

@@ -293,7 +293,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D33C0);
  * 2 pops it, 1 advances its step, -2 retries up to 60 times (then error 11), -1 stops the
  * manager (error 10 retries up to 7 times) and closes an open file. With the queue empty it
  * queues a card check (command 2) while a port is selected. */
-#ifdef NON_MATCHING
 void func_003D37F0(void) {
     s32 result;
 
@@ -356,9 +355,6 @@ void func_003D37F0(void) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D37F0);
-#endif
 
 /* Command 0: select the port given as the command's argument. */
 s32 func_003D3A30(void) {
@@ -830,7 +826,6 @@ s32 func_003D4CF0(void) {
 }
 
 /* Queues card command `cmd` with its argument; 0 when the queue is full. */
-#ifdef NON_MATCHING
 s32 func_003D4D00(s32 cmd, s32 arg) {
     if (D_0050A250.count >= 32) {
         return 0;
@@ -844,9 +839,6 @@ s32 func_003D4D00(s32 cmd, s32 arg) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4D00);
-#endif
 
 /* 1 when the queue is empty or the manager has stopped. */
 s32 func_003D4DA0(void) {
