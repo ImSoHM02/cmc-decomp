@@ -1200,7 +1200,12 @@ igTextureAttr* igTextureAttr::instantiateFromPool(igMemoryPool* pool) {
     return (igTextureAttr*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__13igTextureAttrFv);
+void* igTextureAttr::instantiateVtable() {
+    igTextureAttr* object = new (NULL) igTextureAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTextureAttr::registerClass() {
     func_0015E780(arkRegister);
@@ -2048,7 +2053,12 @@ void* igMaterialAttr::instantiateVtable() {
     return vtable;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__14igMaterialAttrFv);
+void* igMaterialAttr::instantiateVtable() {
+    igMaterialAttr* object = new (NULL) igMaterialAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 #endif
 
 void igMaterialAttr::registerClass() {
@@ -2310,7 +2320,6 @@ igMetaObject* igLightAttr::getClassMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaField* igLightAttr_k_lightType;
 igMetaField* igLightAttr_k_lightId;
 igMetaField* igLightAttr_k_position;
@@ -2461,9 +2470,6 @@ void igLightAttr::arkRegisterFields() {
     }
     func_0015DBF0(meta, names, slots, offsets, first);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", arkRegisterFields__11igLightAttrFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00109CE0);
 
@@ -2595,11 +2601,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A450);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A4D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igGeometryAttr1_5Fv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A620);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A6A0);
+void* igGeometryAttr1_5::instantiateVtable() {
+    igGeometryAttr1_5* object = new (NULL) igGeometryAttr1_5;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igGeometryAttr1_5::registerClass() {
     func_0015E780(arkRegister);
@@ -3512,7 +3519,12 @@ void* igBlendFunctionAttr::instantiateVtable() {
     return vtable;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__19igBlendFunctionAttrFv);
+void* igBlendFunctionAttr::instantiateVtable() {
+    igBlendFunctionAttr* object = new (NULL) igBlendFunctionAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 #endif
 
 void igBlendFunctionAttr::registerClass() {

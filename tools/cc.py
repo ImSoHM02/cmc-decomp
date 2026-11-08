@@ -10,6 +10,7 @@ data its functions use the original's names where the contents match (name_data_
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
 """
+import copy
 import io
 import os
 import pathlib
@@ -517,10 +518,11 @@ def dead_strip(path, src):
       while the unit's section of that kind is still an assembly piece (asm/data/UNIT_vtables,
       UNIT_data...): that assembly, this unit's or another's, supplies the original's copy.
     - An INCLUDE_ASM function whose name cannot be a file name (func_XXXXXXXX.s defines the
-      mangled name, tools/split.py) has a stub named after the file: the stub takes the mangled
-      name, which other files' assembly uses, unless mwccgap gave it that name already. A weak
-      C copy of the same member (the C instantiates the template too) is dropped and its
-      symbol made an undefined reference to the stub.
+      mangled name, tools/split.py) has a stub named after the file. The stub always keeps that
+      func_XXXXXXXX name and is given the mangled name too, which other files' assembly uses
+      (mwccgap gives it already unless the C has a symbol of that name). A weak C copy of the
+      same member (the C instantiates the template too) is dropped and its symbol defined at
+      the stub.
     The other allocated sections are renamed ".dead", which the linker script discards. A
     compiler-generated function the original has in this unit (an out-of-line inline copy)
     needs its name in config/symbol_addrs.txt; until then a reference to it fails the link
@@ -572,11 +574,13 @@ def dead_strip(path, src):
     # relocations reach the assembly copy (lane deadcopy1).
     dup |= {s.name for s in syms if s.st_shndx in code and s.bind == STB_WEAK and s.type == 2
             and s.name in stub_names}
-    for s in syms:
-        if s.st_shndx in code and s.bind == 1 and s.type == 2 and s.name in by_stem \
-                and by_stem[s.name] not in stub_names:
-            s.name = by_stem[s.name]
-            s.st_name = elf.strtab.add_symbol(s.name)
+    # The stub keeps its func_XXXXXXXX name as well (ivt4): game C that calls a template member
+    # by that name (game_31DE60's func_00106D50, game_317E20's func_00105460: the mangled name
+    # holds `<`, so C cannot spell it) links whether or not this unit's C has a weak copy.
+    # The mangled name is defined at the stub below, after the copy is dropped.
+    stub_alias = {by_stem[s.name]: s for s in syms
+                  if s.st_shndx in code and s.bind == 1 and s.type == 2 and s.name in by_stem
+                  and by_stem[s.name] not in stub_names}
 
     def dropped_weak_data(s):
         return (s.bind == STB_WEAK and s.type == 1 and s.st_shndx in alloc
@@ -619,6 +623,19 @@ def dead_strip(path, src):
             s.bind = 2
             if s.name in dup:            # the stub of that name defines it
                 s.st_shndx, s.st_value, s.st_size = 0, 0, 0
+    # The mangled name of a stub that only has its file name: the symbol of that name (the
+    # dropped weak copy, or an undefined reference) is defined at the stub, GLOBAL; without
+    # one, a second symbol is added. Both names then point at the same assembly.
+    for name, stub in stub_alias.items():
+        alias = next((s for s in syms if s.name == name and s.bind != 0), None)
+        if alias is None:
+            alias = copy.copy(stub)
+            alias.name = name
+            alias.st_name = elf.strtab.add_symbol(name)
+            elf.symtab.add_symbol(alias)
+        alias.st_info = (1 << 4) | 2     # GLOBAL FUNC
+        alias.bind, alias.type = 1, 2
+        alias.st_shndx, alias.st_value, alias.st_size = stub.st_shndx, stub.st_value, stub.st_size
     path.write_bytes(elf.pack())
 
 
@@ -1027,10 +1044,52 @@ def place_data(path, src):
                   file=sys.stderr)
         path.unlink()
         sys.exit(1)
+    pool_literal_symbols(elf, [i for i in wanted if elf.sections[i].name in LIT_KINDS], placement)
     for i in wanted:
         sec = elf.sections[i]
         sec.sh_name = elf.add_sh_symbol(f".cplace.{sec.name[1:]}.{placement[i]:08X}")
     path.write_bytes(elf.pack())
+
+
+def pool_literal_symbols(elf, lits, placement):
+    """Let several units' copies of one pooled $gp literal link to a single copy (lane ivt4).
+
+    CodeWarrior's linker pooled the units' float literals: igLightAttr's 0.6f (alchemy_1027D0)
+    and func_001B8F40's (alchemy_1911B0) both load D_0046E6D0. Each placed literal section gets
+    a WEAK global symbol named after its pool address (D_XXXXXXXX, or its symbol_addrs name),
+    and the loads that reach it through a local symbol at its start go through that name
+    instead. tools/data_place.py then keeps the first copy in link order in the pool, checks
+    that each later copy has the same bytes, and leaves the later ones out of the script (the
+    /DISCARD/ rule drops them); their loads resolve by name to the kept copy. The bytes were
+    proved equal to the image's by name_data_refs() before the section got its address."""
+    from mwccgap.elf import RelocationRecord, Symbol
+    if not lits:
+        return
+    syms = elf.symtab.symbols
+    by_addr = {}
+    for n, a in symbol_addresses().items():
+        by_addr.setdefault(a, n)
+    for i in lits:
+        name = by_addr.get(placement[i], f"D_{placement[i]:08X}")
+        idx = next((k for k, s in enumerate(syms) if s.name == name and s.bind != 0), None)
+        if idx is None:
+            s = Symbol(0, 0, elf.sections[i].sh_size, (STB_WEAK << 4) | 1, 0, i)
+            s.name = name
+            idx = elf.add_symbol(s, force=True)
+        elif syms[idx].st_shndx == 0:  # the unit's assembly names it: define it here
+            s = syms[idx]
+            s.st_info, s.bind, s.type = (STB_WEAK << 4) | 1, STB_WEAK, 1
+            s.st_shndx, s.st_value, s.st_size = i, 0, elf.sections[i].sh_size
+        else:
+            continue
+        for r in elf.sections:
+            if not isinstance(r, RelocationRecord):
+                continue
+            for rel in r.relocations:
+                old = syms[rel.symbol_index]
+                if old.st_shndx == i and old.bind == 0 and old.st_value == 0:
+                    rel.symbol_index = idx
+                    rel.r_info = (idx << 8) | rel.reloc_type
 
 
 FUNC_ALIGN = 16
