@@ -715,7 +715,6 @@ s32 func_002D17F0(void) {
     return 0x80;
 }
 
-#ifdef NON_MATCHING
 s32 func_002D1800(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
@@ -728,9 +727,6 @@ s32 func_002D1800(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1800);
-#endif
 
 s32 func_002D18D0(void) {
     return 1;

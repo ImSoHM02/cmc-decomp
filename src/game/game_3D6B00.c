@@ -378,7 +378,6 @@ s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2
 }
 
 /* Copies `size` bytes to IOP memory at `dst` over SIF DMA and waits for it. */
-#ifdef NON_MATCHING
 s32 func_003D7D70(u32 dst, void *src, s32 size) {
     UnkSifDmaData dma;
     s32 id;
@@ -396,9 +395,6 @@ s32 func_003D7D70(u32 dst, void *src, s32 size) {
     }
     return size;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7D70);
-#endif
 
 #ifdef NON_MATCHING
 void func_003D7DF0(s32 volume) {

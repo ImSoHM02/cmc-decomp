@@ -1609,7 +1609,6 @@ void func_0031CEE0(UnkUnit *unit, s32 value) {
     unit->unkC2 = value;
 }
 
-#ifdef NON_MATCHING
 /* Animates the unit's u scroll towards `target`, kept in [0, 1]. */
 void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
     func_002B61D0(&unit->scrollU, &target, arg1, 7, arg2);
@@ -1621,11 +1620,7 @@ void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
         unit->scrollU -= 1.0f;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CF30);
-#endif
 
-#ifdef NON_MATCHING
 /* Animates the unit's v scroll towards `target`, kept in [0, 1]. */
 void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
     func_002B61D0(&unit->scrollV, &target, arg1, 7, arg2);
@@ -1637,9 +1632,6 @@ void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
         unit->scrollV -= 1.0f;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CFF0);
-#endif
 
 #ifdef NON_MATCHING
 /* Moves the unit's offset to `offset` now, or animates it there over `frames` frames; the low
@@ -1766,7 +1758,6 @@ void func_0031D4C0(UnkUnit *unit, u8 type) {
     unit->parent = (UnkUnit *)D_004FDFD0->objs[type]->unit;
 }
 
-#ifdef NON_MATCHING
 /* The scroll animations' callback: keeps the value in [0, 1]. */
 void func_0031D510(UnkAnimRef *anim, UnkUnit *unit) {
     f32 *value = anim->value;
@@ -1778,9 +1769,6 @@ void func_0031D510(UnkAnimRef *anim, UnkUnit *unit) {
         *value -= 1.0f;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D510);
-#endif
 
 #ifdef NON_MATCHING
 /* UnkLayer2D's constructor: no units, no models. */

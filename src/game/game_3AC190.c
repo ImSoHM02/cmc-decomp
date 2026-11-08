@@ -199,7 +199,6 @@ s32 func_003ADB80(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_003ADCB0(void) {
     UnkAngleTable table = D_004245F0;
     UnkActor *actor = D_004FE0E0.target;
@@ -219,9 +218,6 @@ s32 func_003ADCB0(void) {
     D_0048FD40.step += 1;
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ADCB0);
-#endif
 
 s32 func_003ADD90(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
