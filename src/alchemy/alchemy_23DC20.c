@@ -269,7 +269,6 @@ extern "C" void func_0023F2B0(int on)
     D_0047C4E8 |= 0x4000000000LL;
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_0023F310(int on, float* v)
 {
     if (on) {
@@ -299,9 +298,6 @@ extern "C" int func_0023F310(int on, float* v)
     D_003F94D8 |= 0x11;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F310);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F440);
 
