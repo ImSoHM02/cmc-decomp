@@ -8919,11 +8919,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraver
 #ifdef NON_MATCHING
 void igCommonTraversal::vfunc78(long time) {
     igLongStack* stack = _timeStack;
-    int index = stack->_count;
-    if (stack->_count < stack->_capacity) {
+    int index = stack->getCount();
+    if (index < stack->getCapacity()) {
         stack->_count++;
     } else {
-        func_0013A480(stack, stack->_count + 1, sizeof(long));
+        func_0013A480(stack, index + 1, sizeof(long));
     }
     ((long*)stack->_data)[index] = time;
 }

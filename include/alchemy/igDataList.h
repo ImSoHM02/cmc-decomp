@@ -19,6 +19,10 @@ public:
     int _count; /* 0x08 igIntMetaField */
     int _capacity; /* 0x0C igIntMetaField */
     unsigned char* _data; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */
+    /* hand: reread1. Const accessors: a read through one is not merged with a direct read of
+       the field (the appends' re-read of _count, docs/matching-log.md "## reread1"). */
+    int getCount() const { return _count; }
+    int getCapacity() const { return _capacity; }
 };
 
 /* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
