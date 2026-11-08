@@ -5,7 +5,9 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igNamedObject.h"
 
+class igAnimationBinding;
 class igAnimationBindingList;
+class igAnimationHierarchy;
 class igAnimationTrackList;
 class igAnimationTransitionDefinitionList;
 class igBitMask;
@@ -18,6 +20,12 @@ class igBitMask;
 class igAnimation : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimation)
+    /* hand: alch81. Track index by name (-1 if absent); the binding for a hierarchy (its
+       index, or -1 and NULL); that binding's bind count, made by createBinding if absent. */
+    int getTrackIndex(const char* name);
+    int createBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding);
+    int getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding);
+    int findBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding);
     int _priority; /* 0x0C igIntMetaField */
     igRef<igAnimationBindingList> _bindingList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAnimationTrackList> _trackList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
