@@ -25,7 +25,7 @@ public:
     virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */ /* hand: toolsfix4 */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */ /* hand: toolsfix4 */
-    virtual void vfunc88() = 0; /* 0x88 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (alch147) */ /* hand: toolsfix4 */
     virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch9 */

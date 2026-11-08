@@ -41,7 +41,7 @@ public:
     virtual long vfunc78(); /* 0x78 */ /* hand: alch14 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (alch147) */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch9 */
