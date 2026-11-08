@@ -125,7 +125,7 @@ extern "C" igMetaField* func_001173B0();
 extern igMetaField* D_0046FC30;
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, bool deep);
+extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; int _pad28[2]; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124) */
 struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ igPsx2BufEntry* at(int index) { return &_data[index]; } };

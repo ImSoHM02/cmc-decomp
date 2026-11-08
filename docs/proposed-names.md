@@ -389,3 +389,5 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 - `setEnvMapTexture__23igEnvironmentMapShader2FP17igTextureCubeAttr` (0x8C of igEnvironmentMapShader2): inferred by sig9 from the neighbouring named setters and the field `_envMapTexture`; not a name found in the image.
 
 - `igVolumeContainment` (enum, `include/alchemy/igContainsFunctionList.h`): an invented name (sig18, ruling after alch188) for the return of the contains functions (`igContainsFunction`): `IG_VOLUME_OUTSIDE` 0, `IG_VOLUME_OVERLAP` 1, `IG_VOLUME_INSIDE` 2. The image gives no name; the instance symbols at 0x468200 carry it in their mangled form.
+
+- alch190 (alchemy_1169E0, all invented role names, none from the image): `func_0013FBE0` -> `igGetErrorHandler` (makes the global error handler on first use), `func_0013FB80` -> `igReleaseErrorHandler`, `func_00160BE0` -> `igObjectPoolAlloc` (allocate from an object's pool), `func_00160A90` -> `igCloneObject` (new instance of the same meta, then `func_00160A30` copies in a mode), `func_0015ECA0` -> `igFindObjectByIntField`, `func_00151C10` -> `igFindMemoryFile` (buffer and size of a named memory file).
