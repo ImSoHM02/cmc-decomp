@@ -4440,9 +4440,16 @@ igVec2f* igPointSpriteExt::vfuncA8(int corner, int index) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6F80);
+extern "C" void func_001A6F80(igPointSpriteExt* ext, int index, float size) {
+    ext->_vertexArray->vfuncCC(index, size);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FA0);
+extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, const igVec2f* size) {
+    igVec2f copy;
+    copy.x = size->x;
+    copy.y = size->y;
+    ext->_vertexArray->vfuncD4(index, &copy);
+}
 
 void igPrimLengthArray1_1::vfunc4C() {
 }
