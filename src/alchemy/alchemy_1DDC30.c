@@ -8913,7 +8913,6 @@ extern "C" void func_00207D50(igCommonTraversal* traversal) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFv);
 
-#ifdef NON_MATCHING
 void igCommonTraversal::vfunc78(long time) {
     int index = _timeStack->getCount();
     igLongStack* stack = _timeStack;
@@ -8924,9 +8923,6 @@ void igCommonTraversal::vfunc78(long time) {
     }
     ((long*)stack->_data)[index] = time;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__17igCommonTraversalFl);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraversalFv);
 
@@ -9823,7 +9819,6 @@ igNode* igNode::vfunc58(int index) {
     return ((igNode**)_parentList->_data)[index];
 }
 
-#ifdef NON_MATCHING
 bool igNode::vfunc7C(igNode* parent) {
     if (_parentList) {
         int index = _parentList->getCount();
@@ -9837,9 +9832,6 @@ bool igNode::vfunc7C(igNode* parent) {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__6igNodeFP6igNode);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__6igNodeFP6igNode);
 
