@@ -25,3 +25,15 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | game/game_3D3290 | `func_003D3A70`; `func_003D3290` exact behind `NON_MATCHING` for its strings | One object: `D_0050A250` as a struct gives the store order, and 3A70's statements go back to source order (views0). |
 | game/game_317E20 | `func_0031C840`, `func_0031C830` | `inline` recursion and `-inline level=5` on the unit, plus the name `__ct__11igMatrix44fFv` for `0x1999F0`; linked from C, the weak constructor copy in the object is dropped by `tools/cc.py` (matrix1, docs5). |
 | alchemy/alchemy_18D5C0 | the 38 exact functions behind `NON_MATCHING` (`arkRegister` x11, `arkRegisterFields` x7, two enum getters, `getMeta` x12, `getPressureButton`, `getPressureIndex`, `update`, `open`, `vfunc24`, the module init) | Linked from C by data placement: `tools/cc.py` names each data section `.cplace.KIND.VRAM` and `tools/data_place.py` links it inside the assembly piece; `sControllersInitialised` moved out of `init`'s guard (data1, 2026-11-08). |
+| game/game_2D9980 | `func_002DE600` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2D9980 | `func_002DE720` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2D9980 | `func_002DEC90` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2D2310 | `func_002D8550` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2F9AF0 | `func_002FAD90` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_309F50 | `func_0030A0A0`, `func_0030A170` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2F5850 | `func_002F59A0` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2BFB00 | `func_002C32F0` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2BFB00 | `func_002C3390` | The colour built in a union (`UnkColorWord`, as in game_2CB350) and passed as its `u32` word to `func_00326870`; the by-value 4-byte class had given a 0x30 frame (game28). |
+| game/game_2E2C60 | `func_002E4530` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2CB350 | `func_002CF1B0`, `func_002CF360` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |
+| game/game_2BB7A0 | `func_002BCBB0`, `func_002BCD30` | Exact under `2.3-991202-ra_sd-k25-ge-hl` (cpatch2: `ge_vreg`, `hilo_nops`); row closed by game28. |

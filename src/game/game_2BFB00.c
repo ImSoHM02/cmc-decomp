@@ -123,12 +123,20 @@ void func_0036CF60(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void func_0036DCC0(s32 mode, s32 index);
 void func_00326140(void **set, s32 index);
-/* An RGBA colour passed by value (a 4-byte class, as game_309F50's UnkMsgInfo). */
-struct UnkColor {
-    UnkColor() {}
-    u8 r, g, b, a;
-};
-void func_00326870(void **set, UnkColor color);
+/* An RGBA colour (game_2CB350's UnkColor). */
+typedef struct UnkColor {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} UnkColor;
+
+/* The colour as the word func_00326870 takes (game_2CB350's UnkColorWord). */
+typedef union UnkColorWord {
+    UnkColor color;
+    u32 word;
+} UnkColorWord;
+void func_00326870(void **set, u32 color);
 void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
 void func_002B31D0(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
 UnkCamVec *func_002B0730(void *pose);
@@ -816,21 +824,17 @@ s32 func_002C32F0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002C3390(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkColor color;
-    color.r = op[0];
-    color.g = op[1];
-    color.b = op[2];
-    color.a = 0xFF;
-    func_00326870(D_004869B8, color);
+    UnkColorWord color;
+    color.color.r = op[0];
+    color.color.g = op[1];
+    color.color.b = op[2];
+    color.color.a = 0xFF;
+    func_00326870(D_004869B8, color.word);
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C3390);
-#endif
 
 s32 func_002C3400(void) {
     void *obj = D_004869B8[D_005033A0->unk40];
