@@ -6788,7 +6788,24 @@ extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int 
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int count) {
+    unsigned char* d;
+    const unsigned short* s;
+    d = dst + count * 3 - 3;
+    s = src + count - 1;
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *s;
+        d[0] = (pixel & 0x1F) << 3;
+        d[1] = (pixel >> 3) & 0xFC;
+        d[2] = (pixel >> 8) & 0xF8;
+        s--;
+        d -= 3;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8460);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
@@ -6872,7 +6889,21 @@ extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int count) {
+    for (int i = 0; i < count; i++) {
+        unsigned int pixel = *src;
+        unsigned int l = pixel & 0xFF;
+        unsigned int a = pixel & 0xFF00;
+        unsigned int alpha = (a >> 9) + ((a >> 8) & 1);
+        *dst = alpha << 24 | l << 16 | l << 8 | l;
+        src++;
+        dst++;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8900);
+#endif
 
 extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
