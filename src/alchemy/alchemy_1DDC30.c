@@ -10682,7 +10682,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttri);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 
@@ -10863,7 +10863,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232640);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__19igVertexArrayHelperFv);
+void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
+    igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    attr->vfunc94(IG_GFX_DRAW_TRIANGLES, count, 0);
+    unsigned int* format = source->_vertexArray->vfunc5C();
+    attr->vfunc78(format, count * 3, 0, NULL);
+    vfunc6C(attr, source, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayHelperFv);
 
