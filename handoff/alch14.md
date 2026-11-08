@@ -8,6 +8,12 @@ for `func_00231A20`, `func_00201D50` and `vfunc40__22igTransformSequence1_5Fv` (
   igTransformStack, `vfunc74__22igTransformSequence1_5Fv`. sig6: `igTransformSequence1_5::vfunc4C`,
   `igAttrStack::instantiateVtable` over `igTNonRefCountedObjectStack<igAttr>`; `func_001000E0`
   named `_dpfge` (MWCC's double `>=`). All exact and linked.
+- sig9: igEnvironmentMapShader2 slot 0x8C renamed `setEnvMapTexture(igTextureCubeAttr*)`, exact
+  and linked (`bool hasImage = ...->getImage(0) != NULL; if (!hasImage)` gives the `sltu`; ruling
+  pending). Placeholder scan: `build/sig9/argscan.txt` (worktree; regenerate with
+  `python build/sig9/argscan.py alchemy_1911B0 alchemy_1DDC30`). Skip in it: `igGeometry::vfunc94`
+  (a1/a2 set by the code, false positive), igShaderFactory/igIniShaderFactory 0x54 (igRef temp on
+  the stack, and the Ini override sits in a second vtable).
 
 ## Open targets, in order (guarded near misses: unchanged from alch135)
 1. `func_00231A20` (guarded, 9 diffs, registers only): `last` must share s0 with `arg`
