@@ -4,7 +4,7 @@ Last lane: cwrt1. Merge its branch and start from here.
 
 ## State
 - `src/cw/runtime.c` is a C unit (yaml `[0x80, c, cw/runtime]`), build byte-identical.
-- 15 of 45 functions linked from C: `_d_utod`, the five `dpcmp` wrappers, `func_00100A40`,
+- 16 of 45 functions linked from C: `_d_utod`, the five `dpcmp` wrappers, `func_00100A40`, `func_00100C60`,
   `func_00100A90`, `func_00100AC0`, `func_00100B20`, `func_00100BC0`, `func_00102300`,
   `func_00102450`, `func_00102790`, `func_001027A0`.
 - Hand-written, stay `INCLUDE_ASM` (or later `asm` functions): `func_00102310` (context
@@ -16,8 +16,9 @@ Last lane: cwrt1. Merge its branch and start from here.
    `-Cpp_exceptions on` gives it (`build/cwrt1/t1.c` compiled by hand). Needs an orchestrator
    decision on file cuts and a `config/cflags.txt` line; `0x102790`/`0x1027A0` tail-call, so
    they are in a file with exceptions off.
-2. Medium bodies: `func_00100C60`, `func_00102400` (calls `func_00100B20` three times),
-   `func_00102470`, `__dl__FPv`, `func_00100530`..`func_00100660`.
+2. Medium bodies: `func_00102400` (calls `func_00100B20` three times),
+   `func_00102470`, `func_00100530`..`func_00100660`; `__dl__FPv` has an `$fp` frame and a landing
+   pad calling `func_001011A0` (an exception spec with exceptions on), so it waits for item 1.
 3. Big ones (exception unwinder): `func_00100CA0`, `func_00100E30`, `func_001011A0`,
    `func_001013D0`, `func_001015A0`, `func_00101E20`, `func_00102140`, `func_00102520`.
 

@@ -135,7 +135,16 @@ extern "C" const unsigned char* func_00100BC0(const unsigned char* p, int* out) 
     return p + 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100C60);
+typedef struct DestroyRecord {
+    void* object;
+    int _4;
+    void (*destructor)(void* object, int flags);
+} DestroyRecord;
+extern "C" void func_00100C60(DestroyRecord* record) {
+    if (record->object != 0 && record->destructor != 0) {
+        record->destructor(record->object, -1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100CA0);
 
