@@ -2,6 +2,14 @@
 #include <string.h>
 #include "game/script.h"
 #include "game/stage.h"
+#include "game/actor.h"
+
+/* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
+typedef struct UnkLink2C {
+    /* 0x0 */ s32 flags;
+    /* 0x4 */ char pad4[4];
+    /* 0x8 */ void *target;
+} UnkLink2C;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -11,7 +19,10 @@ extern "C" {
 /* Handlers of func_002C7CA0, one per state. */
 extern s32 (*jtbl_00415500[])(void);
 
+extern u16 D_004FE966;
+
 void func_002AC200(void *obj, const char *name);
+void func_0032A620(UnkActor *actor);
 s32 func_002C7AA0(void);
 s32 func_002C7AF0(void);
 s32 func_002C7C50(void);
@@ -19,23 +30,41 @@ s32 func_002C7CA0(void);
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3500);
+extern "C" s32 func_002C3500(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3510);
+extern "C" s32 func_002C3510(void) {
+    D_0048FD40.pos += 0x13;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3530);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3660);
+extern "C" s32 func_002C3660(void) {
+    D_0048FD40.pos += 0x17;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3680);
+extern "C" s32 func_002C3680(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3690);
+extern "C" s32 func_002C3690(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C36A0);
+extern "C" s32 func_002C36A0(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C36B0);
+extern "C" s32 func_002C36B0(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C36C0);
+extern "C" s32 func_002C36C0(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C36D0);
 
@@ -49,9 +78,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3E60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4210);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4400);
+extern "C" s32 func_002C4400(UnkLink2C *link) {
+    return link->flags;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4410);
+extern "C" void *func_002C4410(UnkLink2C *link) {
+    return link->target;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
 
@@ -85,7 +118,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5A30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5BD0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5D60);
+extern "C" s32 func_002C5D60(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5D70);
 
@@ -149,7 +184,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C81E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CAE90);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB070);
+extern "C" s32 func_002CB070(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB080);
 
@@ -159,6 +196,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB1B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB230);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB2F0);
+extern "C" s32 func_002CB2F0(void) {
+    D_0048FD40.pos += 1;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB310);
+extern "C" s32 func_002CB310(void) {
+    func_0032A620(&D_004FEA30[D_004FE966]);
+    return 1;
+}

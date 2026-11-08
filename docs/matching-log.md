@@ -2473,3 +2473,12 @@ New C for small `INCLUDE_ASM` game functions, from the m2c drafts. 20 new exact,
 - Ruled `i + owner->slots`: no change on `func_00377D50` or `func_003746D0` (rows updated); the other addu-family functions were not tried in this lane.
 - @head declarations moved into each unit's `extern "C" {` block.
 - GATES game35: build OK, gates 4/4 passed, 0 WARN/HIT, 21 better (20 now 100%), 0 worse, 0 new; matched functions 7057 -> 7077.
+
+## game36, 2026-11-08
+New C for small `INCLUDE_ASM` game functions. 26 new exact, all linked (unguarded).
+- `game_300F70` (4): `func_00300F70` (`s32 mode = D_0049D6BA; if (mode < 0x80)`: the direct `u8` compare gives `sltiu`, the game `slti`), `func_00309C40` (flags set, or, clear by the sign of an `s8` mode), `func_00303F40` (vec4 difference; the locals declared w, z, y, x give the game's register order, x..w gives y and w swapped), `func_00309BE0` (scale vec4 `{x, y, 1, 1}` to `func_002AFF50` at 0x78, then `func_002B6360` at 0x98 with `func_0030A030`). `UnkObj306310` gains `scale` (0x78) and `anim098`. Loops `func_00304970`/`func_003049C0` (find a free / used entry of `D_004FDBD0`) keep base + byte offset in the game: known difference 3, not written.
+- `game_33D360` (4): `func_00340610` (sets `_Meta__19igBlendFunctionAttr->_abstractProxy`), `func_0033E690` (returns `bool`: `flags & 1` then `func_002B5EE0(entry, entry + 1) ? 1 : 0`; an `s32` return misses the final `sltu`), `func_0033D7B0` and `func_0033E630` (deleting destructors written as `game_2AB7A0`'s: `if (obj) { dtor(obj); if ((s16)flags > 0) func_0014F780(obj); }`). New `UnkBankEntry33D` (0xA8 bytes).
+- `game_2B2C00` (4): `func_002B2DC0`, `func_002B3000`, `func_002B3030` (as `func_002B2D90`), `func_002B3060` (projection matrix, see `game-engine.md` 3.6). `UnkCamNode` (`include/game/stage.h`) gains `projection` (0x88), `unk150`, `unk15C`, `unk164`-`unk16C`. `func_002B4C50` NonMatching row (not in source).
+- `game_2C3500` (14): eight `return 1`, `func_002C4400`/`func_002C4410` (fields 0 and 8 of the stage entry member at 0x120, new `UnkLink2C`), three opcodes that only advance `D_0048FD40.pos` (`D_0048FD9C` in the asm), `func_002CB310` (`func_0032A620(&D_004FEA30[D_004FE966])`).
+- `game_2FC0B0`: none. The three `D_0049D6BA` dispatchers give `sltiu` with the same C that is exact in `game_300F70`; `func_002FF9E0` misses the compare sense. Rows in `hard-functions.md`.
+- GATES game36: build OK, gates 4/4 passed, 0 WARN/HIT, 26 better (26 now 100%), 0 worse, 0 new; matched functions 7105 -> 7131.

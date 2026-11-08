@@ -29,17 +29,19 @@ struct UnkCamNode {
     /* 0x074 */ igVec3f pos;
     /* 0x080 */ f32 unk80;
     /* 0x084 */ f32 unk84;
-    /* 0x088 */ char pad088[0x40];
+    /* 0x088 */ igMatrix44f projection; /* func_002B3060 */
     /* 0x0C8 */ igMatrix44f matrix; /* game_32B1C0 */
     /* 0x108 */ char pad108[0x40];
     /* 0x148 */ s32 mode;
     /* 0x14C */ u32 flags;
-    /* 0x150 */ char pad150[4];
+    /* 0x150 */ f32 unk150;
     /* 0x154 */ f32 unk154;
     /* 0x158 */ f32 unk158;
-    /* 0x15C */ char pad15C[4];
+    /* 0x15C */ f32 unk15C;
     /* 0x160 */ f32 unk160;
-    /* 0x164 */ char pad164[0xC];
+    /* 0x164 */ f32 unk164;
+    /* 0x168 */ f32 unk168;
+    /* 0x16C */ f32 unk16C;
     /* 0x170 */ UnkCamHandler handler;
     /* 0x174 */ char pad174[0x14];
     /* 0x188 */ s32 unk188;
