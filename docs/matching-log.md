@@ -2344,6 +2344,16 @@ Second lane on the `game_2BFB00` float rows and four other register near misses.
 - Ruling asked: `pos.y = 0.4f + pos.y;` (constant-first sum where `+=` swaps the registers).
 - GATES game31: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 6936 -> 6939. `tools/unguard_loop.sh game/game_2BFB00`: 3 out of the guard, byte-identical.
 
+## game33, 2026-11-08
+Sweep of the 99%+ game register swaps with the declaration lever (game32). No new exact function.
+- `func_002D1B50` (2 diff): `u8 arg = op[0]` reused for `op[1]` and a `u16 id` local for the field change nothing; `func_002D1530` (6): `u8 jump;` declared first changes nothing. The operand still takes `$v1` (game `$a0`).
+- `func_002E0A80` (2): `p >= m` is 52 diff (`slt; xori; beqz`, other loads), `p < m` with the bodies swapped 15 (`slt v0; beqz`); only `!(m > p)` keeps the loads, with `$v0` for the game's `$at`.
+- `func_0035F250` (26): the lever on `kind` changes nothing; the register it trades with is the compiler temporary for a stack reference, not a named local.
+- `func_002DE5B0` (1, `addu` operand order): `entry` declared first, a `code` local with `pos + code`, an `s32` pos with the `(s16)` cast: no change.
+- `func_0038FBE0` (2, parameter copy order): the callers' `UnkActor *` signature (`actor->cur.pos.x`/`.z`) kept in the source as the better type; same 2 diff.
+- `func_003D7EB0`, `func_00343AF0`, `func_003255E0`, `func_002CD190` were looked at and left: parked, an invented-wrapper next step, or past the cap.
+- The lever is not general: it moves two named locals; where one side is a compiler temporary or a parameter copy it does nothing.
+
 ## game32, 2026-11-08
 Third lane on the opcode-handler family, then a sweep of the 99%+ game near misses with byte-assembled operands (`build/game32/nmops.py` lists the guarded bodies that have them).
 - `func_002DADA0` exact and linked: `s32 id;` declared before `s32 i = op[0];` and assigned after it. In the other order the two saved registers swapped (`i` in `$s0`, the game `$s1`); declaring and assigning `id` first gave the registers but moved the loads.

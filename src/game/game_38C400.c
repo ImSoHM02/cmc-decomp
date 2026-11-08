@@ -107,8 +107,8 @@ void func_0038D4C0(UnkActor *actor, s32 arg1);
 s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale);
 void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2);
 void func_0038DF30(UnkActor *actor, s32 arg1, s32 arg2, s32 arg3);
-void func_0038FBE0(f32 *pos, s32 arg1);
-void func_0038FC80(f32 *pos, s32 arg1, u32 x, u32 z, s32 arg4);
+void func_0038FBE0(UnkActor *actor, s32 arg1);
+void func_0038FC80(UnkActor *actor, s32 arg1, u32 x, u32 z, s32 arg4);
 s32 func_00391510(UnkActor *actor);
 void func_003915E0(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e);
 void func_00391620(UnkActor *actor);
@@ -320,8 +320,8 @@ void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038DF30);
 
 #ifdef NON_MATCHING
-void func_0038FBE0(f32 *pos, s32 arg1) {
-    func_0038FC80(pos, arg1, pos[0] / 10.0f, pos[2] / 10.0f, 0);
+void func_0038FBE0(UnkActor *actor, s32 arg1) {
+    func_0038FC80(actor, arg1, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FBE0);
