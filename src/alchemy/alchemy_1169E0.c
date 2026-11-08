@@ -8895,7 +8895,13 @@ void igCompoundMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction fun
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__19igCompoundMetaFieldFv);
+int igCompoundMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+    int sum = 0;
+    for (int i = 0; i < _fieldList->_count; i++) {
+        sum += ((igMetaField**)_fieldList->_data)[i]->vfuncA4(object, directory);
+    }
+    return sum;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__19igCompoundMetaFieldFP8igObjectP8igObject);
 
@@ -10377,7 +10383,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B640);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B730);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__20igMemoryRefMetaFieldFv);
+/* hand: alch56, adds a memory block to a directory as an igMemoryDirEntry; returns its index or -1 */
+extern "C" int func_0013BF90(igDirectory* directory, void* memory, igMetaField* type, int alignment, int arg4, int arg5, bool refCounted);
+
+#ifdef NON_MATCHING
+int igMemoryRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+    int count;
+    if (!_persistent) {
+        return -1;
+    }
+    void** memory = *(void***)((char*)object + _offset);
+    if (!memory) {
+        return -1;
+    }
+    if (func_00160B00(_memType, igMemoryRefMetaField::_Meta)) {
+        count = func_0014F670(memory) / sizeof(void*);
+        int index = func_0013BF90(directory, memory, _memType, _alignmentType, 0, 0, true);
+        for (int i = 0; i < count; i++) {
+            if (memory[i]) {
+                func_0013BF90(directory, memory[i], 0, _alignmentType, 0, 0, true);
+            }
+        }
+        return index;
+    }
+    if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+        return func_0013BF90(directory, memory, _memType, _alignmentType, 0, 0, _refCounted);
+    }
+    return func_0013BF90(directory, memory, _memType, _alignmentType, 0, 0, true);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__20igMemoryRefMetaFieldFP8igObjectP11igDirectory);
+#endif
 
 bool igMemoryRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
     return *(void**)((char*)object1 + _offset) == *(void**)((char*)object2 + _offset);
@@ -10554,7 +10590,9 @@ int igMetaField::vfuncD8(void* value, const char* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__11igMetaFieldFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__11igMetaFieldFv);
+int igMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+    return _persistent == false ? -1 : 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015CF50);
 
@@ -11198,7 +11236,15 @@ unsigned short igRawRefMetaField::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__17igRawRefMetaFieldFP8igObjectiPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__17igRawRefMetaFieldFv);
+/* hand: alch56, adds an object to a directory as an igDirEntry; returns its index or -1 */
+extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3);
+
+int igRawRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+    if (_persistent == true) {
+        return func_0013C170(directory, *(void**)((char*)object + _offset), 0, 0);
+    }
+    return -1;
+}
 
 igRawRefMetaField::igRawRefMetaField(igMetaObject* meta, int flag) : igRefMetaField(meta, flag) {
     _size = 4;
