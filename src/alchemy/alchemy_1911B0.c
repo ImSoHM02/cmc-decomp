@@ -6035,7 +6035,18 @@ void igPsx2VisualContext::vfunc2C0(int arg) {
     func_001DCC60(arg, 1, _uiClearColor);
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc2C8(float depth) {
+    _clearDepth = depth;
+    if (_depthTestFunc & 4) {
+        _uiClearDepth = (unsigned int)(2147483648.0f * _clearDepth);
+    } else {
+        _uiClearDepth = (unsigned int)(2147483648.0f * (1.0f - _clearDepth));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2C8__19igPsx2VisualContextFf);
+#endif
 
 float igPsx2VisualContext::vfunc2CC() {
     return _clearDepth;
