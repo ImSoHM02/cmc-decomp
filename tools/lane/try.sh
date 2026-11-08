@@ -4,8 +4,11 @@
 #   bash tools/lane/try.sh UNIT BLOCKS [--keep] [-v]
 #
 # UNIT is a source path under src/ without .c (alchemy/alchemy_1C9820). BLOCKS is a blocks file
-# for tools/lane/try.py: "//== NAME" lines, each starting the C that replaces INCLUDE_ASM NAME
-# ("#nm" first: guarded; "//== @head": declarations put after the includes). The script copies
+# for tools/lane/try.py: "//== NAME" lines, each starting the C that replaces INCLUDE_ASM NAME,
+# or the whole #ifdef NON_MATCHING ... #endif region when NAME already has a guarded body
+# ("#nm" first: guarded; "//== @head": declarations put after the includes as one piece, skipped
+# only if that exact text is already there). A block whose function is in neither form stops the
+# run with a FAIL line and "TRY FAILED" before anything is built or scored. The script copies
 # src/UNIT.c to build/try/, puts the blocks in, builds the unit's objdiff base object, prints the
 # compiler errors and one score line per block, then copies the source back (an EXIT trap, so
 # also on an error or Ctrl-C). --keep then puts the blocks that scored EXACT back in, each in
@@ -54,7 +57,10 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-"$PY" tools/lane/try.py put "$unit" "$blk"
+if ! "$PY" tools/lane/try.py put "$unit" "$blk"; then
+    echo "TRY FAILED: a block could not be put in (FAIL lines above); nothing was built or scored"
+    exit 1
+fi
 "$NINJA" "build/objdiff/$src.o" > "$dir/$base.cc.log" 2>&1
 echo "ninja $?"
 grep -B1 -A2 "Error: " "$dir/$base.cc.log" | grep -v "^--" | head -30 | cut -c1-160
@@ -71,6 +77,7 @@ if [[ $keep -eq 1 ]]; then
         cp "$orig" "$src"
         # shellcheck disable=SC2086
         "$PY" tools/lane/try.py put "$unit" "$blk" --guard --only @head $exact | sed 's/^/keep: /'
+        [[ ${PIPESTATUS[0]} -eq 0 ]] || echo "keep: FAILED, the source is left as it was"
         cp "$src" "$dir/$base.c.keep"
         restore=$dir/$base.c.keep
     else
