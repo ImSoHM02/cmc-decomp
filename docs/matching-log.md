@@ -2489,6 +2489,15 @@ The 2.3 register rule (reread4) on the guarded game bodies `callidx.py` lists an
 - The other `callidx.py` bodies (`func_002D2310`, `func_002D62F0`, `func_002E0DA0`, `func_002F8760`, `func_002F9210`, `func_003429F0`, `func_00349300`, ...) are loop, `div1` or structure diffs, not this rule.
 - GATES game41: build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT (`func_003AA0C0`, known difference 1), 6 better (5 now 100%), 0 worse, 0 new; matched functions 7376 -> 7381. `tools/unguard_loop.sh` on `game/game_3A63C0` (3 out), `game/game_3B1960` (1), `game/game_39B9F0` (1): byte-identical.
 
+## game43, 2026-11-09
+Bare call-index handlers from `bareidx.py`, with the battle card record worked out.
+- `UnkBattleCard` (10 bytes at `D_0048FDE0 + 0x198`): the halfword at 6 starts with `level : 4` and `flag4 : 1` (the old `unk6_0 : 6`; written with `lbu`/`sb` and masks 0xF/-0x10 and 0x10/-0x11, the narrowed access MWCC gives a `u16` bit-field that fits a byte); the byte at 3 is `exp`. `func_002D7320` reads `.level` now (was `unk6_0 & 0xF`).
+- Exact and linked (`game_3B1960`): `func_003B7860` (`s32 index` call local, then `cards[index]` used directly, `actor` local assigned after the card writes), `func_003B3080` and `func_003B4BE0` (an `UnkActor *actor;` local: without it `0x130` folds into the `D_004FEA30` address, 2 diff). `func_003B4BE0` tests `index < 16` twice, as the game does.
+- `func_003B43A0`: 1 diff, known difference 1 (`slti` on the `u8` index); NonMatching, gate WARN fp `ca139c306d5e` to be listed.
+- `func_002C24B0`/`func_002C25C0`: the `func_002C26B0` copies are pointer calls (the game hands `$v0` on); best 9 and 1 diff, not committed; row in `hard-functions.md`.
+- Not tried: `func_002D0BF0` (igRef and `func_00160B00` cast, Alchemy refcount), `func_003A7EF0` (the id 0x115 tier mapping as in `game_34A070`, then a 3-bit field of `D_0041AB90` byte 1 bits 4-6 indexing a 2-byte jump table whose low byte gets `2 * kind` added before the `or`).
+- GATES game43: build OK, gates 3/4 passed (failed: equiv_check), 2 WARN/HIT, 5 better (3 now 100%), 0 worse, 0 new; matched functions 7396 -> 7399. WARNs: `func_003B43A0` (known difference 1) and `func_002D7320` (its listed finding unchanged, new fp `89a931324c45` from the `.level` spelling). `tools/unguard_loop.sh game/game_3B1960`: 3 out of the guard, byte-identical.
+
 ## game42, 2026-11-09
 Allocator dumps of the reread4 open register swaps (`build/game42/dd.sh`, reread4's script with the lane's paths).
 - `func_002E61A0` exact and linked: `s32 z = (s8)op[3];` declared after `x`. `op` here is a temporary (`v40`), coloured after the operand loads; with `z` loaded second its load overlaps `op`'s later uses, so `op` cannot take `v0`. Loaded last, `z` ends `op`'s life and both share `v0`, as in the game. game19's three load orders predate cpatch4.

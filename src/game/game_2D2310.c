@@ -1234,7 +1234,7 @@ s32 func_002D7320(void) {
     for (i = 1; i < D_004934D0.count; i++) {
         u8 slot = D_004933B0[i];
 
-        actor->info->level = D_0048FDE0.cards[slot].unk6_0 & 0xF;
+        actor->info->level = D_0048FDE0.cards[slot].level;
         actor->info->owner = D_0048FDE0.vars.side;
         actor->info->bits10.bit3 = 0;
         func_0038D180(actor, D_0048FDE0.cards[slot].id, 0);
