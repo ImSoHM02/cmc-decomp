@@ -19,7 +19,7 @@ Read `docs/matching-log.md` "## alch145" and "## alch141". Compiler: 3.0.3-02071
 
 ## Open targets, in order
 1. `func_00252090`: only `n`/index temp colouring (`t3`/`t2` swapped). Row has the next tries.
-2. `func_00252140`: the game re-reads `D_0047D600[i]` through a kept address; try `int* p = &D_0047D600[i]`.
+2. `func_00252140`: the game re-reads `D_0047D600[i]` through a kept address; `int* p` tried (no change); try another element type.
 3. The `nop` after a load at a fall-through join (`func_00251EF0`, `func_00251FD0`, `func_00260FB0`).
 4. `func_00246DA0` (twin `func_00246ED0`) with the put helpers (ruled provisionally); `func_0024D430` (row).
 5. Unworked: `func_0024A260` (54, fp), `func_0024CF30` (54; sibling `func_0024D050` first), `func_00240E00`,
