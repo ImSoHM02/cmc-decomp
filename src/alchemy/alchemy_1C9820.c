@@ -2271,7 +2271,6 @@ extern "C" bool func_001D6FA0(igSphere* sphere, igPlane* plane) {
                         sphere->_center.z * plane->_norm.z);
 }
 
-#ifdef NON_MATCHING
 /* Sphere against sphere: the centres closer than the sum of the radii. */
 extern "C" bool func_001D7010(igVolume* a, igVolume* b) {
     igSphere* sphere = (igSphere*)a;
@@ -2280,14 +2279,11 @@ extern "C" bool func_001D7010(igVolume* a, igVolume* b) {
         return false;
     }
     float sum = sphere->_radius + other->_radius;
-    float dx = sphere->_center.x - other->_center.x;
     float dy = sphere->_center.y - other->_center.y;
+    float dx = sphere->_center.x - other->_center.x;
     float dz = sphere->_center.z - other->_center.z;
     return dx * dx + dy * dy + dz * dz <= sum * sum;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7010);
-#endif
 
 /* Sphere against ray: 1 when the ray meets the sphere's surface within its length. */
 extern "C" int func_001D70A0(igSphere* sphere, igRay* ray) {
@@ -2320,7 +2316,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D71A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D71F0);
 
-#ifdef NON_MATCHING
 /* Sphere contains sphere: 2 inside, 1 overlapping, 0 outside. */
 extern "C" int func_001D7310(igVolume* a, igVolume* b) {
     igSphere* sphere = (igSphere*)a;
@@ -2328,46 +2323,36 @@ extern "C" int func_001D7310(igVolume* a, igVolume* b) {
     if (sphere->_radius < 0.0f) {
         return 0;
     }
-    float dx = sphere->_center.x - other->_center.x;
     float dy = sphere->_center.y - other->_center.y;
+    float dx = sphere->_center.x - other->_center.x;
     float dz = sphere->_center.z - other->_center.z;
     float distance = dx * dx + dy * dy + dz * dz;
-    if (other->_radius <= sphere->_radius) {
-        float inner = sphere->_radius - other->_radius;
-        if (distance <= inner * inner) {
-            return 2;
-        }
+    if (other->_radius <= sphere->_radius &&
+        distance <= (sphere->_radius - other->_radius) * (sphere->_radius - other->_radius)) {
+        return 2;
     }
-    float outer = sphere->_radius + other->_radius;
-    if (distance <= outer * outer) {
+    if (distance <= (sphere->_radius + other->_radius) * (sphere->_radius + other->_radius)) {
         return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7310);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D73B0);
 
-#ifdef NON_MATCHING
 /* Sphere contains point: 2 inside, 0 outside. */
 extern "C" int func_001D74A0(igVolume* volume, const igVec3f* point) {
     igSphere* sphere = (igSphere*)volume;
     if (sphere->_radius < 0.0f) {
         return 0;
     }
-    float dx = sphere->_center.x - point->x;
     float dy = sphere->_center.y - point->y;
+    float dx = sphere->_center.x - point->x;
     float dz = sphere->_center.z - point->z;
     if (dx * dx + dy * dy + dz * dz <= sphere->_radius * sphere->_radius) {
         return 2;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D74A0);
-#endif
 
 /* Extends the sphere by a box: an empty sphere becomes the box's bounding sphere, otherwise
    the sphere is extended by the box's eight corners. */
