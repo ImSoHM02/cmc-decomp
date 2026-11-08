@@ -2162,3 +2162,15 @@ alchemy_1169E0: 6 exact (gates: build OK, 0 WARN/HIT, 6 better, 0 worse; 6893 ->
 - Exact: `func_00146D80`, `func_00146E10`, `func_0014BCF0`, `igIGBFile::vfunc70`, `igIGBFile::vfunc7C` (`int count;` declared before `int i;`), `igPsx2File::vfunc94` (`fioLseek(handle, 0, 1)`).
 - Miss: `igMediaFile::vfunc94` (14 diffs, hard-functions row).
 - Scripts: `build/alch93/ren1.py` (the slot renames), alch91 tools re-pathed.
+
+## alch97, 2026-11-08
+PS2 layer, 3.0.3-020716 `-O4,s -sdatathreshold 1`. Exact and linked (1): `func_00240D00` (layer reset). 6901 -> 6902.
+- `func_00240D00`: the 0x180-record clear loop is `i = 0; do { D_00474420[i]._08 = -1; i++; } while (i < 0x180);`.
+  A `for` loop gets an entry branch and loads `-1` again for `D_0047A420`; the game has neither. The alch83 form also
+  had the last two calls outside the `if`: all three calls are inside `if (a && func_00261340(b, ...))`. Do-while for a ruling.
+- `func_0024CF30` (22): `if (!(cur < lim))` is the packet-full test the game compiles to `sltu`/`bnez`; `cur >= lim`
+  gives `sltu`/`xori`/`beqz`. 27 functions end with this test and the `D_0047A4D0 ? func_00244560(1) : func_00244ED0(1)`
+  flush. Left: the `p + 8` scheduling and the shared `li a0,1`.
+- `func_00240E00` (13): the bound `D_0047A420` goes in a local (read once); only the colouring is left.
+- `func_0024A260` (43): an extra `nop` between `c.eq.s` and `bc1t` in all three spellings.
+- Blocks in `build/alch97/` (`dd_b.txt` exact, `cf_d.txt`, `ee_b.txt`, `ee_e.txt`, `ab_c.txt`).
