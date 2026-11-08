@@ -28,8 +28,8 @@ public:
     virtual void vfuncE0(); /* E0: func_00165430 (vtab2) */
     virtual void vfuncE4(); /* E4: func_00165660 (vtab2) */
     virtual void vfunc80(); /* 80: func_00165160 (vtab2) */
-    virtual void vfuncC4(); /* C4: func_001651A0 (vtab2) */
-    virtual void vfuncC0(); /* C0: func_00165250 (vtab2) */
+    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001651A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00165250 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     bool _construct; /* 0x34 igBoolMetaField */
     bool _destruct; /* 0x35 igBoolMetaField */
     unsigned char _pad36[0x2]; /* 0x36 not in the metadata */

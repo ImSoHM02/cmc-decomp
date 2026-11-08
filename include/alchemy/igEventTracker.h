@@ -35,7 +35,7 @@ public:
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand: alch80 */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: sig1, a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
@@ -55,8 +55,8 @@ public:
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
     virtual unsigned int vfuncB8(unsigned int hash); /* 0xB8: hash modulo the _hashIndex count */ /* hand: alch80 */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
+    virtual void vfuncBC(int value, int offset); /* 0xBC */ /* hand: sig1, vfuncC0 calls it for each record where vfunc6C succeeds */
+    virtual void vfuncC0(int size); /* 0xC0 */ /* hand: sig1, rebuilds _hashIndex with size buckets */
     igRef<igSemaphore> _lock; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     int _flags; /* 0x0C igIntMetaField */
     unsigned int _eventTypeFilterFlags; /* 0x10 igUnsignedIntMetaField */

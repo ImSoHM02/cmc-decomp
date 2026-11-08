@@ -25,7 +25,7 @@ public:
     virtual void vfunc28(); /* 28: func_00152150 (vtab4) */
     virtual void vfunc2C(); /* 2C: func_00152160 (vtab4) */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual igResult init(void* block, unsigned int size, int arg) = 0; /* 0x58 */ /* hand: igref1 */
+    virtual igResult init(void* block, unsigned long size, bool arg) = 0; /* 0x58 */ /* hand: igref1; sig1, size and arg from the overrides' sd/sb stores */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch10 */
     virtual void* vfunc60() = 0; /* 0x60 */ /* hand: alch10 */
     /* hand: igref1. Slots 0x64-0x16C from the vtable at 0x460B10; the generator stopped at 0x60; the game calls them through igMemoryPool pointers. */

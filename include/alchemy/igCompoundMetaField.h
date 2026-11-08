@@ -47,9 +47,9 @@ public:
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_001393B0 (vtab2) */
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_00139450 (vtab2) */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_001394F0 (vtab2) */
-    virtual void vfuncBC(); /* BC: func_00139630 (vtab2) */
-    virtual void vfuncC0(); /* C0: func_001396C0 (vtab2) */
-    virtual void vfuncC4(); /* C4: func_001397A0 (vtab2) */
+    virtual int vfuncBC(igObject* object); /* BC: func_00139630 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
+    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_001396C0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001397A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void vfuncCC(igObject* object); /* CC: func_00139960 (vtab2) */
     virtual void vfunc28(); /* 28: func_0012F210 (vtab2) */
     igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
