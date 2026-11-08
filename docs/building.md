@@ -123,6 +123,9 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   is assembly) is dropped too, and its symbol made an undefined reference to the assembly
   copy. Before any weak copy is dropped, its bytes with relocated fields masked are compared
   with the original's at its name's address; a difference stops the build (lane deadcopy1).
+  A template stub (an `INCLUDE_ASM` whose file is `func_XXXXXXXX.s` because the mangled name
+  holds `<`) always keeps that `func_` name and gets the mangled name as a second symbol, even
+  when the unit's C has its own weak copy, so game C calling `func_00106D50` links (lane ivt4).
 - **Inline functions.** MWCC 2.3-991202 binds an out-of-line inline copy with ELF binding 13
   (processor-specific), which GNU ld reads as GLOBAL; `tools/cc.py` makes it WEAK, the
   Metrowerks linker's one-copy rule, before dead-stripping. A function the original defines
@@ -209,7 +212,10 @@ links from C while the rest of its unit's data is still assembly (lane data1):
   pairs the two (`asm_kind`), `place_data` places a literal section in any unit at the address
   proved in the program's one literal pool (the shared piece `data_46E620`), and `align_data`
   treats it as small data (4-aligned, the pool's spacing). Two C units using the same pooled
-  literal would both claim its address: `data_place` stops with "overlaps" (not met yet).
+  literal both claim its address; `place_data` gives each placed literal a weak global named
+  after its pool address (`D_0046E6D0`) and points its loads at it, and `data_place` keeps the
+  first copy in link order, checks a later copy's bytes, and leaves it to `/DISCARD/`, so its
+  loads reach the one copy by name (lane ivt4).
 - Game units (lane place2): a game unit with no data pieces of its own has its data in the
   shared pieces (`asm/data/data_XXXXXX`, `bss_XXXXXX`); `place_data` places every kept data
   section of such a unit there. `data_place.py` keeps a piece's alignment on its first chunk
