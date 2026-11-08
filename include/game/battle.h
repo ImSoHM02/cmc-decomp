@@ -85,10 +85,12 @@ typedef struct UnkBattleAIParams {
 typedef struct UnkBattleCard {
     /* 0x0 */ u16 flags; /* bit 0: present */
     /* 0x2 */ u8 unk2;
-    /* 0x3 */ u8 unk3; /* func_0039B390's fourth argument */
+    /* 0x3 */ u8 exp; /* func_0039B390's fourth argument; copied to the actor's exp (func_003B7860) */
     /* 0x4 */ u8 unk4; /* func_0039B4A0's result, released with func_0039B190 */
     /* 0x5 */ char pad5;
-    /* 0x6 */ u16 unk6_0 : 6;
+    /* 0x6 */ u16 level : 4; /* copied to the actor's level (func_003B7860) */
+    /* 0x6 */ u16 flag4 : 1; /* set by func_003B3080 */
+    /* 0x6 */ u16 unk6_5 : 1;
     /* 0x6 */ u16 id : 9;
     /* 0x6 */ u16 unk6_15 : 1;
     /* 0x8 */ u16 unk8;

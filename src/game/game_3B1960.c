@@ -90,6 +90,10 @@ s32 func_003B1AD0(void);
 s32 func_003B2BF0(void);
 s32 func_003B2DF0(void);
 s32 func_003B2E40(void);
+s32 func_003B3080(void);
+s32 func_003B7860(void);
+s32 func_003B43A0(void);
+s32 func_003B4BE0(void);
 s32 func_003B3A80(void);
 s32 func_003B44D0(void);
 s32 func_003B4550(void);
@@ -216,7 +220,22 @@ s32 func_003B2E40(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2EC0);
 
+#ifdef NON_MATCHING
+s32 func_003B3080(void) {
+    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    UnkActor *actor;
+    D_0048FDE0.cards[index].flag4 = 1;
+    actor = &D_004FEA30[index];
+    actor->info->bits10.bit4 = 1;
+    if ((func_003189D0(0x445, 2) & 0xFFFF) != 2 && index < 16) {
+        D_0048FDE0.items[D_0048FDE0.cards[index].unk4].unk0_14 = 1;
+    }
+    D_0048FD40.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B3080);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B31A0);
 
@@ -239,7 +258,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B3AF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B40A0);
 
+#ifdef NON_MATCHING
+s32 func_003B43A0(void) {
+    u8 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    UnkActor *actor = &D_004FEA30[index];
+    actor->info->bits10.bit6 = 0;
+    actor->info->unk16 = 0;
+    actor->info->unk18 = 0;
+    actor->info->unk1A = 0;
+    actor->info->unk1C = 0;
+    actor->info->fields11.state = 0;
+    D_0048FD40.regs[0].w = 1;
+    D_0048FD40.regs[1].w = actor->info->id;
+    if (index >= 16) {
+        D_0048FD40.regs[1].w += 0x200;
+    }
+    D_0048FD40.regs[2].w = actor->info->owner;
+    D_0048FD40.regs[2].w |= 0x80;
+    D_0048FD40.regs[3].w = index;
+    D_0048FD40.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B43A0);
+#endif
 
 s32 func_003B44D0(void) {
     u8 id = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
@@ -311,7 +353,24 @@ s32 func_003B4BD0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_003B4BE0(void) {
+    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    UnkActor *actor;
+    if (index < 16) {
+        D_0048FDE0.cards[index].flag4 = 1;
+        actor = &D_004FEA30[index];
+        actor->info->bits10.bit4 = 1;
+        if ((func_003189D0(0x445, 2) & 0xFFFF) == 0 && index < 16) {
+            D_0048FDE0.items[D_0048FDE0.cards[index].unk4].unk0_14 = 1;
+        }
+    }
+    D_0048FD40.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B4BE0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B4D10);
 
@@ -431,7 +490,26 @@ s32 func_003B7840(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_003B7860(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = func_0032E310(op[0], 0);
+    UnkActor *actor;
+    D_0048FDE0.cards[index].level = op[1];
+    if (D_0048FDE0.cards[index].exp != 0) {
+        D_0048FDE0.cards[index].exp += op[2];
+    } else {
+        D_0048FDE0.cards[index].exp = op[2];
+    }
+    actor = &D_004FEA30[index];
+    actor->info->level = D_0048FDE0.cards[index].level;
+    actor->info->exp = D_0048FDE0.cards[index].exp;
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7860);
+#endif
 
 s32 func_003B7950(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
