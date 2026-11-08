@@ -162,6 +162,7 @@ typedef igRef<igObject> igObjectRef;
    sit in alchemy_1169E0's .rodata: D_0042B270 success, D_0042B278 failure (alch1). */
 class igResult {
 public:
+    igResult() {} /* hand: sig13 (a result local assigned in each branch, igMediaFile::vfunc5C) */
     igResult(const igResult& other) : _code(other._code) {}
     bool operator==(const igResult& other) const { return _code == other._code; } /* hand: alch2 */
     int _code;

@@ -31,7 +31,7 @@ public:
     IG_DECLARE_META(igFile)
     virtual igResult vfunc54(OpenMode mode) = 0; /* 0x54 open with a mode number (8: the stored mode at 0x14); vfunc5C maps fopen strings to it */ /* hand: sig7 */
     virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
-    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
+    virtual igFile* vfunc5C(const char* name, const char* mode) = 0; /* 0x5C fopen-style open: names the file, maps the mode string to an OpenMode for slot 0x54, returns this or NULL (func_0019E840 tests it and closes through 0x60) */ /* hand: sig13 */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual int vfunc64(void* buffer, int size, int count) = 0; /* 0x64 read: returns items read, -1 if closed */ /* hand: alch20, alch33 */
     virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
