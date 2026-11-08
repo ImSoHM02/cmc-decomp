@@ -19,6 +19,7 @@ char *strcat(char *dst, const char *src);
 int strcmp(const char *a, const char *b);
 int strncmp(const char *a, const char *b, size_t n);
 char *strchr(const char *s, int c);
+char *strstr(const char *s, const char *find);
 char *strerror(int errnum);
 
 #ifdef __cplusplus

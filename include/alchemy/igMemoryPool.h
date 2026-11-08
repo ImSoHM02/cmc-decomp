@@ -5,6 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 class igEventTracker; /* hand: alch10 */
+class igMemoryPoolInfo; /* hand: alch41 */
 
 /* igMemoryPool: meta 0x0046FAF0, size 0x8, abstract, registered by func_00122600.
    vtable 0x00460B10 (20 slots; from getMeta slot).
@@ -44,7 +45,7 @@ public:
     virtual unsigned long vfuncA0() = 0; /* 0xA0 */ /* hand: alch20 */
     virtual igResult vfuncA4(unsigned int size); /* 0xA4 */ /* hand: igref1 */
     virtual unsigned int vfuncA8(); /* 0xA8 */ /* hand: alch10 */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown (func_00152800) */ /* hand: igref1 */
+    virtual igResult vfuncAC(igMemoryPoolInfo* info); /* 0xAC configures the pool from its info (func_00152800) */ /* hand: igref1, alch41 */
     virtual unsigned long vfuncB0() = 0; /* 0xB0 */ /* hand: alch20 */
     virtual unsigned long vfuncB4() = 0; /* 0xB4 */ /* hand: alch20 */
     virtual unsigned long vfuncB8() = 0; /* 0xB8 */ /* hand: alch20 */

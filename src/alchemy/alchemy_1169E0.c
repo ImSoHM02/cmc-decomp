@@ -8493,7 +8493,10 @@ unsigned int igAliasMemoryPool::vfunc98() {
     return _elementSize;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igAliasMemoryPoolFv);
+igResult igAliasMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
+    igResult result = igMemoryPool::vfuncAC(info);
+    return result;
+}
 
 unsigned long igAliasMemoryPool::vfuncB0() {
     return _maxSize - _allocedBytes;
@@ -9964,7 +9967,12 @@ unsigned int igMemoryPool::vfuncA8() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__12igMemoryPoolFv);
+igResult igMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
+    if (info->_maxSize) {
+        vfunc9C(info->_maxSize);
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__12igMemoryPoolFv);
 
@@ -11554,7 +11562,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017A600);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017BA70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igArenaMemoryPoolFP16igMemoryPoolInfo);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__17igArenaMemoryPoolFv);
 
@@ -11799,7 +11807,30 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__9igElfFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180EF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__18igMallocMemoryPoolFv);
+#ifdef NON_MATCHING
+/* Registers: the original copies the base result out of its temporary into a saved register at
+   once, and swaps s1/s2 between the string and the level (hard-functions.md). */
+igResult igMallocMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
+    igResult result = igMemoryPool::vfuncAC(info);
+    const char* messages = info->_releaseMessages._string;
+    if (messages) {
+        MessageLevel level = _messageLevel;
+        if (strstr(messages, "NoMessages")) {
+            level = kNoMessages;
+        } else if (strstr(messages, "ErrorMessages")) {
+            level = kErrorMessages;
+        } else if (strstr(messages, "WarningMessages")) {
+            level = kWarningMessages;
+        } else if (strstr(messages, "Notifications")) {
+            level = kNotifications;
+        }
+        _messageLevel = level;
+    }
+    return result;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__18igMallocMemoryPoolFP16igMemoryPoolInfo);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__18igMallocMemoryPoolFv);
 
@@ -11960,7 +11991,10 @@ void igProgramFile::vfunc74() {
 void igProgramFile::vfunc78() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igStackMemoryPoolFv);
+igResult igStackMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
+    igResult result(igMemoryPool::vfuncAC(info));
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__17igStackMemoryPoolFv);
 

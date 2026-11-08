@@ -53,7 +53,7 @@ public:
     virtual unsigned int vfunc98(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc9C(unsigned long size); /* 0x9C */ /* hand: alch20 */
     virtual unsigned long vfuncA0(); /* 0xA0 */ /* hand: alch20 */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    virtual igResult vfuncAC(igMemoryPoolInfo* info); /* 0xAC */ /* hand: alch41 */
     virtual unsigned long vfuncB0(); /* 0xB0 */ /* hand: alch20 */
     virtual unsigned long vfuncB4(); /* 0xB4 */ /* hand: alch20 */
     virtual unsigned long vfuncB8(); /* 0xB8 */ /* hand: alch20 */
