@@ -1,5 +1,16 @@
 #include "common.h"
 
+struct Ps2VifCode { unsigned int _0 : 16; unsigned int _2 : 8; unsigned int _3 : 8; };
+struct Ps2GifTag { unsigned int _0 : 16; unsigned int _2 : 16; int _4; int _8; int _C; };
+extern Ps2VifCode D_003F8F30;
+extern Ps2GifTag D_003F8F40;
+extern short D_003F94FA;
+extern int D_0043B3A0;
+struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; unsigned char _40b2 : 1; };
+extern Ps2Sched* D_0047A5A4;
+struct Ps2Slot { int _00; int _04; };
+extern Ps2Slot D_0047A870[];
+
 extern char D_0046EA94;
 extern char D_0046EA98;
 extern s64 D_0047C5A0;
@@ -59,7 +70,15 @@ extern "C" int iSignalSema(int sema);
 extern "C" void func_0024D4D0(int count, int* values);
 extern "C" void func_0024D6B0();
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246400);
+extern "C" void func_00246400(int a, int b)
+{
+    int i = 0;
+    while (i < 10 && D_0047A870[i]._00 != 0) {
+        i++;
+    }
+    D_0047A870[i]._00 = a;
+    D_0047A870[i]._04 = b;
+}
 
 extern "C" int func_00246460(s64 value)
 {
@@ -95,7 +114,13 @@ extern "C" void func_00246510()
     iSignalSema(D_0047A6D0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246520);
+extern "C" s64 func_00246520()
+{
+    Ps2Sched* s = D_0047A5A4;
+    s64 r = s->_00;
+    s->_40b2 = 1;
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246550);
 
@@ -112,7 +137,56 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246910);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246C40);
 
+#ifdef NON_MATCHING
+static inline void put16(char** pp, short v)
+{
+    short* q = (short*)*pp;
+    *pp += 2;
+    *q = v;
+}
+
+static inline void put8(char** pp, char v)
+{
+    char* q = *pp;
+    *pp += 1;
+    *q = v;
+}
+
+static inline void put32(char** pp, int v)
+{
+    int* q = (int*)*pp;
+    *pp += 4;
+    *q = v;
+}
+
+extern "C" void func_00246DA0(unsigned int count, short* data, int first, char** pp)
+{
+    short* src = data + first;
+    unsigned int i = 0;
+    char* start = *pp;
+    *pp = start + 0x10;
+    D_003F8F30._2 = count;
+    D_003F8F30._0 = D_003F94FA | 0xC000;
+    {
+        Ps2VifCode* code = (Ps2VifCode*)*pp;
+        *pp += 4;
+        *code = D_003F8F30;
+    }
+    for (; i < count; i++) {
+        put16(pp, *src++);
+    }
+    while ((unsigned int)*pp & 3) {
+        put8(pp, 0);
+    }
+    while ((unsigned int)*pp & 0xF) {
+        put32(pp, D_0043B3A0);
+    }
+    D_003F8F40._0 = (*pp - start) / 16 - 1;
+    *(Ps2GifTag*)start = D_003F8F40;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246DA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246ED0);
 

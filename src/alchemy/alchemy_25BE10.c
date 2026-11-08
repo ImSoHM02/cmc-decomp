@@ -1,4 +1,7 @@
 #include "common.h"
+
+struct Ps2Delta { int _00; int _04; Ps2Delta* _08; };
+extern Ps2Delta* D_0047D880;
 struct Ps2Thread;
 extern Ps2Thread* D_0047D6D0[];
 extern "C" void func_0025F640(Ps2Thread* thread);
@@ -322,7 +325,44 @@ extern "C" void func_00260EF0(int msec)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260F10);
 
+#ifdef NON_MATCHING
+extern "C" void func_00260FB0(Ps2Delta* n, int t)
+{
+    int sum = 0;
+    Ps2Delta* prev = NULL;
+    Ps2Delta* cur = D_0047D880;
+    if (cur == NULL) {
+        n->_04 = t;
+        D_0047D880 = n;
+        return;
+    }
+    for (; cur != NULL; cur = cur->_08) {
+        int d = cur->_04;
+        if (t < sum + d) {
+            n->_08 = cur;
+            if (prev == NULL) {
+                n->_04 = t;
+                D_0047D880->_04 -= n->_04;
+                D_0047D880 = n;
+            } else {
+                prev->_08 = n;
+                n->_04 = t - sum;
+                n->_08->_04 -= n->_04;
+            }
+            break;
+        }
+        prev = cur;
+        sum += d;
+    }
+    if (cur == NULL) {
+        prev->_08 = n;
+        n->_08 = NULL;
+        n->_04 = t - sum;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260FB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261070);
 
