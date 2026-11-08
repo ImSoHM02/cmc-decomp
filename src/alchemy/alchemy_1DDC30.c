@@ -291,6 +291,9 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
+extern "C" igMemoryPool* func_00160E30(igObject* object);
+extern "C" int func_002317C0(int index, igIntList* list, int arg);
 extern igMetaField* D_00473030;
 extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
 extern "C" void func_0021FD90(igMorphInstance* instance, long time);
@@ -9637,7 +9640,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021C2F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CA90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igInterpretedShaderFv);
+void igInterpretedShader::vfunc74() {
+    igMemoryPool* pool = func_00160E30(this);
+    if (_processor) {
+        igRef<igShaderProcessor>::release(_processor);
+    }
+    _processor._ptr = igInterpretedShaderProcessor::instantiateFromPool(pool);
+    igShader2::vfunc74();
+    igBitMask* mask = _passMask;
+    mask->_bitCount = 0;
+    mask->setCount(0, sizeof(unsigned int));
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShader);
 
@@ -10170,7 +10183,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__8igSorterFP18igAttrStackManager);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229AA0);
+extern "C" void func_00229AA0(igSorter* sorter) {
+    igAttr* attr = sorter->_lightAttrs;
+    int index = sorter->_dlist->_contents->getCount();
+    igNonRefCountedAttrList* list = sorter->_dlist->_contents;
+    if (index < list->getCapacity()) {
+        list->_count++;
+    } else {
+        func_0013A480(list, index + 1, sizeof(igAttr*));
+    }
+    ((igAttr**)list->_data)[index] = attr;
+    igAttr* attr2 = sorter->_firstAttrs;
+    int index2 = sorter->_dlist->_contents->getCount();
+    igNonRefCountedAttrList* list2 = sorter->_dlist->_contents;
+    if (index2 < list2->getCapacity()) {
+        list2->_count++;
+    } else {
+        func_0013A480(list2, index2 + 1, sizeof(igAttr*));
+    }
+    ((igAttr**)list2->_data)[index2] = attr2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__8igSorterFv);
 
@@ -10420,7 +10452,22 @@ void igTraversal::vfunc58() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", apply__11igTraversalFP6igNode);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022EC60);
+extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function) {
+    if (func_0015DE80(meta, igNode::_Meta)) {
+        int index = meta->_id;
+        if (index < 0) {
+            index = list->_count;
+            meta->_id = index;
+        }
+        if (index >= list->_count) {
+            list->setCount(index + 1, sizeof(igTraversalFunction));
+        }
+        int count = list->getCount();
+        if (count != 0 && index >= 0 && index < count) {
+            ((igTraversalFunction*)list->_data)[index] = function;
+        }
+    }
+}
 
 extern "C" int func_0022ED30() {
     return 0;
@@ -10590,7 +10637,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002317C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231980);
 
+#ifdef NON_MATCHING
+extern "C" int func_00231A20(int value, igIntList* list, int arg) {
+    int index = list->getCount();
+    if (index < list->getCapacity()) {
+        list->_count++;
+    } else {
+        func_0013A480(list, index + 1, sizeof(int));
+    }
+    ((int*)list->_data)[index] = value;
+    int last = list->_count - 1;
+    int found = func_002317C0(last, list, arg);
+    if (found == last) {
+        return last;
+    }
+    func_0013AA20(list, list->_count - 1);
+    return found;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231A20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc88__19igVertexArrayHelperFv);
 

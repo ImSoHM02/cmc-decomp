@@ -26,7 +26,16 @@ public:
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc20(int arg); /* 20: func_00228ED0 (vtab1) */
     igDisplayListAttr* _dlist; /* 0x08 igObjectRefMetaField (hand: alch47, from igSorter::arkRegisterFields) */
-    unsigned char _pad0C[0x78]; /* 0x0C */
+    /* hand: alch135, from igSorter::arkRegisterFields (names, offsets, metas). */
+    int _mode; /* 0x0C */
+    igRenderPackagePool* _renderPackagePool; /* 0x10 */
+    igNonRefCountedAttrList* _tmpAttrs; /* 0x14 */
+    igRenderPackageList* _transpPackages; /* 0x18 */
+    igRenderPackageList* _opaquePackages; /* 0x1C */
+    igRenderPackageList* _firstPackages; /* 0x20 */
+    igDisplayListAttr* _lightAttrs; /* 0x24 */
+    igDisplayListAttr* _firstAttrs; /* 0x28 */
+    unsigned char _pad2C[0x58]; /* 0x2C */
 };
 
 #endif
