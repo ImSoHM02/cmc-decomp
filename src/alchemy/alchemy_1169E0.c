@@ -10680,13 +10680,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158F90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159130);
 
-#ifdef NON_MATCHING
 igMetaObject* igMemoryPool::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__12igMemoryPoolFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001592A0);
 
@@ -13639,13 +13635,9 @@ igMetaObject* igPsx2Media::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2LongTimer::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__15igPsx2LongTimerFv);
-#endif
 
 double igLongTimer::vfunc54() {
     long ticks = vfunc58();
