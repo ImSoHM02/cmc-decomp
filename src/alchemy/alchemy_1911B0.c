@@ -257,6 +257,8 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data);
 /* A particle record of 0x7C bytes (D_00472130 is one; func_00253320 fills its first three vectors) (alch129). */
 struct igPsx2Particle { igVec3f _00; igVec3f _0C; igVec3f _18; float _24; float _28; float _2C; float _30; float _34; float _38; float _3C; float _40; float _44; float _48; float _4C; float _50; float _54; float _58; float _5C; float _60; float _64; float _68; float _6C; float _70; float _74; float _78; };
+extern int D_003F31B0[]; /* render-list mode to packet kind (alch124) */
+extern "C" short* func_002441D0(int kind);
 extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component (alch127) */
 struct igPsx2ClutEntry { int _00; igRef<igObject> _04; int _08; int _0C; int _10; int _14; }; /* 0x18 bytes, entries of _pClutList's table at 0x0C (alch127) */
 extern "C" void func_0014F780(void* data);
@@ -6448,7 +6450,19 @@ extern "C" void func_001B5990(igPsx2VisualContext* context, int mode) {
     context->_renderlistMode = mode;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B59A0);
+extern "C" void func_001B59A0(igPsx2VisualContext* context) {
+    if (context->_currentDListHandle >= 0) {
+        Ps2DList* list = ((Ps2DListTable*)context->_pDLists)->_entries[context->_currentDListHandle]->_list;
+        short* packet = func_002441D0(D_003F31B0[context->_renderlistMode]);
+        int index = list->getCount();
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(short*));
+        }
+        list->packets()[index] = packet;
+    }
+}
 
 extern "C" void func_001B5A50(igPsx2VisualContext* context) {
     if (context->_currentDListHandle >= 0) {
