@@ -42,7 +42,7 @@ extern "C" void func_0024D190(int count);
 extern "C" void func_0024D170();
 extern int D_00474410[];
 extern int D_0047A420;
-struct Ps2Slot64 { int _00; int _04; int _08; int _0C; int _10[6]; int _28; int _2C[5]; };
+struct Ps2Slot64 { int _00; int _04; int _08; unsigned int _0C; int _10; int _14; Ps2Slot64* _18; int _1C; int _20; int _24; unsigned int _28; int _2C[5]; };
 
 extern int D_003F6CE0;
 extern int D_003F6CE8;
@@ -531,7 +531,7 @@ extern "C" void func_00240CE0(Ps2ListNode* node)
 }
 
 extern int D_00474414;
-extern int D_00474418;
+extern int D_00474418[];
 extern int D_0047441C;
 extern char D_003F6D60[];
 extern char vu1_entry_UCODE_BEGIN[];
@@ -547,7 +547,7 @@ extern "C" void func_00240D00(int a, int b)
     int len;
     D_00474410[0] = 0;
     D_00474414 = 0;
-    D_00474418 = 0x200;
+    D_00474418[0] = 0x200;
     D_0047441C = 0x800;
     i = 0;
     do {
@@ -600,7 +600,93 @@ extern "C" int func_00240E90(int* a, int* b, int na, int nb)
     return result;
 }
 
+#ifdef NON_MATCHING
+union Ps2DmaAddr { int _w; struct { unsigned int addr : 31; unsigned int spr : 1; } _b; };
+extern Ps2Sched* D_0047A5A0[];
+extern int D_003F8C20;
+extern int D_003F8C24;
+extern int D_003F8C28;
+extern int D_003F8C2C;
+extern Ps2VifWord D_003F8C30;
+extern Ps2DmaAddr D_003F8C34;
+extern int D_003F8C38;
+extern int D_003F8C3C;
+extern int D_003F8C40;
+extern Ps2VifWord D_003F8C48;
+extern unsigned char D_003F8C4A[];
+extern int D_003F8C50;
+extern int D_0047A428;
+extern "C" int func_00240FA0(int index)
+{
+    Ps2Slot64* slot = &D_00474420[index];
+    unsigned int flags = slot->_0C;
+    if (flags & 1) {
+        return 1;
+    }
+    unsigned int mode = slot->_28;
+    int dual = (mode & 1) != 0;
+    int base = D_00474410[dual];
+    if (mode & 2) {
+        slot->_0C = flags | 1;
+        Ps2Slot64* parent = slot->_18;
+        if (!(parent->_0C & 1)) {
+            slot->_20 = base + ((slot->_14 - parent->_14) >> 3);
+            slot = slot->_18;
+        } else {
+            slot->_20 = parent->_20 + ((slot->_14 - parent->_14) >> 3);
+        }
+    }
+    if (!(slot->_0C & 1)) {
+        int n = slot->_08;
+        D_00474410[dual] += n;
+        if (D_00474418[dual] < D_00474410[dual]) {
+            return 0;
+        }
+        unsigned int addr = slot->_14;
+        slot->_20 = base;
+        int* p = (int*)D_0047A5A0[dual]->_30;
+        while (n > 0) {
+            int cnt = 0x100;
+            if (n < 0x100) {
+                cnt = n;
+            }
+            D_003F8C4A[0] = cnt;
+            D_003F8C30._h = cnt >> 1;
+            n -= cnt;
+            D_003F8C48._h = base;
+            D_003F8C34._b.addr = addr;
+            addr += cnt * 8;
+            base += cnt;
+            p[0] = D_003F8C20;
+            p[1] = D_003F8C24;
+            p[2] = D_003F8C28;
+            p[3] = D_003F8C2C;
+            p[4] = D_003F8C50;
+            p[5] = D_003F8C40;
+            p[6] = D_0047A428;
+            p[7] = D_003F8C48._w;
+            p += 8;
+            p[0] = D_003F8C30._w;
+            p[1] = D_003F8C34._w;
+            p[2] = D_003F8C38;
+            p[3] = D_003F8C3C;
+            p += 4;
+        }
+        D_0047A5A0[dual]->_30 = (unsigned int)p;
+        if (!(D_0047A5A0[dual]->_30 < D_0047A5A0[dual]->_28)) {
+            if (D_0047A4D0) {
+                func_00244560();
+            } else {
+                func_00244ED0(dual);
+            }
+        }
+        slot->_0C |= 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240FA0);
+#endif
 
 extern "C" int func_00241230(int i)
 {
