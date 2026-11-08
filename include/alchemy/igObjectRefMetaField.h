@@ -38,9 +38,9 @@ public:
     virtual void vfunc90(igObject* object, void* source); /* 90: func_00163530 (vtab2) */
     virtual void vfunc94(igObject* object, void* source); /* 94: func_00163620 (vtab2) */
     virtual void vfuncA0(); /* A0: func_001636E0 (vtab2) */
-    virtual int vfuncAC(igObject* object1, igObject* object2); /* AC: func_00163740 (vtab2) */
-    virtual int vfuncB0(igObject* object1, igObject* object2); /* B0: func_001637A0 (vtab2) */
-    virtual int vfuncB4(igObject* object1, igObject* object2); /* B4: func_00163800 (vtab2) */
+    virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_00163740 (vtab2) */
+    virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_001637A0 (vtab2) */
+    virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_00163800 (vtab2) */
     igObjectRefMetaField(); /* 0x11EE10, out of line (hand: twins1) */
     igObjectRefMetaField(igMetaObject* meta, int flag); /* 0x163860 (hand: alch13) */
     igMetaObject* _metaObject; /* 0x38 igObjectRefMetaField */

@@ -1583,6 +1583,14 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch51, 2026-11-08
+`alchemy_1169E0`. 12 exact, all linked bare: 6465 -> 6477, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- **Slots 0xAC/0xB0/0xB4 return `bool`**, not `int`. The direct callers of `func_00160650`/`750`/`850` mask the result with `andi 0xFF` before testing it, while igObjectRefMetaField returns the same result unmasked; an `int` slot returning a `bool` call adds the mask, and a `!strcmp(...)` in an `int` slot adds it too. With `bool` slots and `bool` helpers every override matches, and alch49's nine (igMetaField, igCompoundMetaField) stay exact. Changed in igMetaField, igCompoundMetaField, igMemoryRefMetaField, igObjectRefArrayMetaField, igObjectRefMetaField, igStringMetaField (the mangled names do not change).
+- igObjectRefMetaField and igStringMetaField: `if (field1 == field2) return 1; if (!field1 || !field2) return 0; return call;` with `call` `func_00160850(...)` (0xAC), `func_00160650` (0xB0), `func_00160750` (0xB4), or `!strcmp(...)`. A result local or a nested `if (field1 != field2)` gives a different branch layout.
+- igObjectRefArrayMetaField: the same per entry over `_num`, with `if (func_0016xx50(field1, field2) == false) return false;`: `== false` (or a `bool` local) gives the target's `andi 0xFF` before the test, `!call` does not.
+- igMemoryRefMetaField 0xB0/0xB4: the size local declared before the two field pointers (`int count;` first, assigned after the null checks) gives the target's register order.
+- Scripts: `build/alch51/b1.c`..`b7.c` (blocks), `nm1.py`, `ung.py` (drop a guard), `mvdecl.py`, `doc51.py`; alch49's `ls2.py`, `rep.py`, `tr.sh`, `t/*.py` re-pathed.
+
 ## alch49, 2026-11-08
 `alchemy_1169E0`. 9 exact, all linked bare: 6429 -> 6438, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - **`igMetaField::vfunc60`** is `int` returning an `unsigned short` local set from `vfunc5C()`: the `andi 0xFFFF` after the call is the local's conversion. igCompoundMetaField's override (`return _size;`) changed to `int` with it, same code.
