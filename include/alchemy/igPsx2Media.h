@@ -21,14 +21,14 @@ class igPsx2Media : public igMedia {
 public:
     IG_DECLARE_META(igPsx2Media)
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00189980) */
-    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_00189AC0) */
-    virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00189F30) */
+    virtual int vfunc54(); /* 0x54 hand: twins1, alch110, the class's vtable fills this slot (func_00189980) */
+    virtual void vfunc58(int index); /* 0x58 hand: twins1, alch110, the class's vtable fills this slot (func_00189AC0) */
+    virtual igResult vfunc5C(int index, const igStringRef& name, int mode); /* 0x5C hand: twins1, alch110, the class's vtable fills this slot (func_00189F30) */
     virtual void vfunc60(void* handle); /* 0x60 hand: twins1, alch107, the class's vtable fills this slot (func_0018A0F0) */
-    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018A180) */
+    virtual int vfunc64(void* handle, const void* buffer, int size); /* 0x64 hand: twins1, alch110, the class's vtable fills this slot (func_0018A180) */
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A470) */
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018A520) */
-    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018A5D0) */
+    virtual int vfunc70(void* handle, int offset, int whence); /* 0x70 hand: twins1, alch110, the class's vtable fills this slot (func_0018A5D0) */
     virtual int vfunc74(void* handle); /* 0x74 hand: twins1, alch93, the class's vtable fills this slot (func_0018A6A0) */
     virtual int vfunc78(); /* 0x78 override; signature from igMedia */ /* hand: alch10 */
     virtual void vfunc08(); /* 08: func_001896C0 (vtab2) */

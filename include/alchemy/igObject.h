@@ -179,6 +179,13 @@ extern "C" void* D_00470A60; /* hand: alch2 */
 class igStringRef {
 public:
     igStringRef() : _string(NULL) {}
+    /* Shares the string and counts the reference (alch110). */ /* hand: alch110 */
+    igStringRef(const igStringRef& other) {
+        _string = other._string;
+        if (_string) {
+            ((int*)_string)[-1]++;
+        }
+    }
     /* A counted copy from the pool, or null for a null string (meta-field slot 0xDC; alch57). */ /* hand: alch57 */
     igStringRef(const char* string) {
         char* copy;
