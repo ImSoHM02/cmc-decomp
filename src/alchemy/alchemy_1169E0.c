@@ -12436,9 +12436,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160C80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160CD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160D30);
+/* Frees a block through the object's memory pool. */
+extern "C" void func_00160D30(igObject* object, void* block) {
+    if (block) {
+        func_00160E30(object)->vfuncF4(block);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160D80);
+/* Frees a block through the object's memory pool (a second copy of 0x160D30). */
+extern "C" void func_00160D80(igObject* object, void* block) {
+    if (block) {
+        func_00160E30(object)->vfuncF4(block);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160DD0);
 
@@ -13817,7 +13827,10 @@ unsigned short igUnsignedShortMetaField::vfunc5C() {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E2D0);
+/* Sets a meta-field's short value through slot 0x84. */
+extern "C" void func_0016E2D0(igMetaField* field, unsigned short value) {
+    field->vfunc84(&value);
+}
 
 igUnsignedShortMetaField::igUnsignedShortMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 2;
