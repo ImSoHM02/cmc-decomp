@@ -111,7 +111,7 @@ public:
     virtual void vfunc130(); /* 0x130 placeholder, signature unknown */
     virtual void vfunc134(); /* 0x134 placeholder, signature unknown */
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual void vfunc13C(); /* 0x13C placeholder, signature unknown */
+    virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
     virtual void vfunc140(); /* 0x140 placeholder, signature unknown */
     virtual void vfunc144(); /* 0x144 placeholder, signature unknown */
     virtual void vfunc148(); /* 0x148 placeholder, signature unknown */

@@ -80,7 +80,7 @@ public:
     virtual void vfunc130(); /* 0x130 placeholder, signature unknown (func_00153B10) */ /* hand: igref1 */
     virtual void vfunc134(); /* 0x134 placeholder, signature unknown (func_00153BD0) */ /* hand: igref1 */
     virtual int vfunc138() = 0; /* 0x138 */ /* hand: alch10 */
-    virtual void vfunc13C() = 0; /* 0x13C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual unsigned int vfunc13C(void* block) = 0; /* 0x13C a block's size, read from its header */ /* hand: igref1, alch39 */
     virtual void vfunc140() = 0; /* 0x140 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc144() = 0; /* 0x144 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc148(); /* 0x148 placeholder, signature unknown (func_00152850) */ /* hand: igref1 */
