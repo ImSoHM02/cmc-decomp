@@ -71,6 +71,10 @@ typedef struct UnkSlotSys {
     /* 0x108 */ UnkSlot slots[1];
 } UnkSlotSys;
 
+typedef struct UnkVec3f {
+    f32 x, y, z;
+} UnkVec3f;
+
 extern "C" {
 
 extern s32 D_00470C80;
@@ -204,7 +208,9 @@ void func_002B13A0(u8 *arg0, s32 arg1) {
     func_002B6520(arg0, arg0 + 1, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B13B0);
+extern "C" s32 func_002B13B0(u8 *arg0) {
+    return func_002B5EE0((u32)arg0, (u32)(arg0 + 0x34));
+}
 
 /* Asks whether an animation targets obj->vec. */
 s32 func_002B13C0(UnkObj2B13C0 *obj) {
@@ -290,7 +296,21 @@ void func_002B27F0(void) {
     D_00470C80 = 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2810);
+extern "C" void func_002B2810(UnkObj2B2860 *obj, UnkVec3f *v, s32 arg2, s32 arg3) {
+    UnkVec4 target;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    z = v->z;
+    y = v->y;
+    x = v->x;
+    target.x = x;
+    target.y = y;
+    target.z = z;
+    target.w = 1.0f;
+    func_002B2850(obj, &target, arg2, arg3);
+}
 
 void func_002B2850(UnkObj2B2860 *obj, UnkVec4 *target, s32 arg2, s32 arg3) {
     func_002B61D0(&obj->vec, target, arg2, 10, arg3);

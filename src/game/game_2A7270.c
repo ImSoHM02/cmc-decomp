@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/actor.h"
 
 /* The first functions of the game region. Compiled as C++ (configure.py), so functions that
  * keep their func_XXXXXXXX names are extern "C". */
@@ -61,7 +62,8 @@ typedef struct UnkRefSlot {
 } UnkRefSlot;
 
 typedef struct UnkBig {
-    /* 0x00000 */ char pad00000[0x185DC];
+    /* 0x00000 */ char pad00000[0x185D8];
+    /* 0x185D8 */ u32 flags185D8;
     /* 0x185DC */ void *unk185DC;
     /* 0x185E0 */ void *unk185E0;
 } UnkBig;
@@ -104,7 +106,29 @@ typedef struct UnkEvent {
     /* 0x0E */ s16 y;
 } UnkEvent;
 
+/* A timed value slot (func_002AA7D0 sets it to the clock D_00493380 plus a delay). */
+typedef struct UnkTimedSlot {
+    /* 0x00 */ s64 time;
+    /* 0x08 */ s32 value;
+    /* 0x0C */ char pad0C[4];
+} UnkTimedSlot;
+
+/* D_00486550 and D_004866A8 (0x158 bytes apart): two timed slots at 0x138 each. */
+typedef struct UnkTimedObj {
+    /* 0x000 */ char pad000[0x138];
+    /* 0x138 */ UnkTimedSlot slots[2];
+} UnkTimedObj;
+
 extern "C" {
+
+extern UnkBig *D_00486518;
+extern UnkTimedObj D_00486550;
+extern UnkTimedObj D_004866A8;
+extern UnkBits8 D_00492640;
+extern s64 D_00493380;
+
+void func_00340C20(void);
+void func_003D4F40(void);
 
 extern u8 D_004864C0;
 extern UnkSystem *D_004864C8;
@@ -209,7 +233,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A73B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A7560);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76A0);
+extern "C" void func_002A76A0(void) {
+    func_00340C20();
+    func_003D4F40();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76D0);
 
@@ -243,11 +270,16 @@ UnkRefSlot *func_002A8AA0(UnkRefSlot *slot, UnkRefObject *object) {
     return slot;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B20);
+extern "C" void *func_002A8B20(void *p) {
+    return p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8D30);
+extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) {
+    func_001D9F90(dst, src);
+    return dst;
+}
 
 void func_002A8D60(s32 arg0, s32 arg1) {
     func_001DBAC0(arg1, arg0);
@@ -365,7 +397,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9900);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9A00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9B80);
+extern "C" bool func_002A9B80(void) {
+    return !(D_00486518->flags185D8 & 0x10000);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9BB0);
 
@@ -398,7 +432,12 @@ void func_002AA750(UnkBig *big, s32 which) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA750);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA7D0);
+extern "C" void func_002AA7D0(UnkTimedObj *obj, s32 index, s64 delay, s32 value) {
+    if (D_00492640.bit2) {
+        obj->slots[index].time = D_00493380 + delay;
+        obj->slots[index].value = value;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 
@@ -423,7 +462,9 @@ u16 func_002AB2D0(UnkFlagsObj *obj, u16 value) {
     return old;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB2E0);
+extern "C" s32 func_002AB2E0(void) {
+    return 0;
+}
 
 /* Sets the flags to `mask` (mode < 0), sets the bits of `mask` (mode > 0) or clears them
  * (mode 0); returns the old flags. */

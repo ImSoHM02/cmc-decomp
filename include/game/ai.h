@@ -25,7 +25,7 @@ typedef struct UnkAI {
     /* 0x0DC0 */ char pad0DC0[0x200];
     /* 0x0FC0 */ UnkAIMove moves[1024];
     /* 0x2FC0 */ u16 moveCount;
-    /* 0x2FC2 */ char pad2FC2[2];
+    /* 0x2FC2 */ u16 unk2FC2;
     /* 0x2FC4 */ s16 unk2FC4;
     /* 0x2FC6 */ s16 unk2FC6;
     /* 0x2FC8 */ s16 unk2FC8;

@@ -26,12 +26,16 @@ typedef struct UnkCounter {
 } UnkCounter;
 
 typedef struct UnkActor2 {
-    /* 0x000 */ char pad000[0xC0];
+    /* 0x000 */ s32 unk000;
+    /* 0x004 */ char pad004[0xBC];
     /* 0x0C0 */ void *unkC0;
-    /* 0x0C4 */ char pad0C4[0x32];
+    /* 0x0C4 */ char pad0C4[8];
+    /* 0x0CC */ void *unkCC;
+    /* 0x0D0 */ char pad0D0[0x26];
     /* 0x0F6 */ u16 unkF6;
     /* 0x0F8 */ u16 record;
-    /* 0x0FA */ char pad0FA[6];
+    /* 0x0FA */ char pad0FA[4];
+    /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
     /* 0x104 */ char pad104[8];
     /* 0x10C */ UnkCounter *counter;
@@ -57,6 +61,8 @@ extern UnkSingleton *D_005032D0;
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
+void func_0014F780(void *p);
+void func_00330E70(void *arg0);
 void func_003174C0(void *arg0, void *arg1, void (*callback)(void), u16 arg3);
 s32 func_00318890(u16 flag);
 void func_00335150(UnkCounter *counter, s32 flags);
@@ -81,7 +87,9 @@ void func_0033E5C0(void *obj);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00337FF0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338600);
+extern "C" void func_00338600(UnkActor2 *actor) {
+    func_00330E70(actor->unkCC);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
@@ -93,9 +101,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338D70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338EA0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339010);
+extern "C" s32 func_00339010(UnkActor2 *actor) {
+    return actor->unk000;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339020);
+extern "C" u16 func_00339020(UnkActor2 *actor) {
+    return actor->unkFE;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339030);
 
@@ -201,7 +213,14 @@ UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
     return ref;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BCC0);
+extern "C" void *func_0033BCC0(void *obj, s32 flags) {
+    if (obj) {
+        if ((s16)flags > 0) {
+            func_0014F780(obj);
+        }
+    }
+    return obj;
+}
 
 void func_0033BD10(UnkRequest *request) {
     request->active = 1;
@@ -238,7 +257,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C210);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C2C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C370);
+extern "C" void func_0033C370(void) {
+}
 
 /* Creates the singleton at D_005032D0 (`new`, written out with its calls) if there is none. */
 void func_0033C380(void) {

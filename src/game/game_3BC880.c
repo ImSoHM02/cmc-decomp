@@ -3,6 +3,7 @@
 #include "game/battle.h"
 #include "game/ai.h"
 #include <stdlib.h>
+#include <string.h>
 
 /* The battle AI (docs/game-engine.md, "Battle AI"), 0x3BC880-0x3D3290 (docs/units.md): the
  * entry points that the AI script handlers call (func_003BC880 to func_003D1660) and their
@@ -44,6 +45,9 @@ typedef struct UnkBoard {
 extern "C" {
 
 extern UnkBoard *D_005033A0;
+extern UnkAI *D_005097B0;
+void __dl__FPv(void *p);
+UnkAI *func_003BC9A0(UnkAI *ai, s32 flags);
 extern const u8 D_00423AF0[];
 extern const u8 D_0041BE60[][8];
 extern const u16 D_00421610[];
@@ -238,11 +242,28 @@ static inline s32 Actor_level(UnkActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC880);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC920);
+extern "C" void func_003BC920(void) {
+    if (D_005097B0 != NULL) {
+        func_003BC9A0(D_005097B0, 1);
+    }
+    D_005097B0 = NULL;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC960);
+extern "C" UnkAI *func_003BC960(UnkAI *ai) {
+    memset(ai->moves, 0, sizeof(ai->moves));
+    ai->moveCount = 0;
+    ai->unk2FC2 = 0;
+    return ai;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC9A0);
+extern "C" UnkAI *func_003BC9A0(UnkAI *ai, s32 flags) {
+    if (ai) {
+        if ((s16)flags > 0) {
+            __dl__FPv(ai);
+        }
+    }
+    return ai;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC9F0);
 
@@ -266,11 +287,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C0DB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1000);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C12F0);
+extern "C" s32 func_003C12F0(UnkAI *ai, UnkActor *actor) {
+    return actor->unk15A;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1300);
+extern "C" s32 func_003C1300(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
+    return (11 - rank) * 2;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1310);
+extern "C" s32 func_003C1310(UnkAI *ai, UnkActor *actor) {
+    return D_00423AF0[actor->unk153];
+}
 s32 func_003C1330(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
