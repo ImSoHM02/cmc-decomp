@@ -2251,3 +2251,10 @@ The game and the runtime build with `2.3-991202-ra_sd-k25-ge-hl-df-pl` (cpatch3'
 
 ## toolsfix10 (2026-11-08)
 - `tools/alchemy_meta.py`: `HAND_MARK` also takes a lowercase lane tag in parentheses inside a one-line comment (`/\*[^*\n]*\((?-i:[a-z]{3,}\d+)[;,)]`, as in `/* C4: func_00169F50 (vtab2) */`, `(vtab5; returns 0/1)`, `(game3)`). A full `--out` run before the change wrote no comment matching it. After the change a plain run keeps all 23 headers toolsfix9 listed (311 kept, generated versions in `build/alchemy_meta/include/alchemy/`); `git status -s` showed only the tool itself changed, and the fresh build printed the OK line. Headers may be regenerated again.
+
+## alch106 (2026-11-08)
+alchemy_1DDC30: 0 new exact. GATES (after func_00209740 went in): build OK, 3/4 (defuse_check: 1 WARN, func_00209740), 0 HIT, 1 better, 0 worse; 6920 -> 6920.
+- `func_00209740`: alch101's body back under NON_MATCHING (7 diffs, a consistent s1/s2 swap of the two parameters). Also tried a `node = b` copy and the matrix in a `static inline` helper: same 7 diffs. The defuse_check WARN is a false positive (every call reads the same values); gate_known proposal in `handoff/alch106-gate-proposals.txt`. It is a callback in the `{func, 0}` pair table at 0x3F6784.
+- `func_00203180`: its node class is the one whose meta is the unnamed bss pointer `D_00473000` (tested with `func_00160B00` in `func_00203400` before both calls; also read by `func_00207370`, `func_0020C020`, `func_0020C600`, `func_0021E930`). No registration in this unit, so the class is still unknown; not written.
+- Blocks: `build/alch106/v1.c` (the kept body), `v2.c` (inline helper), `v3.c` (local copy); `docs.py` (these doc edits).
+- `func_00204FC0`: written under NON_MATCHING (10 diffs, light and type temporaries in a1/a2 swapped); the owner is still unknown, so `(char* object)` like its neighbour `func_00204BE0`. The light at 0x88 is an `igLightAttr` (`_lightType` 0x0C, `_cachedPosition` 0x74, `_cachedDirection` 0x80). GATES after: build OK, 3/4 (only the func_00209740 WARN), 2 better. Blocks `v4.c` (kept), `v5.c`, `v6.c`.

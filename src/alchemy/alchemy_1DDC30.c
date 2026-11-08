@@ -289,6 +289,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igLightStateAttrList.h" /* hand: names2 */
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
+extern igMetaField* D_00473030;
 extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
 extern "C" void func_0021FD90(igMorphInstance* instance, long time);
 extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding);
@@ -8801,7 +8802,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204CE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204D80);
 
+#ifdef NON_MATCHING
+extern "C" void func_00204FC0(char* object) {
+    igLightAttr* light = *(igLightAttr**)(object + 0x88);
+    if (light != NULL) {
+        if (light->_lightType == IG_GFX_LIGHT_TYPE_POINT) {
+            *(igVec3f*)(object + 0x38) = light->_cachedPosition;
+            *(float*)(object + 0x44) = 1.0f;
+        } else {
+            *(igVec3f*)(object + 0x38) = light->_cachedDirection;
+            *(float*)(object + 0x44) = 0.0f;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204FC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205030);
 
@@ -8948,7 +8964,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209660);
 
+#ifdef NON_MATCHING
+extern "C" void func_00209740(igObject* a, igObject* b) {
+    igObject* result = func_00208A10(b, a);
+    igMatrix44f* matrix = (igMatrix44f*)((char*)b + D_00473030->_offset);
+    func_001D9F90(matrix, (const igMatrix44f*)result);
+    func_00209080(result, b, a);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209740);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002097B0);
 
