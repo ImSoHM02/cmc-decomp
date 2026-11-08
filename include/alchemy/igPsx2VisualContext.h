@@ -120,8 +120,8 @@ public:
     virtual unsigned int vfunc104(); /* 0x104 */ /* hand: alch5 */
     virtual void vfunc108(const unsigned int* mask); /* 0x108 */ /* hand: alch19 */
     virtual igVisualMask vfunc10C(); /* 0x10C */ /* hand: alch86 */
-    virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3); /* 0x110 */ /* hand: igref1 */
-    virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4); /* 0x11C */ /* hand: igref1 */
+    virtual void vfunc110(int prim, unsigned int count, unsigned int offset); /* 0x110 */ /* hand: igref1, sig17 */
+    virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex); /* 0x11C */ /* hand: igref1, sig17 */
     virtual void vfunc120(bool enabled); /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124(); /* 0x124 */ /* hand: alch5 */
     virtual void vfunc128(); /* 0x128 placeholder, signature unknown */
