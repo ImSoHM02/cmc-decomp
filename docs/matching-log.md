@@ -1835,3 +1835,9 @@ Write-by-size in `alchemy_1911B0` (chain alch19): 14 exact, no `NON_MATCHING` ad
 - Signatures from evidence (headers and `symbol_addrs.txt`): igVisualContext/igPsx2VisualContext 0x8C `int` (0x54 returns it), 0x114 `(int, unsigned short, unsigned short)`, 0x404 `int`; igVertexArray/igPsx2VertexArray1_1 0x78 `(int, const igVec3f*)`, 0x7C `(int, igVec3f*)`; igPrimLengthArray 0x54 `unsigned int (unsigned int, unsigned int)`.
 - Misses, back to `INCLUDE_ASM`: `vfuncAC__11igPsx2ImageFv` (`daddiu` for the 1; an `unsigned char` local adds `andi 0xFF` with an `int` return), `func_001BD2E0` (`$f0`/`$f1` swapped in either operand order). Next tries are in `handoff/alch19.md`.
 - Scripts: `build/alch61/` (`lsown.py`, `ts.sh`, `t/` from alch58 with the lane path; `b1.c`..`b4.c` blocks).
+
+## alch60, 2026-11-08
+PS2 layer (`alchemy_23DC20` to `alchemy_261EF0`): small-data threshold.
+- `-sdatathreshold 1` for the six units. The layer reaches only 1-byte variables through `$gp` (`lb`/`lbu`/`sb` on `0x46E7B0`, `0x46E7B4`, `0x46EA8C`-`0x46EA98`) plus literals it only loads (`lwc1` on `0x46E6B4`..`0x46E6D4`, `ld` on `0x46E680`/`688`); its shorts at `0x47A490`-`0x47A4A0`, ints, pointers, floats and `s64`s go through `lui`. 2 shrinks the text by 0x20 (the shorts move to `$gp`), 8 also moves every int extern; 1 is byte-identical with no function lost.
+- Linked exact: `func_0024E480`, `func_002462E0` (alch59's C), `func_0024E660` (`D_0047C5A0++` and `D_0046EA94 = 0` before the `D_0047CA58` and `D_003F92E0` stores). 6588 -> 6591.
+- Scripts: `build/alch60/` (`gprel.sh` lists `$gp` relocations in the six objects, `secs.sh` their data sections, `shift.py` the first map symbol linked off its name address, `fscore.py` scores named functions).

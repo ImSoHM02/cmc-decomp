@@ -317,7 +317,6 @@ extern "C" void func_0024E440(int on)
     D_0047C5B0++;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0024E480(void)
 {
     int i = 0;
@@ -335,9 +334,6 @@ extern "C" void func_0024E480(void)
     D_0047C610 = 0;
     func_0024E660();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E480);
-#endif
 
 extern "C" void func_0024E510(int i)
 {
@@ -369,20 +365,16 @@ extern "C" void func_0024E590(int i)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E610);
 
-#ifdef NON_MATCHING
 extern "C" void func_0024E660(void)
 {
     if (D_0046EA94) {
-        D_0046EA94 = 0;
-        D_003F92E0 = 1;
         D_0047C5A0++;
+        D_0046EA94 = 0;
         D_0047CA58 &= ~0xE180;
+        D_003F92E0 = 1;
         D_003F94D8 |= 0x97;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E660);
-#endif
 
 extern "C" void func_0024E6D0(int i, Ps2Res* r)
 {
