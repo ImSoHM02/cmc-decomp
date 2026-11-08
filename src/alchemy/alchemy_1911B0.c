@@ -5385,7 +5385,7 @@ void igPointSpriteExt::vfunc74() {
     _vertexArray = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUsUs);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUiUi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6970);
 
@@ -6328,12 +6328,12 @@ void igVisualContext::vfunc70() {
 void igVisualContext::vfunc6C(igVisualContext* context) {
 }
 
-void igVisualContext::vfunc118(int prim, unsigned short arg2, unsigned short arg3) {
+void igVisualContext::vfunc118(int prim, unsigned int count, unsigned int offset) {
     igIndexArray* indices = vfuncF0();
     if (indices) {
         vfuncE8(NULL);
     }
-    vfunc110(prim, arg2, arg3);
+    vfunc110(prim, count, offset);
     if (indices) {
         vfuncE8(indices);
     }
@@ -7108,9 +7108,9 @@ igIndexArray* igPsx2VisualContext::vfuncF0() {
     return _pIndexArray;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualContextFiUsUs);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualContextFiUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc11C__19igPsx2VisualContextFiUsUsi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc11C__19igPsx2VisualContextFiiUii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
 
@@ -9151,7 +9151,7 @@ void igPsx2PointSpriteExt::vfunc6C(igVisualContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
-void igPsx2PointSpriteExt::vfunc78(unsigned short count, unsigned short offset) {
+void igPsx2PointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     if (!(_vertexArray->_usageFlags & 0x10)) {
         igPointSpriteExt::vfunc78(count, offset);
         return;
@@ -10216,8 +10216,8 @@ void igVisualContext::vfunc7C() {
 void igVisualContext::vfunc80() {
 }
 
-void igVisualContext::vfunc114(int prim, unsigned short arg2, unsigned short arg3) {
-    vfunc110(prim, arg2, arg3);
+void igVisualContext::vfunc114(int prim, unsigned int count, unsigned int offset) {
+    vfunc110(prim, count, offset);
 }
 
 igMetaObject* igTgaLoader::getMeta() {

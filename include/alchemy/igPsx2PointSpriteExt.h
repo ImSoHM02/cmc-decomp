@@ -22,7 +22,7 @@ public:
     virtual void vfunc7C(float arg); /* 0x7C */ /* hand: alch19 */
     virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: sig3, igPsx2PointSpriteExt::vfunc84 passes the format */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C override; signature from igPointSpriteExt */
-    virtual void vfunc78(unsigned short count, unsigned short offset); /* 0x78 override */ /* hand: sig3 */
+    virtual void vfunc78(unsigned int count, unsigned int offset); /* 0x78 override */ /* hand: sig17 */
     virtual void vfunc70(); /* 70: func_001BF180 (vtab2) */
     virtual void vfunc74(); /* 74: func_001BF250 (vtab2) */
     virtual int vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 override */ /* hand: sig3, sig8 */
