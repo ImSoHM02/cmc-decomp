@@ -158,6 +158,19 @@ public:
 
 typedef igRef<igObject> igObjectRef;
 
+/* hand: dcast1 (ruled after dslot2). Checked downcast: the object when it is an instance of T
+   (func_00160B00, the meta walk at 0x160B00, returns 1 or 0), else NULL. The if/return form
+   gives the original's store in each arm and no branch-to-`b` block (a ternary makes one,
+   and 3.0b52's branch optimiser then turns off every delay-slot pull in the function).
+   func_00160B00 is declared per unit (its return type differs between units); the call is
+   dependent on T, so the declaration in the instantiating unit is found. */
+template <class T> inline T* igDynamicCast(igObject* object) {
+    if (object && func_00160B00(object, T::_Meta)) {
+        return (T*)object;
+    }
+    return NULL;
+}
+
 /* A result code returned by value (4 bytes through a hidden pointer); the two constants
    sit in alchemy_1169E0's .rodata: D_0042B270 success, D_0042B278 failure (alch1). */
 class igResult {
