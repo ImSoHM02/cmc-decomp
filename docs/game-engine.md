@@ -109,6 +109,8 @@ Read from the code; the slots keep numbers, and roles here are inferred.
 - igTransformSource: 0x54 is the pure "matrix at time" getter returning `bool`; the base's 0x5C-0x68 derive a quaternion and a translation from it.
 - igTransformSequence1_5: `_drivenChannels` bits gate the lists (1 translation, 2 and 4 rotation, 8 scale); 0xA0, 0xC0, 0xAC and 0xB8 return `NULL` for an undriven channel.
 - igEnvironmentMapShader2: each parameter setter also clears `_configured`; igShader2's 0x74 clears its own flag and 0x8C asks whether it is unconfigured.
+- igShader keeps per-pass tables (alch40): `_attrLists` holds one igAttrList per pass (`0x226590` gives attribute `index` of pass `pass`), `_transformList` one matrix per pass (`0x2265C0`), `_mvmList` one model-view attribute per pass (`0x2265E0`), and `_passMask` one bit per pass (`0x226600` tests bit `pass`). The traversal at `0x20A490` walks the passes through them.
+- igGraphPath (alch40): `_path` is the node list from the root; `0x213F20` gives its length, `0x213E60` the last node, `0x213EF0` asks whether the path is a single node.
 
 ### 2.9 The PS2 layer: GS state cache, packet lists, threads (`alchemy_23DC20`-`alchemy_261EF0`, lane alch26)
 - Plain C, no classes: the 330 functions take no `this` with a vtable and use flat globals; 64-bit `ld`/`sd` on counters and masks (`s64`).
