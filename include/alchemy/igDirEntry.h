@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igNamedObject.h"
 
+class igIGBFile;
+
 /* igDirEntry: meta 0x00470298, size 0x1C, registered by func_0012AC10.
    vtable 0x00461EF0 (37 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -37,11 +39,11 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc7C(igIGBFile* file); /* 0x7C hand: alch93, callers pass the file */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc84(igIGBFile* file); /* 0x84 hand: alch93, callers pass the file */
+    virtual void vfunc88(igIGBFile* file); /* 0x88 hand: alch93, callers pass the file */
+    virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: alch93, callers pass the file */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual igObject* vfunc98(); /* 0x98 */ /* hand: alch20 */

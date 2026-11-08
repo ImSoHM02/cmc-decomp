@@ -2131,3 +2131,10 @@ alchemy_1169E0: 4 exact, unguarded (gates: build OK, 0 WARN/HIT, 4 better, 0 wor
 - Misses (left as asm): `func_0017FB50`/`func_0017FC20` (igElfFile section/symbol getters, `index <= count`): nested ifs leave 2-3 diffs (the target's out-of-range path has its own `v0 = 0` after a `bltz` with a nop slot); early returns and a ternary were worse. `vfunc68__14igEventTrackerFiPi`: `int c` with `(c & 0x80) == 0` and `if (*value >= 32) return D_0042B278;` fixes the loop shape and the tail; 8 diffs left, register allocation only (target keeps the pointer in `offset`'s a2).
 - Blocked by placeholder slots: igDirEntry 0x7C/0x84/0x88/0x8C take the directory (igIGBFile) as an argument (`func_00146D80`, `func_00146E10`, `vfunc7C__9igIGBFileFv`, `func_0014BCF0`, so `vfunc70`); igMedia 0x74 takes the file handle and returns int (`vfunc94__11igMediaFileFv`). Each needs renames of the overrides' mangled names.
 - Scripts: `build/alch91/asm.py` (compact asm of unit functions), alch80's tools re-pathed.
+
+## alch93, 2026-11-08
+alchemy_1169E0: 6 exact (gates: build OK, 0 WARN/HIT, 6 better, 0 worse; 6893 -> 6899).
+- igDirEntry 0x7C/0x84/0x88/0x8C retyped `void (igIGBFile* file)`, overrides renamed `...FP9igIGBFile`; igMedia 0x74 `int (void* handle)` (`vfunc74__11igPsx2MediaFPv`); `func_0013B450`/`func_0013B310` `igDirEntry* (igDirectory*, int)`.
+- Exact: `func_00146D80`, `func_00146E10`, `func_0014BCF0`, `igIGBFile::vfunc70`, `igIGBFile::vfunc7C` (`int count;` declared before `int i;`), `igPsx2File::vfunc94` (`fioLseek(handle, 0, 1)`).
+- Miss: `igMediaFile::vfunc94` (14 diffs, hard-functions row).
+- Scripts: `build/alch93/ren1.py` (the slot renames), alch91 tools re-pathed.

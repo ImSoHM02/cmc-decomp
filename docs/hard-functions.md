@@ -477,6 +477,7 @@ Open functions that a lane couldn't match within the attempt cap, the fakematch 
 | game_38C400/game_39B9F0 (game26) | `func_003A4A20` | 20, kd9 | One pass | `slt v0` before `bnez` | Known difference 9 | NON_MATCHING |
 | game_38C400/game_39B9F0 (game26) | `func_003A4A80` | 23 | Actor local | 2.3 folds the first `actor->info` to the `D_00502EE0` address, the game reads through `s0` | Actor passed in through an inline if the game repeats this block | NON_MATCHING |
 | game_38C400/game_39B9F0 (game26) | `func_003A60C0` | 36 | One pass, nested call | Load order around the call's result | Take the actor index in a local first, as `func_003A6010` does | NON_MATCHING |
+| alchemy/alchemy_1169E0 | `vfunc94__11igMediaFileFv` (0x14F350: `_isBinary ? _media->vfunc74(_fileHandle) : _bufPos`) | 14 diffs, 16 vs 17 words (asm, unwritten) | if/else with `_media->vfunc74(_fileHandle)`; a `void* handle` local first; a ternary; `_media._ptr->` (all the same code). | Ours keeps `this` in `v1` (`move v1,a0` in the `beqz` slot), loads `_media` first and `_fileHandle` in the `jalr` slot; the target loads `_fileHandle` into `a1` before `_media` into `a0`, with `nop` in both delay slots. | Check whether 0x40 is really an `igRef<igMedia>` (a plain `igMedia*` or a different inline accessor may change the order); compare `igPsx2File::vfunc94` (exact, same shape with a direct call). | open (alch93) |
 
 ## Fakematches (accepted with evidence)
 

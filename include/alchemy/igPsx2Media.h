@@ -29,7 +29,7 @@ public:
     virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018A470) */
     virtual void vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_0018A520) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018A5D0) */
-    virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A6A0) */
+    virtual int vfunc74(void* handle); /* 0x74 hand: twins1, alch93, the class's vtable fills this slot (func_0018A6A0) */
     virtual int vfunc78(); /* 0x78 override; signature from igMedia */ /* hand: alch10 */
     virtual void vfunc08(); /* 08: func_001896C0 (vtab2) */
     virtual void vfunc0C(); /* 0C: func_001897A0 (vtab2) */

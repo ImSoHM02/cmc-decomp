@@ -21,7 +21,7 @@ public:
     virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
+    virtual int vfunc74(void* handle) = 0; /* 0x74 pure (0 in the vtable); igMediaFile::vfunc94 passes its file handle */ /* hand: alch93 */
     virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch10 */
 };
 
