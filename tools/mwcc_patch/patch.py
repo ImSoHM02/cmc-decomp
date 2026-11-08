@@ -47,6 +47,21 @@ _CAVE23 = (h("6a1d 53 6a00 55")            # push 0x1d; push ebx; push 0; push e
            + h("50")                      # push: push eax
            + jmp(_C23 + 0x1D, 0x49F6C3))  # back to the call of the instruction builder
 
+# ra_reserved: the register setup at 0x4a90d0 marks the machine-reserved GPRs with 2 in the
+# reserved table at 0x508798 (zero, at, k0, k1, gp, sp). 3.0 also marks $ra there, which takes it
+# out of the allocatable set (k = 25) and out of the volatile list built at 0x4a9560 from that
+# table. The patch diverts `xor ecx,ecx; test ebx,ebx; jle` at 0x4a91ef (just after those stores,
+# on every path) to a cave that adds the same store for $ra (byte 31). The site holds no absolute
+# address and the cave finds the table relative to itself, because Windows may load the compiler
+# at another base (it has base relocations) and new code gets no relocation entries.
+# Needs ra_sd's .text VirtualSize edit; the cave sits after ra_sd's.
+_C23R = 0x4E9960
+_CAVE23R = (h("50 e800000000 58")           # push eax; call next; next: pop eax (eax = _C23R + 6)
+            + h("c680") + struct.pack("<i", 0x5087B7 - (_C23R + 6)) + h("02")  # mov byte [table+31],2
+            + h("58 31c9 85db")             # pop eax; xor ecx,ecx; test ebx,ebx (the replaced code)
+            + h("0f8e") + rel32(_C23R + 0x19, 0x4A9262)  # jle 0x4a9262 (the replaced jle)
+            + jmp(_C23R + 0x19, 0x4A91F5))  # back after the replaced code
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -89,6 +104,11 @@ BASES = {
                 ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # .text VirtualSize to cover the cave
                 (0x49F6BC, h("6a1d536a005550"), jmp(0x49F6BC, _C23) + h("9090")),
                 (_C23, bytes(len(_CAVE23)), _CAVE23),
+            ]),
+            "ra_reserved": ("reserve $ra from allocation (k = 25), as 3.0 does; apply with ra_sd", [
+                ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # as ra_sd; applied once
+                (0x4A91EF, h("31c985db7e6d"), jmp(0x4A91EF, _C23R) + h("90")),
+                (_C23R, bytes(len(_CAVE23R)), _CAVE23R),
             ]),
         },
     },
@@ -178,9 +198,13 @@ def main():
     got = hashlib.sha256(d).hexdigest()
     if got != BASES[a.base]["sha256"]:
         sys.exit("hash mismatch for %s: %s (want %s)" % (a.inp, got, BASES[a.base]["sha256"]))
+    done = set()
     for n, va, off, old, new in edits(a.base, a.patches, d):
         if len(old) != len(new):
             sys.exit("internal error: %s at %#x changes length" % (n, off))
+        if (off, old, new) in done:  # an edit two named patches share (the .text size)
+            continue
+        done.add((off, old, new))
         if d[off:off + len(old)] != old:
             sys.exit("%s: bytes at offset %#x are %s, expected %s" % (n, off, d[off:off + len(old)].hex(), old.hex()))
         d[off:off + len(new)] = new
