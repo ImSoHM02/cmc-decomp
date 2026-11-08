@@ -4570,7 +4570,7 @@ float igPsx2VertexArray1_1::vfuncD0(int index) {
     return 2.0f * ((float*)_vdata[15])[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8090);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f);
 
 void igPsx2VertexArray1_1::vfuncD8(int index, igVec2f* value) {
     igVec2f* in = &((igVec2f*)_vdata[15])[index];

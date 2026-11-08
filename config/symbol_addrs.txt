@@ -3731,6 +3731,7 @@ vfunc5C__20igPsx2VertexArray1_1Fv = 0x001A7C00; // type:func
 vfuncAC__20igPsx2VertexArray1_1Fiif = 0x001A7DA0; // type:func
 vfuncB0__20igPsx2VertexArray1_1Fii = 0x001A7E20; // type:func
 vfuncB8__20igPsx2VertexArray1_1FiiUc = 0x001A7F50; // type:func
+vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f = 0x001A8090; // type:func
 vfuncBC__20igPsx2VertexArray1_1Fii = 0x001A7FC0; // type:func
 vfuncCC__20igPsx2VertexArray1_1Fif = 0x001A8030; // type:func
 vfuncD0__20igPsx2VertexArray1_1Fi = 0x001A8060; // type:func
