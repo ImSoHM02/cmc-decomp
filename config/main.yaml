@@ -60,7 +60,7 @@ segments:
     bss_size: 0x9C380
     subsegments:
       # Units in address order; docs/units.md gives the evidence for each cut.
-      - [0x80, asm, cw/runtime]
+      - [0x80, c, cw/runtime]
       # Alchemy: one unit per translation unit where the file is found (docs/units.md).
       - [0x2850, c, alchemy/alchemy_1027D0]
       - [0x16A60, c, alchemy/alchemy_1169E0]

@@ -2402,3 +2402,12 @@ Unit-boundary lane on `alchemy_1C9820`, asked to cut it where the two `5e-07f` c
 - `tools/cc.py` `split_literal_copies`: a literal section whose loads name different pool addresses in the original's assembly gets one copy per address (weak `D_XXXXXXXX`, as `pool_literal_symbols` names them), only where the image holds the same bytes there. It runs before `name_data_refs` on the objdiff base object and at the start of `place_data`.
 - `func_001D6A40` with alch75's `b3.c` unchanged: 1 diff before, EXACT after; `tools/unguard_loop.sh alchemy/alchemy_1C9820`: 1 out of the guard, byte-identical.
 - GATES units5: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 6969 -> 6970.
+
+## cwrt1
+
+- The CodeWarrior runtime (`0x100000`-`0x1027D0`) is a C unit, `src/cw/runtime.c` (yaml `[0x80, c, cw/runtime]`, all 45 functions `INCLUDE_ASM` first); the fresh build is byte-identical and `cw/runtime` is in `build/report.json`.
+- 12 exact and linked, under the unit's default flags: the five `dpcmp` compare wrappers (`_dpfne`, `_dpflt`, `_dpfle`, `_dpfgt`, `func_001000E0` = `>= 0`), the destructor chain pair (`func_00100A40`, `func_00100A90`, a `{next, destructor, object}` entry), the initialiser-range loop `func_00100AC0` (its `nop` before `bnez` comes from the `padloop` pass), `func_00102300`, `func_00102450`, and the tail calls `func_00102790`, `func_001027A0`.
+- Left: four one-call functions (`0x100990`, `0x1009C0`, `0x1009F0`, `0x100A20`) where the unit's flags give a tail jump; `-Cpp_exceptions on` reproduces them exactly in a direct compile (`build/cwrt1/t1.c`). Row in `docs/hard-functions.md`.
+- Hand-written, staying `INCLUDE_ASM`: `func_00102310` (restores `$s0`-`$s7`, `$fp`, `$f20`-`$f31` and `$sp` from a context block and jumps to `$a2`; spimdisasm marks it handwritten, it uses `sub`) and `func_00102380` (saves the same registers into a 0x2C0 frame and calls `func_00100CA0` with it; never returns).
+- Then `_d_utod` (zero-extend, `(long long)v > 0`, else halve keeping the low bit and add the double to itself) and the two exception-table number decoders `func_00100B20`/`func_00100BC0` (bytes read into locals between the tests, one return per case; an if/else chain with one return gives 9 diffs). `func_00100C60` (`{object, _4, destructor}` record, both non-null, then `destructor(object, -1)`). 16 linked in all.
+- GATES cwrt1: build OK, gates 4/4 passed, 0 WARN/HIT, 16 better (16 now 100%), 0 worse, 0 new; matched functions 6984 -> 7000.
