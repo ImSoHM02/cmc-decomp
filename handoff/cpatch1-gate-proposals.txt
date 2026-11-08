@@ -1,0 +1,68 @@
+# cpatch1 gate proposals: config/gate_known.txt after the switch to 2.3-991202-ra_sd-k25 (ra_reserved).
+# Made by build/cpatch1/refingerprint.py (a copy of worker_tools/orchestrator/refingerprint.py with ROOT
+# set for build/cpatch1/) over build/cpatch1/report.json.
+#
+# Entries whose finding changed rather than only their fingerprint:
+#   - equiv game/game_32B1C0:func_0032C2A0: the gate passes now (REMOVE below).
+#
+# Of the 25 REPLACE entries, 7 belong to functions whose code changed (func_002CE3F0, func_0030A9E0,
+# func_0032D420, func_0034A4F0, func_00387010 equiv and behav, func_003D82D0). Their new gate text names
+# the same mechanism as the entry's reason, so only the fingerprint is replaced. The other 18 moved
+# with unchanged objdiff scores.
+
+## REMOVE
+equiv  game/game_32B1C0:func_0032C2A0  5fac5307bc71  2026-11-08  same loads, the gate's reading: both sides read unk0E lhu at the compare and lh before the two narrow stores, and u16 is the right type (s16 makes the compare lh). The game leaves 100 - unk0E in a2 at the call to func_0032BFF0, which takes two arguments, ours -2 (colouring), so the gate counts the game's lh as read in full and keeps it signed (fix3)
+
+## REPLACE
+# was: equiv  game/game_36EB00:func_00370720  8849ee209822  2026-11-06  lhu against lh, only the low 16 bits are stored (game4)
+equiv  game/game_36EB00:func_00370720  13122f912445  2026-11-06  lhu against lh, only the low 16 bits are stored (game4)
+# was: equiv  game/game_3D6B00:func_003D82D0  6dbda840beda  2026-11-06  mechanism 3: our induction i * 16 (sll 4) where the game adds 16 inside the loop; the & 0x0FFFFFFF shift pair is read by the gates since toolsfix1 (game3)
+equiv  game/game_3D6B00:func_003D82D0  b4b6742b0ae2  2026-11-06  mechanism 3: our induction i * 16 (sll 4) where the game adds 16 inside the loop; the & 0x0FFFFFFF shift pair is read by the gates since toolsfix1 (game3)
+# was: equiv  game/game_32B1C0:func_0032D420  dc098fee313e  2026-11-06  mechanism 1: the game re-masks its u8/s8 parameters (sll/sra 56, andi 0xFF) where 2.3 trusts the caller's extension; same values (game5)
+equiv  game/game_32B1C0:func_0032D420  c185ff0f6b9f  2026-11-06  mechanism 1: the game re-masks its u8/s8 parameters (sll/sra 56, andi 0xFF) where 2.3 trusts the caller's extension; same values (game5)
+# was: equiv  game/game_2AB7A0:func_002ADF00  9be350a5a5e4  2026-11-06  srl 24 against sra before & 0xFF (same value); the chain walk stores through last+0x128 instead of a pointer (game8)
+equiv  game/game_2AB7A0:func_002ADF00  7364f23f0592  2026-11-06  srl 24 against sra before & 0xFF (same value); the chain walk stores through last+0x128 instead of a pointer (game8)
+# was: equiv  game/game_35A270:func_0035A3A0  e60eaedf0c53  2026-11-06  mechanism 1: slt against sltu on two zero-extended halfwords (game9)
+equiv  game/game_35A270:func_0035A3A0  6aee16bacbe9  2026-11-06  mechanism 1: slt against sltu on two zero-extended halfwords (game9)
+# was: equiv  game/game_35A5E0:func_0035ED20  944cfb31d8aa  2026-11-06  the original's dead if (0) addRef on a null reference copied into the return slot (game9)
+equiv  game/game_35A5E0:func_0035ED20  b9b9239ff97f  2026-11-06  the original's dead if (0) addRef on a null reference copied into the return slot (game9)
+# was: equiv  game/game_317E20:func_00317FB0  8d2fe81df53f  2026-11-06  our string literal @185 in .data (the bytes of D_00441910) against D_004418F0/D_00441910 (data not split); the game keeps `(u8)r < 0` (never true) where 2.3 folds it and drops the dead printf calls (mechanism 1); `> 0` on a u8 as `!= 0` (game11)
+equiv  game/game_317E20:func_00317FB0  4dc879186614  2026-11-06  our string literal @185 in .data (the bytes of D_00441910) against D_004418F0/D_00441910 (data not split); the game keeps `(u8)r < 0` (never true) where 2.3 folds it and drops the dead printf calls (mechanism 1); `> 0` on a u8 as `!= 0` (game11)
+# was: behav  game/game_317E20:func_00317FB0  b085219818df  2026-11-06  same: the dead printf calls and the string symbols (game11)
+behav  game/game_317E20:func_00317FB0  cb7ca768732a  2026-11-06  same: the dead printf calls and the string symbols (game11)
+# was: equiv  game/game_3BC880:func_003C1CE0  9bda337bc419  2026-11-06  the element tables are local u8[8] arrays copied per call; ours come from our own .rodata templates @3/@4, which the gate pairs with D_00424BB8/D_00424BC0 by value (gatesfix3), at sp+0x20/0x28 in a 0x40 frame against sp+0/8 in 0x10 (2.3 gives block arrays their own slots, as line 25); sltiu against slti on a zero-extended byte is mechanism 1 (game12)
+equiv  game/game_3BC880:func_003C1CE0  7174889eabe0  2026-11-06  the element tables are local u8[8] arrays copied per call; ours come from our own .rodata templates @3/@4, which the gate pairs with D_00424BB8/D_00424BC0 by value (gatesfix3), at sp+0x20/0x28 in a 0x40 frame against sp+0/8 in 0x10 (2.3 gives block arrays their own slots, as line 25); sltiu against slti on a zero-extended byte is mechanism 1 (game12)
+# was: equiv  game/game_3BC880:func_003C3C10  81831df42d48  2026-11-06  16-halfword clears unrolled by 8 against our loop; our lh of cell+6/actor+0x144 feed an s16 difference that keeps the low 16 bits; D_0048FDE0+0x948 folded into the offset against a pointer (game12)
+equiv  game/game_3BC880:func_003C3C10  53fbffdabe51  2026-11-06  16-halfword clears unrolled by 8 against our loop; our lh of cell+6/actor+0x144 feed an s16 difference that keeps the low 16 bits; D_0048FDE0+0x948 folded into the offset against a pointer (game12)
+# was: equiv  game/game_2F8650:func_002F8E10  510d99a78558  2026-11-08  the loop counter is now the game's s32 with a u8 index (same slt and andi as the assembly); left: the first test sits at the top in the game and at the bottom in ours, and the game's inline cvt.w.s against our fptosi calls, which take two more saved registers (softtriage2)
+equiv  game/game_2F8650:func_002F8E10  f3d9c351d9f9  2026-11-08  the loop counter is now the game's s32 with a u8 index (same slt and andi as the assembly); left: the first test sits at the top in the game and at the bottom in ours, and the game's inline cvt.w.s against our fptosi calls, which take two more saved registers (softtriage2)
+# was: equiv  game/game_309F50:func_0030A380  5bca4ca43f7a  2026-11-07  our zero template for u8 digits[10] = {0} in .data against the original's .bss D_004FDFD8 (game7's template difference); the game sign-extends both addends (sll/sra 56) before an add whose low byte is all that is stored (game14)
+equiv  game/game_309F50:func_0030A380  a5698fe2310a  2026-11-07  our zero template for u8 digits[10] = {0} in .data against the original's .bss D_004FDFD8 (game7's template difference); the game sign-extends both addends (sll/sra 56) before an add whose low byte is all that is stored (game14)
+# was: equiv  game/game_309F50:func_0030A570  5a3faa7ff2b1  2026-11-07  same, template D_004FDFE8 (game14)
+equiv  game/game_309F50:func_0030A570  a1bbec199512  2026-11-07  same, template D_004FDFE8 (game14)
+# was: equiv  game/game_309F50:func_0030A9E0  1addfc6b3aa1  2026-11-07  same, template D_004FE008 (game14)
+equiv  game/game_309F50:func_0030A9E0  101e6d09aaf8  2026-11-07  same, template D_004FE008 (game14)
+# was: equiv  game/game_2E1850:func_002E1860  a1004608e429  2026-11-07  the game lowers y of a stack copy of the position after the compare and never reads it (dead store, the only use of 1.0f); 2.3 drops it; 0x80/0x81 picked with movz against our movn on the same flag; the base re-added per pass against our pointer induction (game15)
+equiv  game/game_2E1850:func_002E1860  6d163b902a39  2026-11-07  the game lowers y of a stack copy of the position after the compare and never reads it (dead store, the only use of 1.0f); 2.3 drops it; 0x80/0x81 picked with movz against our movn on the same flag; the base re-added per pass against our pointer induction (game15)
+# was: equiv  game/game_2BFB00:func_002C1A30  2443fa4d928f  2026-11-08  the angle loop tests the same value: the game jumps to a bottom test on the loaded f2, 2.3 inverts the loop with an entry test on the same load (game17)
+equiv  game/game_2BFB00:func_002C1A30  715720f43879  2026-11-08  the angle loop tests the same value: the game jumps to a bottom test on the loaded f2, 2.3 inverts the loop with an entry test on the same load (game17)
+# was: equiv  game/game_2CB350:func_002CDEF0  1b4f8e16e541  2026-11-08  known difference 20 on the byte op[2]; our loop keeps the same tests (game19)
+equiv  game/game_2CB350:func_002CDEF0  6eb14dc51df6  2026-11-08  known difference 20 on the byte op[2]; our loop keeps the same tests (game19)
+# was: equiv  game/game_2CB350:func_002CDC00  e13776d5b8f1  2026-11-08  loop entry: the game tests op[1] < op[0] before the loop, ours jumps to the bottom test of the same bound; same iterations (game19b)
+equiv  game/game_2CB350:func_002CDC00  85ff68354be5  2026-11-08  loop entry: the game tests op[1] < op[0] before the loop, ours jumps to the bottom test of the same bound; same iterations (game19b)
+# was: equiv  game/game_2CB350:func_002CE3F0  fec6a000db26  2026-11-08  mechanism 1: the game masks the operand bytes again (andi 0xFF) at each compare and at the id; ours keeps the lbu value (game19b)
+equiv  game/game_2CB350:func_002CE3F0  339b739aee70  2026-11-08  mechanism 1: the game masks the operand bytes again (andi 0xFF) at each compare and at the id; ours keeps the lbu value (game19b)
+# was: behav  game/game_2E1850:func_002E1860  ef861f67beb2  2026-11-08  operation check: the sub.s only the game has is its dead store of the lowered y to a stack copy of the position (the only use of 1.0f; equiv entry, hard-functions row, game15); 2.3 drops it (gates3b)
+behav  game/game_2E1850:func_002E1860  b36e3539285c  2026-11-08  operation check: the sub.s only the game has is its dead store of the lowered y to a stack copy of the position (the only use of 1.0f; equiv entry, hard-functions row, game15); 2.3 drops it (gates3b)
+# was: equiv  game/game_34A070:func_0034A4F0  eae094c69a96 2026-11-08 the game masks the first width with 0xFFFF twice (a second local); the same values reach the compares (game22)
+equiv  game/game_34A070:func_0034A4F0  d2bf705365dc 2026-11-08 the game masks the first width with 0xFFFF twice (a second local); the same values reach the compares (game22)
+# was: equiv  game/game_2D9980:func_002DC2C0  4bc483616624  2026-11-08  known difference 1: id is masked to a byte, lt against ltu 0x10 (game25b)
+equiv  game/game_2D9980:func_002DC2C0  b4922a02d3de  2026-11-08  known difference 1: id is masked to a byte, lt against ltu 0x10 (game25b)
+# was: equiv  game/game_385700:func_00387010  c30170328f41  2026-11-08  mechanism 3; x > 99999 is sltu 99999, x in the game and x < 100000 inverted in ours (game25b)
+equiv  game/game_385700:func_00387010  917ff5357c36  2026-11-08  mechanism 3; x > 99999 is sltu 99999, x in the game and x < 100000 inverted in ours (game25b)
+# was: behav  game/game_385700:func_00387010  2b7ae9532c35  2026-11-08  same compare: the game skips the clamp unless 99999 < x, ours skips it when x < 100000 (game25b)
+behav  game/game_385700:func_00387010  438876a10303  2026-11-08  same compare: the game skips the clamp unless 99999 < x, ours skips it when x < 100000 (game25b)
+# was: equiv  game/game_2BFB00:func_002BFEA0  35705ea05121  2026-11-08  same finding as c78c7f938b76 (game17), fingerprint moved by the script state view (views2): the game's second func_002B0730 call is followed by no load of +4 (only +0 and the third call's +8), 2.3 loads y and overwrites it; plus the byte re-mask (known difference 1)
+equiv  game/game_2BFB00:func_002BFEA0  70b32b114b0c  2026-11-08  same finding as c78c7f938b76 (game17), fingerprint moved by the script state view (views2): the game's second func_002B0730 call is followed by no load of +4 (only +0 and the third call's +8), 2.3 loads y and overwrites it; plus the byte re-mask (known difference 1)
+
+## ADD

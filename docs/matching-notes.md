@@ -35,8 +35,8 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 5. Epilogue: 2.3 moves `ld $ra` into the gap after `mtc1`, the game leaves `nop`s.
 6. Forward branch-likely: 2.3 `bnel` where the game has `beqz`, `nop`, `b` (`func_002B1F30`; open, may be C).
 7. Inline `cvt.w.s` where 2.3 calls `fptosi`.
-8. `nop`s between `div`/`multu` and `mfhi`/`mflo`.
-9. A compare in `$v0`/`$v1`; 2.3-991202 always uses `$at`; the game as 2.3.3 on: `x >= K` a general register, `x > K-1` `$at`. A named compare local is refused for game code (`contributing.md`).
+8. `nop`s between `div`/`multu` and `mfhi`/`mflo`. Not `dividefix`: 2.3.3's hazard pass has a rule 2.3 lacks; a small patch looks possible, not built (cpatch1).
+9. A compare in `$v0`/`$v1`; 2.3-991202 always uses `$at`; the game as 2.3.3 on: `x >= K` a general register, `x > K-1` `$at`. A named compare local is refused for game code (`contributing.md`). Patch `ge_vreg` gives 2.3.3's rule; not adopted, since 5 exact functions need `>=` respelled (cpatch1).
 10. A switch's default block after the cases with a `nop` slot, and a trailing `default: return`.
 11. Constructors keeping `this` in a stack slot, reloaded per member (`game_32E630`).
 12. An address-taken `s8` parameter stored `sw`, read `lb`.
@@ -55,7 +55,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `func_002DFF50`). (tried: log)
 26. **Not a difference:** `D_0048FF30` and `D_004906C0` are one object, and a load after a store into an object repeats (`func_002E06D0`, which still misses on its loop).
 27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object; a real struct gives the order (`func_002F77D0`).
-28. Colouring that fits `ra` reserved (`k` = 25; 2.3 has 26): `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`, `func_0031D0B0`, `func_0035ED20`, `func_0035E3E0`.
+28. **Closed by `ra_reserved` (cpatch1):** the build's compiler reserves `ra` (`k` = 25); 9 functions gained. It was colouring that fits `ra` reserved: `func_002F5BE0`, `func_00311C20`, `func_00315820`, `func_00319760`, `func_00322FC0`, `func_0032E6F0`, `func_0032E8A0`, `func_0031D0B0`, `func_0035ED20`, `func_0035E3E0`.
 
 ## 3. Data and pool layout
 - *(GC)* Three or more objects of one section defined earlier share one base anchor. `.bss`: uninitialised globals in reverse definition order, zero-initialised scalars first (conflict: see log).

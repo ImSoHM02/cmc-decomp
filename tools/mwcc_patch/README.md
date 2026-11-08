@@ -1,6 +1,6 @@
 # mwcc_patch
 
-`patch.py` applies small, named byte patches to a public Metrowerks CodeWarrior PS2 compiler (`mwccps2.exe`) and writes the result to a new file. It was written for the patched-build experiment in `docs/compiler-id.md`. That experiment found no small patch set that reproduces the game's code generation, so **no patched compiler is used by the build**, and adopting one would need the owner's approval.
+`patch.py` applies small, named byte patches to a public Metrowerks CodeWarrior PS2 compiler (`mwccps2.exe`) and writes the result to a new file. It was written for the patched-build experiment in `docs/compiler-id.md`. That experiment found no small patch set that reproduces the game's code generation. The owner later ruled (2026-11-06) that the game and the runtime build with 2.3-991202 plus `ra_sd`, and approved (2026-11-08) one lane of further patches: the build now uses `ra_sd` plus `ra_reserved` (`2.3-991202-ra_sd-k25`, made by `tools/download_tools.py`).
 
 Never commit a compiler executable, patched or not. The script holds only the few bytes it checks and replaces.
 
@@ -45,6 +45,14 @@ The 2.x compilers emit every callee-saved GPR save and restore from one routine 
 | 2.4 | the new routine, as for 2.3 with `sd` = 0xc3 and `ld` = 0x93 | `0x104730` | 36 zero bytes | see `--list` |
 
 The opcode indices come from each build's opcode registration table. Output hashes: 2.3 + `ra_sd` = `f79720367e9c75b1e8ee0dbc4b564804b6829fe87599a13b50c9afd30b3bda5f`, 2.3.3 + `ra_sd` = `db293eedc0ddad1be8f290fc49819cc030de46f4a57342f01317c72d5ea6539c`, 2.4 + `ra_sd` = `7d295f51ab25295ca12c604b8917fd6e0c85ed47cc35e409111a7090e3c4e26a`.
+
+### `ra_reserved` (2.3-991202, with `ra_sd`)
+
+Reserves `$ra` from allocation, as 3.0 does, so `k` is 25. The register setup at `0x4a90d0` writes 2 into the reserved table at `0x508798` for `zero`, `at`, `k0`, `k1`, `gp` and `sp`. The patch replaces `xor ecx,ecx; test ebx,ebx; jle` at file offset `0xa85ef` (just after those stores, on every path) with a `jmp` to a cave at `0x4e9960` that also writes 2 to byte 31, then runs the replaced instructions. The cave finds the table relative to itself (`call`/`pop`), because the compiler can be loaded at another base and new code gets no relocation entries. The volatile list built later from the same table then leaves `$ra` out. Output hash with `ra_sd`: `b597e0ef7812dd614d2d8bdf0e15a7ec93f3a01ceb8d60b06984b7556053cd63`.
+
+### `ge_vreg` (2.3-991202, with `ra_sd`; not used by the build)
+
+Branches on `x >= y` through a compare in a new virtual register, as 2.3.3 does, where 2.3 makes a `bge` pseudo-instruction expanded through `$at`. Three edits: the GE case of the compare-and-branch lowering at `0x494914` (file offset `0x93d14`, 0x65 bytes) rewritten as 2.3.3's; the 32-bit fallback of the GE-constant helper at `0x4875d5` (0x2a bytes); and a 50-byte routine at `0x4e9980` that emits `slt` or `sltu` and the branch. `docs/compiler-id.md` "Patches (cpatch1)" has the scores and why it isn't adopted.
 
 ### `move_qmove` (3.0-011126)
 
