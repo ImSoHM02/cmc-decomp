@@ -1,6 +1,21 @@
 #include "common.h"
 #include "game/actor.h"
 #include "game/stage.h"
+typedef struct UnkVoiceBank {
+    /* 0x00 */ char padBank[0x3C];
+    /* 0x3C */ void **voices; /* func_00371B20's array */
+    /* 0x40 */ u32 **states; /* bit 0 of each first word */
+    /* 0x44 */ u32 voiceCount;
+    /* 0x48 */ u32 stateCount;
+    /* 0x4C */ char padBank4C[0xA4];
+    /* 0xF0 */ s32 ready;
+} UnkVoiceBank;
+extern "C" void *func_00371B20(void **voices, u32 count, u8 priority);
+extern "C" void *func_00371CA0(void **voices, u32 count, u8 priority);
+extern "C" void func_003760D0(struct UnkKeyItem *item);
+typedef struct UnkKeyMgr {
+    /* 0x00 */ struct UnkKeyItem *items[32];
+} UnkKeyMgr;
 extern "C" void func_0014F780(void *p);
 extern "C" void func_0031FDB0(s32 *slot, s32 value);
 extern "C" s32 func_003B8680(s32 handle);
@@ -136,9 +151,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003769C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376D60);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376EA0);
+extern "C" void *func_00376EA0(UnkVoiceBank *bank, s32 priority) {
+    if (!bank->ready) {
+        return 0;
+    }
+    if (priority < 0 || priority >= 0x100) {
+        return 0;
+    }
+    return func_00371B20(bank->voices, bank->voiceCount, priority);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376F00);
+extern "C" void *func_00376F00(UnkVoiceBank *bank, s32 priority) {
+    if (!bank->ready) {
+        return 0;
+    }
+    if (priority < 0 || priority >= 0x100) {
+        return 0;
+    }
+    return func_00371CA0(bank->voices, bank->voiceCount, priority);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376F60);
 
@@ -146,7 +177,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377020);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003770D0);
 
+#ifdef NON_MATCHING
+extern "C" u32 func_00377180(UnkVoiceBank *bank) {
+    u32 i;
+
+    if (!bank->ready) {
+        return 0;
+    }
+    for (i = 0; i < bank->stateCount; i++) {
+        if (!(*bank->states[i] & 1)) {
+            break;
+        }
+    }
+    return i;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377180);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003771E0);
 
@@ -160,7 +207,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377430);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003774C0);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
+    s32 i;
+
+    for (i = 31; i >= 0; i--) {
+        if (mgr->items[i] == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377530);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
 
@@ -174,7 +234,19 @@ extern "C" s32 func_00377690(void) {
     return func_003B8680(D_005056F0) != 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_003776C0(UnkKeyMgr *mgr) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        if (mgr->items[i] != 0) {
+            func_003760D0(mgr->items[i]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003776C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377720);
 

@@ -2,6 +2,16 @@
 #include "game/script.h"
 #include "game/cardman.h"
 #include "game/battle.h"
+extern "C" void func_003188D0(u16 first, u16 count, u16 value);
+typedef struct UnkFloat12 {
+    /* 0x00 */ f32 m[12];
+    /* 0x30 */ s32 w;
+} UnkFloat12;
+typedef struct UnkFlags122 {
+    /* 0x000 */ char padF122[0x122];
+    /* 0x122 */ u16 flags;
+} UnkFlags122;
+extern "C" UnkFlags122 *D_00486818;
 extern "C" s32 (*jtbl_00415F10[])(void);
 extern "C" s32 (*jtbl_00415F80[])(void);
 extern "C" void func_003D4CA0(void);
@@ -71,7 +81,18 @@ s32 func_002E8AE0(void) {
     return jtbl_00415F00[D_0048FD40.args[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8B10);
+extern "C" s32 func_002E8B10(void) {
+    if ((u32)D_0048FD40.regs[4].w >= 0x20) {
+        D_0048FD40.regs[4].w = 0;
+    }
+    if ((u32)D_0048FD40.regs[5].w >= 0x115) {
+        D_0048FD40.regs[5].w = 0;
+    }
+    D_0048FD40.regs[6].w = 1;
+    D_0048FD40.regs[7].w = 0;
+    D_00486818->flags |= 0xA0;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8B70);
 
@@ -137,7 +158,22 @@ UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EFEC0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0010);
+extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
+    dst->m[0] = src->m[0];
+    dst->m[1] = src->m[1];
+    dst->m[2] = src->m[2];
+    dst->m[3] = src->m[3];
+    dst->m[4] = src->m[4];
+    dst->m[5] = src->m[5];
+    dst->m[6] = src->m[6];
+    dst->m[7] = src->m[7];
+    dst->m[8] = src->m[8];
+    dst->m[9] = src->m[9];
+    dst->m[10] = src->m[10];
+    dst->m[11] = src->m[11];
+    dst->w = src->w;
+    return dst;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0080);
 
@@ -186,7 +222,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1650);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2300);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2380);
+extern "C" s32 func_002F2380(void) {
+    func_003188D0((u16)((D_0048FD40.args[2] << 8) + D_0048FD40.args[1]), D_0048FD40.args[0],
+                  (u16)((D_0048FD40.args[4] << 8) + D_0048FD40.args[3]));
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F23E0);
 
