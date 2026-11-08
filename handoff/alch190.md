@@ -1,31 +1,33 @@
-# alch190 hand-off (chain alch11v)
+# alch193 hand-off (chain alch11v; follows alch190)
 
-Read `docs/matching-log.md` "## alch190". Unit `src/alchemy/alchemy_1169E0.c`, prototyped `func_` list from
-`build/tools-shared/worker_tools/triage1/proto.py TSV alchemy_1169E0` (run from the worktree root).
+Read `docs/matching-log.md` "## alch193" and "## alch190". Unit `src/alchemy/alchemy_1169E0.c`, prototyped
+`func_` list from `build/tools-shared/worker_tools/triage1/proto.py TSV alchemy_1169E0` (run from the
+worktree root; filter it to names that still have an `INCLUDE_ASM` line).
 
-Done: 14 exact and linked (list in the log). Three prototype fixes (`func_00160BE0`, `func_0013FBE0`,
-`func_00160A90`). Blocks in `build/alch190/b1`-`b5.txt` (copy them; worktree-local).
+Done (alch193): `func_0014F4F0`, `func_0015ECA0`, `func_0013AA20`, `func_0013A480`, `func_0016C770`, `func_00163120`,
+all exact and linked. alch190 did 14 more.
 
-Open, in order (all one attempt so far):
-1. `func_0015ECA0` (5 diffs, b4.txt): only the `count`/`i` registers swap; declare `i` before `count`.
-2. `func_0013AA20` (20 diffs, b4/b5): memmove argument order; try a pointer local for `&data[index]`.
-3. `func_0013A480` (22 diffs, b5): capacity clamp to 4 is a ternary-shaped branch; try
-   `capacity = capacity < 5 ? 4 : capacity` (or `> 4 ? capacity : 4`).
-4. `func_0015C570(field, igStringRef name)`: `field->_fieldName = name;` needs a counted
-   `igStringRef::operator=(const igStringRef&)` in `include/alchemy/igObject.h` (addRef new via
-   `other._string`, release old like the destructor, then store a re-read `other._string`). Check
-   the gates: any exact code using the implicit assignment would change.
-5. Next by size from proto.py: `func_0016C770` (triage1 row), `func_0013FB80`-style globals,
-   `func_00136FE0`, `func_001469A0`, `func_00163120`, `func_0016A360`, `func_0014F4F0`, `func_0015DB70`.
+Open, in order:
+1. `func_0015C570(field, igStringRef name)`: `field->_fieldName = name;` needs a counted
+   `igStringRef::operator=(const igStringRef&)` in `include/alchemy/igObject.h` (addRef via
+   `other._string`, release old like the destructor, store a re-read `other._string`). Full gates:
+   any exact code using the implicit assignment would change.
+2. `func_00136FE0(core, fn)`: loops `fn` over `core`+0x18's list, then `func_0014CFB0(core->+0x2C, fn)`;
+   `func_0014CFB0` is prototyped `(__internalObjectList*, igObject*)`; settle its second parameter
+   from its body and callers first (no function-pointer casts).
+3. By size from proto.py: `func_001469A0`, `func_0016A360`, `func_0015C5E0`,
+   `func_0015DB70`, `func_0015C6B0`, `func_0014CFB0`, `func_0015DAA0`, `func_001891E0`.
 
-Blocked or needing types: `func_00160B00` (returns 1/0; `igMemoryDirEntry::vfunc98` returns it as
-`igObject*`, fix that slot first); `func_00164010` (varargs, no `stdarg.h`); `func_001593A0` (void
-prototype, returns a pool from `D_00470ACC[]`/`D_00470AC8`); `func_00164260` (`D_00470B10` type);
-`func_0016BEE0`, `func_0015E2E0` (callee prototypes); `func_00159600` (needs `func_001595F0` retyped).
-Skip `func_00160E30` and the igRef copies.
+Blocked or needing types (from alch190): `func_00160B00` (fix `igMemoryDirEntry::vfunc98`'s return first),
+`func_00164010` (varargs), `func_001593A0`, `func_00164260`, `func_0016BEE0`, `func_0015E2E0`,
+`func_00159600`. Skip `func_00160E30` and the igRef copies.
 
-Levers that worked: take-over return with `igTakeOver` (not `igTakeReference()`: that adds a zero
-byte); `igObjectRef::release(p)` for a release without a null test; a global declared `igRef<T>` so
-`.instantiate(pool)` and `= NULL` give the release-then-store shapes; parameter types from `andi`s.
+Levers that worked: declare loop locals at the top in the target's register order; a pointer local
+for `&data[index]` before a `memmove`; `x = x > 4 ? x : 4` where the target falls through with no code
+then `b` (kept-value arm first); one result variable with `if (fail || fail) r = NULL; else {...}`
+where the target funnels every failure through one `b` to a single `jr`; `*(igObjectRef*)slot = v`
+for a counted store through a `void*` slot. From alch190: `igTakeOver` returns,
+`igObjectRef::release(p)`, globals declared `igRef<T>`, parameter types from `andi`s.
 
-No half-done work in the tree. Harness: heredocs into files sometimes refused; use the Write tool.
+No half-done work in the tree. Harness: compound shell commands (subshells, heredocs with `&&`) are
+refused; run `try.sh`, gates and scripts as single plain commands, write files with the Write tool.
