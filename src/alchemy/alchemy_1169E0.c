@@ -10744,7 +10744,18 @@ int igMemoryFile::vfunc78() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151FE0);
+int igMemoryFile::vfunc7C() {
+    if (!_bIsOpen) {
+        return -1;
+    }
+    int position = _iSeekPosition;
+    if (_iBufferSize - position <= 0) {
+        return -1;
+    }
+    char c = ((char*)_buffer)[position];
+    _iSeekPosition = position + 1;
+    return c;
+}
 
 int igMemoryFile::vfunc84() {
     return -1;
@@ -11989,7 +12000,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igObjectDirEnt
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161A50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161B00);
+extern "C" void func_00161B00(igObjectList* list, igObject* object) {
+    if (object) {
+        object->_refCount++;
+    }
+    int count = list->getCount();
+    if (count < list->getCapacity()) {
+        list->_count = count + 1;
+        ((igObject**)list->_data)[count] = object;
+    } else {
+        func_0013A710(list, (int)object);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161B60);
 
