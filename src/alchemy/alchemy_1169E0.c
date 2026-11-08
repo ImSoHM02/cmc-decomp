@@ -10752,43 +10752,106 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154220);
 /* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
    40 named records of 0x90 bytes at 0x14: a key word, then a name. */
 struct igNamedPoolRecord {
-    void* _key;
-    char _name[0x8C];
+    igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
+    char _name[0x80];
+    void* _object84; /* (alch128) passed to func_0015EC00 with the new name */
+    unsigned char _unknown88[0x08];
 };
 
-struct igNamedPoolTable {
-    unsigned char _unknown00[0x14];
+extern "C" void func_0015EC00(void* object, const char* name);
+
+/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is func_0018CAD0); its
+   slots past igObject's are declared from the vtable at 0x460A00. */
+class igNamedPoolTable : public igObject {
+public:
+    virtual void vfunc0C();
+    virtual void vfunc30(bool reset);
+    virtual void vfunc44();
+    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual const char* vfunc60(int index); /* 0x60 */
+    virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
+    virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
+    virtual int vfunc6C(const char* name); /* 0x6C (alch128) */
+    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual int vfunc74(igMemoryPool* key); /* 0x74 */
+    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc90(int flags); /* 0x90 (alch128) */
+    virtual void vfunc94(); /* 0x94 (alch128) */
+    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc9C(); /* 0x9C (alch128) */
+    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
+    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
+    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
+    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
+    virtual void vfuncC8(int index); /* 0xC8: called for each record */
+    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
+    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+
+    int _unknown08;
+    int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
+    int _unknown10;
     igNamedPoolRecord _records[40];
 };
 
-extern "C" const char* func_001542E0(igNamedPoolTable* table, int index) {
+const char* igNamedPoolTable::vfunc60(int index) {
     if (index >= 0 && index < 40) {
-        return table->_records[index]._name;
+        return _records[index]._name;
     }
     return D_00427ED0;
 }
 
-extern "C" const char* func_00154320(igNamedPoolTable* table, void* key) {
+const char* igNamedPoolTable::vfunc64(igMemoryPool* key) {
     if (key != NULL) {
         for (int i = 0; i < 40; i++) {
-            if (table->_records[i]._key == key) {
-                return table->_records[i]._name;
+            if (_records[i]._key == key) {
+                return _records[i]._name;
             }
         }
     }
     return D_00427ED0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154370);
+void igNamedPoolTable::vfunc68(int index, const char* name) {
+    if (index >= 0 && index < 40) {
+        igNamedPoolRecord* record = &_records[index];
+        strncpy(record->_name, name, 0x7F);
+        record->_name[0x7F] = 0;
+        if (record->_object84 != NULL) {
+            func_0015EC00(record->_object84, name);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001543F0);
+int igNamedPoolTable::vfunc6C(const char* name) {
+    if (name != NULL && name[0] != 0) {
+        for (int i = 0; i < 40; i++) {
+            if (strcmp(_records[i]._name, name) == 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154480);
 
-extern "C" int func_00154590(igNamedPoolTable* table, void* key) {
+int igNamedPoolTable::vfunc74(igMemoryPool* key) {
     if (key != NULL) {
         for (int i = 0; i < 40; i++) {
-            if (key == table->_records[i]._key) {
+            if (key == _records[i]._key) {
                 return i;
             }
         }
@@ -10808,19 +10871,55 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154A70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155180);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001558C0);
+void igNamedPoolTable::vfunc90(int flags) {
+    _flags = flags;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001558D0);
+void igNamedPoolTable::vfunc94() {
+    igNamedPoolRecord* record = _records;
+    for (int i = 0; i < 40; i++, record++) {
+        if (record->_key != NULL) {
+            record->_key->vfunc70();
+        }
+    }
+    vfunc90(_flags | 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155950);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155A40);
+void igNamedPoolTable::vfunc9C() {
+    igNamedPoolRecord* record = _records;
+    for (int i = 0; i < 40; i++, record++) {
+        igMemoryPool* pool = record->_key;
+        if (pool != NULL && (pool->_refCount & 0x7FFFFF) == 1) {
+            pool->vfunc74();
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155AB0);
+void igNamedPoolTable::vfunc44() {
+    vfuncBC();
+    vfuncD0();
+    for (int i = 39; i >= 0; i--) {
+        vfuncC8(i);
+    }
+    memset(_records, 0, sizeof(_records));
+    vfuncAC();
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155B40);
+void igNamedPoolTable::vfunc30(bool reset) {
+    memset(_records, 0, sizeof(_records));
+    vfuncAC();
+    igObject::vfunc30(reset);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155BA0);
+void igNamedPoolTable::vfunc0C() {
+    igObject::vfunc0C();
+    for (int i = 39; i >= 0; i--) {
+        vfuncC8(i);
+    }
+    memset(_records, 0, sizeof(_records));
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155C00);
 
