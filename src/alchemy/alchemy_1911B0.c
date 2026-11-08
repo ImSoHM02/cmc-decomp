@@ -7479,7 +7479,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageCon
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMATb);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8370);
+extern "C" void func_001B8370(unsigned int* dst, const unsigned char* src, int count, igClut* clut) {
+    unsigned int* table;
+    int max;
+    const unsigned char* s;
+    unsigned int* d;
+    s = src + count - 1;
+    clut->_clutDirty = true;
+    table = (unsigned int*)clut->_pData;
+    max = clut->_numEntries;
+    d = dst + count - 1;
+    for (int i = 0; i < count; i++, s--, d--) {
+        int index = *s;
+        *d = table[index >= max ? max : index];
+    }
+}
 
 extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int count) {
     unsigned int* d = dst + count - 1;
@@ -10148,7 +10162,27 @@ IG_GFX_PIXEL_PIPELINE_MODE igPsx2VisualContext::vfunc240() {
     return _pixelPipelineMode;
 }
 
+#ifdef NON_MATCHING
+/* Converts the alpha byte of each colour in src into dst for a GS range: 0x80 halves it with
+   rounding, 0xFF doubles it (alch177). The caller passes both lists by value (addRef, release
+   after). */
+extern "C" void func_001C8420(igRef<igUnsignedIntList> src, igRef<igUnsignedIntList> dst, int range) {
+    for (unsigned int i = 0; i < src->getCount(); i++) {
+        unsigned int c = ((unsigned int*)src->_data)[i];
+        if (range == 0x80) {
+            c = (c & 0xFFFFFF) | (((c >> 1) & 0x7F000000) + (c & 0x1000000));
+        } else if (range == 0xFF) {
+            unsigned int high = (c & 0x80000000) >> 7;
+            c = (c & 0xFFFFFF) | (high + (((c & 0xFF000000) - high) << 1));
+        }
+        if (dst->getCount() != 0 && (int)i >= 0 && (int)i < dst->getCount()) {
+            ((unsigned int*)dst->_data)[i] = c;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8420);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFv);
 
