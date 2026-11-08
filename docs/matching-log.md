@@ -2310,6 +2310,14 @@ alchemy_1169E0: 1 exact (`func_00146270`).
   `_sema->vfunc7C(true); unsigned int* command = (unsigned int*)_commandBuffer; int* receive = (int*)(_commandBuffer + 16); command[0] = ((igPsx2MediaHandlePool*)_handlePool)->_handles[(int)handle]._fd; command[1] = 0; command[2] = 1; func_00189270(_connection, 4, command, 16, receive, 16, 1); int result = *receive; _sema->vfunc74(); return result;` with `struct igPsx2MediaHandle { int _0, _4, _fd; }`, `struct igPsx2MediaHandlePool { int _0, _4, _8; igPsx2MediaHandle* _handles; }` and `extern "C" igResult func_00189270(igPsx2IopRpcConnection*, int, void*, int, void*, int, int);` placed in the function's own block (as an `@head` block it failed with "illegal storage class": `igResult` is not declared yet at the head position).
 - `vfunc94__11igMediaFileFv`: no new attempt (time).
 
+## alch120 (2026-11-08)
+alchemy_1169E0: 12 new exact, all unguarded and linked (GATES alch120: build OK, gates 4/4 passed, 0 WARN/HIT, 12 better (12 now 100%), 0 worse, 0 new; 7057 -> 7069; `tools/unguard_loop.sh`: 12 taken out of the guard, 5 kept, OK byte-identical).
+- First try: igArenaMemoryPool `vfunc0C`, `vfunc74`, `vfunc78`, `vfunc9C`, `vfunc17C`, `vfunc180`, `func_0017BA70`; `igPsx2File::vfunc78`, `vfunc7C`; `igElfFile::vfunc54`.
+- igMallocMemoryPool `vfuncCC`/`vfuncD0`: a `total = count * size` local gives 8 register diffs; writing `count * size` twice (or declaring `block` before `total`) is exact. Kept the twice-written form.
+- Type changes: `igArenaMemoryPool::vfunc17C`/`vfunc180` return `igResult`; `vfunc7C` returns `int` in igFile, igMediaFile, igPsx2File, igMemoryFile (hand edits marked alch120). No renames needed (return types only).
+- Skipped, need a symbol rename for new parameters: `igPsx2File::vfunc80`/`igMediaFile::vfunc80` (ungetc(c)), `igArenaMemoryPool::vfunc160`(pool)/`vfunc18C`, `igObjectDirEntry::vfunc80`/`vfunc90`, `igSymbolTable::vfunc58`/`vfunc70`.
+- Blocks `build/alch120/b/` (v1..v8, k1); scripts `owners.py`, `asm.py`, `targets.py` (from alch113/alch119), `docs.py`.
+
 ## alch119 (2026-11-08)
 alchemy_1169E0: 19 new exact, all unguarded and linked (GATES alch119: build OK, gates 4/4 passed, 0 WARN/HIT, 19 better (19 now 100%), 0 worse, 0 new; 6984 -> 7003; `tools/unguard_loop.sh`: 19 taken out of the guard, 5 kept, OK byte-identical).
 - First try: the igSymbolTable/igStringTable/igEventTracker capacity setters (`func_0016CE90`, `0016CEA0`, `0016C4C0`, `0016C4D0`, `0013FDF0`), the pool lock/unlock helpers (`func_0017C3A0`, `0017C3E0`, `0017C410`, `001814F0`, `00181530`, `00181570`, `001815A0`), `func_0016C5F0`, `func_00145FA0`, `func_0016C8A0`, `func_0017F610`, `func_00187EB0`. All are `extern "C"` free functions with a typed first parameter.
