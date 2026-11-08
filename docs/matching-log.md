@@ -2319,6 +2319,15 @@ alchemy_1169E0: 1 exact (`func_00146270`).
   `_sema->vfunc7C(true); unsigned int* command = (unsigned int*)_commandBuffer; int* receive = (int*)(_commandBuffer + 16); command[0] = ((igPsx2MediaHandlePool*)_handlePool)->_handles[(int)handle]._fd; command[1] = 0; command[2] = 1; func_00189270(_connection, 4, command, 16, receive, 16, 1); int result = *receive; _sema->vfunc74(); return result;` with `struct igPsx2MediaHandle { int _0, _4, _fd; }`, `struct igPsx2MediaHandlePool { int _0, _4, _8; igPsx2MediaHandle* _handles; }` and `extern "C" igResult func_00189270(igPsx2IopRpcConnection*, int, void*, int, void*, int, int);` placed in the function's own block (as an `@head` block it failed with "illegal storage class": `igResult` is not declared yet at the head position).
 - `vfunc94__11igMediaFileFv`: no new attempt (time).
 
+## alch123 (2026-11-08)
+alchemy_1169E0: 5 new exact, all unguarded and linked (GATES alch123: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 7105 -> 7110; `tools/unguard_loop.sh`: 5 taken out of the guard, 5 kept, OK byte-identical).
+- First try: `igMediaFile::vfunc80`, `igPsx2File::vfunc80` (ungetc), `igObjectDirEntry::vfunc80(bool)` (two calls in `if`/`else`).
+- `igSymbolTable::vfunc58(int count)` (returns `igResult`): exact with the in-capacity arm first (`if (size <= symbols->_capacity) count = size; else func_0013A480(...)`); the grow arm first puts the blocks the other way round.
+- `igSymbolTable::vfunc70(unsigned int address)`: exact with `int capacity = _hashCapacity;` read first, `unsigned int increment` read inside its `if`, and one `index = 0` result; the fields-only form swaps two registers (6 diffs), an `||` early return gives 17.
+- `igArenaMemoryPool::vfunc160`/`igMallocMemoryPool::vfunc160(igMemoryPool* other)`: 9 to 18 diffs in four spellings, not kept (row).
+- Renames (`symbol_addrs.txt`, `configure.py --split`): igFile slot 0x80 is `int vfunc80(int c)` in igFile, igMediaFile, igPsx2File, igMemoryFile (`...Fi`); igSymbolTable `vfunc58__13igSymbolTableFi`, `vfunc70__13igSymbolTableFUi`; igDirEntry slot 0x80 is `void vfunc80(bool useTypeMeta)` in igDirEntry, igMemoryDirEntry, igObjectDirEntry (`...Fb`); igMemoryPool slot 0x160 is `int vfunc160(igMemoryPool* other)` in igMemoryPool, igArenaMemoryPool, igMallocMemoryPool. Header hand edits marked alch123.
+- Blocks `build/alch123/b/` (v1..v6, k1, k2); scripts copied from alch120 (`asm.py`, `owners.py`, `callers.py`, `dis.py`, `targets.py`, `docs.py`).
+
 ## alch120 (2026-11-08)
 alchemy_1169E0: 12 new exact, all unguarded and linked (GATES alch120: build OK, gates 4/4 passed, 0 WARN/HIT, 12 better (12 now 100%), 0 worse, 0 new; 7057 -> 7069; `tools/unguard_loop.sh`: 12 taken out of the guard, 5 kept, OK byte-identical).
 - First try: igArenaMemoryPool `vfunc0C`, `vfunc74`, `vfunc78`, `vfunc9C`, `vfunc17C`, `vfunc180`, `func_0017BA70`; `igPsx2File::vfunc78`, `vfunc7C`; `igElfFile::vfunc54`.
