@@ -230,6 +230,8 @@ extern "C" void func_0020CB10(igObject* a, igObject* b, igObject* c);
 extern "C" void func_0020DC60(igCompiledGraph* graph);
 extern "C" void func_00163AB0(void* map);
 extern "C" void func_00161B00(void* list, igObject* item);
+extern "C" void func_00161BB0(igDataList* list, int count);
+extern "C" void func_00161A50(igDataList* list);
 extern igObject* D_00473BF8;
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
@@ -9456,7 +9458,10 @@ int igNode::vfunc70() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__6igNodeFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc30__6igNodeFb);
+void igNode::vfunc30(bool reset) {
+    igObject::vfunc30(reset);
+    _handle = getMeta()->_id;
+}
 
 void igNode::vfunc40() {
     igObject::vfunc40();
@@ -9597,7 +9602,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226C10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226CD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__12igShaderDataFv);
+void igShaderData::vfunc40() {
+    igObject::vfunc40();
+    if (_attrPushLists->_count != _childLists->_count) {
+        func_00161BB0(_childLists, _attrPushLists->_count);
+        func_00161A50(_childLists);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__15igShaderFactoryFv);
 
