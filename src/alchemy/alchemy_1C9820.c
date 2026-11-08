@@ -211,7 +211,11 @@ extern "C" float* func_001C9F30(UnkMorphVertex* vertex) {
     return vertex->_54;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9F40);
+/* Weighted add of three floats, out = a + b * t, through igVec3f::set (its by-value parameters
+   number the three sums in the original's order: reread3). */
+extern "C" void func_001C9F40(igVec3f* out, const igVec3f* a, const igVec3f* b, float t) {
+    out->set(a->x + b->x * t, a->y + b->y * t, a->z + b->z * t);
+}
 
 extern "C" float* func_001C9F80(UnkMorphVertex* vertex) {
     return vertex->_0C;
