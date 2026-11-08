@@ -1,5 +1,18 @@
 # Vtables that still differ (unguard1, vtab1-vtab4, 2026-11-08)
 
+vtab7: 446 of 456 match. A function named after a Psx2 subclass but sitting at the same slot of
+the base's vtable is the base's member: igVisualContext (0x7C/80/88/230/234/30C/348/34C/40C/414/418,
+plus 0x84 = former `func_001AED90`), igVertexArray1_1 (20 slots, `func_001A7E90` = 0xB4,
+`func_001A8120` = 0xE0) and igTransformSequence (0x58/7C/B0/C4/C8; 0x5C/0x64 pure). Left, all
+outside this lane's files: `igPsx2VisualContext` 0x2F0 and `igVertexArray` 0x60 have C bodies in
+`alchemy_1027D0.c` qualified with the subclass (`igPsx2VisualContext::vfunc2F0`,
+`igPsx2VertexArray1_1::vfunc60`; rename the qualifier to igVisualContext / igVertexArray, config
+too); igPsx2VisualContext's 37 `func_` slots are called by name from 1027D0's attribute code
+(`func_001B5CF0(context, ...)` etc.): they need a qualified member call there
+(`((igPsx2VisualContext*)context)->igPsx2VisualContext::vfuncFC(...)`, a ruling question first).
+`build/vtab7/side.py UNIT VT1 VT2` prints two original vtables side by side with the C names.
+`unguard_loop.sh` linked 13 getMeta (9 in 1911B0, incl. igPsx2VertexArray1_1 and the 8 context extensions; 4 in 1DDC30: igTransformSequence(1_5), igSimpleShader, igInterpretedShader).
+
 vtab6: 441 of 456 match; table regenerated (`build/vtab6/vtsum.py`). Note: `igGeometryAttr` 0x68 holds 0x110A60, named `vfunc68__17igGeometryAttr1_5Fv` in config: likely igGeometryAttr's own 0x68 misnamed (1027D0, check before renaming).
 
 vtab4: 422 of 456 match (405 at start); the table below is regenerated (`build/vtab4/vtsum.py`,
@@ -96,13 +109,8 @@ then the first two slots as offset, C name, original name.
 | `alchemy_1027D0` | `igImageMipMapList` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__23igTObjectList<7igImage>Fv`, `func_00116590` |
 | `alchemy_1027D0` | `igVisualAttribute` | 2 | 0 / 0 / 0 / 2 / 0 | 0x58: `vfunc58__6igAttrFP15igVisualContext`, `0x00000000`; 0x60: `vfunc60__6igAttrFP15igVisualContext`, `0x00000000` |
 | `alchemy_1911B0` | `igCustomStateCollection` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__12igObjectListFv`, `vfunc58__30igTObjectList<13igCustomState>Fv` |
-| `alchemy_1911B0` | `igPsx2VertexArray1_1` | 4 | 0 / 2 / 2 / 0 / 0 | 0xb4: `vfuncB4__20igPsx2VertexArray1_1Fv`, `func_001A7E90`; 0xe0: `vfuncE0__20igPsx2VertexArray1_1Fv`, `func_001A8120` |
-| `alchemy_1911B0` | `igPsx2VisualContext` | 46 | 0 / 9 / 37 / 0 / 0 | 0xfc: `vfuncFC__19igPsx2VisualContextFv`, `func_001B5CF0`; 0x114: `vfunc114__19igPsx2VisualContextFiUsUs`, `vfunc114__15igVisualContextFiUsUs` |
+| `alchemy_1911B0` | `igPsx2VisualContext` | 37 | 0 / 0 / 37 / 0 / 0 | 0xfc: `vfuncFC__19igPsx2VisualContextFv`, `func_001B5CF0`; 0x120: `vfunc120__19igPsx2VisualContextFi`, `func_001B9320` |
 | `alchemy_1911B0` | `igVertexArray` | 1 | 0 / 0 / 0 / 0 / 1 | 0x60: `vfunc60__13igVertexArrayFUi`, `vfunc60__20igPsx2VertexArray1_1FUi` |
-| `alchemy_1911B0` | `igVertexArray1_1` | 21 | 0 / 0 / 0 / 20 / 1 | 0x5c: `0x00000000`, `vfunc5C__20igPsx2VertexArray1_1Fv`; 0x60: `vfunc60__13igVertexArrayFUi`, `vfunc60__20igPsx2VertexArray1_1FUi` |
-| `alchemy_1911B0` | `igVisualContext` | 13 | 0 / 0 / 1 / 0 / 12 | 0x7c: `vfunc7C__15igVisualContextFv`, `vfunc7C__19igPsx2VisualContextFv`; 0x80: `vfunc80__15igVisualContextFv`, `vfunc80__19igPsx2VisualContextFv` |
+| `alchemy_1911B0` | `igVertexArray1_1` | 1 | 0 / 0 / 0 / 0 / 1 | 0x60: `vfunc60__13igVertexArrayFUi`, `vfunc60__20igPsx2VertexArray1_1FUi` |
+| `alchemy_1911B0` | `igVisualContext` | 1 | 0 / 0 / 0 / 0 / 1 | 0x2f0: `vfunc2F0__15igVisualContextFv`, `vfunc2F0__19igPsx2VisualContextFv` |
 | `alchemy_1DDC30` | `igAnimationCombinerList` | 1 | 0 / 0 / 0 / 0 / 1 | 0x58: `vfunc58__36igTObjectList<19igAnimationCombiner>Fv`, `func_002383C0` |
-| `alchemy_1DDC30` | `igInterpretedShader` | 3 | 3 / 0 / 0 / 0 / 0 | 0x9c: `vfunc9C__14igSimpleShaderFv`, `vfunc9C__9igShader2Fv`; 0xa0: `setUseRenderPackage__14igSimpleShaderFb`, `setUseRenderPackage__9igShader2Fb` |
-| `alchemy_1DDC30` | `igSimpleShader` | 3 | 0 / 3 / 0 / 0 / 0 | 0x9c: `vfunc9C__14igSimpleShaderFv`, `vfunc9C__9igShader2Fv`; 0xa0: `setUseRenderPackage__14igSimpleShaderFb`, `setUseRenderPackage__9igShader2Fb` |
-| `alchemy_1DDC30` | `igTransformSequence` | 7 | 0 / 0 / 0 / 2 / 5 | 0x58: `vfunc58__17igTransformSourceFR11igMatrix44flPii`, `vfunc58__22igTransformSequence1_5FR11igMatrix44flPii`; 0x5c: `vfunc5C__17igTransformSourceFP13igQuaternionfl`, `0x00000000` |
-| `alchemy_1DDC30` | `igTransformSequence1_5` | 1 | 0 / 1 / 0 / 0 / 0 | 0x70: `vfunc70__22igTransformSequence1_5FPC11igMatrix44f`, `vfunc70__19igTransformSequenceFPC11igMatrix44f` |

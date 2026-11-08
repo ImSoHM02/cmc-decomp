@@ -9047,7 +9047,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 void igEnvironmentMapShader2::vfuncAC() {
 }
 
-igQuaternionfList* igTransformSequence1_5::vfuncB0() {
+igQuaternionfList* igTransformSequence::vfuncB0() {
     return _quatList;
 }
 
@@ -9059,7 +9059,7 @@ int igTransformSequence1_5::vfunc94() {
     return _timeListLong->_count;
 }
 
-igVec3fList* igTransformSequence1_5::vfuncC4() {
+igVec3fList* igTransformSequence::vfuncC4() {
     return _scaleList;
 }
 
@@ -10445,13 +10445,9 @@ void igTraversal::vfunc64(long time) {
     _timeLong = time;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTransformSequence1_5::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__22igTransformSequence1_5Fv);
-#endif
 
 
 bool igTransformSequence1_5::vfuncCC(igQuaternionf* q, long time) {
@@ -10513,25 +10509,21 @@ void igTransformSequence1_5::vfuncF8(long duration) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__22igTransformSequence1_5Fv);
 
-bool igTransformSequence1_5::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
+bool igTransformSequence::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
     return vfunc54(m, time);
 }
 
-void igTransformSequence1_5::setUniformTimeEnabled(bool uniformTimeEnabled) {
+void igTransformSequence::setUniformTimeEnabled(bool uniformTimeEnabled) {
     _uniformTimeEnabled = uniformTimeEnabled;
 }
 
-void igTransformSequence1_5::vfunc7C() {
+void igTransformSequence::vfunc7C() {
     _lastTime = 1;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igTransformSequence::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igTransformSequenceFv);
-#endif
 
 
 bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
@@ -10604,13 +10596,9 @@ int igSkeleton::vfunc68(int index) {
     return ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_parentIdx;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igSimpleShader::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__14igSimpleShaderFv);
-#endif
 
 bool igSimpleShader::vfunc8C() {
     return igShader2::vfunc8C() || _processor->vfunc54(this);
@@ -10693,13 +10681,9 @@ igMetaObject* igInterpretedShaderProcessor::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igInterpretedShader::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMeta__19igInterpretedShaderFv);
-#endif
 
 igMetaObject* igIniShaderFactory::getMeta() {
     return _Meta;

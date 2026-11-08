@@ -146,7 +146,6 @@ extern "C" void func_0023EE60(int value);
 extern "C" void func_0024E440(int on);
 extern "C" void func_00243C20(int red, int green, int blue, int alpha);
 extern "C" void func_001DCC60(int arg, int count, unsigned int value);
-extern "C" void func_001AED90();
 extern "C" void func_0024D430();
 extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
 extern "C" void func_001B5B20();
@@ -4102,11 +4101,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc42C__15igVisualConte
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc430__15igVisualContextFv);
 
-int igPsx2VisualContext::vfunc414() {
+int igVisualContext::vfunc414() {
     return -1;
 }
 
-int igPsx2VisualContext::vfunc418() {
+int igVisualContext::vfunc418() {
     return -1;
 }
 
@@ -4741,50 +4740,50 @@ void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisu
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1Fv);
 
-void igPsx2VertexArray1_1::vfuncE4() {
+void igVertexArray1_1::vfuncE4() {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7940);
 
-unsigned int* igPsx2VertexArray1_1::vfunc5C() {
+unsigned int* igVertexArray1_1::vfunc5C() {
     return &_vertexFormat;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7C10);
 
-void igPsx2VertexArray1_1::vfuncAC(int weight, int vertex, float value) {
+void igVertexArray1_1::vfuncAC(int weight, int vertex, float value) {
     float* weights = _blendWeights;
     weights[weight + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)] = value;
 }
 
-float igPsx2VertexArray1_1::vfuncB0(int weight, int vertex) {
+float igVertexArray1_1::vfuncB0(int weight, int vertex) {
     float* weights = _blendWeights;
     return weights[weight + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7E90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB4__16igVertexArray1_1Fv);
 
-void igPsx2VertexArray1_1::vfuncB8(int index, int vertex, unsigned char value) {
+void igVertexArray1_1::vfuncB8(int index, int vertex, unsigned char value) {
     unsigned char* indices = _blendIndices;
     indices[index + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)] = value;
 }
 
-unsigned char igPsx2VertexArray1_1::vfuncBC(int index, int vertex) {
+unsigned char igVertexArray1_1::vfuncBC(int index, int vertex) {
     unsigned char* indices = _blendIndices;
     return indices[index + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)];
 }
 
-void igPsx2VertexArray1_1::vfuncCC(int index, float value) {
+void igVertexArray1_1::vfuncCC(int index, float value) {
     ((float*)_vdata[15])[index] = 0.5f * value;
 }
 
-float igPsx2VertexArray1_1::vfuncD0(int index) {
+float igVertexArray1_1::vfuncD0(int index) {
     return 2.0f * ((float*)_vdata[15])[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD4__20igPsx2VertexArray1_1FiPC7igVec2f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD4__16igVertexArray1_1FiPC7igVec2f);
 
-void igPsx2VertexArray1_1::vfuncD8(int index, igVec2f* value) {
+void igVertexArray1_1::vfuncD8(int index, igVec2f* value) {
     igVec2f* in = &((igVec2f*)_vdata[15])[index];
     value->x = in->x;
     value->y = in->y;
@@ -4792,9 +4791,9 @@ void igPsx2VertexArray1_1::vfuncD8(int index, igVec2f* value) {
     value->y *= 2.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8120);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__16igVertexArray1_1Fv);
 
-void igPsx2VertexArray1_1::vfunc84(int index, const igVec3f* value) {
+void igVertexArray1_1::vfunc84(int index, const igVec3f* value) {
     if (_vertexFormat & 0x400000) {
         igVec3f* out = &((igVec3f*)_vdata[17])[index];
         out->x = value->x;
@@ -4803,7 +4802,7 @@ void igPsx2VertexArray1_1::vfunc84(int index, const igVec3f* value) {
     }
 }
 
-void igPsx2VertexArray1_1::vfunc88(int index, igVec3f* value) {
+void igVertexArray1_1::vfunc88(int index, igVec3f* value) {
     if (_vertexFormat & 0x400000) {
         igVec3f* in = &((igVec3f*)_vdata[17])[index];
         value->x = in->x;
@@ -4812,14 +4811,14 @@ void igPsx2VertexArray1_1::vfunc88(int index, igVec3f* value) {
     }
 }
 
-igVec3f* igPsx2VertexArray1_1::vfunc8C(int index) {
+igVec3f* igVertexArray1_1::vfunc8C(int index) {
     if (_vertexFormat & 0x400000) {
         return &((igVec3f*)_vdata[17])[index];
     }
     return NULL;
 }
 
-void igPsx2VertexArray1_1::vfunc90(int index, const igVec3f* value) {
+void igVertexArray1_1::vfunc90(int index, const igVec3f* value) {
     if (_vertexFormat & 0x800000) {
         igVec3f* out = &((igVec3f*)_vdata[18])[index];
         out->x = value->x;
@@ -4828,7 +4827,7 @@ void igPsx2VertexArray1_1::vfunc90(int index, const igVec3f* value) {
     }
 }
 
-void igPsx2VertexArray1_1::vfunc94(int index, igVec3f* value) {
+void igVertexArray1_1::vfunc94(int index, igVec3f* value) {
     if (_vertexFormat & 0x800000) {
         igVec3f* in = &((igVec3f*)_vdata[18])[index];
         value->x = in->x;
@@ -4837,14 +4836,14 @@ void igPsx2VertexArray1_1::vfunc94(int index, igVec3f* value) {
     }
 }
 
-igVec3f* igPsx2VertexArray1_1::vfunc98(int index) {
+igVec3f* igVertexArray1_1::vfunc98(int index) {
     if (_vertexFormat & 0x800000) {
         return &((igVec3f*)_vdata[18])[index];
     }
     return NULL;
 }
 
-void igPsx2VertexArray1_1::vfuncE8() {
+void igVertexArray1_1::vfuncE8() {
     void**& vdata = _vdata;
     if (vdata[16]) {
         func_0014F610(vdata[16]);
@@ -4858,7 +4857,7 @@ void igPsx2VertexArray1_1::vfuncE8() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF0__16igVertexArray1_1Fv);
 
-void igPsx2VertexArray1_1::vfuncEC() {
+void igVertexArray1_1::vfuncEC() {
     void**& vdata = _vdata;
     if (vdata[17]) {
         func_0014F610(vdata[17]);
@@ -5281,7 +5280,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc20__15igVisualContex
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc24__15igVisualContextFv);
 
-extern "C" void func_001AED90() {
+void igVisualContext::vfunc84() {
 }
 
 extern "C" igMemoryPool* func_001AEDA0(igVisualContext* context) {
@@ -5310,7 +5309,7 @@ extern "C" igMemoryPool* func_001AEDF0(igVisualContext* context) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc308__15igVisualContextFv);
 
-int igPsx2VisualContext::vfunc30C() {
+int igVisualContext::vfunc30C() {
     return _blendMatricesCount;
 }
 
@@ -5345,10 +5344,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AFDC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc74__15igVisualContextFv);
 
-void igPsx2VisualContext::vfunc230() {
+void igVisualContext::vfunc230() {
 }
 
-int igPsx2VisualContext::vfunc234() {
+int igVisualContext::vfunc234() {
     return 0;
 }
 
@@ -5359,7 +5358,7 @@ IG_GFX_PIXEL_PIPELINE_MODE igVisualContext::vfunc240() {
     return IG_GFX_PIXEL_PIPELINE_MODE_DEFAULT;
 }
 
-int igPsx2VisualContext::vfunc88() {
+int igVisualContext::vfunc88() {
     return 0;
 }
 
@@ -5367,16 +5366,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualConte
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B01B0);
 
-igVertexArray2* igPsx2VisualContext::vfunc40C(int index) {
+igVertexArray2* igVisualContext::vfunc40C(int index) {
     return _vertexArray2[index];
 }
 
-void igPsx2VisualContext::vfunc348(const igMatrix44f& m) {
+void igVisualContext::vfunc348(const igMatrix44f& m) {
     _viewMatrixHint = m;
     _viewMatrixDirty = true;
 }
 
-void igPsx2VisualContext::vfunc34C(igMatrix44f& m) {
+void igVisualContext::vfunc34C(igMatrix44f& m) {
     m = _viewMatrixHint;
 }
 
@@ -5697,7 +5696,7 @@ void igPsx2VisualContext::vfunc24() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__19igPsx2VisualContextFv);
 
 void igPsx2VisualContext::vfunc84() {
-    func_001AED90();
+    igVisualContext::vfunc84();
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc8C__19igPsx2VisualContextFv);
@@ -7338,29 +7337,17 @@ igMetaObject* igPsx2VertexArray2::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2VertexArray1_1::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__20igPsx2VertexArray1_1Fv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2UserUCodeExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__18igPsx2UserUCodeExtFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2PointSpriteExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__20igPsx2PointSpriteExtFv);
-#endif
 
 igMetaObject* igPsx2ParticleArray::getMeta() {
     return _Meta;
@@ -7382,21 +7369,13 @@ float igParticleArray::vfunc88() {
     return _particleLifeStart;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2ScissorExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__16igPsx2ScissorExtFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2MultiTextureExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__21igPsx2MultiTextureExtFv);
-#endif
 
 igMetaObject* igPsx2ImageConvert::getMeta() {
     return _Meta;
@@ -7410,29 +7389,17 @@ void igImage::vfunc84(unsigned short z) {
     _pz = z;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2DecalExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__14igPsx2DecalExtFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2BlendEquationExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__22igPsx2BlendEquationExtFv);
-#endif
 
-#ifdef NON_MATCHING
 igMetaObject* igPsx2DisableExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__16igPsx2DisableExtFv);
-#endif
 
 void igPsx2VisualContext::vfunc90() {
 }
@@ -7481,10 +7448,10 @@ int igVisualContext::vfunc58() {
     return igContext::vfunc58();
 }
 
-void igPsx2VisualContext::vfunc7C() {
+void igVisualContext::vfunc7C() {
 }
 
-void igPsx2VisualContext::vfunc80() {
+void igVisualContext::vfunc80() {
 }
 
 void igVisualContext::vfunc114(int prim, unsigned short arg2, unsigned short arg3) {
@@ -7554,13 +7521,9 @@ igMetaObject* igPrimLengthArray1_1::getMeta() {
     return _Meta;
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igPointSpriteExt::getMeta() {
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getMeta__16igPointSpriteExtFv);
-#endif
 
 bool igPointSpriteExt::vfuncAC() {
     return false;

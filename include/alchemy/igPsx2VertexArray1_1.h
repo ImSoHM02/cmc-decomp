@@ -29,7 +29,6 @@ public:
     IG_DECLARE_META(igPsx2VertexArray1_1)
     virtual void vfunc28(); /* 0x28 */ /* hand: alch19 */
     virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001C58D0) */ /* hand: igref1 */
-    virtual unsigned int* vfunc5C(); /* 0x5C */ /* hand: alch19 */
     virtual void vfunc60(unsigned int arg); /* 0x60 override; signature from igVertexArray */ /* hand: alch12 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
@@ -39,35 +38,14 @@ public:
     virtual void vfunc78(int index, const igVec3f* value); /* 0x78 */
     virtual void vfunc7C(int index, igVec3f* value); /* 0x7C */
     virtual igVec3f* vfunc80(int index); /* 0x80 */ /* hand: alch19 */
-    virtual void vfunc84(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */
-    virtual void vfunc88(int index, igVec3f* value); /* 0x88 */ /* hand: alch19 */
-    virtual igVec3f* vfunc8C(int index); /* 0x8C */ /* hand: alch19 */
-    virtual void vfunc90(int index, const igVec3f* value); /* 0x90 */ /* hand: alch19 */
-    virtual void vfunc94(int index, igVec3f* value); /* 0x94 */ /* hand: alch19 */
-    virtual igVec3f* vfunc98(int index); /* 0x98 */ /* hand: alch19 */
     virtual void vfunc9C(int index, unsigned int color); /* 0x9C hand: alch42 */
     virtual void vfuncA0(int index, const igVec4f* color); /* 0xA0 hand: alch42 */
     virtual unsigned int vfuncA4(int index); /* 0xA4 hand: alch42 */
     virtual void vfuncA8(int index, igVec4f* color); /* 0xA8 hand: alch42 */
-    virtual void vfuncAC(int weight, int vertex, float value); /* 0xAC */ /* hand: alch19 */
-    virtual float vfuncB0(int weight, int vertex); /* 0xB0 */ /* hand: alch19 */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand: alch19 */
-    virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand: alch19 */
     virtual void vfuncC0(int unit, int index, const igVec2f* value); /* 0xC0 hand: alch42 */
     virtual void vfuncC4(int unit, int index, igVec2f* value); /* 0xC4 hand: alch42 */
     virtual igVec2f* vfuncC8(int unit, int index); /* 0xC8 */ /* hand: alch19 */
-    virtual void vfuncCC(int index, float value); /* 0xCC */ /* hand: alch19 */
-    virtual float vfuncD0(int index); /* 0xD0 */ /* hand: alch19 */
-    virtual void vfuncD4(int index, const igVec2f* value); /* 0xD4 */ /* hand: alch19 */
-    virtual void vfuncD8(int index, igVec2f* value); /* 0xD8 */ /* hand: alch19 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
-    virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
-    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
-    virtual void vfuncE8(); /* 0xE8 */ /* hand: alch19 */
-    virtual void vfuncEC(); /* 0xEC */ /* hand: alch19 */
-    virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
-    virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
     virtual void vfunc2C(); /* 2C: func_001C5840 (vtab2) */
     virtual void vfunc48(); /* 48: func_001C6400 (vtab2) */
     virtual void vfunc4C(); /* 4C: func_001C64B0 (vtab2) */

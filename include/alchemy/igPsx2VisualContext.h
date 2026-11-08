@@ -83,10 +83,7 @@ public:
     IG_DECLARE_META(igPsx2VisualContext)
     virtual igResult vfunc78(); /* 0x78 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc08(); /* 08: func_001B41C0 (vtab3) */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual int vfunc88(); /* 0x88 */ /* hand: alch19 */
     virtual int vfunc8C(); /* 0x8C, int from func_001B0290 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch19 */
@@ -121,7 +118,6 @@ public:
     virtual void vfunc108(const unsigned int* mask); /* 0x108 */ /* hand: alch19 */
     virtual igVisualMask vfunc10C(); /* 0x10C */ /* hand: alch86 */
     virtual void vfunc110(int prim, unsigned short arg2, unsigned short arg3); /* 0x110 */ /* hand: igref1 */
-    virtual void vfunc114(int prim, unsigned short arg2, unsigned short arg3); /* 0x114, inherited func_001C9460 */
     virtual void vfunc11C(int prim, unsigned short arg2, unsigned short arg3, int arg4); /* 0x11C */ /* hand: igref1 */
     virtual void vfunc120(int arg); /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124(); /* 0x124 */ /* hand: alch5 */
@@ -191,8 +187,6 @@ public:
     virtual void vfunc224(int texture, int on); /* 0x224 */ /* hand: igref1 */
     virtual int vfunc228(int texture); /* 0x228 */ /* hand: alch19 */
     virtual int vfunc22C(); /* 0x22C */ /* hand: alch19 */
-    virtual void vfunc230(); /* 0x230 placeholder, signature unknown */
-    virtual int vfunc234(); /* 0x234 */ /* hand: alch19 */
     virtual void vfunc238(bool on); /* 0x238 */ /* hand: alch19 */
     virtual void vfunc23C(); /* 0x23C placeholder, signature unknown */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand: alch5 */
@@ -246,7 +240,6 @@ public:
     virtual bool vfunc300(); /* 0x300 */ /* hand: alch19 */
     virtual void vfunc304(); /* 0x304 placeholder, signature unknown */
     virtual void vfunc308(); /* 0x308 placeholder, signature unknown */
-    virtual int vfunc30C(); /* 0x30C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc310(); /* 0x310 placeholder, signature unknown */
     virtual void vfunc314(); /* 0x314 placeholder, signature unknown */
     virtual void vfunc318(); /* 0x318 placeholder, signature unknown */
@@ -261,8 +254,6 @@ public:
     virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
     virtual void vfunc340(int begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
     virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
-    virtual void vfunc348(const igMatrix44f& m); /* 0x348 override; signature from igVisualContext */ /* hand: alch8 */
-    virtual void vfunc34C(igMatrix44f& m); /* 0x34C override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc354(); /* 0x354 placeholder, signature unknown */
     virtual void vfunc358(int arg); /* 0x358 */ /* hand: igref1 */
     virtual bool vfunc35C(); /* 0x35C */ /* hand: alch5 */
@@ -309,17 +300,6 @@ public:
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
     virtual int vfunc404(); /* 0x404, int as in igVisualContext */
     virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
-    virtual igVertexArray2* vfunc40C(int index); /* 0x40C override; signature from igVisualContext */ /* hand: alch8 */
-    virtual void vfunc410(); /* 0x410 placeholder, signature unknown */
-    virtual int vfunc414(); /* 0x414 override; signature from igVisualContext */ /* hand: alch8 */
-    virtual int vfunc418(); /* 0x418 override; signature from igVisualContext */ /* hand: alch8 */
-    virtual void vfunc41C(); /* 0x41C placeholder, signature unknown */
-    virtual void vfunc420(); /* 0x420 placeholder, signature unknown */
-    virtual void vfunc424(); /* 0x424 placeholder, signature unknown */
-    virtual void vfunc428(); /* 0x428 placeholder, signature unknown */
-    virtual void vfunc42C(); /* 0x42C placeholder, signature unknown */
-    virtual void vfunc430(); /* 0x430 placeholder, signature unknown */
-    virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown */
     virtual void vfunc20(int arg); /* 20: func_001B41D0 (vtab2) */
     virtual void vfunc24(); /* 24: func_001B47A0 (vtab2) */

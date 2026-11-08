@@ -20,6 +20,26 @@ public:
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */ /* hand: toolsfix4 */
     virtual void vfunc4C(); /* 4C: func_001A7710 (vtab2) */
     virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 */ /* hand: alch82 */
+    virtual unsigned int* vfunc5C(); /* 0x5C */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfunc84(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfunc88(int index, igVec3f* value); /* 0x88 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual igVec3f* vfunc8C(int index); /* 0x8C */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfunc90(int index, const igVec3f* value); /* 0x90 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfunc94(int index, igVec3f* value); /* 0x94 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual igVec3f* vfunc98(int index); /* 0x98 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncAC(int weight, int vertex, float value); /* 0xAC */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual float vfuncB0(int weight, int vertex); /* 0xB0 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* vtab7: in both vtables */
+    virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncCC(int index, float value); /* 0xCC */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual float vfuncD0(int index); /* 0xD0 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncD4(int index, const igVec2f* value); /* 0xD4 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncD8(int index, igVec2f* value); /* 0xD8 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */ /* vtab7: in both vtables */
+    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */ /* vtab7: in both vtables */
+    virtual void vfuncE8(); /* 0xE8 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncEC(); /* 0xEC */ /* hand: alch19 */ /* vtab7: in both vtables */
     igRef<igMemoryPool> _memPool; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _vertexFormat; /* 0x1C igStructMetaField (hand: alch31, the 32-bit vertex format) */
     float* _blendWeights; /* 0x20 igMemoryRefMetaField of igFloatMetaField */
