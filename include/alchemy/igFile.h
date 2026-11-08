@@ -35,7 +35,7 @@ public:
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual int vfunc64(void* buffer, int size, int count) = 0; /* 0x64 read: returns items read, -1 if closed */ /* hand: alch20, alch33 */
     virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
-    virtual int vfunc6C() = 0; /* 0x6C */ /* hand: alch10 */
+    virtual int vfunc6C(const void* buffer, int size, int count) = 0; /* 0x6C write (fwrite order): igMediaFile/igPsx2File read a1-a3, igPsx2Image::vfunc9C writes its header words as (buffer, 4, 1); -1 if closed */ /* hand: sig15 */
     virtual int vfunc70(const char* format, ...) = 0; /* 0x70, pure (0 in the vtable) */ /* hand: sig5, every override takes a format word and varargs */
     virtual int vfunc74(const char* format, ...) = 0; /* 0x74, pure (0 in the vtable) */ /* hand: sig5, every override takes a format word and varargs */
     virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch20 */

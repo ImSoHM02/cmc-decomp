@@ -7122,7 +7122,7 @@ void igPsx2DecalExt::vfunc70(unsigned int offset) {
     func_002614B0(offset * _offsetUnits);
 }
 
-void igPsx2Image::vfunc48() {
+void igPsx2Image::vfunc48(igMetaObject* meta) {
     func_001A37D0(this);
     if (_order == 0x66) {
         vfunc80();
@@ -8994,7 +8994,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__19igPsx2Particle
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BEC20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__19igPsx2ParticleArrayFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__19igPsx2ParticleArrayFP12igMetaObject);
 
 void igPsx2ParticleArray::vfunc2C() {
     if (_ps2ParticleFormat) {
@@ -9632,7 +9632,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexAr
 void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1FP12igMetaObject);
 
 void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
     func_001A74B0(this);

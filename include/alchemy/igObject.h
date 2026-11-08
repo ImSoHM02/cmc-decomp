@@ -39,7 +39,7 @@ public:
     virtual void vfunc3C(); /* 0x3C placeholder, signature unknown */
     virtual void vfunc40(); /* 0x40 placeholder, signature unknown */
     virtual void vfunc44(); /* 0x44 placeholder, signature unknown */
-    virtual void vfunc48(); /* 0x48 placeholder, signature unknown */
+    virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::vfuncE0 on the new array and on this); no override reads it */ /* hand: sig15 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta */
     virtual igMetaObject* getMeta(); /* 0x50 */
     /* Hand edits (lane alch1). */
