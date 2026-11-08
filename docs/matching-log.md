@@ -1555,6 +1555,14 @@ clean, no score move anywhere.
 - Not done: slot 0x13C (`(void* block)`, returns a size read from the block header; return type open), 0x74/0x78/0xAC/0xEC; `igAliasMemoryPool::vfunc13C` (0x134600) and `vfunc74` (0x133EB0) have symbols but no `INCLUDE_ASM` in the unit (check the split).
 - Scripts: `build/alch33/` (alch30's set re-pathed), `s64.py`, `scc.py`, `slotfns.py SLOT...` (each pool class's function at a slot and whether it is ASM or a body), `doc33.py`.
 
+## alch46, 2026-11-08
+`alchemy_1169E0`. 12 exact, all linked: 6396 -> 6408, byte-identical, 0 WARN/HIT, no score move outside the unit.
+- **Default setters.** Ten `extern "C"` wrappers (`func_001375E0` bool, `00138B10` char, `0013C700` double, `001465F0` float, `0014CB20` int, `0014DDE0` long, `0015AEA0` int, `00169EA0` short, `0016DD70` unsigned char, `0016DF50` unsigned int) are `field->vfunc84(&value);` with the value spilled to the stack; exact bare at once, with the types the `arkRegisterFields` callers in `alchemy_1027D0` already declared.
+- **igMetaField slot 0x94** is `void vfunc94(igObject* object, void* source)`: `func_0015C970` dispatches 0x88..0x98 with the same two arguments, igCompoundMetaField's override passes both on to its children. Renamed `FP8igObjectPv` in igMetaField, igCompoundMetaField, igObjectRefArrayMetaField, igObjectRefMetaField (header, `INCLUDE_ASM`, `symbol_addrs.txt`). igObjectRefMetaField's override is the same body as its `vfunc68` (exact, linked by `unguard_loop`).
+- **`igMetaField::vfuncA8`** is `return !func_0015CFF0(this, object1, object2);` with `func_0015CFF0` declared `bool`: the original normalises the call result (`sltu`), negates (`xori 1`) and masks (`andi 0xFF`). An `int` declaration with `== 0`, or a `bool` local, gives `xor; sltiu` without the mask. Declared type from codegen evidence; the declaration sits next to the body.
+- Not done: `igMetaField::vfunc60` (all 0x5C overrides really return a 16-bit value: `lhu` of an int field, `andi 0xFFFF` after a shift; the extra mask in 0x60 is still unexplained), Arena `vfuncAC`, slot 0xEC.
+- Scripts: `build/alch46/s46.py` (slot 0x94 signature), `b1.c`..`b3.c` (blocks), `doc46.py`; alch41's `ls2.py`, `rep.py`, `tr.sh`, `t/*.py` re-pathed.
+
 ## alch41, 2026-11-08
 `alchemy_1169E0`. 3 exact, all linked: 6313 -> 6316, byte-identical, 0 WARN/HIT, no score move outside the unit.
 - **Pool slot 0xAC** is `igResult vfuncAC(igMemoryPoolInfo* info)`: the overrides read `info` at 0x20 (`_maxSize`, passed to slot 0x9C when non-zero), 0x3C/0x44/0x4C (`_releaseOptions`, `_releaseChecking`, `_releaseMessages`, parsed with `strstr` into the pool's option flags, heap check level and message level). Renamed `FP16igMemoryPoolInfo` in the five pool classes.
