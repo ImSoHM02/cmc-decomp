@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" int D_003F0008;
 /* (strpool1) Stores a counted string into the object's field (0x16A360, name unknown); the string
    arrives by value. */
 extern "C" void func_0016A360(igStringMetaField* field, igObject* object, igStringRef string);
@@ -9850,7 +9851,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__14igEventTrackerFi);
+int igEventTracker::vfunc80(int index) {
+    igCharListNoClean* records = _eventRecords;
+    int count = records->_count;
+    if (count < index) {
+        return -1;
+    }
+    const signed char* p = (const signed char*)records->_data + index;
+    if ((unsigned int)*p++ >= 0x20) {
+        return -1;
+    }
+    signed char length = *p;
+    if (length > D_003F0008) {
+        return -1;
+    }
+    index += length + 2;
+    if (index >= count) {
+        index = -1;
+    }
+    return index;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__14igEventTrackerFv);
 
@@ -10017,7 +10037,16 @@ extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name) {
     entry->_directoryName = name;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__18igExternalDirEntryFPv);
+void igExternalDirEntry::vfunc54(void* arg) {
+    igObject* object = (igObject*)arg;
+    if (object) {
+        igRef<igObject>::addRef(object);
+    }
+    if (_ref) {
+        igRef<igObject>::release((igObject*)_ref);
+    }
+    _ref = object;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__18igExternalDirEntryFv);
 
@@ -12179,7 +12208,16 @@ extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__16igObjectDirEntryFPv);
+void igObjectDirEntry::vfunc54(void* arg) {
+    igObject* object = (igObject*)arg;
+    if (object) {
+        igRef<igObject>::addRef(object);
+    }
+    if (_ref) {
+        igRef<igObject>::release((igObject*)_ref);
+    }
+    _ref = object;
+}
 
 extern "C" int func_0015FBB0(void* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
 void igObjectDirEntry::vfunc90(igIGBFile* file) {
@@ -13574,7 +13612,14 @@ unsigned long igArenaMemoryPool::vfuncA0() {
     return _maxSize;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__17igArenaMemoryPoolFUi);
+igResult igArenaMemoryPool::vfuncA4(unsigned int size) {
+    _preSize = size;
+    _poolPreSized = 0;
+    if (vfunc7C()) {
+        vfuncF4(vfuncC4(0x10));
+    }
+    return D_0042B270;
+}
 
 unsigned int igArenaMemoryPool::vfuncA8() {
     return _preSize;
