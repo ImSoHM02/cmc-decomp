@@ -20,7 +20,15 @@ typedef struct UnkPair {
 
 extern "C" {
 
+extern char D_00487810[0x8000];
+extern char D_0048F810[0x30];
+extern char D_0048F840[4];
+extern s32 D_0048F844;
+
+void func_002B78D0(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
+
 void *func_0014F420(u32 size);
+void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_002AFD20(UnkCamNode *node);
 UnkCamNode *func_002B28F0(UnkCamNode *node);
 void func_002B2A60(UnkCamNode *node, s32 flags);
@@ -61,17 +69,30 @@ void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     func_002B61D0(&node->unk160, &target, arg1, 7, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2DC0);
+extern "C" void func_002B2DC0(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&node->unk164, &target, arg1, 7, arg2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2DF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2F40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3000);
+extern "C" void func_002B3000(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&node->unk168, &target, arg1, 7, arg2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3030);
+extern "C" void func_002B3030(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&node->unk16C, &target, arg1, 7, arg2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3060);
+extern "C" igMatrix44f *func_002B3060(UnkCamNode *node) {
+    if (node->flags & 8) {
+        func_001DAB70(&node->projection, node->unk150, -1.0f, node->unk15C, node->unk154,
+                      node->unk158);
+        node->flags &= ~8;
+    }
+    return &node->projection;
+}
 
 void func_002B30C0(UnkCamNode *node, s32 index) {
     func_002B3100(node, func_002B4AB0(D_004877F0, index));

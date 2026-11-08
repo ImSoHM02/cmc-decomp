@@ -33,16 +33,23 @@ typedef struct UnkMgr3A88 {
 typedef struct UnkObj306310 {
     /* 0x000 */ char pad000[0x38];
     /* 0x038 */ s32 flags;
-    /* 0x03C */ char pad03C[0x168];
+    /* 0x03C */ char pad03C[0x3C];
+    /* 0x078 */ char scale[0x20]; /* animated scale, set by func_002AFF50 */
+    /* 0x098 */ char anim098[0x10C];
     /* 0x1A4 */ u8 data[1];
 } UnkObj306310;
 
 extern "C" {
 
+extern u8 D_0049D6BA;
+extern UnkEntry D_004FDBD0[64];
 extern UnkMgr3A88 *D_004FDFD0;
 
 void *func_0014F420(u32 size);
 void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
+void func_002B6360(void *value, void (*callback)(void *, void *), void *arg);
+void func_00302BD0(void);
+void func_003039A0(void);
 void func_00304940(s32 id);
 UnkEntry *func_003049C0(s32 id);
 void func_00305A30(void);
@@ -50,10 +57,19 @@ void func_00305A90(void);
 UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
 void func_00305B40(UnkMgr3A88 *mgr, s32 flags);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
+void func_0030A030(void *value, void *obj);
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300F70);
+extern "C" void func_00300F70(void) {
+    s32 mode = D_0049D6BA;
+
+    if (mode < 0x80) {
+        func_003039A0();
+    } else {
+        func_00302BD0();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
 
@@ -105,7 +121,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303D40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F10);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F40);
+extern "C" UnkVec4f300 *func_00303F40(UnkVec4f300 *out, UnkVec4f300 *a, UnkVec4f300 *b) {
+    f32 w = a->w - b->w;
+    f32 z = a->z - b->z;
+    f32 y = a->y - b->y;
+    f32 x = a->x - b->x;
+
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
+    return out;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F90);
 
@@ -222,9 +249,26 @@ extern "C" void func_00309B50(UnkFlags30 *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B60);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309BE0);
+extern "C" void func_00309BE0(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 y) {
+    UnkVec4f300 scale;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309C40);
+    scale.x = x;
+    scale.y = y;
+    scale.z = 1.0f;
+    scale.w = 1.0f;
+    func_002AFF50(obj->scale, &scale, time, mode);
+    func_002B6360(obj->anim098, func_0030A030, obj);
+}
+
+extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s8 mode) {
+    if (mode < 0) {
+        obj->flags = bits;
+    } else if (mode) {
+        obj->flags |= bits;
+    } else {
+        obj->flags &= ~bits;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309C80);
 

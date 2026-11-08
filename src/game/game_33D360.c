@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "alchemy/igMetaObject.h"
 typedef struct UnkBits33D {
     /* 0x0 */ char padBits33D[4];
     /* 0x4 */ u32 bits;
@@ -27,13 +28,25 @@ typedef struct UnkBitset {
     /* 0x08 */ u16 count;
 } UnkBitset;
 
+/* A 0xA8-byte sound bank entry (game_2B7750 UnkBankEntry). */
+typedef struct UnkBankEntry33D {
+    /* 0x00 */ char pad00[0x38];
+    /* 0x38 */ u32 flags;
+    /* 0x3C */ char pad3C[0x6C];
+} UnkBankEntry33D;
+
 extern "C" {
 
 extern void *D_00503320;
 extern void *D_00503338;
+extern void *D_005032F0;
+extern igMetaObject *_Meta__19igBlendFunctionAttr;
 
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
+s32 func_002B5EE0(u32 start, u32 end);
+void func_0033DB70(void *p);
+void func_0033F4F0(void *p);
 void func_0033E9C0(UnkLight *light, s32 on);
 void func_0033EB10(UnkLight *light, s32 level);
 void func_00340030(UnkBitset *set, s32 arg1, u16 count);
@@ -48,7 +61,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D660);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D730);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D7B0);
+extern "C" void *func_0033D7B0(void *obj, s32 flags) {
+    if (obj) {
+        func_0033DB70(obj);
+        if ((s16)flags > 0) {
+            func_0014F780(obj);
+        }
+    }
+    return obj;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D810);
 
@@ -68,9 +89,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E320);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E5C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E630);
+extern "C" void *func_0033E630(void *obj, s32 flags) {
+    if (obj) {
+        func_0033F4F0(obj);
+        if ((s16)flags > 0) {
+            func_0014F780(obj);
+        }
+    }
+    return obj;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E690);
+extern "C" bool func_0033E690(UnkBankEntry33D *entry) {
+    if (!(entry->flags & 1)) {
+        return false;
+    }
+    return func_002B5EE0((u32)entry, (u32)(entry + 1)) ? 1 : 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E6D0);
 
@@ -163,7 +197,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340450);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003404D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340610);
+extern "C" void func_00340610(void) {
+    if (D_005032F0) {
+        _Meta__19igBlendFunctionAttr->_abstractProxy = D_005032F0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340630);
 
