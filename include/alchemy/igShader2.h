@@ -12,6 +12,9 @@
      0x90: pure  0x94: func_0020B6F0  0x98: pure  0x9C: func_00226770
      0xA0: func_00226780  0xA4: func_00226790
 */
+class igShaderData;
+class igShaderProcessor;
+
 class igShader2 : public igGroup {
 public:
     IG_DECLARE_META(igShader2)
@@ -24,8 +27,8 @@ public:
     virtual bool vfunc9C(); /* 0x9C */ /* hand: alch14 */
     virtual void setUseRenderPackage(bool useRenderPackage); /* 0xA0 */ /* hand: alch9 */
     virtual bool vfuncA4(); /* 0xA4 */ /* hand: alch9 */
-    virtual void vfuncA8() = 0; /* 0xA8 */ /* hand: alch14 */
-    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
+    virtual void vfuncA8(igShaderData* shaderData) = 0; /* 0xA8 */ /* hand: alch55, igSimpleShader's override sets _shaderData */
+    virtual void vfuncAC(igShaderProcessor* processor) = 0; /* 0xAC pure (0 in the vtable) */ /* hand: alch55, igSimpleShader's override sets _processor */
     bool _isTransparent; /* 0x20 igBoolMetaField */
     bool _configured; /* 0x21 igBoolMetaField */
     bool _useRenderPackage; /* 0x22 igBoolMetaField */

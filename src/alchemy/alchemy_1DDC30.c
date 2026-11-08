@@ -9782,9 +9782,13 @@ void igSimpleShader::vfunc98(igTraversal* traversal) {
     _processor->vfunc60(this, traversal);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__14igSimpleShaderFv);
+void igSimpleShader::vfuncA8(igShaderData* shaderData) {
+    _shaderData = shaderData;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__14igSimpleShaderFv);
+void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
+    _processor = processor;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
@@ -9824,7 +9828,9 @@ extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__9igAttrSetFv);
+void igAttrSet::vfunc8C(igAttrList* attributes) {
+    _attributes = attributes;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227F90);
 
