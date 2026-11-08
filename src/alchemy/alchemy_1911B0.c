@@ -5928,7 +5928,6 @@ extern "C" igMetaObject** func_001ADB90() {
     return table;
 }
 
-#ifdef NON_MATCHING
 extern "C" igMetaObject** func_001ADC00() {
     static char initialized;
     static igMetaObject* table[2];
@@ -5939,11 +5938,7 @@ extern "C" igMetaObject** func_001ADC00() {
     }
     return table;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC00);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" igMetaObject** func_001ADC40() {
     static char initialized;
     static igMetaObject* table[5];
@@ -5957,11 +5952,7 @@ extern "C" igMetaObject** func_001ADC40() {
     }
     return table;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADC40);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" igMetaObject** func_001ADCB0() {
     static char initialized;
     static igMetaObject* table[5];
@@ -5975,9 +5966,6 @@ extern "C" igMetaObject** func_001ADCB0() {
     }
     return table;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADCB0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADD20);
 
