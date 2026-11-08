@@ -4203,7 +4203,6 @@ extern "C" bool func_0019E450(igClut* clut) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E490);
 
-#ifdef NON_MATCHING
 /* Copies src's palette settings into clut, and its entries too when copyData is set (alch182). */
 extern "C" void func_0019E5A0(igClut* clut, igClut* src, bool copyData) {
     if (clut != src) {
@@ -4222,9 +4221,6 @@ extern "C" void func_0019E5A0(igClut* clut, igClut* src, bool copyData) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E5A0);
-#endif
 
 extern "C" bool func_0019E650(igClut* clut) {
     if (!clut->_isAlphaScaled) {
@@ -5061,7 +5057,6 @@ extern "C" bool func_001A3B40(igImage* image) {
     return true;
 }
 
-#ifdef NON_MATCHING
 /* Copies a compressed image's 16-byte blocks out in 2x2 groups: two blocks of a block row, then
    the two below them (alch182; called by func_001A3C90 when _compressed is set). */
 extern "C" void func_001A3BE0(igImage* image, long* dst) {
@@ -5099,9 +5094,6 @@ extern "C" void func_001A3BE0(igImage* image, long* dst) {
         next += blocksX * 2;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3BE0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3C90);
 
@@ -7310,7 +7302,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6840);
 
-#ifdef NON_MATCHING
 bool igPsx2VisualContext::vfunc2A8() {
     igPsx2ContextNode* node;
     if (_showFrameRate) {
@@ -7330,9 +7321,6 @@ bool igPsx2VisualContext::vfunc2A8() {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2A8__19igPsx2VisualContextFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2AC__19igPsx2VisualContextFv);
 

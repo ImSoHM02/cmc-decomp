@@ -3342,3 +3342,15 @@ Lane on alchemy_1C9820 (chain alch12, from `562f922`).
 - GATES alch180: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7492 -> 7494.
 - Constructs for a ruling: none new (bool return of a compare, product locals).
 - Scripts in `build/alch180/`: `extract.py` (guarded bodies of a unit as a try.sh blocks file), `sizes.py LO HI` (bare functions of the unit by size), `ovr.py` (source override with a guarded body replaced, for `tools/mwdump.py`), `guard.py` (put a body in as NON_MATCHING), `t.sh`/`subasm.py` (alch174's dump for INCLUDE_ASM), `docs.py`; blocks `g0.txt` (all guarded bodies), `c1.txt`, `d1.txt`, `d2.txt`, `e1`-`e3.txt` (e3 exact), `f1`-`f4.txt` (f4 exact), `h1`-`h4.txt`.
+
+## alch182, 2026-11-09
+Lane on alchemy_1911B0 (chain alch19, from `f593180`).
+- `func_001C8420` (row): the ruled preference, `igTDataList::set` with `index >= 0 &&` and `dst->set(i, c)`: 43 diffs (the store index `i << 2` is then computed again instead of shared with the load); the 0xFF test nested in an `else` block: 3 (same object). Header change reverted; the guarded body stays.
+- `func_001B84D0` (row): the R pair as a named local before alpha, and all three pairs as named locals: 14, the same object; MWCC forwards single-use locals back into one expression tree, so only the tree's shape can change the order.
+- `func_001C8800`: not retried (the frame puzzle needs a dump, not spellings).
+- Exact: `vfunc2A8__19igPsx2VisualContextFv` (second try): slot 0x2A8 returns `bool` (`li v0, 1`; base pure and override retyped, the mangled name has no return type so no rename), igPsx2ContextNode split into `_08` (int countdown), `_10` (bool), `_18` (block passed to `func_0024CC30`), `_3A8` (`long` time). The target tests the head before a `b`-to-test loop: `node = _unknown610; if (node != NULL) { for (; node != NULL; node = node->_next) ... }`; a plain `for` drops the guard (30 diffs).
+- Exact: `func_001A3BE0` (fourth try): compressed image block copy. `long lo, hi;` locals per 16-byte block (load both, then store both; the target even loads the second row's words in reverse, which the locals reproduce), `(int)image->_px >> 2` (the target's `sra`), and C89 declarations with `int x; int y;` after the pointers (declared earlier, y took the highest register). A 16-byte struct copy gives the same one-register code as plain `long` assignments (30).
+- Exact: `func_0019E5A0` (first try): igClut copy `(igClut* clut, igClut* src, bool copyData)`.
+- GATES alch182: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7496 -> 7499 (after configure.py --split). unguard_loop: 3 taken out of the guard (all three linked), byte-identical.
+- Constructs for a ruling: the guard `if (node != NULL)` around a `for` with the same test (vfunc2A8); `lo`/`hi` copy locals and `(int)` on an unsigned field before `>>` (func_001A3BE0).
+- Scripts and blocks in `build/alch182/`: `a1.txt`/`a2.txt` (0x1C8420), `c1.txt`/`c2.txt` (0x1B84D0), `e1.txt`/`e2.txt` (vfunc2A8, e2 exact), `f1`-`f4.txt` (0x1A3BE0, f4 exact), `g1.txt` (0x19E5A0, exact), `rows.py`, `docs.py`, `log.py`.
