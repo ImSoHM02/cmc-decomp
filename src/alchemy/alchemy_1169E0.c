@@ -9655,7 +9655,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A3B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A4A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__9igIGBFileFv);
+char* igIGBFile::vfunc64() {
+    if (_file->_openMode == igFile::kReadBinary) {
+        return _chunk + _chunkPlace;
+    }
+    return _objectBufferPlace;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igIGBFileFv);
 

@@ -28,7 +28,7 @@ public:
     IG_DECLARE_META(igIGBFile)
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual char* vfunc64(); /* 0x64: the current read place */ /* hand: alch64 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
