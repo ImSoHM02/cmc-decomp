@@ -291,6 +291,12 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand: names2 */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern igMetaField* igLightAttr_k_position; /* hand: alch155 */
+extern igMetaField* igLightAttr_k_direction; /* hand: alch155 */
+extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix); /* hand: alch155 */
+extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix); /* hand: alch155 */
+extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch155 */
+extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
 extern "C" void func_0015EC00(igObject* object, const char* name);
 extern "C" igRef<igObject> func_00168110(void* owner, const void* key);
 extern "C" void func_0013B8E0(igObject* list, igObject* item);
@@ -9794,7 +9800,15 @@ void func_0021CF00() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CF50);
 
+#ifdef NON_MATCHING
+void igIntersectTraversal::vfunc30(bool reset) {
+    igTraversal::vfunc30(reset);
+    _volumes = func_001D8EC0(func_00160E30(this));
+    func_0021D1D0(this);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc30__20igIntersectTraversalFb);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
 
@@ -9854,7 +9868,22 @@ void igLightSet::vfunc74() {
     }
 }
 
+#ifdef NON_MATCHING
+void igLightSet::vfunc64(const igMatrix44f* m) {
+    unsigned int count = _lights->getCount();
+    for (unsigned int i = 0; i < count; i++) {
+        igLightAttr* light = ((igLightAttr**)_lights->_data)[i];
+        igVec3f position;
+        func_001DC690(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), m);
+        light->setPosition(position);
+        igVec3f direction;
+        func_001DC620(&direction, (igVec3f*)((char*)light + igLightAttr_k_direction->_offset), m);
+        light->setDirection(direction);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igLightSetFPC11igMatrix44f);
+#endif
 
 void igLightStateSet::vfunc20(int arg) {
     igGroup::vfunc20(arg);
