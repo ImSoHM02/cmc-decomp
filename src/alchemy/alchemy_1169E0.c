@@ -12472,7 +12472,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igRefMetaField
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__14igRefMetaFieldFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__14igRefMetaFieldFPvPvP11igDirectoryb);
+int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+    void** slot = (void**)data;
+    if (directory != NULL && *(int*)memory != -1) {
+        int index = *(int*)memory;
+        if (swap) {
+            if (!D_0046FCC8) {
+                igIntMetaField::registerClass();
+            }
+            D_0046FCC8->vfuncC8(&index, 1);
+        }
+        igDirEntry* entry = func_0013B450(directory, index);
+        if (entry != NULL) {
+            *slot = entry->_ref;
+        } else {
+            *slot = NULL;
+        }
+    } else {
+        *slot = NULL;
+    }
+    return 4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__14igRefMetaFieldFPvPvP11igDirectoryb);
 
