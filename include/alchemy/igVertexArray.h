@@ -27,7 +27,7 @@ class igVertexArray : public igObject {
 public:
     IG_DECLARE_META(igVertexArray)
     virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context) = 0; /* 0x54 pure (0 in the vtable) */ /* hand: alch82, from func_001A76A0 */
-    virtual void vfunc58(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1 */
+    virtual int vfunc58(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1; sig8: returns the byte size (igPointSpriteExt::vfunc84 sums it) */
     virtual unsigned int* vfunc5C() = 0; /* 0x5C */ /* hand: alch19 */
     virtual void vfunc60(unsigned int arg); /* 0x60 */ /* hand: alch12 */
     virtual void vfunc64(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: alch104 */
