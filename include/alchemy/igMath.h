@@ -32,4 +32,11 @@ inline float igDet3x3(float a1, float a2, float a3, float b1, float b2, float b3
          + c1 * igDet2x2(a2, a3, b2, b3);
 }
 
+/* hand: reread3. Squared length of three components passed by value (the sphere transform
+   0x1D6E20 takes the three row lengths through it: the by-value parameters number the row
+   elements in the original's order). */
+inline float igLengthSquared(float x, float y, float z) {
+    return x * x + y * y + z * z;
+}
+
 #endif

@@ -91,6 +91,7 @@ extern "C" float func_001DB640(const igMatrix44f* m);
 #include "alchemy/igFloatMetaField.h" /* hand: alch6 */
 extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix);
 extern "C" void func_001D6E20(igSphere* sphere, const igMatrix44f* matrix);
+extern "C" void func_001DC690(igVec3f* dst, const igVec3f* src, const igMatrix44f* matrix); /* hand: reread3 */
 /* hand: alch6. The volume function tables (created by func_001D8400): one entry per volume
    class (igMetaObject::_id), or per pair of classes for the two-volume ones. Element types
    from the entries the file registers; the return of the ray-intersection entries is unknown. */
@@ -210,7 +211,11 @@ extern "C" float* func_001C9F30(UnkMorphVertex* vertex) {
     return vertex->_54;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001C9F40);
+/* Weighted add of three floats, out = a + b * t, through igVec3f::set (its by-value parameters
+   number the three sums in the original's order: reread3). */
+extern "C" void func_001C9F40(igVec3f* out, const igVec3f* a, const igVec3f* b, float t) {
+    out->set(a->x + b->x * t, a->y + b->y * t, a->z + b->z * t);
+}
 
 extern "C" float* func_001C9F80(UnkMorphVertex* vertex) {
     return vertex->_0C;
@@ -238,7 +243,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA4D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA510);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA770);
+/* Weighted add of four floats, out = a + b * t (as func_001C9F40). */
+extern "C" void func_001CA770(igVec4f* out, const igVec4f* a, const igVec4f* b, float t) {
+    out->set(a->x + b->x * t, a->y + b->y * t, a->z + b->z * t, a->w + b->w * t);
+}
 
 extern "C" float* func_001CA7D0(UnkMorphVertex* vertex) {
     return vertex->_34;
@@ -2171,7 +2179,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6AF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6C10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6E20);
+/* Transforms a sphere: the radius scales by the longest of the matrix's three row lengths
+   (rows 0-2 of the upper 3x3), the centre goes through the point transform. */
+extern "C" void func_001D6E20(igSphere* sphere, const igMatrix44f* matrix) {
+    if (!sphere->isEmpty()) {
+        float s0 = igLengthSquared(matrix->m[0][0], matrix->m[0][1], matrix->m[0][2]);
+        float s1 = igLengthSquared(matrix->m[1][0], matrix->m[1][1], matrix->m[1][2]);
+        float s2 = igLengthSquared(matrix->m[2][0], matrix->m[2][1], matrix->m[2][2]);
+        float max;
+        if (s0 > s1 && s0 > s2) {
+            max = s0;
+        } else if (s1 > s2) {
+            max = s1;
+        } else {
+            max = s2;
+        }
+        sphere->_radius *= sqrtf(max);
+        func_001DC690(&sphere->_center, &sphere->_center, matrix);
+    }
+}
 
 /* Sphere against box: the squared distance from the centre to the box within the radius. */
 extern "C" bool func_001D6EF0(igVolume* a, igVolume* b) {
