@@ -15,6 +15,8 @@ public:
     igRegistry* _registry; /* 0x38 read with func_001661C0 (igPsx2ControllerManager::init: "supportMultitap") */ /* hand: alch2 */
     unsigned char _unknown3C[0x390 - 0x3C]; /* hand: alch2 */
     int _vTablePointerOffset; /* 0x390 where an instance keeps its vtable pointer */
+    void* _unknown394; /* 0x394 read by func_00135570, set lazily by func_00135590, cleared by func_00134F50 */ /* hand: alch72 */
+    void* _unknown398; /* 0x398 read by func_00135580, set lazily by func_00135590, cleared by func_00134F50 */ /* hand: alch72 */
 };
 
 /* The ark core (0x470908, in alchemy_1169E0's .bss). */

@@ -21,6 +21,14 @@ public:
     virtual void vfunc7C(long value); /* 0x7C */ /* hand: alch20 */
     virtual long vfunc60(); /* 0x60 override; signature from igTimer */
     virtual bool vfunc88(); /* 0x88 override; signature from igTimer */
+    virtual double vfunc54(); /* 0x54 override */ /* hand: alch72 */
+    virtual double vfunc5C(); /* 0x5C override */ /* hand: alch72 */
+    virtual void vfunc64(); /* 0x64 override, start */ /* hand: alch72 */
+    virtual void vfunc68(); /* 0x68 override, stop */ /* hand: alch72 */
+    virtual void vfunc6C(); /* 0x6C override, reset keeping the state */ /* hand: alch72 */
+    virtual void vfunc74(); /* 0x74 override, reset and start */ /* hand: alch72 */
+    virtual void vfunc78(double seconds); /* 0x78 override */ /* hand: alch72 */
+    virtual double vfunc80(); /* 0x80 override */ /* hand: alch72 */
     long _startTime; /* 0x08 igLongMetaField */
     long _additionalTime; /* 0x10 igLongMetaField */
     long _resetTime; /* 0x18 igLongMetaField */
