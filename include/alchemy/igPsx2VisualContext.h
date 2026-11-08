@@ -97,7 +97,7 @@ public:
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual int vfuncAC(); /* 0xAC */ /* hand: alch19 */
     virtual int createRenderDestination(igRenderDestinationFormat* format); /* 0xB0 (hand: toolsfix4, was vfuncB0: a new slot past the base's) */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual void vfuncB4(int id); /* 0xB4 (alch124: frees the buffer entry id) */
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual int getRenderDestination(); /* 0xC0 (hand: toolsfix4, was vfuncC0) */
@@ -244,8 +244,8 @@ public:
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 signature from 1027D0's calls */ /* hand: vtab8 (func_001C86D0) */
     virtual void vfunc310(int matrix, int depth); /* 0x310 */ /* hand: alch122 grows the selected matrix stack (and for 10..13 its inverse-transpose stack) to depth, from its body */
     virtual int vfunc314(int matrix); /* 0x314 */ /* hand: alch118 capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
-    virtual void vfunc318(); /* 0x318 placeholder, signature unknown */
-    virtual void vfunc31C(); /* 0x31C placeholder, signature unknown */
+    virtual void vfunc318(int matrix); /* 0x318 (alch124: pushes a copy of the stack top) */
+    virtual void vfunc31C(int matrix); /* 0x31C (alch124: pops the stack) */
     virtual void vfunc320(int index, igMatrix44f* matrix); /* 0x320 */ /* hand: igref1 */
     virtual void vfunc324(); /* 0x324 placeholder, signature unknown */
     virtual void vfunc328(); /* 0x328 placeholder, signature unknown */

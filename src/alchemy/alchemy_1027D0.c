@@ -4810,7 +4810,7 @@ void igProjectionMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-void igVisualContext::vfuncB4() {
+void igVisualContext::vfuncB4(int id) {
 }
 
 void igRenderListAttr::vfunc58(igVisualContext* context) {
