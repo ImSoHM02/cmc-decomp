@@ -10233,7 +10233,7 @@ igMetaObject* igInfo::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__6igInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__6igInfoFPCc);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC8__19igIntArrayMetaFieldFPvi);
 

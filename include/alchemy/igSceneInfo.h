@@ -18,7 +18,7 @@ class igTextureList;
 class igSceneInfo : public igInfo {
 public:
     IG_DECLARE_META(igSceneInfo)
-    virtual void vfunc58(); /* 58: func_00224B10 (vtab1) */
+    virtual igObject* vfunc58(const char* name); /* 58: func_00224B10 (vtab1) (alch139) */
     igRef<igNode> _sceneGraph; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igTextureList> _textures; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igGraphPathList> _cameras; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
