@@ -1,6 +1,22 @@
 #include "common.h"
 #include "game/actor.h"
 #include "game/stage.h"
+typedef struct UnkKeyRec {
+    /* 0x0 */ char padRec[7];
+    /* 0x7 */ u8 flags7;
+    /* 0x8 */ char padRec8[8];
+} UnkKeyRec;
+typedef struct UnkBoardSize373 {
+    /* 0x0 */ u8 w;
+} UnkBoardSize373;
+typedef struct UnkBoard373 {
+    /* 0x00 */ u32 flagsBoard;
+    /* 0x04 */ UnkBoardSize373 *sizes[8];
+    /* 0x24 */ s32 size;
+} UnkBoard373;
+typedef struct UnkVec4f373 {
+    f32 x, y, z, w;
+} UnkVec4f373;
 typedef struct UnkRefObj {
     /* 0x00 */ char padRef[0x28];
     /* 0x28 */ u16 refs;
@@ -24,6 +40,7 @@ extern "C" void *func_00371CA0(void **voices, u32 count, u8 priority);
 extern "C" void func_003760D0(struct UnkKeyItem *item);
 typedef struct UnkKeyMgr {
     /* 0x00 */ struct UnkKeyItem *items[32];
+    /* 0x80 */ u16 count;
 } UnkKeyMgr;
 extern "C" void func_0014F780(void *p);
 extern "C" void func_0031FDB0(s32 *slot, s32 value);
@@ -47,10 +64,20 @@ typedef struct UnkEntryList {
 
 /* A key item of D_00503A40 (view, as game_36EB00's UnkKeyItem): flags at 0x38. */
 typedef struct UnkKeyItem {
-    /* 0x00 */ char pad00[0x38];
+    /* 0x00 */ char pad00[0x30];
+    /* 0x30 */ u32 unk30;
+    /* 0x34 */ char pad34[4];
     /* 0x38 */ u32 flags;
-    /* 0x3C */ char pad3C[0x5C];
+    /* 0x3C */ void **voices; /* sorted with func_00371E20 while flags bit 11 is set */
+    /* 0x40 */ char pad40[4];
+    /* 0x44 */ u32 voiceCount;
+    /* 0x48 */ char pad48[0x50];
     /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
+    /* 0x9C */ char pad9C[0x14];
+    /* 0xB0 */ char unkB0[0x2C];
+    /* 0xDC */ s32 keyDC;
+    /* 0xE0 */ char padE0[0x20];
+    /* 0x100 */ struct UnkKeyRec *recs;
 } UnkKeyItem;
 
 typedef struct UnkShort3 {
@@ -64,8 +91,18 @@ typedef struct UnkVec3 {
 extern "C" {
 
 extern s32 D_005056F0;
+extern UnkBoard373 *D_005033A0;
 
+void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 UnkShort3 func_00326BD0(f32 x, f32 z);
+void func_0035E140(UnkVec3 *out, UnkBoard373 *board, s32 x, s32 y);
+s32 func_00370B50(UnkKeyRec *rec, s32 a, s32 b);
+s32 func_00371E20(const void *a, const void *b);
+void func_003747E0(UnkKeyItem *item);
+void func_00374520(UnkKeyItem *item);
+void func_00374A90(UnkKeyItem *item);
+void func_003758E0(UnkKeyItem *item);
+void func_00375A80(UnkKeyItem *item);
 void func_00339E10(void *entry);
 void func_0033A190(void *entry);
 void func_00373860(UnkKeyItem *item, s32 on);
@@ -132,7 +169,21 @@ extern "C" void func_003746C0(void *p) {
     func_0014F780(p);
 }
 
+/* Runs func_00370B50 on record i of an active item and marks the record (bit 0 of byte 7). */
+#ifdef NON_MATCHING
+extern "C" s32 func_003746D0(UnkKeyItem *item, s32 i, s32 a, s32 b) {
+    if (!(item->flags & 1)) {
+        return 0;
+    }
+    if (func_00370B50(&item->recs[i], a, b) == 0) {
+        return 0;
+    }
+    item->recs[i].flags7 |= 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374750);
 
@@ -140,13 +191,31 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003747E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374A90);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00375870);
+extern "C" void func_00375870(UnkKeyItem *item) {
+    if (item->flags & 0x800 ? 1 : 0) {
+        qsort(item->voices, item->voiceCount, 4, func_00371E20);
+        func_003747E0(item);
+        item->flags &= ~0x800;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003758E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00375A80);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003760D0);
+extern "C" void func_003760D0(UnkKeyItem *item) {
+    u32 f;
+
+    if (item->flags & 1) {
+        f = item->unk30;
+        item->unk30 = (f & 3) ? f | 8 : f & ~8;
+        item->unk30 &= ~3;
+        func_00374A90(item);
+        func_00375870(item);
+        func_003758E0(item);
+        func_00375A80(item);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376150);
 
@@ -214,7 +283,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377390);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377430);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003774C0);
+/* Frees item i (func_00374520, then func_0014F780: the inner test is the null check of a
+ * C++ delete) and counts it out. */
+extern "C" void func_003774C0(UnkKeyMgr *mgr, s32 i) {
+    UnkKeyItem *item = mgr->items[i];
+
+    if (item != NULL) {
+        if (item != NULL) {
+            func_00374520(item);
+            func_0014F780(item);
+        }
+        mgr->items[i] = NULL;
+        mgr->count--;
+    }
+}
 
 #ifdef NON_MATCHING
 extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
@@ -276,7 +358,19 @@ void func_003777B0(UnkActor *actor, u32 mask, s32 mode) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003777F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377940);
+/* The point 0.2 above cell (x, y) of the board, w = 1. The game stores the cell's height in z
+ * as well (the z read is of pos.y, as compiled). */
+extern "C" void func_00377940(UnkVec4f373 *out, s32 x, s32 y) {
+    UnkVec3 pos;
+    f32 py;
+
+    func_0035E140(&pos, D_005033A0, x, y);
+    py = pos.y;
+    out->x = pos.x;
+    out->y = py + 0.2f;
+    out->z = py;
+    out->w = 1.0f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003779B0);
 

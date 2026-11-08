@@ -2436,3 +2436,13 @@ New C for the small `INCLUDE_ASM` functions of `game_2E7D50` and `game_373860`, 
 - NonMatching with rows: `func_00377530`, `func_003776C0` (known difference 3), `func_00377180` (registers and a delay slot), `func_00377D50` (1 diff, `addu` operand order).
 - Left: `func_002F4250` passes an unset `$a0` to `func_003D4D00` after `func_003D4DD0(1)` (it would need an uninitialised argument; not written). `func_002F57F0` copies a 13-entry handler table from `D_00416000` (the `func_002E7D50` case: data in assembly).
 - GATES game34: build OK, gates 4/4 passed, 0 WARN/HIT, 36 better (32 now 100%), 0 worse, 0 new; matched functions 6984 -> 7016.
+
+## game35, 2026-11-08
+New C for small `INCLUDE_ASM` game functions, from the m2c drafts. 20 new exact, all linked (unguarded); `func_003746D0` NonMatching (1 diff).
+- `game_373860` (4): `func_00375870` (sort the key item's voices while flags bit 11 is set; the game's `li 1; movz` test is `if (item->flags & 0x800 ? 1 : 0)`, a boolean ternary), `func_003774C0` (free item i: the nested null test is a C++ delete's), `func_00377940` (pos.y read once into a local), `func_003760D0` (`unk30 = (f & 3) ? f | 8 : f & ~8` with `f` a local; an if/else gives two stores). `UnkKeyItem` gains `unk30`, `voices`, `voiceCount`, `unkB0`, `keyDC`, `recs`; `UnkKeyMgr` gains `count` (0x80).
+- `game_2E7D50` (3): `func_002F5190` (the `lbu` of `D_0048FF26` is the u8 store of the u16 `vars.unk146`: every other access is `lhu`/`sh`, so the field stays `u16`), `func_002F2300`, `func_002F23E0`: the flag setters `func_003187D0`/`00318810`/`00318850` and `func_00318A60`/`00318C00` are declared with an `s32` flag here (`slt` and no re-truncation), and a `u8` count fed from an `s32` local (the game's `andi 0xff`). Other units declare them with `u16`.
+- `game_300F70` (8): four `return 1`, `func_00309B40`, `func_00309B50`, `func_00309AE0` (RGBA bytes), `func_00309B00` (scale vec4 with w = 1 for `func_002AFF50`). Not written: `func_00303F10` (dot product, `adda.s`/`madd.s`: known difference 2), `func_003779B0`, `func_00377B20`, `func_00377CD0` (float to int: known difference 7).
+- `game_33D360` (5): `func_0033F5C0` (tail call to `func_0014F780`), `func_0033FA90`, `func_00340680`, `func_00340C10`, `func_0033FF40`. Not written: `func_00340690` (tail jump to `igObject::vfunc30`: a class method).
+- Ruled `i + owner->slots`: no change on `func_00377D50` or `func_003746D0` (rows updated); the other addu-family functions were not tried in this lane.
+- @head declarations moved into each unit's `extern "C" {` block.
+- GATES game35: build OK, gates 4/4 passed, 0 WARN/HIT, 21 better (20 now 100%), 0 worse, 0 new; matched functions 7057 -> 7077.

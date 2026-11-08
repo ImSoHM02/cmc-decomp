@@ -1,5 +1,15 @@
 #include "common.h"
 #include <string.h>
+typedef struct UnkBits33D {
+    /* 0x0 */ char padBits33D[4];
+    /* 0x4 */ u32 bits;
+} UnkBits33D;
+typedef struct UnkRec33D {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+} UnkRec33D;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -19,7 +29,11 @@ typedef struct UnkBitset {
 
 extern "C" {
 
+extern void *D_00503320;
+extern void *D_00503338;
+
 void *func_0014F420(u32 size);
+void func_0014F780(void *p);
 void func_0033E9C0(UnkLight *light, s32 on);
 void func_0033EB10(UnkLight *light, s32 level);
 void func_00340030(UnkBitset *set, s32 arg1, u16 count);
@@ -95,13 +109,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F3A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F4F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F5C0);
+extern "C" void func_0033F5C0(void *p) {
+    func_0014F780(p);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F5D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F8A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FA90);
+extern "C" u32 func_0033FA90(UnkBits33D *obj) {
+    return obj->bits & 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FAA0);
 
@@ -109,7 +127,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FBD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FC60);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FF40);
+extern "C" UnkRec33D *func_0033FF40(UnkRec33D *rec) {
+    rec->unk0 = 0;
+    rec->unk4 = 0;
+    rec->unk8 = 0;
+    rec->unkA = 0;
+    return rec;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FF60);
 
@@ -143,7 +167,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340610);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340630);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340680);
+extern "C" void *func_00340680(void) {
+    return D_00503320;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340690);
 
@@ -155,4 +181,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340950);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340A10);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340C10);
+extern "C" void *func_00340C10(void) {
+    return D_00503338;
+}
