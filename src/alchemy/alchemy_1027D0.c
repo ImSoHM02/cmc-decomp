@@ -4413,7 +4413,20 @@ void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc94__17igGeometryAttr1_5F11IG_GFX_DRAWUiUi);
+bool igGeometryAttr1_5::vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
+    _primType = primType;
+    _numPrims = numPrims;
+    _offset = offset;
+    if (_primType == 4 || _primType == 5 || _primType == 2) {
+        if (_stripLengths == NULL) {
+            _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        }
+        if (_stripLengths->_numStrips < numPrims) {
+            _stripLengths->vfunc54(numPrims, 0x20, 0);
+        }
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb);
 
@@ -4449,7 +4462,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00111640);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc98__17igGeometryAttr1_5FiUi);
+void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
+    if (_stripLengths == NULL) {
+        _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    }
+    if (_stripLengths->_numStrips < index + 1) {
+        _stripLengths->vfunc54(index + 1, 0x20, 0);
+    }
+    _stripLengths->vfunc60(index, length);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfuncA0__17igGeometryAttr1_5Fv);
 

@@ -29,7 +29,7 @@ public:
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e); /* 0x88 */ /* hand: alch54 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset); /* 0x94: sets _primType, _numPrims, _offset */ /* hand: alch126 */
+    virtual bool vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset); /* 0x94: sets _primType, _numPrims, _offset; strips and fans size _stripLengths, returns true */ /* hand: alch126, igref3 */
     virtual void vfunc98(int index, unsigned int length); /* 0x98 */ /* hand: sig6 */
     virtual unsigned int getPrimLength(int index); /* 0x9C override (0x116150) */ /* hand: alch12, vtab8 */
     virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
