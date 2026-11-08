@@ -14325,7 +14325,24 @@ unsigned long igStackMemoryPool::vfuncBC() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__17igStackMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__17igStackMemoryPoolFUi);
+void* igStackMemoryPool::vfuncC4(unsigned int size) {
+    if (size == 0) {
+        return NULL;
+    }
+    unsigned int alignment = _alignment;
+    unsigned int mask = alignment - 1;
+    unsigned int stackPtr = _stackPtr;
+    unsigned int nextInt = _nextInt;
+    unsigned int padding = (alignment - (stackPtr & mask)) & mask;
+    size += padding;
+    if ((int)(nextInt - stackPtr) < (int)size) {
+        return NULL;
+    }
+    _stackPtr = stackPtr + size;
+    *(unsigned int*)_nextInt = size;
+    _nextInt -= 4;
+    return (void*)(stackPtr + padding);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__17igStackMemoryPoolFUiUs);
 
@@ -14341,7 +14358,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igStackMemoryP
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE8__17igStackMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__17igStackMemoryPoolFPv);
+unsigned int igStackMemoryPool::vfunc13C(void* block) {
+    if (!vfunc140(block)) {
+        return 0;
+    }
+    unsigned int* header = (unsigned int*)_nextInt + 1;
+    unsigned int start;
+    unsigned int size;
+    size = *header & 0x7FFFFFFF;
+    start = _stackPtr - size;
+    while (start > (unsigned int)block) {
+        header++;
+        size = *header & 0x7FFFFFFF;
+        start -= size;
+    }
+    return size - ((unsigned int)block - start);
+}
 
 bool igStackMemoryPool::vfunc140(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
@@ -14349,7 +14381,29 @@ bool igStackMemoryPool::vfunc140(void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igStackMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF4__17igStackMemoryPoolFPv);
+void igStackMemoryPool::vfuncF4(void* block) {
+    if (block != NULL && vfunc140(block)) {
+        unsigned int* header = (unsigned int*)_nextInt + 1;
+        unsigned int start = _stackPtr - *header;
+        if (start <= (unsigned int)block) {
+            _stackPtr -= *header & 0x7FFFFFFF;
+            header++;
+            while (_stackPtr != (unsigned int)_rawMemory && (*header & 0x80000000)) {
+                _stackPtr -= *header & 0x7FFFFFFF;
+                header++;
+            }
+            _nextInt = (unsigned int)(header - 1);
+        } else {
+            header++;
+            start -= *header & 0x7FFFFFFF;
+            while (start > (unsigned int)block) {
+                header++;
+                start -= *header & 0x7FFFFFFF;
+            }
+            *header |= 0x80000000;
+        }
+    }
+}
 
 igEventTracker* igStackMemoryPool::vfunc14C() {
     return _eventTracker;
