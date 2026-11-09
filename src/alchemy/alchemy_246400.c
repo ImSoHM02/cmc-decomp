@@ -69,7 +69,6 @@ extern s64 D_0047C4D8;
 extern s64 D_0047C4E8;
 extern int D_0047C590;
 extern "C" int iSignalSema(int sema);
-extern "C" void func_0024D4D0(int count, int* values);
 extern "C" void func_0024D6B0();
 
 extern "C" void func_00246400(int (*condition)(s64), const char* name)

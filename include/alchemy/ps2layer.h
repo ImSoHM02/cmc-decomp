@@ -31,6 +31,10 @@ int func_0023FCC0(int count, int weightCount, void* dest, int matrixCount);
 /* Sets the blend matrix palette (data, count of matrices) for the next upload (sig26). */
 void func_0023FE00(void* data, int count);
 void func_0025BD00(unsigned int target);
+/* Asm (0x24D4D0). Sends count GS registers of the current context, given by their ids
+   (one 32-bit word each: the value comes from the context's 64-bit table, the address
+   byte from D_0047C4F0), in GIF packets of up to 16 (sig27). */
+void func_0024D4D0(int count, const int* regs);
 /* Reads the EE timer 0 count with its overflow count in the high half (sig26). */
 void func_00260E50(unsigned int* out);
 /* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (sig26). */

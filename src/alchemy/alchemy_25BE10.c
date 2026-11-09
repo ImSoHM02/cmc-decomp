@@ -340,10 +340,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025E640);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EA10);
 
 #ifdef NON_MATCHING
-extern Ps2GsReg D_003F9880[];
+extern int D_003F9880[];
 extern s64 D_0047D738;
-extern Ps2GsReg D_003F9890[];
-extern "C" void func_0024D4D0(int count, Ps2GsReg* values);
+extern int D_003F9890[];
 
 extern "C" void func_0025EDC0()
 {
