@@ -8966,36 +8966,24 @@ void* igAliasMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001342A0(igAliasMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001342A0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_001342E0(igAliasMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001342E0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void* func_00134310(igAliasMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134310);
-#endif
 
 void* igAliasMemoryPool::vfuncC4(unsigned int size) {
     return vfunc180(0, size, _alignment);
@@ -12866,23 +12854,15 @@ extern "C" igNamedPoolTable* func_001595F0() {
     return func_001593A0();
 }
 
-#ifdef NON_MATCHING
 extern "C" igMemoryPool* func_00159600(int index) {
     return func_001595F0()->vfunc54(index);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159600);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
-#ifdef NON_MATCHING
 extern "C" const char* func_00159680(igMemoryPool* pool) {
     return func_001595F0()->vfunc64(pool);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159680);
-#endif
 
 extern "C" int func_001596C0(igMemoryPoolContextInfo* info) {
     return info->_memoryPoolInfos->_count;
