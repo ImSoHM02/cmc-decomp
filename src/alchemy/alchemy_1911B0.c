@@ -3563,13 +3563,12 @@ void igPsx2LongList::arkRegisterFields() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__18igPsx2UserUCodeExtFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019BB30);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019BC30);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019BCB0);
+void* igPsx2UserUCodeExt::instantiateVtable() {
+    igPsx2UserUCodeExt* object = new (0) igPsx2UserUCodeExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2UserUCodeExt::registerClass() {
     func_0015E780(arkRegister);
