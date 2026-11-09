@@ -12,6 +12,7 @@ class igDisplayListAttr;
 class igGeometry;
 class igIntList;
 class igNonRefCountedAttrList;
+class igRenderPackage; /* hand: ctor6 */
 class igRenderPackageList;
 class igRenderPackagePool;
 
@@ -26,19 +27,43 @@ public:
     virtual void vfunc54(igAttrStackManager* attrStack); /* 0x54 */ /* hand: alch9 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc20(int arg); /* 20: func_00228ED0 (vtab1) */
-    igDisplayListAttr* _dlist; /* 0x08 igObjectRefMetaField (hand: alch47, from igSorter::arkRegisterFields) */
-    /* hand: alch135, from igSorter::arkRegisterFields (names, offsets, metas). */
+    igRef<igDisplayListAttr> _dlist; /* 0x08 igObjectRefMetaField (hand: alch47, from igSorter::arkRegisterFields; ctor6, counted reference) */
+    /* hand: alch135, from igSorter::arkRegisterFields (names, offsets, metas); ctor6: the 0x2C-0x7C names and igRef types (members instantiateVtable constructs out of line). */
     int _mode; /* 0x0C */
-    igRenderPackagePool* _renderPackagePool; /* 0x10 */
-    igNonRefCountedAttrList* _tmpAttrs; /* 0x14 */
-    igRenderPackageList* _transpPackages; /* 0x18 */
-    igRenderPackageList* _opaquePackages; /* 0x1C */
-    igRenderPackageList* _firstPackages; /* 0x20 */
-    igDisplayListAttr* _lightAttrs; /* 0x24 */
-    igDisplayListAttr* _firstAttrs; /* 0x28 */
-    unsigned char _pad2C[0x38]; /* 0x2C */
-    igGeometry* _emptyGeometry; /* 0x64 (hand: alch207, 24th name of arkRegisterFields; its _attributes in func_002280E0) */
-    unsigned char _pad68[0x1C]; /* 0x68 */
+    igRef<igRenderPackagePool> _renderPackagePool; /* 0x10 */
+    igRef<igNonRefCountedAttrList> _tmpAttrs; /* 0x14 */
+    igRef<igRenderPackageList> _transpPackages; /* 0x18 */
+    igRef<igRenderPackageList> _opaquePackages; /* 0x1C */
+    igRef<igRenderPackageList> _firstPackages; /* 0x20 */
+    igRef<igDisplayListAttr> _lightAttrs; /* 0x24 */
+    igRef<igDisplayListAttr> _firstAttrs; /* 0x28 */
+    igRef<igDisplayListAttr> _transpAttrs; /* 0x2C */
+    igRef<igDisplayListAttr> _opaqueAttrs; /* 0x30 */
+    igRef<igIntList> _firstPackageIndices; /* 0x34 */
+    igRef<igIntList> _transpPackageIndices; /* 0x38 */
+    igRef<igIntList> _opaquePackageIndices; /* 0x3C */
+    igRef<igDepthWriteStateAttr> _depthWriteDisable; /* 0x40 */
+    igRef<igCullFaceAttr> _cullFaceFront; /* 0x44 */
+    igRef<igCullFaceAttr> _cullFaceBack; /* 0x48 */
+    int _transparencyDrawMode; /* 0x4C */
+    igRef<igRenderPackage> _emptyRenderPackage; /* 0x50 */
+    igRef<igRenderPackageList> _emptyRenderPackageList; /* 0x54 */
+    igRef<igIntList> _emptyRenderPackageIndices; /* 0x58 */
+    igRef<igDisplayListAttr> _lastEmptyRenderPackageAttrs; /* 0x5C */
+    igRef<igDisplayListAttr> _firstEmptyRenderPackageAttrs; /* 0x60 */
+    igRef<igGeometry> _emptyGeometry; /* 0x64 (hand: alch207, 24th name of arkRegisterFields; its _attributes in func_002280E0) */
+    igRef<igIntList> _curList; /* 0x68 */
+    igRef<igIntList> _prevList; /* 0x6C */
+    bool _isCompoundPackageOpen; /* 0x70 */
+    bool _isCompoundPackageTransparent; /* 0x71 */
+    bool _isCompoundPackageFirst; /* 0x72 */
+    igRef<igRenderPackage> _compoundPackage; /* 0x74 */
+    int _compoundPackageNestCount; /* 0x78 */
+    igRenderPackage* _cachedPackage; /* 0x7C (not constructed by instantiateVtable) */
+    bool _outputCreated; /* 0x80 */
+    bool _useZSort; /* 0x81 */
+    bool _forceNoSeparate; /* 0x82 */
+    bool _printOutputState; /* 0x83 */
 };
 
 #endif

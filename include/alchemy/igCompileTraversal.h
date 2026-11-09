@@ -27,15 +27,15 @@ public:
     virtual void vfunc54(); /* 54: func_0020C350 (vtab2) */
     virtual void vfunc58(igNode* node); /* 58: func_0020C540 (vtab2) */ /* node: alch144 */
     virtual void vfunc74(); /* 74: func_0020BDE0 (vtab2) */
-    igModelViewMatrixAttrList* _mvmList; /* 0x1D8 igObjectRefMetaField */
-    igCompiledTransformList* _xformInfoList; /* 0x1DC igObjectRefMetaField */
-    igNonRefCountedMatrixObjectList* _moList; /* 0x1E0 igObjectRefMetaField */
+    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x1D8 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igCompiledTransformList> _xformInfoList; /* 0x1DC igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igNonRefCountedMatrixObjectList> _moList; /* 0x1E0 igObjectRefMetaField (hand: ctor6, counted reference) */
     bool _containsShader; /* 0x1E4 igBoolMetaField */
-    igAABox* _bound; /* 0x1E8 igObjectRefMetaField */
-    igNonRefCountedTransformList* _transformList; /* 0x1EC igObjectRefMetaField */
+    igRef<igAABox> _bound; /* 0x1E8 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igNonRefCountedTransformList> _transformList; /* 0x1EC igObjectRefMetaField (hand: ctor6, counted reference) */
     bool _isSkin; /* 0x1F0 igBoolMetaField */
-    igEnvironmentMapShader2List* _environmentShader2List; /* 0x1F4 igObjectRefMetaField */
-    igBlendMatrixPaletteAttrList* _bmpaList; /* 0x1F8 igObjectRefMetaField */
+    igRef<igEnvironmentMapShader2List> _environmentShader2List; /* 0x1F4 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igBlendMatrixPaletteAttrList> _bmpaList; /* 0x1F8 igObjectRefMetaField (hand: ctor6, counted reference) */
     int _jointChainCount; /* 0x1FC igIntMetaField */
     int _jointBaseMvmIndex; /* 0x200 igIntMetaField */
     int _currentBoneIndex; /* 0x204 igIntMetaField */
