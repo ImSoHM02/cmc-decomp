@@ -346,7 +346,8 @@ extern "C" s32 func_002F2450(void) {
     u16 flag = (D_0048FD40.args[1] << 8) + D_0048FD40.args[0];
 
     if (flag >= 0x8000) {
-        if (!func_00318890(flag & 0x7FFF)) {
+        flag &= 0x7FFF;
+        if (!func_00318890(flag)) {
             return 1;
         }
     } else {
@@ -370,7 +371,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2710);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F28F0);
 
+#ifdef NON_MATCHING
+/* Script opcode: jumps to the s32 operand when the game flag in the first operand is clear
+ * (bit 15 set: when it is set). */
+extern "C" s32 func_002F29D0(void) {
+    u16 flag = (D_0048FD40.args[1] << 8) + D_0048FD40.args[0];
+
+    if (flag >= 0x8000) {
+        flag &= 0x7FFF;
+        if (!func_00318890(flag)) {
+            return 1;
+        }
+    } else {
+        if (func_00318890(flag)) {
+            return 1;
+        }
+    }
+    D_0048FD40.pos = D_0048FD40.args[5] << 24 | D_0048FD40.args[4] << 16 |
+                     D_0048FD40.args[3] << 8 | D_0048FD40.args[2];
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F29D0);
+#endif
 
 extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[D_0048FD40.args[0]]();
