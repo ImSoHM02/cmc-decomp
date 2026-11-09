@@ -4210,3 +4210,13 @@ ctor1's recipe on four 1169E0 classes, from main `f72a588`. Scripts in `build/ct
 - **func_001DA0F0 (12, guarded):** `const igVec3f&`, `igMatrix44f&`, `((const float*)v)[j]`, `m = m + m3 * v`: 36.
 - Scripts: `build/alch223/var.py`, `run.sh`, `gen530*.py`, `gen0f0.py`, `moverow.py`, `addrow.py`.
 - GATES alch223 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7814 -> 7815
+
+## game52, 2026-11-09
+
+Re-attempt of the guarded game functions that scored lower after the switch to the narrow-promotion compiler.
+- **Exact (unguarded):** func_002F71B0 (no `kind` copy, `bank < 0x80` arm first, `op[0] == 0xFE` re-read), func_002F8470 (`owner == 0` arms first, `group` used directly, `op[0] == 0` arm first), func_003A7EF0 (`s32 level`).
+- **Better, guarded:** func_002D9980 99.95 (`s32 code`, `dir %= 8`, `dir += 7` in the for increment, `i` declared first), func_003C2690/func_003C3030 99.83 (`u8 danger` local after the level test, `w * z` order), func_002DAB00 97.34 (`u16 id` in an else after the bit3 test), func_002D64C0 97.09 (`u32 code`: the game uses `sltiu`), func_00349300 96.04 (`u16 id`, `else text = id`), func_002DA1B0 93.33 (`s32 code`, value first), func_002D24B0 79.24 (`s32 absolute = (u16)(...)`).
+- **Gate entries:** func_002DA1B0 refingerprinted (same finding, difference 20); func_002D64C0 and func_002DAB00 entries removed (the gate passes now).
+- Lever pattern: no `andi` in the game -> `s32`/`u32` local; an `andi` on a copy -> a narrow local declared where it is first used.
+- Hand-off: `handoff/game52.md`.
+- GATES game52 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 11 better (3 now 100%), 0 worse, 0 new; matched functions 7866 -> 7869

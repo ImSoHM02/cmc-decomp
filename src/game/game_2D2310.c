@@ -220,7 +220,7 @@ s32 func_002D2490(void) {
 #ifdef NON_MATCHING
 s32 func_002D24B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    u16 absolute = op[4] << 8 | op[3];
+    s32 absolute = (u16)(op[4] << 8 | op[3]);
     s32 index = func_0032E310(op[0], 0);
     UnkActor *actor = &D_004FEA30[index];
     UnkStageEntry *entry = D_004869B0->entries[actor->entry];
@@ -1165,7 +1165,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D62F0);
 #ifdef NON_MATCHING
 s32 func_002D64C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 code = op[1];
+    u32 code = op[1];
     s32 i;
 
     if (code == 0xFF) {

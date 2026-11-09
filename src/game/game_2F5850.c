@@ -777,36 +777,30 @@ s32 func_002F70C0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Plays sound op[1..2] of bank op[0] (0xFF: the script's, 0xFE: the battle's). */
 s32 func_002F71B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 bank = op[0];
     u16 sound = (op[2] << 8) | op[1];
-    s32 kind;
 
     if (bank == 0xFF) {
         bank = D_0048FD40.regs[0].b;
         sound = D_0048FD40.regs[1].hu;
-    } else if (bank == 0xFE) {
+    } else if (op[0] == 0xFE) {
         bank = D_0049BF58.bank;
         sound = D_0049BF58.sound;
     }
-    kind = bank;
     if (func_002FE610() <= 0) {
         return 0x80;
     }
-    if (kind >= 0x80) {
-        func_002FE590(((kind & 0x7F) << 16) + 0x09000000 + sound);
+    if (bank < 0x80) {
+        func_002FE590(((bank & 0x7F) << 16) + 0x08000000 + sound);
     } else {
-        func_002FE590(((kind & 0x7F) << 16) + 0x08000000 + sound);
+        func_002FE590(((bank & 0x7F) << 16) + 0x09000000 + sound);
     }
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F71B0);
-#endif
 
 #ifdef NON_MATCHING
 /* Plays sound op[0..1] of bank op[2] (0xFF: the script's, 0xFE: the battle's) at volume op[3]
@@ -1240,7 +1234,6 @@ s32 func_002F8440(void) {
     return jtbl_004160F0[D_0048FD40.args[0]]();
 }
 
-#ifdef NON_MATCHING
 /* Starts the battle song for the moment: group 0x30/0x31 with game flag 0x481, else 0x2E/0x2F
  * before turn 5 and 0x32/0x33 after, the odd one when the attacker's owner is not 0. The song
  * number is never set (the original's bug, docs/game-engine.md section 7): it is whatever the
@@ -1251,48 +1244,43 @@ s32 func_002F8470(void) {
     u8 group;
 
     if (func_00318890(0x481)) {
-        if (D_004FE0E0.attacker->info->owner != 0) {
-            group = 0x31;
-        } else {
+        if (D_004FE0E0.attacker->info->owner == 0) {
             group = 0x30;
+        } else {
+            group = 0x31;
         }
     } else if (D_0048FDE0.vars.stage < 5) {
-        if (D_004FE0E0.attacker->info->owner != 0) {
-            group = 0x2F;
-        } else {
+        if (D_004FE0E0.attacker->info->owner == 0) {
             group = 0x2E;
+        } else {
+            group = 0x2F;
         }
-    } else if (D_004FE0E0.attacker->info->owner != 0) {
-        group = 0x33;
-    } else {
+    } else if (D_004FE0E0.attacker->info->owner == 0) {
         group = 0x32;
+    } else {
+        group = 0x33;
     }
     if (func_002FDD20(group, song) == 0) {
-        s32 g = group;
-
         if (func_002FE610() < 5) {
             return 0x80;
         }
-        if (g < 0x80) {
+        if (group < 0x80) {
             if (op[0] == 0) {
-                func_002FE590((g << 8) + 0x02000000 + song);
+                func_002FE590((group << 8) + 0x02000000 + song);
             } else {
-                func_002FE590((g << 8) + 0x03000000 + song);
+                func_002FE590((group << 8) + 0x03000000 + song);
                 func_002FE590(0x0400003F);
             }
-        } else if (op[0] != 0) {
+        } else if (op[0] == 0) {
+            func_002FE590((group << 8) + song);
+        } else {
             func_002FE590(song + 0x01000000);
             func_002FE590(0x0400003F);
-        } else {
-            func_002FE590((g << 8) + song);
         }
     }
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8470);
-#endif
 
 s32 func_002F8620(void) {
     return jtbl_00416100[D_0048FD40.args[0]]();
