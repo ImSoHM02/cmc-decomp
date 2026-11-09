@@ -176,7 +176,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C70E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7200);
 
-#ifdef NON_MATCHING
 /* Script opcode: func_002AFAA0(func_002AF930(), u16 operand). */
 extern "C" u16 func_002AF930(void);
 extern "C" void func_002AFAA0(u16 id, u16 slot);
@@ -187,9 +186,6 @@ extern "C" s32 func_002C7360(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7360);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C73D0);
 
@@ -231,7 +227,6 @@ s32 func_002C7CA0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7CD0);
 
-#ifdef NON_MATCHING
 extern "C" void func_00328FD0(s32 a, s32 b);
 extern "C" s32 func_003270B0(void);
 extern "C" u8 D_004FE96B;
@@ -249,9 +244,6 @@ extern "C" s32 func_002C80D0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C80D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C8150);
 
@@ -263,7 +255,6 @@ extern "C" s32 func_002CB070(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 extern "C" s32 func_0032E310(s32 code, s32 start);
 extern "C" void func_00328AE0(s32 index);
 
@@ -279,13 +270,9 @@ extern "C" s32 func_002CB080(void) {
     D_0048FD40.pos++;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB080);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB100);
 
-#ifdef NON_MATCHING
 extern "C" void func_00326D20(void *marker, u16 x, u16 z);
 extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
 extern "C" char D_004FE910[];
@@ -300,9 +287,6 @@ extern "C" s32 func_002CB1B0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB1B0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB230);
 
