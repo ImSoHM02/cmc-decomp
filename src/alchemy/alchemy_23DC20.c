@@ -365,35 +365,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FB10);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FC10);
 
 extern s64 D_004743B8;
-extern "C" void func_0023F780(int p);
-extern "C" void func_0023F880(int p, int arg);
-extern "C" void func_0023F9E0(int p, int arg);
-extern "C" void func_0023FB10(int p, int arg);
-extern "C" void func_0023FC10(int p, int arg);
+extern "C" void func_0023F780(int count);
+extern "C" void func_0023F880(int count, void* dest);
+extern "C" void func_0023F9E0(int count, void* dest);
+extern "C" void func_0023FB10(int count, void* dest);
+extern "C" void func_0023FC10(int count, void* dest);
 
-extern "C" int func_0023FCC0(int p, int type, int arg)
+extern "C" int func_0023FCC0(int count, int weightCount, void* dest, int matrixCount)
 {
-    if (type == 4) {
-        D_004743B8 += p;
+    if (weightCount == 4) {
+        D_004743B8 += count;
     }
-    switch (type) {
+    switch (weightCount) {
     case 1:
-        func_0023FC10(p, arg);
+        func_0023FC10(count, dest);
         break;
     case 2:
-        func_0023FB10(p, arg);
+        func_0023FB10(count, dest);
         break;
     case 3:
-        func_0023F9E0(p, arg);
+        func_0023F9E0(count, dest);
         break;
     case 4:
-        func_0023F880(p, arg);
+        func_0023F880(count, dest);
         break;
     default:
-        func_0023F780(p);
+        func_0023F780(count);
         break;
     }
-    return p;
+    return count;
 }
 
 extern "C" void func_0023FD90(int a, int b)

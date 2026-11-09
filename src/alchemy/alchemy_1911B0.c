@@ -303,7 +303,6 @@ extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
-extern "C" void func_0023FCC0(unsigned int count, unsigned char weightCount, void* dest, int matrixCount);
 extern long D_003F39C0;
 extern "C" void func_001D9A70(igMatrix44f* matrix);
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
@@ -10574,7 +10573,7 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
     float* weights = array->_blendWeights;
     if (array->_blendIndices) {
         func_0023F750(positions, matrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
-        func_0023FCC0(array->_numVerts, (*format & 0xF0) >> 4, *verts, matrixCount);
+        func_0023FCC0(array->_numVerts, (unsigned char)((*format & 0xF0) >> 4), *verts, matrixCount);
         if ((*format & 2) && normalMatrices) {
             func_0023F750(normals, normalMatrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
             func_0023FCC0(array->_numVerts, 1, *norms, matrixCount);

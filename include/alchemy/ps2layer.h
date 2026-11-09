@@ -21,6 +21,10 @@ int func_002466C0(int channel, s64 sequence);
    positions or normals, the blend matrices, the per-vertex weights and matrix indices, and
    the weights per vertex (sig26). */
 void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, int weightCount);
+/* Runs the blend routine for the weights per vertex (1-4; others take the unweighted path)
+   over count vertices into dest and returns count; 4 also adds count to a 64-bit total.
+   The callers pass the matrix count in a3, which the body does not read (sig27). */
+int func_0023FCC0(int count, int weightCount, void* dest, int matrixCount);
 /* Sets the blend matrix palette (data, count of matrices) for the next upload (sig26). */
 void func_0023FE00(void* data, int count);
 void func_0025BD00(unsigned int target);
