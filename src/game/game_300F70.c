@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "game/layer2d.h"
 typedef struct UnkVec3f300 {
     f32 x, y, z;
 } UnkVec3f300;
@@ -331,7 +332,42 @@ extern "C" void func_00309B50(UnkFlags30 *obj) {
     obj->flags |= 3;
 }
 
+/* A list node of unit keys (func_00309B60, func_00306430). */
+typedef struct UnkKeyNode {
+    /* 0x0 */ s32 key; /* a slot of D_004FE0D0 */
+    /* 0x4 */ char pad4[4];
+    /* 0x8 */ struct UnkKeyNode *next;
+} UnkKeyNode;
+
+/* The owner of a key list (func_00309B60). */
+typedef struct UnkKeyOwner {
+    /* 0x0000 */ char pad0000[0x3F];
+    /* 0x003F */ u8 layer; /* the units' layer base */
+    /* 0x0040 */ char pad0040[0x1368];
+    /* 0x13A8 */ UnkKeyNode *head;
+} UnkKeyOwner;
+
+extern "C" void func_00309B60(UnkKeyOwner *owner, s32 layer);
+
+#ifdef NON_MATCHING
+void func_00309B60(UnkKeyOwner *owner, s32 layer) {
+    UnkUnit *unit;
+    UnkKeyNode *node;
+
+    if (owner->layer == (u8)layer) {
+        return;
+    }
+    for (node = owner->head; node != NULL; node = node->next) {
+        unit = D_004FE0D0->units[node->key];
+        if (unit != NULL ? true : false) {
+            unit->layer = (u8)((u8)layer + (unit->layer - owner->layer));
+        }
+    }
+    owner->layer = layer;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B60);
+#endif
 
 extern "C" void func_00309BE0(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 y) {
     UnkVec4f300 scale;
