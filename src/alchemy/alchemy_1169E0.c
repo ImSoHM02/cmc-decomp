@@ -7807,7 +7807,12 @@ igAliasMemoryPool* igAliasMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     return (igAliasMemoryPool*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__17igAliasMemoryPoolFv);
+void* igAliasMemoryPool::instantiateVtable() {
+    igAliasMemoryPool* object = new (0, D_00470AA0) igAliasMemoryPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAliasMemoryPool::registerClass() {
     func_0015E780(arkRegister);
@@ -7921,7 +7926,12 @@ igArenaMemoryPool* igArenaMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     return (igArenaMemoryPool*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__17igArenaMemoryPoolFv);
+void* igArenaMemoryPool::instantiateVtable() {
+    igArenaMemoryPool* object = new (0, D_00470AA0) igArenaMemoryPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igArenaMemoryPool::registerClass() {
     func_0015E780(arkRegister);
@@ -8013,7 +8023,12 @@ igStackMemoryPool* igStackMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     return (igStackMemoryPool*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__17igStackMemoryPoolFv);
+void* igStackMemoryPool::instantiateVtable() {
+    igStackMemoryPool* object = new (0, D_00470AA0) igStackMemoryPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igStackMemoryPool::registerClass() {
     func_0015E780(arkRegister);
@@ -8216,7 +8231,12 @@ extern "C" igMetaEnum* func_00131A60() {
     return D_004706F0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__18igMallocMemoryPoolFv);
+void* igMallocMemoryPool::instantiateVtable() {
+    igMallocMemoryPool* object = new (0, D_00470AA0) igMallocMemoryPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMallocMemoryPool::registerClass() {
     func_0015E780(arkRegister);
@@ -11910,12 +11930,12 @@ int igMemoryFile::vfunc80(int c) {
     return -1;
 }
 
-extern "C" void* func_001520F0(size_t count, size_t size) {
-    return malloc(size + count);
+void* igMemoryPool::operator new(size_t size, int extra, igMemoryPool* pool) {
+    return malloc(extra + size);
 }
 
-extern "C" void func_00152100(void* block) {
-    free(block);
+void igMemoryPool::operator delete(void* object) {
+    free(object);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__12igMemoryPoolFUii);
