@@ -10948,7 +10948,6 @@ igResult igLocationTable::vfunc58(int count) {
     return D_0042B270;
 }
 
-#ifdef NON_MATCHING
 igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result = D_0042B278;
     const char* name;
@@ -10975,9 +10974,6 @@ igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, in
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__15igLocationTableFiPUiPciPiPciPi);
-#endif
 
 int igLocationTable::vfunc60(unsigned int key) {
     int index = vfunc70(key);
