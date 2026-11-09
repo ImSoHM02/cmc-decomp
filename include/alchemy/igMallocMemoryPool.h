@@ -81,7 +81,7 @@ public:
     virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment); /* 0xD8 */ /* hand: alch20 */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
     virtual igResult vfuncE8(); /* 0xE8 */ /* hand: alch20 */
-    virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
+    virtual void vfuncEC(unsigned int count, void** blocks); /* 0xEC free of a block list; signature from the overrides (alch226) */
     virtual void vfuncF4(void* block); /* 0xF4 */ /* hand: alch20 */
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
