@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" int fioClose(int fd);
 extern "C" igStringRef func_0015BE60(igMetaEnum* metaEnum, int value);
 extern "C" void func_00162460(igObjectRefArrayMetaField* field, igObject* object, int index, igObject* value);
 extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object);
@@ -10736,7 +10737,13 @@ int igIntMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__20__internalObjectListFP12igMetaObjecti);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc24__20__internalObjectListFv);
+void __internalObjectList::vfunc24() {
+    if (_Meta != NULL && _Meta->isRegistered()) {
+        return;
+    }
+    func_00160E30(this)->vfuncF4(_data);
+    _data = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CC20);
 
@@ -10998,7 +11005,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFv)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFPCvii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__11igMediaFileFv);
+int igMediaFile::vfunc78() {
+    if (_isBinary) {
+        return 0;
+    }
+    if (_write) {
+        _media->vfunc70(_fileHandle, 0, 0);
+        _media->vfunc64(_fileHandle, _fBuf, _fileSize);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igMediaFileFPCce);
 
@@ -12604,7 +12620,12 @@ extern "C" igObjectRef func_0015F280() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F2C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __nw__8igObjectFUiiP12igMemoryPool);
+void* igObject::operator new(size_t size, int extra, igMemoryPool* pool) {
+    if (pool == NULL) {
+        pool = D_00470AA0;
+    }
+    return (char*)pool->vfuncC4(size + extra) + extra;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __nw__8igObjectFUiP12igMemoryPool);
 
@@ -15447,7 +15468,20 @@ unsigned int* igPsx2CallStackTracer::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFQ26igFile8OpenMode);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__10igPsx2FileFv);
+void igPsx2File::vfunc58() {
+    if ((int)_fileHandle >= 0) {
+        vfunc78();
+        fioClose((int)_fileHandle);
+        _fileHandle = (void*)-1;
+        if (_fBuf != NULL) {
+            func_00160D80(this, _fBuf);
+        }
+        _fBuf = NULL;
+        _bufSize = 0;
+        _bufPos = 0;
+        _isOpen = 0;
+    }
+}
 
 igFile* igPsx2File::vfunc5C(const char* name, const char* mode) {
     igResult result;
@@ -15585,7 +15619,22 @@ extern "C" void func_00188EC0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188EF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__22igPsx2IopRpcConnectionFv);
+struct SemaParam {
+    int count;
+    int max_count;
+    int init_count;
+    int wait_threads;
+    unsigned int attr;
+    unsigned int option;
+};
+extern "C" SemaParam D_003F06C0;
+extern "C" int CreateSema(SemaParam* param);
+
+void igPsx2IopRpcConnection::vfunc28() {
+    _sifData = func_00160BA0(this, 0x28);
+    SemaParam param = D_003F06C0;
+    _sema = CreateSema(&param);
+}
 
 void igPsx2IopRpcConnection::vfunc2C() {
     if (_dataMemory) {
@@ -16022,7 +16071,11 @@ bool igPsx2Thread::vfunc54(igThread* other) {
     return _threadID == ((igPsx2Thread*)other)->_threadID;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__12igPsx2ThreadFv);
+void igPsx2Thread::vfunc28() {
+    unsigned short align = vfuncA0();
+    _stack = func_00160BE0(this, _stackSize, align);
+    _threadDoneSema->vfunc60(0);
+}
 
 void igPsx2Thread::vfuncD4() {
     _threadID = GetThreadId();
