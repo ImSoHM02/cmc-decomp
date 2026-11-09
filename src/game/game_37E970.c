@@ -549,12 +549,12 @@ s32 func_00384490(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 mine = D_0048FDE0.vars.side == D_0048FDE0.vars.bits18A.bit0 ? 1 : 0;
     if (op[0] == 0) {
-        if (mine != 0) {
+        if (mine) {
             D_0048FD40.pos += 1;
             D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
             return 1;
         }
-    } else if (mine == 0) {
+    } else if (!mine) {
         D_0048FD40.pos += 1;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
         return 1;

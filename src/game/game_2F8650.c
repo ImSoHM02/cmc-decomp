@@ -57,7 +57,7 @@ void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
 void func_003066B0(UnkBattleObj *obj);
 void func_00309B60(UnkBattleObj *obj, u8 a);
 void func_00309BE0(UnkBattleObj *obj, u16 a, s32 b, f32 x, f32 y);
-void func_00309C40(UnkBattleObj *obj, s32 a, s8 b);
+void func_00309C40(UnkBattleObj *obj, s32 a, s32 b);
 void func_00309C80(UnkBattleObj *obj, u8 a, u16 b, u16 c);
 f32 func_00309D50(UnkBattleObj *obj);
 f32 func_00309DE0(UnkBattleObj *obj);

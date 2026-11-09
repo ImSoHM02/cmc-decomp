@@ -267,7 +267,7 @@ extern "C" void func_00309BE0(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 
     func_002B6360(obj->anim098, func_0030A030, obj);
 }
 
-extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s8 mode) {
+extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s32 mode) {
     if (mode < 0) {
         obj->flags = bits;
     } else if (mode) {
