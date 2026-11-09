@@ -1,32 +1,34 @@
-# game74 hand-off (near-miss sweep of guarded game functions)
+# game74 chain hand-off (after game75: near-miss sweep of guarded game functions)
 
-State: 7 functions exact and unguarded (`func_003746D0`, `func_00377D50`, `func_002C25C0`,
-`func_00326C60`, `func_0037EDB0`, `func_002DE5B0`, `func_002AF410`). Final gates: build OK,
-4/4, 0 WARN/HIT, 7 better, 0 worse, 0 new; matched 8016 -> 8023. Table: `matching-log.md` "## game74".
+State: game75 made nothing exact. `func_0033CD70` improved 11 -> 6 diff (kept, guarded).
+Table and facts: `matching-log.md` "## game75". game74's 7 exact functions stand.
 
 What worked
-- Rows that say "`addu` operand order" (element address): try both a named element pointer
-  (`T *cell = &base[i]; cell->f`) and direct `base[i]` reads/stores; one of the two gave the
-  game's order in 6 of 7 such functions.
-- Load order of call arguments: locals assigned in the game's load order before the call
-  (`func_002AF410`).
+- Call arguments: locals assigned in the game's load order before the call (`func_002AF410`,
+  `func_0033CD70`). For two loads, try both local orders; `image` then `texture` won.
+- Element `addu` order: a named element pointer or direct `base[i]` (game74, 6 of 7).
+
+New fact: compile context
+- `func_002C1500` is exact in the objdiff base object but not linked: MWCC 2.3 gives the game's
+  float/branch-likely shape only after an earlier function in the unit emitted `fptodp`
+  (guarded `func_002C0080`'s `sqrt` line). Unguard it with or after `func_002C0080`.
+- Any "100% but hash breaks" function: bisect the guarded bodies before it with
+  `build/game75/bis.sh SRC LINE...` (keeps the `#ifdef NON_MATCHING` at those lines, compiles
+  the unit standalone, prints the target's branch lines; edit its grep for another target).
 
 Open targets, in order
-1. `func_0030F5A0`, `func_0030F600` (1 diff each, `addu start, win`): `start` and `text` locals
-   gave the same diff; next, any spelling where the start sum is a read rather than an address.
-2. `func_002FA4E0`: `obj` declared before `panel` gives the game's `addu` orders; left is
-   register numbering (18 diff lines). Try that order with the allocator dump.
-3. `func_002F7A70`: per-operand locals in the game's byte load order 1, 0, 7, 2, 6, 5, 3, 4.
-4. `func_002AE720`: keep the field re-read; the `a1` move before the store is a scheduler tie.
-5. `func_002C1500` (game_2BFB00): 100% in the report but unguarding it breaks the hash; find why
-   (always use `unguard_loop.sh UNIT REPORT --only NAME`).
+1. `func_002C0080` (game_2BFB00, 96.6%): matching it frees `func_002C1500` too.
+2. `func_0033CD70`: only the head left (rect copied first, flags in `$a2`); IR dump (game65's
+   `dump.sh`) of the parameter copies.
+3. `func_0030F5A0`/`func_0030F600`: IR dump of the address tree; spellings are exhausted.
+4. `func_002F7A70`, `func_002FA4E0`, `func_002B7750`: register dumps (spellings exhausted).
+5. `func_003D3FC0` (new row): delay-slot fills around a dead `return 2;`; try a `default:`.
+6. Continue `build/game75/list.txt` past row 60 of `rows.txt` (game75 read rows 1-60).
 
 Avoid
-- The `func_002AC6D0` clip-search group, `func_002DF330`, `func_002DE860`, `func_002CCFC0`:
-  difference 3 or call-loop strength reduction.
-- Dumped register puzzles (`func_00384200`, `func_003842E0`, `func_00389CB0`, `func_0034A070`,
-  `func_00349090`, `func_002E09D0`) unless with a new idea.
+- Rows naming differences 3, 4, 9, 16, 20, 21, 28, 32, 33, `mfhi`/`multu` nops
+  (`func_002E0390`, `func_002E0470`), byte zero-extension (`func_002F8A50`, `func_002FBDC0`),
+  and the dumped register puzzles listed in game74's hand-off.
 
-Rows to read: `hard-functions.md` for the open targets above (game74 notes at row ends).
-Scripts (gitignored): `build/game74/listnm.py` (guarded >= 95% list), `rows.py` (row summary),
-`cur.py UNIT NAME OUT` (current guarded body as a try.sh blocks file).
+Scripts (gitignored, `build/game75/`): `listnm.py`, `rows.py`, `cur.py` (from game74),
+`bis.sh`, `cut.sh` (context bisection), `rownote.py PREFIX NOTEFILE` (append to a row).
