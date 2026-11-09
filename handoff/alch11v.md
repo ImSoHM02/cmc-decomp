@@ -1,18 +1,19 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-Last lane: alch230 (from `87c942b`). See matching-log "## alch230".
+Last lane: alch231 (from `dec7ec4`). See matching-log "## alch231".
 ## Done this lane
-- igEventTracker 0x84, 0x88, 0xA4 exact and unguarded. Lever: `int type = record.getType();` (new inline
-  accessor `igEventRecord::getType() const`, ruling wanted) before the tests, then
-  `record._type != 3 && type != 8 && type != 2 && type != 7`. The accessor load is not CSE'd with the field read.
+- Retyped igEventTracker 0x60, 0x7C, 0x8C, 0x98 (symbols renamed; a symbol rename resplits, ~1 min,
+  and makes the gates rebuild every unit: about 2.5 min here).
+- igEventRecord fields: `_size` 0x0C, `_name` 0x30, `_x40`, `_x44`, `_callStack` 0x48 (`unsigned int*`).
+- igEventTracker 0x8C exact (lever: `if (!record._callStack) continue;` as its own statement after
+  the `&&` chain). 0x7C exact (lever: new accessor `igEventRecord::getSize() const`, ruling wanted;
+  the plain field in `+=` loads `*size6` first).
 ## Open targets (in order)
-- igEventTracker 0x8C (0x142C70): not 0x88's sibling. It takes a string parameter (a1 kept in s3, passed to
-  `strstr`), calls `_field58->vfunc5C()` (this+0x58) and bails out when it returns 0, then walks `_hashIndex`
-  like 0x84; for records not of type 3 it walks a null-ended pointer list at record +0x48, calls slot 0x98 with
-  many arguments (a 0xFF-byte buffer at sp+0x70), skips names equal to `D_00429D10` (`strcmp`), and when
-  `strstr(buffer, name)` hits it sets `_type = 3`, clears record +0x40/+0x44 and calls slot 0x60(record, -1).
-  Header slots 0x5C/0x60/0x8C/0x98 are placeholders: retype them first.
-- igEventTracker 0x78, 0x7C (both build a record).
-- Record constructors 0x144FC0 / 0x145070 (see alch228 notes in matching-log), then rename `__ct__13igEventRecordF...`.
+- igEventTracker 0x78 (0x1422A0, 0x3D0 bytes): 12 arguments (a1 first, a2 last with the same -1 rule
+  as 0x7C, a3/t1/t2/t3 int*, t0 an optional `int[32]` counter cleared by `memset(.., 0, 0x80)` and
+  indexed by `_type` when 0 <= type < 32, four more int* on the stack at 0x170..0x1A0), a 16-case
+  jump table on `_type` (`jtbl_00429CD0`), the 0x7C loop shape (vfunc80 skip loop, then the
+  vfunc64 != D_0042B270 do-while). Start from 0x7C's body (`build/alch231/b3.txt`).
+- Record constructors 0x144FC0 / 0x145070 (matching-log "## alch228"), then rename `__ct__13igEventRecordF...`.
 - igArenaMemoryPool / igStackMemoryPool 0xEC; then register work: igEventTracker 0x74, igLocationTable 0x64,
   igMemoryDictionary 0x70/0x78.
 ## Avoid
@@ -21,10 +22,9 @@ Last lane: alch230 (from `87c942b`). See matching-log "## alch230".
 - `continue` ifs with `t == 8 || t == 2 || t == 7` turn into a 7..8 range test.
 - `char saved = *end;` in one line swaps registers in 0x9C-like loops: declare `char saved;` first.
 ## Tools
-- `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE` restores the source on exit; up to one variant per
-  function per build (score several functions in one run). Put bodies for real with
-  `python tools/lane/try.py put --guard UNIT FILE`. Dumps: `python tools/mwdump.py SRC FUNC`, then
-  `tools/mwdump_read.py DIR --function N`.
+- `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE` restores the source on exit. After a symbol
+  rename, run `ninja -j1 build/expected/alchemy/alchemy_1169E0.o` first (resplit). Put bodies with
+  `python tools/lane/try.py put --guard UNIT FILE`. Rename helpers: `build/alch231/ren1.py` pattern.
 - CPU: owner asked for `ninja -j1`, one build at a time, gates once at the end.
 ## Rows to read
 - `docs/hard-functions.md` igEventTracker 0x74 row; matching-log "## alch228" for the record constructors.

@@ -28,8 +28,17 @@ public:
     /* hand: alch230. The type tests of slots 0x84, 0x88 and 0xA4 load _type twice; read once
        through this accessor and once as the field, MWCC keeps both loads as the target does. */
     int getType() const { return _type; }
+    int getSize() const { return _size; }
     int _type; /* 0x00 event type: 1 kMemoryAllocation .. 13 kMarker (0x145070 stores 13) */
-    char _data[0x8C];
+    char _data[0x8];
+    int _size; /* 0x0C summed by 0x7C for types 6 and 8 */ /* hand: alch231 */
+    char _data1[0x20];
+    const char* _name; /* 0x30 compared by 0x7C */ /* hand: alch231 */
+    char _data3[0xC];
+    int _x40; /* 0x40 cleared by 0x8C */ /* hand: alch231 */
+    int _x44; /* 0x44 cleared by 0x8C */ /* hand: alch231 */
+    unsigned int* _callStack; /* 0x48 null-ended code addresses (0x8C passes each to vfunc98) */ /* hand: alch231 */
+    char _data2[0x44];
 };
 
 /* igEventTracker: meta 0x00470028, size 0x252C, registered by func_00128550.
@@ -51,21 +60,21 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void vfunc60(igEventRecord* record, int value); /* 0x60: 0x8C passes a record it marked type 3 and -1 */ /* hand: alch231; return type unknown */
     virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 decodes the record at offset in _eventRecords */ /* hand: alch227, from 0x9C and 0xA4 */
     virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand: alch80 */
     virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: sig1, a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual int vfunc74(int value); /* 0x74 hash probe: the record offset whose vfunc6C value is value, -1 if none */ /* hand: alch220 */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8); /* 0x7C: from record index first to last (-1: _count - 1), counts the records of type 6 and 8 whose _name is name and sums their _size */ /* hand: alch231 */
     virtual int vfunc80(int index); /* 0x80: the next record index, -1 at the end */ /* hand: alch80 */
     virtual int vfunc84(); /* 0x84: the number of live records (not of type 3, 8, 2 or 7) */ /* hand: alch228 */
     virtual int vfunc88(int* index); /* 0x88: from *index on, the offset of the next live record (not of type 3, 8, 2 or 7), *index moved past it; -1 at the end */ /* hand: alch229 */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc8C(const char* name); /* 0x8C: marks type 3 every live record whose call stack has a symbol containing name (not D_00429D10) */ /* hand: alch231; return type unknown */
     virtual void vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) */ /* hand: alch227; return type unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual igResult vfunc98(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x98: _locations->vfunc64 with the same arguments, falling back on _callStackTracer */ /* hand: alch231 */
     virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand: alch80, alch229 */
     virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand: alch80 */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
