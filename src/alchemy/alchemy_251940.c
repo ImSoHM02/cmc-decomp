@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
 extern unsigned int D_0047D590;
 extern volatile int D_0047D550;
 extern int D_0047A550;
@@ -45,7 +46,6 @@ extern s64 D_0047D5C0;
 extern s64 D_0047D5C8;
 extern s64 D_0047D5D0;
 extern s64 D_003F96E0;
-extern "C" void func_00260E50(unsigned int* out);
 
 struct Ps2Obj18 { char _00[0x14]; Ps2Obj18* _14; };
 extern Ps2Obj18* D_0047CA40[];
