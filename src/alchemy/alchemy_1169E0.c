@@ -10319,7 +10319,7 @@ int igEventTracker::vfunc84() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__14igEventTrackerFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTrackerFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTrackerFPi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFv);
 
