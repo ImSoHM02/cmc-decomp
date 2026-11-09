@@ -9,8 +9,6 @@ extern "C" s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, Un
 extern "C" s32 func_002ADCC0(UnkStage *stage, s32 slot);
 extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
-extern "C" s32 func_00318890(u16 flag);
-extern "C" s32 func_003189D0(u16 first, u16 count);
 /* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
  * whole). The s64 at 0x158 can't sit in UnkBattleState, whose game-flag union starts at 0x04. */
 typedef struct UnkBattleSave {
@@ -48,7 +46,6 @@ typedef struct UnkBoard2E7 {
     /* 0x45 */ char pad45[0x93];
     /* 0xD8 */ s32 slot; /* a stage entry slot (func_002F06E0) */
 } UnkBoard2E7;
-extern "C" void func_003188D0(u16 first, u16 count, u16 value);
 typedef struct UnkFloat12 {
     /* 0x00 */ f32 m[12];
     /* 0x30 */ s32 w;
@@ -266,7 +263,6 @@ extern "C" s32 func_002F06D0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on
  * func_00361BA0's list for the board's size record. */
 extern "C" s32 func_002F06E0(void) {
@@ -276,9 +272,13 @@ extern "C" s32 func_002F06E0(void) {
     func_00339460(D_004869B0->entries[D_005033A0->slot], 0);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F06E0);
-#endif
+
+/* The game flag functions the opcodes below call. */
+extern "C" {
+s32 func_00318890(u16 flag);
+void func_003188D0(u16 first, u16 count, u16 value);
+s32 func_003189D0(u16 first, u16 count);
+}
 
 extern "C" s32 func_002F07C0(void) {
     return 1;

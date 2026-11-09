@@ -99,7 +99,6 @@ extern igMetaObject *_Meta__19igBlendFunctionAttr;
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
 s32 func_002B5EE0(u32 start, u32 end);
-void func_0033DB70(UnkSlot33D *slot);
 s32 func_0033CFC0(void *p);
 void func_0033CB50(void *p, s32 arg1);
 void func_0033D810(UnkSlot33D *slot);
@@ -115,7 +114,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D510);
 
-#ifdef NON_MATCHING
 /* An object whose two references func_0033D660 drops (view). */
 typedef struct UnkRefPair33D {
     /* 0x00 */ u32 flags;
@@ -139,9 +137,10 @@ extern "C" void func_0033D660(UnkRefPair33D *obj) {
         obj->flags &= ~4;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D660);
-#endif
+
+extern "C" {
+void func_0033DB70(UnkSlot33D *slot);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D730);
 
