@@ -54,10 +54,6 @@ extern s64 D_0047A688;
 extern s64 D_0047A690;
 extern s64 D_0047A680[];
 extern int D_0047A6D0;
-extern int D_0047A960[];
-extern int D_0047A948;
-extern int D_0047A950;
-extern int D_0047A9A0;
 extern int D_0047A8C0;
 extern int D_003F94D8;
 extern int D_003F8E68;
@@ -139,9 +135,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246910);
 extern Ps2VifCode D_003F8F18;
 extern Ps2GifTag D_003F8F20;
 extern int D_0043B398;
-extern Ps2VifCode D_003F8F50;
-extern Ps2GifTag D_003F8F60;
-extern int D_0043B3A8;
 
 static inline void put8(char** pp, char v)
 {
@@ -182,7 +175,6 @@ extern "C" void func_00246C40(unsigned int count, signed char* data, int first, 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246C40);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00246DA0(unsigned int count, short* data, int first, char** pp)
 {
     unsigned int i = 0;
@@ -209,11 +201,11 @@ extern "C" void func_00246DA0(unsigned int count, short* data, int first, char**
     D_003F8F40._0 = (*pp - start) / 16 - 1;
     *(Ps2GifTag*)start = D_003F8F40;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246DA0);
-#endif
 
-#ifdef NON_MATCHING
+extern Ps2VifCode D_003F8F50;
+extern Ps2GifTag D_003F8F60;
+extern int D_0043B3A8;
+
 extern "C" void func_00246ED0(unsigned int count, signed char* data, int first, char** pp)
 {
     unsigned int i = 0;
@@ -240,9 +232,11 @@ extern "C" void func_00246ED0(unsigned int count, signed char* data, int first, 
     D_003F8F60._0 = (*pp - start) / 16 - 1;
     *(Ps2GifTag*)start = D_003F8F60;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246ED0);
-#endif
+
+extern int D_0047A960[];
+extern int D_0047A948;
+extern int D_0047A950;
+extern int D_0047A9A0;
 
 extern "C" void func_00246FF0(int i, int value)
 {

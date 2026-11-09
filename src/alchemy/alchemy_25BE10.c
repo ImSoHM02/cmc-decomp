@@ -86,7 +86,6 @@ extern int D_0047D718;
 extern int D_0047D720;
 extern u64 D_0047D778;
 extern int D_0047D8A0;
-extern int D_0047D8F8;
 extern int D_0047DC10;
 extern int D_0047DC18;
 extern "C" void func_00260F10(int usec);
@@ -719,7 +718,6 @@ extern float D_0047D8F0;
 extern float D_0047D8F4;
 extern "C" void func_00244560();
 
-#ifdef NON_MATCHING
 extern "C" void func_00261580()
 {
     Ps2Pk2C* p = (Ps2Pk2C*)D_0047A5A4->_30;
@@ -749,9 +747,8 @@ extern "C" void func_00261580()
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261580);
-#endif
+
+extern int D_0047D8F8;
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261710);
 
