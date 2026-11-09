@@ -18,6 +18,10 @@ Read: `docs/matching-log.md` "## ctor5"; `handoff/ctor4.md` for the 1911B0 map.
   members need complete types once its destructor is instantiated).
 
 ## Next
+- FIRST: gates are not clean. `vfunc318__19igPsx2VisualContextFi` fell 99.69% -> 97.84%: give it
+  the `._ptr` stack reads `vfunc320` got (`build/ctor5/ptr.py`, change the function name). The WARN
+  on game_31DE60 `func_00321470` and the 0.03% drop of game_317E20 `func_00317FB0` come from the
+  `__destroy_arr` rename (gate_known.txt:199 fingerprint): orchestrator to re-key or rule.
 - 0x199A20 base constructor: try dropping twins1's declaration later (the implicit one must call
   `func_001D9A20` for the two matrices at 0x6C/0xAC, so probably not).
 - Other ivts in 1911B0 still asm: `igVertexArray2` (1229), `igPointSpriteExt`, `igCustomStateCollection`,
