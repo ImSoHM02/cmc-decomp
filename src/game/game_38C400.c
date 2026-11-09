@@ -84,6 +84,18 @@ extern UnkCardRec31 D_00417640[31];
 extern UnkCardBase D_00417800[313];
 extern UnkCardRec277 D_00419A40[277];
 extern UnkCardForm D_0041AB90[];
+
+/* 19 rules for a card on a board cell: the card id, the result id and the level it needs,
+ * and two minimums per side for the cell's counts (func_00393370, func_00393540). */
+typedef struct UnkCellRule {
+    /* 0x00 */ u16 id;
+    /* 0x02 */ u16 result : 9;
+    /* 0x02 */ u16 level : 7;
+    /* 0x04 */ u8 needA[8];
+    /* 0x0C */ u8 needB[8];
+} UnkCellRule;
+extern UnkCellRule D_00423CA0[19];
+
 extern const u8 D_004242F8[];
 extern UnkBattleCard D_0048FF78[];
 extern u8 D_0048FF7B[][10];
@@ -94,6 +106,8 @@ s32 func_003189D0(u16 first, u16 count);
 s32 func_00318890(u16 flag);
 void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 u8 func_0036AA20(UnkBoardView *board, u8 id);
+s32 func_0036A6A0(UnkBoardView *board, s32 index, s32 side);
+s32 func_0036AA70(UnkBoardView *board, s32 side);
 
 s32 func_0038C400(void);
 s32 func_0038C410(void);
@@ -132,8 +146,8 @@ u8 func_0039B4A0(s32 id, s32 level, u8 arg2, s32 arg3);
 s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  s32 func_00390F30(void); s32 func_003916E0(void);
-s32 func_003919D0(void); s32 func_00393150(void); s32 func_00393370(void); s32 func_00393540(void);
-s32 func_00393A40(void); s32 func_00393B60(void); s32 func_00393C50(void); s32 func_00395040(void);
+s32 func_003919D0(void); s32 func_00393150(void); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
+s32 func_00393A40(void); s32 func_00393B60(s32 id, s32 owner); s32 func_00393C50(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); s32 func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
@@ -388,9 +402,73 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393150);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393370);
+#ifdef NON_MATCHING
+s32 func_00393370(UnkActor *actor) {
+    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w;
+    s32 i;
+    s32 j;
+    s32 ok;
 
+    for (i = 0; i < 19; i++) {
+        if (D_00423CA0[i].id == actor->info->id) {
+            if (actor->info->level >= D_00423CA0[i].level || func_00318890(0x4A6)) {
+                ok = 1;
+                for (j = 0; j < 8; j++) {
+                    s32 count = func_0036A6A0(D_005033A0, index, j) + func_0036AA70(D_005033A0, j);
+                    if (count < D_00423CA0[i].needA[j] || count < D_00423CA0[i].needB[j]) {
+                        ok = 0;
+                        break;
+                    }
+                }
+                if (func_00318890(0x4A6)) {
+                    ok = 1;
+                }
+                if (ok) {
+                    return D_00423CA0[i].result;
+                }
+            }
+        }
+    }
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393370);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_00393540(UnkActor *actor) {
+    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w;
+    s32 i;
+    s32 j;
+    s32 ok;
+
+    for (i = 0; i < 19; i++) {
+        if (D_00423CA0[i].id == actor->info->id) {
+            if (actor->info->level >= D_00423CA0[i].level || func_00318890(0x4A6)) {
+                if (func_00393B60(D_00423CA0[i].result, actor->info->owner)) {
+                    ok = 1;
+                    for (j = 0; j < 8; j++) {
+                        s32 count = func_0036A6A0(D_005033A0, index, j) + func_0036AA70(D_005033A0, j);
+                        if (count < D_00423CA0[i].needA[j] || count < D_00423CA0[i].needB[j]) {
+                            ok = 0;
+                            break;
+                        }
+                    }
+                    if (func_00318890(0x4A6)) {
+                        ok = 1;
+                    }
+                    if (ok) {
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393540);
+#endif
 
 s32 func_00393710(UnkActor *actor, s32 id, s32 percent) {
     s32 owner = actor->info->owner;
