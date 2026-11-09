@@ -10298,24 +10298,7 @@ int igEventTracker::vfunc80(int index) {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch228, proposed (ruling wanted). A scoped lock: slots 0x84 and 0x9C copy _lock to the
-   stack, lock it with vfunc7C(true) and unlock it with vfunc74() after the result is computed.
-   With it every lock instruction of 0x84 matches. */
-struct igSemaphoreLock {
-    igSemaphore* _semaphore;
-    igSemaphoreLock(igSemaphore* semaphore) : _semaphore(semaphore) {
-        if (_semaphore) {
-            _semaphore->vfunc7C(true);
-        }
-    }
-    ~igSemaphoreLock() {
-        if (_semaphore) {
-            _semaphore->vfunc74();
-        }
-    }
-};
-
-/* 34 diffs: only the record type tests (docs/hard-functions.md, alch228). */
+/* igSemaphoreLock (alchemy/igSemaphore.h) matches every lock instruction. 34 diffs: only the record type tests (docs/hard-functions.md, alch228). */
 int igEventTracker::vfunc84() {
     igSemaphoreLock lock(_lock);
     int i;
@@ -10336,7 +10319,26 @@ int igEventTracker::vfunc84() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__14igEventTrackerFv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTrackerFv);
+#ifdef NON_MATCHING
+int igEventTracker::vfunc88(int* index) {
+    igSemaphoreLock lock(_lock);
+    int offset;
+    int count = _hashIndex->_count;
+    igEventRecord record;
+    for (; *index < count; (*index)++) {
+        offset = ((int*)_hashIndex->_data)[*index];
+        if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
+            if (record._type != 3 && record._type != 8 && record._type != 2 && record._type != 7) {
+                (*index)++;
+                return offset;
+            }
+        }
+    }
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTrackerFPi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFv);
 
@@ -10430,7 +10432,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__14igEventTrackerFi);
+void igEventTracker::vfunc9C(int offset) {
+    igEventRecord record;
+    if (vfunc64(offset, &record) != D_0042B270) {
+        return;
+    }
+    vfunc90(&record, _formatBuffer, 0x2003);
+    igSemaphoreLock lock(_lock);
+    int length = strlen(_formatBuffer);
+    for (int i = 0; i < length; i += 0x80) {
+        char saved;
+        char* end = _formatBuffer + i + 0x80;
+        saved = *end;
+        *end = 0;
+        func_00164010(_formatBuffer + i);
+        func_00164260();
+        *end = saved;
+    }
+}
 
 void igEventTracker::vfuncA0() {
     int i;

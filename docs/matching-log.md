@@ -3657,6 +3657,14 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch229, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `993a8ef`). Blocks `build/alch229/a1.txt` (0x9C), `b1.txt` (0x84), `c1.txt` (0x88) with `tools/lane/try.sh`; scripts `ren88.py`, `docs1.py`, `rd.sh` (mwdump_read wrapper).
+- `igSemaphoreLock` moved from 0x84's guarded block into `include/alchemy/igSemaphore.h` (hand-marked).
+- igEventTracker 0x9C exact (written unguarded): `igEventRecord record;` early return when `vfunc64(offset, &record) != D_0042B270`, `vfunc90(&record, _formatBuffer, 0x2003)`, `igSemaphoreLock lock(_lock);`, `strlen`, then a loop over 0x80-byte pieces with `char saved; char* end = _formatBuffer + i + 0x80; saved = *end; *end = 0; func_00164010(_formatBuffer + i); func_00164260(); *end = saved;`. `char saved = *end;` swaps s3/s4 (3 diffs); `&_formatBuffer[i + 0x80]` adds before the base (33); a `line` pointer (4). Header parameter renamed `offset`.
+- igEventTracker 0x88 retyped `int vfunc88(int* index)` (`vfunc88__14igEventTrackerFPi`), guarded body, 53 diffs: only the type-test reload of 0x84/0xA4 (row).
+- 0x84 type test: member getter (36), inner `type` local (34), switch (36-37); row updated.
+- GATES alch229 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7931 -> 7932.
+
 ## alch228, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `09ba400`). Blocks `build/alch228/a1.txt`, `b1`-`b4`, `c1`-`c4`, `d1`-`d4`, `e1`-`e3` (from `gen.py`-`gen4.py`, run by `runv.sh`) with `tools/lane/try.sh`; scripts `put84.py`, `docs1.py`, `addlog.py`.
 - igEventTracker slot 0x84 retyped `int vfunc84()` (same symbol): it counts the `_hashIndex` records that slot 0x64 decodes and whose `_type` is not 3, 8, 2 or 7, under `_lock`. Guarded body, 34 diffs (row).

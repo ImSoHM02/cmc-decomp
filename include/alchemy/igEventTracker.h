@@ -58,12 +58,12 @@ public:
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual int vfunc80(int index); /* 0x80: the next record index, -1 at the end */ /* hand: alch80 */
     virtual int vfunc84(); /* 0x84: the number of live records (not of type 3, 8, 2 or 7) */ /* hand: alch228 */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual int vfunc88(int* index); /* 0x88: from *index on, the offset of the next live record (not of type 3, 8, 2 or 7), *index moved past it; -1 at the end */ /* hand: alch229 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) */ /* hand: alch227; return type unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(int index); /* 0x9C */ /* hand: alch80 */
+    virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand: alch80, alch229 */
     virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand: alch80 */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
