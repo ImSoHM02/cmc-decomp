@@ -2558,12 +2558,6 @@ void* igPluginHelper::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011DFB0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E030);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E0B0);
-
 void igPluginHelper::registerClass() {
     func_0015E780(arkRegister);
 }
