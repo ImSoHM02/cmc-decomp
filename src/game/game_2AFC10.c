@@ -25,6 +25,15 @@ typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
 
+/* Initialised by func_002AFD20: a vector from D_004373E0, (0, 0, 0, 1), a vector from
+ * D_004373F0 and clear flags. */
+typedef struct UnkObj2AFD20 {
+    /* 0x00 */ UnkVec4 a;
+    /* 0x10 */ UnkVec4 b;
+    /* 0x20 */ UnkVec4 c;
+    /* 0x30 */ s32 flags;
+} UnkObj2AFD20;
+
 /* Caches a vector at 0x10 (computed by func_001DBF80 from the data there); flags bit 2 marks
  * it valid. */
 typedef struct UnkObj2B0730 {
@@ -79,6 +88,8 @@ typedef struct UnkVec3f {
 extern "C" {
 
 extern const char *D_00470C98;
+extern const float D_004373E0[4];
+extern const float D_004373F0[4];
 extern UnkOffsetEntry *D_00415030[32];
 extern s32 *D_004150B0[];
 extern UnkSlotSys D_00486FD0;
@@ -114,7 +125,21 @@ void func_002B6520(u8 *arg0, u8 *arg1, s32 arg2);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFC10);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFD20);
+extern "C" void func_002AFD20(UnkObj2AFD20 *obj) {
+    obj->a.x = D_004373E0[0];
+    obj->a.y = D_004373E0[1];
+    obj->a.z = D_004373E0[2];
+    obj->a.w = D_004373E0[3];
+    obj->b.x = 0.0f;
+    obj->b.y = 0.0f;
+    obj->b.z = 0.0f;
+    obj->b.w = 1.0f;
+    obj->c.x = D_004373F0[0];
+    obj->c.y = D_004373F0[1];
+    obj->c.z = D_004373F0[2];
+    obj->c.w = D_004373F0[3];
+    obj->flags = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFDA0);
 
