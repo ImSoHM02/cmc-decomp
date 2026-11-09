@@ -4255,3 +4255,11 @@ ctor7's recipe from main `a5ddf30`. Scripts in `build/ctor8/` (`fb.sh`, `ivt_src
 - **func_002B2DF0 (game_2B2C00) still guarded:** nothing the next C functions use is first used between it and `func_002B3000`. A braced `extern "C" { void func_002B3100(...); }` after `INCLUDE_ASM(func_002B2F40)` puts it in place (tested, not committed): needs a ruling. Row in hard-functions.md.
 - Not started: func_002C0080 and the cvt.w.s list.
 - GATES game55 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7893 -> 7893
+
+## game54, 2026-11-09
+game52's targets, from main 9d27ceb.
+- **Exact (unguarded):** func_002D9980 (`sin(angle = ...)` then `cos(angle)`: the game passes `sin` the sum from `v0`), func_002DAB00 (`u8 *record;` declared, `actor` initialised, `record = D_00417800[i];` after: the split declaration gives the game's colouring and sum order), func_00349300 (`Actor_cardRecordId` in `include/game/actor.h` under the game52 ruling, its result in an `s32 text` declared after `s32 width` and before `rec`; game_341B00's `func_0030BEF0` prototype takes `u16 n`, as game_2F8650/game_2F9AF0 already did). func_003A7EF0 now calls the same inline and stays exact.
+- **Tried, rows updated:** func_003C2690 (size local, x/z locals, `z * w`), func_002D64C0 (`i` first; re-indexed else arm, 26 diffs not kept), func_003B43A0 (split declaration; new row), func_002DA1B0 (`(s8)value + 10`, difference 20), func_0035DFA0 (two load orders), func_002D2730 (diff read only).
+- Proposed name: `Actor_cardRecordId` for the header inline; game_35A5E0 and game_38C400 keep their own `Actor_cardId` (reads `actor->info` twice). Construct for a ruling: the assignment inside a call argument (`sin(angle = ...)`, contributing.md already lists assignment inside an expression).
+- Hand-off: `handoff/game54.md`. Scripts: `build/game54/run.sh`, `unitscores.py`, `rows*.py`.
+- GATES game54 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 7893 -> 7896

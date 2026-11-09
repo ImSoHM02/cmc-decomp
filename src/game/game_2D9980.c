@@ -182,7 +182,6 @@ s32 func_002DF600(void); s32 func_002DF670(void); s32 func_002DF6A0(void); s32 f
 
 }
 
-#ifdef NON_MATCHING
 s32 func_002D9980(void) {
     UnkBattleCursor *cursor = D_004FDFD0->cursor;
     s32 code = D_0048FD40.code[D_0048FD40.pos];
@@ -202,17 +201,13 @@ s32 func_002D9980(void) {
         f64 angle;
 
         dir %= 8;
-        angle = 3.141592f + 3.141592f * (45.0 * dir) / 180.0;
-        actor->cur.pos.x = 80.0 * sin(angle);
+        actor->cur.pos.x = 80.0 * sin(angle = 3.141592f + 3.141592f * (45.0 * dir) / 180.0);
         actor->cur.pos.z = 80.0 * cos(angle);
         actor++;
     }
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002D9980);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002D9B10);
 
@@ -322,12 +317,13 @@ s32 func_002DA8E0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DA8E0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002DAB00(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 i = func_0032E310(op[1], 0);
-    u8 *record = D_00417800[i];
+    u8 *record;
     UnkActor *actor = &D_004FEA30[i];
+
+    record = D_00417800[i];
 
     if (func_00318890(0x43A) != 0) {
         D_0048FD40.regs[0].w = op[0];
@@ -386,9 +382,6 @@ s32 func_002DAB00(void) {
         return 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DAB00);
-#endif
 
 s32 func_002DADA0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
