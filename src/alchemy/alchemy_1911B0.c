@@ -1992,10 +1992,6 @@ void* igParticleArray::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00194D20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00194DA0);
-
 void igParticleArray::registerClass() {
     func_0015E780(func_00194E30);
 }
