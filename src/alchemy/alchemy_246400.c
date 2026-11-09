@@ -433,7 +433,40 @@ extern "C" s64 func_0024DD50(int reg)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DE90);
+extern s64 D_0047C430;
+extern s64 D_0047C438;
+extern s64 D_0047C440;
+extern s64 D_0047C448;
+extern s64 D_0047C450;
+extern s64 D_0047C458;
+extern s64 D_0047C460;
+extern s64 D_0047C468;
+extern s64 D_0047C478;
+extern s64 D_0047C480;
+extern s64 D_0047C490;
+extern s64 D_0047C4A0;
+extern s64 D_0047C4B0;
+extern s64 D_0047C4C0;
+
+extern "C" void func_0024DE90(int reg)
+{
+    switch (reg) {
+    case 0x00: *(volatile s64*)0x12000000 = D_0047C490; break;
+    case 0x02: *(volatile s64*)0x12000020 = D_0047C4B0; break;
+    case 0x07: *(volatile s64*)0x12000070 = D_0047C448; break;
+    case 0x08: *(volatile s64*)0x12000080 = D_0047C458; break;
+    case 0x09: *(volatile s64*)0x12000090 = D_0047C450; break;
+    case 0x0A: *(volatile s64*)0x120000A0 = D_0047C460; break;
+    case 0x0B: *(volatile s64*)0x120000B0 = D_0047C468; break;
+    case 0x0C: *(volatile s64*)0x120000C0 = D_0047C4C0; break;
+    case 0x0D: *(volatile s64*)0x120000D0 = D_0047C478; break;
+    case 0x0E: *(volatile s64*)0x120000E0 = D_0047C430; break;
+    case 0x40: *(volatile s64*)0x12001000 = D_0047C440; break;
+    case 0x41: *(volatile s64*)0x12001010 = D_0047C480; break;
+    case 0x44: *(volatile s64*)0x12001040 = D_0047C438; break;
+    case 0x48: *(volatile s64*)0x12001090 = D_0047C4A0; break;
+    }
+}
 
 extern "C" void func_0024E020()
 {

@@ -589,7 +589,44 @@ extern "C" void func_00260FB0(Ps2Delta* n, int t)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260FB0);
 #endif
 
+#ifdef NON_MATCHING
+struct Ps2TMode {
+    unsigned int CLKS : 2;
+    unsigned int GATE : 1;
+    unsigned int GATS : 1;
+    unsigned int GATM : 2;
+    unsigned int ZRET : 1;
+    unsigned int CUE : 1;
+    unsigned int CMPE : 1;
+    unsigned int OVFE : 1;
+    unsigned int EQUF : 1;
+    unsigned int OVFF : 1;
+    unsigned int p0 : 20;
+};
+struct Ps2TCount { unsigned int COUNT : 16; unsigned int p0 : 16; };
+extern Ps2TMode D_0047D770;
+extern int D_0047D768;
+
+extern "C" void func_00261070()
+{
+    Ps2TCount comp;
+    Ps2TCount count;
+    int t = D_0047D880->_04 * 0x240;
+    D_0047D768 = t / 0xFFFF;
+    comp.COUNT = t % 0xFFFF;
+    *(volatile unsigned int*)0x10000020 = *(unsigned int*)&comp;
+    count.COUNT = 0;
+    *(volatile unsigned int*)0x10000000 = *(unsigned int*)&count;
+    D_0047D770.CLKS = 2;
+    D_0047D770.CMPE = 1;
+    D_0047D770.ZRET = 1;
+    D_0047D770.OVFE = 0;
+    D_0047D770.EQUF = 1;
+    D_0047D770.OVFF = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261070);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002611A0);
 
