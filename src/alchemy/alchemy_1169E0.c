@@ -424,6 +424,9 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+/* The out-of-memory hook igMemoryPool::vfunc54 defers to when one is installed. */
+extern "C" bool (*D_00470A90)(igMemoryPool* pool, unsigned int size, int reason);
+extern "C" void func_0015D9B0(igMetaObject* meta, const char* name);
 extern "C" int func_00167D90(int level, const char* message);
 /* The installed report handler, the report level and whether the level has been read. */
 extern "C" int (*D_003F0400)(int level, const char* message);
@@ -9131,7 +9134,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134EF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134F50);
 
+#ifdef NON_MATCHING
+extern "C" void func_00135010(igMetaObject** meta, const char* name) {
+    *meta = func_00120590(NULL);
+    func_0015D9B0(*meta, name);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135010);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135060);
 
@@ -12307,7 +12317,16 @@ void igMemoryPool::operator delete(void* object) {
     free(object);
 }
 
+#ifdef NON_MATCHING
+bool igMemoryPool::vfunc54(unsigned int size, int reason) {
+    if (D_00470A90) {
+        return D_00470A90(this, size, reason);
+    }
+    return reason == 4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__12igMemoryPoolFUii);
+#endif
 
 void igMemoryPool::vfunc28() {
     func_00152400();
