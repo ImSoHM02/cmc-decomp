@@ -3,6 +3,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/stage.h"
+#include "game/board.h"
 
 /* The 14-byte card records of D_0041AB90 (view, as game_35A5E0's): a 3-bit kind at bits
  * 12-14 of the first halfword. */
@@ -49,10 +50,8 @@ extern char D_004934C0[];
 void func_00364D50(u8 index);
 void func_00397640(UnkActor *actor, char *arg1);
 
-extern u32 *D_005033A0;
-
-void func_0035E500(u32 *obj, s32 arg1, s32 arg2);
-void func_0035EFE0(u32 *obj);
+void func_0035E500(UnkBoardView *board, s32 arg1, s32 arg2);
+void func_0035EFE0(UnkBoardView *board);
 void func_00391620(UnkActor *record);
 s32 func_003A71E0(void);
 s32 func_003A7200(void);
@@ -79,6 +78,11 @@ void func_00377A30(UnkActorVec4 *out, UnkActorVec4 *pos);
 void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
 void func_002FE590(s32 command);
 void func_002FF330(s32 sound, s32 arg1, s32 arg2, f32 volume);
+s32 func_0039AEE0(UnkActor *actor, s32 mode);
+extern u16 D_004FE920;
+extern u16 D_004FE922;
+extern u16 D_0048FF26;
+extern s64 D_004934C8;
 }
 
 /* Script opcode: attaches stage entry op[0] (0xFF: the first of D_004FE910) to actor op[1] and
@@ -125,12 +129,12 @@ s32 func_003A7200(void) {
     return 1;
 }
 
-/* Script opcode: sets or clears bit 15 of *D_005033A0 from a one-byte operand. */
+/* Script opcode: sets or clears bit 15 of the board's flags from a one-byte operand. */
 s32 func_003A7220(void) {
     if (D_0048FD40.code[D_0048FD40.pos] != 0) {
-        *D_005033A0 |= 0x8000;
+        D_005033A0->flags |= 0x8000;
     } else {
-        *D_005033A0 &= ~0x8000;
+        D_005033A0->flags &= ~0x8000;
     }
     D_0048FD40.pos++;
     return 1;
@@ -244,7 +248,36 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9660);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A96E0);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_003A9A30(void) {
+    u8 *operand = &D_0048FD40.code[D_0048FD40.pos];
+    s32 x = D_004FE920;
+    s32 z = D_004FE922;
+    UnkActor *actor;
+    s32 i;
+
+    if (!(D_005033A0->cells[x + z * D_005033A0->sizes[D_005033A0->size]->w].flags & 0x40)) {
+        D_0048FD40.pos += 2;
+        D_0048FD40.pos += (s16)((operand[3] << 8) | operand[2]);
+        return 1;
+    }
+    for (i = 0, actor = D_004FEA30; i < 32; i++, actor++) {
+        if (actor->flags & 1) {
+            s32 cellZ = (s32)(actor->cur.pos.z / 10.0f);
+            s32 cellX = (s32)(actor->cur.pos.x / 10.0f);
+            if (cellX == x && cellZ == z) {
+                D_0048FD40.pos += 2;
+                D_0048FD40.pos += (s16)((operand[3] << 8) | operand[2]);
+                return 1;
+            }
+        }
+    }
+    D_0048FD40.pos += (s16)((operand[1] << 8) | operand[0]);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9A30);
+#endif
 
 /* Script opcode: when func_0039A4C0 holds for actor 0xFE and the list, calls the signed 16-bit
  * relative target (the return address pushed); else skips the operand. */
@@ -344,7 +377,43 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAF40);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_003AB020(void) {
+    u8 first = 0;
+    u8 last = 16;
+    u8 result;
+    s32 played = 0;
+    s32 i;
+    UnkActor *actor;
+
+    if (D_0048FD40.code[D_0048FD40.pos] == 1) {
+        first = last;
+        last += 16;
+    }
+    for (i = first, actor = &D_004FEA30[i]; i < last; i++, actor++) {
+        if (actor->flags & 1) {
+            UnkBoardView *board = D_005033A0;
+            s32 id = board->cells[(s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w].id;
+            if (id == 0x820 || id == 0x826 || id == 0x82D) {
+                if (actor->info->fields11b.kind != 3) {
+                    result = func_0039AEE0(actor, -1);
+                    played = 1;
+                }
+                if ((D_0048FF26 == 14 || D_0048FF26 == 20) && result == 3) {
+                    D_004934C8 |= 1 << i;
+                }
+            }
+        }
+    }
+    if (played) {
+        func_002FF330(0xA601, 0x40, 0, 120.0f);
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AB020);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AB200);
 
