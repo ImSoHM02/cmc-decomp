@@ -23,7 +23,7 @@ public:
     virtual void vfunc2C(); /* 2C: func_00160F20 (vtab2) */
     virtual igDirEntry* vfunc60(); /* 60: func_00160F60 (vtab2) */
     virtual void vfunc64(); /* 64: func_00161350 (vtab2) */
-    virtual void vfunc68(); /* 68: func_00161370 (vtab2) */
+    virtual void vfunc68(igObject* object); /* 68: func_00161370 (vtab2; object argument alch246) */
     virtual void vfunc90(igIGBFile* file); /* 90: func_00161590 (vtab2) (alch125) */
     virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (vtab2) */
     virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (vtab2) */
@@ -32,7 +32,7 @@ public:
     virtual void vfunc78(); /* 78: func_001617E0 (vtab2) */
     virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (vtab2; file argument alch133) */
     virtual void vfunc58(); /* 58: func_001619F0 (vtab2) */
-    virtual void vfunc5C(); /* 5C: func_00161A10 (vtab2) */
+    virtual void vfunc5C(igObject* object); /* 5C: func_00161A10 (vtab2; object argument alch246) */
     igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     igStringRef _typeMetaName; /* 0x20 igStringMetaField (hand: twins1, counted string) */
     int _majorVersion; /* 0x24 igIntMetaField */

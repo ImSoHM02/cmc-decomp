@@ -4812,3 +4812,9 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - Exact, kept guarded for a ruling: `func_0038C140` (`next = (u8)D_004934ED.value + 1;` and `next = (u8)D_004934ED.value;`, a `(u8)` cast on a `u8 : 4` bitfield read: the game masks the extracted field with 0xFF, 2.3 only with the cast).
 - NonMatching bodies committed: `func_002B0600` (4), `func_0033B8E0` (real `igLightStateSet`), `func_002B3540`/`func_002B3650` (1 instruction each), `func_002F4B70` (46). Rows updated.
 - `func_002B2CB0`: a `u16 mode` parameter breaks `func_002B3E70`; not kept.
+
+## alch246
+- Rename batch: igDirEntry slots 0x5C and 0x68 take `igObject*` (`vfunc5C__10igDirEntryFP8igObject`, `vfunc68__10igDirEntryFP8igObject` and igObjectDirEntry's two overrides); no other class overrides them. igObjectDirEntry's bodies are `if (object) igObjectRef::release(object);`, exact on the first build.
+- Exact and unguarded in alchemy_1169E0: func_0014CE70 (__internalObjectList remove-at, `_count - 1` re-read each pass), func_0014F730 (string copy through func_0014F420), func_00151C80 (memory-file entry removal by name through func_00161DD0), func_0015BEF0 (igMetaEnum name at index, `igStringRef()` when out of range), func_00152790 (pool by index: odd from D_00470AB8, even from D_00470AB0), func_0015AA70 (index of a pool in an igMemoryPoolArray), func_00160C30/func_00160C80 (an object's pool vfuncCC/vfuncD4), func_00161B60 (add the references of another list's objects, then func_0013A8E0).
+- Not matched: func_0015BF40 (2 diffs, branch target of `bltz`), func_0013AE30 (7, inline-result shape); rows written.
+- alchemy_1027D0's smallest (`__dt__11igStringRefFv`, func_00116670/F0) are out-of-line destructors (igStringRef's and igRef<T>'s), left alone as inline/template members.
