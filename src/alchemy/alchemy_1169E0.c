@@ -11450,7 +11450,7 @@ extern "C" void func_00152100(void* block) {
     free(block);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__12igMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__12igMemoryPoolFUii);
 
 void igMemoryPool::vfunc28() {
     func_00152400();

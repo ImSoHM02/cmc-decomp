@@ -24,7 +24,10 @@ public:
     igMemoryPool(); /* 0x1225B0, out of line (hand: alch13) */
     virtual void vfunc28(); /* 28: func_00152150 (vtab4) */
     virtual void vfunc2C(); /* 2C: func_00152160 (vtab4) */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    /* 0x54: alloc__18igMallocMemoryPoolFUiUs calls it with the size and 3 when the system allocation
+       fails and retries while it returns true; the body defers to the D_00470A90 hook, else returns
+       reason == 4. (hand: sig23) */
+    virtual bool vfunc54(unsigned int size, int reason);
     virtual igResult init(void* block, unsigned long size, bool arg) = 0; /* 0x58 */ /* hand: igref1; sig1, size and arg from the overrides' sd/sb stores */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch10 */
     virtual void* vfunc60() = 0; /* 0x60 */ /* hand: alch10 */
