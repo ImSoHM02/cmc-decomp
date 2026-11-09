@@ -1,32 +1,29 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-Last lane: alch236 (from `7cb4c62`). See matching-log "## alch236".
+Last lane: alch237 (from `8b6ec1d`). See matching-log "## alch237".
 ## Done this lane
-- igMemoryPool 0x68 `bool ()`, 0x148 `void (const char* title)`, 0x150 `void (igEventTracker*)`
-  typed in igMemoryPool.h and the alias/arena/malloc/stack headers; mangled renames applied
-  (`FPCc`, `FP14igEventTracker`; `build/alch236/ren1.py`).
-- Exact and unguarded: 0x150 in all five classes, 0x148 base, 0x68 base.
-  - 0x148: `(int)vfuncB4()` etc. as format arguments (truncation of the 64-bit slot values,
-    `dsll32`/`dsra32`). Needs a ruling (a value cast, not same-type).
-  - 0x68: one `int i;` at the top shared by both loops, `igMemoryPool* pool` loop-local.
-    `igMemoryPoolArray { igMemoryPool** _data; int _count; }` declared in the unit for
-    D_00470AB8/D_00470AB0 (data at 0, count at 4).
+- igMemoryPool 0x148 overrides exact: malloc (0x1837A0), arena (0x171470), alias (0x134620).
+  - Lever: int counters read into locals after the title block; the first declared local gets
+    the highest saved register, so order the declarations by the target's s-registers.
+  - Value casts re-extend at the call: malloc/arena `int` locals passed as `(long)`, alias
+    `long` locals passed as `(int)` (alias net count `long netAllocs = _nAllocs - _nFrees;`).
+    Needs a ruling together with alch236's `(int)` slot casts.
+  - Arena/alias reproduce MWCC losing varargs values (arena: 10 stack args all the net-high
+    value; alias: the 0x17C value never reaches t1). Natural C reproduced it with no tricks.
 ## Open targets (in order)
-- 0x148 overrides (alias 0x134620, arena 0x171470, malloc 0x1837A0), still INCLUDE_ASM:
-  same title prefix, then many slot values (0x170-0x17C, 0x198/0x19C, func_001713F0 buffers),
-  all passed as `int` (dsll32/dsra32) on a long printf; malloc is the shortest.
-- Register work: igEventTracker 0x74 (7 diffs; try `int i;` without initialiser at the top,
-  the 0x68 lever), igLocationTable 0x64, igMemoryDictionary 0x70/0x78 (rows).
+- igEventTracker 0x74 (7 diffs; `i` s2 vs s0). Source order is exhausted (alch220/236/237 rows);
+  next is the IR colouring dump (`python tools/mwdump.py`, `tools/mwdump_read.py`).
+- igLocationTable 0x64, igMemoryDictionary 0x70/0x78 (rows; try the declaration-order lever).
 - game72's `func_002AFEB0`: member-wise `igQuaternionf::operator=` in igTypes.h (not tried;
-  full gates must show no exact function lost).
+  full gates must show no exact function lost anywhere, rulings alch20-22).
 ## Avoid
-- `python -` and compound `( ...; echo )` bash wrappers: the guard refuses the latter; write a
-  script file and run one plain command.
-- An `unsigned short` constructor parameter: MWCC re-extends it in the callee.
-- `long` is 64-bit: slots returning `unsigned long` print through `(int)` casts.
+- `python -`, compound shell commands with `;`/`for`/heredoc appends: the worktree guard
+  refuses them. Write a script file (`build/alch237/gen148.py SRC OUT OLD NEW` makes variants).
+- `long` is 64-bit: `unsigned long` slots print through `(int)` casts.
+- `long` locals with `(int)(a - b)` give `dsubu`; the target's `subu` needs int arithmetic.
 ## Tools
 - `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE -v` (one block per function per file).
-- `python build/alch236/show.py NAME` prints a function's asm on one line.
-- `build/alch236/gen68.py` (variant generator pattern), `e1.txt`/`e2.txt` (0x74 tries).
+- `python build/alch237/show.py NAME [-f]` prints a function's asm on one line.
+- Blocks: `build/alch237/m5.txt` (malloc), `a2.txt` (arena), `l4.txt` (alias), `e1-e3.txt` (0x74).
 - CPU: owner asked for `ninja -j1`, one build at a time, gates once at the end.
 ## Rows to read
 - `docs/hard-functions.md`: igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary 0x70/0x78.

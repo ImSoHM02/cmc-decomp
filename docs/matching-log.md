@@ -4687,3 +4687,10 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **Nothing made exact.** `func_002C0080` (game_2BFB00) 232 -> 22 diffs: a `u8 cam` local assigned from the `s32` index before `func_0036D8E0` and passed to both camera calls (the game narrows in place), `if (d >= 0.0f)` with the `+=` arm first in both wrap blocks (the game falls through to the add), a separate `turn` local for the 0x1000 block (sharing `d` swapped f1/f2 there), and `func_002B2860` declared `(UnkCam *, f32, u16, u16)` as in game_2BB7A0 (the float is set up first; `func_002BFB00` and `func_002C0E80` stay exact). Left: kind and index swap s3/s4; the allocator simulation says kind's vreg must be numbered after the flags temp. `func_002C1500` stays guarded with it.
 - `func_0033CD70`: game75's argument locals kept (6 diffs, head copies only); its defuse WARN (reordered parameter copies paired by position) is in `config/gate_known.txt`.
 - Lever: in MWCC 2.3, `if (x >= 0.0f) A else B` gives `c.lt.s` + `bc1t` to B with A falling through; `if (x < 0.0f) B else A` the reverse. Use the order the game's fall-through shows.
+
+## alch237
+- **Exact:** igMallocMemoryPool, igArenaMemoryPool and igAliasMemoryPool 0x148 (`vfunc148__*FPCc`, stats print).
+  - Lever: the int counters read into locals after the title block, declared in the order that gives the target's colouring (the first declared gets the highest saved register), passed through value casts so each is re-extended at the call: malloc and arena `int` locals with `(long)` casts, alias `long` locals with `(int)` casts (its net count, `long netAllocs = _nAllocs - _nFrees;`, is extended at the definition and again at the use). Slot values keep the base's `(int)` casts.
+  - The arena and alias calls reproduce MWCC losing arguments in a long varargs call (game-engine.md, pool slot 0x148).
+  - New prototypes in the unit: `func_001713F0` and `func_001712D0` (enum or flag value to text in a buffer), `func_00159680` (object name), forward declarations of `func_0017C320`/`func_0017C340`.
+- igEventTracker 0x74: three more declaration orders (12, 19, 9 diffs); row updated, next is the IR dump.
