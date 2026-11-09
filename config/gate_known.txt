@@ -207,3 +207,4 @@ equiv  alchemy/alchemy_25BE10:func_0025C070  a55091d07c6f  2026-11-09  same: lhu
 equiv  game/game_3A63C0:func_003AA0C0  4af9280ef14b  2026-11-09  known difference 1: sltiu on the u16 D_004934E2 against the game's slti; both agree on 0..0xFFFF (game41)
 equiv  game/game_3B1960:func_003B43A0  ca139c306d5e  2026-11-09  known difference 1: slti on the u8 actor index against our sltiu; both agree on 0..0xFF (game43)
 defuse  alchemy/alchemy_1DDC30:vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject  925c3d92f346  2026-11-09  the sprintf at 0x320 gets a different t0 (the target's loop counter); the format takes two %s, so only a0-a3 are read, and they carry the same values in both builds (dcast2; orchestrator at the merge)
+equiv  alchemy/alchemy_1DDC30:func_001FC970  9261987a2491  2026-11-09  the target tests _hierarchy through sltu zero,v0 then beqz, ours branches on the load: the same test (alch212)

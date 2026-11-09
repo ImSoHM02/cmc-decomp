@@ -2775,7 +2775,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__7igGroupFv);
 
 void* igSceneInfo::instantiateVtable() {
     igSceneInfo* object = new (0) igSceneInfo;
@@ -3009,7 +3009,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7EE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7EF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7F00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__9igAttrSetFv);
 
 void igPlanarShadowShader::registerClass() {
     func_0015E780(arkRegister);
@@ -5690,7 +5690,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2AA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2AB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__11igTraversalFv);
 
 void igCommonTraversal::registerClass() {
     func_0015E780(arkRegister);
@@ -8524,7 +8524,19 @@ unsigned char igTransformSequence1_5::vfuncE8() {
     return _drivenChannels;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy) {
+    int count = hierarchy->vfunc58();
+    if (count == 0 || binding->_hierarchy) {
+        return false;
+    }
+    binding->_hierarchy = hierarchy;
+    binding->_boneTrackIdxArray = (int*)func_00160BA0(binding, count * 4);
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC970);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCA40);
 
