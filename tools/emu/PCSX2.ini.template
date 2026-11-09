@@ -1,0 +1,68 @@
+; Scratch PCSX2 v2.8.2 settings written by launch.ps1 into <scratch>/PCSX2/inis/PCSX2.ini.
+; @NAME@ fields are filled in by the launcher. Folders without a path are relative
+; to the scratch data dir (-datapath), so saves, cards, cache and logs stay there.
+
+[UI]
+SettingsVersion = 1
+SetupWizardIncomplete = false
+StartFullscreen = false
+HideMainWindowWhenRunning = true
+RenderToSeparateWindow = true
+ConfirmShutdown = false
+PauseOnFocusLoss = false
+InhibitScreensaver = false
+DisplayWindowGeometry = @GEOMETRY@
+
+[AutoUpdater]
+CheckAtStartup = false
+
+[EmuCore]
+EnableFastBoot = true
+EnablePINE = @PINE@
+PINESlot = @PINESLOT@
+EnableDiscordPresence = false
+SaveStateOnShutdown = false
+BackupSavestate = false
+HostFs = false
+EnableCheats = false
+EnablePatches = true
+McdFolderAutoManage = false
+
+[Achievements]
+Enabled = false
+
+[InputSources]
+SDL = false
+XInput = false
+DInput = false
+
+[SPU2/Output]
+OutputMuted = true
+StandardVolume = 0
+Backend = Null
+
+[Folders]
+Bios = @BIOSDIR@
+Snapshots = snaps
+Savestates = sstates
+MemoryCards = memcards
+Logs = logs
+Cache = cache
+Cheats = cheats
+Patches = patches
+Covers = covers
+Textures = textures
+InputProfiles = inputprofiles
+Videos = videos
+
+[Filenames]
+BIOS = @BIOSFILE@
+
+[MemoryCards]
+Slot1_Enable = true
+Slot1_Filename = Mcd001.ps2
+Slot2_Enable = false
+
+[GameList]
+RecursivePaths =
+Paths =
