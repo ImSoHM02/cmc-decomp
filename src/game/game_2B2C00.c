@@ -43,6 +43,8 @@ extern char D_00487810[0x8000];
 typedef struct UnkTrackNode {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ void *value;
+    /* 0x08 */ char pad08[0x10];
+    /* 0x18 */ f32 unk18; /* set by func_002B6520 */
 } UnkTrackNode;
 
 /* An entry of the table D_0048F810 points to (8 bytes each; D_0048F82C is the last index). */
@@ -360,7 +362,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B63C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6480);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6520);
+/* Sets unk18 of every tracked node whose value address lies in [start, end). */
+extern "C" void func_002B6520(void *start, void *end, s32 value) {
+    UnkTrackSlot *slot = D_0048F810.slots;
+    f32 f = value;
+    s32 i;
+    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+        if (slot->node != NULL && slot->node->value >= start && slot->node->value < end) {
+            slot->node->unk18 = f;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6590);
 

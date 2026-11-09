@@ -144,8 +144,8 @@ s32 func_003AE0F0(void); s32 func_003AE180(void); s32 func_003AE2E0(void); s32 f
 s32 func_003AE470(void); s32 func_003AE500(void); s32 func_003AE610(void); s32 func_003AE6C0(void);
 s32 func_003AE7C0(void); s32 func_003AE940(void); s32 func_003AEC20(void); s32 func_003AF810(void);
 s32 func_003AF840(void); s32 func_003AFAF0(void); s32 func_003AFC10(void); s32 func_003AFC30(void);
-s32 func_003AFC50(void); s32 func_003AFC80(void); s32 func_003B02E0(void); s32 func_003B0460(void);
-s32 func_003B0DD0(void); s32 func_003B1040(void); s32 func_003B1110(void);
+s32 func_003AFC50(void); s32 func_003AFC80(void); s32 func_003B02E0(void);
+s32 func_003B1040(void); s32 func_003B1110(void);
 s32 func_003B1500(void); s32 func_003B1780(void); s32 func_003B18C0(void);
 
 }
@@ -641,7 +641,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B02E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0460);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0DD0);
+/* The context func_003B0460 reads: only unkC (a node) is used there. */
+typedef struct UnkGeomVisit {
+    /* 0x00 */ s32 unk00;
+    /* 0x04 */ s32 unk04;
+    /* 0x08 */ s32 unk08;
+    /* 0x0C */ s32 unk0C;
+    /* 0x10 */ char pad10[0x40];
+} UnkGeomVisit;
+extern "C" s32 func_003B0460(s32 arg0, s32 node, UnkGeomVisit *ctx);
+extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
+    UnkGeomVisit ctx;
+    ctx.unk0C = arg1;
+    func_003B0460(0, node, &ctx);
+    return node;
+}
 
 extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32 arg4, s32 arg3) {
     if (node != NULL) {
