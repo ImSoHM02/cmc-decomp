@@ -16,7 +16,6 @@ struct Ps2Thread;
 extern Ps2Thread* D_0047D6D0[];
 extern "C" void func_0025F640(Ps2Thread* thread);
 
-extern "C" void func_00258E80(int id, void* arg);
 
 extern int D_0047D600[];
 extern unsigned int D_004742F0[];

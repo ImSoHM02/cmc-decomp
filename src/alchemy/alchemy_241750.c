@@ -86,7 +86,6 @@ extern int D_003F8C88;
 extern Ps2Node18* D_0047A4D8;
 extern Ps2Link* D_0047A860;
 extern int D_0047D508;
-extern "C" void func_00258E80(int id, void* arg);
 
 extern "C" void func_00241750(int i, const char* name)
 {

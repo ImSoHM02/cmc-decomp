@@ -34,6 +34,9 @@ void func_0024E6D0(int index, void* light);
 void func_0024E740(const igVec4f* color);
 /* Slot index takes the record (flag 2 at 0x44 marks it dirty) (sig26). */
 void func_0024E780(int index, void* record);
+/* Asm (0x258E80). The callers pass a small id and the address of a state word or
+   list (sig26). */
+void func_00258E80(int id, void* arg);
 void func_002614B0(int value);
 }
 

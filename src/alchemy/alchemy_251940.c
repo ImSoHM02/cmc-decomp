@@ -32,7 +32,6 @@ extern Ps2Alarm* D_0047D510;
 extern Ps2Alarm* D_0047D518;
 extern Ps2Alarm* D_0047D520;
 extern int D_0047D570;
-extern "C" void func_00258E80(int count, Ps2Alarm** list);
 extern "C" int DIntr(void);
 extern "C" int EIntr(void);
 extern "C" s64 func_00246390();

@@ -79,7 +79,6 @@ extern int D_00474400;
 extern Ps2ListNode* D_00474408;
 extern Ps2Slot64 D_00474440[];
 extern "C" void func_0023E060(int state, int on);
-extern "C" void func_00258E80(int id, void* arg);
 
 extern "C" void func_0023DC20(int state)
 {
