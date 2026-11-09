@@ -10413,7 +10413,6 @@ void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6,
     } while (i < last && offset != -1);
 }
 
-#ifdef NON_MATCHING
 int igEventTracker::vfunc74(int value) {
     int bucket = vfuncB8(value);
     int offset;
@@ -10436,9 +10435,6 @@ int igEventTracker::vfunc74(int value) {
     } while (++i < count);
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__14igEventTrackerFi);
-#endif
 
 int igEventTracker::vfunc80(int index) {
     igCharListNoClean* records = _eventRecords;
@@ -11435,7 +11431,6 @@ int igLocationTable::vfunc60(unsigned int key) {
     return found;
 }
 
-#ifdef NON_MATCHING
 igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
@@ -11481,9 +11476,6 @@ igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igLocationTableFUiPciPiPciPi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__15igLocationTableFv);
 
@@ -11818,7 +11810,6 @@ int igMemoryDictionary::vfunc6C() {
     return _count;
 }
 
-#ifdef NON_MATCHING
 igResult igMemoryDictionary::vfunc70(unsigned int key, unsigned int* value) {
     unsigned int* entry = (unsigned int*)_memoryEntries->_data + _cachedIndex * 2;
     if (entry[0] == key) {
@@ -11849,9 +11840,6 @@ igResult igMemoryDictionary::vfunc70(unsigned int key, unsigned int* value) {
     } while (++i < capacity);
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__18igMemoryDictionaryFUiPUi);
-#endif
 
 igResult igMemoryDictionary::vfunc74(unsigned int key, unsigned int value) {
     int i = 0;
@@ -11886,7 +11874,6 @@ igResult igMemoryDictionary::vfunc74(unsigned int key, unsigned int value) {
     return D_0042B278;
 }
 
-#ifdef NON_MATCHING
 igResult igMemoryDictionary::vfunc78(unsigned int key) {
     int i = 0;
     int capacity = _memoryEntries->_count / 2;
@@ -11922,9 +11909,6 @@ igResult igMemoryDictionary::vfunc78(unsigned int key) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__18igMemoryDictionaryFUi);
-#endif
 
 unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     if (_capacity != 0) {
