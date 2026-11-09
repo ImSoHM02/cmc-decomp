@@ -4281,8 +4281,6 @@ void* igIniShaderFactory::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001ED340);
-
 void igIniShaderFactory::registerClass() {
     func_0015E780(arkRegister);
 }
