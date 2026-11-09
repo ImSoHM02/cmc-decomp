@@ -15829,7 +15829,27 @@ void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigne
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__18igMallocMemoryPoolFPvUi);
 
+#ifdef NON_MATCHING
+void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
+    func_001814F0(this);
+    func_00181570(this);
+    void* newBlock = alloc(size, alignment);
+    func_00181530(this);
+    if (block == NULL || newBlock == NULL) {
+        return func_001815A0(this, newBlock);
+    }
+    unsigned int copySize = func_0014F670(block);
+    if (size < copySize) {
+        copySize = size;
+    }
+    memcpy(newBlock, block, copySize);
+    func_00181570(this);
+    vfuncF4(block);
+    return newBlock;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__18igMallocMemoryPoolFPvUiUs);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__18igMallocMemoryPoolFv);
 
