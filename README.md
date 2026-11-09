@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 27.86% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 27.91% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -23,9 +23,9 @@ zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
 | zlib and libpng | 91 KB | 164 | 99.38% (149) | 99.38% (149) |
-| Alchemy | 1,362 KB | 7,570 | 40.57% (5,876) | 41.01% (6,045) |
+| Alchemy | 1,362 KB | 7,570 | 40.64% (5,879) | 41.07% (6,048) |
 | Sony SDK and libc (assembly for now) | 184 KB | 873 | 0.00% (0) | 0.00% (0) |
-| Total | 1,637 KB | 8,607 | 39.27% (6,025) | 39.63% (6,194) |
+| Total | 1,637 KB | 8,607 | 39.33% (6,028) | 39.69% (6,197) |
 
 The game and the CodeWarrior runtime were built with a CodeWarrior build that is not
 public. Their functions are matched with the reconstructed compiler, the public
@@ -34,10 +34,10 @@ public. Their functions are matched with the reconstructed compiler, the public
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 12.43% (1,715) | 12.63% (1,718) |
+| Game | 1,201 KB | 3,310 | 12.45% (1,718) | 12.65% (1,721) |
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 15.79% (27) |
-| Total | 1,211 KB | 3,355 | 12.44% (1,740) | 12.66% (1,745) |
+| Total | 1,211 KB | 3,355 | 12.46% (1,743) | 12.68% (1,748) |
 
-All code: 2,847 KB in 11,962 functions, 27.86% linked (7,765) and 28.16% matched one by one (7,939).
+All code: 2,847 KB in 11,962 functions, 27.91% linked (7,771) and 28.20% matched one by one (7,945).
 
 <!-- progress:end -->
