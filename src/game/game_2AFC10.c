@@ -155,9 +155,40 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0160);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0210);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B02D0);
+#ifdef NON_MATCHING
+/* Mirrors the unit on x: the scale's x keeps its size and takes the sign of `flip`. */
+extern "C" void func_002B02D0(UnkObj2AFD20 *obj, s32 flip) {
+    f32 x = obj->c.x;
+    f64 sign;
 
+    if (x < 0.0f) {
+        x = -x;
+    }
+    sign = flip ? -1.0 : 1.0;
+    obj->c.x = sign * x;
+    obj->flags |= 3;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B02D0);
+#endif
+
+#ifdef NON_MATCHING
+/* The same on y, through a pointer to the field. */
+extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
+    f32 *y = &obj->c.y;
+    f32 v = *y;
+    f64 sign;
+
+    if (v < 0.0f) {
+        v = -v;
+    }
+    sign = flip ? -1.0 : 1.0;
+    *y = sign * v;
+    obj->flags |= 3;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0360);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B03F0);
 
