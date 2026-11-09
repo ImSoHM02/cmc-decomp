@@ -13,11 +13,12 @@ Merge sig25's last commit. Read `docs/matching-log.md` "## sig25".
   `igObjectRefMetaField.h` (`igMetaField*, igObject*`), `func_001D5D70` in `igMatrix44fMetaField.h`
   (`const igMatrix44f&`; the 1C9820 body passes `&value`), `func_0015E090` in `igMetaObject.h`
   (`void (*)(igMetaObject* meta)`; 1C9820's asm `func_001D8510` takes `igMetaObject*`).
+- `ps2layer.h` also holds `func_0023F270(s64)`, `s64 func_00246520()`, `func_00246550(int, s64)`, `func_002466C0(int, s64)`.
 
 ## Open, in order
 1. The PS2 layer's other split declarations (`python F:/Projects/DC/decomp/build/tools-shared/worker_tools/sig24/decls.py . alchemy`):
-   `func_0023F270`, `func_0023F310`, `func_0023F750`, `func_0023FCC0`, `func_0023FE00`, `func_00246400`,
-   `func_00246520`, `func_00246550`, `func_002466C0`, `func_0024D4D0`, `func_0024E6D0`/`E740`/`E780`,
+   `func_0023F310` (body `float*`, 1911B0 `igVec4f*`), `func_0023F750`, `func_0023FCC0`, `func_0023FE00`, `func_00246400`,
+   `func_0024D4D0`, `func_0024E6D0`/`E740`/`E780`,
    `func_00258E80`, `func_0025BD00`, `func_0025EEE0`, `func_00260450`, `func_00260E50`/`E70`, `func_002614B0`,
    and data `D_0047C420` (six struct views), `D_003FCC40`, `D_0047D550`, `D_0047D590`. Move each into
    `include/alchemy/ps2layer.h` with the body's or the callers' type. `func_0015EC00` and `func_0018BDD0` too.
