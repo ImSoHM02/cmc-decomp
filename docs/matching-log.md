@@ -4449,6 +4449,26 @@ Declarations only (game62/game63 had the bodies).
 - Scripts: build/sig32/ (apply1-4.py, relocs.py, fnrel.py = side by side with relocations, base vs expected; quickscore.sh).
 - GATES sig32 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7931 -> 7931.
 
+## game69, 2026-11-10
+Base d2da83e. Compiler 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc.
+- **Exact (written unguarded):** `func_0033C3D0` (game_337FF0): `if (D_005032D0 != NULL) { delete
+  D_005032D0; } D_005032D0 = NULL;` on the real class (`UnkSingleton : UnkRec33D` with
+  `UnkLightSlot lights[24]`, `UnkLightSlot : UnkLight`, class `operator delete` calling
+  `func_0014F780`). The compiler makes `UnkLightSlot`'s destructor itself, so the matched C
+  `func_0033C440` is gone; renamed `__dt__12UnkLightSlotFv` (0x33C440), `__dt__8UnkLightFv`
+  (0x33E630, now `UnkLight::~UnkLight()` in game_33D360) and `__dt__9UnkRec33DFv` (0x33FF60).
+  Levers: the explicit `if` (a bare `delete` folds the destructor's own null test; the game
+  keeps both `beqz`), and the definition placed before `func_0033C380` (MWCC emits a function
+  that needs a compiler-made destructor after the next function definition, then the destructor).
+- **func_002AABC0/func_002AAC30:** still 4 and 5 with an `objs` base local and with
+  `UnkTimedObj D_00486550[]` (both unchanged); a `u32 mask` local or a `u16 index` local is worse
+  (8, 13). Row updated.
+- **Survey (`build/game69/survey.py`):** helpers whose body reappears in a following function of
+  the same unit. Only game_309F50 has C on both sides (`func_0030C580` in `func_0030E8B0`): with
+  `-inline auto` it loses the exact `func_0030C4F0` (19 diffs) and leaves `func_0030E8B0` at 159.
+  Refused. Other hits have an `INCLUDE_ASM` caller or helper, or are already on the flag.
+- GATES game69 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7977 -> 7978.
+
 ## game66, 2026-11-10
 Base dec7ec4. `-inline auto` per game unit (the inline-after-use pattern), ruled testable on single units.
 - **Kept (no exact function lost, build byte-identical):** `game_2B2C00`, `game_300F70`, `game_32B1C0`

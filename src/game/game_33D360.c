@@ -23,12 +23,17 @@ typedef struct UnkLightColor {
     /* 0x8 */ s32 unk8;
 } UnkLightColor;
 
+extern "C" void func_0014F780(void *p);
+
 typedef struct UnkLight {
     /* 0x00 */ char pad00[0x38];
     /* 0x38 */ u32 flags;
     /* 0x3C */ u8 level;
     /* 0x3D */ char pad3D[7];
     /* 0x44 */ UnkLightColor slots[4];
+
+    ~UnkLight();
+    void operator delete(void *p) { func_0014F780(p); }
 } UnkLight;
 
 /* A bitset with its own storage. */
@@ -136,14 +141,8 @@ extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
     return light;
 }
 
-extern "C" void *func_0033E630(void *obj, s32 flags) {
-    if (obj) {
-        func_0033F4F0(obj);
-        if ((s16)flags > 0) {
-            func_0014F780(obj);
-        }
-    }
-    return obj;
+UnkLight::~UnkLight() {
+    func_0033F4F0(this);
 }
 
 extern "C" bool func_0033E690(UnkBankEntry33D *entry) {
@@ -216,7 +215,7 @@ extern "C" UnkRec33D *func_0033FF40(UnkRec33D *rec) {
     return rec;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FF60);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", __dt__9UnkRec33DFv);
 
 void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
     s32 size;
