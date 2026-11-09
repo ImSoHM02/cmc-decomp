@@ -414,6 +414,8 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" char* func_001713F0(char* buffer, int size, int value, igMetaEnum* meta);
+extern "C" char D_0042E820[];
 extern "C" char D_004294F0[];
 extern "C" char D_0042A150[];
 /* hand: alch236. The two pool lists slot 0x68 walks: data at 0, count at 4. */
@@ -16410,7 +16412,24 @@ unsigned int igMallocMemoryPool::vfunc13C(void* block) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__18igMallocMemoryPoolFPv);
 #endif
 
+#ifdef NON_MATCHING
+void igMallocMemoryPool::vfunc148(const char* title) {
+    char buffer[64];
+    if (title && *title) {
+        func_00164010(D_004294F0, title);
+        func_00164260();
+    }
+    int netAllocsHigh = _netAllocsHigh;
+    int nFrees = _nFrees;
+    int nAllocs = _nAllocs;
+    func_00164010(D_0042E820, (int)vfuncB4(), (int)vfuncB8(), (int)vfunc170(), (int)vfunc174(),
+                  (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)vfuncA0(),
+                  func_001713F0(buffer, sizeof(buffer), _messageLevel, func_00131A60()));
+    func_00164260();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__18igMallocMemoryPoolFPCc);
+#endif
 
 igEventTracker* igMallocMemoryPool::vfunc14C() {
     return _eventTracker;
