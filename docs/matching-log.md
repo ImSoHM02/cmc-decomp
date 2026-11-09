@@ -3820,3 +3820,8 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_001B3950` exact and unguarded: the new `igPsx2ClutList` pool struct with an `isUsed(int)` inline; the loop guard is `i > -1` (`slti`/`beqz`), `i >= 0` gives `bgez`.
 - `func_001B40C0`: guarded NON_MATCHING, 7 register diffs (slot and texture locals swap s1/s2) over three spellings; row written.
 - GATES alch204 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7654 -> 7656
+
+## alch205, 2026-11-09
+- `func_001B3A40` exact and unguarded: frees a CLUT handle (`isUsed`, the GS free, the igRef release, the heap block, then the free-list push written like `vfuncB4`). `igPsx2ClutEntry` merged into `igPsx2ClutSlot` (`void* _10`).
+- `func_001B3BE0`: guarded NON_MATCHING (switch on the report answer, 65 diffs). Exact with `if (r == 1) {} else if (r == 2)` or `if (r != 1 && r == 2)`; both wait for a ruling. Row written.
+- GATES alch205 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
