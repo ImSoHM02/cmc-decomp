@@ -7808,7 +7808,12 @@ igAliasMemoryPool* igAliasMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     return (igAliasMemoryPool*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__17igAliasMemoryPoolFv);
+void* igAliasMemoryPool::instantiateVtable() {
+    igAliasMemoryPool* object = new (0, D_00470AA0) igAliasMemoryPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igAliasMemoryPool::registerClass() {
     func_0015E780(arkRegister);
