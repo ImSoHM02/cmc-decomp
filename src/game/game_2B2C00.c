@@ -209,7 +209,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4710);
 
-#ifdef NON_MATCHING
 /* Moves the node's matrix by its shift (func_002B4710). */
 extern "C" void func_002B4890(UnkCamNode *cam) {
     igVec3f shifted = func_002B4710(cam);
@@ -221,9 +220,6 @@ extern "C" void func_002B4890(UnkCamNode *cam) {
     pos.z += shifted.z;
     func_001DA0B0(&cam->matrix, &pos);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4890);
-#endif
 
 void func_002B4920(UnkNodeEx *node) {
     func_002B6000(node, node->unk2D0);

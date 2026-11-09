@@ -167,7 +167,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0160);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0210);
 
-#ifdef NON_MATCHING
 /* Mirrors the unit on x: the scale's x keeps its size and takes the sign of `flip`. */
 extern "C" void func_002B02D0(UnkObj2AFD20 *obj, s32 flip) {
     f32 x = obj->c.x;
@@ -180,11 +179,7 @@ extern "C" void func_002B02D0(UnkObj2AFD20 *obj, s32 flip) {
     obj->c.x = sign * x;
     obj->flags |= 3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B02D0);
-#endif
 
-#ifdef NON_MATCHING
 /* The same on y, through a pointer to the field. */
 extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
     f32 *y = &obj->c.y;
@@ -198,9 +193,6 @@ extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
     *y = sign * v;
     obj->flags |= 3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0360);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B03F0);
 
@@ -348,7 +340,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
 
-#ifdef NON_MATCHING
 u32 func_002B20A0(s32 id) {
     s32 hi = (u16)id >> 8;
     s32 lo = (id & 0xFF) * 8;
@@ -357,9 +348,6 @@ u32 func_002B20A0(s32 id) {
 
     return D_0040C851[index] | (D_0040C853[index] << 16 | D_0040C852[index] << 8);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B20A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2130);
 
@@ -422,7 +410,6 @@ void func_002B2B40(UnkObj2B2B40 *obj, s32 on) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Sets the high half of the flags: replaced (mode < 0), or `bits` added (mode > 0) or taken
  * off (mode 0); returns the old flags. */
 u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode) {
@@ -440,6 +427,3 @@ u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode) {
     }
     return old;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2B70);
-#endif

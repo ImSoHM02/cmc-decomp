@@ -152,7 +152,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003041B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304800);
 
-#ifdef NON_MATCHING
 void func_003048C0(s32 id, u8 *text) {
     UnkEntry *entry = func_003049C0(id);
 
@@ -167,9 +166,6 @@ void func_003048C0(s32 id, u8 *text) {
     entry->text = text;
     entry->flags |= 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003048C0);
-#endif
 
 void func_00304940(s32 id) {
     UnkEntry *entry = func_003049C0(id);
@@ -179,7 +175,6 @@ void func_00304940(s32 id) {
     }
 }
 
-#ifdef NON_MATCHING
 UnkEntry *func_00304970(void) {
     s32 i;
 
@@ -191,11 +186,7 @@ UnkEntry *func_00304970(void) {
     }
     return NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304970);
-#endif
 
-#ifdef NON_MATCHING
 UnkEntry *func_003049C0(s32 id) {
     s32 i;
 
@@ -207,9 +198,6 @@ UnkEntry *func_003049C0(s32 id) {
     }
     return NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003049C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304A20);
 
