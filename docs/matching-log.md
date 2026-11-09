@@ -4435,6 +4435,20 @@ Declarations only (game62/game63 had the bodies).
 - Scripts: build/sig32/ (apply1-4.py, relocs.py, fnrel.py = side by side with relocations, base vs expected; quickscore.sh).
 - GATES sig32 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7931 -> 7931.
 
+## game66, 2026-11-10
+Base dec7ec4. `-inline auto` per game unit (the inline-after-use pattern), ruled testable on single units.
+- **Kept (no exact function lost, build byte-identical):** `game_2B2C00`, `game_300F70`, `game_32B1C0`
+  (config/cflags.txt, comment above the lines). Checked with `build/game66/unitcheck.py` (every
+  function of the unit's objdiff object against the expected one, before and after).
+- **Dropped:** `game_32E630` loses the exact `func_00332E60` and `func_00333090` (the compiler
+  inlines callees there that the game calls); `func_003330F0` went 18 -> 16 diffs only.
+- **Exact and unguarded (3):** `func_002B6360` (slot walk calling `func_002B6340`, inlined),
+  `func_00306350`, `func_003063C0` (`func_00306310` inlined; `UnkMgr3A88.msgs` at 0x3884, `u16 unk3C`).
+- **func_0032E310:** inlined now; with `func_0032E090` walking `UnkActor *actor = &D_004FEA30[start]`
+  both are down to the mechanism 4 `nop` after the loop (18 and 5 diffs, all offsets). Rows updated.
+- `config/gate_known.txt`: the `func_0032E310` equiv entry passes now (call inlined); to remove.
+- GATES game66 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (3 now 100%), 0 worse, 0 new; matched functions 7945 -> 7948. Unguard loops: byte-identical (7e40ec73e5d6c3f7712c144f50c2f37a44166cce).
+
 ## game64, 2026-11-09
 Base 87c942b. Volume in game code from game63's open list, low CPU (`ninja -j1`, one try at a time).
 - **Exact and unguarded (3):** `func_003B0DD0` (a 0x50-byte stack context whose word 0xC is the
