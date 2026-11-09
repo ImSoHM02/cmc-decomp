@@ -4057,9 +4057,12 @@ void igMemoryDictionary::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__11igMediaFileFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001237F0);
+void* igMediaFile::instantiateVtable() {
+    igMediaFile* object = new (0) igMediaFile;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMediaFile::registerClass() {
     func_0015E780(arkRegister);
