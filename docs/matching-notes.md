@@ -146,6 +146,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - Adding to `D_0048FD9C` with no local `off`: `u8 *op = D_0048FD40 + D_0048FD9C;`, `D_0048FD9C += n;`. Load order `i, kind, x, z`: declare `i, z, kind, x`. Bit from an operand: if/else `= 1`/`= 0`.
 
 ### Alchemy, 3.0b52
+- Warning reports (`func_00167BD0`) are `IG_REPORT_WARNING(flag, format, ...)` from `alchemy/igReport.h`: skipped when the site's flag is set, answer 1 is the compiled-out `IG_DEBUG_BREAK()`, answer 2 sets the flag (`li a0,1; beq v0,a0; li v1,2; bne v0,v1; sb a0,flag`).
 - `bnez a0` around `b end`, `li v0, 1` in the slot: `if (p == NULL) { return true; } else { return p->f(); }`; other spellings give `beqz`.
 - Compare register: `x >= K`: `slti v0,v0,K; bnez v0`; `x > K-1`, `if (x < K) { }`: `$at`. Two variables (alch166): `start > x` and `start <= x` give `sltu at`; `x < start` and `x >= start` a general register.
 - Function-scope locals number in reverse declaration order.
@@ -188,6 +189,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - `sqrt` and other libm calls (game50): `include/math.h` declares them inside `extern "C" { }` under `__cplusplus`, which gives the game's plain `jal sqrt`. Before, its C++-linkage `double sqrt(double)` (pulled in through `game/actor.h` -> `alchemy/igTypes.h`) was the first declaration, and 2.3 kept that linkage for every later `extern "C"` redeclaration (`sqrt__Fd`). Products in double are `(f64)a * a` (two `fptodp` per square); `sin(phi / 2.0f)` three times is one CSE'd `phi / 2.0f`.
 
 ### Alchemy, 3.0b52
+- Warning reports (`func_00167BD0`) are `IG_REPORT_WARNING(flag, format, ...)` from `alchemy/igReport.h`: skipped when the site's flag is set, answer 1 is the compiled-out `IG_DEBUG_BREAK()`, answer 2 sets the flag (`li a0,1; beq v0,a0; li v1,2; bne v0,v1; sb a0,flag`).
 - Per class: `registerClass`, `arkRegister`, `getClassMeta`, `getStaticMeta`, `arkRegisterFields`, `instantiateVtable`, `instantiateFromPool`; statics (`IG_DECLARE_META`) mangle without `S`.
 - By-value class return: hidden pointer in `a0`, `v0 = 0`; a 4-byte one copies via `lwc1`/`swc1` without a copy constructor (`igResult`).
 - `instantiateVtable`: `new (NULL) T`, vtable read at `_vTablePointerOffset`, `delete`.

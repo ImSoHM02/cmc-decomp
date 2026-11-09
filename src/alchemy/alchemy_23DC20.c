@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+#include "alchemy/igTypes.h"
 extern int D_003F6CA0;
 extern int D_003F6CA4;
 extern int D_003F6CA8;
@@ -57,10 +58,10 @@ extern Ps2DrawCtx* D_0047C420;
 extern s64 D_0047C4E8;
 extern unsigned char D_00474360[];
 extern unsigned char D_00474370[];
-extern int D_00474390;
-extern int D_00474398;
-extern int D_004743A0;
-extern int D_004743A8;
+extern void* D_00474390;
+extern void* D_00474398;
+extern float* D_004743A0;
+extern unsigned char* D_004743A8;
 extern int D_004743B0;
 extern "C" void func_0023DD00();
 
@@ -69,7 +70,7 @@ extern unsigned int D_004742F0[];
 extern int D_0047A9D0;
 extern int D_004743D8;
 extern int D_004743D0;
-extern int D_004743C0;
+extern void* D_004743C0;
 extern int D_004743C8;
 extern int D_003F94D8;
 extern int D_004743E8;
@@ -78,7 +79,6 @@ extern int D_00474400;
 extern Ps2ListNode* D_00474408;
 extern Ps2Slot64 D_00474440[];
 extern "C" void func_0023E060(int state, int on);
-extern "C" void func_00258E80(int id, void* arg);
 
 extern "C" void func_0023DC20(int state)
 {
@@ -313,7 +313,7 @@ extern "C" void func_0023F2B0(int on)
     D_0047C4E8 |= 0x4000000000LL;
 }
 
-extern "C" int func_0023F310(int on, float* v)
+extern "C" int func_0023F310(int on, const igVec4f* color)
 {
     if (on) {
         int* p = (int*)D_0047A5A4->_30;
@@ -325,10 +325,10 @@ extern "C" int func_0023F310(int on, float* v)
         p[5] = D_00474388;
         p[6] = D_00474388;
         p[7] = D_003F6CD8;
-        ((float*)p)[8] = v[0];
-        ((float*)p)[9] = v[1];
-        ((float*)p)[10] = v[2];
-        ((float*)p)[11] = v[3];
+        ((float*)p)[8] = color->x;
+        ((float*)p)[9] = color->y;
+        ((float*)p)[10] = color->z;
+        ((float*)p)[11] = color->w;
         D_0047A5A4->_30 = (unsigned int)p + 0x30;
         if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
             if (D_0047A4D0) {
@@ -345,13 +345,13 @@ extern "C" int func_0023F310(int on, float* v)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F440);
 
-extern "C" void func_0023F750(int a, int b, int c, int d, int e)
+extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, int weightCount)
 {
-    D_00474390 = a;
-    D_00474398 = b;
-    D_004743A0 = c;
-    D_004743A8 = d;
-    D_004743B0 = e;
+    D_00474390 = source;
+    D_00474398 = matrices;
+    D_004743A0 = weights;
+    D_004743A8 = indices;
+    D_004743B0 = weightCount;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F780);
@@ -415,10 +415,10 @@ extern "C" void func_0023FDF0(int value)
     D_004743D0 = value;
 }
 
-extern "C" void func_0023FE00(int a, int b)
+extern "C" void func_0023FE00(void* data, int count)
 {
-    D_004743C0 = a;
-    D_004743C8 = b;
+    D_004743C0 = data;
+    D_004743C8 = count;
     D_003F94D8 |= 0xA0;
 }
 

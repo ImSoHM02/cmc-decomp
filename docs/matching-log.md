@@ -3763,6 +3763,14 @@ Signature lane, from `dcd80e7`.
 - `vfunc64__16igCallStackTableFPUi` exact and linked: `if (index != -1) return index; return vfunc60(stack);` (the `== -1` form puts the call on the fall-through path). `vfunc60` guarded at 86% (row in `hard-functions.md`).
 - GATES sig22 (final, vfunc64 unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7634 -> 7635.
 
+## sig26, 2026-11-09
+Signature lane, from `72dde40`.
+- `include/alchemy/ps2layer.h` now declares (local declarations removed; 251940 and 25BE10 include the header): `func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, int weightCount)` (23DC20 had five `int`s, 1911B0 an `unsigned char` count; that type adds an `andi` in the body, so `int`; `D_00474390`..`D_004743A8` are typed as the stored pointers), `func_0023FE00(void* data, int count)` (`D_004743C0` is `void*`), `func_0025BD00(unsigned int)`, `func_00260E50(unsigned int*)` (25BE10's body and guarded `func_00261B10` locals were `int`), `func_002614B0(int)`, `func_0023F310(int on, const igVec4f* color)` (the body read `float* v`; it reads `color->x..w` now, `struct igVec4f;` forward-declared), `func_0024E6D0(int index, void* light)` and `func_0024E780(int index, void* record)` (1911B0 passes addresses inside its light/material records; the 246400 bodies open with a cast local to `Ps2Res`/`Ps2Res2`), `func_0024E740(const igVec4f*)`, `func_00258E80(int id, void* arg)` (asm body; 251940 passed `Ps2Alarm**`).
+- `func_0015EC00(igNamedObject* object, const char* name)` in `igNamedObject.h` (1169E0 `void*`, 1DDC30 `igObject*`; every caller passes an igNamedObject subclass, and 1169E0's `_object84` field is `igNamedObject*`); `func_0018BD90`/`func_0018BDD0` (`void*` block, `int` tag) in `igMemoryPool.h` (251940 passed `Ps2Obj18*`).
+- Caller cast (for a ruling): guarded `func_001C8800` passes `(unsigned char)((*format & 0xF0) >> 4)` to `func_0023F750` (the original caller has `andi 0xff`, the body none); without it 1C8800 drops 99.97% -> 98.18%. `func_0023FCC0` (body `(int, int, int)`, 1911B0 `(unsigned int, unsigned char, void*, int)`) with `int` made 1C8800 97.58% and a WARN; left split. Open: `func_0023FCC0`, `func_00246400`, `func_0024D4D0`, `func_0025EEE0`, `func_00260450`, `func_00260E70`, and the data `D_0047C420`, `D_003FCC40`, `D_0047D550`, `D_0047D590` (`handoff/sig26.md`).
+- Script `build/sig26/fncmp.py` (per-function instruction diff, build/src vs build/expected).
+- GATES sig26 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7662 -> 7662.
+
 ## sig25, 2026-11-09
 Signature lane, from `9e55658`.
 - `func_0023F1C0`: 1911B0 had 7 parameters, 23DC20's body 4. The callers load f15-f17 (1.0f, 0.0f, 0.0f) and the body never reads them, so the function takes seven: `void (int mode, float fogNear, float fogFar, float density, float a, float b, float c)`, declared once in the new hand header `include/alchemy/ps2layer.h` (the PS2 layer's functions); the body is unchanged apart from the names.
@@ -3857,3 +3865,17 @@ Scoring study of narrower `promote_cmp` forms for `func_0038B4C0` (lost in cpatc
 - `-pcrel` (relational operators always promote, `==`/`!=` keep the same-type shortcut; the builders' unused third argument tells them apart): against main 18 gained, 0 lost, 80 better, 31 worse; against `-pc` 1 gained (`func_0038B4C0`), 0 lost, 3 better, 9 worse. cpatch6's 18 gains and 7 re-fits hold.
 - Branch switched to `-pcrel` (`config/cflags.txt`, `configure.py`, mwdump profile added); `func_0038B4C0` unguarded, hard row closed. Adoption is the owner's call.
 - GATES cpatch7 (`-pcrel`, final): build OK, gates 2/4 passed (failed: behav_check equiv_check), 44 WARN/HIT, 4 better (1 now 100%), 9 worse, 0 new; matched functions 7679 -> 7680
+
+## report1, 2026-11-09
+- Added `include/alchemy/igReport.h`: `IG_REPORT_WARNING(flag, format, ...)` (the warning report `func_00167BD0`, skipped when the site's flag is set; answer `IG_REPORT_BREAK` 1 runs `IG_DEBUG_BREAK()`, empty because the debug break is compiled out of this build; answer `IG_REPORT_IGNORE` 2 sets the flag). MWCC 3.0b52 accepts `__VA_ARGS__`.
+- Exact and unguarded: `func_001B3BE0` (1911B0, with the macro), `func_0016FE20` and `func_0017DC50` (1169E0, arena pool checks that dump the pool through `func_00159590` and report when `_messageLevel > 0`).
+- `func_001717B0` guarded NON_MATCHING (98 diffs, row written); `igArenaState` gained `_ranges7E4`, `_capacity7E8`.
+- The hand-off file `handoff/report1.md` was refused by the harness (report files blocked for subagents); its text is in the lane report.
+- GATES report1 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 7662 -> 7665
+
+## alch206, 2026-11-09
+- `func_00213F30` exact and unguarded (graph path walk: igTransform `vfunc94(time)` then multiply by `_m` unless `_target` is set; igTimeTransform `vfunc9C` maps the time), first try from the asm.
+- `func_0021D1D0` (intersect traversal reset): guarded NON_MATCHING, 10 diffs, registers only (matrix stack and push index swap s1/s2); the clear loop needs its own count local and index. Row written. `D_00437160` declared as the identity matrix.
+- `func_001FC970`: prototype now returns `bool`; left INCLUDE_ASM (the target's `sltu` test on `_hierarchy` draws an equiv_check WARN on our branch). Row written.
+- `vfunc94__10igGeometryFv`: `int` index as `for` and `while`, 34 each; row updated.
+- GATES alch206 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7662 -> 7663

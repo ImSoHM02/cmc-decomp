@@ -413,6 +413,19 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+#include "alchemy/igReport.h"
+extern "C" void func_00159590(int level, igMemoryPool* pool);
+extern "C" void func_0016F880(igArenaMemoryPool* pool, void* chunk);
+extern "C" char D_0042B410[];
+extern "C" char D_0042B8D0[];
+extern "C" char D_0042D510[];
+extern "C" bool D_0046E8C0;
+extern "C" bool D_0046E984;
+extern "C" void func_00171970(igResult* result, igArenaMemoryPool* pool, int index, void* start, void* end);
+extern "C" char D_0042C370[];
+extern "C" char D_0042C3B0[];
+extern "C" bool D_0046E8FC;
+extern "C" bool D_0046E900;
 extern "C" igMemoryPool* func_00159640(const char* name);
 extern "C" int fioClose(int fd);
 extern "C" void func_0014CC20(__internalObjectList* list, int capacity);
@@ -9630,7 +9643,6 @@ void igDirEntry::vfunc70() {
 void igDirEntry::vfunc6C(igIGBFile* file) {
 }
 
-extern "C" void func_0015EC00(void* object, const char* name);
 void igDirEntry::vfunc28() {
     igObject::vfunc28();
     func_0015EC00(this, NULL);
@@ -11618,11 +11630,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154220);
 struct igNamedPoolRecord {
     igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
     char _name[0x80];
-    void* _object84; /* (alch128) passed to func_0015EC00 with the new name */
+    igNamedObject* _object84; /* (alch128) passed to func_0015EC00 with the new name */
     unsigned char _unknown88[0x08];
 };
 
-extern "C" void func_0015EC00(void* object, const char* name);
 
 /* (alch128) An igObject subclass with no meta of its own (slot 0x50 is func_0018CAD0); its
    slots past igObject's are declared from the vtable at 0x460A00. */
@@ -12587,9 +12598,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E830);
 
-extern "C" void func_0015EC00(void* object, const char* name) {
-    igNamedObject* named = (igNamedObject*)object;
-    named->_name = name;
+extern "C" void func_0015EC00(igNamedObject* object, const char* name) {
+    object->_name = name;
 }
 
 extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value) {
@@ -14362,7 +14372,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016F400);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016F880);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016FE20);
+extern "C" void func_0016FE20(igArenaMemoryPool* pool, unsigned char* chunk) {
+    func_0016F880(pool, chunk);
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !(chunk[0] & 1)) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E8C0, D_0042B410, chunk, D_0042B8D0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016FEC0);
 
@@ -14395,7 +14413,41 @@ igResult igArenaMemoryPool::vfunc180() {
     return result;
 }
 
+#ifdef NON_MATCHING
+/* Loads D_0042B270 once where the target loads it twice (a0 for the early return, s0 for the result),
+   and swaps the registers of the count/capacity test (see hard-functions.md). */
+extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
+    igArenaState* state = pool->_arenaState;
+    igResult result = D_0042B270;
+    if (state->_count7EC == 0) {
+        return D_0042B270;
+    }
+    if (state->_ranges7E4 == NULL || state->_capacity7E8 == 0) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E8FC, D_0042C370);
+        }
+        result = D_0042B278;
+    }
+    if (state->_count7EC < 0 || state->_capacity7E8 < 0 || state->_capacity7E8 < state->_count7EC) {
+        if (pool->_messageLevel >= 3) {
+            IG_REPORT_WARNING(D_0046E900, D_0042C3B0);
+        }
+        return D_0042B278;
+    }
+    for (int i = 0; i < state->_count7EC; i += 2) {
+        igResult r;
+        func_00171970(&r, pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]);
+        if (r == D_0042B278) {
+            result = D_0042B278;
+            break;
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001717B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171970);
 
@@ -14649,7 +14701,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__17igArenaMemoryPoolFPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017DC50);
+extern "C" void func_0017DC50(igArenaMemoryPool* pool, int flags) {
+    if ((flags & 1) != (pool->_poolOptionFlags & 1) && pool->vfunc7C()) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E984, D_0042D510);
+        }
+        return;
+    }
+    pool->_poolOptionFlags = flags;
+}
 
 igEventTracker* igArenaMemoryPool::vfunc14C() {
     return _eventTracker;

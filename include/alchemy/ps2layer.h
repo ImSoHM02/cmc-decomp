@@ -5,6 +5,8 @@
 
 #include "common.h"
 
+struct igVec4f;
+
 extern "C" {
 /* Sets the device fog mode and range: mode 0 (linear) scales 255 down from fogNear to fogFar,
    modes 1 and 2 use density. Every caller (igPsx2VisualContext's fog setters) passes
@@ -15,6 +17,27 @@ void func_0023F270(s64 value);
 s64 func_00246520();
 void func_00246550(int a, s64 sequence);
 int func_002466C0(int channel, s64 sequence);
+/* Sets the blend source for the VU0 matrix-blend routines (func_0023F780..0023FC10):
+   positions or normals, the blend matrices, the per-vertex weights and matrix indices, and
+   the weights per vertex (sig26). */
+void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, int weightCount);
+/* Sets the blend matrix palette (data, count of matrices) for the next upload (sig26). */
+void func_0023FE00(void* data, int count);
+void func_0025BD00(unsigned int target);
+/* Reads the EE timer 0 count with its overflow count in the high half (sig26). */
+void func_00260E50(unsigned int* out);
+/* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (sig26). */
+int func_0023F310(int on, const igVec4f* color);
+/* Light slot index takes the light record (flag 8 at 0x7C marks it dirty) (sig26). */
+void func_0024E6D0(int index, void* light);
+/* Copies the 16-byte ambient colour (sig26). */
+void func_0024E740(const igVec4f* color);
+/* Slot index takes the record (flag 2 at 0x44 marks it dirty) (sig26). */
+void func_0024E780(int index, void* record);
+/* Asm (0x258E80). The callers pass a small id and the address of a state word or
+   list (sig26). */
+void func_00258E80(int id, void* arg);
+void func_002614B0(int value);
 }
 
 #endif
