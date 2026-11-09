@@ -8328,19 +8328,12 @@ void igActor::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__26igPsx2EnvironmentMapShaderFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FBCC0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC0C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC140);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC1C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC1D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__23igEnvironmentMapShader2Fv);
+void* igPsx2EnvironmentMapShader::instantiateVtable() {
+    igPsx2EnvironmentMapShader* object = new (0) igPsx2EnvironmentMapShader;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2EnvironmentMapShader::registerClass() {
     func_0015E780(arkRegister);
