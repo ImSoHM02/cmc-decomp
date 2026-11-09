@@ -514,7 +514,7 @@ s32 func_002FAD90(void) {
     s32 i = 0;
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 side = op[0];
-    u8 mask = op[1];
+    s32 mask = op[1];
 
     D_0048FD40.pos += 2;
     do {
