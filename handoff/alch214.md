@@ -32,3 +32,5 @@ Open, in order:
 
 Avoid: declaring an out-of-line ctor for a class whose ctor other code inlines; editing source while gates run;
 heredocs, compound lines and `for` loops (the worktree guard).
+
+Correction (recut1, 2026-11-09): the three runs of weak copies sit right after the first function that calls them (`instantiateVtable` of igCommonTraversal at 0x1F26D0, igPlanarShadowShader at 0x1E7B10), not at the start of an original file; no unit is cut (`docs/recut-study.md`). They wait on class headers with `igRef<T>` members.
