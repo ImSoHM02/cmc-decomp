@@ -3657,6 +3657,15 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch222, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `f72a588`). Blocks `build/alch222/a2.txt` (igLocationTable 0x78), `b1.txt`-`b6.txt` (0x74), `c1.txt` (igMetaObject 0x2C), `e1.txt` (igMetaObject 0x40) with `tools/lane/try.sh`; scripts `keep.sh`, `runv.sh`, `showasm.sh`.
+- Renamed igLocationTable 0x74 to `vfunc74__15igLocationTableFUii`, header slot `bool vfunc74(unsigned int key, int index)` (every return is 0 or 1); byte-identical, gates 4/4 on that commit.
+- igLocationTable 0x78 exact with alch220's block; igMetaObject 0x40 exact with alch220's draft as written.
+- igMetaObject 0x2C exact first try: `func_0014CEC0(_metaFields, func_0015E070(_parent))`, a countdown loop releasing each field not shared with `_parent->_metaFields`, else `func_0014CEC0(_metaFields, 0)`; then the inline setCount(0) as `if (0 >= capacity-ternary) func_0014CC20(list, 0); list->_count = 0;` and the release of `_children`. Declared `extern "C" void func_0014CEC0(__internalObjectList* list, int count);`.
+- igLocationTable 0x74: guarded, 24 diffs (row): every instruction up to the store matches; only the placement of the shared `return true` differs.
+- Unguarded by `tools/unguard_loop.sh` (3 in 1169E0), byte-identical `7e40ec73`.
+- GATES alch222 (before unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 7814 -> 7817.
+
 ## alch220, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `916a99a`). Blocks `build/alch220/a1.txt` (igEventTracker 0x74, igLocationTable 0x78), `b*.txt`, `c*.txt`, `d*.txt` (0x74 variants), `e1.txt` (igMetaObject 0x40 draft, not tried) with `tools/lane/try.sh`; scripts `runv.sh`, `showasm.sh` (copied from alch218).
 - Renamed igLocationTable 0x78 to `vfunc78__15igLocationTableFi` and igEventTracker 0x74 to `vfunc74__14igEventTrackerFi` (header slots `void vfunc78(int capacity)` and `int vfunc74(int value)`); byte-identical, gates 4/4 on that commit.
