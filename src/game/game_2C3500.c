@@ -125,7 +125,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C36D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3740);
 
+/* difference 19: the game keeps the branch-likely slot's original and a nop before the join */
+#ifdef NON_MATCHING
+/* Script opcode: for every stage entry with the id func_002AF9B0(op[0..1]), func_00338EA0(entry,
+ * 0) when flag 0x1000000 is set, otherwise func_002AE340 on its slot. */
+extern "C" s32 func_002C3C80(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 id = func_002AF9B0(op[0] | (op[1] << 8));
+    s32 slot = func_002AC000(D_004869B0, id, 0);
+
+    while (slot >= 0) {
+        UnkStageEntry *entry = D_004869B0->entries[slot];
+        if (entry->flags & 0x1000000) {
+            func_00338EA0(entry, 0);
+        } else {
+            func_002AE340(D_004869B0, slot);
+        }
+        slot = func_002AC000(D_004869B0, id, slot + 1);
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3C80);
+#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: func_00338EA0(entry, the signed third operand) on every stage entry with the
@@ -161,7 +184,33 @@ extern "C" void *func_002C4410(UnkLink2C *link) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
 
+/* difference 3: the game indexes entries[i] each pass; 2.3 walks an offset */
+#ifdef NON_MATCHING
+/* Script opcode: renames stage entries: with op[0] > 0 an entry with id op[3..4] gets the id
+ * func_002AF9B0(op[1..2]); any other entry with that id gets op[3..4]. */
+extern "C" s32 func_002C4510(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 mode = op[0];
+    u16 to = op[3] | (op[4] << 8);
+    u16 from = func_002AF9B0(op[1] | (op[2] << 8));
+    s32 i;
+
+    for (i = 0; i < 0x100; i++) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        if (entry != NULL) {
+            if (mode > 0 && to == entry->id) {
+                entry->id = from;
+            } else if (from == entry->id) {
+                entry->id = to;
+            }
+        }
+    }
+    D_0048FD40.pos += 5;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4510);
+#endif
 
 extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
 

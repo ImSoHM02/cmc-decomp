@@ -35,9 +35,6 @@ typedef struct UnkRenderer2 {
 
 extern UnkRenderer2 *D_00486518;
 extern void *D_004FE0B8;
-extern "C" {
-void *func_00319600(void *set, s32 index);
-}
 
 extern "C" igThreadManager *D_00470B30;
 
@@ -144,7 +141,6 @@ void func_0033C130(UnkBuffers *buffers);
 void func_0033C380(void);
 UnkSingleton *func_0033C4A0(UnkSingleton *singleton);
 void *func_0033C5C0(void *obj);
-void func_0033E5C0(void *obj);
 
 }
 
@@ -221,7 +217,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
 
-#ifdef NON_MATCHING
 extern "C" {
 void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
 s32 func_0032E8A0(UnkRefArray *array, s32 index, igRef<igObject> value);
@@ -236,9 +231,10 @@ extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value)
     }
     return func_0032E8A0(actor->unkCC, index, value);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AB80);
-#endif
+
+extern "C" {
+void func_0033E5C0(void *obj);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
@@ -414,7 +410,39 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB50);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CC70);
+/* UnkTexSlot seen whole (0x28 bytes, view): the image and two more references held as igRef. */
+typedef struct UnkTexBinding {
+    /* 0x00 */ u32 flags; /* bit 0: kept */
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 rect[4];
+    /* 0x10 */ igRef<igObject> image;
+    /* 0x14 */ s32 texture;
+    /* 0x18 */ igRef<igObject> ref18;
+    /* 0x1C */ igRef<igObject> ref1C;
+    /* 0x20 */ s32 index20;
+    /* 0x24 */ s32 unk24;
+} UnkTexBinding;
+
+/* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
+extern "C" void func_0033CC70(UnkTexBinding *binding) {
+    if (!(binding->flags & 1)) {
+        binding->unk4 = 0;
+        binding->rect[0] = 0;
+        binding->rect[1] = 0;
+        binding->rect[2] = 0;
+        binding->rect[3] = 0;
+        binding->image = NULL;
+        binding->texture = -1;
+        binding->ref18 = NULL;
+        binding->ref1C = NULL;
+        binding->index20 = -1;
+        binding->unk24 = 0;
+    }
+}
+
+extern "C" {
+void *func_00319600(void *set, s32 index);
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect) {
