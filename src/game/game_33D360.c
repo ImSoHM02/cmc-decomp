@@ -92,7 +92,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D510);
 
+#ifdef NON_MATCHING
+/* An object whose two references func_0033D660 drops (view). */
+typedef struct UnkRefPair33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[4];
+    /* 0x08 */ s16 unk08;
+    /* 0x0A */ char pad0A[0xE];
+    /* 0x18 */ igObjectRef ref18;
+    /* 0x1C */ igObjectRef ref1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+} UnkRefPair33D;
+
+/* Drops both references and clears flag bit 2 when flag bits 0 and 2 are set. */
+extern "C" void func_0033D660(UnkRefPair33D *obj) {
+    if ((obj->flags & 1) && (obj->flags & 4)) {
+        obj->unk08 = 0;
+        obj->ref18 = NULL;
+        obj->ref1C = NULL;
+        obj->unk20 = -1;
+        obj->unk24 = 0;
+        obj->flags &= ~4;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D660);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D730);
 
