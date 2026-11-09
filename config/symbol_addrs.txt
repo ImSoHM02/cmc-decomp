@@ -6463,6 +6463,7 @@ __ct__7igVec4fFRC7igVec4f = 0x001BE980; // type:func
 __ct__7igVec4fFv = 0x001999E0; // type:func
 __ct__7igVec3fFRC7igVec3f = 0x001BE9B0; // type:func
 __ct__15igVisualContextFv = 0x00199A20; // type:func
+__ct__23igRef<14igVertexArray2>Fv = 0x00199AD0; // type:func
 __ct__23igEnvironmentMapShader2Fv = 0x001FC1E0; // type:func
 __vt__14igRefMetaField = 0x0045FF60; // type:u32
 __vt__8igObject = 0x00460590; // type:u32
