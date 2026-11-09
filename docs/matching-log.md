@@ -4682,3 +4682,7 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **NON_MATCHING with rows:** `func_002B0160`, `func_002B0210` (FP register pair), `func_002B3840` (`a0` kept vs copied), `func_002CB100` (one `addu` order), `func_002F2450` (extra `andi`), `func_00324DA0` (argument load order), `func_003AD510` (difference 16).
 - Lever: `size = x < 0.0f ? -x : x` as a local (instead of `if (x < 0) x = -x`) keeps `mul.s` out of the branch delay slot and fixes its operand order.
 - GATES game76: build OK, gates 4/4 passed, 0 WARN/HIT, 8 better (1 now 100%), 0 worse, 0 new; matched functions 8035 -> 8036
+
+## game78
+- **Exact and unguarded (4):** `func_00377260` (the key manager's deleting destructor: deletes the 32 items with the written-out delete null test of `func_003774C0`, `s16 flags`, returns `mgr`), `func_00376F60` (releases a voice bank's manager object; `(u8)bank->obj` as the index only; `UnkVoiceBank.flags`/`obj`/`unkD0`), `func_002B1FE0` (record-id check against the byte tables at 0x40C810; `bool` return with `!(lo >= n)` gives the game's two `xori`), `func_00303A40` (current volume from `D_0049BE90`; a `u32 i` local gives the game's `sltiu` and no re-mask; `D_0049BE90` declared as the `u8` it is, the ring end compared as `(s32 *)&D_0049BE90` in it and the two guarded twins).
+- **NON_MATCHING with rows:** `func_00377020`, `func_00304800` (difference 33 plus colouring), `func_003B8D80` (difference 32; `UnkFileReq.priority` is `u16`). `func_003A7120` not written (equiv_check WARN on `sw zero` against `swc1`).
