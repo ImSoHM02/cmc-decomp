@@ -1749,8 +1749,10 @@ s32 func_002AF410(UnkFader *fader) {
     UnkStageEntry *target = D_004869B0->entries[fader->target];
     UnkStageEntry *entry;
     UnkTime time;
+    s32 owner = func_0033A760(target);
+    UnkObjList *list = target->unkB4;
 
-    slot = func_002AD940(D_004869B0, -1, func_0033A760(target), 0x20000020, target->unkB4);
+    slot = func_002AD940(D_004869B0, -1, owner, 0x20000020, list);
     entry = D_004869B0->entries[slot];
     func_00339940(entry, 0x40000000);
     if (target->node) {
