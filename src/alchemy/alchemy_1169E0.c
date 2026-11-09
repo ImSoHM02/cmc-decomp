@@ -217,7 +217,6 @@ extern "C" void* calloc(size_t count, size_t size);
 extern "C" void* realloc(void* block, size_t size);
 extern "C" void free(void* block);
 extern "C" void func_0012F220(igMetaFieldList* list);
-extern "C" igMemoryPool* D_00470AA0;
 extern "C" igMemoryPool* D_00470AA8;
 extern "C" igMemoryPool* func_00159600(int index);
 extern "C" void* func_0014F3C0(int count, size_t size, igMemoryPool* pool);

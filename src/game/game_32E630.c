@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -355,10 +356,9 @@ igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2);
 UnkAnim *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
 void func_001FDFB0(UnkAnim *anim, s32 arg1);
 void func_001FF4A0(UnkAnim *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-UnkStatus func_0015B640(void *meta, UnkAnimHolder *holder, igObject *object, void *arg3);
+UnkStatus func_0015B640(void *meta, UnkAnimHolder *holder, igObject *object, igMemoryPool *pool);
 extern void *D_00473B30;
 extern void *D_00473B38;
-extern void *D_00470AA0;
 void func_00331140(UnkTrack *track);
 void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed);

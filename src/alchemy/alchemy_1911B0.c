@@ -295,7 +295,6 @@ extern "C" bool D_0046EA40;
 extern "C" bool D_0046EA44;
 extern "C" bool D_0046EA48;
 extern "C" bool D_0046EA54;
-extern "C" igMemoryPool* D_00470AA0;
 extern "C" void func_001A74B0(igVertexArray1_1* array);
 extern "C" void func_001C5980(igPsx2VertexArray1_1* array);
 extern "C" void func_0024D020(int value);

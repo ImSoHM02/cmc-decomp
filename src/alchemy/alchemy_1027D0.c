@@ -171,7 +171,6 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include <string.h>
 #include "alchemy/igMemoryPool.h" /* alch175 */
 #include <stdio.h> /* alch175 */
-extern "C" igMemoryPool* D_00470AA0; /* alch175 */
 extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* alch175 (alch165) */
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name); /* alch175 */
 extern "C" igObject* func_00162050(igDataList* list, igMetaField* field, igObject* value); /* alch175: the list's first object whose field holds value */

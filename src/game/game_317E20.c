@@ -50,7 +50,7 @@ public:
  * at 0x50 (func_00318E30 makes slot 1). */
 typedef struct UnkSlotSet {
     /* 0x00 */ char pad00[0x40];
-    /* 0x40 */ igObject *fallback;
+    /* 0x40 */ igMemoryPool *fallback;
     /* 0x44 */ igRef<igMemoryPool> arena44;
     /* 0x48 */ igMemoryPool *arena48;
     /* 0x4C */ igMemoryPool *arena4C;
@@ -148,7 +148,6 @@ extern igRef<igGeometryList> D_004FE0B0;
 extern igMetaObject *_Meta__9igAttrSet; /* igAttrSet::_Meta */
 extern UnkRenderer *D_00486518;
 int printf(const char *fmt, ...);
-extern igObject *D_00470AA0;
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in func_00319760), split off by splat. */
 extern u8 D_0048FE7E[];
 extern UnkSlotSet *D_004FE0B8;
