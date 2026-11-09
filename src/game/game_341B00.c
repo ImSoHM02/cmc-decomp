@@ -900,14 +900,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349090);
 s32 func_00349300(UnkTextBuf *pkt, s32 arg1) {
     UnkActor *rec = &D_004FEA30[func_0032E310(0xFE, 0)];
     UnkActorInfo *info = rec->info;
-    u16 text = info->id;
+    u16 id = info->id;
+    u16 text;
     UnkTextWindow *mem;
     UnkTextWindow *font;
     s32 level;
     u8 rank;
     s32 width;
 
-    if (info->id == 0x115) {
+    if (id == 0x115) {
         level = info->level;
         if (level < 3) {
             rank = 0;
@@ -919,6 +920,8 @@ s32 func_00349300(UnkTextBuf *pkt, s32 arg1) {
             rank = 3;
         }
         text = rank + (rec->unk136 * 4 + 0x136);
+    } else {
+        text = id;
     }
     mem = (UnkTextWindow *)func_0014F420(0x1A64);
     font = mem;
