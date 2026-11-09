@@ -9218,7 +9218,6 @@ int igCallStackTable::vfunc60(unsigned int* stack) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igCallStackTableFPUi);
 #endif
 
-#ifdef NON_MATCHING
 int igCallStackTable::vfunc64(unsigned int* stack) {
     int index = vfunc68(stack);
     if (index != -1) {
@@ -9226,9 +9225,6 @@ int igCallStackTable::vfunc64(unsigned int* stack) {
     }
     return vfunc60(stack);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igCallStackTableFPUi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igCallStackTableFPUi);
 
