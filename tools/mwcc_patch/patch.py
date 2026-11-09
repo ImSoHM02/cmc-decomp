@@ -120,6 +120,27 @@ _PCR_CAVE = (h("837c244c00")               # cmp dword [esp+0x4c],0 (third argum
              + h("8b4e0a8b470a")           # the 6 bytes replaced at 0x46c3ea
              + jmp(_PCR + 0x11, 0x46C3F0))  # back to the same-type test
 
+# loopinv_reset (cpatch8): 3.0-011126's MoveInvarianceInAddressExpr (0x4deba0) ends with a call of
+# 0x4c3d20, which recomputes every IR node's flags and so clears the loop-invariant bit 0x100 that
+# the invariance analysis (0x4dc8e0, 2.3: 0x4c9b70) set; the IR loop-invariant motion that follows
+# (0x4dd7bf, 2.3: 0x4ca9c6) then finds nothing to move, and only the back end's pass (0x4aca70,
+# 2.3: 0x4a3de0), which skips any loop that contains a call, hoists. 2.3's twin 0x4cab10 has no
+# such call. The patch calls a cave from 0x4cab10's epilogue (moved into the zero padding after
+# it) that clears bit 0x100 on every node of every block (block list 0x50c380, next block +0x32,
+# first node +0xe, last +0x12, next node +0x2a). The block list is found from the return address,
+# so the cave needs no relocation.
+_LC = 0x4E99D8                             # after promote_cmp_rel's cave (ends 0x4e99d6)
+_LC_CAVE = (h("8b1424")                    # mov edx,[esp] (return address 0x4cabe0)
+            + h("8b82") + struct.pack("<i", 0x50C380 - 0x4CABE0)  # mov eax,[block list head]
+            + h("85c0 7418")               # L1: test eax,eax; je done
+            + h("8b480e")                  # mov ecx,[eax+0xe] (first node)
+            + h("e30e")                    # L2: jecxz next
+            + h("806103fe")                # and byte [ecx+3],0xfe (flags +2, bit 0x100)
+            + h("3b4812 7405")             # cmp ecx,[eax+0x12] (last node); je next
+            + h("8b492a ebf0")             # mov ecx,[ecx+0x2a]; jmp L2
+            + h("8b4032 ebe4")             # next: mov eax,[eax+0x32]; jmp L1
+            + h("c3"))                     # done: ret
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -229,6 +250,12 @@ BASES = {
                 (0x46C3EA, h("8b4e0a8b470a"), jmp(0x46C3EA, _PCR) + h("90")),
                 (0x46C404, h("8b51028b6802"), jmp(0x46C404, 0x46C5B0) + h("90")),
                 (_PCR, bytes(len(_PCR_CAVE)), _PCR_CAVE),
+            ]),
+            "loopinv_reset": ("as 3.0-011126, clear the IR loop-invariant marks after MoveInvarianceInAddressExpr", [
+                ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # as ra_sd; applied once
+                (0x4CABDB, h("83c4085d5e5bc30000000000"),
+                 call(0x4CABDB, _LC) + h("83c4085d5e5bc3")),   # call the cave, then the epilogue
+                (_LC, bytes(len(_LC_CAVE)), _LC_CAVE),
             ]),
         },
     },

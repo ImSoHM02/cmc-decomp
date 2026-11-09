@@ -1533,7 +1533,6 @@ void func_0031CDB0(UnkUnit *unit, s32 channel, UnkRGBA *color, s32 arg3, s32 arg
     }
 }
 
-#ifdef NON_MATCHING
 /* Sets the alpha of one channel's colour, or of all four when `channel` is negative. */
 void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
     if (channel < 0) {
@@ -1559,9 +1558,6 @@ void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
         func_0031F700(&unit->channels[channel], &color, arg3, arg4);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031CE10);
-#endif
 
 /* Sets unkC2 to `value`, or to the record's default when `value` is negative. */
 void func_0031CEE0(UnkUnit *unit, s32 value) {
@@ -1750,7 +1746,6 @@ UnkLayer2D *func_0031D580(UnkLayer2D *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D580);
 #endif
 
-#ifdef NON_MATCHING
 /* UnkLayer2D's deleting destructor: frees every unit and model. */
 UnkLayer2D *func_0031D610(UnkLayer2D *set, s32 flags) {
     s32 i;
@@ -1772,11 +1767,7 @@ UnkLayer2D *func_0031D610(UnkLayer2D *set, s32 flags) {
     }
     return set;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D610);
-#endif
 
-#ifdef NON_MATCHING
 /* Whether a model is marked for release (state 0x2000). */
 s32 func_0031D6D0(UnkLayer2D *set) {
     s32 i;
@@ -1788,9 +1779,6 @@ s32 func_0031D6D0(UnkLayer2D *set) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D6D0);
-#endif
 
 #ifdef NON_MATCHING
 /* Drops a reference to model `index` of the set: returns -1 for no model, 0 once it is marked

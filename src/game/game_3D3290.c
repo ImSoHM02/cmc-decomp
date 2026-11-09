@@ -734,7 +734,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D49B0);
 #endif
 
 /* Resets the 27 save entries and the save image's checksum. */
-#ifdef NON_MATCHING
 void func_003D4AC0(void) {
     s32 i;
 
@@ -765,11 +764,8 @@ void func_003D4AC0(void) {
         entry->unk41 = 0;
         entry->unk48 = 0;
     }
-    func_003D4B80(&D_00509930.sum, (u16 *)&D_00509930, sizeof(UnkSave));
+    func_003D4B80((UnkSaveSum *)&D_00509930, (u16 *)&D_00509930, sizeof(UnkSave));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4AC0);
-#endif
 
 s64 func_003D4B70(void) {
     return D_00493380;

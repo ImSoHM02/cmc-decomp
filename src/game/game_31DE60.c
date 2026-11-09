@@ -375,7 +375,6 @@ UnkUnit *func_0031E9E0(UnkLayer2D *mgr, s32 id) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E9E0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_0031EA60(UnkLayer2D *mgr, s32 count) {
     s32 i;
     if (count > 0x500) {
@@ -388,11 +387,7 @@ s32 func_0031EA60(UnkLayer2D *mgr, s32 count) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EA60);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_0031EAB0(UnkLayer2D *mgr) {
     s32 i;
     for (i = 0x4FF; i >= 0; i--) {
@@ -402,9 +397,6 @@ s32 func_0031EAB0(UnkLayer2D *mgr) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EAB0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_0031EAF0(UnkLayer2D *mgr, s32 id) {

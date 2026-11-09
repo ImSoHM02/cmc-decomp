@@ -314,7 +314,6 @@ void func_00324890(UnkEffectList *list, s32 id) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324890);
 #endif
 
-#ifdef NON_MATCHING
 void func_00324920(UnkEffectList *list) {
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -324,9 +323,6 @@ void func_00324920(UnkEffectList *list) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324920);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324990);
 
@@ -584,7 +580,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003259B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325B90);
 
-#ifdef NON_MATCHING
 s32 func_00325CF0(UnkLightSet *set) {
     s32 i;
     for (i = 0; i < 64; i++) {
@@ -594,9 +589,6 @@ s32 func_00325CF0(UnkLightSet *set) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325CF0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color) {

@@ -750,21 +750,22 @@ s32 func_002CDC00(void) {
     f32 x = (s16)(u16)(op[2] | (op[3] << 8)) / 100.0f;
     f32 y = (s16)(u16)(op[4] | (op[5] << 8)) / 100.0f;
     f32 z = (s16)(u16)(op[6] | (op[7] << 8)) / 100.0f;
-    u8 last = op[1];
+    s32 last = op[1];
     u8 first = op[0];
-    u16 arg2 = op[8] | (op[9] << 8);
-    u16 arg3 = op[10] | (op[11] << 8);
+    s32 arg2 = (u16)(op[8] | (op[9] << 8));
+    s32 arg3 = (u16)(op[10] | (op[11] << 8));
     s32 i;
 
     for (i = first; i <= last; i++) {
         if (Board_isValid(D_005033A0, i)) {
+            UnkStageEntry *entry = Stage_entry(D_005033A0->ids[i]);
             igVec4f pos;
 
             pos.x = x;
             pos.y = y;
             pos.z = z;
             pos.w = 1.0f;
-            func_002B03F0(Stage_entry(D_005033A0->ids[i]), &pos, arg2, arg3);
+            func_002B03F0(entry, &pos, arg2, arg3);
         }
     }
     D_0048FD40.pos += 12;

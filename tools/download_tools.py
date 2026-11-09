@@ -41,6 +41,10 @@ Installs:
                  relational operators always promote, == and != keep the same-type
                  shortcut; the game and the runtime build with -df-pl-ff-fa-pcrel since
                  cpatch7 (pending the owner's adoption).
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-pcrel-lc/ and -df-pl-ff-fa-pcrel-lc/  the same plus
+                 loopinv_reset: as in 3.0-011126, the IR loop-invariant marks are cleared
+                 before the IR motion, so only the back end hoists, and never out of a
+                 loop that contains a call (cpatch8).
 
   gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
                  program on PATH to unpack
@@ -118,6 +122,9 @@ PATCHED = {
     "2.3-991202-ra_sd-k25-ge-hl-pcrel": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
                                                         "promote_cmp_rel"],
                                          "4152ab9639b5e19e7485b0a6d6c7d2756b79653b6408077ce4d4bd76c387e689"),
+    "2.3-991202-ra_sd-k25-ge-hl-pcrel-lc": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
+                                                           "promote_cmp_rel", "loopinv_reset"],
+                                            "f6b5012db1f71ea7499c2712ed8ef8cda32584dfbf52e8c0a2d7e31cc71c502b"),
 }
 # Builds made by tools/mwcc_patch/port_passes.py, which copies passes from the user's own 2.3.3
 # build into a patched one: folder -> (patched input, 2.3.3 input, passes, SHA-256 of the result).
@@ -140,6 +147,9 @@ PORTED = {
     "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel": ("2.3-991202-ra_sd-k25-ge-hl-pcrel", "2.3.3-000906",
                                                   ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
                                                   "9fe4f5362f989b421aec9d702bdb579b367e54aa6617fdffa595a7eca37eba97"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc": ("2.3-991202-ra_sd-k25-ge-hl-pcrel-lc", "2.3.3-000906",
+                                                     ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
+                                                     "fc42f5feba38e7de675a6f080706040c042c36f0d8efe24b397356f114aebc85"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",

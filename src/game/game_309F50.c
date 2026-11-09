@@ -603,7 +603,6 @@ u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BFD0);
 
-#ifdef NON_MATCHING
 void func_0030C3B0(UnkMsgTable *table) {
     s32 i;
 
@@ -613,9 +612,6 @@ void func_0030C3B0(UnkMsgTable *table) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030C3B0);
-#endif
 
 #ifdef NON_MATCHING
 UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 x, s32 y) {

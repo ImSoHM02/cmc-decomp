@@ -257,7 +257,6 @@ UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index) {
 }
 
 /* Misses on the loop induction variable (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node) {
     s32 i;
 
@@ -268,9 +267,6 @@ s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4B50);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4B90);
 
@@ -321,7 +317,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4E30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B52D0);
 
-#ifdef NON_MATCHING
 /* The tracked node of a value's address, or NULL. */
 UnkTrackNode *func_002B5E80(void *value) {
     UnkTrackSlot *slot = D_0048F810.slots;
@@ -333,9 +328,6 @@ UnkTrackNode *func_002B5E80(void *value) {
     }
     return NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5E80);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5EE0);
 

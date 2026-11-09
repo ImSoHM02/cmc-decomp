@@ -302,7 +302,6 @@ extern "C" void func_003774C0(UnkKeyMgr *mgr, s32 i) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
     s32 i;
 
@@ -313,9 +312,6 @@ extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377530);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
 
@@ -329,7 +325,6 @@ extern "C" s32 func_00377690(void) {
     return func_003B8680(D_005056F0) != 0;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_003776C0(UnkKeyMgr *mgr) {
     s32 i;
 
@@ -339,9 +334,6 @@ extern "C" void func_003776C0(UnkKeyMgr *mgr) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003776C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377720);
 

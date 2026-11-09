@@ -206,7 +206,7 @@ UnkSideCell &UnkSideCell::operator=(const UnkSideCell &o) {
 s32 func_002F8E10(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 c = (u16)(op[6] | (op[7] << 8));
-    u8 last = op[1];
+    s32 last = op[1];
     s32 i = op[0];
     s32 dx = (s16)(op[2] | (op[3] << 8));
     s32 dy = (s16)(op[4] | (op[5] << 8));
