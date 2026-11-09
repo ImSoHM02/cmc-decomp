@@ -543,7 +543,6 @@ s32 func_002F9880(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Multi-step opcode (step D_0048FD90): loads the models of 16 card records into the 2D layer's
  * slots 0x34-0x43, one per pass. Returns 0x80 while waiting, 0 to run the opcode again, 1 when
  * done. */
@@ -600,6 +599,3 @@ s32 func_002F9890(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F9890);
-#endif

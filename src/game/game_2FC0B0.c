@@ -984,7 +984,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300430);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300B60);
 
-#ifdef NON_MATCHING
 void func_00300EB0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00302C70();
@@ -992,11 +991,7 @@ void func_00300EB0(void) {
         func_00302530();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300EB0);
-#endif
 
-#ifdef NON_MATCHING
 void func_00300EF0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00302FC0();
@@ -1004,11 +999,7 @@ void func_00300EF0(void) {
         func_003026B0();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300EF0);
-#endif
 
-#ifdef NON_MATCHING
 void func_00300F30(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00303620();
@@ -1016,6 +1007,3 @@ void func_00300F30(void) {
         func_00302900();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300F30);
-#endif
