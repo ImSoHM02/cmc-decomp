@@ -3629,7 +3629,12 @@ void igPsx2UserUCodeExt::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__16igPsx2ScissorExtFv);
+void* igPsx2ScissorExt::instantiateVtable() {
+    igPsx2ScissorExt* object = new (0) igPsx2ScissorExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2ScissorExt::registerClass() {
     func_0015E780(arkRegister);
@@ -3677,9 +3682,12 @@ void igPsx2ScissorExt::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__20igPsx2PointSpriteExtFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019C350);
+void* igPsx2PointSpriteExt::instantiateVtable() {
+    igPsx2PointSpriteExt* object = new (0) igPsx2PointSpriteExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2PointSpriteExt::registerClass() {
     func_0015E780(arkRegister);
@@ -3846,7 +3854,12 @@ extern "C" igMetaEnum* func_0019CB40() {
     return sTextureFunctionPsx2MetaEnum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__21igPsx2MultiTextureExtFv);
+void* igPsx2MultiTextureExt::instantiateVtable() {
+    igPsx2MultiTextureExt* object = new (0) igPsx2MultiTextureExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2MultiTextureExt::registerClass() {
     func_0015E780(arkRegister);
@@ -3998,7 +4011,12 @@ void igPsx2Image::arkRegisterFields() {
     _Meta->_writeProxy = igImage::getClassMeta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__16igPsx2DisableExtFv);
+void* igPsx2DisableExt::instantiateVtable() {
+    igPsx2DisableExt* object = new (0) igPsx2DisableExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2DisableExt::registerClass() {
     func_0015E780(arkRegister);
@@ -4039,7 +4057,12 @@ void igPsx2DisableExt::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__14igPsx2DecalExtFv);
+void* igPsx2DecalExt::instantiateVtable() {
+    igPsx2DecalExt* object = new (0) igPsx2DecalExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2DecalExt::registerClass() {
     func_0015E780(arkRegister);
@@ -4126,7 +4149,12 @@ void igPsx2Clut::arkRegisterFields() {
     _Meta->_writeProxy = igClut::getClassMeta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__22igPsx2BlendEquationExtFv);
+void* igPsx2BlendEquationExt::instantiateVtable() {
+    igPsx2BlendEquationExt* object = new (0) igPsx2BlendEquationExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2BlendEquationExt::registerClass() {
     func_0015E780(arkRegister);

@@ -3672,6 +3672,7 @@ arkRegister__16igPsx2ScissorExtFv = 0x0019C090; // type:func
 getStaticMeta__12igScissorExtFv = 0x0019C170; // type:func
 arkRegisterFields__16igPsx2ScissorExtFv = 0x0019C180; // type:func
 instantiateVtable__20igPsx2PointSpriteExtFv = 0x0019C270; // type:func
+__dt__16igPointSpriteExtFv = 0x0019C350; // type:func
 registerClass__20igPsx2PointSpriteExtFv = 0x0019C490; // type:func
 arkRegister__20igPsx2PointSpriteExtFv = 0x0019C4A0; // type:func
 getStaticMeta__16igPointSpriteExtFv = 0x0019C580; // type:func
