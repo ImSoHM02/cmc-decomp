@@ -3657,6 +3657,13 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch230, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `87c942b`). Blocks `build/alch230/a1.txt`, `a2.txt`, `b1.txt`, `b2.txt`, `c1.txt` with `tools/lane/try.sh`; script `docs1.py`.
+- igEventTracker 0x84, 0x88 and 0xA4 exact (unguarded): `int type = record.getType();` before the type tests, then `record._type != 3 && type != 8 && type != 2 && type != 7`. `igEventRecord::getType() const` is a new inline accessor (ruling wanted: an accessor used for one of two reads of the same field). Both loads now sit before the test against 3, so the second one goes into the delay slot in a0, as in the target.
+- Dead ends: `igEventRecord* r = &record` for the 3 test (pointer kept in s1, 80 diffs); getter for the 3 test plus a `switch` (38); a `recLive()` bool helper for 8, 2, 7 (41); getter calls for 8, 2, 7 only (53). With `continue` ifs, `type == 8 || type == 2 || type == 7` becomes a range test on 7..8.
+- igEventTracker 0x8C (looked at, not started): takes a second parameter (a string, `strstr` against a name that slot 0x98 writes into a 0xFF-byte buffer), calls `_field58->vfunc5C()`, walks a pointer list at record +0x48, sets `_type = 3` and calls slot 0x60(record, -1). Not 0x88's sibling.
+- GATES alch230 (before unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7939 -> 7942. Unguarded by tools/unguard_loop.sh (3 in 1169E0), byte-identical `7e40ec73`.
+
 ## alch229, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `993a8ef`). Blocks `build/alch229/a1.txt` (0x9C), `b1.txt` (0x84), `c1.txt` (0x88) with `tools/lane/try.sh`; scripts `ren88.py`, `docs1.py`, `rd.sh` (mwdump_read wrapper).
 - `igSemaphoreLock` moved from 0x84's guarded block into `include/alchemy/igSemaphore.h` (hand-marked).
