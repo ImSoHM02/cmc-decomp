@@ -4961,7 +4961,7 @@ void igTexGenMatrixAttr::vfunc58(igVisualContext* context) {
 
 void igTexGenMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f matrix;
-    func_001BCAC0(context, 0xE, &matrix);
+    func_001BCAC0((igPsx2VisualContext*)context, 0xE, &matrix);
     m = matrix;
 }
 

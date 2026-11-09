@@ -466,7 +466,7 @@ extern "C" {
 /* A cast to igVisualContext* in the body moves the context from s2 to s1 or drops it for
    &_texgenMat (sig24), so its caller (igTexGenMatrixAttr::vfunc58) casts. */
 void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix44f* m);
-void func_001BCAC0(igVisualContext* context, int type, igMatrix44f* matrix);
+void func_001BCAC0(igPsx2VisualContext* context, int type, igMatrix44f* matrix);
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
                    unsigned char blendConstant, int blendStage);
 void func_001BD340(igVisualContext* context, bool enabled);
