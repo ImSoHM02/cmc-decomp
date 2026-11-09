@@ -310,7 +310,6 @@ extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
-extern "C" void func_0023FCC0(unsigned int count, unsigned char weightCount, void* dest, int matrixCount);
 extern long D_003F39C0;
 extern "C" void func_001D9A70(igMatrix44f* matrix);
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
@@ -340,8 +339,6 @@ extern int D_004720EC[]; /* counts redundant texture coordinate source sets, per
 extern int D_0047210C[]; /* counts redundant texture coordinate index sets, per unit */
 extern "C" void func_0025BED0(int source);
 extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle);
-extern "C" void func_00260450(unsigned int texture);
-extern "C" long func_0025EEE0(unsigned int texture);
 extern int D_00471F3C;
 extern int D_00471EC0; /* number of hardware light slots */
 extern int* D_00471EC8; /* slot -> light entry, -1 when free */
@@ -7191,7 +7188,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3F80);
 
-#ifdef NON_MATCHING
 /* Frees a CLUT handle: its GS texture and memory node (alch204; s1/s2 swapped, see hard-functions.md). */
 extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
     igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
@@ -7199,7 +7195,7 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
         igPsx2ClutSlot* slot = list->at(handle);
         if (slot->_node != NULL) {
             int texture = func_00240860(slot->_node);
-            func_00246550(2, func_0025EEE0(texture));
+            func_00246550(2, func_0025EEE0((s64*)texture));
             func_00260590(texture);
             func_00240CE0(slot->_node);
         }
@@ -7207,9 +7203,6 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
         context->_currentCLUT = -1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B40C0);
-#endif
 
 void igPsx2VisualContext::vfunc08() {
     igVisualContext::vfunc08();
@@ -10035,15 +10028,15 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
     }
     if (entry->_14 == 3) {
         if (entry->_48[0]) {
-            func_00260450(entry->_48[0]);
+            func_00260450((Ps2Thread*)entry->_48[0]);
             if (entry->_4C) {
-                func_00260450(entry->_4C);
+                func_00260450((Ps2Thread*)entry->_4C);
             }
         }
     } else if (entry->_48) {
         for (int i = 0; i < 8; i++) {
             if (entry->_48[i]) {
-                func_00246550(2, func_0025EEE0(entry->_48[i]));
+                func_00246550(2, func_0025EEE0((s64*)entry->_48[i]));
                 func_00260590(entry->_48[i]);
                 entry->_48[i] = 0;
             }
@@ -10625,7 +10618,7 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
     float* weights = array->_blendWeights;
     if (array->_blendIndices) {
         func_0023F750(positions, matrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
-        func_0023FCC0(array->_numVerts, (*format & 0xF0) >> 4, *verts, matrixCount);
+        func_0023FCC0(array->_numVerts, (unsigned char)((*format & 0xF0) >> 4), *verts, matrixCount);
         if ((*format & 2) && normalMatrices) {
             func_0023F750(normals, normalMatrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
             func_0023FCC0(array->_numVerts, 1, *norms, matrixCount);

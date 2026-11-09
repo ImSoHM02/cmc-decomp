@@ -172,7 +172,6 @@ extern "C" int printf(const char* fmt, ...);
 extern "C" void func_00243C10(int* out);
 extern "C" int func_00246460(s64 value);
 extern "C" int func_00246480(s64 value);
-extern "C" void func_00246400(int (*fn)(s64), char* name);
 extern "C" void func_0025D510(unsigned char a, unsigned char b, int c);
 
 extern "C" void func_0025C070()
@@ -341,10 +340,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025E640);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EA10);
 
 #ifdef NON_MATCHING
-extern Ps2GsReg D_003F9880[];
+extern int D_003F9880[];
 extern s64 D_0047D738;
-extern Ps2GsReg D_003F9890[];
-extern "C" void func_0024D4D0(int count, Ps2GsReg* values);
+extern int D_003F9890[];
 
 extern "C" void func_0025EDC0()
 {
@@ -478,7 +476,7 @@ extern "C" void func_00260E50(unsigned int* out)
     *out = *(volatile int*)0x10000800 | ((int)D_0047D778 << 16);
 }
 
-extern "C" void func_00260E70(u64* out)
+extern "C" void func_00260E70(long* out)
 {
     *out = ((*(volatile unsigned int*)0x10000800 | (D_0047D778 << 16)) * 1000000000) / 9216000;
 }

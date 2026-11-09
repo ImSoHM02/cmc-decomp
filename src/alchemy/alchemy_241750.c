@@ -37,20 +37,19 @@ extern short D_0047A492;
 extern short D_0047A498;
 
 struct Ps2NameSlot { char* _00; int _pad[15]; };
-struct Ps2Pair { int _0; int _4; };
+struct Ps2RegPair { int reg[2]; };
 struct Ps2DrawRegs { char _00[0x88]; short _88; char _8A[2]; short _8C; char _8E[2]; short _90; char _92[2]; short _94; char _96[0xCD]; unsigned char _163; char _164[0xF]; unsigned char _173; };
 struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;
 extern Ps2DrawRegs* D_0047C420;
-extern Ps2Pair D_003F8D00;
+extern Ps2RegPair D_003F8D00;
 extern int D_003F8C90;
 extern short D_0047A49C;
 extern char D_0043B030[];
 extern "C" int printf(const char* fmt, ...);
 extern "C" unsigned int strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void func_0024D4D0(int count, Ps2Pair* values);
-extern "C" void func_00245DA0(int a, int (*fn)(), int c);
+extern "C" void func_00245DA0(int a, int (*fn)(s64), int c);
 struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18; unsigned char _1Cb0 : 1; unsigned char _1Cb1 : 1; unsigned char _1Cb2 : 1; char _1D[0x1B]; };
 
 struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short mant : 15; unsigned short hi : 1; };
@@ -63,8 +62,7 @@ extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
 extern char D_0043B290[];
 extern "C" void func_00244CB0(Ps2Node18* node);
-extern "C" void func_00246400(int (*fn)(), void* arg);
-extern "C" int func_00246380();
+extern "C" int func_00246380(s64 value);
 extern "C" void* memcpy(void* dst, const void* src, unsigned int n);
 
 struct Ps2Slot64q { s64 _00; int _pad[9]; char* _2C; int _30[4]; };
@@ -355,12 +353,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00243060);
 
 extern "C" void func_00243B20(short a, short b)
 {
-    Ps2Pair regs = D_003F8D00;
+    Ps2RegPair regs = D_003F8D00;
     D_0047C420->_88 = a;
     D_0047C420->_8C = b;
     D_0047C420->_90 = a;
     D_0047C420->_94 = b;
-    func_0024D4D0(2, &regs);
+    func_0024D4D0(2, regs.reg);
 }
 
 extern "C" void func_00243B90(int* w, int* h, int* x, int* y)
@@ -655,7 +653,7 @@ extern "C" void func_002462E0(int ch)
     }
 }
 
-extern "C" int func_00246380()
+extern "C" int func_00246380(s64 value)
 {
     return D_0047D508;
 }

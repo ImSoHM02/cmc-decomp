@@ -6,6 +6,7 @@
 #include "common.h"
 
 struct igVec4f;
+struct Ps2Thread;
 
 extern "C" {
 /* Sets the device fog mode and range: mode 0 (linear) scales 255 down from fogNear to fogFar,
@@ -14,6 +15,9 @@ extern "C" {
 void func_0023F1C0(int mode, float fogNear, float fogFar, float density, float a, float b, float c);
 /* Stores a 64-bit GS register value in the current context (0x120) and marks it dirty. */
 void func_0023F270(s64 value);
+/* Registers a named wait condition in a 10-slot table (D_0047A870); the callback gets the
+   64-bit count it waits for and returns nonzero once it is reached (sig27). */
+void func_00246400(int (*condition)(s64), const char* name);
 s64 func_00246520();
 void func_00246550(int a, s64 sequence);
 int func_002466C0(int channel, s64 sequence);
@@ -21,11 +25,22 @@ int func_002466C0(int channel, s64 sequence);
    positions or normals, the blend matrices, the per-vertex weights and matrix indices, and
    the weights per vertex (sig26). */
 void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, int weightCount);
+/* Runs the blend routine for the weights per vertex (1-4; others take the unweighted path)
+   over count vertices into dest and returns count; 4 also adds count to a 64-bit total.
+   The callers pass the matrix count in a3, which the body does not read (sig27). */
+int func_0023FCC0(int count, int weightCount, void* dest, int matrixCount);
 /* Sets the blend matrix palette (data, count of matrices) for the next upload (sig26). */
 void func_0023FE00(void* data, int count);
 void func_0025BD00(unsigned int target);
+/* Asm (0x24D4D0). Sends count GS registers of the current context, given by their ids
+   (one 32-bit word each: the value comes from the context's 64-bit table, the address
+   byte from D_0047C4F0), in GIF packets of up to 16 (sig27). */
+void func_0024D4D0(int count, const int* regs);
 /* Reads the EE timer 0 count with its overflow count in the high half (sig26). */
 void func_00260E50(unsigned int* out);
+/* Stores the EE timer 0 count (with its overflow count) in nanoseconds; `long` is 64 bits
+   under this compiler (igPsx2LongTimer::vfunc8C reads the result with ld) (sig27). */
+void func_00260E70(long* out);
 /* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (sig26). */
 int func_0023F310(int on, const igVec4f* color);
 /* Light slot index takes the light record (flag 8 at 0x7C marks it dirty) (sig26). */
@@ -38,6 +53,12 @@ void func_0024E780(int index, void* record);
    list (sig26). */
 void func_00258E80(int id, void* arg);
 void func_002614B0(int value);
+/* Returns the 64-bit word at the start of a frame-buffer texture record: the draw sequence
+   that last used it, which igPsx2VisualContext waits for (func_00246550(2, ...)) before
+   freeing the texture. 1911B0 holds these records as unsigned int handles (sig27). */
+s64 func_0025EEE0(s64* sequence);
+/* Called by 1911B0 on a type-3 texture entry's handles (sig27). */
+void func_00260450(Ps2Thread* t);
 }
 
 #endif
