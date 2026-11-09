@@ -124,7 +124,7 @@ s32 func_002DFB40(void) {
 s32 func_002DFBE0(void) {
     if (D_0048FD40.timer2 == 0.0f) {
         D_0048FD40.timer2 = Script_frameTime(D_0048FD40.args[1]);
-        func_002AA7D0(&D_00486550, D_0048FD40.args[2], (s32)D_0048FD40.timer2, D_0048FD40.args[3]);
+        func_002AA7D0(&D_00486550, D_0048FD40.args[2], D_0048FD40.timer2, D_0048FD40.args[3]);
         if (D_0048FD40.timer2 == 0.0f) {
             return 0x80;
         }

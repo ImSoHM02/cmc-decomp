@@ -434,7 +434,7 @@ s32 func_002C1500(void) {
 
     switch (op[0]) {
     case 0:
-        D_005033B0[D_004877F0->current].unk90 = (s64)(s32)f * 1000000000 / 60;
+        D_005033B0[D_004877F0->current].unk90 = (s64)f * 1000000000 / 60;
         break;
     case 1:
         func_0036CFD0(f);
