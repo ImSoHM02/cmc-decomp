@@ -108,6 +108,9 @@ s32 func_0038B460(void) {
 
 /* Script opcode: sets bit i of D_004934C8 for each placed actor i whose cell has the id read
  * from the script (two bytes, low first). */
+#ifdef NON_MATCHING
+/* cpatch6: exact under 2.3-991202, lost with promote_cmp; the game has a second andi 0xFFFF on id
+ * before the loop (hard-functions.md). */
 extern "C" s32 func_0038B4C0(void) {
     UnkActor *actor = D_004FEA30;
     s32 i;
@@ -127,6 +130,9 @@ extern "C" s32 func_0038B4C0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B4C0);
+#endif
 
 #ifdef NON_MATCHING
 /* Sets bit i of D_004934C8 for each placed actor i whose cell is not blocked. */
