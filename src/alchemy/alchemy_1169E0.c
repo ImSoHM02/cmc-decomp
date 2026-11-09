@@ -10006,7 +10006,7 @@ extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D250);
 
-void igContext::vfunc64() {
+void igContext::vfunc64(igDriverDatabase* database) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D410);
@@ -12592,10 +12592,11 @@ struct igNamedPoolRecord {
 };
 
 
-/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is func_0018CAD0); its
+/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is its getMeta); its
    slots past igObject's are declared from the vtable at 0x460A00. */
 class igNamedPoolTable : public igObject {
 public:
+    virtual igMetaObject* getMeta(); /* 0x50 returns D_0046FAE8 (alch242) */
     virtual void vfunc0C();
     virtual void vfunc30(bool reset);
     virtual void vfunc44();
@@ -17019,8 +17020,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185BA0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185D60);
 
 /* igOsServices slot 0x30: slot 0x78 with 0, and -1 when that gives 0. */
-extern "C" int func_00185E40(igOsServices* services) {
-    int result = services->vfunc78(0);
+int igOsServices::vfunc30() {
+    int result = vfunc78(0);
     if (!result) {
         result = -1;
     }
@@ -17082,7 +17083,7 @@ extern "C" void func_00186420(void* self, int* a, int* b, int* c) {
 }
 
 /* igOsServices slot 0x68: sets both outputs to -1 and succeeds. */
-extern "C" int func_00186440(igOsServices* services, int arg, int* first, int* second) {
+int igOsServices::vfunc68(int arg, int* first, int* second) {
     *first = -1;
     *second = -1;
     return 1;
@@ -17101,13 +17102,13 @@ extern "C" int func_001869E0() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001869F0);
 
 /* igOsServices slot 0x80: forwards to the allocator, slot 0x10. */
-extern "C" void* func_00186A40(igOsServices* services, unsigned int size) {
-    return services->vfunc10(size);
+void* igOsServices::vfunc80(unsigned int size) {
+    return vfunc10(size);
 }
 
 /* igOsServices slot 0x84: forwards to the free, slot 0x20. */
-extern "C" void func_00186A50(igOsServices* services, void* block) {
-    services->vfunc20(block);
+void igOsServices::vfunc84(void* block) {
+    vfunc20(block);
 }
 
 extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index) {
@@ -18468,7 +18469,7 @@ igMetaObject* igMemoryPoolContextInfo::getMeta() {
 extern "C" igMetaObject* D_0046FAE8;
 
 /* igNamedPoolTable's getMeta (vtable 0x460A00 slot 0x50): the class has no registered meta. */
-extern "C" igMetaObject* func_0018CAD0(igNamedPoolTable* table) {
+igMetaObject* igNamedPoolTable::getMeta() {
     return D_0046FAE8;
 }
 

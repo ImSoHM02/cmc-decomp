@@ -310,7 +310,7 @@ public:
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown */
     virtual void vfunc20(int arg); /* 20: func_001B41D0 (vtab2) */
     virtual void vfunc24(); /* 24: func_001B47A0 (vtab2) */
-    virtual void vfunc64(); /* 64: func_001B5A80 (vtab2) */
+    virtual void vfunc64(igDriverDatabase* database); /* 64: func_001B5A80 (vtab2); sets driver database properties 1-5 (alch242) */
     bool _bTextureColorComponent; /* 0x140 igBoolMetaField */
     bool _current; /* 0x141 igBoolMetaField */
     bool _iContextOpen; /* 0x142 igBoolMetaField */

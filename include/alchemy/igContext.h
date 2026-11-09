@@ -9,6 +9,7 @@ class igContextExtInfoList;
 class igContextExtList;
 class igContextExt; /* hand: igref1 */
 class igVisualContext; /* hand: alch23 */
+class igDriverDatabase; /* hand: alch242 */
 
 /* igContext: meta 0x00470410, size 0x14, abstract, registered by func_0012ED20.
    vtable 0x00461FF0 (24 slots; from getMeta slot).
@@ -23,7 +24,7 @@ public:
     virtual int vfunc58(); /* 0x58 */ /* hand: alch10 */
     virtual igContextExtInfoList* vfunc5C(); /* 0x5C the extension list, built by func_00139D80 on first use; NULL when it has no extensions */ /* hand: alch192 */
     virtual igContextExt* vfunc60(const char* name); /* 0x60 the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual void vfunc64(igDriverDatabase* database); /* 0x64 fills driver database properties (igPsx2VisualContext: five func_0013C8F0 calls) */ /* hand: alch242 */
     virtual int vfunc68(igContext* context) = 0; /* 0x68 */ /* hand: alch10; context from func_0013A190 (alch224) */
     virtual void vfunc6C(igContext* context) = 0; /* 0x6C pure (0 in the vtable) */ /* hand: alch23, from the extension setters; igContext* from func_0013A190 (alch224) */
     igRef<igContextExtInfoList> _pExtList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */

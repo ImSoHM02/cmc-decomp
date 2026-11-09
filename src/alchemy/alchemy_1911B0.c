@@ -7408,7 +7408,7 @@ extern "C" void func_001B5A50(igPsx2VisualContext* context) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__19igPsx2VisualContextFP16igDriverDatabase);
 
 extern "C" void func_001B5B10(igPsx2VisualContext* context, short a, short b) {
     func_00243B20(a, b);
