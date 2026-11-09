@@ -15,7 +15,8 @@ struct igMallocBlockHeader {
     unsigned int _bits0 : 5;
     unsigned int _size : 19; /* low size bits */
     unsigned int _poolIndex : 5; /* low pool-index bits (0x140 passes the index times 2 to func_00152790) */
-    unsigned int _bits29 : 2;
+    unsigned int _bit29 : 1;
+    unsigned int _recordShifted : 1; /* hand: alch226. 0xEC: the raw block's record sits 10 bytes below the header instead of 8 */
     unsigned int _isLarge : 1; /* 12-byte header with the high bits below */
     unsigned int _word1;
     unsigned int _sizeHigh : 12; /* size bits 19-30 */
