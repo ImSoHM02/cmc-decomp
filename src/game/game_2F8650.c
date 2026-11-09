@@ -229,7 +229,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F8E10);
 s32 func_002F8F60(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 a = (u16)(op[1] | (op[2] << 8)) << 16;
-    s8 b = op[3];
+    s32 b = (s8)op[3];
     UnkBattleObj *obj = D_004FDFD0->objs[(u8)func_0030A0A0(op[0])];
 
     if (obj != NULL) {
