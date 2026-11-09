@@ -760,8 +760,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
  * colours of its attached object and track. */
 #ifdef NON_MATCHING
 void func_0035DFA0(UnkBoard *board, u16 id, s32 index) {
+    UnkStageEntry *parent = Stage_entry(D_005033A0->unkD8);
     UnkStageEntry *entry = D_004869B0->entries[index];
-    UnkStageEntry *parent = D_004869B0->entries[D_005033A0->unkD8];
 
     if (func_002C4410(&entry->unk120) != NULL &&
         (func_002C4400(&func_002C4410(&entry->unk120)->unk120) & 2)) {
