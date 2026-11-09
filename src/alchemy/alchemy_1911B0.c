@@ -2851,7 +2851,12 @@ igCustomStateCollection* igCustomStateCollection::instantiateFromPool(igMemoryPo
     return (igCustomStateCollection*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__23igCustomStateCollectionFv);
+void* igCustomStateCollection::instantiateVtable() {
+    igCustomStateCollection* object = new (0) igCustomStateCollection;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igCustomStateCollection::registerClass() {
     func_0015E780(arkRegister);
