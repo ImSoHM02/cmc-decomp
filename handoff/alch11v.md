@@ -24,7 +24,7 @@ Last lane: alch225 (from `9d27ceb`). See matching-log "## alch225".
 - igMemoryDictionary 0x70/0x78: orders already tried (alch213 rows).
 ## Tools
 - `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE [--keep]`; side-by-side diff in
-  `build/try/alchemy_1169E0.chk`. `build/alch225/guard.py SRC BLOCKS NOTE` (worker_tools copy).
+  `build/try/alchemy_1169E0.chk`. `build/alch225/guard.py SRC BLOCKS NOTE` (in the lane folder; copy it to worker_tools).
 ## Rows to read
 - `docs/hard-functions.md` igExternalDirEntry 0x6C row, igEventTracker 0x74 row,
   igLocationTable 0x64 row, igMemoryDictionary rows.
