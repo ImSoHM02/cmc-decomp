@@ -424,6 +424,14 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+/* The out-of-memory hook igMemoryPool::vfunc54 defers to when one is installed. */
+extern "C" bool (*D_00470A90)(igMemoryPool* pool, unsigned int size, int reason);
+extern "C" void func_0015D9B0(igMetaObject* meta, const char* name);
+extern "C" int func_00167D90(int level, const char* message);
+/* The installed report handler, the report level and whether the level has been read. */
+extern "C" int (*D_003F0400)(int level, const char* message);
+extern "C" int D_003F03F8;
+extern "C" bool D_0046E844;
 extern "C" const char* func_00159680(igMemoryPool* pool);
 extern "C" char D_004294F8[];
 extern "C" char D_00429500[];
@@ -9019,7 +9027,12 @@ void* igAliasMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
     return vfunc180(block, size, alignment);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igAliasMemoryPoolFUsPUiPPv);
+igResult igAliasMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+    if (_aliasedMemoryPool) {
+        return _aliasedMemoryPool->vfuncE4(count, sizes, blocks);
+    }
+    return D_0042B278;
+}
 
 igResult igAliasMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks,
                                      unsigned short* alignments) {
@@ -9126,7 +9139,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134EF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134F50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135010);
+extern "C" void func_00135010(igMetaObject** meta, const char* name) {
+    *meta = func_00120590(NULL);
+    func_0015D9B0(*meta, name);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135060);
 
@@ -9193,11 +9209,32 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137150);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001371C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137230);
+extern "C" void func_00137230(igArkCore* core, const char* name) {
+    if (name && *name) {
+        strncpy(core->_eventTrackerFileName, name, 0x7F);
+        core->_eventTrackerFileName[0x7F] = 0;
+    } else {
+        core->_eventTrackerFileName[0] = 0;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137280);
+extern "C" void func_00137280(igArkCore* core, const char* name) {
+    if (name && *name) {
+        strncpy(core->_systemPoolEventTrackerFileName, name, 0x7F);
+        core->_systemPoolEventTrackerFileName[0x7F] = 0;
+    } else {
+        core->_systemPoolEventTrackerFileName[0] = 0;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001372D0);
+extern "C" void func_001372D0(igArkCore* core, const char* name) {
+    if (name) {
+        strncpy(core->_symbolsFileName, name, 0x7F);
+        core->_symbolsFileName[0x7F] = 0;
+    } else {
+        core->_symbolsFileName[0] = 0;
+    }
+}
 
 extern "C" void* func_00137310(size_t size) {
     return malloc(size);
@@ -9284,7 +9321,9 @@ extern "C" void func_001376A0(igCallStackTable* table) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137770);
+extern "C" void func_00137770(igCallStackTable* table) {
+    table->vfunc58(0);
+}
 
 int igCallStackTable::vfunc54() {
     int zeros = 0;
@@ -9890,7 +9929,12 @@ extern "C" igObject* func_0013B920(igDirectory* directory, const char* name) {
     return func_00161F90(directory->_infoList, igNamedObject_k_name, name);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B940);
+extern "C" igInfo* func_0013B940(igDirectory* directory, int index) {
+    if (index > -1 && index < directory->_infoList->_count) {
+        return ((igInfo**)directory->_infoList->_data)[index];
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B980);
 
@@ -10122,7 +10166,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EFD0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F270);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F310);
+extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
+    switch (op) {
+    case 0:
+        return a == b;
+    case 1:
+        return a >= b;
+    case 2:
+        return a != b;
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F360);
 
@@ -12254,7 +12308,12 @@ void igMemoryPool::operator delete(void* object) {
     free(object);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__12igMemoryPoolFUii);
+bool igMemoryPool::vfunc54(unsigned int size, int reason) {
+    if (D_00470A90) {
+        return D_00470A90(this, size, reason);
+    }
+    return reason == 4;
+}
 
 void igMemoryPool::vfunc28() {
     func_00152400();
@@ -13234,7 +13293,12 @@ igMetaField* igMetaField::vfunc54() {
     return D_00470AF0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C740);
+extern "C" int func_0015C740(igMetaField* field, int offset) {
+    int mask = field->vfunc64() - 1;
+    int end = offset + mask;
+    mask = ~mask;
+    return mask & end;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C780);
 
@@ -14639,7 +14703,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167ED0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167F50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001680E0);
+extern "C" void func_001680E0() {
+    D_003F0400 = func_00167D90;
+    D_003F03F8 = 5;
+    D_0046E844 = false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168110);
 

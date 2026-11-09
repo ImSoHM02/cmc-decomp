@@ -4790,3 +4790,19 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **NonMatching rows:** `func_0025F640` (loop-head `nop`), `func_002509B0` (two registers), `func_00246C40` (twin of `func_00246DA0`).
 - **Types:** alchemy_25BE10 `Ps2VramBlock::_24` is `Ps2VramBlock*` (the partner block), the unit's `Ps2Sched` starts `s64 _00` like the other units.
 - **Skipped:** `func_00245DA0` (an `mfc0 $12` Status read in the body: inline asm in the original, needs a ruling); `func_0023F780`, `func_0023F880`, `func_0023F9E0`, `func_0023FB10` (VU0 macro code); `func_002557A0` (nested bit-scan loops).
+
+## alch244
+alchemy_1169E0, all guarded then unguarded by the gates' loop:
+- func_00137770 (`table->vfunc58(0)` on igCallStackTable, igResult discarded), func_001680E0 (report
+  handler reset: `D_003F0400 = func_00167D90; D_003F03F8 = 5; D_0046E844 = false;`, globals typed).
+- func_0015C740: `mask = ~mask;` reuse after `int end = offset + mask;` (see hard-functions-done).
+- func_00137230/280, func_001372D0: igArkCore file-name setters (new fields 0x20C/0x28C/0x30C, 0x80 chars,
+  from func_00157810's registry keys); 230/280 test `name && *name`, 2D0 only `name`.
+- func_0013B940: `index > -1 && index < _infoList->_count` (`index >= 0` gives `bltz`; the target's
+  `slti at,a1,0; bnez` comes from `> -1`).
+- igMemoryPool::vfunc54 (hook `D_00470A90(this, size, reason)` else `reason == 4`), func_00135010
+  (`*meta = func_00120590(NULL); func_0015D9B0(*meta, name);`), func_0013F310 (switch 0 ==, 1 >=, 2 !=),
+  igAliasMemoryPool::vfuncE4 (forward to `_aliasedMemoryPool`, else D_0042B278).
+- Not matched: func_0013AE30 (find from start; 7 diff: the target sets `-1` into the loop register after the
+  loop and copies it to v0; plain `return -1;` and a reused `i = -1; return i;` give `li v0,-1`, a `found`
+  result local with `break` hoists the -1 before the loop).

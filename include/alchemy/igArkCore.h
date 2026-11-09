@@ -25,7 +25,11 @@ public:
     void* _unknown40; /* 0x40 read by func_001691E0 */ /* hand: alch72 */
     unsigned char _unknown44[0x50 - 0x44]; /* hand: alch72 */
     igSymbolTable* _symbolTable; /* 0x50 func_00157810 builds it from the executable's ELF file (igElfFile slot 0x68); igCallStackTracer::vfunc5C tests it */ /* hand: alch195 */
-    unsigned char _unknown54[0x390 - 0x54]; /* hand: alch195 */
+    unsigned char _unknown54[0x20C - 0x54]; /* hand: alch195 */
+    char _eventTrackerFileName[0x80]; /* 0x20C registry "eventTrackerFileName" (func_00157810), set by func_00137230 */ /* hand: alch244 */
+    char _systemPoolEventTrackerFileName[0x80]; /* 0x28C registry "systemPoolEventTrackerFileName", set by func_00137280 */ /* hand: alch244 */
+    char _symbolsFileName[0x80]; /* 0x30C registry "symbolsFileName", set by func_001372D0 */ /* hand: alch244 */
+    unsigned char _unknown38C[0x390 - 0x38C]; /* hand: alch244 */
     int _vTablePointerOffset; /* 0x390 where an instance keeps its vtable pointer */
     void* _unknown394; /* 0x394 read by func_00135570, set lazily by func_00135590, cleared by func_00134F50 */ /* hand: alch72 */
     void* _unknown398; /* 0x398 read by func_00135580, set lazily by func_00135590, cleared by func_00134F50 */ /* hand: alch72 */
