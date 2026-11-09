@@ -180,6 +180,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 
 ### Game code, 2.3-991202-ra_sd
 - Emission order (game55): MWCC 2.3 holds back the code of a function that uses a class template member (any `igRef` user) until the next file-scope declaration that is not a function definition (an extern variable, a prototype, a typedef, a struct, a braced `extern "C" { }`, or two `;` in a row; one `extern "C"` declaration or one `;` is not enough). When a neighbour of an `igRef` user is decompiled, put the next function's declarations just before it, or the user comes out late and `unguard_loop.sh` reports "out of address order".
+- Emission order, placement (game81): the releasing declaration must come before the next `INCLUDE_ASM` line as well as the next C function, because mwccgap's placeholders count as functions; placed after a placeholder, the held-back body lands behind that assembly and the full build fails while `unguard.py`'s address-order check (objdiff base objects have no assembly) still passes. Put a braced `extern "C" { ... }` with a prototype the unit needs right after the function.
 - `func_` names in an `extern "C" { }` block atop the unit; shared prototypes in `include/game/*.h`, `__cplusplus` guards.
 - A virtual call is `obj->vtbl[n]`, 8-byte vtable header (first virtual at 0x08).
 - Inlined counting: `refCount--` at 0x04, a low-23-bit test before `func_0015F5D0`; a class with a destructor used as a local: out-of-line destructor, dead-stripped.
