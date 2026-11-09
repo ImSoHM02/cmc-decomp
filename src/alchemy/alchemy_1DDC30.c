@@ -2746,8 +2746,6 @@ void* igSceneInfo::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6FB0);
-
 void igSceneInfo::registerClass() {
     func_0015E780(arkRegister);
 }
