@@ -365,7 +365,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DA70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DB90);
 
+#ifdef NON_MATCHING
+extern char D_0043B3E0[];
+
+extern "C" s64 func_0024DD50(int reg)
+{
+    switch (reg) {
+    case 0x00: return *(volatile s64*)0x12000000;
+    case 0x02: return *(volatile s64*)0x12000020;
+    case 0x07: return *(volatile s64*)0x12000070;
+    case 0x08: return *(volatile s64*)0x12000080;
+    case 0x09: return *(volatile s64*)0x12000090;
+    case 0x0A: return *(volatile s64*)0x120000A0;
+    case 0x0B: return *(volatile s64*)0x120000B0;
+    case 0x0C: return *(volatile s64*)0x120000C0;
+    case 0x0D: return *(volatile s64*)0x120000D0;
+    case 0x0E: return *(volatile s64*)0x120000E0;
+    case 0x40: return *(volatile s64*)0x12001000;
+    case 0x41: return *(volatile s64*)0x12001010;
+    case 0x44: return *(volatile s64*)0x12001040;
+    case 0x48: return *(volatile s64*)0x12001080;
+    }
+    printf(D_0043B3E0, reg);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DD50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DE90);
 

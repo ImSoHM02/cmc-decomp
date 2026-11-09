@@ -54,7 +54,7 @@ struct Ps2VramBlock {
     Ps2VramBlock* _18;
     int _1C;
     Ps2VramBlock* _next;
-    int _24;
+    Ps2VramBlock* _24;
     int _28;
     int _2C;
     int _30;
@@ -70,7 +70,7 @@ struct Ps2VramBlock {
     signed char _48;
 };
 
-struct Ps2Sched { char _00[0x20]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
+struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;
 extern int D_0047D660;
 extern Ps2VramBlock* D_0047D6B8;
@@ -384,7 +384,38 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F2C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F460);
 
+#ifdef NON_MATCHING
+extern "C" int DIntr(void);
+extern "C" int EIntr(void);
+extern "C" void func_00245F70(int list, void (*fn)(Ps2VramBlock*), Ps2VramBlock* arg);
+
+extern "C" void func_0025F640(Ps2VramBlock* block)
+{
+    Ps2VramBlock* p = block->_next;
+    if (block->_48 == 0) {
+        DIntr();
+        block->_state = 4;
+        block->_08 = D_0047A5A4->_00;
+        func_00245F70(1, func_0025C1C0, block);
+        if (block->_24 != NULL) {
+            block->_24->_state = 4;
+            block->_24->_08 = D_0047A5A4->_00;
+            func_00245F70(1, func_0025C1C0, block->_24);
+        }
+        while (p != NULL) {
+            if (p->_state != 1) {
+                p->_state = 4;
+                p->_08 = D_0047A5A4->_00;
+                func_00245F70(1, func_0025C1C0, p);
+            }
+            p = p->_next;
+        }
+        EIntr();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F640);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F770);
 
