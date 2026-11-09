@@ -8524,7 +8524,19 @@ unsigned char igTransformSequence1_5::vfuncE8() {
     return _drivenChannels;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy) {
+    int count = hierarchy->vfunc58();
+    if (count == 0 || binding->_hierarchy) {
+        return false;
+    }
+    binding->_hierarchy = hierarchy;
+    binding->_boneTrackIdxArray = (int*)func_00160BA0(binding, count * 4);
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC970);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCA40);
 
