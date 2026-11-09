@@ -9221,10 +9221,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igCallStackTab
 #ifdef NON_MATCHING
 int igCallStackTable::vfunc64(unsigned int* stack) {
     int index = vfunc68(stack);
-    if (index == -1) {
-        return vfunc60(stack);
+    if (index != -1) {
+        return index;
     }
-    return index;
+    return vfunc60(stack);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igCallStackTableFPUi);
