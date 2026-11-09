@@ -10465,7 +10465,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145300);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145340);
 
-#ifdef NON_MATCHING
 void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     _externalFilePath = file->_basePath;
     vfunc9C(file->_userLoadFunction);
@@ -10474,9 +10473,6 @@ void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     }
     func_0013B360(file, _index, (igObject*)_ref);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__18igExternalDirEntryFP9igIGBFile);
-#endif
 
 extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name) {
     entry->_directoryName = name;
@@ -15829,7 +15825,6 @@ void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigne
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__18igMallocMemoryPoolFPvUi);
 
-#ifdef NON_MATCHING
 void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
     func_001814F0(this);
     func_00181570(this);
@@ -15847,9 +15842,6 @@ void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short
     vfuncF4(block);
     return newBlock;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__18igMallocMemoryPoolFPvUiUs);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__18igMallocMemoryPoolFv);
 
@@ -15857,7 +15849,6 @@ igResult igMallocMemoryPool::vfuncE8() {
     return D_0042B278;
 }
 
-#ifdef NON_MATCHING
 void igMallocMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     func_001814F0(this);
     void* block = blocks[0];
@@ -15876,9 +15867,6 @@ void igMallocMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     D_00470B60->vfunc20(raw);
     func_00181570(this);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__18igMallocMemoryPoolFUiPPv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc168__18igMallocMemoryPoolFv);
 
