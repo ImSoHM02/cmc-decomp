@@ -522,6 +522,8 @@ UnkObjRef func_00331110(UnkTrack *track) {
 #ifdef NON_MATCHING
 void func_00331140(UnkTrack *track) {
     s64 time;
+    u16 count;
+    u16 last;
 
     if (track->list44 == NULL || track->list48 == NULL) {
         return;
@@ -543,10 +545,12 @@ void func_00331140(UnkTrack *track) {
     func_002FF330(track->list44[track->unk50], 0x40, 0, 120.0f);
     track->unk50++;
     track->unk52++;
-    if ((track->unk4C != 0 && track->unk50 >= track->unk4C) || track->list44[track->unk50] == 0xFFFF) {
+    count = track->unk4C;
+    if ((count != 0 && track->unk50 >= count) || track->list44[track->unk50] == 0xFFFF) {
         track->unk50 = 0;
     }
-    if ((track->unk4E != 0 && track->unk52 >= track->unk4E) || track->list48[track->unk52] == 0xFFFF) {
+    last = track->unk4E;
+    if ((last != 0 && track->unk52 >= last) || track->list48[track->unk52] == 0xFFFF) {
         track->unk52 = 0xFFFF;
     }
 }
