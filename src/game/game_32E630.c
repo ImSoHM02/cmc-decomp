@@ -446,13 +446,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EF00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F180);
 
-#ifdef NON_MATCHING
 void func_0032F440(UnkTrack *track, f32 frame) {
-    track->ticks = (s64)(s32)frame * 1000000000 / 60;
+    track->ticks = (s64)frame * 1000000000 / 60;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F440);
-#endif
 
 /* 1 while `time` lies in the last frame before the track's time. */
 s32 func_0032F4B0(UnkTrack *track, f32 time) {
