@@ -3,6 +3,18 @@
 #include "game/cardman.h"
 #include "game/battle.h"
 #include "alchemy/igMatrixStack.h"
+#include "string.h"
+
+extern "C" s32 func_003D4DA0(void);
+
+/* A saved script context at D_00492460 (func_002F4FD0): the battle state block, the script's
+ * call stack, its current position as a pointer and the stack depth. */
+typedef struct UnkScriptSave {
+    /* 0x000 */ u8 battle[0x198];
+    /* 0x198 */ u8 *stack[16];
+    /* 0x1D8 */ u8 *code;
+    /* 0x1DC */ u16 depth;
+} UnkScriptSave;
 typedef struct UnkBoard2E7 {
     /* 0x00 */ char padBoard2E7[0x44];
     /* 0x44 */ u8 unk44;
@@ -315,7 +327,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2DF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2E80);
 
+#ifdef NON_MATCHING
+/* Battle opcode: step 0 runs command 4 of game_3D3290's queue; step 1 waits for it. */
+extern "C" s32 func_002F2F90(void) {
+    switch (D_0048FD40.step) {
+    case 0:
+        func_003D4DD0();
+        func_003D4D00(4, 0);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2F90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
 
@@ -367,7 +398,19 @@ extern "C" s32 func_002F4CD0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CF0);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_002F4FD0(void) {
+    extern UnkScriptSave D_00492460;
+
+    memcpy(D_00492460.battle, &D_0048FDE0, 0x198);
+    memcpy(D_00492460.stack, D_0048FD40.stack, 0x40);
+    D_00492460.depth = D_0048FD40.depth;
+    D_00492460.code = D_0048FD40.code + D_0048FD40.pos;
+    return 0x81;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4FD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5050);
 
