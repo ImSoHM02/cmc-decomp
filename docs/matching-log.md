@@ -3657,6 +3657,16 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch218, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `b2c8bdb`). Blocks `build/alch218/a1.txt` (igSymbolTable 0x5C), `c*.txt` (igEventTracker 0x6C, from `gen6c.py`), `d1.txt`-`d3.txt` (igPsx2Thread/igPsx2Semaphore) with `tools/lane/try.sh`; scripts `runv.sh`, `showasm.sh`.
+- igSymbolTable 0x5C exact first try with igLocationTable 0x5C's spelling (`int* symbol`, one `const char* text;`, assignment in the `!= NULL` test) and an else branch zeroing the outputs.
+- igEventTracker 0x6C exact: a second pointer `q = p + 1` after the length byte (one pointer: the registers differ), the four bytes as `(b[3] << 24) | (b[2] << 16) | (b[1] << 8) | b[0]` (the other order: 4 diffs), and `if (flags & 1) { *value = ...; } else { return D_0042B278; } return D_0042B270;` (an early return: 22).
+- igPsx2Thread 0xC0/0xC4 exact: `if (!(igThread::vfuncC0(priority) == D_0042B270)) return D_0042B278;` and `ChangeThreadPriority(_threadID, _priority / 2) < 0 ? D_0042B278 : D_0042B270` (`>= 0 ? 270 : 278`: 5; a result local: 43). igResult has only `operator==`.
+- igPsx2Semaphore 0x7C exact: `int result;` set by WaitSema between func_0018BA60/func_0018BAA0 or by PollSema, `>= 0 ? D_0042B270 : D_0042B278` (`< 0` form: 5).
+- Need renames first: igLocationTable 0x78 takes `int capacity` (a rehash; symbol `Fv`), igEventTracker 0x74 takes a value (symbol `Fv`); igEventTracker 0xA4 builds a stack record with ctor func_00144F60 and dtor func_00145120(obj, -1), which need C++ symbols.
+- Unguarded by `tools/unguard_loop.sh` (5 in 1169E0), byte-identical `7e40ec73`.
+- GATES alch218 (final, after unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 7711 -> 7716.
+
 ## alch216, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `b5d15f2`). Blocks `build/alch216/b*.txt` (igLocationTable 0x5C), `d1.txt`, `e*.txt`, `f*.txt`, `g*.txt` (0x64) with `tools/lane/try.sh`; scripts `gen.py`, `gen64.py`, `put64.py`, `runv.sh`.
 - igLocationTable 0x5C exact: `int* location` instead of `unsigned int* location` puts the first `func_0016C770` call's offset load before the table load (a five-int struct pointer is also exact). Unguarded.

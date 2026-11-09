@@ -1,36 +1,33 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-Last lane: alch216 (from `b5d15f2`). One exact and unguarded, one new guarded body.
-## Done this lane
-- igLocationTable 0x5C exact (matching-log "## alch216"). Lever: `int* location` instead of
-  `unsigned int* location` (the first `func_0016C770` call then loads the offset before the
-  table); a five-int struct pointer is also exact.
-- igLocationTable 0x64: guarded body, 6 diffs. `int* location`, alch215's assignment-in-test
-  spelling, and the locals split as `int count; int i; igResult result; int* table;` assigned
-  result, i, count, table. Declaring `count` first is the lever (13 -> 6).
-## Avoid / open
-- 0x64: result/table are a0/a1 against the target's a1/a0. Declaration orders of result/table,
-  `name` placement and assignment orders are all 6 (`build/alch216/gen64.py` e1-e9, f1-f3,
-  g1-g2 in the lane worktree); don't retry them. Next: a dump of the coloring order, or a found
-  flag with `return D_0042B278;` on the empty slot.
-- igMemoryDictionary 0x70 (6-7) and 0x78 (5): see alch213's notes in the rows; don't retry orders.
-- 0x13C (igMallocMemoryPool): don't retry if/else, ternary or result-local spellings (row).
+Last lane: alch218 (from `b2c8bdb`). Five exact and unguarded.
+## Done this lane (matching-log "## alch218")
+- igSymbolTable 0x5C: igLocationTable 0x5C's spelling (`int* symbol`, `const char* text;` once,
+  `if ((text = func_0016C770(...)) != NULL)`), plus the out-of-range else zeroing the outputs.
+- igEventTracker 0x6C: two packed-int loops, a second pointer `q = p + 1` after the length byte,
+  `if (flags & 1) { *value = (b[3] << 24) | (b[2] << 16) | (b[1] << 8) | b[0]; } else return
+  D_0042B278; return D_0042B270;` (an early-return form: 22 diffs).
+- igPsx2Thread 0xC0/0xC4: `if (!(igThread::vfuncC0(priority) == D_0042B270)) return D_0042B278;`
+  then `ChangeThreadPriority(_threadID, _priority / 2) < 0 ? D_0042B278 : D_0042B270` (the `>= 0`
+  ternary or a result local: 5-43 diffs). igResult has only `operator==`.
+- igPsx2Semaphore 0x7C: `int result;` assigned in the wait/poll branches, `>= 0 ? 270 : 278`.
+## Need a rename first (not done; orchestrator)
+- igLocationTable 0x78 is a rehash taking `int capacity` (symbol is `...Fv`).
+- igEventTracker 0x74 takes an argument (hash lookup returning an index, -1 when empty).
+- igEventTracker 0xA4 (and likely 0xAC/0x9C) use a stack record with ctor `func_00144F60` and
+  dtor `func_00145120(obj, -1)`; they need the record class with C++ ctor/dtor symbols.
 ## Open targets (in order)
-- igSymbolTable 0x5C (same assignment spelling as igLocationTable 0x5C; try `int*` for its
-  table pointer first), igLocationTable 0x78 (try igMemoryDictionary 0x78's `for (;;)` shape and
-  igCallStackTable 0x70's `for (;;)` + `set`), igEventTracker 0x74/0x6C/0xA4/0xAC/0x9C,
-  igPsx2Thread 0xC0/0xC4, igPsx2Semaphore 0x7C, igMetaObject 0x40/0x2C, igContext 0x60,
-  igMemoryPoolContextInfo 0x64, igMallocMemoryPool 0xD8/0xEC,
-  igObjectDirEntry/igExternalDirEntry/igExternalInfoEntry 0x6C. Then igLocationTable 0x64 and
-  igMemoryDictionary 0x70/0x78 register work.
+- igMetaObject 0x40/0x2C, igContext 0x60, igMemoryPoolContextInfo 0x64, igMallocMemoryPool
+  0xD8/0xEC, igObjectDirEntry/igExternalDirEntry/igExternalInfoEntry 0x6C (not looked at).
+- Then igLocationTable 0x64 and igMemoryDictionary 0x70/0x78 register work (rows).
 - Skip: functions calling `func_00167BD0` (report3), igArenaMemoryPool slots, `func_0014AD20`,
-  the shared cast template, igMemoryPool slot 0x64 (report5 retypes it), igMallocMemoryPool
-  init/alloc/check and slots 0x188/0x18C.
+  the shared cast template, igMemoryPool slot 0x64, igMallocMemoryPool init/alloc/check and
+  slots 0x188/0x18C.
+## Avoid
+- 0x64: result/table declaration orders, `name` placement and assignment orders (alch216 row).
+- igMemoryDictionary 0x70/0x78: orders already tried (alch213 rows).
 ## Signature lane list
-- `PH` slots not reached: igStandardQueue 0x60/0x64/0x6C/0x70/0x78 (still asm; the slots come
-  from igQueue, so rename the igQueue base and any other override with them).
+- `PH` slots not reached: igStandardQueue 0x60/0x64/0x6C/0x70/0x78 (still asm).
 - igPsx2ThreadManager slot 0x54, igLibraryLoader slot 0x58.
 - igArenaState: fields at 0x7F4, 0x7FC, 0x800 (stored by igArenaMemoryPool::init).
-- `D_003F02A8`/`D_003F02B0` declared in the unit as `unsigned int` (8-byte objects in .data).
 ## Rows to read
-- `docs/hard-functions.md`: the igLocationTable 0x5C row (done) and the sig19 row
-  (0x78/0x64/igSymbolTable 0x5C, alch216 part). `docs/matching-log.md` "## alch216".
+- `docs/hard-functions.md` sig19 row (0x78/0x64), `docs/matching-log.md` "## alch218".
