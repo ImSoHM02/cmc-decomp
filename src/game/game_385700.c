@@ -624,7 +624,7 @@ s32 func_00389CB0(void) {
     u8 *op = D_0048FD40.code;
     UnkSlotState *side;
     UnkActor *target;
-    u8 kind;
+    s32 kind;
 
     op += D_0048FD40.pos;
     side = &D_004FE0E0.attackerState;
