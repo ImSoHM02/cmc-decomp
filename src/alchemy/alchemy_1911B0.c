@@ -255,10 +255,15 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
 #include "alchemy/igStringObj.h"
+extern "C" void* func_0014F600(void* block, size_t size);
+extern "C" int func_00167BD0(const char* format, ...);
+extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
+extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
+extern "C" bool D_0046EA0C;
 struct Ps2ListNode;
 extern "C" int func_00240860(Ps2ListNode* node);
 extern "C" void func_00240CE0(Ps2ListNode* node);
-struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; int _10; int _14; }; /* igPsx2ClutEntry with word 0x8 as the GS memory node */
+struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x8 is the GS memory node, word 0x10 a heap block */
 /* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
 struct igPsx2ClutList {
     unsigned short _count;
@@ -328,7 +333,6 @@ struct igPsx2Particle { igVec3f _00; igVec3f _0C; igVec3f _18; float _24; float 
 extern int D_003F31B0[]; /* render-list mode to packet kind (alch124) */
 extern "C" short* func_002441D0(int kind);
 extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component (alch127) */
-struct igPsx2ClutEntry { int _00; igRef<igObject> _04; int _08; int _0C; int _10; int _14; }; /* 0x18 bytes, entries of _pClutList's table at 0x0C (alch127) */
 extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
@@ -7051,9 +7055,9 @@ void igPsx2VisualContext::vfunc2EC(IG_GFX_SCISSOR_TYPE type) {
 }
 
 /* Clears a CLUT entry, dropping its reference (alch127). */
-extern "C" void func_001B37A0(igPsx2ClutEntry* entry) {
+extern "C" void func_001B37A0(igPsx2ClutSlot* entry) {
     entry->_04 = NULL;
-    entry->_08 = 0;
+    entry->_node = NULL;
     entry->_14 = 0;
 }
 
@@ -7076,9 +7080,74 @@ extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3A40);
+/* Frees a CLUT handle: the GS memory, the image reference, the heap block, then the handle goes back on the free list. */
+extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
+    igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
+    if (list->isUsed(handle)) {
+        igPsx2ClutSlot* slot = list->at(handle);
+        if (slot->_node != NULL) {
+            func_001B40C0(context, handle);
+        }
+        slot->_04 = NULL;
+        if (slot->_10 != NULL) {
+            func_0014F610(slot->_10);
+        }
+        list = (igPsx2ClutList*)context->_pClutList;
+        if (handle < list->_count && handle >= 0) {
+            if (list->_freeCount >= list->_freeCapacity) {
+                igMemoryPool* pool = func_0014F6B0(list);
+                list->_freeCapacity += 8;
+                list->_free = (unsigned short*)pool->vfuncD4(list->_free, list->_freeCapacity * 2);
+            }
+            list->_free[list->_freeCount] = handle;
+            list->_freeCount++;
+        }
+    }
+}
 
+#ifdef NON_MATCHING
+/* 2 branch diffs: the target tests the report's answer against 1, then 2, falling into the store (see hard-functions.md). */
+/* Allocates a CLUT handle (size up to 256 entries), growing the pool by 4 when no handle is free. */
+extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
+    if (size > 0x100) {
+        return -1;
+    }
+    igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
+    if (list->_freeCount <= 0) {
+        list->_data = (igPsx2ClutSlot*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2ClutSlot));
+        memset(list->at(list->_count), 0, 4 * sizeof(igPsx2ClutSlot));
+        if (!D_0046EA0C) {
+            switch (func_00167BD0(D_00436A50, D_004353F0, list->_count)) {
+            case 2:
+                D_0046EA0C = true;
+                break;
+            case 1:
+                break;
+            }
+        }
+        if (list->_freeCapacity < 4) {
+            list->_free = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_free, 4 * sizeof(unsigned short));
+            list->_freeCapacity = 4;
+        }
+        for (int i = 0; i < 4; i++) {
+            list->_free[i] = list->_count + i;
+        }
+        list->_freeCount = 4;
+        list->_count += 4;
+    }
+    int index = list->_free[list->_freeCount - 1];
+    list->_freeCount--;
+    igPsx2ClutSlot* slot = ((igPsx2ClutList*)context->_pClutList)->at(index);
+    func_001B37A0(slot);
+    slot->_14 = 0;
+    slot->_0C = arg;
+    slot->_00 = size;
+    slot->_10 = NULL;
+    return index;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3BE0);
+#endif
 
 /* Copies a CLUT: 16 entries for mode 0, 256 entries for mode 1 with bits 3 and 4 of the index swapped (alch129). */
 extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned int* dst, unsigned int* src) {
