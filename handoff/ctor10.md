@@ -16,9 +16,9 @@ Read: `docs/matching-log.md` "## ctor10"; `handoff/ctor9.md` for the recipe and 
   names) under the mid-unit template rule. ivt in C.
 
 ## Left
-1. 0x109260 / igVertexArray2 / igDataPump: not started. ctor9's step stands: rewrite only the
-   first arkRegister in 1027D0 (~line 266) as a direct return, full build, `bdiff.py` to see where
-   the igRef<igObject> copy lands.
+1. 0x109260: one direct-return arkRegister (probe1.py) already overflows small data (>64KB, GPREL16);
+   next: compare .sdata/.sbss of 1027D0.c.o before/after with objdump -h to see what the compiler adds.
+   igVertexArray2/igDataPump stay unconverted.
 2. Note: splat re-splits after any `config/symbol_addrs.txt` edit; a full build then takes ~3 min.
    Without a vtable name in symbol_addrs a new template vtable lands in `.dead` and the link fails.
 
