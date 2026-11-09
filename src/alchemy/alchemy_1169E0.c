@@ -10185,7 +10185,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EFD0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F270);
 
+#ifdef NON_MATCHING
+extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
+    switch (op) {
+    case 0:
+        return a == b;
+    case 1:
+        return a >= b;
+    case 2:
+        return a != b;
+    }
+    return false;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F310);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F360);
 
