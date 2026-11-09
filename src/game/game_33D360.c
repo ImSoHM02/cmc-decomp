@@ -39,7 +39,7 @@ typedef struct UnkLight {
     /* 0x40 */ u16 unk40;
     /* 0x42 */ u16 unk42;
     /* 0x44 */ UnkLightColor slots[4];
-    /* 0x74 */ s32 unk74;
+    /* 0x74 */ struct UnkSlot33D *entries; /* unk3E of them, 0x6C bytes each */
     /* 0x78 */ s32 unk78;
     /* 0x7C */ char pad7C[4];
     /* 0x80 */ s32 unk80;
@@ -54,6 +54,7 @@ typedef struct UnkLight {
     /* 0x9C */ s32 unk9C;
     /* 0xA0 */ s32 unkA0;
     /* 0xA4 */ s32 unkA4;
+    /* 0xA8 */ char anim[4]; /* tracked by func_002B6000 */
 
     ~UnkLight();
     void operator delete(void *p) { func_0014F780(p); }
@@ -103,7 +104,8 @@ s32 func_0033CFC0(void *p);
 void func_0033CB50(void *p, s32 arg1);
 void func_0033D810(UnkSlot33D *slot);
 void func_0033EC40(UnkLight *light);
-void func_0033F4F0(void *p);
+void func_0033F4F0(UnkLight *light);
+void func_0033F5C0(void *p);
 void func_0033E9C0(UnkLight *light, s32 on);
 void func_0033EB10(UnkLight *light, s32 level);
 void func_00340030(UnkBitset *set, s32 arg1, u16 count);
@@ -339,7 +341,7 @@ void func_0033EC40(UnkLight *light) {
         light->unk3E = 0;
         light->unk40 = 0;
         light->unk42 = 0;
-        light->unk74 = 0;
+        light->entries = NULL;
         light->unk88 = 0;
         light->unk8C = 0;
         light->unk8E = 0;
@@ -387,7 +389,34 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F3A0);
 
+#ifdef NON_MATCHING
+extern "C" {
+extern s32 D_005032D8;
+void func_002B6000(void *value, void *anim);
+void func_00100110(void *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), int sized);
+}
+
+/* The light's destructor body: when the light is in use, drops its tracked animation, resets
+ * and frees its entry array (delete[] written out), clears flag bit 0 and counts it out. */
+extern "C" void func_0033F4F0(UnkLight *light) {
+    s32 i;
+
+    if (light->flags & 1) {
+        func_002B6000(light, light->anim);
+        if (light->entries != NULL) {
+            for (i = 0; i < light->unk3E; i++) {
+                func_0033DB70(&light->entries[i]);
+            }
+            func_00100110(light->entries, func_0033D7B0, func_0033F5C0, 0);
+        }
+        light->flags &= ~1;
+        D_005032D8--;
+    }
+    func_0033EC40(light);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F4F0);
+#endif
 
 extern "C" void func_0033F5C0(void *p) {
     func_0014F780(p);
