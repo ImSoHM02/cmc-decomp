@@ -37,6 +37,10 @@ Installs:
                  -df-pl-ff-fa-pcnss/  the same with promote_cmp_ns (two operands of one
                  type keep it) or promote_cmp_nss (only a constant operand is promoted),
                  the two narrower variants scored by cpatch7.
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-pcrel/ and -df-pl-ff-fa-pcrel/  promote_cmp_rel:
+                 relational operators always promote, == and != keep the same-type
+                 shortcut; the game and the runtime build with -df-pl-ff-fa-pcrel since
+                 cpatch7 (pending the owner's adoption).
 
   gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
                  program on PATH to unpack
