@@ -4409,3 +4409,19 @@ Bodies for the class constructors ctor11 left with no C (from main `09ba400`). S
 - **Not done:** igVertexArray2's ivt (0x192800) and its copy 0x1928D0: the ivt's `_internalBuffer` destructor call needs 0x109260 by its real name (the ctor9-ctor11 question), so skipped as the brief says.
 - survey.py rerun: 52 open copies (59 less the seven above), none right after a C caller.
 - GATES ctor12 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 7923 -> 7930. Fresh build 7e40ec73e5d6c3f7712c144f50c2f37a44166cce.
+
+## game63, 2026-11-09
+
+Volume in game code: bare `INCLUDE_ASM` game functions with no `hard-functions.md` row, smallest
+first (`build/game63/cands.py`: 809 at the start, 87 under 40 instructions, 254 under 80).
+- **Exact and unguarded (7):** `func_002B7870` (a tail call to the MMI colour lerp
+  `func_002B7880`, `s32` arguments), `func_002F15C0` (3-entry step table), `func_002F0080`
+  (member-by-member copy through `func_002C26B0`, `func_002F00E0`, `func_001D9F90`; struct
+  `UnkPlacement`), `func_00317860` (an `igNamedObject`'s `_name._string` or `D_004418E8`),
+  `func_0033C050` (`D_00470B30->vfunc54()->vfuncDC()`, igThreadManager/igThread headers),
+  `func_0033C440` (element destructor: `func_0033E630(obj, 0)`, then `func_0014F780` if
+  `(s16)flags > 0`), `func_0038B400` (the twin of `func_0038B460` with 1).
+- **Rows:** `func_002F57F0` (13-entry table copy coloured differently), `func_00306430` (the
+  layer loaded before the key in the loop's call).
+- Lesson: "not found (base)" from `try.sh` is C++ linkage; `extern "C"` on the definition.
+- GATES game63 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 7931 -> 7938. Fresh build 7e40ec73e5d6c3f7712c144f50c2f37a44166cce.
