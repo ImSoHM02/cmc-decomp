@@ -169,7 +169,6 @@ s32 func_0037ED30(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0037EDB0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 side = D_0048FDE0.vars.side;
@@ -187,9 +186,6 @@ s32 func_0037EDB0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037EDB0);
-#endif
 
 s32 func_0037EEE0(void) {
     if (!D_005051D1.bit7) {

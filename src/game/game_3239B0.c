@@ -837,7 +837,6 @@ void func_00326BD0(UnkCellPos *pos, f32 x, f32 z) {
     func_00326C60(pos, cellX, (u32)(z / 10.0f) & 0xFFFF);
 }
 
-#ifdef NON_MATCHING
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z) {
     UnkGridCell *cell;
     pos->x = x;
@@ -845,9 +844,6 @@ void func_00326C60(UnkCellPos *pos, u16 x, u16 z) {
     cell = &D_005033A0->cells[pos->x + pos->z * D_005033A0->sizes[D_005033A0->size]->w];
     pos->height = cell->height;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326C60);
-#endif
 
 s32 func_00326CB0(s32 x, s32 z) {
     UnkGridSize *size;

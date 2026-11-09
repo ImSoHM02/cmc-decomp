@@ -184,7 +184,6 @@ extern "C" void func_003746C0(void *p) {
 }
 
 /* Runs func_00370B50 on record i of an active item and marks the record (bit 0 of byte 7). */
-#ifdef NON_MATCHING
 extern "C" s32 func_003746D0(UnkKeyItem *item, s32 i, s32 a, s32 b) {
     UnkKeyRec *rec;
     if (!(item->flags & 1)) {
@@ -197,9 +196,6 @@ extern "C" s32 func_003746D0(UnkKeyItem *item, s32 i, s32 a, s32 b) {
     rec->flags7 |= 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746D0);
-#endif
 
 extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask);
 extern "C" UnkKeyMgr *D_00503A40;
@@ -581,7 +577,6 @@ extern "C" s32 func_00377CD0(UnkActor *actor, u8 index) {
     return quarter;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
     UnkRefObj *cur = owner->slots[i];
 
@@ -591,9 +586,6 @@ extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
     owner->slots[i] = obj;
     obj->refs++;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377D50);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i) {
