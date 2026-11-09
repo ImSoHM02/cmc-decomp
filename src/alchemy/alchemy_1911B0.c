@@ -1992,10 +1992,6 @@ void* igParticleArray::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00194D20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00194DA0);
-
 void igParticleArray::registerClass() {
     func_0015E780(func_00194E30);
 }
@@ -9777,12 +9773,6 @@ void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
     igParticle copy(particle);
     vfunc5C(&copy, _currentEditIndex);
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec2fFRC7igVec2f);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec4fFRC7igVec4f);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec3fFRC7igVec3f);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__19igPsx2ParticleArrayFPvUi);
 

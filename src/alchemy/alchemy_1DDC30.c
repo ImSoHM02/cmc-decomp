@@ -766,10 +766,6 @@ void* igTransformSequence1_5::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001DEEE0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001DEF60);
-
 void igTransformSequence1_5::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -1077,10 +1073,6 @@ void* igTransform::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E0260);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E02E0);
 
 void igTransform::registerClass() {
     func_0015E780(arkRegister);
@@ -1996,12 +1988,6 @@ void* igSimpleShader::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3EE0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3F60);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3FE0);
-
 void igSimpleShader::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2389,10 +2375,6 @@ void* igShader::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E55B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E5630);
-
 void igShader::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2763,8 +2745,6 @@ void* igSceneInfo::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6FB0);
 
 void igSceneInfo::registerClass() {
     func_0015E780(arkRegister);
@@ -3702,8 +3682,6 @@ void* igMorphBase::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA9A0);
-
 void igMorphBase::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -3881,8 +3859,6 @@ void* igLightStateSet::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EB3F0);
-
 void igLightStateSet::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -3998,10 +3974,6 @@ void* igIntersectTraversal::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBCF0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBD70);
 
 void igIntersectTraversal::registerClass() {
     func_0015E780(arkRegister);
@@ -4197,8 +4169,6 @@ void* igInterpretedShaderData::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EC950);
-
 void igInterpretedShaderData::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -4311,8 +4281,6 @@ void* igIniShaderFactory::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001ED340);
-
 void igIniShaderFactory::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -4408,8 +4376,6 @@ void* igHashedUserInfo::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001ED840);
 
 void igHashedUserInfo::registerClass() {
     func_0015E780(arkRegister);
@@ -6231,10 +6197,6 @@ void* igAttrStackManager::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F4A30);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F4AB0);
-
 void igAttrStackManager::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -6566,12 +6528,6 @@ void* igAppearance::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F5CD0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F5D50);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F5DD0);
 
 void igAppearance::registerClass() {
     func_0015E780(arkRegister);
@@ -7076,14 +7032,6 @@ void* igAnimationDatabase::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F76B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F7730);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F77B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F7830);
-
 void igAnimationDatabase::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -7354,10 +7302,6 @@ void* igAnimationCombiner::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F89E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F8A60);
 
 void igAnimationCombiner::registerClass() {
     func_0015E780(arkRegister);
@@ -7965,12 +7909,6 @@ void* igActorInfo::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FAD50);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FADD0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FAE50);
-
 void igActorInfo::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -8076,12 +8014,6 @@ void* igActor::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FB540);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FB5C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FB640);
 
 void igActor::registerClass() {
     func_0015E780(arkRegister);

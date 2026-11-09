@@ -1004,10 +1004,6 @@ void* igTextureCubeAttr::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105460);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001054E0);
-
 void igTextureCubeAttr::registerClass() {
     func_0015E780(arkRegister);
 }

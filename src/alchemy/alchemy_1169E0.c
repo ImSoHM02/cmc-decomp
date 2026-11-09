@@ -1387,12 +1387,6 @@ void* igSymbolTable::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00119690);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00119710);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00119790);
-
 void igSymbolTable::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2071,18 +2065,6 @@ void* igResource::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C110);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C190);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C210);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C290);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C310);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C390);
-
 void igResource::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2576,12 +2558,6 @@ void* igPluginHelper::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011DFB0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E030);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E0B0);
-
 void igPluginHelper::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2990,8 +2966,6 @@ void* igObjectDirEntry::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011FAB0);
 
 void igObjectDirEntry::registerClass() {
     func_0015E780(arkRegister);
@@ -4802,10 +4776,6 @@ void* igIGBFile::instantiateVtable() {
     delete object;
     return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001263A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00126420);
 
 void igIGBFile::registerClass() {
     func_0015E780(arkRegister);
