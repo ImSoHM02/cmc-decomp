@@ -2,7 +2,7 @@
 Last lane: alch231 (from `dec7ec4`). See matching-log "## alch231".
 ## Done this lane
 - Retyped igEventTracker 0x60, 0x7C, 0x8C, 0x98 (symbols renamed; a symbol rename resplits, ~1 min,
-  and makes the gates rebuild every unit, ~10 min at -j1: start the gates by minute 10 if you rename).
+  and makes the gates rebuild every unit: about 2.5 min here).
 - igEventRecord fields: `_size` 0x0C, `_name` 0x30, `_x40`, `_x44`, `_callStack` 0x48 (`unsigned int*`).
 - igEventTracker 0x8C exact (lever: `if (!record._callStack) continue;` as its own statement after
   the `&&` chain). 0x7C exact (lever: new accessor `igEventRecord::getSize() const`, ruling wanted;
