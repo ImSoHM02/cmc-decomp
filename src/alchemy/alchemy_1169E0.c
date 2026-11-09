@@ -2967,8 +2967,6 @@ void* igObjectDirEntry::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011FAB0);
-
 void igObjectDirEntry::registerClass() {
     func_0015E780(arkRegister);
 }
