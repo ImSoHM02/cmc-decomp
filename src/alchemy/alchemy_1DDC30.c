@@ -3682,8 +3682,6 @@ void* igMorphBase::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA9A0);
-
 void igMorphBase::registerClass() {
     func_0015E780(arkRegister);
 }
