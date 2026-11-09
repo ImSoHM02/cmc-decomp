@@ -476,7 +476,7 @@ extern "C" void func_00260E50(unsigned int* out)
     *out = *(volatile int*)0x10000800 | ((int)D_0047D778 << 16);
 }
 
-extern "C" void func_00260E70(u64* out)
+extern "C" void func_00260E70(long* out)
 {
     *out = ((*(volatile unsigned int*)0x10000800 | (D_0047D778 << 16)) * 1000000000) / 9216000;
 }

@@ -38,6 +38,9 @@ void func_0025BD00(unsigned int target);
 void func_0024D4D0(int count, const int* regs);
 /* Reads the EE timer 0 count with its overflow count in the high half (sig26). */
 void func_00260E50(unsigned int* out);
+/* Stores the EE timer 0 count (with its overflow count) in nanoseconds; `long` is 64 bits
+   under this compiler (igPsx2LongTimer::vfunc8C reads the result with ld) (sig27). */
+void func_00260E70(long* out);
 /* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (sig26). */
 int func_0023F310(int on, const igVec4f* color);
 /* Light slot index takes the light record (flag 8 at 0x7C marks it dirty) (sig26). */

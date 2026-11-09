@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/__internalObjectList.h"
@@ -280,7 +281,6 @@ extern "C" igMetaField* D_004704A8;
 extern "C" igMetaField* D_004704B8;
 extern "C" igMetaField* D_00470788;
 extern "C" igMetaField* D_00470AF0;
-extern "C" void func_00260E70(long* value);
 /* hand: alch20 end */
 /* alch13: declarations for the generated field setups. */
 extern "C" igMetaField* D_0046F378;
