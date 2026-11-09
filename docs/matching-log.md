@@ -4645,6 +4645,20 @@ Near-miss sweep, continued from game74 (203 guarded game functions at 95% or mor
 - **Context dependence (new):** `func_002C1500` compiles to the game's code in the objdiff base object but not in the linked build. The linked ELF differs in 6 bytes at 0x2C1544-0x2C154C and 0x2C15D4: ours `cvt.s.w $f12` and `beqz` with a nop in the call's delay slot, the game `cvt.s.w $f0`, `beqzl` and `mov.s $f12, $f0` in the slot. No relocation is involved. MWCC 2.3 picks the game's shape only once an earlier function in the same unit has emitted a float-to-double conversion (`fptodp`): in the base build that is the `sqrt` line of guarded `func_002C0080`; with every other guarded body off, a one-line `double t(f32 a) { return a; }` placed before it reproduces the game's code, `f32 t(double a)` does not. So `func_002C1500` can only leave its guard together with or after `func_002C0080`. Any function that is 100% in the report but breaks the hash may have the same cause: bisect the guarded bodies before it (`build/game75/bis.sh`).
 - **Lever (again):** argument locals assigned in the game's load order fixed `func_0033CD70`'s two call setups (reverted, see the table) (as `func_002AF410` in game74).
 
+## asweep1, 2026-11-10
+Near-miss sweep of guarded Alchemy functions at 95% or more: 55 in the lane's starting report (scripts `build/asweep1/listnm.py`, `rows.py`; `ovr.py` turns one guard on for `tools/fillprobe.py --src-override`). Skipped: the four alch238 functions, rows naming 3.0.3 or a compiler matter, dumped colouring puzzles, frame and data-placement rows, and rows waiting on a ruling (`vfunc12C__19igPsx2VisualContextFi`, doubled `if (light)`).
+
+| Function | Was | Tried | Result |
+|---|---|---|---|
+| `vfuncA0__20igPsx2VertexArray1_1FiPC7igVec4f` | 2 diff, load order (no row) | assignments in w, y, z, x order (3); r declared after a (2); x read at its use (72); `float b; float g; float a; float r;` then assigned x, y, z, w | exact, unguarded |
+| `vfuncA4__20igMemoryRefMetaFieldFP8igObjectP11igDirectory` | 2 diff, `b; nop` | last two arms swapped; fillprobe | same 2; no dslot2 change |
+| `func_001C8420` | 3 diff, constant order | 0xFF test nested in `else` | same 3 |
+| `func_001A5B90` | 5 diff, a2/a3 | clamp ternaries; texCoord last | 34; 25 |
+| `func_001BEC20` | 8 diff, v0/v1 | inline const getter for `_spriteType`, then `_primType` | same 8 each |
+| `func_001A2F10` | 2 words, `b; nop` | last case falls through | 230 |
+
+- **Lever:** with four float locals, the declaration order sets their `$f` numbers and the order of the assignments sets the load schedule; separate them (`float b; float g; float a; float r;` then `r = color->x; ...`) when the registers are right and the loads are not.
+
 ## game74, 2026-11-10
 Near-miss sweep of guarded game functions at 95% or more (209 in the lane's starting report; scripts `build/game74/listnm.py`, `rows.py`, `cur.py`). Most rows name a compiler difference (3, 4, 9, 16, 20, 21, 28, 32, 33), a register-colouring puzzle already dumped, or a 2.4 probe; those were skipped.
 

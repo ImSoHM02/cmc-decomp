@@ -10520,13 +10520,16 @@ void igPsx2VertexArray1_1::vfunc9C(int index, unsigned int color) {
     ((unsigned int*)_vdata[2])[index] = (color & 0xFFFFFF) | (((color >> 1) & 0x7F000000) + (color & 0x1000000));
 }
 
-#ifdef NON_MATCHING
 void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
     float scale = 128.0f;
-    float b = color->z;
-    float g = color->y;
-    float a = color->w;
-    float r = color->x;
+    float b;
+    float g;
+    float a;
+    float r;
+    r = color->x;
+    g = color->y;
+    b = color->z;
+    a = color->w;
     if (a > 1.0f) {
         scale = 127.9f;
     }
@@ -10536,9 +10539,6 @@ void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
     unsigned int red = (unsigned int)(255.0f * r);
     ((unsigned int*)_vdata[2])[index] = (alpha << 24) | (blue << 16) | (green << 8) | red;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__20igPsx2VertexArray1_1FiPC7igVec4f);
-#endif
 
 unsigned int igPsx2VertexArray1_1::vfuncA4(int index) {
     unsigned int color = ((unsigned int*)_vdata[2])[index];
