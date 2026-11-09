@@ -136,7 +136,42 @@ s32 func_002BAC90(void); s32 func_002BACC0(void); s32 func_002BB350(void); s32 f
 s32 func_002BB730(void);
 }
 
+/* Misses on the 0.0f register and two load orders (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+typedef struct UnkVec2f2B7 {
+    f32 x, y;
+} UnkVec2f2B7;
+
+/* Intersects the line b + s*a with the line d + t*c (directions a and c); 0 when they are
+   parallel, else 1 with the crossing point in out. */
+extern "C" s32 func_002B7750(UnkVec2f2B7 *out, UnkVec2f2B7 a, UnkVec2f2B7 b, UnkVec2f2B7 c, UnkVec2f2B7 d) {
+    f32 det = c.x * a.y - c.y * a.x;
+    f32 t;
+    f32 ay;
+    f32 ax;
+    f32 s;
+
+    if (det == 0.0f) {
+        return 0;
+    }
+    t = (a.x * (d.y - b.y) - a.y * (d.x - b.x)) / det;
+    ay = a.y < 0.0f ? -a.y : a.y;
+    ax = a.x;
+    if (ax < 0.0f) {
+        ax = -ax;
+    }
+    if (ax < ay) {
+        s = (d.y + t * c.y - b.y) / a.y;
+    } else {
+        s = (d.x + t * c.x - b.x) / a.x;
+    }
+    out->x = b.x + a.x * s;
+    out->y = b.y + a.y * s;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7750);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7870);
 

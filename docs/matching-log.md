@@ -3762,3 +3762,9 @@ Signature lane, from `dcd80e7`.
 - Renamed: igCallStackTable `vfunc60/64/68/6C__16igCallStackTableFv` -> `...FPUi` and `vfunc70__16igCallStackTableFv` -> `vfunc70__16igCallStackTableFPUii`: 0x60 `int (unsigned int* stack)` appends a zero-terminated stack and returns its index, 0x64 `int (unsigned int* stack)` find-or-add, 0x68 `int (unsigned int* stack)` the index of an equal stored stack or -1, 0x6C `unsigned int (unsigned int* stack)` the word-sum hash, 0x70 `void (unsigned int* stack, int index)` (evidence: 0x64 passes its a1 to 0x68 and 0x60, 0x68 passes it to 0x6C and compares it word by word, 0x60 passes `data + index` and `index` to 0x70).
 - `vfunc64__16igCallStackTableFPUi` exact and linked: `if (index != -1) return index; return vfunc60(stack);` (the `== -1` form puts the call on the fall-through path). `vfunc60` guarded at 86% (row in `hard-functions.md`).
 - GATES sig22 (final, vfunc64 unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7634 -> 7635.
+
+## game47, 2026-11-09
+usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
+- EXACT and unguarded: `func_00303F10` (`b->x*a->x + b->y*a->y + b->z*a->z`), `func_003D7420` (`c->x*(a->x - b->x) + ...`), `func_00312150` (`igMatrix44f m; func_001DA4B0(...); *out = D_004FE090; func_001DD370(out, out, &m);` then `1.0f / sqrtf(x*x + y*y + z*z + w*w)`). The fusion keeps the source operand order.
+- `func_002B7750` guarded at 7 words (zero register, load order; row). `func_002A9350` guarded, body exact, `sqrt` called as `sqrt__Fd` under every declaration (row). `func_002A93F0` left `INCLUDE_ASM` (39 words; the guarded body drew an equiv WARN and behav HIT on the static counter compare; row).
+- GATES game47: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (3 now 100%), 0 worse, 0 new; matched functions 7647 -> 7650.
