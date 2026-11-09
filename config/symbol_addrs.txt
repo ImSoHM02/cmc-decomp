@@ -2883,6 +2883,7 @@ arkRegister__27igMemoryDescriptorMetaFieldFv = 0x00131FD0; // type:func
 getClassMeta__27igMemoryDescriptorMetaFieldFv = 0x001320B0; // type:func
 vfunc5C__27igMemoryDescriptorMetaFieldFv = 0x00132190; // type:func
 instantiateVtable__15igStandardQueueFv = 0x001322C0; // type:func
+__dt__7igQueueFv = 0x00132390; // type:func
 registerClass__15igStandardQueueFv = 0x00132430; // type:func
 arkRegister__15igStandardQueueFv = 0x00132440; // type:func
 getStaticMeta__7igQueueFv = 0x00132520; // type:func

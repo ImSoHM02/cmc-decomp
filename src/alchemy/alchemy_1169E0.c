@@ -8314,9 +8314,12 @@ extern "C" void func_001321B0(igObjectList* owner) {
     igRef<igMetaField>::release(field);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__15igStandardQueueFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00132390);
+void* igStandardQueue::instantiateVtable() {
+    igStandardQueue* object = new (0) igStandardQueue;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igStandardQueue::registerClass() {
     func_0015E780(arkRegister);
