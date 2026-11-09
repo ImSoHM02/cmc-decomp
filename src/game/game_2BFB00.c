@@ -347,12 +347,12 @@ s32 func_002C0080(void) {
     f32 d;
     u16 flags;
     UnkCamVec *r;
+    s32 index = op[0];
+    u8 code = op[1];
     u16 mask = (op[3] << 8) | op[2];
+    s32 kind = op[4];
     u16 time = op[5] | (op[6] << 8);
     u16 mode = op[7] | (op[8] << 8);
-    u8 index = op[0];
-    s32 kind = op[4];
-    u8 code = op[1];
 
     switch (kind) {
     case 5:

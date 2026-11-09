@@ -4256,6 +4256,15 @@ ctor7's recipe from main `a5ddf30`. Scripts in `build/ctor8/` (`fb.sh`, `ivt_src
 - **igVertexArray2 not converted:** its `_internalBuffer` destructor call goes to 0x109260 (`__dt__20igRef<11igLightAttr>Fv`), as igDataPump's `_destObj` does; the evidence (two igRef<igObject> users, no code folding) says 0x109260 is igRef<igObject>'s copy, but the rename is blocked by 1027D0 emitting an igRef<igObject> copy at 0x102A70 (see the 0x109260 test above). Retyping the member as igRef<igLightAttr> would not be natural. igPsx2VertexArray1_1 (calls func_0019B390) not started.
 - GATES ctor8 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 18 better (18 now 100%), 0 worse, 0 new; matched functions 7866 -> 7884
 
+## game57, 2026-11-09
+From main 3a126d8.
+- **Exact (unguarded):** func_002B2DF0 and its twin func_002B2F40 (game_2B2C00, written here). Order under the game55 ruling: braced `extern "C" { }` blocks before `func_002B2DF0` (`func_002B4710`), between the twins (`func_002B2F40`'s own prototype) and after `func_002B2F40` (`func_002B3100`, moved from the top block). Without the middle block the two held igRef users come out swapped (last held first). The middle block declares the function that follows it and nothing else: needs a ruling.
+- **func_002C0080 (game_2BFB00) guarded draft:** 235 diffs at the same length; the index narrowing (`andi s3,s3,0xFF` shared by two `u8` calls) and an s3/s4 swap are left, the rest is the one-instruction shift. The unit's `func_0036DCC0` prototype now takes `u8 mode` (the target's `andi`); no other function moved. Row in hard-functions.md.
+- Handbook: func_002C0080's operand and field mask, func_002B2DF0/func_002B2F40 (screen offset).
+- Not started: the cvt.w.s list and the fused-multiply list.
+- Hand-off: `handoff/game57.md`. Scripts: `build/game57/try.sh`, `put.py`, `symord.py`, `variant.py`.
+- GATES game57 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7910 -> 7912
+
 ## game55, 2026-11-09
 - **"Out of address order" explained:** `tools/unguard.py` reads the objdiff base object's text sections in emission order; both functions were emitted late. MWCC 2.3 holds back the code of any function that calls a member of a class template (`igRef<T>`'s constructor, destructor, even the static `addRef`; a plain class with an inline destructor is not held back) until the next file-scope declaration that is not a function definition: an extern variable, a C++ prototype, a typedef, a struct, a braced `extern "C" { }`. A single `extern "C"` declaration or one `;` does not count, two `;` do, so the empty INCLUDE_ASM lines between functions have been hiding it in the other igRef units. Two held-back functions came out last-held first. The `-inline` level makes no difference. Tests: `build/game55/bodies.py`, `flush.py`, `variant.py`, `symord.py` (section order of a compiled file).
 - **func_003B0E10 (game_3AC190) unguarded:** `jtbl_00424660`'s declaration moved from the top `extern "C"` block to just before its one user `func_003B1040`; byte-identical.
