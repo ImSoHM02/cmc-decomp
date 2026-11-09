@@ -27,14 +27,14 @@ Flags per region and file: the box at the top of `docs/compiler-id.md`; flag rul
 - Game inline setting: the default; `level=2..8` give the same objects, others lose functions; `level=4` is free and game2's chains (four deep) need it; `game_317E20` has `level=5`.
 
 ### Known compiler differences, 2.3-991202-ra_sd
-No C spelling gives these: a function missing only on them goes `NonMatching`, its row and `gate_known.txt` entry citing the number. 1-6: `docs/compiler-id.md`. 2, 4, 7, 8: MIPS backend switches of 2.4 on (`usefloatacc`, `padloop`, `fast_fptosi`, `dividefix`).
+No C spelling gives these: a function missing only on them goes `NonMatching`, its row and `gate_known.txt` entry citing the number. 1-6: `docs/compiler-id.md`. 2, 4, 5, 7, 8 were MIPS backend passes that 2.3-991202 lacks (`usefloatacc`, `padloop`, `dividefix`, `fast_fptosi`, the HI/LO rule); the build's compiler has them since cpatch2-cpatch5.
 1. Narrow unsigned compares: 2.3 `sltu`/`sltiu` on a zero-extended `u8`/`u16` plus `andi`, the game `slt`/`slti`, one extension (re-masks `u8`/`s8` parameters); a switch bias as two `addi`. 2.3.3 applies the integer promotions in the front end (cpatch3, `compiler-id.md` "Differences 1, 4, 5 and 21"); not a byte patch.
-2. Float multiply-add: 2.3 `mula.s`/`madda.s`, the game `mul.s`, `mul.s`, `adda.s`, `madd.s`.
+2. **Closed by `usefloatacc` (cpatch5):** float multiply-add, 2.3 `mula.s`/`madda.s`, the game `mul.s`, `mul.s`, `adda.s`, `madd.s`. The build's compiler has 2.3.3's second fusion rule (`compiler-id.md` "Differences 2 and 7").
 3. Loop induction: 2.3 walks a pointer (or starts an offset with `sll r, zero, 2`); the game adds base to a byte offset in the loop.
 4. Short-loop padding: the game pads short loops with `nop`s, the loop branch's slot empty; loop guards differ with it. This is 2.3.3's `padloop` pass (loops of up to six instructions padded to seven), which 2.3 lacks: a port, not a byte patch (cpatch3; the experimental port gains 4, not adopted). `nop`s in long loops (`func_0035E540`) are something else; neither 2.3.3 nor 2.4 gives them.
 5. Epilogue: 2.3 moves `ld $ra` into the gap after `mtc1`, the game leaves `nop`s. The `nop`s are 2.3.3's `dividefix` pass (`div.s` kept out of delay slots and away from a block's end), which 2.3 lacks (cpatch3; the experimental port gains 7, not adopted).
 6. Forward branch-likely: 2.3 `bnel` where the game has `beqz`, `nop`, `b` (`func_002B1F30`; open, may be C).
-7. Inline `cvt.w.s` where 2.3 calls `fptosi`.
+7. **Closed by `fast_fptosi` (cpatch5):** inline `cvt.w.s` + `mfc1` where 2.3 calls `fptosi`, for a `float` converted to a 32-bit int; a plain `(s32)` cast now gives the game's code (a `double` source or a 64-bit result still calls the runtime).
 8. **Closed by `hilo_nops` (cpatch2):** `nop`s between `div`/`multu` and `mfhi`/`mflo`. Not `dividefix`: 2.3.3 turned 2.3's HI/LO hazard rule round (a HI/LO write followed by `mfhi`/`mflo` gets two slots); the build's compiler does the same, 29 functions gained (`compiler-id.md` "Patches").
 9. **Closed by `ge_vreg` (cpatch2):** a compare in `$v0`/`$v1` where 2.3-991202 always uses `$at`; the game follows 2.3.3: `x >= K` a general register, `x > K-1` `$at`. The build's compiler has 2.3.3's rule, so spell the compare as the register shows (`>=` for a general register, `>` with K-1 for `$at`); a named compare local stays refused (`contributing.md`). 23 functions gained, five respelled.
 10. A switch's default block after the cases with a `nop` slot, and a trailing `default: return`.
