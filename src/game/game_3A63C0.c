@@ -169,7 +169,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7E20);
 
 /* Script opcode: a jump by the kind of the player's card (actor 0xFE), id 0x115 mapped to its
  * level tier first; the operands are a table of 16-bit offsets indexed by the kind. */
-#ifdef NON_MATCHING
 s32 func_003A7EF0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[func_0032E310(0xFE, 0)];
@@ -197,9 +196,6 @@ s32 func_003A7EF0(void) {
     D_0048FD40.pos += (s16)(op[kind * 2 + 1] << 8 | kind * 2 + op[kind * 2]);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7EF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8010);
 

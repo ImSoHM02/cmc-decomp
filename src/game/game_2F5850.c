@@ -777,7 +777,6 @@ s32 func_002F70C0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Plays sound op[1..2] of bank op[0] (0xFF: the script's, 0xFE: the battle's). */
 s32 func_002F71B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
@@ -802,9 +801,6 @@ s32 func_002F71B0(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F71B0);
-#endif
 
 #ifdef NON_MATCHING
 /* Plays sound op[0..1] of bank op[2] (0xFF: the script's, 0xFE: the battle's) at volume op[3]
@@ -1238,7 +1234,6 @@ s32 func_002F8440(void) {
     return jtbl_004160F0[D_0048FD40.args[0]]();
 }
 
-#ifdef NON_MATCHING
 /* Starts the battle song for the moment: group 0x30/0x31 with game flag 0x481, else 0x2E/0x2F
  * before turn 5 and 0x32/0x33 after, the odd one when the attacker's owner is not 0. The song
  * number is never set (the original's bug, docs/game-engine.md section 7): it is whatever the
@@ -1286,9 +1281,6 @@ s32 func_002F8470(void) {
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8470);
-#endif
 
 s32 func_002F8620(void) {
     return jtbl_00416100[D_0048FD40.args[0]]();
