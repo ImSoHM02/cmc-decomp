@@ -4413,7 +4413,7 @@ extern "C" void func_0019FC00(igImage* image, const igStringRef& name) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__7igImageFP7igImageb);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFP7igImageiiUsUs);
 
 int func_001A0310(int value, int limit, float scale) {
     int result = (int)(0.5f + value * scale);
