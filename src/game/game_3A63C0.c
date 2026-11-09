@@ -198,7 +198,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7500);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7730);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1);
+
+/* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand. */
+extern "C" s32 func_003A7DA0(void) {
+    func_002AE8B0(D_004869B0->entries[D_004FE970[D_0048FD40.code[D_0048FD40.pos]]], 0);
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7DA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7E20);
 
