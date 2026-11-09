@@ -414,6 +414,9 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" bool D_0046E988;
+extern "C" char D_0042D590[];
+extern "C" char D_0042D5D0[];
 extern "C" void func_00159590(int level, igMemoryPool* pool);
 extern "C" void func_0016F880(igArenaMemoryPool* pool, void* chunk);
 extern "C" char D_0042B410[];
@@ -14711,7 +14714,25 @@ igEventTracker* igArenaMemoryPool::vfunc14C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igArenaMemoryPoolFUiiiPCc);
+void igArenaMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+    func_0017C3A0(this);
+    const char* text = D_0042D590;
+    if (fileName) {
+        igRef<igFile> file = igRef<igFile>(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        if (!file->vfunc5C(fileName, D_00429710)) {
+            if (_messageLevel >= kWarningMessages) {
+                IG_REPORT_WARNING(D_0046E988, D_0042D5D0, fileName);
+            }
+            func_0017C3E0(this);
+            return;
+        }
+        file->vfunc74(text);
+        file->vfunc60();
+    } else {
+        printf(text);
+    }
+    func_0017C3E0(this);
+}
 
 int igArenaMemoryPool::vfunc154() {
     return _poolIndex;

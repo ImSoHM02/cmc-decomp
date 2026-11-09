@@ -246,6 +246,13 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igStringObj.h"
 #include "alchemy/ps2layer.h"
 #include "alchemy/igReport.h"
+extern "C" void* func_0014F440(size_t size, igMemoryPool* pool);
+extern "C" bool func_0023DA10(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
+extern "C" bool D_0046EA00;
+extern "C" bool D_0046EA08;
+extern "C" char D_004353A0[];
+extern "C" char D_004353C0[];
+extern "C" char D_00435410[];
 extern "C" void* func_0014F600(void* block, size_t size);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
@@ -6855,7 +6862,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B15F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__11igTgaLoaderFP11igStringObjP7igImage);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2120);
+extern "C" void func_001B2120(igPsx2VisualContext* context) {
+    int count = 4;
+    func_0023DA10(D_00470908->_registry, 4, D_004353A0, &count, count, 0);
+    IG_REPORT_WARNING(D_0046EA00, D_004353C0, count);
+    igPsx2BufList* list = (igPsx2BufList*)func_0014F440(sizeof(igPsx2BufList), func_001AEDF0(context));
+    if (list) {
+        int n = count;
+        if (n == 0) {
+            n = 1;
+        }
+        igMemoryPool* pool = func_0014F6B0(list);
+        list->_data = (igPsx2BufEntry*)pool->vfuncCC(n, sizeof(igPsx2BufEntry));
+        list->_active = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_activeCapacity = n;
+        list->_count = n;
+        list->_activeCount = n;
+        for (int i = 0; i < n; i++) {
+            list->_active[i] = i;
+        }
+    }
+    context->_pBufList = list;
+    context->_currentBuf = -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2270);
 
@@ -7045,7 +7074,29 @@ extern "C" void func_001B37A0(igPsx2ClutSlot* entry) {
     entry->_14 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3800);
+extern "C" void func_001B3800(igPsx2VisualContext* context) {
+    int count = 64;
+    func_0023DA10(D_00470908->_registry, 4, D_004353F0, &count, count, 0);
+    IG_REPORT_WARNING(D_0046EA08, D_00435410, count);
+    igPsx2ClutList* list = (igPsx2ClutList*)func_0014F440(sizeof(igPsx2ClutList), func_001AEDF0(context));
+    if (list) {
+        int n = count;
+        if (n == 0) {
+            n = 1;
+        }
+        igMemoryPool* pool = func_0014F6B0(list);
+        list->_data = (igPsx2ClutSlot*)pool->vfuncCC(n, sizeof(igPsx2ClutSlot));
+        list->_free = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_freeCapacity = n;
+        list->_count = n;
+        list->_freeCount = n;
+        for (int i = 0; i < n; i++) {
+            list->_free[i] = i;
+        }
+    }
+    context->_pClutList = list;
+    context->_currentCLUT = -1;
+}
 
 extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
     for (int i = ((igPsx2ClutList*)context->_pClutList)->_count - 1; i > -1; i--) {
