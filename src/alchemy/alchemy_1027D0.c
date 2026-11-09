@@ -4074,7 +4074,12 @@ void func_0010FC10() {
    after the file's functions, the original has it here (end of an original file). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC50);
+extern "C" int func_00161F10(igObjectList* list, igObject* object);
+
+/* Adds meta to the pool's non-sharable list once (igAttrPool::vfunc30 calls it for four classes). */
+extern "C" void func_0010FC50(igAttrPool* pool, igMetaObject* meta) {
+    func_00161F10(pool->_nonSharableMetaList, meta);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc30__10igAttrPoolFb);
 
