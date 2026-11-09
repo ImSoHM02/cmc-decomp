@@ -296,7 +296,6 @@ s32 func_0038C130(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: steps the board mode value (D_004934ED) up (op[0] == 0) or down, wrapping
  * within op[1] values. */
 extern "C" s32 func_0038C140(void) {
@@ -321,9 +320,6 @@ extern "C" s32 func_0038C140(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038C140);
-#endif
 
 s32 func_0038C240(void) {
     return 1;
