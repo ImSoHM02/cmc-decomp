@@ -4119,3 +4119,10 @@ ctor1's recipe on more classes, from main `b2c8bdb`. Scripts in `build/ctor3/`: 
 - **igMorphInstance, not built:** trial saved as `build/ctor3/morph_trial.diff`; naming `0x1E95B0` `__dt__10igGeometryFv` makes the split drop `func_001E95B0.s`, so its INCLUDE_ASM line needs the new name (see `handoff/ctor3.md`).
 - igSorter's member list with types is in `build/ctor3/sorter_members.txt`; igCompileTraversal waits for igCommonTraversal (ctor2).
 - GATES ctor3 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 20 better (20 now 100%), 0 worse, 0 new; matched functions 7711 -> 7731
+
+## ctor4, 2026-11-09
+igFrustCullTraversal, from main `0ed9ec8`. Script: `build/ctor4/b.sh` (configure and ninja, greps errors).
+- **Converted first try.** `_boundingBox` and `_cd` of `igFrustCullTraversal.h` as `igRef<T>` (hand lines `/* hand: ctor4 */`), the standard `instantiateVtable` body at 0x1EE8F0. Unlike igCommonTraversal, the original here calls the class's own base constructor and destructor out of line: `__ct__17igCommonTraversalFv` (0x1EF140, which inlines its 24 `igRef` constructors) and `__dt__17igCommonTraversalFv` (0x1EE9B0, called with `a1 = 0`, all member destructors inlined). Named in `config/symbol_addrs.txt` with `__ct__28igRef<19igClippingStateAttr>Fv` (0x1EF120) and `__ct__15igRef<7igAABox>Fv` (0x1EF130). The full build was byte-identical with no other code moved; no exact function reads the two members.
+- **The 19 destructor copies 0x1EF210-0x1EFB10** (igCommonTraversal's member types, already named) link from C after the out-of-line destructor. Our object emits 21 there; the extra `igRef<igStringObjList>` and `igRef<igVisualContext>` destructors have names in other units and do not land in the run.
+- igPsx2VisualContext (1911B0) mapped but not started: see `handoff/ctor4.md`.
+- GATES ctor4 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 7753 -> 7759
