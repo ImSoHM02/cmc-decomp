@@ -3762,3 +3762,11 @@ Signature lane, from `dcd80e7`.
 - Renamed: igCallStackTable `vfunc60/64/68/6C__16igCallStackTableFv` -> `...FPUi` and `vfunc70__16igCallStackTableFv` -> `vfunc70__16igCallStackTableFPUii`: 0x60 `int (unsigned int* stack)` appends a zero-terminated stack and returns its index, 0x64 `int (unsigned int* stack)` find-or-add, 0x68 `int (unsigned int* stack)` the index of an equal stored stack or -1, 0x6C `unsigned int (unsigned int* stack)` the word-sum hash, 0x70 `void (unsigned int* stack, int index)` (evidence: 0x64 passes its a1 to 0x68 and 0x60, 0x68 passes it to 0x6C and compares it word by word, 0x60 passes `data + index` and `index` to 0x70).
 - `vfunc64__16igCallStackTableFPUi` exact and linked: `if (index != -1) return index; return vfunc60(stack);` (the `== -1` form puts the call on the fall-through path). `vfunc60` guarded at 86% (row in `hard-functions.md`).
 - GATES sig22 (final, vfunc64 unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7634 -> 7635.
+
+## alch203, 2026-11-09
+
+- `vfuncF8__19igPsx2VisualContextFPC7igVec4f` exact and unguarded: vfuncFC's form, both colour expressions written out in the compare and in the store (no `rgb`/`alpha` locals).
+- `vfunc80__6igNodeFP6igNode`: four header shapes on `igTNonRefCountedObjectList<T>` (by-reference find/remove, by-value remove with an `igResult` local, `igObject* const&`); best 36 of 39 with the by-value remove; header reverted, row written.
+- `findBinding`: an `isReflected()` bool member written with a flag keeps a bool but materialises it with branches (25); reverted, row updated.
+- `vfunc94__10igGeometryFv`: 34 of 36, the loop guard and constant placement differ; three spellings; row written.
+- GATES alch203 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7647 -> 7648
