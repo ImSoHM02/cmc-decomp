@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/anim.h"
+#include "alchemy/igPsx2Media.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -77,7 +78,6 @@ typedef struct UnkVec3f {
 
 extern "C" {
 
-extern s32 D_00470C80;
 extern const char *D_00470C98;
 extern UnkOffsetEntry *D_00415030[32];
 extern s32 *D_004150B0[];

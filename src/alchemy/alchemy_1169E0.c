@@ -16045,7 +16045,6 @@ int igPsx2File::vfunc94() {
     return _bufPos;
 }
 
-extern "C" int D_00470C80;
 extern "C" char D_0042EF48[];
 extern "C" char D_0042EF50[];
 extern "C" char* D_00470C78;
@@ -16215,7 +16214,6 @@ extern "C" char D_0042F098[]; /* "libsd.irx" (alch116) */
 extern "C" char D_0042F0A8[];
 extern "C" char D_0042EF48[]; /* "host0:" (alch116) */
 extern "C" char D_0042EF50[]; /* "cdrom0:" (alch116) */
-extern "C" int D_00470C80;
 extern "C" char* D_00470CB0;
 extern "C" unsigned char D_0046E9CC;
 extern "C" igPsx2Media* D_00470CA8;
