@@ -42,7 +42,8 @@ ROOT = Path.cwd().resolve()
 VENV = ROOT / "build" / "tools-shared" / "venv"
 NINJA = VENV / ("Scripts/ninja.exe" if os.name == "nt" else "bin/ninja")
 OBJ_DIRS = ["build/asm", "build/src", "build/objdiff", "build/expected"]
-SPLIT_FILES = ["build/split.stamp", "build/split.log"]
+SPLIT_FILES = ["build/split.stamp", "build/split.log",  # the split also writes asm/, assets/, linker/
+               "config/undefined_funcs_auto.txt", "config/undefined_syms_auto.txt"]
 M64 = (1 << 64) - 1
 
 # rapidhash V1 (Nicolas De Carli, MIT), as ninja 1.13 uses it for the build log (v7).
