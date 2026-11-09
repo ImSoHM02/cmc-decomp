@@ -11436,21 +11436,18 @@ int igLocationTable::vfunc60(unsigned int key) {
 }
 
 #ifdef NON_MATCHING
-/* alch216: 6 diffs, result and table coloured a0/a1 against the target's a1/a0 (hard-functions.md). */
 igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
     int count;
     int i;
     igResult result;
-    int* table;
     const char* name;
     result = D_0042B278;
     i = 0;
     count = hash->_count;
-    table = (int*)hash->_data;
     for (;;) {
-        int entry = table[index];
+        int entry = ((int*)hash->_data)[index];
         if (entry == -1) {
             return result;
         }
