@@ -3657,6 +3657,13 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch234, 2026-11-10
+Volume lane on alchemy_1169E0 (chain alch11v, from `e31d0b0`). Scripts `build/alch234/ed1.py`, `ed2.py` (headers), `ren1.py` (symbol rename), `mkblocks.py`, `show.py` (compact asm view); blocks `b1.txt`-`b4.txt` with `tools/lane/try.sh`.
+- Typed igMemoryPool 0xF8 `void vfuncF8(igEventRecord* record, unsigned int mask, int depth)` and the tracked allocation slots 0xFC-0x134 (each the plain slot's arguments, then `unsigned int mask, int x2C, int x38, int x40, int x44, int depth`), plus 0xE4 `igResult vfuncE4(unsigned short count, unsigned int* sizes, void** blocks)` and 0xE8 (the same plus `unsigned short* alignments`) in the base and the four pools. One rename edit of 24 symbols; byte-identical after the resplit.
+- All 16 event slots 0xF8-0x134 exact. 14 first try. 0x120 and 0x124 needed `if (count && sizes && blocks && result == D_0042B270)`: with `count != 0` MWCC zero-extends the `unsigned short` before the test and shares it with the loop bound (16 and 31 diffs); the bare `count` test reads the raw register as the target does.
+- igArenaMemoryPool 0xEC: `record -= 4; vfuncF4(record - 4);` still folds to one `- 8` (16 diffs); row updated.
+- GATES alch234 (before unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 16 better (16 now 100%), 0 worse, 0 new; matched functions 7995 -> 8011. Unguarded by tools/unguard_loop.sh (16 in 1169E0), byte-identical.
+
 ## alch233, 2026-11-10
 Volume lane on alchemy_1169E0 (chain alch11v, from `68823c1`). Scripts `build/alch233/ed1.py` (header and C), `ren1.py` (symbol rename), `docs1.py`.
 - igEventRecord constructors written from their callers. 0x144FC0 `__ct__13igEventRecordFiPviiiPCciiii` (type, block, size, alignment, then 0x2C, name 0x30, 0x34, 0x38, 0x40, 0x44): the memory pools' slots 0xFC-0x134 pass type 1 or 3, the block, `func_0014F670(block)`, `vfunc90()` (an `unsigned short`, zero-extended by the caller with `andi 0xFFFF`; the parameter is a word: as `unsigned short` MWCC re-extends it in the callee, 24 diffs), then their own arguments. 0x145070 `__ct__13igEventRecordFiiiiPCciiii` (marker id 0x14, 0x18, 0x1C, 0x2C, name 0x30, 0x34, 0x38, 0x40, 0x44; type 13), called by `func_00158F90`. Both exact from plain member stores after `func_00145170(this)`.
