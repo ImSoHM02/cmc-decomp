@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/actor.h"
+#include <math.h>
 
 /* The first functions of the game region. Compiled as C++ (configure.py), so functions that
  * keep their func_XXXXXXXX names are extern "C". */
@@ -9,7 +10,8 @@
 typedef struct UnkCursor {
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
-    /* 0x08 */ char unk08[0x20]; /* filled by func_002A8F20 */
+    /* 0x08 */ f32 rot[4]; /* the trackball rotation (quaternion), func_002A8F20 */
+    /* 0x18 */ char unk18[0x10];
     /* 0x28 */ s32 pressX;
     /* 0x2C */ s32 pressY;
     /* 0x30 */ s32 curX;
@@ -124,7 +126,9 @@ typedef struct UnkTimedObj {
 
 extern "C" {
 
-void func_002A8F20(UnkCursor *cursor, char *area, f32 a, f32 b, f32 c, f32 d);
+void func_002A8F20(UnkCursor *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f32 p2y);
+f32 func_002A9350(UnkCursor *cursor, f32 r, f32 x, f32 y);
+void func_002A9150(UnkCursor *cursor, f32 phi, f32 *axis, f32 *q);
 
 extern UnkBig *D_00486518;
 extern UnkTimedObj D_00486550;
@@ -350,7 +354,7 @@ extern "C" UnkCursor *func_002A8E60(UnkCursor *cursor, s32 x, s32 y) {
     cursor->unk3C = 0;
     cursor->x = x;
     cursor->y = y;
-    func_002A8F20(cursor, cursor->unk08, zero, zero, zero, zero);
+    func_002A8F20(cursor, cursor->rot, zero, zero, zero, zero);
     return cursor;
 }
 
@@ -377,23 +381,67 @@ void func_002A8F00(UnkCursor *cursor, s32 x, s32 y) {
     cursor->unk3C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8F20);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9150);
-
-/* Misses only on the callee's name: 2.3 calls sqrt__Fd even with an extern "C" declaration
-   (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-extern "C" double sqrt(double x);
-/* Given a and the two lengths b and c: r = |(b, c)|; returns sqrt(a*a - r*r) while r is below
-   a / sqrt(2), else (a / sqrt(2))^2 / r. */
-extern "C" f32 func_002A9350(f32 a, f32 b, f32 c) {
-    f32 r = sqrt(b * b + c * c);
-    if (r < 0.70710677f * a) {
-        return sqrt(a * a - r * r);
+extern "C" void func_002A8F20(UnkCursor *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f32 p2y) {
+    f32 a[3];
+    f32 z1, z2, dx, dy, dz, len, t;
+    if (p1x == p2x && p1y == p2y) {
+        q[0] = 0.0f;
+        q[1] = 0.0f;
+        q[2] = 0.0f;
+        q[3] = 1.0f;
+        return;
+    }
+    z1 = func_002A9350(cursor, 0.8f, p1x, p1y);
+    z2 = func_002A9350(cursor, 0.8f, p2x, p2y);
+    dz = z1 - z2;
+    a[0] = p2y * z1 - p1y * z2;
+    a[1] = z2 * p1x - z1 * p2x;
+    dx = p1x - p2x;
+    a[2] = p2x * p1y - p1x * p2y;
+    dy = p1y - p2y;
+    len = sqrt((f64)dx * dx + (f64)dy * dy + (f64)dz * dz);
+    t = len / 1.6f;
+    if (t > 1.0f) {
+        t = 1.0f;
+    }
+    if (t < -1.0f) {
+        t = -1.0f;
+    }
+    func_002A9150(cursor, 2.0f * (f32)asin(t), a, q);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8F20);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void func_002A9150(UnkCursor *cursor, f32 phi, f32 *axis, f32 *q) {
+    f64 len = sqrt((f64)axis[0] * axis[0] + (f64)axis[1] * axis[1] + (f64)axis[2] * axis[2]);
+    if (len != 0.0) {
+        axis[0] = axis[0] / (f32)len;
+        axis[1] = axis[1] / (f32)len;
+        axis[2] = axis[2] / (f32)len;
+    }
+    q[0] = axis[0];
+    q[1] = axis[1];
+    q[2] = axis[2];
+    q[0] = q[0] * (f32)sin(phi / 2.0f);
+    q[1] = q[1] * (f32)sin(phi / 2.0f);
+    q[2] = q[2] * (f32)sin(phi / 2.0f);
+    q[3] = cos(phi / 2.0f);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9150);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" f32 func_002A9350(UnkCursor *cursor, f32 r, f32 x, f32 y) {
+    f32 d = sqrt(x * x + y * y);
+    if (d < 0.70710677f * r) {
+        return sqrt(r * r - d * d);
     } else {
-        f32 t = a / 1.4142135f;
-        return t * t / r;
+        f32 t = r / 1.4142135f;
+        return t * t / d;
     }
 }
 #else

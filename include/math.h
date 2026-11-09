@@ -1,16 +1,28 @@
-/* Minimal C library declarations for the imported C libraries (zlib, libpng). */
+/* Minimal C library declarations for the imported C libraries (zlib, libpng) and the game.
+ * C linkage in C++ as well, as in a C library header: the game calls plain `sqrt` (game50). */
 #ifndef _MATH_H
 #define _MATH_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 double floor(double x);
 double pow(double x, double y);
 double fabs(double x);
 double sqrt(double x);
 double log(double x);
+double asin(double x);
+double sin(double x);
+double cos(double x);
 
 #ifdef __cplusplus
 /* MWCC emits sqrt.s for this declaration (the Alchemy math code, alch75). */
-extern "C" float sqrtf(float x);
+float sqrtf(float x);
+#endif
+
+#ifdef __cplusplus
+}
 #endif
 
 #endif

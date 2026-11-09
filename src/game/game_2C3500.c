@@ -3,6 +3,7 @@
 #include "game/script.h"
 #include "game/stage.h"
 #include "game/actor.h"
+#include <math.h>
 extern "C" {
 s32 func_002AE340(UnkStage *stage, s32 slot);
 s32 func_002C7A50(void);
@@ -43,7 +44,38 @@ extern "C" s32 func_002C3510(void) {
     return 1;
 }
 
+/* The board (D_005033A0) as this opcode sees it; game_35A5E0 has the full object. */
+typedef struct UnkBoard2C {
+    /* 0x00 */ char pad00[0x40];
+    /* 0x40 */ s32 unk40;
+} UnkBoard2C;
+
+extern "C" {
+extern UnkBoard2C *D_005033A0;
+/* The object func_002AB7A0 creates (0x218 bytes, func_003259B0): starts with a light per
+ * value of the board's unk40. */
+extern void **D_004869B8;
+void func_003257C0(void *light, f32 x, f32 y, f32 z);
+}
+
+#ifdef NON_MATCHING
+/* Script opcode: points the board's light along the operand's three s16 (x, y, z), normalised. */
+extern "C" s32 func_002C3530(void) {
+    void *light = D_004869B8[D_005033A0->unk40];
+    u8 *p = D_0048FD40.code + D_0048FD40.pos;
+    f32 x = (s16)(p[1] << 8 | p[0]);
+    f32 y = (s16)(p[3] << 8 | p[2]);
+    f32 z = (s16)(p[5] << 8 | p[4]);
+    f32 inv = 1.0 / sqrt(x * x + y * y + z * z);
+    if (light) {
+        func_003257C0(light, x * inv, y * inv, z * inv);
+    }
+    D_0048FD40.pos += 6;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3530);
+#endif
 
 extern "C" s32 func_002C3660(void) {
     D_0048FD40.pos += 0x17;
