@@ -48,4 +48,7 @@ public:
     igStringRef _poolName; /* 0x40 igStringMetaField (hand: twins1, counted string) */
 };
 
+/* hand: sig25. Stores value as the field's default object (0x163120, name unknown). */
+extern "C" void func_00163120(igMetaField* field, igObject* value);
+
 #endif

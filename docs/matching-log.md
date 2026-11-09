@@ -3763,6 +3763,15 @@ Signature lane, from `dcd80e7`.
 - `vfunc64__16igCallStackTableFPUi` exact and linked: `if (index != -1) return index; return vfunc60(stack);` (the `== -1` form puts the call on the fall-through path). `vfunc60` guarded at 86% (row in `hard-functions.md`).
 - GATES sig22 (final, vfunc64 unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7634 -> 7635.
 
+## sig25, 2026-11-09
+Signature lane, from `9e55658`.
+- `func_0023F1C0`: 1911B0 had 7 parameters, 23DC20's body 4. The callers load f15-f17 (1.0f, 0.0f, 0.0f) and the body never reads them, so the function takes seven: `void (int mode, float fogNear, float fogFar, float density, float a, float b, float c)`, declared once in the new hand header `include/alchemy/ps2layer.h` (the PS2 layer's functions); the body is unchanged apart from the names.
+- One declaration each, in the owning class header (`extern "C"`, hand: sig25), local ones removed from 1027D0, 1169E0, 1911B0, 1C9820 and 1DDC30: `func_00160BA0`/`func_00160BE0`/`func_00160D80` in `igObject.h` (1911B0's `void*` owner, `int` size and align -> `igObject*`, `unsigned int`, `unsigned short`; its `D_00471EB0` is `igObject*`), `func_0013B8E0` in `igDirectory.h` (`igDirectory*, igInfo*`; 1DDC30 declared `igObject*, igObject*`, and its asm `func_00168110` now returns `igRef<igDirectory>`), `func_00161BB0` in `igObjectList.h` (`igObjectList*`; the 1911B0/1DDC30 callers pass igObjectList subclasses), `func_00163120` in `igObjectRefMetaField.h` (value `igMetaField*`/`const char*` -> `igObject*`), `func_001D5D70` in `igMatrix44fMetaField.h` (`const igMatrix44f&`; the 1C9820 body took a pointer and now passes `&value`), `func_0015E090` in `igMetaObject.h` (1C9820's `void (*)()` -> `void (*)(igMetaObject*)`; its asm `func_001D8510` takes `igMetaObject* meta`). No caller casts were needed.
+- PS2 layer 64-bit functions in `ps2layer.h` (1911B0 had `unsigned long`/`long`, 241750 `s64`): `void func_0023F270(s64)`, `s64 func_00246520()`, `void func_00246550(int, s64)`, `int func_002466C0(int, s64)`; 241750 and 246400 include the header.
+- `func_00312240` read (not changed): a0 is the 16-byte result, a1 the direction; notes in `handoff/sig25.md`.
+- Scripts: `build/sig25/dropdecl.py`, `build/sig25/addhdr.py`.
+- GATES sig25 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7660 -> 7660.
+
 ## sig24, 2026-11-09
 Signature lane, from `06c59f8`.
 - One declaration each, in `igPsx2VisualContext.h`'s `extern "C" {}` block (the local ones in `alchemy_1027D0` and `alchemy_1911B0` removed): `func_001BD000`, `func_001BCAC0`, `func_001BD340`, `func_001BE2B0`, `func_001C4F20` (`igPsx2VisualContext*` in 1911B0 -> `igVisualContext*`, the callers' type; bodies open with `igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;`), with `func_001BD3B0` moved into the block.

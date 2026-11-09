@@ -22,4 +22,8 @@ public:
     virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_001D5B70 (vtab2) */
 };
 
+/* hand: sig25. Sets an igMatrix44fMetaField's default value (slot 0x84 copies it; 0x1D5D70,
+   name unknown). The callers pass a returned temporary. */
+extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value);
+
 #endif

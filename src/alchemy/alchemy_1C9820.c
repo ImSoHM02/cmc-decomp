@@ -181,7 +181,6 @@ extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 extern "C" void func_0015E080(void (*function)());
-extern "C" void func_0015E090(void (*function)());
 extern "C" void func_001CF2E0();
 extern "C" void func_001D3FB0();
 extern "C" void func_001D5D90();
@@ -189,7 +188,7 @@ extern "C" void func_001D6C10();
 extern "C" void func_001D8170();
 extern "C" void func_001D83D0();
 extern "C" void func_001D8400();
-extern "C" void func_001D8510();
+extern "C" void func_001D8510(igMetaObject* meta);
 extern "C" void func_001D8C00();
 extern "C" void func_001D9A10();
 
@@ -2011,8 +2010,8 @@ unsigned short igMatrix44fMetaField::vfunc5C() {
 }
 
 /* Sets an igMatrix44fMetaField's default value (slot 0x84 copies it). */
-extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f* value) {
-    field->vfunc84(value);
+extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value) {
+    field->vfunc84(&value);
 }
 
 int igMatrix44fMetaField::vfunc64() {

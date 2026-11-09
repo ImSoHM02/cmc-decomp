@@ -82,4 +82,8 @@ public:
     }
 };
 
+/* hand: sig25. Sets the list's count: shrinking releases and clears the slots from count up,
+   growing zeroes the new slots (0x161BB0, name unknown). */
+extern "C" void func_00161BB0(igObjectList* list, int count);
+
 #endif

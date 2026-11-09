@@ -293,4 +293,13 @@ public:                                                      \
     static name* instantiateFromPool(igMemoryPool* pool);    \
     virtual igMetaObject* getMeta(); /* 0x50 */
 
+/* hand: sig25. Memory through the object's pool (func_00160E30 finds it): allocate size bytes
+   (pool slot 0xC4), allocate size bytes aligned to align (igMemoryPool::alloc), and free a block
+   when it is not NULL (slot 0xF4; 0x160D30 is a second copy). Names unknown. */
+extern "C" {
+void* func_00160BA0(igObject* object, unsigned int size);
+void* func_00160BE0(igObject* owner, unsigned int size, unsigned short align);
+void func_00160D80(igObject* object, void* block);
+}
+
 #endif

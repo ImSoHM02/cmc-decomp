@@ -160,7 +160,6 @@ extern "C" bool func_0019E650(igClut* clut);
 extern "C" bool func_0019E3E0(igClut* clut);
 extern "C" bool func_0019E6A0(igClut* clut);
 extern "C" bool func_0019E450(igClut* clut);
-extern "C" void func_00160D80(void* owner, void* data);
 extern "C" void func_0024E6D0(int light, void* position);
 extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material);
 extern "C" void func_0023DC20(int state);
@@ -176,7 +175,6 @@ extern "C" void* func_00244D90(int handle);
 extern "C" igVisualContext* func_001AFDC0();
 extern "C" void func_0014F610(void* data);
 extern "C" void func_001A19B0(igImage* image);
-extern "C" void* func_00160BE0(void* owner, int size, int align);
 extern "C" void* func_00160CD0(void* owner, void* data, int size, int align); /* hand: alch73, resizes owner-pool memory */
 extern "C" void func_00260590(unsigned int texture); /* hand: alch73, frees a frame-buffer texture */
 extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format);
@@ -213,12 +211,10 @@ extern "C" unsigned char* func_00244E30(int handle); /* alch65 */
 extern "C" void* func_0014F460(int size, int align);
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta); /* alch65 */
 extern int D_00472070;
-extern "C" void func_0023F270(unsigned long matrix);
 extern int D_00471F7C;
 extern "C" void func_0024E780(int id, igVec4f* color);
 extern "C" void func_0024E740(igVec4f* color);
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
-extern "C" void func_00246550(int a, long sequence);
 extern "C" void func_0023F2B0(int on);
 extern "C" void func_00240080(int value);
 extern "C" void func_0025B2B0(int value);
@@ -232,8 +228,7 @@ extern int D_0047209C;
 extern igMetaField* D_00470450;
 extern "C" int func_001A7590(unsigned int bits);
 extern "C" int func_001A0310(int value, int limit, float scale);
-extern "C" void* func_00160BA0(void* owner, unsigned int size);
-extern void* D_00471EB0;
+extern igObject* D_00471EB0;
 extern "C" void* func_001B0390(void* png, unsigned int size);
 extern "C" void func_001B03A0(void* png, void* data);
 extern "C" void* png_get_io_ptr(void* png);
@@ -255,6 +250,7 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
 #include "alchemy/igStringObj.h"
+#include "alchemy/ps2layer.h"
 struct Ps2ListNode;
 extern "C" int func_00240860(Ps2ListNode* node);
 extern "C" void func_00240CE0(Ps2ListNode* node);
@@ -294,7 +290,6 @@ extern "C" void func_001A7C10(igVertexArray1_1* array);
 extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array);
 extern "C" long D_00471CD0;
 extern "C" void func_00253710(void* format, unsigned int num, unsigned int offset, float time);
-extern "C" long func_00246520();
 extern "C" bool D_0046EA40;
 extern "C" bool D_0046EA44;
 extern "C" bool D_0046EA48;
@@ -309,7 +304,6 @@ extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
-extern "C" int func_002466C0(int channel, long sequence);
 extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, unsigned char weightCount);
 extern "C" void func_0023FCC0(unsigned int count, unsigned char weightCount, void* dest, int matrixCount);
 extern long D_003F39C0;
@@ -320,7 +314,6 @@ extern const char D_00435100[]; /* "commandLineFrameRate" */
 struct igParticleUpdateTable { void* _functions[2][3][3][2]; }; /* update functions by position, colour, width and texture coordinate kind (alch129) */
 extern igParticleUpdateTable D_003F30A0;
 extern igVisualContextList* D_00471DC8; /* the visual contexts (alch132; was igObjectList*); func_001AFDC0 returns its first visual context (alch129) */
-extern "C" void func_00161BB0(igDataList* list, int count);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data);
 /* A particle record of 0x7C bytes (D_00472130 is one; func_00253320 fills its first three vectors) (alch129). */
@@ -395,7 +388,6 @@ extern int D_0047204C;
 extern int D_00472050;
 extern int D_003F31F0[]; /* 1 for the shading modes that turn state 0x11 off (alch108) */
 extern int D_003F3220[]; /* IG_GFX_FOG_MODE to the device fog mode (alch108) */
-extern "C" void func_0023F1C0(int mode, float fogNear, float fogFar, float density, float a, float b, float c);
 extern "C" bool D_0046EA3C; /* forces fog off when set (alch108) */
 extern "C" bool D_0046EA24; /* forces blending off when set (alch108) */
 extern "C" bool D_0046EA30; /* forces clipping off when set (alch108) */
