@@ -362,7 +362,29 @@ s32 func_002B1EF0(s32 slot) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F30);
 
+#ifdef NON_MATCHING
+extern "C" int SifLoadModule(const char *path, int arglen, const char *args);
+extern "C" unsigned int strlen(const char *s);
+
+/* Loads the IOP module path with args (none: D_00440C98), retrying until SifLoadModule
+ * succeeds. */
+extern "C" void func_002B1F70(const char *path, const char *args) {
+    extern char D_00440C98[];
+    s32 len = 0;
+    s32 result;
+
+    if (args != NULL) {
+        len = strlen(args);
+    } else {
+        args = D_00440C98;
+    }
+    do {
+        result = SifLoadModule(path, len, args);
+    } while (result < 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
 
