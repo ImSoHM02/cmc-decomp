@@ -10191,7 +10191,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igEventTrackerFv);
 
+#ifdef NON_MATCHING
+/* 7 diffs: i and offset swap s0/s2 (docs/hard-functions.md, alch220). */
+int igEventTracker::vfunc74(int value) {
+    int bucket = vfuncB8(value);
+    int i = 0;
+    int count = _hashIndex->_count;
+    do {
+        int offset = ((int*)_hashIndex->_data)[bucket];
+        if (offset == -1) {
+            return -1;
+        }
+        int found;
+        vfunc6C(offset, &found);
+        if (found == value) {
+            return offset;
+        }
+        if (++bucket >= count) {
+            bucket = 0;
+        }
+    } while (++i < count);
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__14igEventTrackerFi);
+#endif
 
 int igEventTracker::vfunc80(int index) {
     igCharListNoClean* records = _eventRecords;

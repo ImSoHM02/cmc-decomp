@@ -3657,7 +3657,12 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
-## alch218, 2026-11-09
+## alch220, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `916a99a`). Blocks `build/alch220/a1.txt` (igEventTracker 0x74, igLocationTable 0x78), `b*.txt`, `c*.txt`, `d*.txt` (0x74 variants), `e1.txt` (igMetaObject 0x40 draft, not tried) with `tools/lane/try.sh`; scripts `runv.sh`, `showasm.sh` (copied from alch218).
+- Renamed igLocationTable 0x78 to `vfunc78__15igLocationTableFi` and igEventTracker 0x74 to `vfunc74__14igEventTrackerFi` (header slots `void vfunc78(int capacity)` and `int vfunc74(int value)`); byte-identical, gates 4/4 on that commit.
+- igLocationTable 0x78 (rehash) EXACT under try.sh, not committed: it calls slot 0x74 as `vfunc74(key, index)` and stops when that returns 0; igLocationTable's vtable is emitted from C, so declaring 0x74 with arguments renames its vtable entry to `vfunc74__15igLocationTableFUii`, which does not link while 0x74 is asm under `...Fv` (build failed). Needs a ruling to rename 0x74 to `...FUii`. The exact body walks a five-word `struct igLocation*` (the target divides the byte difference by 20) with `D_003F02A0` as the empty bucket.
+- igEventTracker 0x74: guarded, 7 diffs (row): only `i` and `offset` swap s0/s2.
+- GATES alch220 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7783 -> 7783.
 Volume lane on alchemy_1169E0 (chain alch11v, from `b2c8bdb`). Blocks `build/alch218/a1.txt` (igSymbolTable 0x5C), `c*.txt` (igEventTracker 0x6C, from `gen6c.py`), `d1.txt`-`d3.txt` (igPsx2Thread/igPsx2Semaphore) with `tools/lane/try.sh`; scripts `runv.sh`, `showasm.sh`.
 - igSymbolTable 0x5C exact first try with igLocationTable 0x5C's spelling (`int* symbol`, one `const char* text;`, assignment in the `!= NULL` test) and an else branch zeroing the outputs.
 - igEventTracker 0x6C exact: a second pointer `q = p + 1` after the length byte (one pointer: the registers differ), the four bytes as `(b[3] << 24) | (b[2] << 16) | (b[1] << 8) | b[0]` (the other order: 4 diffs), and `if (flags & 1) { *value = ...; } else { return D_0042B278; } return D_0042B270;` (an early return: 22).
