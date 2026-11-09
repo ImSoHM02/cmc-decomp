@@ -3840,3 +3840,9 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_001B3A40` exact and unguarded: frees a CLUT handle (`isUsed`, the GS free, the igRef release, the heap block, then the free-list push written like `vfuncB4`). `igPsx2ClutEntry` merged into `igPsx2ClutSlot` (`void* _10`).
 - `func_001B3BE0`: guarded NON_MATCHING (switch on the report answer, 65 diffs). Exact with `if (r == 1) {} else if (r == 2)` or `if (r != 1 && r == 2)`; both wait for a ruling. Row written.
 - GATES alch205 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
+
+## alch206, 2026-11-09
+- `func_0021D1D0` (intersect traversal reset): guarded NON_MATCHING, 10 diffs, registers only (matrix stack and push index swap s1/s2); the clear loop needs its own count local and index. Row written. `D_00437160` declared as the identity matrix.
+- `func_001FC970`: prototype now returns `bool`; left INCLUDE_ASM (the target's `sltu` test on `_hierarchy` draws an equiv_check WARN on our branch). Row written.
+- `vfunc94__10igGeometryFv`: `int` index as `for` and `while`, 34 each; row updated.
+- GATES alch206 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7662 -> 7662
