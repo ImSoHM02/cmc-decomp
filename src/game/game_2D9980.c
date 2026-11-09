@@ -1010,9 +1010,8 @@ s32 func_002DE550(s32 n) {
 #ifdef NON_MATCHING
 s32 func_002DE5B0(s32 n, s32 base) {
     s16 pos = base + n * 2;
-    u8 *entry = D_0048FD40.code + pos;
 
-    D_0048FD40.pos = pos + (s16)(entry[0] + (entry[1] << 8));
+    D_0048FD40.pos = pos + (s16)(D_0048FD40.code[pos] + (D_0048FD40.code[pos + 1] << 8));
     return 1;
 }
 #else
