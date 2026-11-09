@@ -1,6 +1,8 @@
 # game74 chain hand-off (after game75: near-miss sweep of guarded game functions)
 
-State: game75 made nothing exact. `func_0033CD70` improved 11 -> 6 diff (kept, guarded).
+State: game75 made nothing exact. `func_0033CD70` reached 6 diff with argument locals
+(`width`/`height`/`format`, then `image`, `texture`) but was reverted: defuse_check WARNs
+(false positive, reordered head copies) until the orchestrator lists it in `gate_known.txt`.
 Table and facts: `matching-log.md` "## game75". game74's 7 exact functions stand.
 
 What worked
