@@ -136,7 +136,56 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D810);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D8E0);
 
+#ifdef NON_MATCHING
+typedef struct UnkQuad33D {
+    f32 x, y, z, w;
+} UnkQuad33D;
+
+/* A rectangle with its corners and a counted reference at 0x68 (func_0033DA90's view). */
+typedef struct UnkRectRef33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ f32 top;
+    /* 0x08 */ f32 bottom;
+    /* 0x0C */ f32 right;
+    /* 0x10 */ f32 left;
+    /* 0x14 */ char pad14[4];
+    /* 0x18 */ UnkQuad33D corners[4];
+    /* 0x58 */ char pad58[0x10];
+    /* 0x68 */ igObject *ref;
+} UnkRectRef33D;
+
+/* Copies src into dst unless dst is in use (flags bit 0), marking it in use and counting the
+ * reference. */
+extern "C" void func_0033DA90(UnkRectRef33D *dst, UnkRectRef33D *src) {
+    if (!(dst->flags & 1)) {
+        dst->flags = src->flags | 1;
+        dst->top = src->top;
+        dst->bottom = src->bottom;
+        dst->right = src->right;
+        dst->left = src->left;
+        dst->corners[0].x = src->corners[0].x;
+        dst->corners[0].y = src->corners[0].y;
+        dst->corners[0].z = src->corners[0].z;
+        dst->corners[0].w = src->corners[0].w;
+        dst->corners[1].x = src->corners[1].x;
+        dst->corners[1].y = src->corners[1].y;
+        dst->corners[1].z = src->corners[1].z;
+        dst->corners[1].w = src->corners[1].w;
+        dst->corners[2].x = src->corners[2].x;
+        dst->corners[2].y = src->corners[2].y;
+        dst->corners[2].z = src->corners[2].z;
+        dst->corners[2].w = src->corners[2].w;
+        dst->corners[3].x = src->corners[3].x;
+        dst->corners[3].y = src->corners[3].y;
+        dst->corners[3].z = src->corners[3].z;
+        dst->corners[3].w = src->corners[3].w;
+        dst->ref = src->ref;
+        dst->ref->_refCount++;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DA90);
+#endif
 
 void func_0033DB70(UnkSlot33D *slot) {
     if (slot->flags & 1) {
