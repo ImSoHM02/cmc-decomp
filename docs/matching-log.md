@@ -3835,3 +3835,8 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_003BA0B0` guarded NON_MATCHING, 37 of 64: the colour's high half is `ori 0xFFFF; and` (known difference 15); `s32 hi = (u16)(rgba >> 16)` is the closest; `func_003B9FA0` and `func_003BA1B0` open the same way. game_3B8680 now includes `game/layer2d.h`.
 - `func_003C5880`/`func_003C5980`: 10 of 61 with an `s32` return and `return (s16)(...)`, but the matched callers then add their own extension (build FAILED), so they stay assembly; row updated.
 - GATES game51 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
+
+## alch205, 2026-11-09
+- `func_001B3A40` exact and unguarded: frees a CLUT handle (`isUsed`, the GS free, the igRef release, the heap block, then the free-list push written like `vfuncB4`). `igPsx2ClutEntry` merged into `igPsx2ClutSlot` (`void* _10`).
+- `func_001B3BE0`: guarded NON_MATCHING (switch on the report answer, 65 diffs). Exact with `if (r == 1) {} else if (r == 2)` or `if (r != 1 && r == 2)`; both wait for a ruling. Row written.
+- GATES alch205 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
