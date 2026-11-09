@@ -4256,6 +4256,17 @@ ctor7's recipe from main `a5ddf30`. Scripts in `build/ctor8/` (`fb.sh`, `ivt_src
 - **igVertexArray2 not converted:** its `_internalBuffer` destructor call goes to 0x109260 (`__dt__20igRef<11igLightAttr>Fv`), as igDataPump's `_destObj` does; the evidence (two igRef<igObject> users, no code folding) says 0x109260 is igRef<igObject>'s copy, but the rename is blocked by 1027D0 emitting an igRef<igObject> copy at 0x102A70 (see the 0x109260 test above). Retyping the member as igRef<igLightAttr> would not be natural. igPsx2VertexArray1_1 (calls func_0019B390) not started.
 - GATES ctor8 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 18 better (18 now 100%), 0 worse, 0 new; matched functions 7866 -> 7884
 
+## game58, 2026-11-09
+From main 066698a. The cvt.w.s list, smallest first; nothing exact.
+- **Guarded drafts:** `func_00393370`, `func_00393540` (game_38C400; `UnkCellRule` for `D_00423CA0`; known difference 3), `func_003A9A30` (56 of 97, registers in the head only), `func_003AB020` (75 of 118) (game_3A63C0), `func_003CC4C0` (65 of 119, game_3BC880; `UnkReachCell`). Rows in hard-functions.md.
+- **Types:** game_3A63C0 includes board.h; `D_005033A0` is `UnkBoardView *` (the bit-15 opcode writes `->flags`; `func_0035E500`/`func_0035EFE0` take `UnkBoardView *`). `func_00393B60(s32 id, s32 owner)`, `func_00393370`/`func_00393540(UnkActor *)` in game_38C400's prototype block. No other function moved.
+- **Compiler observation:** in `func_003AB020` (a `u8` loop bound masked in the loop test) and `func_003CC4C0` (an `s8` cell index after a call) the game recomputes a loop-invariant expression that 2.3 hoists, as `func_003C1980`'s row already noted. A candidate for `compiler-id.md`.
+- **Construct for a ruling:** `func_003AB020` keeps the game's read of an unset `u8 result` (kind-3 actors skip the call but the test reads it); recorded in game-engine section 7.
+- `func_003BE380` looked at: base + `u16` list offset in `fp` (difference 3) and a spilled counter; not written.
+- Handbook: board rules (`D_00423CA0`), the AI reach map, `func_003A9A30`, the `func_003AB020` quirk.
+- Hand-off: `handoff/game58.md`. Scripts: `build/game58/put.py`, `vary.py`.
+- GATES game58 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (0 now 100%), 0 worse, 0 new; matched functions 7912 -> 7912
+
 ## game57, 2026-11-09
 From main 3a126d8.
 - **Exact (unguarded):** func_002B2DF0 and its twin func_002B2F40 (game_2B2C00, written here). Order under the game55 ruling: braced `extern "C" { }` blocks before `func_002B2DF0` (`func_002B4710`), between the twins (`func_002B2F40`'s own prototype) and after `func_002B2F40` (`func_002B3100`, moved from the top block). Without the middle block the two held igRef users come out swapped (last held first). The middle block declares the function that follows it and nothing else: needs a ruling.

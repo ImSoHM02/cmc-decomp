@@ -42,9 +42,18 @@ typedef struct UnkBoard {
     /* 0x30 */ UnkCell *cells;
 } UnkBoard;
 
+/* One cell of a reach map from func_003D2490: the step count at 0x02, 0xFFFF where unreachable. */
+typedef struct UnkReachCell {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 steps;
+} UnkReachCell;
+
 extern "C" {
 
 extern UnkBoard *D_005033A0;
+void *func_0014F460(size_t size, unsigned short alignment);
+void func_0014F610(void *block);
+void func_003D2490(UnkAI *ai, u8 index, s32 arg2, s32 arg3, UnkReachCell *map);
 extern UnkAI *D_005097B0;
 void __dl__FPv(void *p);
 UnkAI *func_003BC9A0(UnkAI *ai, s32 flags);
@@ -1543,7 +1552,47 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB8F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
 
+#ifdef NON_MATCHING
+extern "C" u16 func_003CC4C0(UnkAI *ai, u8 index) {
+    UnkActor *actor = &D_004FEA30[index];
+    s8 x = (s32)(actor->cur.pos.x / 10.0f);
+    s8 z = (s32)(actor->cur.pos.z / 10.0f);
+    UnkSize *size = D_005033A0->sizes[D_005033A0->size];
+    s8 h = size->h;
+    s8 w = size->w;
+    UnkReachCell *map = (UnkReachCell *)func_0014F460(h * (w * sizeof(UnkReachCell)), 8);
+    s32 first;
+    s32 last;
+    u16 best;
+    s32 i;
+    UnkActor *other;
+
+    if (actor->info->owner == 0) {
+        first = 16;
+        last = 32;
+    } else {
+        first = 0;
+        last = 16;
+    }
+    best = 0xFFFF;
+    for (i = first, other = &D_004FEA30[i]; i < last; i++, other++) {
+        if ((other->flags & 1) && !other->info->bits10.bit4) {
+            u16 steps;
+            func_003D2490(ai, i, 8, 0, map);
+            steps = map[x + z * w].steps;
+            if (steps != 0xFFFF && steps < best) {
+                best = steps;
+            }
+        }
+    }
+    if (map != NULL) {
+        func_0014F610(map);
+    }
+    return best;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CC4C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CC6A0);
 
