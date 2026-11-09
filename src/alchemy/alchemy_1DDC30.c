@@ -2720,7 +2720,12 @@ igTraversalFunctionList* igTraversalFunctionList::instantiateFromPool(igMemoryPo
     return (igTraversalFunctionList*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__23igTraversalFunctionListFv);
+void* igTraversalFunctionList::instantiateVtable() {
+    igTraversalFunctionList* object = new (0) igTraversalFunctionList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igTraversalFunctionList::registerClass() {
     func_0015E780(arkRegister);
@@ -12344,9 +12349,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238380);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238390);
 
-int igTraversalFunctionList::vfunc54() {
-    return 4;
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383B0);
 
@@ -12402,11 +12405,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238540);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238550);
 
-void igTraversalFunctionList::vfunc44() {
-    if (_count < _capacity) {
-        func_0013A370(this, _count, 4);
-    }
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238560);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238590);
 

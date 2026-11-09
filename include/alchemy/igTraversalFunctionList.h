@@ -16,11 +16,11 @@ typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node); /* han
    Slots this class sets (offset: function):
      0x50: func_00238190
 */
-class igTraversalFunctionList : public igDataList {
+/* hand: ctor10. The base with vtable 0x0046C570 is igTDataList<igTraversalFunction>: its slots
+   0x44 (0x238560) and 0x54 (0x2383A0, returns 4) are the template's, getMeta is igDataList's. */
+class igTraversalFunctionList : public igTDataList<igTraversalFunction> { /* hand: ctor10 */
 public:
     IG_DECLARE_META(igTraversalFunctionList)
-    virtual void vfunc44(); /* 44: func_00238560 (vtab2) */
-    virtual int vfunc54(); /* 54: func_002383A0 (vtab3) */
 };
 
 #endif
