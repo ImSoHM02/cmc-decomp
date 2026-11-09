@@ -14541,7 +14541,59 @@ int igVirtualCFuncMetaField::vfunc64() {
     return 4;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool D_0046E848;
+extern "C" bool D_0046E84C;
+extern "C" char D_0042B2C0[];
+extern "C" char D_0042B300[];
+extern "C" void func_00186C60(void);
+extern "C" void func_0016E4E0(igArenaMemoryPool* pool) {
+    igArenaState* state = pool->_arenaState;
+    int i;
+    unsigned int smallest;
+    func_00186C60();
+    for (i = 1; i < 0x60; i++) {
+        igArenaChunk* bin = &state->_bins[i]._chunk;
+        bin->links()[0] = bin;
+        bin->links()[1] = bin;
+    }
+    state->_value7C8 = 0;
+    state->_value7D4 = 0;
+    state->_value7CC = 0x40000;
+    state->_value7C4 = 0x40000;
+    state->_flags7E0 |= 1;
+    smallest = pool->_smallestChunkSize > 0x4B ? pool->_smallestChunkSize : 0x48;
+    state->_word000 = (state->_word000 & 3) | smallest;
+    if (pool->_size != 0) {
+        unsigned int raw = (unsigned int)pool->vfunc60();
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && raw == 0) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E848, D_0042B2C0);
+            }
+        }
+        if ((raw & 7) != 4) {
+            unsigned int old = raw;
+            raw = ((raw + 7) & ~7) + 4;
+            pool->_size -= (int)(raw - old);
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && pool->_size <= pool->_smallestChunkSize) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E84C, D_0042B300, pool->_smallestChunkSize);
+            }
+        }
+        state->_top2C = (igArenaChunk*)raw;
+        state->_top2C->init(pool->_size, pool->_poolIndex, 0);
+        state->_top2C->_prevInUse = 1;
+    } else {
+        state->_top2C = &state->_bins[1]._chunk;
+    }
+    state->_pageSize7DC = D_00470B60->vfunc38();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E4E0);
+#endif
 
 extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
