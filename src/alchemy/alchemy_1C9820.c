@@ -142,9 +142,9 @@ extern "C" void func_001D6840(igPlane* plane, const igVec3f* point);
 extern "C" void func_001D9890(igVolume* volume, const igVec3f* points, int count);
 extern "C" int func_001D67F0(igPlane* plane, const igVec3f* point);
 /* Meta-field factories and default setters (alchemy_1169E0). */
-extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
-extern "C" igMetaField* func_00127010(); /* makes an igFloatMetaField */
-extern "C" igMetaField* func_00128E30(); /* makes an igEnumMetaField */
+extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
+extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_001465F0(igMetaField* field, float value);
 extern "C" void func_001D7C70(igMetaField* field, const igVec3f* value);

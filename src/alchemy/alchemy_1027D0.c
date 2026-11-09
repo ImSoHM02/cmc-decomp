@@ -108,13 +108,13 @@ extern "C" void func_00191EC0();
 #include "alchemy/igMemoryRefMetaField.h"
 #include "alchemy/igObjectRefMetaField.h"
 
-extern "C" igMetaField* func_0012FF10(); /* makes an igBoolMetaField */
-extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
-extern "C" igMetaField* func_00128E30(); /* makes an igEnumMetaField */
-extern "C" igMetaField* func_00127010(); /* makes an igFloatMetaField */
-extern "C" igMetaField* func_00117A90(); /* makes an igUnsignedIntMetaField */
-extern "C" igMetaField* func_0011EDB0(); /* makes an igObjectRefMetaField */
-extern "C" igMetaField* func_00121250(); /* makes an igMemoryRefMetaField */
+extern "C" igMetaField* func_0012FF10(igMemoryPool* pool); /* makes an igBoolMetaField */
+extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
+extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
+extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* func_00117A90(igMemoryPool* pool); /* makes an igUnsignedIntMetaField */
+extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
+extern "C" igMetaField* func_00121250(igMemoryPool* pool); /* makes an igMemoryRefMetaField */
 /* igMatrix44fMetaField's prototype field, set by its registerClass (as alchemy_238790). */
 extern "C" igMetaField* D_00472648;
 /* Default values of meta-fields (bool, enum, long, unsigned int). */
@@ -191,7 +191,7 @@ extern "C" void func_00113D50(igTextureCubeAttr* attr, int a, int b);
 extern "C" igObjectRef func_0015D2C0(igMetaObject* meta);
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
 
-extern "C" igMetaField* func_0011B460(); /* makes an igShortMetaField (alchemy_1169E0) */
+extern "C" igMetaField* func_0011B460(igMemoryPool* pool); /* makes an igShortMetaField (alchemy_1169E0) */
 extern "C" void func_00169EA0(igMetaField* field, short value); /* a short field's default */
 extern "C" igMetaEnum* func_00191510(); /* IG_GFX_TEXTURE_COORD_SOURCE */
 
@@ -229,8 +229,8 @@ extern "C" void func_001465F0(igMetaField* field, float value);
 extern igMetaField* D_0046F3C8;
 extern "C" igMetaEnum* func_001914B0();
 
-extern "C" igMetaField* func_0011D500();
-extern "C" igMetaField* func_00116CD0();
+extern "C" igMetaField* func_0011D500(igMemoryPool* pool);
+extern "C" igMetaField* func_00116CD0(igMemoryPool* pool);
 extern "C" igMetaEnum* func_00195660();
 extern "C" igMetaEnum* func_001956C0();
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);

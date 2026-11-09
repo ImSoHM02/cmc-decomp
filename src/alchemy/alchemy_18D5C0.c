@@ -24,17 +24,17 @@ extern "C" igObjectRef func_0015F280(); /* igObject */
 extern "C" igMetaObject* func_00107F30(); /* igObject: returns its _Meta */
 extern "C" igObjectRef func_0011F6F0(); /* igObjectList */
 extern "C" igMetaObject* func_00103700(); /* igObjectList: returns its _Meta */
-extern "C" igMetaField* func_0011EDB0(); /* makes an igObjectRefMetaField */
-extern "C" igMetaField* func_0011D500(); /* makes the meta-field of a raw function pointer */
-extern "C" igMetaField* func_00121250(); /* makes an igMemoryRefMetaField */
-extern "C" igMetaField* func_0012FF10(); /* makes an igBoolMetaField */
+extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
+extern "C" igMetaField* func_0011D500(igMemoryPool* pool); /* makes the meta-field of a raw function pointer */
+extern "C" igMetaField* func_00121250(igMemoryPool* pool); /* makes an igMemoryRefMetaField */
+extern "C" igMetaField* func_0012FF10(igMemoryPool* pool); /* makes an igBoolMetaField */
 extern "C" void func_00191EC0(); /* registerClass of igVisualContext (alchemy_1911B0) */
-extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
-extern "C" igMetaField* func_0011AAF0(); /* makes an igStringMetaField */
-extern "C" igMetaField* func_00128E30(); /* makes an igEnumMetaField */
-extern "C" igMetaField* func_00116CD0(); /* makes an igUnsignedShortMetaField */
-extern "C" igMetaField* func_001272E0(); /* makes an igFloatArrayMetaField */
-extern "C" igMetaField* func_00118480(); /* makes an igUnsignedCharArrayMetaField */
+extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
+extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool); /* makes an igStringMetaField */
+extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
+extern "C" igMetaField* func_00116CD0(igMemoryPool* pool); /* makes an igUnsignedShortMetaField */
+extern "C" igMetaField* func_001272E0(igMemoryPool* pool); /* makes an igFloatArrayMetaField */
+extern "C" igMetaField* func_00118480(igMemoryPool* pool); /* makes an igUnsignedCharArrayMetaField */
 /* Default values of meta-fields (int, bool, string, unsigned short, enum). */
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_001375E0(igMetaField* field, bool value);
