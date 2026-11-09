@@ -136,11 +136,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002468E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246910);
 
-#ifdef NON_MATCHING
 extern Ps2VifCode D_003F8F18;
 extern Ps2GifTag D_003F8F20;
 extern int D_0043B398;
+extern Ps2VifCode D_003F8F50;
+extern Ps2GifTag D_003F8F60;
+extern int D_0043B3A8;
 
+static inline void put8(char** pp, char v)
+{
+    *(*pp)++ = v;
+}
+
+#ifdef NON_MATCHING
 extern "C" void func_00246C40(unsigned int count, signed char* data, int first, char** pp)
 {
     signed char* src = data + first * 3;
@@ -175,31 +183,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246C40);
 #endif
 
 #ifdef NON_MATCHING
-static inline void put16(char** pp, short v)
-{
-    short* q = (short*)*pp;
-    *pp += 2;
-    *q = v;
-}
-
-static inline void put8(char** pp, char v)
-{
-    char* q = *pp;
-    *pp += 1;
-    *q = v;
-}
-
-static inline void put32(char** pp, int v)
-{
-    int* q = (int*)*pp;
-    *pp += 4;
-    *q = v;
-}
-
 extern "C" void func_00246DA0(unsigned int count, short* data, int first, char** pp)
 {
-    short* src = data + first;
     unsigned int i = 0;
+    short* src = data + first;
     char* start = *pp;
     *pp = start + 0x10;
     D_003F8F30._2 = count;
@@ -210,13 +197,14 @@ extern "C" void func_00246DA0(unsigned int count, short* data, int first, char**
         *code = D_003F8F30;
     }
     for (; i < count; i++) {
-        put16(pp, *src++);
+        *(*(short**)pp)++ = *src++;
     }
     while ((unsigned int)*pp & 3) {
         put8(pp, 0);
     }
     while ((unsigned int)*pp & 0xF) {
-        put32(pp, D_0043B3A0);
+        int* q = (*(int**)pp)++;
+        *q = D_0043B3A0;
     }
     D_003F8F40._0 = (*pp - start) / 16 - 1;
     *(Ps2GifTag*)start = D_003F8F40;
@@ -225,7 +213,36 @@ extern "C" void func_00246DA0(unsigned int count, short* data, int first, char**
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246DA0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_00246ED0(unsigned int count, signed char* data, int first, char** pp)
+{
+    unsigned int i = 0;
+    signed char* src = data + first;
+    char* start = *pp;
+    *pp = start + 0x10;
+    D_003F8F50._2 = count;
+    D_003F8F50._0 = D_003F94FA | 0xC000;
+    {
+        Ps2VifCode* code = (Ps2VifCode*)*pp;
+        *pp += 4;
+        *code = D_003F8F50;
+    }
+    for (; i < count; i++) {
+        put8(pp, *src++);
+    }
+    while ((unsigned int)*pp & 3) {
+        put8(pp, 0);
+    }
+    while ((unsigned int)*pp & 0xF) {
+        int* q = (*(int**)pp)++;
+        *q = D_0043B3A8;
+    }
+    D_003F8F60._0 = (*pp - start) / 16 - 1;
+    *(Ps2GifTag*)start = D_003F8F60;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246ED0);
+#endif
 
 extern "C" void func_00246FF0(int i, int value)
 {
@@ -425,7 +442,40 @@ extern "C" s64 func_0024DD50(int reg)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DE90);
+extern s64 D_0047C430;
+extern s64 D_0047C438;
+extern s64 D_0047C440;
+extern s64 D_0047C448;
+extern s64 D_0047C450;
+extern s64 D_0047C458;
+extern s64 D_0047C460;
+extern s64 D_0047C468;
+extern s64 D_0047C478;
+extern s64 D_0047C480;
+extern s64 D_0047C490;
+extern s64 D_0047C4A0;
+extern s64 D_0047C4B0;
+extern s64 D_0047C4C0;
+
+extern "C" void func_0024DE90(int reg)
+{
+    switch (reg) {
+    case 0x00: *(volatile s64*)0x12000000 = D_0047C490; break;
+    case 0x02: *(volatile s64*)0x12000020 = D_0047C4B0; break;
+    case 0x07: *(volatile s64*)0x12000070 = D_0047C448; break;
+    case 0x08: *(volatile s64*)0x12000080 = D_0047C458; break;
+    case 0x09: *(volatile s64*)0x12000090 = D_0047C450; break;
+    case 0x0A: *(volatile s64*)0x120000A0 = D_0047C460; break;
+    case 0x0B: *(volatile s64*)0x120000B0 = D_0047C468; break;
+    case 0x0C: *(volatile s64*)0x120000C0 = D_0047C4C0; break;
+    case 0x0D: *(volatile s64*)0x120000D0 = D_0047C478; break;
+    case 0x0E: *(volatile s64*)0x120000E0 = D_0047C430; break;
+    case 0x40: *(volatile s64*)0x12001000 = D_0047C440; break;
+    case 0x41: *(volatile s64*)0x12001010 = D_0047C480; break;
+    case 0x44: *(volatile s64*)0x12001040 = D_0047C438; break;
+    case 0x48: *(volatile s64*)0x12001090 = D_0047C4A0; break;
+    }
+}
 
 extern "C" void func_0024E020()
 {
