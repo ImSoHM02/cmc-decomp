@@ -4476,3 +4476,15 @@ Base 87c942b. Nothing made exact.
 - **igImage slot 0x58** (ruling): `vfunc58(igImage* source, int x, int y, unsigned short width, unsigned short height)`, symbol `vfunc58__7igImageFP7igImageiiUsUs` in config/symbol_addrs.txt and the alchemy_1911B0 INCLUDE_ASM line; only igImage has the slot. Build byte-identical.
 - **func_0033CD70** (11 of 145): game62's h_4 body committed NonMatching. No change from a `flags` local, an `image` local for createTexture, the body wrapped in `if (!(flags & 1))`, or a member function `UnkTexSlot::cut`. Dump: IR copies a1, a2, a0, then the flags load, so flags gets a0; the game's a2 means the a0/a1 copies come after the load. Row added.
 - GATES game65 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7939 -> 7939
+
+## game67, 2026-11-10
+Base dec7ec4. Volume in game code from game64's open list, low CPU (`ninja -j1`, one try at a time).
+- **Exact and unguarded (7):** script opcodes `func_003A72A0` (board flag 0x80000 from a byte),
+  `func_003AB200` (current actor live and card bits11 bit 1: `func_0039AEE0(actor, 0)`),
+  `func_003A7DA0` (`func_002AE8B0(D_004869B0->entries[D_004FE970[op]], 0)`), `func_002C7360`,
+  `func_002C80D0` (`(s8)code[2]`, `(s8)code[3]` into `s32` locals), `func_002CB080` (an `s32`
+  local for the byte compared with 0xFF; `u8` re-masks), `func_002CB1B0`.
+- **NonMatching (2):** `func_002AABC0`/`func_002AAC30` (4 and 5 diffs, colouring): `UnkSlotOwner`
+  with `virtual u16 unk78()`, `UnkTimedObj.unk110`; the explicit `& 0xFFFF` gives the mask's `andi`.
+- **Rows:** the twins; `func_00340270`/`func_00377570` (known difference 3, not written).
+- GATES game67 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 9 better (7 now 100%), 0 worse, 0 new; matched functions 7945 -> 7952. Unguarded build byte-identical (7e40ec73e5d6c3f7712c144f50c2f37a44166cce).
