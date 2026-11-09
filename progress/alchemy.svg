@@ -2,7 +2,7 @@
 <rect width="740" height="42" fill="#ffffff"/>
 <text x="8" y="23" fill="#222222">Alchemy</text>
 <rect x="330" y="11" width="330" height="16" fill="#e4e4e4"/>
-<rect x="330" y="11" width="134.5" height="16" fill="#9cc3a4"/>
-<rect x="330" y="11" width="131.5" height="16" fill="#2f6b3a"/>
-<text x="668" y="23" fill="#222222">39.8%</text>
+<rect x="330" y="11" width="135.0" height="16" fill="#9cc3a4"/>
+<rect x="330" y="11" width="131.9" height="16" fill="#2f6b3a"/>
+<text x="668" y="23" fill="#222222">40.0%</text>
 </svg>
