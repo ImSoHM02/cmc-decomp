@@ -10996,7 +10996,10 @@ int igIntMetaField::vfunc64() {
     return 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__20__internalObjectListFP12igMetaObjecti);
+__internalObjectList::__internalObjectList(igMetaObject* meta, int flag) : igObject(meta, flag) {
+    _data = (igObject**)func_00160E30(this)->vfuncC4(0x10);
+    _count = 0;
+}
 
 void __internalObjectList::vfunc24() {
     if (_Meta != NULL && _Meta->isRegistered()) {
