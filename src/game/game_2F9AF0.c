@@ -259,7 +259,7 @@ s32 func_002FA000(void) {
     UnkTextWindow *panel = D_004FDFD0->msgs->windows[D_0048FD40.code[D_0048FD40.pos]];
     u32 *p;
     s32 i;
-    s32 n;
+    u8 n;
 
     switch (D_0048FD40.step) {
     case 0:
