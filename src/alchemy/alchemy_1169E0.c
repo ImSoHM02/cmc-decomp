@@ -414,6 +414,7 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool);
 extern "C" int func_00167D20(void* table, const char* name, const char* path);
 extern "C" unsigned char D_00429E30[];
 extern "C" bool D_0046E81C;
@@ -13375,7 +13376,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igObjectDirEnt
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igObjectDirEntryFv);
 
+#ifdef NON_MATCHING
+void igObjectDirEntry::vfunc6C(igIGBFile* file) {
+    if (_typeMetaIndex == -1) {
+        _typeMeta = func_0015E060(_typeMetaName._string);
+    } else {
+        _typeMeta = ((igMetaObject**)file->_metaObjectListInFile->_data)[_typeMetaIndex];
+    }
+    if (_typeMeta) {
+        igObject* object = func_0015D750(_typeMeta, file->_objectMemoryPool);
+        if (!object) {
+            file->_hasCriticalFailure = true;
+            func_0013B360(file, _index, NULL);
+        } else {
+            func_0013B360(file, _index, object);
+            igRef<igObject>::release(object);
+        }
+    } else {
+        func_0013B360(file, _index, NULL);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igObjectDirEntryFP9igIGBFile);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igObjectDirEntryFv);
 
