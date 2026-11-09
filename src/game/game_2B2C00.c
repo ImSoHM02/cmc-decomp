@@ -3,6 +3,32 @@
 #include "game/anim.h"
 #include "game/stage.h"
 #include "alchemy/igPsx2VisualContext.h"
+typedef struct UnkVtxColor {
+    /* 0x00 */ u8 r;
+    /* 0x01 */ u8 g;
+    /* 0x02 */ u8 b;
+    /* 0x03 */ u8 a;
+} UnkVtxColor;
+
+typedef struct UnkVtxUv {
+    /* 0x00 */ f32 u;
+    /* 0x04 */ f32 v;
+} UnkVtxUv;
+
+/* A line strip drawn by func_002B3840: points at 0x17C, count at 0x180, colour at 0x184. */
+typedef struct UnkStrip2B3 {
+    /* 0x000 */ char pad000[0x14C];
+    /* 0x14C */ u32 flags;
+    /* 0x150 */ char pad150[0x24];
+    /* 0x174 */ void *device;
+    /* 0x178 */ char pad178[4];
+    /* 0x17C */ UnkVtxUv *points;
+    /* 0x180 */ s32 count;
+    /* 0x184 */ UnkVtxColor color;
+} UnkStrip2B3;
+
+extern "C" void func_00316710(void *device, s32 start, UnkVtxUv *points, UnkVtxColor *colors,
+                              u32 count, s32 step, f32 z);
 extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
 extern "C" void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 
@@ -194,7 +220,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3650);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3760);
 
+#ifdef NON_MATCHING
+/* Closes the strip (the point after the last is the first) and draws it, in its colour when
+ * flag 0x40000 is set, else black. */
+extern "C" void func_002B3840(UnkStrip2B3 *strip) {
+    UnkVtxColor color;
+    UnkVtxUv *points;
+    UnkVtxUv *end;
+
+    color.r = 0;
+    color.g = 0;
+    color.b = 0;
+    color.a = 0;
+    points = strip->points;
+    end = &points[strip->count];
+    end->u = points[0].u;
+    end->v = points[0].v;
+    if (strip->flags & 0x40000) {
+        color.r = strip->color.r;
+        color.g = strip->color.g;
+        color.b = strip->color.b;
+        color.a = strip->color.a;
+    }
+    func_00316710(strip->device, 0, strip->points, &color, strip->count + 1, 0, 0.0f);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3840);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B38F0);
 

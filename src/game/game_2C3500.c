@@ -45,16 +45,29 @@ extern "C" s32 func_002C3510(void) {
 }
 
 /* The board (D_005033A0) as this opcode sees it; game_35A5E0 has the full object. */
+/* A board cell (UnkBoardCell in game/board.h); flags at 0x02. */
+typedef struct UnkCell2C {
+    /* 0x00 */ u16 id;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ char pad04[0xC];
+} UnkCell2C;
+
 typedef struct UnkBoard2C {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ u8 *sizes[8]; /* width and height first */
     /* 0x24 */ s32 size;
-    /* 0x28 */ char pad28[0x18];
+    /* 0x28 */ char pad28[8];
+    /* 0x30 */ UnkCell2C *cells; /* sizes[size][0] wide */
+    /* 0x34 */ char pad34[0xC];
     /* 0x40 */ s32 unk40;
 } UnkBoard2C;
 
 extern "C" {
 extern UnkBoard2C *D_005033A0;
+/* The board cell the script works on (x, y). */
+extern u16 D_004FE920;
+extern u16 D_004FE922;
+s32 func_002DE5B0(s32 arg0, s32 arg1);
 /* The object func_002AB7A0 creates (0x218 bytes, func_003259B0): starts with a light per
  * value of the board's unk40. */
 extern void **D_004869B8;
@@ -286,7 +299,21 @@ extern "C" s32 func_002CB080(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: branches (func_002DE5B0, operand size 4) on whether the cell at
+ * (D_004FE920, D_004FE922) has any of the operand's u16 flag bits. */
+extern "C" s32 func_002CB100(void) {
+    u8 *p = D_0048FD40.code + D_0048FD40.pos;
+    u16 mask = p[0] | (p[1] << 8);
+
+    if (D_005033A0->cells[D_004FE920 + D_004FE922 * D_005033A0->sizes[D_005033A0->size][0]].flags & mask) {
+        return func_002DE5B0(0, 4);
+    }
+    return func_002DE5B0(1, 4);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB100);
+#endif
 
 /* Script opcode: moves the marker D_004FE910 to the two operand bytes. */
 extern "C" s32 func_002CB1B0(void) {

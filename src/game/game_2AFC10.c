@@ -19,7 +19,11 @@ typedef struct UnkAnimObj {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
-    /* 0x0C */ char pad0C[0x24];
+    /* 0x0C */ char pad0C[0x14];
+    /* 0x20 */ f32 sx;
+    /* 0x24 */ f32 sy;
+    /* 0x28 */ f32 sz;
+    /* 0x2C */ char pad2C[4];
     /* 0x30 */ s32 flags;
 } UnkAnimObj;
 
@@ -189,9 +193,37 @@ void func_002B0150(void *value, UnkAnimObj *obj) {
     obj->flags |= 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0160);
+#ifdef NON_MATCHING
+extern "C" void func_002B0160(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 x) {
+    f32 target;
+    f32 size;
+    f32 sign;
 
+    sign = obj->sx < 0.0f ? -1.0f : 1.0f;
+    size = x < 0.0f ? -x : x;
+    target = size * sign;
+    func_002B61D0(&obj->sx, &target, arg1, 7, arg2);
+    func_002B6360(&obj->sx, func_002B0150, obj);
+    obj->flags |= 3;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0160);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void func_002B0210(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 y) {
+    f32 *value = &obj->sy;
+    f32 sign = *value < 0.0f ? -1.0f : 1.0f;
+    f32 size = y < 0.0f ? -y : y;
+    f32 target = size * sign;
+
+    func_002B61D0(value, &target, arg1, 7, arg2);
+    func_002B6360(value, func_002B0150, obj);
+    obj->flags |= 3;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0210);
+#endif
 
 /* Mirrors the unit on x: the scale's x keeps its size and takes the sign of `flip`. */
 extern "C" void func_002B02D0(UnkObj2AFD20 *obj, s32 flip) {
