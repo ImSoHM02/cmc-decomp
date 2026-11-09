@@ -4768,29 +4768,12 @@ igIGBFile* igIGBFile::instantiateFromPool(igMemoryPool* pool) {
     return (igIGBFile*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__9igIGBFileFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00126050);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00126220);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001262A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001262B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001262C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001262D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001262E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001262F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00126300);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00126310);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00126320);
+void* igIGBFile::instantiateVtable() {
+    igIGBFile* object = new (0) igIGBFile;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001263A0);
 
@@ -10742,10 +10725,10 @@ extern "C" igResult func_0014AD20(igIGBFile* file) {
     int typeCount = typeNames ? typeNames->_count : 0;
     {
         igRef<igIntList> list(igIntList::instantiateFromPool(file->_temporaryMemoryPool));
-        if (file->_alignmentListInFile) {
-            igRef<igIntList>::release(file->_alignmentListInFile);
+        if (file->_alignmentListInFile._ptr) {
+            igRef<igIntList>::release(file->_alignmentListInFile._ptr);
         }
-        file->_alignmentListInFile = list;
+        file->_alignmentListInFile._ptr = list;
     }
     file->_alignmentListInFile->setCapacity(file->_alignmentCount, sizeof(int));
     for (int i = 0; i < file->_alignmentCount; i++) {

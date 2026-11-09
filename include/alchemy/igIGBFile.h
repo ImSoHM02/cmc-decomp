@@ -42,7 +42,7 @@ public:
     int _chunkPlace; /* 0x4C igIntMetaField */
     int _bufferPlace; /* 0x50 igIntMetaField */
     int _bufferSize; /* 0x54 igIntMetaField */
-    igObjectList* _entryPool; /* 0x58 igObjectRefMetaField */
+    igRef<igObjectList> _entryPool; /* 0x58 igObjectRefMetaField (hand: ctor7, counted reference) */
     int _magicCookie; /* 0x5C igIntMetaField */
     int _magicVersion; /* 0x60 igIntMetaField */
     igRef<igFile> _file; /* 0x64 igObjectRefMetaField */ /* hand: sig11, counted reference (func_00146750) */
@@ -66,12 +66,12 @@ public:
     char* _dirBuf; /* 0xAC igMemoryRefMetaField of igCharMetaField */
     char* _objBuf; /* 0xB0 igMemoryRefMetaField of igCharMetaField */
     char* _mfBuf; /* 0xB4 igMemoryRefMetaField of igCharMetaField */
-    igMetaFieldList* _metaFieldListInFile; /* 0xB8 igObjectRefMetaField */
-    igMetaObjectList* _metaObjectListInFile; /* 0xBC igObjectRefMetaField */
+    igRef<igMetaFieldList> _metaFieldListInFile; /* 0xB8 igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igMetaObjectList> _metaObjectListInFile; /* 0xBC igObjectRefMetaField (hand: ctor7, counted reference) */
     int _autoOpened; /* 0xC0 igIntMetaField */
     char* _basePath; /* 0xC4 igMemoryRefMetaField of igCharMetaField */
-    igMetaField* imf; /* 0xC8 igObjectRefMetaField */
-    igMetaField* smf; /* 0xCC igObjectRefMetaField */
+    igRef<igMetaField> imf; /* 0xC8 igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igMetaField> smf; /* 0xCC igObjectRefMetaField (hand: ctor7, counted reference) */
     bool _hasInfo; /* 0xD0 igBoolMetaField */
     bool _hasExternal; /* 0xD1 igBoolMetaField */
     bool _sharedEntries; /* 0xD2 igBoolMetaField */
@@ -80,10 +80,10 @@ public:
     int _infoListPlace; /* 0xD8 igIntMetaField */
     char* _externalDirectoryBuffer; /* 0xDC igMemoryRefMetaField of igCharMetaField */
     int _externalDirectoryBufferSize; /* 0xE0 igIntMetaField */
-    const char* _previousResourceFilePath; /* 0xE4 igStringMetaField */
+    igStringRef _previousResourceFilePath; /* 0xE4 igStringMetaField (hand: ctor7, counted string) */
     char* _alignmentBuffer; /* 0xE8 igMemoryRefMetaField of igCharMetaField */
     int _alignmentBufferSize; /* 0xEC igIntMetaField */
-    igIntList* _alignmentListInFile; /* 0xF0 igObjectRefMetaField */
+    igRef<igIntList> _alignmentListInFile; /* 0xF0 igObjectRefMetaField (hand: ctor7, counted reference) */
     int _alignmentCount; /* 0xF4 igIntMetaField */
     char* _objectBufferPlace; /* 0xF8 igMemoryRefMetaField of igCharMetaField */
     int _memoryBufferPlace; /* 0xFC igIntMetaField */
@@ -95,9 +95,9 @@ public:
     bool _autoReadFilePostProcessState; /* 0x111 igBoolMetaField */
     bool _autoWriteFilePostProcessState; /* 0x112 igBoolMetaField */
     bool _readFilePostProcessedState; /* 0x113 igBoolMetaField */
-    igMemoryPool* _temporaryMemoryPool; /* 0x114 igObjectRefMetaField */
-    igMemoryPool* _dataMemoryPool; /* 0x118 igObjectRefMetaField */
-    igMemoryPool* _objectMemoryPool; /* 0x11C igObjectRefMetaField */
+    igRef<igMemoryPool> _temporaryMemoryPool; /* 0x114 igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igMemoryPool> _dataMemoryPool; /* 0x118 igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igMemoryPool> _objectMemoryPool; /* 0x11C igObjectRefMetaField (hand: ctor7, counted reference) */
 };
 
 #endif
