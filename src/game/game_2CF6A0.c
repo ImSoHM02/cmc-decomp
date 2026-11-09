@@ -872,8 +872,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1E90);
  * does not give op[2]). */
 s32 func_002D2170(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    u8 mode = op[0];
-    u8 owner = op[2];
+    s32 mode = op[0];
+    s32 owner = op[2];
     s32 code = op[1];
     s32 i;
 
