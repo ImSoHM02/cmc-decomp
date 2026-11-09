@@ -26,7 +26,7 @@ public:
     virtual int vfunc64(unsigned int* stack); /* 0x64: vfunc68, else vfunc60 */
     virtual int vfunc68(unsigned int* stack); /* 0x68: the index of an equal stored stack, or -1 */
     virtual unsigned int vfunc6C(unsigned int* stack); /* 0x6C: hash, the word sum modulo _hashIndex's count */
-    virtual void vfunc70(unsigned int* stack, int index); /* 0x70: enters index in _hashIndex */
+    virtual bool vfunc70(unsigned int* stack, int index); /* 0x70: enters index in _hashIndex; false (after a rehash to twice the capacity) when no slot is free */
     virtual void vfunc74(int hashCapacity); /* 0x74: sets _hashCapacity and rebuilds _hashIndex */ /* hand: alch68 */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
