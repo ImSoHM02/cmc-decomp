@@ -393,7 +393,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003060A0);
 
+#ifdef NON_MATCHING
+extern "C" void *func_002B03F0(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
+extern "C" void func_002B6340(void *value, void (*callback)(void *, void *), void *arg);
+
+/* Moves obj to (x, y) at depth 318 over time (func_002B03F0); func_0030A030 runs on the
+ * result. */
+extern "C" void func_003061A0(void *obj, s16 x, s16 y, s32 time, s32 mode) {
+    UnkVec4f300 target;
+
+    target.x = x;
+    target.y = y;
+    target.z = 318.0f;
+    target.w = 1.0f;
+    func_002B6340(func_002B03F0(obj, &target, time, mode), func_0030A030, obj);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003061A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306210);
 
