@@ -2375,10 +2375,6 @@ void* igShader::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E55B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E5630);
-
 void igShader::registerClass() {
     func_0015E780(arkRegister);
 }
