@@ -414,6 +414,9 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" const char* func_00159680(igMemoryPool* pool);
+extern "C" char D_004294F8[];
+extern "C" char D_00429500[];
 extern "C" char* func_001712D0(char* buffer, int size, int value, igMetaEnum* meta);
 extern "C" char D_0042BFD0[];
 extern "C" int func_0017C320(igArenaMemoryPool* pool);
@@ -9031,7 +9034,24 @@ unsigned int igAliasMemoryPool::vfunc13C(void* block) {
     return _aliasedMemoryPool->vfunc13C(block);
 }
 
+#ifdef NON_MATCHING
+void igAliasMemoryPool::vfunc148(const char* title) {
+    if (title && *title) {
+        func_00164010(D_004294F0, title);
+        func_00164260();
+    }
+    long netAllocsHigh = _netAllocsHigh;
+    long netAllocs = _nAllocs - _nFrees;
+    long nFrees = _nFrees;
+    long nAllocs = _nAllocs;
+    func_00164010(D_00429500, vfunc170() ? func_00159680(vfunc170()) : D_004294F8,
+                  (int)vfuncB4(), (int)vfuncB8(), (int)vfunc178(), (int)vfunc17C(),
+                  (int)nAllocs, (int)nFrees, (int)netAllocs, (int)netAllocsHigh, (int)vfuncA0());
+    func_00164260();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__17igAliasMemoryPoolFPCc);
+#endif
 
 igEventTracker* igAliasMemoryPool::vfunc14C() {
     return _eventTracker;
