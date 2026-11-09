@@ -3657,6 +3657,16 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch211, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `15b783f`). Blocks `build/alch211/a*.txt` (igCallStackTable 0x70), `m*.txt` (igMemoryDictionary 0x70), `b1.txt` (func_001FE350) with `tools/lane/try.sh`; scripts `build/alch211/dis.sh`, `runv.sh` (alch209's).
+- `igIntList::set(int index, int value)` added by value (igIntList.h, under the 2026-11-09 ruling); `igTDataList<T>::set` keeps `const T&` and igCallStackTracer::vfunc58 stays exact.
+- igCallStackTable 0x70 exact (`a5.txt`): `for (;;)` probe, `if (((int*)_hashIndex->_data)[slot] == -1) { _hashIndex->set(slot, index); break; }`, wrap, `if (++i >= probes) { vfunc74(capacity * 2); return false; }`, and `return true;` after the `if (capacity != 0)` block (the found path jumps to that last return). With a `list` local (or a cached `data`) the set's `_data` read merges with the probe's: 26 and 37 diffs.
+- func_001FE350 (1DDC30) exact: the count==0 store as `combiner->_boneInfoListBase->set(bone, 0);` with the by-value set (alch208's open row).
+- igMemoryDictionary 0x70: 13 -> 7 diffs, guarded body in the source. No `entries` local: 6 but the wrap's `_data` merged; the local for the count and first entry with the wrap through `_memoryEntries->_data`: 7, the reload right, only result/entries swapped (a2/a3). `result` before `entries`: 12; at the top: 76.
+- Lever: MWCC keeps a second `_data` load when it goes through a different base expression (a local list pointer vs `this->_field`, or an inline's `this`); one base merges the loads.
+- Unguarded by `tools/unguard_loop.sh` (1 in 1169E0, 1 in 1DDC30), byte-identical `7e40ec73`.
+- GATES alch211 (final, after unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7676 -> 7678.
+
 ## alch209, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `925b651`). Blocks `build/alch209/*.txt` with `tools/lane/try.sh`; scripts `build/alch209/dis.sh` (target disassembly of one symbol), `perm.py` (line-order variants), `runv.sh` (score several block files).
 - igDirectory 0x5C exact: `int index = entry->_entryIndex; int count = _count;` before `if (index >= 0 && index < count)`; reading `_count` first lets its load fill the `bltz` delay slot (sig19's two spellings were 22 diffs).

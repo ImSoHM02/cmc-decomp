@@ -9254,7 +9254,6 @@ unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -9277,9 +9276,6 @@ bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTableFPUii);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
 
@@ -11271,7 +11267,42 @@ int igMemoryDictionary::vfunc6C() {
     return _count;
 }
 
+#ifdef NON_MATCHING
+/* alch211: 7 diffs, result a2/entries a3 swapped (hard-functions.md). */
+igResult igMemoryDictionary::vfunc70(unsigned int key, unsigned int* value) {
+    unsigned int* entry = (unsigned int*)_memoryEntries->_data + _cachedIndex * 2;
+    if (entry[0] == key) {
+        *value = entry[1];
+        return D_0042B270;
+    }
+    int index = vfunc7C(key);
+    igUnsignedIntListNoClean* entries = _memoryEntries;
+    int capacity = entries->_count / 2;
+    igResult result = D_0042B278;
+    entry = (unsigned int*)entries->_data + index * 2;
+    int i = 0;
+    do {
+        if (entry[0] == key) {
+            *value = entry[1];
+            result = D_0042B270;
+            _cachedIndex = index;
+            break;
+        }
+        if (entry[1] == (unsigned int)-1) {
+            break;
+        }
+        if (++index >= capacity) {
+            entry = (unsigned int*)_memoryEntries->_data;
+            index = 0;
+        } else {
+            entry += 2;
+        }
+    } while (++i < capacity);
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__18igMemoryDictionaryFUiPUi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__18igMemoryDictionaryFUiUi);
 
