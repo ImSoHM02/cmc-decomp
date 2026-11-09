@@ -4060,3 +4060,16 @@ A study of whether the large Alchemy units should be cut at original-file bounda
 - **Only two places could still hold a boundary**, both at a module init: 1911B0 at `0x1918D0` (the 19 enum registrations before it are already exact, low confidence) and 1C9820 at `0x1CF120` (0 section-order breakers, class-less morph and blend loops before it, 34 open, medium confidence).
 - **Trial** (reverted): `igPlanarShadowShader::instantiateVtable` in the igSceneInfo spelling, 74 diffs (51 vs 83). Our header has the members as raw pointers and our build inlines the igNode, igGroup and igAttrSet constructors. The original calls `__ct__9igAttrSetFv` and eleven member constructors out of line. The constructor copies wait on `igRef<T>` member declarations and the inliner question (twins1), not on a cut.
 - Recommendation: do not cut 1DDC30, 1169E0 or 1027D0. A cut would split the single `getMeta` tail and the vtable order, so the build could no longer match. Test 1C9820 at `0x1CF120` only when a function before it shows a unit-level difference (test plan in `docs/recut-study.md`). `docs/units.md` could take the tail-coverage test as another cross-check.
+
+## alch217, 2026-11-09
+- alchemy_1C9820, four exact and unguarded: `func_001DB9E0` (frustum planes of a perspective matrix),
+  `func_001DC3C0` (quaternion product, Gems form with eight named products A..H), `func_001D5FB0`
+  (plane transform), `func_001D8400` (creates the volume function tables).
+- Lever (0x1D5FB0): `sqrtf(v.dot(v))` gives the target's reload of `x` after the divide, and
+  reading a stack `igVec3f` only through `dot()` stops MWCC keeping `&local.y`/`&local.z` in
+  s-registers across calls. Plain member reads of the local after the call bring the CSE back
+  (0x1D6AF0, row).
+- `include/math.h`: `sinf`/`cosf` declared (C++ side, as `sqrtf`).
+- Rows added: `func_001DBCE0` (11 diff), `func_001D71F0` (47), `func_001D4290` (26),
+  `func_001D6AF0` (76), `func_001DBED0` (23). Hand-off: `handoff/alch217.md`.
+- GATES alch217: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7691 -> 7695
