@@ -9017,7 +9017,6 @@ extern "C" void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix
     }
 }
 
-#ifdef NON_MATCHING
 /* Reads a matrix: the texgen matrix from its stack, the others through slot 0x334 (alch210). */
 extern "C" void func_001BCAC0(igPsx2VisualContext* context, int index, igMatrix44f* matrix) {
     switch (index) {
@@ -9029,9 +9028,6 @@ extern "C" void func_001BCAC0(igPsx2VisualContext* context, int index, igMatrix4
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BCAC0);
-#endif
 
 void igPsx2VisualContext::vfunc338(int unitID, bool enabled) {
     if (_textureMatrixState == enabled) {
@@ -9370,7 +9366,6 @@ bool igPsx2VisualContext::vfunc3AC() {
     return _bDepthWrite;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0023E8F0(int a, int b);
 extern int D_003F3200[];
 /* Sends the depth test function, with depth writes masked off when they are disabled (alch210). */
@@ -9381,9 +9376,6 @@ extern "C" void func_001BD8A0(igPsx2VisualContext* context) {
         func_0023E8F0(D_003F3200[context->_depthTestFunc], 1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD8A0);
-#endif
 
 void igPsx2VisualContext::vfunc270(bool enabled) {
     if (_stencilState == enabled) {
