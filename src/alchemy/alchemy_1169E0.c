@@ -10446,7 +10446,7 @@ void igExternalDirEntry::vfunc54(void* arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__18igExternalDirEntryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__18igExternalDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__18igExternalDirEntryFPv);
 
 void igExternalDirEntry::vfunc28() {
     igDirEntry::vfunc28();
