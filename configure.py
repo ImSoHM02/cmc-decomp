@@ -39,12 +39,12 @@ AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
 COMMON_FLAGS = "-c -Iinclude -Isrc"
 # The game and the runtime were built with a CodeWarrior build that is not public. They use the
 # reconstructed compiler (owner rulings 2026-11-06 and 2026-11-08): 2.3-991202 with the ra_sd,
-# ra_reserved, ge_vreg, hilo_nops and promote_cmp patches, 2.3.3's dividefix, padloop and
+# ra_reserved, ge_vreg, hilo_nops and promote_cmp_rel patches (cpatch7), 2.3.3's dividefix, padloop and
 # usefloatacc passes and 2.4's fast_fptosi rule ported (tools/mwcc_patch), one build for the
 # whole region. C++ with exceptions off: the game is C++,
 # C-style code compiles to the same words as with -lang c, and exceptions on suppresses the
 # game's tail calls (docs/compiler-id.md).
-RECONSTRUCTED = ("2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pc", "-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off")
+RECONSTRUCTED = ("2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel", "-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off")
 # Alchemy: exceptions off (its code has tail calls, which 3.0b38 drops with exceptions on, and
 # the image has no exception tables), RTTI off (its vtables' typeinfo word is 0), strings with
 # the read-only data (-str readonly: they sit in .rodata). docs/building.md "C++ sections".
