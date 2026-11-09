@@ -5817,11 +5817,12 @@ igDriverDatabase* igDriverDatabase::instantiateFromPool(igMemoryPool* pool) {
     return (igDriverDatabase*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__16igDriverDatabaseFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00129770);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001297F0);
+void* igDriverDatabase::instantiateVtable() {
+    igDriverDatabase* object = new (0) igDriverDatabase;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igDriverDatabase::registerClass() {
     func_0015E780(arkRegister);
