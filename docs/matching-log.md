@@ -4645,6 +4645,22 @@ Near-miss sweep, continued from game74 (203 guarded game functions at 95% or mor
 - **Context dependence (new):** `func_002C1500` compiles to the game's code in the objdiff base object but not in the linked build. The linked ELF differs in 6 bytes at 0x2C1544-0x2C154C and 0x2C15D4: ours `cvt.s.w $f12` and `beqz` with a nop in the call's delay slot, the game `cvt.s.w $f0`, `beqzl` and `mov.s $f12, $f0` in the slot. No relocation is involved. MWCC 2.3 picks the game's shape only once an earlier function in the same unit has emitted a float-to-double conversion (`fptodp`): in the base build that is the `sqrt` line of guarded `func_002C0080`; with every other guarded body off, a one-line `double t(f32 a) { return a; }` placed before it reproduces the game's code, `f32 t(double a)` does not. So `func_002C1500` can only leave its guard together with or after `func_002C0080`. Any function that is 100% in the report but breaks the hash may have the same cause: bisect the guarded bodies before it (`build/game75/bis.sh`).
 - **Lever (again):** argument locals assigned in the game's load order fixed `func_0033CD70`'s two call setups (reverted, see the table) (as `func_002AF410` in game74).
 
+## asweep2, 2026-11-10
+Second near-miss sweep of guarded Alchemy functions (asweep1's open list).
+
+| Function | Was | Tried | Result |
+|---|---|---|---|
+| `func_00209740` | 7 diff, a/b in s2/s1 | typed parameters `(igCommonTraversal*, igTransform*)` (7); `igCommonTraversal* traversal = (igCommonTraversal*)a;` local | exact, unguarded |
+| `createBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding` | 12 diff, registers | `int i;` declared before `count` and `bound`, `for (i = 0; ...)` | exact, unguarded |
+| `vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject` | 4 diff, a3/t0 | `trackCount` before `j` (5); name ternary in a local (4) | same |
+| `func_001C8800` | 7 diff, frame | separate index local for the first append | same 7 |
+| `vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff` | 8 diff, v0/v1 | inline units setter; `pf` local | same 8 each |
+| `func_0021D1D0` | 10 diff, s1/s2 | dump; push written out, both orders (10); `i` reused (20) | same |
+
+- **Lever:** a parameter copied into a typed local (`T* t = (T*)param;`) is numbered as a local, after the other parameters, and coloured before them; use it when two parameters' saved registers are swapped.
+- **Lever:** a loop counter declared (`int i;`) before the locals it should be coloured after: createBinding's `for (int i ...)` numbered `i` last (s0); declared first it took s2.
+- `try.sh --keep` with a block that holds the whole `#ifdef NON_MATCHING` region nests a second guard around it; put such a block in by hand.
+
 ## asweep1, 2026-11-10
 Near-miss sweep of guarded Alchemy functions at 95% or more: 55 in the lane's starting report (scripts `build/asweep1/listnm.py`, `rows.py`; `ovr.py` turns one guard on for `tools/fillprobe.py --src-override`). Skipped: the four alch238 functions, rows naming 3.0.3 or a compiler matter, dumped colouring puzzles, frame and data-placement rows, and rows waiting on a ruling (`vfunc12C__19igPsx2VisualContextFi`, doubled `if (light)`).
 
