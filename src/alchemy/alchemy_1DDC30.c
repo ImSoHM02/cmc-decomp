@@ -9855,7 +9855,21 @@ extern "C" int func_00213F20(igGraphPath* path) {
     return path->_path->_count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213F30);
+extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time) {
+    func_001D9A20(matrix);
+    for (int i = 0; i < count; i++) {
+        igNode* node = ((igNode**)path->_path->_data)[i];
+        if (func_0015DE80(node->getMeta(), igTransform::_Meta)) {
+            igTransform* transform = (igTransform*)node;
+            if (transform->_target == 0) {
+                transform->vfunc94(time);
+                func_001D9D70(matrix, &transform->_m);
+            }
+        } else if (func_0015DE80(node->getMeta(), igTimeTransform::_Meta)) {
+            time = ((igTimeTransform*)node)->vfunc9C(time);
+        }
+    }
+}
 
 igMetaObject* igNode::getMeta() {
     return _Meta;
