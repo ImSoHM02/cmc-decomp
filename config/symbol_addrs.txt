@@ -4764,6 +4764,7 @@ arkRegisterFields__17igBlendListRecordFv = 0x001F18E0; // type:func
 instantiateFromPool__18igCompileTraversalFP12igMemoryPool = 0x001F19F0; // type:func
 instantiateVtable__18igCompileTraversalFv = 0x001F1A30; // type:func
 __dt__37igRef<28igBlendMatrixPaletteAttrList>Fv = 0x001F1B50; // type:func
+__ct__37igRef<28igBlendMatrixPaletteAttrList>Fv = 0x001F1BD0; // type:func
 registerClass__18igCompileTraversalFv = 0x001F1C00; // type:func
 arkRegister__18igCompileTraversalFv = 0x001F1C10; // type:func
 getClassMeta__18igCompileTraversalFv = 0x001F1D00; // type:func
