@@ -7137,7 +7137,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3F80);
 
-#ifdef NON_MATCHING
 /* Frees a CLUT handle: its GS texture and memory node (alch204; s1/s2 swapped, see hard-functions.md). */
 extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
     igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
@@ -7153,9 +7152,6 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
         context->_currentCLUT = -1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B40C0);
-#endif
 
 void igPsx2VisualContext::vfunc08() {
     igVisualContext::vfunc08();
