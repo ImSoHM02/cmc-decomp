@@ -1387,12 +1387,6 @@ void* igSymbolTable::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00119690);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00119710);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00119790);
-
 void igSymbolTable::registerClass() {
     func_0015E780(arkRegister);
 }
