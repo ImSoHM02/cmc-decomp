@@ -10296,7 +10296,44 @@ int igEventTracker::vfunc80(int index) {
     return index;
 }
 
+#ifdef NON_MATCHING
+/* hand: alch228, proposed (ruling wanted). A scoped lock: slots 0x84 and 0x9C copy _lock to the
+   stack, lock it with vfunc7C(true) and unlock it with vfunc74() after the result is computed.
+   With it every lock instruction of 0x84 matches. */
+struct igSemaphoreLock {
+    igSemaphore* _semaphore;
+    igSemaphoreLock(igSemaphore* semaphore) : _semaphore(semaphore) {
+        if (_semaphore) {
+            _semaphore->vfunc7C(true);
+        }
+    }
+    ~igSemaphoreLock() {
+        if (_semaphore) {
+            _semaphore->vfunc74();
+        }
+    }
+};
+
+/* 34 diffs: only the record type tests (docs/hard-functions.md, alch228). */
+int igEventTracker::vfunc84() {
+    igSemaphoreLock lock(_lock);
+    int i;
+    int count = _hashIndex->_count;
+    igEventRecord record;
+    int live = 0;
+    for (i = 0; i < count; i++) {
+        int offset = ((int*)_hashIndex->_data)[i];
+        if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
+            if (record._type != 3 && record._type != 8 && record._type != 2 && record._type != 7) {
+                live++;
+            }
+        }
+    }
+    return live;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__14igEventTrackerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTrackerFv);
 
