@@ -215,7 +215,7 @@ public:
     virtual void* vfunc184(void* block, unsigned int size, unsigned short alignment); /* 0x184 */ /* hand: alch20 */
     virtual void vfunc188(); /* 0x188 placeholder, signature unknown */
     virtual void vfunc18C(); /* 0x18C placeholder, signature unknown */
-    virtual void vfunc190(); /* 0x190 placeholder, signature unknown */
+    virtual void vfunc190(); /* 0x190 */ /* hand: sig30. Tail call to igOsServices slot 0x30, a0 only (sig29) */
     virtual void vfunc194(); /* 0x194 placeholder, signature unknown */
     virtual void* vfunc198(); /* 0x198 */ /* hand: alch63 */
     virtual void* vfunc19C(); /* 0x19C */ /* hand: alch63 */

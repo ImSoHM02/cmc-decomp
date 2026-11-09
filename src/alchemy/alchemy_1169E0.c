@@ -68,6 +68,7 @@
 #include "alchemy/igMemoryFileEntry.h"
 #include "alchemy/igMemoryFileEntryList.h"
 #include "alchemy/igMemoryPool.h"
+#include "alchemy/igOsServices.h"
 #include "alchemy/igMemoryPoolContextInfo.h"
 #include "alchemy/igMemoryPoolInfo.h"
 #include "alchemy/igMemoryPoolInfoList.h"
@@ -15065,27 +15066,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc184__17igArenaMemory
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc188__17igArenaMemoryPoolFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc18C__17igArenaMemoryPoolFv);
-
-/* The OS services object D_00470B60 points to (the static 8-byte object at 0x470CC8, vtable
- * 0x45E430, set lazily by func_0018ACA0): slot 0x0C runs at shutdown, 0x10 allocates (malloc
- * while it is unset), 0x20 frees, 0x30 is igArenaMemoryPool::vfunc190's target. Only the slots
- * up to 0x30 are declared; their arguments are not known yet. */
-class igOsServices {
-public:
-    virtual void vfunc08();
-    virtual void vfunc0C();
-    virtual void vfunc10();
-    virtual void vfunc14();
-    virtual void vfunc18();
-    virtual void vfunc1C();
-    virtual void vfunc20();
-    virtual void vfunc24();
-    virtual void vfunc28();
-    virtual void vfunc2C();
-    virtual void vfunc30();
-};
-
-extern igOsServices* D_00470B60;
 
 void igArenaMemoryPool::vfunc190() {
     D_00470B60->vfunc30();
