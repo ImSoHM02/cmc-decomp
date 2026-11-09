@@ -27,13 +27,16 @@ typedef struct UnkEntry {
 
 /* The 0x3A88-byte manager at D_004FDFD0, built by func_00305AD0. */
 typedef struct UnkMgr3A88 {
-    /* 0x0000 */ char pad0000[0x3A88];
+    /* 0x0000 */ char pad0000[0x3884];
+    /* 0x3884 */ struct UnkMsgTable *msgs; /* the message table (game/message.h) */
+    /* 0x3888 */ char pad3888[0x200];
 } UnkMgr3A88;
 
 typedef struct UnkObj306310 {
     /* 0x000 */ char pad000[0x38];
     /* 0x038 */ s32 flags;
-    /* 0x03C */ char pad03C[0x3C];
+    /* 0x03C */ u16 unk3C; /* message number in group 0xF (func_003063C0) */
+    /* 0x03E */ char pad03E[0x3A];
     /* 0x078 */ char scale[0x20]; /* animated scale, set by func_002AFF50 */
     /* 0x098 */ char anim098[0x10C];
     /* 0x1A4 */ u8 data[1];
@@ -57,6 +60,7 @@ void func_00305A90(void);
 UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
 void func_00305B40(UnkMgr3A88 *mgr, s32 flags);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
+u8 *func_0030BEF0(struct UnkMsgTable *table, s32 group, u16 n, s32 *size);
 void func_0030A030(void *value, void *obj);
 
 }
@@ -213,9 +217,31 @@ void func_00306310(UnkObj306310 *obj, const void *src, u32 size) {
     obj->flags |= 4;
 }
 
+#ifdef NON_MATCHING
+/* Loads the object's message (group 0xF, number unk3C) into its data and sets flag 4. */
+extern "C" void func_00306350(UnkObj306310 *obj) {
+    s32 size;
+    u8 *msg = func_0030BEF0(D_004FDFD0->msgs, 0xF, obj->unk3C, &size);
+    func_00306310(obj, msg, size);
+    obj->flags |= 4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306350);
+#endif
 
+#ifdef NON_MATCHING
+/* Sets the object's message number, loads it and sets flag 2. */
+extern "C" void func_003063C0(UnkObj306310 *obj, u16 n) {
+    s32 size;
+    u8 *msg;
+    obj->unk3C = n;
+    msg = func_0030BEF0(D_004FDFD0->msgs, 0xF, obj->unk3C, &size);
+    func_00306310(obj, msg, size);
+    obj->flags |= 2;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003063C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306430);
 
