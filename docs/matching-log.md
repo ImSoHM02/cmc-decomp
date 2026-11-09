@@ -3657,6 +3657,13 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch216, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `b5d15f2`). Blocks `build/alch216/b*.txt` (igLocationTable 0x5C), `d1.txt`, `e*.txt`, `f*.txt`, `g*.txt` (0x64) with `tools/lane/try.sh`; scripts `gen.py`, `gen64.py`, `put64.py`, `runv.sh`.
+- igLocationTable 0x5C exact: `int* location` instead of `unsigned int* location` puts the first `func_0016C770` call's offset load before the table load (a five-int struct pointer is also exact). Unguarded.
+- igLocationTable 0x64: guarded body, 13 -> 6 diffs (row in the sig19 0x78/0x64 line): `int* location` and `int count;` declared first.
+- GATES alch216 (before unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7691 -> 7692.
+- GATES alch216 (final, after unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7691 -> 7692; byte-identical `7e40ec73`.
+
 ## alch215, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `28b9918`). Blocks `build/alch215/a*.txt` (igMemoryDictionary 0x64), `b*.txt` (0x80), `c*.txt` (igLocationTable 0x5C, from `gen5c.py`), `d1.txt` (igLocationTable 0x64) with `tools/lane/try.sh`; scripts `runv.sh`, `put5c.py`.
 - igMemoryDictionary 0x64 exact: `int pairs = _memoryEntries->_count / 2;` through the field, then an `entries` local for `_data` and the count (the second `_count` load stays because the base differs), a fill loop with `D_003F02A8`, `_count = 0; _cachedIndex = 0;`, then a pair loop `entry[1] = -1; entry += 2;`. Through the field only: 28 diffs.
