@@ -23,7 +23,9 @@ typedef struct UnkRefObj {
     /* 0x28 */ u16 refs;
 } UnkRefObj;
 typedef struct UnkRefSlots {
-    /* 0x000 */ char padRefSlots[0x108];
+    /* 0x000 */ char padRefSlots[0x74];
+    /* 0x074 */ u16 entry; /* the actor's stage entry (UnkActor.entry) */
+    /* 0x076 */ char padRefSlots76[0x108 - 0x76];
     /* 0x108 */ UnkRefObj *slots[1];
 } UnkRefSlots;
 extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i);
@@ -314,7 +316,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003771E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377260);
 
+extern "C" s32 func_003764C0(struct UnkKeyItem *item, s32 arg1);
+extern "C" void func_00322590(void *renderer, s32 layer, void *node);
+extern "C" void func_00332E20(UnkStageClip *clip, s32 arg1);
+extern "C" void *D_00486518;
+
+/* func_003775E0's key, passed by value (the game spills it to the stack). */
+typedef struct UnkKey373 {
+    s32 value;
+} UnkKey373;
+
+#ifdef NON_MATCHING
+extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
+    s32 total = 0;
+    s32 i;
+    for (i = 0; i < 32; i++) {
+        if (mgr->items[i] != NULL) {
+            total += func_003764C0(mgr->items[i], 1);
+        }
+    }
+    return total;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377310);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377390);
 
@@ -348,7 +373,24 @@ extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_003775E0(UnkKeyMgr *mgr, UnkKey373 key, u32 mask) {
+    UnkKeyItem *item;
+    s32 i;
+    for (i = 0; i < 32; i++) {
+        item = mgr->items[i];
+        if (item == NULL) {
+            continue;
+        }
+        if (item->keyDC != -1 && item->keyDC == key.value && (mask & item->flags)) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003775E0);
+#endif
 
 s32 func_00377660(void) {
     return func_003B8580(D_005056F0, 0x600000, 0) != 0;
@@ -368,7 +410,19 @@ extern "C" void func_003776C0(UnkKeyMgr *mgr) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00377720(UnkKeyMgr *mgr) {
+    s32 i;
+    for (i = 31; i >= 0; i--) {
+        UnkKeyItem *item = mgr->items[i];
+        if (item != NULL && !(item->flags & 0x800000)) {
+            func_00322590(D_00486518, item->unk98, item->unkB0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377720);
+#endif
 
 extern "C" void func_003777A0(void) {
 }
@@ -496,6 +550,18 @@ extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377D50);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i) {
+    UnkStageClip *cur = (UnkStageClip *)owner->slots[i];
+    if (cur != NULL) {
+        if (cur != &D_004869B0->clips[D_004869B0->entries[owner->entry]->clip]) {
+            func_00332E20(cur, 0);
+        }
+        owner->slots[i] = NULL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377DB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377E30);
