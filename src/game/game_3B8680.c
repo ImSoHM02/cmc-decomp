@@ -114,7 +114,7 @@ void func_003BBC40(void);
 s32 func_003B8D80(void); s32 func_003B8E30(void);  s32 func_003B8F60(void);
    
  s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
- s32 func_003B9F20(void); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
+ s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
   s32 func_003BA610(void); s32 func_003BA8C0(void);
 s32 func_003BAAB0(void); s32 func_003BABE0(void);  
@@ -249,7 +249,23 @@ s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t) {
+    s32 now = time <= 0;
+    if (arg & 1) {
+        if (now) {
+            owner->unkD8 = ((u16)(owner->unkD8 >> 16) << 16) | 0x4000;
+            owner->unkD8 = (0x800 << 16) | (u16)owner->unkD8;
+        } else {
+            owner->unkD8 = (u16)(owner->unkD8 >> 16) << 16;
+            owner->unkD8 = (u16)owner->unkD8;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9F20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9FA0);
 

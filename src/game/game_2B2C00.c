@@ -3,6 +3,8 @@
 #include "game/anim.h"
 #include "game/stage.h"
 #include "alchemy/igPsx2VisualContext.h"
+extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
+extern "C" void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 
 /* The game's renderer (D_00486518); only its visual context is known (as game_317E20's). */
 typedef struct UnkRenderer {
@@ -114,7 +116,7 @@ extern "C" void func_002B2DC0(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) 
 }
 
 extern "C" {
-void func_002B4710(igVec3f *out, UnkCamNode *cam);
+igVec3f func_002B4710(UnkCamNode *cam);
 }
 
 extern "C" void func_002B2DF0(UnkCamNode *cam) {
@@ -123,9 +125,8 @@ extern "C" void func_002B2DF0(UnkCamNode *cam) {
     igVisualContext *current;
 
     if (cam->flags & 0x200) {
-        igVec3f shifted;
+        igVec3f shifted = func_002B4710(cam);
 
-        func_002B4710(&shifted, cam);
         offset.x = shifted.x;
         offset.y = shifted.y;
     }
@@ -208,7 +209,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4710);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4890);
+/* Moves the node's matrix by its shift (func_002B4710). */
+extern "C" void func_002B4890(UnkCamNode *cam) {
+    igVec3f shifted = func_002B4710(cam);
+    igVec3f pos;
+
+    func_001DA0D0(&cam->matrix, &pos);
+    pos.x += shifted.x;
+    pos.y += shifted.y;
+    pos.z += shifted.z;
+    func_001DA0B0(&cam->matrix, &pos);
+}
 
 void func_002B4920(UnkNodeEx *node) {
     func_002B6000(node, node->unk2D0);

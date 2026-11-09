@@ -1,6 +1,14 @@
 #include "common.h"
 #include "game/anim.h"
 #include "alchemy/igPsx2Media.h"
+/* Byte tables func_002B20A0 reads: a little-endian u16 start per high byte at 0x40C812, then
+ * 8-byte records at 0x40C850 whose bytes 1-3 hold a 24-bit value. */
+extern "C" u8 D_0040C812[];
+extern "C" u8 D_0040C813[];
+extern "C" u8 D_0040C851[];
+extern "C" u8 D_0040C852[];
+extern "C" u8 D_0040C853[];
+extern "C" u32 func_002B20A0(s32 id);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -52,6 +60,8 @@ typedef struct UnkObj2B2860 {
 typedef struct UnkObj2B2B40 {
     /* 0x000 */ char pad000[0x14C];
     /* 0x14C */ u32 flags;
+    /* 0x150 */ char pad150[0x30];
+    /* 0x180 */ s32 unk180; /* func_002B2B70 calls func_002B3840 when set */
 } UnkObj2B2B40;
 
 typedef struct UnkObj2B13C0 {
@@ -117,6 +127,8 @@ void func_002B2850(UnkObj2B2860 *obj, UnkVec4 *target, s32 arg2, s32 arg3);
 f32 func_002B2860(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target);
 f32 func_002B28A0(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta);
 void func_002B2B40(UnkObj2B2B40 *obj, s32 on);
+u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode);
+void func_002B3840(UnkObj2B2B40 *obj);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
 void func_002B6360(void *value, void (*callback)(void *, UnkAnimObj *), UnkAnimObj *arg);
 void func_002B6520(u8 *arg0, u8 *arg1, s32 arg2);
@@ -155,9 +167,32 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0160);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0210);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B02D0);
+/* Mirrors the unit on x: the scale's x keeps its size and takes the sign of `flip`. */
+extern "C" void func_002B02D0(UnkObj2AFD20 *obj, s32 flip) {
+    f32 x = obj->c.x;
+    f64 sign;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0360);
+    if (x < 0.0f) {
+        x = -x;
+    }
+    sign = flip ? -1.0 : 1.0;
+    obj->c.x = sign * x;
+    obj->flags |= 3;
+}
+
+/* The same on y, through a pointer to the field. */
+extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
+    f32 *y = &obj->c.y;
+    f32 v = *y;
+    f64 sign;
+
+    if (v < 0.0f) {
+        v = -v;
+    }
+    sign = flip ? -1.0 : 1.0;
+    *y = sign * v;
+    obj->flags |= 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B03F0);
 
@@ -305,7 +340,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B20A0);
+u32 func_002B20A0(s32 id) {
+    s32 hi = (u16)id >> 8;
+    s32 lo = (id & 0xFF) * 8;
+    s32 start = (D_0040C813[hi * 2] << 8 | D_0040C812[hi * 2]) * 8;
+    s32 index = start + lo;
+
+    return D_0040C851[index] | (D_0040C853[index] << 16 | D_0040C852[index] << 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2130);
 
@@ -368,4 +410,20 @@ void func_002B2B40(UnkObj2B2B40 *obj, s32 on) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2B70);
+/* Sets the high half of the flags: replaced (mode < 0), or `bits` added (mode > 0) or taken
+ * off (mode 0); returns the old flags. */
+u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode) {
+    u32 old = obj->flags;
+
+    if (mode < 0) {
+        obj->flags = (old & 0xFFFF) | (bits & 0xFFFF0000);
+    } else if (mode != 0) {
+        obj->flags = old | (bits & 0xFFFF0000);
+    } else {
+        obj->flags = old & (~bits | 0xFFFF);
+    }
+    if (obj->unk180 != 0 && (bits & 0xC0000)) {
+        func_002B3840(obj);
+    }
+    return old;
+}

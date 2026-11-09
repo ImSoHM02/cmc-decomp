@@ -4449,6 +4449,20 @@ Declarations only (game62/game63 had the bodies).
 - Scripts: build/sig32/ (apply1-4.py, relocs.py, fnrel.py = side by side with relocations, base vs expected; quickscore.sh).
 - GATES sig32 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7931 -> 7931.
 
+## game70, 2026-11-10
+Base 68823c1. Compiler 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc. Gates 4/4, 0 WARN/HIT,
+7984 -> 7992; all eight unguarded, build byte-identical.
+- **Exact:** `func_003048C0`, `func_00304970`, `func_003049C0` (game_300F70: the 64-entry table
+  at `D_004FDBD0`; `UnkEntry *entry = &D_004FDBD0[i];` in the loop, `return entry;`; game64's
+  difference-3 row closed by cpatch8); `func_002B02D0`, `func_002B0360` (game_2AFC10: an
+  `f64 sign = flip ? -1.0 : 1.0;` local multiplied first, `sign * x`, gives the game's `dpmul`
+  argument order; the y version through `f32 *y = &obj->c.y`); `func_002B20A0` (byte tables at
+  0x40C812/0x40C850 by split names; `start * 8` as its own local before `start + lo`);
+  `func_002B2B70` (`old & (~bits | 0xFFFF)` for the clear arm); `func_002B4890` (game_2B2C00:
+  `func_002B4710` returns `igVec3f` by value, which keeps the shift in `$f20-$f22`).
+- **NON_MATCHING:** `func_003B9F20` (difference 15), `func_003059B0` (colouring of the inlined
+  `func_003049C0`), `func_00309B60` (loop padding `nop`s). Rows in hard-functions.md.
+
 ## game69, 2026-11-10
 Base d2da83e. Compiler 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc.
 - **Exact (written unguarded):** `func_0033C3D0` (game_337FF0): `if (D_005032D0 != NULL) { delete
