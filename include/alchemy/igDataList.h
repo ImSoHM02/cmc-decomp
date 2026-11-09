@@ -31,6 +31,9 @@ public:
        the field (the appends' re-read of _count, docs/matching-log.md "## reread1"). */
     int getCount() const { return _count; }
     int getCapacity() const { return _capacity; }
+    /* hand: alch238. Same rule for _data (igMemoryDictionary 0x70 reads it once through this
+       and re-reads the field at the wrap). */
+    unsigned char* getData() const { return _data; }
     /* hand: alch131. Inlined in the slots that resize or empty a list (setCount(0) then
        setCapacity(0) empties one); a negative count is ignored. */
     void setCount(int count, int elementSize) {
