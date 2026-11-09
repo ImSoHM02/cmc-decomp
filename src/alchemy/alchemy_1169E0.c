@@ -13245,7 +13245,16 @@ igMetaField* igMetaField::vfunc54() {
     return D_00470AF0;
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_0015C740(igMetaField* field, int offset) {
+    int mask = field->vfunc64() - 1;
+    int end = offset + mask;
+    mask = ~mask;
+    return mask & end;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C740);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C780);
 
