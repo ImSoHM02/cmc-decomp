@@ -252,7 +252,7 @@ extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand: alch47 */
 extern "C" int func_00226460(); /* hand: alch47, registers on first call (0x226460) */
 extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFrustCullScale */
 extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
-extern "C" void func_00213D90(igNode* node, int flags, int on);
+extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201A90(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
@@ -297,6 +297,32 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
+extern "C" int func_0020D830(igCompileTraversal* traversal);
+extern "C" int func_0020D840(igCompileTraversal* traversal);
+extern "C" int func_0020D8A0(igCompileTraversal* traversal, igEnvironmentMapShader2* shader);
+extern "C" int func_0020D850(igCompileTraversal* traversal);
+extern "C" int func_0020D860(igCompileTraversal* traversal);
+extern "C" int func_0020D870(igCompileTraversal* traversal);
+extern "C" int func_0020D880(igCompileTraversal* traversal);
+extern "C" int func_0020D890(igCompileTraversal* traversal);
+extern "C" int func_0020CCA0(igTraversal* traversal, igNode* node);
+extern "C" int func_0020CBA0(igTraversal* traversal, igNode* node);
+extern "C" void func_0020C5B0(igObject* a, igObject* b);
+extern "C" int func_0020DB70(igTraversal* traversal, igCompiledGraph* graph);
+extern "C" int func_0020D8F0(igTraversal* traversal, igNode* node);
+extern "C" int func_0020DA10(igTraversal* traversal, igNode* node);
+extern "C" int func_0020DBE0(igTraversal* traversal, igNode* node);
+extern "C" int func_0020DBF0(igTraversal* traversal, igNode* node);
+extern igMetaObject* D_00472D58;
+extern igMetaObject* D_00473278;
+extern igMetaObject* D_00473560;
+extern igMetaObject* D_004735B0;
+extern igMetaObject* D_00473000;
+extern igMetaObject* D_00472CE0;
+extern "C" int func_0021E190(igTraversal* traversal, igNode* node);
+extern "C" int func_0021E1A0(igTraversal* traversal, igNode* node);
+extern "C" int func_0021E2B0(igTraversal* traversal, igNode* node);
+extern "C" int func_0021E480(igTraversal* traversal, igNode* node);
 typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node);
 extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function);
 extern "C" int func_0022ED30(igTraversal* traversal, igNode* node);
@@ -9360,7 +9386,42 @@ void igCompileTraversal::vfunc24() {
     vfunc74();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C020);
+extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta) {
+    func_00207370(list, meta);
+    if (func_0015DE80(meta, D_00472D58)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D830);
+    } else if (func_0015DE80(meta, D_00473278)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D840);
+    } else if (func_0015DE80(meta, igEnvironmentMapShader2::_Meta)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D8A0);
+    } else if (func_0015DE80(meta, igMultiTextureShader::_Meta)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D850);
+    } else if (func_0015DE80(meta, D_00473560)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D860);
+    } else if (func_0015DE80(meta, D_004735B0)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D870);
+    } else if (func_0015DE80(meta, igPlanarShadowShader::_Meta)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D880);
+    } else if (func_0015DE80(meta, igShader::_Meta)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020D890);
+    } else if (func_0015DE80(meta, igGeometry::_Meta)) {
+        func_0022EC60(list, meta, func_0020CCA0);
+    } else if (func_0015DE80(meta, D_00473000)) {
+        func_0022EC60(list, meta, func_0020CBA0);
+    } else if (func_0015DE80(meta, igTransform::_Meta)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020C5B0);
+    } else if (func_0015DE80(meta, igCompiledGraph::_Meta)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_0020DB70);
+    } else if (func_0015DE80(meta, igModelViewMatrixBoneSelect::_Meta)) {
+        func_0022EC60(list, meta, func_0020D8F0);
+    } else if (func_0015DE80(meta, igBlendMatrixSelect::_Meta)) {
+        func_0022EC60(list, meta, func_0020DA10);
+    } else if (func_0015DE80(meta, igActor::_Meta)) {
+        func_0022EC60(list, meta, func_0020DBE0);
+    } else if (func_0015DE80(meta, D_00472CE0)) {
+        func_0022EC60(list, meta, func_0020DBF0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igCompileTraversalFv);
 
@@ -9453,11 +9514,11 @@ extern "C" int func_0020DB70(igTraversal* traversal, igCompiledGraph* graph) {
     return 0;
 }
 
-extern "C" int func_0020DBE0() {
+extern "C" int func_0020DBE0(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
-extern "C" int func_0020DBF0() {
+extern "C" int func_0020DBF0(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
@@ -9721,7 +9782,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igGeometryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213D90);
+extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on) {
+    unsigned int count = geometry->_attributes->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        igGeometryAttr* attr = ((igGeometryAttr**)geometry->_attributes->_data)[i];
+        if (attr) {
+            igVertexArray* array = attr->_vertexArray;
+            if (array) {
+                unsigned int usage = array->_usageFlags;
+                array->vfunc60(on ? usage | flags : usage & ~(usage & ~flags));
+            }
+        }
+    }
+}
 
 /* The last node of a graph path. */
 extern "C" igNode* func_00213E60(igGraphPath* path) {
@@ -9995,7 +10068,36 @@ void func_0021CF00() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CF50);
+extern "C" void func_0021CF50(igTraversalFunctionList* list, igMetaObject* meta) {
+    func_0022E840(list, meta);
+    if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
+        igNode::registerClass();
+    }
+    if (func_0015DE80(meta, igNode::_Meta)) {
+        if (!igGeometry::_Meta || !igGeometry::_Meta->isRegistered()) {
+            igGeometry::registerClass();
+        }
+        if (func_0015DE80(meta, igGeometry::_Meta)) {
+            func_0022EC60(list, meta, func_0021E480);
+            return;
+        }
+        if (!igTransform::_Meta || !igTransform::_Meta->isRegistered()) {
+            igTransform::registerClass();
+        }
+        if (func_0015DE80(meta, igTransform::_Meta)) {
+            func_0022EC60(list, meta, func_0021E2B0);
+            return;
+        }
+        if (!igGroup::_Meta || !igGroup::_Meta->isRegistered()) {
+            igGroup::registerClass();
+        }
+        if (func_0015DE80(meta, igGroup::_Meta)) {
+            func_0022EC60(list, meta, func_0021E1A0);
+        } else {
+            func_0022EC60(list, meta, func_0021E190);
+        }
+    }
+}
 
 void igIntersectTraversal::vfunc30(bool reset) {
     igTraversal::vfunc30(reset);
@@ -10022,7 +10124,7 @@ extern "C" igRef<igIndexArray> func_0021E160(igGeometryAttr* attr) {
     return attr->_indexArray;
 }
 
-extern "C" int func_0021E190() {
+extern "C" int func_0021E190(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
@@ -10933,7 +11035,28 @@ void func_0022EA10() {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
+    if (traversal->_nodeSelectProcEnabled) {
+        int result = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, node);
+        if (result) {
+            if (result == 2) {
+                if (igNode::_Meta != node->getMeta()) {
+                    if (func_0022ED40(traversal, node) == 2) {
+                        return 2;
+                    }
+                    return 0;
+                }
+            } else {
+                return 0;
+            }
+        }
+    }
+    return ((igTraversalFunction*)traversal->_travProcs->_data)[node->_handle](traversal, node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022EA60);
+#endif
 
 void igTraversal::vfunc54() {
 }

@@ -3741,3 +3741,11 @@ Review of the 16 `gate_known.txt` findings moved by cpatch5's compiler, and the 
 - Not done: `func_002E7580`/`func_003C3130` (left: a no-op `andi 0xFF`), the three slightly worse float sums, the INCLUDE_ASM sweep.
 - `func_0036CFD0`: `s64 frames = (s32)seconds` to `s64 frames = seconds` (81.1% to 84.5%); its behav entry refingerprinted again (same a3 finding).
 - GATES cpatch5b: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (1 now 100%), 0 worse, 0 new; matched functions 7637 -> 7638
+
+## alch201, 2026-11-09
+Typed-prototype body lane in alchemy_1DDC30 (chain alch198, from `dcd80e7`). Blocks `build/alch201/b2`-`b5.txt` (copies in `build/tools-shared/worker_tools/alch201/`, with triage2's `guard.py`) for `tools/lane/try.sh`.
+- Exact first try and unguarded: `func_0021CF50` (alch198's b2, the early-`return` form; `func_0021E190` retyped `int (igTraversal*, igNode*)`), `func_0020C020` (the plain 16-arm else-if chain after `func_00207370`, no registration tests; the `D_` metas declared `extern igMetaObject*` in the head since their classes are unknown (alch106 on `D_00473000`: no registration in this unit); `func_0020DBE0`/`func_0020DBF0` retyped `int (igTraversal*, igNode*)`, the other registered functions keep their own types behind `(igTraversalFunction)` casts).
+- `func_00213D90` exact on the second build: prototype `(igGeometry* geometry, unsigned int flags, int on)` (was `igNode*`, `int`). Lever: one `vfunc60(on ? usage | flags : usage & ~(usage & ~flags))` call with a ternary argument (an if/else with two calls gives two call sites); `int flags` left the parameters in the wrong saved registers (10 diffs), `unsigned int` fixed it. The `~flags` is hoisted out of the loop by the compiler.
+- `func_0022EA60` (traversal node dispatch): 1 diff (beq operand order), guarded with a hard row.
+- GATES alch201: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 7633 -> 7636. unguard_loop 1DDC30: 3 out of the guard, byte-identical (`7e40ec73`).
+- Not reached: `func_001B3950`, `func_001B40C0` (1911B0), the rest of triage2's `protos.py` list.
