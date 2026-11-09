@@ -254,7 +254,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3AD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
 
-#ifdef NON_MATCHING
 extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* An object with an animated colour at 0x184 (view). */
@@ -286,9 +285,6 @@ extern "C" void func_002B3E70(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
         obj->flags |= 0x20;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3E70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3F50);
 

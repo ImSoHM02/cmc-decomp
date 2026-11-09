@@ -163,7 +163,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4510);
 
-#ifdef NON_MATCHING
 extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
 
 /* Script opcode: func_00339460(entry, the third operand) on every stage entry with the id
@@ -183,9 +182,6 @@ extern "C" s32 func_002C4600(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4600);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C46E0);
 

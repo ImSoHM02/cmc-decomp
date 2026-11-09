@@ -276,7 +276,6 @@ s32 func_003A9470(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: when the chosen menu entry's card number (info unk18) equals the u16 operand,
  * pushes the return position when op[4] is set and jumps by the s16 first operand; otherwise
  * skips the operands. */
@@ -294,9 +293,6 @@ extern "C" s32 func_003A94C0(void) {
     D_0048FD40.pos += 5;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A94C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A95A0);
 
@@ -449,7 +445,6 @@ extern "C" s32 func_003AA550(void) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" {
 UnkHitAreaView *func_003A4FC0(void *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void func_003A5010(void *p, s32 flags);
@@ -479,9 +474,6 @@ extern "C" s32 func_003AA5F0(void) {
     D_0048FD40.pos++;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA5F0);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 func_003AA6C0(void) {
@@ -529,7 +521,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAC60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 
-#ifdef NON_MATCHING
 extern "C" {
 igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);
 s32 func_002C2630(UnkBoardView *board, igVec4f *pos);
@@ -557,9 +548,6 @@ extern "C" s32 func_003AAF40(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAF40);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 func_003AB020(void) {

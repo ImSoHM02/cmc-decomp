@@ -389,34 +389,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F3A0);
 
-#ifdef NON_MATCHING
-extern "C" {
-extern s32 D_005032D8;
-void func_002B6000(void *value, void *anim);
-void func_00100110(void *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), int sized);
-}
-
-/* The light's destructor body: when the light is in use, drops its tracked animation, resets
- * and frees its entry array (delete[] written out), clears flag bit 0 and counts it out. */
-extern "C" void func_0033F4F0(UnkLight *light) {
-    s32 i;
-
-    if (light->flags & 1) {
-        func_002B6000(light, light->anim);
-        if (light->entries != NULL) {
-            for (i = 0; i < light->unk3E; i++) {
-                func_0033DB70(&light->entries[i]);
-            }
-            func_00100110(light->entries, func_0033D7B0, func_0033F5C0, 0);
-        }
-        light->flags &= ~1;
-        D_005032D8--;
-    }
-    func_0033EC40(light);
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F4F0);
-#endif
 
 extern "C" void func_0033F5C0(void *p) {
     func_0014F780(p);

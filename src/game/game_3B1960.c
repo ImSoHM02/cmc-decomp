@@ -189,7 +189,6 @@ s32 func_003B2BF0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: jumps by the s16 operand when the chosen menu entry is 0 with flag 0x15C set,
  * or 0x10 with flag 0x15D set. */
 extern "C" s32 func_003B2C20(void) {
@@ -202,9 +201,6 @@ extern "C" s32 func_003B2C20(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2C20);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2CF0);
 
