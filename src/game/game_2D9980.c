@@ -340,10 +340,14 @@ s32 func_002DAB00(void) {
 
             if (info->bits10.bit3) {
                 D_0048FD40.regs[1].w = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
-            } else if (info->id == 0x115) {
-                D_0048FD40.regs[1].w = (record[1] & 0xF) + 0x180;
             } else {
-                D_0048FD40.regs[1].w = info->id;
+                u16 id = info->id;
+
+                if (id == 0x115) {
+                    D_0048FD40.regs[1].w = (record[1] & 0xF) + 0x180;
+                } else {
+                    D_0048FD40.regs[1].w = id;
+                }
             }
             D_00504090.unk6 = D_0048FD40.regs[1].w;
         }
@@ -356,23 +360,27 @@ s32 func_002DAB00(void) {
         info = actor->info;
         if (info->bits10.bit3) {
             D_0048FD40.regs[1].w = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
-        } else if (info->id == 0x115) {
-            D_0048FD40.regs[1].w = (record[1] & 0xF) + 0x180;
-        } else if (D_0048FD40.regs[0].w == 10) {
-            if (actor == D_004FE0E0.attacker) {
-                if (func_00318890(0x481) != 0) {
-                    D_00504090.unk2 = func_0039BA60(actor->info->id);
-                } else {
-                    D_00504090.unk2 = func_0039BA60(actor->info->id);
-                }
-                D_00504090.unk0 = D_00504090.unk2;
-                D_0048FD40.regs[1].w = D_00504090.unk2;
-            } else {
-                D_0048FD40.regs[1].w = info->id;
-                D_00504090.unk6 = D_0048FD40.regs[1].w;
-            }
         } else {
-            D_0048FD40.regs[1].w = info->id;
+            u16 id = info->id;
+
+            if (id == 0x115) {
+                D_0048FD40.regs[1].w = (record[1] & 0xF) + 0x180;
+            } else if (D_0048FD40.regs[0].w == 10) {
+                if (actor == D_004FE0E0.attacker) {
+                    if (func_00318890(0x481) != 0) {
+                        D_00504090.unk2 = func_0039BA60(actor->info->id);
+                    } else {
+                        D_00504090.unk2 = func_0039BA60(actor->info->id);
+                    }
+                    D_00504090.unk0 = D_00504090.unk2;
+                    D_0048FD40.regs[1].w = D_00504090.unk2;
+                } else {
+                    D_0048FD40.regs[1].w = id;
+                    D_00504090.unk6 = D_0048FD40.regs[1].w;
+                }
+            } else {
+                D_0048FD40.regs[1].w = id;
+            }
         }
         D_0048FD40.regs[2].w = actor->info->owner;
         D_0048FD40.pos += 2;
