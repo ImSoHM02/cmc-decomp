@@ -11082,13 +11082,12 @@ void func_0022EA10() {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     if (traversal->_nodeSelectProcEnabled) {
         int result = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, node);
         if (result) {
             if (result == 2) {
-                if (igNode::_Meta != node->getMeta()) {
+                if (!node->hasMeta(igNode::_Meta)) {
                     if (func_0022ED40(traversal, node) == 2) {
                         return 2;
                     }
@@ -11101,9 +11100,6 @@ extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     }
     return ((igTraversalFunction*)traversal->_travProcs->_data)[node->_handle](traversal, node);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022EA60);
-#endif
 
 void igTraversal::vfunc54() {
 }

@@ -42,6 +42,9 @@ public:
     virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::vfuncE0 on the new array and on this); no override reads it */ /* hand: sig15 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta */
     virtual igMetaObject* getMeta(); /* 0x50 */
+    /* hand: alch204. True when the object's class is exactly meta (not a subclass); the argument is
+       evaluated before the getMeta call, as in func_0022EA60. */
+    bool hasMeta(igMetaObject* meta) { return getMeta() == meta; }
     /* Hand edits (lane alch1). */
     static igMetaObject* _Meta; /* 0x00470AF8 */
     igObject(); /* 0x15ED10 */
