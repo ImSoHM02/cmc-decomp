@@ -8729,3 +8729,6 @@ vfunc9C__16igNamedPoolTableFv = 0x00155A40; // type:func
 vfunc60__16igNamedPoolTableFi = 0x001542E0; // type:func
 vfunc64__16igNamedPoolTableFP12igMemoryPool = 0x00154320; // type:func
 vfunc74__16igNamedPoolTableFP12igMemoryPool = 0x00154590; // type:func
+__dt__12UnkLightSlotFv = 0x0033C440; // type:func
+__dt__8UnkLightFv = 0x0033E630; // type:func
+__dt__9UnkRec33DFv = 0x0033FF60; // type:func

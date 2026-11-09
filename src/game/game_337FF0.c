@@ -85,9 +85,34 @@ typedef struct UnkBuffers {
     /* 0x0C */ s32 unkC;
 } UnkBuffers;
 
-typedef struct UnkSingleton {
-    char pad[0x102C];
-} UnkSingleton;
+extern "C" void *func_0014F420(u32 size);
+extern "C" void func_0014F780(void *p);
+
+/* One light (game_33D360's UnkLight, 0xA8 bytes); its destructor is func_0033E630. */
+struct UnkLight {
+    /* 0x00 */ char pad00[0xA8];
+
+    ~UnkLight();
+    void operator delete(void *p) { func_0014F780(p); }
+};
+
+/* The singleton's light slots: an UnkLight with nothing added. */
+struct UnkLightSlot : UnkLight {
+};
+
+/* The singleton's base (game_33D360's UnkRec33D, 0xC bytes): func_0033FF40 builds it. */
+struct UnkRec33D {
+    /* 0x0 */ char pad0[0xC];
+
+    ~UnkRec33D();
+    void operator delete(void *p) { func_0014F780(p); }
+};
+
+/* The singleton at D_005032D0: 24 light slots and a pointer to each (func_0033C4A0). */
+struct UnkSingleton : UnkRec33D {
+    /* 0x00C */ UnkLightSlot lights[0x18];
+    /* 0xFCC */ UnkLightSlot *slots[0x18];
+};
 
 extern "C" {
 
@@ -96,9 +121,7 @@ extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
 extern UnkSingleton *D_005032D0;
 
-void *func_0014F420(u32 size);
 void func_0014F610(void *p);
-void func_0014F780(void *p);
 void func_00330E70(void *arg0);
 void func_003174C0(void *arg0, void *arg1, void (*callback)(void), u16 arg3);
 s32 func_00318890(u16 flag);
@@ -300,6 +323,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C2C0);
 extern "C" void func_0033C370(void) {
 }
 
+/* Deletes the singleton at D_005032D0. */
+extern "C" void func_0033C3D0(void) {
+    if (D_005032D0 != NULL) {
+        delete D_005032D0;
+    }
+    D_005032D0 = NULL;
+}
+
 /* Creates the singleton at D_005032D0 (`new`, written out with its calls) if there is none. */
 void func_0033C380(void) {
     UnkSingleton *p;
@@ -311,21 +342,6 @@ void func_0033C380(void) {
         }
         D_005032D0 = p;
     }
-}
-
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C3D0);
-
-extern "C" void *func_0033E630(void *obj, s32 flags);
-
-/* Destroys one element (func_0033E630 without freeing it), then frees it if asked. */
-extern "C" void *func_0033C440(void *obj, s32 flags) {
-    if (obj) {
-        func_0033E630(obj, 0);
-        if ((s16)flags > 0) {
-            func_0014F780(obj);
-        }
-    }
-    return obj;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C4A0);
