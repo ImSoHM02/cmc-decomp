@@ -209,7 +209,6 @@ s32 func_0037EF50(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0037EFB0(void) {
     if (func_00318890(0x35F) != 0) {
         if (D_00417590[D_00504128][D_00504130] < D_004175E0[D_00504128][D_00504130]) {
@@ -226,9 +225,6 @@ s32 func_0037EFB0(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037EFB0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F120);
 

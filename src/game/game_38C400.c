@@ -435,7 +435,6 @@ u16 func_003937C0(UnkActor *actor, s32 id) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003937C0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
     s32 sound = (u16)(D_00417800[id].attr * 3 + 0xCC0);
 
@@ -444,9 +443,6 @@ s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
     }
     return (u16)sound;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003938E0);
-#endif
 
 #ifdef NON_MATCHING
 u16 func_00393950(UnkActor *actor, u16 id) {
@@ -550,7 +546,6 @@ void func_00396940(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396940);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_00396AC0(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
     s32 owner = info->owner;
@@ -563,9 +558,6 @@ s32 func_00396AC0(UnkActor *actor) {
     }
     return D_0048FDE0.players[(u8)owner].unk00 >= (u16)actor->unk140;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396AC0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
 

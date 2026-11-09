@@ -801,25 +801,17 @@ void func_003D4C70(void) {
     D_0048FDE0.vars.unk185 = 0;
 }
 
-#ifdef NON_MATCHING
 void func_003D4CA0(void) {
     if (D_0048FDE0.vars.unk182 < 2) {
         D_0048FDE0.vars.unk182 = 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4CA0);
-#endif
 
-#ifdef NON_MATCHING
 void func_003D4CD0(void) {
     if (D_0048FDE0.vars.unk182 < 2) {
         D_0048FDE0.vars.unk182 = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4CD0);
-#endif
 
 s32 func_003D4CF0(void) {
     return 1;
