@@ -10138,7 +10138,52 @@ igResult igEventTracker::vfunc68(int offset, int* value) {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+igResult igEventTracker::vfunc6C(int offset, int* value) {
+    const signed char* p = (const signed char*)_eventRecords->_data + offset;
+    int type;
+    int flags;
+    int shift = 0;
+    type = 0;
+    for (;;) {
+        signed char c = *p;
+        type |= (c & 0x7F) << shift;
+        p++;
+        if ((c & 0x80) == 0) {
+            break;
+        }
+        shift += 7;
+    }
+    if (type >= 32) {
+        return D_0042B278;
+    }
+    signed char length = *p;
+    const signed char* q = p + 1;
+    if (length > D_003F0008) {
+        return D_0042B278;
+    }
+    flags = 0;
+    shift = 0;
+    for (;;) {
+        signed char c = *q;
+        flags |= (c & 0x7F) << shift;
+        q++;
+        if ((c & 0x80) == 0) {
+            break;
+        }
+        shift += 7;
+    }
+    if (flags & 1) {
+        const unsigned char* bytes = (const unsigned char*)q;
+        *value = (bytes[3] << 24) | (bytes[2] << 16) | (bytes[1] << 8) | bytes[0];
+    } else {
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__14igEventTrackerFiPi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__14igEventTrackerFv);
 
