@@ -414,6 +414,15 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" void func_0014CEC0(__internalObjectList* list, int count);
+extern "C" int D_003F02A0; /* the empty slot igLocationTable::vfunc78 fills _hashIndex with (hand: alch220) */
+struct igLocation {
+    unsigned int key;
+    int symbol;
+    int line;
+    int file;
+    int x;
+};
 extern "C" int iChangeThreadPriority(int id, int priority);
 extern "C" int PollSema(int semaId);
 extern "C" void func_0018BA60(igPsx2Thread* thread);
@@ -11128,9 +11137,51 @@ unsigned int igLocationTable::vfunc70(unsigned int key) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__15igLocationTableFv);
+#ifdef NON_MATCHING
+bool igLocationTable::vfunc74(unsigned int key, int index) {
+    int i = 0;
+    int capacity = _hashIndex->_count;
+    int probes = capacity / 2;
+    if (capacity != 0) {
+        int bucket = vfunc70(key);
+        do {
+            if (((int*)_hashIndex->_data)[bucket] == -1) {
+                _hashIndex->set(bucket, index);
+                return true;
+            }
+            if (++bucket >= capacity) {
+                bucket = 0;
+            }
+        } while (++i < probes);
+        vfunc78(capacity * 2);
+        return false;
+    }
+    return true;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__15igLocationTableFUii);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__15igLocationTableFi);
+void igLocationTable::vfunc78(int capacity) {
+    func_0014D270(this, capacity);
+    _hashIndex->setCapacity(capacity, 4);
+    _hashIndex->setCount(capacity, 4);
+    igIntListNoClean* hash = _hashIndex;
+    int count = hash->_count;
+    int* data = (int*)hash->_data;
+    for (int i = 0; i < count; i++) {
+        data[i] = D_003F02A0;
+    }
+    igLocation* start = (igLocation*)_locations->_data;
+    igLocation* p = start;
+    igLocation* end = start + _locations->_count / 5;
+    while (p < end) {
+        if (!vfunc74(p->key, p - start)) {
+            break;
+        }
+        p++;
+    }
+}
 
 void igLongArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
@@ -12900,7 +12951,27 @@ extern "C" void func_0015E090(void (*function)(igMetaObject*)) {
     func_00136FE0(D_00470908, function);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__12igMetaObjectFv);
+void igMetaObject::vfunc2C() {
+    if (_parent) {
+        func_0014CEC0(_metaFields, func_0015E070(_parent));
+        for (int i = func_0015E070(_parent) - 1; i >= 0; i--) {
+            igObject* field = _metaFields->_data[i];
+            if (field != _parent->_metaFields->_data[i]) {
+                igObjectRef::release(field);
+            }
+        }
+    } else {
+        func_0014CEC0(_metaFields, 0);
+    }
+    __internalObjectList* list = _metaFields;
+    if (0 >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
+        func_0014CC20(list, 0);
+    }
+    list->_count = 0;
+    if (_children) {
+        igObjectRef::release(_children);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E1E0);
 
@@ -12911,7 +12982,19 @@ extern "C" void func_0015E2B0(void* object) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E2E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc40__12igMetaObjectFv);
+void igMetaObject::vfunc40() {
+    if (_children) {
+        _children->_refCount++;
+    }
+    if (_metaFields) {
+        _metaFields->_refCount++;
+        for (int i = 0; i < func_0015E070(this); i++) {
+            if (func_0015DB30(this, i)->_parentMetaObject == this) {
+                func_0015DB30(this, i)->_refCount++;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E3E0);
 
