@@ -9214,7 +9214,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208830);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208A10);
 
-#ifdef NON_MATCHING
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
 
 extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
@@ -9258,9 +9257,6 @@ extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonT
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209080);
-#endif
 
 extern "C" int func_002091E0(igTraversal* traversal, igObject* object) {
     return ((igActor*)object)->vfunc8C((igCommonTraversal*)traversal);
@@ -10833,7 +10829,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228050);
 
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
 
-#ifdef NON_MATCHING
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager) {
     func_00161B00(sorter->_emptyGeometry->_attributes, attr);
     func_00229CC0(sorter, sorter->_emptyGeometry, manager);
@@ -10851,9 +10846,6 @@ extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager
     }
     list->_count = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002280E0);
-#endif
 
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager) {
