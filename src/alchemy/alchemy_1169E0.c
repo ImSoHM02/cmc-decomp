@@ -4777,10 +4777,6 @@ void* igIGBFile::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001263A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00126420);
-
 void igIGBFile::registerClass() {
     func_0015E780(arkRegister);
 }
