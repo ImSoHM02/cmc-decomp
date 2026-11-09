@@ -4210,3 +4210,13 @@ ctor1's recipe on four 1169E0 classes, from main `f72a588`. Scripts in `build/ct
 - **func_001DA0F0 (12, guarded):** `const igVec3f&`, `igMatrix44f&`, `((const float*)v)[j]`, `m = m + m3 * v`: 36.
 - Scripts: `build/alch223/var.py`, `run.sh`, `gen530*.py`, `gen0f0.py`, `moverow.py`, `addrow.py`.
 - GATES alch223 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7814 -> 7815
+
+## game53, 2026-11-09
+
+- **func_003B0E10 (game_3AC190) EXACT, still guarded:** `igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference())`, a discarded `sqrt(dir.x*dir.x + ...)` statement (ruling asked), `igMatrix44f matrix;` and `igMatrix44f world(matrix);` before `func_00317B10(node, 0, arg3, &world, 0)`, the `f32` parameter before the `s32` (copy order). Block `build/game53/t/a6.txt`.
+- **func_002B2DF0 (game_2B2C00) EXACT, still guarded:** `UnkVec2f offset = *(UnkVec2f *)&cam->unk160;`, `igVec3f shifted; func_002B4710(&shifted, cam); offset.x = shifted.x; offset.y = shifted.y;`, the igRef visual-context cast as in game_317E20. Brace init goes through a constant template; igVec2f is register-promoted; a struct assignment gives `ld`/`sd`.
+- Both stay guarded: `tools/unguard_loop.sh` keeps them as "out of address order" (both use an `igRef` with an inline destructor). Not investigated.
+- **func_00331780, func_002B4710, func_003AA6C0:** rows in hard-functions.md. The first two are back to `INCLUDE_ASM` (equiv_check WARN on the missing `__muldi3`; behav_check HIT and a store-width WARN); `func_003AA6C0` is guarded NON_MATCHING (39 diff).
+- `include/game/stage.h`: UnkCamNode 0x190/0x19C `igVec3f`, 0x1A8 `f32` (the shake of func_002B4710).
+- Scripts: `build/game53/run.sh`, `guard.py`, `drop.py` (back to INCLUDE_ASM), `addrows.py`.
+- GATES game53 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7866 -> 7868
