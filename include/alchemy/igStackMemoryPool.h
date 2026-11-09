@@ -69,7 +69,7 @@ public:
     virtual bool vfunc140(void* block); /* 0x140 */ /* hand: sig16 */
     virtual void vfunc144(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
     virtual igEventTracker* vfunc14C(); /* 0x14C override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual void vfunc150(); /* 0x150 placeholder, signature unknown */
+    virtual void vfunc150(igEventTracker* tracker); /* 0x150 (alch236) */
     virtual int vfunc154(); /* 0x154 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc158(int arg); /* 0x158 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     unsigned short _alignment; /* 0x08 igUnsignedShortMetaField */
