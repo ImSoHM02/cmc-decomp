@@ -19,12 +19,17 @@ struct igArenaChunk {
     unsigned int _isLarge : 1; /* the size has high bits in _sizeHigh */
     unsigned int _word1;
     unsigned int _sizeHigh : 12; /* size bits 19-30 */
+    unsigned int _bits12 : 12;
+    unsigned int _isFree : 1; /* hand: report4, func_0016E9D0 (lbu 0xB & 1, only read when _isLarge) */
 };
 
 /* The arena state _arenaState points to: a view of the three words the pool's getters read
    (names invented; vfunc88 reads 0x808 with lwu, func_0017C320 halves 0x7EC). */ /* hand: alch30 */
 struct igArenaState {
-    char _pad000[0x7E4];
+    char _pad000[0x2C];
+    igArenaChunk* _top2C; /* hand: report4, func_0016E9D0 skips its range checks for this chunk */
+    char _pad030[0x7E0 - 0x30];
+    unsigned int _flags7E0; /* hand: report4, bit 0 enables func_0016E9D0's range checks */
     igArenaChunk** _ranges7E4; /* hand: report1, pairs of addresses checked by func_00171970 */
     int _capacity7E8; /* hand: report1 */
     int _count7EC;

@@ -414,6 +414,17 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" bool D_0046E850;
+extern "C" bool D_0046E854;
+extern "C" bool D_0046E858;
+extern "C" bool D_0046E85C;
+extern "C" bool D_0046E860;
+extern "C" char D_0042B360[];
+extern "C" char D_0042B3B0[];
+extern "C" char D_0042B3D0[];
+extern "C" char D_0042B3F0[];
+extern "C" char D_0042B450[];
+extern "C" char D_0042B470[];
 extern "C" bool D_0046E988;
 extern "C" char D_0042D590[];
 extern "C" char D_0042D5D0[];
@@ -14394,7 +14405,62 @@ int igVirtualCFuncMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E4E0);
 
+#ifdef NON_MATCHING
+extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
+    igArenaState* state = pool->_arenaState;
+    igArenaChunk* end;
+    igArenaChunk* start;
+    unsigned int total;
+    unsigned int size = chunk->_size;
+    if (chunk->_isLarge == 1) {
+        size += chunk->_sizeHigh << 19;
+    }
+    size = (size + 3) & ~3;
+    total = size + (chunk->_extraWords + 1) * 4;
+    end = (igArenaChunk*)pool->vfunc19C();
+    start = (igArenaChunk*)pool->vfunc198();
+    if (!(chunk->_isLarge == 1 ? chunk->_isFree : 0)) {
+        if (chunk != state->_top2C) {
+            if (state->_flags7E0 & 1) {
+                if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && chunk < start) {
+                    if (pool->_messageLevel > 0) {
+                        func_00159590(0, pool);
+                        IG_REPORT_WARNING(D_0046E850, D_0042B360, chunk, D_0042B3B0, start);
+                    }
+                }
+                if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && end < (igArenaChunk*)((char*)chunk + total)) {
+                    if (pool->_messageLevel > 0) {
+                        func_00159590(0, pool);
+                        IG_REPORT_WARNING(D_0046E854, D_0042B360, chunk, D_0042B3D0, state->_top2C);
+                    }
+                }
+            }
+        } else {
+            if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && total < ((pool->_smallestChunkSize + 7) & ~7)) {
+                if (pool->_messageLevel > 0) {
+                    func_00159590(0, pool);
+                    IG_REPORT_WARNING(D_0046E858, D_0042B360, chunk, D_0042B3F0, (pool->_smallestChunkSize + 7) & ~7);
+                }
+            }
+            if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !chunk->_prevInUse) {
+                if (pool->_messageLevel > 0) {
+                    func_00159590(0, pool);
+                    IG_REPORT_WARNING(D_0046E85C, D_0042B410, chunk, D_0042B450);
+                }
+            }
+        }
+    } else {
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (chunk->_isLarge == 1 ? chunk->_isFree : 0)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E860, D_0042B410, chunk, D_0042B470);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E9D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016ED50);
 
