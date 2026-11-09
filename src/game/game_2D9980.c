@@ -185,10 +185,10 @@ s32 func_002DF600(void); s32 func_002DF670(void); s32 func_002DF6A0(void); s32 f
 #ifdef NON_MATCHING
 s32 func_002D9980(void) {
     UnkBattleCursor *cursor = D_004FDFD0->cursor;
-    u8 code = D_0048FD40.code[D_0048FD40.pos];
+    s32 code = D_0048FD40.code[D_0048FD40.pos];
+    s32 i;
     UnkActor *actor;
     u8 dir;
-    s32 i;
 
     if (code == 0) {
         actor = D_004FEA30;
@@ -198,14 +198,13 @@ s32 func_002D9980(void) {
         actor = &D_004FEA30[20];
     }
     dir = cursor->value % 8;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 8; i++, dir += 7) {
         f64 angle;
 
-        dir &= 7;
+        dir %= 8;
         angle = 3.141592f + 3.141592f * (45.0 * dir) / 180.0;
         actor->cur.pos.x = 80.0 * sin(angle);
         actor->cur.pos.z = 80.0 * cos(angle);
-        dir += 7;
         actor++;
     }
     D_0048FD40.pos += 1;
@@ -220,9 +219,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002D9B10);
 #ifdef NON_MATCHING
 /* Stores the cursor in the player's stat op[0]. */
 s32 func_002DA1B0(void) {
+    s8 value = D_004FDFD0->cursor->index;
     u8 player = D_0048FDE0.vars.side;
-    u8 code = D_0048FD40.code[D_0048FD40.pos];
-    s8 value = D_004FDFD0->cursor->sindex;
+    s32 code = D_0048FD40.code[D_0048FD40.pos];
 
     if (code == 0) {
         D_0048FDE0.players[player].unk13 = value;
