@@ -4,7 +4,7 @@ Candidate list: `build/tools-shared/worker_tools/game63/cands.py [MAXLEN]` (copy
 dir; run with `py -3` from the worktree root). After game64: 76 under 40 instructions before the
 three guarded bodies below left the list (about 73 now).
 
-Done (guarded, exact in try.sh; unguard after a fresh gates report if game64's run did not):
+Done (exact and unguarded; final gates 4/4, 0 WARN/HIT, 7939 -> 7942):
 `func_003B0DD0` (game_3AC190: a 0x50-byte context struct on the stack, its word 0xC the
 argument; the `(void)` stubs of func_003B0460/func_003B0DD0 removed from the prototype list),
 `func_002B6520` (game_2B2C00: `UnkTrackNode` gained `f32 unk18` at 0x18), `func_002F52A0`
@@ -26,7 +26,7 @@ Open, in order
 2. `func_00340270`, `func_00377570`, `func_003A72A0`, `func_003AB200`, `func_002B2C00`,
    `func_002B7580`, `func_002C7360`, `func_003061A0` (28 each, not looked at).
 3. `func_0033C3D0`: inlined deleting destructor; needs a ruling or the real class (game63 row).
-Skipped (rows written): func_00304970/func_003049C0 (difference 3), func_002C36D0 (template
+Skipped (rows written): func_002B6360 (body in its row; a call for the inlined copy WARNs), func_00304970/func_003049C0 (difference 3), func_002C36D0 (template
 copy colouring, as func_002F57F0), func_002B5EE0/func_002B4A40/func_002B1F70 (difference 3/4
 loops, no rows), func_00305AD0 (difference 11).
 Rows to read: game64's rows at the end of the main table in docs/hard-functions.md.

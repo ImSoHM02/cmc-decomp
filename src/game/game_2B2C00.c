@@ -356,26 +356,12 @@ void func_002B6340(UnkPair *pair, s32 a, s32 b) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Sets the callback of every tracked node of a value's address. */
-extern "C" void func_002B6360(void *value, s32 callback, s32 arg) {
-    UnkTrackSlot *slot = D_0048F810.slots;
-    s32 i;
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
-        if (slot->node != NULL && slot->node->value == value) {
-            func_002B6340((UnkPair *)slot->node, callback, arg);
-        }
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6360);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B63C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6480);
 
-#ifdef NON_MATCHING
 /* Sets unk18 of every tracked node whose value address lies in [start, end). */
 extern "C" void func_002B6520(void *start, void *end, s32 value) {
     UnkTrackSlot *slot = D_0048F810.slots;
@@ -387,9 +373,6 @@ extern "C" void func_002B6520(void *start, void *end, s32 value) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6520);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6590);
 

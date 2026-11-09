@@ -641,7 +641,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B02E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0460);
 
-#ifdef NON_MATCHING
 /* The context func_003B0460 reads: only unkC (a node) is used there. */
 typedef struct UnkGeomVisit {
     /* 0x00 */ s32 unk00;
@@ -657,9 +656,6 @@ extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
     func_003B0460(0, node, &ctx);
     return node;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0DD0);
-#endif
 
 extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32 arg4, s32 arg3) {
     if (node != NULL) {

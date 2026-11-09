@@ -382,7 +382,6 @@ extern "C" void func_002F5190(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F51F0);
 
-#ifdef NON_MATCHING
 /* Sets a side's base and cursor from the two operand bytes (side, value). */
 extern "C" s32 func_002F52A0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
@@ -393,9 +392,6 @@ extern "C" s32 func_002F52A0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F52A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5310);
 
