@@ -4682,3 +4682,8 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **NON_MATCHING with rows:** `func_002B0160`, `func_002B0210` (FP register pair), `func_002B3840` (`a0` kept vs copied), `func_002CB100` (one `addu` order), `func_002F2450` (extra `andi`), `func_00324DA0` (argument load order), `func_003AD510` (difference 16).
 - Lever: `size = x < 0.0f ? -x : x` as a local (instead of `if (x < 0) x = -x`) keeps `mul.s` out of the branch delay slot and fixes its operand order.
 - GATES game76: build OK, gates 4/4 passed, 0 WARN/HIT, 8 better (1 now 100%), 0 worse, 0 new; matched functions 8035 -> 8036
+
+## game77
+- **Nothing made exact.** `func_002C0080` (game_2BFB00) 232 -> 22 diffs: a `u8 cam` local assigned from the `s32` index before `func_0036D8E0` and passed to both camera calls (the game narrows in place), `if (d >= 0.0f)` with the `+=` arm first in both wrap blocks (the game falls through to the add), a separate `turn` local for the 0x1000 block (sharing `d` swapped f1/f2 there), and `func_002B2860` declared `(UnkCam *, f32, u16, u16)` as in game_2BB7A0 (the float is set up first; `func_002BFB00` and `func_002C0E80` stay exact). Left: kind and index swap s3/s4; the allocator simulation says kind's vreg must be numbered after the flags temp. `func_002C1500` stays guarded with it.
+- `func_0033CD70`: game75's argument locals kept (6 diffs, head copies only); its defuse WARN (reordered parameter copies paired by position) is in `config/gate_known.txt`.
+- Lever: in MWCC 2.3, `if (x >= 0.0f) A else B` gives `c.lt.s` + `bc1t` to B with A falling through; `if (x < 0.0f) B else A` the reverse. Use the order the game's fall-through shows.
