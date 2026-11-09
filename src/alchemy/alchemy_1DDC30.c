@@ -9386,7 +9386,6 @@ void igCompileTraversal::vfunc24() {
     vfunc74();
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta) {
     func_00207370(list, meta);
     if (func_0015DE80(meta, D_00472D58)) {
@@ -9423,9 +9422,6 @@ extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta)
         func_0022EC60(list, meta, func_0020DBF0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C020);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igCompileTraversalFv);
 
@@ -9786,7 +9782,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igGeometryFv);
 
-#ifdef NON_MATCHING
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on) {
     unsigned int count = geometry->_attributes->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -9800,9 +9795,6 @@ extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on) 
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213D90);
-#endif
 
 /* The last node of a graph path. */
 extern "C" igNode* func_00213E60(igGraphPath* path) {
@@ -10076,7 +10068,6 @@ void func_0021CF00() {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0021CF50(igTraversalFunctionList* list, igMetaObject* meta) {
     func_0022E840(list, meta);
     if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
@@ -10107,9 +10098,6 @@ extern "C" void func_0021CF50(igTraversalFunctionList* list, igMetaObject* meta)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CF50);
-#endif
 
 void igIntersectTraversal::vfunc30(bool reset) {
     igTraversal::vfunc30(reset);
@@ -11047,7 +11035,28 @@ void func_0022EA10() {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
+    if (traversal->_nodeSelectProcEnabled) {
+        int result = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, node);
+        if (result) {
+            if (result == 2) {
+                if (igNode::_Meta != node->getMeta()) {
+                    if (func_0022ED40(traversal, node) == 2) {
+                        return 2;
+                    }
+                    return 0;
+                }
+            } else {
+                return 0;
+            }
+        }
+    }
+    return ((igTraversalFunction*)traversal->_travProcs->_data)[node->_handle](traversal, node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022EA60);
+#endif
 
 void igTraversal::vfunc54() {
 }
