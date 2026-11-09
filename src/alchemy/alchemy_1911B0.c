@@ -8654,31 +8654,31 @@ void igPsx2VisualContext::vfunc318(int matrix) {
     igMatrixStack* stack;
     switch (matrix) {
     case 0:
-        stack = _projMat;
+        stack = _projMat._ptr;
         stack->pushTop();
         break;
     case 1:
-        stack = _mvMat;
+        stack = _mvMat._ptr;
         stack->pushTop();
         break;
     case 2:
-        stack = _texMat;
+        stack = _texMat._ptr;
         stack->pushTop();
         break;
     case 10:
-        stack = _blendMat0;
+        stack = _blendMat0._ptr;
         stack->pushTop();
         break;
     case 11:
-        stack = _blendMat1;
+        stack = _blendMat1._ptr;
         stack->pushTop();
         break;
     case 12:
-        stack = _blendMat2;
+        stack = _blendMat2._ptr;
         stack->pushTop();
         break;
     case 13:
-        stack = _blendMat3;
+        stack = _blendMat3._ptr;
         stack->pushTop();
         break;
     }
