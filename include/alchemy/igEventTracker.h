@@ -25,6 +25,9 @@ public:
     igEventRecord();
     ~igEventRecord();
     static void operator delete(void* object) { func_0014F780(object); }
+    /* hand: alch230. The type tests of slots 0x84, 0x88 and 0xA4 load _type twice; read once
+       through this accessor and once as the field, MWCC keeps both loads as the target does. */
+    int getType() const { return _type; }
     int _type; /* 0x00 event type: 1 kMemoryAllocation .. 13 kMarker (0x145070 stores 13) */
     char _data[0x8C];
 };

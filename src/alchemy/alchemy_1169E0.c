@@ -10298,7 +10298,6 @@ int igEventTracker::vfunc80(int index) {
 }
 
 #ifdef NON_MATCHING
-/* igSemaphoreLock (alchemy/igSemaphore.h) matches every lock instruction. 34 diffs: only the record type tests (docs/hard-functions.md, alch228). */
 int igEventTracker::vfunc84() {
     igSemaphoreLock lock(_lock);
     int i;
@@ -10308,7 +10307,8 @@ int igEventTracker::vfunc84() {
     for (i = 0; i < count; i++) {
         int offset = ((int*)_hashIndex->_data)[i];
         if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
-            if (record._type != 3 && record._type != 8 && record._type != 2 && record._type != 7) {
+            int type = record.getType();
+            if (record._type != 3 && type != 8 && type != 2 && type != 7) {
                 live++;
             }
         }
@@ -10328,7 +10328,8 @@ int igEventTracker::vfunc88(int* index) {
     for (; *index < count; (*index)++) {
         offset = ((int*)_hashIndex->_data)[*index];
         if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
-            if (record._type != 3 && record._type != 8 && record._type != 2 && record._type != 7) {
+            int type = record.getType();
+            if (record._type != 3 && type != 8 && type != 2 && type != 7) {
                 (*index)++;
                 return offset;
             }
@@ -10458,7 +10459,24 @@ void igEventTracker::vfuncA0() {
     }
 }
 
+#ifdef NON_MATCHING
+void igEventTracker::vfuncA4() {
+    int i;
+    int count = _hashIndex->_count;
+    igEventRecord record;
+    for (i = 0; i < count; i++) {
+        int offset = ((int*)_hashIndex->_data)[i];
+        if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
+            int type = record.getType();
+            if (record._type != 3 && type != 8 && type != 2 && type != 7) {
+                vfunc9C(offset);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__14igEventTrackerFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__14igEventTrackerFv);
 
