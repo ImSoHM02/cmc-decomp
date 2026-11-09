@@ -4,6 +4,16 @@
 #include "game/battle.h"
 #include "alchemy/igMatrixStack.h"
 #include "string.h"
+extern "C" s32 func_003189D0(u16 first, u16 count);
+/* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
+ * whole). The s64 at 0x158 can't sit in UnkBattleState, whose game-flag union starts at 0x04. */
+typedef struct UnkBattleSave {
+    /* 0x000 */ char pad000[0x158];
+    /* 0x158 */ s64 unk158;
+} UnkBattleSave;
+extern "C" UnkBattleSave *D_00493358[];
+/* D_0048FDE0 + 0x158, the live copy of UnkBattleSave.unk158. */
+extern "C" s64 D_0048FF38;
 
 extern "C" s32 func_003D4DA0(void);
 
@@ -455,6 +465,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5660);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_002F5770(void) {
+    if ((u16)func_003189D0(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
+        return func_002DE550(0);
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5770);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F57F0);
