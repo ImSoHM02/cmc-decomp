@@ -329,7 +329,10 @@ hash. So ninja makes the same decisions it would in the main checkout: it rebuil
 changed, what is stale or missing there, and anything built with another command (a compiler
 or flag change). The split is skipped when its inputs are the same and the main checkout's
 split is current. Disk per lane is the same as with a full build (about 75 MB `asm/` and
-100 MB objects).
+75 MB objects, besides the 97 MB of tools). A lane set up from the main checkout's head takes
+about 40 to 65 s. The objdiff objects (`build/objdiff/`, `build/expected/`) are carried over
+only if the main checkout's build log has them, that is when its last build included the
+default target or the gates; otherwise each lane builds those (about 30 s).
 
 `bash build/LANE/gates.sh` runs `tools/lane/gates.sh LANE`:
 
