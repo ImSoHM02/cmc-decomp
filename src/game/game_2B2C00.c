@@ -20,8 +20,8 @@ typedef struct UnkStrip2B3 {
     /* 0x000 */ char pad000[0x14C];
     /* 0x14C */ u32 flags;
     /* 0x150 */ char pad150[0x24];
-    /* 0x174 */ void *device;
-    /* 0x178 */ char pad178[4];
+    /* 0x174 */ igRef<igObject> device;
+    /* 0x178 */ igRef<igObject> unk178;
     /* 0x17C */ UnkVtxUv *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ UnkVtxColor color;
@@ -98,6 +98,7 @@ extern s32 D_0048F844;
 void func_002B78D0(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
 
 void *func_0014F420(u32 size);
+void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_002AFD20(UnkCamNode *node);
 UnkCamNode *func_002B28F0(UnkCamNode *node);
@@ -218,7 +219,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3540);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3650);
 
+#ifdef NON_MATCHING
+/* Frees the strip's points (stopping their move first) and drops its two references; clears
+ * flag bits 2 and 5. */
+extern "C" void func_002B3760(UnkStrip2B3 *strip) {
+    if (strip->points) {
+        func_002B6000(strip->points, &strip->points[strip->count]);
+        if (strip->points) {
+            func_0014F610(strip->points);
+        }
+        strip->points = NULL;
+        strip->count = 0;
+        strip->device = NULL;
+        strip->unk178 = NULL;
+    }
+    strip->flags &= ~0x24;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3760);
+#endif
 
 #ifdef NON_MATCHING
 /* Closes the strip (the point after the last is the first) and draws it, in its colour when
