@@ -3842,7 +3842,8 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - GATES alch205 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
 
 ## alch206, 2026-11-09
+- `func_00213F30` exact and unguarded (graph path walk: igTransform `vfunc94(time)` then multiply by `_m` unless `_target` is set; igTimeTransform `vfunc9C` maps the time), first try from the asm.
 - `func_0021D1D0` (intersect traversal reset): guarded NON_MATCHING, 10 diffs, registers only (matrix stack and push index swap s1/s2); the clear loop needs its own count local and index. Row written. `D_00437160` declared as the identity matrix.
 - `func_001FC970`: prototype now returns `bool`; left INCLUDE_ASM (the target's `sltu` test on `_hierarchy` draws an equiv_check WARN on our branch). Row written.
 - `vfunc94__10igGeometryFv`: `int` index as `for` and `while`, 34 each; row updated.
-- GATES alch206 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7662 -> 7662
+- GATES alch206 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7662 -> 7663
