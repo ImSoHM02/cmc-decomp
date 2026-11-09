@@ -209,7 +209,7 @@ s32 func_003259B0(void); s32 func_00325B90(void);
 s32 func_00326210(void);
 
 s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
-s32 func_00328AE0(void); s32 func_00328E70(void); s32 func_00328FD0(void);
+s32 func_00328AE0(void); UnkGridCell *func_00328E70(UnkGridBoard *board, igVec3f *pos); s32 func_00328FD0(void);
 s32 func_00329340(void);   
 s32 func_0032A8F0(void); s32 func_0032ACF0(void); s32 func_0032B020(void);
 void *func_00324FF0(void *p);
@@ -904,7 +904,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328830);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328AE0);
 
+#ifdef NON_MATCHING
+/* The board cell under pos: cells are 10 units, rows sizes[size]->w wide. */
+UnkGridCell *func_00328E70(UnkGridBoard *board, igVec3f *pos) {
+    return &board->cells[(s32)pos->x / 10 + (s32)pos->z / 10 * board->sizes[board->size]->w];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328E70);
+#endif
 
 #ifdef NON_MATCHING
 void func_00328EF0(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {

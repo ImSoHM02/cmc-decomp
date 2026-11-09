@@ -96,6 +96,7 @@ extern UnkBoard373 *D_005033A0;
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 UnkShort3 func_00326BD0(f32 x, f32 z);
 void func_0035E140(UnkVec3 *out, UnkBoard373 *board, s32 x, s32 y);
+UnkVec4f373 *func_002B0730(UnkTransform *pose);
 s32 func_00370B50(UnkKeyRec *rec, s32 a, s32 b);
 s32 func_00371E20(const void *a, const void *b);
 void func_003747E0(UnkKeyItem *item);
@@ -375,9 +376,38 @@ extern "C" void func_00377940(UnkVec4f373 *out, s32 x, s32 y) {
     out->w = 1.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003779B0);
+/* The board point under pos (cell pos / 10 in x and z), w = 1. */
+extern "C" UnkVec4f373 *func_003779B0(UnkVec4f373 *out, UnkVec3 *pos) {
+    UnkVec3 p;
+    f32 x;
+    f32 y;
+    f32 z;
 
+    func_0035E140(&p, D_005033A0, pos->x / 10.0f, pos->z / 10.0f);
+    x = p.x;
+    y = p.y;
+    z = p.z;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = 1.0f;
+    return out;
+}
+
+#ifdef NON_MATCHING
+/* pos snapped to its cell's centre in x and z (cells of 10) and to steps of 1.25 in y, w = 1. */
+extern "C" void func_00377A30(UnkVec4f373 *out, UnkVec3 *pos) {
+    s32 x = pos->x / 10.0f;
+    s32 z = pos->z / 10.0f;
+    s32 y = pos->y / 1.25f;
+    out->x = x * 10 + 5;
+    out->y = 1.25f * y;
+    out->z = z * 10 + 5;
+    out->w = 1.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377A30);
+#endif
 
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos) {
     *out = func_00326BD0(pos->x, pos->z);
@@ -417,7 +447,14 @@ void func_00377CB0(UnkActor *actor) {
     func_00339E10(D_004869B0->entries[actor->entry]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377CD0);
+/* The quarter (0-3) the actor faces: its heading turned by pi + pi/4, in quarter turns. */
+extern "C" s32 func_00377CD0(UnkActor *actor, u8 index) {
+    s32 quarter = (0.785398f + (3.141592f + func_002B0730(&actor->cur)->y)) / 1.570796f;
+    if (quarter >= 4) {
+        quarter -= 4;
+    }
+    return quarter;
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
