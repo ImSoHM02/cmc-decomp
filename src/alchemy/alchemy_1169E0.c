@@ -10248,7 +10248,44 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igEventTrackerFv);
+#ifdef NON_MATCHING
+void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8) {
+    int i = 0;
+    int offset = 0;
+    igEventRecord record;
+    if (last == -1) {
+        last = _count - 1;
+    }
+    *count6 = 0;
+    *count8 = 0;
+    *size6 = 0;
+    *size8 = 0;
+    for (; i < first; i++) {
+        offset = vfunc80(offset);
+    }
+    do {
+        if (vfunc64(offset, &record) != D_0042B270) {
+            break;
+        }
+        if (record._name && *record._name && !strcmp(record._name, name)) {
+            switch (record._type) {
+            case 6:
+                (*count6)++;
+                *size6 += record.getSize();
+                break;
+            case 8:
+                (*count8)++;
+                *size8 += record.getSize();
+                break;
+            }
+        }
+        offset = vfunc80(offset);
+        i++;
+    } while (i < last && offset != -1);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igEventTrackerFiiPCcPiPiPiPi);
+#endif
 
 #ifdef NON_MATCHING
 /* 7 diffs: i and offset swap s0/s2 (docs/hard-functions.md, alch220). */
