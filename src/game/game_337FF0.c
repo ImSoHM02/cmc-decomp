@@ -366,11 +366,6 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
     void *pool;
     igImage *old;
     igVisualContext *context;
-    unsigned int width;
-    unsigned int height;
-    int format;
-    int texture;
-    igImage *image;
 
     if (slot->flags & 1) {
         return;
@@ -412,13 +407,9 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
     slot->image = igImage::instantiateFromPool((igMemoryPool *)pool);
     slot->image->vfunc70(source->_pfmt);
     slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->w, slot->h);
-    width = slot->image->_px;
-    height = slot->image->_py;
-    format = slot->image->_pfmt;
-    slot->texture = D_00486518->context->createTexture(width, height, format, 0, 0);
-    image = slot->image;
-    texture = slot->texture;
-    D_00486518->context->loadTexture(texture, image);
+    slot->texture = D_00486518->context->createTexture(slot->image->_px, slot->image->_py,
+                                                       slot->image->_pfmt, 0, 0);
+    D_00486518->context->loadTexture(slot->texture, slot->image);
     context = D_00486518->context;
     context->vfunc21C(slot->texture, 0);
     context->vfunc224(slot->texture, 0);
