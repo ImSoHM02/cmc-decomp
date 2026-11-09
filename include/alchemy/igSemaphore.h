@@ -29,4 +29,21 @@ public:
     virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
 };
 
+/* hand: alch228, moved here by alch229 (ruled provisionally). A scoped lock on an igSemaphore:
+   igEventTracker slots 0x84 and 0x9C copy _lock to the stack, lock it with vfunc7C(true) and
+   unlock it with vfunc74() when the scope ends; both calls are skipped for a null semaphore. */
+struct igSemaphoreLock {
+    igSemaphore* _semaphore;
+    igSemaphoreLock(igSemaphore* semaphore) : _semaphore(semaphore) {
+        if (_semaphore) {
+            _semaphore->vfunc7C(true);
+        }
+    }
+    ~igSemaphoreLock() {
+        if (_semaphore) {
+            _semaphore->vfunc74();
+        }
+    }
+};
+
 #endif

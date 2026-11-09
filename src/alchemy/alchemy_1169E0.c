@@ -10298,24 +10298,7 @@ int igEventTracker::vfunc80(int index) {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch228, proposed (ruling wanted). A scoped lock: slots 0x84 and 0x9C copy _lock to the
-   stack, lock it with vfunc7C(true) and unlock it with vfunc74() after the result is computed.
-   With it every lock instruction of 0x84 matches. */
-struct igSemaphoreLock {
-    igSemaphore* _semaphore;
-    igSemaphoreLock(igSemaphore* semaphore) : _semaphore(semaphore) {
-        if (_semaphore) {
-            _semaphore->vfunc7C(true);
-        }
-    }
-    ~igSemaphoreLock() {
-        if (_semaphore) {
-            _semaphore->vfunc74();
-        }
-    }
-};
-
-/* 34 diffs: only the record type tests (docs/hard-functions.md, alch228). */
+/* igSemaphoreLock (alchemy/igSemaphore.h) matches every lock instruction. 34 diffs: only the record type tests (docs/hard-functions.md, alch228). */
 int igEventTracker::vfunc84() {
     igSemaphoreLock lock(_lock);
     int i;
