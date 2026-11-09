@@ -23,8 +23,7 @@ Open:
 - 44 gate WARN/HIT not reviewed (42 moved fingerprints, 2 new: `func_003D4AC0` defuse,
   `func_002D5520` equiv); list in `docs/matching-log.md` "## cpatch8". Gates are 1/4 until a lane
   reviews them (same finding: refingerprint with `(cpatch8)`; passing: remove).
-- The 17 new exact functions are still guarded: `tools/unguard_loop.sh UNIT build/cpatch8/report.json`
-  for game_2AB7A0, 2B2C00, 309F50, 317E20, 31DE60, 3239B0, 341B00, 373860, 385700.
+- The 17 new exact functions are unguarded (nine units, `tools/unguard_loop.sh`).
 - The 33 worse functions (`build/cpatch8/score.txt`) were not looked at; most are likely C written
   against 2.3's hoisting (as `func_002FAD90` was: a narrow local the game never re-extends).
 - `func_003874A0`-style call-free loops: with `-lc` the base is hoisted and indexed in the loop
