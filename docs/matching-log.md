@@ -3862,3 +3862,20 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_001FC970`: prototype now returns `bool`; left INCLUDE_ASM (the target's `sltu` test on `_hierarchy` draws an equiv_check WARN on our branch). Row written.
 - `vfunc94__10igGeometryFv`: `int` index as `for` and `while`, 34 each; row updated.
 - GATES alch206 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7662 -> 7663
+
+## det1, 2026-11-09
+Investigation of `func_002CE5B0` (game_2CB350, objdiff base object) scoring 92.57% instead of 93.68% in three merge builds, with `mov.s $f15,$f13; addu a0,v0,v1; mov.s $f14,$f12` at 0x1CC. Not reproduced: in about 560 compiles and 3 full rebuilds, the 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa compiler always gave the usual order (`mov.s $f14,$f12; mov.s $f15,$f13`, raw object SHA-1 `cbced896e6bb`). Scripts in `build/det1/` (gitignored).
+- Environment size (`det.py envpad`, 40 compiles, environment grown by 64 bytes each up to 2.5 KB): one output.
+- Parallel load (`det.py plain`, 96 compiles 24 at a time on 16 threads): one output.
+- CPU starvation (`starve.py`, 6 compiles at idle priority under 18 busy loops, each 7-10x slower than usual): one output. The compiler imports `GetTickCount`, but its only callers (0x41A1D3-0x41AC2D) are the driver's `-timing` report behind a flag at 0x52441B. No pass has a time budget.
+- Memory (`memlimit.py`, a job-object commit limit from 2,000 to 3,860 KB, peak use is 3,828 KB): every limit below the peak fails loudly (`Out of memory`, an access violation or exit 1). None produced a different object, so allocation failure does not degrade the schedule silently.
+- Headers and paths (`bycommit.py`): `include/` and the source at each of the last 40 commits that touched them, compiled from a fresh copy under a different, shorter folder. The usual order every time.
+- Running at the same time as the unit's linked compile (`pairs.py`, 40 pairs started together, with and without `NON_MATCHING`): one output.
+- Full builds (`full.py`, 3 rounds of `ninja -j32` over all 180 `.c.o` targets, objdiff base and linked, deleted before each round): every object byte-identical across rounds and identical to the setup build's object. `SLUS_209.40` identical to main's.
+- Compiler ids 2.3-991202, -ra_sd-k25-ge-hl, -df-pl and -ff-fa all give the usual order, so the cpatch4/cpatch5 code is not implicated. The image has no ASLR (DllCharacteristics 0) and allocates through `GlobalAlloc`, so heap addresses do not vary between runs.
+
+The trigger is not known. It is not the compiler under load, memory, environment, path or header history. What has not been tested is a state of the main checkout that was never committed (an edited header or a source file mid-merge while ninja ran), and objdiff's display itself. None of the bad objects was kept, so it is not certain the bytes really had the swapped schedule.
+
+Linked code: low risk, and caught if it happens. Linked objects were identical in every round, and the build's byte-identical check on `SLUS_209.40` fails loudly if a linked function's schedule ever changes. Only objdiff base objects (scores) can drift silently.
+
+Proposed guard, not applied: (1) when a merge shows a "worse" function in a unit the lane did not touch, copy the base object to `F:/dcw/work/<task>/` before rebuilding it, so the bytes can be compared; (2) optionally, `tools/cc.py --base` could compile twice and stop on a mismatch (about 0.5 s more per base object, 90 objects), which tells a compiler that is not repeatable from a stale or mid-edit input.
