@@ -202,7 +202,6 @@ extern "C" igMetaEnum* func_00191510(); /* IG_GFX_TEXTURE_COORD_SOURCE */
 extern "C" {
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
                    unsigned char blendConstant, int blendStage);
-bool func_001BD3B0(igVisualContext* context);
 void func_001BC9C0(igVisualContext* context, int index, const igMatrix44f& matrix);
 /* vtab10: kept by mangled name. As a member call the enum argument is loaded after the
    context moves to a0 (lw a1,12(s1)); the target loads it first (lw a1,12(a0)). */

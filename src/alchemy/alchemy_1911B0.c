@@ -9008,8 +9008,9 @@ extern "C" void func_001BD340(igPsx2VisualContext* context, bool enabled) {
     }
 }
 
-extern "C" bool func_001BD3B0(igPsx2VisualContext* context) {
-    return context->_matrixOptimizationEnable;
+extern "C" bool func_001BD3B0(igVisualContext* context) {
+    igPsx2VisualContext* psx2 = (igPsx2VisualContext*)context;
+    return psx2->_matrixOptimizationEnable;
 }
 
 void igPsx2VisualContext::vfunc370(bool enabled) {

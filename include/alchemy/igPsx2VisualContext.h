@@ -457,4 +457,7 @@ public:
     unsigned char _pad614[0x4]; /* 0x614 not in the metadata */
 };
 
+/* Called with the generic context (igMatrixOptStateAttr::vfunc60); reads _matrixOptimizationEnable. */
+extern "C" bool func_001BD3B0(igVisualContext* context);
+
 #endif
