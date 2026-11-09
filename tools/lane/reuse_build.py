@@ -15,7 +15,7 @@ the same bytes, so ninja makes the same decisions it would make in the main chec
   pre:  every file of the worktree (tracked, or untracked and not ignored) whose bytes equal
         the main checkout's copy gets that copy's mtime; every other one (different, or
         missing in MAIN) gets the current time, newer than any output, so whatever depends
-        on it rebuilds. Then asm/, linker/ (when untracked), build/split.stamp and split.log,
+        on it rebuilds. Then asm/, assets/, linker/ (when absent), build/split.stamp and split.log,
         the objects under build/{asm,src,objdiff,expected}/ and .ninja_log and .ninja_deps
         are copied with their mtimes (copies, never hard links: tools rewrite outputs).
   post: build.ninja names the tools by absolute path, so every command differs from the
@@ -159,9 +159,9 @@ def pre(main):
             os.utime(w, ns=(now, now))
             differ.append(f)
     n = size = 0
-    for d in ["asm"] + (["linker"] if not (ROOT / "linker").exists() else []) + OBJ_DIRS:
+    for d in ["asm", "assets"] + (["linker"] if not (ROOT / "linker").exists() else []) + OBJ_DIRS:
         if (main / d).is_dir():
-            a, b = copy_tree(main / d, ROOT / d, None if d in ("asm", "linker") else ".o")
+            a, b = copy_tree(main / d, ROOT / d, None if d in ("asm", "assets", "linker") else ".o")
             n += a
             size += b
     for f in SPLIT_FILES + [".ninja_log", ".ninja_deps"]:
