@@ -7040,7 +7040,6 @@ float igPsx2VisualContext::vfuncE0(int index) {
     return ((igPsx2BufList*)_pBufList)->at(index)->_18;
 }
 
-#ifdef NON_MATCHING
 /* Min/max macros: the target evaluates the inner minimum twice, as a macro expansion does. */
 #define IG_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define IG_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -7059,9 +7058,6 @@ extern "C" void func_001B34C0(igPsx2VisualContext* context) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B34C0);
-#endif
 
 void igPsx2VisualContext::vfunc2E4(int x, int y, int w, int h) {
     _scissorX = x;
@@ -8029,16 +8025,11 @@ void igPsx2MultiTextureExt::vfunc74(int unitID, int functionType, int mode) {
 void igPsx2MultiTextureExt::vfunc78() {
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001B8B80(igPsx2MultiTextureExt* ext, bool state) {
     ext->_blendingState = state;
     func_001B8BD0(ext, 1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8B80);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_001B8B90(igPsx2MultiTextureExt* ext, int a, int b, int c, int d, unsigned char fix, int unitID) {
     ext->_blendA = (igPsx2MultiTextureExt::BLENDING_FUNCTION_COLOR_PSX2)a;
     ext->_blendB = (igPsx2MultiTextureExt::BLENDING_FUNCTION_COLOR_PSX2)b;
@@ -8049,11 +8040,7 @@ extern "C" void func_001B8B90(igPsx2MultiTextureExt* ext, int a, int b, int c, i
         func_001B8BD0(ext, unitID);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8B90);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID) {
     int stage = unitID > 1 ? unitID - 1 : 0;
     D_0047A9D0 = unitID;
@@ -8103,9 +8090,6 @@ extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID) {
     D_0047A9D0 = 0;
     D_0047C420 = D_0047A9E0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8BD0);
-#endif
 
 void igPsx2ScissorExt::vfunc6C(igVisualContext* context) {
     _context = (igPsx2VisualContext*)context;
