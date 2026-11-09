@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
 
 struct Ps2VifCode { unsigned int _0 : 16; unsigned int _2 : 8; unsigned int _3 : 8; };
 struct Ps2GifTag { unsigned int _0 : 16; unsigned int _2 : 16; int _4; int _8; int _C; };

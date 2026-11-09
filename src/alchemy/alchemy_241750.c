@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
 
 struct Ps2FracLo { unsigned short lo : 1; unsigned short exp : 15; };
 struct Ps2FracHi { unsigned short mant : 15; unsigned short hi : 1; };
@@ -62,7 +63,6 @@ extern int D_003F8C80;
 extern char D_0043B290[];
 extern "C" void func_0018BDD0(void* block, int tag);
 extern "C" void* func_0018BD90(int size, int tag);
-extern "C" void func_00246550(int a, s64 b);
 extern "C" void func_00244CB0(Ps2Node18* node);
 extern "C" void func_00246400(int (*fn)(), void* arg);
 extern "C" int func_00246380();

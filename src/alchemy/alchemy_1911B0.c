@@ -211,12 +211,10 @@ extern "C" unsigned char* func_00244E30(int handle); /* alch65 */
 extern "C" void* func_0014F460(int size, int align);
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta); /* alch65 */
 extern int D_00472070;
-extern "C" void func_0023F270(unsigned long matrix);
 extern int D_00471F7C;
 extern "C" void func_0024E780(int id, igVec4f* color);
 extern "C" void func_0024E740(igVec4f* color);
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
-extern "C" void func_00246550(int a, long sequence);
 extern "C" void func_0023F2B0(int on);
 extern "C" void func_00240080(int value);
 extern "C" void func_0025B2B0(int value);
@@ -292,7 +290,6 @@ extern "C" void func_001A7C10(igVertexArray1_1* array);
 extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array);
 extern "C" long D_00471CD0;
 extern "C" void func_00253710(void* format, unsigned int num, unsigned int offset, float time);
-extern "C" long func_00246520();
 extern "C" bool D_0046EA40;
 extern "C" bool D_0046EA44;
 extern "C" bool D_0046EA48;
@@ -307,7 +304,6 @@ extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
-extern "C" int func_002466C0(int channel, long sequence);
 extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, unsigned char weightCount);
 extern "C" void func_0023FCC0(unsigned int count, unsigned char weightCount, void* dest, int matrixCount);
 extern long D_003F39C0;
