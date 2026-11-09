@@ -144,7 +144,6 @@ void func_0033C130(UnkBuffers *buffers);
 void func_0033C380(void);
 UnkSingleton *func_0033C4A0(UnkSingleton *singleton);
 void *func_0033C5C0(void *obj);
-void func_0033E5C0(void *obj);
 
 }
 
@@ -221,7 +220,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
 
-#ifdef NON_MATCHING
 extern "C" {
 void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
 s32 func_0032E8A0(UnkRefArray *array, s32 index, igRef<igObject> value);
@@ -236,9 +234,10 @@ extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value)
     }
     return func_0032E8A0(actor->unkCC, index, value);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AB80);
-#endif
+
+extern "C" {
+void func_0033E5C0(void *obj);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
