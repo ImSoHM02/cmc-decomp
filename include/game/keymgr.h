@@ -32,7 +32,9 @@ typedef struct UnkKeyItem {
     /* 0x060 */ char anim60[0x24];
     /* 0x084 */ char pad84[0x1C];
     /* 0x0A0 */ f32 unkA0;
-    /* 0x0A4 */ char channelA4[0x50];
+    /* 0x0A4 */ char channelA4[0x34];
+    /* 0x0D8 */ u32 unkD8; /* two halves: func_003B9F20 sets 0x4000 low and 0x800 high */
+    /* 0x0DC */ char padDC[0x18];
     /* 0x0F4 */ s32 unkF4;
     /* 0x0F8 */ char padF8[8];
     /* 0x100 */ UnkKeySound *sounds;
