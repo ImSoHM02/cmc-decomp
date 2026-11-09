@@ -70,7 +70,7 @@ typedef struct UnkActor2 {
     /* 0x004 */ char pad004[0xBC];
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ char pad0C4[8];
-    /* 0x0CC */ void *unkCC;
+    /* 0x0CC */ UnkRefArray *unkCC;
     /* 0x0D0 */ char pad0D0[0x26];
     /* 0x0F6 */ u16 unkF6;
     /* 0x0F8 */ u16 record;
@@ -221,7 +221,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
+s32 func_0032E8A0(UnkRefArray *array, s32 index, igRef<igObject> value);
+}
+
+/* Sets reference `index` of the actor's array, filling the array from its clip's first when it
+ * is empty. */
+extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value) {
+    if (actor->unkCC->count == 0) {
+        UnkStageClip *clip = &D_004869B0->clips[actor->record];
+        func_0032E9E0(actor->unkCC, clip->refs);
+    }
+    return func_0032E8A0(actor->unkCC, index, value);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AB80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
