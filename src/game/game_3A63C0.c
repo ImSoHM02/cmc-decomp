@@ -429,7 +429,39 @@ extern "C" s32 func_003AA550(void) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+UnkHitAreaView *func_003A4FC0(void *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
+void func_003A5010(void *p, s32 flags);
+}
+
+/* Script opcode: with a non-zero operand, replaces the hit area at D_005055C0 with a new
+ * (1, 2)-(8, 9) one; with zero, deletes it. */
+extern "C" s32 func_003AA5F0(void) {
+    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+        UnkHitAreaView *area;
+        void *mem;
+
+        if (D_005055C0 != NULL) {
+            func_003A5010(D_005055C0, 1);
+            D_005055C0 = NULL;
+        }
+        mem = operator new(0x32);
+        area = (UnkHitAreaView *)mem;
+        if (mem != NULL) {
+            area = func_003A4FC0(mem, 1, 2, 8, 9, 0);
+        }
+        D_005055C0 = (UnkValueTable *)area;
+    } else if (D_005055C0 != NULL) {
+        func_003A5010(D_005055C0, 1);
+        D_005055C0 = NULL;
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA5F0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 func_003AA6C0(void) {
@@ -539,7 +571,31 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABCB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABFA0);
 
+#ifdef NON_MATCHING
+/* Script opcode: sets or clears bit 6 of unk0E in every board cell of the rectangle
+ * (op[0], op[1])-(op[2], op[3]) by op[4] (hard-functions.md: 2.3 hoists the mask and the
+ * shifted bit out of the loop, the game does not). */
+extern "C" s32 func_003AC0A0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 right = op[2];
+    u8 bottom = op[3];
+    u8 on = op[4];
+    s32 y = op[1];
+    u8 left = op[0];
+    s32 x;
+
+    for (; y <= bottom; y++) {
+        for (x = left; x <= right; x++) {
+            UnkBoardCell *cell = &D_005033A0->cells[x + y * D_005033A0->sizes[D_005033A0->size]->w];
+            cell->unk0E = (cell->unk0E & ~0x40) | ((on & 1) << 6);
+        }
+    }
+    D_0048FD40.pos += 5;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AC0A0);
+#endif
 
 extern "C" s32 func_003AC170(void) {
     return 1;
