@@ -232,7 +232,6 @@ extern "C" s32 func_003039A0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003039A0);
 #endif
 
-#ifdef NON_MATCHING
 /* Makes volume D_0049BE90 (0 or 1) the current one (D_0049BF34) and drops the queued command. */
 extern "C" s32 func_00303A40(void) {
     extern UnkSoundBank300 D_0049BB80;
@@ -257,9 +256,6 @@ extern "C" s32 func_00303A40(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303A40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303B00);
 

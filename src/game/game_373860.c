@@ -316,7 +316,6 @@ extern "C" void *func_00376F00(UnkVoiceBank *bank, s32 priority) {
     return func_00371CA0(bank->voices, bank->voiceCount, priority);
 }
 
-#ifdef NON_MATCHING
 /* The object manager at D_004FDFD0 (view): its objects at 0x000. */
 typedef struct UnkObjMgr373 {
     /* 0x000 */ void *objs[84];
@@ -343,9 +342,6 @@ extern "C" s32 func_00376F60(UnkVoiceBank *bank) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376F60);
-#endif
 
 #ifdef NON_MATCHING
 /* Returns the first voice whose bit 0 is clear, growing the array by 0x40 voices while none
@@ -392,7 +388,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377180);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003771E0);
 
-#ifdef NON_MATCHING
 /* The key manager's deleting destructor: deletes every item, then the manager itself when
  * flags is positive. */
 extern "C" UnkKeyMgr *func_00377260(UnkKeyMgr *mgr, s16 flags) {
@@ -415,9 +410,6 @@ extern "C" UnkKeyMgr *func_00377260(UnkKeyMgr *mgr, s16 flags) {
     }
     return mgr;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377260);
-#endif
 
 extern "C" s32 func_003764C0(struct UnkKeyItem *item, s32 arg1);
 extern "C" void func_00322590(void *renderer, s32 layer, void *node);

@@ -448,7 +448,6 @@ extern "C" void func_002B1F70(const char *path, const char *args) {
     } while (result < 0);
 }
 
-#ifdef NON_MATCHING
 /* Whether id names a record: its high byte below the table's count (a little-endian u16 at
  * 0x40C810), its low byte below that entry's record count (the next start minus its own). */
 extern "C" bool func_002B1FE0(u16 id) {
@@ -461,9 +460,6 @@ extern "C" bool func_002B1FE0(u16 id) {
     return !(lo >= (u16)((D_0040C815[hi * 2] << 8 | D_0040C814[hi * 2]) -
                       (D_0040C813[hi * 2] << 8 | D_0040C812[hi * 2])));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
-#endif
 
 u32 func_002B20A0(s32 id) {
     s32 hi = (u16)id >> 8;
