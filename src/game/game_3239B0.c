@@ -203,7 +203,7 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color);
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z);
 s32 func_003239B0(void); s32 func_00323E30(void);
 
-s32 func_00324990(void); s32 func_00324DA0(void); s32 func_00324E50(void); s32 func_00324F70(void);
+s32 func_00324990(void); s32 func_00324DA0(void); s32 func_00324E50(void);
 
 s32 func_003259B0(void); s32 func_00325B90(void); 
 s32 func_00326210(void);
@@ -330,7 +330,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324DA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324E50);
 
+#ifdef NON_MATCHING
+/* Sets the value at 0x401C of every effect with this id (0x4020 too, unless the value repeats
+ * and 0x4020 is already at or below it) and sets their flags bit 1. 3 diffs: the game shares
+ * the two 0x4020 stores (docs/hard-functions.md). */
+extern "C" void func_00324F70(UnkEffectList *list, s32 id, f32 value) {
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        UnkEffect *effect = list->effects[i];
+        if (effect == NULL) {
+            continue;
+        }
+        if (effect->id == id) {
+            if (effect->unk401C == value) {
+                if (effect->unk4020 > value) {
+                    effect->unk4020 = value;
+                }
+            } else {
+                effect->unk4020 = value;
+            }
+            effect->unk401C = value;
+            effect->flags |= 2;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324F70);
+#endif
 
 #ifdef NON_MATCHING
 void *func_00324FF0(void *p) {
