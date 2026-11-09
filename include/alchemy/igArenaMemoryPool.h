@@ -8,11 +8,24 @@
 class igEventTracker;
 class igSemaphore;
 
+/* hand: report2. The header at the start of an arena chunk, from func_00171970's bit-field reads
+   (lbu 0 bits 0 and 1-4, lw 0 bits 5-23, lbu 3 bit 7, lhu 8 & 0xFFF). The chunk is
+   ((size + 3) & ~3) + (_extraWords + 1) * 4 bytes; names invented. */
+struct igArenaChunk {
+    unsigned int _prevInUse : 1;
+    unsigned int _extraWords : 4;
+    unsigned int _size : 19;
+    unsigned int _bits24 : 7;
+    unsigned int _isLarge : 1; /* the size has high bits in _sizeHigh */
+    unsigned int _word1;
+    unsigned int _sizeHigh : 12; /* size bits 19-30 */
+};
+
 /* The arena state _arenaState points to: a view of the three words the pool's getters read
    (names invented; vfunc88 reads 0x808 with lwu, func_0017C320 halves 0x7EC). */ /* hand: alch30 */
 struct igArenaState {
     char _pad000[0x7E4];
-    void** _ranges7E4; /* hand: report1, pairs of addresses checked by func_00171970 */
+    igArenaChunk** _ranges7E4; /* hand: report1, pairs of addresses checked by func_00171970 */
     int _capacity7E8; /* hand: report1 */
     int _count7EC;
     int _value7F0;

@@ -421,7 +421,7 @@ extern "C" char D_0042B8D0[];
 extern "C" char D_0042D510[];
 extern "C" bool D_0046E8C0;
 extern "C" bool D_0046E984;
-extern "C" void func_00171970(igResult* result, igArenaMemoryPool* pool, int index, void* start, void* end);
+extern "C" igResult func_00171970(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" char D_0042C370[];
 extern "C" char D_0042C3B0[];
 extern "C" bool D_0046E8FC;
@@ -14413,12 +14413,10 @@ igResult igArenaMemoryPool::vfunc180() {
     return result;
 }
 
-#ifdef NON_MATCHING
-/* Loads D_0042B270 once where the target loads it twice (a0 for the early return, s0 for the result),
-   and swaps the registers of the count/capacity test (see hard-functions.md). */
 extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
-    igResult result = D_0042B270;
+    igResult result;
+    result = D_0042B270;
     if (state->_count7EC == 0) {
         return D_0042B270;
     }
@@ -14429,25 +14427,20 @@ extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
         }
         result = D_0042B278;
     }
-    if (state->_count7EC < 0 || state->_capacity7E8 < 0 || state->_capacity7E8 < state->_count7EC) {
+    if (state->_count7EC < 0 || state->_capacity7E8 < 0 || state->_count7EC > state->_capacity7E8) {
         if (pool->_messageLevel >= 3) {
             IG_REPORT_WARNING(D_0046E900, D_0042C3B0);
         }
         return D_0042B278;
     }
     for (int i = 0; i < state->_count7EC; i += 2) {
-        igResult r;
-        func_00171970(&r, pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]);
-        if (r == D_0042B278) {
+        if (func_00171970(pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]) == D_0042B278) {
             result = D_0042B278;
             break;
         }
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001717B0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171970);
 
