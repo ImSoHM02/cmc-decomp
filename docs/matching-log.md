@@ -4724,3 +4724,8 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **Real-class delete (ruling of game77/alch237/game78):** `UnkKeyItem` (game_373860) has an inline `~UnkKeyItem() { func_00374520(this); }` and a class `static operator delete` calling `func_0014F780`; `func_00377260` reads `if (item != NULL) { delete item; }` and `func_003774C0` `if (item != NULL) { delete item; ... }`. The build stayed byte-identical on the first try; no compiler-made function, no rename.
 - **NON_MATCHING with rows:** `func_002B0A10` (2 diffs, one delay slot; pointer locals `px`/`py` and a four-`f32` copy took it from 22; `UnkObj2B09D0.sub` typed as `UnkVec4 rot`), `func_0033DC70` (18 diffs, FP colouring; a corner pointer local `c` took it from 39).
 - Most 52-word candidates have loops (`func_002B7E00`, `func_002F2640`); skipped.
+
+## game80
+- **Exact and unguarded:** `func_0038B690` (`u8 slot = call();` then `D_004FEA30[slot].info`, which folds 0x130 into the address `D_004FEB60`), `func_002F29D0` and `func_002F2450` (`flag &= 0x7FFF;` as its own statement: the `u16` local is not re-masked; closes game76's row), `func_00309C80` (`func_002B4E30` with `u32 value` and `u32 base`, both `(u32)&obj->alpha`: the game copies `a0` to `a2` and sets `a1` last), `func_0033DA90`, `func_0033EC40` (UnkLight fields to 0xA4), `func_003A7E20` (`s32 next` for the list byte).
+- **Exact, still guarded (out of address order, game55's emission rule):** `func_0033D660` (`igObjectRef` fields set to `NULL`), `func_002F06E0` (an `igRef` returned by value and passed on as a temporary). Both need a file-scope declaration before the next C function.
+- **NON_MATCHING with a row:** `func_002C3D80` (difference 4 only).
