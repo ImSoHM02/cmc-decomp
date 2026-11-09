@@ -10651,9 +10651,35 @@ extern "C" void* func_00144F90(void* block, const void* source) {
     return block;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00144FC0);
+igEventRecord::igEventRecord(int type, void* memory, int size, int alignment, int x2C,
+                             const char* name, int x34, int x38, int x40, int x44) {
+    func_00145170(this);
+    _type = type;
+    _memory = memory;
+    _size = size;
+    _x10 = alignment;
+    _x2C = x2C;
+    _name = name;
+    _x34 = x34;
+    _x38 = x38;
+    _x40 = x40;
+    _x44 = x44;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145070);
+igEventRecord::igEventRecord(int markerId, int x18, int x1C, int x2C, const char* name, int x34,
+                             int x38, int x40, int x44) {
+    func_00145170(this);
+    _type = 13;
+    _x14 = markerId;
+    _x18 = x18;
+    _x1C = x1C;
+    _x2C = x2C;
+    _name = name;
+    _x34 = x34;
+    _x38 = x38;
+    _x40 = x40;
+    _x44 = x44;
+}
 
 igEventRecord::~igEventRecord() {
 }
@@ -16493,7 +16519,34 @@ bool igStackMemoryPool::vfunc140(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igStackMemoryPoolFUiPPv);
+void igStackMemoryPool::vfuncEC(unsigned int count, void** blocks) {
+    unsigned int* header = (unsigned int*)_nextInt + 1;
+    unsigned int last = (unsigned int)blocks[count - 1];
+    unsigned int start = _stackPtr - *header;
+    if (start <= last) {
+        _stackPtr = start;
+        for (unsigned int i = 0; i < count - 1; i++) {
+            header++;
+            _stackPtr -= *header & 0x7FFFFFFF;
+        }
+        while (_stackPtr != (unsigned int)_rawMemory && (*header & 0x80000000)) {
+            _stackPtr -= *header & 0x7FFFFFFF;
+            header++;
+        }
+        _nextInt = (unsigned int)(header - 1);
+    } else {
+        header++;
+        start -= *header & 0x7FFFFFFF;
+        while (start > last) {
+            header++;
+            start -= *header & 0x7FFFFFFF;
+        }
+        for (unsigned int i = 0; i < count; i++) {
+            *header |= 0x80000000;
+            header++;
+        }
+    }
+}
 
 void igStackMemoryPool::vfuncF4(void* block) {
     if (block != NULL && vfunc140(block)) {

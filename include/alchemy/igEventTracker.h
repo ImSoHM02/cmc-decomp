@@ -23,6 +23,13 @@ extern "C" void func_00145170(void* block); /* hand: alch227 */
 class igEventRecord {
 public:
     igEventRecord();
+    /* hand: alch233. 0x144FC0, from the memory pools' event slots (0xFC-0x134): type 1/3,
+       the block, its size (func_0014F670), the pool's alignment (vfunc90), then the caller's arguments. */
+    igEventRecord(int type, void* memory, int size, int alignment, int x2C, const char* name,
+                  int x34, int x38, int x40, int x44);
+    /* hand: alch233. 0x145070, type 13 (marker) records, from func_00158F90. */
+    igEventRecord(int markerId, int x18, int x1C, int x2C, const char* name, int x34, int x38, int x40,
+                  int x44);
     ~igEventRecord();
     static void operator delete(void* object) { func_0014F780(object); }
     /* hand: alch230. The type tests of slots 0x84, 0x88 and 0xA4 load _type twice; read once
@@ -31,13 +38,18 @@ public:
     int getSize() const { return _size; }
     int _type; /* 0x00 event type: 1 kMemoryAllocation .. 13 kMarker (0x145070 stores 13) */
     int _x04; /* 0x04 record index, compared by 0x78 with its first..last range */ /* hand: alch232 */
-    char _data[0x4];
+    void* _memory; /* 0x08 the block (0x144FC0) */ /* hand: alch233 */
     int _size; /* 0x0C summed by 0x7C for types 6 and 8 */ /* hand: alch231 */
-    char _data1a[0x4];
+    int _x10; /* 0x10 the pool's alignment (vfunc90) */ /* hand: alch233 */
     int _x14; /* 0x14 marker id of a type 13 record (0x78) */ /* hand: alch232 */
-    char _data1[0x18];
+    int _x18; /* 0x18 set by 0x145070 */ /* hand: alch233 */
+    int _x1C; /* 0x1C set by 0x145070 */ /* hand: alch233 */
+    char _data1[0xC];
+    int _x2C; /* 0x2C set by both constructors */ /* hand: alch233 */
     const char* _name; /* 0x30 compared by 0x7C */ /* hand: alch231 */
-    char _data3[0xC];
+    int _x34; /* 0x34 set by both constructors */ /* hand: alch233 */
+    int _x38; /* 0x38 set by both constructors */ /* hand: alch233 */
+    char _data3[0x4];
     int _x40; /* 0x40 cleared by 0x8C */ /* hand: alch231 */
     int _x44; /* 0x44 cleared by 0x8C */ /* hand: alch231 */
     unsigned int* _callStack; /* 0x48 null-ended code addresses (0x8C passes each to vfunc98) */ /* hand: alch231 */
