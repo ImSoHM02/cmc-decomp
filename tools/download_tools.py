@@ -101,6 +101,12 @@ PATCHED = {
     "2.3-991202-ra_sd-k25-ge-hl-pc": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
                                                      "promote_cmp"],
                                       "e08fc564fe94c2d4bc019de54c3bb87d12ea8a9012b11f85da6b2f9dcb6987a6"),
+    "2.3-991202-ra_sd-k25-ge-hl-pcns": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
+                                                       "promote_cmp_ns"],
+                                        "23e2d918098fbce49a2d35263adbb24f2d1629c0b53a731c4daef31041b099ce"),
+    "2.3-991202-ra_sd-k25-ge-hl-pcnss": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
+                                                        "promote_cmp_nss"],
+                                         "75633174d17a618f3ff747f49ee6b5c9974359e3d8c573c23cf222d305130d6f"),
 }
 # Builds made by tools/mwcc_patch/port_passes.py, which copies passes from the user's own 2.3.3
 # build into a patched one: folder -> (patched input, 2.3.3 input, passes, SHA-256 of the result).
@@ -114,6 +120,12 @@ PORTED = {
     "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pc": ("2.3-991202-ra_sd-k25-ge-hl-pc", "2.3.3-000906",
                                                ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
                                                "2d7b7dfbc355ffea4cbf91a2e7a509b56dd29306eb9f77944dd266c94da599e2"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcns": ("2.3-991202-ra_sd-k25-ge-hl-pcns", "2.3.3-000906",
+                                                 ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
+                                                 "29aef579a8095ea5afe7b5312ac18d478755fb75e6de046387263f3fe3cec959"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcnss": ("2.3-991202-ra_sd-k25-ge-hl-pcnss", "2.3.3-000906",
+                                                  ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
+                                                  "575c7a1eebeeb1d282ad5c368f6646b8acc544332ef797fe9f005a76cc2d36d4"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",

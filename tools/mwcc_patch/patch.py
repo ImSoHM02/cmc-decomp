@@ -202,6 +202,17 @@ BASES = {
             "promote_cmp": ("compare operands always get the usual arithmetic conversions, as 2.3.3", [
                 (0x46C3EA, h("8b4e0a8b470a"), jmp(0x46C3EA, 0x46C5B0) + h("90")),
             ]),
+            # Narrower variants (cpatch7). The block is three tests in a row: 0x46c3ea same rtype
+            # (return), 0x46c404 same size (+2) then same signedness (0x42dd70) (retype, return; a
+            # signedness mismatch goes to 0x46c5b0), 0x46c443 and 0x46c4f3 an integer constant
+            # (kind 0x32) on the right or the left. 0x46c404 is reached only from 0x46c3f2 and
+            # 0x46c443 only from 0x46c40c, so a jmp placed there drops the tests after it.
+            "promote_cmp_ns": ("as promote_cmp, but two operands of one type keep it (2.3's first shortcut)", [
+                (0x46C404, h("8b51028b6802"), jmp(0x46C404, 0x46C5B0) + h("90")),
+            ]),
+            "promote_cmp_nss": ("as promote_cmp, but only a constant operand is promoted (2.3's first two shortcuts)", [
+                (0x46C443, h("803f320f85a7000000"), jmp(0x46C443, 0x46C5B0) + h("90909090")),
+            ]),
         },
     },
     "2.3.3-000906": {
