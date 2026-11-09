@@ -27,8 +27,6 @@ typedef struct UnkStrip2B3 {
     /* 0x184 */ UnkVtxColor color;
 } UnkStrip2B3;
 
-extern "C" void func_00316710(void *device, s32 start, UnkVtxUv *points, UnkVtxColor *colors,
-                              u32 count, s32 step, f32 z);
 extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
 extern "C" void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 
@@ -271,7 +269,6 @@ extern "C" void func_002B3650(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3650);
 #endif
 
-#ifdef NON_MATCHING
 /* Frees the strip's points (stopping their move first) and drops its two references; clears
  * flag bits 2 and 5. */
 extern "C" void func_002B3760(UnkStrip2B3 *strip) {
@@ -287,9 +284,11 @@ extern "C" void func_002B3760(UnkStrip2B3 *strip) {
     }
     strip->flags &= ~0x24;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3760);
-#endif
+
+extern "C" {
+void func_00316710(void *device, s32 start, UnkVtxUv *points, UnkVtxColor *colors, u32 count,
+                   s32 step, f32 z);
+}
 
 #ifdef NON_MATCHING
 /* Closes the strip (the point after the last is the first) and draws it, in its colour when
