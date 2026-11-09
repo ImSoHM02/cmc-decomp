@@ -6197,10 +6197,6 @@ void* igAttrStackManager::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F4A30);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F4AB0);
-
 void igAttrStackManager::registerClass() {
     func_0015E780(arkRegister);
 }
