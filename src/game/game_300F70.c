@@ -84,7 +84,14 @@ typedef struct UnkObj306310 {
 typedef struct UnkVolume300 {
     /* 0x00 */ char pad00[0xE];
     /* 0x0E */ u16 status;
+    /* 0x10 */ char pad10[0x3C];
 } UnkVolume300;
+
+/* The sound driver's state at D_0049BB80 (view): two volumes at 0x31C. */
+typedef struct UnkSoundBank300 {
+    /* 0x000 */ char pad000[0x31C];
+    /* 0x31C */ UnkVolume300 volumes[2];
+} UnkSoundBank300;
 
 extern "C" {
 
@@ -173,13 +180,13 @@ extern "C" s32 func_00302BD0(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern s32 D_0049BE90[];
+    extern u8 D_0049BE90;
 
     if (D_0049BF46 != 0x83 && D_0049BF46 != 0x82) {
         D_0049BE94 = 0;
         if (D_0049BD87 != 0) {
             D_0049BD8C++;
-            if (D_0049BD8C == D_0049BE90) {
+            if (D_0049BD8C == (s32 *)&D_0049BE90) {
                 D_0049BD8C = D_0049BD90;
             }
             D_0049BD87--;
@@ -206,14 +213,14 @@ extern "C" s32 func_003039A0(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern s32 D_0049BE90[];
+    extern u8 D_0049BE90;
     s32 status = D_0049BF34->status;
 
     if (status != 0x83 && status != 0x82) {
         D_0049BE94 = 0;
         if (D_0049BD87 != 0) {
             D_0049BD8C++;
-            if (D_0049BD8C == D_0049BE90) {
+            if (D_0049BD8C == (s32 *)&D_0049BE90) {
                 D_0049BD8C = D_0049BD90;
             }
             D_0049BD87--;
@@ -225,7 +232,34 @@ extern "C" s32 func_003039A0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003039A0);
 #endif
 
+#ifdef NON_MATCHING
+/* Makes volume D_0049BE90 (0 or 1) the current one (D_0049BF34) and drops the queued command. */
+extern "C" s32 func_00303A40(void) {
+    extern UnkSoundBank300 D_0049BB80;
+    extern UnkVolume300 *D_0049BF34;
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+    extern u8 D_0049BE90;
+    u32 i = D_0049BE90;
+
+    if (i < 2) {
+        D_0049BF34 = &D_0049BB80.volumes[i];
+    }
+    D_0049BE94 = 0;
+    if (D_0049BD87 != 0) {
+        D_0049BD8C++;
+        if (D_0049BD8C == (s32 *)&D_0049BE90) {
+            D_0049BD8C = D_0049BD90;
+        }
+        D_0049BD87--;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303A40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303B00);
 
