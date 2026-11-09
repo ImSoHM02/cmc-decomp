@@ -119,7 +119,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6A50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6B50);
 
+#ifdef NON_MATCHING
+/* Two-step opcode: lowers the board's unkF4 by 32 per frame time (D_0049339C) to 0, then
+ * calls func_0035E500(board, 0x4C, 0) and func_0035EFE0. */
+extern "C" s32 func_003A7120(void) {
+    extern f32 D_0049339C;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        D_005033A0->unkF4 -= 32.0f * D_0049339C;
+        if (D_005033A0->unkF4 <= 0.0f) {
+            D_005033A0->unkF4 = 0.0f;
+            D_0048FD40.step++;
+        }
+        break;
+    case 1:
+        func_0035E500(D_005033A0, 0x4C, 0);
+        func_0035EFE0(D_005033A0);
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7120);
+#endif
 
 s32 func_003A71E0(void) {
     D_0048FD40.pos++;
