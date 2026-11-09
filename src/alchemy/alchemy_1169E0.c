@@ -414,6 +414,8 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" igMetaObject* func_0013A0B0(igContext* context, const char* name);
+extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta);
 extern "C" void func_0014CEC0(__internalObjectList* list, int count);
 extern "C" int D_003F02A0; /* the empty slot igLocationTable::vfunc78 fills _hashIndex with (hand: alch220) */
 struct igLocation {
@@ -9564,7 +9566,31 @@ igContextExtInfoList* igContext::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A0B0);
 
+#ifdef NON_MATCHING
+igContextExt* igContext::vfunc60(const char* name) {
+    igMetaObject* meta = func_0013A0B0(this, name);
+    if (meta == NULL) {
+        return NULL;
+    }
+    igContextExt* ext = func_0013A2D0(this, meta);
+    if (ext == NULL) {
+        ext = (igContextExt*)func_0015D620(meta, func_00160E30(this));
+        if (ext != NULL) {
+            if (!ext->vfunc68(this)) {
+                igObjectRef::release(ext);
+                ext = NULL;
+            } else {
+                func_00161B00(_pExtInstances, ext);
+                igObjectRef::release(ext);
+                ext->vfunc6C(this);
+            }
+        }
+    }
+    return ext;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igContextFPCc);
+#endif
 
 void igContextExt::vfunc6C(igContext* context) {
 }
@@ -11144,17 +11170,19 @@ bool igLocationTable::vfunc74(unsigned int key, int index) {
     int probes = capacity / 2;
     if (capacity != 0) {
         int bucket = vfunc70(key);
-        do {
+        for (;;) {
             if (((int*)_hashIndex->_data)[bucket] == -1) {
                 _hashIndex->set(bucket, index);
-                return true;
+                break;
             }
             if (++bucket >= capacity) {
                 bucket = 0;
             }
-        } while (++i < probes);
-        vfunc78(capacity * 2);
-        return false;
+            if (++i >= probes) {
+                vfunc78(capacity * 2);
+                return false;
+            }
+        }
     }
     return true;
 }
