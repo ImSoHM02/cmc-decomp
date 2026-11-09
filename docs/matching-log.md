@@ -4682,3 +4682,10 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **NON_MATCHING with rows:** `func_002B0160`, `func_002B0210` (FP register pair), `func_002B3840` (`a0` kept vs copied), `func_002CB100` (one `addu` order), `func_002F2450` (extra `andi`), `func_00324DA0` (argument load order), `func_003AD510` (difference 16).
 - Lever: `size = x < 0.0f ? -x : x` as a local (instead of `if (x < 0) x = -x`) keeps `mul.s` out of the branch delay slot and fixes its operand order.
 - GATES game76: build OK, gates 4/4 passed, 0 WARN/HIT, 8 better (1 now 100%), 0 worse, 0 new; matched functions 8035 -> 8036
+
+## alch237
+- **Exact:** igMallocMemoryPool, igArenaMemoryPool and igAliasMemoryPool 0x148 (`vfunc148__*FPCc`, stats print).
+  - Lever: the int counters read into locals after the title block, declared in the order that gives the target's colouring (the first declared gets the highest saved register), passed through value casts so each is re-extended at the call: malloc and arena `int` locals with `(long)` casts, alias `long` locals with `(int)` casts (its net count, `long netAllocs = _nAllocs - _nFrees;`, is extended at the definition and again at the use). Slot values keep the base's `(int)` casts.
+  - The arena and alias calls reproduce MWCC losing arguments in a long varargs call (game-engine.md, pool slot 0x148).
+  - New prototypes in the unit: `func_001713F0` and `func_001712D0` (enum or flag value to text in a buffer), `func_00159680` (object name), forward declarations of `func_0017C320`/`func_0017C340`.
+- igEventTracker 0x74: three more declaration orders (12, 19, 9 diffs); row updated, next is the IR dump.
