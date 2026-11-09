@@ -4,6 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
+#include "alchemy/igMemoryPool.h" /* hand: sig31 */
 
 class igDirectory;
 class igDirectoryList;
@@ -38,6 +39,39 @@ public:
     igRef<igMemoryPool> _objectMemoryPool; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _IGBSharingState; /* 0x40 igBoolMetaField */
     int _IGBChunkSize; /* 0x44 igIntMetaField */
+    /* hand: sig31. Pool setters as the game inlines them (func_00318E30, func_00319760): the
+       object is the base of every access (an igRef assignment addresses the member instead). */
+    void setTemporaryMemoryPool(igMemoryPool* pool) { /* hand: sig31 */
+        if (pool) {
+            igObjectRef::addRef(pool);
+        }
+        if (_temporaryMemoryPool._ptr) {
+            igObjectRef::release(_temporaryMemoryPool._ptr);
+        }
+        _temporaryMemoryPool._ptr = pool;
+    }
+    void setDataMemoryPool(igMemoryPool* pool) { /* hand: sig31 */
+        if (pool) {
+            igObjectRef::addRef(pool);
+        }
+        if (_dataMemoryPool._ptr) {
+            igObjectRef::release(_dataMemoryPool._ptr);
+        }
+        _dataMemoryPool._ptr = pool;
+    }
+    void setObjectMemoryPool(igMemoryPool* pool) { /* hand: sig31 */
+        if (pool) {
+            igObjectRef::addRef(pool);
+        }
+        if (_objectMemoryPool._ptr) {
+            igObjectRef::release(_objectMemoryPool._ptr);
+        }
+        _objectMemoryPool._ptr = pool;
+    }
 };
+
+/* hand: sig31. The resource manager (0x470910): file and directory lookups, the alignment
+   tables and the pools new files load into. */
+extern "C" igResource* D_00470910;
 
 #endif

@@ -474,7 +474,6 @@ extern "C" bool D_0046E810; /* set once the thread classes are registered */
 extern "C" igErrorHandler* D_00470938; /* the error handler func_0013FBE0 makes on first use */
 extern "C" bool D_0046E818; /* while set, func_0013FBE0 makes no error handler */
 extern "C" void func_0016AC40(igStringObj* string, const char* value, int length);
-extern igResource* D_00470910; /* dcast2: holds the alignment names (0x28) and values (0x2C) */
 extern "C" igResult func_00152280(void* block, igMemoryPool** pool);
 extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value);
 extern "C" void func_00168570(igResource* resource);

@@ -1,6 +1,7 @@
 #include "common.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
+#include "alchemy/igResource.h" /* hand: sig31 */
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
 #include "alchemy/igAABox.h"
 #include "alchemy/igActor.h"
@@ -354,7 +355,6 @@ extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch1
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
 extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
 extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* sig25: the directory named key (its result goes to func_0013B8E0) */
-extern "C" void* D_00470910;
 extern "C" const char D_0043AAD0[];
 extern "C" const char D_0042B208[];
 extern "C" void func_00211920(igTextureCubeAttr* texture);

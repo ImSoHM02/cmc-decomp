@@ -399,7 +399,6 @@ extern int D_00471F90;
 extern int D_003F3930[];
 /* igResource::_alignmentStrings/_alignmentValues: register a named alignment (0x1681D0, alchemy_1169E0),
    and give a memory-ref field the alignment of that name (0x15B730, stored at field 0x44). */
-extern igResource* D_00470910;
 extern "C" void func_001681D0(igResource* resource, const char* name, int alignment);
 extern "C" void func_0015B730(igMetaField* field, const char* name);
 extern const char D_00434ED0[]; /* "ImageData" */
