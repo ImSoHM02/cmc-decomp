@@ -137,7 +137,7 @@ s32 func_00393A40(void); s32 func_00393B60(void); s32 func_00393C50(void); s32 f
 s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); s32 func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
-s32 func_0039A180(void); s32 func_0039A3E0(void); s32 func_0039A4C0(void); s32 func_0039A810(void);
+s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(void); s32 func_0039A810(void);
 s32 func_0039B000(void); s32 func_0039B770(void);
 
 }
@@ -600,7 +600,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00399DE0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A180);
 
+#ifdef NON_MATCHING
+/* Lists the placed actors that belong to the other side of `actor`, are not card 0x115 and
+ * stand on a cell with flag 0x40: their indices go to `list`, their number to `count`. */
+void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
+    UnkActor *other = D_004FEA30;
+    s32 i;
+
+    *count = 0;
+    for (i = 0; i < 32; i++, other++) {
+        if (other->flags & 1) {
+            if (actor->info->owner != other->info->owner) {
+                if (other->info->id != 0x115) {
+                    UnkBoardView *board = D_005033A0;
+                    if (board->cells[(s32)(other->cur.pos.x / 10.0f) + (s32)(other->cur.pos.z / 10.0f) * board->sizes[board->size]->w].flags & 0x40) {
+                        list[(*count)++] = i;
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A3E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A4C0);
 
