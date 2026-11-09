@@ -297,6 +297,11 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
+typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node);
+extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function);
+extern "C" int func_0022ED30(igTraversal* traversal, igNode* node);
+extern "C" int func_00213700(igTraversal* traversal, igNode* node);
+extern "C" int func_00213800(igTraversal* traversal, igPlanarShadowShader* shader);
 extern "C" void* memset(void* dst, int c, unsigned int n);
 extern "C" const char D_0043A8C0[]; /* hand: alch195, the empty default string */
 extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: alch195, loads _interface unless loaded and !reload */
@@ -9623,7 +9628,21 @@ void igFrustCullTraversal::vfunc20(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212D80);
+extern "C" void func_00212D80(igTraversalFunctionList* list, igMetaObject* meta) {
+    func_00207370(list, meta);
+    if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
+        igNode::registerClass();
+    }
+    if (func_0015DE80(meta, igNode::_Meta)) {
+        func_0022EC60(list, meta, func_00213700);
+    }
+    if (!igPlanarShadowShader::_Meta || !igPlanarShadowShader::_Meta->isRegistered()) {
+        igPlanarShadowShader::registerClass();
+    }
+    if (func_0015DE80(meta, igPlanarShadowShader::_Meta)) {
+        func_0022EC60(list, meta, (igTraversalFunction)func_00213800);
+    }
+}
 
 void igFrustCullTraversal::vfunc58(igNode* node) {
     igCommonTraversal::vfunc58(node);
@@ -9644,7 +9663,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
-typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node);
 
 /* hand: alch79. igFrustCullTraversal's function for igPlanarShadowShader (registered by
    func_00212D80): runs the D_00473CB0 list's function at the node's _handle. */
@@ -10868,7 +10886,21 @@ void func_0022E830(igMetaObject* meta) {
     func_0022E840(D_00473FF8, meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022E840);
+extern "C" void func_0022E840(igTraversalFunctionList* list, igMetaObject* meta) {
+    if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
+        igNode::registerClass();
+    }
+    if (func_0015DE80(meta, igNode::_Meta)) {
+        if (!igGroup::_Meta || !igGroup::_Meta->isRegistered()) {
+            igGroup::registerClass();
+        }
+        if (func_0015DE80(meta, igGroup::_Meta)) {
+            func_0022EC60(list, meta, func_0022ED40);
+        } else {
+            func_0022EC60(list, meta, func_0022ED30);
+        }
+    }
+}
 
 void igTraversal::vfunc20(int arg) {
     igObject::vfunc20(arg);
@@ -10915,7 +10947,7 @@ extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta,
     }
 }
 
-extern "C" int func_0022ED30() {
+extern "C" int func_0022ED30(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
