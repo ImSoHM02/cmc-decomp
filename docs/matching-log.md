@@ -3784,3 +3784,10 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - EXACT and unguarded: `func_00303F10` (`b->x*a->x + b->y*a->y + b->z*a->z`), `func_003D7420` (`c->x*(a->x - b->x) + ...`), `func_00312150` (`igMatrix44f m; func_001DA4B0(...); *out = D_004FE090; func_001DD370(out, out, &m);` then `1.0f / sqrtf(x*x + y*y + z*z + w*w)`). The fusion keeps the source operand order.
 - `func_002B7750` guarded at 7 words (zero register, load order; row). `func_002A9350` guarded, body exact, `sqrt` called as `sqrt__Fd` under every declaration (row). `func_002A93F0` left `INCLUDE_ASM` (39 words; the guarded body drew an equiv WARN and behav HIT on the static counter compare; row).
 - GATES game47: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (3 now 100%), 0 worse, 0 new; matched functions 7647 -> 7650.
+
+## alch203, 2026-11-09
+- `vfuncF8__19igPsx2VisualContextFPC7igVec4f` exact and unguarded: vfuncFC's form, both colour expressions written out in the compare and in the store (no `rgb`/`alpha` locals).
+- `vfunc80__6igNodeFP6igNode`: four header shapes on `igTNonRefCountedObjectList<T>` (by-reference find/remove, by-value remove with an `igResult` local, `igObject* const&`); best 36 of 39 with the by-value remove; header reverted, row written.
+- `findBinding`: an `isReflected()` bool member written with a flag keeps a bool but materialises it with branches (25); reverted, row updated.
+- `vfunc94__10igGeometryFv`: 34 of 36, the loop guard and constant placement differ; three spellings; row written.
+- GATES alch203 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7647 -> 7648
