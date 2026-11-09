@@ -3657,6 +3657,14 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch227, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `59e54cc`). Blocks `build/alch227/a1.txt`-`a3.txt` (igEventTracker 0xA4) with `tools/lane/try.sh`; scripts `ren1.py` (record ctor/dtor), `ren2.py` (slot 0x64/0x90 renames, `igResult::operator!=`), `back.py`, `docs1.py`, `docs2.py`.
+- New class `igEventRecord` in `igEventTracker.h` (0x90 bytes, `_type` at 0, static inline `operator delete` calling `func_0014F780`). Renamed `func_00144F60` to `__ct__13igEventRecordFv` (`func_00145170(this);`) and `func_00145120` to `__dt__13igEventRecordFv` (empty body): the destructor is exact from C (gates 4/4, commit `fa336a8`).
+- Renamed igEventTracker 0x64 to `igResult vfunc64(int offset, igEventRecord* record)` (`...FiP13igEventRecord`) and 0x90 to `void vfunc90(igEventRecord* record, char* buffer, int size)` (`...FP13igEventRecordPci`, return type unknown); added `igResult::operator!=` (for 0xA4's `!= D_0042B278`; ruling wanted).
+- igEventTracker 0xA4: 30 diffs at best (`a2.txt`, row). The target loads `record._type` once for the test against 3 and again for 8, 2 and 7; one `&&` chain or two `continue` ifs share one load, a `switch` reorders the compares.
+- 0xAC does not build a record (the brief's 0xAC is another slot: 0x78-0x8C, 0x9C and 0xA4 do).
+- GATES alch227 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7921 -> 7922. The destructor was written unguarded (no unguard_loop run needed); byte-identical.
+
 ## alch226, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `3a126d8`). Blocks `build/alch226/a1.txt` (igExternalDirEntry 0x6C), `b1.txt`/`b2.txt` (igMallocMemoryPool 0xEC), `c1.txt`-`c5.txt` (0xD8) with `tools/lane/try.sh`; scripts `strs.py`, `ren_ec.py`, `ed1.py`, `row1.py`, `eng1.py`, `addlog.py`.
 - `func_00167D20` is a report function: like `func_00167BD0` (level 4), `func_00167CB0` (1) and `func_00167C40` (6) it passes its format and level 2 to `func_00167ED0`, which calls the handler in `D_003F0400` and returns its answer; every caller that tests the answer uses 1 = break, 2 = set the site flag. Its other caller (igMallocMemoryPool 0x144, dump file not opened) ignores the answer. Declared in `alchemy/igReport.h` as `int func_00167D20(const char* format, ...)` with the sibling macro `IG_REPORT_FAILURE(ignore, ...)`; `D_00429E30` is now `char[]`.

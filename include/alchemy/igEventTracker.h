@@ -13,6 +13,22 @@ class igLocationTable;
 class igSemaphore;
 class igStringTable;
 
+extern "C" void func_0014F780(void* block); /* hand: alch227 */
+extern "C" void func_00145170(void* block); /* hand: alch227 */
+
+/* hand: alch227. The 0x90-byte event record that igEventTracker decodes from _eventRecords
+   (slot 0x64) and encodes; no meta of its own, name proposed. Built on the stack by slots 0x78-0x8C,
+   0x9C and 0xA4 (default constructor 0x144F60, cleared by func_00145170) and by the memory pools'
+   event slots (constructors 0x144FC0 and 0x145070); destructor 0x145120 is empty. */
+class igEventRecord {
+public:
+    igEventRecord();
+    ~igEventRecord();
+    static void operator delete(void* object) { func_0014F780(object); }
+    int _type; /* 0x00 event type: 1 kMemoryAllocation .. 13 kMarker (0x145070 stores 13) */
+    char _data[0x8C];
+};
+
 /* igEventTracker: meta 0x00470028, size 0x252C, registered by func_00128550.
    vtable 0x00461960 (47 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -33,7 +49,7 @@ public:
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 decodes the record at offset in _eventRecords */ /* hand: alch227, from 0x9C and 0xA4 */
     virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand: alch80 */
     virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: sig1, a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
@@ -44,7 +60,7 @@ public:
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) */ /* hand: alch227; return type unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(int index); /* 0x9C */ /* hand: alch80 */
