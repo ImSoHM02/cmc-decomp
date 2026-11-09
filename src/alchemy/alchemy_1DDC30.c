@@ -2987,29 +2987,12 @@ void igProperty::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__20igPlanarShadowShaderFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__9igAttrSetFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7D20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7DA0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7E20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7EA0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7EB0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7EC0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7ED0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7EE0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E7EF0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__9igAttrSetFv);
+void* igPlanarShadowShader::instantiateVtable() {
+    igPlanarShadowShader* object = new (0) igPlanarShadowShader;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPlanarShadowShader::registerClass() {
     func_0015E780(arkRegister);
