@@ -8603,7 +8603,11 @@ void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* i
     int priority;
     if (count == 0) {
         func_00161B00(list, info);
-        combiner->_boneInfoListBase->set(bone, 0);
+        igIntList* first = combiner->_boneInfoListBase;
+        int firstCount = first->_count;
+        if (firstCount != 0 && bone >= 0 && bone < firstCount) {
+            ((int*)first->_data)[bone] = 0;
+        }
         combiner->_cacheValid = false;
         return;
     }
@@ -8950,7 +8954,62 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002006C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200A30);
 
+#ifdef NON_MATCHING
+/* hand: alch208. Appends to list the light attributes waiting for an update (when the manager
+   has the simple light manager) and the current attribute of each stack in the incremental
+   update list that changed since the last incremental flush, then empties both update lists. */
+void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
+    int base;
+    int n;
+    int count;
+    int total;
+    base = list->_count;
+    n = 0;
+    count = manager->_attrIncrementalUpdateList->_count;
+    total = count + base;
+    igAttr** out;
+    int* indices;
+    igAttrStack** stacks;
+    int i;
+    if (!manager->_simpleLightMgr) {
+        list->setCount(total, sizeof(igAttr*));
+        out = (igAttr**)list->_data + base;
+    } else {
+        int lights = manager->_updateLightAttrs->_count;
+        list->setCount(total + lights, sizeof(igAttr*));
+        igAttr** src = (igAttr**)manager->_updateLightAttrs->_data;
+        out = (igAttr**)list->_data + base;
+        while (n < lights) {
+            out[n] = src[n];
+            n++;
+        }
+        manager->_updateLightAttrs->_count = 0;
+    }
+    indices = (int*)manager->_attrIncrementalUpdateList->_data;
+    stacks = (igAttrStack**)manager->_attrStacks->_data;
+    for (i = 0; i < count; i++) {
+        igAttrStack* stack = stacks[indices[i]];
+        igAttr* attr;
+        if (stack->_cachedOverride >= 0) {
+            attr = ((igAttr**)stack->_data)[stack->_cachedOverride];
+        } else if (stack->_count != 0) {
+            int last = stack->_count - 1;
+            attr = ((igAttr**)stack->_data)[last];
+        } else {
+            attr = stack->_default;
+        }
+        stack->_hasChangedFromLastIncrementalFlush = false;
+        if (attr != stack->_lastIncrementalFlushedAttr) {
+            out[n++] = attr;
+            stack->_lastIncrementalFlushedAttr = attr;
+        }
+    }
+    list->setCount(n + base, sizeof(igAttr*));
+    manager->_attrIncrementalUpdateList->_count = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200C80);
+#endif
 
 extern "C" void func_00200E70(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
     list->_count = 0;
@@ -11484,7 +11543,6 @@ extern "C" int func_00231760(const void* a, const void* b)
     return func_00231080(&ka, &kb);
 }
 
-#ifdef NON_MATCHING
 /* hand: alch208. The index of a vertex equal to the one at list[index] (func_00231080 compares
    them), found through a position hash; a vertex not seen before is added and keeps its index. */
 extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
@@ -11527,9 +11585,6 @@ extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
     }
     return ((int*)D_00474028[hash]->_data)[found];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002317C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231980);
 

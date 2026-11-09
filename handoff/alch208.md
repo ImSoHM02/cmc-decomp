@@ -7,10 +7,9 @@ one-function block in as a guarded NON_MATCHING body), `row.py`, `hb.py` (one-of
 and `small.py` in `build/tools-shared/worker_tools/alch206/`.
 
 Done:
-- `func_001FE350` exact: bone info insert sorted by priority. Levers: `do { } while (i != count);` for the search (the
-  empty-list case returns first, so the target has no entry test), `int priority = info->_priority;` read before the loop,
-  `if (i <= base[bone])` in the insert branch. `igTDataList<T>::set` now takes the value by value and tests `index >= 0`
-  (the target computes `base[bone] + 1` before the bounds test and stores a literal 0 from `$zero`).
+- `func_001FE350` guarded (exact only with a by-value `igTDataList::set`, which broke the linked
+  `igCallStackTracer::vfunc58`; see its row, a ruling is wanted). Levers: `do { } while (i != count);` search,
+  `int priority` read before it, `if (i <= base[bone])`. `set` keeps `const T&` and now tests `index >= 0`.
 - `func_002317C0` exact: vertex position hash. Levers: three int locals read from the igVec3f's floats, the hash and
   `% 9991` in one expression, then `hash = hash < 0 ? -hash : hash;` (an `if` puts the `sll` in the delay slot).
   Prototype now takes `igVertexArray*` (and `func_00231A20`'s third parameter too).
