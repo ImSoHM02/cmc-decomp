@@ -12,7 +12,7 @@
 typedef struct UnkFileReq {
     /* 0x00 */ u32 flags; /* bit 0: load through func_00319640 */
     /* 0x04 */ u16 state;
-    /* 0x06 */ s16 priority;
+    /* 0x06 */ u16 priority;
     /* 0x08 */ u16 table;
     /* 0x0A */ u16 index;
     /* 0x0C */ s32 unk0C;

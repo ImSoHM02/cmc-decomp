@@ -2,6 +2,7 @@
 #include "game/actor.h"
 #include "game/stage.h"
 #include "game/orient.h"
+extern "C" u32 func_00371840(void ***voices, u32 *count, u32 newCount);
 typedef struct UnkKeyRec {
     /* 0x0 */ char padRec[7];
     /* 0x7 */ u8 flags7;
@@ -313,7 +314,28 @@ extern "C" void *func_00376F00(UnkVoiceBank *bank, s32 priority) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376F60);
 
+#ifdef NON_MATCHING
+/* Returns the first voice whose bit 0 is clear, growing the array by 0x40 voices while none
+ * is free; 0 if the bank is not ready. */
+extern "C" void *func_00377020(UnkVoiceBank *bank) {
+    u32 i;
+
+    if (!bank->ready) {
+        return 0;
+    }
+    i = 0;
+    for (;;) {
+        for (; i < bank->voiceCount; i++) {
+            if (!(*(u32 *)bank->voices[i] & 1)) {
+                return bank->voices[i];
+            }
+        }
+        func_00371840(&bank->voices, &bank->voiceCount, bank->voiceCount + 0x40);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377020);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003770D0);
 
