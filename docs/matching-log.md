@@ -4784,3 +4784,20 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **Exact and unguarded (1DDC30):** `func_00203180` (`if (!node->_target) { vfunc94(time); func_001D43A0(box, &node->_m); } return true;`), `func_00219A10` (igObjectStringMap find, remove, add of an igShader2's `_childList`), `func_00224760` (igGroup child loop, the `_childList ? _count : 0` count as in `func_00214250`), `func_00226460` (registry section 7, rodata strings as `extern const char D_...[]`, the int and bool targets as plain externs).
 - **Row:** `func_001A3400` (the bit-test switch lowering of `func_001A3680`; the written bit test gets 30 of 35 words different).
 - **Skipped (class not found):** `func_0021CE00`, `func_00220BB0`, `func_002247F0`, `func_00225D90`, `func_0022B160`, `func_00205670` (needs the type of `D_00473CA8`, slot 0x9C).
+
+## alch244
+
+alchemy_1169E0, all guarded then unguarded by the gates' loop:
+- func_00137770 (`table->vfunc58(0)` on igCallStackTable, igResult discarded), func_001680E0 (report
+  handler reset: `D_003F0400 = func_00167D90; D_003F03F8 = 5; D_0046E844 = false;`, globals typed).
+- func_0015C740: `mask = ~mask;` reuse after `int end = offset + mask;` (see hard-functions-done).
+- func_00137230/280, func_001372D0: igArkCore file-name setters (new fields 0x20C/0x28C/0x30C, 0x80 chars,
+  from func_00157810's registry keys); 230/280 test `name && *name`, 2D0 only `name`.
+- func_0013B940: `index > -1 && index < _infoList->_count` (`index >= 0` gives `bltz`; the target's
+  `slti at,a1,0; bnez` comes from `> -1`).
+- igMemoryPool::vfunc54 (hook `D_00470A90(this, size, reason)` else `reason == 4`), func_00135010
+  (`*meta = func_00120590(NULL); func_0015D9B0(*meta, name);`), func_0013F310 (switch 0 ==, 1 >=, 2 !=),
+  igAliasMemoryPool::vfuncE4 (forward to `_aliasedMemoryPool`, else D_0042B278).
+- Not matched: func_0013AE30 (find from start; 7 diff: the target sets `-1` into the loop register after the
+  loop and copies it to v0; plain `return -1;` and a reused `i = -1; return i;` give `li v0,-1`, a `found`
+  result local with `break` hoists the -1 before the loop).

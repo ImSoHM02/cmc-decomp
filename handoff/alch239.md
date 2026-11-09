@@ -1,31 +1,33 @@
-# alch239 chain hand-off (after alch242; Alchemy volume, smallest unwritten first)
+# alch239 chain hand-off (after alch244; Alchemy volume, smallest unwritten first)
 
 List: `py -3 build/<lane>/cands2.py 40` from the worktree root (copy it from
-`F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch240/cands2.py`). alch242 worked
-alchemy_1169E0 and alchemy_1027D0 (alch243 took the other Alchemy units in parallel).
+`F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch242/cands2.py`). alch244 worked
+alchemy_1169E0 only (alchemy_1027D0 not reached).
 
-Done by alch242
-- Rename batch (one symbol_addrs edit, re-split, byte-identical): igOsServices vfunc30/68/80/84
-  members, `getMeta__16igNamedPoolTableFv`, context slot 0x64 takes `igDriverDatabase*`
-  (igContext and igPsx2VisualContext).
-- Exact, unguarded: func_001342A0/2E0/310 (igAliasMemoryPool `_allocationLock` lock/unlock, twins
-  of func_0017C3A0/3E0/410), func_00159600/680 (`func_001595F0()` returns `igNamedPoolTable*`;
-  slot 0x54 now `igMemoryPool* vfunc54(int index)`).
+Done by alch244 (exact, unguarded by the gates' loop)
+- func_00137770, func_001680E0 (report globals typed in the .c: handler pointer, level, read flag),
+  func_0015C740 (`int end = offset + mask; mask = ~mask; return mask & end;`),
+  func_00137230/280, func_001372D0 (igArkCore `_eventTrackerFileName` 0x20C,
+  `_systemPoolEventTrackerFileName` 0x28C, `_symbolsFileName` 0x30C, new header fields),
+  func_0013B940 (`index > -1` gives the target's `slti at,a1,0`), igMemoryPool::vfunc54,
+  func_00135010, func_0013F310, igAliasMemoryPool::vfuncE4.
 
 What worked
-- Grep the callers: a helper called with `this` from a class's methods is a free function on that
-  class (`extern "C" ... (igAliasMemoryPool* pool)`); look for twins in other pools first.
-- A virtual result in a0 = sp+0x1C with `this` in a1 is an `igResult` return (discarded).
-- Find the owner from the caller's other calls or the vtable data (asm/data/alchemy/*_vtables.data.s).
+- Registry keys in func_00157810 (the strings loaded before each setter call) name igArkCore fields.
+- `x > -1` for `slti at,x,0; bnez`; `x >= 0` gives `bltz`.
+- Mask reuse (`mask = ~mask;`) to keep the complement in the call's result register.
 
-Open targets, in order (alchemy_1169E0)
-1. func_00137770(table): `table->vfunc58(0)`, slot 0x58 returning igResult (a0 = sp+0x1C, this in a1);
-   igEventTracker::vfunc5C passes its `_callStacks` (0x44, igCallStackTable): declare slot 0x58 there.
-2. func_001680E0 (sets D_003F0400 = func_00167D90, D_003F03F8 = 5, byte D_0046E844 = 0).
-3. func_0015C740: row in docs/hard-functions.md. Closest form `int mask = vfunc64() - 1;
-   offset += mask; return offset & ~mask;` (mask in v0 right, sum in s0 wrong). Next: a dump.
-4. The list (16-20 instructions): func_001372D0, func_0013B940, igMemoryPool/igObjectDirEntry
-   vfuncs, func_00135010, func_00137230/280; then alchemy_1027D0.
-Avoid: func_00185920 and func_0018AC00 (constructors writing vtables), `__as__7igVec*` copies,
-igObjectDirEntry vfunc58/64, template members.
-Rows: docs/hard-functions.md func_0015C740.
+Open targets, in order
+1. func_0013AE30 (int-list find from `start`, 7 diff): target puts -1 into the loop register after the
+   loop, then `move v0,a2`. Tried `return -1`, `i = -1; return i;` (both `li v0,-1`), `found` local with
+   `break` (-1 hoisted before the loop). Next: the loop as an inline list member returning `i`/-1
+   (inline result temp), or `while` with the index as the only variable.
+2. igObjectDirEntry vfunc5C/vfunc68 (release of an `igObject*` argument through igRef::release):
+   need slot signatures `(igObject*)` on igDirEntry and a mangled-name rename (FP8igObject); batch it
+   with other renames.
+3. List rows of 20 instructions: func_0014CE70, func_0014F730, func_00151C80, func_001523A0,
+   func_00152790, func_0015AA70, func_0015BEF0/F40, func_00160C30/C80, func_00161B60, ...; then
+   alchemy_1027D0's smallest.
+Avoid: func_00185920, func_0018AC00, func_0013DC10, func_0013F440 (constructors/destructors writing
+vtables), `__as__7igVec*`, igObjectDirEntry vfunc58/64, template members.
+Rows: none open from alch244 (func_0015C740 moved to hard-functions-done).
