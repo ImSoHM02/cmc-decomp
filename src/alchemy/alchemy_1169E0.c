@@ -12271,37 +12271,250 @@ extern "C" void func_00152B70(int mask) {
     D_003F02B8 = mask;
 }
 
+#ifdef NON_MATCHING
+void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) {
+    if (mask == 0 || (mask & D_003F02B8) != 0) {
+        igEventTracker* tracker = vfunc14C();
+        if (tracker != NULL) {
+            tracker->vfunc60(record, depth + 1);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF8__12igMemoryPoolFP13igEventRecordUii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfuncFC(unsigned int mask, int x2C, int x38, int x40, int x44, int depth) {
+    void* block = vfuncC0();
+    if (block != NULL) {
+        igEventRecord record(1, block, func_0014F670(block), vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncFC__12igMemoryPoolFUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfunc100(unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44,
+                             int depth) {
+    void* block = vfuncC4(size);
+    if (block != NULL) {
+        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc100__12igMemoryPoolFUiUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfunc104(unsigned int size, unsigned short alignment, unsigned int mask, int x2C,
+                             int x38, int x40, int x44, int depth) {
+    void* block = alloc(size, alignment);
+    if (block != NULL) {
+        igEventRecord record(1, block, size, alignment, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc104__12igMemoryPoolFUiUsUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfunc108(unsigned int count, unsigned int size, unsigned int mask, int x2C, int x38,
+                             int x40, int x44, int depth) {
+    void* block = vfuncCC(count, size);
+    if (block != NULL) {
+        igEventRecord record(1, block, count * size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc108__12igMemoryPoolFUiUiUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfunc10C(unsigned int count, unsigned int size, unsigned short alignment,
+                             unsigned int mask, int x2C, int x38, int x40, int x44, int depth) {
+    void* block = vfuncD0(count, size, alignment);
+    if (block != NULL) {
+        igEventRecord record(1, block, count * size, alignment, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc10C__12igMemoryPoolFUiUiUsUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfunc110(void* block, unsigned int size, unsigned int mask, int x2C, int x38,
+                             int x40, int x44, int depth) {
+    if (block != NULL) {
+        igEventRecord record(3, block, func_0014F670(block), vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    block = vfuncD4(block, size);
+    if (block != NULL) {
+        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc110__12igMemoryPoolFPvUiUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfunc114(void* block, unsigned int size, unsigned short alignment, unsigned int mask,
+                             int x2C, int x38, int x40, int x44, int depth) {
+    if (block != NULL) {
+        igEventRecord record(3, block, func_0014F670(block), 0, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    block = vfuncD8(block, size, alignment);
+    if (block != NULL) {
+        igEventRecord record(1, block, size, alignment, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc114__12igMemoryPoolFPvUiUsUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+char* igMemoryPool::vfunc118(const char* string, unsigned int mask, int x2C, int x38, int x40, int x44,
+                             int depth) {
+    char* copy = vfuncDC(string);
+    if (copy != NULL) {
+        igEventRecord record(1, copy, strlen(string) + 1, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return copy;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc118__12igMemoryPoolFPCcUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+char* igMemoryPool::vfunc11C(const char* string, unsigned short alignment, unsigned int mask, int x2C,
+                             int x38, int x40, int x44, int depth) {
+    char* copy = vfuncE0(string, alignment);
+    if (copy != NULL) {
+        igEventRecord record(1, copy, strlen(string) + 1, alignment, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return copy;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc11C__12igMemoryPoolFPCcUsUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+igResult igMemoryPool::vfunc120(unsigned short count, unsigned int* sizes, void** blocks,
+                                unsigned int mask, int x2C, int x38, int x40, int x44, int depth) {
+    igResult result = vfuncE4(count, sizes, blocks);
+    if (count && sizes && blocks && result == D_0042B270) {
+        void* first = blocks[0];
+        unsigned int total = 0;
+        for (unsigned int i = 0; i < count; i++) {
+            total += sizes[i];
+        }
+        igEventRecord record(1, first, total, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc120__12igMemoryPoolFUsPUiPPvUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+igResult igMemoryPool::vfunc124(unsigned short count, unsigned int* sizes, void** blocks,
+                                unsigned short* alignments, unsigned int mask, int x2C, int x38, int x40,
+                                int x44, int depth) {
+    igResult result = vfuncE8(count, sizes, blocks, alignments);
+    if (count && sizes && blocks && result == D_0042B270) {
+        void* first = blocks[0];
+        unsigned int total = 0;
+        for (unsigned int i = 0; i < count; i++) {
+            total += sizes[i];
+        }
+        igEventRecord record(1, first, total, 0, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc124__12igMemoryPoolFUsPUiPPvPUsUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void igMemoryPool::vfunc128(unsigned int count, void** blocks, unsigned int mask, int x2C, int x38,
+                            int x40, int x44, int depth) {
+    vfuncEC(count, blocks);
+    if (count != 0 && blocks != NULL) {
+        void* first = blocks[0];
+        unsigned int total = 0;
+        for (unsigned int i = 0; i < count; i++) {
+            if (blocks[i] != NULL) {
+                total += func_0014F670(blocks[i]);
+            }
+        }
+        igEventRecord record(3, first, total, 0, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc128__12igMemoryPoolFUiPPvUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void* igMemoryPool::vfunc12C(unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44,
+                             int depth) {
+    void* block = vfuncF0(size);
+    if (block != NULL) {
+        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc12C__12igMemoryPoolFUiUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void igMemoryPool::vfunc130(void* block, unsigned int mask, int x2C, int x38, int x40, int x44,
+                            int depth) {
+    if (block != NULL) {
+        igEventRecord record(3, block, 0, 0, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    vfuncF4(block);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc130__12igMemoryPoolFPvUiiiiii);
+#endif
 
+#ifdef NON_MATCHING
+void igMemoryPool::vfunc134(void* block, unsigned int mask, int x2C, int x38, int x40, int x44,
+                            int depth) {
+    if (block != NULL) {
+        igEventRecord record(3, block, 0, 0, x2C, NULL, 0, x38, x40, x44);
+        vfuncF8(&record, mask, depth + 1);
+    }
+    vfuncF4(block);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc134__12igMemoryPoolFPvUiiiiii);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153C90);
 
