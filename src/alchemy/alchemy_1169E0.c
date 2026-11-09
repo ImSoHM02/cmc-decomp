@@ -13376,7 +13376,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igObjectDirEnt
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igObjectDirEntryFv);
 
-#ifdef NON_MATCHING
 void igObjectDirEntry::vfunc6C(igIGBFile* file) {
     if (_typeMetaIndex == -1) {
         _typeMeta = func_0015E060(_typeMetaName._string);
@@ -13396,9 +13395,6 @@ void igObjectDirEntry::vfunc6C(igIGBFile* file) {
         func_0013B360(file, _index, NULL);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igObjectDirEntryFP9igIGBFile);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igObjectDirEntryFv);
 
