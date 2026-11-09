@@ -812,14 +812,17 @@ s32 func_003C2680(UnkAI *ai, UnkActor *actor) {
 s32 func_003C2690(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     UnkBoard *board = D_005033A0;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
+    u8 danger;
+
     if (Actor_level(actor) < 3) {
         return 0;
     }
-    if (cell->unk04 == 0) {
-        return 0;
+    danger = cell->unk04;
+    if (danger != 0) {
+        return (s16)(-danger * 2);
     }
-    return (s16)(-cell->unk04 * 2);
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2690);
@@ -1023,17 +1026,17 @@ s32 func_003C3020(UnkAI *ai, UnkActor *actor) {
 s32 func_003C3030(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     UnkBoard *board = D_005033A0;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
+    u8 danger;
+
     if (Actor_level(actor) < 4) {
         return 0;
     }
-    if (cell->unk04 == 0) {
-        return 0;
+    danger = cell->unk04;
+    if (danger != 0 && actor->info->id != 0x115) {
+        return danger * 2;
     }
-    if (actor->info->id == 0x115) {
-        return 0;
-    }
-    return cell->unk04 * 2;
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C3030);
