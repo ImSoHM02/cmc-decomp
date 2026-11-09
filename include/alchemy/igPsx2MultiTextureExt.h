@@ -40,7 +40,7 @@ public:
         IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_DESTINATION_MINUS_SOURCE = 11,
     };
     IG_DECLARE_META(igPsx2MultiTextureExt)
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B8B20) */
+    virtual void vfunc6C(igContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B8B20) */
     virtual void vfunc70(int unitID, int functionType, unsigned int stageType); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B8B30) */ /* hand: alch7 */
     virtual void vfunc74(int unitID, int functionType, int mode); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B8B60) */ /* hand: alch7 */
     virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001B8B70) */

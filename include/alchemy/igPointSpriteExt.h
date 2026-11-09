@@ -20,7 +20,7 @@ class igVisualContext;
 class igPointSpriteExt : public igContextExt {
 public:
     IG_DECLARE_META(igPointSpriteExt)
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001A5D70) */
+    virtual void vfunc6C(igContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001A5D70) */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(unsigned int count, unsigned int offset); /* 0x78 */ /* hand: sig17, igPsx2PointSpriteExt passes both to igVisualContext::vfunc110; the base particle draw (0x1A5770) loads both with lw */
