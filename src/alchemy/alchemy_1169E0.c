@@ -9238,7 +9238,6 @@ int igCallStackTable::vfunc64(unsigned int* stack) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igCallStackTableFPUi);
 
-#ifdef NON_MATCHING
 unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     unsigned int hash = 0;
     unsigned int count = _hashIndex ? _hashIndex->_count : 0;
@@ -9251,9 +9250,6 @@ unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igCallStackTableFPUi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTableFPUii);
 
@@ -9767,7 +9763,6 @@ extern "C" void func_0013C450(igDirectory* directory, const char* name) {
     directory->_name = name;
 }
 
-#ifdef NON_MATCHING
 bool igDirectory::vfunc5C(igExternalDirEntry* entry) {
     if (entry->_entryName._string) {
         igDirEntry* found = (igDirEntry*)func_0013C380(this, entry->_entryName._string);
@@ -9785,9 +9780,6 @@ bool igDirectory::vfunc5C(igExternalDirEntry* entry) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igDirectoryFP18igExternalDirEntry);
-#endif
 
 extern "C" int func_0013C590(igDirectory* directory) {
     return directory->_infoList->_count;
