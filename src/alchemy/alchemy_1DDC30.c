@@ -9684,7 +9684,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__10igGeometryFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__10igGeometryFib);
 
+#ifdef NON_MATCHING
+void igGeometry::vfunc64(const igMatrix44f* m) {
+    igAttrList* list = _attributes;
+    unsigned int count = list->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        igObject* item = ((igObject**)list->_data)[i];
+        if (item && func_00160B00(item, igGeometryAttr::_Meta)) {
+            igGeometryAttr* attr = (igGeometryAttr*)item;
+            unsigned char kind = (*attr->_vertexArray->vfunc5C() & 0xF0) >> 4;
+            if (!kind) {
+                attr->vfunc7C(m);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__10igGeometryFPC11igMatrix44f);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 

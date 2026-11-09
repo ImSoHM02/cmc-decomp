@@ -26,7 +26,7 @@ public:
     virtual void vfunc68(); /* 0x68 override (0x110A60; the vtable holds it, igGeometryAttr1_5 inherits it) */ /* hand: alch90 */
     void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand: alch5 */
     virtual int vfunc78(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x78 */ /* hand: sig8, igGeometryAttr1_5 creates its vertex array and passes all four to igVertexArray::vfunc58 */
-    virtual void vfunc7C() = 0; /* 0x7C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc7C(const igMatrix44f* matrix) = 0; /* 0x7C pure; igGeometryAttr1_5 passes the matrix to func_001DB7E0 per vertex, igGeometry::vfunc64 passes its own */ /* hand: alch199 */
     virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual bool vfunc84(void* a, igVec3f* b, igVec3f* c, void* d); /* 0x84: calls 0x88 with first/count = -1 */ /* hand: alch54 */
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) = 0; /* 0x88: ray test over the prims (func_001D5100 per triangle) */ /* hand: alch54 */

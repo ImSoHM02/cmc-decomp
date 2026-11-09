@@ -24,7 +24,7 @@ public:
     virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual int vfunc78(unsigned int* format, int count, int access, igVisualContext* context); /* 0x78 */ /* hand: sig8 */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc7C(const igMatrix44f* matrix); /* 0x7C */ /* hand: alch199 */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e); /* 0x88 */ /* hand: alch54 */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */

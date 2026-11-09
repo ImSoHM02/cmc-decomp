@@ -4474,7 +4474,7 @@ extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatri
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00111640);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__17igGeometryAttr1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__17igGeometryAttr1_5FPC11igMatrix44f);
 
 void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
     if (_stripLengths == NULL) {
