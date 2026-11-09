@@ -819,7 +819,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C24B0);
 s8 func_002C25C0(UnkBoard *board, igVec4f *pos) {
     igVec4f copy(*pos);
     igVec4f out;
-    return board->cells[func_002C2630(board, func_002C26B0(&out, &copy))].height;
+    UnkCamCell *cell = &board->cells[func_002C2630(board, func_002C26B0(&out, &copy))];
+    return cell->height;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C25C0);
