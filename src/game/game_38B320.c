@@ -155,7 +155,6 @@ extern "C" s32 func_0038B5C0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B5C0);
 #endif
 
-#ifdef NON_MATCHING
 /* Script opcode: jumps by the two-byte offset after its first byte when that byte is the
  * owner of the selected actor's card, else steps over the three bytes. */
 extern "C" s32 func_0038B690(void) {
@@ -170,9 +169,6 @@ extern "C" s32 func_0038B690(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B690);
-#endif
 
 s32 func_0038B760(void) {
     return 1;

@@ -204,7 +204,6 @@ extern "C" s32 func_003A7DA0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: steps through the actor list D_004933B0. While entries are left, the current
  * actor becomes the attacker and the next listed one the target (past the two-byte operand);
  * at the end, a relative jump by the signed 16-bit operand. */
@@ -223,9 +222,6 @@ extern "C" s32 func_003A7E20(void) {
     D_004FE0E0.target = &D_004FEA30[next];
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7E20);
-#endif
 
 /* Script opcode: a jump by the kind of the player's card (actor 0xFE), id 0x115 mapped to its
  * level tier first; the operands are a table of 16-bit offsets indexed by the kind. */

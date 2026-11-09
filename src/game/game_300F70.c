@@ -602,7 +602,6 @@ extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s32 mode) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Fades obj's alpha (0xBD) to value over time (immediately when time is 0). */
 extern "C" void func_00309C80(UnkObj306310 *obj, u8 value, s32 time, u32 flags) {
     s32 steps = (u16)((u8)flags + 1);
@@ -619,9 +618,6 @@ extern "C" void func_00309C80(UnkObj306310 *obj, u8 value, s32 time, u32 flags) 
         func_002B6360(&obj->alpha, func_0030A030, obj);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309C80);
-#endif
 
 #ifdef NON_MATCHING
 /* The object's left edge: x less half its window's width when it is centred

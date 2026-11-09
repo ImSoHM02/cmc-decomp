@@ -159,7 +159,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D810);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D8E0);
 
-#ifdef NON_MATCHING
 typedef struct UnkQuad33D {
     f32 x, y, z, w;
 } UnkQuad33D;
@@ -206,9 +205,6 @@ extern "C" void func_0033DA90(UnkRectRef33D *dst, UnkRectRef33D *src) {
         dst->ref->_refCount++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DA90);
-#endif
 
 void func_0033DB70(UnkSlot33D *slot) {
     if (slot->flags & 1) {
@@ -335,7 +331,6 @@ void func_0033EB10(UnkLight *light, s32 level) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EB40);
 
-#ifdef NON_MATCHING
 /* Resets an unused light (flags bit 0 clear): grey slots, its pose, depth 318. */
 void func_0033EC40(UnkLight *light) {
     if (!(light->flags & 1)) {
@@ -388,9 +383,6 @@ void func_0033EC40(UnkLight *light) {
         light->unk34 = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EC40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 

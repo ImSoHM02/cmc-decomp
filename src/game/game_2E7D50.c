@@ -358,7 +358,6 @@ extern "C" s32 func_002F23E0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: jumps to the s16 operand when the game flag in the first operand is clear
  * (bit 15 set: when it is set). */
 extern "C" s32 func_002F2450(void) {
@@ -378,9 +377,6 @@ extern "C" s32 func_002F2450(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2450);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2500);
 
@@ -390,7 +386,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2710);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F28F0);
 
-#ifdef NON_MATCHING
 /* Script opcode: jumps to the s32 operand when the game flag in the first operand is clear
  * (bit 15 set: when it is set). */
 extern "C" s32 func_002F29D0(void) {
@@ -411,9 +406,6 @@ extern "C" s32 func_002F29D0(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F29D0);
-#endif
 
 extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[D_0048FD40.args[0]]();
