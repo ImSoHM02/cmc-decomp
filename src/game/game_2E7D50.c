@@ -607,7 +607,35 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5400);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5660);
+extern "C" s32 D_0050A260;
+extern "C" void func_00306210(UnkBattleObj *obj);
+extern "C" void func_003063C0(UnkBattleObj *obj, u16 n);
+
+/* Sets two fields of the side at 0x160 to a random 0-2 (or 4 when the script byte is zero),
+ * then reloads the messages of battle objects 6, 5 and 4. */
+extern "C" s32 func_002F5660(void) {
+    UnkBattleSide *side = D_004FDFD0->side160;
+    UnkBattleObj *obj;
+
+    if (D_0048FD40.code[D_0048FD40.pos]) {
+        side->base = D_0050A260 % 3;
+        side->unk0A = D_0050A260 % 3;
+    } else {
+        side->base = 4;
+        side->unk0A = 4;
+    }
+    obj = D_004FDFD0->objs[6];
+    func_00306210(obj);
+    func_003063C0(obj, obj->msg);
+    obj = D_004FDFD0->objs[5];
+    func_00306210(obj);
+    func_003063C0(obj, obj->msg);
+    obj = D_004FDFD0->objs[4];
+    func_00306210(obj);
+    func_003063C0(obj, obj->msg);
+    D_0048FD40.pos++;
+    return 1;
+}
 
 extern "C" s32 func_002F5770(void) {
     if ((u16)func_003189D0(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
