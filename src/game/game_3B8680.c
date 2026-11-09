@@ -123,7 +123,7 @@ s32 func_003BAAB0(void); s32 func_003BABE0(void);
  s32 func_003BAEC0(void); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
-s32 func_003BC7C0(void); char *func_003BC850(char *p);
+char *func_003BC7C0(char *p, char *out); char *func_003BC850(char *p);
 
 }
 
@@ -559,7 +559,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC060);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
 
+#ifdef NON_MATCHING
+/* Copies the next comma- or newline-separated field of p (leading spaces skipped) to out;
+ * returns the text after the separator, or NULL at the end. */
+char *func_003BC7C0(char *p, char *out) {
+    while (*p == ' ') {
+        p++;
+        if (*p == '\0' || *p == ',' || *p == '\n') {
+            break;
+        }
+    }
+    while (*p != '\0' && *p != ',' && *p != '\n') {
+        *out++ = *p++;
+    }
+    *out = '\0';
+    if (*p == '\0') {
+        return NULL;
+    }
+    return p + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC7C0);
+#endif
 
 #ifdef NON_MATCHING
 /* Returns the start of the next line. */
