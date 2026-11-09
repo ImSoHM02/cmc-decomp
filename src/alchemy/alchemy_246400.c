@@ -519,7 +519,59 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E7F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024EF10);
 
+#ifdef NON_MATCHING
+extern unsigned int D_004742F0[];
+extern int D_0047A8C8;
+extern int D_0047C630;
+extern int D_0047C634;
+extern int D_0047C638;
+extern int D_0047C63C;
+extern int D_0047C640;
+extern signed char D_0047C645[];
+extern signed char D_0047C646[];
+extern signed char D_0047C647[];
+extern signed char D_0047C648[];
+
+extern "C" int func_002509B0()
+{
+    unsigned int flags = D_004742F0[D_0047A9D0];
+    int b22 = (flags >> 22) & 1;
+    int b12 = (flags >> 12) & 1;
+    int n;
+    if ((D_0047A8C8 & 0x20) || b22) {
+        n = 0x4E;
+    } else if (D_0047C630) {
+        n = 0x11;
+    } else if (D_0047C645[0] || D_0047C647[0]) {
+        n = 6;
+        n += 20;
+        if (D_0047C646[0] || D_0047C648[0]) {
+            n += 7;
+        }
+    } else if (b12 && D_0047C634) {
+        n = D_0047C590 * 6 + 6;
+    } else {
+        n = 1;
+        if (D_0047C638 || D_0047C640) {
+            n++;
+        }
+        n++;
+        if (D_0047C63C) {
+            n += 3;
+        }
+        if (D_0047C638) {
+            n += 2;
+        }
+        if (D_0047C640) {
+            n++;
+        }
+        n = D_0047C590 * n + 2;
+    }
+    return n;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002509B0);
+#endif
 
 extern "C" void func_00250B00(int value)
 {
