@@ -16,7 +16,7 @@ Open, in order:
    (check whether another unit repeats the sequence first: none in asm calls func_0036E510 but
    this and game_36DCC0), or a `u8` local copied from the `s32`.
 2. The cvt.w.s list: `func_003B9880` (type work first, see game55 hand-off), `func_002B4710`,
-   `func_003A9A30` (107 lines, smallest), `func_00393370`, `func_00393540`, `func_003AB020`,
+   `func_003A9A30` (smallest; game_3A63C0 declares `D_005033A0` as `u32 *`, it needs board.h's `UnkBoardView` and the uses at bit 15 retyped; game_2D2310's `func_002D2D90` reads the same cell and actor fields), `func_00393370`, `func_00393540`, `func_003AB020`,
    `func_003BE380`, `func_003CC4C0`, `func_002AA9C0`, `func_003320F0`, `func_003A9E90`,
    `func_002B3F50`, `func_0033CD70`, `func_003C0DB0`.
 3. Fused multiply: `func_002B0BF0`, `func_003D7470`, `func_00303F90`, `func_00312240`.
