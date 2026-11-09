@@ -227,7 +227,7 @@ extern "C" void func_0020FF70(igObject* a, igObject* b);
 extern "C" igObject* func_00208A10(igObject* a, igObject* b);
 extern "C" void func_00209080(igObject* a, igObject* b, igObject* c);
 extern "C" igObject* func_0020C600(igObject* a, igObject* b);
-extern "C" void func_0020CB10(igObject* a, igObject* b, igObject* c);
+extern "C" int func_0020CB10(igObject* a, igObject* b, igObject* c);
 extern "C" void func_0020DC60(igCompiledGraph* graph);
 extern "C" void func_00163AB0(void* map);
 extern "C" void func_00161B00(void* list, igObject* item);
@@ -299,18 +299,18 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igDirectory.h" /* dcast2 */
 #include "alchemy/igGeometrySetAttr.h"
 extern igMetaField* D_00473D78;
-extern "C" int func_0020D830(igCompileTraversal* traversal);
-extern "C" int func_0020D840(igCompileTraversal* traversal);
-extern "C" int func_0020D8A0(igCompileTraversal* traversal, igEnvironmentMapShader2* shader);
-extern "C" int func_0020D850(igCompileTraversal* traversal);
-extern "C" int func_0020D860(igCompileTraversal* traversal);
-extern "C" int func_0020D870(igCompileTraversal* traversal);
-extern "C" int func_0020D880(igCompileTraversal* traversal);
-extern "C" int func_0020D890(igCompileTraversal* traversal);
+extern "C" int func_0020D830(igTraversal* traversal, igNode* node);
+extern "C" int func_0020D840(igTraversal* traversal, igNode* node);
+extern "C" int func_0020D8A0(igTraversal* traversal, igNode* node);
+extern "C" int func_0020D850(igTraversal* traversal, igNode* node);
+extern "C" int func_0020D860(igTraversal* traversal, igNode* node);
+extern "C" int func_0020D870(igTraversal* traversal, igNode* node);
+extern "C" int func_0020D880(igTraversal* traversal, igNode* node);
+extern "C" int func_0020D890(igTraversal* traversal, igNode* node);
 extern "C" int func_0020CCA0(igTraversal* traversal, igNode* node);
 extern "C" int func_0020CBA0(igTraversal* traversal, igNode* node);
-extern "C" void func_0020C5B0(igObject* a, igObject* b);
-extern "C" int func_0020DB70(igTraversal* traversal, igCompiledGraph* graph);
+extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node);
+extern "C" int func_0020DB70(igTraversal* traversal, igNode* node);
 extern "C" int func_0020D8F0(igTraversal* traversal, igNode* node);
 extern "C" int func_0020DA10(igTraversal* traversal, igNode* node);
 extern "C" int func_0020DBE0(igTraversal* traversal, igNode* node);
@@ -329,7 +329,7 @@ typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node);
 extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function);
 extern "C" int func_0022ED30(igTraversal* traversal, igNode* node);
 extern "C" int func_00213700(igTraversal* traversal, igNode* node);
-extern "C" int func_00213800(igTraversal* traversal, igPlanarShadowShader* shader);
+extern "C" int func_00213800(igTraversal* traversal, igNode* node);
 extern "C" void* memset(void* dst, int c, unsigned int n);
 extern "C" const char D_0043A8C0[]; /* hand: alch195, the empty default string */
 extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: alch195, loads _interface unless loaded and !reload */
@@ -9391,29 +9391,29 @@ void igCompileTraversal::vfunc24() {
 extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta) {
     func_00207370(list, meta);
     if (func_0015DE80(meta, D_00472D58)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D830);
+        func_0022EC60(list, meta, func_0020D830);
     } else if (func_0015DE80(meta, D_00473278)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D840);
+        func_0022EC60(list, meta, func_0020D840);
     } else if (func_0015DE80(meta, igEnvironmentMapShader2::_Meta)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D8A0);
+        func_0022EC60(list, meta, func_0020D8A0);
     } else if (func_0015DE80(meta, igMultiTextureShader::_Meta)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D850);
+        func_0022EC60(list, meta, func_0020D850);
     } else if (func_0015DE80(meta, D_00473560)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D860);
+        func_0022EC60(list, meta, func_0020D860);
     } else if (func_0015DE80(meta, D_004735B0)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D870);
+        func_0022EC60(list, meta, func_0020D870);
     } else if (func_0015DE80(meta, igPlanarShadowShader::_Meta)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D880);
+        func_0022EC60(list, meta, func_0020D880);
     } else if (func_0015DE80(meta, igShader::_Meta)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020D890);
+        func_0022EC60(list, meta, func_0020D890);
     } else if (func_0015DE80(meta, igGeometry::_Meta)) {
         func_0022EC60(list, meta, func_0020CCA0);
     } else if (func_0015DE80(meta, D_00473000)) {
         func_0022EC60(list, meta, func_0020CBA0);
     } else if (func_0015DE80(meta, igTransform::_Meta)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020C5B0);
+        func_0022EC60(list, meta, func_0020C5B0);
     } else if (func_0015DE80(meta, igCompiledGraph::_Meta)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_0020DB70);
+        func_0022EC60(list, meta, func_0020DB70);
     } else if (func_0015DE80(meta, igModelViewMatrixBoneSelect::_Meta)) {
         func_0022EC60(list, meta, func_0020D8F0);
     } else if (func_0015DE80(meta, igBlendMatrixSelect::_Meta)) {
@@ -9438,8 +9438,8 @@ void igCompileTraversal::vfunc58(igNode* node) {
     igTraversal::vfunc58(node);
 }
 
-extern "C" void func_0020C5B0(igObject* a, igObject* b) {
-    func_0020CB10(func_0020C600(b, a), b, a);
+extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node) {
+    return func_0020CB10(func_0020C600(node, traversal), node, traversal);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C600);
@@ -9458,44 +9458,53 @@ extern "C" float func_0020D820(float* values, int index) {
     return values[index];
 }
 
-extern "C" int func_0020D830(igCompileTraversal* traversal) {
-    traversal->_containsShader = true;
+extern "C" int func_0020D830(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    compile->_containsShader = true;
     return 2;
 }
 
-extern "C" int func_0020D840(igCompileTraversal* traversal) {
-    traversal->_containsShader = true;
+extern "C" int func_0020D840(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    compile->_containsShader = true;
     return 2;
 }
 
-extern "C" int func_0020D850(igCompileTraversal* traversal) {
-    traversal->_containsShader = true;
+extern "C" int func_0020D850(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    compile->_containsShader = true;
     return 2;
 }
 
-extern "C" int func_0020D860(igCompileTraversal* traversal) {
-    traversal->_containsShader = true;
+extern "C" int func_0020D860(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    compile->_containsShader = true;
     return 2;
 }
 
-extern "C" int func_0020D870(igCompileTraversal* traversal) {
-    traversal->_containsShader = true;
+extern "C" int func_0020D870(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    compile->_containsShader = true;
     return 2;
 }
 
-extern "C" int func_0020D880(igCompileTraversal* traversal) {
-    traversal->_containsShader = true;
+extern "C" int func_0020D880(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    compile->_containsShader = true;
     return 2;
 }
 
-extern "C" int func_0020D890(igCompileTraversal* traversal) {
-    traversal->_containsShader = true;
+extern "C" int func_0020D890(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    compile->_containsShader = true;
     return 2;
 }
 
-extern "C" int func_0020D8A0(igCompileTraversal* traversal, igEnvironmentMapShader2* shader) {
-    func_00161B00(traversal->_environmentShader2List, shader);
-    shader->vfuncA8(traversal);
+extern "C" int func_0020D8A0(igTraversal* traversal, igNode* node) {
+    igCompileTraversal* compile = (igCompileTraversal*)traversal;
+    igEnvironmentMapShader2* shader = (igEnvironmentMapShader2*)node;
+    func_00161B00(compile->_environmentShader2List, shader);
+    shader->vfuncA8(compile);
     return 0;
 }
 
@@ -9506,7 +9515,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DA10);
 /* igCompileTraversal's function for igCompiledGraph (registered by func_0020C020). */
 extern "C" int func_0022ED40(igTraversal* traversal, igNode* node);
 
-extern "C" int func_0020DB70(igTraversal* traversal, igCompiledGraph* graph) {
+extern "C" int func_0020DB70(igTraversal* traversal, igNode* node) {
+    igCompiledGraph* graph = (igCompiledGraph*)node;
     if (graph->_compiledList->_count > 0) {
         graph->vfunc74();
     }
@@ -9703,7 +9713,7 @@ extern "C" void func_00212D80(igTraversalFunctionList* list, igMetaObject* meta)
         igPlanarShadowShader::registerClass();
     }
     if (func_0015DE80(meta, igPlanarShadowShader::_Meta)) {
-        func_0022EC60(list, meta, (igTraversalFunction)func_00213800);
+        func_0022EC60(list, meta, func_00213800);
     }
 }
 
@@ -9729,8 +9739,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
 /* hand: alch79. igFrustCullTraversal's function for igPlanarShadowShader (registered by
    func_00212D80): runs the D_00473CB0 list's function at the node's _handle. */
-extern "C" int func_00213800(igTraversal* traversal, igPlanarShadowShader* shader) {
-    return ((igTraversalFunction*)D_00473CB0->_data)[shader->_handle](traversal, shader);
+extern "C" int func_00213800(igTraversal* traversal, igNode* node) {
+    igPlanarShadowShader* shader = (igPlanarShadowShader*)node;
+    return ((igTraversalFunction*)D_00473CB0->_data)[shader->_handle](traversal, node);
 }
 
 
