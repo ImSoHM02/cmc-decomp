@@ -10297,7 +10297,6 @@ int igEventTracker::vfunc80(int index) {
     return index;
 }
 
-#ifdef NON_MATCHING
 int igEventTracker::vfunc84() {
     igSemaphoreLock lock(_lock);
     int i;
@@ -10315,11 +10314,7 @@ int igEventTracker::vfunc84() {
     }
     return live;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__14igEventTrackerFv);
-#endif
 
-#ifdef NON_MATCHING
 int igEventTracker::vfunc88(int* index) {
     igSemaphoreLock lock(_lock);
     int offset;
@@ -10337,9 +10332,6 @@ int igEventTracker::vfunc88(int* index) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTrackerFPi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFv);
 
@@ -10459,7 +10451,6 @@ void igEventTracker::vfuncA0() {
     }
 }
 
-#ifdef NON_MATCHING
 void igEventTracker::vfuncA4() {
     int i;
     int count = _hashIndex->_count;
@@ -10474,9 +10465,6 @@ void igEventTracker::vfuncA4() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__14igEventTrackerFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__14igEventTrackerFv);
 
