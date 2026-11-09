@@ -16,8 +16,9 @@ Done (exact, unguarded once the gates report them):
 - `func_001BEC20` guarded at 8 diffs (v0/v1 swap, row written).
 
 Open, in order:
-1. `vfunc420__15igVisualContextFv`: body is exact-ready in `b5.txt` (custom state by collection/index) but needs the
-   orchestrator to rename the symbol to `vfunc420__15igVisualContextFiUi` with header signature
+1. `vfunc420__15igVisualContextFv`: a draft (custom state by collection/index, in the matching-log section) could not
+   be scored, since the real signature changes the mangled name. Needs the orchestrator to rename the symbol to
+   `vfunc420__15igVisualContextFiUi` with header signature
    `igCustomState* vfunc420(int collectionIndex, unsigned int stateIndex)` (plus `class igCustomState;`).
 2. `small.py` bare functions under 400 bytes; skip the 8-12-byte stubs, the 128-byte igRef-holder destructors
    (`func_001E0260` style, compiler-generated) and the out-of-line igVec copy ctors/assignments. `func_001B0420`
