@@ -276,7 +276,27 @@ s32 func_003A9470(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: when the chosen menu entry's card number (info unk18) equals the u16 operand,
+ * pushes the return position when op[4] is set and jumps by the s16 first operand; otherwise
+ * skips the operands. */
+extern "C" s32 func_003A94C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 card = (u16)(op[3] << 8 | op[2]);
+    UnkActor *actor = &D_004FEA30[D_004934C8.menu.index];
+    if (card == actor->info->unk18) {
+        if (op[4] != 0) {
+            D_0048FD40.stack[D_0048FD40.depth++] = op + 5;
+        }
+        D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 5;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A94C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A95A0);
 
