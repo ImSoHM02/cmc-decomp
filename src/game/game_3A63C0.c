@@ -529,7 +529,37 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAC60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 
+#ifdef NON_MATCHING
+extern "C" {
+igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);
+s32 func_002C2630(UnkBoardView *board, igVec4f *pos);
+s32 func_00366360(UnkBoardCell *cell);
+}
+
+/* Script opcode: marks every actor in use whose board cell func_00366360 rejects. */
+extern "C" s32 func_003AAF40(void) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        if (D_004FEA30[i].flags & 1) {
+            UnkBoardView *board = D_005033A0;
+            igVec4f pos;
+            igVec4f cell;
+
+            pos.x = D_004FEA30[i].cur.pos.x;
+            pos.y = D_004FEA30[i].cur.pos.y;
+            pos.z = D_004FEA30[i].cur.pos.z;
+            pos.w = D_004FEA30[i].cur.pos.w;
+            if (!func_00366360(&board->cells[func_002C2630(board, func_002C26B0(&cell, &pos))])) {
+                D_004934C8.mask |= 1 << i;
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAF40);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 func_003AB020(void) {
