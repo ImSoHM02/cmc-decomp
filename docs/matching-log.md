@@ -4145,3 +4145,12 @@ ctor1's recipe on three more 1DDC30 classes, from main `916a99a`. Scripts in `bu
 - **igCompileTraversal (0x1F1A30):** 7 members `igRef<T>`, ivt in C (it calls `__ct__17igCommonTraversalFv` and `__dt__17igCommonTraversalFv` out of line, as igFrustCullTraversal), copies 0x1F1B50-0x1F1BF0 linked; `0x1F1BD0` named `__ct__37igRef<28igBlendMatrixPaletteAttrList>Fv`.
 - Not started: igDriverDatabase (0x129680) and igMediaFile (0x123730) in 1169E0. Their members are already `igRef<T>` (twins1) and their ivts inline the member constructors (only `__ct__8igObjectFv` is called); the INCLUDE_ASM copies after them are `func_00129770`, `func_001297F0` and `func_001237F0`.
 - GATES ctor6 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 29 better (29 now 100%), 0 worse, 0 new; matched functions 7783 -> 7812
+
+## alch223, 2026-11-09
+
+- **func_001DA6A0 (exact, unguarded):** alch221's 1-diff body (`float sx, sy, sz, cx, cy, cz, sxsy, cxsz` order; `d_3.txt` had `sy, sx`, which is 14-16) plus a `cxcz` local declared last and assigned just before the m20 store, used only by m20. m11 as `cx * cz + sxsy * sz`: 2; the local for m11 and m20: 1 (m11's `add.s` flips to `cxcz, prod`); the local assigned before m00 or declared on its own line: 40; assigned before m12 or m20, in the list or as `float cxcz = cx * cz;` at m20: exact. defuse_check clean.
+- **Operand order:** MWCC puts a plain local before a CSE'd temp in a commutative float op and keeps the written order otherwise (DA6A0 m11/m20).
+- **func_001DA530 (9, guarded):** inline s-products 56 (one word more: the matrix stores block the CSE of the axis loads); declaration orders of all nine locals 9-45; igVec3f / float[3] for the s or t products 9.
+- **func_001DA0F0 (12, guarded):** `const igVec3f&`, `igMatrix44f&`, `((const float*)v)[j]`, `m = m + m3 * v`: 36.
+- Scripts: `build/alch223/var.py`, `run.sh`, `gen530*.py`, `gen0f0.py`, `moverow.py`, `addrow.py`.
+- GATES alch223 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7814 -> 7815
