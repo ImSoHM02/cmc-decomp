@@ -253,7 +253,6 @@ extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
 extern "C" char D_004FE910[];
 extern "C" f32 D_004FE940;
 
-#ifdef NON_MATCHING
 /* Script opcode: moves the marker D_004FE910 to the middle of the board. */
 extern "C" s32 func_002C8150(void) {
     u8 *dims = D_005033A0->sizes[D_005033A0->size];
@@ -262,9 +261,6 @@ extern "C" s32 func_002C8150(void) {
     func_003270B0();
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C8150);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C81E0);
 

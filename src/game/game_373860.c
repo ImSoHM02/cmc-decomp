@@ -202,7 +202,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746D0);
 extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask);
 extern "C" UnkKeyMgr *D_00503A40;
 
-#ifdef NON_MATCHING
 /* Hands the item's records over to the other item of its key that has flag 0x4000, which
  * loses the flag; the item takes it. 0 when there is none. */
 extern "C" s32 func_00374750(UnkKeyItem *item) {
@@ -218,9 +217,6 @@ extern "C" s32 func_00374750(UnkKeyItem *item) {
     item->flags |= 0x4000;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374750);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003747E0);
 
@@ -367,7 +363,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377310);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377390);
 
-#ifdef NON_MATCHING
 extern "C" void *func_0014F420(u32 size);
 extern "C" void func_00373C20(UnkKeyItem *item);
 
@@ -389,9 +384,6 @@ extern "C" void func_00377430(UnkKeyMgr *mgr, s32 i) {
         mgr->count++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377430);
-#endif
 
 /* Frees item i (func_00374520, then func_0014F780: the inner test is the null check of a
  * C++ delete) and counts it out. */
@@ -568,15 +560,11 @@ void func_00377C00(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3) {
     func_0033A190(D_004869B0->entries[actor->entry], alpha, arg2, arg3);
 }
 
-#ifdef NON_MATCHING
 /* func_0033A190 on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */
 extern "C" void func_00377C20(UnkActor *actor, s32 first, s32 alpha, s32 b, s32 c) {
     func_0033A190(D_004869B0->entries[actor->entry], first, 0, 0);
     func_0033A190(D_004869B0->entries[actor->entry], alpha, b, c);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377C20);
-#endif
 
 void func_00377CB0(UnkActor *actor) {
     func_00339E10(D_004869B0->entries[actor->entry]);

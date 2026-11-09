@@ -480,7 +480,6 @@ extern "C" s32 func_002F52A0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Battle opcode: step 0 runs command 2 and command 12 (with the card manager's unk010) of
  * game_3D3290's queue; step 1 waits for them. */
 extern "C" s32 func_002F5310(void) {
@@ -499,9 +498,6 @@ extern "C" s32 func_002F5310(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5310);
-#endif
 
 extern "C" s32 func_002F53A0(void) {
     D_0048FDE0.vars.round = D_0048FD40.code[D_0048FD40.pos];
