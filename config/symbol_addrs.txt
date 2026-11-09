@@ -3647,6 +3647,7 @@ arkRegister__18igPsx2VertexArray2Fv = 0x0019B1A0; // type:func
 getStaticMeta__14igVertexArray2Fv = 0x0019B280; // type:func
 arkRegisterFields__18igPsx2VertexArray2Fv = 0x0019B290; // type:func
 instantiateVtable__20igPsx2VertexArray1_1Fv = 0x0019B2B0; // type:func
+__dt__16igVertexArray1_1Fv = 0x0019B390; // type:func
 __dt__23igRef<14igPsx2LongList>Fv = 0x0019B430; // type:func
 registerClass__20igPsx2VertexArray1_1Fv = 0x0019B4B0; // type:func
 arkRegister__20igPsx2VertexArray1_1Fv = 0x0019B4C0; // type:func
