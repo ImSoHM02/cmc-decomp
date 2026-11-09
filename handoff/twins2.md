@@ -30,3 +30,6 @@ Blocked, don't retry: `func_001F2AB0`, `func_001E95B0`, `func_00105300`, `func_0
 Proposed names: `func_00194E30` igParticleArray::arkRegister, `func_001EE610` igGeometry::arkRegister,
 `func_001BD3B0` igPsx2VisualContext getter of `_matrixOptimizationEnable` (0x55D).
 No half-done work in the tree. Write scripts with the Write tool; heredocs are refused by the harness.
+sig20 (2026-11-09): target 1 not reached. Note `vfunc54__23igTraversalFunctionListFv` (0x2383A0) is already C
+in 1DDC30 (asm/matchings): the rename means deriving igTraversalFunctionList from `igTDataList<T>`, T the
+traversal function pointer type, and dropping its own 0x44/0x54 declarations.

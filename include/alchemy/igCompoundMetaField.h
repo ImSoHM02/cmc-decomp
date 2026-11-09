@@ -32,10 +32,10 @@ public:
     virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_00139AC0 (vtab2) */
     virtual void vfunc68(igObject* object); /* 68: func_00138BF0 (vtab2) */
     virtual void vfunc70(igObject* object); /* 70: func_00138C70 (vtab2) */
-    virtual void vfunc74(); /* 74: func_00138CF0 (vtab2) */
+    virtual void vfunc74(igObject* object); /* 74: func_00138CF0 (vtab2) */ /* hand: sig20 */
     virtual void vfunc78(igObject* object); /* 78: func_00138D70 (vtab2) */ /* hand: sig11 */
-    virtual void vfunc7C(); /* 7C: func_00138DF0 (vtab2) */
-    virtual void vfunc80(); /* 80: func_00138E70 (vtab2) */
+    virtual void vfunc7C(igObject* object); /* 7C: func_00138DF0 (vtab2) */ /* hand: sig20 */
+    virtual void vfunc80(igObject* object); /* 80: func_00138E70 (vtab2) */ /* hand: sig20 */
     virtual void vfunc88(igObject* object, void* source); /* 88: func_00138EF0 (vtab2) */
     virtual void vfunc8C(igObject* object, void* source); /* 8C: func_00138F80 (vtab2) */
     virtual void vfunc94(igObject* object, void* source); /* 94: func_00139010 (vtab2) */
