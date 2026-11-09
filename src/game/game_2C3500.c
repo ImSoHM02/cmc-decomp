@@ -163,7 +163,29 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4510);
 
+#ifdef NON_MATCHING
+extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
+
+/* Script opcode: func_00339460(entry, the third operand) on every stage entry with the id
+ * func_002AF9B0 maps the first (16-bit) operand to, when the third operand is below 11. */
+extern "C" s32 func_002C4600(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 raw = op[0] | op[1] << 8;
+    u8 arg = op[2];
+    u16 id = func_002AF9B0(raw);
+    s32 i;
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        if (arg < 11) {
+            func_00339460(D_004869B0->entries[i], arg);
+        }
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4600);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C46E0);
 
