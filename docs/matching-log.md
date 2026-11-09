@@ -4622,3 +4622,24 @@ Survey of the open compiler differences (study only; no source, config or tool c
 - **NON_MATCHING with rows:** `func_002B62B0`, `func_002F0D70`, `func_002F2DF0`, `func_00309D50`, `func_00309DE0`, `func_002B6480`, `func_002AFEB0`; rows only: `func_0037F120`, `func_002B49A0`. Most are the compiler patterns (loop padding `nop`, nop after a call block, a rotated loop test, constants reloaded in a call-free loop).
 - **Trade:** `func_003775E0` (NON_MATCHING) goes back to an `s32` key (6 -> 28 diff lines) so its caller `func_00374750` matches; `UnkKey373` is gone.
 - GATES game72: build OK, gates 4/4 passed, 0 WARN/HIT, 12 better (5 now 100%), 1 worse (`func_003775E0`), 0 new; matched functions 7995 -> 8000
+
+## game74, 2026-11-10
+Near-miss sweep of guarded game functions at 95% or more (209 in the lane's starting report; scripts `build/game74/listnm.py`, `rows.py`, `cur.py`). Most rows name a compiler difference (3, 4, 9, 16, 20, 21, 28, 32, 33), a register-colouring puzzle already dumped, or a 2.4 probe; those were skipped.
+
+| Function | Was | Tried | Result |
+|---|---|---|---|
+| `func_003746D0` | 1 diff, `addu` order | `rec = &item->recs[i]` after the call | exact |
+| `func_00377D50` | 1 diff, `addu` order | `owner->slots[i]` read and stored by index, no slot pointer | exact |
+| `func_002C25C0` | 1 diff, `addu` order | index local (same); `UnkCamCell *cell = &board->cells[...]` | exact |
+| `func_00326C60` | 1 diff, `addu` order | `UnkGridCell *cell = &...->cells[...]` | exact |
+| `func_0037EDB0` | 2 diff, `addu` order | a cell pointer local, assigned before each test | exact |
+| `func_002DE5B0` | 1 diff, `addu` order | `&code[pos]` (same); bytes read as `code[pos]`, `code[pos + 1]` | exact |
+| `func_002AF410` | 2 diff, load order | `owner` local (same); `owner` and `list = target->unkB4` locals before the call | exact |
+| `func_002AE720` | 2 words, schedule | new object in a local, stored to the ref | 3 diff (the game reloads the field) |
+| `func_0030F5A0` | 1 diff, `addu` order | `s32 start` local; `u8 *text` local | same 1 diff |
+| `func_002F7A70` | 10 diff, registers | `u8 *op` local | 13 diff |
+| `func_002FA4E0` | 20 diff, registers | `obj` before `panel` | `addu` orders right, 18 diff (numbering) |
+| `func_002AC6D0` group, `func_002DF330`, `func_002DE860`, `func_002CCFC0`, `func_00384200` | loops, registers | read only | difference 3, call-loop strength reduction, or a dumped colouring puzzle; skipped |
+
+- **Lever:** the operand order of an element-address `addu` follows how the element is reached: a named pointer to the element (`cell = &base[i]`) and direct `base[i]` reads and stores give different orders, and which one the game has varies by function. Rows that say "`addu` operand order" are worth one try of each form.
+- **Note:** `func_002C1500` (game_2BFB00) scores 100% in the report, but `unguard_loop.sh` without `--only` took it out of its guard and the executable's hash broke; with `--only func_002C25C0` the build is byte-identical. It stays guarded; worth a look.
