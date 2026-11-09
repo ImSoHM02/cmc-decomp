@@ -70,8 +70,8 @@ public:
     }
     virtual int vfunc54() { return sizeof(T); } /* 0x54 */
     /* hand: alch133, alch208. Stores value at index when the list holds that index (inlined in
-       igCallStackTracer::vfunc58 and func_001FE350). func_001FE350 matches only with the value
-       taken by value, which changes igCallStackTracer::vfunc58 (alch208, hard-functions.md). */
+       igCallStackTracer::vfunc58). igIntList has its own by-value set (alch211), which
+       func_001FE350 and igCallStackTable::vfunc70 need; vfunc58 needs this const T& one. */
     void set(int index, const T& value) {
         int count = getCount();
         if (count != 0 && index >= 0 && index < count) {

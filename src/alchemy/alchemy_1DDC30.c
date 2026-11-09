@@ -8594,7 +8594,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDFB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__19igAnimationCombinerFv);
 
-#ifdef NON_MATCHING
 void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone) {
     igAnimationCombinerBoneInfoList* list =
         ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
@@ -8603,11 +8602,7 @@ void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* i
     int priority;
     if (count == 0) {
         func_00161B00(list, info);
-        igIntList* first = combiner->_boneInfoListBase;
-        int firstCount = first->_count;
-        if (firstCount != 0 && bone >= 0 && bone < firstCount) {
-            ((int*)first->_data)[bone] = 0;
-        }
+        combiner->_boneInfoListBase->set(bone, 0);
         combiner->_cacheValid = false;
         return;
     }
@@ -8637,9 +8632,6 @@ void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* i
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE350);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE500);
 

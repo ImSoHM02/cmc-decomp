@@ -15,6 +15,14 @@
 class igIntList : public igTDataList<int> {
 public:
     IG_DECLARE_META(igIntList)
+    /* hand: alch211. The template's bounds-checked store with the value taken by value (ruling
+       of 2026-11-09: an int list passes ints by value). Inlined in igCallStackTable::vfunc70 and func_001FE350. */
+    void set(int index, int value) {
+        int count = getCount();
+        if (count != 0 && index >= 0 && index < count) {
+            ((int*)_data)[index] = value;
+        }
+    }
 };
 
 #endif
