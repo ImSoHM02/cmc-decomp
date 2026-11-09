@@ -4088,3 +4088,10 @@ The constructor copies after `instantiateVtable` (recut1's follow-up), from main
 - **igCommonTraversal (0x1F26D0), reverted.** With all 24 raw reference members as `igRef<T>`, the standard body and the 24 copy names, the ivt and its copies link in place. The build then differs in exact `func_00209080`: `traversal->_attrStack` read through `igRef::operator T*()` swaps the saved registers of `manager` and `target`. The trial is in `build/ctor1/ct_trial.diff`, and the next step is in `handoff/ctor1.md`.
 - `cc.py` prints "kept mwccgap's code (the section lists differ)" for 1027D0, 1911B0, 1DDC30 and 1169E0 on a full rebuild. The build is byte-identical anyway. Not checked whether main prints it too.
 - GATES ctor1 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 12 better (12 now 100%), 0 worse, 0 new; matched functions 7691 -> 7703
+
+## alch219, 2026-11-09
+
+- Exact and unguarded: `func_001DAB70` (perspective from fields of view), `func_001DBF80` (quaternion to Euler angles; the matrix local's constructor is the identity call). `include/math.h` gains `tanf`, `asinf`, `atanf`, `atan2f`.
+- Guarded: `func_001DA530` (9 diff), `func_001DA0F0` (12 diff). Bare with a row: `func_001DA6A0` (24 diff; its body WARNs in defuse_check on a `mula.s` operand order, so it is not in the source).
+- Rows in `docs/hard-functions.md` after `func_001DBED0`. Hand-off: `handoff/alch219.md`.
+- GATES alch219 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (2 now 100%), 0 worse, 0 new; matched functions 7711 -> 7713
