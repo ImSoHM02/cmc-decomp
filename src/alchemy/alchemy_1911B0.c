@@ -3496,11 +3496,12 @@ void igPsx2VertexArray2::arkRegisterFields() {
     _Meta->_writeProxy = igVertexArray2::getClassMeta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__20igPsx2VertexArray1_1Fv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019B390);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019B430);
+void* igPsx2VertexArray1_1::instantiateVtable() {
+    igPsx2VertexArray1_1* object = new (0) igPsx2VertexArray1_1;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2VertexArray1_1::registerClass() {
     func_0015E780(arkRegister);

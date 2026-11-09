@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVertexArray.h"
 
-class igMemoryPool;
+#include "alchemy/igMemoryPool.h" /* hand: ctor9 (the inline constructor destroys _memPool on unwind) */
 
 /* igVertexArray1_1: meta 0x00471158, size 0x30, abstract, registered by func_001937C0.
    vtable 0x004661B0 (20 slots; from getMeta slot).
@@ -15,6 +15,7 @@ class igMemoryPool;
 class igVertexArray1_1 : public igVertexArray {
 public:
     IG_DECLARE_META(igVertexArray1_1)
+    igVertexArray1_1() { _vertexFormat = 0; } /* hand: ctor9 (instantiateVtable__20igPsx2VertexArray1_1Fv stores 0 at 0x1C) */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int vfuncF0(); /* 0xF0 allocates _vdata[15] (format bits 20..21 words per vertex), returns its size */ /* hand: toolsfix4, return type alch129 */
     virtual int vfuncF4(); /* 0xF4 allocates _vdata[17] and _vdata[18] (format bits 22, 23: 12 bytes per vertex), returns their size */ /* hand: toolsfix4, return type triage2 */

@@ -4362,7 +4362,12 @@ extern "C" void func_00124640() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__15igLocationTableFv);
+void* igLocationTable::instantiateVtable() {
+    igLocationTable* object = new (0) igLocationTable;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igLocationTable::registerClass() {
     func_0015E780(arkRegister);
@@ -4530,7 +4535,12 @@ extern "C" igObject* func_00124FD0(igMemoryPool* pool) {
     return object;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__20__internalObjectListFv);
+void* __internalObjectList::instantiateVtable() {
+    __internalObjectList* object = new (0) __internalObjectList;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void __internalObjectList::registerClass() {
     func_0015E780(arkRegister);
@@ -5284,7 +5294,12 @@ igExternalInfoEntry* igExternalInfoEntry::instantiateFromPool(igMemoryPool* pool
     return (igExternalInfoEntry*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__19igExternalInfoEntryFv);
+void* igExternalInfoEntry::instantiateVtable() {
+    igExternalInfoEntry* object = new (0) igExternalInfoEntry;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igExternalInfoEntry::registerClass() {
     func_0015E780(arkRegister);
@@ -5325,7 +5340,12 @@ void igExternalInfoEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__22igExternalIndexedEntryFv);
+void* igExternalIndexedEntry::instantiateVtable() {
+    igExternalIndexedEntry* object = new (0) igExternalIndexedEntry;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igExternalIndexedEntry::registerClass() {
     func_0015E780(arkRegister);
@@ -5375,7 +5395,12 @@ void igExternalIndexedEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__18igExternalDirEntryFv);
+void* igExternalDirEntry::instantiateVtable() {
+    igExternalDirEntry* object = new (0) igExternalDirEntry;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igExternalDirEntry::registerClass() {
     func_0015E780(arkRegister);
@@ -5436,7 +5461,12 @@ igEventTracker* igEventTracker::instantiateFromPool(igMemoryPool* pool) {
     return (igEventTracker*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__14igEventTrackerFv);
+void* igEventTracker::instantiateVtable() {
+    igEventTracker* object = new (0) igEventTracker;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igEventTracker::registerClass() {
     func_0015E780(arkRegister);
@@ -8718,7 +8748,12 @@ igPsx2File* igPsx2File::instantiateFromPool(igMemoryPool* pool) {
     return (igPsx2File*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__10igPsx2FileFv);
+void* igPsx2File::instantiateVtable() {
+    igPsx2File* object = new (0) igPsx2File;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPsx2File::registerClass() {
     func_0015E780(arkRegister);
