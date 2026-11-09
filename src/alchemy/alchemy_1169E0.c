@@ -12626,7 +12626,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__11igMetaFieldFP12igMetaObjecti);
+igMetaField::igMetaField(igMetaObject* meta, int flag) : igObject(meta, flag) {
+    _parentMetaObject = NULL;
+    _offset = 0;
+    _isRunTime = false;
+    _internalIndex = 0;
+    _default = NULL;
+    _externalEnumStorage = NULL;
+    _fieldName = NULL;
+    _parentMetaObject = NULL;
+    _invarianceFunction = NULL;
+    _resetMethod = 0;
+    _shallowCopyMethod = 0;
+    _deepCopyMethod = 0;
+    _constructCopyMethod = 0;
+    _isAlikeExactlyMethod = 0;
+    _isAlikeDeepMethod = 1;
+    _isAlikeShallowMethod = 2;
+    _persistent = true;
+}
 
 int igMetaField::vfunc64() {
     return -1;
