@@ -4812,3 +4812,8 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - Exact, kept guarded for a ruling: `func_0038C140` (`next = (u8)D_004934ED.value + 1;` and `next = (u8)D_004934ED.value;`, a `(u8)` cast on a `u8 : 4` bitfield read: the game masks the extracted field with 0xFF, 2.3 only with the cast).
 - NonMatching bodies committed: `func_002B0600` (4), `func_0033B8E0` (real `igLightStateSet`), `func_002B3540`/`func_002B3650` (1 instruction each), `func_002F4B70` (46). Rows updated.
 - `func_002B2CB0`: a `u16 mode` parameter breaks `func_002B3E70`; not kept.
+
+## game84
+- Unguarded: `func_0038C140` (game83's `(u8)` cast, now ruled), `func_0033AB80`. game83's "467 bytes from 0x2AF648" was the held-back `igRef` body: with no releasing declaration before the next `INCLUDE_ASM`, the function landed after `func_0033AC60` and every call to both moved (the first changed word is a `jal` at 0x2AF648 in another unit). Fix: `func_0033E5C0`'s prototype moved into a braced `extern "C"` block right after the function.
+- Exact and unguarded: `func_003A7380` (marker to a player's cell; bit 1 of `D_0048FDE0.vars.bits18A` as `if (!bit) side = 0; else side = 1;`, a ternary gives `movz`; `&D_004FE910` for the marker), `func_0033CC70` (three `igRef<igObject>` fields set to `NULL`; `func_00319600`'s prototype block moved after it).
+- NonMatching bodies: `func_002C4510` (difference 3), `func_002C3C80` (difference 19 with a `nop` before the join). Rows only: `func_002A89A0` (FP constants), `func_00303C40` (static inline, registers).
