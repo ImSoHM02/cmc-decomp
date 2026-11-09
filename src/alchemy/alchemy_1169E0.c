@@ -11287,7 +11287,6 @@ bool igMemoryDictionary::vfunc68() {
     return _capacity != 0;
 }
 
-#ifdef NON_MATCHING
 void igMemoryDictionary::vfunc64() {
     int pairs = _memoryEntries->_count / 2;
     igUnsignedIntListNoClean* entries = _memoryEntries;
@@ -11303,9 +11302,6 @@ void igMemoryDictionary::vfunc64() {
         entry += 2;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__18igMemoryDictionaryFv);
-#endif
 
 int igMemoryDictionary::vfunc6C() {
     return _count;
@@ -11429,7 +11425,6 @@ unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 igResult igMemoryDictionary::vfunc80(int capacity) {
     igRef<igUnsignedIntListNoClean> old = _memoryEntries;
     int oldCount = old->_count;
@@ -11459,9 +11454,6 @@ igResult igMemoryDictionary::vfunc80(int capacity) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMemoryDictionaryFi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00150E90);
 
