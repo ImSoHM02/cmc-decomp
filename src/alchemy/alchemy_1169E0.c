@@ -12952,7 +12952,34 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D2C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D390);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__12igMetaObjectFP12igMetaObjecti);
+igMetaObject::igMetaObject(igMetaObject* meta, int flag) : igObject(meta, flag) {
+    _metaFields = NULL;
+    _instances = NULL;
+    _children = NULL;
+    _parent = NULL;
+    _abstractProxy = NULL;
+    _writeProxy = NULL;
+    _templateObject = NULL;
+    _volatile = false;
+    _persistent = true;
+    _name = NULL;
+    _abstractState = false;
+    _majorVersion = 1;
+    _minorVersion = 0;
+    _index = 0;
+    _id = 0;
+    _metaFields = (__internalObjectList*)func_00124F30(NULL);
+    _runTimeSize = 0;
+    _instanceCount = 0;
+    _validity = 0;
+    _sizeofSize = -1;
+    _setupFunction = NULL;
+    _cleanupFunction = NULL;
+    _instanceFunction = NULL;
+    _getMetaObjectFunction = NULL;
+    _requiredAlignment = 4;
+    _poolName = NULL;
+}
 
 extern "C" igObject* func_0015D610(igMetaObject* meta) {
     return func_0015D620(meta, D_00470AA0);
