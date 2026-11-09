@@ -10181,7 +10181,9 @@ extern "C" void func_0013FDF0(igEventTracker* tracker, int capacity) {
     tracker->_capacity = capacity;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FE00);
+extern "C" int func_0013FE00(igEventTracker* tracker) {
+    return tracker->_count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FE10);
 
@@ -10719,21 +10721,63 @@ extern "C" void func_00145170(void* block) {
     memset(block, 0, 0x90);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145180);
+extern "C" int func_00145180(igEventRecord* record) {
+    for (int i = 0; i < 16; i++) {
+        if ((record->_argTypes & (3 << (i * 2))) == 0) {
+            return i;
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001451D0);
+extern "C" int func_001451D0(igEventRecord* record, int i) {
+    if (i < 16) {
+        return (record->_argTypes >> (i * 2)) & 3;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145200);
+extern "C" int func_00145200(igEventRecord* record, int i) {
+    if (i < 16) {
+        return record->_args[i]._int;
+    }
+    return -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145220);
+extern "C" void func_00145220(igEventRecord* record, int i, int value) {
+    if (i < 16) {
+        record->_argTypes = (1 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
+        record->_args[i]._int = value;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145270);
+extern "C" int func_00145270(igEventRecord* record, int i) {
+    if (i < 16) {
+        return record->_args[i]._int;
+    }
+    return -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145290);
+extern "C" void func_00145290(igEventRecord* record, int i, int value) {
+    if (i < 16) {
+        record->_argTypes = (2 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
+        record->_args[i]._int = value;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001452E0);
+extern "C" const char* func_001452E0(igEventRecord* record, int i) {
+    if (i < 16) {
+        return record->_args[i]._string;
+    }
+    return NULL;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145300);
+extern "C" void func_00145300(igEventRecord* record, int i, const char* value) {
+    if (i < 16) {
+        record->_argTypes = (3 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
+        record->_args[i]._string = value;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145340);
 
@@ -11570,7 +11614,9 @@ extern "C" void func_0014DED0() {
     D_00470A80.instantiate(func_001523F0());
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014DF40);
+extern "C" void func_0014DF40(igMedia* media) {
+    func_00161B00(D_00470A80, media);
+}
 
 extern "C" void func_0014DF50() {
     D_00470A68 = NULL;
@@ -18329,7 +18375,13 @@ igMetaObject* igMemoryPoolContextInfo::getMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018CAD0);
 
+#ifdef NON_MATCHING
+igMetaObject* igMemoryFile::getMeta() {
+    return _Meta;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__12igMemoryFileFv);
+#endif
 
 igMetaObject* igMemoryDictionary::getMeta() {
     return _Meta;
@@ -18407,7 +18459,13 @@ igMetaField* igFloatArrayMetaField::vfunc54() {
     return D_0046FF38;
 }
 
+#ifdef NON_MATCHING
+igMetaObject* igFile::getMeta() {
+    return _Meta;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__6igFileFv);
+#endif
 
 igMetaObject* igExternalInfoEntry::getMeta() {
     return _Meta;
