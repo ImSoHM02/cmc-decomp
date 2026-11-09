@@ -3820,3 +3820,9 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_001B3950` exact and unguarded: the new `igPsx2ClutList` pool struct with an `isUsed(int)` inline; the loop guard is `i > -1` (`slti`/`beqz`), `i >= 0` gives `bgez`.
 - `func_001B40C0`: guarded NON_MATCHING, 7 register diffs (slot and texture locals swap s1/s2) over three spellings; row written.
 - GATES alch204 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7654 -> 7656
+
+## game51, 2026-11-09
+- `func_00331660` exact and unguarded (game_32E630, the timed track's seek): `(s64)frame * 1000000000 / 60` gives the game's `cvt.w.s`/`mfc1` and the shift-add multiply with no extension; `(s64)(s32)frame`, an `s32` local or `* 1000000000LL` add a `dsll32`/`dsra32 0` (58 diff). `UnkTrack` 0x88 is now `s64 unk88` (range end, clamped to the target's length).
+- `func_003BA0B0` guarded NON_MATCHING, 37 of 64: the colour's high half is `ori 0xFFFF; and` (known difference 15); `s32 hi = (u16)(rgba >> 16)` is the closest; `func_003B9FA0` and `func_003BA1B0` open the same way. game_3B8680 now includes `game/layer2d.h`.
+- `func_003C5880`/`func_003C5980`: 10 of 61 with an `s32` return and `return (s16)(...)`, but the matched callers then add their own extension (build FAILED), so they stay assembly; row updated.
+- GATES game51 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
