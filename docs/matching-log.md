@@ -3657,7 +3657,12 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
-## alch218, 2026-11-09
+## alch220, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `916a99a`). Blocks `build/alch220/a1.txt` (igEventTracker 0x74, igLocationTable 0x78), `b*.txt`, `c*.txt`, `d*.txt` (0x74 variants), `e1.txt` (igMetaObject 0x40 draft, not tried) with `tools/lane/try.sh`; scripts `runv.sh`, `showasm.sh` (copied from alch218).
+- Renamed igLocationTable 0x78 to `vfunc78__15igLocationTableFi` and igEventTracker 0x74 to `vfunc74__14igEventTrackerFi` (header slots `void vfunc78(int capacity)` and `int vfunc74(int value)`); byte-identical, gates 4/4 on that commit.
+- igLocationTable 0x78 (rehash) EXACT under try.sh, not committed: it calls slot 0x74 as `vfunc74(key, index)` and stops when that returns 0; igLocationTable's vtable is emitted from C, so declaring 0x74 with arguments renames its vtable entry to `vfunc74__15igLocationTableFUii`, which does not link while 0x74 is asm under `...Fv` (build failed). Needs a ruling to rename 0x74 to `...FUii`. The exact body walks a five-word `struct igLocation*` (the target divides the byte difference by 20) with `D_003F02A0` as the empty bucket.
+- igEventTracker 0x74: guarded, 7 diffs (row): only `i` and `offset` swap s0/s2.
+- GATES alch220 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7783 -> 7783.
 Volume lane on alchemy_1169E0 (chain alch11v, from `b2c8bdb`). Blocks `build/alch218/a1.txt` (igSymbolTable 0x5C), `c*.txt` (igEventTracker 0x6C, from `gen6c.py`), `d1.txt`-`d3.txt` (igPsx2Thread/igPsx2Semaphore) with `tools/lane/try.sh`; scripts `runv.sh`, `showasm.sh`.
 - igSymbolTable 0x5C exact first try with igLocationTable 0x5C's spelling (`int* symbol`, one `const char* text;`, assignment in the `!= NULL` test) and an else branch zeroing the outputs.
 - igEventTracker 0x6C exact: a second pointer `q = p + 1` after the length byte (one pointer: the registers differ), the four bytes as `(b[3] << 24) | (b[2] << 16) | (b[1] << 8) | b[0]` (the other order: 4 diffs), and `if (flags & 1) { *value = ...; } else { return D_0042B278; } return D_0042B270;` (an early return: 22).
@@ -4133,3 +4138,17 @@ igPsx2VisualContext (alchemy_1911B0), from main `916a99a`. Hand-off: `handoff/ct
 - `vfunc320` shifted registers; fixed by `._ptr` reads of the stacks. Full build byte-identical.
 - Open: `vfunc318` (99.69% -> 97.84%) wants the same `._ptr` reads; game_31DE60 `func_00321470` WARN is a fingerprint change from the `__destroy_arr` rename (gate_known.txt:199 needs the orchestrator); game_317E20 `func_00317FB0` 83.52 -> 83.49 from the same rename.
 - GATES ctor5 (final): build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT, 10 better (10 now 100%), 2 worse, 0 new; matched functions 7783 -> 7793
+
+## alch221, 2026-11-09
+- Exact and unguarded: `func_001D4A20` (box against plane: a `bool` local for `func_001D60B0`'s result gives the `andi 0xFF`), `func_001DBCE0` (quaternion from angles: the four shared products declared before the first store, `z = cy * szcx + sy * czsx`).
+- `func_001DA6A0`: 1 diff with the declaration `float sx, sy, sz, cx, cy, cz, sxsy, cxsz;` (colouring solved); m20's `mula.s` operand order is left and defuse_check WARNs, so it stays bare. Notes added to the rows of `func_001DA530`, `func_001DA0F0`, `func_001D4290`, `func_001DBED0`, `func_001D71F0`.
+- `func_001D90E0`/`func_001D9160` are igRef destructor weak copies: skipped. Hand-off: `handoff/alch221.md`.
+- GATES alch221 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7783 -> 7785
+
+## ctor6, 2026-11-09
+ctor1's recipe on three more 1DDC30 classes, from main `916a99a`. Scripts in `build/ctor6/`: `fb.sh` (full build), `syms.py`, and one-shot edit scripts `sorter_hdr.py`, `sorter_src.py`, `morph_src.py`, `ctrav_src.py`, `known_fix.py`. Each class was byte-identical on its first full build.
+- **igSorter (0x1E1380):** the 0x08-0x78 reference members `igRef<T>` from ctor3's `sorter_members.txt` (hand lines `/* hand: ctor6 */`; `_cachedPackage` at 0x7C stays raw), ivt in C, the 15 copies 0x1E15F0-0x1E19E0 linked from C, 14 newly named (`__dt__`/`__ct__` of `igRef<>` over igRenderPackagePool, igDepthWriteStateAttr, igCullFaceAttr, igRenderPackageList, igDisplayListAttr, igGeometry, igRenderPackage). No exact igSorter user moved.
+- **igMorphInstance (0x1EA180):** 9 members `igRef<T>`, ivt in C, copies 0x1EA2C0-0x1EA3A0 linked; `0x1EA3A0` is the implicit `__ct__10igGeometryFv`. The earlier base destructor copy `0x1E95B0` is named `__dt__10igGeometryFv` and its INCLUDE_ASM line renamed to it (the split writes `__dt__10igGeometryFv.s`). The original's game function `func_003229E0` takes the address of 0x1EA350 (now `__ct__22igRef<13igVertexArray>Fv`) for an array constructor, so its `config/gate_known.txt` fingerprint moved; refreshed (same finding, `b2d8b10483e6`).
+- **igCompileTraversal (0x1F1A30):** 7 members `igRef<T>`, ivt in C (it calls `__ct__17igCommonTraversalFv` and `__dt__17igCommonTraversalFv` out of line, as igFrustCullTraversal), copies 0x1F1B50-0x1F1BF0 linked; `0x1F1BD0` named `__ct__37igRef<28igBlendMatrixPaletteAttrList>Fv`.
+- Not started: igDriverDatabase (0x129680) and igMediaFile (0x123730) in 1169E0. Their members are already `igRef<T>` (twins1) and their ivts inline the member constructors (only `__ct__8igObjectFv` is called); the INCLUDE_ASM copies after them are `func_00129770`, `func_001297F0` and `func_001237F0`.
+- GATES ctor6 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 29 better (29 now 100%), 0 worse, 0 new; matched functions 7783 -> 7812

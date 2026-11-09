@@ -1817,7 +1817,15 @@ extern "C" bool func_001D4830(igAABox* box, igPlane* plane) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4890);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4A20);
+/* Box contains plane: 1 when the plane cuts the box, 0 otherwise (an empty box is outside). */
+extern "C" igVolumeContainment func_001D4A20(igVolume* a, igVolume* b) {
+    igAABox* box = (igAABox*)a;
+    if (box->_min.x > box->_max.x) {
+        return IG_VOLUME_OUTSIDE;
+    }
+    bool cuts = func_001D60B0((igPlane*)b, box);
+    return cuts ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+}
 
 /* Box contains box: 0 outside, 1 overlapping, 2 inside. */
 extern "C" igVolumeContainment func_001D4A70(igVolume* a, igVolume* b) {
@@ -3348,7 +3356,26 @@ extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, f
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBAC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBCE0);
+/* Quaternion from rotation angles about x, y and z. */
+extern "C" void func_001DBCE0(igQuaternionf* q, float x, float y, float z) {
+    float hx = 0.5f * -x;
+    float cx = cosf(hx);
+    float hy = 0.5f * -y;
+    float cy = cosf(hy);
+    float hz = 0.5f * -z;
+    float cz = cosf(hz);
+    float sx = sinf(hx);
+    float sy = sinf(hy);
+    float sz = sinf(hz);
+    float cxcz = cx * cz;
+    float sxsz = sx * sz;
+    float szcx = sz * cx;
+    float czsx = cz * sx;
+    q->x = sx * cy * cz + cx * sy * sz;
+    q->y = sy * cxcz - cy * sxsz;
+    q->z = cy * szcx + sy * czsx;
+    q->w = cy * cxcz - sy * sxsz;
+}
 
 #ifdef NON_MATCHING
 /* FP registers and multiply order differ (row in hard-functions.md) */
