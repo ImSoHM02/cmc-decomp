@@ -504,7 +504,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00256EB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002570B0);
 
-#ifdef NON_MATCHING
 extern s64 D_0047CA58;
 extern int D_0047C780[];
 extern int D_0047C878[];
@@ -536,9 +535,6 @@ extern "C" int func_00257BB0(int i)
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257BB0);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" Ps2Buffer* func_00257CF0(Ps2Buffer* node, s64 key)

@@ -401,7 +401,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DA70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DB90);
 
-#ifdef NON_MATCHING
 extern char D_0043B3E0[];
 
 extern "C" s64 func_0024DD50(int reg)
@@ -425,9 +424,6 @@ extern "C" s64 func_0024DD50(int reg)
     printf(D_0043B3E0, reg);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DD50);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DE90);
 

@@ -491,7 +491,6 @@ extern "C" void func_00260800()
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00260840()
 {
     DisableIntc(9);
@@ -504,9 +503,6 @@ extern "C" void func_00260840()
     }
     DeleteSema(D_0047D888);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260840);
-#endif
 
 extern "C" void func_002608C0()
 {
@@ -536,7 +532,6 @@ extern "C" void func_00260EF0(int msec)
     func_00260F10(msec * 1000);
 }
 
-#ifdef NON_MATCHING
 extern const Ps2SemaParam D_003F98D0;
 extern int D_0047D75C;
 extern "C" int CreateSema(Ps2SemaParam* param);
@@ -554,9 +549,6 @@ extern "C" void func_00260F10(int usec)
     D_0047D75C += end - start;
     DeleteSema(sema);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260F10);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_00260FB0(Ps2Delta* n, int t)
