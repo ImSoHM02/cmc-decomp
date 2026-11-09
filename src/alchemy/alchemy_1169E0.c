@@ -11418,7 +11418,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CD10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CDB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CE70);
+extern "C" int func_0014CE70(__internalObjectList* list, int index) {
+    int i;
+    for (i = index; i < list->_count - 1; i++) {
+        list->_data[i] = list->_data[i + 1];
+    }
+    if (index < list->_count) {
+        list->_count--;
+        return index;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CEC0);
 
@@ -11882,7 +11892,11 @@ extern "C" igMemoryPool* func_0014F6B0(void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F6C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F730);
+extern "C" char* func_0014F730(const char* string) {
+    char* copy = (char*)func_0014F420(strlen(string) + 1);
+    strcpy(copy, string);
+    return copy;
+}
 
 extern "C" void func_0014F780(void* block) {
     func_0014F610(block);
@@ -12174,7 +12188,16 @@ extern "C" void func_00151C10(const char* name, void** buffer, int* size) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151C80);
+extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start);
+
+extern "C" void func_00151C80(const char* name) {
+    if (D_00470A88) {
+        igObject* entry = func_00161F90(D_00470A88, igNamedObject_k_name, name);
+        if (entry) {
+            func_00161DD0(D_00470A88, entry, 0);
+        }
+    }
+}
 
 igResult igMemoryFile::vfunc54(OpenMode mode) {
     if (_bIsOpen) {
@@ -12368,7 +12391,12 @@ void igMemoryPool::vfunc158(int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152700);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152790);
+extern "C" igMemoryPool* func_00152790(int index) {
+    if (index & 1) {
+        return D_00470AB8->_data[index >> 1];
+    }
+    return D_00470AB0->_data[index >> 1];
+}
 
 igResult igMemoryPool::vfuncA4(unsigned int size) {
     return D_0042B278;
@@ -12977,7 +13005,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015A980);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015A9F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015AA70);
+extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool) {
+    int count = array->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        if (array->_data[i] == pool) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015AAC0);
 
@@ -13206,7 +13243,13 @@ extern "C" int func_0015BEE0(igMetaEnum* metaEnum) {
     return metaEnum->_names->_count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BEF0);
+extern "C" igStringRef func_0015BEF0(igMetaEnum* metaEnum, int index) {
+    igStringRefList* names = metaEnum->_names;
+    if (names && index >= 0 && index < names->_count) {
+        return func_0013D210(names, index);
+    }
+    return igStringRef();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF40);
 
@@ -13933,9 +13976,13 @@ extern "C" void* func_00160BE0(igObject* owner, unsigned int size, unsigned shor
     return func_00160E30(owner)->alloc(size, align);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160C30);
+extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned int size) {
+    return func_00160E30(object)->vfuncCC(count, size);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160C80);
+extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size) {
+    return func_00160E30(object)->vfuncD4(block, size);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160CD0);
 
@@ -14093,7 +14140,18 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161B60);
+extern "C" void func_00161B60(igObjectList* list, igObjectList* other) {
+    igObject** data = (igObject**)other->_data;
+    int count = other->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igObject* object = data[i];
+        if (object) {
+            igObjectRef::addRef(object);
+        }
+    }
+    func_0013A8E0(list, other->_count, (const int*)other->_data);
+}
 
 extern "C" void func_00161BB0(igObjectList* list, int count) {
     int oldCount = list->_count;
