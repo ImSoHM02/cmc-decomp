@@ -113,15 +113,15 @@ extern "C" igMetaObject* func_0019C990();
 extern igMetaField* D_00472648;
 extern "C" void func_0014DDE0(igMetaField* field, long value);
 extern "C" void func_001375E0(igMetaField* field, bool value);
-extern "C" igMetaField* func_0011D500();
-extern "C" igMetaField* func_0012FF10();
+extern "C" igMetaField* func_0011D500(igMemoryPool* pool);
+extern "C" igMetaField* func_0012FF10(igMemoryPool* pool);
 extern "C" void func_0016DF50(igMetaField* field, unsigned int value);
 extern igMetaField* D_0046F9E0;
-extern "C" igMetaField* func_00121250();
+extern "C" igMetaField* func_00121250(igMemoryPool* pool);
 extern igMetaField* D_0046F3F0;
 extern igMetaField* D_0046FF28;
 extern igMetaObject* D_0046FF58;
-extern "C" igMetaField* func_001173B0();
+extern "C" igMetaField* func_001173B0(igMemoryPool* pool);
 extern igMetaField* D_0046FC30;
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
@@ -422,12 +422,12 @@ class igMetaEnum;
 /* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
 extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
                                      int count);
-extern "C" igMetaField* func_0011EDB0(); /* makes an igObjectRefMetaField */
-extern "C" igMetaField* func_00117A90(); /* makes an igUnsignedIntMetaField */
-extern "C" igMetaField* func_00127010(); /* makes an igFloatMetaField */
-extern "C" igMetaField* func_0011AAF0(); /* makes an igStringMetaField */
-extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
-extern "C" igMetaField* func_00128E30(); /* makes an igEnumMetaField */
+extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
+extern "C" igMetaField* func_00117A90(igMemoryPool* pool); /* makes an igUnsignedIntMetaField */
+extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool); /* makes an igStringMetaField */
+extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
+extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
 /* Field defaults: int (0x14CB20), enum (0x13F9F0), float (0x1465F0) and string (0x16A420). */
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_0013F9F0(igMetaField* field, int* value);

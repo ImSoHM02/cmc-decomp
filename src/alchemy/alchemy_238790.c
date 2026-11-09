@@ -51,12 +51,12 @@ extern "C" void func_00238790();
 #include "alchemy/igVec4fMetaField.h"
 
 /* Meta-field factories of other files (names unknown yet; alchemy_18D5C0 names the same). */
-extern "C" igMetaField* func_0011EDB0(); /* makes an igObjectRefMetaField */
-extern "C" igMetaField* func_001252B0(); /* makes an igIntMetaField */
-extern "C" igMetaField* func_00127010(); /* makes an igFloatMetaField */
-extern "C" igMetaField* func_00128E30(); /* makes an igEnumMetaField */
-extern "C" igMetaField* func_0011AAF0(); /* makes an igStringMetaField */
-extern "C" igMetaField* func_0012FF10(); /* makes an igBoolMetaField */
+extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
+extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
+extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
+extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool); /* makes an igStringMetaField */
+extern "C" igMetaField* func_0012FF10(igMemoryPool* pool); /* makes an igBoolMetaField */
 /* Default values of meta-fields (int, string, enum). */
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_0016A420(igMetaField* field, const char* value);

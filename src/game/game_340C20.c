@@ -31,9 +31,9 @@ extern igRef<UnkAnimTimer> D_00503368;
 
 igObjectRef arkRegister__19igBlendFunctionAttrFv(void);
 void registerClass__14igMaterialAttrFv(void);
-igMetaField *func_0011EDB0(void);
-igMetaField *func_00127010(void);
-igMetaField *func_0012FF10(void);
+igMetaField *func_0011EDB0(igMemoryPool *pool);
+igMetaField *func_00127010(igMemoryPool *pool);
+igMetaField *func_0012FF10(igMemoryPool *pool);
 void func_001465F0(igMetaField *field, float value);
 void *func_00159600(int arg);
 void func_0015E080(void (*cleanup)(void), igMetaObject *(*proxy)(void));

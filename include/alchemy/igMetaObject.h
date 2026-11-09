@@ -59,7 +59,7 @@ class igMemoryPool;
 typedef igObjectRef (*igArkRegisterFunction)();
 typedef igMetaObject* (*igGetMetaFunction)();
 typedef void (*igRegisterClassFunction)();
-typedef igMetaField* (*igMetaFieldFactory)();
+typedef igMetaField* (*igMetaFieldFactory)(igMemoryPool* pool);
 /* hand: alchfix1. A class's instance function (igMetaObject::_instanceFunction): allocates
    the object in the pool (the default pool when null) and constructs it (func_00116D70 for
    igUnsignedShortMetaField). */

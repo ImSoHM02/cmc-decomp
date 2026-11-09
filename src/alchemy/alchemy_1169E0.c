@@ -302,19 +302,19 @@ extern "C" void func_0016A420(igMetaField* field, const char* value);
 extern "C" void func_001375E0(igMetaField* field, bool value);
 extern "C" void func_00123E80();
 extern "C" void func_0015E080(void (*function)());
-extern "C" igObject* func_00116CD0(igMemoryPool* pool);
-extern "C" igObject* func_001173B0(igMemoryPool* pool);
-extern "C" igObject* func_00117A90(igMemoryPool* pool);
-extern "C" igObject* func_0011AAF0(igMemoryPool* pool);
-extern "C" igObject* func_0011B460(igMemoryPool* pool);
-extern "C" igObject* func_0011D500(igMemoryPool* pool);
-extern "C" igObject* func_0011EDB0(igMemoryPool* pool);
-extern "C" igObject* func_00121250(igMemoryPool* pool);
+extern "C" igMetaField* func_00116CD0(igMemoryPool* pool);
+extern "C" igMetaField* func_001173B0(igMemoryPool* pool);
+extern "C" igMetaField* func_00117A90(igMemoryPool* pool);
+extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool);
+extern "C" igMetaField* func_0011B460(igMemoryPool* pool);
+extern "C" igMetaField* func_0011D500(igMemoryPool* pool);
+extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool);
+extern "C" igMetaField* func_00121250(igMemoryPool* pool);
 extern "C" igObject* func_00124F30(igMemoryPool* pool);
-extern "C" igObject* func_001252B0(igMemoryPool* pool);
-extern "C" igObject* func_00128E30(igMemoryPool* pool);
-extern "C" igObject* func_0012F230(igMemoryPool* pool);
-extern "C" igObject* func_0012FF10(igMemoryPool* pool);
+extern "C" igMetaField* func_001252B0(igMemoryPool* pool);
+extern "C" igMetaField* func_00128E30(igMemoryPool* pool);
+extern "C" igMetaField* func_0012F230(igMemoryPool* pool);
+extern "C" igMetaField* func_0012FF10(igMemoryPool* pool);
 extern "C" void func_0015EF40(igObject* object, igMetaObject* meta);
 extern "C" igObject* func_0016E300(igObject* object, igMetaObject* meta, int flag);
 extern "C" void func_0013F9F0(igMetaField* field, int* value);
@@ -533,11 +533,11 @@ extern "C" void func_00116C40() {
 }
 
 /* The factory of igUnsignedShortMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_00116CD0(igMemoryPool* pool) {
+extern "C" igMetaField* func_00116CD0(igMemoryPool* pool) {
     if (igUnsignedShortMetaField::_Meta && igUnsignedShortMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igUnsignedShortMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igUnsignedShortMetaField::_Meta, pool);
     } else {
-        return func_00116D70(pool);
+        return (igMetaField*)func_00116D70(pool);
     }
 }
 
@@ -630,7 +630,7 @@ igMetaObject* igUnsignedShortMetaField::getStaticMeta() {
 igMetaField* igUnsignedShortArrayMetaField_k_num;
 
 void igUnsignedShortArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igUnsignedShortArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -657,11 +657,11 @@ extern "C" void func_00117320() {
 }
 
 /* The factory of igUnsignedLongMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_001173B0(igMemoryPool* pool) {
+extern "C" igMetaField* func_001173B0(igMemoryPool* pool) {
     if (igUnsignedLongMetaField::_Meta && igUnsignedLongMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igUnsignedLongMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igUnsignedLongMetaField::_Meta, pool);
     } else {
-        return func_00117450(pool);
+        return (igMetaField*)func_00117450(pool);
     }
 }
 
@@ -754,7 +754,7 @@ igMetaObject* igUnsignedLongMetaField::getStaticMeta() {
 igMetaField* igUnsignedLongArrayMetaField_k_num;
 
 void igUnsignedLongArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igUnsignedLongArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -781,11 +781,11 @@ extern "C" void func_00117A00() {
 }
 
 /* The factory of igUnsignedIntMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_00117A90(igMemoryPool* pool) {
+extern "C" igMetaField* func_00117A90(igMemoryPool* pool) {
     if (igUnsignedIntMetaField::_Meta && igUnsignedIntMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igUnsignedIntMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igUnsignedIntMetaField::_Meta, pool);
     } else {
-        return func_00117B30(pool);
+        return (igMetaField*)func_00117B30(pool);
     }
 }
 
@@ -883,7 +883,7 @@ igMetaObject* igUnsignedIntMetaField::getStaticMeta() {
 igMetaField* igUnsignedIntArrayMetaField_k_num;
 
 void igUnsignedIntArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igUnsignedIntArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -956,9 +956,9 @@ extern "C" void func_001183F0() {
     }
 }
 
-extern "C" igObject* func_00118480(igMemoryPool* pool) {
+extern "C" igMetaField* func_00118480(igMemoryPool* pool) {
     igUnsignedCharArrayMetaField::registerClass();
-    return func_0015D620(igUnsignedCharArrayMetaField::_Meta, pool);
+    return (igMetaField*)func_0015D620(igUnsignedCharArrayMetaField::_Meta, pool);
 }
 
 void* igUnsignedCharArrayMetaField::instantiateVtable() {
@@ -996,7 +996,7 @@ igMetaObject* igUnsignedCharMetaField::getStaticMeta() {
 igMetaField* igUnsignedCharArrayMetaField_k_num;
 
 void igUnsignedCharArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igUnsignedCharArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -1085,7 +1085,7 @@ igMetaField* igThreadManager_k_threadList;
 igMetaField* igThreadManager_k_sema;
 
 void igThreadManager::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_threadList", "_sema"};
     static igMetaField** slots[] = {&igThreadManager_k_threadList, &igThreadManager_k_sema};
     static int offsets[] = {0x8, 0xC};
@@ -1216,7 +1216,7 @@ igMetaField* igThread_k_isMaster;
 igMetaField* igThread_k_userStack;
 
 void igThread::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_0011D500, func_0011D500, func_00117A90, func_0011D500, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_priority", "_type", "_scope", "_state", "_arg", "_stack", "_stackSize", "_function", "_isMaster", "_userStack"};
     static igMetaField** slots[] = {&igThread_k_priority, &igThread_k_type, &igThread_k_scope, &igThread_k_state, &igThread_k_arg, &igThread_k_stack, &igThread_k_stackSize, &igThread_k_function, &igThread_k_isMaster, &igThread_k_userStack};
     static int offsets[] = {0x18, 0xC, 0x10, 0x14, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x2D};
@@ -1364,7 +1364,7 @@ igMetaField* igSymbolTable_k_symbolNames;
 igMetaField* igSymbolTable_k_sourceFileNames;
 
 void igSymbolTable::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_00117A90, func_00117A90, func_00117A90, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_lowAddress", "_highAddress", "_hashIncrement", "_symbols", "_hashIndex", "_symbolNames", "_sourceFileNames"};
     static igMetaField** slots[] = {&igSymbolTable_k_capacity, &igSymbolTable_k_hashCapacity, &igSymbolTable_k_lowAddress, &igSymbolTable_k_highAddress, &igSymbolTable_k_hashIncrement, &igSymbolTable_k_symbols, &igSymbolTable_k_hashIndex, &igSymbolTable_k_symbolNames, &igSymbolTable_k_sourceFileNames};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28};
@@ -1439,7 +1439,7 @@ igMetaField* igStructMetaField_k_size;
 igMetaField* igStructMetaField_k_alignment;
 
 void igStructMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_alignment"};
     static igMetaField** slots[] = {&igStructMetaField_k_alignment};
     static int offsets[] = {0x34};
@@ -1511,7 +1511,7 @@ igMetaField* igStringTable_k_strings;
 igMetaField* igStringTable_k_hashIndex;
 
 void igStringTable::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_strings", "_hashIndex"};
     static igMetaField** slots[] = {&igStringTable_k_capacity, &igStringTable_k_hashCapacity, &igStringTable_k_strings, &igStringTable_k_hashIndex};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
@@ -1649,7 +1649,7 @@ igMetaField* igStringObj_k_buffer;
 igMetaField* igStringObj_k_length;
 
 void igStringObj::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_00117A90};
+    static igMetaFieldFactory factories[] = {func_00121250, func_00117A90};
     static const char* names[] = {"_buffer", "_length"};
     static igMetaField** slots[] = {&igStringObj_k_buffer, &igStringObj_k_length};
     static int offsets[] = {0x8, 0xC};
@@ -1670,11 +1670,11 @@ void igStringObj::arkRegisterFields() {
 }
 
 /* The factory of igStringMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_0011AAF0(igMemoryPool* pool) {
+extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool) {
     if (igStringMetaField::_Meta && igStringMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igStringMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igStringMetaField::_Meta, pool);
     } else {
-        return func_0011AC30(pool);
+        return (igMetaField*)func_0011AC30(pool);
     }
 }
 
@@ -1729,7 +1729,7 @@ igMetaField* igStringMetaField_k_destruct;
 igMetaField* igStringMetaField_k_refCounted;
 
 void igStringMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_refCounted"};
     static igMetaField** slots[] = {&igStringMetaField_k_refCounted};
     static int offsets[] = {0x38};
@@ -1804,7 +1804,7 @@ igMetaObject* igStringMetaField::getStaticMeta() {
 igMetaField* igStringArrayMetaField_k_num;
 
 void igStringArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igStringArrayMetaField_k_num};
     static int offsets[] = {0x3C};
@@ -1831,11 +1831,11 @@ extern "C" void func_0011B3D0() {
 }
 
 /* The factory of igShortMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_0011B460(igMemoryPool* pool) {
+extern "C" igMetaField* func_0011B460(igMemoryPool* pool) {
     if (igShortMetaField::_Meta && igShortMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igShortMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igShortMetaField::_Meta, pool);
     } else {
-        return func_0011B500(pool);
+        return (igMetaField*)func_0011B500(pool);
     }
 }
 
@@ -1928,7 +1928,7 @@ igMetaObject* igShortMetaField::getStaticMeta() {
 igMetaField* igShortArrayMetaField_k_num;
 
 void igShortArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igShortArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -2061,7 +2061,7 @@ igMetaField* igResource_k_IGBSharingState;
 igMetaField* igResource_k_IGBChunkSize;
 
 void igResource::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011AAF0, func_0011AAF0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_001252B0};
     static const char* names[] = {"_imageDirectory", "_directoryList", "_relativeFilePath", "_absoluteFilePath", "_asyncLoadState", "_loadQueue", "_loadThread", "_autoCompatibility", "_alignmentStrings", "_alignmentValues", "_postProcessAsyncronousFilesState", "_temporaryMemoryPool", "_dataMemoryPool", "_objectMemoryPool", "_IGBSharingState", "_IGBChunkSize"};
     static igMetaField** slots[] = {&igResource_k_imageDirectory, &igResource_k_directoryList, &igResource_k_relativeFilePath, &igResource_k_absoluteFilePath, &igResource_k_asyncLoadState, &igResource_k_loadQueue, &igResource_k_loadThread, &igResource_k_autoCompatibility, &igResource_k_alignmentStrings, &igResource_k_alignmentValues, &igResource_k_postProcessAsyncronousFilesState, &igResource_k_temporaryMemoryPool, &igResource_k_dataMemoryPool, &igResource_k_objectMemoryPool, &igResource_k_IGBSharingState, &igResource_k_IGBChunkSize};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44};
@@ -2158,7 +2158,7 @@ igMetaField* igRegistry_k_showQueries;
 igMetaField* igRegistry_k_valueNameCaseSensitive;
 
 void igRegistry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_valueTable", "_registryFile", "_additionalSectionNames", "_showQueries", "_valueNameCaseSensitive"};
     static igMetaField** slots[] = {&igRegistry_k_valueTable, &igRegistry_k_registryFile, &igRegistry_k_additionalSectionNames, &igRegistry_k_showQueries, &igRegistry_k_valueNameCaseSensitive};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x15};
@@ -2253,7 +2253,7 @@ igMetaField* igRegistryValue_k_value;
 igMetaField* igRegistryValue_k_valueName;
 
 void igRegistryValue::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_section", "_value", "_valueName"};
     static igMetaField** slots[] = {&igRegistryValue_k_section, &igRegistryValue_k_value, &igRegistryValue_k_valueName};
     static int offsets[] = {0x8, 0xC, 0x10};
@@ -2301,7 +2301,7 @@ igMetaField* igRefMetaField_k_construct;
 igMetaField* igRefMetaField_k_destruct;
 
 void igRefMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10};
     static const char* names[] = {"_construct", "_destruct"};
     static igMetaField** slots[] = {&igRefMetaField_k_construct, &igRefMetaField_k_destruct};
     static int offsets[] = {0x34, 0x35};
@@ -2327,11 +2327,11 @@ extern "C" void func_0011D470() {
 }
 
 /* The factory of igRawRefMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_0011D500(igMemoryPool* pool) {
+extern "C" igMetaField* func_0011D500(igMemoryPool* pool) {
     if (igRawRefMetaField::_Meta && igRawRefMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igRawRefMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igRawRefMetaField::_Meta, pool);
     } else {
-        return func_0011D5A0(pool);
+        return (igMetaField*)func_0011D5A0(pool);
     }
 }
 
@@ -2424,7 +2424,7 @@ igMetaObject* igRawRefMetaField::getStaticMeta() {
 igMetaField* igRawRefArrayMetaField_k_num;
 
 void igRawRefArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igRawRefArrayMetaField_k_num};
     static int offsets[] = {0x38};
@@ -2478,7 +2478,7 @@ igMetaObject* igQueue::getClassMeta() {
 igMetaField* igQueue_k_serviceThreads;
 
 void igQueue::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_serviceThreads"};
     static igMetaField** slots[] = {&igQueue_k_serviceThreads};
     static int offsets[] = {0x8};
@@ -2548,7 +2548,7 @@ igMetaField* igPluginHelper_k_libraryLoader;
 igMetaField* igPluginHelper_k_loadedPlugins;
 
 void igPluginHelper::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_pluginExtension", "_repositoryList", "_libraryLoader", "_loadedPlugins"};
     static igMetaField** slots[] = {&igPluginHelper_k_pluginExtension, &igPluginHelper_k_repositoryList, &igPluginHelper_k_libraryLoader, &igPluginHelper_k_loadedPlugins};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
@@ -2654,7 +2654,7 @@ igMetaField* igPluginRepository_k_location;
 igMetaField* igPluginRepository_k_locationType;
 
 void igPluginRepository::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_00128E30};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_00128E30};
     static const char* names[] = {"_location", "_locationType"};
     static igMetaField** slots[] = {&igPluginRepository_k_location, &igPluginRepository_k_locationType};
     static int offsets[] = {0xC, 0x10};
@@ -2701,7 +2701,7 @@ igMetaField* igObjectStringMap_k_names;
 igMetaField* igObjectStringMap_k_data;
 
 void igObjectStringMap::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_names", "_data"};
     static igMetaField** slots[] = {&igObjectStringMap_k_names, &igObjectStringMap_k_data};
     static int offsets[] = {0x8, 0xC};
@@ -2726,11 +2726,11 @@ void igObjectStringMap::arkRegisterFields() {
 }
 
 /* The factory of igObjectRefMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_0011EDB0(igMemoryPool* pool) {
+extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool) {
     if (igObjectRefMetaField::_Meta && igObjectRefMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igObjectRefMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igObjectRefMetaField::_Meta, pool);
     } else {
-        return func_0011EE50(pool);
+        return (igMetaField*)func_0011EE50(pool);
     }
 }
 
@@ -2779,7 +2779,7 @@ igMetaField* igObjectRefMetaField_k_refCounted;
 igMetaField* igObjectRefMetaField_k_poolName;
 
 void igObjectRefMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10, func_0011AAF0};
     static const char* names[] = {"_metaObject", "_refCounted", "_poolName"};
     static igMetaField** slots[] = {&igObjectRefMetaField_k_metaObject, &igObjectRefMetaField_k_refCounted, &igObjectRefMetaField_k_poolName};
     static int offsets[] = {0x38, 0x3C, 0x40};
@@ -2851,7 +2851,7 @@ igMetaObject* igObjectRefMetaField::getStaticMeta() {
 igMetaField* igObjectRefArrayMetaField_k_num;
 
 void igObjectRefArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igObjectRefArrayMetaField_k_num};
     static int offsets[] = {0x44};
@@ -2964,7 +2964,7 @@ igMetaField* igObjectDirEntry_k_minorVersion;
 igMetaField* igObjectDirEntry_k_typeMetaIndex;
 
 void igObjectDirEntry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011AAF0, func_001252B0, func_001252B0, func_001252B0};
     static const char* names[] = {"_typeMeta", "_typeMetaName", "_majorVersion", "_minorVersion", "_typeMetaIndex"};
     static igMetaField** slots[] = {&igObjectDirEntry_k_typeMeta, &igObjectDirEntry_k_typeMetaName, &igObjectDirEntry_k_majorVersion, &igObjectDirEntry_k_minorVersion, &igObjectDirEntry_k_typeMetaIndex};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28, 0x2C};
@@ -3107,7 +3107,7 @@ igMetaObject* igNamedObject::getClassMeta() {
 igMetaField* igNamedObject_k_name;
 
 void igNamedObject::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_name"};
     static igMetaField** slots[] = {&igNamedObject_k_name};
     static int offsets[] = {0x8};
@@ -3194,7 +3194,7 @@ igMetaField* igMetaObject_k_vTablePointer;
 igMetaField* igMetaObject_k_poolName;
 
 void igMetaObject::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_00116CD0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0012FF10, func_0012FF10, func_0012FF10, func_0011AAF0, func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, func_0011D500, func_0011EDB0, func_001252B0, func_0011D500, func_0011D500, func_0011D500, func_0011D500, func_00116CD0, func_0011D500, func_0011AAF0};
     static const char* names[] = {"_id", "_index", "_majorVersion", "_minorVersion", "_volatile", "_persistent", "_abstractState", "_name", "_runTimeSize", "_validity", "_metaFields", "_instanceCount", "_instances", "_children", "_parent", "_abstractProxy", "_writeProxy", "_templateObject", "_sizeofSize", "_setupFunction", "_cleanupFunction", "_instanceFunction", "_getMetaObjectFunction", "_requiredAlignment", "_vTablePointer", "_poolName"};
     static igMetaField** slots[] = {&igMetaObject_k_id, &igMetaObject_k_index, &igMetaObject_k_majorVersion, &igMetaObject_k_minorVersion, &igMetaObject_k_volatile, &igMetaObject_k_persistent, &igMetaObject_k_abstractState, &igMetaObject_k_name, &igMetaObject_k_runTimeSize, &igMetaObject_k_validity, &igMetaObject_k_metaFields, &igMetaObject_k_instanceCount, &igMetaObject_k_instances, &igMetaObject_k_children, &igMetaObject_k_parent, &igMetaObject_k_abstractProxy, &igMetaObject_k_writeProxy, &igMetaObject_k_templateObject, &igMetaObject_k_sizeofSize, &igMetaObject_k_setupFunction, &igMetaObject_k_cleanupFunction, &igMetaObject_k_instanceFunction, &igMetaObject_k_getMetaObjectFunction, &igMetaObject_k_requiredAlignment, &igMetaObject_k_vTablePointer, &igMetaObject_k_poolName};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x19, 0x1A, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64};
@@ -3308,7 +3308,7 @@ igMetaField* igMetaField_k_isAlikeShallowMethod;
 igMetaField* igMetaField_k_invarianceFunction;
 
 void igMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011B460, (igMetaFieldFactory)func_0011B460, (igMetaFieldFactory)func_00116CD0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_0012F230, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012F230, (igMetaFieldFactory)func_0012F230, (igMetaFieldFactory)func_0012F230, (igMetaFieldFactory)func_0012F230, (igMetaFieldFactory)func_0012F230, (igMetaFieldFactory)func_0012F230, (igMetaFieldFactory)func_0011D500};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_0011AAF0, func_0011B460, func_0011B460, func_00116CD0, func_0011EDB0, func_0011D500, func_00121250, func_0012F230, func_0012FF10, func_0012FF10, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0011D500};
     static const char* names[] = {"_offset", "_fieldName", "_typeIndex", "_internalIndex", "_size", "_parentMetaObject", "_externalEnumStorage", "_default", "_resetMethod", "_isRunTime", "_persistent", "_shallowCopyMethod", "_deepCopyMethod", "_constructCopyMethod", "_isAlikeExactlyMethod", "_isAlikeDeepMethod", "_isAlikeShallowMethod", "_invarianceFunction"};
     static igMetaField** slots[] = {&igMetaField_k_offset, &igMetaField_k_fieldName, &igMetaField_k_typeIndex, &igMetaField_k_internalIndex, &igMetaField_k_size, &igMetaField_k_parentMetaObject, &igMetaField_k_externalEnumStorage, &igMetaField_k_default, &igMetaField_k_resetMethod, &igMetaField_k_isRunTime, &igMetaField_k_persistent, &igMetaField_k_shallowCopyMethod, &igMetaField_k_deepCopyMethod, &igMetaField_k_constructCopyMethod, &igMetaField_k_isAlikeExactlyMethod, &igMetaField_k_isAlikeDeepMethod, &igMetaField_k_isAlikeShallowMethod, &igMetaField_k_invarianceFunction};
     static int offsets[] = {0x8, 0xC, 0x10, 0x12, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x30};
@@ -3384,7 +3384,7 @@ igMetaField* igMetaEnum_k_names;
 igMetaField* igMetaEnum_k_values;
 
 void igMetaEnum::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_name", "_names", "_values"};
     static igMetaField** slots[] = {&igMetaEnum_k_name, &igMetaEnum_k_names, &igMetaEnum_k_values};
     static int offsets[] = {0x8, 0xC, 0x10};
@@ -3410,11 +3410,11 @@ void igMetaEnum::arkRegisterFields() {
 }
 
 /* The factory of igMemoryRefMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_00121250(igMemoryPool* pool) {
+extern "C" igMetaField* func_00121250(igMemoryPool* pool) {
     if (igMemoryRefMetaField::_Meta && igMemoryRefMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igMemoryRefMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igMemoryRefMetaField::_Meta, pool);
     } else {
-        return func_00121370(pool);
+        return (igMetaField*)func_00121370(pool);
     }
 }
 
@@ -3472,7 +3472,7 @@ igMetaField* igMemoryRefMetaField_k_memTypeRef;
 igMetaField* igMemoryRefMetaField_k_poolName;
 
 void igMemoryRefMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_0011EDB0, func_0011AAF0};
     static const char* names[] = {"_memSize", "_memType", "_releaseOnCopy", "_releaseOnReset", "_refCounted", "_alignmentType", "_memTypeRef", "_poolName"};
     static igMetaField** slots[] = {&igMemoryRefMetaField_k_memSize, &igMemoryRefMetaField_k_memType, &igMemoryRefMetaField_k_releaseOnCopy, &igMemoryRefMetaField_k_releaseOnReset, &igMemoryRefMetaField_k_refCounted, &igMemoryRefMetaField_k_alignmentType, &igMemoryRefMetaField_k_memTypeRef, &igMemoryRefMetaField_k_poolName};
     static int offsets[] = {0x38, 0x3C, 0x40, 0x41, 0x42, 0x44, 0x48, 0x4C};
@@ -3563,7 +3563,7 @@ igMetaObject* igMemoryRefMetaField::getStaticMeta() {
 igMetaField* igMemoryRefArrayMetaField_k_num;
 
 void igMemoryRefArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igMemoryRefArrayMetaField_k_num};
     static int offsets[] = {0x50};
@@ -3664,7 +3664,7 @@ igMetaField* igMemoryPoolInfo_k_debugMessages;
 igMetaField* igMemoryPoolInfo_k_releaseMessages;
 
 void igMemoryPoolInfo::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011AAF0, func_001252B0, func_001252B0, func_001252B0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0};
     static const char* names[] = {"_handleName", "_aliasedTo", "_size", "_maxSize", "_address", "_class", "_arenaType", "_source", "_scope", "_debugOptions", "_releaseOptions", "_debugChecking", "_releaseChecking", "_debugMessages", "_releaseMessages"};
     static igMetaField** slots[] = {&igMemoryPoolInfo_k_handleName, &igMemoryPoolInfo_k_aliasedTo, &igMemoryPoolInfo_k_size, &igMemoryPoolInfo_k_maxSize, &igMemoryPoolInfo_k_address, &igMemoryPoolInfo_k_class, &igMemoryPoolInfo_k_arenaType, &igMemoryPoolInfo_k_source, &igMemoryPoolInfo_k_scope, &igMemoryPoolInfo_k_debugOptions, &igMemoryPoolInfo_k_releaseOptions, &igMemoryPoolInfo_k_debugChecking, &igMemoryPoolInfo_k_releaseChecking, &igMemoryPoolInfo_k_debugMessages, &igMemoryPoolInfo_k_releaseMessages};
     static int offsets[] = {0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C};
@@ -3711,7 +3711,7 @@ igMetaObject* igMemoryPoolContextInfo::getClassMeta() {
 igMetaField* igMemoryPoolContextInfo_k_memoryPoolInfos;
 
 void igMemoryPoolContextInfo::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_memoryPoolInfos"};
     static igMetaField** slots[] = {&igMemoryPoolContextInfo_k_memoryPoolInfos};
     static int offsets[] = {0x14};
@@ -3788,7 +3788,7 @@ igMetaField* igMemoryFile_k_iBufferSize;
 igMetaField* igMemoryFile_k_iSeekPosition;
 
 void igMemoryFile::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_0012FF10, func_0011D500, func_001252B0, func_001252B0};
     static const char* names[] = {"_bIsOpen", "_buffer", "_iBufferSize", "_iSeekPosition"};
     static igMetaField** slots[] = {&igMemoryFile_k_bIsOpen, &igMemoryFile_k_buffer, &igMemoryFile_k_iBufferSize, &igMemoryFile_k_iSeekPosition};
     static int offsets[] = {0x2C, 0x30, 0x34, 0x38};
@@ -3879,7 +3879,7 @@ igMetaField* igMemoryFileEntry_k_buffer;
 igMetaField* igMemoryFileEntry_k_size;
 
 void igMemoryFileEntry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_00117A90};
+    static igMetaFieldFactory factories[] = {func_0011D500, func_00117A90};
     static const char* names[] = {"_buffer", "_size"};
     static igMetaField** slots[] = {&igMemoryFileEntry_k_buffer, &igMemoryFileEntry_k_size};
     static int offsets[] = {0xC, 0x10};
@@ -3929,7 +3929,7 @@ igMetaField* igMemoryDirEntry_k_refCounted;
 igMetaField* igMemoryDirEntry_k_alignmentTypeIndex;
 
 void igMemoryDirEntry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0012FF10, func_001252B0};
     static const char* names[] = {"_memSize", "_memTypeSize", "_memType", "_memTypeIndex", "_refCounted", "_alignmentTypeIndex"};
     static igMetaField** slots[] = {&igMemoryDirEntry_k_memSize, &igMemoryDirEntry_k_memTypeSize, &igMemoryDirEntry_k_memType, &igMemoryDirEntry_k_memTypeIndex, &igMemoryDirEntry_k_refCounted, &igMemoryDirEntry_k_alignmentTypeIndex};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28, 0x30, 0x2C};
@@ -3994,7 +3994,7 @@ igMetaField* igMemoryDictionary_k_memoryEntries;
 igMetaField* igMemoryDictionary_k_cachedIndex;
 
 void igMemoryDictionary::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0};
     static const char* names[] = {"_capacity", "_count", "_memoryEntries", "_cachedIndex"};
     static igMetaField** slots[] = {&igMemoryDictionary_k_capacity, &igMemoryDictionary_k_count, &igMemoryDictionary_k_memoryEntries, &igMemoryDictionary_k_cachedIndex};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
@@ -4050,7 +4050,7 @@ igMetaField* igMediaFile_k_fBuf;
 igMetaField* igMediaFile_k_media;
 
 void igMediaFile::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_001252B0, func_001252B0, func_00121250, func_0011EDB0};
     static const char* names[] = {"_isBinary", "_isOpen", "_write", "_read", "_bufSize", "_fileSize", "_bufPos", "_fBuf", "_media"};
     static igMetaField** slots[] = {&igMediaFile_k_isBinary, &igMediaFile_k_isOpen, &igMediaFile_k_write, &igMediaFile_k_read, &igMediaFile_k_bufSize, &igMediaFile_k_fileSize, &igMediaFile_k_bufPos, &igMediaFile_k_fBuf, &igMediaFile_k_media};
     static int offsets[] = {0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x34, 0x38, 0x3C, 0x40};
@@ -4171,7 +4171,7 @@ igMetaField* igLongTimer_k_resetTime;
 igMetaField* igLongTimer_k_isStopped;
 
 void igLongTimer::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10};
     static const char* names[] = {"_startTime", "_additionalTime", "_resetTime", "_isStopped"};
     static igMetaField** slots[] = {&igLongTimer_k_startTime, &igLongTimer_k_additionalTime, &igLongTimer_k_resetTime, &igLongTimer_k_isStopped};
     static int offsets[] = {0x8, 0x10, 0x18, 0x20};
@@ -4272,7 +4272,7 @@ igMetaObject* igLongMetaField::getStaticMeta() {
 igMetaField* igLongArrayMetaField_k_num;
 
 void igLongArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igLongArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -4328,7 +4328,7 @@ igMetaField* igLocationTable_k_symbolNames;
 igMetaField* igLocationTable_k_sourceFileNames;
 
 void igLocationTable::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_locations", "_hashIndex", "_symbolNames", "_sourceFileNames"};
     static igMetaField** slots[] = {&igLocationTable_k_capacity, &igLocationTable_k_hashCapacity, &igLocationTable_k_locations, &igLocationTable_k_hashIndex, &igLocationTable_k_symbolNames, &igLocationTable_k_sourceFileNames};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C};
@@ -4430,7 +4430,7 @@ igMetaObject* igLibrary::getClassMeta() {
 igMetaField* igLibrary_k_registerFunction;
 
 void igLibrary::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011D500};
+    static igMetaFieldFactory factories[] = {func_0011D500};
     static const char* names[] = {"_registerFunction"};
     static igMetaField** slots[] = {&igLibrary_k_registerFunction};
     static int offsets[] = {0x8};
@@ -4487,7 +4487,7 @@ igMetaField* __internalObjectList_k_data;
 igMetaField* __internalObjectList_k_count;
 
 void __internalObjectList::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_00121250, func_001252B0};
     static const char* names[] = {"_data", "_count"};
     static igMetaField** slots[] = {&__internalObjectList_k_data, &__internalObjectList_k_count};
     static int offsets[] = {0x8, 0xC};
@@ -4511,11 +4511,11 @@ void __internalObjectList::arkRegisterFields() {
 }
 
 /* The factory of igIntMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_001252B0(igMemoryPool* pool) {
+extern "C" igMetaField* func_001252B0(igMemoryPool* pool) {
     if (igIntMetaField::_Meta && igIntMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igIntMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igIntMetaField::_Meta, pool);
     } else {
-        return func_00125350(pool);
+        return (igMetaField*)func_00125350(pool);
     }
 }
 
@@ -4613,7 +4613,7 @@ igMetaObject* igIntMetaField::getStaticMeta() {
 igMetaField* igIntArrayMetaField_k_num;
 
 void igIntArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igIntArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -4698,7 +4698,7 @@ igMetaField* igInfo_k_directory;
 igMetaField* igInfo_k_resolveState;
 
 void igInfo::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_directory", "_resolveState"};
     static igMetaField** slots[] = {&igInfo_k_directory, &igInfo_k_resolveState};
     static int offsets[] = {0xC, 0x10};
@@ -4842,7 +4842,7 @@ igMetaField* igIGBFile_k_objectMemoryPool;
 igMetaField* igIGBFile_k_entryPool;
 
 void igIGBFile::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_001252B0, func_0012FF10, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011D500, func_001252B0, func_0012FF10, func_00121250, func_00121250, func_00121250, func_00121250, func_0011EDB0, func_0011EDB0, func_001252B0, func_00121250, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_0011AAF0, func_00121250, func_001252B0, func_0011EDB0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_magicCookie", "_magicVersion", "_file", "_majorVersion", "_minorVersion", "_hasTemplates", "_entryCount", "_indexBufferSize", "_indexBuffer", "_entryBufferSize", "_metaObjectCount", "_metaObjectBufferSize", "_metaFieldCount", "_metaFieldBufferSize", "_objectCount", "_objectBufferSize", "_memoryRefCount", "_memoryRefBufferSize", "_userLoadFunction", "_forceChunkSize", "_endianSwap", "_metaObjectBuffer", "_dirBuf", "_objBuf", "_mfBuf", "_metaFieldListInFile", "_metaObjectListInFile", "_autoOpened", "_basePath", "imf", "smf", "_hasInfo", "_hasExternal", "_sharedEntries", "_hasVersion1Cruft", "_version1CruftMultiply", "_infoListPlace", "_externalDirectoryBuffer", "_externalDirectoryBufferSize", "_previousResourceFilePath", "_alignmentBuffer", "_alignmentBufferSize", "_alignmentListInFile", "_alignmentCount", "_objectBufferPlace", "_memoryBufferPlace", "_chunkSize", "_chunk", "_chunkPlace", "_bufferPlace", "_bufferSize", "_memoryBytesCopied", "_bytesRemainingInChunk", "_hasCriticalFailure", "_autoReadFilePostProcessState", "_autoWriteFilePostProcessState", "_readFilePostProcessedState", "_temporaryMemoryPool", "_dataMemoryPool", "_objectMemoryPool", "_entryPool"};
     static igMetaField** slots[] = {&igIGBFile_k_magicCookie, &igIGBFile_k_magicVersion, &igIGBFile_k_file, &igIGBFile_k_majorVersion, &igIGBFile_k_minorVersion, &igIGBFile_k_hasTemplates, &igIGBFile_k_entryCount, &igIGBFile_k_indexBufferSize, &igIGBFile_k_indexBuffer, &igIGBFile_k_entryBufferSize, &igIGBFile_k_metaObjectCount, &igIGBFile_k_metaObjectBufferSize, &igIGBFile_k_metaFieldCount, &igIGBFile_k_metaFieldBufferSize, &igIGBFile_k_objectCount, &igIGBFile_k_objectBufferSize, &igIGBFile_k_memoryRefCount, &igIGBFile_k_memoryRefBufferSize, &igIGBFile_k_userLoadFunction, &igIGBFile_k_forceChunkSize, &igIGBFile_k_endianSwap, &igIGBFile_k_metaObjectBuffer, &igIGBFile_k_dirBuf, &igIGBFile_k_objBuf, &igIGBFile_k_mfBuf, &igIGBFile_k_metaFieldListInFile, &igIGBFile_k_metaObjectListInFile, &igIGBFile_k_autoOpened, &igIGBFile_k_basePath, &igIGBFile_kimf, &igIGBFile_ksmf, &igIGBFile_k_hasInfo, &igIGBFile_k_hasExternal, &igIGBFile_k_sharedEntries, &igIGBFile_k_hasVersion1Cruft, &igIGBFile_k_version1CruftMultiply, &igIGBFile_k_infoListPlace, &igIGBFile_k_externalDirectoryBuffer, &igIGBFile_k_externalDirectoryBufferSize, &igIGBFile_k_previousResourceFilePath, &igIGBFile_k_alignmentBuffer, &igIGBFile_k_alignmentBufferSize, &igIGBFile_k_alignmentListInFile, &igIGBFile_k_alignmentCount, &igIGBFile_k_objectBufferPlace, &igIGBFile_k_memoryBufferPlace, &igIGBFile_k_chunkSize, &igIGBFile_k_chunk, &igIGBFile_k_chunkPlace, &igIGBFile_k_bufferPlace, &igIGBFile_k_bufferSize, &igIGBFile_k_memoryBytesCopied, &igIGBFile_k_bytesRemainingInChunk, &igIGBFile_k_hasCriticalFailure, &igIGBFile_k_autoReadFilePostProcessState, &igIGBFile_k_autoWriteFilePostProcessState, &igIGBFile_k_readFilePostProcessedState, &igIGBFile_k_temporaryMemoryPool, &igIGBFile_k_dataMemoryPool, &igIGBFile_k_objectMemoryPool, &igIGBFile_k_entryPool};
     static int offsets[] = {0x5C, 0x60, 0x64, 0x44, 0x48, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x7C, 0x80, 0x84, 0x88, 0x8C, 0x90, 0x94, 0x98, 0x9C, 0xA0, 0xA4, 0xA8, 0xAC, 0xB0, 0xB4, 0xB8, 0xBC, 0xC0, 0xC4, 0xC8, 0xCC, 0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD8, 0xDC, 0xE0, 0xE4, 0xE8, 0xEC, 0xF0, 0xF4, 0xF8, 0xFC, 0x100, 0x104, 0x4C, 0x50, 0x54, 0x108, 0x10C, 0x110, 0x111, 0x112, 0x113, 0x114, 0x118, 0x11C, 0x58};
@@ -5015,7 +5015,7 @@ igMetaObject* igFolder::getClassMeta() {
 igMetaField* igFolder_k_folderName;
 
 void igFolder::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_folderName"};
     static igMetaField** slots[] = {&igFolder_k_folderName};
     static int offsets[] = {0x8};
@@ -5034,9 +5034,9 @@ igMetaObject* igPsx2Folder::getClassMeta() {
     return _Meta;
 }
 
-extern "C" igObject* func_00127010(igMemoryPool* pool) {
+extern "C" igMetaField* func_00127010(igMemoryPool* pool) {
     igFloatMetaField::registerClass();
-    return func_0015D620(igFloatMetaField::_Meta, pool);
+    return (igMetaField*)func_0015D620(igFloatMetaField::_Meta, pool);
 }
 
 void* igFloatMetaField::instantiateVtable() {
@@ -5080,9 +5080,9 @@ extern "C" void func_00127250() {
     }
 }
 
-extern "C" igObject* func_001272E0(igMemoryPool* pool) {
+extern "C" igMetaField* func_001272E0(igMemoryPool* pool) {
     igFloatArrayMetaField::registerClass();
-    return func_0015D620(igFloatArrayMetaField::_Meta, pool);
+    return (igMetaField*)func_0015D620(igFloatArrayMetaField::_Meta, pool);
 }
 
 void* igFloatArrayMetaField::instantiateVtable() {
@@ -5120,7 +5120,7 @@ igMetaObject* igFloatMetaField::getStaticMeta() {
 igMetaField* igFloatArrayMetaField_k_num;
 
 void igFloatArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igFloatArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -5191,7 +5191,7 @@ igMetaField* igFile_k_pageSize;
 igMetaField* igFile_k_completeFilename;
 
 void igFile::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_00128E30, func_00128E30, func_0011D500, func_001252B0, func_001252B0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_fileName", "_readMode", "_openMode", "_fileHandle", "_optimalReadChunkSize", "_optimalWriteChunkSize", "_pageSize", "_completeFilename"};
     static igMetaField** slots[] = {&igFile_k_fileName, &igFile_k_readMode, &igFile_k_openMode, &igFile_k_fileHandle, &igFile_k_optimalReadChunkSize, &igFile_k_optimalWriteChunkSize, &igFile_k_pageSize, &igFile_k_completeFilename};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28};
@@ -5264,7 +5264,7 @@ igMetaField* igExternalInfoEntry_k_directoryIndex;
 igMetaField* igExternalInfoEntry_k_infoName;
 
 void igExternalInfoEntry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_key", "_directoryIndex", "_infoName"};
     static igMetaField** slots[] = {&igExternalInfoEntry_k_key, &igExternalInfoEntry_k_directoryIndex, &igExternalInfoEntry_k_infoName};
     static int offsets[] = {0x1C, 0x20, 0x24};
@@ -5308,7 +5308,7 @@ igMetaField* igExternalIndexedEntry_k_objectType;
 igMetaField* igExternalIndexedEntry_k_objectTypeIndex;
 
 void igExternalIndexedEntry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_001252B0};
     static const char* names[] = {"_directoryIndex", "_entryIndex", "_entryType", "_entryTypeIndex", "_objectType", "_objectTypeIndex"};
     static igMetaField** slots[] = {&igExternalIndexedEntry_k_directoryIndex, &igExternalIndexedEntry_k_entryIndex, &igExternalIndexedEntry_k_entryType, &igExternalIndexedEntry_k_entryTypeIndex, &igExternalIndexedEntry_k_objectType, &igExternalIndexedEntry_k_objectTypeIndex};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30};
@@ -5356,7 +5356,7 @@ igMetaField* igExternalDirEntry_k_entryIndex;
 igMetaField* igExternalDirEntry_k_externalFilePath;
 
 void igExternalDirEntry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011AAF0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_directoryName", "_entryName", "_entryIndex", "_externalFilePath"};
     static igMetaField** slots[] = {&igExternalDirEntry_k_directoryName, &igExternalDirEntry_k_entryName, &igExternalDirEntry_k_entryIndex, &igExternalDirEntry_k_externalFilePath};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28};
@@ -5445,7 +5445,7 @@ igMetaField* igEventTracker_k_eventClassNameOffset;
 igMetaField* igEventTracker_k_lock;
 
 void igEventTracker::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_0011EDB0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_0011AAF0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, func_001252B0, func_0011EDB0};
     static const char* names[] = {"_flags", "_eventTypeFilterFlags", "_markerTypeFilterFlags", "_notificationTypeFilterFlags", "_notificationCodeFilterFlags", "_capacity", "_count", "_detachAllocationsCounter", "_names", "_groups", "_classNames", "_memberNames", "_annotations", "_sourceFileNames", "_callStacks", "_locations", "_eventRecords", "_hashIndex", "_codeReferenceAddress", "_callStackTracer", "_eventFormatOffsets", "_defaultMemoryEventFormat", "_eventTypeNameOffsets", "_markerTypeNameOffsets", "_notificationTypeNameOffsets", "_notificationCodeNameOffsets", "_formatBuffer", "_eventTag", "_eventTagOffset", "_eventClassName", "_eventClassNameOffset", "_lock"};
     static igMetaField** slots[] = {&igEventTracker_k_flags, &igEventTracker_k_eventTypeFilterFlags, &igEventTracker_k_markerTypeFilterFlags, &igEventTracker_k_notificationTypeFilterFlags, &igEventTracker_k_notificationCodeFilterFlags, &igEventTracker_k_capacity, &igEventTracker_k_count, &igEventTracker_k_detachAllocationsCounter, &igEventTracker_k_names, &igEventTracker_k_groups, &igEventTracker_k_classNames, &igEventTracker_k_memberNames, &igEventTracker_k_annotations, &igEventTracker_k_sourceFileNames, &igEventTracker_k_callStacks, &igEventTracker_k_locations, &igEventTracker_k_eventRecords, &igEventTracker_k_hashIndex, &igEventTracker_k_codeReferenceAddress, &igEventTracker_k_callStackTracer, &igEventTracker_k_eventFormatOffsets, &igEventTracker_k_defaultMemoryEventFormat, &igEventTracker_k_eventTypeNameOffsets, &igEventTracker_k_markerTypeNameOffsets, &igEventTracker_k_notificationTypeNameOffsets, &igEventTracker_k_notificationCodeNameOffsets, &igEventTracker_k_formatBuffer, &igEventTracker_k_eventTag, &igEventTracker_k_eventTagOffset, &igEventTracker_k_eventClassName, &igEventTracker_k_eventClassNameOffset, &igEventTracker_k_lock};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0xDC, 0xE0, 0x160, 0x1E0, 0x220, 0x320, 0x2324, 0x2424, 0x2428, 0x2528, 0x8};
@@ -5613,11 +5613,11 @@ extern "C" void func_00128E20() {
 }
 
 /* The factory of igEnumMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_00128E30(igMemoryPool* pool) {
+extern "C" igMetaField* func_00128E30(igMemoryPool* pool) {
     if (igEnumMetaField::_Meta && igEnumMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igEnumMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igEnumMetaField::_Meta, pool);
     } else {
-        return func_00128ED0(pool);
+        return (igMetaField*)func_00128ED0(pool);
     }
 }
 
@@ -5664,7 +5664,7 @@ igMetaObject* igEnumMetaField::getClassMeta() {
 igMetaField* igEnumMetaField_k_getMetaEnumFunction;
 
 void igEnumMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011D500};
+    static igMetaFieldFactory factories[] = {func_0011D500};
     static const char* names[] = {"_getMetaEnumFunction"};
     static igMetaField** slots[] = {&igEnumMetaField_k_getMetaEnumFunction};
     static int offsets[] = {0x34};
@@ -5732,7 +5732,7 @@ igMetaObject* igEnumMetaField::getStaticMeta() {
 igMetaField* igEnumArrayMetaField_k_num;
 
 void igEnumArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igEnumArrayMetaField_k_num};
     static int offsets[] = {0x38};
@@ -5815,7 +5815,7 @@ igMetaField* igDriverDatabase_k_verbose;
 igMetaField* igDriverDatabase_k_dbIndex;
 
 void igDriverDatabase::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011D500};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_00128E30, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_0012FF10, func_0011D500};
     static const char* names[] = {"_currentProperties", "_subPropertyNames", "_subPropertyValues", "_overrideSource", "_overrideSourceSection", "_overrideMode", "_databaseFile", "_databaseFileName", "_rawDatabase", "_currentLine", "_verbose", "_dbIndex"};
     static igMetaField** slots[] = {&igDriverDatabase_k_currentProperties, &igDriverDatabase_k_subPropertyNames, &igDriverDatabase_k_subPropertyValues, &igDriverDatabase_k_overrideSource, &igDriverDatabase_k_overrideSourceSection, &igDriverDatabase_k_overrideMode, &igDriverDatabase_k_databaseFile, &igDriverDatabase_k_databaseFileName, &igDriverDatabase_k_rawDatabase, &igDriverDatabase_k_currentLine, &igDriverDatabase_k_verbose, &igDriverDatabase_k_dbIndex};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34};
@@ -5989,7 +5989,7 @@ igMetaObject* igDoubleMetaField::getStaticMeta() {
 igMetaField* igDoubleArrayMetaField_k_num;
 
 void igDoubleArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igDoubleArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -6086,7 +6086,7 @@ igMetaField* igDirectory_k_refList;
 igMetaField* igDirectory_k_autoWriteFilePreProcessState;
 
 void igDirectory::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_name", "_externalDirectoryList", "_infoList", "_managingResource", "_loadPendingState", "_validState", "_compatibleState", "_loadedRefCount", "_metaFieldPerObjectIndices", "_concreteState", "_sharingState", "_trackUniqueEntries", "_uniqueEntryList", "_refList", "_autoWriteFilePreProcessState"};
     static igMetaField** slots[] = {&igDirectory_k_name, &igDirectory_k_externalDirectoryList, &igDirectory_k_infoList, &igDirectory_k_managingResource, &igDirectory_k_loadPendingState, &igDirectory_k_validState, &igDirectory_k_compatibleState, &igDirectory_k_loadedRefCount, &igDirectory_k_metaFieldPerObjectIndices, &igDirectory_k_concreteState, &igDirectory_k_sharingState, &igDirectory_k_trackUniqueEntries, &igDirectory_k_uniqueEntryList, &igDirectory_k_refList, &igDirectory_k_autoWriteFilePreProcessState};
     static int offsets[] = {0x14, 0x18, 0x1C, 0x20, 0x30, 0x31, 0x32, 0x34, 0x3C, 0x38, 0x24, 0x25, 0x28, 0x2C, 0x40};
@@ -6203,7 +6203,7 @@ igMetaField* igDirEntry_k_refType;
 igMetaField* igDirEntry_k_ref;
 
 void igDirEntry::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_0011D500};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_00128E30, func_00128E30, func_0011D500};
     static const char* names[] = {"_index", "_resolveMethod", "_refType", "_ref"};
     static igMetaField** slots[] = {&igDirEntry_k_index, &igDirEntry_k_resolveMethod, &igDirEntry_k_refType, &igDirEntry_k_ref};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18};
@@ -6329,7 +6329,7 @@ igMetaField* igDataList_k_capacity;
 igMetaField* igDataList_k_data;
 
 void igDataList::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00121250};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_00121250};
     static const char* names[] = {"_count", "_capacity", "_data"};
     static igMetaField** slots[] = {&igDataList_k_count, &igDataList_k_capacity, &igDataList_k_data};
     static int offsets[] = {0x8, 0xC, 0x10};
@@ -7166,7 +7166,7 @@ igMetaField* igContextExtInfo_k_pName;
 igMetaField* igContextExtInfo_k_pVendorName;
 
 void igContextExtInfo::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_00121250};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011AAF0, func_00121250};
     static const char* names[] = {"_pMeta", "_pName", "_pVendorName"};
     static igMetaField** slots[] = {&igContextExtInfo_k_pMeta, &igContextExtInfo_k_pName, &igContextExtInfo_k_pVendorName};
     static int offsets[] = {0x8, 0xC, 0x10};
@@ -7271,7 +7271,7 @@ igMetaField* igContext_k_iNumExts;
 igMetaField* igContext_k_pExtInstances;
 
 void igContext::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0, func_0011EDB0};
     static const char* names[] = {"_pExtList", "_iNumExts", "_pExtInstances"};
     static igMetaField** slots[] = {&igContext_k_pExtList, &igContext_k_iNumExts, &igContext_k_pExtInstances};
     static int offsets[] = {0x8, 0xC, 0x10};
@@ -7321,7 +7321,7 @@ igMetaObject* igCompoundMetaField::getClassMeta() {
 igMetaField* igCompoundMetaField_k_fieldList;
 
 void igCompoundMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_fieldList"};
     static igMetaField** slots[] = {&igCompoundMetaField_k_fieldList};
     static int offsets[] = {0x34};
@@ -7365,11 +7365,11 @@ extern "C" void func_0012F220(igMetaFieldList* list) {
 }
 
 /* The factory of igCharMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_0012F230(igMemoryPool* pool) {
+extern "C" igMetaField* func_0012F230(igMemoryPool* pool) {
     if (igCharMetaField::_Meta && igCharMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igCharMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igCharMetaField::_Meta, pool);
     } else {
-        return func_0012F2D0(pool);
+        return (igMetaField*)func_0012F2D0(pool);
     }
 }
 
@@ -7467,7 +7467,7 @@ igMetaObject* igCharMetaField::getStaticMeta() {
 igMetaField* igCharArrayMetaField_k_num;
 
 void igCharArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igCharArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -7568,7 +7568,7 @@ igMetaField* igCallStackTable_k_callStacks;
 igMetaField* igCallStackTable_k_hashIndex;
 
 void igCallStackTable::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_callStacks", "_hashIndex"};
     static igMetaField** slots[] = {&igCallStackTable_k_capacity, &igCallStackTable_k_hashCapacity, &igCallStackTable_k_callStacks, &igCallStackTable_k_hashIndex};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
@@ -7592,11 +7592,11 @@ void igCallStackTable::arkRegisterFields() {
 }
 
 /* The factory of igBoolMetaField: through its meta object once that is registered, else directly. */
-extern "C" igObject* func_0012FF10(igMemoryPool* pool) {
+extern "C" igMetaField* func_0012FF10(igMemoryPool* pool) {
     if (igBoolMetaField::_Meta && igBoolMetaField::_Meta->isRegistered()) {
-        return func_0015D620(igBoolMetaField::_Meta, pool);
+        return (igMetaField*)func_0015D620(igBoolMetaField::_Meta, pool);
     } else {
-        return func_0012FFB0(pool);
+        return (igMetaField*)func_0012FFB0(pool);
     }
 }
 
@@ -7694,7 +7694,7 @@ igMetaObject* igBoolMetaField::getStaticMeta() {
 igMetaField* igBoolArrayMetaField_k_num;
 
 void igBoolArrayMetaField::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
     static igMetaField** slots[] = {&igBoolArrayMetaField_k_num};
     static int offsets[] = {0x34};
@@ -7768,7 +7768,7 @@ igMetaField* igAliasMemoryPool_k_alignment;
 igMetaField* igAliasMemoryPool_k_aliasedMemoryPool;
 
 void igAliasMemoryPool::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00116CD0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001173B0, func_001252B0, func_001252B0, func_001173B0, func_0011EDB0, func_001173B0, func_001252B0, func_0012FF10, func_0012FF10, func_0011EDB0, func_00117A90, func_00116CD0, func_0011EDB0};
     static const char* names[] = {"_poolIndex", "_allocedBytes", "_nAllocs", "_nFrees", "_maxSize", "_eventTracker", "_allocedBytesHigh", "_netAllocsHigh", "_isActive", "_isReassignable", "_allocationLock", "_elementSize", "_alignment", "_aliasedMemoryPool"};
     static igMetaField** slots[] = {&igAliasMemoryPool_k_poolIndex, &igAliasMemoryPool_k_allocedBytes, &igAliasMemoryPool_k_nAllocs, &igAliasMemoryPool_k_nFrees, &igAliasMemoryPool_k_maxSize, &igAliasMemoryPool_k_eventTracker, &igAliasMemoryPool_k_allocedBytesHigh, &igAliasMemoryPool_k_netAllocsHigh, &igAliasMemoryPool_k_isActive, &igAliasMemoryPool_k_isReassignable, &igAliasMemoryPool_k_allocationLock, &igAliasMemoryPool_k_elementSize, &igAliasMemoryPool_k_alignment, &igAliasMemoryPool_k_aliasedMemoryPool};
     static int offsets[] = {0x10, 0x18, 0x20, 0x24, 0x28, 0x30, 0x38, 0x40, 0x8, 0x9, 0xC, 0x44, 0x48, 0x4C};
@@ -7883,7 +7883,7 @@ igMetaField* igArenaMemoryPool_k_smallestChunkSize;
 igMetaField* igArenaMemoryPool_k_highestAddress;
 
 void igArenaMemoryPool::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00116CD0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_0011D500};
+    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_0011D500, func_0012FF10, func_001173B0, func_001173B0, func_001173B0, func_00117A90, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_00117A90, func_00116CD0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_001252B0, func_00128E30, func_00128E30, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_001252B0, func_00117A90, func_0011D500};
     static const char* names[] = {"_arenaState", "_rawMemory", "_isAlchemyMemory", "_allocedBytes", "_allocedBytesWithOverhead", "_systemAllocated", "_elementSize", "_nAllocs", "_nFrees", "_maxSize", "_size", "_preSize", "_alignment", "_eventTracker", "_isActive", "_allocationLock", "_poolIndex", "_heapIntegrityCheckLevel", "_messageLevel", "_poolOptionFlags", "_poolPreSized", "_allocedBytesHigh", "_allocedBytesHighWithOverhead", "_netAllocsHigh", "_smallestChunkSize", "_highestAddress"};
     static igMetaField** slots[] = {&igArenaMemoryPool_k_arenaState, &igArenaMemoryPool_k_rawMemory, &igArenaMemoryPool_k_isAlchemyMemory, &igArenaMemoryPool_k_allocedBytes, &igArenaMemoryPool_k_allocedBytesWithOverhead, &igArenaMemoryPool_k_systemAllocated, &igArenaMemoryPool_k_elementSize, &igArenaMemoryPool_k_nAllocs, &igArenaMemoryPool_k_nFrees, &igArenaMemoryPool_k_maxSize, &igArenaMemoryPool_k_size, &igArenaMemoryPool_k_preSize, &igArenaMemoryPool_k_alignment, &igArenaMemoryPool_k_eventTracker, &igArenaMemoryPool_k_isActive, &igArenaMemoryPool_k_allocationLock, &igArenaMemoryPool_k_poolIndex, &igArenaMemoryPool_k_heapIntegrityCheckLevel, &igArenaMemoryPool_k_messageLevel, &igArenaMemoryPool_k_poolOptionFlags, &igArenaMemoryPool_k_poolPreSized, &igArenaMemoryPool_k_allocedBytesHigh, &igArenaMemoryPool_k_allocedBytesHighWithOverhead, &igArenaMemoryPool_k_netAllocsHigh, &igArenaMemoryPool_k_smallestChunkSize, &igArenaMemoryPool_k_highestAddress};
     static int offsets[] = {0xC, 0x18, 0x1C, 0x20, 0x28, 0x30, 0x38, 0x3C, 0x40, 0x48, 0x50, 0x58, 0x5C, 0x60, 0x10, 0x14, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x80, 0x88, 0x8C, 0x8};
@@ -7966,7 +7966,7 @@ igMetaField* igStackMemoryPool_k_isAlchemyMemory;
 igMetaField* igStackMemoryPool_k_eventTracker;
 
 void igStackMemoryPool::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00116CD0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_00116CD0, func_0011D500, func_001173B0, func_00117A90, func_00117A90, func_00117A90, func_0012FF10, func_0012FF10, func_0011EDB0};
     static const char* names[] = {"_poolIndex", "_alignment", "_rawMemory", "_totalSize", "_elementSize", "_stackPtr", "_nextInt", "_isActive", "_isAlchemyMemory", "_eventTracker"};
     static igMetaField** slots[] = {&igStackMemoryPool_k_poolIndex, &igStackMemoryPool_k_alignment, &igStackMemoryPool_k_rawMemory, &igStackMemoryPool_k_totalSize, &igStackMemoryPool_k_elementSize, &igStackMemoryPool_k_stackPtr, &igStackMemoryPool_k_nextInt, &igStackMemoryPool_k_isActive, &igStackMemoryPool_k_isAlchemyMemory, &igStackMemoryPool_k_eventTracker};
     static int offsets[] = {0x28, 0x8, 0xC, 0x10, 0x18, 0x1C, 0x20, 0x24, 0x25, 0x2C};
@@ -8016,7 +8016,7 @@ igMetaField* igProgramFile_k_fileName;
 igMetaField* igProgramFile_k_file;
 
 void igProgramFile::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011AAF0, (igMetaFieldFactory)func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0};
     static const char* names[] = {"_fileName", "_file"};
     static igMetaField** slots[] = {&igProgramFile_k_fileName, &igProgramFile_k_file};
     static int offsets[] = {0x8, 0xC};
@@ -8086,7 +8086,7 @@ igMetaField* igElfFile_k_symbolCount;
 igMetaField* igElfFile_k_symbols;
 
 void igElfFile::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool};
+    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool};
     static const char* names[] = {"_header", "_sectionHeaderStringTableSize", "_sectionHeaderStringTable", "_sectionHeaderCount", "_sectionHeaders", "_symbolStringTableSize", "_symbolStringTable", "_symbolCount", "_symbols"};
     static igMetaField** slots[] = {&igElfFile_k_header, &igElfFile_k_sectionHeaderStringTableSize, &igElfFile_k_sectionHeaderStringTable, &igElfFile_k_sectionHeaderCount, &igElfFile_k_sectionHeaders, &igElfFile_k_symbolStringTableSize, &igElfFile_k_symbolStringTable, &igElfFile_k_symbolCount, &igElfFile_k_symbols};
     static int offsets[] = {0x10, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60};
@@ -8175,7 +8175,7 @@ igMetaField* igMallocMemoryPool_k_allocedBytesHighWithOverhead;
 igMetaField* igMallocMemoryPool_k_netAllocsHigh;
 
 void igMallocMemoryPool::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_00116CD0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_00128E30, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001173B0, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001173B0, func_001173B0, func_00117A90, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_00116CD0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_00128E30, func_001173B0, func_001173B0, func_001252B0};
     static const char* names[] = {"_poolIndex", "_allocedBytes", "_allocedBytesWithOverhead", "_elementSize", "_nAllocs", "_nFrees", "_maxSize", "_size", "_alignment", "_eventTracker", "_isActive", "_allocationLock", "_messageLevel", "_allocedBytesHigh", "_allocedBytesHighWithOverhead", "_netAllocsHigh"};
     static igMetaField** slots[] = {&igMallocMemoryPool_k_poolIndex, &igMallocMemoryPool_k_allocedBytes, &igMallocMemoryPool_k_allocedBytesWithOverhead, &igMallocMemoryPool_k_elementSize, &igMallocMemoryPool_k_nAllocs, &igMallocMemoryPool_k_nFrees, &igMallocMemoryPool_k_maxSize, &igMallocMemoryPool_k_size, &igMallocMemoryPool_k_alignment, &igMallocMemoryPool_k_eventTracker, &igMallocMemoryPool_k_isActive, &igMallocMemoryPool_k_allocationLock, &igMallocMemoryPool_k_messageLevel, &igMallocMemoryPool_k_allocedBytesHigh, &igMallocMemoryPool_k_allocedBytesHighWithOverhead, &igMallocMemoryPool_k_netAllocsHigh};
     static int offsets[] = {0x10, 0x18, 0x20, 0x28, 0x2C, 0x30, 0x38, 0x40, 0x48, 0x4C, 0x8, 0xC, 0x50, 0x58, 0x60, 0x68};
@@ -8260,7 +8260,7 @@ extern "C" void func_0015C570(igMetaField* field, igStringRef name);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004291F0[];
 extern "C" void func_001321B0(igObjectList* owner) {
-    igMetaField* field = (igMetaField*)func_00117A90(func_001523F0());
+    igMetaField* field = func_00117A90(func_001523F0());
     func_0015C570(field, D_004291F0);
     field->_offset = 0;
     func_0015C6B0(field);
@@ -8299,7 +8299,7 @@ igMetaField* igStandardQueue_k_data;
 igMetaField* igStandardQueue_k_maxCapacity;
 
 void igStandardQueue::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_00117A90};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_00117A90, func_00117A90, func_00121250, func_00117A90};
     static const char* names[] = {"_insertLock", "_removeLock", "_queueSema", "_capacity", "_insertElement", "_removeElement", "_data", "_maxCapacity"};
     static igMetaField** slots[] = {&igStandardQueue_k_insertLock, &igStandardQueue_k_removeLock, &igStandardQueue_k_queueSema, &igStandardQueue_k_capacity, &igStandardQueue_k_insertElement, &igStandardQueue_k_removeElement, &igStandardQueue_k_data, &igStandardQueue_k_maxCapacity};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28};
@@ -8401,7 +8401,7 @@ igMetaField* igPsx2Thread_k_stopRequested;
 igMetaField* igPsx2Thread_k_atStoppingPoint;
 
 void igPsx2Thread::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011D500, func_0012FF10, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_threadID", "_threadDoneSema", "_result", "_isDeferred", "_stopRequested", "_atStoppingPoint"};
     static igMetaField** slots[] = {&igPsx2Thread_k_threadID, &igPsx2Thread_k_threadDoneSema, &igPsx2Thread_k_result, &igPsx2Thread_k_isDeferred, &igPsx2Thread_k_stopRequested, &igPsx2Thread_k_atStoppingPoint};
     static int offsets[] = {0x3C, 0x30, 0x34, 0x38, 0x39, 0x3A};
@@ -8450,7 +8450,7 @@ igMetaField* igPsx2Semaphore_k_initCount;
 igMetaField* igPsx2Semaphore_k_maxCount;
 
 void igPsx2Semaphore::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_00117A90, (igMetaFieldFactory)func_00117A90};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_00117A90, func_00117A90};
     static const char* names[] = {"_semaID", "_initCount", "_maxCount"};
     static igMetaField** slots[] = {&igPsx2Semaphore_k_semaID, &igPsx2Semaphore_k_initCount, &igPsx2Semaphore_k_maxCount};
     static int offsets[] = {0xC, 0x10, 0x14};
@@ -8504,7 +8504,7 @@ igMetaField* igPsx2Media_k_conversionString;
 igMetaField* igPsx2Media_k_initialized;
 
 void igPsx2Media::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011EDB0, (igMetaFieldFactory)func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_00121250, func_0011EDB0, func_0011EDB0, func_00121250, func_00121250, func_0011D500, func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_headAndTailBuffer", "_connection", "_sema", "_commandBuffer", "_writeBuffer", "_handlePool", "_conversionString", "_initialized"};
     static igMetaField** slots[] = {&igPsx2Media_k_headAndTailBuffer, &igPsx2Media_k_connection, &igPsx2Media_k_sema, &igPsx2Media_k_commandBuffer, &igPsx2Media_k_writeBuffer, &igPsx2Media_k_handlePool, &igPsx2Media_k_conversionString, &igPsx2Media_k_initialized};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24};
@@ -8623,7 +8623,7 @@ igMetaField* igPsx2IopRpcConnection_k_dataMemory;
 igMetaField* igPsx2IopRpcConnection_k_sema;
 
 void igPsx2IopRpcConnection::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_001252B0};
+    static igMetaFieldFactory factories[] = {func_0011D500, func_0011D500, func_001252B0};
     static const char* names[] = {"_sifData", "_dataMemory", "_sema"};
     static igMetaField** slots[] = {&igPsx2IopRpcConnection_k_sifData, &igPsx2IopRpcConnection_k_dataMemory, &igPsx2IopRpcConnection_k_sema};
     static int offsets[] = {0x8, 0xC, 0x10};
@@ -8686,7 +8686,7 @@ igMetaField* igPsx2File_k_stringFile;
 igMetaField* igPsx2File_k_prefix;
 
 void igPsx2File::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)func_00121250, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_001252B0, (igMetaFieldFactory)func_0011D500, (igMetaFieldFactory)func_0011AAF0};
+    static igMetaFieldFactory factories[] = {func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011D500, func_0011AAF0};
     static const char* names[] = {"_fBuf", "_bufSize", "_bufPos", "_fileSize", "_isBinary", "_isOpen", "_stringFile", "_prefix"};
     static igMetaField** slots[] = {&igPsx2File_k_fBuf, &igPsx2File_k_bufSize, &igPsx2File_k_bufPos, &igPsx2File_k_fileSize, &igPsx2File_k_isBinary, &igPsx2File_k_isOpen, &igPsx2File_k_stringFile, &igPsx2File_k_prefix};
     static int offsets[] = {0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48};
@@ -12475,7 +12475,13 @@ extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name) {
     return (igMetaField*)func_0014CD10(meta->_metaFields, igMetaField_k_fieldName, name);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DB70);
+/* Appends one field per factory, each made in the ark's meta-object pool. */
+extern "C" void func_0015DB70(igMetaObject* meta, igMetaFieldFactory* factories, int count) {
+    int i;
+    for (i = 0; i < count; i++) {
+        func_0015DA50(meta, factories[i](D_00470908->_metaObjectPool));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DBF0);
 
