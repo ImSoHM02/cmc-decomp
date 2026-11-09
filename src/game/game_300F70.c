@@ -28,9 +28,30 @@ typedef struct UnkEntry {
 } UnkEntry;
 
 /* The 0x3A88-byte manager at D_004FDFD0, built by func_00305AD0. */
+/* An object the manager keeps (view): its position and flags (0x10000/0x20000: x/y centred). */
+typedef struct UnkMgrObj {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+    /* 0x08 */ char pad08[0x30];
+    /* 0x38 */ s32 flags;
+} UnkMgrObj;
+
+/* A text window (view of game/message.h's UnkTextWindow): its size. */
+typedef struct UnkMsgWindow300 {
+    /* 0x0000 */ char pad0000[0x1A2C];
+    /* 0x1A2C */ s16 width;
+    /* 0x1A2E */ s16 height;
+} UnkMsgWindow300;
+
+/* The message table (view of game/message.h's UnkMsgTable): its windows. */
+typedef struct UnkMsgTable300 {
+    /* 0x000 */ char pad000[0x200];
+    /* 0x200 */ UnkMsgWindow300 *windows[64];
+} UnkMsgTable300;
+
 typedef struct UnkMgr3A88 {
-    /* 0x0000 */ char pad0000[0x3884];
-    /* 0x3884 */ struct UnkMsgTable *msgs; /* the message table (game/message.h) */
+    /* 0x0000 */ UnkMgrObj *objs[0xE21]; /* the n-th has the message table's window n */
+    /* 0x3884 */ UnkMsgTable300 *msgs; /* the message table (game/message.h) */
     /* 0x3888 */ char pad3888[0x200];
 } UnkMgr3A88;
 
@@ -65,7 +86,7 @@ void func_00305A90(void);
 UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
 void func_00305B40(UnkMgr3A88 *mgr, s32 flags);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
-u8 *func_0030BEF0(struct UnkMsgTable *table, s32 group, u16 n, s32 *size);
+u8 *func_0030BEF0(UnkMsgTable300 *table, s32 group, u16 n, s32 *size);
 void func_0030A030(void *value, void *obj);
 
 }
@@ -380,8 +401,40 @@ extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s32 mode) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309C80);
 
+#ifdef NON_MATCHING
+/* The object's left edge: x less half its window's width when it is centred
+ * (hard-functions.md: only the game's short-loop padding nop differs). */
+extern "C" f32 func_00309D50(UnkMgrObj *obj) {
+    s32 i = 0;
+    while (D_004FDFD0->objs[i] != obj) {
+        i++;
+    }
+    f32 width = D_004FDFD0->msgs->windows[i]->width;
+    if (obj->flags & 0x10000) {
+        return obj->x - width / 2.0f;
+    }
+    return obj->x;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309D50);
+#endif
 
+#ifdef NON_MATCHING
+/* The object's top edge: y less half its window's height when it is centred
+ * (hard-functions.md: only the game's short-loop padding nop differs). */
+extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
+    s32 i = 0;
+    while (D_004FDFD0->objs[i] != obj) {
+        i++;
+    }
+    f32 height = D_004FDFD0->msgs->windows[i]->height;
+    if (obj->flags & 0x20000) {
+        return obj->y - height / 2.0f;
+    }
+    return obj->y;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309DE0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309E70);
