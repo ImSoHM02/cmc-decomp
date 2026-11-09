@@ -33,6 +33,7 @@ s32 func_003A63C0(void);
 s32 func_0032E310(s32 code, s32 start);
 s32 func_00393150(UnkActor *actor);
 s32 func_003A8F70(void);
+s32 func_003663B0(UnkBoardCell *cell);
 }
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -116,7 +117,34 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6720);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6870);
 
+/* Sets bits 4-5 of each shown cell's byte 0xE from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md */
+#ifdef NON_MATCHING
+extern "C" s32 func_003A6A50(void) {
+    u8 *op = D_0048FD40.code;
+    s32 pos = D_0048FD40.pos;
+    UnkBoardCell *cell;
+    u16 count;
+
+    cell = D_005033A0->cells;
+    count = D_005033A0->sizes[0]->w * D_005033A0->sizes[0]->h;
+    op = op + (s16)((op[pos + 1] << 8) | op[pos]) + pos;
+    while (*op != 0xFF) {
+        if (func_003663B0(cell)) {
+            cell->unk0E = (cell->unk0E & ~0x30) | ((*op & 3) << 4);
+        }
+        count--;
+        cell++;
+        op++;
+        if (count == 0) {
+            break;
+        }
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6A50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6B50);
 
