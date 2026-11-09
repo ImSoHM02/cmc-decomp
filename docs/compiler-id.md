@@ -574,3 +574,40 @@ The owner adopted (2026-11-09) kd1study's `promote_cmp` patch. Since cpatch6 the
 - **Site and edit.** `0x46C3EA` (file offset `0x6B7EA`), `8b4e0a8b470a` (`mov ecx,[esi+0xa]; mov eax,[edi+0xa]`, the start of the shortcut block in the compare-operand conversion `0x46C330`) to `e9c101000090` (`jmp 0x46C5B0; nop`, the call of the usual arithmetic conversion `0x4B74C0`). Every relational and equality operator now promotes narrow operands as 2.3.3 does (the rule and table are in "Differences 1, 4, 5 and 21" above). The new executable was run once alone with a 30 s timeout: exit 0, no window; `int f(u8 a) { return a < 10; }` gives 2.3.3's `andi a0,0xFF; slti`.
 - **Effect** (full build against the lane's start at `9e55658`): 18 functions became exact, `func_002F6FB0`, `func_002F7050`, `func_002F70C0`, `func_002F9890`, `func_00300EB0`, `func_00300EF0`, `func_00300F30`, `func_00300F70`, `func_00371E20`, `func_00371EB0`, `func_0037EFB0`, `func_003938E0`, `func_00396AC0`, `func_003AA0C0`, `func_003B1780`, `func_003B3A80`, `func_003D4CA0`, `func_003D4CD0`; 86 more got closer and 31 worse. Eight linked functions stopped matching, their C written against 2.3's rule. Seven were re-fitted (`matching-log.md` "## cpatch6"). The usual lever is an `int` local or parameter where the C had a narrow one that is only compared, or `if (x)` for `if (x != 0)`: a truth test is not a relational operator and keeps no promotion.
 - **Not reproduced.** `func_0038B4C0` (exact under 2.3) has `andi 0xFFFF` twice on the script's id, once where it is built and once, hoisted out of the loop, for `cells[...].id == (u16)id`. With promotion the second conversion folds into the first. Real 2.3.3-000906 folds it too, for every spelling tried (`s32 id = (u16)(...)` with `(u16)id`, a `u16 id` local, the operands swapped, `& 0xFFFF` then `(u16)`, the field read into a `u16` local): only 2.3's narrow compare keeps both. So either another spelling exists or the game's compiler keeps 2.3's shortcut for two operands of one narrow type (step 1 of the rule, `0x46C3EA`-`0x46C403`) while promoting against constants. A variant that jumps from `0x46C404` instead (keeping step 1) would test that; it was not built.
+
+## Difference 1 (cpatch7, 2026-11-09)
+
+cpatch6's `promote_cmp` lost `func_0038B4C0`, whose `cells[...].id == (u16)id` keeps a second `andi 0xFFFF` that only 2.3's same-type shortcut gives. cpatch7 built three narrower forms of the patch (`tools/mwcc_patch/README.md`) and scored each with a full build of the branch.
+
+- **The block's layout.** In `0x46C330`, after the enum step, the shortcuts are three tests in a row: the same `rtype` (`0x46C3EA`, returns), the same size (`+2`) and then the same signedness (`0x46C404`; a mismatch in signedness goes to `0x46C5B0`, a match retypes the left operand and returns), and an integer constant on the right (`0x46C443`) or the left (`0x46C4F3`). `0x46C404` is reached only from `0x46C3F2` and `0x46C443` only from `0x46C40C`.
+- **The builders' third argument.** The six compare builders pass `0x46C330` a third argument that 2.3 never reads: `push 0` in the four relational builders (`0x472198`, `0x472388`, `0x472568`, `0x472758`) and `push 1` in `==` and `!=` (`0x472B3A`, `0x472D5A`).
+- **`promote_cmp_ns`** (`-df-pl-ff-fa-pcns`, SHA-256 `29aef579a8095ea5afe7b5312ac18d478755fb75e6de046387263f3fe3cec959`): `jmp 0x46C5B0; nop` at `0x46C404` (file offset `0x6B804`, `8b51028b6802` to `e9a701000090`). Two operands of one type keep it; everything else is promoted.
+- **`promote_cmp_nss`** (`-df-pl-ff-fa-pcnss`, `575c7a1eebeeb1d282ad5c368f6646b8acc544332ef797fe9f005a76cc2d36d4`): `jmp 0x46C5B0` and four `nop`s at `0x46C443` (file offset `0x6B843`, `803f320f85a7000000` to `e96801000090909090`). Only a compare against a constant is promoted (mixed types already were). Probes tell it from `-pcns` only on `char < signed char` (narrow here, promoted there); over the game the two reports are equal in every function.
+- **`promote_cmp_rel`** (`-df-pl-ff-fa-pcrel`, `9fe4f5362f989b421aec9d702bdb579b367e54aa6617fdffa595a7eca37eba97`): `promote_cmp_ns`'s edit plus `jmp 0x4E99C0; nop` at `0x46C3EA`; the 22-byte cave at `0x4E99C0` (`.text` slack after `ge_vreg`'s routine) jumps to `0x46C5B0` when the third argument is 0 and otherwise runs the replaced bytes and returns to `0x46C3F0`. Relational operators always promote, as in 2.3.3; `==` and `!=` keep the same-type shortcut and promote the rest.
+
+Each new executable was run once alone with a 30 s timeout (exit 0, no window). Probes (`-O4,p`):
+
+| Source | 2.3 (`-ff-fa`) | `-pc`, 2.3.3 | `-pcns` | `-pcnss` | `-pcrel` |
+|---|---|---|---|---|---|
+| `u8 a < 10` | `sltiu` | `andi`, `slti` | `andi`, `slti` | `andi`, `slti` | `andi`, `slti` |
+| `s8 a < 0` | `slt` | `dsll32`/`dsra32`, `slt` | the same as `-pc` | the same as `-pc` | the same as `-pc` |
+| `u8 a == u8 b` | `xor`, `sltiu` | two `andi`, `xor` | `xor`, `sltiu` | `xor`, `sltiu` | `xor`, `sltiu` |
+| `u16 field == (u16)x` | one `andi`, `xor` (operands `v0,v1`) | one `andi`, `xor` (operands `v1,v0`) | as 2.3 | as 2.3 | as 2.3 |
+| `u8 a < u8 b` | `sltu` | two `andi`, `slt` | `sltu` | `sltu` | two `andi`, `slt` |
+| `u8 a == 10` | `xori` | `andi`, `xori` | `andi`, `xori` | `andi`, `xori` | `andi`, `xori` |
+| `char a < signed char b` | `slt` | two extensions, `slt` | two extensions, `slt` | `slt` | two extensions, `slt` |
+
+Scores (full builds of the branch, `func_0038B4C0` guarded for `-pc`, `-pcns` and `-pcnss` and unguarded for `-pcrel`; objdiff reports compared with `rdiff.py`):
+
+| | `-pc` (cpatch6) | `-pcns` | `-pcnss` | `-pcrel` |
+|---|---|---|---|---|
+| GATES | build OK only with `func_0038B4C0` guarded; gates 2/4, 44 WARN/HIT | build FAILED (link check) | build FAILED (link check) | build OK, gates 2/4 (behav_check, equiv_check failed), 44 WARN/HIT, matched 7679 -> 7680 |
+| against main (`-ff-fa`): gained, lost, better, worse | 18, 1, 86, 31 | 13, 0, 66, 34 | 13, 0, 66, 34 | 18, 0, 80, 31 |
+| against `-pc`: gained, lost, better, worse | | 1, 5, 5, 35 | 1, 5, 5, 35 | 1, 0, 3, 9 |
+| `func_0038B4C0` | 94.76% | exact | exact | exact, unguarded |
+| cpatch6's 18 gains | 18 | 13 | 13 | 18 |
+| cpatch6's 7 re-fits (and `func_002F8F60`) | all exact | all exact | all exact | all exact |
+
+`-pcns` and `-pcnss` lose five of cpatch6's gains, all relational compares of two operands of one narrow type that the game promotes: `func_003B3A80` (`u8 < u8`, both `lbu`), `func_0037EFB0` (`<` of two `u16` table entries), `func_00396AC0` (`u16 >= (u16)...`), `func_00371E20` and `func_00371EB0` (`a->unk05 < b->unk05`). With `func_0038B4C0` (`==` of two `u16`s, kept narrow) they place the line between the relational and the equality operators, which is what `-pcrel` does: it keeps every gain and loses nothing. The nine functions worse than under `-pc` (`func_002AC000`, `func_002D4DB0`, `func_002E1080`, `func_002E1E80`, `func_002F72B0`, `func_00359E30`, `func_00359F40`, `func_003AE180`, `func_003D4E10`) are not exact under either compiler.
+
+The branch is left on `-pcrel` with `func_0038B4C0` unguarded and the build byte-identical. Adopting it is the owner's call. The 44 WARN/HIT lines were not reviewed (as in cpatch6, a follow-up lane does that for the chosen compiler).

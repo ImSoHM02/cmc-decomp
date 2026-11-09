@@ -3850,3 +3850,10 @@ Owner decision (2026-11-09): adopt kd1study's `promote_cmp` (known difference 1)
 - `func_001B3A40` exact and unguarded: frees a CLUT handle (`isUsed`, the GS free, the igRef release, the heap block, then the free-list push written like `vfuncB4`). `igPsx2ClutEntry` merged into `igPsx2ClutSlot` (`void* _10`).
 - `func_001B3BE0`: guarded NON_MATCHING (switch on the report answer, 65 diffs). Exact with `if (r == 1) {} else if (r == 2)` or `if (r != 1 && r == 2)`; both wait for a ruling. Row written.
 - GATES alch205 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
+
+## cpatch7, 2026-11-09
+Scoring study of narrower `promote_cmp` forms for `func_0038B4C0` (lost in cpatch6). Three new patches in `tools/mwcc_patch/patch.py` and ids in `tools/download_tools.py`: `promote_cmp_ns` (`-df-pl-ff-fa-pcns`, `29aef579...`), `promote_cmp_nss` (`-pcnss`, `575c7a1e...`) and `promote_cmp_rel` (`-pcrel`, `9fe4f536...`). Each run once alone with a 30 s timeout: exit 0, no window. Sites, probes and the score table: `compiler-id.md` "Difference 1 (cpatch7)".
+- `-pcns` and `-pcnss` (equal over the game): `func_0038B4C0` exact, but five of cpatch6's gains lost, all relational compares of two operands of one narrow type (`func_00371E20`, `func_00371EB0`, `func_0037EFB0`, `func_00396AC0`, `func_003B3A80`); the link check fails.
+- `-pcrel` (relational operators always promote, `==`/`!=` keep the same-type shortcut; the builders' unused third argument tells them apart): against main 18 gained, 0 lost, 80 better, 31 worse; against `-pc` 1 gained (`func_0038B4C0`), 0 lost, 3 better, 9 worse. cpatch6's 18 gains and 7 re-fits hold.
+- Branch switched to `-pcrel` (`config/cflags.txt`, `configure.py`, mwdump profile added); `func_0038B4C0` unguarded, hard row closed. Adoption is the owner's call.
+- GATES cpatch7 (`-pcrel`, final): build OK, gates 2/4 passed (failed: behav_check equiv_check), 44 WARN/HIT, 4 better (1 now 100%), 9 worse, 0 new; matched functions 7679 -> 7680
