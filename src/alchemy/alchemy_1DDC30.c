@@ -10473,7 +10473,17 @@ extern "C" void func_00224700(char* object, char* other) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Traverses each child of a group. */
+extern "C" void func_00224760(igGroup* group, igTraversal* traversal) {
+    int count = group->_childList ? group->_childList->_count : 0;
+    for (int i = 0; i < count; i++) {
+        func_0022EA60(traversal, ((igNode**)group->_childList->_data)[i]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224760);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002247F0);
 
