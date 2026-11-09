@@ -26,17 +26,17 @@ public:
     virtual void vfunc74(); /* 0x74 */ /* hand: alch14 */
     virtual void vfunc94(igObject* geom, igObject* mat, igObject* blendMat); /* 0x94 */ /* hand: alch14 */
     virtual void vfunc20(int arg); /* 20: func_00222B10 (vtab2) */
-    igLightList* _lights; /* 0x28 igObjectRefMetaField */
-    igModelViewMatrixAttrList* _mvmList; /* 0x2C igObjectRefMetaField */
+    igRef<igLightList> _lights; /* 0x28 igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x2C igObjectRefMetaField (hand: ctor1, counted reference) */
     igVec4f _shadowPlane; /* 0x30 igVec4fMetaField */
     igVec4f _shadowColor; /* 0x40 igVec4fMetaField */
-    igModelViewMatrixAttrList* _mats; /* 0x50 igObjectRefMetaField */
-    igGeometryList* _geoms; /* 0x54 igObjectRefMetaField */
-    igAttrList* _blendmats; /* 0x58 igObjectRefMetaField */
-    igVolume* _savedBounds; /* 0x5C igObjectRefMetaField */
-    igVolume* _unused; /* 0x60 igObjectRefMetaField */
-    igColorAttr* _shadowColorAttr; /* 0x64 igObjectRefMetaField */
-    igStencilStateAttr* _stencilState; /* 0x68 igObjectRefMetaField */
+    igRef<igModelViewMatrixAttrList> _mats; /* 0x50 igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igGeometryList> _geoms; /* 0x54 igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igAttrList> _blendmats; /* 0x58 igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igVolume> _savedBounds; /* 0x5C igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igVolume> _unused; /* 0x60 igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igColorAttr> _shadowColorAttr; /* 0x64 igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igStencilStateAttr> _stencilState; /* 0x68 igObjectRefMetaField (hand: ctor1, counted reference) */
     bool _shadowUseBlend; /* 0x6C igBoolMetaField */
     bool _shadowUseStencil; /* 0x6D igBoolMetaField */
     unsigned char _pad6E[0x2]; /* 0x6E not in the metadata */
