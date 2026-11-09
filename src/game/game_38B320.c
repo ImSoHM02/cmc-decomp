@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/shop.h"
 
 /* The board D_005033A0 as this unit sees it (game/board.h has the full view). */
 typedef struct UnkCell38B {
@@ -32,7 +33,6 @@ extern "C" UnkBoard38B *D_005033A0;
 
 extern "C" {
 
-extern s64 D_004934C8;
 /* Handlers of func_0038C100, one per state. */
 extern s32 (*jtbl_00459710[])(void);
 
@@ -101,7 +101,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B320);
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B400);
 
 s32 func_0038B460(void) {
-    func_003D6FC0(&D_004934C8, D_0048FD40.code[D_0048FD40.pos], 0);
+    func_003D6FC0(&D_004934C8.mask, D_0048FD40.code[D_0048FD40.pos], 0);
     D_0048FD40.pos++;
     return 1;
 }
@@ -120,7 +120,7 @@ extern "C" s32 func_0038B4C0(void) {
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
             if ((&cells[(s32)(actor->cur.pos.z / 10.0f) * w])[(s32)(actor->cur.pos.x / 10.0f)].id == (u16)id) {
-                D_004934C8 |= 1 << i;
+                D_004934C8.mask |= 1 << i;
             }
         }
     }
@@ -140,7 +140,7 @@ extern "C" s32 func_0038B5C0(void) {
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
             if (!(&cells[(s32)(actor->cur.pos.z / 10.0f) * w])[(s32)(actor->cur.pos.x / 10.0f)].blocked) {
-                D_004934C8 |= 1 << i;
+                D_004934C8.mask |= 1 << i;
             }
         }
     }

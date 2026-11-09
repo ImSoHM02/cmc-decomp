@@ -112,7 +112,6 @@ extern u8 D_00417800[][0x1C];
 extern UnkCardRow D_0041AB90[];
 extern UnkAttackNames D_00504090;
 extern UnkAngleTable D_004158C0;
-extern s64 D_004934C8;
 extern void *D_00486520;
 f32 *func_002B0730(UnkActor *actor);
 void func_002B0870(UnkActor *actor, igVec4f *rot, s32 c, s32 d);
@@ -593,8 +592,8 @@ s32 func_002DC490(void) {
         i += 0x10;
     }
     actor = &D_004FEA30[i];
-    D_004934D0.unk1F = actor->cur.pos.x / 10.0f;
-    D_004934D0.unk20 = actor->cur.pos.z / 10.0f;
+    D_004934C8.menu.unk1F = actor->cur.pos.x / 10.0f;
+    D_004934C8.menu.unk20 = actor->cur.pos.z / 10.0f;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -769,7 +768,7 @@ s32 func_002DCF00(void) {
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        if (D_004934C8 & (1 << i)) {
+        if (D_004934C8.mask & (1 << i)) {
             UnkActor *actor = &D_004FEA30[i];
             f32 *cur = func_002B0730(actor);
 

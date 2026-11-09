@@ -48,10 +48,6 @@ typedef struct UnkRanks {
 extern "C" {
 
 extern UnkVec4 D_004372F8;
-extern f32 D_00437420;
-extern f32 D_00437424;
-extern f32 D_00437428;
-extern f32 D_0043742C;
 extern s16 D_00503240[];
 extern UnkBoard *D_005033A0;
 extern u32 D_00493378;
@@ -214,10 +210,10 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
     UnkVec4 pos;
     UnkCamNode *node;
 
-    pos.v[0] = D_00437420;
-    pos.v[1] = D_00437424;
-    pos.v[2] = D_00437428;
-    pos.v[3] = D_0043742C;
+    pos.v[0] = D_00437420.x;
+    pos.v[1] = D_00437420.y;
+    pos.v[2] = D_00437420.z;
+    pos.v[3] = D_00437420.w;
     igMatrix44f rot;
     node = func_002B4AB0(D_004877F0, index);
     func_001DA430(&rot, &D_004372F8, func_002B0730(actor)->v[1]);

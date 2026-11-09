@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/actor.h"
 #include "game/stage.h"
+#include "game/orient.h"
 typedef struct UnkKeyRec {
     /* 0x0 */ char padRec[7];
     /* 0x7 */ u8 flags7;
@@ -110,7 +111,6 @@ void func_00373860(UnkKeyItem *item, s32 on);
 s32 func_00377660(void);
 void func_003777B0(UnkActor *actor, u32 mask, s32 mode);
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos);
-extern const igVec4f D_00437420;
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
 void func_00377C00(UnkActor *actor);

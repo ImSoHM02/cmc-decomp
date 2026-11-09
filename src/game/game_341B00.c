@@ -729,7 +729,7 @@ s32 func_00344510(UnkTextBuf *pkt) {
 }
 
 s32 func_00344530(UnkTextBuf *pkt) {
-    s32 n = D_004934D0.countByte;
+    s32 n = D_004934C8.menu.countByte;
 
     if (n < 6) {
         func_0030A2E0(pkt, n * 56 + 0x5C);

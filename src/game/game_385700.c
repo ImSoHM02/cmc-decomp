@@ -22,14 +22,6 @@ extern "C" {
 extern s32 (*jtbl_00459650[])(void);
 extern s32 D_004FE87C;
 extern void *D_004934B0;
-/* A set of actors, one bit each (the bits above 31 stay clear), followed by the menu state
- * D_004934D0 at +8: func_0038A8B0 reaches the counter through this object, so its store may
- * alias the mask and the game reloads the mask every pass (hoist1, game60). */
-typedef struct ScriptMarks {
-    s64 mask;
-    UnkMenuState menu;
-} ScriptMarks;
-extern ScriptMarks D_004934C8;
 extern char D_004900B8[];
 extern char D_00490CE8[];
 extern char D_00492650[];
@@ -192,11 +184,11 @@ s32 func_00386CA0(void) {
             count++;
         }
     }
-    D_004934D0.index = 0;
-    D_004934D0.unk10 = 0;
-    D_004934D0.unk04 = 0;
-    D_004934D0.amount = 0;
-    D_004934D0.count = count;
+    D_004934C8.menu.index = 0;
+    D_004934C8.menu.unk10 = 0;
+    D_004934C8.menu.unk04 = 0;
+    D_004934C8.menu.amount = 0;
+    D_004934C8.menu.count = count;
     return 1;
 }
 #else
@@ -222,7 +214,7 @@ s32 func_00387010(void) {
             D_0048FDE0.parts[i].flag12 = 0;
         }
     }
-    D_0048FDE0.players[0].money += D_004934D0.amount;
+    D_0048FDE0.players[0].money += D_004934C8.menu.amount;
     if (99999 < D_0048FDE0.players[0].money) {
         D_0048FDE0.players[0].money = 99999;
     }
@@ -235,11 +227,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387010);
 s32 func_00387180(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_004934D0.index == D_004934D0.unk10) {
+    if (D_004934C8.menu.index == D_004934C8.menu.unk10) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    D_004934D0.unk10 = D_004934D0.index;
+    D_004934C8.menu.unk10 = D_004934C8.menu.index;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -309,12 +301,12 @@ s32 func_00387410(void) {
 s32 func_003874A0(void) {
     s32 i;
 
-    D_004934D0.index = 0;
-    D_004934D0.unk10 = 0;
-    D_004934D0.unk04 = 0;
-    D_004934D0.amount = 0;
-    D_004934D0.count = 0;
-    D_004934D0.values[0] = 0;
+    D_004934C8.menu.index = 0;
+    D_004934C8.menu.unk10 = 0;
+    D_004934C8.menu.unk04 = 0;
+    D_004934C8.menu.amount = 0;
+    D_004934C8.menu.count = 0;
+    D_004934C8.menu.values[0] = 0;
     memset(D_004934B4, 0, 0x22);
     for (i = 0; i < 0x578; i++) {
         if (D_0048FDE0.parts[i].present) {
@@ -339,30 +331,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003875F0);
 
 s32 func_00387940(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 old = D_004934D0.values[0];
+    s32 old = D_004934C8.menu.values[0];
     u16 *pressed;
 
     func_002AB330(&D_00486550, 0x10);
     pressed = &D_00486810->pressed;
     if (*pressed & 0x400) {
-        s32 cur = D_004934D0.values[0];
+        s32 cur = D_004934C8.menu.values[0];
 
         if (cur > 0) {
-            D_004934D0.values[0] = cur - 1;
+            D_004934C8.menu.values[0] = cur - 1;
         } else {
-            D_004934D0.values[0] = 7;
+            D_004934C8.menu.values[0] = 7;
         }
     }
     if (*pressed & 0x800) {
-        s32 next = D_004934D0.values[0] + 1;
+        s32 next = D_004934C8.menu.values[0] + 1;
 
         if (next < 8) {
-            D_004934D0.values[0] = next;
+            D_004934C8.menu.values[0] = next;
         } else {
-            D_004934D0.values[0] = 0;
+            D_004934C8.menu.values[0] = 0;
         }
     }
-    if ((u8)old != D_004934D0.values[0]) {
+    if ((u8)old != D_004934C8.menu.values[0]) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -374,20 +366,20 @@ s32 func_00387940(void) {
 s32 func_00387A70(void) {
     func_002AB330(&D_00486550, 0x10);
     if (D_00486810->pressed & 0x400) {
-        s32 cur = D_004934D0.values[1];
+        s32 cur = D_004934C8.menu.values[1];
 
         if (cur > 0) {
-            D_004934D0.values[1] = cur - 1;
+            D_004934C8.menu.values[1] = cur - 1;
         } else {
-            D_004934D0.values[1] = 4;
+            D_004934C8.menu.values[1] = 4;
         }
         func_002FF330(0, 0x40, 0, 120.0f);
     }
     if (D_00486810->pressed & 0x800) {
-        if (D_004934D0.values[1] + 1 < 5) {
-            D_004934D0.values[1] = D_004934D0.values[1] + 1;
+        if (D_004934C8.menu.values[1] + 1 < 5) {
+            D_004934C8.menu.values[1] = D_004934C8.menu.values[1] + 1;
         } else {
-            D_004934D0.values[1] = 0;
+            D_004934C8.menu.values[1] = 0;
         }
         func_002FF330(0, 0x40, 0, 120.0f);
     }
@@ -399,8 +391,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387B50);
 s32 func_00387D60(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 on = 0;
-    s32 index = D_004934D0.values[2] + D_004934D0.values[1] * 10;
-    s32 id = D_004934B8[D_004934D0.index];
+    s32 index = D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10;
+    s32 id = D_004934B8[D_004934C8.menu.index];
 
     func_002AB330(&D_00486550, 0x10);
     if (!(D_00486810->pressed & 0x1000)) {
@@ -583,7 +575,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388E20);
 
 s32 func_00389040(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 id = D_004934B8[D_004934D0.index];
+    s32 id = D_004934B8[D_004934C8.menu.index];
 
     if (id != 0xFFFF) {
         D_0048FD40.regs[0].w = op[0];
@@ -659,7 +651,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389E30);
 s32 func_0038A040(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_004934D0.count == 0) {
+    if (D_004934C8.menu.count == 0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -670,7 +662,7 @@ s32 func_0038A040(void) {
 s32 func_0038A0B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_0048FDE0.items[D_004934D0.values[2] + D_004934D0.values[1] * 10].present && D_0048FDE0.items[D_004934D0.values[2] + D_004934D0.values[1] * 10].unk0_14) {
+    if (D_0048FDE0.items[D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10].present && D_0048FDE0.items[D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10].unk0_14) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -812,8 +804,8 @@ s32 func_0038A860(void) {
 
 s32 func_0038A890(void) {
     D_004934C8.mask = 0;
-    D_004934D0.unk00 = 0;
-    D_004934D0.unk01 = 0;
+    D_004934C8.menu.unk00 = 0;
+    D_004934C8.menu.unk01 = 0;
     return 1;
 }
 
@@ -836,7 +828,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_0038A8B0);
 #endif
 
 s32 func_0038A970(void) {
-    D_004934D0.unk00 += 1;
+    D_004934C8.menu.unk00 += 1;
     return 1;
 }
 
@@ -846,25 +838,25 @@ s32 func_0038A990(void) {
     u8 on = 0;
     s32 i;
 
-    D_004934D0.unk01 = 0;
+    D_004934C8.menu.unk01 = 0;
     for (i = 0; i < 0x20; i++) {
         if (D_004934C8.mask & (1 << i)) {
-            D_004934D0.unk01++;
+            D_004934C8.menu.unk01++;
         }
     }
     switch (op[2]) {
     case 0:
-        if (D_004934D0.unk01 == op[3]) {
+        if (D_004934C8.menu.unk01 == op[3]) {
             on = 1;
         }
         break;
     case 1:
-        if (D_004934D0.unk01 >= op[3]) {
+        if (D_004934C8.menu.unk01 >= op[3]) {
             on = 1;
         }
         break;
     case 2:
-        if (op[3] >= D_004934D0.unk01) {
+        if (op[3] >= D_004934C8.menu.unk01) {
             on = 1;
         }
         break;

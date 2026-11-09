@@ -4409,3 +4409,13 @@ Bodies for the class constructors ctor11 left with no C (from main `09ba400`). S
 - **Not done:** igVertexArray2's ivt (0x192800) and its copy 0x1928D0: the ivt's `_internalBuffer` destructor call needs 0x109260 by its real name (the ctor9-ctor11 question), so skipped as the brief says.
 - survey.py rerun: 52 open copies (59 less the seven above), none right after a C caller.
 - GATES ctor12 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 7923 -> 7930. Fresh build 7e40ec73e5d6c3f7712c144f50c2f37a44166cce.
+
+## sig32, 2026-11-09
+
+Declarations only (game62/game63 had the bodies).
+
+- **ScriptMarks:** `typedef struct ScriptMarks { s64 mask; UnkMenuState menu; }` and `extern ScriptMarks D_004934C8` move from game_385700 to `include/game/shop.h`. The `s64 D_004934C8` externs in game_2D9980, 38B320, 3A63C0 and 3AC190 go (`.mask`; 38B320 and 3AC190 now include `game/shop.h`). The `D_004934D0.` users in 2D9980, 341B00, 34A070, 353BD0, 378090, 37E970, 385700, 3A63C0 and 3B1960 become `D_004934C8.menu.`. Full build byte-identical; objdiff takes `D_004934C8+off` for the expected `D_004934D2`-style split labels the same as `D_004934D0+off` did (the C side never had the target's label names). game_385700 `func_0038A990` 84.40% -> 96.59% (guarded; the same aliasing effect as game60's func_0038A8B0).
+- **Left on D_004934D0:** game_2D2310. Moving its users (none of them in the function) moves the registers of its guarded `func_002D57F0`: 70 -> 74 differing lines, 98.16% -> 97.97%. The extern stays in shop.h with a comment for that unit.
+- **D_00437420:** `extern const igVec4f D_00437420` in `include/game/orient.h`; game_32B1C0's four `f32` externs (D_00437420..2C) become `.x .y .z .w` (func_0032B480 instructions and relocations unchanged), game_373860 includes orient.h. game_2AB7A0 keeps its `const UnkVec4` extern: its `func_002AEF30` passes it with a `UnkVec4 dir` to `func_001DD370` and `func_002B0BF0(UnkPose*, UnkVec4*, ...)`, so unifying means changing that body's types (`dir` and func_002B0BF0's parameter to igVec4f).
+- Scripts: build/sig32/ (apply1-4.py, relocs.py, fnrel.py = side by side with relocations, base vs expected; quickscore.sh).
+- GATES sig32 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7931 -> 7931.
