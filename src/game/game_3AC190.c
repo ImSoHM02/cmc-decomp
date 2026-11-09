@@ -26,7 +26,9 @@ extern "C" {
 /* The 32 entries of D_005053B0 (bit 0 used, bit 1 done), followed by the u16 D_005055B0. */
 typedef struct UnkWaitEntry {
     /* 0x0 */ u16 flags;
-    /* 0x2 */ char pad2[0xE];
+    /* 0x2 */ char pad2[6];
+    /* 0x8 */ u8 *code; /* where the script waits */
+    /* 0xC */ s32 unkC;
 } UnkWaitEntry;
 extern UnkWaitEntry D_005053B0[32];
 extern u16 D_005055B0;
@@ -192,9 +194,41 @@ s32 func_003AD4E0(void) {
     return jtbl_00424590[D_0048FD40.args[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD510);
+#ifdef NON_MATCHING
+/* Script opcode: clears the 32 wait entries and both panel flags. */
+s32 func_003AD510(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD5C0);
+    for (i = 0; i < 32; i++) {
+        D_005053B0[i].flags = 0;
+        D_005053B0[i].unkC = 0;
+    }
+    D_005055B2.bit0 = 0;
+    D_005055B2.bit1 = 0;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD510);
+#endif
+
+/* Script opcode: takes the first free wait entry and points it at the s16 operand's offset
+ * from the operand. */
+s32 func_003AD5C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkWaitEntry *e = D_005053B0;
+    u8 i;
+
+    for (i = 0; i < 32; i++, e++) {
+        if (!(e->flags & 1)) {
+            e->flags |= 1;
+            e->code = op + (s16)((op[1] << 8) | op[0]);
+            break;
+        }
+    }
+    D_005055B0 |= 1;
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 s32 func_003AD670(void) {
     UnkWaitEntry *e = D_005053B0;

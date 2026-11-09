@@ -8,6 +8,7 @@
 #include "game/battle.h"
 #include "game/anim.h"
 #include "game/stage.h"
+extern "C" s32 func_003170D0(void *list, void *meta, s32 (*callback)(void), void *arg);
 
 /* The stage's lights and the effects list (docs/game-engine.md, "Lights"). Compiled as C++, so
  * the func_XXXXXXXX names are declared extern "C" below. */
@@ -203,7 +204,7 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color);
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z);
 s32 func_003239B0(void); s32 func_00323E30(void);
 
-s32 func_00324990(void); s32 func_00324DA0(void); s32 func_00324E50(void);
+s32 func_00324990(void); void func_00324DA0(UnkEffectList *list, s32 entry, s32 value); s32 func_00324E50(void);
 
 s32 func_003259B0(void); s32 func_00325B90(void); 
 s32 func_00326210(void);
@@ -326,7 +327,28 @@ void func_00324920(UnkEffectList *list) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324990);
 
+#ifdef NON_MATCHING
+/* Makes `entry` the list's stage entry: runs func_00324990 over the entry's scene list (with -1)
+ * and sets 0x402C of every effect of that entry to `value`. */
+extern "C" void func_00324DA0(UnkEffectList *list, s32 entry, s32 value) {
+    s32 arg = -1;
+    s32 i;
+
+    list->unk00 = entry;
+    func_003170D0(D_004869B0->entries[entry]->unkC0, NULL, func_00324990, &arg);
+    for (i = 0; i < 16; i++) {
+        UnkEffect *effect = list->effects[i];
+        if (effect == NULL) {
+            continue;
+        }
+        if (effect->id == entry) {
+            effect->unk402C = value;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324DA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324E50);
 

@@ -4676,3 +4676,9 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **Exact and unguarded (7):** 0x150 in all five classes (base `if (tracker) igRef<igEventTracker>::release(tracker);`, alias `_eventTracker = tracker;`, the others `if (tracker && func_00160E30(tracker) == this) return;` first); 0x148 base with `(int)vfuncB4()`, `(int)vfuncB8()`, `(int)vfuncA0()` as the format arguments (the 64-bit slot values are truncated, `dsll32`/`dsra32`; without the casts 26 diffs); 0x68 with one `int i;` at the top shared by both loops and a loop-local `igMemoryPool* pool` (per-loop `i` or a shared `pool` swap s1/s2 in the second loop, 10 diffs).
 - igEventTracker 0x74: `int* hash` local in the loop (7 diffs) and `count` declared before `i` (9); still guarded.
 - GATES alch236: build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 8035 -> 8042
+
+## game76
+- **Exact and unguarded (1):** `func_003AD5C0` (first free wait entry gets `code = op + (s16)operand`; `u8 i` loop with `e++`; `UnkWaitEntry.code` at 0x8 and `unkC` added).
+- **NON_MATCHING with rows:** `func_002B0160`, `func_002B0210` (FP register pair), `func_002B3840` (`a0` kept vs copied), `func_002CB100` (one `addu` order), `func_002F2450` (extra `andi`), `func_00324DA0` (argument load order), `func_003AD510` (difference 16).
+- Lever: `size = x < 0.0f ? -x : x` as a local (instead of `if (x < 0) x = -x`) keeps `mul.s` out of the branch delay slot and fixes its operand order.
+- GATES game76: build OK, gates 4/4 passed, 0 WARN/HIT, 8 better (1 now 100%), 0 worse, 0 new; matched functions 8035 -> 8036

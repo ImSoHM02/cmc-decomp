@@ -4,6 +4,7 @@
 #include "game/battle.h"
 #include "alchemy/igMatrixStack.h"
 #include "string.h"
+extern "C" s32 func_00318890(u16 flag);
 extern "C" s32 func_003189D0(u16 first, u16 count);
 /* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
  * whole). The s64 at 0x158 can't sit in UnkBattleState, whose game-flag union starts at 0x04. */
@@ -338,7 +339,28 @@ extern "C" s32 func_002F23E0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: jumps to the s16 operand when the game flag in the first operand is clear
+ * (bit 15 set: when it is set). */
+extern "C" s32 func_002F2450(void) {
+    u16 flag = (D_0048FD40.args[1] << 8) + D_0048FD40.args[0];
+
+    if (flag >= 0x8000) {
+        if (!func_00318890(flag & 0x7FFF)) {
+            return 1;
+        }
+    } else {
+        if (func_00318890(flag)) {
+            return 1;
+        }
+    }
+    D_0048FD40.pos = (s16)(D_0048FD40.args[3] << 8 | D_0048FD40.args[2]);
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2450);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2500);
 

@@ -1,41 +1,35 @@
-# game64 chain hand-off (after game73; volume in game code)
+# game64 chain hand-off (after game76; volume in game code)
 
-Candidate list: `build/tools-shared/worker_tools/game72/cands.py [MAXLEN]` (copy to your lane
-dir; `py -3` from the worktree root), with `asm.sh UNIT FUNC...` and `guard.py` (game72's).
-`try.py put UNIT BLOCKS --guard` (venv python) puts NON_MATCHING bodies without scoring.
+Candidate list: `build/tools-shared/worker_tools/game73/cands.py [MAXLEN]` (copy to your lane
+dir with `asm.sh`; `py -3` from the worktree root). `try.py put UNIT BLOCKS --guard` (venv
+python) puts NON_MATCHING bodies without scoring; `--only NAME` for one block.
 
-Done by game73 (exact, unguarded; build byte-identical, 8016 -> 8027): `func_002F42D0`,
-`func_002F51F0` (game_2E7D50); `func_00305D00`, `func_00305DA0`, `func_00305B40`,
-`func_003061A0` (game_300F70); `func_00377390`; `func_003AA550`; `func_003BC880`;
-`func_002B1F70`, `func_002B1220` (game_2AFC10).
+Done by game76 (build byte-identical, 8035 -> 8036): `func_003AD5C0` exact and unguarded.
+Guarded with rows (docs/hard-functions.md, "game76"): `func_002B0160`, `func_002B0210`,
+`func_002B3840`, `func_002CB100`, `func_002F2450`, `func_00324DA0`, `func_003AD510` (diff 16).
 
 What worked
-- A `return` in each branch of an if/else where the game has two epilogue paths (`func_003AA550`).
-- A switch on `step` with no `default` (`func_002F51F0`, as `func_002F5310`).
-- Deleting destructors written out with the calls (`func_00305B40`, `func_003A4B30`): `s16 flags`.
-- `delete p` gets its null check only if the type has a destructor (`~UnkSide300() {}`).
-- `s32 i` with `objs[(u8)i]` where the game compares the unmasked counter (`func_00305DA0`).
-- `operator new(sizeof(T))` then the constructor call; size the struct to the allocation.
-- Prototype parameter widths from the callee: `func_003061A0` takes `s32 time` (no `andi`).
+- `f32 size = x < 0.0f ? -x : x;` as a local instead of `if (x < 0) x = -x;` keeps `mul.s` out
+  of the branch delay slot and fixes the multiply's operand order.
+- `u8 i` loop with `e++` and `break` for a first-free-slot search (`func_003AD5C0`).
+- Bitfield stores of 0 already give the game's `andi a2, zero, 1` (`func_003AD510`).
 
-Open for a ruling (in the report): `(u8)i` index cast, the view destructor `~UnkSide300() {}`,
-`UnkAI`'s trailing `pad2FCE[6]` (include/game/ai.h).
+Types added: `UnkAnimObj.sx/sy/sz` (game_2AFC10, 0x20), `UnkBoard2C.cells` + `UnkCell2C`
+(game_2C3500), `UnkWaitEntry.code/unkC` (game_3AC190), local `UnkStrip2B3` with copies of
+`UnkVtxColor`/`UnkVtxUv` (game_2B2C00); `func_00324DA0`'s placeholder prototype fixed.
 
-Avoid
-- Compiler patterns, rowed and left: `func_002FFBC0`, `func_003B8EC0`, `func_003B8E30`,
-  `func_003BC7C0`, `func_0039C610`, `func_003A4B30` (differences 4/32/33, loop rotation).
-- `func_00302BD0`/`func_003039A0`: two unfilled delay slots; nested ifs, switch, early returns
-  and an inline pop gave the same.
-- `func_00305AD0` (constructor spilling `this` to the stack), `func_00305E40`/`func_00305E80`
-  (loop nops) were not tried again.
+Avoid (tried, see rows)
+- `func_002B0160`/`func_002B0210`: the sign test's `$f0`/`$f1` pair resists every spelling.
+- `func_002CB100`: one `addu` order; element pointer, `cells + i`, index locals all the same.
+- `func_002F2450`: extra `andi 0xFFFF`; `u16`/`s32` flag locals move it around.
+- `func_00324DA0`: `a1 = 0` loaded before `a3 = &arg`.
 
 Open, in order
-1. cands.py 80 from 44 words up: `func_002B0160`, `func_002B3840`.., `func_002CB100`,
-   `func_002F2450`, `func_00324DA0`, `func_00377020`, `func_00377260`, `func_003AD510`,
-   `func_003AD5C0`, `func_003B8D80`, then the 48-word ones (`func_002B0210`, `func_002B1FE0`
-   (byte table compare), `func_00303A40`, `func_00304800`, `func_00376F60`, `func_003A7120`..).
-2. `func_002B12F0` row: the game inlines `func_002B12D0` (defined just above it).
-3. Earlier rows: `func_002AFEB0`, `func_003059B0`, `func_003B9F20`, game68's NON_MATCHING list.
+1. Not started from game73's 44-word list: `func_00377020` (grows an array in its loop; likely
+   loop nops), `func_00377260` (loop with deletes), `func_003B8D80`.
+2. 48-word ones: `func_002B1FE0` (byte table compare), `func_00303A40`, `func_00304800`,
+   `func_00376F60`, `func_003A7120`, then on up `cands.py 80`.
+3. Earlier rows: `func_002B12F0`, `func_002AFEB0`, `func_003059B0`, `func_003B9F20`.
 
 Skip: game67's and game64's skips; game71's units (game_337FF0, game_33D360, game_2A7270) if
-still taken.
+still taken; game75's guarded functions while it runs.
