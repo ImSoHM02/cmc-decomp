@@ -250,7 +250,6 @@ static inline s32 Actor_level(UnkActor *actor) {
     return D_0048FDE0.ai.params[slot].level & 0xF;
 }
 
-#ifdef NON_MATCHING
 /* Creates the AI (`new UnkAI` written out: operator new, then the constructor func_003BC960)
  * if there is none, and sets the four weights D_00509844-D_0050984A to 100 when all are 0. */
 extern "C" void func_003BC880(void) {
@@ -273,9 +272,6 @@ extern "C" void func_003BC880(void) {
         D_0050984A = 100;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC880);
-#endif
 
 extern "C" void func_003BC920(void) {
     if (D_005097B0 != NULL) {

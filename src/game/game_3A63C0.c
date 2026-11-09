@@ -395,7 +395,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA1D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA330);
 
-#ifdef NON_MATCHING
 extern "C" s32 func_0036A610(UnkBoardView *board, s32 x, s32 y);
 
 /* Script branch: skips the 2-byte offset when func_0036A610 holds for the cell (D_004FE920,
@@ -411,9 +410,6 @@ extern "C" s32 func_003AA550(void) {
         return 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA550);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA5F0);
 

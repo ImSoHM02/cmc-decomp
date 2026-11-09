@@ -346,7 +346,6 @@ void func_00305A90(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305AD0);
 
-#ifdef NON_MATCHING
 /* The manager's deleting destructor written out: removes the 64 sides (func_00305D00), deletes
  * the message table, destroys the three lists in reverse order, then frees the manager when
  * flags > 0. */
@@ -369,13 +368,9 @@ UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags) {
     }
     return mgr;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305B40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305BF0);
 
-#ifdef NON_MATCHING
 /* Removes side n: its object (func_003060A0, then the deleting destructor), its message
  * window and its record. */
 extern "C" void func_00305D00(UnkMgr3A88 *mgr, s32 n) {
@@ -390,11 +385,7 @@ extern "C" void func_00305D00(UnkMgr3A88 *mgr, s32 n) {
     delete mgr->sides[n];
     mgr->sides[n] = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305D00);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
     extern u8 D_00505380[];
     extern u8 D_00505386;
@@ -413,9 +404,6 @@ extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
         func_0039FAE0();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305DA0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E40);
 
@@ -427,7 +415,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003060A0);
 
-#ifdef NON_MATCHING
 extern "C" void *func_002B03F0(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
 extern "C" void func_002B6340(void *value, void (*callback)(void *, void *), void *arg);
 
@@ -442,9 +429,6 @@ extern "C" void func_003061A0(void *obj, s16 x, s16 y, s32 time, s32 mode) {
     target.w = 1.0f;
     func_002B6340(func_002B03F0(obj, &target, time, mode), func_0030A030, obj);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003061A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306210);
 

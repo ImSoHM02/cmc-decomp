@@ -278,7 +278,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0DA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1080);
 
-#ifdef NON_MATCHING
 extern "C" void func_002B03F0(void *obj, UnkVec4 *target, s32 time, s32 mode);
 
 /* Puts obj at from at once, then moves it to to over time (func_002B03F0, w = 1). */
@@ -289,9 +288,6 @@ extern "C" void func_002B1220(void *obj, UnkVec3f *from, UnkVec3f *to, s32 time,
     func_002B03F0(obj, func_002B12D0(&start, from->x, from->y, from->z, 1.0f), 0, 0);
     func_002B03F0(obj, func_002B12D0(&end, to->x, to->y, to->z, 1.0f), time, mode);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1220);
-#endif
 
 UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -396,7 +392,6 @@ s32 func_002B1EF0(s32 slot) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F30);
 
-#ifdef NON_MATCHING
 extern "C" int SifLoadModule(const char *path, int arglen, const char *args);
 extern "C" unsigned int strlen(const char *s);
 
@@ -416,9 +411,6 @@ extern "C" void func_002B1F70(const char *path, const char *args) {
         result = SifLoadModule(path, len, args);
     } while (result < 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
 

@@ -361,7 +361,6 @@ extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377310);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00374410(UnkKeyItem *item, UnkKeyItem *src);
 extern "C" void func_00373D60(UnkKeyItem *item, s32 arg, u32 *id);
 extern "C" void func_00377430(UnkKeyMgr *mgr, s32 i);
@@ -381,9 +380,6 @@ extern "C" void func_00377390(UnkKeyMgr *mgr, s32 handle, u32 *id, s32 arg3) {
         func_00374410(mgr->items[handle], mgr->items[i]);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377390);
-#endif
 
 extern "C" void *func_0014F420(u32 size);
 extern "C" void func_00373C20(UnkKeyItem *item);

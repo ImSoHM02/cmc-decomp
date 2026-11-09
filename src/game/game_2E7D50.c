@@ -421,7 +421,6 @@ s32 func_002F42A0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Battle opcode: runs command 0 of game_3D3290's queue with the operand byte (bit 7: the low
  * bits name a side whose base is used instead). */
 extern "C" s32 func_002F42D0(void) {
@@ -437,9 +436,6 @@ extern "C" s32 func_002F42D0(void) {
     D_0048FD40.pos++;
     return 0x81;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F42D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
 
@@ -485,7 +481,6 @@ extern "C" void func_002F5190(void) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_003D4B80(void *dst, void *src, u32 size);
 
 /* Battle opcode: step 0 runs commands 2 and 5 of game_3D3290's queue around func_003D4B80 on
@@ -509,9 +504,6 @@ extern "C" s32 func_002F51F0(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F51F0);
-#endif
 
 /* Sets a side's base and cursor from the two operand bytes (side, value). */
 extern "C" s32 func_002F52A0(void) {
