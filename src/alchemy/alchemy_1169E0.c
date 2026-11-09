@@ -10949,12 +10949,11 @@ igResult igLocationTable::vfunc58(int count) {
 }
 
 #ifdef NON_MATCHING
-/* alch215: 2 diffs, the first func_0016C770 call loads the table before the offset (hard-functions.md). */
 igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result = D_0042B278;
     const char* name;
     if (index >= 0 && index * 5 < _locations->_count) {
-        unsigned int* location = (unsigned int*)_locations->_data + index * 5;
+        int* location = (int*)_locations->_data + index * 5;
         *key = location[0];
         if (symbol) {
             if ((name = func_0016C770(_symbolNames, location[1])) != NULL) {
@@ -11010,7 +11009,58 @@ int igLocationTable::vfunc60(unsigned int key) {
     return found;
 }
 
+#ifdef NON_MATCHING
+/* alch216: 6 diffs, result and table coloured a0/a1 against the target's a1/a0 (hard-functions.md). */
+igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+    int index = vfunc70(key);
+    igIntListNoClean* hash = _hashIndex;
+    int count;
+    int i;
+    igResult result;
+    int* table;
+    const char* name;
+    result = D_0042B278;
+    i = 0;
+    count = hash->_count;
+    table = (int*)hash->_data;
+    for (;;) {
+        int entry = table[index];
+        if (entry == -1) {
+            return result;
+        }
+        int* location = (int*)_locations->_data + entry * 5;
+        if (location[0] == key) {
+            if (symbol) {
+                if ((name = func_0016C770(_symbolNames, location[1])) != NULL) {
+                    strncpy(symbol, name, symbolSize);
+                } else {
+                    *symbol = 0;
+                }
+            }
+            *line = location[2];
+            if (file) {
+                if ((name = func_0016C770(_sourceFileNames, location[3])) != NULL) {
+                    strncpy(file, name, fileSize);
+                } else {
+                    *file = 0;
+                }
+            }
+            *x = location[4];
+            result = D_0042B270;
+            break;
+        }
+        if (++index >= count) {
+            index = 0;
+        }
+        if (++i >= count) {
+            break;
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igLocationTableFUiPciPiPciPi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__15igLocationTableFv);
 
