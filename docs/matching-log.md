@@ -3688,3 +3688,13 @@ triage2's near misses and the igGeometryAttr 0x7C signature in alchemy_1911B0/1D
 - `func_001A8930`: count as the `for` header's second variable: 9. `vfuncF4`: reseatable `void** buffer; int bytes;` at the top: 12 (same permutation). `func_001A75C0`: no cast 27; `func_001A7590` declared `unsigned char`: 19, the same as the refused cast; reverted. Rows updated.
 - GATES alch199: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7627 -> 7628. Fresh build `7e40ec73e5d6c3f7712c144f50c2f37a44166cce`.
 - Not reached: the named-members category (list in `handoff/alch199.md`).
+
+## emu1, 2026-11-09
+Emulator launcher (Phase 1 item 8). Tracked: `tools/emu/launch.ps1`, `PCSX2.ini.template`, `fetch_pcsx2.py`, `README.md`; installed copies and PCSX2 itself in `build/tools-shared/emu/`.
+- PCSX2 v2.8.2 portable (`pcsx2-v2.8.2-windows-x64-Qt.7z`, 25,670,075 bytes, SHA-256 `7dfc829ca1994cc1045ac49f05e39b6cf968b72e6a374c40e05c2a2b4ac200b4`, equal to the GitHub release digest). Qt 6.11.1.
+- `-datapath D` makes `D\PCSX2` the data root (the log's "DataRoot Directory"), so settings go in `D\PCSX2\inis\PCSX2.ini`. Without `SetupWizardIncomplete = false` there the setup wizard opens.
+- PCSX2 writes `<bios>.mec`/`.nvm` next to the BIOS file: the first test run created `ps2-0200a-20040614.mec` (4 bytes) in `F:/Projects/DC/BIOS/`; removed, and the launcher now copies the BIOS into the scratch dir.
+- With `SW_SHOWMINNOACTIVE` the display window opens minimized, but Qt still took the foreground for about 0.5 s in one run (the launcher had foreground rights from the shell). `LockSetForegroundWindow` for the run stopped it: 0 violations in the three later runs.
+- Shots: PINE `MsgSaveState` (opcode 9, slot) writes `sstates/SLUS-20940 (63F6B523).NN.p2s`; its `Screenshot.png` is the current frame at 640x480 and is real even with the window minimized. PowerShell variables are case-insensitive: a loop `$shots` overwrote `$script:Shots` (the first failure).
+- Boot: fast boot, ELF `cdrom0:\SLUS_209.40;1`, entry 0x2790B8, CRC 63F6B523; black at 10 s, title art by 12 s, the "System save data could not be found" memory card prompt by about 24 s on the empty scratch card.
+- Final test (30 s, shots at 20 and 28 s): both PNGs 640x480 with 62,809 of 76,800 sampled pixels non-black; the only visible window was minimized at (-32000,-32000); process gone after the job stop; lock released. Killing the launcher's PowerShell (PID I started) ended the emulator through the job.

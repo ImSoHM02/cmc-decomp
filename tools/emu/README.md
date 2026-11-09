@@ -52,4 +52,5 @@ Outputs in the scratch folder:
 ## Limits
 
 - The window poll runs every 250 ms. A window that flashed for less than that would not be logged.
+- If the launcher itself is killed, the job still ends the emulator, but the foreground lock stays until the next click or Alt press, and an unheld `launch.lock` file stays behind (harmless: the next run reopens it).
 - With an empty scratch memory card the game stops at its "create system save data" prompt, about 25 s after boot. Nothing presses buttons. Getting further needs a save state to start from (PCSX2's `-statefile`), which the launcher doesn't offer yet.
