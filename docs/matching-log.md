@@ -4343,6 +4343,14 @@ game56's open targets, from main 59e54cc.
 - Hand-off: `handoff/game59.md`. Scripts: `build/game59/` (`runall.sh UNIT PREFIX`, `put.py UNIT FUNC BLOCK`, `gen_*.py` variant writers, `rows.py`, `log.py`).
 - GATES game59 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7921 -> 7922
 
+## game60, 2026-11-09
+game59's open targets, from main 09ba400.
+- **Struct trial (kept, guarded):** func_0038A8B0 21 -> 1 diff with `typedef struct ScriptMarks { s64 mask; UnkMenuState menu; } ScriptMarks; extern ScriptMarks D_004934C8;` in game_385700 (the unit's other mask users become `.mask`, its `D_004934D0` users stay); the loop reads and stores `D_004934C8.menu.unk00`, and the game compiler then reloads the mask every pass. objdiff still names `D_004934D0` for the counter, the other users stay exact, full build byte-identical. Left: one `nop` before the loop test (padloop count, not C). Loop shapes tried on top: `while` (1), `x = x + 1` (25), `(mask >> i) & 1` (39), `break` and a test after (45).
+- **Tried, rows updated:** func_00331140 (dump: list48 is the null-check temp v36, coloured after unk52 v42 and 0xFFFF v44, so it takes a0; eight head spellings, none below 6), func_002D64C0 (only the else arm reloads `flags`; swapping arms shares both, so not a fallthrough effect; a bitfield test is the guess).
+- Not started: func_0035DFA0, func_003C2690/func_003C3030, func_002D4DB0 and the eight untouched ones.
+- Hand-off: `handoff/game60.md`. Scripts: `build/game60/` (`runall.sh`, `dump.sh` + `sub.py`, `put.py`, `structify.py`, `gen*.py`, `rows.py`, `log.py`).
+- GATES game60 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7923 -> 7923
+
 ## ctor11, 2026-11-09
 Survey of the weak copies still `INCLUDE_ASM` in the Alchemy units, and the cheap group linked from C (from main `59e54cc`). Scripts in `build/ctor11/`: `survey.py [OUT]` (every `INCLUDE_ASM` function whose asm equals the `igRef<T>` destructor copy `0x1030C0` or constructor copy `0x1054E0`, or is named `__ct__`/`__dt__`; with its nearest `jal` caller before it in the unit, the function that owns its group, and a reason; `survey.tsv` before, `survey2.tsv` after the igRef batch), `drop.py UNIT STEM...` (removes `INCLUDE_ASM` lines), `batch.py`/`batch2.py` (per-class drop and commit), `fb.sh`, `sd.sh TAG` and `sdcmp.py` (section lists of the 1027D0 object).
 - **Survey at the start: 115 open copies.** 52 were already named in `config/symbol_addrs.txt` and sat right after a C caller (49 `igRef<T>` destructor copies after C `instantiateVtable` bodies, 3 igVec copy constructors after `vfunc64__19igPsx2ParticleArray`): the `INCLUDE_ASM` stub only shadowed the copy our C emits (deadcopy1). refcopy1's 66 constructor copies waiting for asm `instantiateVtable` bodies are gone: ctor1-ctor10 linked them; only 4 `igRef()` copies are left.
