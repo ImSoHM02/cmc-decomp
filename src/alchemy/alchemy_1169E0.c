@@ -414,6 +414,10 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" bool D_0046E92C;
+extern "C" char D_0042CA80[];
+extern "C" void func_00177EE0(igArenaMemoryPool* pool);
+extern "C" igResult func_00173C80(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" bool D_0046E88C;
 extern "C" bool D_0046E890;
 extern "C" bool D_0046E894;
@@ -11639,7 +11643,7 @@ igResult igMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__12igMemoryPoolFv);
 
-int igMemoryPool::vfunc64() {
+bool igMemoryPool::vfunc64() {
     return 0;
 }
 
@@ -14646,7 +14650,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171D80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173680);
 
+#ifdef NON_MATCHING
+bool igArenaMemoryPool::vfunc64() {
+    igArenaState* state = _arenaState;
+    int i;
+    bool freed = false;
+    func_00177EE0(this);
+    if (_size != 0) {
+        return 0;
+    }
+    if (state->_count7EC < 0 || state->_capacity7E8 < 0 || state->_count7EC > state->_capacity7E8) {
+        if (_messageLevel >= 3) {
+            IG_REPORT_WARNING(D_0046E92C, D_0042CA80);
+        }
+        return 0;
+    }
+    for (i = state->_count7EC - 2; i >= 0; i -= 2) {
+        if (func_00173C80(this, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]) == D_0042B270) {
+            if (i < state->_count7EC - 2) {
+                memcpy(&state->_ranges7E4[i], &state->_ranges7E4[i + 2], (state->_count7EC - (i + 2)) * sizeof(igArenaChunk*));
+            }
+            freed = true;
+            state->_ranges7E4[state->_count7EC - 1] = NULL;
+            state->_ranges7E4[state->_count7EC - 2] = NULL;
+            state->_count7EC -= 2;
+        }
+    }
+    return freed;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__17igArenaMemoryPoolFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173C80);
 
