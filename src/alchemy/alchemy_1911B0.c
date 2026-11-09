@@ -4341,7 +4341,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019ED80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc41C__15igVisualContextFv);
 
+#ifdef NON_MATCHING
+igCustomState* igVisualContext::vfunc420(int collectionIndex, unsigned int stateIndex) {
+    igCustomStateCollectionList* list = _customStates;
+    if (collectionIndex < list->_count) {
+        igCustomStateCollection* collection = ((igCustomStateCollection**)list->_data)[collectionIndex];
+        if (collection != NULL) {
+            if (stateIndex < (unsigned int)collection->_count) {
+                igCustomState* state = ((igCustomState**)collection->_data)[stateIndex];
+                if (state != NULL) {
+                    return state;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc420__15igVisualContextFiUi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc424__15igVisualContextFv);
 
