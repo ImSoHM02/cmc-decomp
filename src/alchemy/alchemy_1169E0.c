@@ -14340,7 +14340,44 @@ igResult igSymbolTable::vfunc58(int count) {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize) {
+    igResult result = D_0042B278;
+    const char* text;
+    if (index >= 0 && index * 4 < _symbols->_count) {
+        int* symbol = (int*)_symbols->_data + index * 4;
+        *address = symbol[1];
+        if (name) {
+            if ((text = func_0016C770(_symbolNames, symbol[0])) != NULL) {
+                strncpy(name, text, nameSize);
+            } else {
+                *name = 0;
+            }
+        }
+        *size = symbol[2];
+        if (file) {
+            if ((text = func_0016C770(_sourceFileNames, symbol[3])) != NULL) {
+                strncpy(file, text, fileSize);
+            } else {
+                *file = 0;
+            }
+        }
+        result = D_0042B270;
+    } else {
+        if (name) {
+            *name = 0;
+        }
+        *address = 0;
+        *size = 0;
+        if (file) {
+            *file = 0;
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igSymbolTableFiPciPUiPUiPci);
+#endif
 
 int igSymbolTable::vfunc60(unsigned int address) {
     int start = vfunc70(address);
