@@ -3781,6 +3781,13 @@ Signature lane, from `4d45c5e`.
 - `vfunc190__17igArenaMemoryPoolFv`: not typed; `D_00470B60` points to the static `D_00470CC8` whose vtable writer was not found (slots in `game-engine.md`).
 - GATES sig23 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7647 -> 7647.
 
+## game49, 2026-11-09
+Game functions with `cvt.w.s`, from `06c59f8`. Blocks `build/game49/t/` (`a`, `b`-`b5`, `c`, `d`-`d7`, `e`-`e4`).
+- EXACT and unguarded: `func_0038B4C0` (fourth try: `UnkActor *actor = D_004FEA30; s32 i;` declared before the board locals, and the operand as `s32 id = (u16)((p[1] << 8) | p[0]);` compared as `cell.id == (u16)id`; a `u16 id` local gives one `andi` where the game has two). Needs a ruling: the `(u16)` on the compare narrows an `s32` (not a same-type cast) but is chosen for codegen.
+- `func_0038B5C0`: 14 -> 9 with the same declaration order (the `i`/cells swap is gone); only the `nop` at the inner join is left; `continue` and `&&` shapes no change. `func_0039A3E0` written (void, prototypes changed in game_38C400 and game_3A63C0): 41 diff, registers only; 7 spellings 41-44. `func_003323E0`: `void *` parameter with a cast local, still 4. Rows in `hard-functions.md`.
+- Header changes: unit-local `UnkCell38B` gets `u16 id` at 0x00.
+- GATES game49 (final, `func_0038B4C0` unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (1 now 100%), 0 worse, 0 new; matched functions 7654 -> 7655.
+
 ## game48, 2026-11-09
 Game functions with `cvt.w.s` (fast_fptosi), from `4d45c5e`. Blocks `build/game48/t/` (`a`-`r`, `k1`, `j`, `o`).
 - EXACT: `func_003779B0` (second try: the returned vector copied through `f32 x, y, z` locals, loads then stores), `func_00377CD0` (first try: `s32 quarter = (0.785398f + (3.141592f + func_002B0730(&actor->cur)->y)) / 1.570796f; if (quarter >= 4) quarter -= 4;`), `func_003322F0` (first try: `track->setRange(arg, (s64)start * 1000000000 / 60, (s64)end * 1000000000 / 60)`, a new `UnkTrack` virtual at 0x34).

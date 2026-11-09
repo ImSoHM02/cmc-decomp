@@ -4,7 +4,8 @@
 
 /* The board D_005033A0 as this unit sees it (game/board.h has the full view). */
 typedef struct UnkCell38B {
-    /* 0x00 */ char pad00[0xE];
+    /* 0x00 */ u16 id;
+    /* 0x02 */ char pad02[0xC];
     /* 0x0E */ u8 unk0E_lo : 6;
     /* 0x0E */ u8 blocked : 1;
     /* 0x0E */ u8 unk0E_hi : 1;
@@ -105,16 +106,36 @@ s32 func_0038B460(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B4C0);
+/* Script opcode: sets bit i of D_004934C8 for each placed actor i whose cell has the id read
+ * from the script (two bytes, low first). */
+extern "C" s32 func_0038B4C0(void) {
+    UnkActor *actor = D_004FEA30;
+    s32 i;
+    u8 *p = &D_0048FD40.code[D_0048FD40.pos];
+    UnkBoard38B *board = D_005033A0;
+    s32 id = (u16)((p[1] << 8) | p[0]);
+    UnkCell38B *cells = board->cells;
+    s32 w = board->sizes[board->size]->w;
+
+    for (i = 0; i < 32; i++, actor++) {
+        if (actor->flags & 1) {
+            if ((&cells[(s32)(actor->cur.pos.z / 10.0f) * w])[(s32)(actor->cur.pos.x / 10.0f)].id == (u16)id) {
+                D_004934C8 |= 1 << i;
+            }
+        }
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 #ifdef NON_MATCHING
 /* Sets bit i of D_004934C8 for each placed actor i whose cell is not blocked. */
 extern "C" s32 func_0038B5C0(void) {
-    UnkBoard38B *board = D_005033A0;
     UnkActor *actor = D_004FEA30;
+    s32 i;
+    UnkBoard38B *board = D_005033A0;
     UnkCell38B *cells = board->cells;
     s32 w = board->sizes[board->size]->w;
-    s32 i;
 
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {

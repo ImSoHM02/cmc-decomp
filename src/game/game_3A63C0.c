@@ -19,7 +19,7 @@ s32 func_003A7EF0(void);
 
 extern "C" {
 extern u8 D_004933B0[];
-s32 func_0039A3E0(UnkActor *actor, u8 *list, u16 *count);
+void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count);
 s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count);
 s32 func_003AA0C0(void);
 s32 func_003A9BC0(void);
