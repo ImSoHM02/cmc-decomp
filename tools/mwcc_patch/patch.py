@@ -2,7 +2,9 @@
 
 The script contains no compiler bytes beyond the few it checks and replaces. It reads a
 public build you already have, checks its SHA-256, applies the patches you name and writes
-the result to a new path. See README.md for what each patch does and why.
+the result to a new path. See README.md for what each patch does and why. The game's compiler
+uses ra_sd, ra_reserved, ge_vreg, hilo_nops and promote_cmp_rel on 2.3-991202 (2.3-991202-ra_sd-k25-ge-hl-pcrel, cpatch7),
+then port_passes.py's dividefix, padloop, usefloatacc and fast_fptosi (cpatch6).
 
     python -I tools/mwcc_patch/patch.py --base 2.4-001213 --in mwccps2.exe --out OUT/mwccps2.exe ra_sd
     python -I tools/mwcc_patch/patch.py --list
@@ -107,6 +109,17 @@ _GE_FALL = (h("56") + call(_GE_F + 1, 0x42DD70) + h("59")   # push type; call is
             + call(_GE_F + 0xE, _GE_R) + h("83c40c"))
 _GE_FALL += h("90") * (0x2A - len(_GE_FALL))
 
+# promote_cmp_rel (cpatch7): the six compare builders pass a third argument to 0x46c330 that 2.3
+# never reads: 0 from the four relational ones (0x472198, 0x472388, 0x472568, 0x472758: push 0)
+# and 1 from == and != (0x472b3a, 0x472d5a: push 1). The cave sends a relational compare straight
+# to the usual arithmetic conversion and lets == and != run the same-type test (and, with
+# promote_cmp_ns, nothing after it).
+_PCR = 0x4E99C0                            # after ge_vreg's routine (ends 0x4e99b2)
+_PCR_CAVE = (h("837c244c00")               # cmp dword [esp+0x4c],0 (third argument: 0 = relational)
+             + h("0f84") + rel32(_PCR + 0xB, 0x46C5B0)   # je the usual arithmetic conversion
+             + h("8b4e0a8b470a")           # the 6 bytes replaced at 0x46c3ea
+             + jmp(_PCR + 0x11, 0x46C3F0))  # back to the same-type test
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -189,6 +202,33 @@ BASES = {
                 (0x4A76E6, h("81e100000400"), h("81e100000200")),  # next: and ecx,0x20000
                 (0x4A7705, h("81e100000400"), h("81e100000200")),  # the one after: and ecx,0x20000
                 (0x4A772E, h("2500000400"), h("2500000200")),      # next block's first: and eax,0x20000
+            ]),
+            # The compare-operand conversion at 0x46c330, called by the six relational and equality
+            # builders (0x47219c to 0x472d5e), resolves enum types and then (0x46c3ea-0x46c5af) keeps a
+            # narrow type without promotion: the same rtype on both sides, the same size and signedness,
+            # or an integer constant that fits the other operand's type. 2.3.3-000906's twin 0x46e270
+            # lacks that block and always calls the usual arithmetic conversion (2.3's 0x46c5b0, call
+            # 0x4b74c0), so a u8/u16/s8/s16 compare is done in int. The patch jumps over the block
+            # (kd1study; no jump from outside the function lands in it).
+            "promote_cmp": ("compare operands always get the usual arithmetic conversions, as 2.3.3", [
+                (0x46C3EA, h("8b4e0a8b470a"), jmp(0x46C3EA, 0x46C5B0) + h("90")),
+            ]),
+            # Narrower variants (cpatch7). The block is three tests in a row: 0x46c3ea same rtype
+            # (return), 0x46c404 same size (+2) then same signedness (0x42dd70) (retype, return; a
+            # signedness mismatch goes to 0x46c5b0), 0x46c443 and 0x46c4f3 an integer constant
+            # (kind 0x32) on the right or the left. 0x46c404 is reached only from 0x46c3f2 and
+            # 0x46c443 only from 0x46c40c, so a jmp placed there drops the tests after it.
+            "promote_cmp_ns": ("as promote_cmp, but two operands of one type keep it (2.3's first shortcut)", [
+                (0x46C404, h("8b51028b6802"), jmp(0x46C404, 0x46C5B0) + h("90")),
+            ]),
+            "promote_cmp_nss": ("as promote_cmp, but only a constant operand is promoted (2.3's first two shortcuts)", [
+                (0x46C443, h("803f320f85a7000000"), jmp(0x46C443, 0x46C5B0) + h("90909090")),
+            ]),
+            "promote_cmp_rel": ("relational operators always promote; == and != keep only the same-type shortcut", [
+                ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # as ra_sd; applied once
+                (0x46C3EA, h("8b4e0a8b470a"), jmp(0x46C3EA, _PCR) + h("90")),
+                (0x46C404, h("8b51028b6802"), jmp(0x46C404, 0x46C5B0) + h("90")),
+                (_PCR, bytes(len(_PCR_CAVE)), _PCR_CAVE),
             ]),
         },
     },

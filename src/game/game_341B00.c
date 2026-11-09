@@ -592,7 +592,7 @@ s32 func_00343CE0(UnkTextBuf *pkt) {
 }
 
 s32 func_00343D10(UnkTextBuf *pkt) {
-    u8 index = D_004FDFD0->cursor2->index;
+    s32 index = D_004FDFD0->cursor2->index;
 
     if (index == 0) {
         pkt->data[pkt->writePos++] = 2;

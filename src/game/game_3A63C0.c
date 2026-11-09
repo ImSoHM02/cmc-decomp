@@ -275,7 +275,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9CC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9E90);
 
-#ifdef NON_MATCHING
 /* Script opcode: while D_004934D0.unk12 is below 2, func_0039A3E0 fills the list for the actor
  * 0xFE; an empty list (or unk12 2 or more) takes the signed 16-bit relative jump. */
 s32 func_003AA0C0(void) {
@@ -295,9 +294,6 @@ s32 func_003AA0C0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA0C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA1D0);
 

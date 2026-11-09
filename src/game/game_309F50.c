@@ -722,7 +722,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030C750);
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030CC60);
 
 s32 func_0030E880(UnkTextWindow *win) {
-    u8 c = win->line2.data[win->line2.start];
+    s32 c = win->line2.data[win->line2.start];
 
     if (c == 0x1F || c == 0x1E) {
         return 1;

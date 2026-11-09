@@ -1,8 +1,13 @@
-"""port_passes.py IN233 IN OUT [dividefix] [padloop]: ports 2.3.3-000906's dividefix and/or padloop passes
-into 2.3-991202-ra_sd-k25-ge-hl (2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops) in a new code section
+"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi]: ports 2.3.3-000906's
+dividefix, padloop and usefloatacc passes and 2.4's fast_fptosi rule into 2.3-991202-ra_sd-k25-ge-hl
+(2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops), or the same with promote_cmp
+(2.3-991202-ra_sd-k25-ge-hl-pc), in a new code section
 `.cpat` after .reloc, called from 2.3's pass sequence just before 0x4a6e20 (2.3.3 runs both just before that
 function's twin 0x4a96d0). With both passes this makes the game's compiler, 2.3-991202-ra_sd-k25-ge-hl-df-pl
 (adopted in cpatch4; tools/download_tools.py runs it and checks the SHA-256 of both inputs and the result).
+All four on 2.3-991202-ra_sd-k25-ge-hl make 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa (cpatch5); on
+2.3-991202-ra_sd-k25-ge-hl-pc they make 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pc, the game's compiler
+since cpatch6.
 The 2.3.3 code is read from the user's own binary at setup time; none of it is in this file.
 
 - dividefix: 2.3.3's per-block routine 0x4a8d50..0x4a8e5b copied, calls retargeted to 2.3's twins (new
@@ -14,6 +19,11 @@ The 2.3.3 code is read from the user's own binary at setup time; none of it is i
 - padloop: 2.3.3's per-loop routines 0x4a8ea0..0x4a8fb5 copied (branch-target helper 0x495ed0 -> 0x493b50),
   run for every loop through 2.3's loop iterator 0x4e85a0 (twin of 2.3.3's 0x4ec3a0). 2.3.3's guards
   (optimisation level >= 3 and a per-function flag) are not reproduced.
+- usefloatacc: the 0xD0-byte head of 2.3.3's second fusion core 0x4e92e0 copied (calls 0x4e73b0 -> 0x4e3cd0,
+  0x4e8920 -> 0x4e5230, 0x4e8a40 -> 0x4e5340; mul.s 0xb5 -> 0xb3), ending in a jmp to 2.3's core at 0x4e5660;
+  2.3's four wrappers 0x4e5870, 0x4e5890, 0x4e58d0, 0x4e58f0 call it (docs/compiler-id.md "Differences 2 and 7").
+- fast_fptosi: 2.4's float-to-int check (0x49ebc0) written out for 2.3 (no 2.4 bytes): the seven jumps to 2.3's
+  runtime-call path 0x4997e2 go to it first; a float to a 32-bit int becomes cvt.w.s + mfc1.
 """
 import struct
 import sys

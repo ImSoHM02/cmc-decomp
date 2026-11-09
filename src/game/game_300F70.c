@@ -61,7 +61,6 @@ void func_0030A030(void *value, void *obj);
 
 }
 
-#ifdef NON_MATCHING
 /* Known difference 1 (docs/compiler-id.md): the game compares the u8 with slti, as 2.3.3
    promotes it; 2.3 gives sltiu. An s32 local would copy the difference into the source
    (refused, game19b; orchestrator at the game36 merge). */
@@ -72,9 +71,6 @@ extern "C" void func_00300F70(void) {
         func_00302BD0();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300F70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
 
@@ -267,7 +263,7 @@ extern "C" void func_00309BE0(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 
     func_002B6360(obj->anim098, func_0030A030, obj);
 }
 
-extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s8 mode) {
+extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s32 mode) {
     if (mode < 0) {
         obj->flags = bits;
     } else if (mode) {

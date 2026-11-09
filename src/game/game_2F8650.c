@@ -57,7 +57,7 @@ void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
 void func_003066B0(UnkBattleObj *obj);
 void func_00309B60(UnkBattleObj *obj, u8 a);
 void func_00309BE0(UnkBattleObj *obj, u16 a, s32 b, f32 x, f32 y);
-void func_00309C40(UnkBattleObj *obj, s32 a, s8 b);
+void func_00309C40(UnkBattleObj *obj, s32 a, s32 b);
 void func_00309C80(UnkBattleObj *obj, u8 a, u16 b, u16 c);
 f32 func_00309D50(UnkBattleObj *obj);
 f32 func_00309DE0(UnkBattleObj *obj);
@@ -229,7 +229,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F8E10);
 s32 func_002F8F60(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 a = (u16)(op[1] | (op[2] << 8)) << 16;
-    s8 b = op[3];
+    s32 b = (s8)op[3];
     UnkBattleObj *obj = D_004FDFD0->objs[(u8)func_0030A0A0(op[0])];
 
     if (obj != NULL) {
@@ -543,7 +543,6 @@ s32 func_002F9880(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Multi-step opcode (step D_0048FD90): loads the models of 16 card records into the 2D layer's
  * slots 0x34-0x43, one per pass. Returns 0x80 while waiting, 0 to run the opcode again, 1 when
  * done. */
@@ -600,6 +599,3 @@ s32 func_002F9890(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F9890);
-#endif

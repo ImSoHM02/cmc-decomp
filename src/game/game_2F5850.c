@@ -729,7 +729,6 @@ s32 func_002F6E00(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6E00);
 #endif
 
-#ifdef NON_MATCHING
 /* Sets the tempo (op[0..1], 15 to 0xEF1) and op[2]. */
 s32 func_002F6FB0(void) {
     u16 tempo = (D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos];
@@ -745,11 +744,7 @@ s32 func_002F6FB0(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6FB0);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_002F7050(void) {
     u8 volume = D_0048FD40.code[D_0048FD40.pos];
 
@@ -760,11 +755,7 @@ s32 func_002F7050(void) {
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7050);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_002F70C0(void) {
     switch (D_0048FD40.code[D_0048FD40.pos]) {
     case 0:
@@ -785,9 +776,6 @@ s32 func_002F70C0(void) {
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F70C0);
-#endif
 
 #ifdef NON_MATCHING
 /* Plays sound op[1..2] of bank op[0] (0xFF: the script's, 0xFE: the battle's). */

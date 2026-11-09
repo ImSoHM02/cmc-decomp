@@ -863,7 +863,7 @@ void func_00326DF0(void) {
 
 #ifdef NON_MATCHING
 void func_00326E30(s32 arg0) {
-    u8 mode = arg0;
+    s32 mode = (u8)arg0;
     if (D_004FE910.entries[0]) {
         if (mode == 1) {
             if (!(D_004FE910.flags & 1)) {

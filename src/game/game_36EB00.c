@@ -1538,7 +1538,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371CA0);
 #endif
 
 /* Sort order: active voices (mode bit 0) first, then by the byte at 0x05, ascending. */
-#ifdef NON_MATCHING
 s32 func_00371E20(const void *pa, const void *pb) {
     UnkVoice *a = *(UnkVoice **)pa;
     UnkVoice *b = *(UnkVoice **)pb;
@@ -1558,12 +1557,8 @@ s32 func_00371E20(const void *pa, const void *pb) {
     }
     return b->unk05 < a->unk05;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371E20);
-#endif
 
 /* Sort order: active voices (mode bit 0) first, then by the byte at 0x06, descending. */
-#ifdef NON_MATCHING
 s32 func_00371EB0(const void *pa, const void *pb) {
     UnkVoice *a = *(UnkVoice **)pa;
     UnkVoice *b = *(UnkVoice **)pb;
@@ -1583,9 +1578,6 @@ s32 func_00371EB0(const void *pa, const void *pb) {
     }
     return a->unk06 < b->unk06;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371EB0);
-#endif
 
 /* Reads a key from `src` (its format and the byte at 0x05 come from `def`) once; returns the
  * position after it. */

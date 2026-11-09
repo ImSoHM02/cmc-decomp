@@ -406,7 +406,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00379760);
 
 #ifdef NON_MATCHING
 s32 func_00379990(void) {
-    u8 op = D_0048FD40.code[D_0048FD40.pos];
+    s32 op = D_0048FD40.code[D_0048FD40.pos];
     if (op == 0) {
         D_00505222.bit4 = 0;
     } else if (op == 1) {

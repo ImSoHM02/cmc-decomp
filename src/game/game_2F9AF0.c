@@ -259,7 +259,7 @@ s32 func_002FA000(void) {
     UnkTextWindow *panel = D_004FDFD0->msgs->windows[D_0048FD40.code[D_0048FD40.pos]];
     u32 *p;
     s32 i;
-    s32 n;
+    u8 n;
 
     switch (D_0048FD40.step) {
     case 0:
@@ -393,7 +393,7 @@ s32 func_002FA4E0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     UnkTextWindow *panel = D_004FDFD0->msgs->windows[op[0]];
     UnkBattleObj *obj = D_004FDFD0->objs[op[0]];
-    u8 c;
+    s32 c;
 
     switch (D_0048FD40.step) {
     case 0:

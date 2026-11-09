@@ -394,7 +394,7 @@ s32 func_00387D60(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 on = 0;
     s32 index = D_004934D0.values[2] + D_004934D0.values[1] * 10;
-    u16 id = D_004934B8[D_004934D0.index];
+    s32 id = D_004934B8[D_004934D0.index];
 
     func_002AB330(&D_00486550, 0x10);
     if (!(D_00486810->pressed & 0x1000)) {
@@ -624,7 +624,7 @@ s32 func_00389CB0(void) {
     u8 *op = D_0048FD40.code;
     UnkSlotState *side;
     UnkActor *target;
-    u8 kind;
+    s32 kind;
 
     op += D_0048FD40.pos;
     side = &D_004FE0E0.attackerState;
@@ -906,7 +906,7 @@ s32 func_0038ABF0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_0038AC50);
 
 s32 func_0038AE90(void) {
-    u8 kind = D_0048FD40.code[D_0048FD40.pos];
+    s32 kind = D_0048FD40.code[D_0048FD40.pos];
 
     if (kind == 0) {
         D_004934C8 &= 0xFFFF0000;

@@ -876,7 +876,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319980);
  * PNG is recognised but not loaded. */
 s32 func_00319A60(void *arg0, void *arg1, void *arg2, u8 *data, s32 size) {
     s32 byte1 = data[1] << 8;
-    u16 magic = data[0] | byte1;
+    s32 magic = (u16)(data[0] | byte1);
 
     if (magic == 0x5F71 || magic == 0x5F51) {
         return func_00319B00(arg0, arg1, arg2, data, size);

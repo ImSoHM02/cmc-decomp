@@ -425,7 +425,7 @@ s32 func_002D0D00(void) {
     UnkActor *actor = &D_004FEA30[op[0]];
 
     if (op[0] != 0) {
-        u8 pick = actor->unk1F6;
+        s32 pick = actor->unk1F6;
 
         if (pick != 0) {
             if (pick == 1) {
