@@ -8928,7 +8928,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202F60);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203090);
 
+#ifdef NON_MATCHING
+extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix);
+
+/* Transforms a bounding box by a transform node's matrix (updated to the time first); a node with
+   a target leaves the box as it is. */
+extern "C" bool func_00203180(igAABox* box, igTransform* node, long time) {
+    if (!node->_target) {
+        node->vfunc94(time);
+        func_001D43A0(box, &node->_m);
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203180);
+#endif
 
 void igTransform::vfunc94(long time) {
     if (_transformInput) {
