@@ -8883,7 +8883,6 @@ void func_00202750(igBitMask* mask)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00202820(igBitMask* mask)
 {
     int count = mask->_count;
@@ -8909,9 +8908,6 @@ extern "C" void func_00202820(igBitMask* mask)
     default: memset(data, 0, count * 4);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202820);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002028B0);
 
@@ -9828,7 +9824,6 @@ extern "C" igNode* func_00213E60(igGraphPath* path) {
     return ((igNode**)list->_data)[index];
 }
 
-#ifdef NON_MATCHING
 /* The node before the last of a graph path (NULL for a path of one node). */
 extern "C" igGroup* func_00213E80(igGraphPath* path) {
     igNode* node = NULL;
@@ -9844,9 +9839,6 @@ extern "C" igGroup* func_00213E80(igGraphPath* path) {
     }
     return parent;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213E80);
-#endif
 
 extern "C" bool func_00213EF0(igGraphPath* path) {
     return func_00213F20(path) == 1;
@@ -10645,13 +10637,9 @@ void func_00226F10() {
     func_0013B8E0(func_00168110(D_00470910, D_0042B208), info);
 }
 
-#ifdef NON_MATCHING
 void func_00226FE0() {
     func_0013B7C0(func_00168110(D_00470910, D_0042B208), D_0043AAD0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226FE0);
-#endif
 
 bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     igShaderFactoryList* list = _factoryList;
@@ -10790,7 +10778,6 @@ extern "C" int func_00227FF0(const void* a, const void* b) {
     return ((char*)first->_sortingCache - (char*)second->_sortingCache) / 12;
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_00228050(const void* a, const void* b) {
     igRenderPackage* second;
     igRenderPackage* first;
@@ -10802,9 +10789,6 @@ extern "C" int func_00228050(const void* a, const void* b) {
     }
     return first->_distance - second->_distance > 0.0f ? 1 : -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228050);
-#endif
 
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
 

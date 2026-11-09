@@ -1565,29 +1565,17 @@ void igMatrixStack::postMultiplyTop(const igMatrix44f* m) {
     func_001D9B90(getTop(), getTop(), m);
 }
 
-#ifdef NON_MATCHING
 extern "C" bool func_0023DA10(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a) {
     return func_00166100(registry, section, name, value, defaultValue, a);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DA10);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a) {
     return func_001661C0(registry, section, name, value, defaultValue, a);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DA20);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a) {
     return func_001668A0(registry, section, name, value, defaultValue, a);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DA30);
-#endif
 
 igMetaObject* igDataPumpVec4fLinearInterface::getMeta() {
     return _Meta;
