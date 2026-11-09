@@ -439,7 +439,23 @@ static inline UnkRefObject *UnkTransform_cast(UnkRefObject *object) {
 void func_00312140(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312150);
+extern "C" void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
+extern "C" void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+extern "C" f32 sqrtf(f32 x);
+extern igVec4f D_004FE090;
+/* out = D_004FE090 transformed by the rotation matrix of the three angles (0x1DA4B0,
+   0x1DD370), then scaled to unit length over all four components. */
+extern "C" void func_00312150(igVec4f *out, igVec3f *angles) {
+    igMatrix44f m;
+    func_001DA4B0(&m, angles->x, angles->y, angles->z);
+    *out = D_004FE090;
+    func_001DD370(out, out, &m);
+    f32 inv = 1.0f / sqrtf(out->x * out->x + out->y * out->y + out->z * out->z + out->w * out->w);
+    out->x *= inv;
+    out->y *= inv;
+    out->z *= inv;
+    out->w *= inv;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312240);
 
