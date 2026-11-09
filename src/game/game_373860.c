@@ -76,11 +76,19 @@ typedef struct UnkKeyItem {
     /* 0x44 */ u32 voiceCount;
     /* 0x48 */ char pad48[0x50];
     /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
-    /* 0x9C */ char pad9C[0x14];
+    /* 0x9C */ char pad9C[8];
+    /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from func_00377430 */
+    /* 0xA8 */ s32 unkA8;
+    /* 0xAC */ s32 unkAC;
     /* 0xB0 */ char unkB0[0x2C];
     /* 0xDC */ s32 keyDC;
     /* 0xE0 */ char padE0[0x20];
     /* 0x100 */ struct UnkKeyRec *recs;
+    /* 0x104 */ char pad104[4];
+    /* 0x108 */ s32 unk108;
+    /* 0x10C */ char pad10C[4];
+    /* 0x110 */ s32 unk110;
+    /* 0x114 */ char pad114[4];
 } UnkKeyItem;
 
 typedef struct UnkShort3 {
@@ -191,7 +199,28 @@ extern "C" s32 func_003746D0(UnkKeyItem *item, s32 i, s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746D0);
 #endif
 
+extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask);
+extern "C" UnkKeyMgr *D_00503A40;
+
+#ifdef NON_MATCHING
+/* Hands the item's records over to the other item of its key that has flag 0x4000, which
+ * loses the flag; the item takes it. 0 when there is none. */
+extern "C" s32 func_00374750(UnkKeyItem *item) {
+    s32 i = func_003775E0(D_00503A40, item->keyDC, 0x4000);
+    if (i < 0) {
+        return 0;
+    }
+    UnkKeyItem *other = D_00503A40->items[i];
+    other->flags &= ~0x4000;
+    other->recs = item->recs;
+    other->unk108 = item->unk108;
+    other->unk110 = item->unk110;
+    item->flags |= 0x4000;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374750);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003747E0);
 
@@ -321,11 +350,6 @@ extern "C" void func_00322590(void *renderer, s32 layer, void *node);
 extern "C" void func_00332E20(UnkStageClip *clip, s32 arg1);
 extern "C" void *D_00486518;
 
-/* func_003775E0's key, passed by value (the game spills it to the stack). */
-typedef struct UnkKey373 {
-    s32 value;
-} UnkKey373;
-
 #ifdef NON_MATCHING
 extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
     s32 total = 0;
@@ -343,7 +367,31 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377310);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377390);
 
+#ifdef NON_MATCHING
+extern "C" void *func_0014F420(u32 size);
+extern "C" void func_00373C20(UnkKeyItem *item);
+
+/* Creates item i if it is free (0x118 bytes, grey colour, func_00373C20) and counts it in. */
+extern "C" void func_00377430(UnkKeyMgr *mgr, s32 i) {
+    if (mgr->items[i] == NULL) {
+        UnkKeyItem *item = (UnkKeyItem *)func_0014F420(sizeof(UnkKeyItem));
+        if (item != NULL) {
+            item->color[0] = 0xCD;
+            item->color[1] = 0xCD;
+            item->color[2] = 0xCD;
+            item->color[3] = 0x80;
+            item->unkA8 = 0;
+            item->unkAC = 0;
+            item->flags = 0;
+            func_00373C20(item);
+        }
+        mgr->items[i] = item;
+        mgr->count++;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377430);
+#endif
 
 /* Frees item i (func_00374520, then func_0014F780: the inner test is the null check of a
  * C++ delete) and counts it out. */
@@ -374,7 +422,7 @@ extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
 
 #ifdef NON_MATCHING
-extern "C" s32 func_003775E0(UnkKeyMgr *mgr, UnkKey373 key, u32 mask) {
+extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask) {
     UnkKeyItem *item;
     s32 i;
     for (i = 0; i < 32; i++) {
@@ -382,7 +430,7 @@ extern "C" s32 func_003775E0(UnkKeyMgr *mgr, UnkKey373 key, u32 mask) {
         if (item == NULL) {
             continue;
         }
-        if (item->keyDC != -1 && item->keyDC == key.value && (mask & item->flags)) {
+        if (item->keyDC != -1 && item->keyDC == key && (mask & item->flags)) {
             return i;
         }
     }
