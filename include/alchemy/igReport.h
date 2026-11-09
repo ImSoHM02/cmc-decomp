@@ -1,8 +1,11 @@
 #ifndef ALCHEMY_IGREPORT_H
 #define ALCHEMY_IGREPORT_H
 
-/* Alchemy's warning report: prints the formatted message and returns the answer given to it. */
-extern "C" int func_00167BD0(const char* format, ...);
+/* Alchemy's reports. Each formats its message and passes it with its level (1, 2, 4 or 6) to the
+   installed report handler (func_00167ED0, handler pointer D_003F0400), returning the handler's
+   answer; every level is answered the same way. */
+extern "C" int func_00167BD0(const char* format, ...); /* level 4: warning */
+extern "C" int func_00167D20(const char* format, ...); /* level 2: failure, e.g. an external entry that failed to load */
 
 /* Answers of the warning report. */
 #define IG_REPORT_BREAK 1  /* stop in the debugger */
@@ -16,6 +19,17 @@ extern "C" int func_00167BD0(const char* format, ...);
 #define IG_REPORT_WARNING(ignore, ...)                     \
     if (!(ignore)) {                                       \
         int answer_ = func_00167BD0(__VA_ARGS__);          \
+        if (answer_ == IG_REPORT_BREAK) {                  \
+            IG_DEBUG_BREAK();                              \
+        } else if (answer_ == IG_REPORT_IGNORE) {          \
+            ignore = true;                                 \
+        }                                                  \
+    }
+
+/* The same for a level-2 failure report. */
+#define IG_REPORT_FAILURE(ignore, ...)                     \
+    if (!(ignore)) {                                       \
+        int answer_ = func_00167D20(__VA_ARGS__);          \
         if (answer_ == IG_REPORT_BREAK) {                  \
             IG_DEBUG_BREAK();                              \
         } else if (answer_ == IG_REPORT_IGNORE) {          \
