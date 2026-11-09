@@ -11887,13 +11887,12 @@ igResult igMemoryDictionary::vfunc74(unsigned int key, unsigned int value) {
 }
 
 #ifdef NON_MATCHING
-/* alch213: 5 diffs, the wrap's _data load merged with the first one (hard-functions.md). */
 igResult igMemoryDictionary::vfunc78(unsigned int key) {
     int i = 0;
     int capacity = _memoryEntries->_count / 2;
     if (capacity != 0) {
         int index = vfunc7C(key);
-        unsigned int* entry = (unsigned int*)_memoryEntries->_data + index * 2;
+        unsigned int* entry = (unsigned int*)_memoryEntries->getData() + index * 2;
         for (;;) {
             unsigned int* next;
             if (++index >= capacity) {
