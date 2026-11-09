@@ -108,7 +108,7 @@ struct igArenaState {
     char _pad7D0[0x7D4 - 0x7D0];
     unsigned int _value7D4;
     char _pad7D8[0x7DC - 0x7D8];
-    void* _value7DC; /* hand: report5, func_0016E4E0: D_00470B60's slot 0x38 */
+    int _pageSize7DC; /* hand: report5, func_0016E4E0: D_00470B60 slot 0x38 (igOsServices page size; report6) */
     unsigned int _flags7E0; /* hand: report4, bit 0 enables func_0016E9D0's range checks */
     igArenaChunk** _ranges7E4; /* hand: report1, pairs of addresses checked by func_00171970 */
     int _capacity7E8; /* hand: report1 */
