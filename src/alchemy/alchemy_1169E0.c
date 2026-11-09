@@ -10447,9 +10447,8 @@ void igEventTracker::vfuncB4() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__14igEventTrackerFb);
 
-extern "C" void* func_00144F60(void* block) {
-    func_00145170(block);
-    return block;
+igEventRecord::igEventRecord() {
+    func_00145170(this);
 }
 
 extern "C" void* func_00144F90(void* block, const void* source) {
@@ -10461,7 +10460,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00144FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145070);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145120);
+igEventRecord::~igEventRecord() {
+}
 
 extern "C" void func_00145170(void* block) {
     memset(block, 0, 0x90);

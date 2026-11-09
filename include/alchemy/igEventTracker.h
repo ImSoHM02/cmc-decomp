@@ -13,6 +13,22 @@ class igLocationTable;
 class igSemaphore;
 class igStringTable;
 
+extern "C" void func_0014F780(void* block); /* hand: alch227 */
+extern "C" void func_00145170(void* block); /* hand: alch227 */
+
+/* hand: alch227. The 0x90-byte event record that igEventTracker decodes from _eventRecords
+   (slot 0x64) and encodes; no meta of its own, name proposed. Built on the stack by slots 0x78-0x8C,
+   0x9C and 0xA4 (default constructor 0x144F60, cleared by func_00145170) and by the memory pools'
+   event slots (constructors 0x144FC0 and 0x145070); destructor 0x145120 is empty. */
+class igEventRecord {
+public:
+    igEventRecord();
+    ~igEventRecord();
+    static void operator delete(void* object) { func_0014F780(object); }
+    int _type; /* 0x00 event type: 1 kMemoryAllocation .. 13 kMarker (0x145070 stores 13) */
+    char _data[0x8C];
+};
+
 /* igEventTracker: meta 0x00470028, size 0x252C, registered by func_00128550.
    vtable 0x00461960 (47 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
