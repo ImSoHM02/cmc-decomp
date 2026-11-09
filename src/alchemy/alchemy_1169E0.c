@@ -8232,7 +8232,12 @@ extern "C" igMetaEnum* func_00131A60() {
     return D_004706F0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__18igMallocMemoryPoolFv);
+void* igMallocMemoryPool::instantiateVtable() {
+    igMallocMemoryPool* object = new (0, D_00470AA0) igMallocMemoryPool;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMallocMemoryPool::registerClass() {
     func_0015E780(arkRegister);
