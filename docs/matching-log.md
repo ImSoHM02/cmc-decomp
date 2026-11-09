@@ -3782,6 +3782,15 @@ Signature lane, from `dcd80e7`.
 - `vfunc64__16igCallStackTableFPUi` exact and linked: `if (index != -1) return index; return vfunc60(stack);` (the `== -1` form puts the call on the fall-through path). `vfunc60` guarded at 86% (row in `hard-functions.md`).
 - GATES sig22 (final, vfunc64 unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7634 -> 7635.
 
+## sig29, 2026-11-09
+Signature lane, from `8f0f79c`.
+- `func_00312240` declared once in `include/game/orient.h` as `void (igVec4f* out, const igVec4f* direction)` (32B1C0 had `UnkVec4 (UnkVec4*)`, 36DCC0 `void (UnkVec3*, UnkVec3*)`). An out parameter rather than the allowed POD return: 36DCC0's original passes `angles` as both arguments with no copy, and `*angles = func_00312240(angles)` with a constructor-less struct still compiled a temporary and a copy (`func_0036E510` 89.19% -> 84.03%, 1 WARN). `func_0032B480` stays exact with `igVec4f result, v` and `func_00312240(&result, &v)`; guarded `func_0036E510` takes `igVec4f* angles` (no C callers) and 36DCC0's local `func_001DD370` writes an `igVec4f*`.
+- `vfunc190__17igArenaMemoryPoolFv` exact: `D_00470B60->vfunc30()`, with a local `class igOsServices` (placeholder virtuals 0x08-0x30, notes from alch76/sig23) and `extern igOsServices* D_00470B60` in alchemy_1169E0.
+- `D_0047C420`: not unified; layout table in `handoff/sig29.md` (`_088`/`_090` clash by name between 251940 and 25BE10, 0x138-0x178 read as bitfields, register pairs, unions and bytes).
+- game-engine.md 2.9: the 0x48-byte record lines (`0x260450`, `0x25C070`) say GS memory blocks instead of threads.
+- Scripts: `build/sig29/apply1..6.py`, `fnbase.py` (fnraw on the objdiff base objects, for guarded bodies), `structs.py`.
+- GATES sig29 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7686 -> 7687.
+
 ## sig28, 2026-11-09
 Signature lane, from `15b783f`.
 - `Ps2Thread` (alchemy_25BE10) renamed `Ps2VramBlock`: the 0x48-byte records are GS memory blocks (`func_0025FE20(arg0, w, h, format, kind)` takes one for a texture or frame buffer, `func_00260590` frees it and merges its area; facts in `game-engine.md`). `ps2layer.h` now declares `Ps2VramBlock* func_0025FE20(int, int, int, int, int)`, `void func_00260590(Ps2VramBlock*)` (1911B0 had `unsigned int`), `s64 func_0025EEE0(Ps2VramBlock* block)` (was `s64*`; the body returns `block->_00`), `void func_00260450(Ps2VramBlock*)`, `Ps2VramBlock* func_00240860(Ps2ListNode*)` (was `int`) and `func_00240CE0`. Retyped holders: `igPsx2VisualContext::_frameBufferTexture[3]` `unsigned int` -> `Ps2VramBlock*` (hand line, sig28), 1911B0's igPsx2TexEntry `_48` `unsigned int*` -> `Ps2VramBlock**` and `_4C` -> `Ps2VramBlock*`, 23DC20's `Ps2ListNode::_0C` `int` -> `Ps2VramBlock*`. The four provisional casts in 1911B0 (`(s64*)` twice, `(Ps2Thread*)` twice) are removed; no cast added.

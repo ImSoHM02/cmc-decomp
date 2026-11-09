@@ -3,6 +3,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/stage.h"
+#include "game/orient.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -67,7 +68,6 @@ void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
 UnkVec4 *func_002B0730(UnkActor *actor);
 igMatrix44f *func_002B3060(UnkCamNode *node);
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
-UnkVec4 func_00312240(UnkVec4 *v);
 igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 arg1, s32 arg2, u8 id);
 void func_0033AEB0(UnkStageEntry *entry, igObject *effect);
 s32 func_00318890(u16 flag);
@@ -209,8 +209,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B350);
 #endif
 
 f32 func_0032B480(UnkActor *actor, s32 index) {
-    UnkVec4 result;
-    UnkVec4 v;
+    igVec4f result;
+    igVec4f v;
     UnkVec4 pos;
     UnkCamNode *node;
 
@@ -224,12 +224,12 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
     func_001DD370(&pos, &pos, &rot);
     func_001DD370(&pos, &pos, &node->matrix);
     func_001DD370(&pos, &pos, func_002B3060(node));
-    v.v[0] = pos.v[0];
-    v.v[1] = pos.v[2];
-    v.v[2] = pos.v[1];
-    v.v[3] = 0;
-    result = func_00312240(&v);
-    return result.v[1];
+    v.x = pos.v[0];
+    v.y = pos.v[2];
+    v.z = pos.v[1];
+    v.w = 0;
+    func_00312240(&result, &v);
+    return result.y;
 }
 
 s32 func_0032B590(UnkActor *actor) {

@@ -76,14 +76,13 @@ s32 func_0036E150(UnkCamNode *cam);
 s32 func_0036E500(void *object, void **out);
 void *func_0036EA00(s32 index);
 UnkCamEntry *func_0036EAF0(UnkCamEntry *entry);
-void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles);
+void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles);
 
 
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA0D0(igMatrix44f *m, UnkVec3 *out);
-void func_001DD370(UnkVec3 *out, const igVec4f *in, igMatrix44f *m);
+void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void func_002AFDA0(void *entry, igMatrix44f *out);
-void func_00312240(UnkVec3 *out, UnkVec3 *in);
 UnkNode *func_003175F0(s32 list, const char *name);
 igMatrix44f func_00317CB0(UnkNode *node, s32 time);
 
@@ -289,7 +288,7 @@ s32 func_0036E500(void *object, void **out) {
  * "<name>_aim" node), and writes the target's and the record's positions at the entry's time
  * (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`;
  * `angles` gets the look angles, y turned by pi and kept in [-pi, pi]. */
-void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles) {
+void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     UnkNode *found = NULL;
     char name[0x100];
     UnkVec3 v;
