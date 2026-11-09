@@ -4764,3 +4764,14 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **Unguarded:** `func_0033D660` and `func_002F06E0`. The declaration that releases an `igRef` user must come before the next `INCLUDE_ASM` too, not only before the next C function: mwccgap's placeholders count as functions, so with the block before `func_0033D7B0` the assembly of `func_0033D730` came out first and the build broke, while `unguard.py`'s order check (on the objdiff base object, which has no assembly) passed. A braced `extern "C" { void func_0033DB70(UnkSlot33D *slot); }` right after `func_0033D660` fixed it; in game_2E7D50 the game flag prototypes moved to a braced block before `func_002F07C0`.
 - **Exact and unguarded:** `func_003AA5F0` (`operator new(0x32)` then `func_003A4FC0` written out), `func_003A94C0` (`s32 card = (u16)(op[3] << 8 | op[2]);` before `UnkActor *actor = &D_004FEA30[...]` gives the load order and keeps 0x130 out of the address), `func_003AAF40`, `func_003B2C20` (`s32 id` from the u8 table; a `return 1;` in each branch), `func_002C4600`, `func_002B3E70` (`s32 steps = (u16)((u8)flags + 1); u16 mode = flags >> 8;` with `s32 flags`: the game re-masks the u16 mode at the call).
 - **Rows:** `func_002B6100` (33), `func_00305FD0` (4), `func_003AC0A0` (hoisting), `func_0033F4F0` (3; body removed after a gate WARN/HIT).
+
+## alch242
+
+- Rename batch (one symbol_addrs edit, one re-split, byte-identical): igOsServices slots 0x30
+  `vfunc30__12igOsServicesFv`, 0x68 `vfunc68__12igOsServicesFiPiPi`, 0x80 `vfunc80__12igOsServicesFUi`,
+  0x84 `vfunc84__12igOsServicesFPv`; `getMeta__16igNamedPoolTableFv` (0x18CAD0); context slot 0x64
+  `vfunc64__9igContextFP16igDriverDatabase` and `vfunc64__19igPsx2VisualContextFP16igDriverDatabase`.
+- Exact and unguarded (alchemy_1169E0): func_001342A0/func_001342E0/func_00134310 (igAliasMemoryPool
+  lock/unlock helpers, twins of func_0017C3A0/3E0/410), func_00159600/func_00159680 (the pool table's
+  slots 0x54/0x64 through func_001595F0, now typed `igNamedPoolTable*`).
+- func_0015C740: 4 more tries, still 4 diffs; row updated.
