@@ -125,7 +125,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C36D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3740);
 
+/* difference 19: the game keeps the branch-likely slot's original and a nop before the join */
+#ifdef NON_MATCHING
+/* Script opcode: for every stage entry with the id func_002AF9B0(op[0..1]), func_00338EA0(entry,
+ * 0) when flag 0x1000000 is set, otherwise func_002AE340 on its slot. */
+extern "C" s32 func_002C3C80(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 id = func_002AF9B0(op[0] | (op[1] << 8));
+    s32 slot = func_002AC000(D_004869B0, id, 0);
+
+    while (slot >= 0) {
+        UnkStageEntry *entry = D_004869B0->entries[slot];
+        if (entry->flags & 0x1000000) {
+            func_00338EA0(entry, 0);
+        } else {
+            func_002AE340(D_004869B0, slot);
+        }
+        slot = func_002AC000(D_004869B0, id, slot + 1);
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3C80);
+#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: func_00338EA0(entry, the signed third operand) on every stage entry with the
