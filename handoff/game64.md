@@ -8,7 +8,9 @@ scripts with the Write tool. `build/game83/guard.py SRC NAME BODYFILE NOTE` puts
 body around an `INCLUDE_ASM` line.
 
 Done by game83 (build byte-identical):
-- Exact, unguarded: `func_002B3760`, `func_0033AB80`, `func_0038B320`.
+- Exact, unguarded: `func_002B3760` (prototype braced after it), `func_0038B320`.
+- Exact, still guarded: `func_0033AB80` (igRef user; a braced callback-prototype block after
+  it moved 467 bytes from 0x2AF648 on: find why, then unguard).
 - Exact, guarded for a ruling: `func_0038C140` (`(u8)` cast on a `u8 : 4` bitfield read).
 - NonMatching bodies with rows: `func_002B0600` (4), `func_0033B8E0` (loop), `func_002B3540`,
   `func_002B3650` (1 instruction each), `func_002F4B70` (46). `func_002B2CB0` row updated.

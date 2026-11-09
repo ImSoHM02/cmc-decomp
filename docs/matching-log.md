@@ -4787,7 +4787,7 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 
 ## game83
 
-- Exact (unguarded): `func_002B3760` (strip clear; the strip's 0x174/0x178 are `igRef<igObject>`, `obj->ref = NULL` gives the release), `func_0033AB80` (an `igRef<igObject>` by-value parameter passed on by value: the copy and its release come from the C++; a `clip` element pointer fixes the `addu` order), `func_0038B320` (script jump; `(s16)((p[1] << 8) | p[0])` gives `dsll32`/`dsra32 16`).
+- Exact (unguarded except `func_0033AB80`, whose unguard with a braced prototype block after it changed 467 bytes from 0x2AF648; left guarded): `func_002B3760` (strip clear; the strip's 0x174/0x178 are `igRef<igObject>`, `obj->ref = NULL` gives the release), `func_0033AB80` (an `igRef<igObject>` by-value parameter passed on by value: the copy and its release come from the C++; a `clip` element pointer fixes the `addu` order), `func_0038B320` (script jump; `(s16)((p[1] << 8) | p[0])` gives `dsll32`/`dsra32 16`).
 - Exact, kept guarded for a ruling: `func_0038C140` (`next = (u8)D_004934ED.value + 1;` and `next = (u8)D_004934ED.value;`, a `(u8)` cast on a `u8 : 4` bitfield read: the game masks the extracted field with 0xFF, 2.3 only with the cast).
 - NonMatching bodies committed: `func_002B0600` (4), `func_0033B8E0` (real `igLightStateSet`), `func_002B3540`/`func_002B3650` (1 instruction each), `func_002F4B70` (46). Rows updated.
 - `func_002B2CB0`: a `u16 mode` parameter breaks `func_002B3E70`; not kept.
