@@ -1,9 +1,10 @@
 # ctor11 hand-off (2026-11-09)
 
-Read: `docs/matching-log.md` "## ctor11" (survey table of the 63 open weak copies).
+Read: `docs/matching-log.md` "## ctor11" (survey table of the open weak copies).
 
 ## Done (full builds byte-identical; gates in the log section)
-- 52 named weak copies right after a C caller linked from C by dropping their `INCLUDE_ASM` lines
+- 56 named weak copies right after a C caller linked from C by dropping their `INCLUDE_ASM` lines
+  (52 below plus igTextureCubeAttr 2 and igIGBFile 2; 59 open copies left)
   (49 `igRef<T>` destructor copies after C `instantiateVtable` bodies in 1169E0/1911B0/1DDC30,
   igPsx2ParticleArray's igVec2f/3f/4f copy constructors). One commit per class. No score change
   (the objdiff base already had them).
@@ -11,8 +12,9 @@ Read: `docs/matching-log.md` "## ctor11" (survey table of the 63 open weak copie
   arkRegister 0xE0 -> 0x90 and the link shift causes the GPREL16 overflows. Not a lever for the copy.
 
 ## Open, in order of yield
-1. igTextureCubeAttr's `0x105460`/`0x1054E0`: game_317E20 calls them as `func_00105460`/
-   `func_001054E0`; call them by their template names there, then drop the two stubs (full build).
+1. Done here: igTextureCubeAttr's `0x105460`/`0x1054E0` and igIGBFile's `0x1263A0`/`0x126420`
+   stubs dropped (game_317E20's `func_` names still resolve). Rerun `survey.py` after any C ivt
+   lands: a named copy right after it usually links by dropping its stub (full build).
 2. Class constructors with no C body (twins1 declarations): `__ct__11igMetaFieldFP12igMetaObjecti`,
    `__ct__12igMetaObjectFP12igMetaObjecti`, `__ct__20__internalObjectListFP12igMetaObjecti` (1169E0),
    `__ct__15igVisualContextFv` (1911B0; calls func_001D9A20 twice and `__construct_array`, then
