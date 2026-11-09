@@ -202,8 +202,7 @@ s32 func_002D9980(void) {
         f64 angle;
 
         dir %= 8;
-        angle = 3.141592f + 3.141592f * (45.0 * dir) / 180.0;
-        actor->cur.pos.x = 80.0 * sin(angle);
+        actor->cur.pos.x = 80.0 * sin(angle = 3.141592f + 3.141592f * (45.0 * dir) / 180.0);
         actor->cur.pos.z = 80.0 * cos(angle);
         actor++;
     }
@@ -326,8 +325,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DA8E0);
 s32 func_002DAB00(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     s32 i = func_0032E310(op[1], 0);
-    u8 *record = D_00417800[i];
+    u8 *record;
     UnkActor *actor = &D_004FEA30[i];
+
+    record = D_00417800[i];
 
     if (func_00318890(0x43A) != 0) {
         D_0048FD40.regs[0].w = op[0];
