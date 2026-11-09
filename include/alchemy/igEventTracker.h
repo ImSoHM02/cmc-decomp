@@ -30,9 +30,12 @@ public:
     int getType() const { return _type; }
     int getSize() const { return _size; }
     int _type; /* 0x00 event type: 1 kMemoryAllocation .. 13 kMarker (0x145070 stores 13) */
-    char _data[0x8];
+    int _x04; /* 0x04 record index, compared by 0x78 with its first..last range */ /* hand: alch232 */
+    char _data[0x4];
     int _size; /* 0x0C summed by 0x7C for types 6 and 8 */ /* hand: alch231 */
-    char _data1[0x20];
+    char _data1a[0x4];
+    int _x14; /* 0x14 marker id of a type 13 record (0x78) */ /* hand: alch232 */
+    char _data1[0x18];
     const char* _name; /* 0x30 compared by 0x7C */ /* hand: alch231 */
     char _data3[0xC];
     int _x40; /* 0x40 cleared by 0x8C */ /* hand: alch231 */
@@ -66,7 +69,7 @@ public:
     virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: sig1, a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual int vfunc74(int value); /* 0x74 hash probe: the record offset whose vfunc6C value is value, -1 if none */ /* hand: alch220 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(int first, int last, int* count, int* typeCounts, int* otherCount, unsigned int* allocated, unsigned int* freed, unsigned int* current, unsigned int* peak, unsigned int* largest, unsigned int* mark1Current, int mark1, int mark1Hit, unsigned int* mark2Current, int mark2, int mark2Hit); /* 0x78: memory statistics over records first..last (-1: _count - 1): record count, per-type counts (typeCounts may be null, 32 entries), allocated (type 1) and freed (type 3) totals, current and peak use, largest allocation, current use at the mark1Hit-th and mark2Hit-th marker (type 13) with ids mark1 and mark2 (-1: the last one); then otherCount counts the hashed records in range that are not of type 2, 3, 7 or 8 */ /* hand: alch232 */
     virtual void vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8); /* 0x7C: from record index first to last (-1: _count - 1), counts the records of type 6 and 8 whose _name is name and sums their _size */ /* hand: alch231 */
     virtual int vfunc80(int index); /* 0x80: the next record index, -1 at the end */ /* hand: alch80 */
     virtual int vfunc84(); /* 0x84: the number of live records (not of type 3, 8, 2 or 7) */ /* hand: alch228 */

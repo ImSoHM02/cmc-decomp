@@ -10246,7 +10246,107 @@ igResult igEventTracker::vfunc6C(int offset, int* value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__14igEventTrackerFv);
+#ifdef NON_MATCHING
+void igEventTracker::vfunc78(int first, int last, int* count, int* typeCounts, int* otherCount, unsigned int* allocated, unsigned int* freed, unsigned int* current, unsigned int* peak, unsigned int* largest, unsigned int* mark1Current, int mark1, int mark1Hit, unsigned int* mark2Current, int mark2, int mark2Hit) {
+    int i = 0;
+    int offset = 0;
+    int type;
+    igEventRecord record;
+    int hit1 = -1;
+    int hit2 = -1;
+    int buckets = _hashIndex->_count;
+    if (last == -1) {
+        last = _count - 1;
+    }
+    *count = 0;
+    if (typeCounts) {
+        memset(typeCounts, 0, 0x80);
+    }
+    *otherCount = 0;
+    *allocated = 0;
+    *freed = 0;
+    *current = 0;
+    *peak = 0;
+    *largest = 0;
+    *mark1Current = 0;
+    *mark2Current = 0;
+    for (; i < first; i++) {
+        offset = vfunc80(offset);
+    }
+    do {
+        if (vfunc64(offset, &record) != D_0042B270) {
+            break;
+        }
+        type = record._type;
+        (*count)++;
+        if (typeCounts && type >= 0 && type < 32) {
+            typeCounts[type]++;
+        }
+        switch (type) {
+        case 1:
+            *allocated += record._size;
+            *current = *allocated - *freed;
+            if (*peak < *current) {
+                *peak = *current;
+            }
+            if (*largest < record._size) {
+                *largest = record._size;
+            }
+            break;
+        case 3:
+            *freed += record._size;
+            *current = *allocated - *freed;
+            break;
+        case 13:
+            if (mark1 == record._x14) {
+                if (++hit1 == mark1Hit || mark1Hit == -1) {
+                    *mark1Current = *current;
+                }
+            }
+            if (mark2 == record._x14) {
+                if (++hit2 == mark2Hit || mark2Hit == -1) {
+                    *mark2Current = *current;
+                }
+            }
+            break;
+        case 0:
+        case 2:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 14:
+        case 15:
+            break;
+        }
+        offset = vfunc80(offset);
+        i++;
+    } while (i < last && offset != -1);
+    for (offset = 0; offset < buckets; offset++) {
+        int at = ((int*)_hashIndex->_data)[offset];
+        if (at == -1) {
+            continue;
+        }
+        if (vfunc64(at, &record) == D_0042B278) {
+            continue;
+        }
+        if (record._x04 < first || record._x04 > last) {
+            continue;
+        }
+        type = record._type;
+        if (record.getType() != 3 && type != 8 && type != 2 && type != 7) {
+            (*otherCount)++;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__14igEventTrackerFiiPiPiPiPUiPUiPUiPUiPUiPUiiiPUiii);
+#endif
 
 void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8) {
     int i = 0;
