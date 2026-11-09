@@ -251,8 +251,8 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igUnsignedShortList.h"
 #include "alchemy/igStringObj.h"
 #include "alchemy/ps2layer.h"
+#include "alchemy/igReport.h"
 extern "C" void* func_0014F600(void* block, size_t size);
-extern "C" int func_00167BD0(const char* format, ...);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
 extern "C" bool D_0046EA0C;
@@ -7097,8 +7097,6 @@ extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
     }
 }
 
-#ifdef NON_MATCHING
-/* 2 branch diffs: the target tests the report's answer against 1, then 2, falling into the store (see hard-functions.md). */
 /* Allocates a CLUT handle (size up to 256 entries), growing the pool by 4 when no handle is free. */
 extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
     if (size > 0x100) {
@@ -7108,15 +7106,7 @@ extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
     if (list->_freeCount <= 0) {
         list->_data = (igPsx2ClutSlot*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2ClutSlot));
         memset(list->at(list->_count), 0, 4 * sizeof(igPsx2ClutSlot));
-        if (!D_0046EA0C) {
-            switch (func_00167BD0(D_00436A50, D_004353F0, list->_count)) {
-            case 2:
-                D_0046EA0C = true;
-                break;
-            case 1:
-                break;
-            }
-        }
+        IG_REPORT_WARNING(D_0046EA0C, D_00436A50, D_004353F0, list->_count);
         if (list->_freeCapacity < 4) {
             list->_free = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_free, 4 * sizeof(unsigned short));
             list->_freeCapacity = 4;
@@ -7137,9 +7127,6 @@ extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
     slot->_10 = NULL;
     return index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3BE0);
-#endif
 
 /* Copies a CLUT: 16 entries for mode 0, 256 entries for mode 1 with bits 3 and 4 of the index swapped (alch129). */
 extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned int* dst, unsigned int* src) {
