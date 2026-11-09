@@ -4812,3 +4812,9 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - Exact, kept guarded for a ruling: `func_0038C140` (`next = (u8)D_004934ED.value + 1;` and `next = (u8)D_004934ED.value;`, a `(u8)` cast on a `u8 : 4` bitfield read: the game masks the extracted field with 0xFF, 2.3 only with the cast).
 - NonMatching bodies committed: `func_002B0600` (4), `func_0033B8E0` (real `igLightStateSet`), `func_002B3540`/`func_002B3650` (1 instruction each), `func_002F4B70` (46). Rows updated.
 - `func_002B2CB0`: a `u16 mode` parameter breaks `func_002B3E70`; not kept.
+
+## alch247
+- Exact (PS2 layer, 3.0.3): `func_0024DE90` unguarded; `func_00246DA0`, `func_00246ED0`, `func_00261580` exact but kept behind NON_MATCHING: unguarded, MWCC emits them out of source order (DA0/ED0 after `func_00247040`, reversed; 261580 after `func_00261710`) and the ELF shifts (cc.py: "the functions differ" for 25BE10). Packet writers `func_00246DA0`, `func_00246ED0` (, `put8` helper, see hard-functions-done), `func_0024DE90` (GS register writes from the mirrors, the `switch` of `func_0024DD50` with `*(volatile s64*)0x120000x0 = D_0047C4x0; break;`), `func_00261580` (a 0x30-byte packet: tag template `D_003FCB60..78` with the `0x2C` count `sh` first, six floats, then the cursor test; `func_00244560()` takes no arguments, so `li a0,1` for `func_00244ED0(1)` is hoisted into the `beqz` slot).
+- NonMatching: `func_00261070` (24 diffs, registers), `func_00246C40` (alch245 body kept: the twins' form scored worse, 60 diffs).
+- Types: alchemy_25BE10 `Ps2Sched` gets `int _28` (the packet end, as in alchemy_246400).
+- Loop-head `nop` (`func_0025F640`, `func_00245ED0`, `func_00241930`): not tried further; see the row.
