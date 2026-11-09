@@ -102,3 +102,11 @@ src/alchemy/alchemy_251940.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str read
 src/alchemy/alchemy_25BE10.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_261EF0.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/game/game_317E20.c       2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel -O4,p -inline level=5 -sdatathreshold 0 -lang c++ -Cpp_exceptions off
+
+# game66: -inline auto, the "inline after use" pattern. These units inline a helper defined just
+# above its caller and still emit the helper's global copy, which other units call
+# (func_002B6340, func_00306310, func_0032E090, func_00332E20; docs/compiler-id.md, compid3).
+# Kept per unit only where no exact function is lost.
+src/game/game_2B2C00.c       2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel -O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off -inline auto
+src/game/game_300F70.c       2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel -O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off -inline auto
+src/game/game_32B1C0.c       2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel -O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off -inline auto
