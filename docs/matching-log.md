@@ -4428,6 +4428,17 @@ Declarations only (game62/game63 had the bodies).
 - Scripts: build/sig32/ (apply1-4.py, relocs.py, fnrel.py = side by side with relocations, base vs expected; quickscore.sh).
 - GATES sig32 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7931 -> 7931.
 
+## game64, 2026-11-09
+Base 87c942b. Volume in game code from game63's open list, low CPU (`ninja -j1`, one try at a time).
+- **Exact in try.sh (3):** `func_003B0DD0` (a 0x50-byte stack context whose word 0xC is the
+  argument, passed to `func_003B0460(0, node, &ctx)`; the frame size gave the struct size),
+  `func_002B6520` (`UnkTrackNode.unk18`, `f32` from an `s32`), `func_002F52A0` (an `op` pointer
+  local for the first two reads, then `code[pos + 1]` re-read).
+- **NON_MATCHING:** `func_002B6360` (inlined `func_002B6340`; `inline` on the helper makes it
+  exact but drops the helper's global copy, which game_300F70 calls: the `-inline auto` pattern).
+- **Rows:** `func_002B6360`, `func_00306350`/`func_003063C0` (same inline pattern),
+  `func_00304970`/`func_003049C0` (difference 3), `func_002C36D0` (template copy colouring).
+
 ## game63, 2026-11-09
 Volume in game code: bare `INCLUDE_ASM` game functions with no `hard-functions.md` row, smallest
 first (`build/game63/cands.py`: 809 at the start, 87 under 40 instructions, 254 under 80).
