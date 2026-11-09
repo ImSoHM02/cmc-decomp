@@ -149,7 +149,7 @@ void func_00326870(void **set, u32 color);
 void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
 void func_002B31D0(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
 UnkCamVec *func_002B0730(void *pose);
-void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u32 mode);
+void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u16 mode);
 void func_002B2850(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 void func_0036CFD0(f32 value);
 UnkCamPreset *func_0036EA00(s32 slot);
@@ -183,18 +183,19 @@ s32 func_002C34C0(void); s32 func_002C34E0(void);
 #ifdef NON_MATCHING
 s32 func_002BFB00(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 parts = op[0];
     u16 time = op[1] | (op[2] << 8);
     u16 mode = op[3] | (op[4] << 8);
+    u32 parts = op[0];
 
-    if (parts == 0xFF && time == 0) {
+    if (parts == 0xFF && !time) {
         func_002BFC30(&D_004877F8->cur, &D_004877F8->saved);
     } else {
         if (parts & 1) {
             func_002B0870(D_004877F8, func_002B0730(&D_004877F8->saved), time, mode);
         }
         if (parts & 2) {
-            func_002B2850(D_004877F8, &D_004877F8->saved.pos, time, mode);
+            UnkCamState *saved = &D_004877F8->saved;
+            func_002B2850(D_004877F8, &saved->pos, time, mode);
         }
         if (parts & 4) {
             func_002B2860(D_004877F8, time, mode, D_004877F8->saved.unk84);
