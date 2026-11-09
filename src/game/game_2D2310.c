@@ -1165,7 +1165,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D62F0);
 #ifdef NON_MATCHING
 s32 func_002D64C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 code = op[1];
+    u32 code = op[1];
     s32 i;
 
     if (code == 0xFF) {
