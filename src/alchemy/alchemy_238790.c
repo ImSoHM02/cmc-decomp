@@ -98,7 +98,7 @@ extern "C" void func_00238790() {
 }
 
 void* igLongStack::instantiateVtable() {
-    igLongStack* object = new (NULL) igLongStack;
+    igLongStack* object = new (0) igLongStack;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -141,7 +141,7 @@ void igLongStack::arkRegisterFields() {
 }
 
 void* igNonRefCountedObjectStack::instantiateVtable() {
-    igNonRefCountedObjectStack* object = new (NULL) igNonRefCountedObjectStack;
+    igNonRefCountedObjectStack* object = new (0) igNonRefCountedObjectStack;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -186,7 +186,7 @@ void igNonRefCountedObjectStack::arkRegisterFields() {
 }
 
 void* igMatrixStack::instantiateVtable() {
-    igMatrixStack* object = new (NULL) igMatrixStack;
+    igMatrixStack* object = new (0) igMatrixStack;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -229,7 +229,7 @@ void igMatrixStack::arkRegisterFields() {
 }
 
 void* igNonRefCountedMatrixObjectList::instantiateVtable() {
-    igNonRefCountedMatrixObjectList* object = new (NULL) igNonRefCountedMatrixObjectList;
+    igNonRefCountedMatrixObjectList* object = new (0) igNonRefCountedMatrixObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -257,7 +257,7 @@ igMetaObject* igNonRefCountedMatrixObjectList::getClassMeta() {
 }
 
 void* igMatrixObjectList::instantiateVtable() {
-    igMatrixObjectList* object = new (NULL) igMatrixObjectList;
+    igMatrixObjectList* object = new (0) igMatrixObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -289,7 +289,7 @@ igMatrixObject* igMatrixObject::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMatrixObject::instantiateVtable() {
-    igMatrixObject* object = new (NULL) igMatrixObject;
+    igMatrixObject* object = new (0) igMatrixObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -330,7 +330,7 @@ void igMatrixObject::arkRegisterFields() {
 }
 
 void* igIntObject::instantiateVtable() {
-    igIntObject* object = new (NULL) igIntObject;
+    igIntObject* object = new (0) igIntObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -370,7 +370,7 @@ void igIntObject::arkRegisterFields() {
 }
 
 void* igFloatObject::instantiateVtable() {
-    igFloatObject* object = new (NULL) igFloatObject;
+    igFloatObject* object = new (0) igFloatObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -410,7 +410,7 @@ void igFloatObject::arkRegisterFields() {
 }
 
 void* igDataPumpVec4fSource::instantiateVtable() {
-    igDataPumpVec4fSource* object = new (NULL) igDataPumpVec4fSource;
+    igDataPumpVec4fSource* object = new (0) igDataPumpVec4fSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -467,7 +467,7 @@ igDataPumpVec4fLinearInterface* igDataPumpVec4fLinearInterface::instantiateFromP
 }
 
 void* igDataPumpVec4fLinearInterface::instantiateVtable() {
-    igDataPumpVec4fLinearInterface* object = new (NULL) igDataPumpVec4fLinearInterface;
+    igDataPumpVec4fLinearInterface* object = new (0) igDataPumpVec4fLinearInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -529,7 +529,7 @@ igDataPumpVec4fBezierInterface* igDataPumpVec4fBezierInterface::instantiateFromP
 }
 
 void* igDataPumpVec4fBezierInterface::instantiateVtable() {
-    igDataPumpVec4fBezierInterface* object = new (NULL) igDataPumpVec4fBezierInterface;
+    igDataPumpVec4fBezierInterface* object = new (0) igDataPumpVec4fBezierInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -582,7 +582,7 @@ void igDataPumpVec4fBezierInterface::arkRegisterFields() {
 }
 
 void* igDataPumpVec3fSource::instantiateVtable() {
-    igDataPumpVec3fSource* object = new (NULL) igDataPumpVec3fSource;
+    igDataPumpVec3fSource* object = new (0) igDataPumpVec3fSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -635,7 +635,7 @@ igDataPumpVec3fLinearInterface* igDataPumpVec3fLinearInterface::instantiateFromP
 }
 
 void* igDataPumpVec3fLinearInterface::instantiateVtable() {
-    igDataPumpVec3fLinearInterface* object = new (NULL) igDataPumpVec3fLinearInterface;
+    igDataPumpVec3fLinearInterface* object = new (0) igDataPumpVec3fLinearInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -700,7 +700,7 @@ igMetaEnum* igDataPumpSource::getTimeModeMetaEnum() {
 }
 
 void* igDataPumpSource::instantiateVtable() {
-    igDataPumpSource* object = new (NULL) igDataPumpSource;
+    igDataPumpSource* object = new (0) igDataPumpSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -771,7 +771,7 @@ igDataPumpManager* igDataPumpManager::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igDataPumpManager::instantiateVtable() {
-    igDataPumpManager* object = new (NULL) igDataPumpManager;
+    igDataPumpManager* object = new (0) igDataPumpManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -820,7 +820,7 @@ void igDataPumpManager::arkRegisterFields() {
 }
 
 void* igDataPumpList::instantiateVtable() {
-    igDataPumpList* object = new (NULL) igDataPumpList;
+    igDataPumpList* object = new (0) igDataPumpList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -870,7 +870,7 @@ igDataPumpInfo* igDataPumpInfo::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igDataPumpInfo::instantiateVtable() {
-    igDataPumpInfo* object = new (NULL) igDataPumpInfo;
+    igDataPumpInfo* object = new (0) igDataPumpInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -918,7 +918,7 @@ void igDataPumpInfo::arkRegisterFields() {
 }
 
 void* igDataPumpFloatSource::instantiateVtable() {
-    igDataPumpFloatSource* object = new (NULL) igDataPumpFloatSource;
+    igDataPumpFloatSource* object = new (0) igDataPumpFloatSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -971,7 +971,7 @@ igDataPumpFloatLinearInterface* igDataPumpFloatLinearInterface::instantiateFromP
 }
 
 void* igDataPumpFloatLinearInterface::instantiateVtable() {
-    igDataPumpFloatLinearInterface* object = new (NULL) igDataPumpFloatLinearInterface;
+    igDataPumpFloatLinearInterface* object = new (0) igDataPumpFloatLinearInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1091,7 +1091,7 @@ void igDataPump::arkRegisterFields() {
 }
 
 void* igBoolObject::instantiateVtable() {
-    igBoolObject* object = new (NULL) igBoolObject;
+    igBoolObject* object = new (0) igBoolObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;

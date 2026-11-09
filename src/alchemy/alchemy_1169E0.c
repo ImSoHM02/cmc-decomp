@@ -487,7 +487,7 @@ extern "C" void func_001169E0() {
 }
 
 void* igVirtualCFuncMetaField::instantiateVtable() {
-    igVirtualCFuncMetaField* object = new (NULL) igVirtualCFuncMetaField;
+    igVirtualCFuncMetaField* object = new (0) igVirtualCFuncMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -558,7 +558,7 @@ extern "C" igObject* func_00116D70(igMemoryPool* pool) {
 }
 
 void* igUnsignedShortMetaField::instantiateVtable() {
-    igUnsignedShortMetaField* object = new (NULL) igUnsignedShortMetaField;
+    igUnsignedShortMetaField* object = new (0) igUnsignedShortMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -596,7 +596,7 @@ extern "C" void func_00116FE0() {
 }
 
 void* igUnsignedShortArrayMetaField::instantiateVtable() {
-    igUnsignedShortArrayMetaField* object = new (NULL) igUnsignedShortArrayMetaField;
+    igUnsignedShortArrayMetaField* object = new (0) igUnsignedShortArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -682,7 +682,7 @@ extern "C" igObject* func_00117450(igMemoryPool* pool) {
 }
 
 void* igUnsignedLongMetaField::instantiateVtable() {
-    igUnsignedLongMetaField* object = new (NULL) igUnsignedLongMetaField;
+    igUnsignedLongMetaField* object = new (0) igUnsignedLongMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -720,7 +720,7 @@ extern "C" void func_001176C0() {
 }
 
 void* igUnsignedLongArrayMetaField::instantiateVtable() {
-    igUnsignedLongArrayMetaField* object = new (NULL) igUnsignedLongArrayMetaField;
+    igUnsignedLongArrayMetaField* object = new (0) igUnsignedLongArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -806,7 +806,7 @@ extern "C" igObject* func_00117B30(igMemoryPool* pool) {
 }
 
 void* igUnsignedIntMetaField::instantiateVtable() {
-    igUnsignedIntMetaField* object = new (NULL) igUnsignedIntMetaField;
+    igUnsignedIntMetaField* object = new (0) igUnsignedIntMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -849,7 +849,7 @@ igUnsignedIntArrayMetaField* igUnsignedIntArrayMetaField::instantiateFromPool(ig
 }
 
 void* igUnsignedIntArrayMetaField::instantiateVtable() {
-    igUnsignedIntArrayMetaField* object = new (NULL) igUnsignedIntArrayMetaField;
+    igUnsignedIntArrayMetaField* object = new (0) igUnsignedIntArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -915,7 +915,7 @@ igUnsignedCharMetaField* igUnsignedCharMetaField::instantiateFromPool(igMemoryPo
 }
 
 void* igUnsignedCharMetaField::instantiateVtable() {
-    igUnsignedCharMetaField* object = new (NULL) igUnsignedCharMetaField;
+    igUnsignedCharMetaField* object = new (0) igUnsignedCharMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -962,7 +962,7 @@ extern "C" igMetaField* func_00118480(igMemoryPool* pool) {
 }
 
 void* igUnsignedCharArrayMetaField::instantiateVtable() {
-    igUnsignedCharArrayMetaField* object = new (NULL) igUnsignedCharArrayMetaField;
+    igUnsignedCharArrayMetaField* object = new (0) igUnsignedCharArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1261,7 +1261,7 @@ igMetaObject* igPsx2Thread::getClassMeta() {
 }
 
 void* igNonRefCountedThreadList::instantiateVtable() {
-    igNonRefCountedThreadList* object = new (NULL) igNonRefCountedThreadList;
+    igNonRefCountedThreadList* object = new (0) igNonRefCountedThreadList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1289,7 +1289,7 @@ igMetaObject* igNonRefCountedThreadList::getClassMeta() {
 }
 
 void* igThreadList::instantiateVtable() {
-    igThreadList* object = new (NULL) igThreadList;
+    igThreadList* object = new (0) igThreadList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1321,7 +1321,7 @@ igSymbolTable* igSymbolTable::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igSymbolTable::instantiateVtable() {
-    igSymbolTable* object = new (NULL) igSymbolTable;
+    igSymbolTable* object = new (0) igSymbolTable;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1408,7 +1408,7 @@ igStructMetaField* igStructMetaField::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igStructMetaField::instantiateVtable() {
-    igStructMetaField* object = new (NULL) igStructMetaField;
+    igStructMetaField* object = new (0) igStructMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1479,7 +1479,7 @@ igStringTable* igStringTable::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igStringTable::instantiateVtable() {
-    igStringTable* object = new (NULL) igStringTable;
+    igStringTable* object = new (0) igStringTable;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1540,7 +1540,7 @@ igStringRefList* igStringRefList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igStringRefList::instantiateVtable() {
-    igStringRefList* object = new (NULL) igStringRefList;
+    igStringRefList* object = new (0) igStringRefList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1588,7 +1588,7 @@ igStringObjList* igStringObjList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igStringObjList::instantiateVtable() {
-    igStringObjList* object = new (NULL) igStringObjList;
+    igStringObjList* object = new (0) igStringObjList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1620,7 +1620,7 @@ extern "C" igStringObj* func_0011A840(igMemoryPool* pool) {
 }
 
 void* igStringObj::instantiateVtable() {
-    igStringObj* object = new (NULL) igStringObj;
+    igStringObj* object = new (0) igStringObj;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1697,7 +1697,7 @@ extern "C" igObject* func_0011AC30(igMemoryPool* pool) {
 }
 
 void* igStringMetaField::instantiateVtable() {
-    igStringMetaField* object = new (NULL) igStringMetaField;
+    igStringMetaField* object = new (0) igStringMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1770,7 +1770,7 @@ extern "C" void func_0011B080() {
 }
 
 void* igStringArrayMetaField::instantiateVtable() {
-    igStringArrayMetaField* object = new (NULL) igStringArrayMetaField;
+    igStringArrayMetaField* object = new (0) igStringArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1856,7 +1856,7 @@ extern "C" igObject* func_0011B500(igMemoryPool* pool) {
 }
 
 void* igShortMetaField::instantiateVtable() {
-    igShortMetaField* object = new (NULL) igShortMetaField;
+    igShortMetaField* object = new (0) igShortMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1894,7 +1894,7 @@ extern "C" void func_0011B770() {
 }
 
 void* igShortArrayMetaField::instantiateVtable() {
-    igShortArrayMetaField* object = new (NULL) igShortArrayMetaField;
+    igShortArrayMetaField* object = new (0) igShortArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2005,7 +2005,7 @@ igResource* igResource::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igResource::instantiateVtable() {
-    igResource* object = new (NULL) igResource;
+    igResource* object = new (0) igResource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2125,7 +2125,7 @@ igRegistry* igRegistry::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igRegistry::instantiateVtable() {
-    igRegistry* object = new (NULL) igRegistry;
+    igRegistry* object = new (0) igRegistry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2190,7 +2190,7 @@ void igRegistry::arkRegisterFields() {
 }
 
 void* igRegistryValueList::instantiateVtable() {
-    igRegistryValueList* object = new (NULL) igRegistryValueList;
+    igRegistryValueList* object = new (0) igRegistryValueList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2222,7 +2222,7 @@ igRegistryValue* igRegistryValue::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igRegistryValue::instantiateVtable() {
-    igRegistryValue* object = new (NULL) igRegistryValue;
+    igRegistryValue* object = new (0) igRegistryValue;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2352,7 +2352,7 @@ extern "C" igObject* func_0011D5A0(igMemoryPool* pool) {
 }
 
 void* igRawRefMetaField::instantiateVtable() {
-    igRawRefMetaField* object = new (NULL) igRawRefMetaField;
+    igRawRefMetaField* object = new (0) igRawRefMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2390,7 +2390,7 @@ extern "C" void func_0011D820() {
 }
 
 void* igRawRefArrayMetaField::instantiateVtable() {
-    igRawRefArrayMetaField* object = new (NULL) igRawRefArrayMetaField;
+    igRawRefArrayMetaField* object = new (0) igRawRefArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2510,7 +2510,7 @@ igPluginHelper* igPluginHelper::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igPluginHelper::instantiateVtable() {
-    igPluginHelper* object = new (NULL) igPluginHelper;
+    igPluginHelper* object = new (0) igPluginHelper;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2580,7 +2580,7 @@ void igPluginHelper::arkRegisterFields() {
 }
 
 void* igPluginRepositoryList::instantiateVtable() {
-    igPluginRepositoryList* object = new (NULL) igPluginRepositoryList;
+    igPluginRepositoryList* object = new (0) igPluginRepositoryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2624,7 +2624,7 @@ igPluginRepository* igPluginRepository::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igPluginRepository::instantiateVtable() {
-    igPluginRepository* object = new (NULL) igPluginRepository;
+    igPluginRepository* object = new (0) igPluginRepository;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2671,7 +2671,7 @@ void igPluginRepository::arkRegisterFields() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E950);
 
 void* igObjectStringMap::instantiateVtable() {
-    igObjectStringMap* object = new (NULL) igObjectStringMap;
+    igObjectStringMap* object = new (0) igObjectStringMap;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2751,7 +2751,7 @@ extern "C" igObject* func_0011EE50(igMemoryPool* pool) {
 }
 
 void* igObjectRefMetaField::instantiateVtable() {
-    igObjectRefMetaField* object = new (NULL) igObjectRefMetaField;
+    igObjectRefMetaField* object = new (0) igObjectRefMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2817,7 +2817,7 @@ igObjectRefArrayMetaField* igObjectRefArrayMetaField::instantiateFromPool(igMemo
 }
 
 void* igObjectRefArrayMetaField::instantiateVtable() {
-    igObjectRefArrayMetaField* object = new (NULL) igObjectRefArrayMetaField;
+    igObjectRefArrayMetaField* object = new (0) igObjectRefArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2883,7 +2883,7 @@ igObjectList* igObjectList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igObjectList::instantiateVtable() {
-    igObjectList* object = new (NULL) igObjectList;
+    igObjectList* object = new (0) igObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2925,7 +2925,7 @@ igObjectDirEntry* igObjectDirEntry::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igObjectDirEntry::instantiateVtable() {
-    igObjectDirEntry* object = new (NULL) igObjectDirEntry;
+    igObjectDirEntry* object = new (0) igObjectDirEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3002,7 +3002,7 @@ void igObjectDirEntry::arkRegisterFields() {
 }
 
 void* igNonRefCountedObjectList::instantiateVtable() {
-    igNonRefCountedObjectList* object = new (NULL) igNonRefCountedObjectList;
+    igNonRefCountedObjectList* object = new (0) igNonRefCountedObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3047,7 +3047,7 @@ void igNonRefCountedObjectList::arkRegisterFields() {
 }
 
 void* igNamedObjectList::instantiateVtable() {
-    igNamedObjectList* object = new (NULL) igNamedObjectList;
+    igNamedObjectList* object = new (0) igNamedObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3079,7 +3079,7 @@ igNamedObject* igNamedObject::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igNamedObject::instantiateVtable() {
-    igNamedObject* object = new (NULL) igNamedObject;
+    igNamedObject* object = new (0) igNamedObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3145,7 +3145,7 @@ extern "C" igObject* func_00120630(igMemoryPool* pool) {
 }
 
 void* igMetaObject::instantiateVtable() {
-    igMetaObject* object = new (NULL) igMetaObject;
+    igMetaObject* object = new (0) igMetaObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3353,7 +3353,7 @@ igMetaEnum* igMetaEnum::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMetaEnum::instantiateVtable() {
-    igMetaEnum* object = new (NULL) igMetaEnum;
+    igMetaEnum* object = new (0) igMetaEnum;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3437,7 +3437,7 @@ extern "C" igObject* func_00121370(igMemoryPool* pool) {
 }
 
 void* igMemoryRefMetaField::instantiateVtable() {
-    igMemoryRefMetaField* object = new (NULL) igMemoryRefMetaField;
+    igMemoryRefMetaField* object = new (0) igMemoryRefMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3529,7 +3529,7 @@ extern "C" void func_00121840() {
 }
 
 void* igMemoryRefArrayMetaField::instantiateVtable() {
-    igMemoryRefArrayMetaField* object = new (NULL) igMemoryRefArrayMetaField;
+    igMemoryRefArrayMetaField* object = new (0) igMemoryRefArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3590,7 +3590,7 @@ extern "C" void func_00121C60() {
 }
 
 void* igMemoryPoolInfoList::instantiateVtable() {
-    igMemoryPoolInfoList* object = new (NULL) igMemoryPoolInfoList;
+    igMemoryPoolInfoList* object = new (0) igMemoryPoolInfoList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3622,7 +3622,7 @@ igMemoryPoolInfo* igMemoryPoolInfo::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMemoryPoolInfo::instantiateVtable() {
-    igMemoryPoolInfo* object = new (NULL) igMemoryPoolInfo;
+    igMemoryPoolInfo* object = new (0) igMemoryPoolInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3681,7 +3681,7 @@ igMemoryPoolContextInfo* igMemoryPoolContextInfo::instantiateFromPool(igMemoryPo
 }
 
 void* igMemoryPoolContextInfo::instantiateVtable() {
-    igMemoryPoolContextInfo* object = new (NULL) igMemoryPoolContextInfo;
+    igMemoryPoolContextInfo* object = new (0) igMemoryPoolContextInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3764,7 +3764,7 @@ igMemoryFile* igMemoryFile::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMemoryFile::instantiateVtable() {
-    igMemoryFile* object = new (NULL) igMemoryFile;
+    igMemoryFile* object = new (0) igMemoryFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3817,7 +3817,7 @@ igMemoryFileEntryList* igMemoryFileEntryList::instantiateFromPool(igMemoryPool* 
 }
 
 void* igMemoryFileEntryList::instantiateVtable() {
-    igMemoryFileEntryList* object = new (NULL) igMemoryFileEntryList;
+    igMemoryFileEntryList* object = new (0) igMemoryFileEntryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3849,7 +3849,7 @@ igMemoryFileEntry* igMemoryFileEntry::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMemoryFileEntry::instantiateVtable() {
-    igMemoryFileEntry* object = new (NULL) igMemoryFileEntry;
+    igMemoryFileEntry* object = new (0) igMemoryFileEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3896,7 +3896,7 @@ igMemoryDirEntry* igMemoryDirEntry::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMemoryDirEntry::instantiateVtable() {
-    igMemoryDirEntry* object = new (NULL) igMemoryDirEntry;
+    igMemoryDirEntry* object = new (0) igMemoryDirEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3962,7 +3962,7 @@ igMemoryDictionary* igMemoryDictionary::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igMemoryDictionary::instantiateVtable() {
-    igMemoryDictionary* object = new (NULL) igMemoryDictionary;
+    igMemoryDictionary* object = new (0) igMemoryDictionary;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4079,7 +4079,7 @@ igMediaList* igMediaList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMediaList::instantiateVtable() {
-    igMediaList* object = new (NULL) igMediaList;
+    igMediaList* object = new (0) igMediaList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4197,7 +4197,7 @@ igLongMetaField* igLongMetaField::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igLongMetaField::instantiateVtable() {
-    igLongMetaField* object = new (NULL) igLongMetaField;
+    igLongMetaField* object = new (0) igLongMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4238,7 +4238,7 @@ extern "C" void func_001242F0() {
 }
 
 void* igLongArrayMetaField::instantiateVtable() {
-    igLongArrayMetaField* object = new (NULL) igLongArrayMetaField;
+    igLongArrayMetaField* object = new (0) igLongArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4383,7 +4383,7 @@ igMetaObject* igLibraryLoader::getClassMeta() {
 }
 
 void* igLibraryList::instantiateVtable() {
-    igLibraryList* object = new (NULL) igLibraryList;
+    igLibraryList* object = new (0) igLibraryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4536,7 +4536,7 @@ extern "C" igObject* func_00125350(igMemoryPool* pool) {
 }
 
 void* igIntMetaField::instantiateVtable() {
-    igIntMetaField* object = new (NULL) igIntMetaField;
+    igIntMetaField* object = new (0) igIntMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4579,7 +4579,7 @@ igIntArrayMetaField* igIntArrayMetaField::instantiateFromPool(igMemoryPool* pool
 }
 
 void* igIntArrayMetaField::instantiateVtable() {
-    igIntArrayMetaField* object = new (NULL) igIntArrayMetaField;
+    igIntArrayMetaField* object = new (0) igIntArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4640,7 +4640,7 @@ extern "C" void func_00125940() {
 }
 
 void* igInfoList::instantiateVtable() {
-    igInfoList* object = new (NULL) igInfoList;
+    igInfoList* object = new (0) igInfoList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4667,7 +4667,7 @@ igMetaObject* igInfoList::getClassMeta() {
 }
 
 void* igInfo::instantiateVtable() {
-    igInfo* object = new (NULL) igInfo;
+    igInfo* object = new (0) igInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -4987,7 +4987,7 @@ igFolder* igFolder::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igFolder::instantiateVtable() {
-    igFolder* object = new (NULL) igFolder;
+    igFolder* object = new (0) igFolder;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -5040,7 +5040,7 @@ extern "C" igMetaField* func_00127010(igMemoryPool* pool) {
 }
 
 void* igFloatMetaField::instantiateVtable() {
-    igFloatMetaField* object = new (NULL) igFloatMetaField;
+    igFloatMetaField* object = new (0) igFloatMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -5086,7 +5086,7 @@ extern "C" igMetaField* func_001272E0(igMemoryPool* pool) {
 }
 
 void* igFloatArrayMetaField::instantiateVtable() {
-    igFloatArrayMetaField* object = new (NULL) igFloatArrayMetaField;
+    igFloatArrayMetaField* object = new (0) igFloatArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -5575,7 +5575,7 @@ igErrorHandler* igErrorHandler::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igErrorHandler::instantiateVtable() {
-    igErrorHandler* object = new (NULL) igErrorHandler;
+    igErrorHandler* object = new (0) igErrorHandler;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -5638,7 +5638,7 @@ extern "C" igObject* func_00128ED0(igMemoryPool* pool) {
 }
 
 void* igEnumMetaField::instantiateVtable() {
-    igEnumMetaField* object = new (NULL) igEnumMetaField;
+    igEnumMetaField* object = new (0) igEnumMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -5698,7 +5698,7 @@ igEnumArrayMetaField* igEnumArrayMetaField::instantiateFromPool(igMemoryPool* po
 }
 
 void* igEnumArrayMetaField::instantiateVtable() {
-    igEnumArrayMetaField* object = new (NULL) igEnumArrayMetaField;
+    igEnumArrayMetaField* object = new (0) igEnumArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -5914,7 +5914,7 @@ igDoubleMetaField* igDoubleMetaField::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igDoubleMetaField::instantiateVtable() {
-    igDoubleMetaField* object = new (NULL) igDoubleMetaField;
+    igDoubleMetaField* object = new (0) igDoubleMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -5955,7 +5955,7 @@ extern "C" void func_00129F30() {
 }
 
 void* igDoubleArrayMetaField::instantiateVtable() {
-    igDoubleArrayMetaField* object = new (NULL) igDoubleArrayMetaField;
+    igDoubleArrayMetaField* object = new (0) igDoubleArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6016,7 +6016,7 @@ extern "C" void func_0012A280() {
 }
 
 void* igDirectoryList::instantiateVtable() {
-    igDirectoryList* object = new (NULL) igDirectoryList;
+    igDirectoryList* object = new (0) igDirectoryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6172,7 +6172,7 @@ igDirEntry* igDirEntry::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igDirEntry::instantiateVtable() {
-    igDirEntry* object = new (NULL) igDirEntry;
+    igDirEntry* object = new (0) igDirEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6238,7 +6238,7 @@ void igDirEntry::arkRegisterFields() {
 }
 
 void* igDependencyMetaField::instantiateVtable() {
-    igDependencyMetaField* object = new (NULL) igDependencyMetaField;
+    igDependencyMetaField* object = new (0) igDependencyMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6299,7 +6299,7 @@ igDataList* igDataList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igDataList::instantiateVtable() {
-    igDataList* object = new (NULL) igDataList;
+    igDataList* object = new (0) igDataList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6350,7 +6350,7 @@ void igDataList::arkRegisterFields() {
 }
 
 void* igStringRefListList::instantiateVtable() {
-    igStringRefListList* object = new (NULL) igStringRefListList;
+    igStringRefListList* object = new (0) igStringRefListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6377,7 +6377,7 @@ igMetaObject* igStringRefListList::getClassMeta() {
 }
 
 void* igIntListList::instantiateVtable() {
-    igIntListList* object = new (NULL) igIntListList;
+    igIntListList* object = new (0) igIntListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6409,7 +6409,7 @@ igMetaFieldList* igMetaFieldList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMetaFieldList::instantiateVtable() {
-    igMetaFieldList* object = new (NULL) igMetaFieldList;
+    igMetaFieldList* object = new (0) igMetaFieldList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6440,7 +6440,7 @@ igMetaObjectList* igMetaObjectList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igMetaObjectList::instantiateVtable() {
-    igMetaObjectList* object = new (NULL) igMetaObjectList;
+    igMetaObjectList* object = new (0) igMetaObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6471,7 +6471,7 @@ igPointerList* igPointerList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igPointerList::instantiateVtable() {
-    igPointerList* object = new (NULL) igPointerList;
+    igPointerList* object = new (0) igPointerList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6514,7 +6514,7 @@ void igPointerList::arkRegisterFields() {
 }
 
 void* igDoubleList::instantiateVtable() {
-    igDoubleList* object = new (NULL) igDoubleList;
+    igDoubleList* object = new (0) igDoubleList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6562,7 +6562,7 @@ igFloatList* igFloatList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igFloatList::instantiateVtable() {
-    igFloatList* object = new (NULL) igFloatList;
+    igFloatList* object = new (0) igFloatList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6610,7 +6610,7 @@ igUnsignedCharList* igUnsignedCharList::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igUnsignedCharList::instantiateVtable() {
-    igUnsignedCharList* object = new (NULL) igUnsignedCharList;
+    igUnsignedCharList* object = new (0) igUnsignedCharList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6658,7 +6658,7 @@ igShortListList* igShortListList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igShortListList::instantiateVtable() {
-    igShortListList* object = new (NULL) igShortListList;
+    igShortListList* object = new (0) igShortListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6690,7 +6690,7 @@ igShortList* igShortList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igShortList::instantiateVtable() {
-    igShortList* object = new (NULL) igShortList;
+    igShortList* object = new (0) igShortList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6738,7 +6738,7 @@ igUnsignedShortList* igUnsignedShortList::instantiateFromPool(igMemoryPool* pool
 }
 
 void* igUnsignedShortList::instantiateVtable() {
-    igUnsignedShortList* object = new (NULL) igUnsignedShortList;
+    igUnsignedShortList* object = new (0) igUnsignedShortList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6787,7 +6787,7 @@ igUnsignedIntListNoClean* igUnsignedIntListNoClean::instantiateFromPool(igMemory
 }
 
 void* igUnsignedIntListNoClean::instantiateVtable() {
-    igUnsignedIntListNoClean* object = new (NULL) igUnsignedIntListNoClean;
+    igUnsignedIntListNoClean* object = new (0) igUnsignedIntListNoClean;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6823,7 +6823,7 @@ igUnsignedIntList* igUnsignedIntList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igUnsignedIntList::instantiateVtable() {
-    igUnsignedIntList* object = new (NULL) igUnsignedIntList;
+    igUnsignedIntList* object = new (0) igUnsignedIntList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6866,7 +6866,7 @@ void igUnsignedIntList::arkRegisterFields() {
 }
 
 void* igLongList::instantiateVtable() {
-    igLongList* object = new (NULL) igLongList;
+    igLongList* object = new (0) igLongList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6914,7 +6914,7 @@ igIntListNoClean* igIntListNoClean::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igIntListNoClean::instantiateVtable() {
-    igIntListNoClean* object = new (NULL) igIntListNoClean;
+    igIntListNoClean* object = new (0) igIntListNoClean;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6949,7 +6949,7 @@ igIntList* igIntList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igIntList::instantiateVtable() {
-    igIntList* object = new (NULL) igIntList;
+    igIntList* object = new (0) igIntList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -6994,7 +6994,7 @@ void igIntList::arkRegisterFields() {
 }
 
 void* igCharListNoClean::instantiateVtable() {
-    igCharListNoClean* object = new (NULL) igCharListNoClean;
+    igCharListNoClean* object = new (0) igCharListNoClean;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7029,7 +7029,7 @@ igCharList* igCharList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igCharList::instantiateVtable() {
-    igCharList* object = new (NULL) igCharList;
+    igCharList* object = new (0) igCharList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7072,7 +7072,7 @@ void igCharList::arkRegisterFields() {
 }
 
 void* igContextExtList::instantiateVtable() {
-    igContextExtList* object = new (NULL) igContextExtList;
+    igContextExtList* object = new (0) igContextExtList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7104,7 +7104,7 @@ igContextExtInfoList* igContextExtInfoList::instantiateFromPool(igMemoryPool* po
 }
 
 void* igContextExtInfoList::instantiateVtable() {
-    igContextExtInfoList* object = new (NULL) igContextExtInfoList;
+    igContextExtInfoList* object = new (0) igContextExtInfoList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7136,7 +7136,7 @@ igContextExtInfo* igContextExtInfo::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igContextExtInfo::instantiateVtable() {
-    igContextExtInfo* object = new (NULL) igContextExtInfo;
+    igContextExtInfo* object = new (0) igContextExtInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7219,7 +7219,7 @@ igContextList* igContextList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igContextList::instantiateVtable() {
-    igContextList* object = new (NULL) igContextList;
+    igContextList* object = new (0) igContextList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7390,7 +7390,7 @@ extern "C" igObject* func_0012F2D0(igMemoryPool* pool) {
 }
 
 void* igCharMetaField::instantiateVtable() {
-    igCharMetaField* object = new (NULL) igCharMetaField;
+    igCharMetaField* object = new (0) igCharMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7433,7 +7433,7 @@ igCharArrayMetaField* igCharArrayMetaField::instantiateFromPool(igMemoryPool* po
 }
 
 void* igCharArrayMetaField::instantiateVtable() {
-    igCharArrayMetaField* object = new (NULL) igCharArrayMetaField;
+    igCharArrayMetaField* object = new (0) igCharArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7494,7 +7494,7 @@ extern "C" void func_0012F8C0() {
 }
 
 void* igCallStackTracer::instantiateVtable() {
-    igCallStackTracer* object = new (NULL) igCallStackTracer;
+    igCallStackTracer* object = new (0) igCallStackTracer;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7536,7 +7536,7 @@ igMetaObject* igPsx2CallStackTracer::getClassMeta() {
 }
 
 void* igCallStackTable::instantiateVtable() {
-    igCallStackTable* object = new (NULL) igCallStackTable;
+    igCallStackTable* object = new (0) igCallStackTable;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7617,7 +7617,7 @@ extern "C" igObject* func_0012FFB0(igMemoryPool* pool) {
 }
 
 void* igBoolMetaField::instantiateVtable() {
-    igBoolMetaField* object = new (NULL) igBoolMetaField;
+    igBoolMetaField* object = new (0) igBoolMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7660,7 +7660,7 @@ igBoolArrayMetaField* igBoolArrayMetaField::instantiateFromPool(igMemoryPool* po
 }
 
 void* igBoolArrayMetaField::instantiateVtable() {
-    igBoolArrayMetaField* object = new (NULL) igBoolArrayMetaField;
+    igBoolArrayMetaField* object = new (0) igBoolArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -7986,7 +7986,7 @@ void igStackMemoryPool::arkRegisterFields() {
 }
 
 void* igProgramFile::instantiateVtable() {
-    igProgramFile* object = new (NULL) igProgramFile;
+    igProgramFile* object = new (0) igProgramFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8053,7 +8053,7 @@ igElfFile* igElfFile::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igElfFile::instantiateVtable() {
-    igElfFile* object = new (NULL) igElfFile;
+    igElfFile* object = new (0) igElfFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8207,7 +8207,7 @@ void igMallocMemoryPool::arkRegisterFields() {
 }
 
 void* igMemoryDescriptorMetaField::instantiateVtable() {
-    igMemoryDescriptorMetaField* object = new (NULL) igMemoryDescriptorMetaField;
+    igMemoryDescriptorMetaField* object = new (0) igMemoryDescriptorMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8342,7 +8342,7 @@ void igStandardQueue::arkRegisterFields() {
 }
 
 void* igPsx2ThreadManager::instantiateVtable() {
-    igPsx2ThreadManager* object = new (NULL) igPsx2ThreadManager;
+    igPsx2ThreadManager* object = new (0) igPsx2ThreadManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8370,7 +8370,7 @@ void igPsx2ThreadManager::arkRegisterFields() {
 }
 
 void* igPsx2Thread::instantiateVtable() {
-    igPsx2Thread* object = new (NULL) igPsx2Thread;
+    igPsx2Thread* object = new (0) igPsx2Thread;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8423,7 +8423,7 @@ void igPsx2Thread::arkRegisterFields() {
 }
 
 void* igPsx2Semaphore::instantiateVtable() {
-    igPsx2Semaphore* object = new (NULL) igPsx2Semaphore;
+    igPsx2Semaphore* object = new (0) igPsx2Semaphore;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8471,7 +8471,7 @@ igPsx2Media* igPsx2Media::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igPsx2Media::instantiateVtable() {
-    igPsx2Media* object = new (NULL) igPsx2Media;
+    igPsx2Media* object = new (0) igPsx2Media;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8566,7 +8566,7 @@ void igPsx2Media::arkRegisterFields() {
 }
 
 void* igPsx2LongTimer::instantiateVtable() {
-    igPsx2LongTimer* object = new (NULL) igPsx2LongTimer;
+    igPsx2LongTimer* object = new (0) igPsx2LongTimer;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8593,7 +8593,7 @@ extern "C" void func_00133540() {
 }
 
 void* igPsx2IopRpcConnection::instantiateVtable() {
-    igPsx2IopRpcConnection* object = new (NULL) igPsx2IopRpcConnection;
+    igPsx2IopRpcConnection* object = new (0) igPsx2IopRpcConnection;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8635,7 +8635,7 @@ void igPsx2IopRpcConnection::arkRegisterFields() {
 }
 
 void* igPsx2Folder::instantiateVtable() {
-    igPsx2Folder* object = new (NULL) igPsx2Folder;
+    igPsx2Folder* object = new (0) igPsx2Folder;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8712,7 +8712,7 @@ extern "C" void func_00133C00() {
 }
 
 void* igPsx2CallStackTracer::instantiateVtable() {
-    igPsx2CallStackTracer* object = new (NULL) igPsx2CallStackTracer;
+    igPsx2CallStackTracer* object = new (0) igPsx2CallStackTracer;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -11827,7 +11827,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159480);
 
 extern "C" void* func_00159510(size_t size) {
     if (D_00470908->_poolsReady) {
-        return igObject::operator new(size, NULL);
+        return igObject::operator new(size, 0);
     }
     return malloc(size);
 }
@@ -12668,7 +12668,9 @@ void* igObject::operator new(size_t size, int extra, igMemoryPool* pool) {
     return (char*)pool->vfuncC4(size + extra) + extra;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __nw__8igObjectFUiP12igMemoryPool);
+void* igObject::operator new(size_t size, int extra) {
+    return (char*)D_00470AA0->vfuncC4(size + extra) + extra;
+}
 
 void igObject::operator delete(void* object) {
     func_0014F610(object);
