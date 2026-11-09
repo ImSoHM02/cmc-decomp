@@ -4698,3 +4698,10 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 ## game78
 - **Exact and unguarded (4):** `func_00377260` (the key manager's deleting destructor: deletes the 32 items with the written-out delete null test of `func_003774C0`, `s16 flags`, returns `mgr`), `func_00376F60` (releases a voice bank's manager object; `(u8)bank->obj` as the index only; `UnkVoiceBank.flags`/`obj`/`unkD0`), `func_002B1FE0` (record-id check against the byte tables at 0x40C810; `bool` return with `!(lo >= n)` gives the game's two `xori`), `func_00303A40` (current volume from `D_0049BE90`; a `u32 i` local gives the game's `sltiu` and no re-mask; `D_0049BE90` declared as the `u8` it is, the ring end compared as `(s32 *)&D_0049BE90` in it and the two guarded twins).
 - **NON_MATCHING with rows:** `func_00377020`, `func_00304800` (difference 33 plus colouring), `func_003B8D80` (difference 32; `UnkFileReq.priority` is `u16`). `func_003A7120` not written (equiv_check WARN on `sw zero` against `swc1`).
+
+## alch238
+- **Exact:** igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary 0x70 and 0x78 (alchemy_1169E0; rows moved to `hard-functions-done.md`).
+  - The IR dump (`tools/mwdump.py`, `tools/mwdump_read.py --function N`) showed plain locals numbered in declaration order and coloured highest number first. igEventTracker 0x74: `offset` and `count` declared before `int i = 0;` puts `i` last and in s0.
+  - An `igResult` local and list-pointer locals copied from a field are numbered late, in def order. Dropping the `table` local (0x64) and the list local (0x70) leaves a compiler temporary that is coloured before the result, as in the target.
+  - New `igDataList::getData() const`: a read through it is not merged with a direct `_data` read (reread1's rule for `getCount()`), so 0x70 and 0x78 keep the wrap's second `_data` load. Needs the accessor ruling extended to `_data`.
+- game72's `func_002AFEB0`: a member-wise `igQuaternionf` operator= and copy constructor both made it worse (22 diffs against the guarded 10). Reverted; row updated.
