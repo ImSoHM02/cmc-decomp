@@ -10441,12 +10441,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224380);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224540);
 
-extern "C" void func_002280E0(void* a, int b, int c);
+extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 
 extern "C" void func_00224700(char* object, char* other) {
     if (*(bool*)(object + 0xEC)) {
-        func_002280E0(*(void**)(other + 0x44), *(int*)(object + 0xE4), *(int*)(other + 0x34));
-        func_002280E0(*(void**)(other + 0x44), *(int*)(object + 0xE8), *(int*)(other + 0x34));
+        func_002280E0(*(igSorter**)(other + 0x44), *(igAttr**)(object + 0xE4), *(igAttrStackManager**)(other + 0x34));
+        func_002280E0(*(igSorter**)(other + 0x44), *(igAttr**)(object + 0xE8), *(igAttrStackManager**)(other + 0x34));
     }
 }
 
@@ -10784,7 +10784,29 @@ extern "C" int func_00227FF0(const void* a, const void* b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228050);
 
+extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
+
+#ifdef NON_MATCHING
+extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager) {
+    func_00161B00(sorter->_emptyGeometry->_attributes, attr);
+    func_00229CC0(sorter, sorter->_emptyGeometry, manager);
+    igAttrList* list = sorter->_emptyGeometry->_attributes;
+    int count = list->_count;
+    for (int i = 0; i < count; i++) {
+        igObject* item = ((igObject**)list->_data)[i];
+        if (item) {
+            igObjectRef::release(item);
+        }
+    }
+    int n = list->_count;
+    for (int j = 0; j < n; j++) {
+        ((igObject**)list->_data)[j] = NULL;
+    }
+    list->_count = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002280E0);
+#endif
 
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager) {
