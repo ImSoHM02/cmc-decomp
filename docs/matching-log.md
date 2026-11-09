@@ -3862,3 +3862,8 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_001FC970`: prototype now returns `bool`; left INCLUDE_ASM (the target's `sltu` test on `_hierarchy` draws an equiv_check WARN on our branch). Row written.
 - `vfunc94__10igGeometryFv`: `int` index as `for` and `while`, 34 each; row updated.
 - GATES alch206 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7662 -> 7663
+
+## alch207, 2026-11-09
+- `func_002280E0` exact and unguarded, first try: igSorter `_emptyGeometry` (0x64, added to `igSorter.h`; the names list fits size 0x84) gets the attribute, `func_00229CC0` sorts it, then its `_attributes` list is released and cleared (two loops, the second with its own count local). Caller `func_00224700` passes typed pointers now.
+- `func_00209080` exact and unguarded on the third build: igTransform matrix attribute pop (`_target` picks the model-view, texture-matrix or vertex-blend stack). Levers: `int result;` declared before the other locals (s2/s3 swap), and `int last = stack->_count - 1;` read before the `_popProc` test. Returns int; callers `func_00209740` and `func_0020A800` cast to `igTransform*`/`igCommonTraversal*`.
+- GATES alch207 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7666 -> 7668
