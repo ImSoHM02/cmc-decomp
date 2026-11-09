@@ -3657,6 +3657,16 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch224, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `a5ddf30`). Blocks `build/alch224/a1.txt` (igContext 0x60), `b1.txt`/`b2.txt` (igLocationTable 0x74), `c1.txt`/`c2.txt` (igMemoryPoolContextInfo 0x64), `d1.txt` (igExternalInfoEntry 0x6C) with `tools/lane/try.sh`; script `retype.py`.
+- Retyped igContext slots 0x68 and 0x6C to `int vfunc68(igContext* context)` and `void vfunc6C(igContext* context)` in igContext, igContextExt, igVisualContext, igPointSpriteExt and the seven igPsx2*Ext overrides; 12 symbols renamed to `...FP9igContext`; igPointSpriteExt 0x6C stores `(igVisualContext*)context`. Byte-identical, gates 4/4 on that commit.
+- igContext 0x60 exact first try: meta from func_0013A0B0, found extension from func_0013A2D0, else create through func_0015D620; `if (!ext->vfunc68(this)) { release; ext = NULL; } else { func_00161B00(_pExtInstances, ext); release; ext->vfunc6C(this); }`.
+- igLocationTable 0x74 exact: `for (;;)` with `set(bucket, index); break;` on an empty bucket and `if (++i >= probes) { vfunc78(capacity * 2); return false; }`, then the one `return true;` last (`while (data[bucket] != -1)`: 32 diffs). Row removed.
+- igMemoryPoolContextInfo 0x64 exact with `if ((info = func_001596D0(this, i)) != NULL)` (initialised declaration and `if (info)`: 2 diffs, move/beqz order).
+- igExternalInfoEntry 0x6C exact first try: if/else with two func_0013B360 calls (declared `extern "C" void func_0013B360(igDirectory*, int, igObject*)`).
+- Unguarded by `tools/unguard_loop.sh` (4 in 1169E0), byte-identical `7e40ec73`.
+- GATES alch224 (before unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7866 -> 7870.
+
 ## alch222, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `f72a588`). Blocks `build/alch222/a2.txt` (igLocationTable 0x78), `b1.txt`-`b6.txt` (0x74), `c1.txt` (igMetaObject 0x2C), `e1.txt` (igMetaObject 0x40) with `tools/lane/try.sh`; scripts `keep.sh`, `runv.sh`, `showasm.sh`.
 - Renamed igLocationTable 0x74 to `vfunc74__15igLocationTableFUii`, header slot `bool vfunc74(unsigned int key, int index)` (every return is 0 or 1); byte-identical, gates 4/4 on that commit.
