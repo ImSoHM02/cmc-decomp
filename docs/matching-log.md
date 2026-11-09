@@ -4600,3 +4600,10 @@ Gate review and re-fits for cpatch8's `-pcrel-lc` branch, from `8a4e5cb`. Script
 - **NON_MATCHING with rows:** `func_00324F70`, `func_00340450`, `func_00376870`, `func_00377310`, `func_003775E0`, `func_00377720`, `func_00377DB0`; `func_003771E0` row only. Two observations: a `nop` left where the game removed a branch (func_00324F70, func_00377310, func_00377720), and a constant kept in a register across a call-free loop (func_00340450).
 - **Not written:** `func_0033D730` is a constructor (returns `this`) whose member arrays (4 x 16 bytes at 0x18, 4 x 4 bytes at 0x58) have inline empty constructors (empty counted loops); it needs a class and a `Class::Class` rename.
 - GATES game68: build OK, gates 4/4 passed, 0 WARN/HIT, 12 better (5 now 100%), 0 worse, 0 new; matched functions 7977 -> 7982
+
+## game72
+
+- **Exact and unguarded (5):** `func_002C8150` (`u8 *dims = sizes[size]`, `func_00326D20` with `u8` parameters: the game masks `dims[0] / 2` with 0xFF), `func_002F5310` (as `func_002F2F90`, `D_0050A250.unk010` for `D_0050A260`), `func_00374750` (the key passed as `s32`), `func_00377430` (inlined creation of a 0x118-byte item), `func_00377C20` (`func_0033A190` and `func_00377C00` take alpha and two more arguments; `func_00377C00` forwards them and stays exact).
+- **NON_MATCHING with rows:** `func_002B62B0`, `func_002F0D70`, `func_002F2DF0`, `func_00309D50`, `func_00309DE0`, `func_002B6480`, `func_002AFEB0`; rows only: `func_0037F120`, `func_002B49A0`. Most are the compiler patterns (loop padding `nop`, nop after a call block, a rotated loop test, constants reloaded in a call-free loop).
+- **Trade:** `func_003775E0` (NON_MATCHING) goes back to an `s32` key (6 -> 28 diff lines) so its caller `func_00374750` matches; `UnkKey373` is gone.
+- GATES game72: build OK, gates 4/4 passed, 0 WARN/HIT, 12 better (5 now 100%), 1 worse (`func_003775E0`), 0 new; matched functions 7995 -> 8000
