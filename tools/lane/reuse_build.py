@@ -16,7 +16,7 @@ the same bytes, so ninja makes the same decisions it would make in the main chec
         the main checkout's copy gets that copy's mtime; every other one (different, or
         missing in MAIN) gets the current time, newer than any output, so whatever depends
         on it rebuilds. Then asm/, assets/, linker/ (when absent), build/split.stamp and split.log,
-        the objects under build/{asm,src,objdiff,expected}/ and .ninja_log and .ninja_deps
+        the objects under build/{asm,src,objdiff,expected,assets}/ and .ninja_log and .ninja_deps
         are copied with their mtimes (copies, never hard links: tools rewrite outputs).
   post: build.ninja names the tools by absolute path, so every command differs from the
         main checkout's by the root folder and its log hash would not match. For each log
@@ -45,7 +45,7 @@ from pathlib import Path
 ROOT = Path.cwd().resolve()
 VENV = ROOT / "build" / "tools-shared" / "venv"
 NINJA = VENV / ("Scripts/ninja.exe" if os.name == "nt" else "bin/ninja")
-OBJ_DIRS = ["build/asm", "build/src", "build/objdiff", "build/expected"]
+OBJ_DIRS = ["build/asm", "build/src", "build/objdiff", "build/expected", "build/assets"]
 SPLIT_FILES = ["build/split.stamp", "build/split.log",  # the split also writes asm/, assets/, linker/
                "config/undefined_funcs_auto.txt", "config/undefined_syms_auto.txt"]
 M64 = (1 << 64) - 1
