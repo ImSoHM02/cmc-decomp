@@ -181,7 +181,7 @@ igMetaObject* igDefaultInterfaceManager::getClassMeta() {
 }
 
 void* igEventProducerList::instantiateVtable() {
-    igEventProducerList* object = new (NULL) igEventProducerList;
+    igEventProducerList* object = new (0) igEventProducerList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -230,7 +230,7 @@ igMetaObject* igNonRefCountedObjectStack::getStaticMeta() {
 }
 
 void* igControllerList::instantiateVtable() {
-    igControllerList* object = new (NULL) igControllerList;
+    igControllerList* object = new (0) igControllerList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -262,7 +262,7 @@ igDefaultInterfaceManager* igDefaultInterfaceManager::instantiateFromPool(igMemo
 }
 
 void* igDefaultInterfaceManager::instantiateVtable() {
-    igDefaultInterfaceManager* object = new (NULL) igDefaultInterfaceManager;
+    igDefaultInterfaceManager* object = new (0) igDefaultInterfaceManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -463,7 +463,7 @@ igMetaObject* igPsx2Controller::getClassMeta() {
 }
 
 void* igPsx2Window::instantiateVtable() {
-    igPsx2Window* object = new (NULL) igPsx2Window;
+    igPsx2Window* object = new (0) igPsx2Window;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -552,7 +552,7 @@ igMetaEnum* igPsx2ControllerManager::getMultitapPortMetaEnum() {
 }
 
 void* igPsx2ControllerManager::instantiateVtable() {
-    igPsx2ControllerManager* object = new (NULL) igPsx2ControllerManager;
+    igPsx2ControllerManager* object = new (0) igPsx2ControllerManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -624,7 +624,7 @@ igPsx2Controller* igPsx2Controller::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igPsx2Controller::instantiateVtable() {
-    igPsx2Controller* object = new (NULL) igPsx2Controller;
+    igPsx2Controller* object = new (0) igPsx2Controller;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;

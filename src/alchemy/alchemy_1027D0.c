@@ -262,7 +262,7 @@ igVisualContextAttrDefaultManager* igVisualContextAttrDefaultManager::instantiat
 }
 
 void* igVisualContextAttrDefaultManager::instantiateVtable() {
-    igVisualContextAttrDefaultManager* object = new (NULL) igVisualContextAttrDefaultManager;
+    igVisualContextAttrDefaultManager* object = new (0) igVisualContextAttrDefaultManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -340,7 +340,7 @@ igMetaObject* igAttr::getStaticMeta() {
 }
 
 void* igViewportAttr::instantiateVtable() {
-    igViewportAttr* object = new (NULL) igViewportAttr;
+    igViewportAttr* object = new (0) igViewportAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -409,7 +409,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", __dt__11igStringRefFv);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001030C0);
 
 void* igVertexBlendStateAttr::instantiateVtable() {
-    igVertexBlendStateAttr* object = new (NULL) igVertexBlendStateAttr;
+    igVertexBlendStateAttr* object = new (0) igVertexBlendStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -455,7 +455,7 @@ igVertexBlendMatrixListAttr* igVertexBlendMatrixListAttr::instantiateFromPool(ig
 }
 
 void* igVertexBlendMatrixListAttr::instantiateVtable() {
-    igVertexBlendMatrixListAttr* object = new (NULL) igVertexBlendMatrixListAttr;
+    igVertexBlendMatrixListAttr* object = new (0) igVertexBlendMatrixListAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -538,7 +538,7 @@ igVertexBlendMatrixAttr* igVertexBlendMatrixAttr::instantiateFromPool(igMemoryPo
 }
 
 void* igVertexBlendMatrixAttr::instantiateVtable() {
-    igVertexBlendMatrixAttr* object = new (NULL) igVertexBlendMatrixAttr;
+    igVertexBlendMatrixAttr* object = new (0) igVertexBlendMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -596,7 +596,7 @@ igTimeAttr* igTimeAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igTimeAttr::instantiateVtable() {
-    igTimeAttr* object = new (NULL) igTimeAttr;
+    igTimeAttr* object = new (0) igTimeAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -637,7 +637,7 @@ void igTimeAttr::arkRegisterFields() {
 }
 
 void* igTextureUnloadAttr::instantiateVtable() {
-    igTextureUnloadAttr* object = new (NULL) igTextureUnloadAttr;
+    igTextureUnloadAttr* object = new (0) igTextureUnloadAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -695,7 +695,7 @@ igTextureStateAttr* igTextureStateAttr::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igTextureStateAttr::instantiateVtable() {
-    igTextureStateAttr* object = new (NULL) igTextureStateAttr;
+    igTextureStateAttr* object = new (0) igTextureStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -745,7 +745,7 @@ igTextureMatrixStateAttr* igTextureMatrixStateAttr::instantiateFromPool(igMemory
 }
 
 void* igTextureMatrixStateAttr::instantiateVtable() {
-    igTextureMatrixStateAttr* object = new (NULL) igTextureMatrixStateAttr;
+    igTextureMatrixStateAttr* object = new (0) igTextureMatrixStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -795,7 +795,7 @@ igTextureMatrixAttr* igTextureMatrixAttr::instantiateFromPool(igMemoryPool* pool
 }
 
 void* igTextureMatrixAttr::instantiateVtable() {
-    igTextureMatrixAttr* object = new (NULL) igTextureMatrixAttr;
+    igTextureMatrixAttr* object = new (0) igTextureMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -850,7 +850,7 @@ void igTextureMatrixAttr::arkRegisterFields() {
 }
 
 void* igTextureInfo::instantiateVtable() {
-    igTextureInfo* object = new (NULL) igTextureInfo;
+    igTextureInfo* object = new (0) igTextureInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -907,7 +907,7 @@ igTextureFunctionAttr* igTextureFunctionAttr::instantiateFromPool(igMemoryPool* 
 }
 
 void* igTextureFunctionAttr::instantiateVtable() {
-    igTextureFunctionAttr* object = new (NULL) igTextureFunctionAttr;
+    igTextureFunctionAttr* object = new (0) igTextureFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1080,7 +1080,7 @@ igTextureCoordSourceAttr* igTextureCoordSourceAttr::instantiateFromPool(igMemory
 }
 
 void* igTextureCoordSourceAttr::instantiateVtable() {
-    igTextureCoordSourceAttr* object = new (NULL) igTextureCoordSourceAttr;
+    igTextureCoordSourceAttr* object = new (0) igTextureCoordSourceAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1136,7 +1136,7 @@ igTextureBindAttr* igTextureBindAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igTextureBindAttr::instantiateVtable() {
-    igTextureBindAttr* object = new (NULL) igTextureBindAttr;
+    igTextureBindAttr* object = new (0) igTextureBindAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1197,7 +1197,7 @@ igTextureAttr* igTextureAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igTextureAttr::instantiateVtable() {
-    igTextureAttr* object = new (NULL) igTextureAttr;
+    igTextureAttr* object = new (0) igTextureAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1338,7 +1338,7 @@ void igTextureAttr::arkRegisterFields() {
 }
 
 void* igImageMipMapList::instantiateVtable() {
-    igImageMipMapList* object = new (NULL) igImageMipMapList;
+    igImageMipMapList* object = new (0) igImageMipMapList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1370,7 +1370,7 @@ igTexGenMatrixAttr* igTexGenMatrixAttr::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igTexGenMatrixAttr::instantiateVtable() {
-    igTexGenMatrixAttr* object = new (NULL) igTexGenMatrixAttr;
+    igTexGenMatrixAttr* object = new (0) igTexGenMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1421,7 +1421,7 @@ void igTexGenMatrixAttr::arkRegisterFields() {
 }
 
 void* igStencilStateAttr::instantiateVtable() {
-    igStencilStateAttr* object = new (NULL) igStencilStateAttr;
+    igStencilStateAttr* object = new (0) igStencilStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1467,7 +1467,7 @@ igStencilFunctionAttr* igStencilFunctionAttr::instantiateFromPool(igMemoryPool* 
 }
 
 void* igStencilFunctionAttr::instantiateVtable() {
-    igStencilFunctionAttr* object = new (NULL) igStencilFunctionAttr;
+    igStencilFunctionAttr* object = new (0) igStencilFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1548,7 +1548,7 @@ void igStencilFunctionAttr::arkRegisterFields() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106D50);
 
 void* igShadeModelAttr::instantiateVtable() {
-    igShadeModelAttr* object = new (NULL) igShadeModelAttr;
+    igShadeModelAttr* object = new (0) igShadeModelAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1594,7 +1594,7 @@ void igShadeModelAttr::arkRegisterFields() {
 }
 
 void* igRenderListAttr::instantiateVtable() {
-    igRenderListAttr* object = new (NULL) igRenderListAttr;
+    igRenderListAttr* object = new (0) igRenderListAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1656,7 +1656,7 @@ igProjectionMatrixAttr* igProjectionMatrixAttr::instantiateFromPool(igMemoryPool
 }
 
 void* igProjectionMatrixAttr::instantiateVtable() {
-    igProjectionMatrixAttr* object = new (NULL) igProjectionMatrixAttr;
+    igProjectionMatrixAttr* object = new (0) igProjectionMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1709,7 +1709,7 @@ igPixelPipelineModeAttr* igPixelPipelineModeAttr::instantiateFromPool(igMemoryPo
 }
 
 void* igPixelPipelineModeAttr::instantiateVtable() {
-    igPixelPipelineModeAttr* object = new (NULL) igPixelPipelineModeAttr;
+    igPixelPipelineModeAttr* object = new (0) igPixelPipelineModeAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1755,7 +1755,7 @@ void igPixelPipelineModeAttr::arkRegisterFields() {
 }
 
 void* igNormalizeNormalsStateAttr::instantiateVtable() {
-    igNormalizeNormalsStateAttr* object = new (NULL) igNormalizeNormalsStateAttr;
+    igNormalizeNormalsStateAttr* object = new (0) igNormalizeNormalsStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1801,7 +1801,7 @@ igMultiPassStateAttr* igMultiPassStateAttr::instantiateFromPool(igMemoryPool* po
 }
 
 void* igMultiPassStateAttr::instantiateVtable() {
-    igMultiPassStateAttr* object = new (NULL) igMultiPassStateAttr;
+    igMultiPassStateAttr* object = new (0) igMultiPassStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1852,7 +1852,7 @@ extern "C" igMetaObject* func_00107F30() {
 }
 
 void* igModelViewMatrixAttrList::instantiateVtable() {
-    igModelViewMatrixAttrList* object = new (NULL) igModelViewMatrixAttrList;
+    igModelViewMatrixAttrList* object = new (0) igModelViewMatrixAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1884,7 +1884,7 @@ igModelViewMatrixAttr* igModelViewMatrixAttr::instantiateFromPool(igMemoryPool* 
 }
 
 void* igModelViewMatrixAttr::instantiateVtable() {
-    igModelViewMatrixAttr* object = new (NULL) igModelViewMatrixAttr;
+    igModelViewMatrixAttr* object = new (0) igModelViewMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1946,7 +1946,7 @@ igMatrixOptStateAttr* igMatrixOptStateAttr::instantiateFromPool(igMemoryPool* po
 }
 
 void* igMatrixOptStateAttr::instantiateVtable() {
-    igMatrixOptStateAttr* object = new (NULL) igMatrixOptStateAttr;
+    igMatrixOptStateAttr* object = new (0) igMatrixOptStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -1993,7 +1993,7 @@ igMaterialModeAttr* igMaterialModeAttr::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igMaterialModeAttr::instantiateVtable() {
-    igMaterialModeAttr* object = new (NULL) igMaterialModeAttr;
+    igMaterialModeAttr* object = new (0) igMaterialModeAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2045,14 +2045,14 @@ igMaterialAttr* igMaterialAttr::instantiateFromPool(igMemoryPool* pool) {
 
 #ifdef NON_MATCHING
 void* igMaterialAttr::instantiateVtable() {
-    igMaterialAttr* object = new (NULL) igMaterialAttr;
+    igMaterialAttr* object = new (0) igMaterialAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
 }
 #else
 void* igMaterialAttr::instantiateVtable() {
-    igMaterialAttr* object = new (NULL) igMaterialAttr;
+    igMaterialAttr* object = new (0) igMaterialAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2132,7 +2132,7 @@ igLightingStateAttr* igLightingStateAttr::instantiateFromPool(igMemoryPool* pool
 }
 
 void* igLightingStateAttr::instantiateVtable() {
-    igLightingStateAttr* object = new (NULL) igLightingStateAttr;
+    igLightingStateAttr* object = new (0) igLightingStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2173,7 +2173,7 @@ void igLightingStateAttr::arkRegisterFields() {
 }
 
 void* igLightStateAttrList::instantiateVtable() {
-    igLightStateAttrList* object = new (NULL) igLightStateAttrList;
+    igLightStateAttrList* object = new (0) igLightStateAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2205,7 +2205,7 @@ igLightStateAttr* igLightStateAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igLightStateAttr::instantiateVtable() {
-    igLightStateAttr* object = new (NULL) igLightStateAttr;
+    igLightStateAttr* object = new (0) igLightStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2259,7 +2259,7 @@ void igLightStateAttr::arkRegisterFields() {
 }
 
 void* igLightList::instantiateVtable() {
-    igLightList* object = new (NULL) igLightList;
+    igLightList* object = new (0) igLightList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2291,7 +2291,7 @@ igLightAttr* igLightAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igLightAttr::instantiateVtable() {
-    igLightAttr* object = new (NULL) igLightAttr;
+    igLightAttr* object = new (0) igLightAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2490,7 +2490,7 @@ extern "C" igMetaEnum* func_00109CE0() {
 }
 
 void* igGeometrySetAttr::instantiateVtable() {
-    igGeometrySetAttr* object = new (NULL) igGeometrySetAttr;
+    igGeometrySetAttr* object = new (0) igGeometrySetAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2570,7 +2570,7 @@ igGeometryMaskAttr* igGeometryMaskAttr::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igGeometryMaskAttr::instantiateVtable() {
-    igGeometryMaskAttr* object = new (NULL) igGeometryMaskAttr;
+    igGeometryMaskAttr* object = new (0) igGeometryMaskAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2618,7 +2618,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A450);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A4D0);
 
 void* igGeometryAttr1_5::instantiateVtable() {
-    igGeometryAttr1_5* object = new (NULL) igGeometryAttr1_5;
+    igGeometryAttr1_5* object = new (0) igGeometryAttr1_5;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2755,7 +2755,7 @@ igGenericAttrDefaultManager* igGenericAttrDefaultManager::instantiateFromPool(ig
 }
 
 void* igGenericAttrDefaultManager::instantiateVtable() {
-    igGenericAttrDefaultManager* object = new (NULL) igGenericAttrDefaultManager;
+    igGenericAttrDefaultManager* object = new (0) igGenericAttrDefaultManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2787,7 +2787,7 @@ igFogStateAttr* igFogStateAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igFogStateAttr::instantiateVtable() {
-    igFogStateAttr* object = new (NULL) igFogStateAttr;
+    igFogStateAttr* object = new (0) igFogStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2833,7 +2833,7 @@ igFogAttr* igFogAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igFogAttr::instantiateVtable() {
-    igFogAttr* object = new (NULL) igFogAttr;
+    igFogAttr* object = new (0) igFogAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2891,7 +2891,7 @@ void igFogAttr::arkRegisterFields() {
 }
 
 void* igDisplayListAttr::instantiateVtable() {
-    igDisplayListAttr* object = new (NULL) igDisplayListAttr;
+    igDisplayListAttr* object = new (0) igDisplayListAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2944,7 +2944,7 @@ igDepthWriteStateAttr* igDepthWriteStateAttr::instantiateFromPool(igMemoryPool* 
 }
 
 void* igDepthWriteStateAttr::instantiateVtable() {
-    igDepthWriteStateAttr* object = new (NULL) igDepthWriteStateAttr;
+    igDepthWriteStateAttr* object = new (0) igDepthWriteStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -2991,7 +2991,7 @@ igDepthStateAttr* igDepthStateAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igDepthStateAttr::instantiateVtable() {
-    igDepthStateAttr* object = new (NULL) igDepthStateAttr;
+    igDepthStateAttr* object = new (0) igDepthStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3038,7 +3038,7 @@ igCullFaceAttr* igCullFaceAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igCullFaceAttr::instantiateVtable() {
-    igCullFaceAttr* object = new (NULL) igCullFaceAttr;
+    igCullFaceAttr* object = new (0) igCullFaceAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3090,7 +3090,7 @@ igColorMaskAttr* igColorMaskAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igColorMaskAttr::instantiateVtable() {
-    igColorMaskAttr* object = new (NULL) igColorMaskAttr;
+    igColorMaskAttr* object = new (0) igColorMaskAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3144,7 +3144,7 @@ igColorAttr* igColorAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igColorAttr::instantiateVtable() {
-    igColorAttr* object = new (NULL) igColorAttr;
+    igColorAttr* object = new (0) igColorAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3200,7 +3200,7 @@ void igColorAttr::arkRegisterFields() {
 }
 
 void* igClippingStateAttr::instantiateVtable() {
-    igClippingStateAttr* object = new (NULL) igClippingStateAttr;
+    igClippingStateAttr* object = new (0) igClippingStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3242,7 +3242,7 @@ void igClippingStateAttr::arkRegisterFields() {
 }
 
 void* igClearAttr::instantiateVtable() {
-    igClearAttr* object = new (NULL) igClearAttr;
+    igClearAttr* object = new (0) igClearAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3325,7 +3325,7 @@ igBlendStateAttr* igBlendStateAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igBlendStateAttr::instantiateVtable() {
-    igBlendStateAttr* object = new (NULL) igBlendStateAttr;
+    igBlendStateAttr* object = new (0) igBlendStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3366,7 +3366,7 @@ void igBlendStateAttr::arkRegisterFields() {
 }
 
 void* igBlendMatrixPaletteAttrList::instantiateVtable() {
-    igBlendMatrixPaletteAttrList* object = new (NULL) igBlendMatrixPaletteAttrList;
+    igBlendMatrixPaletteAttrList* object = new (0) igBlendMatrixPaletteAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3398,7 +3398,7 @@ igBlendMatrixPaletteAttr* igBlendMatrixPaletteAttr::instantiateFromPool(igMemory
 }
 
 void* igBlendMatrixPaletteAttr::instantiateVtable() {
-    igBlendMatrixPaletteAttr* object = new (NULL) igBlendMatrixPaletteAttr;
+    igBlendMatrixPaletteAttr* object = new (0) igBlendMatrixPaletteAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3467,7 +3467,7 @@ igBlendMatricesAttr* igBlendMatricesAttr::instantiateFromPool(igMemoryPool* pool
 }
 
 void* igBlendMatricesAttr::instantiateVtable() {
-    igBlendMatricesAttr* object = new (NULL) igBlendMatricesAttr;
+    igBlendMatricesAttr* object = new (0) igBlendMatricesAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3529,14 +3529,14 @@ igBlendFunctionAttr* igBlendFunctionAttr::instantiateFromPool(igMemoryPool* pool
 
 #ifdef NON_MATCHING
 void* igBlendFunctionAttr::instantiateVtable() {
-    igBlendFunctionAttr* object = new (NULL) igBlendFunctionAttr;
+    igBlendFunctionAttr* object = new (0) igBlendFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
 }
 #else
 void* igBlendFunctionAttr::instantiateVtable() {
-    igBlendFunctionAttr* object = new (NULL) igBlendFunctionAttr;
+    igBlendFunctionAttr* object = new (0) igBlendFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3615,7 +3615,7 @@ void igBlendFunctionAttr::arkRegisterFields() {
 }
 
 void* igTextureList::instantiateVtable() {
-    igTextureList* object = new (NULL) igTextureList;
+    igTextureList* object = new (0) igTextureList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3647,7 +3647,7 @@ igGeometryAttrList* igGeometryAttrList::instantiateFromPool(igMemoryPool* pool) 
 }
 
 void* igGeometryAttrList::instantiateVtable() {
-    igGeometryAttrList* object = new (NULL) igGeometryAttrList;
+    igGeometryAttrList* object = new (0) igGeometryAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3679,7 +3679,7 @@ igAttrPool* igAttrPool::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igAttrPool::instantiateVtable() {
-    igAttrPool* object = new (NULL) igAttrPool;
+    igAttrPool* object = new (0) igAttrPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3768,7 +3768,7 @@ igMetaObject* igAttrDefaultManager::getClassMeta() {
 }
 
 void* igAttrListList::instantiateVtable() {
-    igAttrListList* object = new (NULL) igAttrListList;
+    igAttrListList* object = new (0) igAttrListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3795,7 +3795,7 @@ igMetaObject* igAttrListList::getClassMeta() {
 }
 
 void* igNonRefCountedAttrList::instantiateVtable() {
-    igNonRefCountedAttrList* object = new (NULL) igNonRefCountedAttrList;
+    igNonRefCountedAttrList* object = new (0) igNonRefCountedAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3832,7 +3832,7 @@ igAttrList* igAttrList::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igAttrList::instantiateVtable() {
-    igAttrList* object = new (NULL) igAttrList;
+    igAttrList* object = new (0) igAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3907,7 +3907,7 @@ igAlphaStateAttr* igAlphaStateAttr::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igAlphaStateAttr::instantiateVtable() {
-    igAlphaStateAttr* object = new (NULL) igAlphaStateAttr;
+    igAlphaStateAttr* object = new (0) igAlphaStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -3953,7 +3953,7 @@ igAlphaFunctionAttr* igAlphaFunctionAttr::instantiateFromPool(igMemoryPool* pool
 }
 
 void* igAlphaFunctionAttr::instantiateVtable() {
-    igAlphaFunctionAttr* object = new (NULL) igAlphaFunctionAttr;
+    igAlphaFunctionAttr* object = new (0) igAlphaFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;

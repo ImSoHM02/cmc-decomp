@@ -21,11 +21,12 @@ public:
     virtual int vfunc54(); /* 0x54: counts the zero words in _callStacks */ /* hand: alch68 */
     virtual igResult vfunc58(int count); /* 0x58 keeps the first count call stacks (alch131) */
     virtual unsigned int* vfunc5C(int index); /* 0x5C: the call stack starting at index */ /* hand: alch68 */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    /* hand: sig22. stack is a zero-terminated list of return addresses, as vfunc5C returns. */
+    virtual int vfunc60(unsigned int* stack); /* 0x60: appends stack, returns its index (and hashes it when indexed) */
+    virtual int vfunc64(unsigned int* stack); /* 0x64: vfunc68, else vfunc60 */
+    virtual int vfunc68(unsigned int* stack); /* 0x68: the index of an equal stored stack, or -1 */
+    virtual unsigned int vfunc6C(unsigned int* stack); /* 0x6C: hash, the word sum modulo _hashIndex's count */
+    virtual void vfunc70(unsigned int* stack, int index); /* 0x70: enters index in _hashIndex */
     virtual void vfunc74(int hashCapacity); /* 0x74: sets _hashCapacity and rebuilds _hashIndex */ /* hand: alch68 */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
