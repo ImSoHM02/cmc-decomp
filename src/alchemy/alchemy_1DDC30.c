@@ -10790,7 +10790,21 @@ extern "C" int func_00227FF0(const void* a, const void* b) {
     return ((char*)first->_sortingCache - (char*)second->_sortingCache) / 12;
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_00228050(const void* a, const void* b) {
+    igRenderPackage* second;
+    igRenderPackage* first;
+    first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
+    second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
+    int order = ((char*)second->_sortingCache - (char*)first->_sortingCache) / 12;
+    if (order == 0) {
+        return order;
+    }
+    return first->_distance - second->_distance > 0.0f ? 1 : -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228050);
+#endif
 
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
 
