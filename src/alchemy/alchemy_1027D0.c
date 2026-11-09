@@ -155,8 +155,6 @@ extern "C" void func_00108430();
 extern "C" void func_00108440();
 extern "C" void func_0010E2C0();
 extern "C" void func_0010E2D0();
-extern "C" void func_0015E090(void (*function)(igMetaObject* meta));
-extern "C" void func_00160D80(igObject* object, void* memory);
 extern igRef<igAttrPool> D_0046F2B8;
 extern igRef<igModelViewMatrixAttr> D_0046F308;
 
@@ -210,7 +208,6 @@ static bool sModuleInitialised;
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_0015E080(void (*function)());
 extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
-extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value);
 extern "C" igMetaEnum* func_00134EA0();
 extern "C" igMetaEnum* func_001916F0();
 extern "C" igMetaEnum* func_00191690();

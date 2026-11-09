@@ -231,7 +231,6 @@ extern "C" int func_0020CB10(igObject* a, igObject* b, igObject* c);
 extern "C" void func_0020DC60(igCompiledGraph* graph);
 extern "C" void func_00163AB0(void* map);
 extern "C" void func_00161B00(void* list, igObject* item);
-extern "C" void func_00161BB0(igDataList* list, int count);
 extern "C" void func_00161A50(igDataList* list);
 extern "C" int func_00213F20(igGraphPath* path);
 extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time);
@@ -350,8 +349,7 @@ extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch1
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
 extern "C" void func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
 extern "C" void func_0015EC00(igObject* object, const char* name);
-extern "C" igRef<igObject> func_00168110(void* owner, const void* key);
-extern "C" void func_0013B8E0(igObject* list, igObject* item);
+extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* sig25: the directory named key (its result goes to func_0013B8E0) */
 extern "C" void* D_00470910;
 extern "C" const char D_0043AAD0[];
 extern "C" const char D_0042B208[];
@@ -390,7 +388,6 @@ extern bool D_0046EA80; /* hand: alch84. The "useScratchPadForTraversal" registr
 extern "C" char D_0042F108[]; /* "" for an unnamed track (hand: alch81) */
 
 /* hand: alch14. Module functions of this unit named by address; signatures read from the code. */
-extern "C" void func_0015E090(void (*function)(igMetaObject*));
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0022E9B0();
 extern "C" void func_001DE3B0();
@@ -453,7 +450,6 @@ extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
 extern "C" igMetaField* func_0011D500(igMemoryPool* pool);
 extern "C" void func_0014DDE0(igMetaField* field, long value);
 extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
-extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value);
 extern "C" void func_001465F0(igMetaField* field, float value);
 extern "C" void func_0013C700(igMetaField* field, double value);
 extern igMetaField* D_00472648;
@@ -477,7 +473,6 @@ extern "C" igMetaEnum* func_001F6790();
 extern "C" igMetaField* func_001173B0(igMemoryPool* pool);
 extern igMetaField* D_004725C8;
 extern "C" igMetaEnum* func_001F7210();
-extern "C" void func_00163120(igMetaField* field, const char* value);
 extern igMetaObject* D_0046F1D8;
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);

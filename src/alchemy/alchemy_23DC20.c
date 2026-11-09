@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
 extern int D_003F6CA0;
 extern int D_003F6CA4;
 extern int D_003F6CA8;
@@ -274,7 +275,7 @@ extern "C" void func_0023F0C0()
 extern int D_00474338;
 extern "C" void func_0023F0C0();
 
-extern "C" void func_0023F1C0(int mode, float lo, float hi, float value)
+extern "C" void func_0023F1C0(int mode, float fogNear, float fogFar, float density, float a, float b, float c)
 {
     float scale;
     if (D_00474338 != mode) {
@@ -283,14 +284,14 @@ extern "C" void func_0023F1C0(int mode, float lo, float hi, float value)
     }
     switch (mode) {
     case 0:
-        scale = -255.0f / (hi - lo);
+        scale = -255.0f / (fogFar - fogNear);
         D_003F6C88 = scale;
-        D_003F6C8C = 255.0f - scale * lo;
+        D_003F6C8C = 255.0f - scale * fogNear;
         break;
     case 1:
     case 2:
-        D_003F6C88 = value;
-        D_003F6C8C = value;
+        D_003F6C88 = density;
+        D_003F6C8C = density;
         break;
     case 3:
         break;
