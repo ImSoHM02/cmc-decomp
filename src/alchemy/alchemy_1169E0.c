@@ -10248,7 +10248,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__14igEventTrackerFv);
 
-#ifdef NON_MATCHING
 void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8) {
     int i = 0;
     int offset = 0;
@@ -10283,9 +10282,6 @@ void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6,
         i++;
     } while (i < last && offset != -1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igEventTrackerFiiPCcPiPiPiPi);
-#endif
 
 #ifdef NON_MATCHING
 /* 7 diffs: i and offset swap s0/s2 (docs/hard-functions.md, alch220). */
@@ -10370,7 +10366,6 @@ int igEventTracker::vfunc88(int* index) {
     return -1;
 }
 
-#ifdef NON_MATCHING
 extern "C" char D_00429D10[];
 
 void igEventTracker::vfunc8C(const char* name) {
@@ -10405,9 +10400,6 @@ void igEventTracker::vfunc8C(const char* name) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFPCc);
-#endif
 
 unsigned int igEventTracker::vfuncB8(unsigned int hash) {
     if (_hashIndex->_count) {
