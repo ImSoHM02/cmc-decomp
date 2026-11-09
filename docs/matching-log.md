@@ -4126,3 +4126,9 @@ igFrustCullTraversal, from main `0ed9ec8`. Script: `build/ctor4/b.sh` (configure
 - **The 19 destructor copies 0x1EF210-0x1EFB10** (igCommonTraversal's member types, already named) link from C after the out-of-line destructor. Our object emits 21 there; the extra `igRef<igStringObjList>` and `igRef<igVisualContext>` destructors have names in other units and do not land in the run.
 - igPsx2VisualContext (1911B0) mapped but not started: see `handoff/ctor4.md`.
 - GATES ctor4 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 7753 -> 7759
+
+## alch221, 2026-11-09
+- Exact and unguarded: `func_001D4A20` (box against plane: a `bool` local for `func_001D60B0`'s result gives the `andi 0xFF`), `func_001DBCE0` (quaternion from angles: the four shared products declared before the first store, `z = cy * szcx + sy * czsx`).
+- `func_001DA6A0`: 1 diff with the declaration `float sx, sy, sz, cx, cy, cz, sxsy, cxsz;` (colouring solved); m20's `mula.s` operand order is left and defuse_check WARNs, so it stays bare. Notes added to the rows of `func_001DA530`, `func_001DA0F0`, `func_001D4290`, `func_001DBED0`, `func_001D71F0`.
+- `func_001D90E0`/`func_001D9160` are igRef destructor weak copies: skipped. Hand-off: `handoff/alch221.md`.
+- GATES alch221 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7783 -> 7785
