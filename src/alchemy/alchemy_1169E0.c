@@ -10297,8 +10297,6 @@ int igEventTracker::vfunc80(int index) {
     return index;
 }
 
-#ifdef NON_MATCHING
-/* igSemaphoreLock (alchemy/igSemaphore.h) matches every lock instruction. 34 diffs: only the record type tests (docs/hard-functions.md, alch228). */
 int igEventTracker::vfunc84() {
     igSemaphoreLock lock(_lock);
     int i;
@@ -10308,18 +10306,15 @@ int igEventTracker::vfunc84() {
     for (i = 0; i < count; i++) {
         int offset = ((int*)_hashIndex->_data)[i];
         if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
-            if (record._type != 3 && record._type != 8 && record._type != 2 && record._type != 7) {
+            int type = record.getType();
+            if (record._type != 3 && type != 8 && type != 2 && type != 7) {
                 live++;
             }
         }
     }
     return live;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__14igEventTrackerFv);
-#endif
 
-#ifdef NON_MATCHING
 int igEventTracker::vfunc88(int* index) {
     igSemaphoreLock lock(_lock);
     int offset;
@@ -10328,7 +10323,8 @@ int igEventTracker::vfunc88(int* index) {
     for (; *index < count; (*index)++) {
         offset = ((int*)_hashIndex->_data)[*index];
         if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
-            if (record._type != 3 && record._type != 8 && record._type != 2 && record._type != 7) {
+            int type = record.getType();
+            if (record._type != 3 && type != 8 && type != 2 && type != 7) {
                 (*index)++;
                 return offset;
             }
@@ -10336,9 +10332,6 @@ int igEventTracker::vfunc88(int* index) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__14igEventTrackerFPi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFv);
 
@@ -10458,7 +10451,20 @@ void igEventTracker::vfuncA0() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__14igEventTrackerFv);
+void igEventTracker::vfuncA4() {
+    int i;
+    int count = _hashIndex->_count;
+    igEventRecord record;
+    for (i = 0; i < count; i++) {
+        int offset = ((int*)_hashIndex->_data)[i];
+        if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
+            int type = record.getType();
+            if (record._type != 3 && type != 8 && type != 2 && type != 7) {
+                vfunc9C(offset);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__14igEventTrackerFv);
 
