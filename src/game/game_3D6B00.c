@@ -1,4 +1,7 @@
 #include "common.h"
+typedef struct UnkVec3f3D7 {
+    f32 x, y, z;
+} UnkVec3f3D7;
 
 /* The particle module file's tail (from 0x3D6B00): stage-area bit tests, a sorted entry
  * table, the sound stream (an SPU2 ring buffer fed over SIF DMA from the disc stream or a
@@ -234,7 +237,9 @@ void func_003D73D0(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7420);
+extern "C" f32 func_003D7420(UnkVec3f3D7 *a, UnkVec3f3D7 *b, UnkVec3f3D7 *c) {
+    return c->x * (a->x - b->x) + c->y * (a->y - b->y) + c->z * (a->z - b->z);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7470);
 

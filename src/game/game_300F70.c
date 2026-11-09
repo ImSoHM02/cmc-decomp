@@ -124,7 +124,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303C40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303D40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F10);
+extern "C" f32 func_00303F10(UnkVec3f300 *a, UnkVec3f300 *b) {
+    return b->x * a->x + b->y * a->y + b->z * a->z;
+}
 
 extern "C" UnkVec4f300 *func_00303F40(UnkVec4f300 *out, UnkVec4f300 *a, UnkVec4f300 *b) {
     f32 w = a->w - b->w;

@@ -381,7 +381,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8F20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9150);
 
+/* Misses only on the callee's name: 2.3 calls sqrt__Fd even with an extern "C" declaration
+   (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+extern "C" double sqrt(double x);
+/* Given a and the two lengths b and c: r = |(b, c)|; returns sqrt(a*a - r*r) while r is below
+   a / sqrt(2), else (a / sqrt(2))^2 / r. */
+extern "C" f32 func_002A9350(f32 a, f32 b, f32 c) {
+    f32 r = sqrt(b * b + c * c);
+    if (r < 0.70710677f * a) {
+        return sqrt(a * a - r * r);
+    } else {
+        f32 t = a / 1.4142135f;
+        return t * t / r;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9350);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A93F0);
 

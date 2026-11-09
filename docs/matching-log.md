@@ -3778,3 +3778,9 @@ Game functions with `cvt.w.s` (fast_fptosi), from `4d45c5e`. Blocks `build/game4
 - `func_00328E70`: 5 spellings, all 13 diff (scheduling of the second load and divide). `func_00377A30`: 38, 32, 31, 33 (int locals x, z, y best). `func_0038B5C0`: 46, then 14 with a unit-local bitfield cell and the board reads hoisted before the loop; declaration orders no change. `func_003323E0`: 4 (prologue `$s0` copy order). Rows in `hard-functions.md`.
 - Header changes: `UnkTrack::unk20(f32, f32)` (was one float, no callers), `UnkTrack::setRange(s32, s64, s64)` at 0x34; `game_38B320` includes `game/actor.h` and has its own board view (`UnkBoard38B`, `UnkCell38B`); `game_373860` declares `func_002B0730(UnkTransform *)`.
 - GATES game48 (final, the three exact functions unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (3 now 100%), 0 worse, 0 new; matched functions 7647 -> 7650.
+
+## game47, 2026-11-09
+usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
+- EXACT and unguarded: `func_00303F10` (`b->x*a->x + b->y*a->y + b->z*a->z`), `func_003D7420` (`c->x*(a->x - b->x) + ...`), `func_00312150` (`igMatrix44f m; func_001DA4B0(...); *out = D_004FE090; func_001DD370(out, out, &m);` then `1.0f / sqrtf(x*x + y*y + z*z + w*w)`). The fusion keeps the source operand order.
+- `func_002B7750` guarded at 7 words (zero register, load order; row). `func_002A9350` guarded, body exact, `sqrt` called as `sqrt__Fd` under every declaration (row). `func_002A93F0` left `INCLUDE_ASM` (39 words; the guarded body drew an equiv WARN and behav HIT on the static counter compare; row).
+- GATES game47: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (3 now 100%), 0 worse, 0 new; matched functions 7647 -> 7650.
