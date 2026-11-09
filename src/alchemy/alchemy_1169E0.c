@@ -15856,7 +15856,6 @@ igResult igArenaMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, v
     return D_0042B278;
 }
 
-#ifdef NON_MATCHING
 void igArenaMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     void* block = blocks[0];
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
@@ -15873,9 +15872,6 @@ void igArenaMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     _nFrees += *(unsigned short*)(record + 2);
     vfuncF4((void*)((int)raw - 4));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igArenaMemoryPoolFUiPPv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF0__17igArenaMemoryPoolFUi);
 
