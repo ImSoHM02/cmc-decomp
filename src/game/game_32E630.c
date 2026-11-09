@@ -90,11 +90,12 @@ public:
     virtual s32 setMode(u32 mode);
     virtual f32 setSpeed(f32 speed);
     virtual void unk1C();
-    virtual void unk20(f32 arg);
+    virtual void unk20(f32 a, f32 b);
     virtual void unk24(f32 arg);
     virtual void pause();
     virtual void resume();
     virtual void update();
+    virtual void setRange(s32 arg, s64 start, s64 end);
 };
 
 /* The derived track of vtable D_0046E270 (constructor func_00331340). */
@@ -308,6 +309,8 @@ f32 func_003315E0(UnkTimedTrack *track);
 s32 func_00331630(UnkTrack *track, u32 mode);
 f32 func_00331650(UnkTrack *track, f32 speed);
 void func_00331920(UnkTrack *track);
+s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end);
+s32 func_003323E0(UnkTrack *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d);
 void func_00331930(UnkTimedTrack *track);
 void func_0032F440(UnkTrack *track, f32 frame);
 void func_00331D80(UnkAnimTrack *track);
@@ -653,9 +656,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331F40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003320F0);
 
+#ifdef NON_MATCHING
+/* Sets the track's range from start to end, given in frames (1/60 s), as nanoseconds. */
+s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end) {
+    track->setRange(arg, (s64)start * 1000000000 / 60, (s64)end * 1000000000 / 60);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003322F0);
+#endif
 
+#ifdef NON_MATCHING
+/* Sets up the track: unk20(a, d), the mode, unk90 = b, and a time of at least 0 (in frames,
+ * kept as nanoseconds at unk80 too); clears flag 8. */
+s32 func_003323E0(UnkTrack *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d) {
+    track->unk20(a, d);
+    track->setMode(mode);
+    track->unk90 = b;
+    if (!(time < 0.0f)) {
+        track->unk94 = time;
+        track->unk80 = (s64)time * 1000000000 / 60;
+    }
+    track->flags &= ~8;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003323E0);
+#endif
 
 #ifdef NON_MATCHING
 /* Pauses an animation track (vtable 0x28 of D_0046E230): every state's status to 1. */
