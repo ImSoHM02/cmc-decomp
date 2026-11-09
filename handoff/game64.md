@@ -1,35 +1,36 @@
-# game64 chain hand-off (after game76; volume in game code)
+# game64 chain hand-off (after game78; volume in game code)
 
-Candidate list: `build/tools-shared/worker_tools/game73/cands.py [MAXLEN]` (copy to your lane
-dir with `asm.sh`; `py -3` from the worktree root). `try.py put UNIT BLOCKS --guard` (venv
-python) puts NON_MATCHING bodies without scoring; `--only NAME` for one block.
+Candidate list: copy `build/tools-shared/worker_tools/game76/cands.py` to your lane dir and run
+`py -3 build/LANE/cands.py 80` from the worktree root. `try.py put UNIT BLOCKS --guard` (venv
+python) puts NON_MATCHING bodies without scoring. `unguard_loop.sh UNIT REPORT --only NAME`
+takes one name per run (a second `--only` is ignored).
 
-Done by game76 (build byte-identical, 8035 -> 8036): `func_003AD5C0` exact and unguarded.
-Guarded with rows (docs/hard-functions.md, "game76"): `func_002B0160`, `func_002B0210`,
-`func_002B3840`, `func_002CB100`, `func_002F2450`, `func_00324DA0`, `func_003AD510` (diff 16).
+Done by game78 (build byte-identical, 8043 -> 8047 in its gates): `func_00377260`,
+`func_00376F60`, `func_002B1FE0`, `func_00303A40` exact and unguarded.
+Rows (docs/hard-functions.md, "game78"): `func_00377020`, `func_00304800` (difference 33 plus
+colouring), `func_003B8D80` (difference 32), `func_003A7120` (not written: FP clamp).
 
 What worked
-- `f32 size = x < 0.0f ? -x : x;` as a local instead of `if (x < 0) x = -x;` keeps `mul.s` out
-  of the branch delay slot and fixes the multiply's operand order.
-- `u8 i` loop with `e++` and `break` for a first-free-slot search (`func_003AD5C0`).
-- Bitfield stores of 0 already give the game's `andi a2, zero, 1` (`func_003AD510`).
+- `bool` return with `return !(lo >= n);` gives the game's `slt; xori; xori` (`func_002B1FE0`).
+- A `u32 i = D_byte;` local gives `sltiu` and no `andi 0xFF` re-mask before the index.
+- An inlined `delete` written out (`if (p) { if (p) { dtor(p); func_0014F780(p); } }`) as in
+  `func_003774C0` (provisional ruling) matched the deleting destructor `func_00377260`.
+- `(u8)bank->obj` only as the index, the full value passed to the call (`func_00376F60`).
+- Field-by-field copy, not struct assignment (that gives `lwc1`/`swc1` pairs): `func_003B8D80`.
 
-Types added: `UnkAnimObj.sx/sy/sz` (game_2AFC10, 0x20), `UnkBoard2C.cells` + `UnkCell2C`
-(game_2C3500), `UnkWaitEntry.code/unkC` (game_3AC190), local `UnkStrip2B3` with copies of
-`UnkVtxColor`/`UnkVtxUv` (game_2B2C00); `func_00324DA0`'s placeholder prototype fixed.
+Types: `UnkVoiceBank.flags` (0x38), `obj` (0xCC), `unkD0` (0xD0) in game_373860;
+`UnkVolume300` padded to 0x4C, `UnkSoundBank300` view (volumes at 0x31C) and `D_0049BE90` as
+`u8` in game_300F70; `UnkFileReq.unk14`/`unk1C`, `priority` now `u16`, and `func_003B8D80`'s
+real prototype in game_3B8680.
 
-Avoid (tried, see rows)
-- `func_002B0160`/`func_002B0210`: the sign test's `$f0`/`$f1` pair resists every spelling.
-- `func_002CB100`: one `addu` order; element pointer, `cells + i`, index locals all the same.
-- `func_002F2450`: extra `andi 0xFFFF`; `u16`/`s32` flag locals move it around.
-- `func_00324DA0`: `a1 = 0` loaded before `a3 = &arg`.
+Avoid
+- `func_003A7120`: 0.0 stored with `sw zero`, the game `swc1 $f3`; three spellings; the C body
+  trips equiv_check (WARN), so only a gate_known entry (config, orchestrator) lets it in.
+- Loops with calls or call-free invariant loads: differences 3, 32, 33 (see rows).
 
 Open, in order
-1. Not started from game73's 44-word list: `func_00377020` (grows an array in its loop; likely
-   loop nops), `func_00377260` (loop with deletes), `func_003B8D80`.
-2. 48-word ones: `func_002B1FE0` (byte table compare), `func_00303A40`, `func_00304800`,
-   `func_00376F60`, `func_003A7120`, then on up `cands.py 80`.
-3. Earlier rows: `func_002B12F0`, `func_002AFEB0`, `func_003059B0`, `func_003B9F20`.
+1. `cands.py 80` upward, after the 48-word list (now done); prefer functions without loops.
+2. Earlier rows: `func_002B12F0`, `func_002AFEB0`, `func_003059B0`, `func_003B9F20`.
 
-Skip: game67's and game64's skips; game71's units (game_337FF0, game_33D360, game_2A7270) if
-still taken; game75's guarded functions while it runs.
+Skip: game67's and game64's skips; game71's units if still taken; game77's guarded functions
+while it runs.
