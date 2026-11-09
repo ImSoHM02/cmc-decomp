@@ -45,6 +45,13 @@ typedef struct UnkBankEntry33D {
     /* 0x3C */ char pad3C[0x6C];
 } UnkBankEntry33D;
 
+/* A list of bank entry pointers (func_00340450, given D_005032D0). */
+typedef struct UnkBankList33D {
+    /* 0x0 */ UnkBankEntry33D **entries;
+    /* 0x4 */ char pad4[4];
+    /* 0x8 */ u16 count;
+} UnkBankList33D;
+
 /* An object func_0033D810 resets while flags bit 0 is clear (view). */
 typedef struct UnkSlot33D {
     /* 0x00 */ u32 flags;
@@ -240,7 +247,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003402E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340390);
 
+#ifdef NON_MATCHING
+/* Moves every entry at stage 1 or 2 (flags bits 13-15) on to the next stage. The game keeps
+ * 0xE000 in a register for the stage test (docs/hard-functions.md). */
+extern "C" void func_00340450(UnkBankList33D *list) {
+    s32 i;
+    for (i = 0; i < list->count; i++) {
+        u32 *p = &list->entries[i]->flags;
+        u32 flags = *p;
+        u32 stage = flags & 0xE000;
+        if (stage >= 0x2000 && stage <= 0x4000) {
+            *p = (flags & ~0xE000) | ((flags + 0x2000) & 0xE000);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340450);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003404D0);
 
