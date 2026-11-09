@@ -122,7 +122,7 @@ int strncmp(const char *a, const char *b, u32 n);
 char *strncpy(char *dst, const char *src, u32 n);
 
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
-void func_00100270(void *array, void *ctor, void *dtor, u32 size, u32 count);
+void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 UnkStageObj *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 pool);
 UnkStageObj *instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(s32 pool);
 UnkStageObj *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
@@ -408,7 +408,7 @@ igMetaObject *func_002AB8E0(void) {
 UnkStage *func_002AB8F0(UnkStage *stage) {
     s32 i;
 
-    func_00100270(stage, (void *)func_00332A90, (void *)func_00332AD0, 0x58, 0x140);
+    __construct_array(stage, (void *)func_00332A90, (void *)func_00332AD0, 0x58, 0x140);
     stage->renderer._ptr = NULL;
     stage->ref7624._ptr = NULL;
     stage->ref762C._ptr = NULL;

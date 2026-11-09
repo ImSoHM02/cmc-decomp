@@ -110,7 +110,7 @@ s32 func_002B1F30(s32 handle);
 u8 *func_002B1EA0(s32 index);
 void func_0014F610(void *p);
 s32 func_002AD3D0(UnkStage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
-void func_00100270(void *array, void *ctor, void *dtor, u32 size, u32 count);
+void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void func_002AFF50(void *pose, void *scale, s32 time, s32 mode);
 extern UnkPair D_004157A8;
 extern u8 D_00486550;
@@ -1565,15 +1565,15 @@ s32 func_002D9640(void) {
     f32 rot2[4];
 
     if (D_004937F0 == 0) {
-        func_00100270(D_004937D0, (void *)func_002D7820, NULL, 0x10, 2);
+        __construct_array(D_004937D0, (void *)func_002D7820, NULL, 0x10, 2);
         D_004937F0 = 1;
     }
     if (D_00493820 == 0) {
-        func_00100270(D_00493800, (void *)func_002D7820, NULL, 0x10, 2);
+        __construct_array(D_00493800, (void *)func_002D7820, NULL, 0x10, 2);
         D_00493820 = 1;
     }
     if (D_00493848 == 0) {
-        func_00100270(D_00493830, (void *)func_002D9970, NULL, 0xC, 2);
+        __construct_array(D_00493830, (void *)func_002D9970, NULL, 0xC, 2);
         D_00493848 = 1;
     }
     if (D_0048FD40.code[D_0048FD40.pos] != 0) {

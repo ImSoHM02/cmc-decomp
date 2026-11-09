@@ -209,7 +209,7 @@ void func_00213880(UnkAttr *attr, f32 value);
 void func_001EA350(void);
 void func_0010A3D0(void);
 void func_00227E90(void);
-void func_00100270(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
+void __construct_array(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
 void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
@@ -1314,7 +1314,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322940);
 
 #ifdef NON_MATCHING
 UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg) {
-    func_00100270(sprite->refs, func_001EA350, func_00106D50, 4, 2);
+    __construct_array(sprite->refs, func_001EA350, func_00106D50, 4, 2);
     func_00322DA0(sprite, arg);
     return sprite;
 }

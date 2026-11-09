@@ -204,7 +204,7 @@ struct ArrayConstructCleanup {
 
 #ifdef NON_MATCHING
 // docs/hard-functions.md (cw/runtime): base/size registers and the loop nops.
-extern "C" void func_00100270(void* array, ArrayConstructor constructor, void (*destructor)(void*, int), unsigned int size, unsigned int count) {
+extern "C" void __construct_array(void* array, ArrayConstructor constructor, void (*destructor)(void*, int), unsigned int size, unsigned int count) {
     ArrayConstructCleanup cleanup((char*)array, size, count, destructor);
     char* p = (char*)array;
     for (cleanup.constructed = 0; cleanup.constructed < count; cleanup.constructed++) {
@@ -213,7 +213,7 @@ extern "C" void func_00100270(void* array, ArrayConstructor constructor, void (*
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100270);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __construct_array);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_001003A0);

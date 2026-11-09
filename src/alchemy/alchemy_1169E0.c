@@ -6091,7 +6091,12 @@ igDirectory* igDirectory::instantiateFromPool(igMemoryPool* pool) {
     return (igDirectory*)func_0015D620(_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", instantiateVtable__11igDirectoryFv);
+void* igDirectory::instantiateVtable() {
+    igDirectory* object = new (0) igDirectory;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igDirectory::registerClass() {
     func_0015E780(arkRegister);

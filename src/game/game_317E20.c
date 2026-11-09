@@ -118,7 +118,7 @@ extern UnkSlotSet *D_004FE0B8;
 s32 func_00153DC0(void);
 UnkPoolManager *func_001595F0(void);
 void func_00318E30(void);
-void func_00100270(void *array, void *ctor, void *dtor, u32 size, u32 count);
+void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
 void func_0014F610(void *p);
 void func_00318DD0(void);
@@ -747,7 +747,7 @@ UnkSlotSet *func_00319510(UnkSlotSet *set) {
     set->arena44._ptr = NULL;
     set->arena48 = NULL;
     set->arena4C = NULL;
-    func_00100270(set->slots, (void *)func_00319570, (void *)func_00319580, 4, 4);
+    __construct_array(set->slots, (void *)func_00319570, (void *)func_00319580, 4, 4);
     return set;
 }
 #else
@@ -1023,7 +1023,7 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
     s32 result;
     s32 i;
 
-    func_00100270(model->images, (void *)func_001054E0, (void *)func_00105460, 4, 4);
+    __construct_array(model->images, (void *)func_001054E0, (void *)func_00105460, 4, 4);
     model->objectList._ptr = NULL;
     u32 byte1 = data[1] << 8;
     u16 magic = data[0] | byte1;
