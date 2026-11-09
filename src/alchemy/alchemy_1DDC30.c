@@ -10050,7 +10050,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002196D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219930);
 
+#ifdef NON_MATCHING
+extern "C" int func_001639A0(igObjectStringMap* map, const char* name);
+extern "C" void func_00163C10(igObjectStringMap* map, int index);
+extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object);
+
+/* Puts a shader's child list in a string map under the name, replacing an entry of that name. */
+extern "C" void func_00219A10(igIniShaderFactory* factory, igObjectStringMap* map, const char* name, igShader2* shader) {
+    int index = func_001639A0(map, name);
+    if (index != -1) {
+        func_00163C10(map, index);
+    }
+    func_001638B0(map, name, shader->_childList);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A10);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A80);
 
