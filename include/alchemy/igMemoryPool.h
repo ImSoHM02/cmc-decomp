@@ -22,6 +22,9 @@ public:
     };
     IG_DECLARE_META(igMemoryPool)
     igMemoryPool(); /* 0x1225B0, out of line (hand: alch13) */
+    /* hand: ctor10. Pools come from the system heap (malloc/free); the pool argument is unused. */
+    static void* operator new(size_t size, int extra, igMemoryPool* pool); /* 0x1520F0 */
+    static void operator delete(void* object); /* 0x152100 */
     virtual void vfunc28(); /* 28: func_00152150 (vtab4) */
     virtual void vfunc2C(); /* 2C: func_00152160 (vtab4) */
     /* 0x54: alloc__18igMallocMemoryPoolFUiUs calls it with the size and 3 when the system allocation
