@@ -300,7 +300,34 @@ s32 func_0038C130(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: steps the board mode value (D_004934ED) up (op[0] == 0) or down, wrapping
+ * within op[1] values. */
+extern "C" s32 func_0038C140(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    s32 next;
+
+    if (op[0] == 0) {
+        next = (u8)D_004934ED.value + 1;
+        if (next < op[1]) {
+            D_004934ED.value = next;
+        } else {
+            D_004934ED.value = 0;
+        }
+    } else {
+        next = (u8)D_004934ED.value;
+        if (next > 0) {
+            D_004934ED.value = next - 1;
+        } else {
+            D_004934ED.value = op[1] - 1;
+        }
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038C140);
+#endif
 
 s32 func_0038C240(void) {
     return 1;
