@@ -56,6 +56,7 @@ void func_0014F610(void *block);
 void func_003D2490(UnkAI *ai, u8 index, s32 arg2, s32 arg3, UnkReachCell *map);
 extern UnkAI *D_005097B0;
 void __dl__FPv(void *p);
+UnkAI *func_003BC960(UnkAI *ai);
 UnkAI *func_003BC9A0(UnkAI *ai, s32 flags);
 extern const u8 D_00423AF0[];
 extern const u8 D_0041BE60[][8];
@@ -249,7 +250,32 @@ static inline s32 Actor_level(UnkActor *actor) {
     return D_0048FDE0.ai.params[slot].level & 0xF;
 }
 
+#ifdef NON_MATCHING
+/* Creates the AI (`new UnkAI` written out: operator new, then the constructor func_003BC960)
+ * if there is none, and sets the four weights D_00509844-D_0050984A to 100 when all are 0. */
+extern "C" void func_003BC880(void) {
+    extern u16 D_00509844;
+    extern u16 D_00509846;
+    extern u16 D_00509848;
+    extern u16 D_0050984A;
+
+    if (D_005097B0 == NULL) {
+        UnkAI *ai = (UnkAI *)operator new(sizeof(UnkAI));
+        if (ai != NULL) {
+            ai = func_003BC960(ai);
+        }
+        D_005097B0 = ai;
+    }
+    if (D_00509844 + D_00509846 + D_00509848 + D_0050984A == 0) {
+        D_00509844 = 100;
+        D_00509846 = 100;
+        D_00509848 = 100;
+        D_0050984A = 100;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC880);
+#endif
 
 extern "C" void func_003BC920(void) {
     if (D_005097B0 != NULL) {
