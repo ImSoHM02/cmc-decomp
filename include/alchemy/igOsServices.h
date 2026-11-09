@@ -37,6 +37,7 @@ public:
     virtual void vfunc6C();                                         /* 0x6C placeholder */
     virtual void vfunc70();                                         /* 0x70 placeholder */
     virtual void vfunc74();                                         /* 0x74 (func_001592A0, after func_00164260) */
+    virtual int vfunc78(int arg);                                   /* 0x78 slot 0x30 (func_00185E40) calls it with 0; 0 there means -1 (alch240) */
 };
 
 extern igOsServices* D_00470B60;

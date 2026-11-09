@@ -13104,7 +13104,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BD50);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BE60);
 
+#ifdef NON_MATCHING
+/* igMetaEnum's entry count (func_001712D0 walks the names with func_0015BEF0/BF40). */
+extern "C" int func_0015BEE0(igMetaEnum* metaEnum) {
+    return metaEnum->_names->_count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BEE0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BEF0);
 
@@ -14323,9 +14330,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163950);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001639A0);
 
+#ifdef NON_MATCHING
+/* igObjectStringMap's entry count (called from func_002196D0 with func_00163A40/A60). */
+extern "C" int func_00163A30(igObjectStringMap* map) {
+    return map->_names->_count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163A30);
+#endif
 
+#ifdef NON_MATCHING
+/* igObjectStringMap's value at index. */
+extern "C" igObject* func_00163A40(igObjectStringMap* map, int index) {
+    return ((igObject**)map->_data->_data)[index];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163A40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163A60);
 
@@ -14900,9 +14921,25 @@ extern "C" bool func_0016AF10(igStringObj* string, int* value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AF50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B000);
+#ifdef NON_MATCHING
+extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...);
 
+/* Formats one value into string (func_002196D0 passes an igIntObject's value and a format). */
+extern "C" void func_0016B000(igStringObj* string, int value, const char* format) {
+    func_0016B0C0(string, format, value);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B000);
+#endif
+
+#ifdef NON_MATCHING
+/* func_0016B000 for a float value. */
+extern "C" void func_0016B010(igStringObj* string, float value, const char* format) {
+    func_0016B0C0(string, format, value);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B010);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B050);
 
@@ -14964,7 +15001,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BEE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BF50);
 
+#ifdef NON_MATCHING
+/* (alch240) The node class func_0016BD70 destroys (func_0016B9D0 unlinks it first): a doubly
+   linked node with a heap block at 0x10. The name is invented. */
+struct igBufferNode {
+    void* _unknown00;
+    igBufferNode* _next; /* 0x04 */
+    igBufferNode* _prev; /* 0x08 */
+    int _unknown0C;
+    void* _buffer; /* 0x10: freed by func_0016BFD0 */
+};
+
+/* Frees the node's block (the destructor's first step). */
+extern "C" void func_0016BFD0(igBufferNode* node) {
+    func_0014F610(node->_buffer);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BFD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BFE0);
 
@@ -16975,7 +17029,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185BA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185D60);
 
+#ifdef NON_MATCHING
+/* igOsServices slot 0x30: slot 0x78 with 0, and -1 when that gives 0. */
+extern "C" int func_00185E40(igOsServices* services) {
+    int result = services->vfunc78(0);
+    if (!result) {
+        result = -1;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185E40);
+#endif
 
 extern "C" int D_003F06A0;
 
@@ -17031,7 +17096,16 @@ extern "C" void func_00186420(void* self, int* a, int* b, int* c) {
     *c = -1;
 }
 
+#ifdef NON_MATCHING
+/* igOsServices slot 0x68: sets both outputs to -1 and succeeds. */
+extern "C" int func_00186440(igOsServices* services, int arg, int* first, int* second) {
+    *first = -1;
+    *second = -1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186440);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186460);
 
@@ -17045,15 +17119,38 @@ extern "C" int func_001869E0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001869F0);
 
+#ifdef NON_MATCHING
+/* igOsServices slot 0x80: forwards to the allocator, slot 0x10. */
+extern "C" void* func_00186A40(igOsServices* services, unsigned int size) {
+    return services->vfunc10(size);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186A40);
+#endif
 
+#ifdef NON_MATCHING
+/* igOsServices slot 0x84: forwards to the free, slot 0x20. */
+extern "C" void func_00186A50(igOsServices* services, void* block) {
+    services->vfunc20(block);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186A50);
+#endif
 
 extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index) {
     return (bits[index >> 4] >> ((index & 0xF) * 2)) & 3;
 }
 
+#ifdef NON_MATCHING
+/* Sets the two-bit entry index of a packed array (func_00186A60 reads it). */
+extern "C" void func_00186A90(unsigned int* bits, unsigned int index, unsigned int value) {
+    unsigned int shift = (index & 0xF) * 2;
+    unsigned int* word = &bits[index >> 4];
+    *word = (~(3 << shift) & *word) | (value << shift);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186AD0);
 
@@ -17061,9 +17158,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186B40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186BF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186C60);
+#ifdef NON_MATCHING
+extern "C" void func_0018ACA0();
 
+/* Sets up the OS services object if it is not there yet. */
+extern "C" void func_00186C60() {
+    if (!D_00470B60) {
+        func_0018ACA0();
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186C60);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void func_0018ACD0();
+
+/* Shuts the OS services object down if it is there. */
+extern "C" void func_00186C90() {
+    if (D_00470B60) {
+        func_0018ACD0();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186C90);
+#endif
 
 unsigned int* igPsx2CallStackTracer::vfunc58() {
     int index = getCount();
@@ -17688,9 +17807,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AC00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AC40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018ACA0);
+#ifdef NON_MATCHING
+extern "C" igOsServices D_00470CC8;
 
+/* Points D_00470B60 at the static OS services object the first time. */
+extern "C" void func_0018ACA0() {
+    if (!D_00470B60) {
+        D_00470B60 = &D_00470CC8;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018ACA0);
+#endif
+
+#ifdef NON_MATCHING
+/* Shuts the OS services object down through its slot 0x0C. */
+extern "C" void func_0018ACD0() {
+    if (D_00470B60) {
+        D_00470B60->vfunc0C();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018ACD0);
+#endif
 
 extern "C" int func_0018AD10() {
     return 6;
@@ -18373,7 +18512,16 @@ igMetaObject* igMemoryPoolContextInfo::getMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+extern "C" igMetaObject* D_0046FAE8;
+
+/* igNamedPoolTable's getMeta (vtable 0x460A00 slot 0x50): the class has no registered meta. */
+extern "C" igMetaObject* func_0018CAD0(igNamedPoolTable* table) {
+    return D_0046FAE8;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018CAD0);
+#endif
 
 #ifdef NON_MATCHING
 igMetaObject* igMemoryFile::getMeta() {
