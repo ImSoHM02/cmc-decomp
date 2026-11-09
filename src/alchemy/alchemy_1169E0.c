@@ -11819,7 +11819,6 @@ int igMemoryDictionary::vfunc6C() {
 }
 
 #ifdef NON_MATCHING
-/* alch211: 7 diffs, result a2/entries a3 swapped (hard-functions.md). */
 igResult igMemoryDictionary::vfunc70(unsigned int key, unsigned int* value) {
     unsigned int* entry = (unsigned int*)_memoryEntries->_data + _cachedIndex * 2;
     if (entry[0] == key) {
@@ -11827,10 +11826,9 @@ igResult igMemoryDictionary::vfunc70(unsigned int key, unsigned int* value) {
         return D_0042B270;
     }
     int index = vfunc7C(key);
-    igUnsignedIntListNoClean* entries = _memoryEntries;
-    int capacity = entries->_count / 2;
+    int capacity = _memoryEntries->_count / 2;
     igResult result = D_0042B278;
-    entry = (unsigned int*)entries->_data + index * 2;
+    entry = (unsigned int*)_memoryEntries->getData() + index * 2;
     int i = 0;
     do {
         if (entry[0] == key) {
