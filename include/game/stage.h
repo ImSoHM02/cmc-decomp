@@ -46,7 +46,10 @@ struct UnkCamNode {
     /* 0x174 */ char pad174[0x14];
     /* 0x188 */ s32 unk188;
     /* 0x18C */ s32 unk18C;
-    /* 0x190 */ char pad190[0xA4];
+    /* 0x190 */ igVec3f unk190; /* func_002B4710: the offset swings between these two */
+    /* 0x19C */ igVec3f unk19C;
+    /* 0x1A8 */ f32 unk1A8; /* its timer, stepped down by 2 a frame */
+    /* 0x1AC */ char pad1AC[0x88];
     /* 0x234 */ UnkPose saved; /* the opcode func_002BFA10 saves parts of the pose here */
     /* 0x2A8 */ igVec3f savedPos;
     /* 0x2B4 */ f32 savedUnk80;

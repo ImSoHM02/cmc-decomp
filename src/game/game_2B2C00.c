@@ -113,7 +113,7 @@ extern "C" void func_002B2DC0(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) 
 }
 
 #ifdef NON_MATCHING
-extern "C" void func_002B4710(UnkVec2f *out, UnkCamNode *cam);
+extern "C" void func_002B4710(igVec3f *out, UnkCamNode *cam);
 
 extern "C" void func_002B2DF0(UnkCamNode *cam) {
     UnkVec2f offset = *(UnkVec2f *)&cam->unk160;
@@ -121,7 +121,7 @@ extern "C" void func_002B2DF0(UnkCamNode *cam) {
     igVisualContext *current;
 
     if (cam->flags & 0x200) {
-        UnkVec2f shifted;
+        igVec3f shifted;
 
         func_002B4710(&shifted, cam);
         offset.x = shifted.x;
@@ -187,7 +187,43 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3F50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
+#ifdef NON_MATCHING
+extern "C" f32 D_0049339C;
+
+extern "C" void func_002B4710(igVec3f *out, UnkCamNode *cam) {
+    s32 step = (f32)(s32)cam->unk1A8 / D_0049339C;
+    f32 dx = cam->unk19C.x - cam->unk190.x;
+    f32 dy = cam->unk19C.y - cam->unk190.y;
+    f32 dz = cam->unk19C.z - cam->unk190.z;
+
+    if (dx != 0.0f) {
+        dx += cam->unk190.x + (step & 1) * dx;
+    }
+    if (dy != 0.0f) {
+        dy += cam->unk190.y + (step & 1) * dy;
+    }
+    if (dz != 0.0f) {
+        dz += cam->unk190.z + (step & 1) * dz;
+    }
+    if (cam->unk1A8 > 0.0f) {
+        cam->unk1A8 -= 2.0f;
+        if (cam->unk1A8 <= 0.0f) {
+            cam->unk1A8 = 0.0f;
+            cam->flags &= ~0x300;
+        }
+    } else {
+        cam->unk1A8 -= 2.0f;
+        if (cam->unk1A8 < -10.0f) {
+            cam->unk1A8 += 9.0f;
+        }
+    }
+    out->x = dx;
+    out->y = dy;
+    out->z = dz;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4710);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4890);
 
