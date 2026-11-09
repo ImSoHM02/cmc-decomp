@@ -392,7 +392,32 @@ extern "C" void func_002B6360(void *value, s32 callback, s32 arg) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B63C0);
 
+#ifdef NON_MATCHING
+/* Angles (view): a start and a target triple in radians. */
+typedef struct UnkAngles {
+    /* 0x00 */ char pad00[0x30];
+    /* 0x30 */ f32 from[4];
+    /* 0x40 */ f32 to[3];
+} UnkAngles;
+
+/* Brings each target angle within half a turn of its start angle (hard-functions.md: the
+ * game reloads the constants on every pass). */
+extern "C" void func_002B6480(UnkAngles *a) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        f32 to = a->to[i];
+        f32 d = to - a->from[i];
+        if (d > 3.141592f) {
+            to -= 6.283184f;
+        } else if (d < -3.141592f) {
+            to += 6.283184f;
+        }
+        a->to[i] = to;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6480);
+#endif
 
 /* Sets unk18 of every tracked node whose value address lies in [start, end). */
 extern "C" void func_002B6520(void *start, void *end, s32 value) {
