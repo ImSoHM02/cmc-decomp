@@ -69,11 +69,12 @@ public:
         }
     }
     virtual int vfunc54() { return sizeof(T); } /* 0x54 */
-    /* hand: alch133. Stores value at index when the list holds that index (inlined in
-       igCallStackTracer::vfunc58). */
-    void set(int index, const T& value) {
+    /* hand: alch133, alch208. Stores value at index when the list holds that index (inlined in
+       igCallStackTracer::vfunc58 and func_001FE350; the value is taken by value: the target
+       computes it before the bounds test, and a literal 0 is stored from $zero). */
+    void set(int index, T value) {
         int count = getCount();
-        if (count != 0 && index < count) {
+        if (count != 0 && index >= 0 && index < count) {
             ((T*)_data)[index] = value;
         }
     }

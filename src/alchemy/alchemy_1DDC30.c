@@ -8591,7 +8591,48 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDFB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__19igAnimationCombinerFv);
 
+#ifdef NON_MATCHING
+void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone) {
+    igAnimationCombinerBoneInfoList* list =
+        ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+    int count = list->_count;
+    int i;
+    int priority;
+    if (count == 0) {
+        func_00161B00(list, info);
+        combiner->_boneInfoListBase->set(bone, 0);
+        combiner->_cacheValid = false;
+        return;
+    }
+    priority = info->_priority;
+    i = 0;
+    do {
+        if (((igAnimationCombinerBoneInfo**)list->_data)[i]->_priority > priority) {
+            break;
+        }
+        i++;
+    } while (i != count);
+    if (i == count) {
+        func_00161B00(list, info);
+    } else {
+        list->insert(i, info);
+        igIntList* base = combiner->_boneInfoListBase;
+        if (i <= ((int*)base->_data)[bone]) {
+            base->set(bone, ((int*)base->_data)[bone] + 1);
+            combiner->_cacheValid = false;
+        }
+    }
+    if (info->_animationState->_combineMode == igAnimationState::kOverride) {
+        igIntList* base = combiner->_boneInfoListBase;
+        if (((int*)base->_data)[bone] < i) {
+            base->set(bone, i);
+            combiner->_cacheValid = false;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE350);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE500);
 
