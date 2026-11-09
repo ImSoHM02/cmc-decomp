@@ -9034,7 +9034,6 @@ unsigned int igAliasMemoryPool::vfunc13C(void* block) {
     return _aliasedMemoryPool->vfunc13C(block);
 }
 
-#ifdef NON_MATCHING
 void igAliasMemoryPool::vfunc148(const char* title) {
     if (title && *title) {
         func_00164010(D_004294F0, title);
@@ -9049,9 +9048,6 @@ void igAliasMemoryPool::vfunc148(const char* title) {
                   (int)nAllocs, (int)nFrees, (int)netAllocs, (int)netAllocsHigh, (int)vfuncA0());
     func_00164260();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__17igAliasMemoryPoolFPCc);
-#endif
 
 igEventTracker* igAliasMemoryPool::vfunc14C() {
     return _eventTracker;
@@ -15609,7 +15605,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001712D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001713F0);
 
-#ifdef NON_MATCHING
 void igArenaMemoryPool::vfunc148(const char* title) {
     char flags[256];
     char checkLevel[64];
@@ -15630,9 +15625,6 @@ void igArenaMemoryPool::vfunc148(const char* title) {
                   func_001713F0(messageLevel, sizeof(messageLevel), _messageLevel, func_00130AF0()));
     func_00164260();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__17igArenaMemoryPoolFPCc);
-#endif
 
 extern "C" void func_0017C3A0(igArenaMemoryPool* pool);
 extern "C" void func_0017C3E0(igArenaMemoryPool* pool);
@@ -16459,7 +16451,6 @@ unsigned int igMallocMemoryPool::vfunc13C(void* block) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__18igMallocMemoryPoolFPv);
 #endif
 
-#ifdef NON_MATCHING
 void igMallocMemoryPool::vfunc148(const char* title) {
     char buffer[64];
     if (title && *title) {
@@ -16474,9 +16465,6 @@ void igMallocMemoryPool::vfunc148(const char* title) {
                   func_001713F0(buffer, sizeof(buffer), _messageLevel, func_00131A60()));
     func_00164260();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__18igMallocMemoryPoolFPCc);
-#endif
 
 igEventTracker* igMallocMemoryPool::vfunc14C() {
     return _eventTracker;
