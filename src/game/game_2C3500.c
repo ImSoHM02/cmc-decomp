@@ -46,7 +46,10 @@ extern "C" s32 func_002C3510(void) {
 
 /* The board (D_005033A0) as this opcode sees it; game_35A5E0 has the full object. */
 typedef struct UnkBoard2C {
-    /* 0x00 */ char pad00[0x40];
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ u8 *sizes[8]; /* width and height first */
+    /* 0x24 */ s32 size;
+    /* 0x28 */ char pad28[0x18];
     /* 0x40 */ s32 unk40;
 } UnkBoard2C;
 
@@ -245,7 +248,19 @@ extern "C" s32 func_002C80D0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C8150);
+extern "C" void func_00326D20(void *marker, u8 x, u8 z);
+extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" char D_004FE910[];
+extern "C" f32 D_004FE940;
+
+/* Script opcode: moves the marker D_004FE910 to the middle of the board. */
+extern "C" s32 func_002C8150(void) {
+    u8 *dims = D_005033A0->sizes[D_005033A0->size];
+    func_00326D20(D_004FE910, dims[0] / 2, dims[1] / 2);
+    func_00328EF0(-1, &D_004FE940, 0, 0);
+    func_003270B0();
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C81E0);
 
@@ -272,11 +287,6 @@ extern "C" s32 func_002CB080(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB100);
-
-extern "C" void func_00326D20(void *marker, u16 x, u16 z);
-extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
-extern "C" char D_004FE910[];
-extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker D_004FE910 to the two operand bytes. */
 extern "C" s32 func_002CB1B0(void) {

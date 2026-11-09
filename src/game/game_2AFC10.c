@@ -155,7 +155,33 @@ extern "C" void func_002AFD20(UnkObj2AFD20 *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFDA0);
 
+#ifdef NON_MATCHING
+/* An object with a rotation at 0x10 (view of UnkObj2AFD20; flags bit 2: func_002B07B0 first). */
+typedef struct UnkRotObj {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ igQuaternionf rot;
+    /* 0x20 */ char pad20[0x10];
+    /* 0x30 */ s32 flags;
+} UnkRotObj;
+
+extern "C" igQuaternionf func_002B07B0(const igQuaternionf *q);
+extern "C" void func_001DBE00(const igQuaternionf *q, igMatrix44f *m);
+
+/* The object's rotation as a matrix (hard-functions.md: the copy of the returned quaternion;
+ * the two unused matrices are the game's, their constructors run). */
+extern "C" void func_002AFEB0(UnkRotObj *obj, igMatrix44f *m) {
+    igMatrix44f unused0;
+    igMatrix44f unused1;
+    if (obj->flags & 4) {
+        igQuaternionf q = func_002B07B0(&obj->rot);
+        func_001DBE00(&q, m);
+    } else {
+        func_001DBE00(&obj->rot, m);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFEB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFF50);
 

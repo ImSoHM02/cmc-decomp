@@ -76,11 +76,19 @@ typedef struct UnkKeyItem {
     /* 0x44 */ u32 voiceCount;
     /* 0x48 */ char pad48[0x50];
     /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
-    /* 0x9C */ char pad9C[0x14];
+    /* 0x9C */ char pad9C[8];
+    /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from func_00377430 */
+    /* 0xA8 */ s32 unkA8;
+    /* 0xAC */ s32 unkAC;
     /* 0xB0 */ char unkB0[0x2C];
     /* 0xDC */ s32 keyDC;
     /* 0xE0 */ char padE0[0x20];
     /* 0x100 */ struct UnkKeyRec *recs;
+    /* 0x104 */ char pad104[4];
+    /* 0x108 */ s32 unk108;
+    /* 0x10C */ char pad10C[4];
+    /* 0x110 */ s32 unk110;
+    /* 0x114 */ char pad114[4];
 } UnkKeyItem;
 
 typedef struct UnkShort3 {
@@ -108,14 +116,14 @@ void func_00374A90(UnkKeyItem *item);
 void func_003758E0(UnkKeyItem *item);
 void func_00375A80(UnkKeyItem *item);
 void func_00339E10(void *entry);
-void func_0033A190(void *entry);
+void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(UnkKeyItem *item, s32 on);
 s32 func_00377660(void);
 void func_003777B0(UnkActor *actor, u32 mask, s32 mode);
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
-void func_00377C00(UnkActor *actor);
+void func_00377C00(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3);
 void func_00377CB0(UnkActor *actor);
 s32 func_003B8580(s32 handle, s32 mask, s32 arg2);
 
@@ -191,7 +199,24 @@ extern "C" s32 func_003746D0(UnkKeyItem *item, s32 i, s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003746D0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374750);
+extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask);
+extern "C" UnkKeyMgr *D_00503A40;
+
+/* Hands the item's records over to the other item of its key that has flag 0x4000, which
+ * loses the flag; the item takes it. 0 when there is none. */
+extern "C" s32 func_00374750(UnkKeyItem *item) {
+    s32 i = func_003775E0(D_00503A40, item->keyDC, 0x4000);
+    if (i < 0) {
+        return 0;
+    }
+    UnkKeyItem *other = D_00503A40->items[i];
+    other->flags &= ~0x4000;
+    other->recs = item->recs;
+    other->unk108 = item->unk108;
+    other->unk110 = item->unk110;
+    item->flags |= 0x4000;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003747E0);
 
@@ -321,11 +346,6 @@ extern "C" void func_00322590(void *renderer, s32 layer, void *node);
 extern "C" void func_00332E20(UnkStageClip *clip, s32 arg1);
 extern "C" void *D_00486518;
 
-/* func_003775E0's key, passed by value (the game spills it to the stack). */
-typedef struct UnkKey373 {
-    s32 value;
-} UnkKey373;
-
 #ifdef NON_MATCHING
 extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
     s32 total = 0;
@@ -343,7 +363,27 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377310);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377390);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377430);
+extern "C" void *func_0014F420(u32 size);
+extern "C" void func_00373C20(UnkKeyItem *item);
+
+/* Creates item i if it is free (0x118 bytes, grey colour, func_00373C20) and counts it in. */
+extern "C" void func_00377430(UnkKeyMgr *mgr, s32 i) {
+    if (mgr->items[i] == NULL) {
+        UnkKeyItem *item = (UnkKeyItem *)func_0014F420(sizeof(UnkKeyItem));
+        if (item != NULL) {
+            item->color[0] = 0xCD;
+            item->color[1] = 0xCD;
+            item->color[2] = 0xCD;
+            item->color[3] = 0x80;
+            item->unkA8 = 0;
+            item->unkAC = 0;
+            item->flags = 0;
+            func_00373C20(item);
+        }
+        mgr->items[i] = item;
+        mgr->count++;
+    }
+}
 
 /* Frees item i (func_00374520, then func_0014F780: the inner test is the null check of a
  * C++ delete) and counts it out. */
@@ -374,7 +414,7 @@ extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
 
 #ifdef NON_MATCHING
-extern "C" s32 func_003775E0(UnkKeyMgr *mgr, UnkKey373 key, u32 mask) {
+extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask) {
     UnkKeyItem *item;
     s32 i;
     for (i = 0; i < 32; i++) {
@@ -382,7 +422,7 @@ extern "C" s32 func_003775E0(UnkKeyMgr *mgr, UnkKey373 key, u32 mask) {
         if (item == NULL) {
             continue;
         }
-        if (item->keyDC != -1 && item->keyDC == key.value && (mask & item->flags)) {
+        if (item->keyDC != -1 && item->keyDC == key && (mask & item->flags)) {
             return i;
         }
     }
@@ -516,11 +556,15 @@ extern "C" f32 *func_00377B90(UnkActor *actor) {
     return &actor->unkE8.x;
 }
 
-void func_00377C00(UnkActor *actor) {
-    func_0033A190(D_004869B0->entries[actor->entry]);
+void func_00377C00(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3) {
+    func_0033A190(D_004869B0->entries[actor->entry], alpha, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377C20);
+/* func_0033A190 on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */
+extern "C" void func_00377C20(UnkActor *actor, s32 first, s32 alpha, s32 b, s32 c) {
+    func_0033A190(D_004869B0->entries[actor->entry], first, 0, 0);
+    func_0033A190(D_004869B0->entries[actor->entry], alpha, b, c);
+}
 
 void func_00377CB0(UnkActor *actor) {
     func_00339E10(D_004869B0->entries[actor->entry]);
