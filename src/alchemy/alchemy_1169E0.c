@@ -9570,7 +9570,6 @@ igContextExtInfoList* igContext::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A0B0);
 
-#ifdef NON_MATCHING
 igContextExt* igContext::vfunc60(const char* name) {
     igMetaObject* meta = func_0013A0B0(this, name);
     if (meta == NULL) {
@@ -9592,9 +9591,6 @@ igContextExt* igContext::vfunc60(const char* name) {
     }
     return ext;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igContextFPCc);
-#endif
 
 void igContextExt::vfunc6C(igContext* context) {
 }
@@ -10460,7 +10456,6 @@ void igExternalDirEntry::vfunc2C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__22igExternalIndexedEntryFv);
 
-#ifdef NON_MATCHING
 void igExternalInfoEntry::vfunc6C(igIGBFile* file) {
     igInfo* info = (igInfo*)func_0013B920(((igDirectory**)file->_externalDirectoryList->_data)[_directoryIndex], _infoName._string);
     if (info) {
@@ -10469,9 +10464,6 @@ void igExternalInfoEntry::vfunc6C(igIGBFile* file) {
         func_0013B360(file, _index, NULL);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__19igExternalInfoEntryFP9igIGBFile);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145B40);
 
@@ -11178,7 +11170,6 @@ unsigned int igLocationTable::vfunc70(unsigned int key) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 bool igLocationTable::vfunc74(unsigned int key, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -11201,9 +11192,6 @@ bool igLocationTable::vfunc74(unsigned int key, int index) {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__15igLocationTableFUii);
-#endif
 
 void igLocationTable::vfunc78(int capacity) {
     func_0014D270(this, capacity);
@@ -12339,7 +12327,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__23igMemoryPoolCo
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFv);
 
-#ifdef NON_MATCHING
 void igMemoryPoolContextInfo::vfunc64() {
     int count = func_001596C0(this);
     func_00164010(D_0042AA90, _name._string ? _name._string : D_0042F108);
@@ -12353,9 +12340,6 @@ void igMemoryPoolContextInfo::vfunc64() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__23igMemoryPoolContextInfoFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFv);
 
