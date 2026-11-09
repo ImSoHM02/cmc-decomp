@@ -278,7 +278,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0DA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1080);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1220);
+extern "C" void func_002B03F0(void *obj, UnkVec4 *target, s32 time, s32 mode);
+
+/* Puts obj at from at once, then moves it to to over time (func_002B03F0, w = 1). */
+extern "C" void func_002B1220(void *obj, UnkVec3f *from, UnkVec3f *to, s32 time, s32 mode) {
+    UnkVec4 start;
+    UnkVec4 end;
+
+    func_002B03F0(obj, func_002B12D0(&start, from->x, from->y, from->z, 1.0f), 0, 0);
+    func_002B03F0(obj, func_002B12D0(&end, to->x, to->y, to->z, 1.0f), time, mode);
+}
 
 UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -288,7 +297,28 @@ UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
     return v;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002AFF50(void *obj, UnkVec4 *target, s32 time, s32 mode);
+
+/* func_002B1220 for func_002AFF50 (the scale), the vectors filled in place. */
+extern "C" void func_002B12F0(void *obj, UnkVec3f *from, UnkVec3f *to, s32 time, s32 mode) {
+    UnkVec4 start;
+    UnkVec4 end;
+
+    start.x = from->x;
+    start.y = from->y;
+    start.z = from->z;
+    start.w = 1.0f;
+    func_002AFF50(obj, &start, 0, 0);
+    end.x = to->x;
+    end.y = to->y;
+    end.z = to->z;
+    end.w = 1.0f;
+    func_002AFF50(obj, &end, time, mode);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B12F0);
+#endif
 
 void func_002B13A0(u8 *arg0, s32 arg1) {
     func_002B6520(arg0, arg0 + 1, arg1);
@@ -362,7 +392,25 @@ s32 func_002B1EF0(s32 slot) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F70);
+extern "C" int SifLoadModule(const char *path, int arglen, const char *args);
+extern "C" unsigned int strlen(const char *s);
+
+/* Loads the IOP module path with args (none: D_00440C98), retrying until SifLoadModule
+ * succeeds. */
+extern "C" void func_002B1F70(const char *path, const char *args) {
+    extern char D_00440C98[];
+    s32 len = 0;
+    s32 result;
+
+    if (args != NULL) {
+        len = strlen(args);
+    } else {
+        args = D_00440C98;
+    }
+    do {
+        result = SifLoadModule(path, len, args);
+    } while (result < 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
 

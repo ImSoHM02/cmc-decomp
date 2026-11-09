@@ -17,7 +17,9 @@ typedef struct UnkFileReq {
     /* 0x0A */ u16 index;
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ s32 size;
-    /* 0x14 */ char pad14[0xC];
+    /* 0x14 */ char pad14[4];
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ char pad1C[4];
 } UnkFileReq;
 
 typedef struct UnkFileQueue {
@@ -111,7 +113,7 @@ void *func_003BAE10(s32 size);
 void func_003BBC40(void);
 
  s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(void);
-s32 func_003B8D80(void); s32 func_003B8E30(void);  s32 func_003B8F60(void);
+s32 func_003B8D80(void); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
    
  s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
  s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
@@ -121,7 +123,7 @@ s32 func_003BAAB0(void); s32 func_003BABE0(void);
  s32 func_003BAEC0(void); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
-s32 func_003BC7C0(void); char *func_003BC850(char *p);
+char *func_003BC7C0(char *p, char *out); char *func_003BC850(char *p);
 
 }
 
@@ -162,9 +164,52 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8D80);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8E30);
+#ifdef NON_MATCHING
+/* Finds the request for (table, index, unk18) among the first count8 (pending) or countC
+ * requests; -1 if there is none. */
+s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending) {
+    u32 count;
+    u32 i;
 
+    if (pending) {
+        count = q->count8;
+    } else {
+        count = q->countC;
+    }
+    for (i = 0; i < count; i++) {
+        UnkFileReq *item = &q->items[i];
+        if (req->table == item->table && req->index == item->index && req->unk18 == item->unk18) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8E30);
+#endif
+
+#ifdef NON_MATCHING
+/* Marks the waiting requests (state 1) done (3) and removes the others; returns how many are
+ * left. */
+s32 func_003B8EC0(UnkFileQueue *q) {
+    u32 i = 0;
+
+    while (i < q->countC) {
+        u16 *state = &q->items[i].state;
+        s32 now = *state;
+
+        if (now == 1 || now == 3) {
+            *state = 3;
+            i++;
+        } else {
+            func_003B92B0(q, i);
+        }
+    }
+    return q->countC;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8EC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8F60);
 
@@ -514,7 +559,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC060);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
 
+#ifdef NON_MATCHING
+/* Copies the next comma- or newline-separated field of p (leading spaces skipped) to out;
+ * returns the text after the separator, or NULL at the end. */
+char *func_003BC7C0(char *p, char *out) {
+    while (*p == ' ') {
+        p++;
+        if (*p == '\0' || *p == ',' || *p == '\n') {
+            break;
+        }
+    }
+    while (*p != '\0' && *p != ',' && *p != '\n') {
+        *out++ = *p++;
+    }
+    *out = '\0';
+    if (*p == '\0') {
+        return NULL;
+    }
+    return p + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC7C0);
+#endif
 
 #ifdef NON_MATCHING
 /* Returns the start of the next line. */

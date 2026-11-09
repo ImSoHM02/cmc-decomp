@@ -168,7 +168,7 @@ s32 func_0039D3D0(void); s32 func_0039D580(void);
 s32 func_0039DB60(void); s32 func_0039F910(void); s32 func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void); s32 func_003A4640(void);
-s32 func_003A4780(void); s32 func_003A4B30(void); s32 func_003A4BC0(void); s32 func_003A4CC0(void);
+void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags); s32 func_003A4BC0(void); s32 func_003A4CC0(void);
 s32 func_003A4E30(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(void); void *func_003A5010(void *obj, s32 flags);
 s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
 
@@ -245,7 +245,22 @@ s32 func_0039C600(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Sets every board cell's byte 4 to 3 and its flag bit 0. */
+s32 func_0039C610(void) {
+    UnkBoardCell *cell = D_005033A0->cells;
+    s32 i;
+
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h; i++) {
+        cell->unk04 = 3;
+        cell->flags |= 1;
+        cell++;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C610);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C6A0);
 
@@ -449,7 +464,27 @@ UnkHitArea *func_003A4B00(UnkHitArea *area) {
     return area;
 }
 
+#ifdef NON_MATCHING
+/* The panel list's deleting destructor written out: deletes the 64 items (func_003A4780), then
+ * the list when flags > 0. */
+UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
+    s32 i;
+
+    if (list != NULL) {
+        for (i = 0; i < 64; i++) {
+            if (list->items[i] != NULL) {
+                func_003A4780(list->items[i], 1);
+            }
+        }
+        if (flags > 0) {
+            operator delete(list);
+        }
+    }
+    return list;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4B30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4BC0);
 
