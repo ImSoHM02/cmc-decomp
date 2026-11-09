@@ -3859,8 +3859,6 @@ void* igLightStateSet::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EB3F0);
-
 void igLightStateSet::registerClass() {
     func_0015E780(arkRegister);
 }
