@@ -196,19 +196,12 @@ extern "C" void func_00169EA0(igMetaField* field, short value); /* a short field
 extern "C" igMetaEnum* func_00191510(); /* IG_GFX_TEXTURE_COORD_SOURCE */
 
 /* alch7: igPsx2VisualContext's implementations (alchemy_1911B0), which the attributes' apply
-   slots (0x58) call directly; as `extern "C"` calls on the context (alch5's ruling). An enum
-   field passed to an `unsigned int` (or `int` from `short`) parameter is loaded before the
-   context moves to a0: the conversion is the evidence for those parameter types. */
+   slots (0x58) call directly; as `extern "C"` calls on the context (alch5's ruling). The ones
+   with a body in C are declared in igPsx2VisualContext.h. */
 extern "C" {
-void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
-                   unsigned char blendConstant, int blendStage);
-void func_001BC9C0(igVisualContext* context, int index, const igMatrix44f& matrix);
 /* vtab10: kept by mangled name. As a member call the enum argument is loaded after the
    context moves to a0 (lw a1,12(s1)); the target loads it first (lw a1,12(a0)). */
 void vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(igVisualContext* context, unsigned int func);
-void func_001BD340(igVisualContext* context, bool enabled);
-void func_001BE2B0(igVisualContext* context, int numPasses);
-void func_001C4F20(igVisualContext* context, int unitID, bool projective);
 }
 
 /* The file's module-init flag (0x46E800). */
@@ -4966,10 +4959,8 @@ void igTexGenMatrixAttr::vfunc40() {
 }
 
 void igTexGenMatrixAttr::vfunc58(igVisualContext* context) {
-    func_001BC9C0(context, 0xE, m);
+    func_001BC9C0((igPsx2VisualContext*)context, 0xE, &m);
 }
-
-extern "C" void func_001BCAC0(igVisualContext* context, int type, igMatrix44f* matrix);
 
 void igTexGenMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f matrix;

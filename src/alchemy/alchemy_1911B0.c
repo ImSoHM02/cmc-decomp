@@ -257,7 +257,6 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igStringObj.h"
 extern "C" void func_0024CC30(void* arg);
 struct igPsx2ContextNode { char _pad00[8]; int _08; igObject* _object; bool _10; char _pad11[7]; char _18[0x390]; long _3A8; char _pad3B0[8]; igPsx2ContextNode* _next; }; /* hand: alch176. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
-extern "C" void func_001BD340(igPsx2VisualContext* context, bool enabled);
 extern "C" unsigned int func_0025FE20(int arg0, int w, int h, int z, int kind);
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep);
 extern "C" void func_00243B90(int* w, int* h, int* x, int* y);
@@ -8985,7 +8984,8 @@ float igPsx2VisualContext::vfunc36C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD2E0);
 
-extern "C" void func_001BD340(igPsx2VisualContext* context, bool enabled) {
+extern "C" void func_001BD340(igVisualContext* visualContext, bool enabled) {
+    igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;
     if (D_0046EA40) {
         enabled = false;
     }
@@ -9436,7 +9436,8 @@ extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix
     func_0023F270(matrix);
 }
 
-extern "C" void func_001BE2B0(igPsx2VisualContext* context, int numPasses) {
+extern "C" void func_001BE2B0(igVisualContext* visualContext, int numPasses) {
+    igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;
     if (context->_bMultiPassNum == numPasses) {
         D_00472074++;
     }
@@ -9976,7 +9977,8 @@ extern "C" void func_001C4EF0(igPsx2VisualContext* context) {
     }
 }
 
-extern "C" void func_001C4F20(igPsx2VisualContext* context, int unitID, bool projective) {
+extern "C" void func_001C4F20(igVisualContext* visualContext, int unitID, bool projective) {
+    igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;
     if (unitID < 8) {
         if (context->_currentTextureProjectiveState[unitID] == projective) {
             D_004720AC[unitID]++;

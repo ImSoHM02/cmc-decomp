@@ -325,7 +325,6 @@ extern "C" int func_0021E190(igTraversal* traversal, igNode* node);
 extern "C" int func_0021E1A0(igTraversal* traversal, igNode* node);
 extern "C" int func_0021E2B0(igTraversal* traversal, igNode* node);
 extern "C" int func_0021E480(igTraversal* traversal, igNode* node);
-typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node);
 extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function);
 extern "C" int func_0022ED30(igTraversal* traversal, igNode* node);
 extern "C" int func_00213700(igTraversal* traversal, igNode* node);

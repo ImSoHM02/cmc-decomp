@@ -2,6 +2,7 @@
 #include <string.h>
 #include "alchemy/igTypes.h"
 #include "game/stage.h"
+#include "game/orient.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. The camera
@@ -77,11 +78,10 @@ void *func_0036EA00(s32 index);
 UnkCamEntry *func_0036EAF0(UnkCamEntry *entry);
 void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, UnkVec3 *angles);
 
-extern igMatrix44f D_004FE090;
 
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA0D0(igMatrix44f *m, UnkVec3 *out);
-void func_001DD370(UnkVec3 *out, igMatrix44f *a, igMatrix44f *b);
+void func_001DD370(UnkVec3 *out, const igVec4f *in, igMatrix44f *m);
 void func_002AFDA0(void *entry, igMatrix44f *out);
 void func_00312240(UnkVec3 *out, UnkVec3 *in);
 UnkNode *func_003175F0(s32 list, const char *name);
