@@ -356,7 +356,6 @@ void func_002B6340(UnkPair *pair, s32 a, s32 b) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Sets the callback pair (0x1C/0x20) of every tracked node of a value's address. */
 extern "C" void func_002B6360(void *value, s32 callback, s32 arg) {
     UnkTrackSlot *slot = D_0048F810.slots;
@@ -367,9 +366,6 @@ extern "C" void func_002B6360(void *value, s32 callback, s32 arg) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6360);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B63C0);
 

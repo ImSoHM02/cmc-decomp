@@ -217,7 +217,6 @@ void func_00306310(UnkObj306310 *obj, const void *src, u32 size) {
     obj->flags |= 4;
 }
 
-#ifdef NON_MATCHING
 /* Loads the object's message (group 0xF, number unk3C) into its data and sets flag 4. */
 extern "C" void func_00306350(UnkObj306310 *obj) {
     s32 size;
@@ -225,11 +224,7 @@ extern "C" void func_00306350(UnkObj306310 *obj) {
     func_00306310(obj, msg, size);
     obj->flags |= 4;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306350);
-#endif
 
-#ifdef NON_MATCHING
 /* Sets the object's message number, loads it and sets flag 2. */
 extern "C" void func_003063C0(UnkObj306310 *obj, u16 n) {
     s32 size;
@@ -239,9 +234,6 @@ extern "C" void func_003063C0(UnkObj306310 *obj, u16 n) {
     func_00306310(obj, msg, size);
     obj->flags |= 2;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003063C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306430);
 
