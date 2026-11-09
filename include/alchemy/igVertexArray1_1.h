@@ -17,7 +17,7 @@ public:
     IG_DECLARE_META(igVertexArray1_1)
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int vfuncF0(); /* 0xF0 allocates _vdata[15] (format bits 20..21 words per vertex), returns its size */ /* hand: toolsfix4, return type alch129 */
-    virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual int vfuncF4(); /* 0xF4 allocates _vdata[17] and _vdata[18] (format bits 22, 23: 12 bytes per vertex), returns their size */ /* hand: toolsfix4, return type triage2 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
     virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 */ /* hand: alch82 */
     virtual unsigned int* vfunc5C(); /* 0x5C */ /* hand: alch19 */ /* vtab7: in both vtables */
