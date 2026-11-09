@@ -216,7 +216,7 @@ extern "C" void func_00243B20(short a, short b);
 extern "C" void func_00244350();
 extern "C" void func_0023EC20(int on);
 extern "C" void func_0023EB10(int on);
-extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext);
+extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID);
 extern int D_00472098;
 extern int D_0047209C;
 extern igMetaField* D_00470450;
@@ -7040,7 +7040,28 @@ float igPsx2VisualContext::vfuncE0(int index) {
     return ((igPsx2BufList*)_pBufList)->at(index)->_18;
 }
 
+#ifdef NON_MATCHING
+/* Min/max macros: the target evaluates the inner minimum twice, as a macro expansion does. */
+#define IG_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define IG_MAX(a, b) ((a) > (b) ? (a) : (b))
+/* Sets the hardware scissor from the viewport or the scissor box, clamped to the current buffer (alch210). */
+extern "C" void func_001B34C0(igPsx2VisualContext* context) {
+    igPsx2BufEntry* buf = ((igPsx2BufList*)context->_pBufList)->at(context->_currentBuf);
+    if (buf) {
+        if (context->_scissorType == IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT) {
+            func_0023F440(IG_MAX(IG_MIN(context->_iViewportX, buf->_00), 0), IG_MAX(IG_MIN(context->_iViewportY, buf->_04), 0),
+                          IG_MAX(IG_MIN(context->_iViewportW, buf->_00 - context->_iViewportX), 1),
+                          IG_MAX(IG_MIN(context->_iViewportH, buf->_04 - context->_iViewportY), 1));
+        } else {
+            func_0023F440(IG_MAX(IG_MIN(context->_scissorX, buf->_00), 0), IG_MAX(IG_MIN(context->_scissorY, buf->_04), 0),
+                          IG_MAX(IG_MIN(context->_scissorW, buf->_00 - context->_scissorX), 1),
+                          IG_MAX(IG_MIN(context->_scissorH, buf->_04 - context->_scissorY), 1));
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B34C0);
+#endif
 
 void igPsx2VisualContext::vfunc2E4(int x, int y, int w, int h) {
     _scissorX = x;
@@ -8002,17 +8023,89 @@ void igPsx2MultiTextureExt::vfunc70(int unitID, int functionType, unsigned int s
 
 void igPsx2MultiTextureExt::vfunc74(int unitID, int functionType, int mode) {
     _blendFunction = (TEXTURE_FUNCTION_PSX2)mode;
-    func_001B8BD0(this);
+    func_001B8BD0(this, unitID);
 }
 
 void igPsx2MultiTextureExt::vfunc78() {
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001B8B80(igPsx2MultiTextureExt* ext, bool state) {
+    ext->_blendingState = state;
+    func_001B8BD0(ext, 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8B80);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_001B8B90(igPsx2MultiTextureExt* ext, int a, int b, int c, int d, unsigned char fix, int unitID) {
+    ext->_blendA = (igPsx2MultiTextureExt::BLENDING_FUNCTION_COLOR_PSX2)a;
+    ext->_blendB = (igPsx2MultiTextureExt::BLENDING_FUNCTION_COLOR_PSX2)b;
+    ext->_blendC = (igPsx2MultiTextureExt::BLENDING_FUNCTION_ALPHA_PSX2)c;
+    ext->_blendD = (igPsx2MultiTextureExt::BLENDING_FUNCTION_COLOR_PSX2)d;
+    ext->_blendFIX = fix;
+    if (ext->_blendingState) {
+        func_001B8BD0(ext, unitID);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8B90);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID) {
+    int stage = unitID > 1 ? unitID - 1 : 0;
+    D_0047A9D0 = unitID;
+    D_0047C420 = &D_0047A9E0[stage];
+    if (ext->_blendingState) {
+        func_0023E920(ext->_blendA, ext->_blendB, ext->_blendC, ext->_blendD, ext->_blendFIX);
+    } else {
+        switch (ext->_blendFunction) {
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_REPLACE:
+            func_0023E920(0, 2, 2, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_ADD:
+            func_0023E920(0, 2, 2, 1, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_SUBTRACT:
+            func_0023E920(0, 1, 2, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_DESTINATION_MINUS_SOURCE:
+            func_0023E920(1, 0, 2, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA:
+            func_0023E920(0, 2, 0, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA_ADD_COLOR:
+            func_0023E920(0, 2, 0, 1, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA_SUBTRACT:
+            func_0023E920(0, 1, 0, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA_DESTINATION_MINUS_SOURCE:
+            func_0023E920(1, 0, 0, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA:
+            func_0023E920(0, 2, 1, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_ADD_COLOR:
+            func_0023E920(0, 2, 1, 1, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_SUBTRACT:
+            func_0023E920(0, 1, 1, 2, 0x80);
+            break;
+        case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_DESTINATION_MINUS_SOURCE:
+            func_0023E920(1, 0, 1, 2, 0x80);
+            break;
+        }
+    }
+    D_0047A9D0 = 0;
+    D_0047C420 = D_0047A9E0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8BD0);
+#endif
 
 void igPsx2ScissorExt::vfunc6C(igVisualContext* context) {
     _context = (igPsx2VisualContext*)context;
@@ -9664,7 +9757,86 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec3fFRC7igVec3f
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__19igPsx2ParticleArrayFPvUi);
 
+#ifdef NON_MATCHING
+/* PS2 particle buffer set-up (alch210; 8 diffs: v0/v1 swapped on the two igParticleFormat two-field tests, hard-functions row). */
+/* The PS2 layer's particle buffer description (0x3C bytes, filled here; the layer sizes and fills the buffer). */
+struct Ps2ParticleFormat {
+    unsigned int _maxNum; /* 0x00 */
+    int _primType; /* 0x04 0-5 the igParticleFormat draw type, 6 sprites */
+    unsigned char _position; /* 0x08 */
+    unsigned char _color; /* 0x09 */
+    unsigned char _width; /* 0x0A */
+    unsigned char _height; /* 0x0B */
+    unsigned char _textureCoord; /* 0x0C */
+    unsigned char _pad0D[3]; /* 0x0D */
+    void* _data; /* 0x10 */
+    unsigned char _pad14[0x28]; /* 0x14 */
+};
+extern "C" int func_002526D0(Ps2ParticleFormat* format);
+extern "C" void func_00252B70(Ps2ParticleFormat* format);
+extern "C" void func_00252F40(Ps2ParticleFormat* format, unsigned int index, const float* position, const float* velocity, const float* acceleration);
+extern "C" void func_00253000(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
+extern "C" void func_00253140(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
+extern "C" void func_002532B0(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
+extern "C" int func_001BEC20(igPsx2ParticleArray* array) {
+    array->_ps2ParticleFormat = func_00160E30(array)->vfuncC4(0x3C);
+    Ps2ParticleFormat* format = (Ps2ParticleFormat*)array->_ps2ParticleFormat;
+    format->_position = array->_particleFormat->_position;
+    format->_color = array->_particleFormat->_color;
+    format->_width = array->_particleFormat->_width;
+    format->_height = array->_particleFormat->_height;
+    format->_textureCoord = array->_particleFormat->_textureCoord;
+    format->_maxNum = array->_maxNum;
+    if (array->_particleFormat->_spriteType) {
+        format->_primType = 6;
+    } else {
+        switch (array->_particleFormat->_primType) {
+        case 0:
+            format->_primType = 0;
+            break;
+        case 1:
+            format->_primType = 1;
+            break;
+        case 2:
+            format->_primType = 2;
+            break;
+        case 3:
+            format->_primType = 3;
+            break;
+        case 4:
+            format->_primType = 4;
+            break;
+        case 5:
+            format->_primType = 5;
+            break;
+        }
+    }
+    int size = func_002526D0(format);
+    void* data = func_00160E30(array)->alloc(size, 0x10);
+    format->_data = data;
+    func_00252B70(format);
+    if (array->_particleArray) {
+        for (unsigned int i = 0; i < array->_maxNum; i++) {
+            float* particle = (float*)((char*)array->_particleArray + i * array->_particleDataSize);
+            func_00252F40(format, i, particle, particle + 3, particle + 6);
+            if (array->_particleFormat->_color) {
+                func_00253000(format, i, particle + 9, particle + 13, particle + 17);
+            }
+            if (array->_particleFormat->_height || array->_particleFormat->_width) {
+                func_00253140(format, i, particle + 21, particle + 23, particle + 25);
+            }
+            if (array->_particleFormat->_textureCoord) {
+                func_002532B0(format, i, particle + 27);
+            }
+        }
+        func_0014F610(array->_particleArray);
+    }
+    array->_particleArray = (float*)data;
+    return size;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BEC20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__19igPsx2ParticleArrayFP12igMetaObject);
 
