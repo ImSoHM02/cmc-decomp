@@ -4095,3 +4095,9 @@ ctor1's igCommonTraversal trial finished, from main `b2c8bdb`. Script: `build/ct
 - **`func_00209080` (0x209080) is the only code that moved** (27 bytes; the rest of the image, igFrustCullTraversal included, stayed identical). Read through `igRef::operator T*()`, `manager` takes s0 instead of s2 and `stack`/`index` rotate through s1/s2. Swapping the declarations of `manager` and `target` only swaps the two loads. Reading the held pointer directly, `igAttrStackManager* manager = traversal->_attrStack._ptr;`, gives the original's allocation: exact again. `._ptr` reads are already used about 118 times in `src/`; the spelling is for a ruling.
 - **42 functions now 100%:** `instantiateVtable__17igCommonTraversalFv`, 23 of the 24 constructor copies (0x1F2980-0x1F2AA0, plus the earlier 0x1E19C0, 0x1F0EB0, 0x1F1BE0, 0x1F1BF0, whose INCLUDE_ASM lines keep their `func_` names and link; 0x1262B0 in alchemy_1169E0 is named but did not change score), `__ct__11igTraversalFv` and 17 `__dt__<n>igRef<...>Fv` destructor copies.
 - GATES ctor2 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 42 better (42 now 100%), 0 worse, 0 new; matched functions 7711 -> 7753
+
+## alch219, 2026-11-09
+- Exact and unguarded: `func_001DAB70` (perspective from fields of view), `func_001DBF80` (quaternion to Euler angles; the matrix local's constructor is the identity call). `include/math.h` gains `tanf`, `asinf`, `atanf`, `atan2f`.
+- Guarded: `func_001DA530` (9 diff), `func_001DA0F0` (12 diff). Bare with a row: `func_001DA6A0` (24 diff; its body WARNs in defuse_check on a `mula.s` operand order, so it is not in the source).
+- Rows in `docs/hard-functions.md` after `func_001DBED0`. Hand-off: `handoff/alch219.md`.
+- GATES alch219 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (2 now 100%), 0 worse, 0 new; matched functions 7711 -> 7713

@@ -22,6 +22,10 @@ float sqrtf(float x);
 /* Called out of line by the Alchemy math code (0x1DBCE0). */
 float sinf(float x);
 float cosf(float x);
+float tanf(float x);
+float asinf(float x);
+float atanf(float x);
+float atan2f(float y, float x);
 #endif
 
 #ifdef __cplusplus
