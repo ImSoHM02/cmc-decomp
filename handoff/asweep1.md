@@ -1,28 +1,33 @@
-# asweep1 hand-off (near-miss sweep of guarded Alchemy functions)
+# asweep chain hand-off (near-miss sweep of guarded Alchemy functions), after asweep2
 
-Base 465b9189. List: `build/asweep1/listnm.py` (game74's, pointed at `src/alchemy/`), rows via
-`build/asweep1/rows.py`. 55 guarded Alchemy functions at 95% or more in the starting report.
+List: asweep1's `build/tools-shared/worker_tools/asweep1/list.txt` (55 guarded Alchemy functions at
+95% or more), rows via its `rows.py`. asweep2's tries are in `build/asweep2/` (blocks `*.txt`,
+`sub.py` applies `@@old/@@new/@@end` edits to a block, `docs.py` the doc edits).
 
-Done: `vfuncA0__20igPsx2VertexArray1_1FiPC7igVec4f` exact and unguarded (float locals declared
-b, g, a, r; assigned x, y, z, w).
+Done by asweep2 (exact, unguarded, build byte-identical):
+- `func_00209740`: `igCommonTraversal* traversal = (igCommonTraversal*)a;` (a typed copy of the
+  first parameter is numbered after the second and swaps their saved registers).
+- `createBinding__11igAnimation...`: `int i;` declared before `count`/`bound`, `for (i = 0; ...)`.
 
-Looked at, one or two tries each, rows updated (asweep1, 2026-11-10):
-- `vfuncA4__20igMemoryRefMetaFieldFP8igObjectP11igDirectory` (2 diff, `b; nop`): fillprobe
-  shows no branch-optimiser change; the `b` goes to a label made after the arms.
-- `func_001C8420` (3), `func_001A5B90` (5), `func_001BEC20` (8), `func_001A2F10` (2 words).
+Tried, rows updated (asweep2, 2026-11-10): `vfunc54__19igAnimationDatabase...` (4),
+`func_001C8800` (7, frame), `vfunc54__15igParticleArray...` (8), `func_0021D1D0` (10, dump in
+`build/asweep2/dm0`: inline push's `this` v39 and `index` v40 come after all locals).
 
-Open targets, in order (not yet tried by this lane):
-1. `func_001C8800` (7, frame size only), `vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject` (4).
-2. `vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff` (8, v0/v1 in the
-   sprite branch; next: an inline format setter taking `units`).
-3. `func_0021D1D0` (10, registers), `vfunc54__19igPsx2ParticleArray...` (11),
-   `createBinding__11igAnimation...` (12), `func_001DA530` (9), `func_001DA0F0` (12).
-4. `func_00209740` (7): parameters a/b swap s1/s2; needs the owner's parameter types or a dump.
+Open targets, in order:
+1. Declaration-order puzzles the two levers above may move: `vfunc74__15igVisualContextFv`
+   (wants index s3 ... contexts s0; try `int index;` first plus the contexts pointer as the
+   last-assigned field copy), `vfuncF4__16igVertexArray1_1Fv` (three saved registers permuted),
+   `readPad__16igPsx2Controller...` (pressure/window swap), `func_00231080`, `func_00204FC0`
+   (a1/a2 temporaries).
+2. `vfunc54__19igPsx2ParticleArray...` (11): same v0/v1 pattern as the base's sprite branch.
+3. `func_001DA530` (9), `func_001DA0F0` (12): FP operand order, many tries already; low odds.
+4. The rest of `list.txt`.
 
-Skip: the alch238 four (igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary 0x70/0x78),
-3.0.3 rows (`func_002xxxxx` in 23DC20..261EF0 marked "under 3.0.3"), `vfunc12C` (ruling on a
-doubled `if (light)`), `vfunc318` (dumped), `update__10igDataPumpFl` (ruling 6).
+Skip: the alch238 four (done), 3.0.3 rows, `vfunc12C` (ruling), `vfunc318` (dumped),
+`update__10igDataPumpFl` (ruling 6), `vfuncA4__20igMemoryRefMetaField...` (b;nop),
+`func_001A2F10`, `func_001C8420`, `func_001A5B90`, `func_001BEC20`.
 
-Avoid: a try block for a function whose guard region starts before its signature must copy the
-whole region (try.sh replaces the region); `func_001BEC20`'s starts at its type declarations.
-Read: `docs/matching-log.md` "## asweep1".
+Avoid: `try.sh --keep` with a block holding the whole `#ifdef NON_MATCHING` region nests a second
+guard; put such a block in by hand. A try block for a function whose guard region starts before
+its signature must copy the whole region.
+Read: `docs/matching-log.md` "## asweep2".

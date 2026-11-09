@@ -8221,14 +8221,13 @@ int igAnimation::getTrackIndex(const char* name) {
     return -1;
 }
 
-#ifdef NON_MATCHING
-/* alch155: registers only (count, bound, i in s1, s0, s2 in the original); see hard-functions.md. */
 int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* created = igAnimationBinding::instantiateFromPool(NULL);
     func_001FC970(created, hierarchy);
+    int i;
     int count = hierarchy->vfunc58();
     int bound = 0;
-    for (int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         int index = getTrackIndex(hierarchy->vfunc60(i));
         if (index != -1) {
             bound++;
@@ -8245,9 +8244,6 @@ int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBindi
     igObjectRef::release(created);
     return bound;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", createBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
-#endif
 
 int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* found = NULL;
@@ -9176,16 +9172,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209660);
 
-#ifdef NON_MATCHING
 extern "C" void func_00209740(igObject* a, igObject* b) {
-    igObject* result = func_00208A10(b, a);
+    igCommonTraversal* traversal = (igCommonTraversal*)a;
+    igObject* result = func_00208A10(b, traversal);
     igMatrix44f* matrix = (igMatrix44f*)((char*)b + D_00473030->_offset);
     func_001D9F90(matrix, (const igMatrix44f*)result);
-    func_00209080(result, (igTransform*)b, (igCommonTraversal*)a);
+    func_00209080(result, (igTransform*)b, traversal);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209740);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002097B0);
 
