@@ -69,7 +69,8 @@ typedef struct UnkPanelItem39 {
 
 /* The panel list D_005055B8 (view). */
 typedef struct UnkPanelList39 {
-    /* 0x000 */ UnkPanelItem39 *items[65];
+    /* 0x000 */ UnkPanelItem39 *items[64];
+    /* 0x100 */ s32 count;
     /* 0x104 */ s32 current;
 } UnkPanelList39;
 
@@ -167,8 +168,11 @@ s32 func_0039C280(void); s32 func_0039C610(void); s32 func_0039C6A0(void); s32 f
 s32 func_0039D3D0(void); s32 func_0039D580(void);  
 s32 func_0039DB60(void); s32 func_0039F910(void); s32 func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
-s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void); s32 func_003A4640(void);
-void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags); s32 func_003A4BC0(void); s32 func_003A4CC0(void);
+s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
+UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
+                              u8 arg7, u16 arg8, u8 arg9);
+void *__nw__FUi(u32 size);
+void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags); s32 func_003A4CC0(void);
 s32 func_003A4E30(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(void); void *func_003A5010(void *obj, s32 flags);
 s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
 
@@ -486,7 +490,23 @@ UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4B30);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4BC0);
+extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
+                              u8 arg7, u16 arg8, u8 arg9) {
+    UnkPanelItem39 *item;
+    s32 i;
+
+    item = (UnkPanelItem39 *)__nw__FUi(0x18);
+    if (item != NULL) {
+        item = func_003A4640(item, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+    }
+    for (i = 0; i < 64; i++) {
+        if (list->items[i] == NULL) {
+            list->items[i] = item;
+            list->count++;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4CC0);
 
