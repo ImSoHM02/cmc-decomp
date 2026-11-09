@@ -175,7 +175,35 @@ s32 func_003A7360(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7380);
+extern "C" void func_00326D20(void *marker, u8 x, u8 z);
+extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" s32 func_003270B0(void);
+extern "C" f32 D_004FE940;
+
+/* Script opcode: moves the marker D_004FE910 to the cell of the player in bit 1 of the battle
+ * flags (operand 0) or of the other player. */
+extern "C" s32 func_003A7380(void) {
+    u8 side;
+
+    if (D_0048FD40.code[D_0048FD40.pos] == 0) {
+        if (!D_0048FDE0.vars.bits18A.bit1) {
+            side = 0;
+        } else {
+            side = 1;
+        }
+    } else {
+        if (!D_0048FDE0.vars.bits18A.bit1) {
+            side = 1;
+        } else {
+            side = 0;
+        }
+    }
+    func_00326D20(&D_004FE910, D_0048FDE0.vars.unk18B[side], D_0048FDE0.vars.unk18D[side]);
+    func_00328EF0(-1, &D_004FE940, 0, 0);
+    func_003270B0();
+    D_0048FD40.pos++;
+    return 1;
+}
 
 extern "C" s32 func_003A7460(void) {
     UnkActor *actor = &D_004FEA30[D_00503230.current];

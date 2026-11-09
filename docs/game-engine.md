@@ -472,6 +472,7 @@ Battle-screen handlers (`game_34A070`, `game_353BD0`, table `D_00417200`): each 
 - Key items (game70): `UnkKeyItem` 0xD8 is a word set by halves; `func_003B9F20` (an opcode handler, argument bit 0 and `time <= 0`) sets it to low 0x4000, high 0x800, or clears the high half when `time > 0`.
 
 - Mark-gated jump (`func_0038B320`, game83): jumps by the signed 16-bit offset after the opcode (low byte first) when mark bit 0 is set and actor 0 is the current actor (`D_00503230.current`), or mark bit 16 and actor 16; otherwise steps over the offset.
+- Marker to a player's cell (`func_003A7380`, game84): side = bit 1 of `D_0048FDE0.vars.bits18A` (operand byte 0) or the other side; moves the board marker `D_004FE910` to (`unk18B[side]`, `unk18D[side]`), then `func_00328EF0(-1, &D_004FE940, 0, 0)` and `func_003270B0()`, like the board-centre opcode `func_002C8150`.
 - Board mode step (`func_0038C140`, game83): op[0] == 0 steps the four-bit value of `D_004934ED` up, back to 0 at op[1]; otherwise down, wrapping to op[1] - 1.
 - Battle record pick (`func_002F4B70`, game83): stores record `base + D_0050A25C * 3` of the 0x50-byte table `D_005099D0` (`base` from side op[0]) in `D_0050A260`, branches by op[3..4] when the record's first byte is 0xFF (empty) and by op[1..2] otherwise, and plays sound 1.
 
