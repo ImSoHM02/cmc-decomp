@@ -16519,7 +16519,6 @@ bool igStackMemoryPool::vfunc140(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
 }
 
-#ifdef NON_MATCHING
 void igStackMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     unsigned int* header = (unsigned int*)_nextInt + 1;
     unsigned int last = (unsigned int)blocks[count - 1];
@@ -16548,9 +16547,6 @@ void igStackMemoryPool::vfuncEC(unsigned int count, void** blocks) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igStackMemoryPoolFUiPPv);
-#endif
 
 void igStackMemoryPool::vfuncF4(void* block) {
     if (block != NULL && vfunc140(block)) {
