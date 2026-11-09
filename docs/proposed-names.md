@@ -386,6 +386,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 
 - `igNamedPoolTable` (alchemy_1169E0, vtable 0x460A00): an invented name (alch128). The class has no meta of its own and the image gives no name; rename it when evidence turns up.
 - `igMemoryPoolArray` (alchemy_1169E0): an invented name (alch236) for the `{ igMemoryPool** _data; int _count; }` lists at `D_00470AB8` and `D_00470AB0` that igMemoryPool slot 0x68 walks. Layout from the code; likely an Alchemy typed list, so rename it when its class turns up.
+- `igBufferNode` (alchemy_1169E0): an invented name (alch240) for the linked node view used by `func_0016BFD0` and `func_0014D150` (next 0x04, prev 0x08, buffer 0x10). Rename it when its class turns up.
 
 - `setEnvMapTexture__23igEnvironmentMapShader2FP17igTextureCubeAttr` (0x8C of igEnvironmentMapShader2): inferred by sig9 from the neighbouring named setters and the field `_envMapTexture`; not a name found in the image.
 
