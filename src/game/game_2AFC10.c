@@ -259,7 +259,6 @@ extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
     obj->flags |= 3;
 }
 
-#ifdef NON_MATCHING
 extern "C" {
 void func_002B6000(void *value, void *anim);
 void *func_002B4E30(void *value, s32 arg1, void *base, const void *target, s32 type, u16 count, s32 mode, f32 time);
@@ -290,9 +289,6 @@ extern "C" void *func_002B03F0(UnkObj2AFD20 *obj, UnkVec4 *target, s32 time, s32
     obj->flags |= 3;
     return anim;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B03F0);
-#endif
 
 void func_002B04E0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
     func_002B61D0(&obj->x, &target, arg1, 7, arg2);
@@ -384,7 +380,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0BF0);
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0DA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1080);
-
 
 /* Puts obj at from at once, then moves it to to over time (func_002B03F0, w = 1). */
 extern "C" void func_002B1220(UnkObj2AFD20 *obj, UnkVec3f *from, UnkVec3f *to, s32 time, s32 mode) {

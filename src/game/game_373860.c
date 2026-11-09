@@ -195,7 +195,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373C20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373D60);
 
-#ifdef NON_MATCHING
 extern "C" void *func_0014F420(u32 size);
 
 /* Makes item a copy of src: releases what it holds first (flags bit 0), then copies the key,
@@ -226,9 +225,6 @@ extern "C" void func_00374410(UnkKeyItem *item, UnkKeyItem *src) {
     item->unk108 = src->unk108;
     item->unk10C = src->unk10C;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374410);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374520);
 

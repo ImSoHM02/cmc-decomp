@@ -607,7 +607,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5400);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
 
-#ifdef NON_MATCHING
 extern "C" s32 D_0050A260;
 extern "C" void func_00306210(UnkBattleObj *obj);
 extern "C" void func_003063C0(UnkBattleObj *obj, u16 n);
@@ -637,9 +636,6 @@ extern "C" s32 func_002F5660(void) {
     D_0048FD40.pos++;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5660);
-#endif
 
 extern "C" s32 func_002F5770(void) {
     if ((u16)func_003189D0(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
