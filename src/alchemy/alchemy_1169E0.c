@@ -416,6 +416,7 @@ extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+extern "C" igMemoryPool* func_00159640(const char* name);
 extern "C" int fioClose(int fd);
 extern "C" void func_0014CC20(__internalObjectList* list, int capacity);
 extern "C" igStringRef func_0015BE60(igMetaEnum* metaEnum, int value);
@@ -12938,7 +12939,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__25igObjectRefArr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__25igObjectRefArrayMetaFieldFP8igObject);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__25igObjectRefArrayMetaFieldFP8igObject);
+void igObjectRefArrayMetaField::vfunc80(igObject* object) {
+    if (_persistent) {
+        if (_refCounted) {
+            for (int i = 0; i < _num; i++) {
+                igObject* ref = ((igObject**)((char*)object + _offset))[i];
+                if (ref) {
+                    igObjectRef::release(ref);
+                }
+            }
+        }
+        igRefMetaField::vfunc80(object);
+    }
+}
 
 void igObjectRefArrayMetaField::vfunc68(igObject* object) {
     for (int i = 0; i < _num; i++) {
@@ -13074,7 +13087,24 @@ int igObjectRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directo
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__20igObjectRefMetaFieldFP8igObject);
+void igObjectRefMetaField::vfunc74(igObject* object) {
+    if (_construct) {
+        igMemoryPool* pool;
+        if (_poolName._string && _poolName._string[0]) {
+            pool = func_00159640(_poolName._string);
+            if (!pool) {
+                pool = func_00160E30(object);
+            }
+        } else {
+            pool = func_00160E30(object);
+        }
+        igObject* value = func_0015D620(_metaObject, pool);
+        func_00163050(this, object, value);
+        if ((_refCounted || _destruct) && value) {
+            igObjectRef::release(value);
+        }
+    }
+}
 
 void igObjectRefMetaField::vfunc78(igObject* object) {
     if (_destruct) {

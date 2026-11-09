@@ -3654,6 +3654,7 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - Exact first try: igObjectRefMetaField 0x74 (construct: `if (_poolName._string && _poolName._string[0]) { pool = func_00159640(name); if (!pool) pool = func_00160E30(object); } else pool = func_00160E30(object);`, then `func_0015D620(_metaObject, pool)`, `func_00163050`, release when `(_refCounted || _destruct) && value`); igObjectRefArrayMetaField 0x80 (`if (_persistent) { if (_refCounted) release each of the _num refs; igRefMetaField::vfunc80(object); }`).
 - igObjectRefArrayMetaField 0x74: same pool shape and a `_num` loop; register numbering only (16, then 11 diffs), see its hard-functions row.
 - igMemoryRefMetaField 0x74 not written: it calls `func_0015B640(&result, this, object, count, pool)` with a hidden result at sp+0x4C, and game_32E630 declares `func_0015B640` differently; type that callee first. Its pool lookup is the same shape as above, with `count = (_memSize + size - 1) / size` (unsigned, `size` the `unsigned short` from `_memType->vfunc5C()`).
+- GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
 ## sig20, 2026-11-09
