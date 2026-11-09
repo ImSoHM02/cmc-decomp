@@ -3975,10 +3975,6 @@ void* igIntersectTraversal::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBCF0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBD70);
-
 void igIntersectTraversal::registerClass() {
     func_0015E780(arkRegister);
 }
