@@ -211,7 +211,6 @@ s32 func_003AD510(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD510);
 #endif
 
-#ifdef NON_MATCHING
 /* Script opcode: takes the first free wait entry and points it at the s16 operand's offset
  * from the operand. */
 s32 func_003AD5C0(void) {
@@ -230,9 +229,6 @@ s32 func_003AD5C0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD5C0);
-#endif
 
 s32 func_003AD670(void) {
     UnkWaitEntry *e = D_005053B0;
