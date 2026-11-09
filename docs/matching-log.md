@@ -3680,3 +3680,11 @@ Signature lane, from `b65348a`. Script `build/sig21/factproto.py` (regex pass ov
 - `func_0015DB70` back in C (alch196's body).
 - Not reached (hand-off `handoff/sig21.md`): the 0x15F4F0 rename to `operator new(size_t, int extra)` (NULL is `0` in common.h, so the 368 `new (NULL)` sites should pick the int overload without edits), igCallStackTable 0x60/0x68/0x64, igMemoryPool 0x54, igArenaMemoryPool 0x190, `func_001BD3B0`, `func_00160A90` callers.
 - GATES sig21 (factory prototypes and func_0015DB70): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7627 -> 7628. No vtable slot changed (vtfix not needed). Exact and linked: `func_0015DB70` (1169E0).
+
+## alch199, 2026-11-09
+triage2's near misses and the igGeometryAttr 0x7C signature in alchemy_1911B0/1DDC30 (from `b65348a`). Blocks `build/alch199/b1`-`b3.txt`, rename pairs `p1.txt` (sig17's `rn.py`).
+- Renamed: igGeometryAttr 0x7C `void (const igMatrix44f* matrix)`, base pure, the one override `vfunc7C__17igGeometryAttr1_5Fv` -> `vfunc7C__17igGeometryAttr1_5FPC11igMatrix44f` (0x111760, in 1027D0; its a1 goes to `func_001DB7E0` as the matrix). vtfix: vtables 456, same 456, differ 0.
+- `vfunc64__10igGeometryFPC11igMatrix44f` EXACT first try: `igAttrList* list = _attributes; unsigned int count = list->_count;` with an `unsigned int` index (`sltu`), the inline cast as `if (item && func_00160B00(item, igGeometryAttr::_Meta))`, and `unsigned char kind = (*attr->_vertexArray->vfunc5C() & 0xF0) >> 4;` (the `andi 0xFF`). Kept guarded; unguard_loop on 1DDC30 not run yet.
+- `func_001A8930`: count as the `for` header's second variable: 9. `vfuncF4`: reseatable `void** buffer; int bytes;` at the top: 12 (same permutation). `func_001A75C0`: no cast 27; `func_001A7590` declared `unsigned char`: 19, the same as the refused cast; reverted. Rows updated.
+- GATES alch199: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7627 -> 7628. Fresh build `7e40ec73e5d6c3f7712c144f50c2f37a44166cce`.
+- Not reached: the named-members category (list in `handoff/alch199.md`).
