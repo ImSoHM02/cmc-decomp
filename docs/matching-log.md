@@ -3657,6 +3657,15 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch209, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `925b651`). Blocks `build/alch209/*.txt` with `tools/lane/try.sh`; scripts `build/alch209/dis.sh` (target disassembly of one symbol), `perm.py` (line-order variants), `runv.sh` (score several block files).
+- igDirectory 0x5C exact: `int index = entry->_entryIndex; int count = _count;` before `if (index >= 0 && index < count)`; reading `_count` first lets its load fill the `bltz` delay slot (sig19's two spellings were 22 diffs).
+- igCallStackTable 0x6C exact first try: `unsigned int count = _hashIndex ? _hashIndex->_count : 0;` then `if (stack && _hashIndex && count)` with a `while (*stack)` sum and `return hash % count;` (the null-guarded count ternary is for a ruling if it is not covered by the accepted ternaries).
+- igCallStackTable 0x70 retyped `void` -> `bool` in the header (returns 1 when stored or with no buckets, 0 after the `vfunc74(capacity * 2)` rehash). Body 23 diffs (`f0.txt`), row in hard-functions.md.
+- igMemoryDictionary 0x70: two declaration orders, 18 and 19 diffs (worse than 13); row updated.
+- Unguarded by `tools/unguard_loop.sh` (2 out of the guard, byte-identical `7e40ec73`).
+- GATES alch209 (final, after unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7669 -> 7671.
+
 ## sig20, 2026-11-09
 igMetaField placeholder slots in alchemy_1169E0 (chain alch11v, from `b91bfa6`). Pairs `build/sig20/p1.txt` (sig17's `rn.py`), blocks `build/sig20/b1`-`b3.txt` with `tools/lane/try.sh`.
 - Renamed (19 symbols, base and every override together): 0x74/0x7C/0x80 `void (igObject* object)` (igMetaField, igStringMetaField 0x74, igCompoundMetaField 0x74/0x7C/0x80, igMemoryRefMetaField 0x74, igObjectRefArrayMetaField 0x74/0x80, igObjectRefMetaField 0x74/0x80, igRefMetaField 0x7C/0x80): every override keeps a1 as the object and adds `_offset` to it, the compound field passes a1 on to each member. 0xD4 `igStringRef (igObject* object, int arg)` (hidden return in a0; `vfuncDC(object + _offset, arg)`). Provisional, from bodies only: 0xE0 `igStringRef (void* value, int count, int arg, const char* separator, int width)` (the igRefMetaField override reads t1 with a default string and compares t2 with -1; the base reads a2/a3/t0) and 0xE4 `int (const char* string, void* value, int count, int arg)` (the base passes t0 on to 0xD8 as a fourth argument, so 0xD8 probably takes a third parameter; not changed here).
