@@ -81,6 +81,9 @@ void func_002FF330(s32 sound, s32 arg1, s32 arg2, f32 volume);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 extern u16 D_004FE920;
 extern u16 D_004FE922;
+s32 func_00328830(void);
+extern u16 D_004FE966;
+extern u16 D_004934E2;
 extern u16 D_0048FF26;
 extern s64 D_004934C8;
 }
@@ -255,8 +258,9 @@ extern "C" s32 func_003A9A30(void) {
     s32 z = D_004FE922;
     UnkActor *actor;
     s32 i;
+    UnkBoardCell *cell = &D_005033A0->cells[x + z * D_005033A0->sizes[D_005033A0->size]->w];
 
-    if (!(D_005033A0->cells[x + z * D_005033A0->sizes[D_005033A0->size]->w].flags & 0x40)) {
+    if (!(cell->flags & 0x40)) {
         D_0048FD40.pos += 2;
         D_0048FD40.pos += (s16)((operand[3] << 8) | operand[2]);
         return 1;
@@ -299,7 +303,44 @@ s32 func_003A9BC0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9CC0);
 
+/* Script opcode: when func_00328830 holds, jumps by the operand's first offset if the target
+ * actor (D_004FE966) belongs to another owner than the current one, is not card 0x115 and stands
+ * on a cell with flag 0x40 (counting D_004934E2 up); otherwise skips the operand. */
+#ifdef NON_MATCHING
+extern "C" s32 func_003A9E90(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *self = &D_004FEA30[D_00503230.current];
+
+    if (func_00328830()) {
+        UnkActor *target = &D_004FEA30[D_004FE966];
+        UnkActorInfo *info = target->info;
+
+        if (self->info->owner == info->owner) {
+            D_0048FD40.pos += (s16)((op[3] << 8) | op[2]);
+            D_0048FD40.pos += 2;
+            return 1;
+        }
+        if (info->id == 0x115) {
+            D_0048FD40.pos += (s16)((op[3] << 8) | op[2]);
+            D_0048FD40.pos += 2;
+            return 1;
+        }
+        UnkBoardCell *cell = &D_005033A0->cells[(s32)(target->cur.pos.x / 10.0f) +
+                                                (s32)(target->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w];
+
+        if (cell->flags & 0x40) {
+            D_004934E2++;
+            D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    }
+    D_0048FD40.pos += (s16)((op[3] << 8) | op[2]);
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9E90);
+#endif
 
 /* Script opcode: while D_004934D0.unk12 is below 2, func_0039A3E0 fills the list for the actor
  * 0xFE; an empty list (or unk12 2 or more) takes the signed 16-bit relative jump. */
