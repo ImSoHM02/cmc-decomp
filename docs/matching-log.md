@@ -4045,3 +4045,16 @@ Lane setup was back to full builds because the main checkout is built with the `
 - `func_0016E4E0` (arena init, 1169E0) committed guarded (`NON_MATCHING`), 20 diffs, 315 vs 315 words. It uses `igOsServices` for `D_00470B60`; `igArenaState` 0x7DC is now `int _pageSize7DC` (slot 0x38's page size; was `void* _value7DC`). The clamp is solved: `x > 0x4B ? x : 0x48` into a local gives `sltiu at` + `bnez at`. Only `igArenaChunk::init`'s size/body registers are left (target size a1, body a2); every spelling tried is in the row.
 - Hand-off (writing `handoff/report6.md` was refused by the harness, so it is here). Open in order: (1) `func_0016E4E0` from its row: call-site spellings (a local for the chunk, arguments in locals), a non-member inline, then a coloring dump; (2) the same `init` on `igMallocBlockHeader`, then `vfuncC4__18igMallocMemoryPoolFUi` and `alloc__18igMallocMemoryPoolFUiUs` (a second call site may show which `init` spelling is right); (3) igArenaMemoryPool slots 0x188 (`void* (void* address, int size)`) and 0x18C (`igResult (void* address, int size)`), forwarding to igOsServices 0x28/0x2C; (4) the other `func_00167BD0` callers from report5's list. Scripts in `build/tools-shared/worker_tools/report6/`: `b1.txt` (the 20-diff block), `variants.py BLOCK SPEC` (spellings of one block line), `hvariants.py HEADER BLOCK SPEC` (header edits, restores the header), `dchk.py CHK` (differing lines of a try.sh .chk), `guard.py UNIT BLOCK NAME` (puts a block in as a guarded body). Each try run takes about 25 s.
 - GATES report6 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7689 -> 7689
+
+## alch217, 2026-11-09
+- alchemy_1C9820, four exact and unguarded: `func_001DB9E0` (frustum planes of a perspective matrix),
+  `func_001DC3C0` (quaternion product, Gems form with eight named products A..H), `func_001D5FB0`
+  (plane transform), `func_001D8400` (creates the volume function tables).
+- Lever (0x1D5FB0): `sqrtf(v.dot(v))` gives the target's reload of `x` after the divide, and
+  reading a stack `igVec3f` only through `dot()` stops MWCC keeping `&local.y`/`&local.z` in
+  s-registers across calls. Plain member reads of the local after the call bring the CSE back
+  (0x1D6AF0, row).
+- `include/math.h`: `sinf`/`cosf` declared (C++ side, as `sqrtf`).
+- Rows added: `func_001DBCE0` (11 diff), `func_001D71F0` (47), `func_001D4290` (26),
+  `func_001D6AF0` (76), `func_001DBED0` (23). Hand-off: `handoff/alch217.md`.
+- GATES alch217: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7691 -> 7695

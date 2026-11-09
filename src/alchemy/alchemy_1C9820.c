@@ -2022,7 +2022,6 @@ int igMatrix44fMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5D90);
 
-#ifdef NON_MATCHING
 /* Transform a plane by a matrix: the normal as a direction, a point on the plane as a point. */
 extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix) {
     igVec3f point;
@@ -2039,9 +2038,6 @@ extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix) {
     plane->_offset = plane->_norm.dot(point);
     plane->_octant = func_001DC520(&plane->_norm);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5FB0);
-#endif
 
 /* Plane against box: the box corner opposite the plane's octant, classified by the plane. */
 extern "C" bool func_001D60B0(igPlane* plane, igAABox* box) {
@@ -2639,7 +2635,6 @@ extern "C" void func_001D83D0() {
     D_00472750 = func_001D8250;
 }
 
-#ifdef NON_MATCHING
 /* Creates the volume function tables. */
 extern "C" void func_001D8400() {
     D_00472770 = igRayIntersectionFunctionList::instantiateFromPool(func_001523F0());
@@ -2655,9 +2650,6 @@ extern "C" void func_001D8400() {
     D_00472760 = igExtendByFunctionList::instantiateFromPool(func_001523F0());
     D_00472768 = igContainsFunctionList::instantiateFromPool(func_001523F0());
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8400);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8510);
 
@@ -3277,7 +3269,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB7E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB8C0);
 
-#ifdef NON_MATCHING
 /* Frustum planes (left, right, bottom, top, near, far) of a perspective projection matrix. */
 extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, float* bottom, float* top,
                               float* nearPlane, float* farPlane) {
@@ -3295,9 +3286,6 @@ extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, f
     *bottom = -(width * (1.0f - m->m[2][1]));
     *top = 2.0f * width + *bottom;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB9E0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBAC0);
 
@@ -3372,7 +3360,6 @@ extern "C" void func_001DC2B0(igQuaternionf* out, const igQuaternionf* a, const 
     out->w *= inv;
 }
 
-#ifdef NON_MATCHING
 /* Quaternion product out = a * b with eight multiplies (the Graphics Gems form). */
 extern "C" void func_001DC3C0(igQuaternionf* out, const igQuaternionf* a, const igQuaternionf* b) {
     float A = (a->w + a->x) * (b->w + b->x);
@@ -3388,9 +3375,6 @@ extern "C" void func_001DC3C0(igQuaternionf* out, const igQuaternionf* a, const 
     out->z = D + 0.5f * (E - F - G + H);
     out->w = B + 0.5f * (-E - F + G + H);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC3C0);
-#endif
 
 /* igVec2f interpolation: a + t * (b - a). */
 extern "C" void func_001DC4A0(igVec2f* out, float t, const igVec2f* a, const igVec2f* b) {
