@@ -3855,3 +3855,10 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_001717B0` guarded NON_MATCHING (98 diffs, row written); `igArenaState` gained `_ranges7E4`, `_capacity7E8`.
 - The hand-off file `handoff/report1.md` was refused by the harness (report files blocked for subagents); its text is in the lane report.
 - GATES report1 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 7662 -> 7665
+
+## alch206, 2026-11-09
+- `func_00213F30` exact and unguarded (graph path walk: igTransform `vfunc94(time)` then multiply by `_m` unless `_target` is set; igTimeTransform `vfunc9C` maps the time), first try from the asm.
+- `func_0021D1D0` (intersect traversal reset): guarded NON_MATCHING, 10 diffs, registers only (matrix stack and push index swap s1/s2); the clear loop needs its own count local and index. Row written. `D_00437160` declared as the identity matrix.
+- `func_001FC970`: prototype now returns `bool`; left INCLUDE_ASM (the target's `sltu` test on `_hierarchy` draws an equiv_check WARN on our branch). Row written.
+- `vfunc94__10igGeometryFv`: `int` index as `for` and `while`, 34 each; row updated.
+- GATES alch206 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7662 -> 7663

@@ -245,6 +245,7 @@ extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" const char* D_003F0408; /* the string used when a counted string is empty (hand: alch47) */
 extern const float D_004372C8[3]; /* the zero vector (hand: alch55, also alchemy_1C9820) */
+extern const igMatrix44f D_00437160; /* the identity matrix (hand: alch206) */
 extern "C" int func_0022EA60(igTraversal* traversal, igNode* node); /* hand: alch47, traverses node (0x22EA60) */
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time);
 extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand: alch47 */
@@ -347,7 +348,7 @@ extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f
 extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix); /* hand: alch155 */
 extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch155 */
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
-extern "C" void func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
+extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
 extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* sig25: the directory named key (its result goes to func_0013B8E0) */
 extern "C" void* D_00470910;
 extern "C" const char D_0043AAD0[];
@@ -9853,7 +9854,21 @@ extern "C" int func_00213F20(igGraphPath* path) {
     return path->_path->_count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213F30);
+extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time) {
+    func_001D9A20(matrix);
+    for (int i = 0; i < count; i++) {
+        igNode* node = ((igNode**)path->_path->_data)[i];
+        if (func_0015DE80(node->getMeta(), igTransform::_Meta)) {
+            igTransform* transform = (igTransform*)node;
+            if (transform->_target == 0) {
+                transform->vfunc94(time);
+                func_001D9D70(matrix, &transform->_m);
+            }
+        } else if (func_0015DE80(node->getMeta(), igTimeTransform::_Meta)) {
+            time = ((igTimeTransform*)node)->vfunc9C(time);
+        }
+    }
+}
 
 igMetaObject* igNode::getMeta() {
     return _Meta;
@@ -10145,7 +10160,28 @@ void igIntersectTraversal::vfunc30(bool reset) {
     func_0021D1D0(this);
 }
 
+#ifdef NON_MATCHING
+/* alch206: registers only, the matrix stack and the pushed index swap s1/s2; see hard-functions.md. */
+extern "C" void func_0021D1D0(igIntersectTraversal* traversal) {
+    traversal->_matStack->_count = 0;
+    traversal->_matStack->push(&D_00437160);
+    igNodeList* list = traversal->_nodeStack;
+    int count = list->_count;
+    for (int i = 0; i < count; i++) {
+        igObject* node = ((igObject**)list->_data)[i];
+        if (node) {
+            igObjectRef::release(node);
+        }
+    }
+    int n = list->_count;
+    for (int j = 0; j < n; j++) {
+        ((igObject**)list->_data)[j] = NULL;
+    }
+    list->_count = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
+#endif
 
 void igIntersectTraversal::vfunc54() {
     igTraversal::vfunc54();
