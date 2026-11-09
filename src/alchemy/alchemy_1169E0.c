@@ -414,6 +414,8 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" unsigned int D_003F02B0; /* the empty key igMemoryDictionary::vfunc80 fills the new entries with (hand: alch215) */
+extern "C" unsigned int D_003F02A8; /* the empty key igMemoryDictionary::vfunc64 fills with (hand: alch215) */
 extern "C" bool D_0046E92C;
 extern "C" char D_0042CA80[];
 extern "C" void func_00177EE0(igArenaMemoryPool* pool);
@@ -10947,15 +10949,15 @@ igResult igLocationTable::vfunc58(int count) {
 }
 
 #ifdef NON_MATCHING
-/* Each call result is copied to a1 before its null test; the original tests v0 (row in hard-functions.md). */
+/* alch215: 2 diffs, the first func_0016C770 call loads the table before the offset (hard-functions.md). */
 igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result = D_0042B278;
+    const char* name;
     if (index >= 0 && index * 5 < _locations->_count) {
         unsigned int* location = (unsigned int*)_locations->_data + index * 5;
         *key = location[0];
         if (symbol) {
-            const char* name = func_0016C770(_symbolNames, location[1]);
-            if (name) {
+            if ((name = func_0016C770(_symbolNames, location[1])) != NULL) {
                 strncpy(symbol, name, symbolSize);
             } else {
                 *symbol = 0;
@@ -10963,8 +10965,7 @@ igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, in
         }
         *line = location[2];
         if (file) {
-            const char* name = func_0016C770(_sourceFileNames, location[3]);
-            if (name) {
+            if ((name = func_0016C770(_sourceFileNames, location[3])) != NULL) {
                 strncpy(file, name, fileSize);
             } else {
                 *file = 0;
@@ -11284,7 +11285,21 @@ bool igMemoryDictionary::vfunc68() {
     return _capacity != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__18igMemoryDictionaryFv);
+void igMemoryDictionary::vfunc64() {
+    int pairs = _memoryEntries->_count / 2;
+    igUnsignedIntListNoClean* entries = _memoryEntries;
+    unsigned int* entry = (unsigned int*)entries->_data;
+    int count = entries->_count;
+    for (int i = 0; i < count; i++) {
+        entry[i] = D_003F02A8;
+    }
+    _count = 0;
+    _cachedIndex = 0;
+    for (int i = 0; i < pairs; i++) {
+        entry[1] = (unsigned int)-1;
+        entry += 2;
+    }
+}
 
 int igMemoryDictionary::vfunc6C() {
     return _count;
@@ -11408,7 +11423,35 @@ unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMemoryDictionaryFi);
+igResult igMemoryDictionary::vfunc80(int capacity) {
+    igRef<igUnsignedIntListNoClean> old = _memoryEntries;
+    int oldCount = old->_count;
+    unsigned int* oldEntry = (unsigned int*)old->_data;
+    _capacity = capacity;
+    _cachedIndex = 0;
+    _memoryEntries.instantiate(func_00160E30(this));
+    _memoryEntries->setCapacity(_capacity * 2, sizeof(unsigned int));
+    if (_memoryEntries->_data == NULL) {
+        return D_0042B278;
+    }
+    _memoryEntries->setCount(_capacity * 2, sizeof(unsigned int));
+    igUnsignedIntListNoClean* entries = _memoryEntries;
+    int count = entries->_count;
+    unsigned int* entry = (unsigned int*)entries->_data;
+    for (int i = 0; i < count; i++) {
+        entry[i] = D_003F02B0;
+    }
+    _count = 0;
+    int i = 0;
+    while (i < oldCount) {
+        if (oldEntry[0] != 0) {
+            vfunc74(oldEntry[0], oldEntry[1]);
+        }
+        i += 2;
+        oldEntry += 2;
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00150E90);
 

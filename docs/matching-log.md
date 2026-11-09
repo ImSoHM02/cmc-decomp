@@ -3657,6 +3657,15 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch215, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `28b9918`). Blocks `build/alch215/a*.txt` (igMemoryDictionary 0x64), `b*.txt` (0x80), `c*.txt` (igLocationTable 0x5C, from `gen5c.py`), `d1.txt` (igLocationTable 0x64) with `tools/lane/try.sh`; scripts `runv.sh`, `put5c.py`.
+- igMemoryDictionary 0x64 exact: `int pairs = _memoryEntries->_count / 2;` through the field, then an `entries` local for `_data` and the count (the second `_count` load stays because the base differs), a fill loop with `D_003F02A8`, `_count = 0; _cachedIndex = 0;`, then a pair loop `entry[1] = -1; entry += 2;`. Through the field only: 28 diffs.
+- igMemoryDictionary 0x80 exact: `igRef<igUnsignedIntListNoClean> old = _memoryEntries;` (counted copy, released at both returns), `_memoryEntries.instantiate(func_00160E30(this))`, the inline setCapacity, `return D_0042B278` when `_data` is NULL, setCount, an `entries` local with the count read before `_data` (the other order: 6), the `D_003F02B0` fill, `_count = 0`, and `int i = 0; while (i < oldCount) { if (oldEntry[0] != 0) vfunc74(oldEntry[0], oldEntry[1]); i += 2; oldEntry += 2; }` (a `for` with `i += 2` in the head puts the pointer step first: 2 diffs; indexing `oldEntry[i]`: 38).
+- `D_003F02A8` and `D_003F02B0` declared `extern "C" unsigned int` (8-byte zero words in .data; only the first word is read).
+- igLocationTable 0x5C: 32 -> 2 diffs with the assignment in the null test (row); for a ruling: `if ((name = func_0016C770(...)) != NULL)` with `name` declared once.
+- Unguarded by `tools/unguard_loop.sh` (2 in 1169E0), byte-identical `7e40ec73`.
+- GATES alch215 (final, after unguarding): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7689 -> 7691.
+
 ## alch213, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `8f0f79c`). Blocks `build/alch213/w1.txt` (0x74), `x*.txt`/`y*.txt`/`z*.txt` (0x78), `v*.txt` (0x70) with `tools/lane/try.sh`; scripts `gen70.py`, `gen78.py` (variant writers), `findfn.sh` (finds a function's index in an mwdump by a code pattern; alch187's `t.sh` picks the first same-named function), `put78.py`.
 - igMemoryDictionary 0x74 exact first try: `int i = 0;` and the count and half before `if (capacity != 0)`, a list local for the first pair and the wrap, a do-while probe with the hit and the empty-key insert returning inside; `if (i >= half) return vfunc80(capacity * 2);`.
