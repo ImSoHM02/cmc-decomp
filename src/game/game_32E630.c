@@ -523,10 +523,7 @@ UnkObjRef func_00331110(UnkTrack *track) {
 void func_00331140(UnkTrack *track) {
     s64 time;
 
-    if (track->list44 == NULL) {
-        return;
-    }
-    if (track->list48 == NULL) {
+    if (track->list44 == NULL || track->list48 == NULL) {
         return;
     }
     if (track->unk52 == 0xFFFF) {
@@ -536,11 +533,11 @@ void func_00331140(UnkTrack *track) {
         track->unk52 = 0;
     }
     time = (s64)track->list48[track->unk52] * 1000000000 / 60;
-    if (track->unk80 < time) {
-        if (!(track->ticks < track->unk70)) {
+    if (time <= track->unk80) {
+        if (track->ticks < time) {
             return;
         }
-    } else if (track->ticks < time) {
+    } else if (track->ticks >= track->unk70) {
         return;
     }
     func_002FF330(track->list44[track->unk50], 0x40, 0, 120.0f);
