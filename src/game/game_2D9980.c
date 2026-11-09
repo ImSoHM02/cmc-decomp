@@ -1202,9 +1202,9 @@ s32 func_002DF330(UnkScriptThreads *threads, s32 owner) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DF330);
 #endif
 
-#ifdef NON_MATCHING
 /* The first live thread running the same script as thread `i`, other than the current one. */
 s32 func_002DF3A0(UnkScriptThreads *threads, s32 i) {
+    UnkScriptThread *target;
     s32 n;
 
     if ((u8)i == 0xFE) {
@@ -1212,18 +1212,16 @@ s32 func_002DF3A0(UnkScriptThreads *threads, s32 i) {
     } else if ((u8)i == 0xFF) {
         i = (u8)threads->cur;
     }
+    target = threads->items[(u8)i];
     for (n = 0; n < 0xFF; n++) {
         UnkScriptThread *thread = threads->items[n];
 
-        if (thread != NULL && n != threads->cur && threads->items[(u8)i]->start == thread->start) {
+        if (thread != NULL && n != threads->cur && target->start == thread->start) {
             return n;
         }
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DF3A0);
-#endif
 
 #ifdef NON_MATCHING
 /* The first free slot from `i` to `end`. */

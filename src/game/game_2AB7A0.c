@@ -498,20 +498,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ABCC0);
 #endif
 
 /* The slot of a stage entry, or -1. */
-#ifdef NON_MATCHING
 s32 func_002ABFC0(UnkStage *stage, UnkStageEntry *entry) {
+    UnkStageEntry **entries = stage->entries;
     s32 i;
 
-    for (i = 0; i < 256; i++) {
-        if (stage->entries[i] == entry) {
+    for (i = 0; i < 256; i++, entries++) {
+        if (*entries == entry) {
             return i;
         }
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ABFC0);
-#endif
 
 /* The first slot from `start` whose entry has the id, or -1. */
 #ifdef NON_MATCHING
