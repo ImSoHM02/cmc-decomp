@@ -213,8 +213,8 @@ public:
     virtual igResult vfunc17C(); /* 0x17C */ /* locked vfunc180 (alch120) */
     virtual igResult vfunc180(); /* 0x180 */ /* (alch120) */
     virtual void* vfunc184(void* block, unsigned int size, unsigned short alignment); /* 0x184 */ /* hand: alch20 */
-    virtual void vfunc188(); /* 0x188 placeholder, signature unknown */
-    virtual void vfunc18C(); /* 0x18C placeholder, signature unknown */
+    virtual void* vfunc188(void* address, int size); /* 0x188 maps pages through igOsServices 0x28 and widens _start80C/_end810; -1 when _size is set */ /* hand: report7 */
+    virtual igResult vfunc18C(void* address, int size); /* 0x18C unmaps pages through igOsServices 0x2C; D_0042B278 when _size is set */ /* hand: report7 */
     virtual void vfunc190(); /* 0x190 */ /* hand: sig30. Tail call to igOsServices slot 0x30, a0 only (sig29) */
     virtual void vfunc194(); /* 0x194 placeholder, signature unknown */
     virtual void* vfunc198(); /* 0x198 */ /* hand: alch63 */

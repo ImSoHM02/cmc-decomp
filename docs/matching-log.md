@@ -4073,3 +4073,10 @@ A study of whether the large Alchemy units should be cut at original-file bounda
 - Rows added: `func_001DBCE0` (11 diff), `func_001D71F0` (47), `func_001D4290` (26),
   `func_001D6AF0` (76), `func_001DBED0` (23). Hand-off: `handoff/alch217.md`.
 - GATES alch217: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 7691 -> 7695
+
+## report7, 2026-11-09
+- Exact and unguarded in alchemy_1169E0: `vfunc188__17igArenaMemoryPoolFPvi`, `vfunc18C__17igArenaMemoryPoolFPvi` (renamed from `...Fv` in symbol_addrs and INCLUDE_ASM; header slots `void* (void* address, int size)` and `igResult (void* address, int size)`), `vfunc16C__17igArenaMemoryPoolFv` (both report sites fit `IG_REPORT_WARNING`; the level test is `_messageLevel >= 3`, `> 2` gives `slti at`; it stores `_arenaState = NULL` inside `if (_arenaState)` and again after it, as the target does: needs a ruling).
+- `func_0016E4E0`: still 20 diffs; mwdump shows the inline values coloured in descending vreg order (index, body, size, chunk), and `body` needs a vreg below the size argument. Row updated.
+- `vfuncC4__18igMallocMemoryPoolFUi` inlines a different header writer (user size, `size < 0x80000`), not `igArenaChunk::init`.
+- Hand-off (writing `handoff/report7.md` was refused by the harness): open in order (1) `func_0016E4E0` from its row (two-level inline so `body` is created first, then `mwdump_read.py --sim`); (2) `vfuncC4`/`alloc` of igMallocMemoryPool with their own `igMallocBlockHeader` inline (index from `vfunc154() >> 1`, sra); (3) `vfunc1A0__17igArenaMemoryPoolFv`, `func_001B8FF0`, `func_001C2AB0`, `vfunc128__19igPsx2VisualContextFv`, `createRenderDestination__19igPsx2VisualContext...`, `vfunc2F4__19igPsx2VisualContextFv`. Scripts in the lane worktree `build/report7/` (variants.py, hvariants.py, dchk.py with report7 paths; b1.txt now carries its externs inside the block).
+- GATES report7 (before unguard): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 7691 -> 7694. After unguard_loop: build byte-identical (SHA-1 7e40ec73), gates rerun EXIT 0.

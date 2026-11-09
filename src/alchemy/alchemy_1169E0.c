@@ -15122,7 +15122,47 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF0__17igArenaMemoryP
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc168__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc16C__17igArenaMemoryPoolFv);
+extern "C" bool D_0046E97C;
+extern "C" bool D_0046E980;
+extern "C" char D_0042D460[];
+extern "C" char D_0042D4C0[];
+extern "C" int D_00470B48;
+extern "C" unsigned int D_00470B50;
+extern "C" unsigned int D_00470B58;
+extern "C" void func_00170EE0(igArenaMemoryPool* pool);
+void igArenaMemoryPool::vfunc16C() {
+    if (_size == 0) {
+        func_00177EE0(this);
+    }
+    if (_allocedBytes != 0) {
+        if (_messageLevel >= 3) {
+            IG_REPORT_WARNING(D_0046E97C, D_0042D460, _poolIndex, (int)_allocedBytes);
+        }
+        func_00170EE0(this);
+    } else if (_nAllocs != _nFrees) {
+        if (_messageLevel >= 3) {
+            IG_REPORT_WARNING(D_0046E980, D_0042D4C0, _poolIndex, _nAllocs, _nFrees);
+        }
+        func_00170EE0(this);
+    }
+    D_00470B50 += _allocedBytes;
+    D_00470B58 += _allocedBytesWithOverhead;
+    if (_size == 0) {
+        vfunc64();
+    }
+    if (_arenaState != NULL) {
+        if (_arenaState->_ranges7E4 != NULL) {
+            D_00470B60->vfunc20(_arenaState->_ranges7E4);
+            _arenaState->_capacity7E8 = 0;
+            _arenaState->_count7EC = 0;
+            _arenaState->_value7F0 = 0;
+        }
+        D_00470B60->vfunc20(_arenaState);
+        _arenaState = NULL;
+    }
+    _arenaState = NULL;
+    D_00470B48--;
+}
 
 void igArenaMemoryPool::vfuncF4(void* block) {
     vfunc184(block, -1, _alignment);
@@ -15202,9 +15242,35 @@ void igArenaMemoryPool::vfunc30(bool reset) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc184__17igArenaMemoryPoolFPvUiUs);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc188__17igArenaMemoryPoolFv);
+void* igArenaMemoryPool::vfunc188(void* address, int size) {
+    void* result;
+    if (_size != 0) {
+        return (void*)-1;
+    }
+    result = D_00470B60->vfunc28(address, size);
+    if (result != (void*)-1) {
+        _systemAllocated += size;
+        if (result < _arenaState->_start80C) {
+            _arenaState->_start80C = result;
+        }
+        if (_arenaState->_end810 < (char*)result + size) {
+            _arenaState->_end810 = (char*)result + size;
+        }
+    }
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc18C__17igArenaMemoryPoolFv);
+igResult igArenaMemoryPool::vfunc18C(void* address, int size) {
+    if (_size != 0) {
+        return D_0042B278;
+    }
+    if (size < _systemAllocated) {
+        _systemAllocated -= size;
+    } else {
+        _systemAllocated = 0;
+    }
+    return D_00470B60->vfunc2C(address, size);
+}
 
 void igArenaMemoryPool::vfunc190() {
     D_00470B60->vfunc30();
