@@ -397,6 +397,15 @@ extern "C" int iSuspendThread(int threadId);
 extern "C" int ResumeThread(int threadId);
 extern "C" int iResumeThread(int threadId);
 extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result);
+/* (alch240) The node class func_0016BD70 destroys (func_0016B9D0 unlinks it first): a doubly
+   linked node with a heap block at 0x10. The name is invented. */
+struct igBufferNode {
+    void* _unknown00;
+    igBufferNode* _next; /* 0x04 */
+    igBufferNode* _prev; /* 0x08 */
+    int _unknown0C;
+    void* _buffer; /* 0x10: freed by func_0016BFD0 */
+};
 /* The EE kernel's semaphore status block (ReferSemaStatus fills it; the count comes first). */
 struct igPsx2SemaStatus {
     int count;
@@ -11364,7 +11373,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D040);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D0F0);
 
+#ifdef NON_MATCHING
+extern "C" void func_0016BD70(igBufferNode* node, short flags);
+
+/* Destroys every node after head (func_0016BD70 with 1 deletes one). */
+extern "C" void func_0014D150(igBufferNode* head) {
+    igBufferNode* node = head->_next;
+    while (node) {
+        igBufferNode* current = node;
+        node = node->_next;
+        func_0016BD70(current, 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D150);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D190);
 
@@ -13494,7 +13517,15 @@ extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field) {
     func_0014CFB0(meta->_metaFields, field);
 }
 
+#ifdef NON_MATCHING
+/* Sets field up (func_0015C6B0) and appends it to meta's fields. */
+extern "C" void func_0015DA60(igMetaObject* meta, igMetaField* field) {
+    func_0015C6B0(field);
+    func_0015DA50(meta, field);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DA60);
+#endif
 
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field) {
     func_0015C6B0(field);
@@ -15002,16 +15033,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BEE0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BF50);
 
 #ifdef NON_MATCHING
-/* (alch240) The node class func_0016BD70 destroys (func_0016B9D0 unlinks it first): a doubly
-   linked node with a heap block at 0x10. The name is invented. */
-struct igBufferNode {
-    void* _unknown00;
-    igBufferNode* _next; /* 0x04 */
-    igBufferNode* _prev; /* 0x08 */
-    int _unknown0C;
-    void* _buffer; /* 0x10: freed by func_0016BFD0 */
-};
-
 /* Frees the node's block (the destructor's first step). */
 extern "C" void func_0016BFD0(igBufferNode* node) {
     func_0014F610(node->_buffer);
