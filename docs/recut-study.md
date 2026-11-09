@@ -23,7 +23,9 @@ below, and `opencount.py REPORT START END ...` counts exact and open functions p
   copy of a weak function. If file A held class C's code, A's own tail would hold
   `getMeta` for C. So a getter in the unit's final tail whose `_Meta` is used only by code
   before a cut means that the code before the cut and the tail are in the same object, and
-  the cut is not a file boundary.
+  the cut is not a file boundary. Calibration: run over two units with the later unit's tail,
+  it finds 0 such getters at the real boundaries `0x1DDC30` (`tailcov.py 1C9820 238790 2351F0
+  238550 1DDC30`) and `0x1C9820` (`tailcov.py 1911B0 1DDC30 1DD560 1DD8F0 1C9820`).
 - **Callers** (`build/recut1/callers.py`). A weak copy follows the first function in the file
   whose compilation needs it (refcopy1). If its first caller sits just before it, nothing about
   its position calls for a new file.
