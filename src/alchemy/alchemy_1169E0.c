@@ -9254,7 +9254,32 @@ unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
+    int i = 0;
+    int capacity = _hashIndex->_count;
+    int probes = capacity / 2;
+    if (capacity != 0) {
+        int slot = vfunc6C(stack);
+        for (;;) {
+            if (((int*)_hashIndex->_data)[slot] == -1) {
+                _hashIndex->set(slot, index);
+                break;
+            }
+            if (++slot >= capacity) {
+                slot = 0;
+            }
+            if (++i >= probes) {
+                vfunc74(capacity * 2);
+                return false;
+            }
+        }
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTableFPUii);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
 
