@@ -656,15 +656,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331F40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003320F0);
 
-#ifdef NON_MATCHING
 /* Sets the track's range from start to end, given in frames (1/60 s), as nanoseconds. */
 s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end) {
     track->setRange(arg, (s64)start * 1000000000 / 60, (s64)end * 1000000000 / 60);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003322F0);
-#endif
 
 #ifdef NON_MATCHING
 /* Sets up the track: unk20(a, d), the mode, unk90 = b, and a time of at least 0 (in frames,

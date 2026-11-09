@@ -376,7 +376,6 @@ extern "C" void func_00377940(UnkVec4f373 *out, s32 x, s32 y) {
     out->w = 1.0f;
 }
 
-#ifdef NON_MATCHING
 /* The board point under pos (cell pos / 10 in x and z), w = 1. */
 extern "C" UnkVec4f373 *func_003779B0(UnkVec4f373 *out, UnkVec3 *pos) {
     UnkVec3 p;
@@ -394,9 +393,6 @@ extern "C" UnkVec4f373 *func_003779B0(UnkVec4f373 *out, UnkVec3 *pos) {
     out->w = 1.0f;
     return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003779B0);
-#endif
 
 #ifdef NON_MATCHING
 /* pos snapped to its cell's centre in x and z (cells of 10) and to steps of 1.25 in y, w = 1. */
@@ -451,7 +447,6 @@ void func_00377CB0(UnkActor *actor) {
     func_00339E10(D_004869B0->entries[actor->entry]);
 }
 
-#ifdef NON_MATCHING
 /* The quarter (0-3) the actor faces: its heading turned by pi + pi/4, in quarter turns. */
 extern "C" s32 func_00377CD0(UnkActor *actor, u8 index) {
     s32 quarter = (0.785398f + (3.141592f + func_002B0730(&actor->cur)->y)) / 1.570796f;
@@ -460,9 +455,6 @@ extern "C" s32 func_00377CD0(UnkActor *actor, u8 index) {
     }
     return quarter;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377CD0);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
