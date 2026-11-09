@@ -352,8 +352,9 @@ extern "C" igMemoryPool* func_0014F6B0(void* block);
 extern "C" void func_00152400();
 extern "C" void func_001524F0();
 extern "C" int func_00152700(igMemoryPool* pool);
-extern "C" void func_001593A0();
-extern "C" void func_001595F0();
+class igNamedPoolTable;
+extern "C" igNamedPoolTable* func_001593A0(); /* the pool table (alch242: slot 0x54 of the result is igNamedPoolTable's pool lookup) */
+extern "C" igNamedPoolTable* func_001595F0();
 extern "C" void func_0015C5E0();
 extern "C" void func_0014F660(void* block);
 extern "C" void func_0016BD00(void* block);
@@ -8965,11 +8966,36 @@ void* igAliasMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001342A0(igAliasMemoryPool* pool) {
+    if (pool->_allocationLock) {
+        pool->_allocationLock->vfunc7C(true);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001342A0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_001342E0(igAliasMemoryPool* pool) {
+    if (pool->_allocationLock) {
+        pool->_allocationLock->vfunc74();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001342E0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void* func_00134310(igAliasMemoryPool* pool, void* result) {
+    if (pool->_allocationLock) {
+        pool->_allocationLock->vfunc74();
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134310);
+#endif
 
 void* igAliasMemoryPool::vfuncC4(unsigned int size) {
     return vfunc180(0, size, _alignment);
@@ -12600,7 +12626,7 @@ public:
     virtual void vfunc0C();
     virtual void vfunc30(bool reset);
     virtual void vfunc44();
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual const char* vfunc60(int index); /* 0x60 */
@@ -12836,15 +12862,27 @@ extern "C" void func_00159550(void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159590);
 
-extern "C" void func_001595F0() {
-    func_001593A0();
+extern "C" igNamedPoolTable* func_001595F0() {
+    return func_001593A0();
 }
 
+#ifdef NON_MATCHING
+extern "C" igMemoryPool* func_00159600(int index) {
+    return func_001595F0()->vfunc54(index);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159600);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
+#ifdef NON_MATCHING
+extern "C" const char* func_00159680(igMemoryPool* pool) {
+    return func_001595F0()->vfunc64(pool);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159680);
+#endif
 
 extern "C" int func_001596C0(igMemoryPoolContextInfo* info) {
     return info->_memoryPoolInfos->_count;
