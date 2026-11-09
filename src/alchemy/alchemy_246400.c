@@ -10,7 +10,7 @@ extern short D_003F94FA;
 extern int D_0043B3A0;
 struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; unsigned char _40b2 : 1; };
 extern Ps2Sched* D_0047A5A4;
-struct Ps2Slot { int _00; int _04; };
+struct Ps2Slot { int (*_00)(s64); const char* _04; };
 extern Ps2Slot D_0047A870[];
 
 extern char D_0046EA94;
@@ -72,14 +72,14 @@ extern "C" int iSignalSema(int sema);
 extern "C" void func_0024D4D0(int count, int* values);
 extern "C" void func_0024D6B0();
 
-extern "C" void func_00246400(int a, int b)
+extern "C" void func_00246400(int (*condition)(s64), const char* name)
 {
     int i = 0;
     while (i < 10 && D_0047A870[i]._00 != 0) {
         i++;
     }
-    D_0047A870[i]._00 = a;
-    D_0047A870[i]._04 = b;
+    D_0047A870[i]._00 = condition;
+    D_0047A870[i]._04 = name;
 }
 
 extern "C" int func_00246460(s64 value)

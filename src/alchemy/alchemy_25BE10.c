@@ -172,7 +172,6 @@ extern "C" int printf(const char* fmt, ...);
 extern "C" void func_00243C10(int* out);
 extern "C" int func_00246460(s64 value);
 extern "C" int func_00246480(s64 value);
-extern "C" void func_00246400(int (*fn)(s64), char* name);
 extern "C" void func_0025D510(unsigned char a, unsigned char b, int c);
 
 extern "C" void func_0025C070()

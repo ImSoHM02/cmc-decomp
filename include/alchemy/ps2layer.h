@@ -14,6 +14,9 @@ extern "C" {
 void func_0023F1C0(int mode, float fogNear, float fogFar, float density, float a, float b, float c);
 /* Stores a 64-bit GS register value in the current context (0x120) and marks it dirty. */
 void func_0023F270(s64 value);
+/* Registers a named wait condition in a 10-slot table (D_0047A870); the callback gets the
+   64-bit count it waits for and returns nonzero once it is reached (sig27). */
+void func_00246400(int (*condition)(s64), const char* name);
 s64 func_00246520();
 void func_00246550(int a, s64 sequence);
 int func_002466C0(int channel, s64 sequence);

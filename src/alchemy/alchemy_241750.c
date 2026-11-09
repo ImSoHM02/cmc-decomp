@@ -50,7 +50,7 @@ extern "C" int printf(const char* fmt, ...);
 extern "C" unsigned int strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" void func_0024D4D0(int count, Ps2Pair* values);
-extern "C" void func_00245DA0(int a, int (*fn)(), int c);
+extern "C" void func_00245DA0(int a, int (*fn)(s64), int c);
 struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18; unsigned char _1Cb0 : 1; unsigned char _1Cb1 : 1; unsigned char _1Cb2 : 1; char _1D[0x1B]; };
 
 struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short mant : 15; unsigned short hi : 1; };
@@ -63,8 +63,7 @@ extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
 extern char D_0043B290[];
 extern "C" void func_00244CB0(Ps2Node18* node);
-extern "C" void func_00246400(int (*fn)(), void* arg);
-extern "C" int func_00246380();
+extern "C" int func_00246380(s64 value);
 extern "C" void* memcpy(void* dst, const void* src, unsigned int n);
 
 struct Ps2Slot64q { s64 _00; int _pad[9]; char* _2C; int _30[4]; };
@@ -655,7 +654,7 @@ extern "C" void func_002462E0(int ch)
     }
 }
 
-extern "C" int func_00246380()
+extern "C" int func_00246380(s64 value)
 {
     return D_0047D508;
 }
