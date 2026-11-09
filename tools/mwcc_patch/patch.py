@@ -2,7 +2,9 @@
 
 The script contains no compiler bytes beyond the few it checks and replaces. It reads a
 public build you already have, checks its SHA-256, applies the patches you name and writes
-the result to a new path. See README.md for what each patch does and why.
+the result to a new path. See README.md for what each patch does and why. The game's compiler
+uses ra_sd, ra_reserved, ge_vreg, hilo_nops and promote_cmp on 2.3-991202 (2.3-991202-ra_sd-k25-ge-hl-pc),
+then port_passes.py's dividefix, padloop, usefloatacc and fast_fptosi (cpatch6).
 
     python -I tools/mwcc_patch/patch.py --base 2.4-001213 --in mwccps2.exe --out OUT/mwccps2.exe ra_sd
     python -I tools/mwcc_patch/patch.py --list
