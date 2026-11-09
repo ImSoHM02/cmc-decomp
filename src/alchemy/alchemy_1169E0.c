@@ -10366,7 +10366,12 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
     return file->_file->vfunc54(mode);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001469A0);
+extern "C" void func_001469A0(igIGBFile* file) {
+    if (file->_file) {
+        file->_file->vfunc58();
+        file->_file = NULL;
+    }
+}
 
 extern "C" void func_00146A20(igIGBFile* file) {
     if (file->_name._string == NULL || strcmp(file->_name._string, D_00427ED0) == 0) {
@@ -13553,7 +13558,9 @@ void igStringMetaField::vfunc58(igObject* object, void* value) {
     func_0016A360(this, object, *(char**)value);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016A360);
+extern "C" void func_0016A360(igStringMetaField* field, igObject* object, igStringRef string) {
+    *(igStringRef*)((char*)object + field->_offset) = string;
+}
 
 igStringRef igStringMetaField::vfuncDC(void* value, int arg) {
     return *(igStringRef*)value;
