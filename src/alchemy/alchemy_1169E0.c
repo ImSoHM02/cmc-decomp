@@ -414,6 +414,15 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" char D_004294F0[];
+extern "C" char D_0042A150[];
+/* hand: alch236. The two pool lists slot 0x68 walks: data at 0, count at 4. */
+struct igMemoryPoolArray {
+    igMemoryPool** _data;
+    int _count;
+};
+extern "C" igMemoryPoolArray* D_00470AB8;
+extern "C" igMemoryPoolArray* D_00470AB0;
 extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool);
 extern "C" char D_00429E30[];
 extern "C" bool D_0046E81C;
@@ -9022,7 +9031,13 @@ igEventTracker* igAliasMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+#ifdef NON_MATCHING
+void igAliasMemoryPool::vfunc150(igEventTracker* tracker) {
+    _eventTracker = tracker;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__17igAliasMemoryPoolFP14igEventTracker);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igAliasMemoryPoolFUiiiPCc);
 
@@ -12235,13 +12250,44 @@ igResult igMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+void igMemoryPool::vfunc148(const char* title) {
+    if (title && *title) {
+        func_00164010(D_004294F0, title);
+        func_00164260();
+    }
+    func_00164010(D_0042A150, (int)vfuncB4(), (int)vfuncB8(), (int)vfuncA0());
+    func_00164260();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc148__12igMemoryPoolFPCc);
+#endif
 
 bool igMemoryPool::vfunc64() {
     return 0;
 }
 
+#ifdef NON_MATCHING
+bool igMemoryPool::vfunc68() {
+    bool result = false;
+    int i;
+    for (i = D_00470AB8->_count - 1; i >= 0; i--) {
+        igMemoryPool* pool = D_00470AB8->_data[i];
+        if (pool && pool->vfunc7C() && pool->vfunc64()) {
+            result = true;
+        }
+    }
+    for (i = D_00470AB0->_count - 1; i >= 0; i--) {
+        igMemoryPool* pool = D_00470AB0->_data[i];
+        if (pool && pool->vfunc7C() && pool->vfunc64()) {
+            result = true;
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__12igMemoryPoolFv);
+#endif
 
 void* igMemoryPool::vfuncF0(unsigned int size) {
     return vfuncC4(size);
@@ -12263,7 +12309,15 @@ igEventTracker* igMemoryPool::vfunc14C() {
     return NULL;
 }
 
+#ifdef NON_MATCHING
+void igMemoryPool::vfunc150(igEventTracker* tracker) {
+    if (tracker) {
+        igRef<igEventTracker>::release(tracker);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__12igMemoryPoolFP14igEventTracker);
+#endif
 
 extern "C" int D_003F02B8;
 
@@ -15942,7 +15996,16 @@ igEventTracker* igArenaMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+#ifdef NON_MATCHING
+void igArenaMemoryPool::vfunc150(igEventTracker* tracker) {
+    if (tracker && func_00160E30(tracker) == this) {
+        return;
+    }
+    _eventTracker = tracker;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__17igArenaMemoryPoolFP14igEventTracker);
+#endif
 
 void igArenaMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
     func_0017C3A0(this);
@@ -16373,7 +16436,16 @@ igEventTracker* igMallocMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+#ifdef NON_MATCHING
+void igMallocMemoryPool::vfunc150(igEventTracker* tracker) {
+    if (tracker && func_00160E30(tracker) == this) {
+        return;
+    }
+    _eventTracker = tracker;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__18igMallocMemoryPoolFP14igEventTracker);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__18igMallocMemoryPoolFUiiiPCc);
 
@@ -16743,7 +16815,16 @@ igEventTracker* igStackMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+#ifdef NON_MATCHING
+void igStackMemoryPool::vfunc150(igEventTracker* tracker) {
+    if (tracker && func_00160E30(tracker) == this) {
+        return;
+    }
+    _eventTracker = tracker;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc150__17igStackMemoryPoolFP14igEventTracker);
+#endif
 
 extern "C" void func_0014F7D0(unsigned int a, int b, int c, void* memory, unsigned long long size, const char* fileName);
 
