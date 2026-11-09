@@ -225,7 +225,40 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376150);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003764C0);
 
+#ifdef NON_MATCHING
+/* A record func_00376150 sorts with func_00376870 (view). */
+typedef struct UnkSortRec373 {
+    /* 0x0 */ u32 flags;
+    /* 0x4 */ char pad4[2];
+    /* 0x6 */ u8 key;
+} UnkSortRec373;
+
+/* qsort comparator for func_00376150: records with flags bit 0 set first, then by the byte at
+ * 0x06. 15 diffs: the game masks the first record's bit once and the second's at each test
+ * (docs/hard-functions.md). */
+extern "C" s32 func_00376870(const void *a, const void *b) {
+    UnkSortRec373 *ra = *(UnkSortRec373 **)a;
+    UnkSortRec373 *rb = *(UnkSortRec373 **)b;
+    u32 fa = ra->flags & 1;
+    u32 fb = rb->flags & 1;
+
+    if (fa && !fb) {
+        return -1;
+    }
+    if (!fa && !fb) {
+        return 0;
+    }
+    if (!fa && fb) {
+        return 1;
+    }
+    if (ra->key < rb->key) {
+        return -1;
+    }
+    return rb->key < ra->key;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376870);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003768F0);
 
