@@ -415,8 +415,7 @@ extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
 extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool);
-extern "C" int func_00167D20(void* table, const char* name, const char* path);
-extern "C" unsigned char D_00429E30[];
+extern "C" char D_00429E30[];
 extern "C" bool D_0046E81C;
 extern "C" void func_0013B360(igDirectory* directory, int index, igObject* object);
 extern "C" char D_0042F108[];
@@ -8997,9 +8996,9 @@ igResult igAliasMemoryPool::vfuncE8() {
     return D_0042B278;
 }
 
-void igAliasMemoryPool::vfuncEC() {
+void igAliasMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     if (_aliasedMemoryPool) {
-        _aliasedMemoryPool->vfuncEC();
+        _aliasedMemoryPool->vfuncEC(count, blocks);
     }
 }
 
@@ -10466,25 +10465,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145300);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145340);
 
-#ifdef NON_MATCHING
-/* 16 diffs: MWCC lays the switch out as beq 1, beq 2, b end; the target inverts the last test to bne end (docs/hard-functions.md, alch225). */
 void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     _externalFilePath = file->_basePath;
     vfunc9C(file->_userLoadFunction);
-    if (!_ref && !D_0046E81C) {
-        switch (func_00167D20(D_00429E30, _entryName._string, _externalFilePath._string)) {
-        case 2:
-            D_0046E81C = true;
-            break;
-        case 1:
-            break;
-        }
+    if (!_ref) {
+        IG_REPORT_FAILURE(D_0046E81C, D_00429E30, _entryName._string, _externalFilePath._string);
     }
     func_0013B360(file, _index, (igObject*)_ref);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__18igExternalDirEntryFP9igIGBFile);
-#endif
 
 extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name) {
     entry->_directoryName = name;
@@ -15414,7 +15402,7 @@ igResult igArenaMemoryPool::vfuncE8() {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igArenaMemoryPoolFUiPPv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF0__17igArenaMemoryPoolFUi);
 
@@ -15837,7 +15825,23 @@ void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigne
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__18igMallocMemoryPoolFPvUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__18igMallocMemoryPoolFPvUiUs);
+void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
+    func_001814F0(this);
+    func_00181570(this);
+    void* newBlock = alloc(size, alignment);
+    func_00181530(this);
+    if (block == NULL || newBlock == NULL) {
+        return func_001815A0(this, newBlock);
+    }
+    unsigned int copySize = func_0014F670(block);
+    if (size < copySize) {
+        copySize = size;
+    }
+    memcpy(newBlock, block, copySize);
+    func_00181570(this);
+    vfuncF4(block);
+    return newBlock;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__18igMallocMemoryPoolFv);
 
@@ -15845,7 +15849,24 @@ igResult igMallocMemoryPool::vfuncE8() {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__18igMallocMemoryPoolFv);
+void igMallocMemoryPool::vfuncEC(unsigned int count, void** blocks) {
+    func_001814F0(this);
+    void* block = blocks[0];
+    igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+    if (header->_isLarge == 1) {
+        header = (igMallocBlockHeader*)((char*)block - 12);
+    }
+    char* record = (char*)header - 8;
+    if (header->_recordShifted) {
+        record = (char*)header - 10;
+    }
+    unsigned int* raw = (unsigned int*)(record - 4);
+    _allocedBytes -= *raw;
+    _allocedBytesWithOverhead -= *raw + D_00470B60->vfunc4C(record);
+    _nFrees += *(unsigned short*)(record + 2);
+    D_00470B60->vfunc20(raw);
+    func_00181570(this);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc168__18igMallocMemoryPoolFv);
 
@@ -16195,7 +16216,7 @@ bool igStackMemoryPool::vfunc140(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igStackMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncEC__17igStackMemoryPoolFUiPPv);
 
 void igStackMemoryPool::vfuncF4(void* block) {
     if (block != NULL && vfunc140(block)) {

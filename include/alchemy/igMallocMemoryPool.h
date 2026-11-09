@@ -15,7 +15,8 @@ struct igMallocBlockHeader {
     unsigned int _bits0 : 5;
     unsigned int _size : 19; /* low size bits */
     unsigned int _poolIndex : 5; /* low pool-index bits (0x140 passes the index times 2 to func_00152790) */
-    unsigned int _bits29 : 2;
+    unsigned int _bit29 : 1;
+    unsigned int _recordShifted : 1; /* hand: alch226. 0xEC: the raw block's record sits 10 bytes below the header instead of 8 */
     unsigned int _isLarge : 1; /* 12-byte header with the high bits below */
     unsigned int _word1;
     unsigned int _sizeHigh : 12; /* size bits 19-30 */
@@ -81,7 +82,7 @@ public:
     virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment); /* 0xD8 */ /* hand: alch20 */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
     virtual igResult vfuncE8(); /* 0xE8 */ /* hand: alch20 */
-    virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
+    virtual void vfuncEC(unsigned int count, void** blocks); /* 0xEC free of a block list; signature from the overrides (alch226) */
     virtual void vfuncF4(void* block); /* 0xF4 */ /* hand: alch20 */
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */

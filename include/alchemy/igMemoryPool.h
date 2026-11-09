@@ -66,7 +66,7 @@ public:
     virtual char* vfuncE0(const char* string, unsigned short alignment); /* 0xE0 aligned strdup through alloc */ /* hand: sig7 */
     virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual igResult vfuncE8() = 0; /* 0xE8 */ /* hand: alch20 */
-    virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfuncEC(unsigned int count, void** blocks) = 0; /* 0xEC free of a block list, pure (0 in the vtable) */ /* hand: igref1; arguments from the overrides (alch226) */
     virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand: alch20 */
     virtual void vfuncF4(void* block) = 0; /* 0xF4 */ /* hand: alch20 */
     virtual void vfuncF8(); /* 0xF8 placeholder, signature unknown (func_00152B80) */ /* hand: igref1 */
