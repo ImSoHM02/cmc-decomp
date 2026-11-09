@@ -10651,9 +10651,35 @@ extern "C" void* func_00144F90(void* block, const void* source) {
     return block;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00144FC0);
+igEventRecord::igEventRecord(int type, void* memory, int size, int alignment, int x2C,
+                             const char* name, int x34, int x38, int x40, int x44) {
+    func_00145170(this);
+    _type = type;
+    _memory = memory;
+    _size = size;
+    _x10 = alignment;
+    _x2C = x2C;
+    _name = name;
+    _x34 = x34;
+    _x38 = x38;
+    _x40 = x40;
+    _x44 = x44;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145070);
+igEventRecord::igEventRecord(int markerId, int x18, int x1C, int x2C, const char* name, int x34,
+                             int x38, int x40, int x44) {
+    func_00145170(this);
+    _type = 13;
+    _x14 = markerId;
+    _x18 = x18;
+    _x1C = x1C;
+    _x2C = x2C;
+    _name = name;
+    _x34 = x34;
+    _x38 = x38;
+    _x40 = x40;
+    _x44 = x44;
+}
 
 igEventRecord::~igEventRecord() {
 }
