@@ -9,6 +9,7 @@ class igAttrStackManager; /* hand: alch9 */
 class igCullFaceAttr;
 class igDepthWriteStateAttr;
 class igDisplayListAttr;
+class igGeometry;
 class igIntList;
 class igNonRefCountedAttrList;
 class igRenderPackageList;
@@ -35,7 +36,9 @@ public:
     igRenderPackageList* _firstPackages; /* 0x20 */
     igDisplayListAttr* _lightAttrs; /* 0x24 */
     igDisplayListAttr* _firstAttrs; /* 0x28 */
-    unsigned char _pad2C[0x58]; /* 0x2C */
+    unsigned char _pad2C[0x38]; /* 0x2C */
+    igGeometry* _emptyGeometry; /* 0x64 (hand: alch207, 24th name of arkRegisterFields; its _attributes in func_002280E0) */
+    unsigned char _pad68[0x1C]; /* 0x68 */
 };
 
 #endif
