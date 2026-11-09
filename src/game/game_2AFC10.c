@@ -60,6 +60,8 @@ typedef struct UnkObj2B2860 {
 typedef struct UnkObj2B2B40 {
     /* 0x000 */ char pad000[0x14C];
     /* 0x14C */ u32 flags;
+    /* 0x150 */ char pad150[0x30];
+    /* 0x180 */ s32 unk180; /* func_002B2B70 calls func_002B3840 when set */
 } UnkObj2B2B40;
 
 typedef struct UnkObj2B13C0 {
@@ -125,6 +127,8 @@ void func_002B2850(UnkObj2B2860 *obj, UnkVec4 *target, s32 arg2, s32 arg3);
 f32 func_002B2860(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target);
 f32 func_002B28A0(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta);
 void func_002B2B40(UnkObj2B2B40 *obj, s32 on);
+u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode);
+void func_002B3840(UnkObj2B2B40 *obj);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
 void func_002B6360(void *value, void (*callback)(void *, UnkAnimObj *), UnkAnimObj *arg);
 void func_002B6520(u8 *arg0, u8 *arg1, s32 arg2);
@@ -418,4 +422,24 @@ void func_002B2B40(UnkObj2B2B40 *obj, s32 on) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Sets the high half of the flags: replaced (mode < 0), or `bits` added (mode > 0) or taken
+ * off (mode 0); returns the old flags. */
+u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode) {
+    u32 old = obj->flags;
+
+    if (mode < 0) {
+        obj->flags = (old & 0xFFFF) | (bits & 0xFFFF0000);
+    } else if (mode != 0) {
+        obj->flags = old | (bits & 0xFFFF0000);
+    } else {
+        obj->flags = old & (~bits | 0xFFFF);
+    }
+    if (obj->unk180 != 0 && (bits & 0xC0000)) {
+        func_002B3840(obj);
+    }
+    return old;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2B70);
+#endif
