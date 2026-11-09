@@ -252,7 +252,7 @@ extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand: alch47 */
 extern "C" int func_00226460(); /* hand: alch47, registers on first call (0x226460) */
 extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFrustCullScale */
 extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
-extern "C" void func_00213D90(igNode* node, int flags, int on);
+extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201A90(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
@@ -9786,7 +9786,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igGeometryFv);
 
+#ifdef NON_MATCHING
+extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on) {
+    unsigned int count = geometry->_attributes->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        igGeometryAttr* attr = ((igGeometryAttr**)geometry->_attributes->_data)[i];
+        if (attr) {
+            igVertexArray* array = attr->_vertexArray;
+            if (array) {
+                unsigned int usage = array->_usageFlags;
+                array->vfunc60(on ? usage | flags : usage & ~(usage & ~flags));
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213D90);
+#endif
 
 /* The last node of a graph path. */
 extern "C" igNode* func_00213E60(igGraphPath* path) {
