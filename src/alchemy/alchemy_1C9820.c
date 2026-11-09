@@ -3170,7 +3170,45 @@ extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float an
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA530);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA6A0);
+/* 3x3 rotation from three angles (an angle of zero skips its sinf and cosf). */
+extern "C" void func_001DA6A0(igMatrix44f* matrix, float x, float y, float z) {
+    float sx, sy, sz, cx, cy, cz, sxsy, cxsz, cxcz;
+    if (x != 0.0f) {
+        sx = sinf(x);
+        cx = cosf(x);
+    } else {
+        sx = 0.0f;
+        cx = 1.0f;
+    }
+    if (y != 0.0f) {
+        sy = sinf(y);
+        cy = cosf(y);
+        sxsy = sx * sy;
+    } else {
+        sy = 0.0f;
+        cy = 1.0f;
+        sxsy = 0.0f;
+    }
+    if (z != 0.0f) {
+        sz = sinf(z);
+        cz = cosf(z);
+        cxsz = cx * sz;
+    } else {
+        sz = 0.0f;
+        cz = 1.0f;
+        cxsz = 0.0f;
+    }
+    matrix->m[0][0] = cy * cz;
+    matrix->m[0][1] = cy * sz;
+    matrix->m[0][2] = -sy;
+    matrix->m[1][0] = sxsy * cz - cxsz;
+    matrix->m[1][1] = sxsy * sz + cx * cz;
+    matrix->m[1][2] = sx * cy;
+    cxcz = cx * cz;
+    matrix->m[2][0] = cxcz * sy + sx * sz;
+    matrix->m[2][1] = cxsz * sy - sx * cz;
+    matrix->m[2][2] = cx * cy;
+}
 
 /* Multiplies by a rotation about an axis (0x1D9D70 order). */
 extern "C" void func_001DA810(igMatrix44f* matrix, const igVec3f* axis, float angle) {
