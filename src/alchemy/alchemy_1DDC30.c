@@ -300,6 +300,8 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
 #include "alchemy/igGeometrySetAttr.h"
+extern "C" void func_0013B7C0(igDirectory* directory, const char* name);
+extern "C" bool func_00213EF0(igGraphPath* path);
 extern igIntList** D_00474028; /* hand: alch208. 9991 buckets of vertex indices, hashed by position (func_002317C0) */
 extern "C" int func_0013A770(igDataList* list, void* item, void* compare, int start); /* hand: alch208. Index of the element compare calls equal, -1 if none */
 extern "C" void* func_0014F420(size_t size);
@@ -8321,7 +8323,31 @@ extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy*
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC970);
 #endif
 
+#ifdef NON_MATCHING
+/* A track's two reflect bits as a value from -1 to 2 (-1 without a reflect mask).
+   Scheduling differs (see docs/hard-functions.md). */
+extern "C" int func_001FCA40(igAnimationBinding* binding, int track) {
+    int value;
+    unsigned int index;
+    unsigned int* bits;
+    index = track * 2;
+    igBitMask* mask = binding->_reflectTrack;
+    if (!mask) {
+        return -1;
+    }
+    bits = (unsigned int*)mask->_data;
+    value = 0;
+    if (bits[index >> 5] & (1 << (index & 31))) {
+        value |= 1;
+    }
+    if (bits[(index + 1) >> 5] & (1 << ((index + 1) & 31))) {
+        value |= 2;
+    }
+    return value - 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCA40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCAC0);
 
@@ -8857,7 +8883,31 @@ void func_00202750(igBitMask* mask)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202820);
+extern "C" void func_00202820(igBitMask* mask)
+{
+    int count = mask->_count;
+    unsigned int* data = (unsigned int*)mask->_data;
+    switch (count) {
+    case 16: data[15] = 0;
+    case 15: data[14] = 0;
+    case 14: data[13] = 0;
+    case 13: data[12] = 0;
+    case 12: data[11] = 0;
+    case 11: data[10] = 0;
+    case 10: data[9] = 0;
+    case 9: data[8] = 0;
+    case 8: data[7] = 0;
+    case 7: data[6] = 0;
+    case 6: data[5] = 0;
+    case 5: data[4] = 0;
+    case 4: data[3] = 0;
+    case 3: data[2] = 0;
+    case 2: data[1] = 0;
+    case 1: data[0] = 0;
+    case 0: break;
+    default: memset(data, 0, count * 4);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002028B0);
 
@@ -9774,7 +9824,21 @@ extern "C" igNode* func_00213E60(igGraphPath* path) {
     return ((igNode**)list->_data)[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213E80);
+/* The node before the last of a graph path (NULL for a path of one node). */
+extern "C" igGroup* func_00213E80(igGraphPath* path) {
+    igNode* node = NULL;
+    if (!func_00213EF0(path)) {
+        int index = func_00213F20(path) - 2;
+        node = ((igNode**)path->_path->_data)[index];
+    }
+    igGroup* parent;
+    if (node) {
+        parent = (igGroup*)node;
+    } else {
+        parent = NULL;
+    }
+    return parent;
+}
 
 extern "C" bool func_00213EF0(igGraphPath* path) {
     return func_00213F20(path) == 1;
@@ -10573,7 +10637,9 @@ void func_00226F10() {
     func_0013B8E0(func_00168110(D_00470910, D_0042B208), info);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226FE0);
+void func_00226FE0() {
+    func_0013B7C0(func_00168110(D_00470910, D_0042B208), D_0043AAD0);
+}
 
 bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     igShaderFactoryList* list = _factoryList;
@@ -10712,7 +10778,17 @@ extern "C" int func_00227FF0(const void* a, const void* b) {
     return ((char*)first->_sortingCache - (char*)second->_sortingCache) / 12;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228050);
+extern "C" int func_00228050(const void* a, const void* b) {
+    igRenderPackage* second;
+    igRenderPackage* first;
+    first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
+    second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
+    int order = ((char*)second->_sortingCache - (char*)first->_sortingCache) / 12;
+    if (order == 0) {
+        return order;
+    }
+    return first->_distance - second->_distance > 0.0f ? 1 : -1;
+}
 
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
 

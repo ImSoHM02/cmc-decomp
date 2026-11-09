@@ -49,6 +49,11 @@ extern "C" void func_00238790();
 #include "alchemy/igObjectRefMetaField.h"
 #include "alchemy/igVec3fMetaField.h"
 #include "alchemy/igVec4fMetaField.h"
+class igRegistry;
+class igStringObj;
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a);
+extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 
 /* Meta-field factories of other files (names unknown yet; alchemy_18D5C0 names the same). */
 extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
@@ -1560,11 +1565,17 @@ void igMatrixStack::postMultiplyTop(const igMatrix44f* m) {
     func_001D9B90(getTop(), getTop(), m);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DA10);
+extern "C" bool func_0023DA10(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a) {
+    return func_00166100(registry, section, name, value, defaultValue, a);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DA20);
+extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a) {
+    return func_001661C0(registry, section, name, value, defaultValue, a);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DA30);
+extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a) {
+    return func_001668A0(registry, section, name, value, defaultValue, a);
+}
 
 igMetaObject* igDataPumpVec4fLinearInterface::getMeta() {
     return _Meta;
