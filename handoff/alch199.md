@@ -8,7 +8,7 @@ Scripts in `build/alch199/` of the alch199 worktree: `rn.py` (pairs file), `vtfi
 Done: igGeometryAttr 0x7C is `void (const igMatrix44f* matrix)` (base pure, one override
 `vfunc7C__17igGeometryAttr1_5FPC11igMatrix44f`, 0x111760, renamed in config and 1027D0). `vfunc64__10igGeometryFPC11igMatrix44f`
 exact first try (`unsigned int` count and index, the inline cast as `item && func_00160B00(...)`, the format nibble as an
-`unsigned char` local); kept guarded, unguard_loop on 1DDC30 still to run if not done (see the log section).
+`unsigned char` local); kept guarded: run `tools/unguard_loop.sh alchemy/alchemy_1DDC30 build/alch199/report.json` first (not run).
 
 Open, in order:
 1. Named members of these two units that call only typed slots, smallest first (not started): `vfuncD4__16igVertexArray1_1FiPC7igVec2f`,
