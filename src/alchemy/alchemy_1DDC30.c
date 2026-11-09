@@ -10522,7 +10522,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225D90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225DF0);
 
+#ifdef NON_MATCHING
+extern const char D_0043AA90[]; /* "maxLightStateCount" */
+extern const char D_0043AAB0[]; /* "disableBumpDotProduct" */
+extern int D_003F6940;
+extern bool D_0046EA70;
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
+extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
+
+/* The maximum light state count, read from the registry (section 7) on first use together with
+   disableBumpDotProduct. */
+extern "C" int func_00226460() {
+    if (D_003F6940 == -1) {
+        igRegistry* registry = D_00470908->_registry;
+        func_00166100(registry, 7, D_0043AA90, &D_003F6940, 0x100, 1);
+        func_001668A0(registry, 7, D_0043AAB0, &D_0046EA70, false, 1);
+    }
+    return D_003F6940;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226460);
+#endif
 
 
 extern "C" int func_002264F0(igMetaObject* meta) {
