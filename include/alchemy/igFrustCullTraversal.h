@@ -19,11 +19,11 @@ public:
     virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfunc58(igNode* node); /* hand: alch18 */ /* node: alch144 */
     virtual void vfunc74(); /* hand: alch18 */
-    igAABox* _boundingBox; /* 0x1D8 igObjectRefMetaField */
+    igRef<igAABox> _boundingBox; /* 0x1D8 igObjectRefMetaField (hand: ctor4, counted reference) */
     igMatrix44f _compMat; /* 0x1DC igMatrix44fMetaField */
     void* _curMVMat; /* 0x21C igRawRefMetaField */
     void* _curProjectionMat; /* 0x220 igRawRefMetaField */
-    igClippingStateAttr* _cd; /* 0x224 igObjectRefMetaField */
+    igRef<igClippingStateAttr> _cd; /* 0x224 igObjectRefMetaField (hand: ctor4, counted reference) */
     float _outerFrustCullScale; /* 0x228 igFloatMetaField */
     float _outerScissorWindowScale; /* 0x22C igFloatMetaField */
 };
