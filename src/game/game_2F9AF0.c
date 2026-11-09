@@ -536,7 +536,7 @@ s32 func_002FAE70(void) {
     s32 *var = &D_004935B0[op[0]];
     s32 store = (op[1] & 0x80) ? 1 : 0;
     s32 side = op[1] & 0x7F;
-    u8 which = op[2];
+    s32 which = op[2];
     UnkBattleSide *rec = D_004FDFD0->sides[side];
     s32 size = 0;
     void *field = NULL;
