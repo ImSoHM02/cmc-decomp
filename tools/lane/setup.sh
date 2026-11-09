@@ -6,7 +6,10 @@
 #   2. hard-links orig/SLUS_209.40 from the main checkout (a copy if the link fails);
 #   3. copies the tool folders from the main checkout's build/tools-shared/ and creates
 #      the venv (tools/download_tools.py --only venv);
-#   4. configures (splits) and builds, and requires the check's OK line;
+#   4. on a first run, starts from the main checkout's split, objects and ninja logs where
+#      the files are the same as there (tools/lane/reuse_build.py: only what differs, or
+#      is stale in the main checkout, is split or built again), configures and builds,
+#      and requires the check's OK line;
 #   5. writes build/LANE/gates.sh, which runs tools/lane/gates.sh LANE;
 #   6. saves the baseline objdiff report as build/LANE/report_start.json.
 #
@@ -89,10 +92,16 @@ t0=$(date +%s)
 python tools/download_tools.py --only mwcps2 | tail -1 || fail "compilers"
 took compilers
 
-# 4. Configure (split) and build.
+# 4. Reuse the main checkout's split and objects where the sources are the same
+# (tools/lane/reuse_build.py; a first run only), then configure (split if needed) and build.
+step "reuse the main checkout's build"
+python -I tools/lane/reuse_build.py pre "$MAIN" | sed 's/^/   /' || fail "reuse_build.py pre"
+took reuse
 step "configure"
 python configure.py > "build/configure.log" 2>&1 || { tail -20 build/configure.log; fail "configure.py"; }
 tail -1 build/configure.log | sed 's/^/   /'
+grep -q '^splitting' build/configure.log && echo "   split again"
+python -I tools/lane/reuse_build.py post "$MAIN" | sed 's/^/   /' || fail "reuse_build.py post"
 took configure
 
 # 5. The gates wrapper.
