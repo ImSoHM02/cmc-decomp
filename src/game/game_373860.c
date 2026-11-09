@@ -361,7 +361,29 @@ extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377310);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_00374410(UnkKeyItem *item, UnkKeyItem *src);
+extern "C" void func_00373D60(UnkKeyItem *item, s32 arg, u32 *id);
+extern "C" void func_00377430(UnkKeyMgr *mgr, s32 i);
+extern "C" s32 func_00377570(UnkKeyMgr *mgr, u32 id);
+
+/* Creates item handle (func_00377430) for the data id: a copy of the item that already has
+ * it (func_00374410), else loaded fresh (func_00373D60). */
+extern "C" void func_00377390(UnkKeyMgr *mgr, s32 handle, u32 *id, s32 arg3) {
+    s32 i;
+
+    func_00377430(mgr, handle);
+    func_00374520(mgr->items[handle]);
+    i = func_00377570(mgr, *id);
+    if (i < 0) {
+        func_00373D60(mgr->items[handle], arg3, id);
+    } else {
+        func_00374410(mgr->items[handle], mgr->items[i]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377390);
+#endif
 
 extern "C" void *func_0014F420(u32 size);
 extern "C" void func_00373C20(UnkKeyItem *item);
