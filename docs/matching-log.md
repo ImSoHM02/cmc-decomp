@@ -4705,3 +4705,8 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
   - An `igResult` local and list-pointer locals copied from a field are numbered late, in def order. Dropping the `table` local (0x64) and the list local (0x70) leaves a compiler temporary that is coloured before the result, as in the target.
   - New `igDataList::getData() const`: a read through it is not merged with a direct `_data` read (reread1's rule for `getCount()`), so 0x70 and 0x78 keep the wrap's second `_data` load. Needs the accessor ruling extended to `_data`.
 - game72's `func_002AFEB0`: a member-wise `igQuaternionf` operator= and copy constructor both made it worse (22 diffs against the guarded 10). Reverted; row updated.
+
+## game79
+- **Real-class delete (ruling of game77/alch237/game78):** `UnkKeyItem` (game_373860) has an inline `~UnkKeyItem() { func_00374520(this); }` and a class `static operator delete` calling `func_0014F780`; `func_00377260` reads `if (item != NULL) { delete item; }` and `func_003774C0` `if (item != NULL) { delete item; ... }`. The build stayed byte-identical on the first try; no compiler-made function, no rename.
+- **NON_MATCHING with rows:** `func_002B0A10` (2 diffs, one delay slot; pointer locals `px`/`py` and a four-`f32` copy took it from 22; `UnkObj2B09D0.sub` typed as `UnkVec4 rot`), `func_0033DC70` (18 diffs, FP colouring; a corner pointer local `c` took it from 39).
+- Most 52-word candidates have loops (`func_002B7E00`, `func_002F2640`); skipped.

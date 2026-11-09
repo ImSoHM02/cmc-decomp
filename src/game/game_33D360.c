@@ -124,7 +124,56 @@ void func_0033DB70(UnkSlot33D *slot) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DBE0);
 
+#ifdef NON_MATCHING
+typedef struct UnkCorner33D {
+    f32 x, y, z, w;
+} UnkCorner33D;
+
+/* A rectangle (bounds at 0x4-0x10) with four corner vectors at 0x18. */
+typedef struct UnkRect33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ f32 top;
+    /* 0x08 */ f32 bottom;
+    /* 0x0C */ f32 right;
+    /* 0x10 */ f32 left;
+    /* 0x14 */ char pad14[4];
+    /* 0x18 */ UnkCorner33D corners[4];
+} UnkRect33D;
+
+extern "C" void func_001DB8C0(igMatrix44f *m, UnkCorner33D *out, UnkCorner33D *in, s32 count);
+
+/* When flags bit 0 is set: the rectangle's corners relative to pos, less half a pixel, at depth
+ * 0, transformed in place by m (func_001DB8C0). */
+extern "C" void func_0033DC70(UnkRect33D *rect, igMatrix44f *m, f32 *pos) {
+    if (rect->flags & 1) {
+        f32 x = rect->left - pos[0];
+        f32 y = rect->bottom - pos[1];
+        f32 w = rect->right - rect->left;
+        f32 h = rect->top - rect->bottom;
+        UnkCorner33D *c = rect->corners;
+
+        c[0].x = x - 0.5f;
+        c[0].y = y - 0.5f;
+        c[0].z = 0.0f;
+        c[0].w = 1.0f;
+        c[1].x = x + w - 0.5f;
+        c[1].y = y - 0.5f;
+        c[1].z = 0.0f;
+        c[1].w = 1.0f;
+        c[2].x = x - 0.5f;
+        c[2].y = y + h - 0.5f;
+        c[2].z = 0.0f;
+        c[2].w = 1.0f;
+        c[3].x = x + w - 0.5f;
+        c[3].y = y + h - 0.5f;
+        c[3].z = 0.0f;
+        c[3].w = 1.0f;
+        func_001DB8C0(m, c, c, 4);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DC70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 

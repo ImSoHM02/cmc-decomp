@@ -31,15 +31,16 @@ typedef struct UnkAnimObj {
     /* 0x30 */ s32 flags;
 } UnkAnimObj;
 
-typedef struct UnkObj2B09D0 {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ char sub[0x20];
-    /* 0x30 */ s32 flags;
-} UnkObj2B09D0;
-
 typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
+
+typedef struct UnkObj2B09D0 {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ UnkVec4 rot; /* angles in, rebuilt as a quaternion by func_002B0A10 */
+    /* 0x20 */ char pad20[0x10];
+    /* 0x30 */ s32 flags; /* bit 2: rot needs rebuilding */
+} UnkObj2B09D0;
 
 /* Initialised by func_002AFD20: a vector from D_004373E0, (0, 0, 0, 1), a vector from
  * D_004373F0 and clear flags. */
@@ -119,7 +120,9 @@ void func_002B04E0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target);
 void func_002B0540(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target);
 void func_002B05A0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target);
 void *func_002B09D0(UnkObj2B09D0 *obj);
-void func_002B0A10(UnkObj2B09D0 *obj, void *sub);
+void func_002B0A10(UnkObj2B09D0 *obj, UnkVec4 *angles);
+void func_001DBCE0(UnkVec4 *q, f32 x, f32 y, f32 z);
+void func_001DC3C0(UnkVec4 *out, const UnkVec4 *a, const UnkVec4 *b);
 UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w);
 void func_002B13A0(u8 *arg0, s32 arg1);
 s32 func_002B13C0(UnkObj2B13C0 *obj);
@@ -299,12 +302,47 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0870);
 
 void *func_002B09D0(UnkObj2B09D0 *obj) {
     if (obj->flags & 4) {
-        func_002B0A10(obj, obj->sub);
+        func_002B0A10(obj, &obj->rot);
     }
-    return obj->sub;
+    return &obj->rot;
 }
 
+#ifdef NON_MATCHING
+/* Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order
+ * (func_001DBCE0, func_001DC3C0), then clears flags bit 2. */
+void func_002B0A10(UnkObj2B09D0 *obj, UnkVec4 *angles) {
+    UnkVec4 q;
+    UnkVec4 qz;
+    UnkVec4 qx;
+    UnkVec4 qy;
+    UnkVec4 *px;
+    UnkVec4 *py;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+
+    func_001DBCE0(&qz, 0.0f, 0.0f, angles->z);
+    w = angles->x;
+    px = &qx;
+    func_001DBCE0(px, w, 0.0f, 0.0f);
+    py = &qy;
+    func_001DBCE0(py, 0.0f, angles->y, 0.0f);
+    func_001DC3C0(&q, &qz, px);
+    func_001DC3C0(&q, &q, py);
+    x = q.x;
+    y = q.y;
+    z = q.z;
+    w = q.w;
+    obj->rot.x = x;
+    obj->rot.y = y;
+    obj->rot.z = z;
+    obj->rot.w = w;
+    obj->flags &= ~4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0A10);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0AE0);
 
