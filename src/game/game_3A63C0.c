@@ -305,7 +305,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9CC0);
 
 /* Script opcode: when func_00328830 holds, jumps by the operand's first offset if the target
  * actor (D_004FE966) belongs to another owner than the current one, is not card 0x115 and stands
- * on a cell with flag 0x40 (counting D_004934E2 up); otherwise skips the operand. */
+ * on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2. */
 extern "C" s32 func_003A9E90(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *self = &D_004FEA30[D_00503230.current];
