@@ -36,8 +36,6 @@ extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
 extern int D_0047D5F0;
-extern int D_0047D590;
-extern int D_0047D550;
 extern "C" s64 func_0024DD50(int size);
 extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
 extern "C" int iSignalSema(int sema);

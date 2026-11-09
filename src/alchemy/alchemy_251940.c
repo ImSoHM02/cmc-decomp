@@ -1,8 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
 #include "alchemy/igMemoryPool.h"
-extern unsigned int D_0047D590;
-extern volatile int D_0047D550;
 extern int D_0047A550;
 extern unsigned int D_0047D754;
 extern volatile int D_0047EC40;

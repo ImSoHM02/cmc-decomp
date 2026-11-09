@@ -9,6 +9,16 @@ struct igVec4f;
 struct Ps2VramBlock;
 struct Ps2ListNode;
 
+/* Set while the GS is being reset (241750 saves, sets and restores it); the watchdog thread
+   (261EF0) polls it, so it is volatile (sig28). */
+extern volatile int D_003FCC40;
+/* The draw-completion semaphore id: 25BE10's interrupt handler signals it, 251940 waits on it
+   and reads it again after storing it in D_0047A550 (sig28). */
+extern volatile int D_0047D550;
+/* The completed draw count (from func_0024DD50 in the interrupt handler); 251940 waits
+   until it reaches its target, an unsigned compare (sig28). */
+extern unsigned int D_0047D590;
+
 extern "C" {
 /* Sets the device fog mode and range: mode 0 (linear) scales 255 down from fogNear to fogFar,
    modes 1 and 2 use density. Every caller (igPsx2VisualContext's fog setters) passes

@@ -21,7 +21,6 @@ extern int D_0047A448;
 extern int D_0047A4D0;
 extern "C" void func_00244560();
 extern "C" void func_00244ED0(int a);
-extern int D_003FCC40;
 extern "C" unsigned short* func_00241EB0(unsigned short* p);
 
 extern char D_0047A760[];
