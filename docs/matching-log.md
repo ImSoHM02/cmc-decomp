@@ -3749,3 +3749,9 @@ Typed-prototype body lane in alchemy_1DDC30 (chain alch198, from `dcd80e7`). Blo
 - `func_0022EA60` (traversal node dispatch): 1 diff (beq operand order), guarded with a hard row.
 - GATES alch201: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 7633 -> 7636. unguard_loop 1DDC30: 3 out of the guard, byte-identical (`7e40ec73`).
 - Not reached: `func_001B3950`, `func_001B40C0` (1911B0), the rest of triage2's `protos.py` list.
+
+## alch202, 2026-11-09
+alch199's named members in alchemy_1911B0/1DDC30 (from `dcd80e7`). Blocks `build/alch202/` (`a1`-`a3`, `b1`-`b4`, `keep1.txt`).
+- EXACT and unguarded (unguard_loop on 1DDC30: 4 taken out): `vfunc64__17igCommonTraversalFl` (first try 6: the count CSE'd; `stack->getCount() == 0` in the test, `stack->_count - 1` in the else re-reads it), `vfunc6C__10igGeometryFi` first try, `vfunc40__10igGeometryFv` and `vfunc68__10igGeometryFib` (a `flags` local: 4; `_flags & 8`/`_flags & 4` read directly: exact). The igGeometrySetAttr is at `this + D_00473D78->_offset` (`extern igMetaField* D_00473D78;`, `#include "alchemy/igGeometrySetAttr.h"` added to the unit).
+- `vfuncD4__16igVertexArray1_1`: 14, 13, 13, 14 (row). `findBinding__11igAnimation`: 24 twice (row). `func_001A75C0`: `unsigned char n` with `&=` then `|=` per nibble 12 (kept guarded), the combined form 17. `vfunc80__6igNodeFP6igNode`: a plain loop 37 (by-reference find inline; hand-off).
+- GATES alch202: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (4 now 100%), 0 worse, 0 new; matched functions 7633 -> 7637.

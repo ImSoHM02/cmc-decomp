@@ -297,6 +297,8 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
+#include "alchemy/igGeometrySetAttr.h"
+extern igMetaField* D_00473D78;
 extern "C" int func_0020D830(igCompileTraversal* traversal);
 extern "C" int func_0020D840(igCompileTraversal* traversal);
 extern "C" int func_0020D8A0(igCompileTraversal* traversal, igEnvironmentMapShader2* shader);
@@ -9757,11 +9759,45 @@ extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002138D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__10igGeometryFv);
+void igGeometry::vfunc40() {
+    igGroup::vfunc40();
+    igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
+    if (_flags & 8) {
+        attr->_renderListState = igGeometrySetAttr::USE_RENDER_LIST_DELETE_ORIGINAL;
+    } else if (_flags & 4) {
+        attr->_renderListState = igGeometrySetAttr::USE_RENDER_LIST;
+    } else {
+        attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__10igGeometryFi);
+void igGeometry::vfunc6C(int arg) {
+    _flags = arg;
+    igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
+    if (arg & 8) {
+        attr->_renderListState = igGeometrySetAttr::USE_RENDER_LIST_DELETE_ORIGINAL;
+    } else if (arg & 4) {
+        attr->_renderListState = igGeometrySetAttr::USE_RENDER_LIST;
+    } else {
+        attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__10igGeometryFib);
+void igGeometry::vfunc68(int flags, bool on) {
+    if (on) {
+        _flags |= flags;
+    } else {
+        _flags &= ~flags;
+    }
+    igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
+    if (_flags & 8) {
+        attr->_renderListState = igGeometrySetAttr::USE_RENDER_LIST_DELETE_ORIGINAL;
+    } else if (_flags & 4) {
+        attr->_renderListState = igGeometrySetAttr::USE_RENDER_LIST;
+    } else {
+        attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
+    }
+}
 
 void igGeometry::vfunc64(const igMatrix44f* m) {
     igAttrList* list = _attributes;
@@ -11777,19 +11813,15 @@ void igCommonTraversal::vfunc6C(igSorter* sorter) {
     _sorter = sorter;
 }
 
-#ifdef NON_MATCHING
 void igCommonTraversal::vfunc64(long time) {
     igLongStack* stack = _timeStack;
-    if (stack->_count == 0) {
+    if (stack->getCount() == 0) {
         _timeBuffered = false;
         _timeLong = time;
     } else {
         ((long*)stack->_data)[stack->_count - 1] = time;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__17igCommonTraversalFl);
-#endif
 
 igMetaObject* igCompiledGraph::getMeta() {
     return _Meta;

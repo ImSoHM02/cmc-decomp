@@ -5659,7 +5659,40 @@ int func_001A7590(unsigned int bits) {
     return count;
 }
 
+#ifdef NON_MATCHING
+void func_001A75C0(unsigned int* format, unsigned int flags)
+{
+    unsigned int result = 0;
+    unsigned char n;
+    if (flags & 0x3) {
+        result |= 0x1;
+    } else {
+        result &= ~0x1;
+    }
+    if (flags & 0xC) {
+        result |= 0x2;
+    } else {
+        result &= ~0x2;
+    }
+    if (flags & 0xF0) {
+        result |= 0x4;
+    } else {
+        result &= ~0x4;
+    }
+    n = func_001A7590(flags & 0xF0000);
+    result &= ~0xF0000;
+    result |= n << 16;
+    n = func_001A7590(flags & 0xF00);
+    result &= ~0xF0;
+    result |= n << 4;
+    n = func_001A7590(flags & 0xF000);
+    result &= ~0xF00;
+    result |= n << 8;
+    *format = result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A75C0);
+#endif
 
 void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
     unsigned int format;
