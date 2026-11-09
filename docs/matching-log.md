@@ -4630,6 +4630,21 @@ Survey of the open compiler differences (study only; no source, config or tool c
 - **Trade:** `func_003775E0` (NON_MATCHING) goes back to an `s32` key (6 -> 28 diff lines) so its caller `func_00374750` matches; `UnkKey373` is gone.
 - GATES game72: build OK, gates 4/4 passed, 0 WARN/HIT, 12 better (5 now 100%), 1 worse (`func_003775E0`), 0 new; matched functions 7995 -> 8000
 
+## game75, 2026-11-10
+Near-miss sweep, continued from game74 (203 guarded game functions at 95% or more in the lane's starting report; scripts `build/game75/listnm.py`, `rows.py`, `cur.py`, plus `bis.sh`/`cut.sh` for the context bisection below). No function made exact.
+
+| Function | Was | Tried | Result |
+|---|---|---|---|
+| `func_002C1500` | 100% in the report, hash breaks when unguarded | linked ELF against the original; the unit compiled with only some guarded bodies on | cause found (below); stays guarded |
+| `func_0030F5A0`, `func_0030F600` | 1 diff each, `addu` order | `(u8 *)&win->line2 + start`, `start + data`, `&(&win->line2)->data[...]`, a `u16 start` local | same 1 diff (one try 3) |
+| `func_002F7A70` | 10 diff, registers | per-operand `u8` locals in load order 1, 0, 7, 2, 6, 5, 3, 4; `op[2] \| (...)`; `s32` byte parameters | worse or same |
+| `func_002B7750` | 7 diff, registers | `if (!det)`; an `f32 dx` local | same 7 |
+| `func_0033CD70` | 11 diff | argument locals in the game's load order before `createTexture` and `loadTexture` | 6 diff (head only); reverted, defuse false positive on the reordered parameter copies (needs a `gate_known` entry) |
+| `func_003D3FC0` | 97.8%, no row | `break` plus `return 2;` after the switch; `return 2;` after the switch alone | 273 words like the game, delay-slot fills differ; not kept, new row |
+
+- **Context dependence (new):** `func_002C1500` compiles to the game's code in the objdiff base object but not in the linked build. The linked ELF differs in 6 bytes at 0x2C1544-0x2C154C and 0x2C15D4: ours `cvt.s.w $f12` and `beqz` with a nop in the call's delay slot, the game `cvt.s.w $f0`, `beqzl` and `mov.s $f12, $f0` in the slot. No relocation is involved. MWCC 2.3 picks the game's shape only once an earlier function in the same unit has emitted a float-to-double conversion (`fptodp`): in the base build that is the `sqrt` line of guarded `func_002C0080`; with every other guarded body off, a one-line `double t(f32 a) { return a; }` placed before it reproduces the game's code, `f32 t(double a)` does not. So `func_002C1500` can only leave its guard together with or after `func_002C0080`. Any function that is 100% in the report but breaks the hash may have the same cause: bisect the guarded bodies before it (`build/game75/bis.sh`).
+- **Lever (again):** argument locals assigned in the game's load order fixed `func_0033CD70`'s two call setups (reverted, see the table) (as `func_002AF410` in game74).
+
 ## game74, 2026-11-10
 Near-miss sweep of guarded game functions at 95% or more (209 in the lane's starting report; scripts `build/game74/listnm.py`, `rows.py`, `cur.py`). Most rows name a compiler difference (3, 4, 9, 16, 20, 21, 28, 32, 33), a register-colouring puzzle already dumped, or a 2.4 probe; those were skipped.
 
