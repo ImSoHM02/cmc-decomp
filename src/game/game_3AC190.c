@@ -3,6 +3,24 @@
 #include "game/actor.h"
 #include "game/stage.h"
 #include "game/battle.h"
+#include <math.h>
+#include "alchemy/igAABox.h"
+
+/* The ray probe state at D_00505628. */
+typedef struct UnkRayProbe {
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ u8 hit;
+    /* 0x05 */ char pad05[3];
+    /* 0x08 */ s32 unk08;
+    /* 0x0C */ char pad0C[0x18];
+    /* 0x24 */ igVec3f origin;
+    /* 0x30 */ igVec3f direction;
+    /* 0x3C */ f32 length;
+    /* 0x40 */ igVec3f unit;
+    /* 0x4C */ f32 unk4C;
+} UnkRayProbe;
+extern "C" UnkRayProbe *D_00505628;
+extern "C" void func_00317B10(void *node, s32 arg1, s32 arg2, igMatrix44f *matrix, s32 arg4);
 extern "C" {
 /* The 32 entries of D_005053B0 (bit 0 used, bit 1 done), followed by the u16 D_005055B0. */
 typedef struct UnkWaitEntry {
@@ -128,7 +146,7 @@ s32 func_003AE470(void); s32 func_003AE500(void); s32 func_003AE610(void); s32 f
 s32 func_003AE7C0(void); s32 func_003AE940(void); s32 func_003AEC20(void); s32 func_003AF810(void);
 s32 func_003AF840(void); s32 func_003AFAF0(void); s32 func_003AFC10(void); s32 func_003AFC30(void);
 s32 func_003AFC50(void); s32 func_003AFC80(void); s32 func_003B02E0(void); s32 func_003B0460(void);
-s32 func_003B0DD0(void); s32 func_003B0E10(void); s32 func_003B1040(void); s32 func_003B1110(void);
+s32 func_003B0DD0(void); s32 func_003B1040(void); s32 func_003B1110(void);
 s32 func_003B1500(void); s32 func_003B1780(void); s32 func_003B18C0(void);
 
 }
@@ -626,7 +644,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0460);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0DD0);
 
+#ifdef NON_MATCHING
+extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32 arg4, s32 arg3) {
+    if (node != NULL) {
+        igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+        igVec3f *unit;
+        f32 inv;
+
+        sqrt(direction->x * direction->x + direction->y * direction->y + direction->z * direction->z);
+        igMatrix44f matrix;
+        D_00505628->hit = 0;
+        D_00505628->unk08 = 0;
+        D_00505628->origin = *origin;
+        D_00505628->direction = *direction;
+        D_00505628->length = sqrtf(D_00505628->direction.x * D_00505628->direction.x +
+                                   D_00505628->direction.y * D_00505628->direction.y +
+                                   D_00505628->direction.z * D_00505628->direction.z);
+        D_00505628->unit = D_00505628->direction;
+        unit = &D_00505628->unit;
+        inv = 1.0f / sqrtf(unit->x * unit->x + unit->y * unit->y + unit->z * unit->z);
+        unit->x *= inv;
+        unit->y *= inv;
+        unit->z *= inv;
+        D_00505628->unk4C = arg4;
+        igMatrix44f world(matrix);
+        func_00317B10(node, 0, arg3, &world, 0);
+        *direction = D_00505628->direction;
+    }
+    return D_00505628->hit;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0E10);
+#endif
 
 s32 func_003B1040(void) {
     return jtbl_00424660[D_0048FD40.args[0]]();

@@ -65,6 +65,22 @@ s32 func_003A9470(void);
 
 }
 
+/* The hit area at D_005055C0 as func_003A5060 sees it (game_39B9F0's UnkHitArea): 0x30 is set
+ * when the last tested point was inside. */
+typedef struct UnkHitAreaView {
+    /* 0x00 */ char pad00[0x30];
+    /* 0x30 */ u8 hit;
+} UnkHitAreaView;
+
+extern "C" {
+extern u8 D_0049BD87;
+extern u16 D_0049C030;
+void func_00377A30(UnkActorVec4 *out, UnkActorVec4 *pos);
+void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
+void func_002FE590(s32 command);
+void func_002FF330(s32 sound, s32 arg1, s32 arg2, f32 volume);
+}
+
 /* Script opcode: attaches stage entry op[0] (0xFF: the first of D_004FE910) to actor op[1] and
  * moves it to 2 below the actor's height. */
 s32 func_003A63C0(void) {
@@ -299,7 +315,35 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA550);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA5F0);
 
+#ifdef NON_MATCHING
+extern "C" s32 func_003AA6C0(void) {
+    UnkActorVec4 cell;
+    f32 x;
+    f32 z;
+
+    func_00377A30(&cell, &D_004FEA30[D_00503230.current].cur.pos);
+    x = cell.x;
+    z = cell.z;
+    if (D_0048FD40.step == 0) {
+        if (D_005055C0 != NULL) {
+            func_002FE590(0x9030085);
+        }
+        D_0048FD40.step++;
+    } else {
+        if (D_0049BD87 != 0) {
+            return 0x80;
+        }
+        func_003A5060((UnkHitAreaView *)D_005055C0, (s16)x / 10, (s16)z / 10);
+        if (((UnkHitAreaView *)D_005055C0)->hit != 0) {
+            func_002FF330(D_0049C030 << 8, 0x40, 0, 120.0f);
+        }
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA6C0);
+#endif
 
 extern "C" s32 func_003AA800(void) {
     u8 *operand = &D_0048FD40.code[D_0048FD40.pos];
