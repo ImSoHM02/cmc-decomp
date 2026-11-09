@@ -3688,3 +3688,10 @@ triage2's near misses and the igGeometryAttr 0x7C signature in alchemy_1911B0/1D
 - `func_001A8930`: count as the `for` header's second variable: 9. `vfuncF4`: reseatable `void** buffer; int bytes;` at the top: 12 (same permutation). `func_001A75C0`: no cast 27; `func_001A7590` declared `unsigned char`: 19, the same as the refused cast; reverted. Rows updated.
 - GATES alch199: build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7627 -> 7628. Fresh build `7e40ec73e5d6c3f7712c144f50c2f37a44166cce`.
 - Not reached: the named-members category (list in `handoff/alch199.md`).
+
+## setupfast, 2026-11-09
+Lane setup starts from the main checkout's build (`tools/lane/reuse_build.py`, called twice by `tools/lane/setup.sh`; how it decides staleness: `docs/building.md` "## Lanes", `handoff/setupfast.md`).
+- Before, a fresh worktree at `2aaf291` with the old script (other lanes running): check 0 s, orig 0, tool copy 2, venv 22, compilers 0, configure (split) 65, first build 112; SETUP OK in 202 s. With four lanes starting together the first build alone took 443 s.
+- After, a fresh worktree at the lane head: tool copy 0-1 s, venv 19-20, reuse 8-10 (748 files given the main checkout's mtimes, 11,889 files / 86 MB copied), configure 1-2 (no split), first build 29-32 (the 90 objdiff base objects and 90 expected objects, which the main checkout's log lacks, plus link and check); SETUP OK in 65 s, 40 s with the venv already there. 173 of 173 carried log entries passed the command-hash check. The baseline report is byte-identical to the full build's.
+- Incremental: after a comment was appended to `src/cw/runtime2.c`, `ninja -n` listed only its CC, its objdiff base CC, LINK, CHECK and PROGRESS; the gates printed the OK line from a fresh marker and passed 4/4 (39 s).
+- GATES setupfast: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better, 0 worse, 0 new; matched functions 7633 -> 7633.
