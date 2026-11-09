@@ -76,7 +76,7 @@ public:
     /* 0x70 */ s64 unk70;
     /* 0x78 */ s64 unk78;
     /* 0x80 */ s64 unk80;
-    /* 0x88 */ char pad88[8];
+    /* 0x88 */ s64 unk88;
     /* 0x90 */ f32 unk90;
     /* 0x94 */ f32 unk94;
     /* 0x98 */ f32 speed;
@@ -307,6 +307,7 @@ void func_003314F0(UnkTrack *track, UnkObjRef *ref);
 void func_00331570(UnkTimedTrack *track);
 f32 func_003315E0(UnkTimedTrack *track);
 s32 func_00331630(UnkTrack *track, u32 mode);
+s32 func_00331660(UnkTimedTrack *track, f32 frame);
 f32 func_00331650(UnkTrack *track, f32 speed);
 void func_00331920(UnkTrack *track);
 s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end);
@@ -583,7 +584,26 @@ f32 func_00331650(UnkTrack *track, f32 speed) {
     return 0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331660);
+s32 func_00331660(UnkTimedTrack *track, f32 frame) {
+    s64 ticks = (s64)frame * 1000000000 / 60;
+
+    track->unk78 = ticks - D_00493380;
+    track->ticks = ticks;
+    track->unk70 = ticks;
+    track->unk88 = track->unkB0;
+    track->unk80 = track->unkB0;
+    if (track->unk80 < track->unk88) {
+        track->unk88 = track->unk80;
+    }
+    track->unk90 = frame;
+    track->unk94 = (f32)(track->unkB0 * 3 / 12500) / 4000.0f;
+    if (track->unk94 == 0.0f) {
+        track->unk94 = -1.0f;
+    }
+    track->unkA0 = 0;
+    track->flags &= ~8;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331780);
 

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/keymgr.h"
 #include "game/stage.h"
+#include "game/layer2d.h"
 
 /* A queue of file requests (func_003B8680-func_003B9350), then the callbacks of the event
  * track players (arguments: owner, value, mask, time left, a float time) and the audio buffers.
@@ -113,7 +114,7 @@ void func_003BBC40(void);
 s32 func_003B8D80(void); s32 func_003B8E30(void);  s32 func_003B8F60(void);
    
  s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
- s32 func_003B9F20(void); s32 func_003B9FA0(void); s32 func_003BA0B0(void);
+ s32 func_003B9F20(void); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
   s32 func_003BA610(void); s32 func_003BA8C0(void);
 s32 func_003BAAB0(void); s32 func_003BABE0(void);  
@@ -252,7 +253,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9F20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9FA0);
 
+#ifdef NON_MATCHING
+s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t) {
+    UnkRGBA color;
+    s32 hi = (u16)(rgba >> 16);
+    s32 lo = (u16)rgba;
+    u8 r = (hi & 0xFF) * 205 / 255;
+    u8 g = (lo >> 8 & 0xFF) * 205 / 255;
+    u8 b = (lo & 0xFF) * 205 / 255;
+    u8 a = (hi >> 8 & 0xFF) * 128 / 255;
+
+    if (time <= 0) {
+        color.r = r;
+        color.g = g;
+        color.b = b;
+        color.a = a;
+        func_0031F700((UnkChannel *)owner->channelA4, &color, (s32)t, 0);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA0B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
 
