@@ -20,15 +20,13 @@ typedef struct UnkStrip2B3 {
     /* 0x000 */ char pad000[0x14C];
     /* 0x14C */ u32 flags;
     /* 0x150 */ char pad150[0x24];
-    /* 0x174 */ void *device;
-    /* 0x178 */ char pad178[4];
+    /* 0x174 */ igRef<igObject> device;
+    /* 0x178 */ igRef<igObject> unk178;
     /* 0x17C */ UnkVtxUv *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ UnkVtxColor color;
 } UnkStrip2B3;
 
-extern "C" void func_00316710(void *device, s32 start, UnkVtxUv *points, UnkVtxColor *colors,
-                              u32 count, s32 step, f32 z);
 extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
 extern "C" void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 
@@ -98,6 +96,7 @@ extern s32 D_0048F844;
 void func_002B78D0(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
 
 void *func_0014F420(u32 size);
+void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_002AFD20(UnkCamNode *node);
 UnkCamNode *func_002B28F0(UnkCamNode *node);
@@ -214,11 +213,82 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3100);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B31D0);
 
+/* Misses on one mode mask (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+
+/* Sets point `index`'s u at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
+ * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
+ * strip changed (flag 0x20). */
+extern "C" void func_002B3540(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 u) {
+    s32 steps = (u16)((u8)flags + 1);
+    u16 mode = flags >> 8;
+
+    if (index < 0 || (u32)index >= (u32)strip->count) {
+        return;
+    }
+    if (!(mode & 0x1028)) {
+        func_002B6000(&strip->points[index].u, &strip->points[index].v);
+    }
+    if (time == 0) {
+        strip->points[index].u = u;
+        strip->flags |= 0x20;
+    } else {
+        func_002B4E30((u32)&strip->points[index].u, 0, (u32)&strip->points[index].u, (u32)&u, 7, steps, mode | 0x8000, time);
+        strip->flags |= 0x20;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3540);
+#endif
 
+/* Misses on one mode mask (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* Sets point `index`'s v at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
+ * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
+ * strip changed (flag 0x20). */
+extern "C" void func_002B3650(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 v) {
+    s32 steps = (u16)((u8)flags + 1);
+    u16 mode = flags >> 8;
+
+    if (index < 0 || (u32)index >= (u32)strip->count) {
+        return;
+    }
+    if (!(mode & 0x1028)) {
+        func_002B6000(&strip->points[index].v, &strip->points[index].v + 1);
+    }
+    if (time == 0) {
+        strip->points[index].v = v;
+        strip->flags |= 0x20;
+    } else {
+        func_002B4E30((u32)&strip->points[index].v, 0, (u32)&strip->points[index].v, (u32)&v, 7, steps, mode | 0x8000, time);
+        strip->flags |= 0x20;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3650);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3760);
+/* Frees the strip's points (stopping their move first) and drops its two references; clears
+ * flag bits 2 and 5. */
+extern "C" void func_002B3760(UnkStrip2B3 *strip) {
+    if (strip->points) {
+        func_002B6000(strip->points, &strip->points[strip->count]);
+        if (strip->points) {
+            func_0014F610(strip->points);
+        }
+        strip->points = NULL;
+        strip->count = 0;
+        strip->device = NULL;
+        strip->unk178 = NULL;
+    }
+    strip->flags &= ~0x24;
+}
+
+extern "C" {
+void func_00316710(void *device, s32 start, UnkVtxUv *points, UnkVtxColor *colors, u32 count,
+                   s32 step, f32 z);
+}
 
 #ifdef NON_MATCHING
 /* Closes the strip (the point after the last is the first) and draws it, in its colour when

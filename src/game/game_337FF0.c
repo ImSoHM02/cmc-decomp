@@ -4,6 +4,9 @@
 #include "alchemy/igThread.h"
 #include "alchemy/igImage.h"
 #include "alchemy/igVisualContext.h"
+#include "alchemy/igLightStateSet.h"
+#include "alchemy/igLightStateAttrList.h"
+#include "alchemy/igLightStateAttr.h"
 
 /* A rectangle of floats: right, left, bottom, top (view). */
 typedef struct UnkRectF {
@@ -67,7 +70,7 @@ typedef struct UnkActor2 {
     /* 0x004 */ char pad004[0xBC];
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ char pad0C4[8];
-    /* 0x0CC */ void *unkCC;
+    /* 0x0CC */ UnkRefArray *unkCC;
     /* 0x0D0 */ char pad0D0[0x26];
     /* 0x0F6 */ u16 unkF6;
     /* 0x0F8 */ u16 record;
@@ -123,7 +126,7 @@ extern UnkSingleton *D_005032D0;
 
 void func_0014F610(void *p);
 void func_00330E70(void *arg0);
-void func_003174C0(void *arg0, void *arg1, void (*callback)(void), u16 arg3);
+void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 s32 func_00318890(u16 flag);
 void func_00335150(UnkCounter *counter, s32 flags);
 void func_00335580(UnkCounter *counter, s32 arg1);
@@ -132,8 +135,8 @@ void func_00339590(void *arg0, s32 index);
 s32 func_0033A760(UnkActor2 *actor);
 s32 func_0033A8F0(UnkActor2 *actor, s32 value);
 s32 func_0033AFB0(UnkActor2 *actor);
-void func_0033B8E0(void);
-void func_0033B9D0(void);
+igObject *func_0033B8E0(igObject *node, u16 arg);
+igObject *func_0033B9D0(igObject *node, u16 arg);
 void func_0033BB80(UnkActor2 *actor);
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index);
 void func_0033BD10(UnkRequest *request);
@@ -218,7 +221,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
+s32 func_0032E8A0(UnkRefArray *array, s32 index, igRef<igObject> value);
+}
+
+/* Sets reference `index` of the actor's array, filling the array from its clip's first when it
+ * is empty. */
+extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value) {
+    if (actor->unkCC->count == 0) {
+        UnkStageClip *clip = &D_004869B0->clips[actor->record];
+        func_0032E9E0(actor->unkCC, clip->refs);
+    }
+    return func_0032E8A0(actor->unkCC, index, value);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AB80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
@@ -245,7 +265,42 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B6F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
 
+/* Misses on the loop entry (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* A light of the game's light set at D_004869B8 (game_3239B0's UnkLight, view). */
+typedef struct UnkLight337 {
+    /* 0x00 */ char pad00[0x44];
+    /* 0x44 */ u16 unk44;
+} UnkLight337;
+
+typedef struct UnkLightSet337 {
+    /* 0x000 */ UnkLight337 *lights[64];
+} UnkLightSet337;
+
+extern "C" {
+extern UnkLightSet337 *D_004869B8;
+s32 func_00325CF0(UnkLightSet337 *set);
+s32 func_003260A0(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
+}
+
+/* Scene walk callback: for an igLightStateSet, adds each of its light enables to the game's light
+ * set and tags the new light with `arg`. */
+igObject *func_0033B8E0(igObject *node, u16 arg) {
+    if (node->hasMeta(igLightStateSet::_Meta)) {
+        igLightStateSet *set = (igLightStateSet *)node;
+        s32 i;
+        for (i = 0; i < set->_lightEnables->_count; i++) {
+            igLightStateAttr *enable = ((igLightStateAttr **)set->_lightEnables->_data)[i];
+            s32 index = func_00325CF0(D_004869B8);
+            func_003260A0(D_004869B8, index, enable->_light, enable);
+            D_004869B8->lights[index]->unk44 = arg;
+        }
+    }
+    return node;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B8E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B9D0);
 

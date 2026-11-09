@@ -97,7 +97,23 @@ void func_003D6FC0(void *obj, s32 value, s32 arg2);
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B320);
+/* Script opcode: jumps by the signed 16-bit offset read from the script (low byte first) when
+ * mark bit 0 is set and actor 0 is the current one, or mark bit 16 and actor 16; otherwise
+ * steps over the offset. */
+extern "C" s32 func_0038B320(void) {
+    u8 *p = &D_0048FD40.code[D_0048FD40.pos];
+
+    if ((D_004934C8.mask & 1) && D_00503230.current == 0) {
+        D_0048FD40.pos += (s16)((p[1] << 8) | p[0]);
+        return 1;
+    }
+    if ((D_004934C8.mask & 0x10000) && D_00503230.current == 16) {
+        D_0048FD40.pos += (s16)((p[1] << 8) | p[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 extern "C" s32 func_0038B400(void) {
     func_003D6FC0(&D_004934C8, D_0048FD40.code[D_0048FD40.pos], 1);
@@ -280,7 +296,34 @@ s32 func_0038C130(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: steps the board mode value (D_004934ED) up (op[0] == 0) or down, wrapping
+ * within op[1] values. */
+extern "C" s32 func_0038C140(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    s32 next;
+
+    if (op[0] == 0) {
+        next = (u8)D_004934ED.value + 1;
+        if (next < op[1]) {
+            D_004934ED.value = next;
+        } else {
+            D_004934ED.value = 0;
+        }
+    } else {
+        next = (u8)D_004934ED.value;
+        if (next > 0) {
+            D_004934ED.value = next - 1;
+        } else {
+            D_004934ED.value = op[1] - 1;
+        }
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038C140);
+#endif
 
 s32 func_0038C240(void) {
     return 1;
