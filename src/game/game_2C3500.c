@@ -176,7 +176,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C70E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7200);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7360);
+/* Script opcode: func_002AFAA0(func_002AF930(), u16 operand). */
+extern "C" u16 func_002AF930(void);
+extern "C" void func_002AFAA0(u16 id, u16 slot);
+
+extern "C" s32 func_002C7360(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    func_002AFAA0(func_002AF930(), (op[1] << 8) | op[0]);
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C73D0);
 
@@ -218,7 +227,23 @@ s32 func_002C7CA0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7CD0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C80D0);
+extern "C" void func_00328FD0(s32 a, s32 b);
+extern "C" s32 func_003270B0(void);
+extern "C" u8 D_004FE96B;
+
+/* Script opcode: func_00328FD0 with the script's signed bytes 2 and 3; refreshes with
+ * func_003270B0 unless they are 2 and 0. */
+extern "C" s32 func_002C80D0(void) {
+    s32 a = (s8)D_0048FD40.code[2];
+    s32 b = (s8)D_0048FD40.code[3];
+    func_00328FD0(a, b);
+    D_004FE96B = 0;
+    if (a != 2 || b != 0) {
+        func_003270B0();
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C8150);
 
@@ -230,11 +255,38 @@ extern "C" s32 func_002CB070(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB080);
+extern "C" s32 func_0032E310(s32 code, s32 start);
+extern "C" void func_00328AE0(s32 index);
+
+/* Script opcode: makes the actor of a one-byte code (0xFF: the current D_004FE966) the
+ * selected one. */
+extern "C" s32 func_002CB080(void) {
+    s32 code = D_0048FD40.code[D_0048FD40.pos];
+    if (code != 0xFF) {
+        D_004FE966 = func_0032E310(code, 0);
+    }
+    func_00328AE0(D_004FE966);
+    func_003270B0();
+    D_0048FD40.pos++;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB100);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB1B0);
+extern "C" void func_00326D20(void *marker, u16 x, u16 z);
+extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" char D_004FE910[];
+extern "C" f32 D_004FE940;
+
+/* Script opcode: moves the marker D_004FE910 to the two operand bytes. */
+extern "C" s32 func_002CB1B0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    func_00326D20(D_004FE910, op[0], op[1]);
+    func_00328EF0(-1, &D_004FE940, 0, 0);
+    func_003270B0();
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB230);
 

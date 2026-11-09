@@ -108,6 +108,41 @@ typedef struct UnkEvent {
     /* 0x0E */ s16 y;
 } UnkEvent;
 
+/* The object passed to the bit callbacks func_002AABC0 and func_002AAC30 (func_002A76D0 stores
+ * them in D_004864C8 at 0x28 and 0x2C): its virtual at 0x78 returns its D_00486550 index. */
+class UnkSlotOwner {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual void unk60();
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void unk70();
+    virtual void unk74();
+    virtual u16 unk78();
+};
+
 /* A timed value slot (func_002AA7D0 sets it to the clock D_00493380 plus a delay). */
 typedef struct UnkTimedSlot {
     /* 0x00 */ s64 time;
@@ -117,7 +152,9 @@ typedef struct UnkTimedSlot {
 
 /* D_00486550 and D_004866A8 (0x158 bytes apart): two timed slots at 0x138 each. */
 typedef struct UnkTimedObj {
-    /* 0x000 */ char pad000[0x116];
+    /* 0x000 */ char pad000[0x110];
+    /* 0x110 */ u16 unk110;
+    /* 0x112 */ char pad112[4];
     /* 0x116 */ u16 unk116;
     /* 0x118 */ u16 unk118;
     /* 0x11A */ char pad11A[0x1E];
@@ -548,9 +585,29 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA950);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
 
+#ifdef NON_MATCHING
+/* Sets bit (below 16) in the unk110 mask of obj's D_00486550 entry. */
+extern "C" void func_002AABC0(void *ctx, UnkSlotOwner *obj, s32 bit) {
+    if (bit < 16) {
+        UnkTimedObj *entry = &D_00486550 + obj->unk78();
+        entry->unk110 |= (1 << bit) & 0xFFFF;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AABC0);
+#endif
 
+#ifdef NON_MATCHING
+/* Clears bit (below 16) in the unk110 mask of obj's D_00486550 entry. */
+extern "C" void func_002AAC30(void *ctx, UnkSlotOwner *obj, s32 bit) {
+    if (bit < 16) {
+        UnkTimedObj *entry = &D_00486550 + obj->unk78();
+        entry->unk110 &= ~(1 << bit) & 0xFFFF;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AAC30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AACA0);
 
