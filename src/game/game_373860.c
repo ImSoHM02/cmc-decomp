@@ -337,7 +337,32 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377180);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003771E0);
 
+#ifdef NON_MATCHING
+/* The key manager's deleting destructor: deletes every item, then the manager itself when
+ * flags is positive. */
+extern "C" UnkKeyMgr *func_00377260(UnkKeyMgr *mgr, s16 flags) {
+    s32 i;
+    UnkKeyItem *item;
+
+    if (mgr != NULL) {
+        for (i = 0; i < 32; i++) {
+            item = mgr->items[i];
+            if (item != NULL) {
+                if (item != NULL) {
+                    func_00374520(item);
+                    func_0014F780(item);
+                }
+            }
+        }
+        if (flags > 0) {
+            func_0014F780(mgr);
+        }
+    }
+    return mgr;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377260);
+#endif
 
 extern "C" s32 func_003764C0(struct UnkKeyItem *item, s32 arg1);
 extern "C" void func_00322590(void *renderer, s32 layer, void *node);
