@@ -2,6 +2,7 @@
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
+extern "C" void func_002AFD20(void *pose);
 typedef struct UnkBits33D {
     /* 0x0 */ char padBits33D[4];
     /* 0x4 */ u32 bits;
@@ -26,11 +27,33 @@ typedef struct UnkLightColor {
 extern "C" void func_0014F780(void *p);
 
 typedef struct UnkLight {
-    /* 0x00 */ char pad00[0x38];
+    /* 0x00 */ f32 x; /* a pose from 0x00 to 0x34 (func_002AFD20) */
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ char pad0C[0x28];
+    /* 0x34 */ s32 unk34;
     /* 0x38 */ u32 flags;
     /* 0x3C */ u8 level;
-    /* 0x3D */ char pad3D[7];
+    /* 0x3D */ u8 unk3D;
+    /* 0x3E */ u16 unk3E;
+    /* 0x40 */ u16 unk40;
+    /* 0x42 */ u16 unk42;
     /* 0x44 */ UnkLightColor slots[4];
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ char pad7C[4];
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ struct UnkLight *self;
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ u16 unk8C;
+    /* 0x8E */ u16 unk8E;
+    /* 0x90 */ u16 unk90;
+    /* 0x92 */ u16 unk92;
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ s32 unk98;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 */ s32 unkA4;
 
     ~UnkLight();
     void operator delete(void *p) { func_0014F780(p); }
@@ -312,7 +335,62 @@ void func_0033EB10(UnkLight *light, s32 level) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EB40);
 
+#ifdef NON_MATCHING
+/* Resets an unused light (flags bit 0 clear): grey slots, its pose, depth 318. */
+void func_0033EC40(UnkLight *light) {
+    if (!(light->flags & 1)) {
+        light->flags = 0;
+        light->level = 0;
+        light->unk3D = 0;
+        light->unk3E = 0;
+        light->unk40 = 0;
+        light->unk42 = 0;
+        light->unk74 = 0;
+        light->unk88 = 0;
+        light->unk8C = 0;
+        light->unk8E = 0;
+        light->unk90 = 0;
+        light->unk92 = 0;
+        light->unk94 = 0;
+        light->unk98 = 0;
+        light->slots[0].r = 0xCD;
+        light->slots[0].g = 0xCD;
+        light->slots[0].b = 0xCD;
+        light->slots[0].a = 0x80;
+        light->slots[0].unk4 = 0;
+        light->slots[0].unk8 = 0;
+        light->slots[1].r = 0xCD;
+        light->slots[1].g = 0xCD;
+        light->slots[1].b = 0xCD;
+        light->slots[1].a = 0x80;
+        light->slots[1].unk4 = 0;
+        light->slots[1].unk8 = 0;
+        light->slots[2].r = 0xCD;
+        light->slots[2].g = 0xCD;
+        light->slots[2].b = 0xCD;
+        light->slots[2].a = 0x80;
+        light->slots[2].unk4 = 0;
+        light->slots[2].unk8 = 0;
+        light->slots[3].r = 0xCD;
+        light->slots[3].g = 0xCD;
+        light->slots[3].b = 0xCD;
+        light->slots[3].a = 0x80;
+        light->slots[3].unk4 = 0;
+        light->slots[3].unk8 = 0;
+        light->unk80 = 2;
+        light->self = light;
+        light->unk78 = -1;
+        light->unk9C = 0;
+        light->unkA0 = 0;
+        light->unkA4 = 0;
+        func_002AFD20(light);
+        light->z = 318.0f;
+        light->unk34 = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EC40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
