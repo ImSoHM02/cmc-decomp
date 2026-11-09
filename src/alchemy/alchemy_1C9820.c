@@ -3039,7 +3039,25 @@ extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation) {
     translation->z = matrix->m[3][2];
 }
 
+#ifdef NON_MATCHING
+/* Adds the vector scaled by each row's w to the row's xyz. */
+extern "C" void func_001DA0F0(igMatrix44f* matrix, const igVec3f* v) {
+    matrix->m[0][0] += v->x * matrix->m[0][3];
+    matrix->m[0][1] += v->y * matrix->m[0][3];
+    matrix->m[0][2] += v->z * matrix->m[0][3];
+    matrix->m[1][0] += v->x * matrix->m[1][3];
+    matrix->m[1][1] += v->y * matrix->m[1][3];
+    matrix->m[1][2] += v->z * matrix->m[1][3];
+    matrix->m[2][0] += v->x * matrix->m[2][3];
+    matrix->m[2][1] += v->y * matrix->m[2][3];
+    matrix->m[2][2] += v->z * matrix->m[2][3];
+    matrix->m[3][0] += v->x * matrix->m[3][3];
+    matrix->m[3][1] += v->y * matrix->m[3][3];
+    matrix->m[3][2] += v->z * matrix->m[3][3];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA0F0);
+#endif
 
 /* Scale matrix. */
 extern "C" void func_001DA220(igMatrix44f* matrix, const igVec3f* scale) {
@@ -3112,7 +3130,37 @@ extern "C" void func_001DA4B0(igMatrix44f* matrix, float x, float y, float z) {
     matrix->m[2][3] = D_004372C8[2];
 }
 
+#ifdef NON_MATCHING
+/* 3x3 rotation by an angle about a unit axis (the identity for a tiny angle). */
+extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+    if (igFabs(angle) < 5e-07f) {
+        matrix->m[0][0] = matrix->m[1][1] = matrix->m[2][2] = 1.0f;
+        matrix->m[0][1] = matrix->m[0][2] = matrix->m[1][0] = matrix->m[1][2] = matrix->m[2][0] =
+            matrix->m[2][1] = 0.0f;
+        return;
+    }
+    float s = sinf(angle);
+    float c = cosf(angle);
+    float t = 1.0f - c;
+    float tx = t * axis->x;
+    float sx = s * axis->x;
+    float sy = s * axis->y;
+    float sz = s * axis->z;
+    matrix->m[0][0] = c + tx * axis->x;
+    matrix->m[0][1] = tx * axis->y + sz;
+    matrix->m[0][2] = tx * axis->z - sy;
+    float ty = t * axis->y;
+    matrix->m[1][0] = ty * axis->x - sz;
+    matrix->m[1][1] = c + ty * axis->y;
+    matrix->m[1][2] = ty * axis->z + sx;
+    float tz = t * axis->z;
+    matrix->m[2][0] = tz * axis->x + sy;
+    matrix->m[2][1] = tz * axis->y - sx;
+    matrix->m[2][2] = c + tz * axis->z;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA530);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA6A0);
 
@@ -3213,7 +3261,18 @@ extern "C" void func_001DAAB0(igMatrix44f* matrix, float left, float right, floa
     matrix->m[3][3] = 0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DAB70);
+/* Perspective projection from fields of view (a negative x one is derived from y and the aspect). */
+extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ,
+                              float farZ) {
+    if (fovX < 0.0f) {
+        fovX = 2.0f * atanf(aspect * (nearZ * tanf(0.5f * fovY)) / nearZ);
+    } else {
+        fovY = 2.0f * atanf(nearZ * tanf(0.5f * fovX) / aspect / nearZ);
+    }
+    float left = nearZ * -tanf(0.5f * fovX);
+    float bottom = nearZ * -tanf(0.5f * fovY);
+    func_001DAAB0(matrix, left, -left, bottom, -bottom, nearZ, farZ);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DACB0);
 
@@ -3330,7 +3389,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBE00);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBED0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBF80);
+/* Euler angles of a quaternion through its rotation matrix. */
+extern "C" void func_001DBF80(const igQuaternionf* quat, float* x, float* y, float* z) {
+    igMatrix44f m;
+    func_001DA890(&m, quat);
+    float s = -m.m[0][2];
+    s = (s > -1.0f ? s : -1.0f) < 1.0f ? (s > -1.0f ? s : -1.0f) : 1.0f;
+    *y = asinf(s);
+    if (cosf(*y) != 0.0f) {
+        *x = atan2f(m.m[1][2], m.m[2][2]);
+        *z = atan2f(m.m[0][1], m.m[0][0]);
+    } else {
+        *y = atan2f(m.m[1][0], m.m[1][1]);
+        *z = 0.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC0A0);
 
