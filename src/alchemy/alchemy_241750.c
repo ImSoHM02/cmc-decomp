@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+#include "alchemy/igMemoryPool.h"
 
 struct Ps2FracLo { unsigned short lo : 1; unsigned short exp : 15; };
 struct Ps2FracHi { unsigned short mant : 15; unsigned short hi : 1; };
@@ -61,8 +62,6 @@ extern Ps2Chan* D_0047A600[];
 extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
 extern char D_0043B290[];
-extern "C" void func_0018BDD0(void* block, int tag);
-extern "C" void* func_0018BD90(int size, int tag);
 extern "C" void func_00244CB0(Ps2Node18* node);
 extern "C" void func_00246400(int (*fn)(), void* arg);
 extern "C" int func_00246380();
@@ -87,7 +86,6 @@ extern int D_003F8C88;
 extern Ps2Node18* D_0047A4D8;
 extern Ps2Link* D_0047A860;
 extern int D_0047D508;
-extern "C" void func_00258E80(int id, void* arg);
 
 extern "C" void func_00241750(int i, const char* name)
 {

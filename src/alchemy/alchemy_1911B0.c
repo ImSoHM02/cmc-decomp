@@ -152,15 +152,12 @@ extern "C" void func_0024D430();
 extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
 extern "C" void func_001B5B20();
 extern "C" void func_002400B0(int flags, unsigned int color, unsigned int depth);
-extern "C" void func_0023FE00(void* data, int count);
 extern "C" int func_0025BC90(int arg);
-extern "C" void func_0025BD00(int arg);
 extern "C" void func_0025B2A0();
 extern "C" bool func_0019E650(igClut* clut);
 extern "C" bool func_0019E3E0(igClut* clut);
 extern "C" bool func_0019E6A0(igClut* clut);
 extern "C" bool func_0019E450(igClut* clut);
-extern "C" void func_0024E6D0(int light, void* position);
 extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material);
 extern "C" void func_0023DC20(int state);
 extern "C" void func_0023DC70(int state);
@@ -194,7 +191,6 @@ extern int D_00472064;
 extern int D_00472054;
 extern int D_0047205C;
 extern int D_003F31E0[];
-extern "C" int func_0023F310(int mode, igVec4f* value);
 extern int D_003F31C0[];
 extern "C" void func_0023EC80(int func, int ref, int arg);
 extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* alch65; bool from the body (alch167) */
@@ -212,8 +208,6 @@ extern "C" void* func_0014F460(int size, int align);
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta); /* alch65 */
 extern int D_00472070;
 extern int D_00471F7C;
-extern "C" void func_0024E780(int id, igVec4f* color);
-extern "C" void func_0024E740(igVec4f* color);
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
 extern "C" void func_0023F2B0(int on);
 extern "C" void func_00240080(int value);
@@ -309,7 +303,6 @@ extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
-extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, unsigned char weightCount);
 extern "C" void func_0023FCC0(unsigned int count, unsigned char weightCount, void* dest, int matrixCount);
 extern long D_003F39C0;
 extern "C" void func_001D9A70(igMatrix44f* matrix);
@@ -469,7 +462,6 @@ extern "C" void func_001B34C0(igPsx2VisualContext* context);
 /* Sets the hardware scissor box (0x23F440). */
 extern "C" void func_0023F440(int x, int y, int w, int h);
 /* Sets the decal depth offset (0x2614B0). */
-extern "C" void func_002614B0(unsigned int offset);
 
 static igMetaEnum* sIndexDataSizeMetaEnum;
 
@@ -10581,10 +10573,10 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
     void* normals = array->_vdata[1] ? array->_vdata[1] : 0;
     float* weights = array->_blendWeights;
     if (array->_blendIndices) {
-        func_0023F750(positions, matrices, weights, array->_blendIndices, (*format & 0xF0) >> 4);
+        func_0023F750(positions, matrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
         func_0023FCC0(array->_numVerts, (*format & 0xF0) >> 4, *verts, matrixCount);
         if ((*format & 2) && normalMatrices) {
-            func_0023F750(normals, normalMatrices, weights, array->_blendIndices, (*format & 0xF0) >> 4);
+            func_0023F750(normals, normalMatrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
             func_0023FCC0(array->_numVerts, 1, *norms, matrixCount);
         }
     }

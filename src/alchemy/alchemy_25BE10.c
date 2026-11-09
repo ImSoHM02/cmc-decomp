@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
 
 extern int D_0047A4B0;
 extern int D_0047A4B8;
@@ -15,7 +16,6 @@ struct Ps2Thread;
 extern Ps2Thread* D_0047D6D0[];
 extern "C" void func_0025F640(Ps2Thread* thread);
 
-extern "C" void func_00258E80(int id, void* arg);
 
 extern int D_0047D600[];
 extern unsigned int D_004742F0[];
@@ -473,7 +473,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260B90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260C20);
 
-extern "C" void func_00260E50(int* out)
+extern "C" void func_00260E50(unsigned int* out)
 {
     *out = *(volatile int*)0x10000800 | ((int)D_0047D778 << 16);
 }
@@ -614,8 +614,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261A50);
 #ifdef NON_MATCHING
 extern "C" void func_00261B10(int x)
 {
-    int end;
-    int start;
+    unsigned int end;
+    unsigned int start;
     func_00260E50(&start);
     D_0047A550 = D_0047DC10;
     WaitSema(D_0047DC10);

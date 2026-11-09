@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+#include "alchemy/igTypes.h"
 
 struct Ps2VifCode { unsigned int _0 : 16; unsigned int _2 : 8; unsigned int _3 : 8; };
 struct Ps2GifTag { unsigned int _0 : 16; unsigned int _2 : 16; int _4; int _8; int _C; };
@@ -459,31 +460,33 @@ extern "C" void func_0024E660(void)
     }
 }
 
-extern "C" void func_0024E6D0(int i, Ps2Res* r)
+extern "C" void func_0024E6D0(int index, void* light)
 {
+    Ps2Res* r = (Ps2Res*)light;
     if (r->_7C & 8) {
         D_003F92E0 = 1;
         r->_7C &= ~8;
     }
     D_0047C5B8++;
-    D_0047C5E0[i] = r;
+    D_0047C5E0[index] = r;
     D_003F94D8 |= 4;
 }
 
-extern "C" void func_0024E740(void* data)
+extern "C" void func_0024E740(const igVec4f* color)
 {
-    memcpy(D_0047C580, data, 0x10);
+    memcpy(D_0047C580, color, 0x10);
     D_003F94D8 |= 4;
 }
 
-extern "C" void func_0024E780(int i, Ps2Res2* r)
+extern "C" void func_0024E780(int index, void* record)
 {
+    Ps2Res2* r = (Ps2Res2*)record;
     D_0047C5A8++;
     if (r->_44 & 2) {
         D_003F92E0 = 1;
         r->_44 &= ~2;
     }
-    D_0047C600[i] = r;
+    D_0047C600[index] = r;
     D_003F94D8 |= 4;
 }
 

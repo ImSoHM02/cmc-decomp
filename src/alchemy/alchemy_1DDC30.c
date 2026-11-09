@@ -348,7 +348,6 @@ extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f*
 extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch155 */
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
 extern "C" void func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
-extern "C" void func_0015EC00(igObject* object, const char* name);
 extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* sig25: the directory named key (its result goes to func_0013B8E0) */
 extern "C" void* D_00470910;
 extern "C" const char D_0043AAD0[];

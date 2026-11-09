@@ -1,4 +1,6 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
+#include "alchemy/igMemoryPool.h"
 extern unsigned int D_0047D590;
 extern volatile int D_0047D550;
 extern int D_0047A550;
@@ -30,7 +32,6 @@ extern Ps2Alarm* D_0047D510;
 extern Ps2Alarm* D_0047D518;
 extern Ps2Alarm* D_0047D520;
 extern int D_0047D570;
-extern "C" void func_00258E80(int count, Ps2Alarm** list);
 extern "C" int DIntr(void);
 extern "C" int EIntr(void);
 extern "C" s64 func_00246390();
@@ -45,11 +46,9 @@ extern s64 D_0047D5C0;
 extern s64 D_0047D5C8;
 extern s64 D_0047D5D0;
 extern s64 D_003F96E0;
-extern "C" void func_00260E50(unsigned int* out);
 
 struct Ps2Obj18 { char _00[0x14]; Ps2Obj18* _14; };
 extern Ps2Obj18* D_0047CA40[];
-extern "C" void func_0018BDD0(Ps2Obj18* p, int tag);
 
 struct Ps2Attr { char _00[8]; unsigned char _08; unsigned char _09; unsigned char _0A; unsigned char _0B; unsigned char _0C; char _0D[3]; char* _10; char _14[4]; unsigned char _18; char _19[7]; short _20; short _22; short _24; short _26; short _28; short _2A; short _2C; };
 
