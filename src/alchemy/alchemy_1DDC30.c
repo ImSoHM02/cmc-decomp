@@ -1988,12 +1988,6 @@ void* igSimpleShader::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3EE0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3F60);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E3FE0);
-
 void igSimpleShader::registerClass() {
     func_0015E780(arkRegister);
 }
