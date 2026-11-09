@@ -15076,7 +15076,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF0__17igArenaMemoryP
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc168__17igArenaMemoryPoolFv);
 
-#ifdef NON_MATCHING
 extern "C" bool D_0046E97C;
 extern "C" bool D_0046E980;
 extern "C" char D_0042D460[];
@@ -15118,9 +15117,6 @@ void igArenaMemoryPool::vfunc16C() {
     _arenaState = NULL;
     D_00470B48--;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc16C__17igArenaMemoryPoolFv);
-#endif
 
 void igArenaMemoryPool::vfuncF4(void* block) {
     vfunc184(block, -1, _alignment);
@@ -15200,7 +15196,6 @@ void igArenaMemoryPool::vfunc30(bool reset) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc184__17igArenaMemoryPoolFPvUiUs);
 
-#ifdef NON_MATCHING
 void* igArenaMemoryPool::vfunc188(void* address, int size) {
     void* result;
     if (_size != 0) {
@@ -15218,11 +15213,7 @@ void* igArenaMemoryPool::vfunc188(void* address, int size) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc188__17igArenaMemoryPoolFPvi);
-#endif
 
-#ifdef NON_MATCHING
 igResult igArenaMemoryPool::vfunc18C(void* address, int size) {
     if (_size != 0) {
         return D_0042B278;
@@ -15234,9 +15225,6 @@ igResult igArenaMemoryPool::vfunc18C(void* address, int size) {
     }
     return D_00470B60->vfunc2C(address, size);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc18C__17igArenaMemoryPoolFPvi);
-#endif
 
 void igArenaMemoryPool::vfunc190() {
     D_00470B60->vfunc30();
