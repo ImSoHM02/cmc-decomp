@@ -1,29 +1,31 @@
-# alch239 hand-off (Alchemy volume, smallest unwritten first)
+# alch239 chain hand-off (after alch240; Alchemy volume, smallest unwritten first)
 
-List: `py -3 build/alch239/cands2.py 40` from the worktree root (copy the script from this
-branch's `build/alch239/` if it is gone; it is game76's cands.py pointed at `src/alchemy/`,
-skipping the PS2 layer `alchemy_23DC20`..`alchemy_261EF0` and template members, `<` in the label).
-After this lane: about 46 under 20 instructions, about 253 under 40.
+List: `py -3 build/<lane>/cands2.py 40` from the worktree root (copy it from
+`F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch239/cands2.py`). alch240 worked only
+alchemy_1169E0 and alchemy_1027D0 (alch241 took the other non-PS2 units in parallel).
 
-Done (alchemy_1169E0, exact, unguarded): func_0013FE00, func_0014DF40, func_00145180,
-func_001451D0, func_00145200, func_00145220, func_00145270, func_00145290, func_001452E0,
-func_00145300. Exact but guarded (vtable without an address): getMeta__6igFileFv,
-getMeta__12igMemoryFileFv.
+Done by alch240 (exact, unguarded, 19): func_00163A30/A40 (igObjectStringMap), func_0015BEE0
+(igMetaEnum), func_0016B000/B010, func_00186A40/A50, func_00185E40, func_00186440, func_00186C60/C90,
+func_0018ACA0/ACD0 (igOsServices), func_0018CAD0 (igNamedPoolTable getMeta), func_00186A90,
+func_0016BFD0, func_0014D150 (igBufferNode view near the top of 1169E0), func_0015DA60,
+func_0010FC50 (1027D0).
 
 What worked
-- Batch several small functions in one `try.sh` block file, then `--keep`, gates once, and one
-  `unguard_loop.sh UNIT REPORT --only A B C ...` run (it takes many names).
-- Bit-field setters: `(kind << s) | (flags & ~(3 << s))` (other order swaps the `or` operands).
+- Find the owner from the caller's other calls or the vtable data (asm/data/alchemy/*_vtables.data.s),
+  then grep include/alchemy for a header with the fields at those offsets.
+- Two-bit setter: `(~(3 << shift) & *word) | (value << shift)` (the `and` operand order follows
+  the source).
+- Batches of 4-6 functions per try.sh block file, `--keep`, one gates run, one unguard_loop run.
 
-Open targets, in order (all alchemy_1169E0 unless noted)
-1. func_00163A30 / func_00163A40 (`p->_x08->_count`, `p->_x0C->_data[i]`; called from
-   alchemy_1DDC30 func_002196D0 with `_Meta__11igIntObject` nearby: find the class first);
-   func_0021CE00 (1DDC30) is the same shape at 0x74.
-2. func_0015BEE0 (`p->_x0C->_x08`), func_0016BFD0 (`func_0014F610(p->_x10)`),
-   func_0018CAD0 (returns `D_0046FAE8`: probably an unnamed class's getMeta, check the vtables
-   data), func_00186A40/50 (virtual tail calls through slots 0x10/0x20), func_0016B000
-   (argument swap tail call to func_0016B0C0), func_0010FC50 (1027D0, `func_00161F10(p->_x0C)`).
-3. alchemy_238790 func_0023DA10/20/30 (tail jumps), 1911B0 func_001C4FA0 (`a[i + 0x21C]` byte).
-Avoid: `__as__7igVec*` operator= copies and vfunc58/64 of igObjectDirEntry (weak or odd copies);
-the 4-word `vfunc58__..TObjectList<..>` getters are template members (excluded).
-Rows: none written by this lane.
+Open targets, in order (alchemy_1169E0)
+1. func_0015C740: row in docs/hard-functions.md (mask register v0 vs v1).
+2. func_00159600/func_00159680: `func_001595F0()->slot54/64(x)`; func_001595F0 is declared `void`
+   at the top of the unit: find what it returns first.
+3. func_001342A0/func_001342E0/func_00134310/func_00137770: virtual calls returning a small struct
+   through a hidden pointer (sp+0x1C), classes unknown; func_001680E0 (sets D_003F0400 to
+   func_00167D90, D_003F03F8 = 5, byte D_0046E844 = 0: needs the globals' types).
+4. Then the list (16-20 instructions): func_001372D0, func_0013B940, igMemoryPool/igObjectDirEntry
+   vfuncs, func_00135010, func_00137230/280.
+Avoid: func_00185920 and func_0018AC00 (constructors writing vtables), `__as__7igVec*` copies,
+igObjectDirEntry vfunc58/64, template members.
+Rows: docs/hard-functions.md func_0015C740.
