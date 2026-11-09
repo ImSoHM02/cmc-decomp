@@ -90,4 +90,8 @@ extern "C" void func_0015E780(igArkRegisterFunction registerFunction);
 /* Creates an instance of a registered class in a pool (0x15D620). */
 extern "C" igObject* func_0015D620(igMetaObject* meta, igMemoryPool* pool);
 
+/* hand: sig25. Hands function to the ark core (func_00136FE0 on D_00470908), which calls it
+   for registered metas (0x15E090, name unknown). */
+extern "C" void func_0015E090(void (*function)(igMetaObject* meta));
+
 #endif

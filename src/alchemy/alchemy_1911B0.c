@@ -160,7 +160,6 @@ extern "C" bool func_0019E650(igClut* clut);
 extern "C" bool func_0019E3E0(igClut* clut);
 extern "C" bool func_0019E6A0(igClut* clut);
 extern "C" bool func_0019E450(igClut* clut);
-extern "C" void func_00160D80(void* owner, void* data);
 extern "C" void func_0024E6D0(int light, void* position);
 extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material);
 extern "C" void func_0023DC20(int state);
@@ -176,7 +175,6 @@ extern "C" void* func_00244D90(int handle);
 extern "C" igVisualContext* func_001AFDC0();
 extern "C" void func_0014F610(void* data);
 extern "C" void func_001A19B0(igImage* image);
-extern "C" void* func_00160BE0(void* owner, int size, int align);
 extern "C" void* func_00160CD0(void* owner, void* data, int size, int align); /* hand: alch73, resizes owner-pool memory */
 extern "C" void func_00260590(unsigned int texture); /* hand: alch73, frees a frame-buffer texture */
 extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format);
@@ -213,12 +211,10 @@ extern "C" unsigned char* func_00244E30(int handle); /* alch65 */
 extern "C" void* func_0014F460(int size, int align);
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta); /* alch65 */
 extern int D_00472070;
-extern "C" void func_0023F270(unsigned long matrix);
 extern int D_00471F7C;
 extern "C" void func_0024E780(int id, igVec4f* color);
 extern "C" void func_0024E740(igVec4f* color);
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
-extern "C" void func_00246550(int a, long sequence);
 extern "C" void func_0023F2B0(int on);
 extern "C" void func_00240080(int value);
 extern "C" void func_0025B2B0(int value);
@@ -232,8 +228,7 @@ extern int D_0047209C;
 extern igMetaField* D_00470450;
 extern "C" int func_001A7590(unsigned int bits);
 extern "C" int func_001A0310(int value, int limit, float scale);
-extern "C" void* func_00160BA0(void* owner, unsigned int size);
-extern void* D_00471EB0;
+extern igObject* D_00471EB0;
 extern "C" void* func_001B0390(void* png, unsigned int size);
 extern "C" void func_001B03A0(void* png, void* data);
 extern "C" void* png_get_io_ptr(void* png);
@@ -255,10 +250,16 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
 #include "alchemy/igStringObj.h"
+#include "alchemy/ps2layer.h"
+extern "C" void* func_0014F600(void* block, size_t size);
+extern "C" int func_00167BD0(const char* format, ...);
+extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
+extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
+extern "C" bool D_0046EA0C;
 struct Ps2ListNode;
 extern "C" int func_00240860(Ps2ListNode* node);
 extern "C" void func_00240CE0(Ps2ListNode* node);
-struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; int _10; int _14; }; /* igPsx2ClutEntry with word 0x8 as the GS memory node */
+struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x8 is the GS memory node, word 0x10 a heap block */
 /* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
 struct igPsx2ClutList {
     unsigned short _count;
@@ -294,7 +295,6 @@ extern "C" void func_001A7C10(igVertexArray1_1* array);
 extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array);
 extern "C" long D_00471CD0;
 extern "C" void func_00253710(void* format, unsigned int num, unsigned int offset, float time);
-extern "C" long func_00246520();
 extern "C" bool D_0046EA40;
 extern "C" bool D_0046EA44;
 extern "C" bool D_0046EA48;
@@ -309,7 +309,6 @@ extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
 extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
-extern "C" int func_002466C0(int channel, long sequence);
 extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, unsigned char weightCount);
 extern "C" void func_0023FCC0(unsigned int count, unsigned char weightCount, void* dest, int matrixCount);
 extern long D_003F39C0;
@@ -320,7 +319,6 @@ extern const char D_00435100[]; /* "commandLineFrameRate" */
 struct igParticleUpdateTable { void* _functions[2][3][3][2]; }; /* update functions by position, colour, width and texture coordinate kind (alch129) */
 extern igParticleUpdateTable D_003F30A0;
 extern igVisualContextList* D_00471DC8; /* the visual contexts (alch132; was igObjectList*); func_001AFDC0 returns its first visual context (alch129) */
-extern "C" void func_00161BB0(igDataList* list, int count);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data);
 /* A particle record of 0x7C bytes (D_00472130 is one; func_00253320 fills its first three vectors) (alch129). */
@@ -328,7 +326,6 @@ struct igPsx2Particle { igVec3f _00; igVec3f _0C; igVec3f _18; float _24; float 
 extern int D_003F31B0[]; /* render-list mode to packet kind (alch124) */
 extern "C" short* func_002441D0(int kind);
 extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component (alch127) */
-struct igPsx2ClutEntry { int _00; igRef<igObject> _04; int _08; int _0C; int _10; int _14; }; /* 0x18 bytes, entries of _pClutList's table at 0x0C (alch127) */
 extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
@@ -395,7 +392,6 @@ extern int D_0047204C;
 extern int D_00472050;
 extern int D_003F31F0[]; /* 1 for the shading modes that turn state 0x11 off (alch108) */
 extern int D_003F3220[]; /* IG_GFX_FOG_MODE to the device fog mode (alch108) */
-extern "C" void func_0023F1C0(int mode, float fogNear, float fogFar, float density, float a, float b, float c);
 extern "C" bool D_0046EA3C; /* forces fog off when set (alch108) */
 extern "C" bool D_0046EA24; /* forces blending off when set (alch108) */
 extern "C" bool D_0046EA30; /* forces clipping off when set (alch108) */
@@ -7051,9 +7047,9 @@ void igPsx2VisualContext::vfunc2EC(IG_GFX_SCISSOR_TYPE type) {
 }
 
 /* Clears a CLUT entry, dropping its reference (alch127). */
-extern "C" void func_001B37A0(igPsx2ClutEntry* entry) {
+extern "C" void func_001B37A0(igPsx2ClutSlot* entry) {
     entry->_04 = NULL;
-    entry->_08 = 0;
+    entry->_node = NULL;
     entry->_14 = 0;
 }
 
@@ -7076,9 +7072,74 @@ extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3A40);
+/* Frees a CLUT handle: the GS memory, the image reference, the heap block, then the handle goes back on the free list. */
+extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
+    igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
+    if (list->isUsed(handle)) {
+        igPsx2ClutSlot* slot = list->at(handle);
+        if (slot->_node != NULL) {
+            func_001B40C0(context, handle);
+        }
+        slot->_04 = NULL;
+        if (slot->_10 != NULL) {
+            func_0014F610(slot->_10);
+        }
+        list = (igPsx2ClutList*)context->_pClutList;
+        if (handle < list->_count && handle >= 0) {
+            if (list->_freeCount >= list->_freeCapacity) {
+                igMemoryPool* pool = func_0014F6B0(list);
+                list->_freeCapacity += 8;
+                list->_free = (unsigned short*)pool->vfuncD4(list->_free, list->_freeCapacity * 2);
+            }
+            list->_free[list->_freeCount] = handle;
+            list->_freeCount++;
+        }
+    }
+}
 
+#ifdef NON_MATCHING
+/* 2 branch diffs: the target tests the report's answer against 1, then 2, falling into the store (see hard-functions.md). */
+/* Allocates a CLUT handle (size up to 256 entries), growing the pool by 4 when no handle is free. */
+extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
+    if (size > 0x100) {
+        return -1;
+    }
+    igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
+    if (list->_freeCount <= 0) {
+        list->_data = (igPsx2ClutSlot*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2ClutSlot));
+        memset(list->at(list->_count), 0, 4 * sizeof(igPsx2ClutSlot));
+        if (!D_0046EA0C) {
+            switch (func_00167BD0(D_00436A50, D_004353F0, list->_count)) {
+            case 2:
+                D_0046EA0C = true;
+                break;
+            case 1:
+                break;
+            }
+        }
+        if (list->_freeCapacity < 4) {
+            list->_free = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_free, 4 * sizeof(unsigned short));
+            list->_freeCapacity = 4;
+        }
+        for (int i = 0; i < 4; i++) {
+            list->_free[i] = list->_count + i;
+        }
+        list->_freeCount = 4;
+        list->_count += 4;
+    }
+    int index = list->_free[list->_freeCount - 1];
+    list->_freeCount--;
+    igPsx2ClutSlot* slot = ((igPsx2ClutList*)context->_pClutList)->at(index);
+    func_001B37A0(slot);
+    slot->_14 = 0;
+    slot->_0C = arg;
+    slot->_00 = size;
+    slot->_10 = NULL;
+    return index;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3BE0);
+#endif
 
 /* Copies a CLUT: 16 entries for mode 0, 256 entries for mode 1 with bits 3 and 4 of the index swapped (alch129). */
 extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned int* dst, unsigned int* src) {

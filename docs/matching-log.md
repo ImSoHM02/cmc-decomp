@@ -3763,6 +3763,15 @@ Signature lane, from `dcd80e7`.
 - `vfunc64__16igCallStackTableFPUi` exact and linked: `if (index != -1) return index; return vfunc60(stack);` (the `== -1` form puts the call on the fall-through path). `vfunc60` guarded at 86% (row in `hard-functions.md`).
 - GATES sig22 (final, vfunc64 unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7634 -> 7635.
 
+## sig25, 2026-11-09
+Signature lane, from `9e55658`.
+- `func_0023F1C0`: 1911B0 had 7 parameters, 23DC20's body 4. The callers load f15-f17 (1.0f, 0.0f, 0.0f) and the body never reads them, so the function takes seven: `void (int mode, float fogNear, float fogFar, float density, float a, float b, float c)`, declared once in the new hand header `include/alchemy/ps2layer.h` (the PS2 layer's functions); the body is unchanged apart from the names.
+- One declaration each, in the owning class header (`extern "C"`, hand: sig25), local ones removed from 1027D0, 1169E0, 1911B0, 1C9820 and 1DDC30: `func_00160BA0`/`func_00160BE0`/`func_00160D80` in `igObject.h` (1911B0's `void*` owner, `int` size and align -> `igObject*`, `unsigned int`, `unsigned short`; its `D_00471EB0` is `igObject*`), `func_0013B8E0` in `igDirectory.h` (`igDirectory*, igInfo*`; 1DDC30 declared `igObject*, igObject*`, and its asm `func_00168110` now returns `igRef<igDirectory>`), `func_00161BB0` in `igObjectList.h` (`igObjectList*`; the 1911B0/1DDC30 callers pass igObjectList subclasses), `func_00163120` in `igObjectRefMetaField.h` (value `igMetaField*`/`const char*` -> `igObject*`), `func_001D5D70` in `igMatrix44fMetaField.h` (`const igMatrix44f&`; the 1C9820 body took a pointer and now passes `&value`), `func_0015E090` in `igMetaObject.h` (1C9820's `void (*)()` -> `void (*)(igMetaObject*)`; its asm `func_001D8510` takes `igMetaObject* meta`). No caller casts were needed.
+- PS2 layer 64-bit functions in `ps2layer.h` (1911B0 had `unsigned long`/`long`, 241750 `s64`): `void func_0023F270(s64)`, `s64 func_00246520()`, `void func_00246550(int, s64)`, `int func_002466C0(int, s64)`; 241750 and 246400 include the header.
+- `func_00312240` read (not changed): a0 is the 16-byte result, a1 the direction; notes in `handoff/sig25.md`.
+- Scripts: `build/sig25/dropdecl.py`, `build/sig25/addhdr.py`.
+- GATES sig25 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7660 -> 7660.
+
 ## sig24, 2026-11-09
 Signature lane, from `06c59f8`.
 - One declaration each, in `igPsx2VisualContext.h`'s `extern "C" {}` block (the local ones in `alchemy_1027D0` and `alchemy_1911B0` removed): `func_001BD000`, `func_001BCAC0`, `func_001BD340`, `func_001BE2B0`, `func_001C4F20` (`igPsx2VisualContext*` in 1911B0 -> `igVisualContext*`, the callers' type; bodies open with `igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;`), with `func_001BD3B0` moved into the block.
@@ -3830,3 +3839,14 @@ Owner decision (2026-11-09): adopt kd1study's `promote_cmp` (known difference 1)
 - Worse (31, C fitted to 2.3's rule): `func_002BFB00`, `func_002D0D00`, `func_002D24B0`, `func_002D2730`, `func_002D64C0`, `func_002D8660`, `func_002D9120`, `func_002D9980`, `func_002DA1B0`, `func_002DAB00`, `func_002E1860`, `func_002E1B00`, `func_002F71B0`, `func_002F7480`, `func_002F8470`, `func_002FA4E0`, `func_0030F440`, `func_00326E30`, `func_00331140`, `func_00349300`, `func_0035DFA0`, `func_00379990`, `func_0037E970`, `func_0037EDB0`, `func_00389CB0`, `func_0038A8B0`, `func_0038D180`, `func_003A7EF0`, `func_003B43A0`, `func_003C2690`, `func_003C3030`. Most show `constants differ: ours 0xff` in equiv: a narrow local or parameter now re-extended.
 - gate_known: 42 entries removed (28 pass now, 14 for functions now exact). Not reviewed: 44 WARN/HIT (34 moved fingerprints of listed entries, 10 new findings on worse functions: `func_002D0D00`, `func_002DAB00`, `func_002FA000`, `func_002FA4E0`, `func_00326E30`, `func_00379990`, `func_0037E970`, `func_0037EDB0`, `func_00389CB0`, `func_0038D180`).
 - GATES cpatch6 (after re-fits, with `func_0038B4C0` guarded): build OK, gates 2/4 passed (failed: behav_check equiv_check), 44 WARN/HIT, 104 better (18 now 100%), 32 worse, 0 new; matched functions 7660 -> 7677
+
+## game51, 2026-11-09
+- `func_00331660` exact and unguarded (game_32E630, the timed track's seek): `(s64)frame * 1000000000 / 60` gives the game's `cvt.w.s`/`mfc1` and the shift-add multiply with no extension; `(s64)(s32)frame`, an `s32` local or `* 1000000000LL` add a `dsll32`/`dsra32 0` (58 diff). `UnkTrack` 0x88 is now `s64 unk88` (range end, clamped to the target's length).
+- `func_003BA0B0` guarded NON_MATCHING, 37 of 64: the colour's high half is `ori 0xFFFF; and` (known difference 15); `s32 hi = (u16)(rgba >> 16)` is the closest; `func_003B9FA0` and `func_003BA1B0` open the same way. game_3B8680 now includes `game/layer2d.h`.
+- `func_003C5880`/`func_003C5980`: 10 of 61 with an `s32` return and `return (s16)(...)`, but the matched callers then add their own extension (build FAILED), so they stay assembly; row updated.
+- GATES game51 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
+
+## alch205, 2026-11-09
+- `func_001B3A40` exact and unguarded: frees a CLUT handle (`isUsed`, the GS free, the igRef release, the heap block, then the free-list push written like `vfuncB4`). `igPsx2ClutEntry` merged into `igPsx2ClutSlot` (`void* _10`).
+- `func_001B3BE0`: guarded NON_MATCHING (switch on the report answer, 65 diffs). Exact with `if (r == 1) {} else if (r == 2)` or `if (r != 1 && r == 2)`; both wait for a ruling. Row written.
+- GATES alch205 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661

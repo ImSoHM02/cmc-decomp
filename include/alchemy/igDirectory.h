@@ -42,4 +42,9 @@ public:
     unsigned char _pad41[0x3]; /* 0x41 not in the metadata */
 };
 
+class igInfo;
+/* hand: sig25. Appends info to the directory's _infoList (func_00161B00) and sets
+   info->_directory (0x13B8E0, name unknown). */
+extern "C" void func_0013B8E0(igDirectory* directory, igInfo* info);
+
 #endif

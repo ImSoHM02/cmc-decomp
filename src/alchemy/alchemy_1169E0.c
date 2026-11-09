@@ -322,7 +322,6 @@ extern "C" void func_0016DF50(igMetaField* field, unsigned int value);
 extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
 extern "C" void func_00138B10(igMetaField* field, char value);
 extern "C" igMetaEnum* func_0011E5D0();
-extern "C" void func_00163120(igMetaField* field, igMetaField* value);
 extern "C" igMetaField* D_0046FCC8;
 extern "C" void func_0016E130(igMetaField* field, unsigned long value);
 extern "C" igMetaEnum* func_00131A60();
@@ -386,8 +385,6 @@ extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object);
 extern "C" int D_003F0428;
 extern "C" int SleepThread(void);
 extern "C" int GetThreadId(void);
-extern "C" void* func_00160BA0(igObject* object, unsigned int size);
-extern "C" void func_00160D80(igObject* object, void* block);
 extern "C" int DeleteSema(int semaId);
 extern "C" int SignalSema(int semaId);
 extern "C" int iSignalSema(int semaId);
@@ -13108,7 +13105,7 @@ unsigned short igObjectRefMetaField::vfunc5C() {
     return 4;
 }
 
-extern "C" void func_00163120(igMetaField* field, igMetaField* value) {
+extern "C" void func_00163120(igMetaField* field, igObject* value) {
     *(igObjectRef*)field->_default = value;
 }
 
@@ -15798,7 +15795,6 @@ struct igPsx2MediaHandlePool {
     igPsx2MediaHandle* get(int index) { return &_handles[index]; }
 };
 
-extern "C" void* func_00160BE0(igObject* owner, unsigned int size, unsigned short align);
 extern "C" void SyncDCache(void* start, void* end);
 extern "C" igPsx2Media* D_00470CA8;
 void igPsx2Media::vfunc08() {
@@ -15965,7 +15961,6 @@ void igPsx2Media::vfunc60(void* handle) {
     _sema->vfunc74();
 }
 
-extern "C" void* func_00160BE0(igObject* owner, unsigned int size, unsigned short align);
 extern "C" void SyncDCache(void* start, void* end);
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
 int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
