@@ -55,10 +55,15 @@ typedef struct UnkSide300 {
     ~UnkSide300() {}
 } UnkSide300;
 
+/* One of the manager's three 0x1210-byte lists. */
+typedef struct UnkList300 {
+    /* 0x0000 */ char pad0000[0x1210];
+} UnkList300;
+
 typedef struct UnkMgr3A88 {
     /* 0x0000 */ UnkMgrObj *objs[84]; /* the n-th has the message table's window n */
-    /* 0x0150 */ UnkSide300 *sides[3];
-    /* 0x015C */ char pad015C[0x3724];
+    /* 0x0150 */ UnkSide300 *sides[64];
+    /* 0x0250 */ UnkList300 lists[3]; /* built by func_0030A220, destroyed by func_0030A250 */
     /* 0x3880 */ u8 unk3880; /* bit 0: func_00305DA0 does nothing */
     /* 0x3881 */ char pad3881[3];
     /* 0x3884 */ UnkMsgTable300 *msgs; /* the message table (game/message.h) */
@@ -100,7 +105,11 @@ void func_003059B0(s32 id, s32 show);
 void func_00305A30(void);
 void func_00305A90(void);
 UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
-void func_00305B40(UnkMgr3A88 *mgr, s32 flags);
+UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags);
+void func_0014F780(void *p);
+void func_00305D00(UnkMgr3A88 *mgr, s32 n);
+void func_0030A250(UnkList300 *list, s32 flags);
+void func_0030BC60(UnkMsgTable300 *table, s32 flags);
 void func_00305FD0(UnkMgrObj *obj, s32 flags);
 void func_003060A0(UnkMgrObj *obj, u8 a);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
@@ -337,7 +346,32 @@ void func_00305A90(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305AD0);
 
+#ifdef NON_MATCHING
+/* The manager's deleting destructor written out: removes the 64 sides (func_00305D00), deletes
+ * the message table, destroys the three lists in reverse order, then frees the manager when
+ * flags > 0. */
+UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags) {
+    s32 i;
+
+    if (mgr != NULL) {
+        for (i = 0; i < 64; i++) {
+            func_00305D00(mgr, i);
+        }
+        if (mgr->msgs != NULL) {
+            func_0030BC60(mgr->msgs, 1);
+        }
+        func_0030A250(&mgr->lists[2], -1);
+        func_0030A250(&mgr->lists[1], -1);
+        func_0030A250(&mgr->lists[0], -1);
+        if (flags > 0) {
+            func_0014F780(mgr);
+        }
+    }
+    return mgr;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305B40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305BF0);
 
