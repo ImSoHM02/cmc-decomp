@@ -2,6 +2,39 @@
 #include "game/stage.h"
 #include "alchemy/igThreadManager.h"
 #include "alchemy/igThread.h"
+#include "alchemy/igImage.h"
+#include "alchemy/igVisualContext.h"
+
+/* A rectangle of floats: right, left, bottom, top (view). */
+typedef struct UnkRectF {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ f32 unk8;
+    /* 0xC */ f32 unkC;
+} UnkRectF;
+
+/* A texture cut from a source image: a flag word, its size and depth, the image and the visual
+ * context's texture handle. */
+typedef struct UnkTexSlot {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[6];
+    /* 0x0A */ u16 w;
+    /* 0x0C */ u16 h;
+    /* 0x0E */ s16 depth;
+    /* 0x10 */ igImage *image;
+    /* 0x14 */ s32 texture;
+} UnkTexSlot;
+
+typedef struct UnkRenderer2 {
+    /* 0x00 */ char pad00[0x94];
+    /* 0x94 */ igVisualContext *context;
+} UnkRenderer2;
+
+extern UnkRenderer2 *D_00486518;
+extern void *D_004FE0B8;
+extern "C" {
+void *func_00319600(void *set, s32 index);
+}
 
 extern "C" igThreadManager *D_00470B30;
 
@@ -312,7 +345,63 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CC70);
 
+#ifdef NON_MATCHING
+extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect) {
+    void *pool;
+    igImage *old;
+    igVisualContext *context;
+
+    if (slot->flags & 1) {
+        return;
+    }
+    slot->flags |= 1;
+    slot->w = rect->unk8 - rect->unkC;
+    slot->h = rect->unk0 - rect->unk4;
+    switch (source->_pfmt) {
+    case 0x10001:
+        slot->depth = 4;
+        break;
+    case 0x10000:
+        slot->depth = 8;
+        break;
+    case 8:
+        slot->depth = 0x10;
+        break;
+    case 10:
+        slot->depth = 0x10;
+        break;
+    case 5:
+        slot->depth = 0x18;
+        break;
+    case 7:
+        slot->depth = 0x20;
+        break;
+    default:
+        slot->depth = 0;
+        break;
+    }
+    pool = func_00319600(D_004FE0B8, -2);
+    old = slot->image;
+    if (old != NULL) {
+        old->_refCount--;
+        if ((old->_refCount & 0x7FFFFF) == 0) {
+            func_0015F5D0(old);
+        }
+    }
+    slot->image = igImage::instantiateFromPool((igMemoryPool *)pool);
+    slot->image->vfunc70(source->_pfmt);
+    slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->w, slot->h);
+    slot->texture = D_00486518->context->createTexture(slot->image->_px, slot->image->_py,
+                                                       slot->image->_pfmt, 0, 0);
+    D_00486518->context->loadTexture(slot->texture, slot->image);
+    context = D_00486518->context;
+    context->vfunc21C(slot->texture, 0);
+    context->vfunc224(slot->texture, 0);
+    context->vfunc214(slot->texture, 0, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CD70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CFC0);
 
