@@ -2,7 +2,7 @@
 
 Candidate list: `build/tools-shared/worker_tools/game63/cands.py [MAXLEN]` (copy to your lane
 dir; `py -3` from the worktree root). game70 copied it with game68's `asm.sh UNIT FUNC...` and
-`guard.py SRC BLOCKS` into `build/game70/` (also in the main checkout's worker_tools if copied).
+`guard.py SRC BLOCKS` into its gitignored `build/game70/`; the originals stay in worker_tools.
 
 Done by game70 (exact, unguarded; gates 4/4, 0 WARN/HIT, 7984 -> 7992, build byte-identical):
 `func_003048C0`, `func_00304970`, `func_003049C0` (game_300F70); `func_002B02D0`,
