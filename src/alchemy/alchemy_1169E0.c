@@ -11361,7 +11361,46 @@ igResult igMemoryDictionary::vfunc74(unsigned int key, unsigned int value) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__18igMemoryDictionaryFUiUi);
 #endif
 
+#ifdef NON_MATCHING
+/* alch213: 5 diffs, the wrap's _data load merged with the first one (hard-functions.md). */
+igResult igMemoryDictionary::vfunc78(unsigned int key) {
+    int i = 0;
+    int capacity = _memoryEntries->_count / 2;
+    if (capacity != 0) {
+        int index = vfunc7C(key);
+        unsigned int* entry = (unsigned int*)_memoryEntries->_data + index * 2;
+        for (;;) {
+            unsigned int* next;
+            if (++index >= capacity) {
+                next = (unsigned int*)_memoryEntries->_data;
+                index = 0;
+            } else {
+                next = entry + 2;
+            }
+            if (entry[0] == key) {
+                entry[0] = 0;
+                _count--;
+                if (next[1] == (unsigned int)-1) {
+                    entry[1] = (unsigned int)-1;
+                } else {
+                    entry[1] = (unsigned int)-2;
+                }
+                break;
+            }
+            if (entry[1] == (unsigned int)-1) {
+                return D_0042B278;
+            }
+            entry = next;
+            if (++i >= capacity) {
+                return D_0042B278;
+            }
+        }
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__18igMemoryDictionaryFUi);
+#endif
 
 unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     if (_capacity != 0) {
