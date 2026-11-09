@@ -4,6 +4,11 @@
 #include "game/battle.h"
 #include "alchemy/igMatrixStack.h"
 #include "string.h"
+#include "game/stage.h"
+extern "C" s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
+extern "C" s32 func_002ADCC0(UnkStage *stage, s32 slot);
+extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
+extern "C" igRef<UnkObjList> func_00361BA0(void *size);
 extern "C" s32 func_00318890(u16 flag);
 extern "C" s32 func_003189D0(u16 first, u16 count);
 /* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
@@ -40,6 +45,8 @@ typedef struct UnkBoard2E7 {
     /* 0x30 */ UnkCell2E7 *cells;
     /* 0x34 */ char pad34[0x10];
     /* 0x44 */ u8 unk44;
+    /* 0x45 */ char pad45[0x93];
+    /* 0xD8 */ s32 slot; /* a stage entry slot (func_002F06E0) */
 } UnkBoard2E7;
 extern "C" void func_003188D0(u16 first, u16 count, u16 value);
 typedef struct UnkFloat12 {
@@ -259,7 +266,19 @@ extern "C" s32 func_002F06D0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on
+ * func_00361BA0's list for the board's size record. */
+extern "C" s32 func_002F06E0(void) {
+    func_002ADCC0(D_004869B0, D_005033A0->slot);
+    D_005033A0->slot = func_002AD940(D_004869B0, -1, D_005033A0->unk44, 0,
+                                     func_00361BA0(D_005033A0->sizes[0]));
+    func_00339460(D_004869B0->entries[D_005033A0->slot], 0);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F06E0);
+#endif
 
 extern "C" s32 func_002F07C0(void) {
     return 1;
@@ -339,14 +358,14 @@ extern "C" s32 func_002F23E0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: jumps to the s16 operand when the game flag in the first operand is clear
  * (bit 15 set: when it is set). */
 extern "C" s32 func_002F2450(void) {
     u16 flag = (D_0048FD40.args[1] << 8) + D_0048FD40.args[0];
 
     if (flag >= 0x8000) {
-        if (!func_00318890(flag & 0x7FFF)) {
+        flag &= 0x7FFF;
+        if (!func_00318890(flag)) {
             return 1;
         }
     } else {
@@ -358,9 +377,6 @@ extern "C" s32 func_002F2450(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2450);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2500);
 
@@ -370,7 +386,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2710);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F28F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F29D0);
+/* Script opcode: jumps to the s32 operand when the game flag in the first operand is clear
+ * (bit 15 set: when it is set). */
+extern "C" s32 func_002F29D0(void) {
+    u16 flag = (D_0048FD40.args[1] << 8) + D_0048FD40.args[0];
+
+    if (flag >= 0x8000) {
+        flag &= 0x7FFF;
+        if (!func_00318890(flag)) {
+            return 1;
+        }
+    } else {
+        if (func_00318890(flag)) {
+            return 1;
+        }
+    }
+    D_0048FD40.pos = D_0048FD40.args[5] << 24 | D_0048FD40.args[4] << 16 |
+                     D_0048FD40.args[3] << 8 | D_0048FD40.args[2];
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[D_0048FD40.args[0]]();

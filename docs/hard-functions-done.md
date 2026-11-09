@@ -102,3 +102,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | alchemy/alchemy_1169E0 | `vfunc78__18igMemoryDictionaryFUi` | The first pair through `_memoryEntries->getData()`, the wrap through `_memoryEntries->_data` (alch213's `y1` body otherwise). (alch238) |
 | alchemy/alchemy_1DDC30 | `func_00209740` | The first parameter copied into a typed local, `igCommonTraversal* traversal = (igCommonTraversal*)a;`, used for both calls: the copy is numbered after `b`, which gives the target's s1/s2 (asweep2). |
 | alchemy/alchemy_1DDC30 | `createBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding` | `int i;` declared before `int count = ...; int bound = 0;`, then `for (i = 0; ...)`: i, count, bound in s2, s1, s0 (asweep2). |
+| game/game_2E7D50 | `func_002F2450` | The mask as its own statement in the bit-15 branch (`flag &= 0x7FFF;` then `func_00318890(flag)`): the `u16` local is not re-masked. Same body as `func_002F29D0` (game80). |

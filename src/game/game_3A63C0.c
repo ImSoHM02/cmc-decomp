@@ -4,6 +4,7 @@
 #include "game/actor.h"
 #include "game/stage.h"
 #include "game/board.h"
+#include "game/battle.h"
 
 /* The 14-byte card records of D_0041AB90 (view, as game_35A5E0's): a 3-bit kind at bits
  * 12-14 of the first halfword. */
@@ -203,7 +204,24 @@ extern "C" s32 func_003A7DA0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7E20);
+/* Script opcode: steps through the actor list D_004933B0. While entries are left, the current
+ * actor becomes the attacker and the next listed one the target (past the two-byte operand);
+ * at the end, a relative jump by the signed 16-bit operand. */
+extern "C" s32 func_003A7E20(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
+    s32 next = D_004933B0[D_004934C8.menu.index];
+
+    if (D_004934C8.menu.index >= D_004934C8.menu.count) {
+        D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
+        return 1;
+    }
+    D_004FE0E0.attacker = actor;
+    D_0048FD40.pos += 2;
+    D_004FE966 = next;
+    D_004FE0E0.target = &D_004FEA30[next];
+    return 1;
+}
 
 /* Script opcode: a jump by the kind of the player's card (actor 0xFE), id 0x115 mapped to its
  * level tier first; the operands are a table of 16-bit offsets indexed by the kind. */

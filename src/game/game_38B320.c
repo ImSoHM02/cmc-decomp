@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/shop.h"
+extern "C" s32 func_0032E310(s32 code, s32 start);
 
 /* The board D_005033A0 as this unit sees it (game/board.h has the full view). */
 typedef struct UnkCell38B {
@@ -154,7 +155,20 @@ extern "C" s32 func_0038B5C0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B5C0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B690);
+/* Script opcode: jumps by the two-byte offset after its first byte when that byte is the
+ * owner of the selected actor's card, else steps over the three bytes. */
+extern "C" s32 func_0038B690(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 slot = func_0032E310(D_00503230.selected, 0);
+
+    if (op[0] == D_004FEA30[slot].info->owner) {
+        D_0048FD40.pos += (u16)((op[2] << 8) | op[1]);
+        D_0048FD40.pos++;
+        return 1;
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 s32 func_0038B760(void) {
     return 1;

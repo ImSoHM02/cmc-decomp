@@ -2,6 +2,7 @@
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
+extern "C" void func_002AFD20(void *pose);
 typedef struct UnkBits33D {
     /* 0x0 */ char padBits33D[4];
     /* 0x4 */ u32 bits;
@@ -26,11 +27,33 @@ typedef struct UnkLightColor {
 extern "C" void func_0014F780(void *p);
 
 typedef struct UnkLight {
-    /* 0x00 */ char pad00[0x38];
+    /* 0x00 */ f32 x; /* a pose from 0x00 to 0x34 (func_002AFD20) */
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ char pad0C[0x28];
+    /* 0x34 */ s32 unk34;
     /* 0x38 */ u32 flags;
     /* 0x3C */ u8 level;
-    /* 0x3D */ char pad3D[7];
+    /* 0x3D */ u8 unk3D;
+    /* 0x3E */ u16 unk3E;
+    /* 0x40 */ u16 unk40;
+    /* 0x42 */ u16 unk42;
     /* 0x44 */ UnkLightColor slots[4];
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ char pad7C[4];
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ struct UnkLight *self;
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ u16 unk8C;
+    /* 0x8E */ u16 unk8E;
+    /* 0x90 */ u16 unk90;
+    /* 0x92 */ u16 unk92;
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ s32 unk98;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 */ s32 unkA4;
 
     ~UnkLight();
     void operator delete(void *p) { func_0014F780(p); }
@@ -92,7 +115,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D510);
 
+#ifdef NON_MATCHING
+/* An object whose two references func_0033D660 drops (view). */
+typedef struct UnkRefPair33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[4];
+    /* 0x08 */ s16 unk08;
+    /* 0x0A */ char pad0A[0xE];
+    /* 0x18 */ igObjectRef ref18;
+    /* 0x1C */ igObjectRef ref1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+} UnkRefPair33D;
+
+/* Drops both references and clears flag bit 2 when flag bits 0 and 2 are set. */
+extern "C" void func_0033D660(UnkRefPair33D *obj) {
+    if ((obj->flags & 1) && (obj->flags & 4)) {
+        obj->unk08 = 0;
+        obj->ref18 = NULL;
+        obj->ref1C = NULL;
+        obj->unk20 = -1;
+        obj->unk24 = 0;
+        obj->flags &= ~4;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D660);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D730);
 
@@ -110,7 +159,52 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D810);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D8E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DA90);
+typedef struct UnkQuad33D {
+    f32 x, y, z, w;
+} UnkQuad33D;
+
+/* A rectangle with its corners and a counted reference at 0x68 (func_0033DA90's view). */
+typedef struct UnkRectRef33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ f32 top;
+    /* 0x08 */ f32 bottom;
+    /* 0x0C */ f32 right;
+    /* 0x10 */ f32 left;
+    /* 0x14 */ char pad14[4];
+    /* 0x18 */ UnkQuad33D corners[4];
+    /* 0x58 */ char pad58[0x10];
+    /* 0x68 */ igObject *ref;
+} UnkRectRef33D;
+
+/* Copies src into dst unless dst is in use (flags bit 0), marking it in use and counting the
+ * reference. */
+extern "C" void func_0033DA90(UnkRectRef33D *dst, UnkRectRef33D *src) {
+    if (!(dst->flags & 1)) {
+        dst->flags = src->flags | 1;
+        dst->top = src->top;
+        dst->bottom = src->bottom;
+        dst->right = src->right;
+        dst->left = src->left;
+        dst->corners[0].x = src->corners[0].x;
+        dst->corners[0].y = src->corners[0].y;
+        dst->corners[0].z = src->corners[0].z;
+        dst->corners[0].w = src->corners[0].w;
+        dst->corners[1].x = src->corners[1].x;
+        dst->corners[1].y = src->corners[1].y;
+        dst->corners[1].z = src->corners[1].z;
+        dst->corners[1].w = src->corners[1].w;
+        dst->corners[2].x = src->corners[2].x;
+        dst->corners[2].y = src->corners[2].y;
+        dst->corners[2].z = src->corners[2].z;
+        dst->corners[2].w = src->corners[2].w;
+        dst->corners[3].x = src->corners[3].x;
+        dst->corners[3].y = src->corners[3].y;
+        dst->corners[3].z = src->corners[3].z;
+        dst->corners[3].w = src->corners[3].w;
+        dst->ref = src->ref;
+        dst->ref->_refCount++;
+    }
+}
 
 void func_0033DB70(UnkSlot33D *slot) {
     if (slot->flags & 1) {
@@ -237,7 +331,58 @@ void func_0033EB10(UnkLight *light, s32 level) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EB40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EC40);
+/* Resets an unused light (flags bit 0 clear): grey slots, its pose, depth 318. */
+void func_0033EC40(UnkLight *light) {
+    if (!(light->flags & 1)) {
+        light->flags = 0;
+        light->level = 0;
+        light->unk3D = 0;
+        light->unk3E = 0;
+        light->unk40 = 0;
+        light->unk42 = 0;
+        light->unk74 = 0;
+        light->unk88 = 0;
+        light->unk8C = 0;
+        light->unk8E = 0;
+        light->unk90 = 0;
+        light->unk92 = 0;
+        light->unk94 = 0;
+        light->unk98 = 0;
+        light->slots[0].r = 0xCD;
+        light->slots[0].g = 0xCD;
+        light->slots[0].b = 0xCD;
+        light->slots[0].a = 0x80;
+        light->slots[0].unk4 = 0;
+        light->slots[0].unk8 = 0;
+        light->slots[1].r = 0xCD;
+        light->slots[1].g = 0xCD;
+        light->slots[1].b = 0xCD;
+        light->slots[1].a = 0x80;
+        light->slots[1].unk4 = 0;
+        light->slots[1].unk8 = 0;
+        light->slots[2].r = 0xCD;
+        light->slots[2].g = 0xCD;
+        light->slots[2].b = 0xCD;
+        light->slots[2].a = 0x80;
+        light->slots[2].unk4 = 0;
+        light->slots[2].unk8 = 0;
+        light->slots[3].r = 0xCD;
+        light->slots[3].g = 0xCD;
+        light->slots[3].b = 0xCD;
+        light->slots[3].a = 0x80;
+        light->slots[3].unk4 = 0;
+        light->slots[3].unk8 = 0;
+        light->unk80 = 2;
+        light->self = light;
+        light->unk78 = -1;
+        light->unk9C = 0;
+        light->unkA0 = 0;
+        light->unkA4 = 0;
+        func_002AFD20(light);
+        light->z = 318.0f;
+        light->unk34 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
