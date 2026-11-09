@@ -4126,3 +4126,10 @@ igFrustCullTraversal, from main `0ed9ec8`. Script: `build/ctor4/b.sh` (configure
 - **The 19 destructor copies 0x1EF210-0x1EFB10** (igCommonTraversal's member types, already named) link from C after the out-of-line destructor. Our object emits 21 there; the extra `igRef<igStringObjList>` and `igRef<igVisualContext>` destructors have names in other units and do not land in the run.
 - igPsx2VisualContext (1911B0) mapped but not started: see `handoff/ctor4.md`.
 - GATES ctor4 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 7753 -> 7759
+
+## ctor5, 2026-11-09
+igPsx2VisualContext (alchemy_1911B0), from main `916a99a`. Hand-off: `handoff/ctor5.md`.
+- Converted: derived `_pTexLoadedList`, 12 matrix stacks, `_pVertexArray` (`igRef<igPsx2VertexArray1_1>`), `_videoMode` (struct with inline constructor, copy 0x199980); base igVisualContext's 11 raw reference members (its destructor copy 0x1994C0 releases them inline). ivt (0x1992D0) in C; copies 0x1994C0-0x199A00 link from C. `func_00100200` renamed `__destroy_arr` (MWCC calls it by that name); `__dt__23igRef<14igVertexArray2>Fv` named at 0x10A4D0.
+- `vfunc320` shifted registers; fixed by `._ptr` reads of the stacks. Full build byte-identical.
+- Open: `vfunc318` (99.69% -> 97.84%) wants the same `._ptr` reads; game_31DE60 `func_00321470` WARN is a fingerprint change from the `__destroy_arr` rename (gate_known.txt:199 needs the orchestrator); game_317E20 `func_00317FB0` 83.52 -> 83.49 from the same rename.
+- GATES ctor5 (final): build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT, 10 better (10 now 100%), 2 worse, 0 new; matched functions 7783 -> 7793

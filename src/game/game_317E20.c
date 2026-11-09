@@ -174,7 +174,7 @@ u8 func_00112170(UnkRenderList *list, igVisualContext *context);
 extern UnkMetaFieldView *D_00473D78;
 void func_00317FB0(void);
 void func_001B3A40(igPsx2VisualContext *context, igObject *object);
-void func_00100200(void *array, void *dtor, u32 size, u32 count);
+void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void func_00105460(igObjectRef *ref);
 void func_001054E0(igObjectRef *ref);
 igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
@@ -1171,7 +1171,7 @@ UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
             }
         }
         model->objectList.~igRef();
-        func_00100200(model->images, (void *)func_00105460, 4, 4);
+        __destroy_arr(model->images, (void *)func_00105460, 4, 4);
         if ((s16)flags > 0) {
             func_0014F780(model);
         }

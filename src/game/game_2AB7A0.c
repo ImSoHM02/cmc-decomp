@@ -121,7 +121,7 @@ extern UnkGfxManager *D_00470B30;
 int strncmp(const char *a, const char *b, u32 n);
 char *strncpy(char *dst, const char *src, u32 n);
 
-void func_00100200(void *array, void *dtor, u32 size, u32 count);
+void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void func_00100270(void *array, void *ctor, void *dtor, u32 size, u32 count);
 UnkStageObj *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 pool);
 UnkStageObj *instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(s32 pool);
@@ -486,7 +486,7 @@ UnkStage *func_002ABCC0(UnkStage *stage, s32 flags) {
         stage->ref762C.~igRef();
         stage->ref7624.~igRef();
         stage->renderer.~igRef();
-        func_00100200(stage, (void *)func_00332AD0, 0x58, 0x140);
+        __destroy_arr(stage, (void *)func_00332AD0, 0x58, 0x140);
         if ((s16)flags > 0) {
             func_0014F780(stage);
         }

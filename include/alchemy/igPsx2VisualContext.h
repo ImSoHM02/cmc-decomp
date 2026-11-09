@@ -6,7 +6,10 @@
 #include "alchemy/igVisualContext.h"
 
 /* The 24 bytes of _videoMode (0x544), set by slot 0x3E8 and read by slot 0x3EC. */ /* hand: alch114 (moved from alchemy_1911B0.c) */
-struct igPsx2VideoMode { unsigned char _00; unsigned char _01; int _04; int _08; float _0C; int _10; int _14; };
+struct igPsx2VideoMode {
+    igPsx2VideoMode() { _14 = 0; _00 = 0; _01 = 0; _0C = 0.0f; _10 = 0; } /* 0x199980 (hand: ctor5) */
+    unsigned char _00; unsigned char _01; int _04; int _08; float _0C; int _10; int _14;
+};
 
 struct igPsx2ContextNode; /* hand: alch176 (func_001C1090) */
 struct Ps2VramBlock; /* hand: sig28 (ps2layer.h) */
@@ -313,7 +316,7 @@ public:
     bool _iContextOpen; /* 0x142 igBoolMetaField */
     void* _pTexList; /* 0x144 igRawRefMetaField */
     void* _pClutList; /* 0x148 igRawRefMetaField */
-    igIntList* _pTexLoadedList; /* 0x14C igObjectRefMetaField */
+    igRef<igIntList> _pTexLoadedList; /* 0x14C igObjectRefMetaField */ /* hand: ctor5 */
     int _currentTex; /* 0x150 igIntMetaField */
     int _iNextFreeTexID; /* 0x154 igIntMetaField */
     int _currentCLUT; /* 0x158 igIntMetaField */
@@ -351,7 +354,7 @@ public:
     int _iViewportH; /* 0x3A0 igIntMetaField */
     float _viewportNear; /* 0x3A4 igFloatMetaField */
     float _viewportFar; /* 0x3A8 igFloatMetaField */
-    igRef<igVertexArray> _pVertexArray; /* 0x3AC igObjectRefMetaField */
+    igRef<igPsx2VertexArray1_1> _pVertexArray; /* 0x3AC igObjectRefMetaField */ /* hand: ctor5 (copy 0x199880 names the type) */
     igRef<igIndexArray> _pIndexArray; /* 0x3B0 igObjectRefMetaField */
     igRef<igPrimLengthArray> _pStripLengthArray; /* 0x3B4 igObjectRefMetaField */
     unsigned int _vMask; /* 0x3B8 igUnsignedIntMetaField */
@@ -359,18 +362,18 @@ public:
     void* _pDLists; /* 0x3C0 igRawRefMetaField */
     int _currentDListHandle; /* 0x3C4 igIntMetaField */
     bool _dlistErrors; /* 0x3C8 igBoolMetaField */
-    igMatrixStack* _projMat; /* 0x3CC igObjectRefMetaField */
-    igMatrixStack* _mvMat; /* 0x3D0 igObjectRefMetaField */
-    igMatrixStack* _texMat; /* 0x3D4 igObjectRefMetaField */
-    igMatrixStack* _texgenMat; /* 0x3D8 igObjectRefMetaField */
-    igMatrixStack* _blendMat0; /* 0x3DC igObjectRefMetaField */
-    igMatrixStack* _blendMat1; /* 0x3E0 igObjectRefMetaField */
-    igMatrixStack* _blendMat2; /* 0x3E4 igObjectRefMetaField */
-    igMatrixStack* _blendMat3; /* 0x3E8 igObjectRefMetaField */
-    igMatrixStack* _invTransBlendMat0; /* 0x3EC igObjectRefMetaField */
-    igMatrixStack* _invTransBlendMat1; /* 0x3F0 igObjectRefMetaField */
-    igMatrixStack* _invTransBlendMat2; /* 0x3F4 igObjectRefMetaField */
-    igMatrixStack* _invTransBlendMat3; /* 0x3F8 igObjectRefMetaField */
+    igRef<igMatrixStack> _projMat; /* 0x3CC igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _mvMat; /* 0x3D0 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _texMat; /* 0x3D4 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _texgenMat; /* 0x3D8 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _blendMat0; /* 0x3DC igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _blendMat1; /* 0x3E0 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _blendMat2; /* 0x3E4 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _blendMat3; /* 0x3E8 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _invTransBlendMat0; /* 0x3EC igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _invTransBlendMat1; /* 0x3F0 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _invTransBlendMat2; /* 0x3F4 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMatrixStack> _invTransBlendMat3; /* 0x3F8 igObjectRefMetaField */ /* hand: ctor5 */
     bool _bVertexBlendingEnabled; /* 0x3FC igBoolMetaField */
     bool _edgeAntiAliasEnable; /* 0x3FD igBoolMetaField */
     bool _alphaEnable; /* 0x3FE igBoolMetaField */
@@ -411,7 +414,7 @@ public:
     void* _pLightList; /* 0x538 igRawRefMetaField */
     bool _bLightingEnabled; /* 0x53C igBoolMetaField */
     void* _currentMaterial; /* 0x540 igRawRefMetaField */
-    unsigned char _videoMode[24]; /* 0x544 igStructMetaField */
+    igPsx2VideoMode _videoMode; /* 0x544 igStructMetaField */ /* hand: ctor5 (constructed by 0x199980) */
     bool _bNormalizeNormalsState; /* 0x55C igBoolMetaField */
     bool _matrixOptimizationEnable; /* 0x55D igBoolMetaField */
     int _statisticState; /* 0x560 igEnumMetaField */

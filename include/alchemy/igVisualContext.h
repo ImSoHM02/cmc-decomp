@@ -301,15 +301,15 @@ public:
     virtual void vfunc20(int arg); /* 20: func_001AEB70 (vtab2) */
     virtual void vfunc24(); /* 24: func_001AEC90 (vtab2) */
     int _contextIndex; /* 0x14 igIntMetaField */
-    igMemoryPool* _driverDataMemoryPool; /* 0x18 igObjectRefMetaField */
-    igMemoryPool* _vertexMemoryPool; /* 0x1C igObjectRefMetaField */
-    igMemoryPool* _internalMemoryPool; /* 0x20 igObjectRefMetaField */
-    igMemoryPool* _temporaryMemoryPool; /* 0x24 igObjectRefMetaField */
-    igMemoryPool* _imageMemoryPool; /* 0x28 igObjectRefMetaField */
-    igMemoryPool* _textureMemoryPool; /* 0x2C igObjectRefMetaField */
-    igMemoryPool* _statisticsMemoryPool; /* 0x30 igObjectRefMetaField */
-    igMemoryPool* _listMemoryPool; /* 0x34 igObjectRefMetaField */
-    igTimer* _timer; /* 0x38 igObjectRefMetaField */
+    igRef<igMemoryPool> _driverDataMemoryPool; /* 0x18 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMemoryPool> _vertexMemoryPool; /* 0x1C igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMemoryPool> _internalMemoryPool; /* 0x20 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMemoryPool> _temporaryMemoryPool; /* 0x24 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMemoryPool> _imageMemoryPool; /* 0x28 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMemoryPool> _textureMemoryPool; /* 0x2C igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMemoryPool> _statisticsMemoryPool; /* 0x30 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igMemoryPool> _listMemoryPool; /* 0x34 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igTimer> _timer; /* 0x38 igObjectRefMetaField */ /* hand: ctor5 */
     bool _showFrameRate; /* 0x3C igBoolMetaField */
     bool _commandLineFrameRate; /* 0x3D igBoolMetaField */
     int _primitiveCount; /* 0x40 igIntMetaField */
@@ -325,8 +325,8 @@ public:
     igMatrix44f _viewMatrixInverse; /* 0xAC igMatrix44fMetaField */
     bool _viewMatrixDirty; /* 0xEC igBoolMetaField */
     igRef<igVertexArray2> _vertexArray2[16]; /* 0xF0 igObjectRefArrayMetaField */
-    igCustomStateCollectionList* _customStates; /* 0x130 igObjectRefMetaField */
-    igCustomStateFieldList* _customFields; /* 0x134 igObjectRefMetaField */
+    igRef<igCustomStateCollectionList> _customStates; /* 0x130 igObjectRefMetaField */ /* hand: ctor5 */
+    igRef<igCustomStateFieldList> _customFields; /* 0x134 igObjectRefMetaField */ /* hand: ctor5 */
     bool _ditherState; /* 0x138 igBoolMetaField */
     unsigned char _pad139[0x7]; /* 0x139 not in the metadata */
 };

@@ -7,6 +7,8 @@
 #include "alchemy/igCompoundMetaField.h"
 #include "alchemy/igContext.h"
 #include "alchemy/igContextExt.h"
+#include "alchemy/igContextExtInfoList.h"
+#include "alchemy/igContextExtList.h"
 #include "alchemy/igCustomState.h"
 #include "alchemy/igCustomStateCollection.h"
 #include "alchemy/igCustomStateCollectionList.h"
@@ -3354,35 +3356,12 @@ extern "C" igMetaEnum* func_00199270() {
     return sClippingTypePsx2MetaEnum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__19igPsx2VisualContextFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001994C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199880);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199900);
-
-/* Clears a video mode record (igPsx2VisualContext::_videoMode) (alch129). */
-extern "C" igPsx2VideoMode* func_00199980(igPsx2VideoMode* mode) {
-    mode->_14 = 0;
-    mode->_00 = 0;
-    mode->_01 = 0;
-    mode->_0C = 0.0f;
-    mode->_10 = 0;
-    return mode;
+void* igPsx2VisualContext::instantiateVtable() {
+    igPsx2VisualContext* object = new (0) igPsx2VisualContext;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001999A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001999B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001999C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001999D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__7igVec4fFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__11igMatrix44fFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__15igVisualContextFv);
 
@@ -7531,7 +7510,7 @@ void igPsx2VisualContext::vfuncE4(igVertexArray* array) {
     if (_pVertexArray == array) {
         D_00471F30[0]++;
     }
-    _pVertexArray = array;
+    _pVertexArray = (igPsx2VertexArray1_1*)array;
     if (array) {
         vfunc408(NULL, 0);
     }
@@ -8741,35 +8720,35 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
     igMatrixStack* stack;
     switch (index) {
     case 0:
-        stack = _projMat;
+        stack = _projMat._ptr;
         if (stack->getCount() == 0) {
             stack->push(matrix);
         } else {
             func_001D9F90(stack->getTop(), matrix);
         }
-        func_002515F0(3, _projMat->getTop());
+        func_002515F0(3, _projMat._ptr->getTop());
         break;
     case 1:
-        stack = _mvMat;
+        stack = _mvMat._ptr;
         if (stack->getCount() == 0) {
             stack->push(matrix);
         } else {
             func_001D9F90(stack->getTop(), matrix);
         }
-        func_002515F0(0, _mvMat->getTop());
+        func_002515F0(0, _mvMat._ptr->getTop());
         break;
     case 2:
-        stack = _texMat;
+        stack = _texMat._ptr;
         if (stack->getCount() == 0) {
             stack->push(matrix);
         } else {
             func_001D9F90(stack->getTop(), matrix);
         }
-        func_002515F0(4, _texMat->getTop());
+        func_002515F0(4, _texMat._ptr->getTop());
         break;
     case 10: {
         igMatrix44f invTrans;
-        stack = _blendMat0;
+        stack = _blendMat0._ptr;
         if (stack->getCount() == 0) {
             stack->push(matrix);
         } else {
@@ -8777,7 +8756,7 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
         }
         func_001DB2E0(&invTrans, matrix);
         func_001D9A70(&invTrans);
-        stack = _invTransBlendMat0;
+        stack = _invTransBlendMat0._ptr;
         if (stack->getCount() == 0) {
             stack->push(&invTrans);
         } else {
@@ -8787,7 +8766,7 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
     }
     case 11: {
         igMatrix44f invTrans;
-        stack = _blendMat1;
+        stack = _blendMat1._ptr;
         if (stack->getCount() == 0) {
             stack->push(matrix);
         } else {
@@ -8795,7 +8774,7 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
         }
         func_001DB2E0(&invTrans, matrix);
         func_001D9A70(&invTrans);
-        stack = _invTransBlendMat1;
+        stack = _invTransBlendMat1._ptr;
         if (stack->getCount() == 0) {
             stack->push(&invTrans);
         } else {
@@ -8805,7 +8784,7 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
     }
     case 12: {
         igMatrix44f invTrans;
-        stack = _blendMat2;
+        stack = _blendMat2._ptr;
         if (stack->getCount() == 0) {
             stack->push(matrix);
         } else {
@@ -8813,7 +8792,7 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
         }
         func_001DB2E0(&invTrans, matrix);
         func_001D9A70(&invTrans);
-        stack = _invTransBlendMat2;
+        stack = _invTransBlendMat2._ptr;
         if (stack->getCount() == 0) {
             stack->push(&invTrans);
         } else {
@@ -8823,7 +8802,7 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
     }
     case 13: {
         igMatrix44f invTrans;
-        stack = _blendMat3;
+        stack = _blendMat3._ptr;
         if (stack->getCount() == 0) {
             stack->push(matrix);
         } else {
@@ -8831,7 +8810,7 @@ void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
         }
         func_001DB2E0(&invTrans, matrix);
         func_001D9A70(&invTrans);
-        stack = _invTransBlendMat3;
+        stack = _invTransBlendMat3._ptr;
         if (stack->getCount() == 0) {
             stack->push(&invTrans);
         } else {
@@ -9580,7 +9559,7 @@ igResult igPsx2VisualContext::vfunc3E8(const igPsx2VideoMode* mode) {
     if (mode == NULL) {
         return D_0042B278;
     }
-    igPsx2VideoMode* videoMode = (igPsx2VideoMode*)_videoMode;
+    igPsx2VideoMode* videoMode = &_videoMode;
     videoMode->_00 = mode->_00;
     videoMode->_01 = mode->_01;
     videoMode->_04 = mode->_04;
@@ -9592,7 +9571,7 @@ igResult igPsx2VisualContext::vfunc3E8(const igPsx2VideoMode* mode) {
 }
 
 void igPsx2VisualContext::vfunc3EC(igPsx2VideoMode* out) {
-    igPsx2VideoMode* mode = (igPsx2VideoMode*)_videoMode;
+    igPsx2VideoMode* mode = &_videoMode;
     out->_00 = mode->_00;
     out->_01 = mode->_01;
     out->_04 = mode->_04;

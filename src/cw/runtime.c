@@ -170,7 +170,7 @@ INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100110);
 
 #ifdef NON_MATCHING
 // docs/hard-functions.md (cw/runtime): the nop after the loop.
-extern "C" void func_00100200(void* array, ArrayDestructor destructor, unsigned int size, unsigned int count) {
+extern "C" void __destroy_arr(void* array, ArrayDestructor destructor, unsigned int size, unsigned int count) {
     char* p;
     for (p = (char*)array + size * count; count != 0; count--) {
         p -= size;
@@ -178,7 +178,7 @@ extern "C" void func_00100200(void* array, ArrayDestructor destructor, unsigned 
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/cw/runtime", func_00100200);
+INCLUDE_ASM("asm/nonmatchings/cw/runtime", __destroy_arr);
 #endif
 
 typedef void (*ArrayConstructor)(void* object, int flags);
