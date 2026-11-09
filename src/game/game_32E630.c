@@ -605,7 +605,36 @@ s32 func_00331660(UnkTimedTrack *track, f32 frame) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" s32 func_00331780(UnkTimedTrack *track, s32 arg, u32 mode, f32 a, f32 start, f32 end) {
+    s32 open = 0;
+
+    track->unk20(a, 0.0f);
+    track->setMode(mode & 3);
+    if (end < -1.0f) {
+        open = 1;
+    }
+    if (end < 0.0f) {
+        end = (f32)(track->unkB0 * 3 / 12500) / 4000.0f;
+    }
+    track->unk88 = (s64)(end - start) * 1000000000 / 60;
+    track->unk80 = (s64)end * 1000000000 / 60;
+    if (track->unkB0 < track->unk80) {
+        track->unk80 = track->unkB0;
+    }
+    track->unk90 = start;
+    track->unk94 = end;
+    if (end == 0.0f) {
+        track->unk94 = -1.0f;
+    }
+    if (open) {
+        track->unk94 = -2.0f;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331780);
+#endif
 
 void func_00331920(UnkTrack *track) {
     track->flags |= 8;
