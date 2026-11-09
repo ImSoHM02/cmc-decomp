@@ -352,8 +352,9 @@ extern "C" igMemoryPool* func_0014F6B0(void* block);
 extern "C" void func_00152400();
 extern "C" void func_001524F0();
 extern "C" int func_00152700(igMemoryPool* pool);
-extern "C" void func_001593A0();
-extern "C" void func_001595F0();
+class igNamedPoolTable;
+extern "C" igNamedPoolTable* func_001593A0(); /* the pool table (alch242: slot 0x54 of the result is igNamedPoolTable's pool lookup) */
+extern "C" igNamedPoolTable* func_001595F0();
 extern "C" void func_0015C5E0();
 extern "C" void func_0014F660(void* block);
 extern "C" void func_0016BD00(void* block);
@@ -8965,11 +8966,24 @@ void* igAliasMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001342A0);
+extern "C" void func_001342A0(igAliasMemoryPool* pool) {
+    if (pool->_allocationLock) {
+        pool->_allocationLock->vfunc7C(true);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001342E0);
+extern "C" void func_001342E0(igAliasMemoryPool* pool) {
+    if (pool->_allocationLock) {
+        pool->_allocationLock->vfunc74();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134310);
+extern "C" void* func_00134310(igAliasMemoryPool* pool, void* result) {
+    if (pool->_allocationLock) {
+        pool->_allocationLock->vfunc74();
+    }
+    return result;
+}
 
 void* igAliasMemoryPool::vfuncC4(unsigned int size) {
     return vfunc180(0, size, _alignment);
@@ -10006,7 +10020,7 @@ extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D250);
 
-void igContext::vfunc64() {
+void igContext::vfunc64(igDriverDatabase* database) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D410);
@@ -12592,14 +12606,15 @@ struct igNamedPoolRecord {
 };
 
 
-/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is func_0018CAD0); its
+/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is its getMeta); its
    slots past igObject's are declared from the vtable at 0x460A00. */
 class igNamedPoolTable : public igObject {
 public:
+    virtual igMetaObject* getMeta(); /* 0x50 returns D_0046FAE8 (alch242) */
     virtual void vfunc0C();
     virtual void vfunc30(bool reset);
     virtual void vfunc44();
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual const char* vfunc60(int index); /* 0x60 */
@@ -12835,15 +12850,19 @@ extern "C" void func_00159550(void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159590);
 
-extern "C" void func_001595F0() {
-    func_001593A0();
+extern "C" igNamedPoolTable* func_001595F0() {
+    return func_001593A0();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159600);
+extern "C" igMemoryPool* func_00159600(int index) {
+    return func_001595F0()->vfunc54(index);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159680);
+extern "C" const char* func_00159680(igMemoryPool* pool) {
+    return func_001595F0()->vfunc64(pool);
+}
 
 extern "C" int func_001596C0(igMemoryPoolContextInfo* info) {
     return info->_memoryPoolInfos->_count;
@@ -17019,8 +17038,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185BA0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185D60);
 
 /* igOsServices slot 0x30: slot 0x78 with 0, and -1 when that gives 0. */
-extern "C" int func_00185E40(igOsServices* services) {
-    int result = services->vfunc78(0);
+int igOsServices::vfunc30() {
+    int result = vfunc78(0);
     if (!result) {
         result = -1;
     }
@@ -17082,7 +17101,7 @@ extern "C" void func_00186420(void* self, int* a, int* b, int* c) {
 }
 
 /* igOsServices slot 0x68: sets both outputs to -1 and succeeds. */
-extern "C" int func_00186440(igOsServices* services, int arg, int* first, int* second) {
+int igOsServices::vfunc68(int arg, int* first, int* second) {
     *first = -1;
     *second = -1;
     return 1;
@@ -17101,13 +17120,13 @@ extern "C" int func_001869E0() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001869F0);
 
 /* igOsServices slot 0x80: forwards to the allocator, slot 0x10. */
-extern "C" void* func_00186A40(igOsServices* services, unsigned int size) {
-    return services->vfunc10(size);
+void* igOsServices::vfunc80(unsigned int size) {
+    return vfunc10(size);
 }
 
 /* igOsServices slot 0x84: forwards to the free, slot 0x20. */
-extern "C" void func_00186A50(igOsServices* services, void* block) {
-    services->vfunc20(block);
+void igOsServices::vfunc84(void* block) {
+    vfunc20(block);
 }
 
 extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index) {
@@ -18468,7 +18487,7 @@ igMetaObject* igMemoryPoolContextInfo::getMeta() {
 extern "C" igMetaObject* D_0046FAE8;
 
 /* igNamedPoolTable's getMeta (vtable 0x460A00 slot 0x50): the class has no registered meta. */
-extern "C" igMetaObject* func_0018CAD0(igNamedPoolTable* table) {
+igMetaObject* igNamedPoolTable::getMeta() {
     return D_0046FAE8;
 }
 

@@ -19,7 +19,7 @@ public:
     virtual void vfunc24();                                         /* 0x24 placeholder */
     virtual void* vfunc28(void* address, int size);                 /* 0x28 map pages; -1 on failure (igArenaMemoryPool 0x188, func_00156F10) */
     virtual igResult vfunc2C(void* address, int size);              /* 0x2C unmap pages (igArenaMemoryPool 0x18C, func_001575E0) */
-    virtual void vfunc30();                                         /* 0x30 igArenaMemoryPool 0x190's tail call */
+    virtual int vfunc30();                                          /* 0x30 slot 0x78 with 0, -1 when that gives 0; igArenaMemoryPool 0x190's tail call */
     virtual void vfunc34();                                         /* 0x34 placeholder */
     virtual int vfunc38();                                          /* 0x38 page size: callers mask with ~(size - 1) */
     virtual void vfunc3C();                                         /* 0x3C placeholder */
@@ -33,11 +33,14 @@ public:
     virtual void vfunc5C();                                         /* 0x5C placeholder */
     virtual void vfunc60();                                         /* 0x60 placeholder */
     virtual void vfunc64();                                         /* 0x64 placeholder */
-    virtual void vfunc68();                                         /* 0x68 placeholder */
+    virtual int vfunc68(int arg, int* first, int* second);         /* 0x68 sets both outputs to -1 and returns 1 */
     virtual void vfunc6C();                                         /* 0x6C placeholder */
     virtual void vfunc70();                                         /* 0x70 placeholder */
     virtual void vfunc74();                                         /* 0x74 (func_001592A0, after func_00164260) */
-    virtual int vfunc78(int arg);                                   /* 0x78 slot 0x30 (func_00185E40) calls it with 0; 0 there means -1 (alch240) */
+    virtual int vfunc78(int arg);                                   /* 0x78 slot 0x30 calls it with 0; 0 there means -1 (alch240) */
+    virtual void vfunc7C();                                         /* 0x7C placeholder */
+    virtual void* vfunc80(unsigned int size);                       /* 0x80 forwards to slot 0x10 */
+    virtual void vfunc84(void* block);                              /* 0x84 forwards to slot 0x20 */
 };
 
 extern igOsServices* D_00470B60;

@@ -4769,3 +4769,13 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
 - **Exact and unguarded:** `func_002F5660` (first try: `UnkBattleSide *side = D_004FDFD0->side160;` read before the script byte, `D_0050A260 % 3` written twice; battle.h gains `UnkBattleObj.msg` at 0x3C and `UnkBattleMgr.side160`), `func_002B03F0` (as `func_00309C80`: `s32 steps = (u16)(...)`, `s32 mode = (u16)(flags >> 8)`, the move pointer returned; its prototype and `func_002B1220`'s now take `UnkObj2AFD20 *`), `func_00374410` (an item copy: fields written in the game's order, byte loop with the test at the bottom; `UnkKeyItem` fields 0x54 and 0xE4-0x10C named).
 - **An inline 4-float constructor gives "all sums first, then the stores":** `igVec4f target(a.x + b.x, ...)` took `func_002B0600` from 25 to 4 diffs (member-by-member assignment interleaves loads and stores).
 - **Rows:** `func_002C4FC0`, `func_003A6600`, `func_002AFC10` (difference 20, the 64-bit zero-extension of an operand byte), `func_0039C170` (16), `func_002AFDA0` (`func_002AFEB0`'s struct copy), `func_002B2CB0` (argument masks), `func_0033B8E0` (loop entry test), `func_003B2CF0` (`lh` against `lhu`), `func_002B0600` (argument order).
+
+## alch242
+- Rename batch (one symbol_addrs edit, one re-split, byte-identical): igOsServices slots 0x30
+  `vfunc30__12igOsServicesFv`, 0x68 `vfunc68__12igOsServicesFiPiPi`, 0x80 `vfunc80__12igOsServicesFUi`,
+  0x84 `vfunc84__12igOsServicesFPv`; `getMeta__16igNamedPoolTableFv` (0x18CAD0); context slot 0x64
+  `vfunc64__9igContextFP16igDriverDatabase` and `vfunc64__19igPsx2VisualContextFP16igDriverDatabase`.
+- Exact and unguarded (alchemy_1169E0): func_001342A0/func_001342E0/func_00134310 (igAliasMemoryPool
+  lock/unlock helpers, twins of func_0017C3A0/3E0/410), func_00159600/func_00159680 (the pool table's
+  slots 0x54/0x64 through func_001595F0, now typed `igNamedPoolTable*`).
+- func_0015C740: 4 more tries, still 4 diffs; row updated.
