@@ -70,8 +70,14 @@ typedef struct UnkEntryList {
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A key item of D_00503A40 (view, as game_36EB00's UnkKeyItem): flags at 0x38. */
+extern "C" void func_00374520(struct UnkKeyItem *item);
+
+/* A key item of D_00503A40 (view, as game_36EB00's UnkKeyItem): flags at 0x38. Deleted with
+ * func_00374520 as its destructor and func_0014F780 as its operator delete. */
 typedef struct UnkKeyItem {
+    ~UnkKeyItem() { func_00374520(this); }
+    static void operator delete(void *p) { func_0014F780(p); }
+
     /* 0x00 */ char pad00[0x30];
     /* 0x30 */ u32 unk30;
     /* 0x34 */ char pad34[4];
@@ -398,10 +404,7 @@ extern "C" UnkKeyMgr *func_00377260(UnkKeyMgr *mgr, s16 flags) {
         for (i = 0; i < 32; i++) {
             item = mgr->items[i];
             if (item != NULL) {
-                if (item != NULL) {
-                    func_00374520(item);
-                    func_0014F780(item);
-                }
+                delete item;
             }
         }
         if (flags > 0) {
@@ -473,16 +476,12 @@ extern "C" void func_00377430(UnkKeyMgr *mgr, s32 i) {
     }
 }
 
-/* Frees item i (func_00374520, then func_0014F780: the inner test is the null check of a
- * C++ delete) and counts it out. */
+/* Frees item i and counts it out. */
 extern "C" void func_003774C0(UnkKeyMgr *mgr, s32 i) {
     UnkKeyItem *item = mgr->items[i];
 
     if (item != NULL) {
-        if (item != NULL) {
-            func_00374520(item);
-            func_0014F780(item);
-        }
+        delete item;
         mgr->items[i] = NULL;
         mgr->count--;
     }
