@@ -30,12 +30,22 @@ typedef struct UnkEntry {
 } UnkEntry;
 
 /* The 0x3A88-byte manager at D_004FDFD0, built by func_00305AD0. */
+/* One of the manager's three 0x1210-byte lists. */
+typedef struct UnkList300 {
+    /* 0x0000 */ char pad0000[0x1210];
+} UnkList300;
+
 /* An object the manager keeps (view): its position and flags (0x10000/0x20000: x/y centred). */
 typedef struct UnkMgrObj {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ char pad08[0x30];
     /* 0x38 */ s32 flags;
+    /* 0x3C */ char pad3C[0x158];
+    /* 0x194 */ UnkList300 list; /* destroyed by func_00305FD0 */
+    /* 0x13A4 */ char pad13A4[4];
+    /* 0x13A8 */ char unk13A8[0xC8]; /* destroyed by func_00341C40 */
+    /* 0x1470 */ char anim[4]; /* the tracked value's animation (func_002B6000) */
 } UnkMgrObj;
 
 /* A text window (view of game/message.h's UnkTextWindow): its size. */
@@ -56,11 +66,6 @@ typedef struct UnkSide300 {
     /* 0x00 */ char pad00[0x78];
     ~UnkSide300() {}
 } UnkSide300;
-
-/* One of the manager's three 0x1210-byte lists. */
-typedef struct UnkList300 {
-    /* 0x0000 */ char pad0000[0x1210];
-} UnkList300;
 
 typedef struct UnkMgr3A88 {
     /* 0x0000 */ UnkMgrObj *objs[84]; /* the n-th has the message table's window n */
@@ -121,7 +126,9 @@ void func_0014F780(void *p);
 void func_00305D00(UnkMgr3A88 *mgr, s32 n);
 void func_0030A250(UnkList300 *list, s32 flags);
 void func_0030BC60(UnkMsgTable300 *table, s32 flags);
-void func_00305FD0(UnkMgrObj *obj, s32 flags);
+UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags);
+void func_00306430(UnkMgrObj *obj);
+void func_00341C40(void *p, s32 flags);
 void func_003060A0(UnkMgrObj *obj, u8 a);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
 void func_00306490(UnkMgrObj *obj);
@@ -467,7 +474,32 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E80);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305EC0);
 
+#ifdef NON_MATCHING
+/* The deleting destructor of a manager object written out: drops its tracked animation and its
+ * message window (by its index in the manager), then destroys its parts and frees it when
+ * flags > 0. */
+UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
+    s32 i;
+
+    if (obj != NULL) {
+        i = 0;
+        while (D_004FDFD0->objs[i] != obj) {
+            i++;
+        }
+        func_002B6000(obj, obj->anim);
+        func_0030BDC0(D_004FDFD0->msgs, i);
+        func_00306430(obj);
+        func_00341C40(obj->unk13A8, -1);
+        func_0030A250(&obj->list, -1);
+        if (flags > 0) {
+            func_0014F780(obj);
+        }
+    }
+    return obj;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003060A0);
 

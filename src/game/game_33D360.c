@@ -39,7 +39,7 @@ typedef struct UnkLight {
     /* 0x40 */ u16 unk40;
     /* 0x42 */ u16 unk42;
     /* 0x44 */ UnkLightColor slots[4];
-    /* 0x74 */ s32 unk74;
+    /* 0x74 */ struct UnkSlot33D *entries; /* unk3E of them, 0x6C bytes each */
     /* 0x78 */ s32 unk78;
     /* 0x7C */ char pad7C[4];
     /* 0x80 */ s32 unk80;
@@ -54,6 +54,7 @@ typedef struct UnkLight {
     /* 0x9C */ s32 unk9C;
     /* 0xA0 */ s32 unkA0;
     /* 0xA4 */ s32 unkA4;
+    /* 0xA8 */ char anim[4]; /* tracked by func_002B6000 */
 
     ~UnkLight();
     void operator delete(void *p) { func_0014F780(p); }
@@ -99,12 +100,12 @@ extern igMetaObject *_Meta__19igBlendFunctionAttr;
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
 s32 func_002B5EE0(u32 start, u32 end);
-void func_0033DB70(UnkSlot33D *slot);
 s32 func_0033CFC0(void *p);
 void func_0033CB50(void *p, s32 arg1);
 void func_0033D810(UnkSlot33D *slot);
 void func_0033EC40(UnkLight *light);
-void func_0033F4F0(void *p);
+void func_0033F4F0(UnkLight *light);
+void func_0033F5C0(void *p);
 void func_0033E9C0(UnkLight *light, s32 on);
 void func_0033EB10(UnkLight *light, s32 level);
 void func_00340030(UnkBitset *set, s32 arg1, u16 count);
@@ -115,7 +116,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D510);
 
-#ifdef NON_MATCHING
 /* An object whose two references func_0033D660 drops (view). */
 typedef struct UnkRefPair33D {
     /* 0x00 */ u32 flags;
@@ -139,9 +139,10 @@ extern "C" void func_0033D660(UnkRefPair33D *obj) {
         obj->flags &= ~4;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D660);
-#endif
+
+extern "C" {
+void func_0033DB70(UnkSlot33D *slot);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D730);
 
@@ -340,7 +341,7 @@ void func_0033EC40(UnkLight *light) {
         light->unk3E = 0;
         light->unk40 = 0;
         light->unk42 = 0;
-        light->unk74 = 0;
+        light->entries = NULL;
         light->unk88 = 0;
         light->unk8C = 0;
         light->unk8E = 0;

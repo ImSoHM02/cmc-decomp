@@ -189,7 +189,18 @@ s32 func_003B2BF0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2C20);
+/* Script opcode: jumps by the s16 operand when the chosen menu entry is 0 with flag 0x15C set,
+ * or 0x10 with flag 0x15D set. */
+extern "C" s32 func_003B2C20(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 id = D_004933B0[D_004934C8.menu.index];
+    if ((id == 0 && func_00318890(0x15C)) || (id == 0x10 && func_00318890(0x15D))) {
+        D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2CF0);
 
