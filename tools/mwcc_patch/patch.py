@@ -109,6 +109,17 @@ _GE_FALL = (h("56") + call(_GE_F + 1, 0x42DD70) + h("59")   # push type; call is
             + call(_GE_F + 0xE, _GE_R) + h("83c40c"))
 _GE_FALL += h("90") * (0x2A - len(_GE_FALL))
 
+# promote_cmp_rel (cpatch7): the six compare builders pass a third argument to 0x46c330 that 2.3
+# never reads: 0 from the four relational ones (0x472198, 0x472388, 0x472568, 0x472758: push 0)
+# and 1 from == and != (0x472b3a, 0x472d5a: push 1). The cave sends a relational compare straight
+# to the usual arithmetic conversion and lets == and != run the same-type test (and, with
+# promote_cmp_ns, nothing after it).
+_PCR = 0x4E99C0                            # after ge_vreg's routine (ends 0x4e99b2)
+_PCR_CAVE = (h("837c244c00")               # cmp dword [esp+0x4c],0 (third argument: 0 = relational)
+             + h("0f84") + rel32(_PCR + 0xB, 0x46C5B0)   # je the usual arithmetic conversion
+             + h("8b4e0a8b470a")           # the 6 bytes replaced at 0x46c3ea
+             + jmp(_PCR + 0x11, 0x46C3F0))  # back to the same-type test
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -212,6 +223,12 @@ BASES = {
             ]),
             "promote_cmp_nss": ("as promote_cmp, but only a constant operand is promoted (2.3's first two shortcuts)", [
                 (0x46C443, h("803f320f85a7000000"), jmp(0x46C443, 0x46C5B0) + h("90909090")),
+            ]),
+            "promote_cmp_rel": ("relational operators always promote; == and != keep only the same-type shortcut", [
+                ("hdr", 0x180, h("26890e00"), h("008a0e00")),  # as ra_sd; applied once
+                (0x46C3EA, h("8b4e0a8b470a"), jmp(0x46C3EA, _PCR) + h("90")),
+                (0x46C404, h("8b51028b6802"), jmp(0x46C404, 0x46C5B0) + h("90")),
+                (_PCR, bytes(len(_PCR_CAVE)), _PCR_CAVE),
             ]),
         },
     },
