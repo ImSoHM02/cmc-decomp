@@ -158,7 +158,6 @@ extern "C" bool func_0019E650(igClut* clut);
 extern "C" bool func_0019E3E0(igClut* clut);
 extern "C" bool func_0019E6A0(igClut* clut);
 extern "C" bool func_0019E450(igClut* clut);
-extern "C" void func_0024E6D0(int light, void* position);
 extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material);
 extern "C" void func_0023DC20(int state);
 extern "C" void func_0023DC70(int state);
@@ -192,7 +191,6 @@ extern int D_00472064;
 extern int D_00472054;
 extern int D_0047205C;
 extern int D_003F31E0[];
-extern "C" int func_0023F310(int mode, igVec4f* value);
 extern int D_003F31C0[];
 extern "C" void func_0023EC80(int func, int ref, int arg);
 extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* alch65; bool from the body (alch167) */
@@ -210,8 +208,6 @@ extern "C" void* func_0014F460(int size, int align);
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta); /* alch65 */
 extern int D_00472070;
 extern int D_00471F7C;
-extern "C" void func_0024E780(int id, igVec4f* color);
-extern "C" void func_0024E740(igVec4f* color);
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
 extern "C" void func_0023F2B0(int on);
 extern "C" void func_00240080(int value);

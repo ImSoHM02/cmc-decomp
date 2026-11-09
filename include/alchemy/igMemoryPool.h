@@ -101,4 +101,9 @@ public:
     virtual void vfunc16C(); /* 0x16C placeholder, signature unknown (func_00153DB0) */ /* hand: igref1 */
 };
 
+/* hand: sig26. Allocate from and free to the memory pool of a tag (func_0018BD60), with
+   16-byte alignment (0x18BD90, 0x18BDD0, names unknown). */
+extern "C" void* func_0018BD90(int size, int tag);
+extern "C" void func_0018BDD0(void* block, int tag);
+
 #endif

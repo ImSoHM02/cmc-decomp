@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+#include "alchemy/igTypes.h"
 extern int D_003F6CA0;
 extern int D_003F6CA4;
 extern int D_003F6CA8;
@@ -313,7 +314,7 @@ extern "C" void func_0023F2B0(int on)
     D_0047C4E8 |= 0x4000000000LL;
 }
 
-extern "C" int func_0023F310(int on, float* v)
+extern "C" int func_0023F310(int on, const igVec4f* color)
 {
     if (on) {
         int* p = (int*)D_0047A5A4->_30;
@@ -325,10 +326,10 @@ extern "C" int func_0023F310(int on, float* v)
         p[5] = D_00474388;
         p[6] = D_00474388;
         p[7] = D_003F6CD8;
-        ((float*)p)[8] = v[0];
-        ((float*)p)[9] = v[1];
-        ((float*)p)[10] = v[2];
-        ((float*)p)[11] = v[3];
+        ((float*)p)[8] = color->x;
+        ((float*)p)[9] = color->y;
+        ((float*)p)[10] = color->z;
+        ((float*)p)[11] = color->w;
         D_0047A5A4->_30 = (unsigned int)p + 0x30;
         if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
             if (D_0047A4D0) {

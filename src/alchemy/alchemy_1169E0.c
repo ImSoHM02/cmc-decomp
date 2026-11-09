@@ -9630,7 +9630,6 @@ void igDirEntry::vfunc70() {
 void igDirEntry::vfunc6C(igIGBFile* file) {
 }
 
-extern "C" void func_0015EC00(void* object, const char* name);
 void igDirEntry::vfunc28() {
     igObject::vfunc28();
     func_0015EC00(this, NULL);
@@ -11618,11 +11617,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154220);
 struct igNamedPoolRecord {
     igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
     char _name[0x80];
-    void* _object84; /* (alch128) passed to func_0015EC00 with the new name */
+    igNamedObject* _object84; /* (alch128) passed to func_0015EC00 with the new name */
     unsigned char _unknown88[0x08];
 };
 
-extern "C" void func_0015EC00(void* object, const char* name);
 
 /* (alch128) An igObject subclass with no meta of its own (slot 0x50 is func_0018CAD0); its
    slots past igObject's are declared from the vtable at 0x460A00. */
@@ -12587,9 +12585,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E830);
 
-extern "C" void func_0015EC00(void* object, const char* name) {
-    igNamedObject* named = (igNamedObject*)object;
-    named->_name = name;
+extern "C" void func_0015EC00(igNamedObject* object, const char* name) {
+    object->_name = name;
 }
 
 extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value) {
