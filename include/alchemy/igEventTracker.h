@@ -49,7 +49,7 @@ public:
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 decodes the record at offset in _eventRecords */ /* hand: alch227, from 0x9C and 0xA4 */
     virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand: alch80 */
     virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: sig1, a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
@@ -60,7 +60,7 @@ public:
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) */ /* hand: alch227; return type unknown */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(int index); /* 0x9C */ /* hand: alch80 */

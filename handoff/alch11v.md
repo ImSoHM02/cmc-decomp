@@ -1,36 +1,29 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-Last lane: alch226 (from `3a126d8`). See matching-log "## alch226".
+Last lane: alch227 (from `59e54cc`). See matching-log "## alch227".
 ## Done this lane
-- igExternalDirEntry 0x6C exact: `func_00167D20` is Alchemy's level-2 report (same handler
-  `func_00167ED0`/`D_003F0400` and answers as `func_00167BD0`); `include/alchemy/igReport.h` now
-  declares it `(const char* format, ...)` and has the sibling macro `IG_REPORT_FAILURE`.
-  Body: `if (!_ref) { IG_REPORT_FAILURE(D_0046E81C, D_00429E30, name, path); }`. Row moved to done.
-- Renamed slot 0xEC of igMemoryPool and its four overrides (alias/arena/malloc/stack) to
-  `vfuncEC(unsigned int count, void** blocks)` (`...FUiPPv`); byte-identical (commit `eff5daf`).
-  Arena uses `blocks[0]`, stack walks `count` blocks, malloc frees `blocks[0]`.
-- igMallocMemoryPool 0xEC exact (`build/alch226/b2.txt`): needs `raw = record - 4` read as `*raw`
-  twice (one `-=` from `*(unsigned int*)(record - 4)` then a local: 3 diffs). Header bit 30 is now
-  the bit-field `_recordShifted` (record 10 bytes below the header instead of 8).
-- igMallocMemoryPool 0xD8 (realloc) exact (`c5.txt`): lock, unlock, `alloc`, lock (0x181530);
-  `if (!block || !newBlock) return func_001815A0(this, newBlock);` then
-  `copySize = func_0014F670(block); if (size < copySize) copySize = size;` (a ternary or a separate
-  `oldSize`: 13-25 diffs), memcpy, unlock, `vfuncF4(block)`.
+- Event record class `igEventRecord` (0x90 bytes, `_type` at 0) in `include/alchemy/igEventTracker.h`, with a
+  static inline `operator delete` calling `func_0014F780`. `__ct__13igEventRecordFv` (0x144F60, calls
+  `func_00145170(this)`) and `__dt__13igEventRecordFv` (0x145120, empty body; exact from C).
+- igEventTracker slot 0x64 is `igResult vfunc64(int offset, igEventRecord* record)`, slot 0x90
+  `void vfunc90(igEventRecord* record, char* buffer, int size)` (return type unknown). New
+  `igResult::operator!=` in igObject.h (ruling wanted; drop it and write `!(a == b)` if refused).
 ## Open targets (in order)
-- igEventTracker 0xA4/0xAC/0x9C: need the stack record class (ctor func_00144F60, dtor
-  func_00145120(obj, -1)) with C++ symbols; not done.
-- igEventTracker 0x74 colouring (row), then igLocationTable 0x64 and igMemoryDictionary 0x70/0x78.
-- Arena and stack 0xEC now have real parameters (arena: adds the record's u16 to +0x40 and
-  tail-calls 0xF4; stack: a loop over `count`), if a lane wants them.
-- Skip: functions calling report functions outside a site flag pattern already covered,
-  igArenaMemoryPool slots, `func_0014AD20`, the shared cast template, igMemoryPool slot 0x64,
-  igMallocMemoryPool init/alloc/check and slots 0x188/0x18C; ctor10's instantiateVtables.
+- igEventTracker 0xA4: 30 diffs, block `build/alch227/a2.txt` (in the alch227 worktree's build dir; the
+  text is also in the hard-functions row). Only the `_type` load grouping differs (row).
+- igEventTracker 0x9C (body uses a stack copy of `_lock` at sp+0xFC: maybe a scoped-lock local; vfunc7C(1)
+  before, vfunc74 after the 0x80-byte print loop of `_formatBuffer` via func_00164010/func_00164260),
+  then 0x78-0x8C (all build a record). 0xAC does not use the record.
+- The other two record constructors 0x144FC0 (memory events) and 0x145070 (markers, type 13) are
+  still `func_` asm: name them as `igEventRecord` constructors once their argument types are known
+  (memory pool slots 0x100-0x134 call 0x144FC0).
+- igArenaMemoryPool / igStackMemoryPool 0xEC bodies; then register work: igEventTracker 0x74,
+  igLocationTable 0x64, igMemoryDictionary 0x70/0x78.
+- Skip: as in alch226's list (report-call functions outside the covered site-flag pattern, arena slots,
+  `func_0014AD20`, the shared cast template, igMemoryPool 0x64, malloc init/alloc/check, 0x188/0x18C).
 ## Avoid
-- igEventTracker 0x74: declaration orders, `for`, `break` (row).
-- igLocationTable 0x64: result/table declaration orders, `name` placement and assignment orders.
-- igMemoryDictionary 0x70/0x78: orders already tried (alch213 rows).
+- 0xA4: one `&&` chain (33), two `continue` ifs (30), `switch` (34). `int i;` must be declared first.
+- igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary: the orders in their rows.
 ## Tools
-- `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE [--keep]`; side-by-side diff in
-  `build/try/alchemy_1169E0.chk`. Scripts in `build/alch226/` (`strs.py ELF ADDR..` prints strings,
-  `ren_ec.py` the 0xEC rename).
+- `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE [--keep]`; diff in `build/try/alchemy_1169E0.chk`.
 ## Rows to read
-- `docs/hard-functions.md` igEventTracker 0x74 row, igLocationTable 0x64 row, igMemoryDictionary rows.
+- `docs/hard-functions.md` igEventTracker 0xA4 and 0x74 rows, igLocationTable 0x64, igMemoryDictionary rows.

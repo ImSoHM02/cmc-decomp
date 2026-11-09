@@ -187,6 +187,7 @@ public:
     igResult() {} /* hand: sig13 (a result local assigned in each branch, igMediaFile::vfunc5C) */
     igResult(const igResult& other) : _code(other._code) {}
     bool operator==(const igResult& other) const { return _code == other._code; } /* hand: alch2 */
+    bool operator!=(const igResult& other) const { return _code != other._code; } /* hand: alch227 */
     int _code;
 };
 extern "C" const igResult D_0042B270;
