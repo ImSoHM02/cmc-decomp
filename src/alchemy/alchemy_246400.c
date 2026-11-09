@@ -136,7 +136,43 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002468E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246910);
 
+#ifdef NON_MATCHING
+extern Ps2VifCode D_003F8F18;
+extern Ps2GifTag D_003F8F20;
+extern int D_0043B398;
+
+extern "C" void func_00246C40(unsigned int count, signed char* data, int first, char** pp)
+{
+    signed char* src = data + first * 3;
+    unsigned int i = 0;
+    char* start = *pp;
+    *pp = start + 0x10;
+    D_003F8F18._2 = count;
+    D_003F8F18._0 = D_003F94FA | 0xC000;
+    {
+        Ps2VifCode* code = (Ps2VifCode*)*pp;
+        *pp += 4;
+        *code = D_003F8F18;
+    }
+    for (; i < count; i++) {
+        *(*pp)++ = *src++;
+        *(*pp)++ = *src++;
+        *(*pp)++ = *src++;
+    }
+    while ((unsigned int)*pp & 3) {
+        *(*pp)++ = 0;
+    }
+    while ((unsigned int)*pp & 0xF) {
+        int* q = (int*)*pp;
+        *pp += 4;
+        *q = D_0043B398;
+    }
+    D_003F8F20._0 = (*pp - start) / 16 - 1;
+    *(Ps2GifTag*)start = D_003F8F20;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246C40);
+#endif
 
 #ifdef NON_MATCHING
 static inline void put16(char** pp, short v)
