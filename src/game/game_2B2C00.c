@@ -399,7 +399,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5F50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6000);
 
+#ifdef NON_MATCHING
+extern "C" void func_002B52D0(UnkTrackNode *node, s32 arg1, f32 time);
+
+/* Calls func_002B52D0 for every tracked node whose value address lies in [start, end) and
+ * returns how many there were. */
+extern "C" s32 func_002B6100(void *start, void *end, s32 arg2, f32 time) {
+    UnkTrackSlot *slot = D_0048F810.slots;
+    s32 i;
+    s32 count = 0;
+    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+        if (slot->node != NULL && slot->node->value != NULL && slot->node->value >= start && slot->node->value < end) {
+            func_002B52D0(slot->node, arg2, time);
+            count++;
+        }
+    }
+    return count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6100);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B61D0);
 
