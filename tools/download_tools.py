@@ -100,9 +100,9 @@ PORTED = {
     "2.3-991202-ra_sd-k25-ge-hl-df-pl": ("2.3-991202-ra_sd-k25-ge-hl", "2.3.3-000906",
                                          ["dividefix", "padloop"],
                                          "47f4e061cd009bd0d09efa2852ef5b70022feffdf9e4ca88d1da0f5656190337"),
-    "2.3-991202-ra_sd-k25-ge-hl-df-pl-fa": ("2.3-991202-ra_sd-k25-ge-hl", "2.3.3-000906",
-                                            ["dividefix", "padloop", "usefloatacc"],
-                                            "62fc60827a88c350b52a5e2496d5ac55ae19594c9dd7d4d0d57810b8d88cbb68"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa": ("2.3-991202-ra_sd-k25-ge-hl", "2.3.3-000906",
+                                            ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
+                                            "8c1401ba290e94643eb64356e6cc5ac124561142366d7dfed5dcdc836214bcc5"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",

@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "name": "mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-fa",
-  "display_name": "patched 2.3-991202-ra_sd-k25-ge-hl-df-pl-fa (cpatch5 copy of the df-pl profile)",
+  "name": "mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa",
+  "display_name": "patched 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa (cpatch5 copy of the df-pl profile)",
   "binary": {
     "filename": "mwccps2.exe",
-    "sha256": "62fc60827a88c350b52a5e2496d5ac55ae19594c9dd7d4d0d57810b8d88cbb68",
+    "sha256": "8c1401ba290e94643eb64356e6cc5ac124561142366d7dfed5dcdc836214bcc5",
     "size": 1178112,
     "pe_timestamp": "0x38467ccb",
     "image_base": "0x00400000"

@@ -79,7 +79,7 @@ def port(a0, a1, at, imms=IMMS):
     return body
 
 
-DRV, PB, PLD, PLW, UFA = S, S + 0x50, S + 0x160, S + 0x180, S + 0x2A0
+DRV, PB, PLD, PLW, UFA, FF = S, S + 0x50, S + 0x160, S + 0x180, S + 0x2A0, S + 0x380
 sec = bytearray(0x400)
 drv = bytearray(bytes.fromhex("53 56"))                          # push ebx; push esi
 if "dividefix" in WANT:
@@ -128,6 +128,50 @@ if "usefloatacc" in WANT:
         c = off(d, w + 0x14)
         assert d[c] == 0xE8 and struct.unpack_from("<i", d, c + 1)[0] == 0x4E55B0 - (w + 0x19)
         d[c + 1:c + 5] = struct.pack("<i", UFA - (w + 0x19))
+
+if "fast_fptosi" in WANT:
+    # 2.4's fast_fptosi (on): a float-to-int conversion to a 32-bit int becomes cvt.w.s and mfc1 instead of a
+    # call to fptosi. 2.4's lowering checks its pragma at 0x49ebc0, where the seven conversion cases that 2.3
+    # sends straight to its runtime-call path 0x4997e2 jump; this is that check written for 2.3 (no 2.4 code
+    # is copied): source not double (0x42dd70, 2.4's 0x42f600), result kind 0xd or a 4-byte int, then
+    # 0x485940 (2.4's 0x48a630) with cvt.w.s (0x73) and 0x487820 (2.4's 0x48c810, mfc1), each result copied
+    # to the expression (0x22 bytes in 2.3), and 2.3's epilogue 0x4997d7.
+    code = bytearray()
+
+    def rel(op, tgt):
+        code.extend(op)
+        code.extend(struct.pack("<i", tgt - (FF + len(code) + 4)))
+
+    rel(b"\x57\xe8", 0x42DD70)                                  # push edi; call is_double
+    code += bytes.fromhex("59 84c0")                             # pop ecx; test al,al
+    j1 = len(code); code += bytes(6)                             # jne slow
+    code += bytes.fromhex("807e060d 7400")                       # cmp byte [esi+6],0xd; je fast
+    jf = len(code) - 1
+    code += bytes.fromhex("803e02")                              # cmp byte [esi],2
+    j2 = len(code); code += bytes(6)                             # jne slow
+    code += bytes.fromhex("837e0204")                            # cmp dword [esi+2],4
+    j3 = len(code); code += bytes(6)                             # jne slow
+    code[jf] = len(code) - (jf + 1)
+    copy = bytes.fromhex("89ef 89e6 b908000000 f3a5 66a5")       # mov edi,ebp; mov esi,esp; 8 dwords + 1 word
+    code += bytes.fromhex("83ec24 6a01 55 6a73 8d44240c 50")     # sub esp,0x24; push 1; push ebp; push 0x73; lea; push
+    rel(b"\xe8", 0x485940)
+    code += bytes.fromhex("83c410") + copy
+    code += bytes.fromhex("55 8d442404 50")                      # push ebp; lea eax,[esp+4]; push eax
+    rel(b"\xe8", 0x487820)
+    code += bytes.fromhex("59 59") + copy + bytes.fromhex("83c424")
+    rel(b"\xe9", 0x4997D7)                                       # 2.3's epilogue (add esp,0x460; pop x4; ret)
+    slow = len(code)
+    rel(b"\xe9", 0x4997E2)
+    for j in (j1, j2, j3):
+        code[j:j + 6] = b"\x0f\x85" + struct.pack("<i", slow - (j + 6))
+    assert FF - S + len(code) <= len(sec)
+    sec[FF - S:FF - S + len(code)] = code
+    for a in (0x498E67, 0x498E7C, 0x499311, 0x499320, 0x49932A, 0x49948E, 0x49949D):
+        c = off(d, a)
+        assert d[c] == 0x0F and d[c + 1] in (0x84, 0x85) and struct.unpack_from("<i", d, c + 2)[0] == 0x4997E2 - (a + 6)
+        d[c + 2:c + 6] = struct.pack("<i", FF - (a + 6))
+    for ad, sz, m, ops in cs.disasm_lite(bytes(code), FF):
+        print("   %08x %-6s %s" % (ad, m, ops))
 
 pe, opt, ss = secs(d)  # new section after .reloc
 n = len(ss)
