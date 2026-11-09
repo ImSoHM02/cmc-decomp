@@ -300,6 +300,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
 #include "alchemy/igGeometrySetAttr.h"
+extern "C" bool func_00213EF0(igGraphPath* path);
 extern igIntList** D_00474028; /* hand: alch208. 9991 buckets of vertex indices, hashed by position (func_002317C0) */
 extern "C" int func_0013A770(igDataList* list, void* item, void* compare, int start); /* hand: alch208. Index of the element compare calls equal, -1 if none */
 extern "C" void* func_0014F420(size_t size);
@@ -8321,7 +8322,31 @@ extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy*
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FC970);
 #endif
 
+#ifdef NON_MATCHING
+/* A track's two reflect bits as a value from -1 to 2 (-1 without a reflect mask).
+   Scheduling differs (see docs/hard-functions.md). */
+extern "C" int func_001FCA40(igAnimationBinding* binding, int track) {
+    int value;
+    unsigned int index;
+    unsigned int* bits;
+    index = track * 2;
+    igBitMask* mask = binding->_reflectTrack;
+    if (!mask) {
+        return -1;
+    }
+    bits = (unsigned int*)mask->_data;
+    value = 0;
+    if (bits[index >> 5] & (1 << (index & 31))) {
+        value |= 1;
+    }
+    if (bits[(index + 1) >> 5] & (1 << ((index + 1) & 31))) {
+        value |= 2;
+    }
+    return value - 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCA40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCAC0);
 
@@ -9774,7 +9799,25 @@ extern "C" igNode* func_00213E60(igGraphPath* path) {
     return ((igNode**)list->_data)[index];
 }
 
+#ifdef NON_MATCHING
+/* The node before the last of a graph path (NULL for a path of one node). */
+extern "C" igGroup* func_00213E80(igGraphPath* path) {
+    igNode* node = NULL;
+    if (!func_00213EF0(path)) {
+        int index = func_00213F20(path) - 2;
+        node = ((igNode**)path->_path->_data)[index];
+    }
+    igGroup* parent;
+    if (node) {
+        parent = (igGroup*)node;
+    } else {
+        parent = NULL;
+    }
+    return parent;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213E80);
+#endif
 
 extern "C" bool func_00213EF0(igGraphPath* path) {
     return func_00213F20(path) == 1;

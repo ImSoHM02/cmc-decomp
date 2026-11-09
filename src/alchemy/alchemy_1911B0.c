@@ -10326,7 +10326,14 @@ extern "C" void func_001C4F20(igVisualContext* visualContext, int unitID, bool p
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_001C4FA0(igVisualContext* visualContext, int unitID) {
+    igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;
+    return context->_currentTextureProjectiveState[unitID];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C4FA0);
+#endif
 
 void igPsx2VisualContext::vfunc244(int unitID, int function) {
     unitID = unitID < 15 ? unitID : 15;
