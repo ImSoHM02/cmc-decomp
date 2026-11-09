@@ -381,7 +381,6 @@ void func_002A8F00(UnkCursor *cursor, s32 x, s32 y) {
     cursor->unk3C = 0;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_002A8F20(UnkCursor *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f32 p2y) {
     f32 a[3];
     f32 z1, z2, dx, dy, dz, len, t;
@@ -410,11 +409,7 @@ extern "C" void func_002A8F20(UnkCursor *cursor, f32 *q, f32 p1x, f32 p1y, f32 p
     }
     func_002A9150(cursor, 2.0f * (f32)asin(t), a, q);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8F20);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_002A9150(UnkCursor *cursor, f32 phi, f32 *axis, f32 *q) {
     f64 len = sqrt((f64)axis[0] * axis[0] + (f64)axis[1] * axis[1] + (f64)axis[2] * axis[2]);
     if (len != 0.0) {
@@ -430,11 +425,7 @@ extern "C" void func_002A9150(UnkCursor *cursor, f32 phi, f32 *axis, f32 *q) {
     q[2] = q[2] * (f32)sin(phi / 2.0f);
     q[3] = cos(phi / 2.0f);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9150);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" f32 func_002A9350(UnkCursor *cursor, f32 r, f32 x, f32 y) {
     f32 d = sqrt(x * x + y * y);
     if (d < 0.70710677f * r) {
@@ -444,9 +435,6 @@ extern "C" f32 func_002A9350(UnkCursor *cursor, f32 r, f32 x, f32 y) {
         return t * t / d;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9350);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A93F0);
 
