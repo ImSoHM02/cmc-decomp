@@ -250,9 +250,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B3AF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B40A0);
 
-#ifdef NON_MATCHING
 s32 func_003B43A0(void) {
-    u8 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    s32 index = (u8)func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor = &D_004FEA30[index];
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
@@ -267,13 +266,10 @@ s32 func_003B43A0(void) {
     }
     D_0048FD40.regs[2].w = actor->info->owner;
     D_0048FD40.regs[2].w |= 0x80;
-    D_0048FD40.regs[3].w = index;
+    D_0048FD40.regs[3].w = (u8)index;
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B43A0);
-#endif
 
 s32 func_003B44D0(void) {
     u8 id = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
