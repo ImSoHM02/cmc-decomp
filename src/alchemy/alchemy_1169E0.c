@@ -421,7 +421,7 @@ extern "C" char D_0042B8D0[];
 extern "C" char D_0042D510[];
 extern "C" bool D_0046E8C0;
 extern "C" bool D_0046E984;
-extern "C" igResult func_00171970(igArenaMemoryPool* pool, int index, void* start, void* end);
+extern "C" igResult func_00171970(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" char D_0042C370[];
 extern "C" char D_0042C3B0[];
 extern "C" bool D_0046E8FC;
