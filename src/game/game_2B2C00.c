@@ -43,7 +43,8 @@ f32 sqrtf(f32 x);
 extern char D_00487810[0x8000];
 /* A tracked value (func_002B6360 sets its callback): the value's address at 0x04. */
 typedef struct UnkTrackNode {
-    /* 0x00 */ char pad00[4];
+    /* 0x00 */ s16 type; /* indexes D_00440CD8 */
+    /* 0x02 */ char pad02[2];
     /* 0x04 */ void *value;
     /* 0x08 */ char pad08[0x10];
     /* 0x18 */ f32 unk18; /* set by func_002B6520 */
@@ -350,7 +351,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6100);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B61D0);
 
+#ifdef NON_MATCHING
+/* Whether another tracked node's value address lies inside this node's value
+ * (hard-functions.md: the game's loop-padding nop, and slot/start colouring). */
+extern "C" s32 func_002B62B0(UnkTrackNode *node) {
+    s32 i;
+    UnkTrackSlot *slot = D_0048F810.slots;
+    char *end = (char *)node->value + D_00440CD8[node->type];
+    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+        if (slot->node == NULL) {
+            continue;
+        }
+        if (slot->node != node && slot->node->value != NULL && slot->node->value >= node->value && slot->node->value < end) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B62B0);
+#endif
 
 void func_002B6340(UnkPair *pair, s32 a, s32 b) {
     if (pair != NULL) {

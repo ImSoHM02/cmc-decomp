@@ -25,8 +25,19 @@ typedef struct UnkScriptSave {
     /* 0x1D8 */ u8 *code;
     /* 0x1DC */ u16 depth;
 } UnkScriptSave;
+/* A board cell (view of board.h's UnkBoardCell, 16 bytes). */
+typedef struct UnkCell2E7 {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ s8 height;
+    /* 0x0D */ char pad0D[3];
+} UnkCell2E7;
 typedef struct UnkBoard2E7 {
-    /* 0x00 */ char padBoard2E7[0x44];
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ u8 *sizes[8]; /* width and height first */
+    /* 0x24 */ s32 size;
+    /* 0x28 */ char pad28[8];
+    /* 0x30 */ UnkCell2E7 *cells;
+    /* 0x34 */ char pad34[0x10];
     /* 0x44 */ u8 unk44;
 } UnkBoard2E7;
 extern "C" void func_003188D0(u16 first, u16 count, u16 value);
@@ -255,7 +266,19 @@ extern "C" s32 func_002F07C0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F07D0);
 
+#ifdef NON_MATCHING
+/* Script opcode: clears the height of every board cell (hard-functions.md: the game copies
+ * the loop test above the loop and leaves a nop after it). */
+extern "C" s32 func_002F0D70(void) {
+    s32 i;
+    for (i = 0; i < D_005033A0->sizes[D_005033A0->size][0] * D_005033A0->sizes[D_005033A0->size][1]; i++) {
+        D_005033A0->cells[i].height = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0D70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0E00);
 
@@ -333,7 +356,26 @@ extern "C" s32 func_002F2AA0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2AD0);
 
+#ifdef NON_MATCHING
+/* Script opcode: walks the 3-byte entries (a u16 offset, a key) to the one whose key is the
+ * card manager's error or 0xFF, and jumps by its offset (hard-functions.md: block layout and
+ * the nop after a call block). */
+extern "C" s32 func_002F2DF0(void) {
+    s32 key = D_0050A250.error;
+    for (;;) {
+        u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+        if (key == op[2] || op[2] == 0xFF) {
+            D_0048FD40.pos = (s16)(D_0048FD40.pos + (D_0048FD40.code[D_0048FD40.pos + 1] << 8 | op[0]));
+            func_003D4DD0();
+            break;
+        }
+        D_0048FD40.pos += 3;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2DF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2E80);
 
@@ -438,7 +480,28 @@ extern "C" s32 func_002F52A0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Battle opcode: step 0 runs command 2 and command 12 (with the card manager's unk010) of
+ * game_3D3290's queue; step 1 waits for them. */
+extern "C" s32 func_002F5310(void) {
+    switch (D_0048FD40.step) {
+    case 0:
+        func_003D4DD0();
+        func_003D4D00(2, 0);
+        func_003D4D00(12, D_0050A250.unk010);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            return 0x81;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5310);
+#endif
 
 extern "C" s32 func_002F53A0(void) {
     D_0048FDE0.vars.round = D_0048FD40.code[D_0048FD40.pos];
