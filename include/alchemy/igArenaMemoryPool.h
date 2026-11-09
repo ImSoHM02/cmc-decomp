@@ -11,7 +11,9 @@ class igSemaphore;
 /* The arena state _arenaState points to: a view of the three words the pool's getters read
    (names invented; vfunc88 reads 0x808 with lwu, func_0017C320 halves 0x7EC). */ /* hand: alch30 */
 struct igArenaState {
-    char _pad000[0x7EC];
+    char _pad000[0x7E4];
+    void** _ranges7E4; /* hand: report1, pairs of addresses checked by func_00171970 */
+    int _capacity7E8; /* hand: report1 */
     int _count7EC;
     int _value7F0;
     char _pad7F4[0x808 - 0x7F4];
