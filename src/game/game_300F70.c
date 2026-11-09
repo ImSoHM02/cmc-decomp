@@ -1,6 +1,8 @@
 #include "common.h"
 #include <string.h>
 #include "game/layer2d.h"
+extern "C" void func_002B6000(void *value, void *anim);
+extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 typedef struct UnkVec3f300 {
     f32 x, y, z;
 } UnkVec3f300;
@@ -76,7 +78,9 @@ typedef struct UnkObj306310 {
     /* 0x03C */ u16 unk3C; /* message number in group 0xF (func_003063C0) */
     /* 0x03E */ char pad03E[0x3A];
     /* 0x078 */ char scale[0x20]; /* animated scale, set by func_002AFF50 */
-    /* 0x098 */ char anim098[0x10C];
+    /* 0x098 */ char anim098[0x25];
+    /* 0x0BD */ u8 alpha; /* faded by func_00309C80 */
+    /* 0x0BE */ char animBE[0xE6];
     /* 0x1A4 */ u8 data[1];
 } UnkObj306310;
 
@@ -598,7 +602,26 @@ extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s32 mode) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Fades obj's alpha (0xBD) to value over time (immediately when time is 0). */
+extern "C" void func_00309C80(UnkObj306310 *obj, u8 value, s32 time, u32 flags) {
+    s32 steps = (u16)((u8)flags + 1);
+    s32 mode = (u16)(flags >> 8);
+
+    if (!(mode & 0x1028)) {
+        func_002B6000(&obj->alpha, obj->animBE);
+    }
+    if (time == 0) {
+        obj->alpha = value;
+        obj->flags |= 4;
+    } else {
+        func_002B4E30((u32)&obj->alpha, 0, (u32)&obj->alpha, (u32)&value, 1, steps, mode | 0x8000, time);
+        func_002B6360(&obj->alpha, func_0030A030, obj);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309C80);
+#endif
 
 #ifdef NON_MATCHING
 /* The object's left edge: x less half its window's width when it is centred
