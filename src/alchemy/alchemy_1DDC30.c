@@ -1074,10 +1074,6 @@ void* igTransform::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E0260);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E02E0);
-
 void igTransform::registerClass() {
     func_0015E780(arkRegister);
 }
