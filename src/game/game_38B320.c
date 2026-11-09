@@ -98,7 +98,11 @@ void func_003D6FC0(void *obj, s32 value, s32 arg2);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B320);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B400);
+extern "C" s32 func_0038B400(void) {
+    func_003D6FC0(&D_004934C8, D_0048FD40.code[D_0048FD40.pos], 1);
+    D_0048FD40.pos++;
+    return 1;
+}
 
 s32 func_0038B460(void) {
     func_003D6FC0(&D_004934C8, D_0048FD40.code[D_0048FD40.pos], 0);
