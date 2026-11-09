@@ -288,7 +288,29 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F90);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003041B0);
 
+#ifdef NON_MATCHING
+extern "C" void func_00304A20(UnkEntry *entry);
+/* For every entry in use without bit 1: updates it through func_00304A20 while its unit
+ * exists, and drops it once it has no text or no unit. */
+extern "C" void func_00304800(void) {
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        UnkEntry *entry = &D_004FDBD0[i];
+        if ((entry->flags & 1) && !(entry->flags & 2)) {
+            UnkUnit *unit = D_004FE0D0->units[entry->id];
+            if (unit != NULL) {
+                func_00304A20(entry);
+            }
+            if (entry->text == NULL || unit == NULL) {
+                func_00304940(entry->id);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304800);
+#endif
 
 void func_003048C0(s32 id, u8 *text) {
     UnkEntry *entry = func_003049C0(id);
