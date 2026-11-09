@@ -3,6 +3,7 @@
 #include "game/actor.h"
 #include "game/stage.h"
 #include "game/battle.h"
+#include "game/shop.h"
 #include <math.h>
 #include "alchemy/igAABox.h"
 
@@ -81,7 +82,6 @@ extern s32 (*jtbl_00424590[])(void);
 extern s32 (*jtbl_00424610[])(void);
 extern s32 (*jtbl_00424640[])(void);
 
-extern s64 D_004934C8;
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
 extern UnkBoardView *D_005033A0;
@@ -443,7 +443,7 @@ s32 func_003AE2E0(void) {
     if (y1 >= size[1]) {
         y1 = size[1] - 1;
     }
-    func_003D6D90(&D_004934C8, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
+    func_003D6D90(&D_004934C8.mask, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
     D_0048FD40.pos += 1;
     return 1;
 }

@@ -199,12 +199,12 @@ s32 func_0037EEE0(void) {
 }
 
 s32 func_0037EF50(void) {
-    D_004934D0.values[0] = 0;
-    D_004934D0.values[1] = 0;
-    D_004934D0.values[2] = 0;
-    D_004934D0.values[3] = 0;
-    D_004934D0.values[4] = 0;
-    D_004934D0.values[5] = D_0048FD40.code[D_0048FD40.pos];
+    D_004934C8.menu.values[0] = 0;
+    D_004934C8.menu.values[1] = 0;
+    D_004934C8.menu.values[2] = 0;
+    D_004934C8.menu.values[3] = 0;
+    D_004934C8.menu.values[4] = 0;
+    D_004934C8.menu.values[5] = D_0048FD40.code[D_0048FD40.pos];
     D_0048FD40.pos += 1;
     return 1;
 }

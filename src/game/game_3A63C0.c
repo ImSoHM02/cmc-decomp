@@ -85,7 +85,6 @@ s32 func_00328830(void);
 extern u16 D_004FE966;
 extern u16 D_004934E2;
 extern u16 D_0048FF26;
-extern s64 D_004934C8;
 }
 
 /* Script opcode: attaches stage entry op[0] (0xFF: the first of D_004FE910) to actor op[1] and
@@ -206,7 +205,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8010);
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8B30);
 
 s32 func_003A8D10(void) {
-    D_004934D0.index++;
+    D_004934C8.menu.index++;
     return 1;
 }
 
@@ -238,8 +237,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9260);
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9300);
 
 s32 func_003A9470(void) {
-    func_00391620(&D_004FEA30[D_004934D0.index]);
-    D_004934D0.index++;
+    func_00391620(&D_004FEA30[D_004934C8.menu.index]);
+    D_004934C8.menu.index++;
     return 1;
 }
 
@@ -290,7 +289,7 @@ s32 func_003A9BC0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[index];
 
-    if (func_0039A4C0(actor, D_004933B0, D_004934D0.count)) {
+    if (func_0039A4C0(actor, D_004933B0, D_004934C8.menu.count)) {
         u8 *ret = D_0048FD40.code + D_0048FD40.pos + 2;
 
         D_0048FD40.stack[D_0048FD40.depth++] = ret;
@@ -338,19 +337,19 @@ extern "C" s32 func_003A9E90(void) {
     return 1;
 }
 
-/* Script opcode: while D_004934D0.unk12 is below 2, func_0039A3E0 fills the list for the actor
+/* Script opcode: while D_004934C8.menu.unk12 is below 2, func_0039A3E0 fills the list for the actor
  * 0xFE; an empty list (or unk12 2 or more) takes the signed 16-bit relative jump. */
 s32 func_003AA0C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 index = func_0032E310(0xFE, 0);
     UnkActor *actor = &D_004FEA30[index];
 
-    if (D_004934D0.unk12 >= 2) {
+    if (D_004934C8.menu.unk12 >= 2) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    func_0039A3E0(actor, D_004933B0, &D_004934D0.count);
-    if (D_004934D0.count == 0) {
+    func_0039A3E0(actor, D_004933B0, &D_004934C8.menu.count);
+    if (D_004934C8.menu.count == 0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -437,7 +436,7 @@ extern "C" s32 func_003AB020(void) {
                     played = 1;
                 }
                 if ((D_0048FF26 == 14 || D_0048FF26 == 20) && result == 3) {
-                    D_004934C8 |= 1 << i;
+                    D_004934C8.mask |= 1 << i;
                 }
             }
         }

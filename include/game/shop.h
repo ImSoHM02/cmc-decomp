@@ -4,7 +4,8 @@
 #include "common.h"
 
 /* The shop and menu state at D_004934D0, one object (views1): the list position, its count, a
- * 64-bit amount and a row of small values. */
+ * 64-bit amount and a row of small values. It is the tail of D_004934C8 (ScriptMarks below);
+ * most code reaches it as D_004934C8.menu (sig32). */
 typedef struct UnkMenuState {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
@@ -48,6 +49,20 @@ typedef struct UnkShopEntry {
 extern UnkShopStats *D_004934B4;
 extern u16 *D_004934B8;
 extern UnkShopEntry *D_004934BC;
+
+/* A set of actors, one bit each (the bits above 31 stay clear), followed by the menu state
+ * D_004934D0 at +8: func_0038A8B0 reaches the counter through this object, so its store may
+ * alias the mask and the game reloads the mask every pass (hoist1, game60). Event scripts set
+ * and test the bits (docs/game-engine.md, "Event scripts"). */
+typedef struct ScriptMarks {
+    /* 0x00 */ s64 mask;
+    /* 0x08 */ UnkMenuState menu;
+} ScriptMarks;
+
+extern ScriptMarks D_004934C8;
+
+/* The same object as D_004934C8.menu. game_2D2310 still names it: moving that unit's users moves
+ * the registers of its guarded func_002D57F0 (98.16% -> 97.97%; sig32). */
 extern UnkMenuState D_004934D0;
 
 /* A flag byte with a four-bit field from bit 1 (D_004934ED; func_0034F850 sends it). */

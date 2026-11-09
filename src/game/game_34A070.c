@@ -290,7 +290,7 @@ s32 func_0034C2E0(UnkTextBuf *pkt, UnkTextBuf *text) {
         font = func_0030C410(mem, 0x280, 0x28);
     }
     width = (u16)func_0030EBA0(font, name, 0);
-    if (width < 0x108 && D_004934D0.values[5] == 0) {
+    if (width < 0x108 && D_004934C8.menu.values[5] == 0) {
         pkt->data[pkt->writePos++] = 0x2D;
         func_0030A2E0(pkt, width + 0x28);
     } else {
@@ -304,8 +304,8 @@ s32 func_0034C2E0(UnkTextBuf *pkt, UnkTextBuf *text) {
 }
 
 s32 func_0034C400(UnkTextBuf *pkt) {
-    s32 col = D_004934D0.values[1];
-    s32 row = D_004934D0.values[2];
+    s32 col = D_004934C8.menu.values[1];
+    s32 row = D_004934C8.menu.values[2];
     if (*(D_00416BC0 + col + row * 0x11) == 0x20) {
         pkt->data[pkt->writePos++] = 0x31;
         func_0030A2E0(pkt, 0x202);
@@ -479,7 +479,7 @@ s32 func_0034F850(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
 s32 func_0034FF70(UnkTextBuf *pkt) {
-    s32 count = D_004934D0.count;
+    s32 count = D_004934C8.menu.count;
     if (count > 3) {
         func_0030A2E0(pkt, 0x1A0);
     } else {
@@ -556,7 +556,7 @@ s32 func_00351D60(UnkTextBuf *pkt) {
 #ifdef NON_MATCHING
 s32 func_00351DC0(UnkTextBuf *pkt) {
     UnkCardStats *card;
-    u16 id = D_004934B0[D_004933B0[D_004934D0.index]].id;
+    u16 id = D_004934B0[D_004933B0[D_004934C8.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
     card = &D_00417800[id];
     {
@@ -653,7 +653,7 @@ s32 func_00353000(UnkTextBuf *pkt) {
     }
     pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[0].unk11];
     pkt->data[pkt->writePos++] = D_00424268[D_0048FDE0.players[0].unk11];
-    func_00352EF0(pkt, D_0048FDE0.players[0].money - D_004934D0.amount);
+    func_00352EF0(pkt, D_0048FDE0.players[0].money - D_004934C8.menu.amount);
     return 1;
 }
 
@@ -674,6 +674,6 @@ s32 func_00353B10(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
     pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[0].unk11];
     pkt->data[pkt->writePos++] = D_00424268[D_0048FDE0.players[0].unk11];
-    func_00352EF0(pkt, D_0048FDE0.players[0].money + D_004934D0.amount);
+    func_00352EF0(pkt, D_0048FDE0.players[0].money + D_004934C8.menu.amount);
     return 1;
 }

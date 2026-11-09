@@ -207,7 +207,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2DF0);
 #endif
 
 s32 func_003B2E40(void) {
-    u8 id = D_004933B0[D_004934D0.index];
+    u8 id = D_004933B0[D_004934C8.menu.index];
     UnkActor *actor = &D_004FEA30[id];
     if (actor->flags & 1) {
         D_00503230.current = id;
@@ -405,7 +405,7 @@ s32 func_003B6D80(void) {
 
 s32 func_003B6DF0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 id = D_004933B0[D_004934D0.index];
+    u8 id = D_004933B0[D_004934C8.menu.index];
     UnkActor *actor = &D_004FEA30[id];
     if (actor->flags & 1) {
         D_00503230.current = id;
@@ -418,12 +418,12 @@ s32 func_003B6DF0(void) {
 }
 
 s32 func_003B6E90(void) {
-    D_004934D0.values[0] = 0;
-    D_004934D0.values[1] = 0;
-    D_004934D0.values[2] = 0;
-    D_004934D0.values[3] = 0;
-    D_004934D0.values[4] = 0;
-    D_004934D0.values[5] = 0;
+    D_004934C8.menu.values[0] = 0;
+    D_004934C8.menu.values[1] = 0;
+    D_004934C8.menu.values[2] = 0;
+    D_004934C8.menu.values[3] = 0;
+    D_004934C8.menu.values[4] = 0;
+    D_004934C8.menu.values[5] = 0;
     D_00490680 = 0x1F;
     D_00486672[0].unk00 = 0xF0;
     D_00486672[0].unk04 = 0x1E;
