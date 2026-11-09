@@ -3483,6 +3483,7 @@ arkRegister__17igPrimLengthArrayFv = 0x001943C0; // type:func
 getClassMeta__17igPrimLengthArrayFv = 0x00194490; // type:func
 arkRegisterFields__17igPrimLengthArrayFv = 0x001944E0; // type:func
 instantiateVtable__16igPointSpriteExtFv = 0x00194690; // type:func
+__dt__12igContextExtFv = 0x00194770; // type:func
 registerClass__16igPointSpriteExtFv = 0x00194860; // type:func
 arkRegister__16igPointSpriteExtFv = 0x00194870; // type:func
 getClassMeta__16igPointSpriteExtFv = 0x00194950; // type:func

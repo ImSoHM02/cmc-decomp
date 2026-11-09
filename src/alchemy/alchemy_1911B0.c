@@ -1880,9 +1880,12 @@ extern "C" igMetaEnum* func_00194630() {
     return sSpriteSizeSpaceMetaEnum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__16igPointSpriteExtFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00194770);
+void* igPointSpriteExt::instantiateVtable() {
+    igPointSpriteExt* object = new (0) igPointSpriteExt;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igPointSpriteExt::registerClass() {
     func_0015E780(arkRegister);
