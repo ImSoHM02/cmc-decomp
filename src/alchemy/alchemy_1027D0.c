@@ -997,13 +997,12 @@ extern "C" igMetaEnum* func_001050A0() {
     return sApplyTypeMetaEnum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", instantiateVtable__17igTextureCubeAttrFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105200);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105280);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105300);
+void* igTextureCubeAttr::instantiateVtable() {
+    igTextureCubeAttr* object = new (0) igTextureCubeAttr;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00105460);
 
@@ -5115,7 +5114,7 @@ void igTextureCubeAttr::vfunc2C() {
 extern "C" void func_00114410(igTextureCubeAttr* attr, int mode) {
     if (mode == 1) {
         for (int i = 0; i < 6; i++) {
-            igImage** slot = &attr->_cubeImage[i];
+            igImage** slot = &attr->_cubeImage[i]._ptr;
             igImage* image = *slot;
             if (image) {
                 if (image) {
