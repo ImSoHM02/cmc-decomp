@@ -73,6 +73,10 @@ public static class EmuHost {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    // 1 = LSFW_LOCK, 2 = LSFW_UNLOCK. Works only while this process may set the foreground;
+    // any user click or Alt press lifts it anyway.
+    [DllImport("user32.dll")] public static extern bool LockSetForegroundWindow(uint code);
 
     public static IntPtr Job, Proc;
     public static int Pid;
@@ -191,19 +195,21 @@ function Invoke-Pine([byte[]]$body) {
 # Saves a state through PINE and pulls the screenshot PCSX2 stores inside the .p2s.
 function Save-Shot([int]$slot, [int]$t) {
     $states = Join-Path $script:Data 'sstates'
-    $before = @{}
-    if (Test-Path $states) { Get-ChildItem $states -Filter *.p2s | ForEach-Object { $before[$_.Name] = $_.LastWriteTimeUtc } }
+    $asked = (Get-Date).ToUniversalTime().AddSeconds(-1)
     $r = Invoke-Pine ([byte[]](0x09, $slot))
     if ($r[0] -ne 0) { Log "shot t=$t`s: PINE save state failed (result $($r[0]))"; return }
+    $want = '*.{0:d2}.p2s' -f $slot
     $deadline = (Get-Date).AddSeconds(20)
+    $lastLen = -1
     while ((Get-Date) -lt $deadline) {
         Start-Sleep -Milliseconds 500
-        if (-not (Test-Path $states)) { continue }
-        $f = Get-ChildItem $states -Filter *.p2s | Where-Object { -not $before.ContainsKey($_.Name) -or $before[$_.Name] -ne $_.LastWriteTimeUtc } | Select-Object -First 1
-        if (-not $f) { continue }
-        Start-Sleep -Milliseconds 1000   # let the writer finish
+        $f = @(Get-ChildItem -LiteralPath $states -File -ErrorAction SilentlyContinue |
+               Where-Object { $_.Name -like $want -and $_.LastWriteTimeUtc -ge $asked })
+        if ($f.Count -eq 0) { continue }
+        $f = $f[0]
+        if ($f.Length -ne $lastLen) { $lastLen = $f.Length; continue }   # wait until the size settles
         $dst = Join-Path $script:Shots ('t{0:d3}s.p2s' -f $t)
-        try { Copy-Item -LiteralPath $f.FullName -Destination $dst -Force } catch { continue }
+        Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $zip = [System.IO.Compression.ZipFile]::OpenRead($dst)
         try {
@@ -215,7 +221,7 @@ function Save-Shot([int]$slot, [int]$t) {
         } finally { $zip.Dispose() }
         return
     }
-    Log "shot t=$t`s: no save state appeared"
+    Log "shot t=$t`s: no new $want in $states"
 }
 
 # ---- paths and checks
@@ -268,7 +274,12 @@ try {
     $geom = Get-QtGeometry $WindowX $WindowY 640 480 $idx $screens[$idx].Bounds.Width
 
     # ---- settings
-    $biosFull = (Resolve-Path -LiteralPath $Bios).Path
+    # PCSX2 writes NVRAM/MEC files next to the BIOS, so it gets a scratch copy, never the owner's folder.
+    $biosDir = Join-Path $Scratch 'bios'
+    if (Test-Path -LiteralPath $biosDir) { Remove-Item -Recurse -Force -LiteralPath $biosDir }
+    New-Item -ItemType Directory -Force -Path $biosDir | Out-Null
+    $biosFull = Join-Path $biosDir (Split-Path -Leaf $Bios)
+    Copy-Item -LiteralPath $Bios -Destination $biosFull -Force
     $ini = (Get-Content -LiteralPath $template -Raw)
     $ini = $ini.Replace('@GEOMETRY@', $geom).Replace('@PINESLOT@', "$PineSlot")
     $ini = $ini.Replace('@PINE@', $(if ($ShotAt.Count) { 'true' } else { 'false' }))
@@ -282,11 +293,17 @@ try {
     $cmd += ' -- ' + (& $q (Resolve-Path -LiteralPath $Game).Path)
     Log "cmd: $cmd"
 
+    # Qt activates the display window when it shows it. If this launcher inherited the right to
+    # set the foreground window (from the shell the owner may be using), the child inherits it
+    # too, so lock foreground changes for the run and hand the focus back if it moves anyway.
+    $prevFg = [EmuHost]::GetForegroundWindow()
+    $script:FgLocked = [EmuHost]::LockSetForegroundWindow(1)
+    Log "foreground lock: $($script:FgLocked)"
     $pidStarted = [EmuHost]::Start($cmd, $exeDir, 7)   # SW_SHOWMINNOACTIVE
     Log "started pid $pidStarted in a kill-on-close job"
 
     $t0 = Get-Date
-    $shots = @($ShotAt | Sort-Object)
+    $pending = @($ShotAt | Sort-Object)
     $slot = 1
     $lastWin = ''
     $violations = 0
@@ -298,10 +315,15 @@ try {
         $cur = $wins -join ' | '
         if ($cur -ne $lastWin) { Log "windows: $(if ($cur) { $cur } else { 'none visible' })"; $lastWin = $cur }
         if ($onPrimary) { $violations++; Log 'VIOLATION: a window of ours was on monitor 1; minimized it' }
-        if ([EmuHost]::ForegroundIsOurs()) { $violations++; Log 'VIOLATION: our window has the focus' }
-        if ($shots.Count -and $el -ge $shots[0]) {
-            try { Save-Shot $slot $shots[0] } catch { Log "shot t=$($shots[0])s failed: $_" }
-            $shots = @($shots | Select-Object -Skip 1)
+        if ([EmuHost]::ForegroundIsOurs()) {
+            $violations++
+            $back = $false
+            if ($prevFg -ne [IntPtr]::Zero) { $back = [EmuHost]::SetForegroundWindow($prevFg) }
+            Log "VIOLATION: our window has the focus; handed back: $back"
+        }
+        if ($pending.Count -and $el -ge $pending[0]) {
+            try { Save-Shot $slot $pending[0] } catch { Log "shot t=$($pending[0])s failed: $_" }
+            $pending = @($pending | Select-Object -Skip 1)
             $slot = ($slot % 9) + 1
         }
         if ($el -ge $Seconds) { break }
@@ -313,6 +335,7 @@ try {
     Log "outputs: $Scratch (shots\, pcsx2.log, PCSX2\)"
 } finally {
     if ([EmuHost]::Job -ne [IntPtr]::Zero) { [void][EmuHost]::Stop() }
+    if ($script:FgLocked) { [void][EmuHost]::LockSetForegroundWindow(2) }
     $lock.Close()
     Remove-Item -LiteralPath $lockPath -ErrorAction SilentlyContinue
 }
