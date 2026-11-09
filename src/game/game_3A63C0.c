@@ -146,7 +146,20 @@ extern "C" s32 func_003A7290(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: sets or clears bit 19 of the board's flags from a one-byte operand. */
+extern "C" s32 func_003A72A0(void) {
+    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+        D_005033A0->flags |= 0x80000;
+    } else {
+        D_005033A0->flags &= ~0x80000;
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A72A0);
+#endif
 
 extern "C" s32 func_003A7310(void) {
     return 1;
@@ -451,7 +464,19 @@ extern "C" s32 func_003AB020(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AB020);
 #endif
 
+#ifdef NON_MATCHING
+/* Script opcode: runs func_0039AEE0 (mode 0) on the current actor when it is live and its card
+ * has bits11 bit 1 set. */
+extern "C" s32 func_003AB200(void) {
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
+    if ((actor->flags & 1) && actor->info->bits11.bit1) {
+        func_0039AEE0(actor, 0);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AB200);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AB270);
 

@@ -176,7 +176,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C70E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7200);
 
+#ifdef NON_MATCHING
+/* Script opcode: func_002AFAA0(func_002AF930(), u16 operand). */
+extern "C" u16 func_002AF930(void);
+extern "C" void func_002AFAA0(u16 id, u16 slot);
+
+extern "C" s32 func_002C7360(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    func_002AFAA0(func_002AF930(), (op[1] << 8) | op[0]);
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7360);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C73D0);
 
