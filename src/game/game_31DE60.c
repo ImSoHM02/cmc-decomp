@@ -211,7 +211,7 @@ void func_0010A3D0(void);
 void func_00227E90(void);
 void func_00100270(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
 void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
-void func_00100200(void *array, void (*dtor)(void), u32 size, u32 count);
+void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
 void func_00322DA0(struct UnkSprite *sprite, s32 arg);
@@ -900,16 +900,16 @@ UnkScene *func_00321470(UnkScene *scene, s32 flags) {
         }
         scene->screenVertices.~igRef();
         scene->buffers.vertices.~igRef();
-        func_00100200(scene->buffers.arrays0, func_00106D50, 4, 2);
-        func_00100200(scene->buffers.arrays1, func_0010A3D0, 4, 2);
+        __destroy_arr(scene->buffers.arrays0, func_00106D50, 4, 2);
+        __destroy_arr(scene->buffers.arrays1, func_0010A3D0, 4, 2);
         scene->vertices1.~igRef();
         scene->unk134.~igRef();
         scene->unk130.~igRef();
         scene->unk12C.~igRef();
         scene->ref128.~igRef();
         scene->ref124.~igRef();
-        func_00100200(scene->attrs, (void (*)(void))func_003213D0, 4, 11);
-        func_00100200(scene->attrSets, func_00227E90, 4, 11);
+        __destroy_arr(scene->attrs, (void (*)(void))func_003213D0, 4, 11);
+        __destroy_arr(scene->attrSets, func_00227E90, 4, 11);
         scene->renderer.~igRef();
         scene->ref90.~igRef();
         if ((s16)flags > 0) {
@@ -1325,7 +1325,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003229E0);
 UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags) {
     if (sprite) {
         func_00322F80(sprite, 1);
-        func_00100200(sprite->refs, func_00106D50, 4, 2);
+        __destroy_arr(sprite->refs, func_00106D50, 4, 2);
         if ((s16)flags > 0) {
             func_0014F780(sprite);
         }

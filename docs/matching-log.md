@@ -4149,6 +4149,13 @@ igFrustCullTraversal, from main `0ed9ec8`. Script: `build/ctor4/b.sh` (configure
 - igPsx2VisualContext (1911B0) mapped but not started: see `handoff/ctor4.md`.
 - GATES ctor4 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 7753 -> 7759
 
+## ctor5, 2026-11-09
+igPsx2VisualContext (alchemy_1911B0), from main `916a99a`. Hand-off: `handoff/ctor5.md`.
+- Converted: derived `_pTexLoadedList`, 12 matrix stacks, `_pVertexArray` (`igRef<igPsx2VertexArray1_1>`), `_videoMode` (struct with inline constructor, copy 0x199980); base igVisualContext's 11 raw reference members (its destructor copy 0x1994C0 releases them inline). ivt (0x1992D0) in C; copies 0x1994C0-0x199A00 link from C. `func_00100200` renamed `__destroy_arr` (MWCC calls it by that name); `__dt__23igRef<14igVertexArray2>Fv` named at 0x10A4D0.
+- `vfunc320` shifted registers; fixed by `._ptr` reads of the stacks. Full build byte-identical.
+- Open: `vfunc318` (99.69% -> 97.84%) wants the same `._ptr` reads; game_31DE60 `func_00321470` WARN is a fingerprint change from the `__destroy_arr` rename (gate_known.txt:199 needs the orchestrator); game_317E20 `func_00317FB0` 83.52 -> 83.49 from the same rename.
+- GATES ctor5 (final): build OK, gates 3/4 passed (failed: equiv_check), 1 WARN/HIT, 10 better (10 now 100%), 2 worse, 0 new; matched functions 7783 -> 7793
+
 ## alch221, 2026-11-09
 - Exact and unguarded: `func_001D4A20` (box against plane: a `bool` local for `func_001D60B0`'s result gives the `andi 0xFF`), `func_001DBCE0` (quaternion from angles: the four shared products declared before the first store, `z = cy * szcx + sy * czsx`).
 - `func_001DA6A0`: 1 diff with the declaration `float sx, sy, sz, cx, cy, cz, sxsy, cxsz;` (colouring solved); m20's `mula.s` operand order is left and defuse_check WARNs, so it stays bare. Notes added to the rows of `func_001DA530`, `func_001DA0F0`, `func_001D4290`, `func_001DBED0`, `func_001D71F0`.
@@ -4170,3 +4177,11 @@ Gate review and re-fits for cpatch7's `-pcrel` branch (`2.3-991202-ra_sd-k25-ge-
 - Tried and dropped: `func_003B43A0` `s32 index = (u8)...` compiles the same as `u8 index`; `func_002FAE70` `s32 which` (fewer diff lines, objdiff 92.1 to 92.0, a new `0xfffffffe` constant).
 - Still worse than main: 23 against main's report (`rdiff.py`; 18 gained, 0 lost, 81 better): `func_002BFB00`, `func_002D24B0`, `func_002D2730`, `func_002D4DB0`, `func_002D64C0`, `func_002D8660`, `func_002D9120`, `func_002D9980`, `func_002DA1B0`, `func_002DAB00`, `func_002E1860`, `func_002F71B0`, `func_002F72B0`, `func_002F8470`, `func_0030F440`, `func_00331140`, `func_00349300`, `func_0035DFA0`, `func_0038A8B0`, `func_003A7EF0`, `func_003B43A0`, `func_003C2690`, `func_003C3030` (not tried in this lane except `func_003B43A0`).
 - GATES cpatch7b (final): build OK, gates 4/4 passed, 0 WARN/HIT, 9 better (0 now 100%), 0 worse, 0 new; matched functions 7684 -> 7684
+
+## ctor5b, 2026-11-09
+Gate clean-up of ctor5's igPsx2VisualContext branch, from `6a8bfb3`. Hand-off: `handoff/ctor5b.md`; scripts in `build/ctor5b/`.
+- game_31DE60 `func_00321470` WARN: the same finding. `oldname_fp.py` runs equiv_check with relocations to `__destroy_arr` fingerprinted as `func_00100200` and gets the listed `f7aaea1084dc`, so only the callee's name moved; `config/gate_known.txt` refingerprinted to `fb02e425e557` ("refreshed (ctor5b: callee renamed)").
+- `vfunc318__19igPsx2VisualContextFi`: `._ptr` stack reads (`ptr.py vfunc318`) give back the 11 diffs it had before ctor5 (case 0's s0/s1 swap). Through the conversion operator in case 0: 22; `X._ptr->pushTop()` without the local: 77.
+- game_317E20 `func_00317FB0` (83.52 -> 83.49 against main): not the `__destroy_arr` rename. ctor5 named 0x10A4D0 `__dt__23igRef<14igVertexArray2>Fv`; the expected object's call now carries that name, ours `func_0010A4D0` (cc.py's stub alias, the same address), so one relocation name differs and both sides call the same code. A temporary `igRef<igVertexArray2>` form (`fb_ref.py`) gives 169 diffs: the game inlines the destructor where the target calls 0x10A4D0 with -1. Row updated; the lane's own score gate starts at `6a8bfb3` so it does not count this drop.
+- Not started: the other assembly ivts. igVertexArray2's (0x192800) calls the 0x0C member's destructor as `__dt__20igRef<11igLightAttr>Fv` (0x109260) while `_internalBuffer` is `igRef<igObject>`: the member type or the copy's name has to be settled first.
+- GATES ctor5b (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7824 -> 7824

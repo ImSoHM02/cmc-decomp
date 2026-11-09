@@ -77,7 +77,7 @@ void func_003916E0(UnkActor *actor, s32 arg1);
 int rand(void);
 void *memset(void *dst, int c, u32 n);
 float sinf(float x);
-void func_00100200(void *array, void *dtor, u32 size, u32 count);
+void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);
 void func_002D7760(void);
@@ -899,7 +899,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E440);
 
 UnkActor *func_0032E550(UnkActor *array, s32 flags) {
     if (array != NULL) {
-        func_00100200(array, func_002D7760, sizeof(UnkActor), 32);
+        __destroy_arr(array, func_002D7760, sizeof(UnkActor), 32);
         if ((s16)flags > 0) {
             __dl__FPv(array);
         }
