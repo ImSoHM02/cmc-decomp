@@ -45,4 +45,9 @@ public:
     unsigned char _pad25[0x3]; /* 0x25 not in the metadata */
 };
 
+/* hand: sig31. The device mode (0x470C80): 0 reads files from "host0:", any other value from
+   "cdrom0:" (func_00187EB0, igPsx2Media::vfunc30); the game sets 2 with the ALCHEMY.INI path
+   (func_002B27F0). */
+extern "C" int D_00470C80;
+
 #endif

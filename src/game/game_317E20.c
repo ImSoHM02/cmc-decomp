@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/anim.h"
 #include "alchemy/igObject.h"
+#include "alchemy/igResource.h"
 #include "alchemy/igNode.h"
 #include "alchemy/igVolume.h"
 #include "alchemy/igAABox.h"
@@ -50,49 +51,12 @@ public:
  * at 0x50 (func_00318E30 makes slot 1). */
 typedef struct UnkSlotSet {
     /* 0x00 */ char pad00[0x40];
-    /* 0x40 */ igObject *fallback;
+    /* 0x40 */ igMemoryPool *fallback;
     /* 0x44 */ igRef<igMemoryPool> arena44;
     /* 0x48 */ igMemoryPool *arena48;
     /* 0x4C */ igMemoryPool *arena4C;
     /* 0x50 */ igMemoryPool *slots[4];
 } UnkSlotSet;
-
-/* The object at D_00470910 (Alchemy's; it also looks up files, func_001689F0): two counted
- * pool references. */
-class UnkPoolHolder {
-public:
-    void setPool34(igObject *pool) {
-        if (pool) {
-            igObjectRef::addRef(pool);
-        }
-        if (_pool34) {
-            igObjectRef::release(_pool34);
-        }
-        _pool34 = pool;
-    }
-    void setPool38(igObject *pool) {
-        if (pool) {
-            igObjectRef::addRef(pool);
-        }
-        if (_pool38) {
-            igObjectRef::release(_pool38);
-        }
-        _pool38 = pool;
-    }
-    void setPool3C(igObject *pool) {
-        if (pool) {
-            igObjectRef::addRef(pool);
-        }
-        if (_pool3C) {
-            igObjectRef::release(_pool3C);
-        }
-        _pool3C = pool;
-    }
-    /* 0x00 */ char pad00[0x34];
-    /* 0x34 */ igObject *_pool34;
-    /* 0x38 */ igObject *_pool38;
-    /* 0x3C */ igObject *_pool3C;
-};
 
 typedef struct UnkAllocOwner {
     /* 0x00 */ char pad00[0x40];
@@ -148,11 +112,9 @@ extern igRef<igGeometryList> D_004FE0B0;
 extern igMetaObject *_Meta__9igAttrSet; /* igAttrSet::_Meta */
 extern UnkRenderer *D_00486518;
 int printf(const char *fmt, ...);
-extern igObject *D_00470AA0;
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in func_00319760), split off by splat. */
 extern u8 D_0048FE7E[];
 extern UnkSlotSet *D_004FE0B8;
-extern UnkPoolHolder *D_00470910;
 s32 func_00153DC0(void);
 UnkPoolManager *func_001595F0(void);
 void func_00318E30(void);
@@ -163,7 +125,7 @@ void func_00318DD0(void);
 UnkSlotSet *func_00319510(UnkSlotSet *set);
 UnkSlot4 *func_00319580(UnkSlot4 *slot, s32 flags);
 s32 func_003196E0(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align);
-void func_00319760(igObject *pool);
+void func_00319760(igMemoryPool *pool);
 s32 func_00319A60(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
 s32 func_00319B00(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
 s32 func_0031A830(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
@@ -772,7 +734,7 @@ void func_00318E30(void) {
     D_004FE0B8->slots[1]->vfunc84(0x80000);
     D_004FE0B8->slots[1]->vfuncA4(0x80000);
     D_004FE0B8->slots[1]->vfunc70();
-    D_00470910->setPool34(D_004FE0B8->slots[1]);
+    D_00470910->setTemporaryMemoryPool(D_004FE0B8->slots[1]);
     func_003196A0(D_004FE0B8, -1);
 }
 #else
@@ -855,18 +817,18 @@ s32 func_003196E0(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
 
 /* Makes `pool` (or slot 2 of D_004FE0B8 while game flag 0x4D2 is set) the pool of both
  * of D_00470910's references. */
-void func_00319760(igObject *pool) {
+void func_00319760(igMemoryPool *pool) {
     if ((D_0048FE7E[0] & D_00441978[2]) ? 1 : 0) {
         if (D_004FE0B8->slots[2] != NULL) {
-            D_00470910->setPool38(D_004FE0B8->slots[2]);
-            D_00470910->setPool3C(D_004FE0B8->slots[2]);
+            D_00470910->setDataMemoryPool(D_004FE0B8->slots[2]);
+            D_00470910->setObjectMemoryPool(D_004FE0B8->slots[2]);
         }
     } else {
         if (pool == NULL) {
             return;
         }
-        D_00470910->setPool38(pool);
-        D_00470910->setPool3C(pool);
+        D_00470910->setDataMemoryPool(pool);
+        D_00470910->setObjectMemoryPool(pool);
     }
 }
 

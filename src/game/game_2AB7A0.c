@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "alchemy/igResource.h"
 #include "alchemy/igMetaObject.h"
 #include "game/stage.h"
 #include "game/script.h"
@@ -116,7 +117,6 @@ extern const UnkTime D_00415170;
 extern igMetaObject *_Meta__12igMemoryFile;
 extern igMetaObject *_Meta__6igFile;
 extern UnkGfxManager *D_00470B30;
-extern void *D_00470910;
 
 int strncmp(const char *a, const char *b, u32 n);
 char *strncpy(char *dst, const char *src, u32 n);

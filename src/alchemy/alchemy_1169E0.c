@@ -217,7 +217,6 @@ extern "C" void* calloc(size_t count, size_t size);
 extern "C" void* realloc(void* block, size_t size);
 extern "C" void free(void* block);
 extern "C" void func_0012F220(igMetaFieldList* list);
-extern "C" igMemoryPool* D_00470AA0;
 extern "C" igMemoryPool* D_00470AA8;
 extern "C" igMemoryPool* func_00159600(int index);
 extern "C" void* func_0014F3C0(int count, size_t size, igMemoryPool* pool);
@@ -475,7 +474,6 @@ extern "C" bool D_0046E810; /* set once the thread classes are registered */
 extern "C" igErrorHandler* D_00470938; /* the error handler func_0013FBE0 makes on first use */
 extern "C" bool D_0046E818; /* while set, func_0013FBE0 makes no error handler */
 extern "C" void func_0016AC40(igStringObj* string, const char* value, int length);
-extern igResource* D_00470910; /* dcast2: holds the alignment names (0x28) and values (0x2C) */
 extern "C" igResult func_00152280(void* block, igMemoryPool** pool);
 extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value);
 extern "C" void func_00168570(igResource* resource);
@@ -16047,7 +16045,6 @@ int igPsx2File::vfunc94() {
     return _bufPos;
 }
 
-extern "C" int D_00470C80;
 extern "C" char D_0042EF48[];
 extern "C" char D_0042EF50[];
 extern "C" char* D_00470C78;
@@ -16217,7 +16214,6 @@ extern "C" char D_0042F098[]; /* "libsd.irx" (alch116) */
 extern "C" char D_0042F0A8[];
 extern "C" char D_0042EF48[]; /* "host0:" (alch116) */
 extern "C" char D_0042EF50[]; /* "cdrom0:" (alch116) */
-extern "C" int D_00470C80;
 extern "C" char* D_00470CB0;
 extern "C" unsigned char D_0046E9CC;
 extern "C" igPsx2Media* D_00470CA8;
