@@ -7327,22 +7327,14 @@ void igPsx2DisableExt::vfunc74(int which, bool value) {
     }
 }
 
-#ifdef NON_MATCHING
-/* 1 diff: the operands of the `or` that joins the compare and the alpha are swapped
-   (hard-functions.md). The game's `==` binds before `|`, as written here. */
 void igPsx2VisualContext::vfuncF8(const igVec4f* color) {
     unsigned int packed = func_001DC8D0(color, 1);
-    unsigned int alpha = ((packed >> 1) & 0x7F000000) + (packed & 0x1000000);
-    unsigned int rgb = packed & 0xFFFFFF;
-    if (_currentColor == rgb | alpha) {
+    if (_currentColor == (packed & 0xFFFFFF) | ((packed >> 1) & 0x7F000000) + (packed & 0x1000000)) {
         D_00471F10++;
     }
-    _currentColor = rgb | alpha;
+    _currentColor = (packed & 0xFFFFFF) | ((packed >> 1) & 0x7F000000) + (packed & 0x1000000);
     func_0024CF30(_currentColor);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncF8__19igPsx2VisualContextFPC7igVec4f);
-#endif
 
 void igPsx2VisualContext::vfuncFC(unsigned int color) {
     if (_currentColor == (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000) + (color & 0x1000000)) {
