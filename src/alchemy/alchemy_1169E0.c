@@ -10191,7 +10191,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__14igEventTracker
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__14igEventTrackerFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__14igEventTrackerFi);
 
 int igEventTracker::vfunc80(int index) {
     igCharListNoClean* records = _eventRecords;
@@ -11116,7 +11116,7 @@ unsigned int igLocationTable::vfunc70(unsigned int key) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__15igLocationTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__15igLocationTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__15igLocationTableFi);
 
 void igLongArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
