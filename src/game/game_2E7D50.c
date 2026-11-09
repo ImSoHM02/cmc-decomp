@@ -485,7 +485,33 @@ extern "C" void func_002F5190(void) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_003D4B80(void *dst, void *src, u32 size);
+
+/* Battle opcode: step 0 runs commands 2 and 5 of game_3D3290's queue around func_003D4B80 on
+ * the slot table D_00509930 (0x908 bytes); step 1 waits for them. */
+extern "C" s32 func_002F51F0(void) {
+    extern u8 D_00509930[];
+
+    switch (D_0048FD40.step) {
+    case 0:
+        func_003D4DD0();
+        func_003D4D00(2, 0);
+        func_003D4B80(D_00509930, D_00509930, 0x908);
+        func_003D4D00(5, 0);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            return 0x81;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F51F0);
+#endif
 
 /* Sets a side's base and cursor from the two operand bytes (side, value). */
 extern "C" s32 func_002F52A0(void) {
