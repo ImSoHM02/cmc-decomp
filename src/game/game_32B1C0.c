@@ -770,10 +770,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E030);
 
 #ifdef NON_MATCHING
 s32 func_0032E090(s32 owner, s32 start) {
+    UnkActor *actor = &D_004FEA30[start];
     s32 i;
 
-    for (i = start; i < 32; i++) {
-        if ((D_004FEA30[i].flags & 1) && D_004FEA30[i].owner == owner) {
+    for (i = start; i < 32; i++, actor++) {
+        if ((actor->flags & 1) && actor->owner == owner) {
             return i;
         }
     }

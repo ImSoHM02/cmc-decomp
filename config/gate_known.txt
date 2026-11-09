@@ -18,7 +18,6 @@ equiv  game/game_341B00:func_00342ED0  d0d151929c00  2026-11-06  the game unroll
 equiv  game/game_32B1C0:func_0032D420  98389e1ca241  2026-11-06  mechanism 1: the game re-masks its u8/s8 parameters (sll/sra 56, andi 0xFF) where 2.3 trusts the caller's extension; same values (game5) (cpatch7b)
 equiv  game/game_32B1C0:func_0032D6F0  212824652d4e  2026-11-06  another spelling of the same addresses: the game folds board + 4 into the sizes[] base, and reads cells[cell - 1]/[cell + 1] through one indexed load where ours has two constant offsets (game5; cpatch5b)
 equiv  game/game_32B1C0:func_0032E100  4a60b1a1488a  2026-11-06  our induction pointer starts at &ranks[1] (D_005097C1) where the game indexes from D_005097C0; same bytes read (game5)
-equiv  game/game_32B1C0:func_0032E310  abe72e0e0f1e  2026-11-06  we call func_0032E090 where the game inlined it (game5)
 equiv  game/game_32B1C0:func_0032E440  42ddbf6eeb83  2026-11-06  the 13-word transform copy is a word loop on our side against the game's lwc1/swc1; same words copied (game5)
 equiv  game/game_32E630:func_003330F0  0b48e8e2037c  2026-11-06  we call func_00332E20 where the game inlined it (game5)
 equiv  game/game_3D3290:func_003D3C80  69a732690d95  2026-11-06  our zero template for char path[64] = {0} (@207, .data) against the original's .bss D_0050A850: the same 0x40 zero bytes (game7; bytes checked, gatesfix3)
