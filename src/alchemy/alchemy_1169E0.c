@@ -10176,7 +10176,7 @@ void igEventTracker::vfunc58() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFP13igEventRecordi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__14igEventTrackerFiP13igEventRecord);
 
@@ -10333,7 +10333,44 @@ int igEventTracker::vfunc88(int* index) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFv);
+#ifdef NON_MATCHING
+extern "C" char D_00429D10[];
+
+void igEventTracker::vfunc8C(const char* name) {
+    igSemaphoreLock lock(_lock);
+    int i;
+    int count = _hashIndex->_count;
+    igEventRecord record;
+    if (!_callStackTracer->vfunc5C()) {
+        return;
+    }
+    for (i = 0; i < count; i++) {
+        int offset = ((int*)_hashIndex->_data)[i];
+        if (offset != -1 && vfunc64(offset, &record) != D_0042B278 && record._type != 3) {
+            if (!record._callStack) {
+                continue;
+            }
+            for (; *record._callStack; record._callStack++) {
+                char symbol[0x100];
+                int line;
+                int x;
+                vfunc98(*record._callStack, symbol, 0xFF, &line, NULL, 0, &x);
+                if (!strcmp(symbol, D_00429D10)) {
+                    break;
+                }
+                if (strstr(symbol, name)) {
+                    record._type = 3;
+                    record._x40 = 0;
+                    record._x44 = 0;
+                    vfunc60(&record, -1);
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__14igEventTrackerFPCc);
+#endif
 
 unsigned int igEventTracker::vfuncB8(unsigned int hash) {
     if (_hashIndex->_count) {
@@ -10423,7 +10460,7 @@ extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__14igEventTrackerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__14igEventTrackerFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__14igEventTrackerFUiPciPiPciPi);
 
 void igEventTracker::vfunc9C(int offset) {
     igEventRecord record;
