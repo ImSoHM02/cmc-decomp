@@ -3657,6 +3657,13 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch228, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `09ba400`). Blocks `build/alch228/a1.txt`, `b1`-`b4`, `c1`-`c4`, `d1`-`d4`, `e1`-`e3` (from `gen.py`-`gen4.py`, run by `runv.sh`) with `tools/lane/try.sh`; scripts `put84.py`, `docs1.py`, `addlog.py`.
+- igEventTracker slot 0x84 retyped `int vfunc84()` (same symbol): it counts the `_hashIndex` records that slot 0x64 decodes and whose `_type` is not 3, 8, 2 or 7, under `_lock`. Guarded body, 34 diffs (row).
+- Proposed for a ruling: a scoped-lock struct `igSemaphoreLock` (holds the `igSemaphore*`, constructor `vfunc7C(true)` when set, destructor `vfunc74()` when set). It reproduces the target's stack copy of `_lock`, both lock calls and the doubled `move v0,s0` around the unlock exactly; no lock class existed in the headers, so it sits inside 0x84's `NON_MATCHING` block for now. Slot 0x9C has the same shape.
+- Type tests (shared with 0xA4): only a getter for the 3 test (`inline int recType(const igEventRecord& r)`) makes MWCC reload `_type`, but into v1 after a nop instead of a0 in the delay slot (36).
+- GATES alch228 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7923 -> 7923.
+
 ## alch227, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `59e54cc`). Blocks `build/alch227/a1.txt`-`a3.txt` (igEventTracker 0xA4) with `tools/lane/try.sh`; scripts `ren1.py` (record ctor/dtor), `ren2.py` (slot 0x64/0x90 renames, `igResult::operator!=`), `back.py`, `docs1.py`, `docs2.py`.
 - New class `igEventRecord` in `igEventTracker.h` (0x90 bytes, `_type` at 0, static inline `operator delete` calling `func_0014F780`). Renamed `func_00144F60` to `__ct__13igEventRecordFv` (`func_00145170(this);`) and `func_00145120` to `__dt__13igEventRecordFv` (empty body): the destructor is exact from C (gates 4/4, commit `fa336a8`).
