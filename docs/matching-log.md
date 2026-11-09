@@ -4434,3 +4434,12 @@ first (`build/game63/cands.py`: 809 at the start, 87 under 40 instructions, 254 
   layer loaded before the key in the loop's call).
 - Lesson: "not found (base)" from `try.sh` is C++ linkage; `extern "C"` on the definition.
 - GATES game63 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 7931 -> 7938. Fresh build 7e40ec73e5d6c3f7712c144f50c2f37a44166cce.
+
+## game62, 2026-11-09
+Base 993a8ef. Nothing made exact; no source change committed (dump findings in the rows).
+- **func_00331140** (6): six more head forms (6-125); the game also numbers unk52 above the 0xFFFF constant. Row updated.
+- **func_003AA6C0** (39): the report's 89.31 -> 84.25 is scoring only (39 diffs before and after game61). Six forms (39-70). Row updated.
+- **func_003A9A30** (56): dump with k = 25: x, z (degree 27) and operand (33) are spill candidates coloured first; the game simplifies x and z normally (a2/a3). The prepass scheduler sinks the operand `addu`, so code interferes with x/z; deleting those edges in `--sim` gives code v0 as in the game. Row updated.
+- **func_002D64C0, func_003C2690/3030**: read only; the bitfield and z-numbering ideas not tried.
+- **func_0033CD70** (new, 11 diffs in try.sh, not committed): igImage/igVisualContext C++ virtual calls (the game's `lw t9` calls need real virtuals, a view struct gives `v0`), the switch with cases in reverse order `0x10001, 0x10000, 8, 10, 5, 7` (MWCC tests a small switch's cases bottom-up, so this gives the game's 7-first chain). Blocked on a header change: igImage slot 0x58 needs the signature `vfunc58(igImage* source, int x, int y, unsigned short w, unsigned short h)`, which renames the vtable's symbol `vfunc58__7igImageFv` and fails the alchemy_1911B0 vtable check until config/symbol_addrs.txt names the new mangled symbol (orchestrator). Block: `build/game62/h_4.blk`. Left after that: the head's move order (rect copied to s1 first, flags in a2) and createTexture/loadTexture argument load order (the game loads left to right).
+- GATES game62 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7931 -> 7931
