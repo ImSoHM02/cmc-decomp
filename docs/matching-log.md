@@ -4335,7 +4335,9 @@ Compiler study from main 8983b78: the loop invariants the game recomputes and 2.
   | `u8` loop bound, call in the loop (`a1`) | masks in the test | hoists | hoists | hoists | hoists | masks in the test | hoists |
   | address from `s8` locals used after a call (`b1`) | recomputes | hoists | hoists | hoists | hoists | recomputes | hoists |
   | the same two without a call (`a2`, `b2`) | | hoist | hoist | hoist | hoist | hoist | hoist |
-  | 64-bit global read, another global stored in the loop (`c1`) | reloads (`func_0038A8B0`) | hoists | hoists | hoists | hoists | hoists | |
+  | 64-bit global read, another global stored in the loop (`c1`) | reloads (`func_0038A8B0`) | hoists | hoists | hoists | hoists | hoists | reloads |
+  | constants 205, 128 and 1.0f in a call-free loop (`p4.c` `f1`) | hoists (`func_0033E5C0`, `func_0031D510`) | hoists | hoists | hoists | hoists | hoists | hoists |
+  | global array base and a division by 10 in a call-free loop (`p4.c` `d1`, `e1`) | recomputes (`func_003874A0`) | hoists | hoists | hoists | hoists | hoists | hoists (`d1`) |
 
   No build available in 2.x behaves like the game. 3.0-011126 does in both call patterns and 3.0b52 no longer does. `#pragma opt_loop_invariants off` gives the game compiler the game's shape in all three call cases.
 - **func_0038A8B0 is not a compiler difference.** With the 64-bit mask and the counter in one struct (`struct { u64 mask; u8 idx; ... }` at 0x4934C8, the counter at +8 = `D_004934D0`) or the counter read through a pointer, the game compiler reloads the mask every pass and keeps the constant 1 hoisted, which is the game's code (`p3.c` `c3`, `c4`). How the relocations would name `D_004934D0` with a struct at `D_004934C8` was not checked.
