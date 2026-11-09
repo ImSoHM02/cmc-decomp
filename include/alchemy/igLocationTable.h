@@ -28,7 +28,7 @@ public:
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual unsigned int vfunc70(unsigned int key); /* 0x70 hash bucket: key % _hashCapacity, 0 when empty */ /* hand: alch39 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(int capacity); /* 0x78 rehash: sets _hashCapacity, refills _hashIndex and re-adds every location through vfunc74 */ /* hand: alch220 */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     igRef<igUnsignedIntListNoClean> _locations; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
