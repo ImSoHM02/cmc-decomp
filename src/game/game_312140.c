@@ -1017,7 +1017,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003174C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003175F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317860);
+extern "C" char D_004418E8[];
+
+/* An object's name, or an empty string when it has none. */
+extern "C" const char *func_00317860(igNamedObject *object) {
+    if (object->_name._string != NULL) {
+        return object->_name._string;
+    }
+    return D_004418E8;
+}
 
 void *func_00317880(void **p) {
     return *p;

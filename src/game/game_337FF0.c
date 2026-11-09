@@ -1,5 +1,9 @@
 #include "common.h"
 #include "game/stage.h"
+#include "alchemy/igThreadManager.h"
+#include "alchemy/igThread.h"
+
+extern "C" igThreadManager *D_00470B30;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -232,7 +236,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BD50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BE70);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C050);
+/* Calls slot 0xDC of the calling thread's igThread. */
+extern "C" void func_0033C050(void) {
+    D_00470B30->vfunc54()->vfuncDC();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
 

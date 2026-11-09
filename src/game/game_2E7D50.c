@@ -218,7 +218,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0D70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0E00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F15C0);
+extern "C" s32 func_002F1610(void);
+extern "C" s32 func_002F1620(void);
+
+/* Calls the handler for the current state (D_0048FDA1). */
+extern "C" s32 func_002F15C0(void) {
+    s32 (*handlers[3])(void) = { func_002F1610, func_002F1620, func_002F1630 };
+
+    return handlers[D_0048FD40.args[0]]();
+}
 
 extern "C" s32 func_002F1610(void) {
     return 1;

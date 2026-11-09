@@ -173,7 +173,12 @@ extern "C" s32 func_002B7750(UnkVec2f2B7 *out, UnkVec2f2B7 a, UnkVec2f2B7 b, Unk
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7750);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7870);
+extern "C" s32 func_002B7880(s32 from, s32 to, s32 t);
+
+/* Blends two packed colours (func_002B7880). */
+extern "C" s32 func_002B7870(s32 from, s32 to, s32 t) {
+    return func_002B7880(from, to, t);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7880);
 
