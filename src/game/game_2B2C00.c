@@ -254,7 +254,41 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3AD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
 
+#ifdef NON_MATCHING
+extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+
+/* An object with an animated colour at 0x184 (view). */
+typedef struct UnkTint2B3 {
+    /* 0x000 */ char pad000[0x14C];
+    /* 0x14C */ u32 flags; /* bit 5: colour set */
+    /* 0x150 */ char pad150[0x34];
+    /* 0x184 */ u8 color[4];
+    /* 0x188 */ char anim[4];
+} UnkTint2B3;
+
+/* Sets the colour at once (time 0) or fades it to `color` over `time` in (flags & 0xFF) + 1
+ * steps, mode flags >> 8; stops the running fade first unless the mode has 0x1028. */
+extern "C" void func_002B3E70(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
+    s32 steps = (u16)((u8)flags + 1);
+    u16 mode = flags >> 8;
+
+    if (!(mode & 0x1028)) {
+        func_002B6000(obj->color, obj->anim);
+    }
+    if (time == 0) {
+        obj->color[0] = color[0];
+        obj->color[1] = color[1];
+        obj->color[2] = color[2];
+        obj->color[3] = color[3];
+        obj->flags |= 0x20;
+    } else {
+        func_002B4E30((u32)obj->color, 0, (u32)obj->color, (u32)color, 2, steps, mode, time);
+        obj->flags |= 0x20;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3E70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3F50);
 
