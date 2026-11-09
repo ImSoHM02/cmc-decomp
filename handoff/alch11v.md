@@ -1,31 +1,32 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-Last lane: alch235 (from `6e08201`). See matching-log "## alch235".
+Last lane: alch236 (from `7cb4c62`). See matching-log "## alch236".
 ## Done this lane
-- igArenaMemoryPool 0xEC exact and unguarded. Levers: the record offset as if/else (`- 10` / `- 8`;
-  the if-only form swaps a1/a2 and puts the record in the argument register), `unsigned int* raw =
-  (unsigned int*)(record - 4);` before `_nFrees +=`, then `vfuncF4((void*)((int)raw - 4))`.
-  Integer arithmetic keeps the two `addiu`s; every pointer spelling folds them to `- 8`. Needs a ruling.
-- No code calls igMemoryPool 0xFC-0x134 (all asm searched with `build/alch235/vcalls.py 0xFC ...`;
-  pass offsets with `0x`, a bare `FC` is refused by the guard). x2C..x44 have no caller to name them.
-- igMemoryPool 0x68/0x148/0x150 read, not typed (game-engine.md, proposed-names.md):
-  - 0x150 `void (igEventTracker* tracker)`: base `if (tracker) igRef<igEventTracker>::release(tracker);`;
-    alias `_eventTracker = tracker;`; arena/stack first `if (tracker && func_00160E30(tracker) == this) return;`.
-  - 0x148 `void (const char* title)`: title line when `title && *title`, then 0xB4/0xB8/0xA0 values.
-  - 0x68 returns bool/int; walks D_00470AB8 then D_00470AB0 backwards, 1 if a pool's 0x7C and 0x64 hold.
+- igMemoryPool 0x68 `bool ()`, 0x148 `void (const char* title)`, 0x150 `void (igEventTracker*)`
+  typed in igMemoryPool.h and the alias/arena/malloc/stack headers; mangled renames applied
+  (`FPCc`, `FP14igEventTracker`; `build/alch236/ren1.py`).
+- Exact and unguarded: 0x150 in all five classes, 0x148 base, 0x68 base.
+  - 0x148: `(int)vfuncB4()` etc. as format arguments (truncation of the 64-bit slot values,
+    `dsll32`/`dsra32`). Needs a ruling (a value cast, not same-type).
+  - 0x68: one `int i;` at the top shared by both loops, `igMemoryPool* pool` loop-local.
+    `igMemoryPoolArray { igMemoryPool** _data; int _count; }` declared in the unit for
+    D_00470AB8/D_00470AB0 (data at 0, count at 4).
 ## Open targets (in order)
-- Type 0x150/0x148/0x68 in igMemoryPool and every override (alias, arena, malloc, stack): one rename
-  edit with `build/alch234/ren1.py`'s pattern, full `ninja -j1` (resplit), then write the bodies.
-- Register work: igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary 0x70/0x78 (rows).
-- game72's `func_002AFEB0`: member-wise `igQuaternionf::operator=` in igTypes.h (not tried; full gates
-  must show no exact function lost).
+- 0x148 overrides (alias 0x134620, arena 0x171470, malloc 0x1837A0), still INCLUDE_ASM:
+  same title prefix, then many slot values (0x170-0x17C, 0x198/0x19C, func_001713F0 buffers),
+  all passed as `int` (dsll32/dsra32) on a long printf; malloc is the shortest.
+- Register work: igEventTracker 0x74 (7 diffs; try `int i;` without initialiser at the top,
+  the 0x68 lever), igLocationTable 0x64, igMemoryDictionary 0x70/0x78 (rows).
+- game72's `func_002AFEB0`: member-wise `igQuaternionf::operator=` in igTypes.h (not tried;
+  full gates must show no exact function lost).
 ## Avoid
-- An `unsigned short` constructor parameter: MWCC re-extends it in the callee (`andi`, 24 diffs).
-- `char saved = *end;` in one line swaps registers in 0x9C-like loops: declare `char saved;` first.
-- Compound bash commands (heredoc + cd + run) are refused by the worktree guard: write files with
-  the editor and run one plain command.
+- `python -` and compound `( ...; echo )` bash wrappers: the guard refuses the latter; write a
+  script file and run one plain command.
+- An `unsigned short` constructor parameter: MWCC re-extends it in the callee.
+- `long` is 64-bit: slots returning `unsigned long` print through `(int)` casts.
 ## Tools
-- `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE -v` (one block per function per file; `--keep`).
-- `python build/alch235/show.py NAME` (copied from alch234) prints a function's asm on one line.
+- `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE -v` (one block per function per file).
+- `python build/alch236/show.py NAME` prints a function's asm on one line.
+- `build/alch236/gen68.py` (variant generator pattern), `e1.txt`/`e2.txt` (0x74 tries).
 - CPU: owner asked for `ninja -j1`, one build at a time, gates once at the end.
 ## Rows to read
 - `docs/hard-functions.md`: igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary 0x70/0x78.
