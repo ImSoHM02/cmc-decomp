@@ -2,6 +2,19 @@
 #include <string.h>
 #include "game/anim.h"
 #include "game/stage.h"
+#include "alchemy/igPsx2VisualContext.h"
+
+/* The game's renderer (D_00486518); only its visual context is known (as game_317E20's). */
+typedef struct UnkRenderer {
+    /* 0x00 */ char pad00[0x94];
+    /* 0x94 */ igVisualContext *context;
+} UnkRenderer;
+
+extern "C" {
+extern UnkRenderer *D_00486518;
+s32 func_00160B00(igObject *object, igMetaObject *meta);
+void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
+}
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -99,7 +112,33 @@ extern "C" void func_002B2DC0(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) 
     func_002B61D0(&node->unk164, &target, arg1, 7, arg2);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002B4710(UnkVec2f *out, UnkCamNode *cam);
+
+extern "C" void func_002B2DF0(UnkCamNode *cam) {
+    UnkVec2f offset = *(UnkVec2f *)&cam->unk160;
+    igPsx2VisualContext *cast;
+    igVisualContext *current;
+
+    if (cam->flags & 0x200) {
+        UnkVec2f shifted;
+
+        func_002B4710(&shifted, cam);
+        offset.x = shifted.x;
+        offset.y = shifted.y;
+    }
+    current = D_00486518->context;
+    if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        cast = (igPsx2VisualContext *)current;
+    } else {
+        cast = NULL;
+    }
+    igRef<igPsx2VisualContext> context = cast;
+    func_001B5B10(context, 0x6C00 - (s16)(16.0f * offset.x), 0x7200 - (s16)(16.0f * offset.y));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2DF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2F40);
 
