@@ -9566,10 +9566,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A0B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igContextFPCc);
 
-void igContextExt::vfunc6C(igVisualContext* context) {
+void igContextExt::vfunc6C(igContext* context) {
 }
 
-int igContextExt::vfunc68() {
+int igContextExt::vfunc68(igContext* context) {
     return 1;
 }
 

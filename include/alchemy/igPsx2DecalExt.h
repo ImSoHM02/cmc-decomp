@@ -15,7 +15,7 @@ class igPsx2VisualContext;
 class igPsx2DecalExt : public igDecalExt {
 public:
     IG_DECLARE_META(igPsx2DecalExt)
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B6F90) */
+    virtual void vfunc6C(igContext* context); /* 0x6C hand: twins1, the class's vtable fills this slot (func_001B6F90) */
     virtual void vfunc70(unsigned int offset); /* 0x70 override; signature from igDecalExt */ /* hand: alch8 */
     igPsx2VisualContext* _context; /* 0x18 igObjectRefMetaField */
     unsigned int _offsetUnits; /* 0x1C igUnsignedIntMetaField */

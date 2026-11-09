@@ -24,8 +24,8 @@ public:
     virtual igContextExtInfoList* vfunc5C(); /* 0x5C the extension list, built by func_00139D80 on first use; NULL when it has no extensions */ /* hand: alch192 */
     virtual igContextExt* vfunc60(const char* name); /* 0x60 the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual int vfunc68() = 0; /* 0x68 */ /* hand: alch10 */
-    virtual void vfunc6C(igVisualContext* context) = 0; /* 0x6C pure (0 in the vtable) */ /* hand: alch23, from the extension setters */
+    virtual int vfunc68(igContext* context) = 0; /* 0x68 */ /* hand: alch10; context from func_0013A190 (alch224) */
+    virtual void vfunc6C(igContext* context) = 0; /* 0x6C pure (0 in the vtable) */ /* hand: alch23, from the extension setters; igContext* from func_0013A190 (alch224) */
     igRef<igContextExtInfoList> _pExtList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     int _iNumExts; /* 0x0C igIntMetaField */
     igRef<igContextExtList> _pExtInstances; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

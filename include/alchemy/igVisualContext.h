@@ -50,8 +50,8 @@ public:
     virtual bool vfunc54(int capability); /* 0x54 override; signature from igContext */ /* hand: toolsfix6 */
     virtual int vfunc58(); /* 0x58 override; signature from igContext */ /* hand: toolsfix6 */
     igVisualContext(); /* 0x199A20, out of line (hand: twins1) */
-    virtual int vfunc68(); /* 0x68 override; signature from igContext */ /* hand: toolsfix6 */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C override; signature from igContext */ /* hand: alch23 */
+    virtual int vfunc68(igContext* context); /* 0x68 override; signature from igContext */ /* hand: toolsfix6 */
+    virtual void vfunc6C(igContext* context); /* 0x6C override; signature from igContext */ /* hand: alch23 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual igResult vfunc78() = 0; /* 0x78 */ /* hand: alch2 */

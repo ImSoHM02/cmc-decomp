@@ -5482,8 +5482,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A5B90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__15igParticleArrayFv);
 
-void igPointSpriteExt::vfunc6C(igVisualContext* context) {
-    _context = context;
+void igPointSpriteExt::vfunc6C(igContext* context) {
+    _context = (igVisualContext*)context;
 }
 
 #ifdef NON_MATCHING
@@ -6602,12 +6602,12 @@ void igVisualContext::vfunc238(bool on) {
     _ditherState = on;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igVisualContextFP9igContext);
 
 void igVisualContext::vfunc70() {
 }
 
-void igVisualContext::vfunc6C(igVisualContext* context) {
+void igVisualContext::vfunc6C(igContext* context) {
 }
 
 void igVisualContext::vfunc118(int prim, unsigned int count, unsigned int offset) {
@@ -7387,7 +7387,7 @@ extern "C" void func_001B5B20() {
     func_0024D430();
 }
 
-void igPsx2DisableExt::vfunc6C(igVisualContext* context) {
+void igPsx2DisableExt::vfunc6C(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -7588,7 +7588,7 @@ extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence) {
     }
 }
 
-void igPsx2BlendEquationExt::vfunc6C(igVisualContext* context) {
+void igPsx2BlendEquationExt::vfunc6C(igContext* context) {
     if (context != NULL && _context == NULL) {
         _context = (igPsx2VisualContext*)context;
     }
@@ -7610,7 +7610,7 @@ void igPsx2BlendEquationExt::vfunc70() {
     }
 }
 
-void igPsx2DecalExt::vfunc6C(igVisualContext* context) {
+void igPsx2DecalExt::vfunc6C(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -7999,7 +7999,7 @@ extern "C" void func_001B8B00(void* dst, const void* src, int size) {
     }
 }
 
-void igPsx2MultiTextureExt::vfunc6C(igVisualContext* context) {
+void igPsx2MultiTextureExt::vfunc6C(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -8081,7 +8081,7 @@ extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID) {
     D_0047C420 = D_0047A9E0;
 }
 
-void igPsx2ScissorExt::vfunc6C(igVisualContext* context) {
+void igPsx2ScissorExt::vfunc6C(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -9843,7 +9843,7 @@ void igPsx2ParticleArray::vfunc2C() {
     igParticleArray::vfunc2C();
 }
 
-void igPsx2PointSpriteExt::vfunc6C(igVisualContext* context) {
+void igPsx2PointSpriteExt::vfunc6C(igContext* context) {
     igPointSpriteExt::vfunc6C(context);
     _context = (igPsx2VisualContext*)context;
 }
@@ -10399,7 +10399,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C54C0);
 void igPsx2VisualContext::vfunc1DC() {
 }
 
-void igPsx2UserUCodeExt::vfunc6C(igVisualContext* context) {
+void igPsx2UserUCodeExt::vfunc6C(igContext* context) {
     _context = (igPsx2VisualContext*)context;
     _pDLists = (igRawRefMetaField*)func_0015DB50(_context->getMeta(), "_pDLists");
     _currentDListHandle = (igIntMetaField*)func_0015DB50(_context->getMeta(), "_currentDListHandle");
