@@ -2639,7 +2639,25 @@ extern "C" void func_001D83D0() {
     D_00472750 = func_001D8250;
 }
 
+#ifdef NON_MATCHING
+/* Creates the volume function tables. */
+extern "C" void func_001D8400() {
+    D_00472770 = igRayIntersectionFunctionList::instantiateFromPool(func_001523F0());
+    D_00472778 = igExtendByRayFunctionList::instantiateFromPool(func_001523F0());
+    D_00472780 = igContainsRayFunctionList::instantiateFromPool(func_001523F0());
+    D_00472788 = igExtendByVecFunctionList::instantiateFromPool(func_001523F0());
+    D_00472790 = igContainsVecFunctionList::instantiateFromPool(func_001523F0());
+    D_004727A0 = igEmptyFunctionList::instantiateFromPool(func_001523F0());
+    D_004727A8 = igIsEmptyFunctionList::instantiateFromPool(func_001523F0());
+    D_00472798 = igTransformFunctionList::instantiateFromPool(func_001523F0());
+    D_004727B0 = igGetCenterFunctionList::instantiateFromPool(func_001523F0());
+    D_00472758 = igIntersectionFunctionList::instantiateFromPool(func_001523F0());
+    D_00472760 = igExtendByFunctionList::instantiateFromPool(func_001523F0());
+    D_00472768 = igContainsFunctionList::instantiateFromPool(func_001523F0());
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8400);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8510);
 
