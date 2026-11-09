@@ -1,31 +1,34 @@
-# alch241 hand-off (Alchemy volume in 18D5C0, 1911B0, 1C9820, 1DDC30, 238790)
+# alch241 chain hand-off (after alch243; Alchemy volume in 18D5C0, 1911B0, 1C9820, 1DDC30, 238790)
 
-List: `py -3 build/alch241/cands2.py 40` (alch239's script, copied), keep rows of these units.
-After this lane: 6 under 20 instructions, 31 under 40 in these units (all of the rest were
-looked at below or are igRef weak copies).
+List: `py -3 build/alch243/cands2.py 40` (alch241's script, copied; still skips the PS2 layer
+`alchemy_23DC20`..`261EF0`: extend it before taking PS2-layer functions, read `handoff/ps2layer.md`).
 
-Done (exact, unguarded): func_0023DA10/20/30 (238790 registry thunks), func_001C4FA0 (1911B0),
-func_00213E80, func_00226FE0, func_00202820, func_00228050 (1DDC30).
-NON_MATCHING with a row: func_001FCA40 (scheduling only). Row: vfunc10C of igPsx2VisualContext.
+Done in alch243 (exact, unguarded, 1DDC30): func_00203180, func_00219A10, func_00224760,
+func_00226460. Row: func_001A3400 (docs/hard-functions.md, next to func_001A3680).
 
 What worked
-- Declare locals without initialisers in the order that gives the target's registers, assign later
-  (func_00228050, func_001FCA40).
-- `if (order == 0) { return order; }` before the second test gave a `bnez` + `b` layout.
-- Twins one function up (func_00202750 -> func_00202820): copy the shape, keep `extern "C"`.
+- Find the class from the caller: func_00219A80 passes (factory, map, name, igShader2*);
+  igObjectStringMap helpers are func_001639A0 (find), func_00163C10 (remove at), func_001638B0 (add).
+- Registry readers: rodata strings as `extern const char D_0043xxxx[];`, the value targets as
+  plain `extern int` / `extern bool` (gp-relative bool comes out right), func_00166100 is the int
+  variant of func_001668A0.
+- Twins: func_00224760 (igGroup `_childList ? _count : 0` loop) copies func_00214250's count.
 
 Open targets, in order
-1. func_001A3400 (1911B0, igImage format test): `func_001A3490(f) || <switch bit set 0x987FD5 from
-   format 2> || f == TILED_DXT1_GAMECUBE`; s0 = 1/0 result; the middle is an inlined bool helper
-   (a0/a1 nested). Find whether the original had a named format-class helper first.
-2. vfunc64__19igPsx2VisualContextFv: really takes `igDriverDatabase*` (five func_0013C8F0 calls,
-   indices 1..5, strings D_004355E8/F0/F8). Needs igContext::vfunc64's signature and a symbol
-   rename (proposed: vfunc64__19igPsx2VisualContextFP16igDriverDatabase); batch with others.
-3. func_0021CE00 (`_x74->_data[i]`), func_00220BB0 (`if (_x34) func_00220EE0(_x34, _x2C, a);
-   func_002209F0(this)`), func_002247F0 (loop over `_x3C` list calling func_0022EA60),
-   func_00203180, func_00225D90, func_00219A10: all need their class found first.
-4. func_001FCA40 row: try an igBitMask bit-test inline if another user shows one.
-Avoid: func_001D9B10 (VU0 macro code), func_00214CC0 (function-local static meta), the igRef
-weak copies (func_001FEF30/FEFB0, func_002225D0, func_00221600, func_00238590..710),
-func_001B0420 (empty `if`).
-Rows: docs/hard-functions.md func_001FCA40, vfunc10C__19igPsx2VisualContextFv.
+1. The PS2 layer's smallest unwritten functions (3.0.3, `-O4,s -sdatathreshold 1`).
+2. func_002247F0: same loop as func_00224760 over an igNodeList at 0x3C (no NULL test) of an
+   unnamed class (caller func_00224380: float at 0x44, objects at 0x74 slot 0x78, 0x98, 0x9C,
+   0xC0, 0xC4); func_00225D90 (same class family: igVec4f at 0x70, object at 0xCC slot 0x78)
+   - find the class first.
+3. func_00205670 (traversal callback: top of the igModelViewMatrixAttr stack from
+   `_attrStackIndexTable[meta->_id]`, then `D_00473CA8->vfunc9C(a1, top)`; needs D_00473CA8's type).
+4. func_0021CE00 (`x->_x74->_data[i]`, caller func_002098A0), func_00220BB0 (`if (_x34)
+   func_00220EE0(_x34, _x2C, t); func_002209F0(this)`, caller func_002087A0), func_0022B160
+   (`_x20` field, func_0022B3D0, slot 0x84, func_0013A500): class not found.
+5. func_001A3400 / func_001A3680: one switch-lowering question (`sltiu at` + `sllv` + mask).
+6. func_001FCA40 row (igBitMask inline).
+Avoid: func_001D9B10, func_00214CC0, igRef weak copies (func_001FEF30/FEFB0, func_002225D0,
+func_00221600, func_00222650, func_00227E90, func_00238590..710), func_001B0420,
+__ct__7igGroupFv (compiler-made weak ctor called from igCompiledGraph::instantiateVtable),
+the igVec2f/3f/4f `operator=` weak copies, vfunc64__19igPsx2VisualContextFv (alch242).
+Rows: docs/hard-functions.md func_001A3400, func_001A3680, func_001FCA40.
