@@ -815,15 +815,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2420);
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C24B0);
 
 /* The height of the board cell under a position. */
-#ifdef NON_MATCHING
 s8 func_002C25C0(UnkBoard *board, igVec4f *pos) {
     igVec4f copy(*pos);
     igVec4f out;
-    return board->cells[func_002C2630(board, func_002C26B0(&out, &copy))].height;
+    UnkCamCell *cell = &board->cells[func_002C2630(board, func_002C26B0(&out, &copy))];
+    return cell->height;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C25C0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002C2630(UnkBoard *board, igVec4f *pos) {

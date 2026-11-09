@@ -1743,14 +1743,15 @@ void func_002AF3F0(UnkFader *fader) {
 }
 
 /* Makes a new copy of the fader's target entry; returns its slot. */
-#ifdef NON_MATCHING
 s32 func_002AF410(UnkFader *fader) {
     s32 slot;
     UnkStageEntry *target = D_004869B0->entries[fader->target];
     UnkStageEntry *entry;
     UnkTime time;
+    s32 owner = func_0033A760(target);
+    UnkObjList *list = target->unkB4;
 
-    slot = func_002AD940(D_004869B0, -1, func_0033A760(target), 0x20000020, target->unkB4);
+    slot = func_002AD940(D_004869B0, -1, owner, 0x20000020, list);
     entry = D_004869B0->entries[slot];
     func_00339940(entry, 0x40000000);
     if (target->node) {
@@ -1764,9 +1765,6 @@ s32 func_002AF410(UnkFader *fader) {
     }
     return slot;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF410);
-#endif
 
 /* Misses on the div hazard nops and branch-likely choices (docs/hard-functions.md). */
 #ifdef NON_MATCHING
