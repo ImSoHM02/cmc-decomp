@@ -14650,7 +14650,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171D80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173680);
 
-#ifdef NON_MATCHING
 bool igArenaMemoryPool::vfunc64() {
     igArenaState* state = _arenaState;
     int i;
@@ -14678,9 +14677,6 @@ bool igArenaMemoryPool::vfunc64() {
     }
     return freed;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__17igArenaMemoryPoolFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173C80);
 
