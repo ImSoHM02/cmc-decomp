@@ -50,12 +50,14 @@ d233 = open(sys.argv[1], "rb").read()
 d = bytearray(open(sys.argv[2], "rb").read())
 WANT = set(sys.argv[4:]) or {"dividefix"}
 cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-CALLS = {0x4936E0: 0x4914C0, 0x493AA0: 0x491880, 0x493AE0: 0x4918C0, 0x495ED0: 0x493B50}
+CALLS = {0x4936E0: 0x4914C0, 0x493AA0: 0x491880, 0x493AE0: 0x4918C0, 0x495ED0: 0x493B50,
+         0x4E73B0: 0x4E3CD0, 0x4E8920: 0x4E5230, 0x4E8A40: 0x4E5340}
 IMMS = {0xF2: 0xF0, 0x33D: 0x333, 0x100: 0xFE, 0x351: 0x347, 0x124: 0x122, 0xBA: 0xB8, 0xDE: 0xDC}
 
 
-def port(a0, a1, at):
+def port(a0, a1, at, imms=IMMS):
     """2.3.3's code a0..a1 relocated to `at`: calls outside the range retargeted, immediates mapped."""
+    IMMS = imms
     body = bytearray(d233[off(d233, a0):off(d233, a0) + (a1 - a0)])
     for ad, sz, m, ops in cs.disasm_lite(bytes(body), a0):
         o = ad - a0
@@ -77,7 +79,7 @@ def port(a0, a1, at):
     return body
 
 
-DRV, PB, PLD, PLW = S, S + 0x50, S + 0x160, S + 0x180
+DRV, PB, PLD, PLW, UFA = S, S + 0x50, S + 0x160, S + 0x180, S + 0x2A0
 sec = bytearray(0x400)
 drv = bytearray(bytes.fromhex("53 56"))                          # push ebx; push esi
 if "dividefix" in WANT:
@@ -116,6 +118,16 @@ for a0, n in ((S, len(drv)), (PLD, 0x14)):
 h = off(d, 0x43410C)  # hook: call 0x4a6e20 in 2.3's pass sequence -> call the driver
 assert d[h] == 0xE8 and struct.unpack_from("<i", d, h + 1)[0] == 0x4A6E20 - 0x434111
 d[h + 1:h + 5] = struct.pack("<i", S - 0x434111)
+
+if "usefloatacc" in WANT:
+    # 2.3.3's second add.s/sub.s fusion core 0x4e92e0, whose head (to 0x4e93b0) is new; its tail is the twin
+    # of 2.3's core 0x4e55b0 from 0x4e5660, so the copied head jumps there. mul.s is 0xb5 in 2.3.3, 0xb3 in 2.3.
+    sec[UFA - S:UFA - S + 0xD0] = port(0x4E92E0, 0x4E93B0, UFA, {0xB5: 0xB3})
+    sec[UFA - S + 0xD0:UFA - S + 0xD5] = b"\xe9" + struct.pack("<i", 0x4E5660 - (UFA + 0xD5))
+    for w in (0x4E5870, 0x4E5890, 0x4E58D0, 0x4E58F0):  # 2.3's twins of 2.3.3's wrappers that call 0x4e92e0
+        c = off(d, w + 0x14)
+        assert d[c] == 0xE8 and struct.unpack_from("<i", d, c + 1)[0] == 0x4E55B0 - (w + 0x19)
+        d[c + 1:c + 5] = struct.pack("<i", UFA - (w + 0x19))
 
 pe, opt, ss = secs(d)  # new section after .reloc
 n = len(ss)
