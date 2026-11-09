@@ -10523,10 +10523,14 @@ void igPsx2VertexArray1_1::vfunc9C(int index, unsigned int color) {
 #ifdef NON_MATCHING
 void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
     float scale = 128.0f;
-    float b = color->z;
-    float g = color->y;
-    float a = color->w;
-    float r = color->x;
+    float b;
+    float g;
+    float a;
+    float r;
+    r = color->x;
+    g = color->y;
+    b = color->z;
+    a = color->w;
     if (a > 1.0f) {
         scale = 127.9f;
     }
