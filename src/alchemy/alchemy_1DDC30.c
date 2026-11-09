@@ -3367,7 +3367,7 @@ void igMultiTextureShader::arkRegisterFields() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E9530);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E95B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__10igGeometryFv);
 
 igMetaObject* func_001E9670() {
     return igGeometry::_Meta;
@@ -3586,23 +3586,12 @@ void igMorphSequenceData::arkRegisterFields() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA100);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__15igMorphInstanceFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA2C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA340);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA350);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA360);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA370);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA380);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA390);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA3A0);
+void* igMorphInstance::instantiateVtable() {
+    igMorphInstance* object = new (0) igMorphInstance;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igMorphInstance::registerClass() {
     func_0015E780(arkRegister);

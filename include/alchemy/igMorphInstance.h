@@ -22,15 +22,15 @@ public:
     IG_DECLARE_META(igMorphInstance)
     virtual void vfunc40(); /* hand: alch18 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 override; signature from igNode */
-    igMorphBase* _base; /* 0x2C igObjectRefMetaField */
-    igFloatList* _coef; /* 0x30 igObjectRefMetaField */
-    igFloatList* _oldCoef; /* 0x34 igObjectRefMetaField */
-    igUnsignedCharList* _coefSource; /* 0x38 igObjectRefMetaField */
-    igBitMask* _dirty; /* 0x3C igObjectRefMetaField */
-    igVertexArray* _morphVa; /* 0x40 igObjectRefMetaField */
-    igMorphSequence* _morphSeq; /* 0x44 igObjectRefMetaField */
-    igMorphBase* _privateBase; /* 0x48 igObjectRefMetaField */
-    igBitMask* _dirtyNormal; /* 0x4C igObjectRefMetaField */
+    igRef<igMorphBase> _base; /* 0x2C igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igFloatList> _coef; /* 0x30 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igFloatList> _oldCoef; /* 0x34 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igUnsignedCharList> _coefSource; /* 0x38 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igBitMask> _dirty; /* 0x3C igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igVertexArray> _morphVa; /* 0x40 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igMorphSequence> _morphSeq; /* 0x44 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igMorphBase> _privateBase; /* 0x48 igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igBitMask> _dirtyNormal; /* 0x4C igObjectRefMetaField (hand: ctor6, counted reference) */
 };
 
 #endif
