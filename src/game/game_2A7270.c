@@ -386,7 +386,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9350);
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A93F0);
 
 /* Misses on multiply-add selection and the FPU hazard padding (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 /* Divides each component of v by v's squared length. */
 void func_002A94E0(void *arg0, UnkVec4 *v) {
     f32 d = v->x * v->x + v->y * v->y + v->z * v->z + v->w * v->w;
@@ -396,9 +395,6 @@ void func_002A94E0(void *arg0, UnkVec4 *v) {
     v->z = v->z / d;
     v->w = v->w / d;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A94E0);
-#endif
 
 void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom) {
     obj->left = left;

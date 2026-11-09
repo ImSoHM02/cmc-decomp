@@ -143,13 +143,9 @@ s32 func_003663B0(UnkBoardCell cell) {
     return func_0036BE80(D_005033A0, cell.id) > 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_00366400(UnkBoardCell *cells, s32 x, s32 y) {
     return (s32)(1.25f * (f32)cells[x + y * D_005033A0->sizes[D_005033A0->size]->w].height);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366400);
-#endif
 
 s32 func_00366460(UnkBoardView *board, s32 arg1) {
     if (board->ref58 != NULL) {

@@ -831,14 +831,10 @@ s32 func_002FF220(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF220);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002FF330(s32 arg0, f32 volume, s32 arg1, s32 arg2) {
     func_002FF370(arg0, 0x3C, (s32)(127.0f * volume) & 0xFF, arg1, arg2);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF330);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF370);
 
