@@ -11614,7 +11614,9 @@ extern "C" void func_0014DED0() {
     D_00470A80.instantiate(func_001523F0());
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014DF40);
+extern "C" void func_0014DF40(igMedia* media) {
+    func_00161B00(D_00470A80, media);
+}
 
 extern "C" void func_0014DF50() {
     D_00470A68 = NULL;
