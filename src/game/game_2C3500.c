@@ -4,6 +4,9 @@
 #include "game/stage.h"
 #include "game/actor.h"
 #include <math.h>
+extern "C" s32 func_002AC000(UnkStage *stage, s32 id, s32 start);
+extern "C" void func_00338EA0(UnkStageEntry *entry, s32 arg1);
+extern "C" u16 func_002AF9B0(u16 id);
 extern "C" {
 s32 func_002AE340(UnkStage *stage, s32 slot);
 s32 func_002C7A50(void);
@@ -124,7 +127,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3740);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3C80);
 
+#ifdef NON_MATCHING
+/* Script opcode: func_00338EA0(entry, the signed third operand) on every stage entry with the
+ * id func_002AF9B0 maps the first (16-bit) operand to. */
+extern "C" s32 func_002C3D80(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 raw = op[0] | op[1] << 8;
+    s32 arg = (s8)op[2];
+    u16 id = func_002AF9B0(raw);
+    s32 i;
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        func_00338EA0(D_004869B0->entries[i], arg);
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3D80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3E60);
 
