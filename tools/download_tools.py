@@ -28,6 +28,11 @@ Installs:
                  tools/mwcc_patch/port_passes.py from the 2.3.3 build installed here
                  (run with the venv's Python, which has capstone). Its SHA-256 is
                  checked below.
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa/  the same plus 2.3.3's usefloatacc
+                 and 2.4's fast_fptosi rule (cpatch5).
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-pc/  ge-hl plus promote_cmp (patch.py), the input of
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pc/  the game's compiler since cpatch6:
+                 ff-fa with 2.3.3's integer promotions on compare operands.
 
   gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
                  program on PATH to unpack
@@ -93,6 +98,9 @@ PATCHED = {
                              "b597e0ef7812dd614d2d8bdf0e15a7ec93f3a01ceb8d60b06984b7556053cd63"),
     "2.3-991202-ra_sd-k25-ge-hl": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops"],
                                    "9f37d1f49b999f623daaf0ba5a0a83a326746f2965dacc0358f4b851a657b308"),
+    "2.3-991202-ra_sd-k25-ge-hl-pc": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
+                                                     "promote_cmp"],
+                                      "e08fc564fe94c2d4bc019de54c3bb87d12ea8a9012b11f85da6b2f9dcb6987a6"),
 }
 # Builds made by tools/mwcc_patch/port_passes.py, which copies passes from the user's own 2.3.3
 # build into a patched one: folder -> (patched input, 2.3.3 input, passes, SHA-256 of the result).
@@ -103,6 +111,9 @@ PORTED = {
     "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa": ("2.3-991202-ra_sd-k25-ge-hl", "2.3.3-000906",
                                             ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
                                             "8c1401ba290e94643eb64356e6cc5ac124561142366d7dfed5dcdc836214bcc5"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pc": ("2.3-991202-ra_sd-k25-ge-hl-pc", "2.3.3-000906",
+                                               ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
+                                               "2d7b7dfbc355ffea4cbf91a2e7a509b56dd29306eb9f77944dd266c94da599e2"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",

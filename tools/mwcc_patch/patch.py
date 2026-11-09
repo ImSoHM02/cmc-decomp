@@ -190,6 +190,16 @@ BASES = {
                 (0x4A7705, h("81e100000400"), h("81e100000200")),  # the one after: and ecx,0x20000
                 (0x4A772E, h("2500000400"), h("2500000200")),      # next block's first: and eax,0x20000
             ]),
+            # The compare-operand conversion at 0x46c330, called by the six relational and equality
+            # builders (0x47219c to 0x472d5e), resolves enum types and then (0x46c3ea-0x46c5af) keeps a
+            # narrow type without promotion: the same rtype on both sides, the same size and signedness,
+            # or an integer constant that fits the other operand's type. 2.3.3-000906's twin 0x46e270
+            # lacks that block and always calls the usual arithmetic conversion (2.3's 0x46c5b0, call
+            # 0x4b74c0), so a u8/u16/s8/s16 compare is done in int. The patch jumps over the block
+            # (kd1study; no jump from outside the function lands in it).
+            "promote_cmp": ("compare operands always get the usual arithmetic conversions, as 2.3.3", [
+                (0x46C3EA, h("8b4e0a8b470a"), jmp(0x46C3EA, 0x46C5B0) + h("90")),
+            ]),
         },
     },
     "2.3.3-000906": {
