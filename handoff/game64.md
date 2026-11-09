@@ -1,38 +1,35 @@
-# game64 chain hand-off (after game67; volume in game code)
+# game64 chain hand-off (after game68; volume in game code)
 
 Candidate list: `build/tools-shared/worker_tools/game63/cands.py [MAXLEN]` (copy it to your lane
-dir; run with `py -3` from the worktree root). game67 copy: `build/game67/cands.py`.
+dir; run with `py -3` from the worktree root). game68 did not run it; its targets came from
+game67's list. game68 scripts: `build/game68/asm.sh UNIT FUNC...` (disassembly without the
+address columns), `build/game68/guard.py SRC BLOCKS` (puts a try.sh blocks file in as
+NON_MATCHING bodies; the @head goes unguarded before the first one).
 
-Done by game67 (exact and unguarded; final gates 4/4, 0 WARN/HIT, 7945 -> 7952):
-`func_003A72A0`, `func_003AB200`, `func_003A7DA0` (game_3A63C0), `func_002C7360`,
-`func_002C80D0`, `func_002CB080`, `func_002CB1B0` (game_2C3500). Script opcodes: write them
-straight from the disassembly with `D_0048FD40.code[D_0048FD40.pos]`, extern "C" in-block
-prototypes for callees the unit doesn't declare (types from the callee's own unit).
-Note: func_002C80D0's block declares `func_003270B0` and `D_004FE96B`, which the later
-blocks use; keep that block first if you move them.
+Done by game68 (exact, unguarded; gates 4/4, 0 WARN/HIT, 7977 -> 7982 before the unguard):
+`func_002AFD20` (game_2AFC10), `func_003A9660` (game_3A63C0), `func_002F2F90`, `func_002F4FD0`,
+`func_002F5770` (game_2E7D50).
 
 What worked
-- `s32` local for a script byte the game doesn't re-mask (func_002CB080's code vs 0xFF).
-- A signed byte read: `(s8)D_0048FD40.code[2]` into an `s32` local (lb, no re-extension).
-- An explicit `& 0xFFFF` on a mask gives the game's `andi` where a `u16` local or cast is
-  dropped (func_002AABC0/AC30; listed for a ruling).
+- Symbols the split names inside a struct (D_004FE120, D_004FE112, D_0048FF38): a block-scope
+  or file-scope `extern` of the member's type under that name gives the right relocation.
+- Source order shows in load/store order: func_003A9660 reads one field before the bit store
+  and re-reads the pointer after it.
+- An 8-byte field at 0x158 of the battle state can't go in `UnkBattleState` (the union at 0x04
+  would move to 0x08); func_002F5770 uses a view struct `UnkBattleSave`.
+- In-block `extern "C"` function prototypes are a syntax error; put them at file scope (@head).
+
+Avoid
+- Bitfields for word-wide masks (func_00340450: MWCC turns a u32 bitfield into byte access).
 
 Open, in order
-1. `func_002AABC0`/`func_002AAC30` (NON_MATCHING, 4/5 diffs, colouring): row in hard-functions.
-2. Candidates of 32-36 instructions not in game66's units: `func_002AFD20` (game_2AFC10),
-   `func_003A9660` (game_3A63C0: D_004FE120 bit 0 set, `D_004FE112 = min-ish of info 0x1A/0x08`),
-   `func_002F2F90`, `func_002F4FD0`, `func_002F5770` (game_2E7D50), `func_00324F70`,
-   `func_0033D730`, `func_00340450`, the game_373860 ones (`func_00376870`, `func_003771E0`,
-   `func_00377310`, `func_003775E0`, `func_00377720`, `func_00377DB0`), `func_003B9F20`.
-3. game66's units (`game_2B2C00`, `game_300F70`, `game_32B1C0`, `game_32E630`, `game_337FF0`)
-   were hands-off this round; check whether they are free again.
+1. Not tried yet: `func_003B9F20`, then the candidate list upward (32-40 instructions).
+2. `func_0033D730` (game_33D360): a constructor with empty-ctor member arrays; needs a class
+   and a rename (proposed in game68's report), not C on func_ names.
+3. NON_MATCHING rows by game68 (main table, before "Fakematches"): func_00324F70,
+   func_00340450 (parked), func_00376870, func_003771E0 (not written), func_00377310/7720
+   (one nop each), func_003775E0/func_00377DB0 (colouring).
 
-Skip (rows written or known differences): `func_00340270`, `func_00377570` (known difference
-3: the base hoisted with a byte offset; row by game67), plus game64's skips: func_002B6360,
-func_00304970/func_003049C0, func_002C36D0, func_002B5EE0/func_002B4A40/func_002B1F70,
-func_00305AD0, and the `-inline auto` helpers (func_002B6360, func_00306350, func_003063C0).
-Loops over pointer arrays with index-returning searches are usually difference 3: check the
-loop shape (base + offset `addu` in the loop) before spending tries.
-
-Rows to read: game67's two rows and game64's rows at the end of the main table in
-docs/hard-functions.md.
+Skip: game67's skips (func_00340270, func_00377570, game64's list) still hold.
+Hands off last round: func_0033C3D0, func_002AABC0/func_002AAC30, game_337FF0, game_2A7270
+(lane game69); check whether they are free again.
