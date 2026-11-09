@@ -300,6 +300,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
 #include "alchemy/igGeometrySetAttr.h"
+extern "C" void func_0013B7C0(igDirectory* directory, const char* name);
 extern "C" bool func_00213EF0(igGraphPath* path);
 extern igIntList** D_00474028; /* hand: alch208. 9991 buckets of vertex indices, hashed by position (func_002317C0) */
 extern "C" int func_0013A770(igDataList* list, void* item, void* compare, int start); /* hand: alch208. Index of the element compare calls equal, -1 if none */
@@ -8882,7 +8883,35 @@ void func_00202750(igBitMask* mask)
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00202820(igBitMask* mask)
+{
+    int count = mask->_count;
+    unsigned int* data = (unsigned int*)mask->_data;
+    switch (count) {
+    case 16: data[15] = 0;
+    case 15: data[14] = 0;
+    case 14: data[13] = 0;
+    case 13: data[12] = 0;
+    case 12: data[11] = 0;
+    case 11: data[10] = 0;
+    case 10: data[9] = 0;
+    case 9: data[8] = 0;
+    case 8: data[7] = 0;
+    case 7: data[6] = 0;
+    case 6: data[5] = 0;
+    case 5: data[4] = 0;
+    case 4: data[3] = 0;
+    case 3: data[2] = 0;
+    case 2: data[1] = 0;
+    case 1: data[0] = 0;
+    case 0: break;
+    default: memset(data, 0, count * 4);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202820);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002028B0);
 
@@ -10616,7 +10645,13 @@ void func_00226F10() {
     func_0013B8E0(func_00168110(D_00470910, D_0042B208), info);
 }
 
+#ifdef NON_MATCHING
+void func_00226FE0() {
+    func_0013B7C0(func_00168110(D_00470910, D_0042B208), D_0043AAD0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226FE0);
+#endif
 
 bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     igShaderFactoryList* list = _factoryList;
