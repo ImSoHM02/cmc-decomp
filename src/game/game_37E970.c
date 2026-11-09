@@ -174,11 +174,13 @@ s32 func_0037EDB0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 side = D_0048FDE0.vars.side;
     UnkBoardView *board = D_005033A0;
-    if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x400) && side != 0) {
+    UnkBoardCell *cell = &board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w];
+    if ((cell->flags & 0x400) && side != 0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x200) && side == 0) {
+    cell = &board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w];
+    if ((cell->flags & 0x200) && side == 0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
