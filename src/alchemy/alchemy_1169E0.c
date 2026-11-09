@@ -9027,7 +9027,16 @@ void* igAliasMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
     return vfunc180(block, size, alignment);
 }
 
+#ifdef NON_MATCHING
+igResult igAliasMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+    if (_aliasedMemoryPool) {
+        return _aliasedMemoryPool->vfuncE4(count, sizes, blocks);
+    }
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igAliasMemoryPoolFUsPUiPPv);
+#endif
 
 igResult igAliasMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks,
                                      unsigned short* alignments) {
