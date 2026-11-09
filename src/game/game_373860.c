@@ -2,6 +2,7 @@
 #include "game/actor.h"
 #include "game/stage.h"
 #include "game/orient.h"
+#include "string.h"
 extern "C" u32 func_00371840(void ***voices, u32 *count, u32 newCount);
 typedef struct UnkKeyRec {
     /* 0x0 */ char padRec[7];
@@ -85,7 +86,9 @@ typedef struct UnkKeyItem {
     /* 0x3C */ void **voices; /* sorted with func_00371E20 while flags bit 11 is set */
     /* 0x40 */ char pad40[4];
     /* 0x44 */ u32 voiceCount;
-    /* 0x48 */ char pad48[0x50];
+    /* 0x48 */ char pad48[0xC];
+    /* 0x54 */ f32 unk54;
+    /* 0x58 */ char pad58[0x40];
     /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
     /* 0x9C */ char pad9C[8];
     /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from func_00377430 */
@@ -93,11 +96,21 @@ typedef struct UnkKeyItem {
     /* 0xAC */ s32 unkAC;
     /* 0xB0 */ char unkB0[0x2C];
     /* 0xDC */ s32 keyDC;
-    /* 0xE0 */ char padE0[0x20];
+    /* 0xE0 */ char padE0[4];
+    /* 0xE4 */ u8 unkE4;
+    /* 0xE5 */ u8 byteCount;
+    /* 0xE6 */ u16 unkE6;
+    /* 0xE8 */ u16 unkE8;
+    /* 0xEA */ char padEA[2];
+    /* 0xEC */ u32 dataSize;
+    /* 0xF0 */ void *data;
+    /* 0xF4 */ char padF4[4];
+    /* 0xF8 */ u8 *bytes;
+    /* 0xFC */ s32 unkFC;
     /* 0x100 */ struct UnkKeyRec *recs;
-    /* 0x104 */ char pad104[4];
+    /* 0x104 */ s32 unk104;
     /* 0x108 */ s32 unk108;
-    /* 0x10C */ char pad10C[4];
+    /* 0x10C */ s32 unk10C;
     /* 0x110 */ s32 unk110;
     /* 0x114 */ char pad114[4];
 } UnkKeyItem;
@@ -182,7 +195,40 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373C20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373D60);
 
+#ifdef NON_MATCHING
+extern "C" void *func_0014F420(u32 size);
+
+/* Makes item a copy of src: releases what it holds first (flags bit 0), then copies the key,
+ * its data block and byte table into fresh allocations, and the fields around them. */
+extern "C" void func_00374410(UnkKeyItem *item, UnkKeyItem *src) {
+    s32 i;
+
+    if (item->flags & 1) {
+        func_00374520(item);
+    }
+    item->flags = 0x4001;
+    item->keyDC = src->keyDC;
+    item->dataSize = src->dataSize;
+    item->data = func_0014F420(item->dataSize);
+    memcpy(item->data, src->data, item->dataSize);
+    item->unkE6 = src->unkE6;
+    item->unkE8 = src->unkE8;
+    item->unkE4 = src->unkE4;
+    item->unk54 = src->unk54;
+    item->byteCount = src->byteCount;
+    item->bytes = (u8 *)func_0014F420(item->byteCount);
+    for (i = 0; i < item->byteCount; i++) {
+        item->bytes[i] = src->bytes[i];
+    }
+    item->unkFC = src->unkFC;
+    item->recs = src->recs;
+    item->unk104 = src->unk104;
+    item->unk108 = src->unk108;
+    item->unk10C = src->unk10C;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374410);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374520);
 
