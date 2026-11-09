@@ -5633,47 +5633,12 @@ igCommonTraversal* func_001F2690(igMemoryPool* pool) {
     return (igCommonTraversal*)func_0015D620(igCommonTraversal::_Meta, pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", instantiateVtable__17igCommonTraversalFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2980);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2990);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F29A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F29B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F29C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F29D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F29E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F29F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A00);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A10);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A20);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A30);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A40);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A50);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A60);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A70);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A80);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2A90);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001F2AA0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__11igTraversalFv);
+void* igCommonTraversal::instantiateVtable() {
+    igCommonTraversal* object = new (0) igCommonTraversal;
+    void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+    delete object;
+    return vtable;
+}
 
 void igCommonTraversal::registerClass() {
     func_0015E780(arkRegister);
@@ -9308,7 +9273,7 @@ extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, i
 
 extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;
-    igAttrStackManager* manager = traversal->_attrStack;
+    igAttrStackManager* manager = traversal->_attrStack._ptr; /* hand: ctor2, the held pointer read directly: operator T*() moves manager from s2 to s0 */
     int target = transform->_target;
     result = func_0022ED40(traversal, transform);
     int unit = 0;
