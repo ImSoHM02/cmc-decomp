@@ -3763,6 +3763,15 @@ Signature lane, from `dcd80e7`.
 - `vfunc64__16igCallStackTableFPUi` exact and linked: `if (index != -1) return index; return vfunc60(stack);` (the `== -1` form puts the call on the fall-through path). `vfunc60` guarded at 86% (row in `hard-functions.md`).
 - GATES sig22 (final, vfunc64 unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7634 -> 7635.
 
+## sig24, 2026-11-09
+Signature lane, from `06c59f8`.
+- One declaration each, in `igPsx2VisualContext.h`'s `extern "C" {}` block (the local ones in `alchemy_1027D0` and `alchemy_1911B0` removed): `func_001BD000`, `func_001BCAC0`, `func_001BD340`, `func_001BE2B0`, `func_001C4F20` (`igPsx2VisualContext*` in 1911B0 -> `igVisualContext*`, the callers' type; bodies open with `igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;`), with `func_001BD3B0` moved into the block.
+- `func_001BC9C0`: 1027D0 had `(igVisualContext*, int, const igMatrix44f&)`, 1911B0 `(igPsx2VisualContext*, int, igMatrix44f*)`. A whole-body cast local swaps s1/s2 (context and `m`); casts at each use make the compiler keep `&_texgenMat` (0x100 -> 0xF0 bytes). Declared with `igPsx2VisualContext*` and `igMatrix44f*`; the caller `igTexGenMatrixAttr::vfunc58` passes `(igPsx2VisualContext*)context, 0xE, &m` (caller-side cast, for a ruling).
+- `D_004FE090`: `igVec4f` (it is `func_001DD370`'s source in both units; `func_00312240` reads x, y, z; 0x20 bytes of bss) in the new `include/game/orient.h`; `game_36DCC0`'s `func_001DD370` declaration takes `const igVec4f*` (was `igMatrix44f*`).
+- `igTraversalFunction` typedef moved from `alchemy_1DDC30.c` to `igTraversalFunctionList.h` (hand lines, with forward declarations of igTraversal and igNode).
+- Script `build/sig24/decls.py` lists functions and data declared with different types across units; the open alchemy ones are in `handoff/sig24.md`.
+- GATES sig24 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7654 -> 7654 (baseline: the main checkout's build/report.json, since setup's first build ran on edited sources).
+
 ## sig23, 2026-11-09
 Signature lane, from `4d45c5e`.
 - Stored traversal functions (ruling): `func_0020D830`/`D840`/`D850`/`D860`/`D870`/`D880`/`D890` `int (igCompileTraversal*)` -> `int (igTraversal* traversal, igNode* node)` with `igCompileTraversal* compile = (igCompileTraversal*)traversal;`; `func_0020D8A0` `int (igCompileTraversal*, igEnvironmentMapShader2*)` -> the list type with both casts inside; `func_0020DB70` `(igTraversal*, igCompiledGraph*)` and `func_00213800` `(igTraversal*, igPlanarShadowShader*)` -> `(igTraversal*, igNode*)` with the node cast inside; `func_0020C5B0` `void (igObject*, igObject*)` -> `int (igTraversal*, igNode*)` returning `func_0020CB10(...)` (v0 survives the tail call; `func_0020CB10` returns 2 or 0, declared `int` now). All 11 `(igTraversalFunction)` casts in `alchemy_1DDC30.c` removed; every body stays exact. Left: `func_0022EA60` (guarded) casts the `void* _nodeSelectProc` field, a field conversion.

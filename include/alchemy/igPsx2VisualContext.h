@@ -457,7 +457,22 @@ public:
     unsigned char _pad614[0x4]; /* 0x614 not in the metadata */
 };
 
-/* Called with the generic context (igMatrixOptStateAttr::vfunc60); reads _matrixOptimizationEnable. */
-extern "C" bool func_001BD3B0(igVisualContext* context);
+/* igPsx2VisualContext's implementations (alchemy_1911B0) that the attributes' apply and get
+   slots (alchemy_1027D0) call directly with the generic context; each body casts.
+   func_001BD3B0 is called from igMatrixOptStateAttr::vfunc60 and reads _matrixOptimizationEnable.
+   An enum field passed to an `unsigned int` (or `int` from `short`) parameter is loaded before
+   the context moves to a0: the conversion is the evidence for those parameter types (alch7). */
+extern "C" {
+/* A cast to igVisualContext* in the body moves the context from s2 to s1 or drops it for
+   &_texgenMat (sig24), so its caller (igTexGenMatrixAttr::vfunc58) casts. */
+void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix44f* m);
+void func_001BCAC0(igVisualContext* context, int type, igMatrix44f* matrix);
+void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
+                   unsigned char blendConstant, int blendStage);
+void func_001BD340(igVisualContext* context, bool enabled);
+bool func_001BD3B0(igVisualContext* context);
+void func_001BE2B0(igVisualContext* context, int numPasses);
+void func_001C4F20(igVisualContext* context, int unitID, bool projective);
+}
 
 #endif

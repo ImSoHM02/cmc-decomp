@@ -10,6 +10,7 @@
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igTransform.h"
 #include "alchemy/igMatrixStack.h"
+#include "game/orient.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -442,7 +443,6 @@ void func_00312140(void) {
 extern "C" void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 extern "C" void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 extern "C" f32 sqrtf(f32 x);
-extern igVec4f D_004FE090;
 /* out = D_004FE090 transformed by the rotation matrix of the three angles (0x1DA4B0,
    0x1DD370), then scaled to unit length over all four components. */
 extern "C" void func_00312150(igVec4f *out, igVec3f *angles) {
