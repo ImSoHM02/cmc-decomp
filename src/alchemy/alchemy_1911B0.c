@@ -131,7 +131,7 @@ struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; fl
 struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ igPsx2BufEntry* at(int index) { return &_data[index]; } };
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; int _70; int _74; int _78; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of the lights switched on (alch122) */ igPsx2LightEntry* at(int index) { return &_data[index]; } };
-struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; unsigned int* _48; unsigned int _4C; bool _50; bool _51; char _pad52[0x12]; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
+struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[0x12]; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
@@ -173,7 +173,6 @@ extern "C" igVisualContext* func_001AFDC0();
 extern "C" void func_0014F610(void* data);
 extern "C" void func_001A19B0(igImage* image);
 extern "C" void* func_00160CD0(void* owner, void* data, int size, int align); /* hand: alch73, resizes owner-pool memory */
-extern "C" void func_00260590(unsigned int texture); /* hand: alch73, frees a frame-buffer texture */
 extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format);
 extern "C" void* memcpy(void* dst, const void* src, unsigned int size);
 extern "C" void func_001BA250(igPsx2VisualContext* context, igPsx2LightEntry* light);
@@ -257,9 +256,6 @@ extern "C" void* func_0014F600(void* block, size_t size);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
 extern "C" bool D_0046EA0C;
-struct Ps2ListNode;
-extern "C" int func_00240860(Ps2ListNode* node);
-extern "C" void func_00240CE0(Ps2ListNode* node);
 struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x8 is the GS memory node, word 0x10 a heap block */
 /* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
 struct igPsx2ClutList {
@@ -284,7 +280,6 @@ struct igPsx2ClutList {
 extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle);
 extern "C" void func_0024CC30(void* arg);
 struct igPsx2ContextNode { char _pad00[8]; int _08; igObject* _object; bool _10; char _pad11[7]; char _18[0x390]; long _3A8; char _pad3B0[8]; igPsx2ContextNode* _next; }; /* hand: alch176. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
-extern "C" unsigned int func_0025FE20(int arg0, int w, int h, int z, int kind);
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep);
 extern "C" void func_00243B90(int* w, int* h, int* x, int* y);
 extern int (*D_003F38C0[])[5]; /* GS alpha-blend settings per source mode, per destination mode: a, b, c, d, fix (-2: the unit's blend constant) */
@@ -7211,8 +7206,8 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
     if (list->isUsed(handle)) {
         igPsx2ClutSlot* slot = list->at(handle);
         if (slot->_node != NULL) {
-            int texture = func_00240860(slot->_node);
-            func_00246550(2, func_0025EEE0((s64*)texture));
+            Ps2VramBlock* texture = func_00240860(slot->_node);
+            func_00246550(2, func_0025EEE0(texture));
             func_00260590(texture);
             func_00240CE0(slot->_node);
         }
@@ -10203,15 +10198,15 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
     }
     if (entry->_14 == 3) {
         if (entry->_48[0]) {
-            func_00260450((Ps2Thread*)entry->_48[0]);
+            func_00260450(entry->_48[0]);
             if (entry->_4C) {
-                func_00260450((Ps2Thread*)entry->_4C);
+                func_00260450(entry->_4C);
             }
         }
     } else if (entry->_48) {
         for (int i = 0; i < 8; i++) {
             if (entry->_48[i]) {
-                func_00246550(2, func_0025EEE0((s64*)entry->_48[i]));
+                func_00246550(2, func_0025EEE0(entry->_48[i]));
                 func_00260590(entry->_48[i]);
                 entry->_48[i] = 0;
             }

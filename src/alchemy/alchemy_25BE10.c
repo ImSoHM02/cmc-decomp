@@ -12,9 +12,9 @@ extern "C" void func_002525C0();
 
 struct Ps2Delta { int _00; int _04; Ps2Delta* _08; };
 extern Ps2Delta* D_0047D880;
-struct Ps2Thread;
-extern Ps2Thread* D_0047D6D0[];
-extern "C" void func_0025F640(Ps2Thread* thread);
+struct Ps2VramBlock;
+extern Ps2VramBlock* D_0047D6D0[];
+extern "C" void func_0025F640(Ps2VramBlock* block);
 
 
 extern int D_0047D600[];
@@ -36,20 +36,18 @@ extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
 extern int D_0047D5F0;
-extern int D_0047D590;
-extern int D_0047D550;
 extern "C" s64 func_0024DD50(int size);
 extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
 extern "C" int iSignalSema(int sema);
 
 extern "C" int func_002464F0(int i, s64 value);
-struct Ps2Thread {
+struct Ps2VramBlock {
     s64 _00;
     s64 _08;
     char _10[8];
-    Ps2Thread* _18;
+    Ps2VramBlock* _18;
     int _1C;
-    Ps2Thread* _next;
+    Ps2VramBlock* _next;
     int _24;
     int _28;
     int _2C;
@@ -69,7 +67,7 @@ struct Ps2Thread {
 struct Ps2Sched { char _00[0x20]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;
 extern int D_0047D660;
-extern Ps2Thread* D_0047D6B8;
+extern Ps2VramBlock* D_0047D6B8;
 extern int D_0047A9D0;
 extern int D_0047C6C8;
 extern "C" void func_00244ED0(int a);
@@ -127,9 +125,9 @@ extern "C" unsigned short func_0025BF60(unsigned short* p)
     return p[0x1F];
 }
 
-extern "C" Ps2Thread* func_0025BF70(void)
+extern "C" Ps2VramBlock* func_0025BF70(void)
 {
-    Ps2Thread* t;
+    Ps2VramBlock* t;
     if (!D_0047D6B8) {
         func_00258E80(10, &D_0047D6B8);
     }
@@ -148,7 +146,7 @@ extern "C" Ps2Thread* func_0025BF70(void)
     return t;
 }
 
-extern "C" void func_0025C020(Ps2Thread* t)
+extern "C" void func_0025C020(Ps2VramBlock* t)
 {
     D_0047D660--;
     t->_state = 0;
@@ -161,8 +159,8 @@ extern "C" void func_0025C020(Ps2Thread* t)
 
 #ifdef NON_MATCHING
 extern unsigned int D_0047D640;
-extern Ps2Thread* D_0047D6C0;
-extern Ps2Thread* D_0047D6C8;
+extern Ps2VramBlock* D_0047D6C0;
+extern Ps2VramBlock* D_0047D6C8;
 extern int D_0047D668;
 extern int D_003F8C80;
 extern char D_0043B620[];
@@ -177,7 +175,7 @@ extern "C" void func_0025D510(unsigned char a, unsigned char b, int c);
 extern "C" void func_0025C070()
 {
     unsigned int i;
-    Ps2Thread* t;
+    Ps2VramBlock* t;
     D_0047D6B8 = NULL;
     D_0047D640 = 0x4000;
     i = 0;
@@ -211,17 +209,17 @@ extern "C" void func_0025C070()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C070);
 #endif
 
-extern "C" void func_0025C1C0(Ps2Thread* t)
+extern "C" void func_0025C1C0(Ps2VramBlock* t)
 {
     if (t->_state == 4 && func_002464F0(1, t->_08)) {
         t->_state = 5;
     }
 }
 
-extern "C" void func_0025C230(Ps2Thread* thread)
+extern "C" void func_0025C230(Ps2VramBlock* block)
 {
-    if (thread->_state == 2) {
-        thread->_state = 3;
+    if (block->_state == 2) {
+        block->_state = 3;
     }
 }
 
@@ -369,9 +367,9 @@ extern "C" void func_0025EDC0()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EDC0);
 #endif
 
-extern "C" s64 func_0025EEE0(s64* p)
+extern "C" s64 func_0025EEE0(Ps2VramBlock* block)
 {
-    return *p;
+    return block->_00;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EEF0);
@@ -393,19 +391,19 @@ extern "C" void func_00260390(int* p, int value)
     p[9] = value;
 }
 
-extern "C" void func_002603A0(Ps2Thread* thread)
+extern "C" void func_002603A0(Ps2VramBlock* block)
 {
-    if (thread->_state != 1) {
-        thread->_state = 6;
+    if (block->_state != 1) {
+        block->_state = 6;
     }
 }
 
-extern "C" void func_002603E0(Ps2Thread* thread, int value)
+extern "C" void func_002603E0(Ps2VramBlock* block, int value)
 {
-    if (thread->_state != 1) {
-        thread->_state = 6;
+    if (block->_state != 1) {
+        block->_state = 6;
     }
-    thread->_30 = value;
+    block->_30 = value;
 }
 
 extern "C" void func_00260420(int bit)
@@ -415,7 +413,7 @@ extern "C" void func_00260420(int bit)
     }
 }
 
-extern "C" void func_00260450(Ps2Thread* t)
+extern "C" void func_00260450(Ps2VramBlock* t)
 {
     unsigned int mask;
     int i;

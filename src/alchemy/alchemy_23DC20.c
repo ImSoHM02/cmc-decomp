@@ -65,7 +65,7 @@ extern unsigned char* D_004743A8;
 extern int D_004743B0;
 extern "C" void func_0023DD00();
 
-struct Ps2ListNode { int _00; Ps2ListNode* _next; int _08; int _0C; };
+struct Ps2ListNode { int _00; Ps2ListNode* _next; int _08; Ps2VramBlock* _0C; };
 extern unsigned int D_004742F0[];
 extern int D_0047A9D0;
 extern int D_004743D8;
@@ -514,7 +514,7 @@ extern "C" void func_00240830()
     func_00258E80(3, &D_00474408);
 }
 
-extern "C" int func_00240860(Ps2ListNode* node)
+extern "C" Ps2VramBlock* func_00240860(Ps2ListNode* node)
 {
     return node->_0C;
 }

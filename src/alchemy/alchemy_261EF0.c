@@ -1,9 +1,9 @@
 #include "common.h"
+#include "alchemy/ps2layer.h"
 
 extern char D_0043B890[];
 extern char D_0043B8B0[];
 extern char D_0043B8D0[];
-extern volatile int D_003FCC40;
 extern volatile int D_0047EC40;
 extern volatile int D_0047EC48;
 extern volatile int D_0047EC50;
