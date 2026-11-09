@@ -1249,40 +1249,38 @@ s32 func_002F8470(void) {
     u8 group;
 
     if (func_00318890(0x481)) {
-        if (D_004FE0E0.attacker->info->owner != 0) {
-            group = 0x31;
-        } else {
+        if (D_004FE0E0.attacker->info->owner == 0) {
             group = 0x30;
+        } else {
+            group = 0x31;
         }
     } else if (D_0048FDE0.vars.stage < 5) {
-        if (D_004FE0E0.attacker->info->owner != 0) {
-            group = 0x2F;
-        } else {
+        if (D_004FE0E0.attacker->info->owner == 0) {
             group = 0x2E;
+        } else {
+            group = 0x2F;
         }
-    } else if (D_004FE0E0.attacker->info->owner != 0) {
-        group = 0x33;
-    } else {
+    } else if (D_004FE0E0.attacker->info->owner == 0) {
         group = 0x32;
+    } else {
+        group = 0x33;
     }
     if (func_002FDD20(group, song) == 0) {
-        s32 g = group;
-
         if (func_002FE610() < 5) {
             return 0x80;
         }
-        if (g < 0x80) {
+        if (group < 0x80) {
             if (op[0] == 0) {
-                func_002FE590((g << 8) + 0x02000000 + song);
+                func_002FE590((group << 8) + 0x02000000 + song);
             } else {
-                func_002FE590((g << 8) + 0x03000000 + song);
+                func_002FE590((group << 8) + 0x03000000 + song);
                 func_002FE590(0x0400003F);
             }
-        } else if (op[0] != 0) {
+        } else if (op[0] == 0) {
+            func_002FE590((group << 8) + song);
+        } else {
             func_002FE590(song + 0x01000000);
             func_002FE590(0x0400003F);
-        } else {
-            func_002FE590((g << 8) + song);
         }
     }
     D_0048FD40.pos += 1;
