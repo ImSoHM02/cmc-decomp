@@ -315,9 +315,24 @@ checks that HEAD contains the commit `BASE`, hard-links `orig/SLUS_209.40` from 
 checkout (it copies the file and says so if the link fails), copies `binutils`, `mwccgap`,
 `mwcps2` and `objdiff-cli.exe` from the main checkout's `build/tools-shared/`, creates the
 venv, splits, builds, and saves the objdiff report as `build/LANE/report_start.json`. It
-takes two to three minutes, most of it the split, and ends with `SETUP OK`. It refuses to
-run in the main checkout, which needs `tools/download_tools.py` and `tools/extract.py`
-first.
+ends with `SETUP OK`. It refuses to run in the main checkout, which needs
+`tools/download_tools.py` and `tools/extract.py` first.
+
+On its first run in a worktree, `tools/lane/reuse_build.py` starts the lane from the main
+checkout's build instead of an empty one. Every file of the worktree with the same bytes as
+in the main checkout gets the main checkout's mtime and every other file the current time;
+then `asm/`, the split stamp, the objects and `.ninja_log`/`.ninja_deps` are copied (copies,
+with their mtimes; the main checkout is only read). After `configure.py`, each build log entry
+whose hash is that of the worktree's command with the main checkout's root in place of the
+worktree's (the main checkout built it with the same command) gets the worktree command's
+hash. So ninja makes the same decisions it would in the main checkout: it rebuilds what a lane
+changed, what is stale or missing there, and anything built with another command (a compiler
+or flag change). The split is skipped when its inputs are the same and the main checkout's
+split is current. Disk per lane is the same as with a full build (about 75 MB `asm/` and
+75 MB objects, besides the 97 MB of tools). A lane set up from the main checkout's head takes
+about 40 to 65 s. The objdiff objects (`build/objdiff/`, `build/expected/`) are carried over
+only if the main checkout's build log has them, that is when its last build included the
+default target or the gates; otherwise each lane builds those (about 30 s).
 
 `bash build/LANE/gates.sh` runs `tools/lane/gates.sh LANE`:
 
