@@ -498,7 +498,42 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4A00);
 
+/* Misses on the branch shape and two registers (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. */
+typedef struct UnkSlot2F4 {
+    /* 0x00 */ u8 kind;
+    /* 0x01 */ char pad01[0x4F];
+} UnkSlot2F4;
+
+extern "C" {
+extern UnkSlot2F4 D_005099D0[];
+extern s32 D_0050A25C;
+extern s32 D_0050A260;
+void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+}
+
+/* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group)
+ * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
+ * the one at op[1..2] otherwise; plays sound 1. */
+extern "C" s32 func_002F4B70(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    s32 index = D_004FDFD0->sides[op[0]]->base + D_0050A25C * 3;
+
+    if (D_005099D0[index].kind == 0xFF) {
+        D_0050A260 = index;
+        D_0048FD40.pos += (s16)((op[4] << 8) | op[3]) + 3;
+        func_002FF330(1, 0x40, 0, 120.0f);
+    } else {
+        D_0050A260 = index;
+        D_0048FD40.pos += (s16)((op[2] << 8) | op[1]) + 1;
+        func_002FF330(1, 0x40, 0, 120.0f);
+    }
+    return 0x81;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4B70);
+#endif
 
 s32 func_002F4C90(void) {
     func_003D4C70();
