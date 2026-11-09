@@ -10142,7 +10142,6 @@ igResult igEventTracker::vfunc68(int offset, int* value) {
     return D_0042B270;
 }
 
-#ifdef NON_MATCHING
 igResult igEventTracker::vfunc6C(int offset, int* value) {
     const signed char* p = (const signed char*)_eventRecords->_data + offset;
     int type;
@@ -10185,9 +10184,6 @@ igResult igEventTracker::vfunc6C(int offset, int* value) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__14igEventTrackerFiPi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__14igEventTrackerFv);
 
@@ -14389,7 +14385,6 @@ igResult igSymbolTable::vfunc58(int count) {
     return D_0042B270;
 }
 
-#ifdef NON_MATCHING
 igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize) {
     igResult result = D_0042B278;
     const char* text;
@@ -14424,9 +14419,6 @@ igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned in
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igSymbolTableFiPciPUiPUiPci);
-#endif
 
 int igSymbolTable::vfunc60(unsigned int address) {
     int start = vfunc70(address);
@@ -16792,7 +16784,6 @@ igResult igPsx2Semaphore::vfunc78() {
     return iSignalSema(_semaID) >= 0 ? D_0042B270 : D_0042B278;
 }
 
-#ifdef NON_MATCHING
 igResult igPsx2Semaphore::vfunc7C(bool wait) {
     if (_semaID == -1) {
         return D_0042B278;
@@ -16808,9 +16799,6 @@ igResult igPsx2Semaphore::vfunc7C(bool wait) {
     }
     return result >= 0 ? D_0042B270 : D_0042B278;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__15igPsx2SemaphoreFb);
-#endif
 
 igResult igPsx2Semaphore::vfunc84() {
     if (_semaID == -1) {
@@ -16898,7 +16886,6 @@ igResult igPsx2Thread::vfuncB8() {
     return ResumeThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
-#ifdef NON_MATCHING
 igResult igPsx2Thread::vfuncC0(Priority priority) {
     if (!(igThread::vfuncC0(priority) == D_0042B270)) {
         return D_0042B278;
@@ -16908,9 +16895,6 @@ igResult igPsx2Thread::vfuncC0(Priority priority) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__12igPsx2ThreadFQ28igThread8Priority);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__12igPsx2ThreadFv);
 
@@ -16926,7 +16910,6 @@ igResult igPsx2Thread::vfuncBC() {
     return iResumeThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
-#ifdef NON_MATCHING
 igResult igPsx2Thread::vfuncC4(Priority priority) {
     if (!(igThread::vfuncC0(priority) == D_0042B270)) {
         return D_0042B278;
@@ -16936,9 +16919,6 @@ igResult igPsx2Thread::vfuncC4(Priority priority) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__12igPsx2ThreadFQ28igThread8Priority);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__12igPsx2ThreadFv);
 
