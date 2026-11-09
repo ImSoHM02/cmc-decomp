@@ -262,7 +262,29 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A94C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A95A0);
 
+#ifdef NON_MATCHING
+/* Script opcode: sets bit 0 of the attacker's flags at D_004FE120 and stores the smaller of the
+ * current actor's info 0x1A and 0x08 at D_004FE112 (members of the attack state D_004FE10C). */
+extern "C" s32 func_003A9660(void) {
+    extern UnkBits8 D_004FE120;
+    extern s16 D_004FE112;
+    UnkActor *actor = &D_004FEA30[D_004934C8.menu.index];
+    u16 a;
+    u16 b;
+
+    a = actor->info->unk1A;
+    D_004FE120.bit0 = 1;
+    b = actor->info->unk08;
+    if (b - a > 0) {
+        D_004FE112 = a;
+    } else {
+        D_004FE112 = b;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9660);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A96E0);
 
