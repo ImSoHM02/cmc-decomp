@@ -2065,18 +2065,6 @@ void* igResource::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C110);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C190);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C210);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C290);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C310);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011C390);
-
 void igResource::registerClass() {
     func_0015E780(arkRegister);
 }
