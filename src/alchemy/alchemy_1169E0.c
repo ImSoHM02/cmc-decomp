@@ -10951,15 +10951,15 @@ igResult igLocationTable::vfunc58(int count) {
 }
 
 #ifdef NON_MATCHING
-/* Each call result is copied to a1 before its null test; the original tests v0 (row in hard-functions.md). */
+/* alch215: 2 diffs, the first func_0016C770 call loads the table before the offset (hard-functions.md). */
 igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result = D_0042B278;
+    const char* name;
     if (index >= 0 && index * 5 < _locations->_count) {
         unsigned int* location = (unsigned int*)_locations->_data + index * 5;
         *key = location[0];
         if (symbol) {
-            const char* name = func_0016C770(_symbolNames, location[1]);
-            if (name) {
+            if ((name = func_0016C770(_symbolNames, location[1])) != NULL) {
                 strncpy(symbol, name, symbolSize);
             } else {
                 *symbol = 0;
@@ -10967,8 +10967,7 @@ igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, in
         }
         *line = location[2];
         if (file) {
-            const char* name = func_0016C770(_sourceFileNames, location[3]);
-            if (name) {
+            if ((name = func_0016C770(_sourceFileNames, location[3])) != NULL) {
                 strncpy(file, name, fileSize);
             } else {
                 *file = 0;
