@@ -504,7 +504,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00256EB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002570B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257BB0);
+extern s64 D_0047CA58;
+extern int D_0047C780[];
+extern int D_0047C878[];
+extern int D_0047C8C0[];
+extern int D_0047C920[];
+extern int D_0047CAC8;
+extern int D_0047CB00;
+extern int D_0047CB20;
+extern int D_0047CB38;
+extern "C" int func_00241230(int i);
+
+extern "C" int func_00257BB0(int i)
+{
+    int result = 0;
+    if (i > D_0047C6F8) {
+        return 0;
+    }
+    unsigned int flags = D_004742F0[0];
+    int a = (flags >> 6) & 1;
+    int b = (flags >> 15) & 3;
+    if (i == 1 && (D_0047CA58 & 0x400)) {
+        result = func_00241230(D_0047C780[D_0047CAC8]);
+    } else if (i == 1 && (D_0047CA58 & 0x10000)) {
+        result = func_00241230(D_0047C878[D_0047CB00]);
+    } else if (a || b) {
+        result = func_00241230(D_0047C8C0[D_0047CB20]);
+    } else if (D_0047CA58 & 0x210400) {
+        result = func_00241230(D_0047C920[D_0047CB38]);
+    }
+    return result;
+}
 
 #ifdef NON_MATCHING
 extern "C" Ps2Buffer* func_00257CF0(Ps2Buffer* node, s64 key)

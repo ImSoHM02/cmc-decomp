@@ -136,7 +136,43 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002468E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246910);
 
+#ifdef NON_MATCHING
+extern Ps2VifCode D_003F8F18;
+extern Ps2GifTag D_003F8F20;
+extern int D_0043B398;
+
+extern "C" void func_00246C40(unsigned int count, signed char* data, int first, char** pp)
+{
+    signed char* src = data + first * 3;
+    unsigned int i = 0;
+    char* start = *pp;
+    *pp = start + 0x10;
+    D_003F8F18._2 = count;
+    D_003F8F18._0 = D_003F94FA | 0xC000;
+    {
+        Ps2VifCode* code = (Ps2VifCode*)*pp;
+        *pp += 4;
+        *code = D_003F8F18;
+    }
+    for (; i < count; i++) {
+        *(*pp)++ = *src++;
+        *(*pp)++ = *src++;
+        *(*pp)++ = *src++;
+    }
+    while ((unsigned int)*pp & 3) {
+        *(*pp)++ = 0;
+    }
+    while ((unsigned int)*pp & 0xF) {
+        int* q = (int*)*pp;
+        *pp += 4;
+        *q = D_0043B398;
+    }
+    D_003F8F20._0 = (*pp - start) / 16 - 1;
+    *(Ps2GifTag*)start = D_003F8F20;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246C40);
+#endif
 
 #ifdef NON_MATCHING
 static inline void put16(char** pp, short v)
@@ -365,7 +401,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DA70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DB90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DD50);
+extern char D_0043B3E0[];
+
+extern "C" s64 func_0024DD50(int reg)
+{
+    switch (reg) {
+    case 0x00: return *(volatile s64*)0x12000000;
+    case 0x02: return *(volatile s64*)0x12000020;
+    case 0x07: return *(volatile s64*)0x12000070;
+    case 0x08: return *(volatile s64*)0x12000080;
+    case 0x09: return *(volatile s64*)0x12000090;
+    case 0x0A: return *(volatile s64*)0x120000A0;
+    case 0x0B: return *(volatile s64*)0x120000B0;
+    case 0x0C: return *(volatile s64*)0x120000C0;
+    case 0x0D: return *(volatile s64*)0x120000D0;
+    case 0x0E: return *(volatile s64*)0x120000E0;
+    case 0x40: return *(volatile s64*)0x12001000;
+    case 0x41: return *(volatile s64*)0x12001010;
+    case 0x44: return *(volatile s64*)0x12001040;
+    case 0x48: return *(volatile s64*)0x12001080;
+    }
+    printf(D_0043B3E0, reg);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DE90);
 
@@ -493,7 +551,59 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E7F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024EF10);
 
+#ifdef NON_MATCHING
+extern unsigned int D_004742F0[];
+extern int D_0047A8C8;
+extern int D_0047C630;
+extern int D_0047C634;
+extern int D_0047C638;
+extern int D_0047C63C;
+extern int D_0047C640;
+extern signed char D_0047C645[];
+extern signed char D_0047C646[];
+extern signed char D_0047C647[];
+extern signed char D_0047C648[];
+
+extern "C" int func_002509B0()
+{
+    unsigned int flags = D_004742F0[D_0047A9D0];
+    int b22 = (flags >> 22) & 1;
+    int b12 = (flags >> 12) & 1;
+    int n;
+    if ((D_0047A8C8 & 0x20) || b22) {
+        n = 0x4E;
+    } else if (D_0047C630) {
+        n = 0x11;
+    } else if (D_0047C645[0] || D_0047C647[0]) {
+        n = 6;
+        n += 20;
+        if (D_0047C646[0] || D_0047C648[0]) {
+            n += 7;
+        }
+    } else if (b12 && D_0047C634) {
+        n = D_0047C590 * 6 + 6;
+    } else {
+        n = 1;
+        if (D_0047C638 || D_0047C640) {
+            n++;
+        }
+        n++;
+        if (D_0047C63C) {
+            n += 3;
+        }
+        if (D_0047C638) {
+            n += 2;
+        }
+        if (D_0047C640) {
+            n++;
+        }
+        n = D_0047C590 * n + 2;
+    }
+    return n;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002509B0);
+#endif
 
 extern "C" void func_00250B00(int value)
 {

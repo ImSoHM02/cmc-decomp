@@ -1,36 +1,39 @@
-# PS2 layer hand-off (alch172; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (alch245; units `alchemy_23DC20` to `alchemy_261EF0`)
 
-Read `docs/matching-log.md` "## alch172", "## alch168" and "## alch152". Compiler: 3.0.3-020716,
-`-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 has the GS register mirror map (alch150), the packet
-cursor/limits (alch151, alch152), the render-list handle and the 0x240FA0 upload (alch168), 0x23DD00/0x24DA70 (alch172).
+Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (GS mirrors, packet cursor, render
+lists, 0x24DD50 GS register reads, 0x260840/0x260F10 timer side). Log: `docs/matching-log.md` "## alch245", "## alch172".
+List: `py -3 build/alch245/cands2.py 120` (PS2-layer units only; skips rows in hard-functions.md and `<` labels).
 
-## This lane
-- No new exact functions. `func_0023DD00()` now takes no arguments (both callers leave a0/a1 unset for it).
-- Rows updated: `func_00240FA0`, `func_0023E8F0`, `func_0023FE30`; new row `func_0024DA70`.
+## alch245
+- Exact, unguarded: `func_00260840`, `func_00260F10`, `func_0024DD50`, `func_00257BB0`.
+- Rows (NON_MATCHING in src): `func_0025F640` (loop-head nop), `func_002509B0` (10 diffs, two registers),
+  `func_00246C40` (twin of `func_00246DA0`).
+- `func_00244690` already returns `int` in alchemy_241750 (the queued retype was done earlier).
 
 ## Levers that work
-- `func_00240FA0`: a `static inline` upload helper with a `bool` buffer parameter, called with the int `dual`,
-  reproduces the game's second `sltu` (139, `build/alch172/b1.txt`), but equiv_check WARNs on the `andi 0xff`, so
-  src keeps alch168's 147 draft. Shows the original had a bool conversion there.
-- `func_0023E8F0`: a value held in v0 through the body gives the game's registers exactly (trial only).
-- Packet writers: `if (!(s->_30 < s->_28)) { if (D_0047A4D0) func_00244560(); else func_00244ED0(n); }`, plain
-  `int* p = (int*)D_0047A5A4->_30;` stores; `extern unsigned char X[];` for `lui`/`%lo` byte globals (pending ruling).
+- Single exit: `int result = 0; if (i > max) return 0; ... else if ... result = f(...); return result;` gives the
+  game's early `b; ld ra` and keeps `v0 = 0` live (`func_00257BB0`). Returns in each branch lose the fall-through
+  delay-slot fills (`func_002509B0`: 66 -> 10 diffs going from returns to an `else if` chain into `n`).
+- Rodata templates: `extern const Ps2SemaParam D_003F98D0; Ps2SemaParam p = D_003F98D0;` gives the `lq`/`ld` copy.
+- GS registers: `*(volatile s64*)0x12000000` in a `switch`.
+- Byte globals at lui/%lo: `extern signed char X[]` + `X[0]` (pending ruling, as alch172).
+- Packet writers: `if (!(s->_30 < s->_28)) { ... }`, plain `int* p = (int*)D_0047A5A4->_30;` stores.
 
 ## Open targets, in order
-1. `func_00240FA0` (147): find why the game keeps `dual * 4` and rebuilds `&D_00474410[dual]`; then the `andi 0xff`.
-2. `func_0023E8F0` (9): a natural value live in v0 (row).
-3. `func_0024DA70` (43) and 0x240FA0's loop share one cursor-stepping shape (s0 += 0x14/+8 with a0/a1 = s0 +- 4,
-   no folded offsets): finding it may fix several writers (`func_0024D8E0`, `func_0024DB90` look the same).
-4. `func_0023FE30` (row: no fall-through delay-slot fills in this function only), `func_0023E920` (row, not retried).
-5. Writers in 246400: `func_00248680`, `func_0024C220`; then `bash build/alch172/fresh.sh 150 60`.
+1. `func_002509B0` (10 diffs): count in `a0`, `D_0047C638` in `v1` (row lists what did not move them).
+2. Loop-head `nop` (`func_0025F640`, `func_00245ED0`, `func_00241930`): one lever would fix three.
+3. `func_00246DA0`/`func_00246C40`/`func_00246ED0`: the put8/put32 helper ruling, then move the helpers above all three.
+4. `func_00240FA0` (147), `func_0023E8F0` (9), `func_0024DA70` (43): alch172's notes in their rows.
+5. Not yet looked at (>=76 words): `func_00261070`, `func_0024E050` (alch150 skip), `func_00246550`, `func_0024A0E0`,
+   `func_00245890`, `func_00245A20`, `func_0024D270`, `func_0024DE90`, `func_00261580`.
 
 ## Skip
-- `func_00241C40`, `func_0025EDC0` (alch168 reasons), `func_0024A720` (1712 words). alch150's list: `func_00245F70`,
-  `func_0023FC10`, `func_00260B90`, `func_002468E0`, `func_002454F0`, `func_00259480`, `func_00241EB0`,
-  `func_00258D90`, `func_00244BE0`, `func_00261A50`, `func_0025DA50`, `func_00260350`, `func_00261070`,
-  `func_0024E050`.
+- `func_00245DA0` (`mfc0 $12` in the body: inline asm in the original; ask for a ruling first).
+- VU0 macro code: `func_0023F780`, `func_0023F880`, `func_0023F9E0`, `func_0023FB10`.
+- `func_002557A0` (nested bit-scan loops), `func_00241C40`, `func_0025EDC0`, `func_0024A720` (1712 words).
+- alch150's list: `func_00245F70`, `func_0023FC10`, `func_00260B90`, `func_002468E0`, `func_002454F0`, `func_00259480`,
+  `func_00241EB0`, `func_00258D90`, `func_00244BE0`, `func_00261A50`, `func_0025DA50`, `func_00260350`.
 
-## Tooling notes
-- The guard refuses compound git lines, heredocs, `( ... )` subshells and awk programs: use Write/Edit and plain commands.
-- `build/alch172/reguard.py UNIT BLOCKS` replaces an existing NON_MATCHING region (alch168's `guard.py` nests a
-  second copy inside it). A block for a guarded function holds only the function text, not the `#ifdef` lines.
+## Tooling
+- The guard refuses compound shell lines with heredocs: write files with Write, run plain commands.
+- `build/alch245/guardput.py UNIT BLOCKFILE NAME` puts a one-function block in as a NON_MATCHING guard.

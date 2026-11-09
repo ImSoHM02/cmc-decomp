@@ -1,5 +1,11 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+extern int D_003F8D34;
+extern int D_003F8D38;
+extern int D_0047D888;
+extern "C" int DisableIntc(int cause);
+extern "C" int RemoveIntcHandler(int cause, int handlerId);
+extern "C" int DeleteSema(int sema);
 
 extern int D_0047A4B0;
 extern int D_0047A4B8;
@@ -48,7 +54,7 @@ struct Ps2VramBlock {
     Ps2VramBlock* _18;
     int _1C;
     Ps2VramBlock* _next;
-    int _24;
+    Ps2VramBlock* _24;
     int _28;
     int _2C;
     int _30;
@@ -64,7 +70,7 @@ struct Ps2VramBlock {
     signed char _48;
 };
 
-struct Ps2Sched { char _00[0x20]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
+struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;
 extern int D_0047D660;
 extern Ps2VramBlock* D_0047D6B8;
@@ -378,7 +384,38 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F2C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F460);
 
+#ifdef NON_MATCHING
+extern "C" int DIntr(void);
+extern "C" int EIntr(void);
+extern "C" void func_00245F70(int list, void (*fn)(Ps2VramBlock*), Ps2VramBlock* arg);
+
+extern "C" void func_0025F640(Ps2VramBlock* block)
+{
+    Ps2VramBlock* p = block->_next;
+    if (block->_48 == 0) {
+        DIntr();
+        block->_state = 4;
+        block->_08 = D_0047A5A4->_00;
+        func_00245F70(1, func_0025C1C0, block);
+        if (block->_24 != NULL) {
+            block->_24->_state = 4;
+            block->_24->_08 = D_0047A5A4->_00;
+            func_00245F70(1, func_0025C1C0, block->_24);
+        }
+        while (p != NULL) {
+            if (p->_state != 1) {
+                p->_state = 4;
+                p->_08 = D_0047A5A4->_00;
+                func_00245F70(1, func_0025C1C0, p);
+            }
+            p = p->_next;
+        }
+        EIntr();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F640);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F770);
 
@@ -454,7 +491,18 @@ extern "C" void func_00260800()
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260840);
+extern "C" void func_00260840()
+{
+    DisableIntc(9);
+    DisableIntc(10);
+    RemoveIntcHandler(9, D_003F8D34);
+    RemoveIntcHandler(10, D_003F8D38);
+    while (D_0047D880 != NULL) {
+        SignalSema(D_0047D880->_00);
+        D_0047D880 = D_0047D880->_08;
+    }
+    DeleteSema(D_0047D888);
+}
 
 extern "C" void func_002608C0()
 {
@@ -484,7 +532,23 @@ extern "C" void func_00260EF0(int msec)
     func_00260F10(msec * 1000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260F10);
+extern const Ps2SemaParam D_003F98D0;
+extern int D_0047D75C;
+extern "C" int CreateSema(Ps2SemaParam* param);
+extern "C" void func_002611A0(int sema, int usec);
+extern "C" void func_00260F10(int usec)
+{
+    unsigned int end;
+    unsigned int start;
+    Ps2SemaParam param = D_003F98D0;
+    int sema = CreateSema(&param);
+    func_002611A0(sema, usec);
+    func_00260E50(&start);
+    WaitSema(sema);
+    func_00260E50(&end);
+    D_0047D75C += end - start;
+    DeleteSema(sema);
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_00260FB0(Ps2Delta* n, int t)
