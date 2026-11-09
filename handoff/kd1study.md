@@ -21,7 +21,10 @@ round, and adoption is the owner's call. A scratch copy built by `build/kd1study
 (SHA-256 `5a98c294...e2f901`) gave 2.3.3's compares on every probe and, on the unmodified
 `src/`, made 7 of 21 known-difference-1 functions identical and 3 more identical up to the
 padding `nop` of the listing; 8 got closer and 3 got worse (`func_003B43A0`, `func_002D9120`,
-`func_0038A8B0`, whose C was fitted to 2.3).
+`func_0038A8B0`, whose C was fitted to 2.3). Over the ten units compiled whole (`unitcmp.py`), 16
+functions become equal to the original and 4 linked ones are lost (`func_00309C40`, `func_00387D60`,
+`func_0038AE90`, `func_00384490`): those were written against 2.3's rule and need re-fitting, for
+example an `s32` parameter where 2.3 needed `s8`. The patch is a net gain on those units but not free.
 
 Next steps:
 1. Add `promote_cmp` to `patch.py`, build the game compiler with it in a scoring lane and run the full
