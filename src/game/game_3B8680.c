@@ -12,14 +12,14 @@
 typedef struct UnkFileReq {
     /* 0x00 */ u32 flags; /* bit 0: load through func_00319640 */
     /* 0x04 */ u16 state;
-    /* 0x06 */ s16 priority;
+    /* 0x06 */ u16 priority;
     /* 0x08 */ u16 table;
     /* 0x0A */ u16 index;
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ s32 size;
-    /* 0x14 */ char pad14[4];
+    /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 unk18;
-    /* 0x1C */ char pad1C[4];
+    /* 0x1C */ s32 unk1C;
 } UnkFileReq;
 
 typedef struct UnkFileQueue {
@@ -113,7 +113,7 @@ void *func_003BAE10(s32 size);
 void func_003BBC40(void);
 
  s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(void);
-s32 func_003B8D80(void); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
+s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
    
  s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
  s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
@@ -162,7 +162,37 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8AF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
 
+#ifdef NON_MATCHING
+/* Copies the n-th loaded request (state 2, unk1C set) among the first count8 to out; returns
+ * its slot, or -1. */
+s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n) {
+    UnkFileReq *req = q->items;
+    s32 found = 0;
+    u32 i;
+
+    for (i = 0; i < q->count8; i++, req++) {
+        if (req->state == 2 && req->unk1C != 0) {
+            if (found == n) {
+                out->flags = req->flags;
+                out->state = req->state;
+                out->priority = req->priority;
+                out->table = req->table;
+                out->index = req->index;
+                out->unk0C = req->unk0C;
+                out->size = req->size;
+                out->unk14 = req->unk14;
+                out->unk18 = req->unk18;
+                out->unk1C = req->unk1C;
+                return i;
+            }
+            found++;
+        }
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8D80);
+#endif
 
 #ifdef NON_MATCHING
 /* Finds the request for (table, index, unk18) among the first count8 (pending) or countC

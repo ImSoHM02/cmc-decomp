@@ -1,6 +1,10 @@
 #include "common.h"
 #include "game/anim.h"
 #include "alchemy/igPsx2Media.h"
+extern "C" u8 D_0040C810;
+extern "C" u8 D_0040C811;
+extern "C" u8 D_0040C814[];
+extern "C" u8 D_0040C815[];
 /* Byte tables func_002B20A0 reads: a little-endian u16 start per high byte at 0x40C812, then
  * 8-byte records at 0x40C850 whose bytes 1-3 hold a 24-bit value. */
 extern "C" u8 D_0040C812[];
@@ -444,7 +448,18 @@ extern "C" void func_002B1F70(const char *path, const char *args) {
     } while (result < 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
+/* Whether id names a record: its high byte below the table's count (a little-endian u16 at
+ * 0x40C810), its low byte below that entry's record count (the next start minus its own). */
+extern "C" bool func_002B1FE0(u16 id) {
+    u16 hi = id >> 8;
+    u16 lo = id & 0xFF;
+
+    if (id == 0xFFFF || hi >= (D_0040C811 << 8 | D_0040C810)) {
+        return 0;
+    }
+    return !(lo >= (u16)((D_0040C815[hi * 2] << 8 | D_0040C814[hi * 2]) -
+                      (D_0040C813[hi * 2] << 8 | D_0040C812[hi * 2])));
+}
 
 u32 func_002B20A0(s32 id) {
     s32 hi = (u16)id >> 8;
