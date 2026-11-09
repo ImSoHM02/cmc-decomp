@@ -3840,3 +3840,10 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `func_001B3A40` exact and unguarded: frees a CLUT handle (`isUsed`, the GS free, the igRef release, the heap block, then the free-list push written like `vfuncB4`). `igPsx2ClutEntry` merged into `igPsx2ClutSlot` (`void* _10`).
 - `func_001B3BE0`: guarded NON_MATCHING (switch on the report answer, 65 diffs). Exact with `if (r == 1) {} else if (r == 2)` or `if (r != 1 && r == 2)`; both wait for a ruling. Row written.
 - GATES alch205 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7660 -> 7661
+
+## report1, 2026-11-09
+- Added `include/alchemy/igReport.h`: `IG_REPORT_WARNING(flag, format, ...)` (the warning report `func_00167BD0`, skipped when the site's flag is set; answer `IG_REPORT_BREAK` 1 runs `IG_DEBUG_BREAK()`, empty because the debug break is compiled out of this build; answer `IG_REPORT_IGNORE` 2 sets the flag). MWCC 3.0b52 accepts `__VA_ARGS__`.
+- Exact and unguarded: `func_001B3BE0` (1911B0, with the macro), `func_0016FE20` and `func_0017DC50` (1169E0, arena pool checks that dump the pool through `func_00159590` and report when `_messageLevel > 0`).
+- `func_001717B0` guarded NON_MATCHING (98 diffs, row written); `igArenaState` gained `_ranges7E4`, `_capacity7E8`.
+- The hand-off file `handoff/report1.md` was refused by the harness (report files blocked for subagents); its text is in the lane report.
+- GATES report1 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (3 now 100%), 0 worse, 0 new; matched functions 7662 -> 7665
