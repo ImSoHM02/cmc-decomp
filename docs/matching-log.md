@@ -3657,6 +3657,14 @@ Meta-field slot bodies in alchemy_1169E0 (chain alch11v, from `b65348a`). Blocks
 - GATES alch200: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7627 -> 7629. unguard_loop 1169E0: 2 out of the guard, byte-identical.
 - Not reached: igMetaField 0xD8 arity and 0xE0/0xE4, igMemoryDictionary 0x64/0x70/0x78, igMediaFile 0x7C/0x94, igStringMetaField 0xA8, igDirectory 0x5C, the plain named members.
 
+## alch213, 2026-11-09
+Volume lane on alchemy_1169E0 (chain alch11v, from `8f0f79c`). Blocks `build/alch213/w1.txt` (0x74), `x*.txt`/`y*.txt`/`z*.txt` (0x78), `v*.txt` (0x70) with `tools/lane/try.sh`; scripts `gen70.py`, `gen78.py` (variant writers), `findfn.sh` (finds a function's index in an mwdump by a code pattern; alch187's `t.sh` picks the first same-named function), `put78.py`.
+- igMemoryDictionary 0x74 exact first try: `int i = 0;` and the count and half before `if (capacity != 0)`, a list local for the first pair and the wrap, a do-while probe with the hit and the empty-key insert returning inside; `if (i >= half) return vfunc80(capacity * 2);`.
+- igMemoryDictionary 0x78: 55 -> 5 diffs, guarded body (row). The `for (;;)` shape fixed the control flow (41 -> 12); the rest is the list register and the wrap's `_data` reload.
+- igMemoryDictionary 0x70: dump and eight orders, still 6-7 (row).
+- Unguarded by `tools/unguard_loop.sh` (1 in 1169E0), byte-identical `7e40ec73`.
+- GATES alch213: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (1 now 100%), 0 worse, 0 new; matched functions 7686 -> 7687.
+
 ## alch211, 2026-11-09
 Volume lane on alchemy_1169E0 (chain alch11v, from `15b783f`). Blocks `build/alch211/a*.txt` (igCallStackTable 0x70), `m*.txt` (igMemoryDictionary 0x70), `b1.txt` (func_001FE350) with `tools/lane/try.sh`; scripts `build/alch211/dis.sh`, `runv.sh` (alch209's).
 - `igIntList::set(int index, int value)` added by value (igIntList.h, under the 2026-11-09 ruling); `igTDataList<T>::set` keeps `const T&` and igCallStackTracer::vfunc58 stays exact.
