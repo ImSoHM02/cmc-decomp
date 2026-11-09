@@ -4463,6 +4463,23 @@ Base 68823c1. Compiler 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc. Gates 4/
 - **NON_MATCHING:** `func_003B9F20` (difference 15), `func_003059B0` (colouring of the inlined
   `func_003049C0`), `func_00309B60` (loop padding `nop`s). Rows in hard-functions.md.
 
+## game71, 2026-11-10
+Base 68823c1. Compiler 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc. Nothing new exact; all
+source and symbol changes reverted (the five constructor renames are coupled).
+- **Light singleton construction (game_337FF0, game_33D360):** with `__ct__12UnkSingletonFv`
+  (0x33C4A0), `__ct__12UnkLightSlotFv` (0x33C5C0), `__ct__10UnkSlot33DFv` (0x33D730),
+  `__ct__8UnkLightFv` (0x33E5C0) and `__ct__9UnkRec33DFv` (0x33FF40): `UnkLight::UnkLight()`,
+  `UnkRec33D::UnkRec33D()` and the compiler-made `UnkLightSlot` constructor are exact. The
+  singleton constructor is 55 of 70 (2.3 keeps the 24-pass slot loop rolled; the game unrolls it
+  8 times), `D_005032D0 = new UnkSingleton;` 19 of 19 (the pointer kept in `s0`; the game stores
+  the constructor's return), with `-Cpp_exceptions on` as well (hand compile, no config change).
+  `UnkSlot33D::UnkSlot33D()` with empty inline element constructors gives two
+  `__construct_array` calls and a link error (the bodies go to `.dead`). Row in hard-functions.md.
+- **func_002AABC0/func_002AAC30:** dump of 2AABC0 read (row updated): the game keeps the product
+  and the entry sum in one register (a1) and the base in a0 apart from its `lui`; 2.3 has them apart.
+- Sources of the singleton attempt: `build/game71/new_337FF0.c`, `new_33D360.c` (lane-local).
+- GATES game71: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 7984 -> 7984
+
 ## game69, 2026-11-10
 Base d2da83e. Compiler 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc.
 - **Exact (written unguarded):** `func_0033C3D0` (game_337FF0): `if (D_005032D0 != NULL) { delete
