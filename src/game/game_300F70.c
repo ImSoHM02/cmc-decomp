@@ -21,8 +21,9 @@ typedef struct UnkFlags30 {
 /* 16-byte entries of the table at 0x4FDBD0 (64 of them). */
 typedef struct UnkEntry {
     /* 0x0 */ u16 id;
-    /* 0x2 */ u16 flags; /* bit 0: in use */
-    /* 0x4 */ char pad4[0xC];
+    /* 0x2 */ u16 flags; /* bit 0: in use; bit 1: set by func_003059B0 when its flag is 0 */
+    /* 0x4 */ char pad4[8];
+    /* 0xC */ u8 *text; /* set by func_003048C0 (a script string, func_002B7750 unit) */
 } UnkEntry;
 
 /* The 0x3A88-byte manager at D_004FDFD0, built by func_00305AD0. */
@@ -53,8 +54,11 @@ void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
 void func_002B6360(void *value, void (*callback)(void *, void *), void *arg);
 void func_00302BD0(void);
 void func_003039A0(void);
+void func_003048C0(s32 id, u8 *text);
 void func_00304940(s32 id);
+UnkEntry *func_00304970(void);
 UnkEntry *func_003049C0(s32 id);
+void func_003059B0(s32 id, s32 show);
 void func_00305A30(void);
 void func_00305A90(void);
 UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
@@ -147,7 +151,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003041B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304800);
 
+#ifdef NON_MATCHING
+void func_003048C0(s32 id, u8 *text) {
+    UnkEntry *entry = func_003049C0(id);
+
+    if (entry == NULL) {
+        entry = func_00304970();
+        if (entry == NULL) {
+            return;
+        }
+    }
+    memset(entry, 0, sizeof(UnkEntry));
+    entry->id = id;
+    entry->text = text;
+    entry->flags |= 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003048C0);
+#endif
 
 void func_00304940(s32 id) {
     UnkEntry *entry = func_003049C0(id);
@@ -157,13 +178,55 @@ void func_00304940(s32 id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304970);
+#ifdef NON_MATCHING
+UnkEntry *func_00304970(void) {
+    s32 i;
 
+    for (i = 0; i < 64; i++) {
+        UnkEntry *entry = &D_004FDBD0[i];
+        if (!(entry->flags & 1)) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304970);
+#endif
+
+#ifdef NON_MATCHING
+UnkEntry *func_003049C0(s32 id) {
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        UnkEntry *entry = &D_004FDBD0[i];
+        if ((entry->flags & 1) && entry->id == id) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003049C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304A20);
 
+#ifdef NON_MATCHING
+void func_003059B0(s32 id, s32 show) {
+    UnkEntry *entry = func_003049C0(id);
+
+    if (entry != NULL) {
+        if (show) {
+            entry->flags &= ~2;
+        } else {
+            entry->flags |= 2;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003059B0);
+#endif
 
 /* Recreates the manager: `delete D_004FDFD0; D_004FDFD0 = new UnkMgr3A88;` written out with
  * the calls the compiler makes (operator new, the constructor, the deleting destructor). */
