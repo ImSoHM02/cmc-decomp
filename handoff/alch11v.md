@@ -1,7 +1,7 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
 Last lane: alch238 (from `465b9189`). See matching-log "## alch238".
 ## Done this lane
-- Exact: igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary 0x70 and 0x78
+- Exact and unguarded (GATES 4/4, 0 worse, 8050 -> 8054): igEventTracker 0x74, igLocationTable 0x64, igMemoryDictionary 0x70 and 0x78
   (rows moved to `docs/hard-functions-done.md`).
 - What the dump showed (`tools/mwdump.py` + `tools/mwdump_read.py DUMP --function N`):
   - Plain locals are numbered in declaration order; the colourer takes the highest number
