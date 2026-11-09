@@ -6,7 +6,8 @@
 #include "common.h"
 
 struct igVec4f;
-struct Ps2Thread;
+struct Ps2VramBlock;
+struct Ps2ListNode;
 
 extern "C" {
 /* Sets the device fog mode and range: mode 0 (linear) scales 255 down from fogNear to fogFar,
@@ -53,12 +54,19 @@ void func_0024E780(int index, void* record);
    list (sig26). */
 void func_00258E80(int id, void* arg);
 void func_002614B0(int value);
-/* Returns the 64-bit word at the start of a frame-buffer texture record: the draw sequence
-   that last used it, which igPsx2VisualContext waits for (func_00246550(2, ...)) before
-   freeing the texture. 1911B0 holds these records as unsigned int handles (sig27). */
-s64 func_0025EEE0(s64* sequence);
-/* Called by 1911B0 on a type-3 texture entry's handles (sig27). */
-void func_00260450(Ps2Thread* t);
+/* GS memory blocks (0x48-byte records from the free list D_0047D6B8, 25BE10): the texture
+   and frame-buffer areas. func_0025FE20 takes one and records the size and format;
+   func_00260590 frees it and merges its area back into the free list (sig28). */
+Ps2VramBlock* func_0025FE20(int arg0, int w, int h, int z, int kind);
+void func_00260590(Ps2VramBlock* block);
+/* Returns the block's 64-bit word 0x00: the draw sequence that last used it, which
+   igPsx2VisualContext waits for (func_00246550(2, ...)) before freeing it (sig27, sig28). */
+s64 func_0025EEE0(Ps2VramBlock* block);
+/* Called by 1911B0 on a type-3 texture entry's blocks (sig27). */
+void func_00260450(Ps2VramBlock* block);
+/* GS memory list nodes (23DC20): word 0xC holds the block (sig28). */
+Ps2VramBlock* func_00240860(Ps2ListNode* node);
+void func_00240CE0(Ps2ListNode* node);
 }
 
 #endif
