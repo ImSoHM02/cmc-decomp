@@ -1,24 +1,23 @@
 # alch11v hand-off (volume chain on alchemy_1169E0)
-Last lane: alch222 (from `f72a588`). See matching-log "## alch222".
+Last lane: alch224 (from `a5ddf30`). See matching-log "## alch224".
 ## Done this lane
-- Renamed igLocationTable 0x74 to `vfunc74__15igLocationTableFUii`, header slot
-  `bool vfunc74(unsigned int key, int index)` (every return is 0/1); byte-identical, own commit.
-- igLocationTable 0x78 (`build/alch222/a2.txt`, a1.txt's head + 0x78), igMetaObject 0x40
-  (alch220's `e1.txt` as drafted) and igMetaObject 0x2C (`c1.txt`) exact and unguarded.
-  0x2C: release each field not shared with `_parent`'s list, then an inline setCount(0)
-  spelled `if (0 >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*))))
-  func_0014CC20(list, 0); list->_count = 0;`, then release `_children`.
-- igLocationTable 0x74: guarded, 24 diffs, block placement only (row; `b5.txt` kept).
+- Retyped igContext slots 0x68/0x6C (and every override: igContextExt, igVisualContext,
+  igPointSpriteExt, igPsx2*Ext) to take `igContext* context`; symbols renamed to `...FP9igContext`.
+  Byte-identical, own commit `9800fd9`. igPointSpriteExt 0x6C now casts `(igVisualContext*)context`.
+- igContext 0x60 exact first try (`build/alch224/a1.txt`; release + `ext = NULL` when vfunc68 is 0).
+- igLocationTable 0x74 exact (`b1.txt`): `for (;;)` with `set(bucket, index); break;` on an empty
+  bucket and `if (++i >= probes) { vfunc78(capacity * 2); return false; }`, then `return true;` last.
+  The `while (data[bucket] != -1)` form gave 32.
+- igMemoryPoolContextInfo 0x64 exact (`c2.txt`): `if ((info = func_001596D0(this, i)) != NULL)`
+  (a declaration with initialiser and `if (info)`: 2 diffs, move/beqz order).
+- igExternalInfoEntry 0x6C exact first try (`d1.txt`): if/else with two func_0013B360 calls.
 ## Open targets (in order)
-- igLocationTable 0x74 placement (row: next is a flag/`break` shape or a `while (!= -1)` loop).
-- igContext 0x60 (`vfunc60__9igContextFPCc`): needs igContextExt slots 0x68/0x6C taking the
-  context: func_0013A0B0(this, name) gives a meta, func_0013A2D0(this, meta) a found extension,
-  else func_0015D620(meta, func_00160E30(this)), `ext->vfunc68(this)` (release + NULL on 0),
-  func_00161B00(_pExtInstances, ext), release, `ext->vfunc6C(this)`. 0x6C takes igVisualContext*
-  in the header: a signature question for the orchestrator before writing it.
-- igMemoryPoolContextInfo 0x64 (loop over func_001596C0(this) items through func_001596D0,
-  prints with func_00164010/func_00164260, calls item vfunc64), igMallocMemoryPool 0xD8/0xEC,
-  igObjectDirEntry/igExternalDirEntry/igExternalInfoEntry 0x6C (not looked at).
+- igExternalDirEntry 0x6C (0x1453C0): `_externalFilePath = file->_basePath` (igStringRef from
+  char*), `vfunc9C(file->_userLoadFunction)` (slot 0x9C needs a parameter: rename
+  `vfunc9C__18igExternalDirEntryFv` first), then if `_ref == NULL && !D_0046E81C` a
+  `func_00167D20(D_00429E30, _entryName, _externalFilePath)` result switch (case 2 sets
+  D_0046E81C = 1; case 1 nothing), then `func_0013B360(file, _index, _ref)`.
+- igObjectDirEntry 0x6C, igMallocMemoryPool 0xD8/0xEC (not looked at).
 - igEventTracker 0xA4/0xAC/0x9C: need the stack record class (ctor func_00144F60, dtor
   func_00145120(obj, -1)) with C++ symbols; not done.
 - igEventTracker 0x74 colouring (row), then igLocationTable 0x64 and igMemoryDictionary 0x70/0x78.
@@ -26,12 +25,11 @@ Last lane: alch222 (from `f72a588`). See matching-log "## alch222".
   the shared cast template, igMemoryPool slot 0x64, igMallocMemoryPool init/alloc/check and
   slots 0x188/0x18C.
 ## Avoid
-- igLocationTable 0x74: early `return true` forms (50-63 diffs), `data`/`hash` locals.
 - igEventTracker 0x74: declaration orders, `for`, `break` (row).
-- 0x64: result/table declaration orders, `name` placement and assignment orders (alch216 row).
+- igLocationTable 0x64: result/table declaration orders, `name` placement and assignment orders.
 - igMemoryDictionary 0x70/0x78: orders already tried (alch213 rows).
 ## Tools
-- `build/alch222/keep.sh FILE...` (try.sh --keep per file), `runv.sh`, `showasm.sh`.
-  Guarded put: `python tools/lane/try.py put alchemy/alchemy_1169E0 FILE` with `#nm` after `//==`.
+- `bash tools/lane/try.sh alchemy/alchemy_1169E0 FILE [--keep]`; side-by-side diff in
+  `build/try/alchemy_1169E0.chk`. alch222's `keep.sh`, `runv.sh`, `showasm.sh` in worker_tools.
 ## Rows to read
-- `docs/hard-functions.md` igLocationTable 0x74 row (alch222), igEventTracker 0x74 row.
+- `docs/hard-functions.md` igEventTracker 0x74 row, igLocationTable 0x64 row, igMemoryDictionary rows.
