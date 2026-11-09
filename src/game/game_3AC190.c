@@ -80,7 +80,6 @@ extern "C" {
 extern s32 (*jtbl_00424590[])(void);
 extern s32 (*jtbl_00424610[])(void);
 extern s32 (*jtbl_00424640[])(void);
-extern s32 (*jtbl_00424660[])(void);
 
 extern s64 D_004934C8;
 extern u16 D_004FE966;
@@ -644,7 +643,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0460);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0DD0);
 
-#ifdef NON_MATCHING
 extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32 arg4, s32 arg3) {
     if (node != NULL) {
         igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
@@ -673,9 +671,11 @@ extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32
     }
     return D_00505628->hit;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0E10);
-#endif
+
+/* Declared next to its one user. MWCC holds back the code of a function that uses a class
+   template's members (func_003B0E10's igRef) until the next file-scope declaration that is not
+   a function definition, so this one also keeps func_003B0E10 in its place (game55). */
+extern s32 (*jtbl_00424660[])(void);
 
 s32 func_003B1040(void) {
     return jtbl_00424660[D_0048FD40.args[0]]();
