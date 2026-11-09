@@ -1,6 +1,14 @@
 #include "common.h"
 #include "game/anim.h"
 #include "alchemy/igPsx2Media.h"
+/* Byte tables func_002B20A0 reads: a little-endian u16 start per high byte at 0x40C812, then
+ * 8-byte records at 0x40C850 whose bytes 1-3 hold a 24-bit value. */
+extern "C" u8 D_0040C812[];
+extern "C" u8 D_0040C813[];
+extern "C" u8 D_0040C851[];
+extern "C" u8 D_0040C852[];
+extern "C" u8 D_0040C853[];
+extern "C" u32 func_002B20A0(s32 id);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -336,7 +344,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1F70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1FE0);
 
+#ifdef NON_MATCHING
+u32 func_002B20A0(s32 id) {
+    s32 hi = (u16)id >> 8;
+    s32 lo = (id & 0xFF) * 8;
+    s32 start = (D_0040C813[hi * 2] << 8 | D_0040C812[hi * 2]) * 8;
+    s32 index = start + lo;
+
+    return D_0040C851[index] | (D_0040C853[index] << 16 | D_0040C852[index] << 8);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B20A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2130);
 
