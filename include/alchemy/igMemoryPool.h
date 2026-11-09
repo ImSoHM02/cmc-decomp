@@ -5,6 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 class igEventTracker; /* hand: alch10 */
+class igEventRecord; /* hand: alch234 */
 class igMemoryPoolInfo; /* hand: alch41 */
 
 /* igMemoryPool: meta 0x0046FAF0, size 0x8, abstract, registered by func_00122600.
@@ -67,27 +68,27 @@ public:
     virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 */ /* hand: alch20 */
     virtual char* vfuncDC(const char* string); /* 0xDC strdup through vfuncC4 */ /* hand: sig7 */
     virtual char* vfuncE0(const char* string, unsigned short alignment); /* 0xE0 aligned strdup through alloc */ /* hand: sig7 */
-    virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual igResult vfuncE8() = 0; /* 0xE8 */ /* hand: alch20 */
+    virtual igResult vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) = 0; /* 0xE4 allocates count blocks of the given sizes into blocks (pure) */ /* hand: alch234 */
+    virtual igResult vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) = 0; /* 0xE8 as 0xE4 with an alignment per block */ /* hand: alch20 */ /* hand: alch234 */
     virtual void vfuncEC(unsigned int count, void** blocks) = 0; /* 0xEC free of a block list, pure (0 in the vtable) */ /* hand: igref1; arguments from the overrides (alch226) */
     virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand: alch20 */
     virtual void vfuncF4(void* block) = 0; /* 0xF4 */ /* hand: alch20 */
-    virtual void vfuncF8(); /* 0xF8 placeholder, signature unknown (func_00152B80) */ /* hand: igref1 */
-    virtual void vfuncFC(); /* 0xFC placeholder, signature unknown (func_00152C00) */ /* hand: igref1 */
-    virtual void vfunc100(); /* 0x100 placeholder, signature unknown (func_00152D10) */ /* hand: igref1 */
-    virtual void vfunc104(); /* 0x104 placeholder, signature unknown (func_00152E10) */ /* hand: igref1 */
-    virtual void vfunc108(); /* 0x108 placeholder, signature unknown (func_00152F10) */ /* hand: igref1 */
-    virtual void vfunc10C(); /* 0x10C placeholder, signature unknown (func_00153020) */ /* hand: igref1 */
-    virtual void vfunc110(); /* 0x110 placeholder, signature unknown (func_00153120) */ /* hand: igref1 */
-    virtual void vfunc114(); /* 0x114 placeholder, signature unknown (func_001532B0) */ /* hand: igref1 */
-    virtual void vfunc118(); /* 0x118 placeholder, signature unknown (func_00153420) */ /* hand: igref1 */
-    virtual void vfunc11C(); /* 0x11C placeholder, signature unknown (func_00153530) */ /* hand: igref1 */
-    virtual void vfunc120(); /* 0x120 placeholder, signature unknown (func_00153630) */ /* hand: igref1 */
-    virtual void vfunc124(); /* 0x124 placeholder, signature unknown (func_00153790) */ /* hand: igref1 */
-    virtual void vfunc128(); /* 0x128 placeholder, signature unknown (func_001538D0) */ /* hand: igref1 */
-    virtual void vfunc12C(); /* 0x12C placeholder, signature unknown (func_00153A10) */ /* hand: igref1 */
-    virtual void vfunc130(); /* 0x130 placeholder, signature unknown (func_00153B10) */ /* hand: igref1 */
-    virtual void vfunc134(); /* 0x134 placeholder, signature unknown (func_00153BD0) */ /* hand: igref1 */
+    virtual void vfuncF8(igEventRecord* record, unsigned int mask, int depth); /* 0xF8: hands the record to the tracker (vfunc14C slot 0x60) when mask is 0 or shares a bit with func_00152B70's mask */ /* hand: alch234 */
+    virtual void* vfuncFC(unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0xFC: vfuncC0 with a type 1 event record */ /* hand: alch234 */
+    virtual void* vfunc100(unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x100: vfuncC4 with a type 1 event record */ /* hand: alch234 */
+    virtual void* vfunc104(unsigned int size, unsigned short alignment, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x104: alloc with a type 1 event record */ /* hand: alch234 */
+    virtual void* vfunc108(unsigned int count, unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x108: vfuncCC with a type 1 event record */ /* hand: alch234 */
+    virtual void* vfunc10C(unsigned int count, unsigned int size, unsigned short alignment, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x10C: vfuncD0 with a type 1 event record */ /* hand: alch234 */
+    virtual void* vfunc110(void* block, unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x110: vfuncD4 with type 3 (old block) and type 1 event records */ /* hand: alch234 */
+    virtual void* vfunc114(void* block, unsigned int size, unsigned short alignment, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x114: vfuncD8 with type 3 and type 1 event records */ /* hand: alch234 */
+    virtual char* vfunc118(const char* string, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x118: vfuncDC with a type 1 event record */ /* hand: alch234 */
+    virtual char* vfunc11C(const char* string, unsigned short alignment, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x11C: vfuncE0 with a type 1 event record */ /* hand: alch234 */
+    virtual igResult vfunc120(unsigned short count, unsigned int* sizes, void** blocks, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x120: vfuncE4 with one type 1 event record for the whole list */ /* hand: alch234 */
+    virtual igResult vfunc124(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x124: vfuncE8 with one type 1 event record for the whole list */ /* hand: alch234 */
+    virtual void vfunc128(unsigned int count, void** blocks, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x128: vfuncEC with one type 3 event record for the whole list */ /* hand: alch234 */
+    virtual void* vfunc12C(unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x12C: vfuncF0 with a type 1 event record */ /* hand: alch234 */
+    virtual void vfunc130(void* block, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x130: vfuncF4 with a type 3 event record */ /* hand: alch234 */
+    virtual void vfunc134(void* block, unsigned int mask, int x2C, int x38, int x40, int x44, int depth); /* 0x134: same code as 0x130 */ /* hand: alch234 */
     virtual int vfunc138() = 0; /* 0x138 */ /* hand: alch10 */
     virtual unsigned int vfunc13C(void* block) = 0; /* 0x13C a block's size, read from its header */ /* hand: igref1, alch39 */
     virtual bool vfunc140(void* block) = 0; /* 0x140 true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand: igref1, sig16 */
