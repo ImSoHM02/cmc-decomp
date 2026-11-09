@@ -3814,3 +3814,9 @@ usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - `findBinding`: an `isReflected()` bool member written with a flag keeps a bool but materialises it with branches (25); reverted, row updated.
 - `vfunc94__10igGeometryFv`: 34 of 36, the loop guard and constant placement differ; three spellings; row written.
 - GATES alch203 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (1 now 100%), 0 worse, 0 new; matched functions 7647 -> 7648
+
+## alch204, 2026-11-09
+- `func_0022EA60` exact and unguarded: `if (!node->hasMeta(igNode::_Meta))` with the new inline `igObject::hasMeta(igMetaObject* meta)` (`return getMeta() == meta;`), which loads the meta before the vcall and keeps the call result first in the compare (this lane's ruling).
+- `func_001B3950` exact and unguarded: the new `igPsx2ClutList` pool struct with an `isUsed(int)` inline; the loop guard is `i > -1` (`slti`/`beqz`), `i >= 0` gives `bgez`.
+- `func_001B40C0`: guarded NON_MATCHING, 7 register diffs (slot and texture locals swap s1/s2) over three spellings; row written.
+- GATES alch204 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (2 now 100%), 0 worse, 0 new; matched functions 7654 -> 7656

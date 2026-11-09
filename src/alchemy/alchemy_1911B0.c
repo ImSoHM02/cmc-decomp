@@ -255,6 +255,31 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igShortList.h"
 #include "alchemy/igUnsignedShortList.h"
 #include "alchemy/igStringObj.h"
+struct Ps2ListNode;
+extern "C" int func_00240860(Ps2ListNode* node);
+extern "C" void func_00240CE0(Ps2ListNode* node);
+struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; int _10; int _14; }; /* igPsx2ClutEntry with word 0x8 as the GS memory node */
+/* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
+struct igPsx2ClutList {
+    unsigned short _count;
+    unsigned short _freeCapacity;
+    unsigned short _freeCount;
+    unsigned short* _free;
+    igPsx2ClutSlot* _data;
+    bool isUsed(int handle) {
+        if (handle < _count && handle >= 0) {
+            for (int i = 0; i < _freeCount; i++) {
+                if (handle == _free[i]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+    igPsx2ClutSlot* at(int index) { return &_data[index]; }
+};
+extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle);
 extern "C" void func_0024CC30(void* arg);
 struct igPsx2ContextNode { char _pad00[8]; int _08; igObject* _object; bool _10; char _pad11[7]; char _18[0x390]; long _3A8; char _pad3B0[8]; igPsx2ContextNode* _next; }; /* hand: alch176. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
 extern "C" unsigned int func_0025FE20(int arg0, int w, int h, int z, int kind);
@@ -7034,7 +7059,22 @@ extern "C" void func_001B37A0(igPsx2ClutEntry* entry) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3800);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3950);
+extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
+    for (int i = ((igPsx2ClutList*)context->_pClutList)->_count - 1; i > -1; i--) {
+        if (((igPsx2ClutList*)context->_pClutList)->isUsed(i)) {
+            func_001B3A40(context, i);
+        }
+    }
+    if (arg == 0) {
+        igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
+        if (list != NULL) {
+            func_0014F610(list->_data);
+            func_0014F610(list->_free);
+            func_0014F780(list);
+        }
+        context->_pClutList = NULL;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3A40);
 
@@ -7060,7 +7100,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3F80);
 
+#ifdef NON_MATCHING
+/* Frees a CLUT handle: its GS texture and memory node (alch204; s1/s2 swapped, see hard-functions.md). */
+extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
+    igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
+    if (list->isUsed(handle)) {
+        igPsx2ClutSlot* slot = list->at(handle);
+        if (slot->_node != NULL) {
+            int texture = func_00240860(slot->_node);
+            func_00246550(2, func_0025EEE0(texture));
+            func_00260590(texture);
+            func_00240CE0(slot->_node);
+        }
+        slot->_node = NULL;
+        context->_currentCLUT = -1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B40C0);
+#endif
 
 void igPsx2VisualContext::vfunc08() {
     igVisualContext::vfunc08();
