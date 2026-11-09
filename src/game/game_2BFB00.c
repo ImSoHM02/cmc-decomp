@@ -180,7 +180,6 @@ s32 func_002C32F0(void); s32 func_002C3390(void); s32 func_002C3400(void); s32 f
 s32 func_002C34C0(void); s32 func_002C34E0(void);
 }
 
-#ifdef NON_MATCHING
 s32 func_002BFB00(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u16 time = op[1] | (op[2] << 8);
@@ -204,9 +203,6 @@ s32 func_002BFB00(void) {
     D_0048FD40.pos += 5;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002BFB00);
-#endif
 
 void func_002BFC30(UnkCamState *dst, UnkCamState *src) {
     func_002BFCB0(dst, src);
