@@ -116,14 +116,14 @@ void func_00374A90(UnkKeyItem *item);
 void func_003758E0(UnkKeyItem *item);
 void func_00375A80(UnkKeyItem *item);
 void func_00339E10(void *entry);
-void func_0033A190(void *entry);
+void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(UnkKeyItem *item, s32 on);
 s32 func_00377660(void);
 void func_003777B0(UnkActor *actor, u32 mask, s32 mode);
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
-void func_00377C00(UnkActor *actor);
+void func_00377C00(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3);
 void func_00377CB0(UnkActor *actor);
 s32 func_003B8580(s32 handle, s32 mask, s32 arg2);
 
@@ -564,11 +564,19 @@ extern "C" f32 *func_00377B90(UnkActor *actor) {
     return &actor->unkE8.x;
 }
 
-void func_00377C00(UnkActor *actor) {
-    func_0033A190(D_004869B0->entries[actor->entry]);
+void func_00377C00(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3) {
+    func_0033A190(D_004869B0->entries[actor->entry], alpha, arg2, arg3);
 }
 
+#ifdef NON_MATCHING
+/* func_0033A190 on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */
+extern "C" void func_00377C20(UnkActor *actor, s32 first, s32 alpha, s32 b, s32 c) {
+    func_0033A190(D_004869B0->entries[actor->entry], first, 0, 0);
+    func_0033A190(D_004869B0->entries[actor->entry], alpha, b, c);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377C20);
+#endif
 
 void func_00377CB0(UnkActor *actor) {
     func_00339E10(D_004869B0->entries[actor->entry]);
