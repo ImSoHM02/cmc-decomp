@@ -421,7 +421,25 @@ s32 func_002F42A0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Battle opcode: runs command 0 of game_3D3290's queue with the operand byte (bit 7: the low
+ * bits name a side whose base is used instead). */
+extern "C" s32 func_002F42D0(void) {
+    u8 code = D_0048FD40.code[D_0048FD40.pos];
+    s32 value = code & 0x7F;
+    s32 indirect = (code & 0x80) ? 1 : 0;
+
+    if (indirect) {
+        value = D_004FDFD0->sides[(u8)value]->base;
+    }
+    func_003D4DD0();
+    func_003D4D00(0, value);
+    D_0048FD40.pos++;
+    return 0x81;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F42D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
 

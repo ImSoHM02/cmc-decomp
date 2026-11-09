@@ -49,8 +49,18 @@ typedef struct UnkMsgTable300 {
     /* 0x200 */ UnkMsgWindow300 *windows[64];
 } UnkMsgTable300;
 
+/* A side's 0x78-byte record (game/battle.h's UnkBattleSide). */
+typedef struct UnkSide300 {
+    /* 0x00 */ char pad00[0x78];
+    ~UnkSide300() {}
+} UnkSide300;
+
 typedef struct UnkMgr3A88 {
-    /* 0x0000 */ UnkMgrObj *objs[0xE21]; /* the n-th has the message table's window n */
+    /* 0x0000 */ UnkMgrObj *objs[84]; /* the n-th has the message table's window n */
+    /* 0x0150 */ UnkSide300 *sides[3];
+    /* 0x015C */ char pad015C[0x3724];
+    /* 0x3880 */ u8 unk3880; /* bit 0: func_00305DA0 does nothing */
+    /* 0x3881 */ char pad3881[3];
     /* 0x3884 */ UnkMsgTable300 *msgs; /* the message table (game/message.h) */
     /* 0x3888 */ char pad3888[0x200];
 } UnkMgr3A88;
@@ -65,6 +75,12 @@ typedef struct UnkObj306310 {
     /* 0x1A4 */ u8 data[1];
 } UnkObj306310;
 
+/* A sound volume (game_2FC0B0's UnkVolume): its status at 0x0E. */
+typedef struct UnkVolume300 {
+    /* 0x00 */ char pad00[0xE];
+    /* 0x0E */ u16 status;
+} UnkVolume300;
+
 extern "C" {
 
 extern u8 D_0049D6BA;
@@ -74,8 +90,8 @@ extern UnkMgr3A88 *D_004FDFD0;
 void *func_0014F420(u32 size);
 void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
 void func_002B6360(void *value, void (*callback)(void *, void *), void *arg);
-void func_00302BD0(void);
-void func_003039A0(void);
+s32 func_00302BD0(void);
+s32 func_003039A0(void);
 void func_003048C0(s32 id, u8 *text);
 void func_00304940(s32 id);
 UnkEntry *func_00304970(void);
@@ -85,7 +101,14 @@ void func_00305A30(void);
 void func_00305A90(void);
 UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
 void func_00305B40(UnkMgr3A88 *mgr, s32 flags);
+void func_00305FD0(UnkMgrObj *obj, s32 flags);
+void func_003060A0(UnkMgrObj *obj, u8 a);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
+void func_00306490(UnkMgrObj *obj);
+void func_0030BDC0(UnkMsgTable300 *table, s32 index);
+void func_0030C3B0(UnkMsgTable300 *table);
+void func_0039FAE0(void);
+void func_0039FF70(void *arg);
 u8 *func_0030BEF0(UnkMsgTable300 *table, s32 group, u16 n, s32 *size);
 void func_0030A030(void *value, void *obj);
 
@@ -132,7 +155,32 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003026B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
 
+#ifdef NON_MATCHING
+/* Drops the command at the read pointer of the queue ring (D_0049BD90-D_0049BE90) unless the
+ * song D_0049BF46 is 0x83 or 0x82. */
+extern "C" s32 func_00302BD0(void) {
+    extern u16 D_0049BF46;
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+    extern s32 D_0049BE90[];
+
+    if (D_0049BF46 != 0x83 && D_0049BF46 != 0x82) {
+        D_0049BE94 = 0;
+        if (D_0049BD87 != 0) {
+            D_0049BD8C++;
+            if (D_0049BD8C == D_0049BE90) {
+                D_0049BD8C = D_0049BD90;
+            }
+            D_0049BD87--;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302BD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302C70);
 
@@ -140,7 +188,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
 
+#ifdef NON_MATCHING
+/* func_00302BD0 for the current volume (D_0049BF34): drops the queued command unless its
+ * status is 0x83 or 0x82. */
+extern "C" s32 func_003039A0(void) {
+    extern UnkVolume300 *D_0049BF34;
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+    extern s32 D_0049BE90[];
+    s32 status = D_0049BF34->status;
+
+    if (status != 0x83 && status != 0x82) {
+        D_0049BE94 = 0;
+        if (D_0049BD87 != 0) {
+            D_0049BD8C++;
+            if (D_0049BD8C == D_0049BE90) {
+                D_0049BD8C = D_0049BD90;
+            }
+            D_0049BD87--;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003039A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303A40);
 
@@ -267,9 +341,47 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305B40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305BF0);
 
+#ifdef NON_MATCHING
+/* Removes side n: its object (func_003060A0, then the deleting destructor), its message
+ * window and its record. */
+extern "C" void func_00305D00(UnkMgr3A88 *mgr, s32 n) {
+    if (mgr->objs[n] != NULL) {
+        func_003060A0(mgr->objs[n], 0);
+        if (mgr->objs[n] != NULL) {
+            func_00305FD0(mgr->objs[n], 1);
+        }
+        mgr->objs[n] = NULL;
+    }
+    func_0030BDC0(mgr->msgs, n);
+    delete mgr->sides[n];
+    mgr->sides[n] = NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305D00);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
+    extern u8 D_00505380[];
+    extern u8 D_00505386;
+    s32 i;
+
+    if (!(mgr->unk3880 & 1)) {
+        if (D_00505386 != 0) {
+            func_0039FF70(D_00505380);
+        }
+        for (i = 0; i < 64; i++) {
+            if (mgr->objs[(u8)i] != NULL) {
+                func_00306490(mgr->objs[(u8)i]);
+            }
+        }
+        func_0030C3B0(mgr->msgs);
+        func_0039FAE0();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305DA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E40);
 

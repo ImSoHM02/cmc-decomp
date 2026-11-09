@@ -953,7 +953,35 @@ void func_002FFB80(void) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Counts the queued commands (the ring D_0049BD90-D_0049BE90 from its read pointer) whose top
+ * byte is 0x0C. */
+s32 func_002FFBC0(void) {
+    u8 count = D_0049BD87;
+    s32 n = 0;
+
+    if (count != 0) {
+        s32 *p = D_0049BD8C;
+        s32 i;
+
+        if (p == D_0049BE90) {
+            p = D_0049BD90;
+        }
+        for (i = 0; i < count; i++) {
+            if ((*p & 0xFF000000) == 0x0C000000) {
+                n++;
+            }
+            p++;
+            if (p == D_0049BE90) {
+                p = D_0049BD90;
+            }
+        }
+    }
+    return n;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFBC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFC60);
 
