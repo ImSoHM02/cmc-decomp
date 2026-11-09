@@ -414,6 +414,7 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" void func_0013B360(igDirectory* directory, int index, igObject* object);
 extern "C" char D_0042F108[];
 extern "C" char D_0042AA90[];
 extern "C" char D_00429A10[];
@@ -10459,7 +10460,18 @@ void igExternalDirEntry::vfunc2C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__22igExternalIndexedEntryFv);
 
+#ifdef NON_MATCHING
+void igExternalInfoEntry::vfunc6C(igIGBFile* file) {
+    igInfo* info = (igInfo*)func_0013B920(((igDirectory**)file->_externalDirectoryList->_data)[_directoryIndex], _infoName._string);
+    if (info) {
+        func_0013B360(file, _index, info->vfunc58(_key._string));
+    } else {
+        func_0013B360(file, _index, NULL);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__19igExternalInfoEntryFP9igIGBFile);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145B40);
 
