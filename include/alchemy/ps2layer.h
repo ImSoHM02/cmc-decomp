@@ -6,6 +6,7 @@
 #include "common.h"
 
 struct igVec4f;
+struct Ps2Thread;
 
 extern "C" {
 /* Sets the device fog mode and range: mode 0 (linear) scales 255 down from fogNear to fogFar,
@@ -49,6 +50,12 @@ void func_0024E780(int index, void* record);
    list (sig26). */
 void func_00258E80(int id, void* arg);
 void func_002614B0(int value);
+/* Returns the 64-bit word at the start of a frame-buffer texture record: the draw sequence
+   that last used it, which igPsx2VisualContext waits for (func_00246550(2, ...)) before
+   freeing the texture. 1911B0 holds these records as unsigned int handles (sig27). */
+s64 func_0025EEE0(s64* sequence);
+/* Called by 1911B0 on a type-3 texture entry's handles (sig27). */
+void func_00260450(Ps2Thread* t);
 }
 
 #endif

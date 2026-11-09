@@ -332,8 +332,6 @@ extern int D_004720EC[]; /* counts redundant texture coordinate source sets, per
 extern int D_0047210C[]; /* counts redundant texture coordinate index sets, per unit */
 extern "C" void func_0025BED0(int source);
 extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle);
-extern "C" void func_00260450(unsigned int texture);
-extern "C" long func_0025EEE0(unsigned int texture);
 extern int D_00471F3C;
 extern int D_00471EC0; /* number of hardware light slots */
 extern int* D_00471EC8; /* slot -> light entry, -1 when free */
@@ -7147,7 +7145,7 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
         igPsx2ClutSlot* slot = list->at(handle);
         if (slot->_node != NULL) {
             int texture = func_00240860(slot->_node);
-            func_00246550(2, func_0025EEE0(texture));
+            func_00246550(2, func_0025EEE0((s64*)texture));
             func_00260590(texture);
             func_00240CE0(slot->_node);
         }
@@ -9983,15 +9981,15 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
     }
     if (entry->_14 == 3) {
         if (entry->_48[0]) {
-            func_00260450(entry->_48[0]);
+            func_00260450((Ps2Thread*)entry->_48[0]);
             if (entry->_4C) {
-                func_00260450(entry->_4C);
+                func_00260450((Ps2Thread*)entry->_4C);
             }
         }
     } else if (entry->_48) {
         for (int i = 0; i < 8; i++) {
             if (entry->_48[i]) {
-                func_00246550(2, func_0025EEE0(entry->_48[i]));
+                func_00246550(2, func_0025EEE0((s64*)entry->_48[i]));
                 func_00260590(entry->_48[i]);
                 entry->_48[i] = 0;
             }
