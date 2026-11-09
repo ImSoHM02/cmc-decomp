@@ -519,6 +519,7 @@ extern "C" void func_0014D320(igLocationTable* table);
 extern "C" void func_0013FC50(igEventTracker* tracker, int a);
 extern "C" void* func_0013E110(igDriverDatabase* database);
 extern "C" igMemoryPool* func_00160E30(igObject* object);
+extern "C" void* func_00160B60(igObject* object);
 extern unsigned int D_003F0000;
 extern "C" int ChangeThreadPriority(int id, int priority);
 extern unsigned int D_003F06A8;
@@ -13159,13 +13160,27 @@ extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int val
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__8igObjectFv);
+igObject::igObject() {
+}
 
 igObject::igObject(igMetaObject* meta) {
     func_0015EF40(this, _Meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__8igObjectFP12igMetaObjecti);
+igObject::igObject(igMetaObject* meta, int flag) {
+    _countBits._count = 1;
+    _countBits._flag = false;
+    if (D_00470908->_poolsReady) {
+        igMemoryPool* pool = func_00152580(func_00160B60(this));
+        if (pool) {
+            _countBytes._poolIndex = pool->vfunc154();
+        } else {
+            _countBytes._poolIndex = 0;
+        }
+    } else {
+        _countBytes._poolIndex = 0;
+    }
+}
 
 void igObject::vfunc08() {
 }
