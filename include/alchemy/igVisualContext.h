@@ -5,6 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igContext.h"
 
+class igCustomState;
 class igCustomStateCollectionList;
 class igCustomStateFieldList;
 class igMemoryPool;
@@ -289,7 +290,7 @@ public:
     virtual int vfunc414(); /* 0x414 */ /* hand: alch8 */
     virtual int vfunc418(); /* 0x418 */ /* hand: alch8 */
     virtual void vfunc41C(); /* 0x41C placeholder, signature unknown (func_0019EEB0) */ /* hand: igref1 */
-    virtual void vfunc420(); /* 0x420 placeholder, signature unknown (func_0019F450) */ /* hand: igref1 */
+    virtual igCustomState* vfunc420(int collectionIndex, unsigned int stateIndex); /* 0x420 custom state by collection and index (func_0019F450, alch212) */
     virtual void vfunc424(); /* 0x424 placeholder, signature unknown (func_0019F4C0) */ /* hand: igref1 */
     virtual void vfunc428(); /* 0x428 placeholder, signature unknown (func_0019F670) */ /* hand: igref1 */
     virtual void vfunc42C(); /* 0x42C placeholder, signature unknown (func_0019F7D0) */ /* hand: igref1 */

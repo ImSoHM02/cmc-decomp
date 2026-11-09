@@ -4341,7 +4341,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019ED80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc41C__15igVisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc420__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc420__15igVisualContextFiUi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc424__15igVisualContextFv);
 
