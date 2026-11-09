@@ -262,7 +262,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A94C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A95A0);
 
-#ifdef NON_MATCHING
 /* Script opcode: sets bit 0 of the attacker's flags at D_004FE120 and stores the smaller of the
  * current actor's info 0x1A and 0x08 at D_004FE112 (members of the attack state D_004FE10C). */
 extern "C" s32 func_003A9660(void) {
@@ -282,9 +281,6 @@ extern "C" s32 func_003A9660(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9660);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A96E0);
 

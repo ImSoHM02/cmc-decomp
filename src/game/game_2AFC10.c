@@ -125,7 +125,6 @@ void func_002B6520(u8 *arg0, u8 *arg1, s32 arg2);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFC10);
 
-#ifdef NON_MATCHING
 extern "C" void func_002AFD20(UnkObj2AFD20 *obj) {
     obj->a.x = D_004373E0[0];
     obj->a.y = D_004373E0[1];
@@ -141,9 +140,6 @@ extern "C" void func_002AFD20(UnkObj2AFD20 *obj) {
     obj->c.w = D_004373F0[3];
     obj->flags = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFD20);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002AFDA0);
 

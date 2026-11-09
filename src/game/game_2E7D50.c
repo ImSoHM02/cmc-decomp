@@ -337,7 +337,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2DF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2E80);
 
-#ifdef NON_MATCHING
 /* Battle opcode: step 0 runs command 4 of game_3D3290's queue; step 1 waits for it. */
 extern "C" s32 func_002F2F90(void) {
     switch (D_0048FD40.step) {
@@ -354,9 +353,6 @@ extern "C" s32 func_002F2F90(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2F90);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
 
@@ -408,7 +404,6 @@ extern "C" s32 func_002F4CD0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CF0);
 
-#ifdef NON_MATCHING
 extern "C" s32 func_002F4FD0(void) {
     extern UnkScriptSave D_00492460;
 
@@ -418,9 +413,6 @@ extern "C" s32 func_002F4FD0(void) {
     D_00492460.code = D_0048FD40.code + D_0048FD40.pos;
     return 0x81;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4FD0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5050);
 
@@ -465,7 +457,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5660);
 
-#ifdef NON_MATCHING
 extern "C" s32 func_002F5770(void) {
     if ((u16)func_003189D0(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
         return func_002DE550(0);
@@ -473,8 +464,5 @@ extern "C" s32 func_002F5770(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5770);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F57F0);
