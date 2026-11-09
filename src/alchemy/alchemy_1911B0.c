@@ -10586,10 +10586,10 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
     void* normals = array->_vdata[1] ? array->_vdata[1] : 0;
     float* weights = array->_blendWeights;
     if (array->_blendIndices) {
-        func_0023F750(positions, matrices, weights, array->_blendIndices, (*format & 0xF0) >> 4);
+        func_0023F750(positions, matrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
         func_0023FCC0(array->_numVerts, (*format & 0xF0) >> 4, *verts, matrixCount);
         if ((*format & 2) && normalMatrices) {
-            func_0023F750(normals, normalMatrices, weights, array->_blendIndices, (*format & 0xF0) >> 4);
+            func_0023F750(normals, normalMatrices, weights, array->_blendIndices, (unsigned char)((*format & 0xF0) >> 4));
             func_0023FCC0(array->_numVerts, 1, *norms, matrixCount);
         }
     }
