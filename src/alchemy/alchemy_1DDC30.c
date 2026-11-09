@@ -9177,12 +9177,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209660);
 
 #ifdef NON_MATCHING
+#ifdef NON_MATCHING
 extern "C" void func_00209740(igObject* a, igObject* b) {
-    igObject* result = func_00208A10(b, a);
+    igCommonTraversal* traversal = (igCommonTraversal*)a;
+    igObject* result = func_00208A10(b, traversal);
     igMatrix44f* matrix = (igMatrix44f*)((char*)b + D_00473030->_offset);
     func_001D9F90(matrix, (const igMatrix44f*)result);
-    func_00209080(result, (igTransform*)b, (igCommonTraversal*)a);
+    func_00209080(result, (igTransform*)b, traversal);
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209740);
+#endif
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209740);
 #endif
