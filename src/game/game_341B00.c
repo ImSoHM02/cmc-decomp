@@ -51,7 +51,7 @@ typedef struct UnkSlotTable {
 
 extern "C" {
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
-u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size);
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
 /* View: game_309F50 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
@@ -896,33 +896,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349090);
 #endif
 
 /* Card 0x115's name has one message per side and rank (level below 3, 6, 8 or above). */
-#ifdef NON_MATCHING
 s32 func_00349300(UnkTextBuf *pkt, s32 arg1) {
+    s32 width;
+    s32 text;
     UnkActor *rec = &D_004FEA30[func_0032E310(0xFE, 0)];
-    UnkActorInfo *info = rec->info;
-    u16 id = info->id;
-    u16 text;
     UnkTextWindow *mem;
     UnkTextWindow *font;
-    s32 level;
-    u8 rank;
-    s32 width;
 
-    if (id == 0x115) {
-        level = info->level;
-        if (level < 3) {
-            rank = 0;
-        } else if (level < 6) {
-            rank = 1;
-        } else if (level < 8) {
-            rank = 2;
-        } else {
-            rank = 3;
-        }
-        text = rank + (rec->unk136 * 4 + 0x136);
-    } else {
-        text = id;
-    }
+    text = Actor_cardRecordId(rec);
     mem = (UnkTextWindow *)func_0014F420(0x1A64);
     font = mem;
     if (mem != NULL) {
@@ -942,9 +923,6 @@ s32 func_00349300(UnkTextBuf *pkt, s32 arg1) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349300);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349500);
 

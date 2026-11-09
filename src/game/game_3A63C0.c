@@ -188,27 +188,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7E20);
 s32 func_003A7EF0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[func_0032E310(0xFE, 0)];
-    UnkActorInfo *info = actor->info;
-    u16 id = info->id;
-    u16 card;
-    u16 kind;
-    if (id == 0x115) {
-        s32 level = info->level;
-        u8 tier;
-        if (level < 3) {
-            tier = 0;
-        } else if (level < 6) {
-            tier = 1;
-        } else if (level < 8) {
-            tier = 2;
-        } else {
-            tier = 3;
-        }
-        card = tier + (actor->unk136 * 4 + 0x136);
-    } else {
-        card = id;
-    }
-    kind = D_0041AB90[card].kind;
+    u16 kind = D_0041AB90[Actor_cardRecordId(actor)].kind;
+
     D_0048FD40.pos += (s16)(op[kind * 2 + 1] << 8 | kind * 2 + op[kind * 2]);
     return 1;
 }
