@@ -14413,7 +14413,6 @@ igResult igArenaMemoryPool::vfunc180() {
     return result;
 }
 
-#ifdef NON_MATCHING
 extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
     igResult result;
@@ -14442,9 +14441,6 @@ extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001717B0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171970);
 
