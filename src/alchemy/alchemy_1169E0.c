@@ -9238,7 +9238,22 @@ int igCallStackTable::vfunc64(unsigned int* stack) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igCallStackTableFPUi);
 
+#ifdef NON_MATCHING
+unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
+    unsigned int hash = 0;
+    unsigned int count = _hashIndex ? _hashIndex->_count : 0;
+    if (stack && _hashIndex && count) {
+        while (*stack) {
+            hash += *stack;
+            stack++;
+        }
+        return hash % count;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igCallStackTableFPUi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__16igCallStackTableFPUii);
 
