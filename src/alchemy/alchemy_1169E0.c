@@ -14414,7 +14414,6 @@ int igVirtualCFuncMetaField::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E4E0);
 
-#ifdef NON_MATCHING
 extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* end;
@@ -14467,13 +14466,9 @@ extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E9D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016ED50);
 
-#ifdef NON_MATCHING
 extern "C" void func_0016F400(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* prev;
@@ -14516,9 +14511,6 @@ extern "C" void func_0016F400(igArenaMemoryPool* pool, igArenaChunk* chunk) {
         func_0016ED50(pool, next);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016F400);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016F880);
 
