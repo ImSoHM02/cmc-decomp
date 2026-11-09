@@ -4419,3 +4419,18 @@ Declarations only (game62/game63 had the bodies).
 - **D_00437420:** `extern const igVec4f D_00437420` in `include/game/orient.h`; game_32B1C0's four `f32` externs (D_00437420..2C) become `.x .y .z .w` (func_0032B480 instructions and relocations unchanged), game_373860 includes orient.h. game_2AB7A0 keeps its `const UnkVec4` extern: its `func_002AEF30` passes it with a `UnkVec4 dir` to `func_001DD370` and `func_002B0BF0(UnkPose*, UnkVec4*, ...)`, so unifying means changing that body's types (`dir` and func_002B0BF0's parameter to igVec4f).
 - Scripts: build/sig32/ (apply1-4.py, relocs.py, fnrel.py = side by side with relocations, base vs expected; quickscore.sh).
 - GATES sig32 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 1 better (0 now 100%), 0 worse, 0 new; matched functions 7931 -> 7931.
+
+## game63, 2026-11-09
+Volume in game code: bare `INCLUDE_ASM` game functions with no `hard-functions.md` row, smallest
+first (`build/game63/cands.py`: 809 at the start, 87 under 40 instructions, 254 under 80).
+- **Exact and unguarded (7):** `func_002B7870` (a tail call to the MMI colour lerp
+  `func_002B7880`, `s32` arguments), `func_002F15C0` (3-entry step table), `func_002F0080`
+  (member-by-member copy through `func_002C26B0`, `func_002F00E0`, `func_001D9F90`; struct
+  `UnkPlacement`), `func_00317860` (an `igNamedObject`'s `_name._string` or `D_004418E8`),
+  `func_0033C050` (`D_00470B30->vfunc54()->vfuncDC()`, igThreadManager/igThread headers),
+  `func_0033C440` (element destructor: `func_0033E630(obj, 0)`, then `func_0014F780` if
+  `(s16)flags > 0`), `func_0038B400` (the twin of `func_0038B460` with 1).
+- **Rows:** `func_002F57F0` (13-entry table copy coloured differently), `func_00306430` (the
+  layer loaded before the key in the loop's call).
+- Lesson: "not found (base)" from `try.sh` is C++ linkage; `extern "C"` on the definition.
+- GATES game63 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 7931 -> 7938. Fresh build 7e40ec73e5d6c3f7712c144f50c2f37a44166cce.

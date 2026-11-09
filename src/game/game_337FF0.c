@@ -1,5 +1,9 @@
 #include "common.h"
 #include "game/stage.h"
+#include "alchemy/igThreadManager.h"
+#include "alchemy/igThread.h"
+
+extern "C" igThreadManager *D_00470B30;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -232,7 +236,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BD50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BE70);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C050);
+/* Calls slot 0xDC of the calling thread's igThread. */
+extern "C" void func_0033C050(void) {
+    D_00470B30->vfunc54()->vfuncDC();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
 
@@ -275,7 +282,18 @@ void func_0033C380(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C3D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C440);
+extern "C" void *func_0033E630(void *obj, s32 flags);
+
+/* Destroys one element (func_0033E630 without freeing it), then frees it if asked. */
+extern "C" void *func_0033C440(void *obj, s32 flags) {
+    if (obj) {
+        func_0033E630(obj, 0);
+        if ((s16)flags > 0) {
+            func_0014F780(obj);
+        }
+    }
+    return obj;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C4A0);
 

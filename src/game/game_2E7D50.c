@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/cardman.h"
 #include "game/battle.h"
+#include "alchemy/igMatrixStack.h"
 typedef struct UnkBoard2E7 {
     /* 0x00 */ char padBoard2E7[0x44];
     /* 0x44 */ u8 unk44;
@@ -190,7 +191,25 @@ extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
     return dst;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0080);
+/* Three vectors, a word and a matrix, copied member by member by func_002F0080. */
+typedef struct UnkPlacement {
+    /* 0x00 */ UnkVec4 a;
+    /* 0x10 */ UnkVec4 b;
+    /* 0x20 */ UnkVec4 c;
+    /* 0x30 */ s32 flags;
+    /* 0x34 */ igMatrix44f m;
+} UnkPlacement;
+
+extern "C" UnkVec4 *func_002C26B0(UnkVec4 *dst, const UnkVec4 *src);
+
+extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src) {
+    func_002C26B0(&dst->a, &src->a);
+    func_002F00E0(&dst->b, &src->b);
+    func_002C26B0(&dst->c, &src->c);
+    dst->flags = src->flags;
+    func_001D9F90(&dst->m, &src->m);
+    return dst;
+}
 
 UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src) {
     dst->x = src->x;
@@ -218,7 +237,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0D70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0E00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F15C0);
+extern "C" s32 func_002F1610(void);
+extern "C" s32 func_002F1620(void);
+
+/* Calls the handler for the current state (D_0048FDA1). */
+extern "C" s32 func_002F15C0(void) {
+    s32 (*handlers[3])(void) = { func_002F1610, func_002F1620, func_002F1630 };
+
+    return handlers[D_0048FD40.args[0]]();
+}
 
 extern "C" s32 func_002F1610(void) {
     return 1;
