@@ -344,6 +344,7 @@ s32 func_002C0080(void) {
     f32 d;
     u16 flags;
     UnkCamVec *r;
+    u8 cam;
     s32 index = op[0];
     u8 code = op[1];
     u16 mask = (op[3] << 8) | op[2];
@@ -382,11 +383,12 @@ s32 func_002C0080(void) {
         break;
     }
     func_002C1730(code);
-    func_0036D8E0(index);
+    cam = index;
+    func_0036D8E0(cam);
     func_0036CF60(0x10004, 1);
     func_0036DA40(D_004877F8);
     func_0036CF60(0x10004, 0);
-    func_0036E510(index, &target, &diff, &rot);
+    func_0036E510(cam, &target, &diff, &rot);
     diff.set(target.x - diff.x, target.y - diff.y, target.z - diff.z, target.w - diff.w);
     dist = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     switch (kind) {
