@@ -325,14 +325,22 @@ then `asm/`, the split stamp, the objects and `.ninja_log`/`.ninja_deps` are cop
 with their mtimes; the main checkout is only read). After `configure.py`, each build log entry
 whose hash is that of the worktree's command with the main checkout's root in place of the
 worktree's (the main checkout built it with the same command) gets the worktree command's
-hash. So ninja makes the same decisions it would in the main checkout: it rebuilds what a lane
+hash. Lanes build with the venv's ninja 1.13, whose log is version 7 (rapidhash). A main
+checkout built with an older ninja on the PATH (1.12 writes version 6, hashed with
+MurmurHash64A) would have its log deleted by ninja 1.13 and every output rebuilt, so `post`
+checks the version 6 entries with MurmurHash64A and writes the log as version 7; if not one
+entry checks out, or the log has another version, it leaves the log alone and the lane gets a
+full build. So ninja makes the same decisions it would in the main checkout: it rebuilds what a lane
 changed, what is stale or missing there, and anything built with another command (a compiler
 or flag change). The split is skipped when its inputs are the same and the main checkout's
 split is current. Disk per lane is the same as with a full build (about 75 MB `asm/` and
 75 MB objects, besides the 97 MB of tools). A lane set up from the main checkout's head takes
-about 40 to 65 s. The objdiff objects (`build/objdiff/`, `build/expected/`) are carried over
-only if the main checkout's build log has them, that is when its last build included the
-default target or the gates; otherwise each lane builds those (about 30 s).
+about 40 to 60 s, of which the first build is about 10 s (the link and the check, which the
+gates always run again). The objdiff objects (`build/objdiff/`, `build/expected/`) are
+carried over when the main checkout's build log has them, that is when one of its builds
+included the default target or the gates; otherwise each lane builds those (about 30 s). The
+setup prints `reuse: N build log entries carried over`; a `left alone (full build)` line there
+means the lane is building everything (about 2 to 5 minutes).
 
 `bash build/LANE/gates.sh` runs `tools/lane/gates.sh LANE`:
 

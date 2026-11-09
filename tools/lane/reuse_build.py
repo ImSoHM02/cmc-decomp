@@ -16,7 +16,7 @@ the same bytes, so ninja makes the same decisions it would make in the main chec
         the main checkout's copy gets that copy's mtime; every other one (different, or
         missing in MAIN) gets the current time, newer than any output, so whatever depends
         on it rebuilds. Then asm/, assets/, linker/ (when absent), build/split.stamp and split.log,
-        the objects under build/{asm,src,objdiff,expected}/ and .ninja_log and .ninja_deps
+        the objects under build/{asm,src,objdiff,expected,assets}/ and .ninja_log and .ninja_deps
         are copied with their mtimes (copies, never hard links: tools rewrite outputs).
   post: build.ninja names the tools by absolute path, so every command differs from the
         main checkout's by the root folder and its log hash would not match. For each log
@@ -26,8 +26,12 @@ the same bytes, so ninja makes the same decisions it would make in the main chec
         left as it is, and ninja rebuilds that output ("command line changed").
 
 Main-checkout outputs that are stale there stay stale here; a source the lane changes (now or
-later) is newer than its outputs. The hash is ninja 1.13's (build log v7, rapidhash); on any
-other log version `post` leaves the log alone, which means a full build.
+later) is newer than its outputs. The lane builds with the venv's ninja 1.13 (build log v7,
+rapidhash). A main checkout built with ninja 1.12 has a v6 log (MurmurHash64A), which ninja
+1.13 deletes on load ("build log version is too old"); `post` checks each v6 entry with
+MurmurHash64A and writes the log as v7, with rapidhash for the entries it proved. If no v6
+entry checks out (the hash is not ninja's), or the log has any other version, `post` leaves
+the log alone, which means a full build.
 Prints one summary line per phase. Skips everything if the worktree already has a build log.
 """
 import json
@@ -41,7 +45,7 @@ from pathlib import Path
 ROOT = Path.cwd().resolve()
 VENV = ROOT / "build" / "tools-shared" / "venv"
 NINJA = VENV / ("Scripts/ninja.exe" if os.name == "nt" else "bin/ninja")
-OBJ_DIRS = ["build/asm", "build/src", "build/objdiff", "build/expected"]
+OBJ_DIRS = ["build/asm", "build/src", "build/objdiff", "build/expected", "build/assets"]
 SPLIT_FILES = ["build/split.stamp", "build/split.log",  # the split also writes asm/, assets/, linker/
                "config/undefined_funcs_auto.txt", "config/undefined_syms_auto.txt"]
 M64 = (1 << 64) - 1
@@ -102,6 +106,29 @@ def rapidhash(p):
     b ^= seed
     a, b = _mum(a, b)
     return _mix(a ^ SECRET[0] ^ n, b ^ SECRET[1])
+
+
+def murmurhash64a(p):
+    """ninja 1.12's command hash (build log v6): MurmurHash64A, seed 0xDECAFBADDECAFBAD."""
+    m, r = 0xC6A4A7935BD1E995, 47
+    n = len(p)
+    h = 0xDECAFBADDECAFBAD ^ ((n * m) & M64)
+    end = n - (n & 7)
+    for o in range(0, end, 8):
+        k = (_r64(p, o) * m) & M64
+        k ^= k >> r
+        k = (k * m) & M64
+        h ^= k
+        h = (h * m) & M64
+    if n & 7:
+        h ^= int.from_bytes(p[end:], "little")
+        h = (h * m) & M64
+    h ^= h >> r
+    h = (h * m) & M64
+    return h ^ (h >> r)
+
+
+LOG_HASH = {"# ninja log v6": murmurhash64a, "# ninja log v7": rapidhash}
 
 
 def git_files(*args):
@@ -183,8 +210,10 @@ def post(main):
         return
     with open(log, encoding="utf-8", errors="replace", newline="") as f:
         lines = f.read().splitlines(keepends=True)
-    if not lines or lines[0].strip() != "# ninja log v7":
-        print(f"reuse: build log is {lines[0].strip() if lines else 'empty'}, not v7: left alone (full build)")
+    version = lines[0].strip() if lines else "empty"
+    logged_hash = LOG_HASH.get(version)
+    if logged_hash is None:
+        print(f"reuse: build log is {version}, not v6 or v7: left alone (full build)")
         return
     r = subprocess.run([str(NINJA), "-t", "compdb"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
@@ -192,7 +221,7 @@ def post(main):
         return
     cmds = {e["output"]: e["command"] for e in json.loads(r.stdout) if "output" in e}
     wt, mn = ROOT.as_posix() + "/", main.as_posix() + "/"
-    out = [lines[0]]
+    out = ["# ninja log v7\n"]
     kept = stale = 0
     for line in lines[1:]:
         parts = line.rstrip("\n").split("\t")
@@ -202,16 +231,22 @@ def post(main):
                 logged = int(parts[4], 16)
             except ValueError:
                 logged = None
-            if logged == rapidhash(cmd.replace(wt, mn).encode("utf-8")):
+            if logged == logged_hash(cmd.replace(wt, mn).encode("utf-8")):
                 parts[4] = format(rapidhash(cmd.encode("utf-8")), "x")
                 line = "\t".join(parts) + "\n"
                 kept += 1
             else:
                 stale += 1
         out.append(line)
+    if logged_hash is not rapidhash and kept == 0:
+        # Not one v6 entry has the hash of its command: the hash function is not ninja's.
+        print(f"reuse: build log {version}: none of {stale} entries checked with MurmurHash64A: "
+              "left alone (full build)")
+        return
     with open(log, "w", encoding="utf-8", newline="") as f:
         f.write("".join(out))
-    print(f"reuse: {kept} build log entries carried over, {stale} built with another command (rebuilt)")
+    conv = f" (converted from {version[-2:]})" if logged_hash is not rapidhash else ""
+    print(f"reuse: {kept} build log entries carried over{conv}, {stale} built with another command (rebuilt)")
 
 
 def main():
