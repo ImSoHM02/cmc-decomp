@@ -178,7 +178,7 @@ s32 func_003A7EF0(void) {
     u16 card;
     u16 kind;
     if (id == 0x115) {
-        u8 level = info->level;
+        s32 level = info->level;
         u8 tier;
         if (level < 3) {
             tier = 0;
