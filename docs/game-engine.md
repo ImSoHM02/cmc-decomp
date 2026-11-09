@@ -468,6 +468,10 @@ Battle-screen handlers (`game_34A070`, `game_353BD0`, table `D_00417200`): each 
 - `func_00309B60(owner, layer)` moves every unit in the owner's key list (head at 0x13A8) by the change of the owner's layer byte (0x3F), then stores the new layer.
 - Key items (game70): `UnkKeyItem` 0xD8 is a word set by halves; `func_003B9F20` (an opcode handler, argument bit 0 and `time <= 0`) sets it to low 0x4000, high 0x800, or clears the high half when `time > 0`.
 
+- Mark-gated jump (`func_0038B320`, game83): jumps by the signed 16-bit offset after the opcode (low byte first) when mark bit 0 is set and actor 0 is the current actor (`D_00503230.current`), or mark bit 16 and actor 16; otherwise steps over the offset.
+- Board mode step (`func_0038C140`, game83): op[0] == 0 steps the four-bit value of `D_004934ED` up, back to 0 at op[1]; otherwise down, wrapping to op[1] - 1.
+- Battle record pick (`func_002F4B70`, game83): stores record `base + D_0050A25C * 3` of the 0x50-byte table `D_005099D0` (`base` from side op[0]) in `D_0050A260`, branches by op[3..4] when the record's first byte is 0xFF (empty) and by op[1..2] otherwise, and plays sound 1.
+
 ## 4. Data and file formats
 - The ELF names 24 archives; 18 are on the disc (`D_MESS`, `D_SCE`, `D_BTTDAT`, `D_ANM`, `D_BTTUNI`, `D_SYS`, `D_SE`, `D_AUDIO`, `D_MAP`, `D_BTTFAC`, `D_MOJI`, `D_FACE`, `D_BTTF~1`, `D_CAM`, `D_EFF`, `D_MAPUNI`, `D_CHAR`, `D_MODEL`, all `.BIN`) plus `VOICE.BIN`. Six named ones are absent: `D_BTUNIT`, `D_RBG`, `D_BITM`, `D_EVENT`, `D_MOVIE`, `D_BGM`. Their name table is at `0x440a60`-`0x440be8`.
 - The archives mostly hold Alchemy IGB scene files (about 4,370), Sony sound banks, images and audio. The table-of-contents layout and the `Q_` image format are not decoded yet.
