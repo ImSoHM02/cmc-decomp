@@ -32,7 +32,7 @@ public:
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch10 */
     virtual void* vfunc60() = 0; /* 0x60 */ /* hand: alch10 */
     /* hand: igref1. Slots 0x64-0x16C from the vtable at 0x460B10; the generator stopped at 0x60; the game calls them through igMemoryPool pointers. */
-    virtual int vfunc64(); /* 0x64 */ /* hand: alch20 */
+    virtual bool vfunc64(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown (func_00152920) */ /* hand: igref1 */
     virtual int vfunc6C() = 0; /* 0x6C */ /* hand: alch10 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */ /* hand: igref1 */

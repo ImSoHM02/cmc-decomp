@@ -15,12 +15,62 @@ struct igArenaChunk {
     unsigned int _prevInUse : 1;
     unsigned int _extraWords : 4;
     unsigned int _size : 19;
-    unsigned int _bits24 : 7;
+    unsigned int _poolIndex : 5; /* hand: report5, func_0016E4E0 writes the pool index / 2 here and in _poolIndexHigh (as igMallocBlockHeader) */
+    unsigned int _bit29 : 1;
+    unsigned int _bit30 : 1;
     unsigned int _isLarge : 1; /* the size has high bits in _sizeHigh */
     unsigned int _word1;
     unsigned int _sizeHigh : 12; /* size bits 19-30 */
-    unsigned int _bits12 : 12;
+    unsigned int _poolIndexHigh : 12;
     unsigned int _isFree : 1; /* hand: report4, func_0016E9D0 (lbu 0xB & 1, only read when _isLarge) */
+    unsigned int _bit25 : 1;
+    unsigned int _bits26 : 5;
+    unsigned int _bit31 : 1;
+
+    /* hand: report5, the free-list links of a free chunk follow its header (bins in igArenaState) */
+    igArenaChunk** links() { return (igArenaChunk**)((char*)this + (_isLarge == 0 ? 4 : 12)); }
+
+    /* hand: report5, the header writer inlined in func_0016E4E0 (and, as igMallocBlockHeader's,
+       in igMallocMemoryPool alloc/vfuncC4); provisional, not yet matched */
+    void init(unsigned int size, unsigned int poolIndex, unsigned int used) {
+        unsigned int body = -1;
+        unsigned int index = poolIndex >> 1;
+        _poolIndex = index;
+        _bit30 = used;
+        _bit29 = used;
+        _prevInUse = used;
+        if (size != 0) {
+            if (size >= 0x80004 || index >= 0x20) {
+                body = size - 12;
+                _sizeHigh = body >> 19;
+                _poolIndexHigh = index >> 5;
+                _isLarge = 1;
+                _bit31 = 1;
+                _isFree = 0;
+                _bit25 = 0;
+                _bits26 = 0;
+                _extraWords = 2;
+            } else {
+                body = size - 4;
+                _isLarge = used;
+                _extraWords = 0;
+            }
+        } else {
+            unsigned int header = size;
+            _sizeHigh = 0xFFF;
+            _poolIndexHigh = index >> 5;
+            _isLarge = 1;
+            _bit31 = 1;
+            _isFree = used;
+            _bit25 = used;
+            _bits26 = 0;
+            if (header == 0) {
+                header = 12;
+            }
+            _extraWords = (header >> 2) - 1;
+        }
+        _size = body;
+    }
 
     /* hand: report4, inlined in func_0016F400 */
     unsigned int total() {
@@ -37,12 +87,28 @@ struct igArenaChunk {
     int isFree() { return _isLarge == 1 ? _isFree : 0; }
 };
 
+/* A free-list bin: a chunk header and its two links. */ /* hand: report5 */
+struct igArenaBin {
+    igArenaChunk _chunk;
+    igArenaChunk* _links[2];
+};
+
 /* The arena state _arenaState points to: a view of the three words the pool's getters read
    (names invented; vfunc88 reads 0x808 with lwu, func_0017C320 halves 0x7EC). */ /* hand: alch30 */
 struct igArenaState {
-    char _pad000[0x2C];
+    unsigned int _word000; /* hand: report5, func_0016E4E0 puts max(_smallestChunkSize, 0x48) over bits 2-31 */
+    char _pad004[0x2C - 0x4];
     igArenaChunk* _top2C; /* hand: report4, func_0016E9D0 skips its range checks for this chunk */
-    char _pad030[0x7E0 - 0x30];
+    char _pad030[0x34 - 0x30];
+    igArenaBin _bins[0x60]; /* hand: report5, func_0016E4E0 links bins 1-0x5F to themselves */
+    char _pad7B4[0x7C4 - 0x7B4];
+    unsigned int _value7C4; /* hand: report5, func_0016E4E0: 0x40000 */
+    unsigned int _value7C8;
+    unsigned int _value7CC; /* hand: report5, func_0016E4E0: 0x40000 */
+    char _pad7D0[0x7D4 - 0x7D0];
+    unsigned int _value7D4;
+    char _pad7D8[0x7DC - 0x7D8];
+    void* _value7DC; /* hand: report5, func_0016E4E0: D_00470B60's slot 0x38 */
     unsigned int _flags7E0; /* hand: report4, bit 0 enables func_0016E9D0's range checks */
     igArenaChunk** _ranges7E4; /* hand: report1, pairs of addresses checked by func_00171970 */
     int _capacity7E8; /* hand: report1 */
@@ -93,7 +159,7 @@ public:
     virtual igResult init(void* block, unsigned long size, bool arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */ /* hand: igref1; sig1, size and arg from the overrides' sd/sb stores */
     virtual bool vfunc5C(); /* 0x5C override; signature from igMemoryPool */ /* hand: alch10 */
     virtual void* vfunc60(); /* 0x60 override; signature from igMemoryPool */ /* hand: alch10 */
-    virtual int vfunc64(); /* 0x64 */ /* hand: alch20 */
+    virtual bool vfunc64(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
     virtual int vfunc6C(); /* 0x6C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
