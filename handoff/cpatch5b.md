@@ -11,6 +11,6 @@ Open, in order:
 2. `func_002E7580`, `func_003C3130`: only a no-op `andi 0xFF` left in the gate; their rows still say "cvt.w.s" and need updating after a look at the diff.
 3. Slightly worse float sums: `func_002C1A30`, `func_0032D6F0`, `func_00370D30` (one attempt each, operand order / product local).
 4. Sweep INCLUDE_ASM game functions with `adda.s`/`madd.s` or `cvt.w.s` + `mfc1`, smallest first.
-5. Other C with `(s64)(s32)` on a float (`func_0036CFD0` has `s64 frames = (s32)seconds;`): try `(s64)` directly.
+5. Other C with an `(s32)` step before an `s64` on a float (`func_0036CFD0` done, 84.5%): try the float directly.
 
 Scripts: `build/cpatch5b/upd.py` (the gate_known rewrite, one-off), `build/cpatch5b/t/*.txt` (try.sh blocks).

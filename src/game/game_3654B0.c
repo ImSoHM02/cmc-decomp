@@ -838,7 +838,7 @@ void func_0036CF60(u32 value, s32 mode) {
 
 #ifdef NON_MATCHING
 void func_0036CFD0(f32 seconds) {
-    s64 frames = (s32)seconds;
+    s64 frames = seconds;
     UnkCamAnim *anim = &D_005033B0[D_004877F0->current];
     s64 end = frames * 1000000000LL / 60;
 
