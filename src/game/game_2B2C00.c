@@ -72,7 +72,6 @@ void func_002AFD20(UnkCamNode *node);
 UnkCamNode *func_002B28F0(UnkCamNode *node);
 void func_002B2A60(UnkCamNode *node, s32 flags);
 void func_002B30C0(UnkCamNode *node, s32 index);
-void func_002B3100(UnkCamNode *node, UnkCamNode *other);
 void func_002B4920(UnkNodeEx *node);
 UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index);
 void func_002B6000(void *obj, void *arg1);
@@ -112,8 +111,9 @@ extern "C" void func_002B2DC0(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) 
     func_002B61D0(&node->unk164, &target, arg1, 7, arg2);
 }
 
-#ifdef NON_MATCHING
-extern "C" void func_002B4710(igVec3f *out, UnkCamNode *cam);
+extern "C" {
+void func_002B4710(igVec3f *out, UnkCamNode *cam);
+}
 
 extern "C" void func_002B2DF0(UnkCamNode *cam) {
     UnkVec2f offset = *(UnkVec2f *)&cam->unk160;
@@ -136,11 +136,28 @@ extern "C" void func_002B2DF0(UnkCamNode *cam) {
     igRef<igPsx2VisualContext> context = cast;
     func_001B5B10(context, 0x6C00 - (s16)(16.0f * offset.x), 0x7200 - (s16)(16.0f * offset.y));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2DF0);
-#endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2F40);
+extern "C" {
+void func_002B2F40(void);
+}
+
+extern "C" void func_002B2F40(void) {
+    igPsx2VisualContext *cast;
+    igVisualContext *current;
+
+    current = D_00486518->context;
+    if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        cast = (igPsx2VisualContext *)current;
+    } else {
+        cast = NULL;
+    }
+    igRef<igPsx2VisualContext> context = cast;
+    func_001B5B10(context, 0x6C00, 0x7200);
+}
+
+extern "C" {
+void func_002B3100(UnkCamNode *node, UnkCamNode *other);
+}
 
 extern "C" void func_002B3000(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     func_002B61D0(&node->unk168, &target, arg1, 7, arg2);

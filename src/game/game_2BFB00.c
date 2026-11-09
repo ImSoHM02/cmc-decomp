@@ -130,7 +130,7 @@ void func_002B4C10(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
 void func_002B4C20(UnkCam *cam, s32 value, s32 arg2, s32 arg3);
 void func_0036CF60(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
-void func_0036DCC0(s32 mode, s32 index);
+void func_0036DCC0(u8 mode, s32 index);
 void func_00326140(void **set, s32 index);
 /* An RGBA colour (game_2CB350's UnkColor). */
 typedef struct UnkColor {
@@ -319,7 +319,183 @@ s32 func_002C0070(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_002B03F0(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
+UnkCamVec *func_002B09D0(UnkCam *cam);
+void func_002B0AE0(UnkCam *cam, UnkCamVec *scale, u16 time, u16 mode);
+void func_002B0DA0(UnkCam *cam, UnkCamVec *rot, u16 time, u16 mode);
+void func_0036D8E0(u8 index);
+void func_0036DA40(UnkCam *cam);
+void func_0036E510(u8 index, UnkCamVec *target, UnkCamVec *pos, UnkCamVec *rot);
+double sqrt(double x);
+}
+
+s32 func_002C0080(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkCamVec pos0;
+    UnkCamVec diff;
+    UnkCamVec rot0;
+    UnkCamVec rot;
+    UnkCamVec scale0;
+    UnkCamVec scale;
+    UnkCamVec target0;
+    UnkCamVec target;
+    f32 zoom0;
+    f32 dist;
+    f32 angle;
+    f32 d;
+    u16 flags;
+    UnkCamVec *r;
+    s32 index = op[0];
+    u8 code = op[1];
+    u16 mask = (op[3] << 8) | op[2];
+    s32 kind = op[4];
+    u16 time = op[5] | (op[6] << 8);
+    u16 mode = op[7] | (op[8] << 8);
+
+    switch (kind) {
+    case 5:
+        flags = mask & 0x1FB8;
+        r = func_002B0730(D_004877F8);
+        rot0.x = r->x;
+        rot0.y = r->y;
+        rot0.z = r->z;
+        rot0.w = r->w;
+        target0.x = D_004877F8->cur.pos.x;
+        target0.y = D_004877F8->cur.pos.y;
+        target0.z = D_004877F8->cur.pos.z;
+        target0.w = D_004877F8->cur.pos.w;
+        zoom0 = D_004877F8->cur.unk84;
+        break;
+    case 3:
+        flags = mask & 0x47;
+        pos0.x = D_004877F8->cur.t[0];
+        pos0.y = D_004877F8->cur.t[1];
+        pos0.z = D_004877F8->cur.t[2];
+        pos0.w = D_004877F8->cur.t[3];
+        r = func_002B09D0(D_004877F8);
+        scale0.x = r->x;
+        scale0.y = r->y;
+        scale0.z = r->z;
+        scale0.w = r->w;
+        break;
+    default:
+        flags = 0;
+        break;
+    }
+    func_002C1730(code);
+    func_0036D8E0(index);
+    func_0036CF60(0x10004, 1);
+    func_0036DA40(D_004877F8);
+    func_0036CF60(0x10004, 0);
+    func_0036E510(index, &target, &diff, &rot);
+    diff.set(target.x - diff.x, target.y - diff.y, target.z - diff.z, target.w - diff.w);
+    dist = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    switch (kind) {
+    case 5:
+        func_002B0870(D_004877F8, &rot0, 0, 0);
+        func_002B2850(D_004877F8, &target0, 0, 0);
+        func_002B2860(D_004877F8, 0, 0, zoom0);
+        break;
+    case 3:
+        func_002B03F0(D_004877F8, &pos0, 0, 0);
+        func_002B0AE0(D_004877F8, &scale0, 0, 0);
+        break;
+    }
+    if (flags & 7) {
+        diff.x = pos0.x;
+        diff.y = pos0.y;
+        diff.z = pos0.z;
+        diff.w = pos0.w;
+        if (!(flags & 1)) {
+            diff.x = D_004877F8->cur.t[0];
+        }
+        if (!(flags & 2)) {
+            diff.y = D_004877F8->cur.t[1];
+        }
+        if (!(flags & 4)) {
+            diff.z = D_004877F8->cur.t[2];
+        }
+        func_002B03F0(D_004877F8, &diff, time, mode);
+    }
+    if (flags & 0x38) {
+        angle = rot.y;
+        if (!(flags & 8)) {
+            rot.x = func_002B0730(D_004877F8)->x;
+        }
+        if (!(flags & 0x10)) {
+            rot.y = func_002B0730(D_004877F8)->y;
+        }
+        if (!(flags & 0x20)) {
+            rot.z = func_002B0730(D_004877F8)->z;
+        }
+        if (flags & 0x800) {
+            d = rot.y - rot0.y;
+            if (d > 3.141592f) {
+                d -= 6.283184f;
+            } else if (d < -3.141592f) {
+                d += 6.283184f;
+            }
+            if (d < 0.0f) {
+                d -= 12.566368f;
+            } else {
+                d += 12.566368f;
+            }
+            rot.y = rot0.y + d;
+        }
+        if (flags & 0x1000) {
+            d = angle - rot0.y;
+            if (d > 3.141592f) {
+                d -= 6.283184f;
+            } else if (d < -3.141592f) {
+                d += 6.283184f;
+            }
+            if (d >= -0.17453289f && d <= 0.17453289f) {
+                if (d < 0.0f) {
+                    d -= 0.5235987f;
+                } else {
+                    d += 0.5235987f;
+                }
+            }
+            rot.y = rot0.y + d;
+            func_002B0DA0(D_004877F8, &rot, time, mode);
+        } else {
+            func_002B0870(D_004877F8, &rot, time, mode);
+        }
+    }
+    if (flags & 0x40) {
+        r = func_002B09D0(D_004877F8);
+        scale.x = r->x;
+        scale.y = r->y;
+        scale.z = r->z;
+        scale.w = r->w;
+        func_002B0AE0(D_004877F8, &scale, time, mode);
+    }
+    if (flags & 0x380) {
+        if (!(flags & 0x80)) {
+            target.x = D_004877F8->cur.pos.x;
+        }
+        if (!(flags & 0x100)) {
+            target.y = D_004877F8->cur.pos.y;
+        }
+        if (!(flags & 0x200)) {
+            target.z = D_004877F8->cur.pos.z;
+        }
+        func_002B2850(D_004877F8, &target, time, mode);
+    }
+    if (flags & 0x400) {
+        func_002B2860(D_004877F8, time, mode, dist);
+    }
+    if (flags) {
+        func_0036DCC0(kind, 0);
+    }
+    D_0048FD40.pos += 9;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0080);
+#endif
 
 s32 func_002C07A0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
