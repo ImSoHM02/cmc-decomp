@@ -116,7 +116,7 @@ void func_002B4920(UnkCam *cam);
 UnkCam *func_002B4AB0(UnkCamSlots *slots, s32 index);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 void func_002B2810(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
-void func_002B2860(UnkCam *cam, u16 time, u16 mode, f32 value);
+void func_002B2860(UnkCam *cam, f32 value, u16 time, u16 mode);
 void func_002B28A0(UnkCam *cam, u16 time, u16 mode, f32 value);
 void func_002B2B40(UnkCam *cam, s32 on);
 void func_002B2B70(UnkCam *cam, u32 bits, s32 mask);
@@ -197,7 +197,7 @@ s32 func_002BFB00(void) {
             func_002B2850(D_004877F8, &saved->pos, time, mode);
         }
         if (parts & 4) {
-            func_002B2860(D_004877F8, time, mode, D_004877F8->saved.unk84);
+            func_002B2860(D_004877F8, D_004877F8->saved.unk84, time, mode);
         }
     }
     D_0048FD40.pos += 5;
@@ -342,6 +342,7 @@ s32 func_002C0080(void) {
     f32 dist;
     f32 angle;
     f32 d;
+    f32 turn;
     u16 flags;
     UnkCamVec *r;
     u8 cam;
@@ -395,7 +396,7 @@ s32 func_002C0080(void) {
     case 5:
         func_002B0870(D_004877F8, &rot0, 0, 0);
         func_002B2850(D_004877F8, &target0, 0, 0);
-        func_002B2860(D_004877F8, 0, 0, zoom0);
+        func_002B2860(D_004877F8, zoom0, 0, 0);
         break;
     case 3:
         func_002B03F0(D_004877F8, &pos0, 0, 0);
@@ -436,28 +437,28 @@ s32 func_002C0080(void) {
             } else if (d < -3.141592f) {
                 d += 6.283184f;
             }
-            if (d < 0.0f) {
-                d -= 12.566368f;
-            } else {
+            if (d >= 0.0f) {
                 d += 12.566368f;
+            } else {
+                d -= 12.566368f;
             }
             rot.y = rot0.y + d;
         }
         if (flags & 0x1000) {
-            d = angle - rot0.y;
-            if (d > 3.141592f) {
-                d -= 6.283184f;
-            } else if (d < -3.141592f) {
-                d += 6.283184f;
+            turn = angle - rot0.y;
+            if (turn > 3.141592f) {
+                turn -= 6.283184f;
+            } else if (turn < -3.141592f) {
+                turn += 6.283184f;
             }
-            if (d >= -0.17453289f && d <= 0.17453289f) {
-                if (d < 0.0f) {
-                    d -= 0.5235987f;
+            if (turn >= -0.17453289f && turn <= 0.17453289f) {
+                if (turn >= 0.0f) {
+                    turn += 0.5235987f;
                 } else {
-                    d += 0.5235987f;
+                    turn -= 0.5235987f;
                 }
             }
-            rot.y = rot0.y + d;
+            rot.y = rot0.y + turn;
             func_002B0DA0(D_004877F8, &rot, time, mode);
         } else {
             func_002B0870(D_004877F8, &rot, time, mode);
@@ -484,7 +485,7 @@ s32 func_002C0080(void) {
         func_002B2850(D_004877F8, &target, time, mode);
     }
     if (flags & 0x400) {
-        func_002B2860(D_004877F8, time, mode, dist);
+        func_002B2860(D_004877F8, dist, time, mode);
     }
     if (flags) {
         func_0036DCC0(kind, 0);
@@ -551,7 +552,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0A10);
 
 s32 func_002C0E80(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    func_002B2860(D_004877F8, (op[3] << 8) | op[2], (op[5] << 8) | op[4], (s16)((op[1] << 8) | op[0]));
+    func_002B2860(D_004877F8, (s16)((op[1] << 8) | op[0]), (op[3] << 8) | op[2], (op[5] << 8) | op[4]);
     D_0048FD40.pos += 6;
     return 1;
 }
