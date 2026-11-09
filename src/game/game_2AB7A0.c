@@ -568,7 +568,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC070);
 #endif
 
 /* Frees the memory file of that name; returns its slot, or -1. */
-#ifdef NON_MATCHING
 s32 func_002AC200(UnkStage *stage, const char *name) {
     s32 i;
 
@@ -589,9 +588,6 @@ s32 func_002AC200(UnkStage *stage, const char *name) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC200);
-#endif
 
 /* Closes memory file `index` (freeing its data when asked) and restores igFile's proxy. */
 s32 func_002AC2E0(UnkStage *stage, s32 index, s32 free) {
@@ -1419,7 +1415,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AE5A0);
 #endif
 
 /* 1 if a clip in use is still loading (flag 4). */
-#ifdef NON_MATCHING
 s32 func_002AE6C0(UnkStage *stage) {
     s32 i;
 
@@ -1434,9 +1429,6 @@ s32 func_002AE6C0(UnkStage *stage) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AE6C0);
-#endif
 
 /* Gives the entry its node and object (made on first use) and passes `arg2` to the object
  * (virtual 0x8C). */

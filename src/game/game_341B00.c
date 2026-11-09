@@ -336,7 +336,6 @@ void func_00342890(UnkTextBuf *pkt) {
     func_0030A800(pkt, state->unk138, 4);
 }
 
-#ifdef NON_MATCHING
 void func_00342960(UnkTextBuf *pkt) {
     s32 i;
 
@@ -345,9 +344,6 @@ void func_00342960(UnkTextBuf *pkt) {
         func_0030A800(pkt, D_004206D0[D_0048FDE0.vars.unk14E][i], 3);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342960);
-#endif
 
 #ifdef NON_MATCHING
 void func_003429F0(UnkTextBuf *pkt) {
