@@ -414,6 +414,9 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" char D_0042F108[];
+extern "C" char D_0042AA90[];
+extern "C" char D_00429A10[];
 extern "C" igMetaObject* func_0013A0B0(igContext* context, const char* name);
 extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta);
 extern "C" void func_0014CEC0(__internalObjectList* list, int count);
@@ -12324,7 +12327,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__23igMemoryPoolCo
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFv);
 
+#ifdef NON_MATCHING
+void igMemoryPoolContextInfo::vfunc64() {
+    int count = func_001596C0(this);
+    func_00164010(D_0042AA90, _name._string ? _name._string : D_0042F108);
+    func_00164260();
+    for (int i = 0; i < count; i++) {
+        igMemoryPoolInfo* info;
+        if ((info = func_001596D0(this, i)) != NULL) {
+            func_00164010(D_00429A10);
+            func_00164260();
+            info->vfunc64();
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__23igMemoryPoolContextInfoFv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFv);
 
