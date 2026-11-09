@@ -175,7 +175,8 @@ typedef struct UnkBattleObj {
     /* 0x0030 */ u32 changed;
     /* 0x0034 */ struct UnkBattleObj *base;
     /* 0x0038 */ s32 flags;
-    /* 0x003C */ char pad003C[4];
+    /* 0x003C */ u16 msg; /* message number in group 0xF (func_003063C0) */
+    /* 0x003E */ char pad003E[2];
     /* 0x0040 */ u8 unit[0x1370]; /* starts with the parent of the 2D-layer units of this type
                                    * (func_0031D4C0) */
     /* 0x13B0 */ s8 kind;
@@ -260,7 +261,8 @@ typedef struct UnkBattleMgr {
     /* 0x0000 */ UnkBattleObj *objs[84];
     /* 0x0150 */ UnkBattleSide *sides[3];
     /* 0x015C */ UnkBattleCursor *cursor;
-    /* 0x0160 */ char pad0160[0xC];
+    /* 0x0160 */ UnkBattleSide *side160; /* func_002F5660 sets unk0A and base */
+    /* 0x0164 */ char pad0164[8];
     /* 0x016C */ UnkBattleCursor *cursor2;
     /* 0x0170 */ char pad0170[0x3714];
     /* 0x3884 */ UnkMsgTable *msgs;
