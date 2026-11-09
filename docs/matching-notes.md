@@ -185,6 +185,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - Inlined later, called earlier: `inline` defined after first use; its copy (binding 13) keeps callers `NON_MATCHING` until `tools/cc.py` rebinds it; no `-inline auto`.
 - A `return 0` block after the last case: `break`, one `return 0` after.
 - Generated deleting destructors (`addiu v0, this, off; beqz v0` per member, reverse order): `obj->ref.~igRef();` each; a struct with an `igRef` declares a constructor.
+- `sqrt` and other libm calls (game50): `include/math.h` declares them inside `extern "C" { }` under `__cplusplus`, which gives the game's plain `jal sqrt`. Before, its C++-linkage `double sqrt(double)` (pulled in through `game/actor.h` -> `alchemy/igTypes.h`) was the first declaration, and 2.3 kept that linkage for every later `extern "C"` redeclaration (`sqrt__Fd`). Products in double are `(f64)a * a` (two `fptodp` per square); `sin(phi / 2.0f)` three times is one CSE'd `phi / 2.0f`.
 
 ### Alchemy, 3.0b52
 - Per class: `registerClass`, `arkRegister`, `getClassMeta`, `getStaticMeta`, `arkRegisterFields`, `instantiateVtable`, `instantiateFromPool`; statics (`IG_DECLARE_META`) mangle without `S`.

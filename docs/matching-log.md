@@ -3795,6 +3795,13 @@ Game functions with `cvt.w.s` (fast_fptosi), from `4d45c5e`. Blocks `build/game4
 - Header changes: `UnkTrack::unk20(f32, f32)` (was one float, no callers), `UnkTrack::setRange(s32, s64, s64)` at 0x34; `game_38B320` includes `game/actor.h` and has its own board view (`UnkBoard38B`, `UnkCell38B`); `game_373860` declares `func_002B0730(UnkTransform *)`.
 - GATES game48 (final, the three exact functions unguarded by `tools/unguard_loop.sh`): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (3 now 100%), 0 worse, 0 new; matched functions 7647 -> 7650.
 
+## game50, 2026-11-09
+sqrt linkage and the trackball, from `06c59f8`. Blocks `build/game50/` (`a1`-`a3`, `b1`).
+- `sqrt`: `include/math.h` had `double sqrt(double)` with C++ linkage and reached every game unit through `game/actor.h` -> `alchemy/igTypes.h`; that first declaration kept its linkage under later `extern "C"` ones (`sqrt__Fd`). Now wrapped in `extern "C" { }` under `__cplusplus`, with `asin`, `sin`, `cos` added; the full build stayed byte-identical.
+- EXACT and unguarded: `func_002A9350` (game47's body, cursor first parameter), `func_002A8F20` (SGI trackball: zero stores one per line, `len = sqrt((f64)dx * dx + ...)` as a float local then `/ 1.6f`, `2.0f * (f32)asin(t)`), `func_002A9150` (`axis_to_quat`: `sin(phi / 2.0f)` written three times; a `half` local gave 8 diffs). `UnkCursor.unk08` retyped `f32 rot[4]` + pad.
+- `func_002C3530` guarded at 39 of 75: products before the null test and the a2/a3/t0/t1 opening loads (row).
+- GATES game50 (final): build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 7655 -> 7657 (the baseline already had the `math.h` fix, so `func_002A9350` counts there).
+
 ## game47, 2026-11-09
 usefloatacc sweep, from `4d45c5e`. Blocks `build/game47/` (`t1`-`t6d`).
 - EXACT and unguarded: `func_00303F10` (`b->x*a->x + b->y*a->y + b->z*a->z`), `func_003D7420` (`c->x*(a->x - b->x) + ...`), `func_00312150` (`igMatrix44f m; func_001DA4B0(...); *out = D_004FE090; func_001DD370(out, out, &m);` then `1.0f / sqrtf(x*x + y*y + z*z + w*w)`). The fusion keeps the source operand order.
