@@ -8928,7 +8928,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202F60);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203090);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203180);
+extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix);
+
+/* Transforms a bounding box by a transform node's matrix (updated to the time first); a node with
+   a target leaves the box as it is. */
+extern "C" bool func_00203180(igAABox* box, igTransform* node, long time) {
+    if (!node->_target) {
+        node->vfunc94(time);
+        func_001D43A0(box, &node->_m);
+    }
+    return true;
+}
 
 void igTransform::vfunc94(long time) {
     if (_transformInput) {
@@ -10036,7 +10046,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002196D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219930);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A10);
+extern "C" int func_001639A0(igObjectStringMap* map, const char* name);
+extern "C" void func_00163C10(igObjectStringMap* map, int index);
+extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object);
+
+/* Puts a shader's child list in a string map under the name, replacing an entry of that name. */
+extern "C" void func_00219A10(igIniShaderFactory* factory, igObjectStringMap* map, const char* name, igShader2* shader) {
+    int index = func_001639A0(map, name);
+    if (index != -1) {
+        func_00163C10(map, index);
+    }
+    func_001638B0(map, name, shader->_childList);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A80);
 
@@ -10444,7 +10465,13 @@ extern "C" void func_00224700(char* object, char* other) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224760);
+/* Traverses each child of a group. */
+extern "C" void func_00224760(igGroup* group, igTraversal* traversal) {
+    int count = group->_childList ? group->_childList->_count : 0;
+    for (int i = 0; i < count; i++) {
+        func_0022EA60(traversal, ((igNode**)group->_childList->_data)[i]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002247F0);
 
@@ -10483,7 +10510,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225D90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225DF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226460);
+extern const char D_0043AA90[]; /* "maxLightStateCount" */
+extern const char D_0043AAB0[]; /* "disableBumpDotProduct" */
+extern int D_003F6940;
+extern bool D_0046EA70;
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
+
+/* The maximum light state count, read from the registry (section 7) on first use together with
+   disableBumpDotProduct. */
+extern "C" int func_00226460() {
+    if (D_003F6940 == -1) {
+        igRegistry* registry = D_00470908->_registry;
+        func_00166100(registry, 7, D_0043AA90, &D_003F6940, 0x100, 1);
+        func_001668A0(registry, 7, D_0043AAB0, &D_0046EA70, false, 1);
+    }
+    return D_003F6940;
+}
 
 
 extern "C" int func_002264F0(igMetaObject* meta) {

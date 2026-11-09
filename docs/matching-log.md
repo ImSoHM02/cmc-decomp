@@ -4779,3 +4779,8 @@ Near-miss sweep of guarded game functions at 95% or more (209 in the lane's star
   lock/unlock helpers, twins of func_0017C3A0/3E0/410), func_00159600/func_00159680 (the pool table's
   slots 0x54/0x64 through func_001595F0, now typed `igNamedPoolTable*`).
 - func_0015C740: 4 more tries, still 4 diffs; row updated.
+
+## alch243
+- **Exact and unguarded (1DDC30):** `func_00203180` (`if (!node->_target) { vfunc94(time); func_001D43A0(box, &node->_m); } return true;`), `func_00219A10` (igObjectStringMap find, remove, add of an igShader2's `_childList`), `func_00224760` (igGroup child loop, the `_childList ? _count : 0` count as in `func_00214250`), `func_00226460` (registry section 7, rodata strings as `extern const char D_...[]`, the int and bool targets as plain externs).
+- **Row:** `func_001A3400` (the bit-test switch lowering of `func_001A3680`; the written bit test gets 30 of 35 words different).
+- **Skipped (class not found):** `func_0021CE00`, `func_00220BB0`, `func_002247F0`, `func_00225D90`, `func_0022B160`, `func_00205670` (needs the type of `D_00473CA8`, slot 0x9C).
