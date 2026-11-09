@@ -53,7 +53,13 @@ public:
     int _x40; /* 0x40 cleared by 0x8C */ /* hand: alch231 */
     int _x44; /* 0x44 cleared by 0x8C */ /* hand: alch231 */
     unsigned int* _callStack; /* 0x48 null-ended code addresses (0x8C passes each to vfunc98) */ /* hand: alch231 */
-    char _data2[0x44];
+    /* hand: alch239. 16 argument slots; two bits each in _argTypes say what a slot holds
+       (0 empty, 1 and 2 an int, 3 a string), set and read by 0x145180-0x145300. */
+    unsigned int _argTypes; /* 0x4C */
+    union {
+        int _int;
+        const char* _string;
+    } _args[16]; /* 0x50 */
 };
 
 /* igEventTracker: meta 0x00470028, size 0x252C, registered by func_00128550.
