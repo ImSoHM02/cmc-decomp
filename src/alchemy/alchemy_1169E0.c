@@ -10414,13 +10414,14 @@ void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6,
 }
 
 #ifdef NON_MATCHING
-/* 7 diffs: i and offset swap s0/s2 (docs/hard-functions.md, alch220). */
 int igEventTracker::vfunc74(int value) {
     int bucket = vfuncB8(value);
+    int offset;
+    int count;
     int i = 0;
-    int count = _hashIndex->_count;
+    count = _hashIndex->_count;
     do {
-        int offset = ((int*)_hashIndex->_data)[bucket];
+        offset = ((int*)_hashIndex->_data)[bucket];
         if (offset == -1) {
             return -1;
         }
