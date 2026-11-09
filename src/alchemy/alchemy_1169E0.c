@@ -9198,11 +9198,44 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137150);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001371C0);
 
+#ifdef NON_MATCHING
+extern "C" void func_00137230(igArkCore* core, const char* name) {
+    if (name && *name) {
+        strncpy(core->_eventTrackerFileName, name, 0x7F);
+        core->_eventTrackerFileName[0x7F] = 0;
+    } else {
+        core->_eventTrackerFileName[0] = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137230);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_00137280(igArkCore* core, const char* name) {
+    if (name && *name) {
+        strncpy(core->_systemPoolEventTrackerFileName, name, 0x7F);
+        core->_systemPoolEventTrackerFileName[0x7F] = 0;
+    } else {
+        core->_systemPoolEventTrackerFileName[0] = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137280);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_001372D0(igArkCore* core, const char* name) {
+    if (name) {
+        strncpy(core->_symbolsFileName, name, 0x7F);
+        core->_symbolsFileName[0x7F] = 0;
+    } else {
+        core->_symbolsFileName[0] = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001372D0);
+#endif
 
 extern "C" void* func_00137310(size_t size) {
     return malloc(size);
@@ -9901,7 +9934,16 @@ extern "C" igObject* func_0013B920(igDirectory* directory, const char* name) {
     return func_00161F90(directory->_infoList, igNamedObject_k_name, name);
 }
 
+#ifdef NON_MATCHING
+extern "C" igInfo* func_0013B940(igDirectory* directory, int index) {
+    if (index > -1 && index < directory->_infoList->_count) {
+        return ((igInfo**)directory->_infoList->_data)[index];
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B940);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B980);
 
