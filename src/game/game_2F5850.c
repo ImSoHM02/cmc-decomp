@@ -783,23 +783,21 @@ s32 func_002F71B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 bank = op[0];
     u16 sound = (op[2] << 8) | op[1];
-    s32 kind;
 
     if (bank == 0xFF) {
         bank = D_0048FD40.regs[0].b;
         sound = D_0048FD40.regs[1].hu;
-    } else if (bank == 0xFE) {
+    } else if (op[0] == 0xFE) {
         bank = D_0049BF58.bank;
         sound = D_0049BF58.sound;
     }
-    kind = bank;
     if (func_002FE610() <= 0) {
         return 0x80;
     }
-    if (kind >= 0x80) {
-        func_002FE590(((kind & 0x7F) << 16) + 0x09000000 + sound);
+    if (bank < 0x80) {
+        func_002FE590(((bank & 0x7F) << 16) + 0x08000000 + sound);
     } else {
-        func_002FE590(((kind & 0x7F) << 16) + 0x08000000 + sound);
+        func_002FE590(((bank & 0x7F) << 16) + 0x09000000 + sound);
     }
     D_0048FD40.pos += 3;
     return 1;
