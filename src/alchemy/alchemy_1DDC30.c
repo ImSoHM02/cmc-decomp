@@ -9698,7 +9698,6 @@ extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002138D0);
 
-#ifdef NON_MATCHING
 void igGeometry::vfunc40() {
     igGroup::vfunc40();
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
@@ -9710,11 +9709,7 @@ void igGeometry::vfunc40() {
         attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__10igGeometryFv);
-#endif
 
-#ifdef NON_MATCHING
 void igGeometry::vfunc6C(int arg) {
     _flags = arg;
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
@@ -9726,11 +9721,7 @@ void igGeometry::vfunc6C(int arg) {
         attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__10igGeometryFi);
-#endif
 
-#ifdef NON_MATCHING
 void igGeometry::vfunc68(int flags, bool on) {
     if (on) {
         _flags |= flags;
@@ -9746,9 +9737,6 @@ void igGeometry::vfunc68(int flags, bool on) {
         attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__10igGeometryFib);
-#endif
 
 void igGeometry::vfunc64(const igMatrix44f* m) {
     igAttrList* list = _attributes;
@@ -11702,7 +11690,6 @@ void igCommonTraversal::vfunc6C(igSorter* sorter) {
     _sorter = sorter;
 }
 
-#ifdef NON_MATCHING
 void igCommonTraversal::vfunc64(long time) {
     igLongStack* stack = _timeStack;
     if (stack->getCount() == 0) {
@@ -11712,9 +11699,6 @@ void igCommonTraversal::vfunc64(long time) {
         ((long*)stack->_data)[stack->_count - 1] = time;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__17igCommonTraversalFl);
-#endif
 
 igMetaObject* igCompiledGraph::getMeta() {
     return _Meta;
