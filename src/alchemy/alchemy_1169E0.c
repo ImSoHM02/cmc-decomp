@@ -424,6 +424,11 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" int func_00167D90(int level, const char* message);
+/* The installed report handler, the report level and whether the level has been read. */
+extern "C" int (*D_003F0400)(int level, const char* message);
+extern "C" int D_003F03F8;
+extern "C" bool D_0046E844;
 extern "C" const char* func_00159680(igMemoryPool* pool);
 extern "C" char D_004294F8[];
 extern "C" char D_00429500[];
@@ -9284,7 +9289,13 @@ extern "C" void func_001376A0(igCallStackTable* table) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00137770(igCallStackTable* table) {
+    table->vfunc58(0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137770);
+#endif
 
 int igCallStackTable::vfunc54() {
     int zeros = 0;
@@ -14639,7 +14650,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167ED0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167F50);
 
+#ifdef NON_MATCHING
+extern "C" void func_001680E0() {
+    D_003F0400 = func_00167D90;
+    D_003F03F8 = 5;
+    D_0046E844 = false;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001680E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168110);
 
