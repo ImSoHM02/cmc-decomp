@@ -3367,9 +3367,8 @@ void* igPsx2VisualContext::instantiateVtable() {
     return vtable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __ct__15igVisualContextFv);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00199AD0);
+igVisualContext::igVisualContext() {
+}
 
 void igPsx2VisualContext::registerClass() {
     func_0015E780(arkRegister);

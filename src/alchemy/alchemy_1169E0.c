@@ -519,6 +519,7 @@ extern "C" void func_0014D320(igLocationTable* table);
 extern "C" void func_0013FC50(igEventTracker* tracker, int a);
 extern "C" void* func_0013E110(igDriverDatabase* database);
 extern "C" igMemoryPool* func_00160E30(igObject* object);
+extern "C" void* func_00160B60(igObject* object);
 extern unsigned int D_003F0000;
 extern "C" int ChangeThreadPriority(int id, int priority);
 extern unsigned int D_003F06A8;
@@ -11033,7 +11034,10 @@ int igIntMetaField::vfunc64() {
     return 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__20__internalObjectListFP12igMetaObjecti);
+__internalObjectList::__internalObjectList(igMetaObject* meta, int flag) : igObject(meta, flag) {
+    _data = (igObject**)func_00160E30(this)->vfuncC4(0x10);
+    _count = 0;
+}
 
 void __internalObjectList::vfunc24() {
     if (_Meta != NULL && _Meta->isRegistered()) {
@@ -12660,7 +12664,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__11igMetaFieldFP12igMetaObjecti);
+igMetaField::igMetaField(igMetaObject* meta, int flag) : igObject(meta, flag) {
+    _parentMetaObject = NULL;
+    _offset = 0;
+    _isRunTime = false;
+    _internalIndex = 0;
+    _default = NULL;
+    _externalEnumStorage = NULL;
+    _fieldName = NULL;
+    _parentMetaObject = NULL;
+    _invarianceFunction = NULL;
+    _resetMethod = 0;
+    _shallowCopyMethod = 0;
+    _deepCopyMethod = 0;
+    _constructCopyMethod = 0;
+    _isAlikeExactlyMethod = 0;
+    _isAlikeDeepMethod = 1;
+    _isAlikeShallowMethod = 2;
+    _persistent = true;
+}
 
 int igMetaField::vfunc64() {
     return -1;
@@ -12968,7 +12990,34 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D2C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D390);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__12igMetaObjectFP12igMetaObjecti);
+igMetaObject::igMetaObject(igMetaObject* meta, int flag) : igObject(meta, flag) {
+    _metaFields = NULL;
+    _instances = NULL;
+    _children = NULL;
+    _parent = NULL;
+    _abstractProxy = NULL;
+    _writeProxy = NULL;
+    _templateObject = NULL;
+    _volatile = false;
+    _persistent = true;
+    _name = NULL;
+    _abstractState = false;
+    _majorVersion = 1;
+    _minorVersion = 0;
+    _index = 0;
+    _id = 0;
+    _metaFields = (__internalObjectList*)func_00124F30(NULL);
+    _runTimeSize = 0;
+    _instanceCount = 0;
+    _validity = 0;
+    _sizeofSize = -1;
+    _setupFunction = NULL;
+    _cleanupFunction = NULL;
+    _instanceFunction = NULL;
+    _getMetaObjectFunction = NULL;
+    _requiredAlignment = 4;
+    _poolName = NULL;
+}
 
 extern "C" igObject* func_0015D610(igMetaObject* meta) {
     return func_0015D620(meta, D_00470AA0);
@@ -13148,13 +13197,27 @@ extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int val
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__8igObjectFv);
+igObject::igObject() {
+}
 
 igObject::igObject(igMetaObject* meta) {
     func_0015EF40(this, _Meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__8igObjectFP12igMetaObjecti);
+igObject::igObject(igMetaObject* meta, int flag) {
+    _countBits._count = 1;
+    _countBits._flag = false;
+    if (D_00470908->_poolsReady) {
+        igMemoryPool* pool = func_00152580(func_00160B60(this));
+        if (pool) {
+            _countBytes._poolIndex = pool->vfunc154();
+        } else {
+            _countBytes._poolIndex = 0;
+        }
+    } else {
+        _countBytes._poolIndex = 0;
+    }
+}
 
 void igObject::vfunc08() {
 }

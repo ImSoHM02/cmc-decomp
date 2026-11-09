@@ -60,6 +60,13 @@ public:
             unsigned char _countLow[3];
             unsigned char _poolIndex; /* 0x07 the pool index, the top byte of the count word (hand: alch192) */
         } _countBytes;
+        /* hand: ctor12. The count word as the two-argument constructor sets it: a 23-bit count,
+           a flag (cleared) and the pool index. */
+        struct {
+            unsigned int _count : 23;
+            unsigned int _flag : 1;
+            unsigned int _poolIndex : 8;
+        } _countBits;
     };
 };
 
