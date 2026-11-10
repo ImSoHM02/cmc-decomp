@@ -7,6 +7,8 @@ mwccps2 wants the MWCIncludes environment variable, which ninja cannot set on
 Windows, hence this wrapper. --base compiles the file alone for objdiff
 (NON_MATCHING defined, INCLUDE_ASM functions left out), without mwccgap, and gives the
 data its functions use the original's names where the contents match (name_data_refs).
+Both kinds of object give a `static` function the original's global symbol
+(export_static_functions).
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
 """
@@ -177,6 +179,7 @@ def main():
         if r.returncode == 0:
             sys.path.insert(0, str(MWCCGAP.parent))
             count_weak_functions()
+            export_static_functions(Path(out))
             split_literal_copies(Path(out), src)
             name_data_refs(Path(out), src)
             write_depfile(mwcc, [*flags, "-DNON_MATCHING"], src, out, env)
@@ -242,6 +245,7 @@ def main():
             Path(prepared).unlink(missing_ok=True)
     if len(compiled) == 2:
         plain_c_codegen(Path(out), compiled[0])
+    export_static_functions(Path(out))
     pad_text_sections(Path(out), src, end)
     if Path(src).as_posix().startswith(DEADSTRIP_DIRS):
         dead_strip(Path(out), src)
@@ -1169,6 +1173,63 @@ def pool_literal_symbols(elf, lits, placement):
                 if old.st_shndx == i and old.bind == 0 and old.st_value == 0:
                     rel.symbol_index = idx
                     rel.r_info = (idx << 8) | rel.reloc_type
+
+
+STATIC_MANGLING = re.compile(r"^(.+?)__F")
+
+
+def export_static_functions(path):
+    """Give each `static` function the global symbol the original's code links to (lane static1).
+
+    MWCC keeps a0..a3 live across a call only when the callee is a `static` function defined
+    earlier in the same file (contributing.md "Rulings", deep2): func_0017F750 calls
+    func_0017F610 with its arguments still in a1/a2. A static function compiles to a LOCAL
+    symbol, under -lang c++ with its signature appended (func_0017F610__FPUi), while the
+    image, objdiff's target and the checkers know it as the global func_0017F610. Here each
+    LOCAL FUNC symbol whose name, or whose name before its `__F` signature, is a name in
+    config/*.txt (symbol_addresses()) becomes GLOBAL under that name; an undefined symbol of
+    the same name (an INCLUDE_ASM caller's reference) is merged into it. The symbol table is
+    reordered (locals first, as ELF requires) and every relocation re-pointed. Nothing else
+    changes, and an object without such a symbol is not rewritten. The idea of exporting static
+    functions after compiling is the Monster Hunter 2 decomp's tools/mwcc_cc.py (CC0)."""
+    from mwccgap.elf import Elf, RelocationRecord
+
+    elf = Elf(path.read_bytes())
+    syms = elf.symtab.symbols
+    addrs = None
+    export = {}
+    for i, s in enumerate(syms):
+        if s.bind != 0 or s.type != 2 or not s.st_shndx:
+            continue
+        if addrs is None:
+            addrs = symbol_addresses()
+        m = STATIC_MANGLING.match(s.name)
+        name = s.name if s.name in addrs else m.group(1) if m and m.group(1) in addrs else None
+        if name:
+            export[i] = name
+    if not export:
+        return
+    by_name = {n: i for i, n in export.items()}
+    merged = {k: by_name[s.name] for k, s in enumerate(syms)
+              if s.bind != 0 and s.st_shndx == 0 and s.name in by_name}
+    for i, name in export.items():
+        s = syms[i]
+        s.name = name
+        s.st_name = elf.strtab.add_symbol(name)
+        s.bind = 1  # STB_GLOBAL
+        s.st_info = (1 << 4) | s.type
+    order = [k for k, s in enumerate(syms) if s.bind == 0 and k not in merged]
+    order += [k for k, s in enumerate(syms) if s.bind != 0 and k not in merged]
+    new_index = {old: new for new, old in enumerate(order)}
+    new_index.update({k: new_index[to] for k, to in merged.items()})
+    elf.symtab.symbols = [syms[k] for k in order]
+    elf.symtab.sh_info = sum(1 for s in elf.symtab.symbols if s.bind == 0)
+    for r in elf.sections:
+        if isinstance(r, RelocationRecord):
+            for rel in r.relocations:
+                rel.symbol_index = new_index[rel.symbol_index]
+                rel.r_info = (rel.symbol_index << 8) | rel.reloc_type
+    path.write_bytes(elf.pack())
 
 
 FUNC_ALIGN = 16

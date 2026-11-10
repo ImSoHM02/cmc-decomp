@@ -5115,3 +5115,8 @@ Not this lever: the byte-offset form (`addu base, off`, `off += 4`), loops whose
 from a call each pass (the actor-code handlers), and four of the five functions the pragma made
 worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `func_00322340`,
 `func_00393370`). kdsurvey1's `asmscan.py ... sr2` lists the 27 functions with the signature.
+
+## static1
+- `tools/cc.py` `export_static_functions()`: after the compile (objdiff base) or after plain_c_codegen (build), each LOCAL FUNC symbol whose name, or name before its `__F` signature, is in `config/*.txt` becomes GLOBAL under that name (`func_0017F610__FPUi` -> `func_0017F610`); an INCLUDE_ASM caller's undefined reference of that name is merged into it; locals are moved first again and relocations re-pointed. Objects without such a symbol are not rewritten. The build stayed byte-identical with only this change; alchemy_1911B0's existing `static` `func_001A87E0`/`func_001A8810` are now GLOBAL too (same image).
+- alchemy_1169E0: `func_0017F5E0`/`func_0017F610` `static`; `func_0017F650` (igElfHeader), `func_0017F6D0` (40-byte section headers), `func_0017F750` (16-byte symbols) written as plain call lists and `while (count > 0) { ...; s++; count--; }` loops: all three exact under the unit's `-O4,s` flags, unguarded. The structs `igElfSectionHeader` and `igElfSymbol` are local to the unit, beside `igElfName`.
+- Not done: `func_0025DA80` (alchemy_25BE10, 533 lines of asm, no C draft) with `func_0025DA50` static; that unit uses 3.0.3-020716, and `func_0025DA50` also has the alch26 loop-entry row. `func_0025FE20` calls `func_0025DA50` too. Next step: make `func_0025DA50` static once a C body for it is exact, then draft `func_0025DA80`.
