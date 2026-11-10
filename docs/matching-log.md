@@ -5070,3 +5070,7 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
   `extern "C"` as alch262), `func_0016B740` (create or release `D_00470B28`), `func_0014F6C0`
   (duplicate a heap block): exact first try. `func_0014D150` retyped to take the pool (it reads
   word 4, `_first`; same code).
+
+## game100
+- `func_002F4370` exact (unguarded): `n` assigned inside the first index; the 0x10 case falls to the shared `return 0x80`. Dump: the named local and the optimiser's copy of the operand byte coalesce to the lower number (coloured last); with the assignment inside the index the first block uses the copy and the named vreg dies.
+- `func_002F3DA0` 21 and `func_002F3010` 46 unchanged; dumps and next steps in their rows.

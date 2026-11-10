@@ -871,9 +871,7 @@ void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 void func_00306210(UnkBattleObj *obj);
 void func_003063C0(UnkBattleObj *obj, u16 n);
 }
-#ifdef NON_MATCHING
-/* NonMatching (docs/hard-functions.md): register choice only (n, obj, side and n * 4 rotated).
- * Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
+/* Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
  * group D_0050A25C (0-8) and branch by op[5..6]; 0x4000 and 0x2000 branch by op[1..2] and
  * op[3..4]. A card error branches by op[7..8]. */
@@ -883,8 +881,7 @@ extern "C" s32 func_002F4370(void) {
     UnkBattleSide *side;
     u16 pad;
 
-    n = D_0048FD40.code[D_0048FD40.pos];
-    obj = D_004FDFD0->objs[n];
+    obj = D_004FDFD0->objs[n = D_0048FD40.code[D_0048FD40.pos]];
     side = D_004FDFD0->sides[n];
     if ((u16)func_003189D0(0x445, 2) == 3) {
         D_004867CA = 0xF0;
@@ -920,7 +917,6 @@ extern "C" s32 func_002F4370(void) {
         func_00306210(obj);
         func_003063C0(obj, obj->msg);
         func_002FF330(0, 0x40, 0, 120.0f);
-        return 0x80;
     } else if (pad & 0x40) {
         if (side->unk04 - side->base <= side->unk06) {
             if (obj->unk1466) {
@@ -997,9 +993,6 @@ extern "C" s32 func_002F4370(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
-#endif
 
 /* A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. */
 typedef struct UnkSlot2F4 {
