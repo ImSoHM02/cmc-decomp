@@ -94,7 +94,7 @@ public:
     virtual int vfunc154(); /* 0x154 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc158(int arg); /* 0x158 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc15C(); /* 0x15C */ /* hand: alch20 */
-    virtual int vfunc160(igMemoryPool* other); /* 0x160 (alch123) */
+    virtual bool vfunc160(igMemoryPool* other); /* 0x160 (alch123); bool: overrides return 0/1, igAliasMemoryPool::vfunc174 stores it as a byte */ /* hand: rename9 */
     virtual int vfunc164(void* block); /* 0x164 pool index of a block, -1 if none */ /* hand: alch20, rename7 */
     virtual void vfunc168(); /* 0x168 placeholder, signature unknown */
     virtual unsigned long vfunc170(); /* 0x170 */ /* hand: alch20 */

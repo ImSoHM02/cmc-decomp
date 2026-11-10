@@ -8943,7 +8943,14 @@ igMemoryPool* igAliasMemoryPool::vfunc170() {
     return _aliasedMemoryPool;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc174__17igAliasMemoryPoolFv);
+void igAliasMemoryPool::vfunc174(igMemoryPool* pool) {
+    _aliasedMemoryPool = pool;
+    if (pool) {
+        _isReassignable = pool->vfunc160(this);
+    } else {
+        _isReassignable = false;
+    }
+}
 
 void igAliasMemoryPool::vfunc70() {
     _allocedBytes = 0;
@@ -12160,9 +12167,48 @@ igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__15igLocationTableFv);
+int igLocationTable::vfunc68(unsigned int key, const char* symbol, int line, const char* file, int x) {
+    int index = vfunc60(key);
+    if (index != -1) {
+        return index;
+    }
+    return vfunc6C(key, symbol, line, file, x);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__15igLocationTableFv);
+extern "C" int func_0016C8A0(igStringTable* table, const char* string);
+
+#ifdef NON_MATCHING
+int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, const char* file, int x) {
+    int index = vfunc60(key);
+    if (index != -1) {
+        return index;
+    }
+    index = _locations->_count / 5;
+    int symbolIndex = -1;
+    int fileIndex = -1;
+    if (symbol && *symbol) {
+        symbolIndex = func_0016C8A0(_symbolNames, symbol);
+    }
+    if (file && *file) {
+        fileIndex = func_0016C8A0(_sourceFileNames, file);
+    }
+    int record[5];
+    record[1] = symbolIndex;
+    record[2] = line;
+    record[3] = fileIndex;
+    record[4] = x;
+    record[0] = key;
+    int capacity = _locations->_capacity;
+    if (capacity < _locations->_count + 5) {
+        _locations->setCapacity(capacity * 2, sizeof(unsigned int));
+    }
+    func_0013A8E0(_locations, 5, record);
+    vfunc74(key, index);
+    return index;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__15igLocationTableFUiPCciPCci);
+#endif
 
 unsigned int igLocationTable::vfunc70(unsigned int key) {
     if (_hashCapacity != 0) {
@@ -13049,8 +13095,8 @@ igResult igMemoryPool::vfunc15C() {
     return D_0042B278;
 }
 
-int igMemoryPool::vfunc160(igMemoryPool* other) {
-    return 0;
+bool igMemoryPool::vfunc160(igMemoryPool* other) {
+    return false;
 }
 
 int igMemoryPool::vfunc164(void* block) {
@@ -15568,7 +15614,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001646F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc24__14igPluginHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164A40);
+struct igQueueThreadArgs {
+    igResult (*handler)(void* item);
+    igQueue* queue;
+};
+
+extern "C" int func_00164A40(igQueueThreadArgs* args) {
+    igQueue* queue = args->queue;
+    igResult (*handler)(void* item) = args->handler;
+    func_0014F610(args);
+    void* item;
+    queue->vfunc64(&item, true);
+    while (handler(item) == D_0042B270) {
+        queue->vfunc64(&item, true);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164AE0);
 
@@ -16847,7 +16908,19 @@ extern "C" void func_0016CEB0(igSymbolTable* table, unsigned int low, unsigned i
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016CF30);
+extern "C" void func_0016CF30(igSymbolTable* table) {
+    int capacity = table->_capacity * 4;
+    if (capacity >= table->_symbols->_count) {
+        func_0013A370(table->_symbols, capacity, 4);
+    }
+    table->vfunc78(table->_hashCapacity);
+    func_0016C4C0(table->_symbolNames, table->_capacity * 4);
+    func_0016C4D0(table->_symbolNames, table->_capacity);
+    func_0016C4E0(table->_symbolNames);
+    func_0016C4C0(table->_sourceFileNames, 0x1000);
+    func_0016C4D0(table->_sourceFileNames, 0x100);
+    func_0016C4E0(table->_sourceFileNames);
+}
 
 int igSymbolTable::vfunc54() {
     return _symbols->_count / 4;
@@ -16963,9 +17036,15 @@ int igSymbolTable::vfunc60(unsigned int address) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__13igSymbolTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__13igSymbolTableFv);
+int igSymbolTable::vfunc68(const char* name, unsigned int address, unsigned int size, const char* file) {
+    int index = vfunc60(address);
+    if (index != -1) {
+        return index;
+    }
+    return vfunc6C(name, address, size, file);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__13igSymbolTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__13igSymbolTableFPCcUiUiPCc);
 
 int igSymbolTable::vfunc70(unsigned int address) {
     int capacity = _hashCapacity;
@@ -16981,7 +17060,7 @@ int igSymbolTable::vfunc70(unsigned int address) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__13igSymbolTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__13igSymbolTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__13igSymbolTableFi);
 
 igResult igThread::vfuncC0(Priority priority) {
     _priority = priority;
@@ -18818,7 +18897,7 @@ bool igStandardQueue::vfunc6C() {
     return _capacity == _queueSema->vfunc70();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igStandardQueueFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igStandardQueueFPPvb);
 
 void igStandardQueue::vfunc68() {
     _queueSema->vfunc70();

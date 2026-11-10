@@ -5335,3 +5335,10 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
   igLocationTable (slots 0x68/0x6C take arguments), `vfunc174__17igAliasMemoryPoolFv`,
   `vfuncC0__17igStackMemoryPoolFv`.
 - `func_0013A970` (igDataList remove range): 21 then 38 diff of 42; row in hard-functions.md.
+
+## rename9
+
+- Renames (one re-split, one full build): igSymbolTable 0x78 `(int capacity)` (`...Fi`; func_0016CF30 passes `_hashCapacity` in a1, the body saves a1); igSymbolTable 0x68/0x6C `int (const char* name, unsigned int address, unsigned int size, const char* file)` (`...FPCcUiUiPCc`; 0x68 calls 0x60 with a2, 0x6C with a1..t0; 0x6C stores the record {name index, a2, a3, file index}); igLocationTable 0x68/0x6C `int (unsigned int key, const char* symbol, int line, const char* file, int x)` (`...FUiPCciPCci`; record {a1, symbol index, a3, file index, t1}, then vfunc74(key, index)); igAliasMemoryPool 0x174 `void (igMemoryPool* pool)`; igQueue 0x64 `igResult (void** item, bool wait)` (`...FPPvb`; igStandardQueue's override passes a3 to the semaphore's vfunc7C). igMemoryPool family 0x160 now returns `bool` (every override returns 0/1; vfunc174 stores it with `sb` and no test). Dropped: igStackMemoryPool 0xC0 takes no argument (row).
+- Exact and linked in place (alchemy_1169E0): `func_0016CF30` (twin of igLocationTable's func_0014D280 with `* 4`), igSymbolTable::vfunc68, igLocationTable::vfunc68 (`index = vfunc60(...); if (index != -1) return index; return vfunc6C(...)`), igAliasMemoryPool::vfunc174 (igRef assignment, then `_isReassignable = pool->vfunc160(this)` or false), `func_00164A40` (igQueue service-thread entry: `while (handler(item) == D_0042B270)` with the take before the loop and in it; the queue local declared before the handler).
+- Guarded: igLocationTable::vfunc6C (6 words, grow test; row). Not tried: igSymbolTable::vfunc6C (needs slot 0x74; row).
+- Scripts in `build/rename9/`: `rename.py`, `bool160.py`, `guardnm.py`, `docs.py`, `vdiff.py` (differing lines of a `try.sh -v` output); blocks `b1.txt`, `b2.txt`, `nm.txt`.
