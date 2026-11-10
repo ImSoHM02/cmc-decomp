@@ -1,28 +1,28 @@
-# alch252 chain hand-off (after alch255: class finding for skipped Alchemy functions)
+# alch252 chain hand-off (after alch256: class finding for skipped Alchemy functions)
 
-Done in alch255 (exact and unguarded, local views listed in docs/proposed-names.md):
-- func_0016C0D0 (UnkStringChunk / UnkStringBlockHeader, alchemy_1169E0).
-- func_0021CE00 (UnkSelectNode, igObjectList* at 0x74).
-- func_00225D90 (UnkColorNode: igVec4f at 0x70 by struct assignment, igColorAttr* at 0xCC,
-  `setColor(igVec4f(0.0f, 0.0f, 0.0f, v->w))`).
+List: `py -3 build/<lane>/cands2.py 40` from the worktree root (copy cands2.py and metamap.py from
+`F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch255/`, absolute path). After alch256:
+1076 left, 168 under 40 instructions.
 
-Open targets, in order (all alchemy_1DDC30)
-1. func_00205670: callback set by func_00205700 (the node callback func_0020ACC0, table index 11,
-   meta D_00473560; it sorts between igCommonTraversal and igCamera in the _Meta block, so an
-   igC... class with no header yet). func_00205700 stores its node in D_00473CA8; node fields 0x20
-   (pointer whose 0xC is an igTextureAttr*) and 0x24. 0x205670(traversal, a1) calls
-   D_00473CA8->slot 0x9C(a1, top igModelViewMatrixAttr or NULL) with a1 passed through, returns 0.
-   Needs a class with a declared slot 0x9C: find the vtable of D_00473560's class (its
-   instantiate/getMeta in symbol_addrs) before writing; an invented view would need placeholder
-   virtuals up to 0x9C, which is not worth it.
-2. func_0022B160(this, a1, long time): index = func_0022B3D0(this->0x20, time) (a binary search over a
-   sorted igLongList); if this->vfunc84(index, a1) then func_0013A500(list, index, 1, &time, 8). Code
-   sits between igStringKey (0x22AEB0) and igTimeTransform1_5 (0x22B500); called from game
-   func_003147C0 copying a time from another object of the same class. Find the class (time-keyed
-   key list) and its slot 0x84 signature first.
-3. Then `py -3 build/alch255/cands2.py 40` and metamap.py (copies of alch250/alch252 scripts).
+Done in alch256 (exact and unguarded, alchemy_1169E0): igMemoryFile::getClassMeta,
+igFile::getClassMeta, func_001593A0, func_001596F0, func_0015E2E0, func_00160A30.
 
-What worked: local views as unit-local structs when no class turns up; struct copy of igVec4f
-gives lwc1/swc1 pairs; `char*` block pointers with a header struct at `block - 4`.
-Avoid: same lists as handoff/alch239.md and handoff/alch241.md.
+Open targets, in order
+1. func_0013F3E0 (bool twin of func_0013F310, ops 0 ==, 1 false, 2 !=): tried returns in order
+   0/1/2 and 0/2/1 and a result variable; best 11 diffs. Target: case 1 jumps straight to the
+   epilogue with v0 = 0 in the beq delay slot, default keeps its own `move v0, zero`. Next: case 1
+   `return a < b`-style expressions that fold for bool, or `return 0` before the switch's default.
+2. The 1169E0 core's small ones that need only externs: func_0015DFD0 (meta field count),
+   func_00160CD0 (func_00160E30(this)->slot 0xD8(a1, a2, a3)), func_00153D40.
+3. func_00159590 needs slots 0xF8/0xFC on igNamedPoolTable (the class view ends at 0xD0).
+4. func_0013E740 / func_0013E7A0: a parser's skip-whitespace (line count at 0x2C, cursor at 0x34)
+   and trim-trailing-whitespace through the ctype table D_0043F978; no ctype header in src yet.
+5. func_00205670 and func_0022B160 (see the alch255 notes in docs/matching-log.md "## alch255").
+
+What worked: switch case order. MWCC compares the labels in reverse source order and lays the
+blocks out in source order (target compares 2,0,1 -> write cases 1,0,2).
+Plain `extern "C"` prototypes in the unit for undeclared callees and bss globals are enough.
+Avoid: func_00238590/func_00238610 and other igRef out-of-line destructors; the lists in
+handoff/alch239.md and handoff/alch241.md. Heredocs and `$(...)` in Bash are refused by the
+worktree guard: write blocks files with the Write tool.
 Rows: none new.

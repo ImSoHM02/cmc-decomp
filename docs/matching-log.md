@@ -4917,3 +4917,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_00309E70:** new NON_MATCHING, the padding `nop` of its neighbours only.
 - **func_00396DE0**, **func_00324E50:** helper and whole-byte tries in their rows; no change.
 - Skipped: `func_0039B000` (switch with a jump table in the shared data file `data_459290`).
+
+## alch256
+- **Exact and unguarded (6, alchemy_1169E0):** `igMemoryFile::getClassMeta`, `igFile::getClassMeta` (the usual registered-meta test), `func_001593A0` (the current pool table: `D_00470AE0` level 1..3 indexes `D_00470ACC[]`, level 0 gives `D_00470AC8`), `func_001596F0` (igMemoryPoolContextInfo remove, then `igObjectRef::release`), `func_0015E2E0` (calls `func_0015DCC0` on each meta field by `func_0015DFD0`/`func_0015DF00`), `func_00160A30` (copy by mode; cases written 1, 0, 2: MWCC compares the labels in reverse source order and lays the blocks out in source order).
+- **func_0013F3E0** (bool twin of `func_0013F310`): three switch spellings, best 11 diffs; the target's case 1 branches straight to the epilogue with `v0 = 0` in the delay slot while the default keeps its own `move v0, zero`. Not committed.
+- Skipped: `func_00238590`/`func_00238610` (igRef out-of-line destructors).
+- GATES alch256: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 8181 -> 8187
