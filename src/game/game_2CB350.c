@@ -61,7 +61,7 @@ typedef struct UnkBoard {
     /* 0x0E0 */ s32 *ids;
 } UnkBoard;
 
-/* What a clip holds at 0x1C (views of UnkStageClip). */
+/* What a clip holds at 0x1C (views of UnkClip). */
 typedef struct UnkClipObj {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ void *unkC;

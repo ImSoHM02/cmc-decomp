@@ -491,7 +491,7 @@ extern "C" UnkKeyMgr *func_00377260(UnkKeyMgr *mgr, s16 flags) {
 
 extern "C" s32 func_003764C0(struct UnkKeyItem *item, s32 arg1);
 extern "C" void func_00322590(void *renderer, s32 layer, void *node);
-extern "C" void func_00332E20(UnkStageClip *clip, s32 arg1);
+extern "C" void func_00332E20(UnkClip *clip, s32 arg1);
 extern "C" void *D_00486518;
 
 #ifdef NON_MATCHING
@@ -753,7 +753,7 @@ extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
 
 #ifdef NON_MATCHING
 extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i) {
-    UnkStageClip *cur = (UnkStageClip *)owner->slots[i];
+    UnkClip *cur = (UnkClip *)owner->slots[i];
     if (cur != NULL) {
         if (cur != &D_004869B0->clips[D_004869B0->entries[owner->entry]->clip]) {
             func_00332E20(cur, 0);

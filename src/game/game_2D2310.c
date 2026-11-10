@@ -974,13 +974,13 @@ s32 func_002D5CA0(void) {
     u8 kind = op[1];
     u8 index = op[2];
     u8 target = op[3];
-    UnkStageClip *clip = NULL;
+    UnkClip *clip = NULL;
 
     if (on != 0) {
         UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
 
         if (kind & 0x80) {
-            clip = (UnkStageClip *)actor->unk108[kind & 0x7F];
+            clip = (UnkClip *)actor->unk108[kind & 0x7F];
         } else {
             u8 *list = func_0032A880(actor, kind);
             s32 entryIndex;

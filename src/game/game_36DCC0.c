@@ -293,7 +293,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     char name[0x100];
     UnkVec3 v;
     s32 id = D_005033B0[D_004877F0->current].slots[slot].id;
-    UnkStageClip *rec;
+    UnkClip *rec;
     UnkNode *node;
     UnkNode *child;
     const char *s;
@@ -305,7 +305,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
         return;
     }
     rec = &D_004869B0->clips[id];
-    func_003170D0(rec->unk04, _Meta__8igCamera, func_0036E500, (void **)&found);
+    func_003170D0((s32)rec->ref04._ptr, _Meta__8igCamera, func_0036E500, (void **)&found);
     if (found == NULL) {
         return;
     }
@@ -314,7 +314,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     memcpy(name, s, strlen(s));
     p = name + strlen(name);
     memcpy(p, ".Target", strlen(".Target"));
-    node = func_003175F0(rec->unk04, name);
+    node = func_003175F0((s32)rec->ref04._ptr, name);
     if (node == NULL) {
         child = found->vtbl->getChild(found, 0);
         memset(name, 0, sizeof(name));
@@ -322,7 +322,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
         memcpy(name, s, strlen(s));
         p = name + strlen(name);
         memcpy(p, "_aim", strlen("_aim"));
-        node = func_003175F0(rec->unk04, name);
+        node = func_003175F0((s32)rec->ref04._ptr, name);
     }
     if (node == NULL) {
         return;
@@ -369,13 +369,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036E510);
 void *func_0036EA00(s32 index) {
     void *found = NULL;
     s32 id = D_005033B0[D_004877F0->current].slots[index].id;
-    UnkStageClip *rec;
+    UnkClip *rec;
 
     if (id == -1) {
         return NULL;
     }
     rec = &D_004869B0->clips[id];
-    func_003170D0(rec->unk04, _Meta__8igCamera, func_0036E500, &found);
+    func_003170D0((s32)rec->ref04._ptr, _Meta__8igCamera, func_0036E500, &found);
     if (found != NULL && func_00160B00(found, _Meta__8igCamera)) {
         return found;
     }

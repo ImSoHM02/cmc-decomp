@@ -92,26 +92,6 @@ public:
     UnkAnimTrack();
 };
 
-/* A clip: eight object references, flags (0x800 finished, bit 31 locked), a wait count and
- * a reference array at 0x48 (func_00332A90 constructs, func_00332AD0 deletes). */
-typedef struct UnkClip {
-    /* 0x00 */ UnkObjRef ref00;
-    /* 0x04 */ UnkObjRef ref04;
-    /* 0x08 */ UnkObjRef ref08;
-    /* 0x0C */ UnkObjRef ref0C;
-    /* 0x10 */ UnkObjRef ref10;
-    /* 0x14 */ UnkObjRef ref14;
-    /* 0x18 */ UnkObjRef ref18;
-    /* 0x1C */ UnkObjRef ref1C;
-    /* 0x20 */ u32 flags;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ u16 wait;
-    /* 0x2A */ char pad2A[0x1E];
-    /* 0x48 */ UnkRefArray *refs;
-    /* 0x4C */ s32 unk4C;
-    UnkClip();
-} UnkClip;
-
 /* A light (constructor func_00334A40): position, two colour vectors, and three Alchemy
  * objects at 0x30-0x38 (func_001096F0 and func_00109100 make the first two). */
 typedef struct UnkLight {

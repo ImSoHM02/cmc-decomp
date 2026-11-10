@@ -30,6 +30,35 @@ typedef struct UnkRefArray {
     UnkRefArray();
 } UnkRefArray;
 
+extern "C" void func_0014F780(void *block);
+
+/* A clip (0x58 bytes): eight object references, flags (1 in use, 0x800 finished, bit 31
+ * locked), its owner, a wait count, a reference array at 0x48 and the stage's data at 0x54.
+ * The stage builds its 320 with __construct_array (constructor __ct__7UnkClipFv, deleting
+ * destructor __dt__7UnkClipFv); game_32E630 has the clip's code. */ /* hand: rename5 */
+class UnkClip {
+public:
+    /* 0x00 */ UnkObjRef ref00;
+    /* 0x04 */ UnkObjRef ref04;
+    /* 0x08 */ UnkObjRef ref08;
+    /* 0x0C */ UnkObjRef ref0C;
+    /* 0x10 */ UnkObjRef ref10;
+    /* 0x14 */ UnkObjRef ref14;
+    /* 0x18 */ UnkObjRef ref18;
+    /* 0x1C */ UnkObjRef ref1C;
+    /* 0x20 */ u32 flags;
+    /* 0x24 */ u32 owner;
+    /* 0x28 */ u16 wait;
+    /* 0x2A */ char pad2A[0x1E];
+    /* 0x48 */ UnkRefArray *refs;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ char pad50[4];
+    /* 0x54 */ void *data;
+    UnkClip();
+    ~UnkClip();
+    static void operator delete(void *object) { func_0014F780(object); }
+};
+
 /* The shader buffers at a track's 0x54 (game_337FF0's func_0033C090 fills them,
  * func_0033C130 frees them; game_317E20's func_00318760 walks them). */
 typedef struct UnkBuffers {
