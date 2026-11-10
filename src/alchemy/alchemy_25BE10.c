@@ -349,7 +349,7 @@ extern "C" void func_0025D510(unsigned char a, unsigned char b, int c)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D580);
 
-#ifdef NON_MATCHING
+/* Bit length minus one: the log2 of a power of two (the TEX0 TW/TH fields). */
 static int func_0025DA50(int x)
 {
     int n = 0;
@@ -358,9 +358,6 @@ static int func_0025DA50(int x)
     }
     return n;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025DA50);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025DA80);
 
