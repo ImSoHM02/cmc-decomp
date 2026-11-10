@@ -15733,7 +15733,17 @@ extern "C" void func_0016B010(igStringObj* string, float value, const char* form
     func_0016B0C0(string, format, value);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B050);
+extern "C" char D_0042B290[];
+extern "C" char D_0042B298[];
+
+/* Sets string to a bool's word: D_0042B290/D_0042B298 when flag is set, else the true/false words. */
+extern "C" void func_0016B050(igStringObj* string, int value, int flag) {
+    if (flag) {
+        func_0016ACE0(string, value ? D_0042B290 : D_0042B298);
+    } else {
+        func_0016ACE0(string, value ? D_004299D8 : D_004299E0);
+    }
+}
 
 extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args);
 
