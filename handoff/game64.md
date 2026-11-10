@@ -30,7 +30,7 @@ Avoid: `func_003ABB80`, `func_002B8150`, `func_002A9BB0`, `func_003060A0`, `func
 `func_002A96B0`, `func_002A97E0`, `func_0033A910`, `func_002AA630`.
 
 Open, in order
-1. `func_002F3DA0`: guarded at 88 diffs (block in `build/game97/b3da0.txt`); the layout is
+1. `func_002F3DA0`: guarded at 88 diffs (94.2%, the body is in the source); the layout is
    right (step 5's error test is `switch (error) { case 0: ... default: ... }`), only step 5's
    address forms are left: move `UnkSave` into `cardman.h` first (its row). `func_003D4CF0` is
    called with the record's address though game_3D3290 declares it `(void)`. Then
