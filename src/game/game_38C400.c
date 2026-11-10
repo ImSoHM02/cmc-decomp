@@ -333,13 +333,9 @@ void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038DF30);
 
-#ifdef NON_MATCHING
 void func_0038FBE0(UnkActor *actor, s32 arg1) {
     func_0038FC80(actor, arg1, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FBE0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
 
