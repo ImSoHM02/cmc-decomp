@@ -17307,7 +17307,9 @@ void* igArenaMemoryPool::vfunc19C() {
     return _arenaState->_end810;
 }
 
-extern "C" void func_0017F5E0(unsigned short* value) {
+/* The byte swaps are static: their callers keep the pointer in a1/a2 across the calls, which
+   MWCC does only for a static callee defined earlier in the file (tools/cc.py exports them). */
+static void func_0017F5E0(unsigned short* value) {
     unsigned short swapped;
     unsigned char* src = (unsigned char*)value;
     ((unsigned char*)&swapped)[0] = src[1];
@@ -17315,7 +17317,7 @@ extern "C" void func_0017F5E0(unsigned short* value) {
     *value = swapped;
 }
 
-extern "C" void func_0017F610(unsigned int* value) {
+static void func_0017F610(unsigned int* value) {
     union {
         unsigned int word;
         unsigned char bytes[4];
@@ -17328,11 +17330,72 @@ extern "C" void func_0017F610(unsigned int* value) {
     *value = swap.word;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F650);
+/* ELF32 section header and symbol (the standard layouts, 40 and 16 bytes). */
+struct igElfSectionHeader {
+    unsigned int sh_name;
+    unsigned int sh_type;
+    unsigned int sh_flags;
+    unsigned int sh_addr;
+    unsigned int sh_offset;
+    unsigned int sh_size;
+    unsigned int sh_link;
+    unsigned int sh_info;
+    unsigned int sh_addralign;
+    unsigned int sh_entsize;
+};
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F6D0);
+struct igElfSymbol {
+    unsigned int st_name;
+    unsigned int st_value;
+    unsigned int st_size;
+    unsigned char st_info;
+    unsigned char st_other;
+    unsigned short st_shndx;
+};
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017F750);
+extern "C" void func_0017F650(igElfHeader* header) {
+    func_0017F5E0(&header->e_type);
+    func_0017F5E0(&header->e_machine);
+    func_0017F610(&header->e_version);
+    func_0017F610(&header->e_entry);
+    func_0017F610(&header->e_phoff);
+    func_0017F610(&header->e_shoff);
+    func_0017F610(&header->e_flags);
+    func_0017F5E0(&header->e_ehsize);
+    func_0017F5E0(&header->e_phentsize);
+    func_0017F5E0(&header->e_phnum);
+    func_0017F5E0(&header->e_shentsize);
+    func_0017F5E0(&header->e_shnum);
+    func_0017F5E0(&header->e_shstrndx);
+}
+
+extern "C" void func_0017F6D0(igElfSectionHeader* s, int count) {
+    while (count > 0) {
+        func_0017F610(&s->sh_name);
+        func_0017F610(&s->sh_type);
+        func_0017F610(&s->sh_flags);
+        func_0017F610(&s->sh_addr);
+        func_0017F610(&s->sh_offset);
+        func_0017F610(&s->sh_size);
+        func_0017F610(&s->sh_link);
+        func_0017F610(&s->sh_info);
+        func_0017F610(&s->sh_addralign);
+        func_0017F610(&s->sh_entsize);
+        s++;
+        count--;
+    }
+}
+
+extern "C" void func_0017F750(igElfSymbol* s, int count) {
+    while (count > 0) {
+        func_0017F610(&s->st_name);
+        func_0017F610(&s->st_value);
+        func_0017F610(&s->st_size);
+        func_0017F5E0(&s->st_shndx);
+        s++;
+        count--;
+    }
+}
 
 void igElfFile::vfunc54() {
     igProgramFile::vfunc54();
