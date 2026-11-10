@@ -4845,3 +4845,9 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - Exact and unguarded (alchemy_1169E0, first-guess bodies, `build/alch248/b1.txt`): `func_00163950` (igObjectStringMap value by name through `func_001639A0`, -1 gives NULL), `func_00163A60` (igObjectStringMap name at index, `_name._string ? _name._string : D_0042F108`), `func_001642B0` (`D_00470B18` typed `igFile*`: `vfunc78()` then `fflush(stderr)`), `func_001670B0`, `func_00167100`, `func_00167150` (igRegistry setters: `func_00167610(registry, section, name, 1)` returns an `igRegistryValue*`; its `_value` string gets the int (`func_0016B000` with "%d"), the string (`func_0016ACE0`) or the bool (`func_0016B050`)).
 - Near miss: `func_001653E0` (3 diffs, tail branch inverted; row in hard-functions).
 - Looked at, not tried: `func_00167980` (igRegistry section name: `D_0042AFC0[i]` below 10, else `_additionalSectionNames[i - 10]->_buffer` or `D_003F0408`), `func_0016C620` (igStringTable: counts the NUL bytes of `_strings`), `func_0018AE60` (igPsx2Thread entry: `_result = ((void* (*)(void*))_function)(_arg)` then `func_0018BB50(D_00470B30, thread)`; the argument is zero-extended, try `unsigned int`), `func_0018BE10` (`func_0018BD60(tag)->vfuncD8(block, size, 0x10)`, a realloc), `func_001869F0` (returns `D_0042B270` after `obj->vfunc50(1, a, b)` with the igResult discarded; class unknown).
+
+## alch251
+
+- `func_002509B0` exact: the count reuses the dead `b22` local (unguarded).
+- `func_00245DA0` in C with one-line `asm("mfc0 %0, $12" : "=r"(status));` (16 diffs, registers only; NonMatching, row).
+- `func_00246C40` (60, twin-form body now in src) and `func_00261070` (24): rows updated.
