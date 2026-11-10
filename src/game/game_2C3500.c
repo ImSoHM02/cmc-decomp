@@ -12,6 +12,7 @@ s32 func_002AE340(UnkStage *stage, s32 slot);
 s32 func_002C7A50(void);
 void func_00339030(UnkStageEntry *entry, u8 part);
 void func_003391A0(UnkStageEntry *entry, u8 part);
+s32 func_0032F510(UnkEntryTrack *track);
 }
 
 /* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
@@ -184,7 +185,31 @@ extern "C" void *func_002C4410(UnkLink2C *link) {
     return link->target;
 }
 
+/* only a second nop before the inner loop's head is left (row in docs/hard-functions.md) */
+#ifdef NON_MATCHING
+/* Script opcode: waits (0x80) while any stage entry with the id func_002AF9B0(op[0..1]), or any
+ * entry chained after one, has a track still running (func_0032F510 0). */
+extern "C" s32 func_002C4420(void) {
+    s32 slot;
+    UnkStageEntry *entry;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 id = func_002AF9B0(op[0] | (op[1] << 8));
+
+    for (slot = func_002AC000(D_004869B0, id, 0); slot >= 0; slot = func_002AC000(D_004869B0, id, slot + 1)) {
+        entry = D_004869B0->entries[slot];
+        do {
+            if (!func_0032F510(entry->track)) {
+                return 0x80;
+            }
+            entry = entry->next;
+        } while (entry != NULL);
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
+#endif
 
 /* difference 3: the game indexes entries[i] each pass; 2.3 walks an offset */
 #ifdef NON_MATCHING
