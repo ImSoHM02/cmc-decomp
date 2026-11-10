@@ -396,7 +396,35 @@ void func_002B0A10(UnkObj2B09D0 *obj, UnkVec4 *angles) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0A10);
 #endif
 
+#ifdef NON_MATCHING
+/* Sets the rotation at once (time 0, angles to rebuild) or turns it to `target` over `time` in
+ * (flags & 0xFF) + 1 steps, mode flags >> 8; stops the running turn first unless the mode has
+ * 0x1028. As func_002B03F0 for obj->rot, with move type 12. */
+extern "C" void func_002B0AE0(UnkObj2B09D0 *obj, UnkVec4 *target, s32 time, s32 flags) {
+    s32 steps = (u16)((u8)flags + 1);
+    s32 mode = (u16)(flags >> 8);
+
+    if (!(mode & 0x1028)) {
+        func_002B6000(&obj->rot, obj->pad20);
+    }
+    if (time == 0) {
+        obj->rot.x = target->x;
+        obj->rot.y = target->y;
+        obj->rot.z = target->z;
+        obj->rot.w = target->w;
+        obj->flags &= ~4;
+    } else {
+        if (obj->flags & 4) {
+            func_002B0A10(obj, &obj->rot);
+        }
+        func_002B4E30(&obj->rot, 0, &obj->rot, target, 12, steps, (u16)mode, time);
+        func_002B6360(&obj->rot, func_002B0150, (UnkAnimObj *)obj);
+    }
+    obj->flags |= 3;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0AE0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0BF0);
 

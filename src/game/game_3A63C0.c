@@ -54,6 +54,8 @@ void func_00397640(UnkActor *actor, char *arg1);
 
 void func_0035E500(UnkBoardView *board, s32 arg1, s32 arg2);
 void func_0035EFE0(UnkBoardView *board);
+void func_00321EE0(void *scene, s32 kind, igObject *object);
+extern void *D_00486518;
 void func_00391620(UnkActor *record);
 s32 func_003A71E0(void);
 s32 func_003A7200(void);
@@ -663,7 +665,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABB80);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABCB0);
 
+#ifdef NON_MATCHING
+/* Script opcode: resets the board view (func_0035E500 mode 0x100000), then hands the board's
+ * two counted objects at 0xC0 and 0xB8 to func_00321EE0 (kind 9) and drops them. */
+extern "C" s32 func_003ABFA0(void) {
+    UnkBoardView *board;
+
+    func_0035E500(D_005033A0, 0x100000, 0);
+    if (D_005033A0->refC0 != NULL) {
+        func_00321EE0(D_00486518, 9, D_005033A0->refC0);
+        board = D_005033A0;
+        board->refC0 = NULL;
+    }
+    if (D_005033A0->refB8 != NULL) {
+        func_00321EE0(D_00486518, 9, D_005033A0->refB8);
+        board = D_005033A0;
+        board->refB8 = NULL;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABFA0);
+#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: sets or clears bit 6 of unk0E in every board cell of the rectangle

@@ -4879,3 +4879,11 @@ Classes found but not written: func_001869F0 is slot 0x7C of igOsServices (vtabl
 class): it returns a 4-byte struct by value (hidden a0) after `this->vfunc50(1, a2, a3)`, then copies
 D_0042B270. The traversal table in func_00207370 (D_003F6750, 17 {meta, callback} pairs) maps callbacks
 to metas; build/alch252/metamap.py prints it.
+
+## game86, 2026-11-10
+Lane game86 (chain game64, after cpatch9). Scripts in `build/game86/`: `mkblock.py` (guarded bodies to a try.sh blocks file), `guard.py` (INCLUDE_ASM to a guarded body), `score.py` (fuzzy percent from a report), `rows.py`, `labels.py`/`cands.py` (game85's).
+- **cpatch9 targets:** `func_003C1E90` 94.48% -> 98.83% and `func_003C35D0` 92.73% -> 98.46% (`count` declared first, then `i`, `end`, `other`, `move`; `other = &D_004FEA30[i];` as a statement before `count = 0`); `func_003B8E30` 96.57% -> 97.14% (`q->items[i].field` read directly, no `item` local; only the loop `nop` left). `func_00332570` unchanged at 97.62%: the `i`/offset register swap survives declaration order, no `list` local and a `while`. `func_00377180`, `func_003B8D80`: only the difference-4 `nop`, not retried.
+- **Lowered four:** `func_003C2050` 79.85%, `func_003C24C0` 89.23% (operand swap: no change), `func_003C28A0` 85.64%, `func_003C4080` 76.48% (the game unrolls the clear loop by 8 and reloads `moveCount` in the search loop: compiler matters). None back above its old score.
+- **New NON_MATCHING:** `func_003ABFA0` 97.71% (game_2D2310's case-1 shape with a `board` local; left: s0 holds the board, the game the field address), `func_002B0AE0` 99.70% (func_002B03F0's shape on `obj->rot`; left: the a1/a2 argument moves).
+- **Fact:** the game re-masks the mode argument of `func_002B4E30` in `func_002B0AE0` and its twin `func_002B0870` (`andi t2, s1, 0xFFFF`) but not in `func_002B03F0` (`mode | 0x8000`); written `(u16)mode`.
+- GATES game86: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (0 now 100%), 0 worse, 0 new; matched functions 8170 -> 8170
