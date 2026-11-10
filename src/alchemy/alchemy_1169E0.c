@@ -13974,7 +13974,20 @@ void igMemoryRefMetaField::vfunc78(igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B000);
+extern "C" void func_0015B000(igMemoryRefMetaField* field, igObject* object) {
+    if (field->_refCounted && field->_memType && func_00160B00(field->_memType, igObjectRefMetaField::_Meta)) {
+        igObject** data = *(igObject***)((char*)object + field->_offset);
+        if (data) {
+            int count = func_0014F670(data) / sizeof(igObject*);
+            int i;
+            for (i = 0; i < count; i++) {
+                if (data[i]) {
+                    data[i]->_refCount++;
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B0B0);
 
@@ -14854,7 +14867,20 @@ void igObject::vfunc4C(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F060);
+extern "C" void func_0015F6C0(igObject* object);
+
+extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
+    *(void**)((char*)object + D_00470908->_vTablePointerOffset) = meta->_vTablePointer;
+    object->_countBits._count = 1;
+    object->_countBits._flag = false;
+    igMemoryPool* pool = func_00152580(func_00160B60(object));
+    if (pool) {
+        object->_countBytes._poolIndex = pool->vfunc154();
+    } else {
+        object->_countBytes._poolIndex = 0;
+    }
+    func_0015F6C0(object);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F110);
 
