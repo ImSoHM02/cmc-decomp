@@ -5050,3 +5050,18 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
   range test (`< 'c' || > 'g'` gives two `slti`), `state = 2;` after the `if`, and the `va_arg`
   value in a local before `int read = 0;`. `include/stdarg.h` `va_arg` fixed to read the slot start.
 - `func_0016C120`: inline member tail and nested ifs tried; no change (row).
+
+## alch265
+- String pool table, all exact and unguarded (alchemy_1169E0): `func_0016B7E0` (lookup),
+  `func_0016B870` (insert, returns the block), `func_0016BAA0` (binary search), `func_0016BBA0`
+  (remove at index), `func_0016BC10` (insert at index, doubling the slots with `func_0014F4F0`).
+  New `UnkStringPoolEntry` (node, count, text); table words 4/8 are now `unsigned int _count` and
+  `_step` (both compared with `sltu`). Levers: B7E0 has `int index = 0; char* found = NULL;`
+  before the lock `if` (B870 and B930 after it); BAA0 needs `table->_count >= probe` (gives
+  `sltu v0`; `probe <= count` gives `sltu at`); BC10 needs `table->_step * 2 <= table->_count`
+  (gives `sltu at`; `>=` gives `sltu v1`), a `slot` local for the memmove and
+  `table->_step = table->_step != 0 ? table->_step * 2 : 1;` for the shared `a0` store.
+- `func_0014D0F0` / `func_0016B6E0` (pool and table deleting destructors, no vtable,
+  `extern "C"` as alch262), `func_0016B740` (create or release `D_00470B28`), `func_0014F6C0`
+  (duplicate a heap block): exact first try. `func_0014D150` retyped to take the pool (it reads
+  word 4, `_first`; same code).
