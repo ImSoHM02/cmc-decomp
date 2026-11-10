@@ -748,7 +748,75 @@ extern "C" s32 func_002F53E0(void) {
     return 0x81;
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+extern s32 *D_004935B0;
+extern s32 D_0050A254;
+extern s32 D_0050A25C;
+extern s32 D_0050A260;
+extern s32 D_0050A274;
+extern u8 D_00509930[];
+}
+
+/* Script opcode: copies between script variable op[0] and the system value op[2] picks (the
+ * card manager's port, slot, unk010, save slot or error, or the first byte of slot record
+ * op[1] & 0x7F): into the value when op[1] bit 7 is set, else into the variable (0 when there
+ * is none). */
+extern "C" s32 func_002F5400(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 *var = &D_004935B0[op[0]];
+    s32 store = (op[1] & 0x80) ? 1 : 0;
+    s32 index = op[1] & 0x7F;
+    u32 size = 0;
+    void *value = NULL;
+
+    switch (op[2]) {
+    case 0:
+        value = &D_0050A250;
+        size = 4;
+        break;
+    case 1:
+        value = &D_0050A254;
+        size = 4;
+        break;
+    case 2:
+        value = &D_0050A260;
+        size = 4;
+        break;
+    case 3:
+        value = &D_0050A25C;
+        size = 4;
+        break;
+    case 4:
+        value = &D_0050A274;
+        size = 4;
+        break;
+    case 5:
+        value = D_00509930 + index * 0x50 + 0xA0;
+        size = 1;
+        break;
+    }
+    if (size != 0) {
+        if (store) {
+            if (value != NULL) {
+                memcpy(value, var, size);
+            }
+        } else {
+            *var = 0;
+            if (value != NULL) {
+                memcpy(var, value, size);
+            }
+        }
+    } else {
+        *var = 0;
+    }
+    D_004935B0[9] = 0;
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5400);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
 
