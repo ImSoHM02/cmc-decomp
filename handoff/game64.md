@@ -25,7 +25,9 @@ Avoid
 
 Open, in order
 1. `func_002B0870` (twin of `func_002B0AE0`, inlines `func_002B0730` and calls itself with
-   `(obj, rot, 0, 0)`): write it, then compare the argument move order of both (row).
+   `(obj, rot, 0, 0)`): game86's one try (`build/game86/t/k.c`, `func_002B0870(obj,
+   func_002B0730(obj), 0, 0)`) gave 54 diffs: MWCC calls `func_002B0730` instead of inlining
+   it; the rest lines up. Needs a ruling on an inline getter before more tries.
 2. `func_003ABFA0`: an `igObjectRef &ref = board->refC0; ref = NULL;` spelling (row).
 3. `labels.py` list: `func_002C46E0`, `func_00324E50`, `func_00396DE0`, `func_00381270`
    (m2c draft read: a `/5*10` index over `D_004934B8`, `D_00493350` per side), then
