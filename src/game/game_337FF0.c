@@ -534,8 +534,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB50);
-
 /* UnkTexSlot seen whole (0x28 bytes, view): the image and two more references held as igRef. */
 typedef struct UnkTexBinding {
     /* 0x00 */ u32 flags; /* bit 0: kept */
@@ -548,6 +546,23 @@ typedef struct UnkTexBinding {
     /* 0x20 */ s32 index20;
     /* 0x24 */ s32 unk24;
 } UnkTexBinding;
+
+extern "C" s32 func_0033CFC0(UnkTexBinding *binding);
+
+/* The deleting destructor of a binding written out: counts it down (func_0033CFC0), releases its
+ * three references and frees it when flags > 0. */
+extern "C" UnkTexBinding *func_0033CB50(UnkTexBinding *binding, s16 flags) {
+    if (binding != NULL) {
+        func_0033CFC0(binding);
+        binding->ref1C.~igRef();
+        binding->ref18.~igRef();
+        binding->image.~igRef();
+        if (flags > 0) {
+            func_0014F780(binding);
+        }
+    }
+    return binding;
+}
 
 /* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
 extern "C" void func_0033CC70(UnkTexBinding *binding) {
