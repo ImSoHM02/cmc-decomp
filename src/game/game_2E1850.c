@@ -71,6 +71,7 @@ s32 func_002E1850(void) {
 
 #ifdef NON_MATCHING
 s32 func_002E1860(void) {
+    UnkActor *actor;
     u8 moving = 0;
     s32 i;
 
@@ -79,9 +80,7 @@ s32 func_002E1860(void) {
         D_0048FD40.step++;
     }
     for (i = 0; i < 32; i++) {
-        UnkActor *actor = &D_004FEA30[i];
-
-        if (actor->flags & 1) {
+        if ((actor = &D_004FEA30[i])->flags & 1) {
             igVec3f pos;
             igVec3f *p = &pos;
             f32 height;
