@@ -9965,7 +9965,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AC80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ADA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AE30);
+/* The int list's index of *value at or after start, -1 when absent. */
+extern "C" int func_0013AE30(igIntList* list, const int* value, int start) {
+    return list->find(*value, start);
+}
 
 void igDirEntry::vfunc64() {
 }
@@ -13723,7 +13726,13 @@ extern "C" igStringRef func_0015BEF0(igMetaEnum* metaEnum, int index) {
     return igStringRef();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF40);
+extern "C" int func_0015BF40(igMetaEnum* metaEnum, int index) {
+    igIntList* values = metaEnum->_values;
+    if (values && index >= 0 && index < values->_count) {
+        return ((int*)values->_data)[index];
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF90);
 
