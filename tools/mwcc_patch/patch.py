@@ -141,6 +141,71 @@ _LC_CAVE = (h("8b1424")                    # mov edx,[esp] (return address 0x4ca
             + h("8b4032 ebe4")             # next: mov eax,[eax+0x32]; jmp L1
             + h("c3"))                     # done: ret
 
+# load_hoist (cpatch9): the back end's loop-invariant pass (2.3 0x4a3de0, 3.0-011126 0x4aca70) asks a
+# per-instruction test (2.3 0x4a3a10, 3.0 0x4ac6f0) whether an instruction is invariant. For a load
+# (flags 0x20002) 2.3 refuses outright when the access goes through a pointer (flag 0x20) and checks
+# only loads of a named object against the loop's stores (0x4a39a0); 3.0 drops the pointer refusal and
+# checks every load against every store in the loop with its new alias analysis (0x4ac690, 0x4a5af0).
+# 2.3 has no such analysis, so the patch takes the conservative part of 3.0's rule: a load through a
+# pointer is invariant when the loop has no store at all (flags 0x40004). The test's tail
+# 0x4a3a58..0x4a3a9d is rewritten in place (no cave): the store scan walks the loop's blocks as 0x4a39a0
+# does, its "next block" step sits in the 8 zero bytes after 0x4a39a0 (0x4a3a08), and it returns 0
+# through the function's existing early exit at 0x4a3a48. The pass's other tests (0x4a3aa0: a pointer
+# load moves only from the loop's header block) are the same in both compilers.
+_LH = 0x4A3A58
+_LH_NEXT = 0x4A3A08                        # zero padding after 0x4a39a0
+_LH_RET0 = 0x4A3A48                        # pop ebp; xor eax,eax; pop esi; pop ebx; ret
+
+
+def _lh_code():
+    c = bytearray()
+    fix = []                               # (offset of rel8, target label or absolute va)
+    lab = {}
+
+    def put(hx, j=None):
+        c.extend(h(hx))
+        if j is not None:
+            fix.append((len(c) - 1, j))
+
+    put("8b410c")                          # mov eax,[ecx+0xc] (flags)
+    put("a902000200")                      # test eax,0x20002 (a load)
+    put("7400", "ret1")                    # je ret1
+    put("8b542414")                        # mov edx,[esp+0x14] (the loop)
+    put("a820")                            # test al,0x20 (through a pointer)
+    put("7400", "direct")                  # je direct
+    put("8b5218")                          # mov edx,[edx+0x18] (first block node)
+    lab["L1"] = len(c)
+    put("85d2")                            # L1: test edx,edx
+    put("7400", "ret1")                    # je ret1 (no store in the loop)
+    put("8b4204 8b4014")                   # mov eax,[edx+4]; mov eax,[eax+0x14] (first instruction)
+    lab["L2"] = len(c)
+    put("85c0")                            # L2: test eax,eax
+    put("7400", _LH_NEXT)                  # je next block
+    put("f7400c04000400")                  # test dword [eax+0xc],0x40004 (a store)
+    put("7500", _LH_RET0)                  # jne return 0
+    put("8b00")                            # mov eax,[eax] (next instruction)
+    put("eb00", "L2")                      # jmp L2
+    lab["direct"] = len(c)
+    put("52 ff7110")                       # direct: push edx; push [ecx+0x10] (as 2.3)
+    c.extend(b"\xe8" + rel32(_LH + len(c) + 5, 0x4A39A0))  # call 0x4a39a0
+    put("5959 85c0")                       # pop ecx; pop ecx; test eax,eax
+    put("7500", _LH_RET0)                  # jne return 0
+    lab["ret1"] = len(c)
+    put("31c040 5d5e5bc3")                 # ret1: xor eax,eax; inc eax; pop ebp; pop esi; pop ebx; ret
+    for o, t in fix:
+        to = _LH + lab[t] if isinstance(t, str) else t
+        d = to - (_LH + o + 1)
+        assert -128 <= d < 128
+        c[o] = d & 0xFF
+    return bytes(c), _LH + lab["L1"]
+
+
+_LH_CODE, _LH_L1 = _lh_code()
+_LH_NEXT_CODE = h("8b12") + h("eb") + struct.pack("<b", _LH_L1 - (_LH_NEXT + 4))  # mov edx,[edx]; jmp L1
+_LH_OLD = h("8b410c89c281e202000200742b252000000074065d31c05e5bc38b41108b5424145250e820ffffff85c0"
+            "5959740a5d31c05e5bc38d442000b8010000005d5e5bc30000000000")
+assert len(_LH_CODE) <= len(_LH_OLD)
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -256,6 +321,10 @@ BASES = {
                 (0x4CABDB, h("83c4085d5e5bc30000000000"),
                  call(0x4CABDB, _LC) + h("83c4085d5e5bc3")),   # call the cave, then the epilogue
                 (_LC, bytes(len(_LC_CAVE)), _LC_CAVE),
+            ]),
+            "load_hoist": ("as 3.0-011126, the back end hoists a pointer load out of a loop with no store", [
+                (_LH, _LH_OLD, _LH_CODE + bytes(len(_LH_OLD) - len(_LH_CODE))),
+                (_LH_NEXT, bytes(4), _LH_NEXT_CODE),
             ]),
         },
     },
