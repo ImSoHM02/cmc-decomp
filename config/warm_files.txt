@@ -1,0 +1,18 @@
+# Units compiled after a warm-up file in the same mwccps2 run (tools/cc.py, both modes).
+# One source path per line; '#' starts a comment.
+#
+# In one compiler run, the first call to a runtime helper taking a0/a1 (double maths or
+# compare, 64-bit multiply or divide, dptoli) makes later helper calls treat a0/a1 as in use,
+# across functions and files (docs/compiler-id.md, "Carried state"). A unit listed here
+# compiles after tools/warm_up.c, so it starts in that state, as it apparently did in the
+# original build. A unit is listed only with evidence: no matched function lost, and a
+# guarded function exact or closer (docs/contributing.md, Rulings, carry1).
+# This file and tools/warm_up.c are inputs of every compile edge (configure.py).
+src/game/game_337FF0.c
+src/game/game_38C400.c
+src/game/game_2AB7A0.c
+src/game/game_2C3500.c
+src/game/game_2E1850.c
+src/game/game_3239B0.c
+src/game/game_3654B0.c
+src/game/game_385700.c
