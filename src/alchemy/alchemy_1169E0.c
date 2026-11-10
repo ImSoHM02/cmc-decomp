@@ -14866,16 +14866,13 @@ void igObjectDirEntry::vfunc84(igIGBFile* file) {
 }
 
 /* Reads the entry's object at the file's read place and moves the place past it. */
-#ifdef NON_MATCHING
 extern "C" int func_0015FD50(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
                              bool endianSwap); /* hand: rename7 */
 void igObjectDirEntry::vfunc74(igIGBFile* file) {
-    int size = func_0015FD50(_ref, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap);
+    void* object = _ref;
+    int size = func_0015FD50(object, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap);
     file->vfunc60(file->vfunc64() + size);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igObjectDirEntryFP9igIGBFile);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igObjectDirEntryFv);
 
