@@ -152,7 +152,7 @@ s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 f
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(void); s32 func_0039A810(void);
-s32 func_0039B000(void); s32 func_0039B770(void);
+s32 func_0039B770(void);
 
 }
 
@@ -758,7 +758,40 @@ void func_0039AFA0(UnkActor *actor, s32 amount) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039AFA0);
 #endif
 
+#ifdef NON_MATCHING
+/* The actor's value at 0x158 scaled by its card's high nibble at 0x01 (kinds 0 and 3 lower it
+ * by a fifth and a tenth, 1 and 5/6 raise it by a quarter and a half), at most 999. */
+extern "C" u16 func_0039B000(UnkActor *actor) {
+    u16 value = actor->unk158;
+
+    switch (D_00417800[actor->info->id].unk01_4) {
+    case 0:
+        value -= value * 2 / 10;
+        break;
+    case 3:
+        value = value - value / 10;
+        break;
+    case 1:
+        value = value * 2 - value * 3 / 4;
+        break;
+    case 5:
+    case 6:
+        value = value * 2 - value / 2;
+        break;
+    case 2:
+    case 4:
+    case 7:
+    case 8:
+        break;
+    }
+    if (value > 999) {
+        value = 999;
+    }
+    return value;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B000);
+#endif
 
 void func_0039B130(s32 index) {
     u16 *flags = &D_0048FF78[index].flags;
