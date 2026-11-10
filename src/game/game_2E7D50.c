@@ -777,9 +777,9 @@ extern "C" s32 func_002F3DA0(void) {
             switch (D_0050A250.error) {
             case 0:
                 for (i = 0, off = 0; i < 3; i++, off += sizeof(UnkCardRecord)) {
-                    ((UnkSaveRow *)(D_00509930 + 0x98))[D_0050A250.unk010].unk06 =
+                    ((UnkSaveRow *)(D_00509930 + D_0050A250.unk010 * 0x50 + 0x98))->unk06 =
                         func_003D4CF0((UnkCardRecord *)((u8 *)D_0050A240->records + off));
-                    row = (UnkSaveRow *)(D_00509930 + 0x98) + D_0050A250.unk010;
+                    row = (UnkSaveRow *)(D_00509930 + D_0050A250.unk010 * 0x50 + 0x98);
                     rec = (UnkCardRecord *)((u8 *)D_0050A240->records + off);
                     row->round = rec->round;
                     row->unk09 = rec->unk14A;
