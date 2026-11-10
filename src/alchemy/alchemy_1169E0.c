@@ -407,6 +407,32 @@ struct igBufferNode {
     igBufferNode* _prev; /* 0x08 */
     int _unknown0C;
     void* _buffer; /* 0x10: freed by func_0016BFD0 */
+    /* (alch262) The rest from the constructor func_0016BD10 (0x24 bytes, allocated by
+       func_0016BDD0 through func_0016C280). */
+    int _unknown14;
+    char* _unknown18;
+    int _unknown1C; /* -1 when new */
+    bool _unknown20; /* true when new */
+};
+struct UnkStringPoolTable;
+/* (alch262) The string block manager func_0014D040 builds: a table, the first block node, the
+   block size and the pool (func_00159600(4), else D_00470AA0) everything comes from. The node
+   list starts at _first; the names are invented. */
+struct UnkStringPool {
+    UnkStringPoolTable* _table; /* 0x00 */
+    igBufferNode* _first; /* 0x04 */
+    int _blockSize; /* 0x08: 0x3FC00 */
+    igMemoryPool* _pool; /* 0x0C */
+};
+/* (alch262) The manager's 0x18-byte table (constructor func_0016B680): _size pointer slots
+   from the manager's pool. Name invented. */
+struct UnkStringPoolTable {
+    UnkStringPool* _owner; /* 0x00 */
+    int _unknown04;
+    int _unknown08;
+    int _size; /* 0x0C */
+    void** _slots; /* 0x10 */
+    int _unknown14;
 };
 /* The EE kernel's semaphore status block (ReferSemaStatus fills it; the count comes first). */
 struct igPsx2SemaStatus {
@@ -11614,11 +11640,41 @@ extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object) {
     return list->_count++;
 }
 
+#ifdef NON_MATCHING
+extern "C" void* func_0016BCE0(size_t size, igMemoryPool* pool);
+extern "C" void* func_0016C280(size_t size, igMemoryPool* pool);
+extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStringPool* owner, int size);
+extern "C" igBufferNode* func_0016BD10(igBufferNode* node, igBufferNode* prev, UnkStringPoolTable* owner, int size);
+/* The manager's constructor written out (the table and the first node come from the
+   classes' pool allocators). */
+extern "C" void* func_0014D040(void* object) {
+    UnkStringPool* pool = (UnkStringPool*)object;
+    pool->_table = NULL;
+    pool->_first = NULL;
+    pool->_blockSize = 0x3FC00;
+    pool->_pool = func_00159600(4);
+    if (!pool->_pool) {
+        pool->_pool = D_00470AA0;
+    }
+    UnkStringPoolTable* table = (UnkStringPoolTable*)func_0016BCE0(sizeof(UnkStringPoolTable), pool->_pool);
+    if (table) {
+        table = func_0016B680(table, pool, 0x1000);
+    }
+    pool->_table = table;
+    igBufferNode* node = (igBufferNode*)func_0016C280(sizeof(igBufferNode), pool->_pool);
+    if (node) {
+        node = func_0016BD10(node, NULL, pool->_table, pool->_blockSize);
+    }
+    pool->_first = node;
+    return pool;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D040);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D0F0);
 
-extern "C" void func_0016BD70(igBufferNode* node, short flags);
+extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags);
 
 /* Destroys every node after head (func_0016BD70 with 1 deletes one). */
 extern "C" void func_0014D150(igBufferNode* head) {
@@ -15479,7 +15535,20 @@ extern "C" int func_0016B5B0(const char* a, const char* b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B5C0);
 
+#ifdef NON_MATCHING
+/* The table's constructor written out. */
+extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStringPool* owner, int size) {
+    table->_owner = owner;
+    table->_unknown04 = 0;
+    table->_unknown08 = 0;
+    table->_size = size;
+    table->_slots = (void**)owner->_pool->vfuncC4(size * sizeof(void*));
+    table->_unknown14 = 0;
+    return table;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B680);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B6E0);
 
@@ -15507,9 +15576,41 @@ extern "C" void func_0016BD00(void* block) {
     func_0014F660(block);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0016BF50(igBufferNode* node);
+/* The node's constructor written out: links it after prev with an empty block of size. */
+extern "C" igBufferNode* func_0016BD10(igBufferNode* node, igBufferNode* prev, UnkStringPoolTable* owner, int size) {
+    node->_unknown00 = owner;
+    node->_next = NULL;
+    node->_prev = prev;
+    node->_unknown0C = size;
+    node->_buffer = NULL;
+    node->_unknown14 = 0;
+    node->_unknown18 = NULL;
+    node->_unknown1C = -1;
+    node->_unknown20 = true;
+    func_0016BF50(node);
+    return node;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BD10);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0016BFD0(igBufferNode* node);
+/* The node's deleting destructor written out: frees the block, then the node when flags > 0. */
+extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags) {
+    if (node) {
+        func_0016BFD0(node);
+        if (flags > 0) {
+            func_0016C2A0(node);
+        }
+    }
+    return node;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BD70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BDD0);
 
