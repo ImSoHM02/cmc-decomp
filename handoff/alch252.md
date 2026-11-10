@@ -1,28 +1,28 @@
-# alch252 chain hand-off (after alch256: class finding for skipped Alchemy functions)
+# alch252 chain hand-off (after alch257)
 
 List: `py -3 build/<lane>/cands2.py 40` from the worktree root (copy cands2.py and metamap.py from
-`F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch255/`, absolute path). After alch256:
-1076 left, 168 under 40 instructions.
+`F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch256/`, absolute path). About 161 under
+40 instructions after alch257 (it took 7 off the alch256 list, none from the cands2 list itself).
 
-Done in alch256 (exact and unguarded, alchemy_1169E0): igMemoryFile::getClassMeta,
-igFile::getClassMeta, func_001593A0, func_001596F0, func_0015E2E0, func_00160A30.
+Done in alch257 (alchemy_1169E0): unguarded func_0015DFD0, func_00160CD0, func_00153D40,
+func_00159590. Exact but kept guarded until a ruling: func_0013F3E0 (`case 1: break;`),
+func_0013E740/func_0013E7A0 (newlib `isspace` written out on `D_0043F978`; wants an
+`include/ctype.h`). If the orchestrator accepts them: `tools/unguard_loop.sh
+alchemy/alchemy_1169E0 build/<lane>/report.json --only func_0013F3E0 func_0013E740 func_0013E7A0`.
 
 Open targets, in order
-1. func_0013F3E0 (bool twin of func_0013F310, ops 0 ==, 1 false, 2 !=): tried returns in order
-   0/1/2 and 0/2/1 and a result variable; best 11 diffs. Target: case 1 jumps straight to the
-   epilogue with v0 = 0 in the beq delay slot, default keeps its own `move v0, zero`. Next: case 1
-   `return a < b`-style expressions that fold for bool, or `return 0` before the switch's default.
-2. The 1169E0 core's small ones that need only externs: func_0015DFD0 (meta field count),
-   func_00160CD0 (func_00160E30(this)->slot 0xD8(a1, a2, a3)), func_00153D40.
-3. func_00159590 needs slots 0xF8/0xFC on igNamedPoolTable (the class view ends at 0xD0).
-4. func_0013E740 / func_0013E7A0: a parser's skip-whitespace (line count at 0x2C, cursor at 0x34)
-   and trim-trailing-whitespace through the ctype table D_0043F978; no ctype header in src yet.
-5. func_00205670 and func_0022B160 (see the alch255 notes in docs/matching-log.md "## alch255").
+1. `py -3 build/<lane>/cands2.py 40` for alchemy_1169E0, alchemy_1DDC30, alchemy_1911B0,
+   alchemy_1C9820, alchemy_18D5C0, smallest first (not started in alch257).
+2. func_00205670 and func_0022B160 (see the alch255 notes in docs/matching-log.md "## alch255").
+3. Other users of the parser view `igTextParserView` (unit-local in alchemy_1169E0: 0x2C line,
+   0x34 cursor): func_0013E110, func_0013E800, func_0013E8A0, func_0013E950.
 
-What worked: switch case order. MWCC compares the labels in reverse source order and lays the
-blocks out in source order (target compares 2,0,1 -> write cases 1,0,2).
-Plain `extern "C"` prototypes in the unit for undeclared callees and bss globals are enough.
-Avoid: func_00238590/func_00238610 and other igRef out-of-line destructors; the lists in
-handoff/alch239.md and handoff/alch241.md. Heredocs and `$(...)` in Bash are refused by the
-worktree guard: write blocks files with the Write tool.
+What worked: `case N: break;` + `return false;` after the switch makes case N share the
+after-switch block (the target's "branch to epilogue with v0 = 0 in the delay slot").
+Declaration order picks s-registers (`int total = 1;` before `int count`).
+igNamedPoolTable now declares slots 0xD4-0xFC (0xF8(level, pool), 0xFC(level)).
+Plain `extern "C"` prototypes in the unit for undeclared callees are enough.
+Avoid: igRef out-of-line destructors (func_00238590/func_00238610), the lists in
+handoff/alch239.md and handoff/alch241.md. Never type `py -3 -` (no script file): it hangs.
+Heredocs and `$(...)` in Bash are refused by the worktree guard: write blocks with the Write tool.
 Rows: none new.
