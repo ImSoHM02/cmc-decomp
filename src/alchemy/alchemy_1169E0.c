@@ -424,6 +424,13 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" const char D_0043F978[]; /* the C library's character class table (newlib _ctype_) */
+struct igTextParserView {
+    char _unknown00[0x2C];
+    int _line; /* 0x2C */
+    int _unknown30;
+    char* _cursor; /* 0x34 */
+};
 extern "C" int func_0015DFD0(void* meta);
 extern "C" void* func_0015DF00(void* meta, int index);
 extern "C" void func_0015DCC0(void* field);
@@ -10190,9 +10197,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E490);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E5B0);
 
+#ifdef NON_MATCHING
+extern "C" void func_0013E740(igTextParserView* parser) {
+    char c;
+    while ((D_0043F978 + 1)[c = *parser->_cursor] & 8) {
+        if (c == '\n') {
+            parser->_line++;
+        }
+        parser->_cursor++;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E740);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0013E7A0(igTextParserView* parser, char* text) {
+    for (int i = strlen(text) - 1; i >= 0 && ((D_0043F978 + 1)[text[i]] & 8); i--) {
+        text[i] = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E7A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E800);
 
