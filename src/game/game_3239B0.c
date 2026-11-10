@@ -149,7 +149,7 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
 /* The cell index of a position, -1 outside the current grid. */
 inline s32 UnkGridBoard_index(UnkGridBoard *board, s32 x, s32 z) {
     UnkGridSize *size;
-    u8 w;
+    s32 w;
     if (x < 0 || z < 0) {
         return -1;
     }
