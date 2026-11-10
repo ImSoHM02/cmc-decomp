@@ -63,11 +63,20 @@ typedef struct UnkRefSlot {
     UnkRefObject *object;
 } UnkRefSlot;
 
+/* UnkBig's block at 0x18478 (view). */
+typedef struct UnkBigSub {
+    /* 0x000 */ char pad000[0x147];
+    /* 0x147 */ u8 unk147;
+    /* 0x148 */ char pad148[0x18];
+    /* 0x160 */ u32 flags; /* bit 16 tested by func_002A9B80 */
+    /* 0x164 */ void *unk164;
+    /* 0x168 */ void *unk168;
+} UnkBigSub;
+
 typedef struct UnkBig {
-    /* 0x00000 */ char pad00000[0x185D8];
-    /* 0x185D8 */ u32 flags185D8;
-    /* 0x185DC */ void *unk185DC;
-    /* 0x185E0 */ void *unk185E0;
+    /* 0x00000 */ char pad00000[0x18474];
+    /* 0x18474 */ u32 unk18474; /* low byte cleared by func_002A9BB0 */
+    /* 0x18478 */ UnkBigSub sub;
 } UnkBig;
 
 typedef struct UnkView {
@@ -504,10 +513,70 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9900);
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9A00);
 
 extern "C" bool func_002A9B80(void) {
-    return !(D_00486518->flags185D8 & 0x10000);
+    return !(D_00486518->sub.flags & 0x10000);
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+extern void *D_00503A40;
+extern void *D_004877F0;
+extern void *D_005040E8;
+extern void *D_004869B0;
+extern void *D_005032D0;
+extern void *D_004FDFD0;
+extern void *D_004FE0D0;
+void func_003776C0(void *p);
+void func_002B4A40(void *p);
+void func_003794F0(void *p);
+void func_002AC3B0(void *p);
+void func_003402E0(void *p);
+void func_00305DA0(void *p);
+void func_00304800(void);
+void func_0031DAF0(void *p);
+void func_00320810(void);
+}
+
+/* The per-frame updates of the systems that exist, then clears the low byte of unk18474 when it
+ * has bits other than 0x20, flags bit 16 is clear (func_002A9B80) and unk185BF is 0. */
+extern "C" void func_002A9BB0(void) {
+    if (D_00503A40 != NULL) {
+        func_003776C0(D_00503A40);
+    }
+    if (D_004877F0 != NULL) {
+        func_002B4A40(D_004877F0);
+    }
+    if (D_005040E8 != NULL) {
+        func_003794F0(D_005040E8);
+    }
+    if (D_004869B0 != NULL) {
+        func_002AC3B0(D_004869B0);
+    }
+    if (D_005032D0 != NULL) {
+        func_003402E0(D_005032D0);
+    }
+    if (D_004FDFD0 != NULL) {
+        func_00305DA0(D_004FDFD0);
+    }
+    func_00304800();
+    if (D_004FE0D0 != NULL) {
+        func_0031DAF0(D_004FE0D0);
+    }
+    func_00320810();
+    {
+        u32 *bits = &D_00486518->unk18474;
+
+        if (*bits & 0xDF) {
+            UnkBigSub *sub = &D_00486518->sub;
+
+            if (!(sub->flags & 0x10000) && sub->unk147 == 0) {
+                *bits &= ~0xFF;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9BB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
 
@@ -523,15 +592,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
  * the deleting destructor's call). */
 void func_002AA750(UnkBig *big, s32 which) {
     if (which == 0) {
-        if (big->unk185DC != NULL) {
-            func_00322A80(big->unk185DC, 1);
+        if (big->sub.unk164 != NULL) {
+            func_00322A80(big->sub.unk164, 1);
         }
-        big->unk185DC = NULL;
+        big->sub.unk164 = NULL;
     } else {
-        if (big->unk185E0 != NULL) {
-            func_00322A80(big->unk185E0, 1);
+        if (big->sub.unk168 != NULL) {
+            func_00322A80(big->sub.unk168, 1);
         }
-        big->unk185E0 = NULL;
+        big->sub.unk168 = NULL;
     }
 }
 #else

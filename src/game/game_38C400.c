@@ -147,7 +147,7 @@ s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  s32 func_00390F30(void); void func_003916E0(UnkActor *actor, s32 arg1);
 s32 func_003919D0(void); s32 func_00393150(void); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
-s32 func_00393A40(void); s32 func_00393B60(s32 id, s32 owner); s32 func_00393C50(void); s32 func_00395040(void);
+s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
@@ -553,7 +553,33 @@ void func_00393A00(UnkActor *actor, s32 level) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393A40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393B60);
+/* True when any of card id's five parts (two-byte records at 0xF08, bit 0 present) is missing:
+ * in the side's saved copy while game flag 0x445 reads 2, else in the live state (side 1 always). */
+s32 func_00393B60(u16 id, u8 side) {
+    s32 base = id * 5;
+    s32 i;
+    s32 off;
+    s32 off2;
+    s32 j;
+
+    if ((u16)func_003189D0(0x445, 2) == 2) {
+        for (i = 0, off = base * 2; i < 5; i++, off += 2) {
+            if (!(((u8 *)D_00493350[side])[0xF08 + off] & 1)) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    if (side == 1) {
+        return 1;
+    }
+    for (j = 0, off2 = base * 2; j < 5; j++, off2 += 2) {
+        if (!(((u8 *)&D_0048FDE0)[0xF08 + off2] & 1)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
 

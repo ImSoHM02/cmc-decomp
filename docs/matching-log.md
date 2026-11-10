@@ -4988,3 +4988,10 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - `func_00245DA0` moved to the same asm: 16 -> 13 diffs (only the `s0`/`s1` item/channel swap left; row).
 - `func_00261070` (`* 9 * 64` the same 24) and `func_0023E8F0` (an `int` return of `func_0023DD00()` the same 9): rows updated.
 - `func_002468E0` as `extern "C" asm void` with `.set noreorder`, a label and `bc0f label`: bytes equal, but objdiff counts the `bc0f` (the game has a PC16 relocation to `func_002468E0` itself; `bc0f func_002468E0` does not assemble). Not kept.
+
+## game94
+- **func_00393B60:** exact and unguarded. Byte views of the two states with the offset stepped in the `for` header; the second loop's own `off2`/`j` (declared in that order) give the game's register swap. The unit's prototype is now `(u16 id, u8 side)`; its caller stays exact.
+- **func_0033CB50:** exact and unguarded. `UnkTexBinding`'s deleting destructor written out with explicit `~igRef()` calls on its three references; the typedef moved above it in game_337FF0.
+- **func_003060A0, func_00306210:** guarded with rows (21 and 48 diffs); `UnkMsgWindow300.glyphs` (0x808) and `UnkMgr3A88.texts`/`texts2` (0x3888/0x3988) added to game_300F70's views.
+- **func_0033FAA0:** row only (the `||` value of `func_0031C6E0`).
+- **func_002A9BB0:** guarded at 6 diffs (an address register pair swapped); `UnkBig` gains `UnkBigSub sub` at 0x18478.
