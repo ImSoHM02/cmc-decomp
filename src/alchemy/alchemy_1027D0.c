@@ -4480,9 +4480,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc80__17igGeometryAttr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc40__17igGeometryAttr1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__17igGeometryAttr1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__17igGeometryAttr1_5FP11igVec3fList);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__17igGeometryAttr1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__17igGeometryAttr1_5FP11igVec3fList);
 
 void igVertexArray2::vfunc58() {
 }

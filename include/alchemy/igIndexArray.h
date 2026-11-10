@@ -6,6 +6,7 @@
 #include "alchemy/igObject.h"
 
 class igMemoryPool;
+class igVisualContext; /* hand: rename10 */
 
 /* igIndexArray: meta 0x004713C0, size 0x1C, abstract, registered by func_00195B30.
    vtable 0x00466470 (33 slots; from getMeta slot).
@@ -18,7 +19,7 @@ class igMemoryPool;
 class igIndexArray : public igObject {
 public:
     IG_DECLARE_META(igIndexArray)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual int vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x54 configure: sets the fields, allocates the data, returns its size (0 when already allocated); callers pass a 4th argument (vfunc58, func_00231CC0) */ /* hand: rename10 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual unsigned short* vfunc5C(int mode, unsigned int index); /* 0x5C */ /* hand: alch8 */
     virtual unsigned int* vfunc60(int mode, unsigned int index); /* 0x60 */ /* hand: alch8 */

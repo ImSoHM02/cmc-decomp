@@ -4193,10 +4193,10 @@ void igPsx2BlendEquationExt::arkRegisterFields() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__19igCapabilityManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__6igClutFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__6igClutFiUiPv);
 
-bool igClut::vfunc58() {
-    bool result = vfunc5C();
+bool igClut::vfunc58(int format, unsigned int count, void* data) {
+    bool result = vfunc5C(format, count, data);
     func_0019E650(this);
     return result;
 }
@@ -5283,7 +5283,7 @@ extern "C" const char* func_001A4290(const char* name) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__12igIndexArrayFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__12igIndexArrayFUiUi22IG_GFX_INDEX_DATA_SIZEP15igVisualContext);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__12igIndexArrayFv);
 
