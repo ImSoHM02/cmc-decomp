@@ -10547,7 +10547,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002258B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
 
+#ifdef NON_MATCHING
+/* A local view of the node class whose meta is D_00472CD8 (traversal callback func_0020B1A0,
+   which calls func_00225DF0 on it). */
+struct UnkColorNode {
+    unsigned char _unknown00[0x70];
+    igVec4f _unknown70; /* 0x70 */
+    unsigned char _unknown80[0xCC - 0x80];
+    igColorAttr* _colorAttr; /* 0xCC */
+};
+
+/* Stores v at 0x70 and sets the colour attribute to black with v's fourth component as alpha. */
+extern "C" void func_00225D90(UnkColorNode* node, const igVec4f* v) {
+    node->_unknown70 = *v;
+    igVec4f color(0.0f, 0.0f, 0.0f, v->w);
+    node->_colorAttr->setColor(color);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225D90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225DF0);
 
