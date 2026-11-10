@@ -35,16 +35,31 @@ typedef struct UnkList300 {
     /* 0x0000 */ char pad0000[0x1210];
 } UnkList300;
 
+/* A list node of unit keys (func_00309B60, func_00306430). */
+typedef struct UnkKeyNode {
+    /* 0x0 */ s32 key; /* a slot of D_004FE0D0 */
+    /* 0x4 */ char pad4[4];
+    /* 0x8 */ struct UnkKeyNode *next;
+} UnkKeyNode;
+
+/* An object's 0xC8-byte list of unit keys (destroyed by func_00341C40). */
+typedef struct UnkKeyList {
+    /* 0x00 */ UnkKeyNode *head;
+    /* 0x04 */ char pad04[0xC4];
+} UnkKeyList;
+
 /* An object the manager keeps (view): its position and flags (0x10000/0x20000: x/y centred). */
 typedef struct UnkMgrObj {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ char pad08[0x30];
     /* 0x38 */ s32 flags;
-    /* 0x3C */ char pad3C[0x158];
+    /* 0x3C */ char pad3C[3];
+    /* 0x3F */ u8 layer; /* the units' layer base (func_00309B60) */
+    /* 0x40 */ char pad40[0x154];
     /* 0x194 */ UnkList300 list; /* destroyed by func_00305FD0 */
     /* 0x13A4 */ char pad13A4[4];
-    /* 0x13A8 */ char unk13A8[0xC8]; /* destroyed by func_00341C40 */
+    /* 0x13A8 */ UnkKeyList keys; /* destroyed by func_00341C40 */
     /* 0x1470 */ char anim[4]; /* the tracked value's animation (func_002B6000) */
 } UnkMgrObj;
 
@@ -126,7 +141,10 @@ void func_0014F780(void *p);
 void func_00305D00(UnkMgr3A88 *mgr, s32 n);
 void func_0030A250(UnkList300 *list, s32 flags);
 void func_0030BC60(UnkMsgTable300 *table, s32 flags);
+UnkMgrObj *func_00305EC0(UnkMgrObj *obj, s32 arg);
 UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags);
+void func_00309B60(UnkMgrObj *owner, s32 layer);
+UnkMsgWindow300 *func_0030BD40(UnkMsgTable300 *table, s32 index, s32 x, s32 y);
 void func_00306430(UnkMgrObj *obj);
 void func_00341C40(void *p, s32 flags);
 void func_003060A0(UnkMgrObj *obj, u8 a);
@@ -468,7 +486,32 @@ UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags) {
     return mgr;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305BF0);
+/* Creates object n: deletes the old one, makes a new one (func_00305EC0), sets its layer, and for
+ * n <= 48 also opens its message window and a fresh side record. */
+extern "C" UnkMgrObj *func_00305BF0(UnkMgr3A88 *mgr, s32 n, s32 x, s32 y, s32 arg) {
+    UnkMgrObj *obj;
+
+    if (mgr->objs[n] != NULL) {
+        func_00305FD0(mgr->objs[n], 1);
+        mgr->objs[n] = NULL;
+    }
+    obj = (UnkMgrObj *)func_0014F420(0x1470);
+    if (obj != NULL) {
+        obj = func_00305EC0(obj, arg);
+    }
+    mgr->objs[n] = obj;
+    if (n >= 48) {
+        func_00309B60(mgr->objs[n], 0);
+    } else {
+        func_00309B60(mgr->objs[n], n & 0xFF);
+    }
+    if (n <= 48) {
+        func_0030BD40(mgr->msgs, n, x, y);
+        delete mgr->sides[n];
+        mgr->sides[n] = new UnkSide300;
+    }
+    return mgr->objs[n];
+}
 
 /* Removes side n: its object (func_003060A0, then the deleting destructor), its message
  * window and its record. */
@@ -525,7 +568,7 @@ UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
         func_002B6000(obj, obj->anim);
         func_0030BDC0(D_004FDFD0->msgs, i);
         func_00306430(obj);
-        func_00341C40(obj->unk13A8, -1);
+        func_00341C40(&obj->keys, -1);
         func_0030A250(&obj->list, -1);
         if (flags > 0) {
             func_0014F780(obj);
@@ -612,32 +655,15 @@ extern "C" void func_00309B50(UnkFlags30 *obj) {
     obj->flags |= 3;
 }
 
-/* A list node of unit keys (func_00309B60, func_00306430). */
-typedef struct UnkKeyNode {
-    /* 0x0 */ s32 key; /* a slot of D_004FE0D0 */
-    /* 0x4 */ char pad4[4];
-    /* 0x8 */ struct UnkKeyNode *next;
-} UnkKeyNode;
-
-/* The owner of a key list (func_00309B60). */
-typedef struct UnkKeyOwner {
-    /* 0x0000 */ char pad0000[0x3F];
-    /* 0x003F */ u8 layer; /* the units' layer base */
-    /* 0x0040 */ char pad0040[0x1368];
-    /* 0x13A8 */ UnkKeyNode *head;
-} UnkKeyOwner;
-
-extern "C" void func_00309B60(UnkKeyOwner *owner, s32 layer);
-
 #ifdef NON_MATCHING
-void func_00309B60(UnkKeyOwner *owner, s32 layer) {
+void func_00309B60(UnkMgrObj *owner, s32 layer) {
     UnkUnit *unit;
     UnkKeyNode *node;
 
     if (owner->layer == (u8)layer) {
         return;
     }
-    for (node = owner->head; node != NULL; node = node->next) {
+    for (node = owner->keys.head; node != NULL; node = node->next) {
         unit = D_004FE0D0->units[node->key];
         if (unit != NULL ? true : false) {
             unit->layer = (u8)((u8)layer + (unit->layer - owner->layer));
