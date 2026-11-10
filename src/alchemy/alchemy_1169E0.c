@@ -425,6 +425,7 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" int vsprintf(char* buffer, const char* format, char* args); /* args: va_list stand-in (no stdarg.h yet) */
 extern "C" igMemoryDictionary* D_00470AC0;
 extern "C" igMemoryPool* func_00152790(int index);
 extern "C" void func_0013DE50(igDriverDatabase* database, igFile* file);
@@ -15483,7 +15484,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B050);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B0C0);
 
+#ifdef NON_MATCHING
+extern "C" int func_0016B120(igStringObj* string, const char* format, char* args) {
+    char buffer[0x800];
+    int length = vsprintf(buffer, format, args);
+    if (length > 0x7FF) {
+        length = -1;
+    } else {
+        func_0016AC40(string, buffer, length);
+    }
+    return length;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B120);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B180);
 
