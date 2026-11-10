@@ -4,8 +4,12 @@ Each JSON file tells `tools/mwdump.py` where one exact compiler keeps its PCode,
 
 | Profile | Compiler | Used for |
 |---|---|---|
-| `mwcps2-2.3-991202-ra_sd.json` | `2.3-991202-ra_sd` | game code, CodeWarrior runtime |
+| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh` | game code, CodeWarrior runtime (current build, cpatch9) |
+| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc.json`, `-pcrel`, `-pc`, `-fa`, `-pl` | earlier patched builds | older checkouts |
+| `mwcps2-2.3-991202-ra_sd.json` | `2.3-991202-ra_sd` | the first patched build |
 | `mwcps2-3.0b52-030722.json` | `3.0b52-030722` | Alchemy |
+
+A patched build's profile is a copy of the previous one with the new SHA-256, once every address it names has been checked against the new binary (cpatch9's `load_hoist` rewrites `0x4a3a08` and `0x4a3a5b`-`0x4a3a9d` in place and moved none). `tools/mwcc_patch/README.md` asks for it in the lane that changes the compiler.
 
 `3.0b38-030307` (zlib, libpng) has no profile. Its layout should be close to `3.0b52`'s.
 
