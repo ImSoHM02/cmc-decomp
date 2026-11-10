@@ -457,7 +457,7 @@ extern "C" s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value) {
         }
         break;
     case 0x20:
-        if (on && id != 0xFFFF && D_00492640.bit1 == 1) {
+        if (on && (u16)msg != 0xFFFF && D_00492640.bit1 == 1) {
             func_002FFA10();
             if (func_002FF960()) {
                 func_002FFAC0();
