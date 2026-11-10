@@ -14957,7 +14957,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161F90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162050);
 
+#ifdef NON_MATCHING
+extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value);
+/* The element whose int field equals value, or NULL. */
+extern "C" igObject* func_001620C0(igObjectList* list, igMetaField* field, int value) {
+    if (field == NULL) {
+        return NULL;
+    }
+    int index = func_00162150(list, field, value);
+    if (index >= list->_count) {
+        return NULL;
+    }
+    igObject* object = ((igObject**)list->_data)[index];
+    if (*(int*)((char*)object + field->_offset) != value) {
+        return NULL;
+    }
+    return object;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001620C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162150);
 
