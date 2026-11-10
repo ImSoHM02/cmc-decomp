@@ -5198,3 +5198,9 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
 - **Exact, unguarded:** `func_0033CD70`, `func_0038FBE0` (one `unguard_loop.sh --only` run each, byte-identical after each).
 - **Gates:** `func_002E1860`'s two known entries (equiv, behav) print with new fingerprints (`abf6ade67e8f`, `d24ac56b094f`): the same findings (only the game uses `sub.s`; the 1.0f against `andi 0xFF` constants), its code changed. The two defuse entries for the now exact functions are stale.
 - **Triggers** (carry1's `trig.py` on game_337FF0, rerun): double multiply and compare, 64-bit multiply and divide and `dptoli` set the state; int and float multiply, `fptoui`, `u32` to `float` and a plain two-argument call don't. Table in `docs/compiler-id.md`, "Carried state".
+
+## game103
+- try.sh scores warm units warm: it builds `build/objdiff/src/...o` through `tools/cc.py --base`, which calls `warm_compile` for units in `config/warm_files.txt`.
+- **Exact, unguarded:** `func_002C3530` (game_2C3500): normalised products as locals, z first (row in hard-functions-done).
+- `func_00326E30`: `UnkGridBoard_index` width `s32`, 2 -> 1 word (operand order of the cells add, likely difference 3).
+- `func_00389900`, `func_0036CFD0`: no change; rows updated with what was tried.

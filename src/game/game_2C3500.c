@@ -81,7 +81,6 @@ extern void **D_004869B8;
 void func_003257C0(void *light, f32 x, f32 y, f32 z);
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: points the board's light along the operand's three s16 (x, y, z), normalised. */
 extern "C" s32 func_002C3530(void) {
     void *light = D_004869B8[D_005033A0->unk40];
@@ -90,15 +89,15 @@ extern "C" s32 func_002C3530(void) {
     f32 y = (s16)(p[3] << 8 | p[2]);
     f32 z = (s16)(p[5] << 8 | p[4]);
     f32 inv = 1.0 / sqrt(x * x + y * y + z * z);
+    f32 nz = z * inv;
+    f32 ny = y * inv;
+    f32 nx = x * inv;
     if (light) {
-        func_003257C0(light, x * inv, y * inv, z * inv);
+        func_003257C0(light, nx, ny, nz);
     }
     D_0048FD40.pos += 6;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3530);
-#endif
 
 extern "C" s32 func_002C3660(void) {
     D_0048FD40.pos += 0x17;
