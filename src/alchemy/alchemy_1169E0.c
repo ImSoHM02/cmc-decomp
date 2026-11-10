@@ -1,5 +1,6 @@
 #include "common.h"
 #include <ctype.h>
+#include <stdarg.h>
 #include "alchemy/ps2layer.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
@@ -411,9 +412,9 @@ struct igBufferNode {
     /* (alch262) The rest from the constructor func_0016BD10 (0x24 bytes, allocated by
        func_0016BDD0 through func_0016C280). */
     char* _unknown14;
-    char* _unknown18; /* (alch263) the free list: the end of the first free block */
-    int _unknown1C; /* the largest free size in bytes, -1 when unknown (new) */
-    bool _unknown20; /* true while the whole block is free */
+    char* _freeList; /* (alch263) the free list: the end of the first free block */
+    int _largestFree; /* the largest free size in bytes, -1 when unknown (new) */
+    bool _empty; /* true while the whole block is free */
 };
 /* (alch262) The string block manager func_0014D040 builds: a table, the first block node, the
    block size and the pool (func_00159600(4), else D_00470AA0) everything comes from. The node
@@ -455,7 +456,7 @@ extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size);
 extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int length);
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block);
 extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node);
-extern "C" int vsprintf(char* buffer, const char* format, char* args); /* args: va_list stand-in (no stdarg.h yet) */
+extern "C" int vsprintf(char* buffer, const char* format, va_list args);
 extern "C" igMemoryDictionary* D_00470AC0;
 extern "C" igMemoryPool* func_00152790(int index);
 extern "C" void func_0013DE50(igDriverDatabase* database, igFile* file);
@@ -11113,7 +11114,12 @@ extern "C" void func_00145E90(igFile* file, const char* name) {
     file->_fileName = name;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__6igFileFv);
+void igFile::vfunc98(char c) {
+    char ch;
+    do {
+        ch = vfunc7C();
+    } while (c != ch && ch != -1);
+}
 
 extern "C" void func_00145F90(igFile* file, igFile::OpenMode mode) {
     file->_openMode = mode;
@@ -11152,7 +11158,9 @@ extern "C" void func_00146060(const char* path) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__10igPsx2FileFv);
+int igFile::vfunc68(void* buffer, int count, int (*callback)(int, void*), void* arg) {
+    return callback(vfunc64(buffer, 1, count), arg);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001461B0);
 
@@ -11998,7 +12006,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014E750);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFPvii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFPviPFiPv_iPv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFPCvii);
 
@@ -15506,9 +15514,17 @@ extern "C" void func_0016B010(igStringObj* string, float value, const char* form
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B050);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B0C0);
+extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args);
 
-extern "C" int func_0016B120(igStringObj* string, const char* format, char* args) {
+/* Formats into string (vsprintf into a 2 KB buffer through func_0016B120). */
+extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    func_0016B120(string, format, args);
+    va_end(args);
+}
+
+extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args) {
     char buffer[0x800];
     int length = vsprintf(buffer, format, args);
     if (length > 0x7FF) {
@@ -15588,9 +15604,9 @@ extern "C" igBufferNode* func_0016BD10(igBufferNode* node, igBufferNode* prev, U
     node->_size = size;
     node->_buffer = NULL;
     node->_unknown14 = NULL;
-    node->_unknown18 = NULL;
-    node->_unknown1C = -1;
-    node->_unknown20 = true;
+    node->_freeList = NULL;
+    node->_largestFree = -1;
+    node->_empty = true;
     func_0016BF50(node);
     return node;
 }
@@ -15614,7 +15630,7 @@ extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** n
     char* block = NULL;
     igBufferNode* node = first;
     for (;;) {
-        if (node->_unknown1C < 0 || size <= node->_unknown1C) {
+        if (node->_largestFree < 0 || size <= node->_largestFree) {
             block = func_0016BFE0(node, size);
         }
         if (block) {
@@ -15634,7 +15650,7 @@ extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** n
         node = node->_next;
     }
     *nodeOut = node;
-    node->_unknown20 = false;
+    node->_empty = false;
     *blockOut = block;
     return block + 8;
 }
@@ -15645,7 +15661,7 @@ extern "C" void func_0016BEE0(void* owner, void* block) {
     char* string = (char*)block;
     func_0016B930(node->_table, string);
     func_0016C120(node, string, strlen(string + 8) + 9);
-    if (node->_unknown20) {
+    if (node->_empty) {
         func_0016B9D0(node->_table, node);
     }
 }
@@ -15653,9 +15669,9 @@ extern "C" void func_0016BEE0(void* owner, void* block) {
 /* Takes the node's block from the pool; the whole block is one free block ending at its end. */
 extern "C" void func_0016BF50(igBufferNode* node) {
     node->_buffer = (char*)node->_table->_owner->_pool->vfuncC4(node->_size);
-    node->_unknown18 = node->_buffer + node->_size;
+    node->_freeList = node->_buffer + node->_size;
     node->_unknown14 = node->_buffer + node->_size;
-    unsigned short* end = (unsigned short*)node->_unknown18;
+    unsigned short* end = (unsigned short*)node->_freeList;
     end[-1] = node->_size >> 2;
     end[-2] = 0;
 }
@@ -15666,12 +15682,12 @@ extern "C" void func_0016BFD0(igBufferNode* node) {
 }
 
 /* Takes size bytes from the node's free list (first fit); notes the largest free block in
-   _unknown1C when none is big enough, -1 when a block was taken. */
+   _largestFree when none is big enough, -1 when a block was taken. */
 extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size) {
     unsigned short words;
     unsigned short largest;
     char* prev;
-    char* p = node->_unknown18;
+    char* p = node->_freeList;
     words = size >> 2;
     largest = 0;
     prev = NULL;
@@ -15693,17 +15709,17 @@ extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size) {
                         prevHeader->_words0 += next;
                     }
                 }
-                if (p == node->_unknown18) {
+                if (p == node->_freeList) {
                     if (next != 0) {
-                        node->_unknown18 = node->_unknown18 + next * 4;
+                        node->_freeList = node->_freeList + next * 4;
                     } else {
-                        node->_unknown18 = NULL;
+                        node->_freeList = NULL;
                     }
                 }
             } else {
                 header->_words1 -= words;
             }
-            node->_unknown1C = -1;
+            node->_largestFree = -1;
             return block;
         }
         prev = p;
@@ -15713,14 +15729,14 @@ extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size) {
             p += next * 4;
         }
     }
-    node->_unknown1C = largest << 2;
+    node->_largestFree = largest << 2;
     return NULL;
 }
 
 /* Merges a freed block into its neighbours' word counts; returns the merged size in bytes. */
 extern "C" int func_0016C0D0(igBufferNode* node, char* prev, char* block, char* next) {
-    if (block == node->_unknown18) {
-        node->_unknown18 = next;
+    if (block == node->_freeList) {
+        node->_freeList = next;
     }
     UnkStringBlockHeader* header = (UnkStringBlockHeader*)(block - 4);
     if (prev) {
@@ -15738,13 +15754,13 @@ extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int leng
     char* next;
     char* prevPrev;
     char* prev = NULL;
-    next = node->_unknown18;
+    next = node->_freeList;
     prevPrev = NULL;
     unsigned short words = (length + 3) >> 2;
     int bytes = words * 4;
     end = block + bytes;
     if (next == NULL || end < next) {
-        node->_unknown18 = end;
+        node->_freeList = end;
     } else {
         while (next < end) {
             prevPrev = prev;
@@ -15770,11 +15786,11 @@ extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int leng
     if (next != NULL && next - ((UnkStringBlockHeader*)(next - 4))->_words1 * 4 == end) {
         bytes = func_0016C0D0(node, prev, end, next);
     }
-    if (0 <= node->_unknown1C && node->_unknown1C < bytes) {
-        node->_unknown1C = bytes;
+    if (0 <= node->_largestFree && node->_largestFree < bytes) {
+        node->_largestFree = bytes;
     }
     if (bytes == node->_size) {
-        node->_unknown20 = true;
+        node->_empty = true;
     }
 }
 #else
@@ -17372,7 +17388,11 @@ void igProgramFile::vfunc54() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igProgramFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igProgramFileFv);
+igResult igProgramFile::vfunc5C() {
+    _file->vfunc58();
+    vfunc54();
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__13igProgramFileFv);
 

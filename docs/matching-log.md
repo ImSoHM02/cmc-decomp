@@ -5023,3 +5023,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **UnkCardFile** moved into `cardman.h` with `UnkSaveSum` and `UnkCardRecord`: the records start at 0x8 (three of 0x2868 bytes fill the 0x7940-byte buffer) and are saved copies of the battle state, so the byte the game marks 0xFF is the record's `round` (0x14F, the battle state's `vars.round`). `func_002F3010`'s guarded copy reads `&D_0050A240->records[n]`.
 - **func_002F4A00, func_002F4B70:** exact and unguarded (game_2E7D50). A `switch` on the record kind with a `return 0x81;` per case, and the index computed before the `op` pointer is declared (register order).
 - **func_002F3010:** one more layout attempt (60, worse); row updated.
+
+## rename4
+- **Renames:** `vfunc68__10igPsx2FileFv` -> `vfunc68__6igFileFPviPFiPv_iPv` (0x146160 is in igFile's vtable), `vfunc68__11igMediaFileFv` -> `vfunc68__11igMediaFileFPviPFiPv_iPv` (its override must share the slot's signature, or the unit's igMediaFile vtable gains a slot), `vfunc98__6igFileFv` -> `vfunc98__6igFileFc`. igProgramFile/igElfFile 0x5C return `igResult` (hidden return pointer in a0, `this` in a1); names unchanged. igPsx2File's and igMemoryFile's 0x68 declarations removed (they inherit igFile's). Re-split and full build byte-identical.
+- **include/stdarg.h:** `char*` va_list; va_start from `__builtin_next_arg` and `__builtin_args_info(2)` (both found in mwccps2.exe's strings); `>= 8 ? 0 :` gives the game's branch order.
+- **Exact and unguarded:** `vfunc98__6igFileFc` (`while (c != ch && ch != -1)`: `ch != c` swaps the beq operands), `vfunc68__6igFileFPviPFiPv_iPv`, `vfunc5C__13igProgramFileFv`, `func_0016B0C0`. Gates 4/4, 4 better.
+- **Open:** igMediaFile's 0x68 calls the callback as `(arg, -1)` when closed, igFile's as `(read, arg)`: the callback type `int (*)(int, void*)` follows igFile's body; check it when igMediaFile 0x68 is written.
