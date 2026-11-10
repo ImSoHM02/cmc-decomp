@@ -452,6 +452,13 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" igSemaphore* D_00470B28;
+extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string);
+extern "C" void func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string);
+extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** nodeOut, char** blockOut);
+extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char** foundOut, int* indexOut);
+extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index);
+extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags);
 extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size);
 extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int length);
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block);
@@ -11694,7 +11701,25 @@ extern "C" void func_0014D150(igBufferNode* head) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" char* func_0014D190(void* object, const char* string) {
+    if (!string) {
+        return NULL;
+    }
+    char* block = NULL;
+    char* result = func_0016B7E0(((UnkStringPool*)object)->_table, string);
+    if (!result) {
+        igBufferNode* node = NULL;
+        int length = strlen(string) + 1;
+        result = func_0016BDD0(((UnkStringPool*)object)->_first, length, &node, &block);
+        memcpy(result, string, length);
+        func_0016B870(((UnkStringPool*)object)->_table, block, node, result);
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D190);
+#endif
 
 extern "C" void* func_0014D240(size_t size) {
     return func_0014F420(size);
@@ -15570,9 +15595,50 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B7E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B870);
 
+#ifdef NON_MATCHING
+extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
+    if (D_00470B28) {
+        D_00470B28->vfunc7C(true);
+    }
+    int index = 0;
+    char* found = NULL;
+    func_0016BAA0(table, (char*)block + 8, &found, &index);
+    func_0016BBA0(table, index);
+    if (D_00470B28) {
+        D_00470B28->vfunc74();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B930);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
+    if (D_00470B28) {
+        D_00470B28->vfunc7C(true);
+    }
+    if (table->_unknown14 > 0) {
+        igBufferNode** first = &table->_owner->_first;
+        if (node == *first) {
+            *first = (*first)->_next;
+        } else {
+            igBufferNode* prev = node->_prev;
+            prev->_next = node->_next;
+            if (prev->_next) {
+                prev->_next->_prev = prev;
+            }
+        }
+        func_0016BD70(node, 1);
+    } else {
+        table->_unknown14++;
+    }
+    if (D_00470B28) {
+        D_00470B28->vfunc74();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B9D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BAA0);
 
