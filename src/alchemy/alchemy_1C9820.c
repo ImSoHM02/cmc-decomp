@@ -3005,7 +3005,40 @@ extern "C" void func_001D9A70(igMatrix44f* matrix) {
     func_001D9F90(matrix, (igMatrix44f*)t);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9B10);
+/* Hand-written VU0 4x4 matrix product: dst = a * b, rows of a times b (macro mode). */
+extern "C" asm void func_001D9B10(void* dst, const void* a, const void* b)
+{
+    .set noreorder
+    lqc2 vf1, 0x0(a1)
+    lqc2 vf2, 0x10(a1)
+    lqc2 vf3, 0x20(a1)
+    lqc2 vf4, 0x30(a1)
+    lqc2 vf5, 0x0(a2)
+    lqc2 vf6, 0x10(a2)
+    lqc2 vf7, 0x20(a2)
+    lqc2 vf8, 0x30(a2)
+    vmulax.xyzw ACC, vf5, vf1x
+    vmadday.xyzw ACC, vf6, vf1y
+    vmaddaz.xyzw ACC, vf7, vf1z
+    vmaddw.xyzw vf9, vf8, vf1w
+    vmulax.xyzw ACC, vf5, vf2x
+    vmadday.xyzw ACC, vf6, vf2y
+    vmaddaz.xyzw ACC, vf7, vf2z
+    vmaddw.xyzw vf10, vf8, vf2w
+    vmulax.xyzw ACC, vf5, vf3x
+    vmadday.xyzw ACC, vf6, vf3y
+    vmaddaz.xyzw ACC, vf7, vf3z
+    vmaddw.xyzw vf11, vf8, vf3w
+    vmulax.xyzw ACC, vf5, vf4x
+    vmadday.xyzw ACC, vf6, vf4y
+    vmaddaz.xyzw ACC, vf7, vf4z
+    vmaddw.xyzw vf12, vf8, vf4w
+    sqc2 vf9, 0x0(a0)
+    sqc2 vf10, 0x10(a0)
+    sqc2 vf11, 0x20(a0)
+    jr ra
+    sqc2 vf12, 0x30(a0)
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9B90);
 
