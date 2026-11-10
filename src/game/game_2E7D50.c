@@ -643,25 +643,30 @@ extern "C" s32 func_002F3010(void) {
         break;
     case 1:
         if (func_003D4DA0()) {
-            if (D_0050A250.error != 0) {
+            switch (D_0050A250.error) {
+            default:
                 return 1;
+            case 0:
+                func_003D4DD0();
+                func_003D4D00(8, D_0050A250.unk010);
+                D_0048FD40.step++;
+                break;
             }
-            func_003D4DD0();
-            func_003D4D00(8, D_0050A250.unk010);
-            D_0048FD40.step++;
         }
         break;
     case 2:
         if (func_003D4DA0()) {
-            if (D_0050A250.error != 0) {
+            switch (D_0050A250.error) {
+            default:
+                return 1;
+            case 0:
+                memcpy(&D_0048FDE0, &D_0050A240->records[D_0050A250.unk010 % 3], sizeof(UnkCardRecord));
+                if (D_0048FDE0.vars.round == 0xFF) {
+                    D_0050A250.error = 5;
+                    return 1;
+                }
                 return 1;
             }
-            memcpy(&D_0048FDE0, &D_0050A240->records[D_0050A250.unk010 % 3], sizeof(UnkCardRecord));
-            if (D_0048FDE0.vars.round == 0xFF) {
-                D_0050A250.error = 5;
-                return 1;
-            }
-            return 1;
         }
         break;
     }
