@@ -464,7 +464,6 @@ extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[D_0048FD40.args[0]]();
 }
 
-#ifdef NON_MATCHING
 /* Battle opcode: steps 0 and 4 run card commands 0 (operand 0), 2 and 6; step 2 the same with
  * operand 1. Each wait step goes back on error 1, turns error 6 into 8 when the card has less
  * than 0x115 free, and ends on errors 0, 2 and 11; step 1 keeps the error in unk020, step 3
@@ -552,9 +551,6 @@ extern "C" s32 func_002F2AD0(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2AD0);
-#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: walks the 3-byte entries (a u16 offset, a key) to the one whose key is the
@@ -882,7 +878,6 @@ extern "C" s32 func_002F53E0(void) {
     return 0x81;
 }
 
-#ifdef NON_MATCHING
 extern "C" {
 extern s32 *D_004935B0;
 extern u8 D_00509930[];
@@ -944,9 +939,6 @@ extern "C" s32 func_002F5400(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5400);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
 
