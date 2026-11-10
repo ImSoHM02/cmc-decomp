@@ -114,7 +114,7 @@ s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
 void *func_003BAE10(s32 size);
 void func_003BBC40(void);
 
- s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(void);
+ s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
 s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
    
  s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
@@ -162,7 +162,36 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8750);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8AF0);
 
+#ifdef NON_MATCHING
+/* Finds the loaded request (state 2) for req's table and index: copies it into req, removes it
+ * from the queue when asked, and returns its index (-1: none, or the queue is off). */
+s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove) {
+    u32 i;
+    u32 count;
+    s32 off;
+
+    if (q->unk1C == 0) {
+        return -1;
+    }
+    count = q->count8;
+    for (i = 0, off = 0; i < count; i++, off += 0x20) {
+        UnkFileReq *item = (UnkFileReq *)((u8 *)q->items + off);
+        if (item->state == 2 && req->table == item->table && item->index == req->index) {
+            break;
+        }
+    }
+    if (i >= count) {
+        return -1;
+    }
+    *req = q->items[i];
+    if (remove) {
+        func_003B92B0(q, i);
+    }
+    return i;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
+#endif
 
 #ifdef NON_MATCHING
 /* Copies the n-th loaded request (state 2, unk1C set) among the first count8 to out; returns
