@@ -78,7 +78,7 @@ public:
     virtual int vfunc154(); /* 0x154 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc158(int arg); /* 0x158 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igMemoryPool* vfunc170(); /* 0x170 */ /* hand: alch10 */
-    virtual void vfunc174(); /* 0x174 placeholder, signature unknown */
+    virtual void vfunc174(igMemoryPool* pool); /* 0x174 sets _aliasedMemoryPool, _9 from pool->vfunc160(this) */ /* hand: rename9 */
     virtual unsigned long vfunc178(); /* 0x178 */ /* hand: alch20 */
     virtual unsigned long vfunc17C(); /* 0x17C */ /* hand: alch20 */
     virtual void* vfunc180(void* block, unsigned int size, unsigned short alignment); /* 0x180 */ /* hand: alch20 */

@@ -24,11 +24,11 @@ public:
     virtual igResult vfunc5C(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize); /* 0x5C copies symbol index out (name, address, size, source file name); zeroes the outputs and returns D_0042B278 when out of range; provisional, body only */ /* hand: sig19 */
     virtual int vfunc60(unsigned int address); /* 0x60 index of the symbol whose range holds address (hash probe through vfunc70), -1 if none; provisional, body only */ /* hand: sig16 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual int vfunc68(const char* name, unsigned int address, unsigned int size, const char* file); /* 0x68 index of the symbol at address (vfunc60), else adds it through vfunc6C */ /* hand: rename9 */
+    virtual int vfunc6C(const char* name, unsigned int address, unsigned int size, const char* file); /* 0x6C appends a symbol record (name index, address, size, file index), returns its index */ /* hand: rename9 */
     virtual int vfunc70(unsigned int address); /* 0x70 hash index of an address (alch123) */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(int capacity); /* 0x78 rehash with a capacity, as igLocationTable's */ /* hand: rename9 */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     unsigned int _lowAddress; /* 0x10 igUnsignedIntMetaField */
