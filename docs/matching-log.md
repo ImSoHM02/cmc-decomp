@@ -4856,3 +4856,11 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - `func_002509B0` exact: the count reuses the dead `b22` local (unguarded).
 - `func_00245DA0` in C with one-line `asm("mfc0 %0, $12" : "=r"(status));` (16 diffs, registers only; NonMatching, row).
 - `func_00246C40` (60; the twin-form body scores lower in objdiff, so the old body stays) and `func_00261070` (24): rows updated.
+
+## cpatch9, 2026-11-10
+Port of 3.0-011126's back-end invariant load hoist (difference 32), from main `d9ed5a44`. Scripts in `build/cpatch9/`.
+- **Finding:** 2.3's back-end invariance test (`0x4a3a10`) refuses every load through a pointer; 3.0-011126's (`0x4ac6f0`) tests each load against the loop's stores with its new alias analysis. Patch `load_hoist`: a pointer load is invariant when the loop has no store (in place, no cave). Id `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh` for every game and runtime line and `RECONSTRUCTED` (`compiler-id.md` "Load hoist (cpatch9)").
+- **Probes:** `func_00377180`'s loop gives the game's code with the game's registers (as 3.0-011126); loops with a call and loops with a store are unchanged; all other functions of hoist1's and kdsurvey1's probes compile as with `-pcrel-lc`.
+- **Score:** byte-identical, no exact function lost. Closer: `func_00377180` (82.29% -> 95.83%, left: the difference-4 `nop`), `func_003B8D80` (90.68% -> 97.73% with `found` declared before `req`; left: the same `nop`), `func_003B8E30`, `func_00332570`, `func_003C1E90`, `func_003C35D0`. Worse: `func_003C2050`, `func_003C24C0`, `func_003C28A0`, `func_003C4080` (register allocation, 1 to 2.5 points each).
+- **Dropped:** `loop_limit200` (3.0's 200-instruction limit for the pass): byte-identical, but `func_003C3C10` 74.67% -> 64.28% and an equiv_check WARN on its fingerprint.
+- GATES cpatch9: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (0 now 100%), 4 worse, 0 new; matched functions 8166 -> 8166

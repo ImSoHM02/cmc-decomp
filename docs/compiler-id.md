@@ -667,3 +667,25 @@ Probes (`build/kdsurvey1/p1.c` to `p5.c`, game flags, one compile at a time):
 - **`new T`** (`p3.c`). 2.4 and every 3.0 build store the constructor's return value (`paddub a0,v0` after the call, 2.4's exact spelling); 2.3 and 2.3.3 keep the pointer in `s0`. The game's code already matches with the written-out form (`matching-log.md` game6), so this blocks nothing.
 
 The game's back end is still 2.x (`paddub` moves, branch-likely slot fills in `c1`), with 3.0 traits in the loop passes: 3.0-011126's IR motion (cpatch8), 3.0's unroller limits, the call-block `nop`, and the back-end load hoist. Strength reduction in call loops is the one loop trait no build shows.
+
+## Load hoist (cpatch9, 2026-11-10)
+
+The owner approved (2026-11-10) porting 3.0-011126's back-end invariant hoist (difference 32). Both compilers' back-end passes (2.3 `0x4a3de0`, 3.0 `0x4aca70`) run the same per-loop steps: the eligibility test (2.3 `0x4a3cc0`, 3.0 `0x4ac970`), a setup (`0x4a38d0`, `0x4ac5d0`), then for each instruction an invariance test (`0x4a3a10`, `0x4ac6f0`), a safety test (`0x4a3aa0`, `0x4ac770`) and the move (`0x4a3bc0`, `0x4ac870`), repeated until nothing moves.
+
+- **The difference is in the invariance test's handling of loads** (instruction flags `0x20002`). 2.3 returns "not invariant" for any load through a pointer (flag `0x20`); for a load of a named object it asks `0x4a39a0` whether a store in the loop (flags `0x40004`) writes the same object, or, for a store through a pointer, whether the object can be aliased (`0x4314b0`). 3.0 has no pointer refusal: it calls `0x4ac690`, which tests the load against every store of the loop with a pairwise alias test (`0x4a5af0`) over alias records that a new step of the driver (`0x4a59e0`) attaches to each memory instruction (instruction `+0x10`; an instruction without one gets a worst-case record). So 3.0 hoists `bank->stateCount` out of `func_00377180`'s loop and 2.3 does not. The other tests match: the safety test in both moves a pointer load only from the loop's header block (3.0 adds flag `0x100000` to the refusal mask), and both skip loops with a call.
+- **The patch** (`load_hoist`, `tools/mwcc_patch/README.md`): 2.3 has no alias records, so the patch keeps the part of 3.0's rule that needs none. A pointer load is invariant when the loop contains no store. The invariance test's tail is rewritten in place (70 bytes at `0x4a3a58`, 4 at `0x4a3a08`, no cave). On every probe with a store in the loop, 3.0-011126 also left the pointer load in the loop (`st` below), so nothing the game shows needs the alias analysis yet. New id `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh` (SHA-256 `24aea228b766e64a13b3cd24327cd928378449633b68302054498f2c02297302`; intermediate `-pcrel-lc-bh` `118f4c5c2064feba2e4fffa7c4a0985137ee8bd7cd0cdf13c3bce2ad45337e49`), built by `tools/download_tools.py --only mwcps2`, run once alone with a 30 s timeout first (exit 0, no window). No 3.0 code is copied.
+- **The size limit, tried and not adopted.** The eligibility test skips loops of more than 100 instructions in 2.3 and more than 200 in 3.0. `loop_limit200` (in `patch.py`, not in any id) raises 2.3's to 200. With it the build stayed byte-identical but `func_003C3C10` fell from 74.67% to 64.28% (and its `gate_known` fingerprint changed) with nothing gained, so the game's compiler keeps 2.3's limit, or a loop that size differs for another reason.
+
+Probes (`-O4,p`, game flags; `build/cpatch9/pr.sh`, `cmp.sh` over hoist1's `p1.c`/`p4.c` and kdsurvey1's `p1.c`/`p2.c`/`p4.c`):
+
+| Test | Game | `-pcrel-lc` | `-pcrel-lc-bh` | 3.0-011126 |
+|---|---|---|---|---|
+| `func_00377180`'s loop (`b1`): count through a pointer, no store, no call | `lw a1,0x48(a0)` before the loop; offset in `a2` | reloads the count each pass | as the game (`a1` count, `a2` offset) | as the game |
+| the same loop with a call (`c1`) | | reloads | reloads (unchanged) | reloads |
+| a store in the loop (`st`: `out[i] = s->rows[i].a`) | | reloads `count` and `rows` | reloads (unchanged) | reloads |
+| hoist1 `a1`, `b1` (calls in the loop), `a2`, `b2`, `c1`; `p4.c` | | | identical to `-pcrel-lc` | |
+| kdsurvey1 `p2.c` `b1` with `opt_strength_reduction off` | | reloads | hoists the count (`a1`) | |
+
+Every probe function other than the two `b1`s compiled to the same code as `-pcrel-lc`.
+
+Score (full `-j1` build from main `d9ed5a44`, gates once): byte-identical, no exact function lost; 6 functions closer (`func_00377180` 82.29% -> 95.83%, `func_003B8D80` 90.68% -> 95.45%, 97.73% after its re-fit, `func_003B8E30` 91.29% -> 96.57%, `func_00332570` 91.43% -> 97.62%, `func_003C1E90` 90.25% -> 94.48%, `func_003C35D0` 87.16% -> 92.73%), 4 worse, all in `game_3BC880` and all register allocation after a hoist elsewhere in the function (`func_003C2050`, `func_003C24C0`, `func_003C28A0`, `func_003C4080`, 1 to 2.5 points each); none became exact. `func_00377180` and `func_003B8D80` (after declaring `found` before `req`) now differ only by the `nop` after the loop branch (difference 4). Gates 4/4, 0 WARN/HIT.

@@ -166,8 +166,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
 /* Copies the n-th loaded request (state 2, unk1C set) among the first count8 to out; returns
  * its slot, or -1. */
 s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n) {
-    UnkFileReq *req = q->items;
     s32 found = 0;
+    UnkFileReq *req = q->items;
     u32 i;
 
     for (i = 0; i < q->count8; i++, req++) {
