@@ -516,6 +516,7 @@ extern "C" char D_0042A150[];
 struct igMemoryPoolArray {
     igMemoryPool** _data;
     int _count;
+    int _capacity; /* 0x08 64 from func_0015A980 */ /* hand: alch266 */
 };
 extern "C" igMemoryPoolArray* D_00470AB8;
 extern "C" igMemoryPoolArray* D_00470AB0;
@@ -12292,9 +12293,36 @@ extern "C" void func_0014F790(void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F7D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001505C0);
+#ifdef NON_MATCHING
+extern "C" void func_0018ACA0();
 
+extern "C" void* func_001505C0(unsigned int size) {
+    if (!D_00470B60) {
+        func_0018ACA0();
+    }
+    if (D_00470B60) {
+        return D_00470B60->vfunc10(size);
+    }
+    return malloc(size);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001505C0);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void func_00150630(void* block) {
+    if (!D_00470B60) {
+        func_0018ACA0();
+    }
+    if (D_00470B60) {
+        D_00470B60->vfunc20(block);
+    } else {
+        free(block);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00150630);
+#endif
 
 int igMemoryDictionary::vfunc54() {
     return _capacity;
@@ -13475,7 +13503,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryPoolIn
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igMemoryPoolInfoFv);
 
+#ifdef NON_MATCHING
+extern "C" igMemoryPoolArray* func_0015A980(igMemoryPoolArray* array) {
+    array->_capacity = 0x40;
+    array->_count = 0;
+    array->_data = (igMemoryPool**)D_00470908->_unknown30->vfuncC4(array->_capacity * sizeof(igMemoryPool*));
+    memset(array->_data, 0, array->_capacity * sizeof(igMemoryPool*));
+    return array;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015A980);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015A9F0);
 
@@ -14257,7 +14295,21 @@ void igMetaObject::vfunc40() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E3E0);
 
+#ifdef NON_MATCHING
+extern "C" int func_0015E510(igMetaObject* meta) {
+    int count = 0;
+    int i;
+
+    for (i = 0; i < func_0015E070(meta); i++) {
+        if (!func_0015DB30(meta, i)->_isRunTime) {
+            count++;
+        }
+    }
+    return count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E510);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E580);
 
