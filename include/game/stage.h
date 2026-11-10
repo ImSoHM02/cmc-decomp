@@ -262,6 +262,9 @@ typedef struct UnkStage {
     /* 0x762C */ igRef<UnkStageObj> ref762C;
     /* 0x7630 */ igRef<UnkStageObj> ref7630;
     UnkStage();
+    /* Entry slot `i` (the call loops of func_002ADD50, func_002ADDE0 and func_002ADE70 index
+     * with an unsigned slot: the game recomputes `i * 4` each pass). */
+    UnkStageEntry *entryAt(u32 i) { return entries[i]; }
 } UnkStage;
 
 /* A memory file slot of D_004869D0 (32 of them). */

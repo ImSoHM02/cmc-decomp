@@ -469,7 +469,7 @@ UnkStage *func_002ABCC0(UnkStage *stage, s32 flags) {
         }
         func_002ACC40(stage);
         for (i = 0; i < 320; i++) {
-            UnkStageClip *clip = &stage->clips[i];
+            UnkStageClip *clip = &stage->clips[(u32)i];
             if (clip && clip->wait) {
                 func_00332E20(clip, 0);
             }
@@ -628,7 +628,7 @@ void func_002AC3B0(UnkStage *stage) {
         return;
     }
     for (i = 0; i < 256; i++) {
-        entry = stage->entries[i];
+        entry = stage->entryAt(i);
         if (entry) {
             if (func_003362F0(entry) == 0) {
                 func_00337140(entry);
@@ -648,7 +648,7 @@ void func_002AC3B0(UnkStage *stage) {
         }
     }
     for (i = 0; i < 256; i++) {
-        entry = stage->entries[i];
+        entry = stage->entryAt(i);
         if (entry == NULL) {
             continue;
         }
@@ -665,7 +665,7 @@ void func_002AC3B0(UnkStage *stage) {
         }
     }
     for (i = 0; i < 256; i++) {
-        entry = stage->entries[i];
+        entry = stage->entryAt(i);
         if (entry == NULL) {
             continue;
         }
@@ -1147,7 +1147,7 @@ void func_002ADD50(UnkStage *stage) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
-        UnkStageEntry *entry = stage->entries[i];
+        UnkStageEntry *entry = stage->entryAt(i);
         if (entry && (entry->flags & 2) && !(entry->flags & 0x10000000) && entry->track) {
             func_00337FF0(entry);
         }
@@ -1162,7 +1162,7 @@ void func_002ADDE0(UnkStage *stage) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
-        UnkStageEntry *entry = stage->entries[i];
+        UnkStageEntry *entry = stage->entryAt(i);
         if (entry && func_003362F0(entry) && !(entry->flags & 0x10000000) && entry->track) {
             func_00338600(entry);
         }
@@ -1177,7 +1177,7 @@ void func_002ADE70(UnkStage *stage, s32 arg1) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
-        UnkStageEntry *entry = stage->entries[i];
+        UnkStageEntry *entry = stage->entryAt(i);
         if (entry && func_003362F0(entry) && entry->track) {
             func_00338D70(entry, arg1);
         }
