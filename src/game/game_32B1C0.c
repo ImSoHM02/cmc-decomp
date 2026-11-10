@@ -4,6 +4,7 @@
 #include "game/battle.h"
 #include "game/stage.h"
 #include "game/orient.h"
+#include "game/ranks.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -39,12 +40,6 @@ typedef struct UnkBoard {
     /* 0xD0 */ s32 unkD0;
 } UnkBoard;
 
-/* D_005097C0: a byte per actor at 0x10E, the lowest wins (func_0032E100 code 0xDF). */
-typedef struct UnkRanks {
-    /* 0x000 */ char pad000[0x10E];
-    /* 0x10E */ u8 ranks[16];
-} UnkRanks;
-
 extern "C" {
 
 extern UnkVec4 D_004372F8;
@@ -57,7 +52,6 @@ extern s32 D_00493880;
 extern u16 D_004FE966;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
-extern UnkRanks D_005097C0;
 
 void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
 void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
@@ -784,7 +778,6 @@ s32 func_0032E090(s32 owner, s32 start) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E090);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_0032E100(s32 code) {
     switch (code) {
     case 0xFB:
@@ -816,17 +809,17 @@ s32 func_0032E100(s32 code) {
     case 0xEF:
         return D_005050B8[code];
     case 0xDF: {
-        u16 best;
         u16 found;
-        s32 i;
         UnkActor *actor;
+        s32 i;
+        u16 best;
 
         func_003CB120();
         best = 0xFFFF;
         found = best;
         actor = D_004FEC70;
         for (i = 1; i < 16; i++, actor++) {
-            if ((actor->flags & 1) && !actor->info->bits10.bit4 && D_005097C0.ranks[i] < best) {
+            if ((actor->flags & 1) && !actor->info->bits10.bit4 && best > D_005097C0.ranks[i]) {
                 best = D_005097C0.ranks[i];
                 found = i;
             }
@@ -836,9 +829,6 @@ s32 func_0032E100(s32 code) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E100);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_0032E310(s32 code, s32 start) {
