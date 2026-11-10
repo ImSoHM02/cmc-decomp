@@ -4988,3 +4988,4 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0033CB50:** exact and unguarded. `UnkTexBinding`'s deleting destructor written out with explicit `~igRef()` calls on its three references; the typedef moved above it in game_337FF0.
 - **func_003060A0, func_00306210:** guarded with rows (21 and 48 diffs); `UnkMsgWindow300.glyphs` (0x808) and `UnkMgr3A88.texts`/`texts2` (0x3888/0x3988) added to game_300F70's views.
 - **func_0033FAA0:** row only (the `||` value of `func_0031C6E0`).
+- **func_002A9BB0:** guarded at 6 diffs (an address register pair swapped); `UnkBig` gains `UnkBigSub sub` at 0x18478.
