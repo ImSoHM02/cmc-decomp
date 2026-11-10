@@ -4228,7 +4228,49 @@ extern "C" bool func_0019E450(igClut* clut) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E490);
+extern "C" int func_0019E490(int format, int count, int* size, int* stride) {
+    switch (format) {
+    case 0:
+        *stride = 1;
+        break;
+    case 1:
+        *stride = 1;
+        break;
+    case 2:
+        *stride = 1;
+        break;
+    case 3:
+        *stride = 2;
+        break;
+    case 4:
+        *stride = 1;
+        break;
+    case 5:
+        *stride = 3;
+        break;
+    case 6:
+        *stride = 1;
+        break;
+    case 7:
+        *stride = 4;
+        break;
+    case 8:
+        *stride = 2;
+        break;
+    case 0x10000:
+        *stride = 1;
+        break;
+    case 0x10001:
+        *stride = 1;
+        break;
+    default:
+        *size = -2;
+        *stride = -2;
+        return *size;
+    }
+    *size = count * *stride;
+    return *size;
+}
 
 /* Copies src's palette settings into clut, and its entries too when copyData is set (alch182). */
 extern "C" void func_0019E5A0(igClut* clut, igClut* src, bool copyData) {
@@ -4343,7 +4385,23 @@ bool igExternalImageEntry::vfuncA0() {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019EAE0);
+extern "C" char D_00434718[]; /* "/" */
+
+extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image) {
+    if (!image->vfunc7C(entry->_entryName._string)) {
+        const char* name = entry->_entryName._string;
+        char* path = (char*)func_00160BA0(entry, strlen(entry->_externalFilePath._string) + strlen(D_00434718) + strlen(name) + 1);
+        strcpy(path, entry->_externalFilePath._string);
+        strcat(path, D_00434718);
+        strcat(path, entry->_entryName._string);
+        if (!image->vfunc7C(path)) {
+            func_00160D80(entry, path);
+            return false;
+        }
+        func_00160D80(entry, path);
+    }
+    return true;
+}
 
 void igExternalImageEntry::vfunc28() {
     igExternalDirEntry::vfunc28();
@@ -5694,7 +5752,21 @@ extern "C" void func_001A7470() {
     func_0015B730(igVertexArray1_1_k_blendWeights, D_00435050);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A74B0);
+extern "C" unsigned int func_0014F670(void* block);
+
+extern "C" void func_001A74B0(igVertexArray1_1* array) {
+    if (array->_vdata) {
+        int size = func_0014F670(array->_vdata);
+        int extra = 0x4C - size;
+        if (extra > 0) {
+            array->_vdata = (void**)func_00160C80(array, array->_vdata, 0x4C);
+            memset((char*)array->_vdata + size, 0, extra);
+        }
+    }
+    if (!array->_memPool) {
+        array->_memPool = func_00160E30(array);
+    }
+}
 
 int func_001A7590(unsigned int bits) {
     int count = 0;
@@ -6577,7 +6649,18 @@ void igVisualContext::vfunc20(int arg) {
     _commandLineFrameRate = commandLineFrameRate;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc24__15igVisualContextFv);
+void igVisualContext::vfunc24() {
+    igRef<igTimer>::release(_timer);
+    int index = D_00471DC8->find(this);
+    if (index >= 0) {
+        func_0013AA20(D_00471DC8, index);
+    }
+    if (D_00471DC8->_count == 0) {
+        igObjectRef::release(D_00471DC8);
+        D_00471DC8 = NULL;
+    }
+    igObject::vfunc2C();
+}
 
 void igVisualContext::vfunc84() {
 }
@@ -6838,7 +6921,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B05C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePngFPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1240);
+extern "C" unsigned int png_get_IHDR(void* png, void* info, unsigned int* width, unsigned int* height, int* bitDepth, int* colorType, int* interlaceType, int* compressionType, int* filterType);
+extern "C" void png_set_strip_16(void* png);
+extern "C" void png_set_packing(void* png);
+extern "C" void png_set_gray_1_2_4_to_8(void* png);
+extern "C" unsigned int png_get_valid(void* png, void* info, unsigned int flag);
+extern "C" void png_set_tRNS_to_alpha(void* png);
+extern "C" void png_set_read_user_transform_fn(void* png, void (*fn)(void*, void*, unsigned char*));
+extern "C" void func_001B0420(void* png, void* rowInfo, unsigned char* data);
+
+extern "C" bool func_001B1240(igFileImagePng* image, void* png, void* info) {
+    unsigned int width;
+    unsigned int height;
+    int bitDepth;
+    int colorType;
+    int interlaceType;
+    int compressionType;
+    int filterType;
+    png_get_IHDR(png, info, &width, &height, &bitDepth, &colorType, &interlaceType, &compressionType, &filterType);
+    png_set_strip_16(png);
+    if (bitDepth < 8 && colorType == 3) {
+        png_set_packing(png);
+    }
+    if (bitDepth < 8 && colorType == 0) {
+        png_set_gray_1_2_4_to_8(png);
+    }
+    if (png_get_valid(png, info, 0x10) && !(colorType & 4) && !(colorType & 1)) {
+        png_set_tRNS_to_alpha(png);
+    }
+    png_set_read_user_transform_fn(png, func_001B0420);
+    return true;
+}
 
 bool igFileImagePng::vfuncAC() {
     return 1;
@@ -6885,7 +6998,27 @@ extern "C" int func_001B14A0(igTgaLoader* loader) {
     return loader->_tempRow[loader->_nextChar++];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1500);
+extern "C" void func_001B1500(igTgaLoader* loader, unsigned char* pixel) {
+    int i;
+    if (--loader->_bCount <= 0) {
+        loader->_bCount = (char)func_001B14A0(loader);
+        if (loader->_bCount & 0x80) {
+            loader->_bCount = (loader->_bCount & 0x7F) + 1;
+            loader->_bType = 1;
+            for (i = 0; i < loader->_psize; i++) {
+                pixel[i] = func_001B14A0(loader);
+            }
+        } else {
+            loader->_bCount = loader->_bCount + 1;
+            loader->_bType = 0;
+        }
+    }
+    if (!loader->_bType) {
+        for (i = 0; i < loader->_psize; i++) {
+            pixel[i] = func_001B14A0(loader);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B15F0);
 

@@ -5354,3 +5354,24 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Guarded: igLocationTable::vfunc6C (6 words, grow test; row). Not tried: igSymbolTable::vfunc6C (needs slot 0x74; row).
 - Scripts in `build/rename9/`: `rename.py`, `bool160.py`, `guardnm.py`, `docs.py`, `vdiff.py` (differing lines of a `try.sh -v` output); blocks `b1.txt`, `b2.txt`, `nm.txt`.
 - GATES rename9: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (5 now 100%), 0 worse, 0 new; matched functions 8371 -> 8376
+
+## alch279
+- Exact, linked in place (alchemy_1027D0): `func_00116490` (igObjectList lower-bound search by
+  address: equal returns the index, else the insertion point; the tail written as two returns,
+  `return low + 1` when the element is below the key), `igTextureCubeAttr::vfunc58` (while
+  `_texId < 0`: NOT_SET picks CUBE_MAP when the context has capability 0x15 and `_cubeImage[0]`,
+  else SPHERE_MAP, and re-applies; CUBE_MAP falls back to SPHERE_MAP; SPHERE_MAP applies the
+  base; then `if (_texId < 0) return;` before the base apply, which keeps the call's own label).
+- Exact, linked in place (alchemy_1911B0): `igVisualContext::vfunc24` (releases `_timer`, removes
+  itself from D_00471DC8 through a new `igTNonRefCountedObjectList<T>::find`, the alch171 twin,
+  frees the list when empty, then `igObject::vfunc2C()`), `func_001B1240` (PNG read setup: the
+  IHDR outputs as `unsigned int`/`int` locals, strip 16, packing and gray expansion under 8 bits,
+  tRNS to alpha, user transform func_001B0420; `unsigned long` widths moved the frame),
+  `func_0019EAE0` (igExternalImageEntry: load by name, else `_externalFilePath + "/" + name`;
+  the name's length through a local, strcat re-reads the field), `func_0019E490` (clut format to
+  stride; size = count * stride, -2 for an unknown format; one case per format).
+- Exact, linked in place (alchemy_1911B0, second batch): `func_001A74B0` (igVertexArray1_1: grows
+  `_vdata` to 0x4C bytes and zeroes the new tail, sets `_memPool` when unset), `func_001B1500`
+  (igTgaLoader RLE: a new packet header as `(char)` of func_001B14A0, run packets read one pixel,
+  raw packets read every pixel).
+- Open: `igTextureAttr::vfunc8C` (row; `_bColor` load order).

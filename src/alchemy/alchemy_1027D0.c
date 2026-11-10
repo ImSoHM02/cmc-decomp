@@ -5106,7 +5106,33 @@ void igTextureCoordSourceAttr::vfunc60(igVisualContext* context) {
     _texCoordIndex = texCoordIndex;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igTextureCubeAttrFP15igVisualContext);
+void igTextureCubeAttr::vfunc58(igVisualContext* context) {
+    if (_texId < 0) {
+        switch (_applyType) {
+        case NOT_SET:
+            if (context->vfunc8C(0x15) && _cubeImage[0]) {
+                _applyType = CUBE_MAP;
+            } else {
+                _applyType = SPHERE_MAP;
+            }
+            vfunc58(context);
+            break;
+        case CUBE_MAP:
+            if (_texId < 0) {
+                _applyType = SPHERE_MAP;
+                vfunc58(context);
+            }
+            break;
+        case SPHERE_MAP:
+            igTextureAttr::vfunc58(context);
+            break;
+        }
+        if (_texId < 0) {
+            return;
+        }
+    }
+    igTextureAttr::vfunc58(context);
+}
 
 void igTextureCubeAttr::vfunc2C() {
     igTextureAttr::vfunc2C();
@@ -5891,7 +5917,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116470);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116480);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116490);
+extern "C" int func_00116490(igObjectList* list, igObject* const& key) {
+    int low = 0;
+    int high = list->_count - 1;
+    while (low < high) {
+        int mid = (low + high) >> 1;
+        if (((igObject**)list->_data)[mid] < key) {
+            low = mid + 1;
+        } else if (key < ((igObject**)list->_data)[mid]) {
+            high = mid - 1;
+        } else {
+            return mid;
+        }
+    }
+    if (list->_count == 0) {
+        return 0;
+    }
+    if (((igObject**)list->_data)[low] < key) {
+        return low + 1;
+    }
+    return low;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116530);
 

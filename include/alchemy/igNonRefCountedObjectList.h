@@ -25,6 +25,21 @@ public:
 template <class T> class igTNonRefCountedObjectList : public igNonRefCountedObjectList {
 public:
     virtual igMetaObject* vfunc58() { return T::_Meta; }
+    /* hand: alch279. As igTObjectList's find (alch171): the item's address goes to the search,
+       the count is read once (igVisualContext 0x24 looks itself up in D_00471DC8). */
+    int find(T* item) {
+        return find(&item);
+    }
+    int find(T* const* item) {
+        int count = _count;
+        int i;
+        for (i = 0; i < count; i++) {
+            if (*item == ((T**)_data)[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
 };
 
 #endif
