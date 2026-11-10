@@ -36,5 +36,4 @@ Open, in order
 2. The `unkCC` retype above (needs the shared header).
 3. `func_00338D70` (2 diffs: where `i = 0` sits), `func_002F3010` (its row's next step).
 4. `func_00338C80` (1 diff), then the `func_00393A40` and `func_003BAAB0` rows.
-
 Rows to read: `docs/hard-functions.md`, the game95-game97 rows (end of the main table).
