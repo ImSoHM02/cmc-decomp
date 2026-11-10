@@ -4924,6 +4924,11 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - Skipped: `func_00238590`/`func_00238610` (igRef out-of-line destructors).
 - GATES alch256: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 8181 -> 8187
 
+## alch257
+- **Exact and unguarded (4, alchemy_1169E0):** `func_0015DFD0` (recursive meta count: 1 plus each `_children` entry's count; `int total = 1;` declared before `int count` puts them in s2/s1), `func_00160CD0` (`func_00160E30(object)->vfuncD8(block, size, alignment)`, alignment `unsigned short`), `func_00153D40` (frees the two pool arrays `D_00470AB0`/`D_00470AB8` through `func_0015A9F0(array, 1)`, clears them, calls the pool's slot 0x16C), `func_00159590` (new igNamedPoolTable slots 0xD4-0xFC; 0xF8 with a pool, 0xFC without).
+- **Exact but guarded, ruling asked (3):** `func_0013F3E0` (`case 1: break;` with `return false;` after the switch: case 1 then shares the after-switch block, which is what the target shows); `func_0013E740`/`func_0013E7A0` (skip and trim whitespace; written with the expansion of newlib's `isspace`, `(D_0043F978 + 1)[c] & 8`, because `include/` has no `ctype.h`; an `include/ctype.h` with `isspace` and `_ctype_` would be the clean form).
+- GATES alch257 (before the unguard): build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 8188 -> 8195
+
 ## game89, 2026-11-10
 - **func_003B8290:** exact and unguarded. Same search as `func_0032E100` code 0xDF (game_32B1C0): `actor = D_004FEC70` stepped with `i` from 1, locals declared `found, actor, i, best`, the test written `best > ranks[i]`, `actor = &D_004FEA30[found]` reused, `return 1;` per branch.
 - **func_00309E70:** the written-out search replaced by `f32 width = ...; return width + func_00309D50(obj);` (inlined by `-inline auto`); still 46 (the padding `nop`).
