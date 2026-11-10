@@ -6998,7 +6998,27 @@ extern "C" int func_001B14A0(igTgaLoader* loader) {
     return loader->_tempRow[loader->_nextChar++];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1500);
+extern "C" void func_001B1500(igTgaLoader* loader, unsigned char* pixel) {
+    int i;
+    if (--loader->_bCount <= 0) {
+        loader->_bCount = (char)func_001B14A0(loader);
+        if (loader->_bCount & 0x80) {
+            loader->_bCount = (loader->_bCount & 0x7F) + 1;
+            loader->_bType = 1;
+            for (i = 0; i < loader->_psize; i++) {
+                pixel[i] = func_001B14A0(loader);
+            }
+        } else {
+            loader->_bCount = loader->_bCount + 1;
+            loader->_bType = 0;
+        }
+    }
+    if (!loader->_bType) {
+        for (i = 0; i < loader->_psize; i++) {
+            pixel[i] = func_001B14A0(loader);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B15F0);
 
