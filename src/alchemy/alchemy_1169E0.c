@@ -10383,7 +10383,29 @@ extern "C" int func_0013DF60(igStringObj* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DF90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E070);
+/* Reads one line from a text cursor into buf (at most size - 2 characters, then "\n"). */
+extern "C" int func_0013E070(void* unused, char** cursor, char* buf, int size) {
+    int n = 0;
+    int c = *(*cursor)++;
+    int result;
+    while (c != '\n' && c != '\r' && c != '\0') {
+        if (n < size - 2) {
+            buf[n] = c;
+        }
+        c = *(*cursor)++;
+        n++;
+    }
+    if (n > size - 2) {
+        n = size - 2;
+    }
+    buf[n] = '\n';
+    buf[n + 1] = '\0';
+    result = n > 0;
+    if (!result) {
+        result = c != '\0';
+    }
+    return result;
+}
 
 /* Entries of the driver database text file (invented names; docs/proposed-names.md). The
    vtable sits after `_type` at 0x4; each vtable's one virtual is the deleting destructor
@@ -10524,7 +10546,19 @@ extern "C" int func_0013EF60(igDriverDatabase* database, int section) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EFD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F270);
+extern "C" int strcasecmp(const char* a, const char* b); /* hand: rename8 */
+/* Compares a name with a pattern: 0 equal, 1 pattern is a prefix of the name, 2 different. */
+extern "C" int func_0013F270(void* unused, const char* name, int mode, const char* pattern) {
+    switch (mode) {
+    case 0:
+        return strcasecmp(name, pattern) == 0;
+    case 1:
+        return strncasecmp(name, pattern, strlen(pattern)) == 0;
+    case 2:
+        return strcasecmp(name, pattern) != 0;
+    }
+    return 0;
+}
 
 extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
     switch (op) {
@@ -11829,7 +11863,15 @@ void __internalObjectList::vfunc24() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CC20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CD10);
+/* The first object in the list whose string field (at field's offset) equals value, or NULL. */
+extern "C" igObject* func_0014CD10(__internalObjectList* list, igMetaField* field, const char* value) {
+    for (int i = 0; i < list->_count; i++) {
+        if (strcmp(*(const char**)((char*)list->_data[i] + field->_offset), value) == 0) {
+            return list->_data[i];
+        }
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CDB0);
 
@@ -14691,7 +14733,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F6C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F790);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F840);
+/* Runs func_0015C5E0 on each field the object's class adds to igObject's, then resets it. */
+extern "C" void func_0015F840(igObject* object) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count;
+    int i;
+    i = igObject::_Meta->_metaFields->_count;
+    count = fields->_count;
+    for (; i < count; i++) {
+        func_0015C5E0((igMetaField*)fields->_data[i], object);
+    }
+    object->vfunc30(true);
+}
 
 extern "C" void func_0015F840(igObject* object); /* hand: alch39 */
 
