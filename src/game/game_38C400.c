@@ -691,13 +691,10 @@ s32 func_00396F00(UnkActor *actor, UnkActor *other) {
     UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
     u8 mask = form->mask;
 
-    if (mask == 0) {
-        return 1;
+    if (mask != 0 && !(mask & (1 << other->unk136))) {
+        return 0;
     }
-    if (mask & (1 << other->unk136)) {
-        return 1;
-    }
-    return 0;
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396F00);
