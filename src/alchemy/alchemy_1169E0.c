@@ -15055,9 +15055,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163AB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163C10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163F30);
+extern "C" igFile* D_00470B10;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163FA0);
+/* Sets the igFile D_00470B10, counted (the old one released first). */
+extern "C" void func_00163F30(igFile* file) {
+    if (D_00470B10) {
+        igObjectRef::release(D_00470B10);
+    }
+    if (file) {
+        igObjectRef::addRef(file);
+    }
+    D_00470B10 = file;
+}
+
+extern "C" igFile* D_00470B18;
+
+/* Sets the igFile D_00470B18 (flushed by func_001642B0), counted. */
+extern "C" void func_00163FA0(igFile* file) {
+    if (D_00470B18) {
+        igObjectRef::release(D_00470B18);
+    }
+    if (file) {
+        igObjectRef::addRef(file);
+    }
+    D_00470B18 = file;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164010);
 
@@ -15068,8 +15090,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164130);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001641A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
-
-extern "C" igFile* D_00470B18;
 
 extern "C" void func_001642B0() {
     if (D_00470B18) {
