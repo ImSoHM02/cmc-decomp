@@ -14795,7 +14795,19 @@ extern "C" void func_0015F840(igObject* object); /* hand: alch39 */
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F8E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F9B0);
+/* Calls slot 0x0C, then clears each field the object's class adds to igObject's (slot 0x78). */
+extern "C" void func_0015F9B0(igObject* object) {
+    __internalObjectList* fields;
+    int count;
+    int i;
+    object->vfunc0C();
+    fields = object->getMeta()->_metaFields;
+    i = igObject::_Meta->_metaFields->_count;
+    count = fields->_count;
+    for (; i < count; i++) {
+        ((igMetaField*)fields->_data[i])->vfunc78(object);
+    }
+}
 
 /* Calls slot 0x80 of each meta field the object's class adds to igObject's. */
 extern "C" void func_0015FA50(igObject* object) {
@@ -14816,7 +14828,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160060);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001602C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160430);
+/* Runs func_0015CA50 with source on each field the object's class adds to igObject's. */
+extern "C" void func_00160430(igObject* object, igObject* source) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count = fields->_count;
+    for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
+        func_0015CA50((igMetaField*)fields->_data[i], object, source);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001604D0);
 
