@@ -841,10 +841,6 @@ extern "C" s32 func_002F53E0(void) {
 #ifdef NON_MATCHING
 extern "C" {
 extern s32 *D_004935B0;
-extern s32 D_0050A254;
-extern s32 D_0050A25C;
-extern s32 D_0050A260;
-extern s32 D_0050A274;
 extern u8 D_00509930[];
 }
 
@@ -862,23 +858,23 @@ extern "C" s32 func_002F5400(void) {
 
     switch (op[2]) {
     case 0:
-        value = &D_0050A250;
+        value = &D_0050A250.port;
         size = 4;
         break;
     case 1:
-        value = &D_0050A254;
+        value = &D_0050A250.slot;
         size = 4;
         break;
     case 2:
-        value = &D_0050A260;
+        value = &D_0050A250.unk010;
         size = 4;
         break;
     case 3:
-        value = &D_0050A25C;
+        value = &D_0050A250.saveSlot;
         size = 4;
         break;
     case 4:
-        value = &D_0050A274;
+        value = &D_0050A250.error;
         size = 4;
         break;
     case 5:
