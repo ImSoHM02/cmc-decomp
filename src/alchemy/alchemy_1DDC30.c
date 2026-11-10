@@ -55,6 +55,7 @@
 #include "alchemy/igBlendStateAttr.h"
 #include "alchemy/igBoundingBoxesMaker.h"
 #include "alchemy/igCapabilityManager.h"
+#include "alchemy/igCharArrayMetaField.h"
 #include "alchemy/igClippingStateAttr.h"
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igCommonTraversal.h"
@@ -389,7 +390,6 @@ extern igVertexArray* D_0047401C; /* hand: alch87. The vertex array func_0023108
 extern igIntList* D_00474020; /* hand: alch87. The vertex index list func_00231760 maps its keys through */
 extern "C" int func_00231080(const int* a, const int* b); /* hand: alch87. Compares two vertices attribute by attribute */
 extern igRenderPackageList* D_00473FB8; /* hand: alch84. The list igSorter::vfunc54 sorts */
-extern "C" void func_00138980(igMetaField* field, int index, int value); /* hand: alch84 */
 extern bool D_0046EA80; /* hand: alch84. The "useScratchPadForTraversal" registry flag */
 extern "C" char D_0042F108[]; /* "" for an unnamed track (hand: alch81) */
 
@@ -10489,7 +10489,20 @@ extern "C" void func_00224760(igGroup* group, igTraversal* traversal) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002247F0);
+/* hand: alch254. A view of the node class with meta D_00472D58 (its traversal callback is
+   func_0020B170); the class name is unknown. */
+struct UnkListNode {
+    unsigned char _unknown00[0x3C];
+    igNodeList* _list; /* 0x3C */
+};
+
+/* Traverses each node of the list at 0x3C; the list is never NULL here. */
+extern "C" void func_002247F0(UnkListNode* node, igTraversal* traversal) {
+    int count = node->_list->_count;
+    for (int i = 0; i < count; i++) {
+        func_0022EA60(traversal, ((igNode**)node->_list->_data)[i]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224870);
 
@@ -11075,11 +11088,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSeq
 extern "C" void func_0022C600() {
     igMetaObject* meta = igTransformSequence1_5::_Meta;
     if (meta) {
-        igMetaField* field = func_0015DB50(meta, "_interpolationMethod");
+        igCharArrayMetaField* field = (igCharArrayMetaField*)func_0015DB50(meta, "_interpolationMethod");
         if (field) {
-            func_00138980(field, 0, 1);
-            func_00138980(field, 1, 3);
-            func_00138980(field, 2, 1);
+            field->setDefault(0, 1);
+            field->setDefault(1, 3);
+            field->setDefault(2, 1);
         }
     }
 }
