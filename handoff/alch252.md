@@ -1,34 +1,33 @@
-# alch252 chain hand-off (after rename3)
+# alch252 chain hand-off (after alch260)
 
 List: `py -3 build/<lane>/cands2.py 40` from the worktree root (copy cands2.py and metamap.py from
 `F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch258/`, absolute path).
 
-rename3 applied the batch: `__ct__24igDriverDatabaseSettingsFv` (0x13F550),
-`__ct__23igDriverDatabaseSectionFi` (0x13F700), deleting destructors `__dt__21igDriverDatabaseEntryFv`
-(0x13DC10), `__dt__24igDriverDatabaseSettingsFv` (0x13F5B0), `__dt__23igDriverDatabaseSectionFv`
-(0x13F770), and `_ctype_` (0x43F978; `include/ctype.h`). Byte-identical. The invented
-igDriverDatabase method names (skipWhitespace, readToken, ...) stay proposals.
+alch260 made exact and unguarded (alchemy_1169E0): func_00152180, func_001521F0, func_00152280,
+func_00152320, func_001523A0 (the igMemoryPool / igMemoryDictionary globals D_00470AA8 and
+D_00470AC0; the dictionary is an igMemoryDictionary, set by func_00155FA0), func_0013C320,
+func_00150E90 (igMemoryDirEntry memType setter: `int i;` declared first fixed the registers),
+func_00160DD0 (pool strdup), func_0016B120 (vsprintf into an igStringObj: `length > 0x7FF` gives
+`slti at`, `>= 0x800` gives `slti v0`). func_0016B120 uses a `char*` stand-in for va_list in the
+vsprintf prototype (awaiting a ruling or an include/stdarg.h).
 
 Open targets, in order
-1. func_0013E110: alch259's body (row's alch259 cell) now scores 8 diffs with `try.sh`, call names
-   agree. Left: (1) the first strcmp's `lui a1,D_00429B00` lands in the `bnez a0` slot (target loads
-   it after the join); (2) the loop's `addu` writes the index register and the token goes to v0
-   (target: address in v0, token in v1). Next: table extern as `const char* const D_00429A60[13]`;
-   the token pointer read once into a local before the `if`/`else`. Avoid: a settings-name local
-   before the NULL test (104 diffs).
-2. func_001523A0 (20 instr): `if (D_00470AC0) return D_00470AC0->vfunc78(arg); return D_0042B278;`
-   with a 4-byte struct return (igResult?). `D_00470AC0` is a refcounted igObject set by
-   func_001521F0 (calls slot 0x60 on the old one, then releases it). Find its class with
-   metamap.py from the vtable slot 0x60/0x78 owners.
-3. vfunc68__10igPsx2FileFv, func_0013C320, then the cands2 list for alchemy_1169E0,
-   alchemy_1DDC30, alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, smallest first.
-4. func_00205670 and func_0022B160 (docs/matching-log.md "## alch255").
+1. func_00165FC0 (igRegistry: count of _valueTable entries with _section == arg): 4 diffs, the
+   count and the sll temp swap a0/a2. Tried: declaration orders, no count local (4), no list
+   local (6). Next: an inline counting member on igRegistryValueList, or a while loop.
+2. vfunc68__10igPsx2FileFv: blocked by its mangled name. The body takes (a1, a2, callback a3,
+   arg t0): `return callback(vfunc64(a1, 1, a2), arg);` Needs a rename batch with real params
+   (igFile::vfunc68 shares the slot).
+3. func_0016B0C0: variadic wrapper of func_0016B120 (va_start); needs stdarg.h support first.
+4. func_0013E110: 8 diffs, six tries in all; row in hard-functions.md. Low priority.
+5. The cands2 list for alchemy_1169E0, alchemy_1DDC30, alchemy_1911B0, alchemy_1C9820,
+   alchemy_18D5C0, smallest first (skip vtable-writing ctors/dtors such as func_00185920,
+   func_0018AC00, func_0013F440, func_00185940, func_0014D0F0, func_0016B6E0, and igVec __as__).
+6. func_00205670 and func_0022B160 (docs/matching-log.md "## alch255").
 
-What worked earlier: `bool result = false;` set true in the success branch; 4 KB buffers;
-prototypes in a try.sh `//== @head` block. unguard_loop needs a report.json that already shows
-the functions exact: run the gates first.
+What worked: declaration order for loop registers (`int i;` first); a `> N-1` spelling of a
+compare for `slti at`; finding a global's class from the callers that instantiate it.
 Avoid: func_001B0420 (empty `if`), vtable-writing ctors and dtors, igRef out-of-line dtors,
 igObjectDirEntry vfunc58/vfunc64. Never type `py -3 -`. The worktree guard refuses compound
-commands (subshells, `&&` with heredocs, `bash x > log; echo`) in some forms: write scripts with
-the Write tool and run single plain commands.
-Rows: hard-functions.md func_0013E110 (alch259, rename3). Log: docs/matching-log.md "## rename3".
+commands with git (`&&` chains mixing try.sh and git): run them as separate plain commands.
+Rows: hard-functions.md func_0013E110 (alch259, rename3, alch260).
