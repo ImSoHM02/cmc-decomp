@@ -5204,3 +5204,10 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
 - **Exact, unguarded:** `func_002C3530` (game_2C3500): normalised products as locals, z first (row in hard-functions-done).
 - `func_00326E30`: `UnkGridBoard_index` width `s32`, 2 -> 1 word (operand order of the cells add, likely difference 3).
 - `func_00389900`, `func_0036CFD0`: no change; rows updated with what was tried.
+
+## alch273
+- **Exact, in place (alchemy_1169E0):** `func_0015C490` (igMetaField: `_size` from slot 0x5C, then makes `_default` at least that big: new block when NULL, else frees and reallocates when `func_0014F670` reports less), `func_0015D920` (igMetaObject instance count, adding the `_children`' counts when recursive; `int i;` declared before `count` puts `i` in s1), `func_0015FA50` (calls slot 0x80 of each meta field the object's class adds after igObject's own), `func_001639A0` (igObjectStringMap index of a name: `func_00161F90` on `_names`, then `igTObjectList::find(T*)` through an `igNamedObjectList*` local read after the NULL test), `func_0017FB90` (igElfFile: index of the n-th section of a type, `if (n-- == 0)`; a section-header local gives the `bne` operand order).
+- **Exact, in place (alchemy_1911B0):** `igPsx2VisualContext::vfunc64` (five `func_0013C8F0` calls: "psx2", "1.0", "sony", "psx2", "1.0" as properties 1-5).
+- **Guarded:** `func_001620C0` (1 word, compare operand order), row in hard-functions.md.
+- **Not written:** alchemy_1DDC30 `func_00221600`, `func_002225D0`, `func_00222650`, `func_00227E90` are four copies of the out-of-line igRef<T> deleting destructor (release `_ptr` with `func_0015F5D0`, then `__dl__FPv` when the short flag is > 0), the same kind as `func_0018D540`/`func_001FEF30`: they need mangled igRef<T> names first.
+- **Skipped:** igVec*MetaField `vfuncDC` (same unfolded igStringRef null test as the igIntMetaField row); `igPsx2VertexArray1_1::vfunc48` (colour alpha rescale loop; needs the vertex data layout).

@@ -13979,7 +13979,18 @@ extern "C" void func_0015C3A0(igMetaField* field, const char* name, igMetaField*
     func_0015C490(field);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C490);
+extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned int size);
+extern "C" void func_00160D30(igObject* object, void* block);
+/* Sets the field's size from slot 0x5C and makes its default block at least that big. */
+extern "C" void func_0015C490(igMetaField* field) {
+    field->_size = field->vfunc5C();
+    if (field->_default == NULL) {
+        field->_default = func_00160C30(field, field->_size, 1);
+    } else if (field->_size > (int)func_0014F670(field->_default)) {
+        func_00160D30(field, field->_default);
+        field->_default = func_00160C30(field, field->_size, 1);
+    }
+}
 
 void igMetaField::vfunc84(const void* value) {
     func_0015C490(this);
@@ -14324,7 +14335,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D750);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D850);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D920);
+/* The class's instance count, plus its subclasses' when recursive. */
+extern "C" int func_0015D920(igMetaObject* meta, bool recursive) {
+    int total = meta->_instanceCount;
+    if (recursive && meta->_children) {
+        int i;
+        int count = meta->_children->_count;
+        for (i = 0; i < count; i++) {
+            total += func_0015D920((igMetaObject*)meta->_children->_data[i], true);
+        }
+    }
+    return total;
+}
 
 extern "C" void func_0015D9B0(igMetaObject* meta, const char* name) {
     meta->_name = name;
@@ -14651,7 +14673,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F8E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F9B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FA50);
+/* Calls slot 0x80 of each meta field the object's class adds to igObject's. */
+extern "C" void func_0015FA50(igObject* object) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count = fields->_count;
+    for (int i = igObject::_Meta->_metaFields->_count; i < count; i++) {
+        ((igMetaField*)fields->_data[i])->vfunc80(object);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FAE0);
 
@@ -14928,7 +14957,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161F90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162050);
 
+#ifdef NON_MATCHING
+extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value);
+/* The element whose int field equals value, or NULL. */
+extern "C" igObject* func_001620C0(igObjectList* list, igMetaField* field, int value) {
+    if (field == NULL) {
+        return NULL;
+    }
+    int index = func_00162150(list, field, value);
+    if (index >= list->_count) {
+        return NULL;
+    }
+    igObject* object = ((igObject**)list->_data)[index];
+    if (*(int*)((char*)object + field->_offset) != value) {
+        return NULL;
+    }
+    return object;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001620C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162150);
 
@@ -15248,7 +15296,15 @@ extern "C" igObject* func_00163950(igObjectStringMap* map, const char* name) {
     return ((igObject**)map->_data->_data)[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001639A0);
+/* Index of name's entry in the map, -1 when absent. */
+extern "C" int func_001639A0(igObjectStringMap* map, const char* name) {
+    igNamedObject* object = (igNamedObject*)func_00161F90(map->_names, igNamedObject_k_name, name);
+    if (object == NULL) {
+        return -1;
+    }
+    igNamedObjectList* names = map->_names;
+    return names->find(object);
+}
 
 /* igObjectStringMap's entry count (called from func_002196D0 with func_00163A40/A60). */
 extern "C" int func_00163A30(igObjectStringMap* map) {
@@ -17731,7 +17787,18 @@ extern "C" unsigned char* func_0017FB50(igElfFile* file, int index) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017FB90);
+/* Index of the n-th section of the given type, -1 when there are fewer. */
+extern "C" int func_0017FB90(igElfFile* file, unsigned int type, int n) {
+    for (int i = 0; i < file->_sectionHeaderCount; i++) {
+        igElfSectionHeader* header = (igElfSectionHeader*)func_0017FB50(file, i);
+        if (header->sh_type == type) {
+            if (n-- == 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
 extern "C" unsigned char* func_0017FC20(igElfFile* file, int index) {
     unsigned char* symbol;
