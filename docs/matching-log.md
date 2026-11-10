@@ -4824,6 +4824,11 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - Exact and unguarded: `func_003A7380` (marker to a player's cell; bit 1 of `D_0048FDE0.vars.bits18A` as `if (!bit) side = 0; else side = 1;`, a ternary gives `movz`; `&D_004FE910` for the marker), `func_0033CC70` (three `igRef<igObject>` fields set to `NULL`; `func_00319600`'s prototype block moved after it).
 - NonMatching bodies: `func_002C4510` (difference 3), `func_002C3C80` (difference 19 with a `nop` before the join). Rows only: `func_002A89A0` (FP constants), `func_00303C40` (static inline, registers).
 
+## game85
+- Exact and unguarded: `func_003A4BC0` (panel list add: `new` 0x18 bytes, `func_003A4640` with ten arguments, first free slot of 64; `UnkPanelList39` gets `count` at 0x100, `items[64]`).
+- NonMatching: `func_003A6A50` (difference 33, row). Rows only: `func_00305EC0` (stack `this`), `func_003ABFA0` (igRef load, one try).
+- Lane stopped by the usage limit; targets 2-4 of the brief not reached.
+
 ## alch247
 - Exact (PS2 layer, 3.0.3): `func_0024DE90` unguarded; `func_00246DA0`, `func_00246ED0`, `func_00261580` exact but kept behind NON_MATCHING: unguarded, MWCC emits them out of source order (DA0/ED0 after `func_00247040`, reversed; 261580 after `func_00261710`) and the ELF shifts (cc.py: "the functions differ" for 25BE10). Packet writers `func_00246DA0`, `func_00246ED0` (, `put8` helper, see hard-functions-done), `func_0024DE90` (GS register writes from the mirrors, the `switch` of `func_0024DD50` with `*(volatile s64*)0x120000x0 = D_0047C4x0; break;`), `func_00261580` (a 0x30-byte packet: tag template `D_003FCB60..78` with the `0x2C` count `sh` first, six floats, then the cursor test; `func_00244560()` takes no arguments, so `li a0,1` for `func_00244ED0(1)` is hoisted into the `beqz` slot).
 - NonMatching: `func_00261070` (24 diffs, registers), `func_00246C40` (alch245 body kept: the twins' form scored worse, 60 diffs).
