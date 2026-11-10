@@ -5335,3 +5335,15 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
   igLocationTable (slots 0x68/0x6C take arguments), `vfunc174__17igAliasMemoryPoolFv`,
   `vfuncC0__17igStackMemoryPoolFv`.
 - `func_0013A970` (igDataList remove range): 21 then 38 diff of 42; row in hard-functions.md.
+
+## game108
+
+- `func_0038D180` (game_38C400): 110 -> 97 diff. A card-record pointer local before the
+  `mode != 2` branch (the game computes the address first) and `unk08 = unk0E = unk138`. Left:
+  the mode constants 3/1 shared with the rank block (`andi v0,a1,0xff`), and one `actor->info`
+  load for both mode-3 stores. Row updated.
+- Rank-block copies: game_35A5E0's `Actor_cardId` with the early `return` leaves
+  `func_00364D60`/`func_00364ED0` unchanged (76/173); game_341B00's `func_00349300` is exact.
+- `func_002AC6D0` GPR dump: colouring runs from the highest virtual register down; our byte offset
+  is numbered above the clip pointer. Same swap in `func_0036C6F0`. `func_002AF2D0`: one `nop`
+  after the `|= 0x400` store. `func_003255E0`: `setVec4` worse. Rows updated.

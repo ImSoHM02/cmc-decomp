@@ -223,12 +223,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C590);
 
 #ifdef NON_MATCHING
 void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
+    UnkCardBase *card = &D_00417800[id];
     f32 size;
     igVec4f scale;
 
     actor->info->id = id;
     if (mode != 2) {
-        actor->unk136 = D_00417800[id].attr;
+        actor->unk136 = card->attr;
     }
     if (id == 0x115) {
         actor->unk136 = D_0048FDE0.players[actor->info->owner & 1].unk11;
@@ -236,7 +237,7 @@ void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
     func_0038D4B0(actor);
     if (mode == 3) {
         actor->info->unk0C = actor->info->unk08;
-        actor->info->unk0E = actor->info->unk08 = actor->unk138;
+        actor->info->unk08 = actor->info->unk0E = actor->unk138;
         actor->info->unk0A = actor->unk13A;
         actor->info->unk14 = 0;
     } else if (mode == 1) {
