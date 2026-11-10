@@ -11992,7 +11992,23 @@ extern "C" void func_0014D270(igLocationTable* table, int hashCapacity) {
     table->_hashCapacity = hashCapacity;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D280);
+extern "C" void func_0016C4C0(igStringTable* table, int capacity);
+extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void func_0016C4E0(igStringTable* table);
+
+extern "C" void func_0014D280(igLocationTable* table) {
+    int capacity = table->_capacity * 5;
+    if (capacity >= table->_locations->_count) {
+        func_0013A370(table->_locations, capacity, 4);
+    }
+    table->vfunc78(table->_hashCapacity);
+    func_0016C4C0(table->_symbolNames, table->_capacity * 4);
+    func_0016C4D0(table->_symbolNames, table->_capacity);
+    func_0016C4E0(table->_symbolNames);
+    func_0016C4C0(table->_sourceFileNames, 0x1000);
+    func_0016C4D0(table->_sourceFileNames, 0x100);
+    func_0016C4E0(table->_sourceFileNames);
+}
 
 extern "C" void func_0014D320(igLocationTable* table) {
     table->_locations->setCount(0, sizeof(unsigned int));
@@ -14750,7 +14766,19 @@ extern "C" void func_0015F840(igObject* object); /* hand: alch39 */
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F8E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F9B0);
+/* Calls slot 0x0C, then clears each field the object's class adds to igObject's (slot 0x78). */
+extern "C" void func_0015F9B0(igObject* object) {
+    __internalObjectList* fields;
+    int count;
+    int i;
+    object->vfunc0C();
+    fields = object->getMeta()->_metaFields;
+    i = igObject::_Meta->_metaFields->_count;
+    count = fields->_count;
+    for (; i < count; i++) {
+        ((igMetaField*)fields->_data[i])->vfunc78(object);
+    }
+}
 
 /* Calls slot 0x80 of each meta field the object's class adds to igObject's. */
 extern "C" void func_0015FA50(igObject* object) {
@@ -14771,7 +14799,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160060);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001602C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160430);
+/* Runs func_0015CA50 with source on each field the object's class adds to igObject's. */
+extern "C" void func_00160430(igObject* object, igObject* source) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count = fields->_count;
+    for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
+        func_0015CA50((igMetaField*)fields->_data[i], object, source);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001604D0);
 
@@ -15380,7 +15415,13 @@ igObjectRefMetaField::igObjectRefMetaField(igMetaObject* meta, int flag) : igRef
     _size = 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001638B0);
+/* Adds object to the map under name: a new igNamedObject carries the name. */
+extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object) {
+    igRef<igNamedObject> entry(igNamedObject::instantiateFromPool(func_00160E30(map)), igTakeOver);
+    func_0015EC00(entry, name);
+    func_00161B00(map->_names, entry);
+    func_00161B00(map->_data, object);
+}
 
 extern "C" int func_001639A0(igObjectStringMap* map, const char* name);
 

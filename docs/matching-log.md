@@ -5288,3 +5288,16 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - `func_00389900`: a `u16` return type on the unit's prototype and a `u16` inline around the first call: the `zext` is still dropped before macro expansion.
 - `func_0036CFD0`: split index tests: worse (63 vs 66 words).
 - Scripts in `build/game106/`: `v1.py` (z-part variants), `cat.py`, `addnote.py`, `mvrow.py`, `gaps.py` (warm units' guarded functions by percent), plus game105's copies.
+
+## alch277
+- Exact, linked in place (alchemy_1169E0): `func_0014D280` (igLocationTable: grows `_locations` to
+  5 words per location, rehashes through slot 0x78, sizes both string tables; twin of
+  func_00137640), `func_0015F9B0` (slot 0x0C, then slot 0x78 of each field the class adds to
+  igObject's), `func_00160430` (func_0015CA50 on each added field), `func_001638B0`
+  (igObjectStringMap add: a new igNamedObject taken over with `igTakeOver`, named, then appended
+  to `_names`, the object to `_data`).
+- `igMemoryDirEntry::vfunc78`: left bare (row; the guarded draft drew an equiv_check WARN).
+- Not tried for a rename: `func_00164A40` is igQueue's service-thread entry (block {callback,
+  queue} from func_00164AE0, freed first; loops `queue->vfunc64(&item, true)` and
+  `callback(item)` while the callback returns D_0042B270). It needs igQueue slot 0x64 as
+  `igResult vfunc64(void** item, bool wait)`, which renames `vfunc64__15igStandardQueueFv`.
