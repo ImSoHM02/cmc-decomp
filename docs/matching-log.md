@@ -4856,3 +4856,19 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - `func_002509B0` exact: the count reuses the dead `b22` local (unguarded).
 - `func_00245DA0` in C with one-line `asm("mfc0 %0, $12" : "=r"(status));` (16 diffs, registers only; NonMatching, row).
 - `func_00246C40` (60; the twin-form body scores lower in objdiff, so the old body stays) and `func_00261070` (24): rows updated.
+
+## alch252
+
+Class finding for skipped Alchemy functions. Exact and unguarded: func_00134EF0, func_00135F90 (igArkCore,
+fields 0x15, 0x54 `_eventTracker`, 0x75 `_failOnDllVersionMismatch` added to `include/alchemy/igArkCore.h`),
+func_00138980 (igCharArrayMetaField default setter: `vfunc84(NULL)`, then a byte into `_default`; called on
+igTransformSequence1_5's `_interpolationMethod`), func_00220BB0 (local view `UnkMorphNode`, invented, for the
+node class whose meta is D_00472EF8).
+Levers: func_00134EF0's `beq 1 / bne 2` tail is `if (answer == 1) return; if (answer == 2) flag = 1;`
+(a two-case switch puts the case-2 test first or adds a `b`); func_00138980's `addu base, index` operand order
+comes from a `char* data = (char*)field->_default;` local after the call (indexing the cast directly gives
+`addu index, base`).
+Classes found but not written: func_001869F0 is slot 0x7C of igOsServices (vtable 0x45E430; sig30's invented
+class): it returns a 4-byte struct by value (hidden a0) after `this->vfunc50(1, a2, a3)`, then copies
+D_0042B270. The traversal table in func_00207370 (D_003F6750, 17 {meta, callback} pairs) maps callbacks
+to metas; build/alch252/metamap.py prints it.
