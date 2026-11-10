@@ -71,6 +71,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 - Each function and data object has its own section in source order (strings, jump tables after their function); `tools/cc.py` dead-strips unreferenced ones.
 - Data objects are 8-aligned (16 from 16 bytes) and end unpadded; the next unit's start shows the gap.
 - C `.rodata` goes in the yaml as `{ type: .rodata, linker_section_order: .data }` at its image position.
+- A unit whose data sits in a generic piece (`data_43AF20`) can't place its switch tables: cut it an `alchemy/UNIT_rodata` piece over the items only its code uses, with the `.rodata` entry in front (tools5, `alchemy_25BE10`).
 - Small data (`config/cflags.txt`): game code `$gp`-free but `game_340C20`, `func_003D4F70` (`-sdatathreshold 1`); Alchemy: init flag via `$gp`, `_Meta` pointers in `.bss`.
 - Game data in C needs `tools/cc.py` to raise alignment; asm after C data starts at the padding; an asm `.sbss` after C small data loses 4-alignment.
 
@@ -239,6 +240,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - **Near-miss diagnosis:** `tools/struct_diag.py --out build/diag` (venv Python; `--function NAME`, `--selftest`): `index.md` lists class, known numbers, one-object candidates (23, 26, 27: fixable in C, section 3) and levers. Skip the `known` classes; start from `register only` and `structural`. Never a gate.
 - **Alchemy slot signatures:** in the base header, rerun `tools/alchemy_meta.py`, then `worker_tools/toolsfix6/merge_overrides.py` (`docs/building.md`).
 - **Allocator and scheduler dumps:** `python tools/mwdump.py SRC FUNC [--src-override FILE]` (worktree root), then `python tools/mwdump_read.py DUMP` (`--stage before-register`, `--sched`, `--sim --what renum:v32:v33 --target v32=s0,v33=s1`). Needs a C body behind `NON_MATCHING` (a scratch file will do). Reading: section 4. It does not apply the warm-up: for a unit in `config/warm_files.txt`, pass a `--src-override` file that holds `tools/warm_up.c`'s function and then the unit (game104).
+- **unguard_loop.sh** (tools5): when the image stops matching it puts every guard back, retries several functions one at a time and prints `kept guarded NAME: why` for each left guarded.
 - **Workspace:** copy tool folders, never link them. Scripts in files (`python -` hangs), sources with `newline=""`, no stdlib-like script names.
 - **Refused shortcuts:** compiler forks, register pins, toolchain changes, junk statements. Output-neutral instrumentation is fine.
 - **stdarg (rename4):** `include/stdarg.h`: `va_list` is `char*`; `va_start(ap, last)` is `__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8)`; the `>= 8 ? 0 :` order gives the game's `slti v0`/`bnez` (the `< 8 ?` order gives `slti at`/`beqz`). `va_arg(ap, type)` is `(*(type*)(((ap) += 8) - 8))` (alch264, from igPsx2File::vfunc70: the game reads `lw a2,-8(s4)`, the slot start; the old `[-1]` form read `-4` for a 4-byte type, which was also wrong on little-endian).
