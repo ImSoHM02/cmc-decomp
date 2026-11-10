@@ -4970,6 +4970,11 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0033CFC0:** exact and unguarded. `if (!(binding->flags & 1)) return 1;` first (the body inside the `if` puts the branch the other way), `binding->unk4--;` then the test (the game re-reads it), `if (binding->image != NULL) binding->image = NULL;` gives the doubled null test. It uses `igRef`, so a braced `extern "C" { }` (the prototype of `func_0033D0B0`, the unit's last placeholder) follows it; without it the full build failed after the unguard.
 - **func_002AA630, func_00393A40:** rows only (see hard-functions).
 
+## game93
+- **func_0033EA00:** exact and unguarded. Sets/clears/replaces a light's flag bits 16-30 (as `func_0031C4C0` for a unit), then `func_002B02D0`/`func_002B0360` on bits 16/17 and the pose's change bits. `UnkLight` gains `poseFlags` at 0x30 (from `pad0C`).
+- **func_0033ADA0:** exact and unguarded. The index goes through a value-ternary local (`s32 matrix = entry->unk100 != NULL ? entry->unk100[index] : index;`); reassigning the parameter in an `if` gave the right code with three saved registers swapped. The bone select is an `igRef<igModelViewMatrixBoneSelect>` local taking the `instantiateFromPool(NULL)` reference (`igTakeReference()`), returned as `igRef<igObject>` through its pointer. The fourth parameter (`u8 id`) is never read: the callers load it. `UnkStageEntry` gains `unk100` (u16 table), `UnkObjList` gains `unk2C`.
+- **func_002F5560, func_002F4170, func_00393B60:** rows only (see hard-functions).
+
 ## alch259
 - **func_0013E110:** row only. The two entry classes are declared unit-local above it (no code); the body reached 10 diffs (`build/alch259/t8.txt` form, recorded in the row) but its constructor calls are `__ct__` names where the target has `func_0013F550`/`func_0013F700`, which equiv_check (WARN) and behav_check (HIT) flag, so it is not committed until the constructors are renamed.
 - **func_001523A0:** not started (`D_00470AC0` is a refcounted global set by func_001521F0; class still unknown).
