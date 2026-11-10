@@ -476,7 +476,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383440);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003835B0);
 
+/* NonMatching: the game keeps `found` in v0 and re-masks it after the loop (an inlined bool
+ * helper?); see docs/hard-functions.md */
+#ifdef NON_MATCHING
+/* Script opcode: skips the 2-byte operand when the side to play (0 or 1) has an actor on the
+ * field (flag bit 0, info bit 0 of 0x11 clear) whose cost at 0x140 is within the player's
+ * 0x00, else jumps by it. */
+s32 func_00383A90(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 found = 0;
+    u8 side = D_0048FDE0.vars.side;
+    UnkActor *actor;
+    s32 i;
+
+    if (side < 2) {
+        actor = D_004FEA30;
+        for (i = 0; i < 32; i++, actor++) {
+            if ((actor->flags & 1) && actor->info->owner == side && !actor->info->bits11.bit0 &&
+                D_0048FDE0.players[side].unk00 >= (u16)actor->unk140) {
+                found = 1;
+            }
+        }
+    }
+    if (!found) {
+        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383A90);
+#endif
 
 s32 func_00383BA0(void) {
     if (func_00318890(0x481) != 0) {

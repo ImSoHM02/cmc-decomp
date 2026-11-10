@@ -6,6 +6,12 @@
 #include "game/board.h"
 #include "game/battle.h"
 
+/* Eight cell ids picked by a script operand's low nibble (D_00424580, func_003ABA70). */
+typedef struct UnkCellIds {
+    u16 ids[8];
+} UnkCellIds;
+extern "C" UnkCellIds D_00424580;
+
 /* The 14-byte card records of D_0041AB90 (view, as game_35A5E0's): a 3-bit kind at bits
  * 12-14 of the first halfword. */
 typedef struct UnkCardDef {
@@ -659,7 +665,39 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AB270);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AB870);
 
+/* NonMatching: count and the source cells swap registers, and the game's loop-end nop
+ * (difference 33); see docs/hard-functions.md */
+#ifdef NON_MATCHING
+/* Script opcode: copies over every cell of grid 1 whose id is D_00424580's entry for the
+ * operand's low nibble into the board's cells, as 0x303 when the high nibble is set. */
+extern "C" s32 func_003ABA70(void) {
+    UnkCellIds table = D_00424580;
+    UnkBoardSize *size = D_005033A0->sizes[1];
+    UnkBoardCell *dst = D_005033A0->cells;
+    s32 count = size->w * size->h;
+    u32 op = D_0048FD40.code[D_0048FD40.pos];
+    UnkBoardCell *src = size->cells;
+    s32 i;
+
+    if (op & 0xF0) {
+        for (i = 0; i < count; i++, src++, dst++) {
+            if (src->id == table.ids[op & 0xF]) {
+                dst->id = 0x303;
+            }
+        }
+    } else {
+        for (i = 0; i < count; i++, src++, dst++) {
+            if (src->id == table.ids[op & 0xF]) {
+                dst->id = src->id;
+            }
+        }
+    }
+    D_0048FD40.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABA70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABB80);
 
