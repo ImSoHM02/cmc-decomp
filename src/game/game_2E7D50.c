@@ -656,7 +656,7 @@ extern "C" s32 func_002F3010(void) {
             if (D_0050A250.error != 0) {
                 return 1;
             }
-            memcpy(&D_0048FDE0, (u8 *)D_0050A240 + (D_0050A250.unk010 % 3) * 0x2868 + 8, 0x2868);
+            memcpy(&D_0048FDE0, &D_0050A240->records[D_0050A250.unk010 % 3], sizeof(UnkCardRecord));
             if (D_0048FDE0.vars.round == 0xFF) {
                 D_0050A250.error = 5;
                 return 1;
