@@ -1,4 +1,5 @@
 #include "common.h"
+#include <ctype.h>
 #include "alchemy/ps2layer.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
@@ -424,7 +425,6 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
-extern "C" const char D_0043F978[]; /* the C library's character class table (newlib _ctype_) */
 struct igTextParserView {
     char _unknown00[0x2C];
     int _line; /* 0x2C */
@@ -10197,29 +10197,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E490);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E5B0);
 
-#ifdef NON_MATCHING
 extern "C" void func_0013E740(igTextParserView* parser) {
     char c;
-    while ((D_0043F978 + 1)[c = *parser->_cursor] & 8) {
+    while (isspace(c = *parser->_cursor)) {
         if (c == '\n') {
             parser->_line++;
         }
         parser->_cursor++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E740);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0013E7A0(igTextParserView* parser, char* text) {
-    for (int i = strlen(text) - 1; i >= 0 && ((D_0043F978 + 1)[text[i]] & 8); i--) {
+    for (int i = strlen(text) - 1; i >= 0 && isspace(text[i]); i--) {
         text[i] = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E7A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E800);
 
@@ -10253,7 +10245,6 @@ extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F360);
 
-#ifdef NON_MATCHING
 extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     switch (op) {
     case 0:
@@ -10265,9 +10256,6 @@ extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F3E0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F440);
 
