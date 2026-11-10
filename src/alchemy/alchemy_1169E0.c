@@ -8987,7 +8987,7 @@ int igAliasMemoryPool::vfunc6C() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igAliasMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igAliasMemoryPoolFb);
 
 igResult igAliasMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
@@ -10075,7 +10075,7 @@ void igDirEntry::vfunc84(igIGBFile* file) {
 void igDirEntry::vfunc74(igIGBFile* file) {
 }
 
-void igDirEntry::vfunc78() {
+void igDirEntry::vfunc78(igIGBFile* file) {
 }
 
 void igDirEntry::vfunc70(igIGBFile* file) {
@@ -12693,10 +12693,10 @@ void igMemoryDirEntry::vfunc80(bool useTypeMeta) {
 }
 
 void igMemoryDirEntry::vfunc74(igIGBFile* file) {
-    vfunc78();
+    vfunc78(file);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igMemoryDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igMemoryDirEntryFP9igIGBFile);
 
 extern "C" void func_00151AD0() {
     D_00470A88 = igMemoryFileEntryList::instantiateFromPool(func_001523F0());
@@ -13287,7 +13287,7 @@ void igMemoryPool::vfunc16C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153DC0);
 
-igResult igMemoryPool::vfunc80() {
+igResult igMemoryPool::vfunc80(bool enable) {
     return D_0042B278;
 }
 
@@ -14900,7 +14900,14 @@ void igObjectDirEntry::vfunc74(igIGBFile* file) {
     file->vfunc60(file->vfunc64() + size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igObjectDirEntryFv);
+/* Second pass over the entry's object at the file's read place; moves the place past it. */
+extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+                             bool endianSwap); /* hand: rename8 */
+void igObjectDirEntry::vfunc78(igIGBFile* file) {
+    void* object = _ref;
+    int size = func_00160060(object, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap);
+    file->vfunc60(file->vfunc64() + size);
+}
 
 void igObjectDirEntry::vfunc6C(igIGBFile* file) {
     if (_typeMetaIndex == -1) {
@@ -17322,7 +17329,25 @@ extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igArenaMemoryPoolFP16igMemoryPoolInfo);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__17igArenaMemoryPoolFv);
+void igArenaMemoryPool::vfunc70() {
+    if (!_isActive) {
+        _allocedBytes = 0;
+        _allocedBytesWithOverhead = 0;
+        _allocedBytesHigh = 0;
+        _allocedBytesHighWithOverhead = 0;
+        _nAllocs = 0;
+        _nFrees = 0;
+        _netAllocsHigh = 0;
+        _isActive = true;
+        _poolPreSized = 0;
+        if (_poolOptionFlags & 8) {
+            vfunc80(true);
+        }
+        if (_preSize) {
+            vfuncF4(vfuncC4(16));
+        }
+    }
+}
 
 void igArenaMemoryPool::vfunc74() {
     if (_size != 0) {
@@ -17388,7 +17413,7 @@ int igArenaMemoryPool::vfunc6C() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igArenaMemoryPoolFb);
 
 igResult igArenaMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
@@ -17973,7 +17998,7 @@ void igMallocMemoryPool::vfunc70() {
     _isActive = true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMallocMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMallocMemoryPoolFb);
 
 igResult igMallocMemoryPool::vfunc84(unsigned long size) {
     _size = size;

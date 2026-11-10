@@ -169,7 +169,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual bool vfunc7C(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual igResult vfunc80(); /* 0x80 */ /* hand: alch20 */
+    virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
     virtual igResult vfunc84(unsigned long size); /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment); /* 0x8C */ /* hand: alch20 */

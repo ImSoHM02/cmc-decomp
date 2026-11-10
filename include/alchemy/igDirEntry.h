@@ -38,7 +38,7 @@ public:
     virtual void vfunc6C(igIGBFile* file); /* 0x6C (alch133): func_0014A3B0 passes the file */
     virtual void vfunc70(igIGBFile* file); /* 0x70 links the entry to its external directory's object */ /* hand: rename6 */
     virtual void vfunc74(igIGBFile* file); /* 0x74 reads the entry's object from the file */ /* hand: rename7 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(igIGBFile* file); /* 0x78 reads the entry from the file */ /* hand: rename8 */
     virtual void vfunc7C(igIGBFile* file); /* 0x7C hand: alch93, callers pass the file */
     virtual void vfunc80(bool useTypeMeta); /* 0x80 (alch123) */
     virtual void vfunc84(igIGBFile* file); /* 0x84 hand: alch93, callers pass the file */
