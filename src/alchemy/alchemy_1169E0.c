@@ -427,12 +427,19 @@ struct UnkStringPool {
 };
 /* (alch262) The manager's 0x18-byte table (constructor func_0016B680): _size pointer slots
    from the manager's pool. Name invented. */
+/* (alch265) One pooled string: the block node it lives in, a reference count and the text.
+   The table keeps pointers to these sorted by text (func_0016BAA0 searches them). */
+struct UnkStringPoolEntry {
+    igBufferNode* _node; /* 0x00 */
+    int _refCount; /* 0x04 */
+    char _string[4]; /* 0x08: the text, as long as it needs */
+};
 struct UnkStringPoolTable {
     UnkStringPool* _owner; /* 0x00 */
-    int _unknown04;
-    int _unknown08;
+    unsigned int _count; /* (alch265) the entries in use */
+    unsigned int _step; /* (alch265) the binary search start: a power of two <= _count */
     int _size; /* 0x0C */
-    void** _slots; /* 0x10 */
+    UnkStringPoolEntry** _slots; /* 0x10: sorted by text */
     int _unknown14;
 };
 /* The EE kernel's semaphore status block (ReferSemaStatus fills it; the count comes first). */
@@ -452,11 +459,12 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* entry, int index);
 extern "C" void func_001873A0(igPsx2File* file, int size);
 extern "C" const char D_0042A088[];
 extern "C" igSemaphore* D_00470B28;
 extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string);
-extern "C" void func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string);
+extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string);
 extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** nodeOut, char** blockOut);
 extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char** foundOut, int* indexOut);
 extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index);
@@ -15577,10 +15585,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B5C0);
 /* The table's constructor written out. */
 extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStringPool* owner, int size) {
     table->_owner = owner;
-    table->_unknown04 = 0;
-    table->_unknown08 = 0;
+    table->_count = 0;
+    table->_step = 0;
     table->_size = size;
-    table->_slots = (void**)owner->_pool->vfuncC4(size * sizeof(void*));
+    table->_slots = (UnkStringPoolEntry**)owner->_pool->vfuncC4(size * sizeof(void*));
     table->_unknown14 = 0;
     return table;
 }
@@ -15589,9 +15597,42 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B6E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B740);
 
+#ifdef NON_MATCHING
+extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
+    int index = 0;
+    char* found = NULL;
+    if (D_00470B28) {
+        D_00470B28->vfunc7C(true);
+    }
+    func_0016BAA0(table, string, &found, &index);
+    if (D_00470B28) {
+        D_00470B28->vfunc74();
+    }
+    return found;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B7E0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string) {
+    if (D_00470B28) {
+        D_00470B28->vfunc7C(true);
+    }
+    ((UnkStringPoolEntry*)block)->_node = node;
+    ((UnkStringPoolEntry*)block)->_refCount = 1;
+    int index = 0;
+    char* found = NULL;
+    func_0016BAA0(table, string, &found, &index);
+    func_0016BC10(table, (UnkStringPoolEntry*)block, index);
+    if (D_00470B28) {
+        D_00470B28->vfunc74();
+    }
+    return block;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B870);
+#endif
 
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
     if (D_00470B28) {
@@ -15630,11 +15671,64 @@ extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char** foundOut, int* indexOut) {
+    int base = 0;
+    for (unsigned int step = table->_step; step != 0; step >>= 1) {
+        unsigned int probe = base + step;
+        if (table->_count >= probe) {
+            UnkStringPoolEntry* entry = table->_slots[probe - 1];
+            char* text = entry->_string;
+            int cmp = strcmp(string, text);
+            if (cmp == 0) {
+                entry->_refCount++;
+                *foundOut = text;
+                *indexOut = probe - 1;
+                return 1;
+            }
+            if (cmp > 0) {
+                base = probe;
+            }
+        }
+    }
+    *indexOut = base;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BAA0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
+    UnkStringPoolEntry** slot = &table->_slots[index];
+    table->_count--;
+    memmove(slot, slot + 1, (table->_count - index) * sizeof(UnkStringPoolEntry*));
+    if (table->_count < table->_step) {
+        table->_step >>= 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BBA0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* entry, int index) {
+    if (table->_count == table->_size) {
+        int size = table->_size;
+        table->_slots = (UnkStringPoolEntry**)func_0014F4F0(table->_slots, size * 2 * sizeof(UnkStringPoolEntry*));
+        table->_size = size * 2;
+    }
+    UnkStringPoolEntry** slot = &table->_slots[index];
+    memmove(slot + 1, slot, (table->_count - index) * sizeof(UnkStringPoolEntry*));
+    table->_slots[index] = entry;
+    table->_count++;
+    if (table->_step * 2 <= table->_count) {
+        table->_step = table->_step != 0 ? table->_step * 2 : 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BC10);
+#endif
 
 extern "C" void* func_0016BCE0(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
