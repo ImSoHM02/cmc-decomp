@@ -14884,7 +14884,19 @@ extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F110);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F1D0);
+extern "C" igObject* func_0015F540(igMemoryPool* pool);
+
+extern "C" void func_0015F1D0() {
+    if (!igObject::_Meta->isRegistered()) {
+        igObject* object = new (0) igObject;
+        void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
+        delete object;
+        igObject::_Meta->_vTablePointer = vtable;
+        igObject::_Meta->_instanceFunction = (void*)func_0015F540;
+        igObject::_Meta->_sizeofSize = 8;
+        func_0015DCC0(igObject::_Meta);
+    }
+}
 
 extern "C" igObjectRef func_0015F280() {
     return igObjectRef(func_00124F30(D_00470908->_metaObjectPool), igTakeOver);
