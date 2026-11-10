@@ -1,37 +1,34 @@
-# alch252 chain hand-off (after alch266)
+# alch252 chain hand-off (after alch267)
 
 List: `py -3 build/<lane>/cands2.py 40` from the worktree root (copy cands2.py and metamap.py from
 `F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch258/`, absolute path).
 
-alch266 (exact and unguarded, all in alchemy_1169E0): func_001370E0 / func_00137150 /
-func_001371C0 (ark core format strings 0x8C/0x10C/0x18C), func_001373B0 / func_0013F980 /
-func_0014C990 (bool/enum/int array meta-field default fills), func_0013EF60 (driver database
-section to mode), func_001505C0 / func_00150630 (OS services alloc/free), func_0015A980
-(igMemoryPoolArray constructor, new `_capacity`), func_0015E510 (non-runtime field count).
-Details: docs/matching-log.md "## alch266".
+alch267 (exact and unguarded, all in alchemy_1169E0): func_0015BF40, func_0013AE30 (new inline
+`igTDataList<T>::find` in igDataList.h, reuse it for other int-list searches), func_00163F30 /
+func_00163FA0 (counted igFile global setters), func_00164010 / func_00164130 / func_00167BD0 /
+func_00167C40 / func_00167D20 (varargs wrappers), func_0016B050 (bool words). refs1's lines are in
+matching-notes.md; MH2 and DW4 in CREDITS.md. Details: docs/matching-log.md "## alch267".
 
 Open targets, in order
-1. func_00152060 = igMemoryFile::vfunc90 (seek): body is exact (matching-log "## alch266");
-   waits for the rename in docs/proposed-names.md, then write it as the member.
-2. alchemy_1DDC30 `__ct__7igGroupFv` (check for a vtable write first; skip if it writes one).
-3. The cands2 list for alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0, smallest first.
-4. func_00205670 and func_0022B160 (docs/matching-log.md "## alch255").
-5. func_0016C120 (guarded, 29 words): whole function as an igBufferNode member, or the second
-   merge call inlined. One try.
-6. func_00165FC0: only an unsigned / 64-bit index left (row), low priority.
+1. The cands2 list for alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0, smallest first. Next up
+   at 28 words: func_00185A40, func_00186AD0, func_00186BF0, func_00187F00, func_0018ADF0,
+   vfunc70__22igExternalIndexedEntryFv; then the 32-word set (func_00136800, func_00136FE0,
+   func_00137060, func_0013A690, func_0013D960, func_0013F360, ...). Varargs wrappers are
+   first-guess: `va_list args; va_start(args, format); return f(level, format, args);`.
+2. func_00152060 = igMemoryFile::vfunc90 (seek): body exact (matching-log "## alch266"); waits
+   for the rename in docs/proposed-names.md.
+3. func_00205670 and func_0022B160 (docs/matching-log.md "## alch255"): not reached.
+4. func_0016C120 (guarded, 29 words): one try as an igBufferNode member.
 
-Skip: func_0013E110 (row), vtable-writing ctors/dtors (func_00185920/40, func_0018AC00,
-func_0013F440 writes a table at +8: check), func_001B0420 (empty `if`), igVec `__as__`,
-igObjectDirEntry vfunc58/vfunc64.
+Skip: func_00165FC0, func_0013E110 (rows), vtable-writing ctors/dtors (__ct__7igGroupFv writes
+three; func_00185920/40, func_0018AC00, func_0018AC40, func_0013F440), func_001B0420 (empty
+`if`), igVec `__as__`, igObjectDirEntry vfunc58/vfunc64, igPsx2ThreadManager vfunc58 and
+func_0021D1D0 (register rows, refs1 levers tried, see rows).
 
-What worked (alch266): switch compare chains are emitted in case order reversed by block; a
-case sharing the default block (`case 9: default: return 0;`) gives the unfilled `b; nop`
-default with the `v0 = 0` block at the end. Find a slot's class from the vtables data file
-(`grep -n func_X asm/data/alchemy/*_vtables.data.s`) and arkRegisterFields callers.
-Earlier: compare direction picks the register (`count >= probe` sltu v0, `probe <= count` sltu
-at); locals initialised before the lock `if`; a value ternary for one shared store register;
-`void*` parameter cast at each use; declaration order sets stack slots; `x == 0` on u16 locals;
-try.sh scores `Class::method(` blocks as that method.
-Avoid: shell `for` loops; compound git commands; `&&`-chained commands with scripts; one-line
-python heredocs (write a script file).
-Rows: hard-functions.md func_0016C120, func_00165FC0, func_0013E110.
+What worked: refs1's one-`if` chain and inline member `find`; igRef's operator= adds before it
+releases, so a release-first setter is written with `igObjectRef::release`/`addRef`. Applying
+an exact block straight in place of its INCLUDE_ASM and running `ninja -j1` (byte-identical
+check) works as well as --keep plus unguard_loop for small bare functions
+(`build/alch267/apply.py UNIT BLOCKS`, in tools-shared after the merge if copied).
+Avoid: compound git commands (the harness refuses `cd && git add && git commit`): run git alone.
+Rows: hard-functions.md vfunc58__19igPsx2ThreadManagerFP8igThread, func_0021D1D0, func_0016C120.

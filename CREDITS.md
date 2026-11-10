@@ -67,3 +67,8 @@ public sources. Only names, numbers and the order of functions were taken; no co
 - [memory-of-alessa](https://github.com/dreamingmoths/memory-of-alessa) (MIT) and
   [mh1j](https://github.com/2Tie/mh1j): how to run splat, mwccgap and binutils for a
   Metrowerks PS2 game. Nothing was copied from either.
+- The Monster Hunter 2 decompilation ([Batenkaitos-dev/mh2-decomp](https://github.com/Batenkaitos-dev/mh2-decomp),
+  `docs/mwcc-matching.md`, CC0) and [DW4_Decomp](https://github.com/crashbashash/DW4_Decomp) by crashbashash
+  (`docs/`, CC0): Metrowerks 3.0b52 codegen notes (declaration order, `const` accessors, enum
+  ternaries, `daddiu` constants, switch and loop shapes) that `docs/matching-notes.md` cites.
+  Only their documentation was read; no code was copied.

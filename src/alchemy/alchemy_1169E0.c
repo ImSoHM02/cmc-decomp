@@ -9965,7 +9965,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AC80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ADA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AE30);
+/* The int list's index of *value at or after start, -1 when absent. */
+extern "C" int func_0013AE30(igIntList* list, const int* value, int start) {
+    return list->find(*value, start);
+}
 
 void igDirEntry::vfunc64() {
 }
@@ -13723,7 +13726,13 @@ extern "C" igStringRef func_0015BEF0(igMetaEnum* metaEnum, int index) {
     return igStringRef();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF40);
+extern "C" int func_0015BF40(igMetaEnum* metaEnum, int index) {
+    igIntList* values = metaEnum->_values;
+    if (values && index >= 0 && index < values->_count) {
+        return ((int*)values->_data)[index];
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF90);
 
@@ -15046,21 +15055,57 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163AB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163C10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163F30);
+extern "C" igFile* D_00470B10;
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163FA0);
+/* Sets the igFile D_00470B10, counted (the old one released first). */
+extern "C" void func_00163F30(igFile* file) {
+    if (D_00470B10) {
+        igObjectRef::release(D_00470B10);
+    }
+    if (file) {
+        igObjectRef::addRef(file);
+    }
+    D_00470B10 = file;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164010);
+extern "C" igFile* D_00470B18;
+
+/* Sets the igFile D_00470B18 (flushed by func_001642B0), counted. */
+extern "C" void func_00163FA0(igFile* file) {
+    if (D_00470B18) {
+        igObjectRef::release(D_00470B18);
+    }
+    if (file) {
+        igObjectRef::addRef(file);
+    }
+    D_00470B18 = file;
+}
+
+extern "C" void func_00164080(const char* format, va_list args);
+
+/* printf-style output through func_00164080. */
+extern "C" void func_00164010(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    func_00164080(format, args);
+    va_end(args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164080);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164130);
+extern "C" void func_001641A0(const char* format, va_list args);
+
+/* printf-style output through func_001641A0. */
+extern "C" void func_00164130(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    func_001641A0(format, args);
+    va_end(args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001641A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
-
-extern "C" igFile* D_00470B18;
 
 extern "C" void func_001642B0() {
     if (D_00470B18) {
@@ -15331,13 +15376,28 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167980);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167BD0);
+extern "C" int func_00167ED0(int level, const char* format, va_list args);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167C40);
+extern "C" int func_00167BD0(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    return func_00167ED0(4, format, args);
+}
+
+/* Report at level 6. */
+extern "C" int func_00167C40(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    return func_00167ED0(6, format, args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167CB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167D20);
+extern "C" int func_00167D20(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    return func_00167ED0(2, format, args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167D90);
 
@@ -15673,7 +15733,17 @@ extern "C" void func_0016B010(igStringObj* string, float value, const char* form
     func_0016B0C0(string, format, value);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B050);
+extern "C" char D_0042B290[];
+extern "C" char D_0042B298[];
+
+/* Sets string to a bool's word: D_0042B290/D_0042B298 when flag is set, else the true/false words. */
+extern "C" void func_0016B050(igStringObj* string, int value, int flag) {
+    if (flag) {
+        func_0016ACE0(string, value ? D_0042B290 : D_0042B298);
+    } else {
+        func_0016ACE0(string, value ? D_004299D8 : D_004299E0);
+    }
+}
 
 extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args);
 
