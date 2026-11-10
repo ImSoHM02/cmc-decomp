@@ -44,7 +44,7 @@ public:
     virtual int vfunc84() = 0; /* 0x84 */ /* hand: alch10 */
     virtual int vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
     virtual int vfunc8C() = 0; /* 0x8C */ /* hand: alch10 */
-    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual int vfunc90(int offset, int whence) = 0; /* 0x90 seek: whence 0 set, 1 current, 2 end; pure (0 in the vtable) */ /* hand: rename5 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch10 */
     virtual void vfunc98(char c); /* 0x98 skips characters through getc (0x7C) up to c or EOF */ /* hand: rename4 */
     virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */

@@ -115,7 +115,7 @@ void func_0036CFD0(f32 seconds);
 void func_0036D560(UnkCamNode *node);
 s32 func_0036D760(s32 index, s64 speed, u32 flags);
 s32 func_0036D8E0(s32 index);
-void func_00332E20(UnkStageClip *clip, s32 arg1);
+void func_00332E20(UnkClip *clip, s32 arg1);
 s32 func_0036DCC0(s32 a, s32 b);
 s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node);
 s32 func_00213E80(s32 anim);
@@ -727,7 +727,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C6F0);
 
 #ifdef NON_MATCHING
 s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused) {
-    UnkStageClip *clip = &D_004869B0->clips[clipIndex];
+    UnkClip *clip = &D_004869B0->clips[clipIndex];
     u32 flags;
     s32 ready;
 
@@ -745,7 +745,7 @@ s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused) {
     if (!(u8)ready) {
         return 0;
     }
-    if (set < 0 || set >= ((UnkClipAnim *)clip->unk00)->list->count) {
+    if (set < 0 || set >= ((UnkClipAnim *)clip->ref00._ptr)->list->count) {
         return 0;
     }
     {
@@ -922,7 +922,7 @@ s32 func_0036D760(s32 index, s64 speed, u32 flags) {
         return 0;
     }
     meta = _Meta__11igTransform;
-    object = func_00317890(func_00213E80(((UnkClipAnim *)D_004869B0->clips[clip].unk00)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
+    object = func_00317890(func_00213E80(((UnkClipAnim *)D_004869B0->clips[clip].ref00._ptr)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
     anim->flags = flags;
     anim->index = index;
     anim->length = func_003132A0(object, 0);
@@ -955,7 +955,7 @@ s32 func_0036D8E0(s32 index) {
         return 0;
     }
     meta = _Meta__11igTransform;
-    object = func_00317890(func_00213E80(((UnkClipAnim *)D_004869B0->clips[clip].unk00)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
+    object = func_00317890(func_00213E80(((UnkClipAnim *)D_004869B0->clips[clip].ref00._ptr)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
     anim->flags = 0;
     anim->index = index;
     anim->length = func_003132A0(object, 0);

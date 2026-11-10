@@ -22,8 +22,11 @@ Branch head after ind1: see `git log`; base `6bfc8240`.
   re-done `sll`; their loops reduce in the game as well.
 
 ## Open, in order
-1. `func_002ABCC0`: 2 lines left (`__destroy_arr`'s `a0`/`a1` order). Try the real
-   `UnkStage::~UnkStage()` so the compiler emits the member-array destruction.
+1. rename5 put the names in (`__dt__8UnkStageFv`, `__ct__7UnkClipFv`, `__dt__7UnkClipFv`,
+   `vfunc90__12igMemoryFileFii`; one `UnkClip` class in track.h). `UnkStage::~UnkStage()`
+   (game_2AB7A0) and `igMemoryFile::vfunc90` (alchemy_1169E0) are exact and unguarded.
+   Next: the destructor's clip loop without the `(u32)`, and the stage constructor as
+   `UnkStage::UnkStage()` with `new UnkStage` in `func_002AB7A0` (rename 0x2AB8F0).
 2. `func_002ADD50`, `func_002ADE70`, `func_002C4510`: only the difference-33 `nop`. They
    wait on that difference.
 3. `func_002AC3B0`: the entry loops are right; the clip loops start with 2.3's

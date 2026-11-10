@@ -166,7 +166,7 @@ s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     entry = D_004869B0->entries[id];
     actor->effectIds[i] = id;
     actor->effects[i] = func_0033ADA0(D_004869B0->entries[actor->entry], arg3,
-                                      D_004869B0->clips[entry->clip].unk04, id)._ptr;
+                                      (s32)D_004869B0->clips[entry->clip].ref04._ptr, id)._ptr;
     return i;
 }
 #else

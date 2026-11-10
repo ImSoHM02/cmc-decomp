@@ -401,7 +401,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 s32 func_0033A760(UnkActor2 *actor) {
-    UnkStageClip *clip = &D_004869B0->clips[actor->record];
+    UnkClip *clip = &D_004869B0->clips[actor->record];
 
     return clip->owner;
 }
@@ -428,7 +428,7 @@ s32 func_0032E8A0(UnkRefArray *array, s32 index, igRef<igObject> value);
  * is empty. */
 extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value) {
     if (actor->unkCC->count == 0) {
-        UnkStageClip *clip = &D_004869B0->clips[actor->record];
+        UnkClip *clip = &D_004869B0->clips[actor->record];
         func_0032E9E0(actor->unkCC, clip->refs);
     }
     return func_0032E8A0(actor->unkCC, index, value);
@@ -478,7 +478,7 @@ extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
         for (i = 0, offset = 0; i < part->getKeyCount(); offset += 4, i++) {
             index = func_002AC750(D_004869B0, *(s32 *)(part->keys->getData() + offset));
             if (index < 320) {
-                UnkStageClip *clip = &D_004869B0->clips[index];
+                UnkClip *clip = &D_004869B0->clips[index];
 
                 if (clip->wait != 0) {
                     clip->wait--;

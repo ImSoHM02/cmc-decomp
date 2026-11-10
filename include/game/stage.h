@@ -93,21 +93,6 @@ typedef struct UnkFader {
     /* 0x6C */ s32 tail;
 } UnkFader;
 
-/* A clip (game_32E630's UnkClip, 0x58 bytes; func_00332A90 constructs it, func_00332AD0
- * destroys it): only the fields the stage's users read. */
-typedef struct UnkStageClip {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ u32 flags;
-    /* 0x24 */ u32 owner;
-    /* 0x28 */ u16 wait;
-    /* 0x2A */ char pad2A[0x1E];
-    /* 0x48 */ UnkRefArray *refs;
-    /* 0x4C */ char pad4C[8];
-    /* 0x54 */ void *data;
-} UnkStageClip;
-
 class UnkEntryObj : public igObject {
 public:
     virtual void vfunc54();
@@ -225,7 +210,7 @@ public:
 };
 
 typedef struct UnkStage {
-    /* 0x0000 */ UnkStageClip clips[320];
+    /* 0x0000 */ UnkClip clips[320];
     /* 0x6E00 */ UnkStageEntry *entries[256];
     /* 0x7200 */ UnkStageLink *links[256];
     /* 0x7600 */ s32 load;
@@ -243,6 +228,8 @@ typedef struct UnkStage {
     /* 0x762C */ igRef<UnkStageObj> ref762C;
     /* 0x7630 */ igRef<UnkStageObj> ref7630;
     UnkStage();
+    ~UnkStage();
+    static void operator delete(void *object) { func_0014F780(object); } /* hand: rename5 */
     /* Entry slot `i` (the call loops of func_002ADD50, func_002ADDE0 and func_002ADE70 index
      * with an unsigned slot: the game recomputes `i * 4` each pass). */
     UnkStageEntry *entryAt(u32 i) { return entries[i]; }
