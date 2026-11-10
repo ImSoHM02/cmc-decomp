@@ -9703,7 +9703,16 @@ int igCompoundMetaField::vfunc60() {
     return _size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__19igCompoundMetaFieldFv);
+int igCompoundMetaField::vfunc64() {
+    int alignment = 0;
+    for (int i = 0; i < _fieldList->_count; i++) {
+        int fieldAlignment = ((igMetaField**)_fieldList->_data)[i]->vfunc64();
+        if (alignment < fieldAlignment) {
+            alignment = fieldAlignment;
+        }
+    }
+    return alignment;
+}
 
 void igCompoundMetaField::vfunc68(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
@@ -13765,7 +13774,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B000);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B0B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__20igMemoryRefMetaFieldFP8igObject);
+void igMemoryRefMetaField::vfunc68(igObject* object) {
+    func_0015B0B0(this, object);
+    if (_releaseOnReset) {
+        void* block = *(void**)((char*)object + _offset);
+        if (block) {
+            func_0014F790(block);
+        }
+    }
+    void* from = *(void**)_default;
+    void* copy;
+    if (!from) {
+        copy = NULL;
+    } else {
+        copy = func_0014F6C0(from);
+    }
+    *(void**)((char*)object + _offset) = copy;
+    func_0015B000(this, object);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__20igMemoryRefMetaFieldFP8igObjectPv);
 
