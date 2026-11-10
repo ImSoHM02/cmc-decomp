@@ -699,7 +699,60 @@ extern "C" s32 func_003ABA70(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABA70);
 #endif
 
+#ifdef NON_MATCHING
+/* NonMatching: the id compare constants are reused in the second loop (the game loads them
+ * again there); see docs/hard-functions.md */
+/* Script opcode: swaps the 0x32B/0x32C cells of grid 0 on the board (0x32B when the first
+ * operand is set, else 0x32C); with another id in the 16-bit operand, those cells become it. */
+extern "C" s32 func_003ABB80(void) {
+    UnkBoardCell *src;
+    UnkBoardCell *dst;
+    s32 i;
+    u8 flag;
+    s32 count;
+    s32 id;
+    UnkBoardSize *size;
+    u8 *op;
+
+    op = D_0048FD40.code + D_0048FD40.pos;
+    flag = op[0];
+    id = (u16)((op[2] << 8) | op[1]);
+    size = D_005033A0->sizes[0];
+    dst = D_005033A0->cells;
+    count = size->w * size->h;
+    src = size->cells;
+
+    if (id == 0x32B || id == 0x32C) {
+        for (i = 0; i < count; i++, src++, dst++) {
+            if (flag) {
+                if (src->id == 0x32B) {
+                    dst->id = 0x32B;
+                }
+            } else {
+                if (src->id == 0x32C) {
+                    dst->id = 0x32C;
+                }
+            }
+        }
+    } else {
+        for (i = 0; i < count; i++, src++, dst++) {
+            if (flag) {
+                if (src->id == 0x32B) {
+                    dst->id = id;
+                }
+            } else {
+                if (src->id == 0x32C) {
+                    dst->id = id;
+                }
+            }
+        }
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABB80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABCB0);
 
