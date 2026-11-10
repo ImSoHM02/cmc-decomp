@@ -4193,10 +4193,35 @@ void igPsx2BlendEquationExt::arkRegisterFields() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__19igCapabilityManagerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__6igClutFv);
+extern "C" int func_0019E490(int format, int count, int* size, int* stride);
+extern "C" void func_0019E750(igClut* clut, unsigned int count);
 
-bool igClut::vfunc58() {
-    bool result = vfunc5C();
+bool igClut::vfunc5C(int format, unsigned int count, void* data) {
+    if (data != NULL && _pData == data && format == _fmt && format != -1) {
+        func_0019E750(this, count);
+        return true;
+    }
+    if (_pData != NULL) {
+        func_00160D80(this, _pData);
+    }
+    _fmt = format;
+    _numEntries = count;
+    int size;
+    int stride;
+    func_0019E490(format, count, &size, &stride);
+    _clutSize = size;
+    _stride = stride;
+    _pData = (unsigned char*)func_00160BE0(this, _clutSize, 0x80);
+    if (data != NULL) {
+        memcpy(_pData, data, _clutSize);
+        return true;
+    }
+    memset(_pData, 0, _clutSize);
+    return true;
+}
+
+bool igClut::vfunc58(int format, unsigned int count, void* data) {
+    bool result = vfunc5C(format, count, data);
     func_0019E650(this);
     return result;
 }
@@ -5261,7 +5286,33 @@ extern "C" void func_001A40D0(unsigned char* dst, unsigned char* src, int count)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A40D0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A4150);
+extern "C" bool func_001A3400(int format);
+
+extern "C" int func_001A4150(int format) {
+    switch (format) {
+    case 2:
+        return 3;
+    case 4:
+        return 5;
+    case 6:
+        return 7;
+    case 8:
+    case 12:
+        return 7;
+    case 0x10001:
+        return 0x10000;
+    case 10:
+        return 5;
+    case 9:
+        return 7;
+    case 11:
+        return 7;
+    }
+    if (func_001A3400(format)) {
+        format = -1;
+    }
+    return format;
+}
 
 extern "C" void func_001A4260(void* self, igImage* image, unsigned char* data) {
     image->_pImage = data;
@@ -5283,7 +5334,25 @@ extern "C" const char* func_001A4290(const char* name) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__12igIndexArrayFv);
+int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
+    if (_indexData != NULL) {
+        return 0;
+    }
+    _numIndices = numIndices;
+    _dataSize = dataSize;
+    _usageFlags = usageFlags;
+    int size;
+    if (dataSize == IG_GFX_INDEX_SIZE_16_BIT) {
+        size = _numIndices * 2;
+    } else {
+        size = _numIndices * 4;
+    }
+    if (_memPool == NULL) {
+        _memPool = func_00160E30(this);
+    }
+    _indexData = (unsigned char*)_memPool->vfuncC4(size);
+    return size;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__12igIndexArrayFv);
 
@@ -5580,7 +5649,19 @@ extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A5B90);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__15igParticleArrayFv);
+void igParticleArray::vfunc90() {
+    _context = NULL;
+    igPointSpriteExt* sprites = _pointSpriteInterface;
+    if (sprites != NULL) {
+        if (sprites->_vertexArray == _internalVertexArray) {
+            sprites->_vertexArray = NULL;
+        }
+        _pointSpriteInterface = NULL;
+    }
+    if (_internalVertexArray != NULL) {
+        _internalVertexArray->vfuncDC();
+    }
+}
 
 void igPointSpriteExt::vfunc6C(igContext* context) {
     _context = (igVisualContext*)context;
@@ -5640,7 +5721,22 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPointSpriteExtFv);
+extern igMatrix44f D_00437160; /* the identity matrix (alch206) */
+extern "C" void func_001A6970(igPointSpriteExt* ext);
+
+void igPointSpriteExt::vfunc70() {
+    _inSpriteMode = true;
+    _vertexArray = _context->vfuncEC();
+    _context->vfunc334(1, _previousModelview);
+    _context->vfunc320(1, &D_00437160);
+    if (_spriteSizeSpace == 1) {
+        _context->vfunc334(0, _previousProjection);
+        func_001A6970(this);
+        _context->vfunc320(0, &_orthoMatrix);
+    } else {
+        func_001D9F90(&_modelviewMatrix, &_previousModelview);
+    }
+}
 
 void igPointSpriteExt::vfunc74() {
     _inSpriteMode = false;
@@ -10902,7 +10998,27 @@ void igPsx2VisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
     func_0023FE00(_blendMatrices, _blendMatricesCount);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8700);
+extern "C" void func_001C8700(igPsx2VisualContext* context) {
+    if (context->_blendMatrices != NULL) {
+        if (context->_inverseTransposeCount < context->_blendMatricesCount) {
+            if (context->_inverseTranspose != NULL) {
+                func_00160D80(context, context->_inverseTranspose);
+                context->_inverseTranspose = NULL;
+            }
+            context->_inverseTranspose = (igMatrix44f*)func_001AEDA0(context)->alloc(context->_blendMatricesCount * sizeof(igMatrix44f), 0x10);
+            context->_inverseTransposeCount = context->_blendMatricesCount;
+        }
+        for (unsigned int i = 0; i < context->_blendMatricesCount; i++) {
+            igMatrix44f* inverse = context->_inverseTranspose + i;
+            func_001DB2E0(inverse, (igMatrix44f*)context->_blendMatrices + i);
+            igVec3f zero;
+            zero.set(0.0f, 0.0f, 0.0f);
+            func_001DA0B0(inverse, &zero);
+            func_001D9A70(inverse);
+        }
+    }
+    context->_inverseTransposeNeedValidation = false;
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendIndex, void* matrices, void* normalMatrices, void** verts, void** norms, int matrixCount) {
