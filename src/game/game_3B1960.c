@@ -604,7 +604,6 @@ extern "C" s32 func_003B81A0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: picks the actor in slots 1-15 (flag bit 0 set, info bit 4 clear) with the
  * lowest byte at D_005097C0.ranks[slot], then skips the 2-byte operand when its info word 8
  * is above 0, else jumps by it. */
@@ -633,9 +632,6 @@ extern "C" s32 func_003B8290(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B8290);
-#endif
 
 s32 func_003B83B0(void) {
     UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
