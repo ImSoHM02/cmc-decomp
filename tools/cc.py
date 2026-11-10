@@ -9,6 +9,11 @@ Windows, hence this wrapper. --base compiles the file alone for objdiff
 data its functions use the original's names where the contents match (name_data_refs).
 Both kinds of object give a `static` function the original's global symbol
 (export_static_functions).
+A unit listed in config/warm_files.txt compiles after tools/warm_up.c in the same mwccps2
+run, in both modes (warm_compile): the first runtime-helper call in a run changes how later
+helper calls in that run allocate a0/a1 (docs/compiler-id.md, "Carried state"). The run
+writes both objects into a temporary folder and only the unit's object is kept; mwccgap's
+two compiles each get the warm-up (compile_copy). Every later step is the same.
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
 """
@@ -105,6 +110,45 @@ class RetryTemporaryDirectory(tempfile.TemporaryDirectory):
                 pass
 
 
+WARM_UP = ROOT / "tools" / "warm_up.c"
+WARM_FILES = ROOT / "config" / "warm_files.txt"
+
+
+def warm_listed(src):
+    """Whether the source path `src` (relative to ROOT, as configure.py writes it) is listed
+    in WARM_FILES."""
+    listed = set()
+    for line in WARM_FILES.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            listed.add(line)
+    p = Path(src)
+    try:
+        p = p.resolve().relative_to(ROOT.resolve()) if p.is_absolute() else p
+    except ValueError:
+        return False
+    return p.as_posix() in listed
+
+
+def warm_compile(cmd_head, c_file, o_file, **run_kw):
+    """Run `cmd_head + ["-o", DIR, WARM_UP, c_file]` (cmd_head is the compiler and its flags,
+    without -o) and move DIR/<c_file stem>.o to o_file. Given several sources, mwccps2
+    compiles them in order in one run and writes DIR/<stem>.o for each, so c_file starts in
+    the state the warm-up left. Returns the subprocess.CompletedProcess; o_file is absent
+    when the compile failed."""
+    stem = Path(c_file).stem
+    if stem == WARM_UP.stem:
+        sys.exit(f"cc.py: {c_file}: has the warm-up's name, so their objects would collide")
+    CCTMP.mkdir(parents=True, exist_ok=True)
+    with RetryTemporaryDirectory(dir=CCTMP) as d:
+        r = subprocess.run([*cmd_head, "-o", d, str(WARM_UP), str(c_file)], **run_kw)
+        obj = Path(d) / f"{stem}.o"
+        Path(o_file).unlink(missing_ok=True)
+        if r.returncode == 0 and obj.is_file():
+            retry(shutil.move, str(obj), str(o_file))
+    return r
+
+
 def retry_tool(run):
     """run() (a compile or assemble step) again while its output says a file was held by
     another process, for RETRY_SECONDS; the step's output is passed on once, at the end."""
@@ -173,9 +217,14 @@ def main():
     mwcc, as_, src, out, flags = args[0], args[1], args[2], args[3], args[4:]
     env = dict(os.environ, MWCIncludes=str(ROOT / "include"))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
+    warm = warm_listed(src)
     if base:
-        r = subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT, env=env,
-                           stdin=subprocess.DEVNULL)
+        if warm:
+            r = warm_compile([mwcc, *flags, "-DNON_MATCHING"], src, out, cwd=ROOT, env=env,
+                             stdin=subprocess.DEVNULL)
+        else:
+            r = subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT,
+                               env=env, stdin=subprocess.DEVNULL)
         if r.returncode == 0:
             sys.path.insert(0, str(MWCCGAP.parent))
             count_weak_functions()
@@ -228,6 +277,14 @@ def main():
             self.c_flags = flags
         return compiled[-1]
     gap.Compiler.compile_file = compile_copy
+    if warm:
+        # Both of mwccgap's compiles (compile_file -> _compile_file) start after the warm-up.
+        def warm_compile_file(self, c_file, o_file):
+            o_file.parent.mkdir(exist_ok=True, parents=True)
+            r = warm_compile([str(self.mwcc_path), "-c", *self.c_flags], c_file, o_file,
+                             stdin=subprocess.DEVNULL, capture_output=True)
+            return r.stdout, r.stderr
+        gap.Compiler._compile_file = warm_compile_file
     assemble_file = gap.Assembler.assemble_file
     gap.Assembler.assemble_file = lambda self, path: retry_tool(lambda: assemble_file(self, path))
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
