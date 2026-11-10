@@ -192,7 +192,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
-#ifdef NON_MATCHING
 extern "C" {
 s32 func_00214590(void *item, void *list);
 s32 func_00321EE0(UnkRenderer2 *scene, s32 index, void *obj);
@@ -216,7 +215,7 @@ s32 func_00338C80(UnkActor2 *actor) {
         count = -1;
         if (actor->unkD4 != NULL) {
             for (i = 0; i < 11; i++) {
-                if (actor->unkD4[i] != NULL && func_00321EE0(D_00486518, i, actor->unkD4[i]) > -1) {
+                if (actor->unkD4[i] != NULL && 0 <= func_00321EE0(D_00486518, i, actor->unkD4[i])) {
                     count++;
                 }
             }
@@ -225,9 +224,6 @@ s32 func_00338C80(UnkActor2 *actor) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338C80);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" {
