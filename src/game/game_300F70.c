@@ -174,7 +174,6 @@ extern "C" s32 func_00302400(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Counts the queue's delay (D_0049BD84, reloaded from D_0049BE90) down and drops the command at
  * the ring's read pointer when it runs out; with no delay set, drops it at once. */
 extern "C" s32 func_00302410(void) {
@@ -212,9 +211,6 @@ extern "C" s32 func_00302410(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302410);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302530);
 

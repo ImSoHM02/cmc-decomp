@@ -186,7 +186,6 @@ void func_00339590(void *arg0, s32 index) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" {
 void func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
@@ -233,9 +232,6 @@ s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003395D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
 

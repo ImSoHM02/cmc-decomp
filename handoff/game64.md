@@ -1,38 +1,36 @@
-# game64 chain hand-off (after game90; volume in game code, compiler cpatch9)
+# game64 chain hand-off (after game91; volume in game code, compiler cpatch9)
 
-Candidate list: `build/tools-shared/worker_tools/game89/labels.py` and `cands.py` (copy both to
+Candidate list: `build/tools-shared/worker_tools/game91/labels.py` and `cands.py` (copy both to
 `build/LANE/`, point `labels.py` at your `cands.py`); `py -3 build/LANE/labels.py` lists
-`labels words unit name jals`, fewest first. Write blocks with the Write tool; the harness
-refuses heredocs. `tools/lane/try.sh` scores one block per run.
+`labels words unit name jals`, fewest first. Write blocks and scripts with the Write tool; the
+harness refuses heredocs. `tools/lane/try.sh` scores one block per run.
 
-Done by game90 (build byte-identical, gates 4/4, 0 worse):
-- `UnkRanks` moved to `include/game/ranks.h` (game_32B1C0, game_3B1960). Not in `battle.h`:
-  game_2E2C60 declares `D_005097C0` as `u8[]` (lines 596-598, 667), a conflict to sort out there.
-- Exact and unguarded: `func_0032E100` (the func_003B8290 levers), `func_002C70E0`, `func_0039B000`.
-- New NON_MATCHING with rows: `func_00383A90` (registers, an inlined-helper look), `func_003ABA70`
-  (registers plus difference 33).
+Done by game91 (build byte-identical):
+- Exact and unguarded: `func_00302410` (game_300F70), `func_003395D0` (game_337FF0).
+- NON_MATCHING with a row: `func_002B4CC0` (loop constants hoisted plus difference 33).
+- Rows only: `func_003B8580` (two argument moves swapped; the draft made defuse_check WARN, so
+  it was taken out), `func_002B7ED0` (difference 4).
+- game_2E2C60's `D_005097C0` on `UnkRanks`: byte-identical (commit da679adb) but reverted
+  (413cd725). It changes the guarded `func_002E6FD0`'s code, so `config/gate_known.txt:86` needs
+  the new fingerprint (orchestrator). After that, reapply da679adb.
 
 What worked
-- `s32 id = func_002AF9B0(...)` (a `u16` return kept as `s32`) puts the result straight in `s0`.
-- `switch` bodies follow source order: write the cases in the game's body order; empty cases up to
-  the jump table's last index (`case 2: case 4: case 7: case 8: break;`).
-- `x -= a / b` on a `u16` re-masks the quotient; `x = x - a / b` does not.
-- `if (v > 999)` gives `slti at`; `v >= 1000` gives `slti v1`.
-- Bitfields here are allocated low bits first: the high nibble is the second `:4` field.
-- A table copied by `lq`/`sq`: a 16-byte struct copy from the extern (`UnkCellIds table = D_00424580;`).
+- An early `return` the game sends to the shared epilogue: wrap the body in the `if` and keep one
+  `return` (`func_003395D0`, `func_00302410`).
+- `bool flag = false; ... flag = true;` gives `daddiu r, zero, 1`; an `s32` gives `li`.
+- One address read at two widths (`lhu` in `func_00302410`, `lbu` in `func_00303A40`): keep each
+  function's own block-scope `extern` type. Do not unify them.
 
 Avoid
-- `func_002A9900`, `func_002A96B0`, `func_002A97E0` (game_2A7270): `new`/`delete` of the object at
-  `D_00486518`, built on `func_00320A10`/`func_00321470` (UnkScene's constructor/destructor in
-  game_31DE60). They need class modelling and symbol renames (orchestrator call).
-- `func_0033A910`: Alchemy matrix calls plus a virtual call.
+- `func_002A9900`, `func_002A96B0`, `func_002A97E0` (class modelling, see game90's notes),
+  `func_0033A910` (Alchemy matrix calls plus a virtual call).
 
 Open, in order
-1. labels.py rows not tried: `func_003B8580` (game_3B1960), `func_00305BF0`, `func_003395D0`,
-   `func_00302410` (0 jals), `func_00393A40`, `func_002B4CC0` (0 jals), `func_002B7ED0` (0 jals).
-2. `func_00383A90` row: needs a ruling on a helper, or a header inline found in other code.
-3. `func_00381270` registers (row): a dump of the register order, else difference 3.
-4. `func_002F28F0`, `func_003BAAB0` rows' next steps.
-5. `func_00396DE0`, `func_00324E50`: rows only, need a new idea or a ruling.
+1. labels.py rows not tried: `func_00305BF0` (game_300F70), `func_00393A40` (game_38C400),
+   `func_002AA630` (game_2A7270), `func_0033CFC0`, `func_0033AEB0`, `func_0033ADA0` (game_337FF0),
+   `func_002F5560` (game_2E7D50), `func_0033EA00` (game_33D360).
+2. Reapply da679adb once gate_known.txt:86 is re-listed.
+3. `func_002F28F0`, `func_003BAAB0` rows' next steps.
+4. `func_00383A90`, `func_00381270`, `func_00396DE0`, `func_00324E50`: rows only.
 
-Rows to read: `docs/hard-functions.md` the game88-game90 rows (end of the main table).
+Rows to read: `docs/hard-functions.md` the game88-game91 rows (end of the main table).

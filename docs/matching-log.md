@@ -4944,3 +4944,12 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0039B000:** exact and unguarded. A `switch` on the high nibble (`unk01_4`) of the card record, cases in the game's body order 0, 3, 1, 5/6 plus empty 2, 4, 7, 8 (the jump table has 9 entries); `value -= value * 2 / 10` re-masks the quotient where `value = value - value / 10` does not; `if (value > 999)` gives `slti at`.
 - **func_00383A90, func_003ABA70:** new NON_MATCHING with rows.
 - **func_002A97E0, func_002A96B0:** not tried in C: the destructor and constructor of the object at `D_00486518` (`func_00321470` and `func_00320A10` are its base's or member's destructor and constructor, then `func_0014F780`/`func_0014F420`); they need class modelling and renames.
+
+## game91
+
+- **func_00302410:** exact and unguarded. The queue's delay countdown: `if (D_0049BD84 == 0) { drop }` inside the delay branch (an early `return 1` when the count is not yet 0 inverted the branch, 55 diffs). It reads `D_0049BE90` with `lhu` (`extern u16`), while `func_00303A40` reads the same address with `lbu`: the block-scope declarations keep their own types (changing the `u8` ones to `u16` broke the build).
+- **func_003395D0:** exact and unguarded. Swaps the object at `UnkActor2::unkC8` (new fields `unkC8`, `unkFA`); the body inside `if (actor->unkC8 != obj)` with one shared `return 0;`, and `bool restart` (`daddiu s0, zero, 1`; an `s32` gave `li`).
+- **func_002B4CC0:** NON_MATCHING with a row (`UnkBitMap D_0048F840` in game_2B2C00): constants hoisted from the call-free loop plus difference 33.
+- **func_003B8580:** row only. The draft was 2 of 62 off (two argument moves swapped) and defuse_check WARNs on it, so it stays assembly.
+- **func_002B7ED0:** row only (difference 4).
+- **Target 2 (game_2E2C60 `D_005097C0`):** done byte-identical (UnkRanks given `orders[16][8]`, `unk8C`, `unkAC`, `unkCC`), then reverted: `D_005097C0.orders[n][0]` changes the guarded `func_002E6FD0`'s code, so its `config/gate_known.txt:86` entry (fp 9b53e5abab48) no longer applies and equiv_check WARNs (new fp 2287470236ab, the same finding). The commit before the revert can be reapplied once the orchestrator re-lists that entry.
