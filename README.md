@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 29.05% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 29.06% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -23,9 +23,9 @@ zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
 | zlib and libpng | 91 KB | 164 | 99.38% (149) | 99.38% (149) |
-| Alchemy | 1,362 KB | 7,570 | 41.97% (6,005) | 42.41% (6,176) |
+| Alchemy | 1,362 KB | 7,570 | 41.99% (6,009) | 42.43% (6,180) |
 | Sony SDK and libc (assembly for now) | 184 KB | 873 | 0.00% (0) | 0.00% (0) |
-| Total | 1,637 KB | 8,607 | 40.44% (6,154) | 40.80% (6,325) |
+| Total | 1,637 KB | 8,607 | 40.46% (6,158) | 40.82% (6,329) |
 
 The game and the CodeWarrior runtime were built with a CodeWarrior build that is not
 public. Their functions are matched with the reconstructed compiler, the public
@@ -38,6 +38,6 @@ public. Their functions are matched with the reconstructed compiler, the public
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 15.79% (27) |
 | Total | 1,211 KB | 3,355 | 13.66% (1,840) | 13.87% (1,845) |
 
-All code: 2,847 KB in 11,962 functions, 29.05% linked (7,994) and 29.35% matched one by one (8,170).
+All code: 2,847 KB in 11,962 functions, 29.06% linked (7,998) and 29.36% matched one by one (8,174).
 
 <!-- progress:end -->
