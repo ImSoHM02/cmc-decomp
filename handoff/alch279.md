@@ -1,36 +1,38 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Candidates:
-`py -3 build/<lane>/cands2.py 80` (copy cands2/metamap/apply/guard from worker_tools/alch278,
-set R). "The PS2 layer" is alchemy_23DC20..261EF0 (handbook 2.9); the igPsx2* classes in
-alchemy_1911B0 are not in it and are fair game.
+`py -3 build/<lane>/cands2.py 80` (copy cands2/metamap/apply/guard/dumpasm from
+worker_tools/alch279, set R). "The PS2 layer" is alchemy_23DC20..261EF0 (handbook 2.9); the
+igPsx2* classes in alchemy_1911B0 are not in it and are fair game.
 
 Open targets, in order
-1. alchemy_1911B0 bare entries not yet tried: func_001C8700, func_001A4150, func_001C2820, vfunc90__15igParticleArrayFv,
-   vfunc98/vfunc9C__20igVertexArray2HelperFv, func_001B9200, vfunc58__19igCapabilityManagerFv,
-   vfunc70__16igPointSpriteExtFv, func_0019ED80, func_001ADF00, func_001B0490, func_001BD000,
-   func_001C2930, func_001C5390, then the igPsx2* entries of the same list.
-2. alchemy_1027D0: `igTextureAttr::vfunc8C` (hard-functions row: `_bColor` load order, one try).
-3. Guarded entries of these units with a one-try next step in docs/hard-functions.md.
+1. alchemy_1911B0 bare entries not yet tried: vfunc98/vfunc9C__20igVertexArray2HelperFv,
+   func_001B9200, vfunc70__16igPointSpriteExtFv, func_0019ED80, func_001ADF00, func_001B0490,
+   func_001BD000, func_001C2930, func_001C5390, then the igPsx2* entries of the same list.
+2. func_001C2820 (alchemy_1911B0): resets a 0x88-byte record of igPsx2VisualContext's list at
+   +0xC (func_001C3100 indexes it); needs that record's struct first (two igRefs at 0x30/0x34).
+3. alchemy_1027D0 rows: `igGeometryAttr1_5::vfunc8C`/`vfunc90` (format re-read), `vfuncA0`
+   (load order), `igTextureAttr::vfunc8C` (`_bColor` load order). One try each.
 
-What worked (alch279, 8 of 9 exact)
-- Plain C from the asm shape. Tails: `if (x) return low + 1; return low;` where the target leaves
-  the branch delay empty before a shared `move v0`; `if (_texId < 0) return;` before a final
-  call that is also a branch target (igTextureCubeAttr::vfunc58).
-- A by-value item whose address goes to a list search (stack spill, frame +0x10) is the
-  alch171 `find(T* item)` pair; igTNonRefCountedObjectList now has it too.
-- libpng out-parameters as `unsigned int`/`int` (not `unsigned long`): frame and slots matched.
-- A value held in a saved register across calls but re-read later: a local for the first use,
-  the field for the later one (func_0019EAE0).
-- Rodata strings inside a big splat label: `extern "C" char D_xxx[];` with the text in a comment.
+What worked (rename10, 5 of 5 tried in alchemy_1911B0 exact first try)
+- Plain C from the asm shape. A matched twin is the best template (func_001C8700 is
+  igVisualContext::vfunc308's loop). A sparse `switch` whose compares run in reverse source
+  order: write the cases in the bodies' layout order (func_001A4150).
+- igRef<T> fields compare and assign directly (`sprites->_vertexArray == _internalVertexArray`).
+- Renames: a matched caller with a no-argument call to a slot you retype fails to compile; retype
+  the forwarding slot too (igClut 0x58 forwards a1..a3 to 0x5C). Check callers' `t0` before
+  trusting an argument count from the body (igIndexArray 0x54 has a 4th, ignored argument).
+
+Renames for a later batch
+- igCapabilityManager::vfunc58 takes an argument (a1 kept in s1, passed to func_0013C940 for each
+  of 27 capabilities with a sprintf'd name): needs its type, then a rename.
+- igIndexArray::vfunc58: same 4 arguments as 0x54 (it forwards a1..t0 to 0x54).
 
 Skip
-- Placeholder slot signatures that need a mangled-name change (rename batch):
-  igGeometryAttr1_5 vfunc8C/vfunc90 `(igResult*, igVec3fList*)`-like, vfuncA0 `int ()`;
-  igIndexArray::vfunc54 (3 args), igClut::vfunc5C (3 args, returns bool).
-- func_00114110 (patches a vtable slot through two pointer-to-member constants); the igRef<T> and
-  igStringRef destructor copies; func_00103A30 (needs an igMatrix44f row constructor, header-wide).
+- func_00114110 (vtable slot patched through pointer-to-member constants); the igRef<T> and
+  igStringRef destructor copies; func_00103A30 (needs an igMatrix44f row constructor).
 - As before: igVec*MetaField vfuncDC, vtable-writing ctors/dtors, func_001B0420, igVec `__as__`,
   func_001DB710/func_001DB7E0, func_001ADB90..func_001ADDC0.
 
-Rows to read: hard-functions.md `igTextureAttr::vfunc8C`; matching-log "## alch279".
+Rows to read: hard-functions.md `igGeometryAttr1_5::vfunc8C`, `vfuncA0`, `igTextureAttr::vfunc8C`;
+matching-log "## rename10".
