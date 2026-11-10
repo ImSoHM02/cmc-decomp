@@ -643,25 +643,29 @@ extern "C" s32 func_002F3010(void) {
         break;
     case 1:
         if (func_003D4DA0()) {
-            if (D_0050A250.error != 0) {
+            switch (D_0050A250.error) {
+            default:
                 return 1;
+            case 0:
+                func_003D4DD0();
+                func_003D4D00(8, D_0050A250.unk010);
+                D_0048FD40.step++;
+                break;
             }
-            func_003D4DD0();
-            func_003D4D00(8, D_0050A250.unk010);
-            D_0048FD40.step++;
         }
         break;
     case 2:
         if (func_003D4DA0()) {
-            if (D_0050A250.error != 0) {
+            switch (D_0050A250.error) {
+            case 0:
+                memcpy(&D_0048FDE0, &D_0050A240->records[D_0050A250.unk010 % 3], sizeof(UnkCardRecord));
+                if (D_0048FDE0.vars.round == 0xFF) {
+                    D_0050A250.error = 5;
+                    return 1;
+                }
+            default:
                 return 1;
             }
-            memcpy(&D_0048FDE0, &D_0050A240->records[D_0050A250.unk010 % 3], sizeof(UnkCardRecord));
-            if (D_0048FDE0.vars.round == 0xFF) {
-                D_0050A250.error = 5;
-                return 1;
-            }
-            return 1;
         }
         break;
     }
@@ -853,7 +857,149 @@ extern "C" s32 func_002F42D0(void) {
     return 0x81;
 }
 
+extern "C" {
+extern u16 D_00486652;
+extern u16 D_00486672;
+extern u16 D_00486676;
+extern u16 D_00486678;
+extern u16 D_004867AA;
+extern u16 D_004867CA;
+extern u16 D_004867CE;
+extern u16 D_004867D0;
+extern s32 D_0050A25C;
+void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+void func_00306210(UnkBattleObj *obj);
+void func_003063C0(UnkBattleObj *obj, u16 n);
+}
+#ifdef NON_MATCHING
+/* NonMatching (docs/hard-functions.md): register choice only (n, obj, side and n * 4 rotated).
+ * Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
+ * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
+ * group D_0050A25C (0-8) and branch by op[5..6]; 0x4000 and 0x2000 branch by op[1..2] and
+ * op[3..4]. A card error branches by op[7..8]. */
+extern "C" s32 func_002F4370(void) {
+    s32 n;
+    UnkBattleObj *obj;
+    UnkBattleSide *side;
+    u16 pad;
+
+    n = D_0048FD40.code[D_0048FD40.pos];
+    obj = D_004FDFD0->objs[n];
+    side = D_004FDFD0->sides[n];
+    if ((u16)func_003189D0(0x445, 2) == 3) {
+        D_004867CA = 0xF0;
+        D_004867CE = 0x1E;
+        D_004867D0 = 4;
+        pad = D_004867AA;
+    } else {
+        D_00486672 = 0xF0;
+        D_00486676 = 0x1E;
+        D_00486678 = 4;
+        pad = D_00486652;
+    }
+    if (D_0050A250.error != 0) {
+        D_0048FD40.pos += (s16)((D_0048FD40.code[D_0048FD40.pos + 8] << 8) |
+                                D_0048FD40.code[D_0048FD40.pos + 7]) + 7;
+        return 0x81;
+    }
+    if (pad & 0x10) {
+        if (side->base < side->unk06) {
+            if (obj->unk1466) {
+                side->base += (u16)(side->unk04 / side->unk06 - 1);
+            }
+        } else {
+            side->base -= side->unk06;
+        }
+        obj = D_004FDFD0->objs[(u8)(n + 2)];
+        func_00306210(obj);
+        func_003063C0(obj, obj->msg);
+        obj = D_004FDFD0->objs[(u8)(n + 1)];
+        func_00306210(obj);
+        func_003063C0(obj, obj->msg);
+        obj = D_004FDFD0->objs[n];
+        func_00306210(obj);
+        func_003063C0(obj, obj->msg);
+        func_002FF330(0, 0x40, 0, 120.0f);
+        return 0x80;
+    } else if (pad & 0x40) {
+        if (side->unk04 - side->base <= side->unk06) {
+            if (obj->unk1466) {
+                side->base = side->unk04 % side->unk06;
+            }
+        } else {
+            side->base += side->unk06;
+        }
+        obj = D_004FDFD0->objs[(u8)(n + 2)];
+        func_00306210(obj);
+        func_003063C0(obj, obj->msg);
+        obj = D_004FDFD0->objs[(u8)(n + 1)];
+        func_00306210(obj);
+        func_003063C0(obj, obj->msg);
+        obj = D_004FDFD0->objs[n];
+        func_00306210(obj);
+        func_003063C0(obj, obj->msg);
+        func_002FF330(0, 0x40, 0, 120.0f);
+    } else if (pad & 0x80) {
+        if (D_0050A25C != 0) {
+            D_0050A25C--;
+            D_0048FD40.pos += (s16)((D_0048FD40.code[D_0048FD40.pos + 6] << 8) |
+                                    D_0048FD40.code[D_0048FD40.pos + 5]) + 5;
+            obj = D_004FDFD0->objs[(u8)(n - 1)];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            obj = D_004FDFD0->objs[(u8)(n + 2)];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            obj = D_004FDFD0->objs[(u8)(n + 1)];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            obj = D_004FDFD0->objs[n];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            func_002FF330(0, 0x40, 0, 120.0f);
+            return 0x81;
+        }
+    } else if (pad & 0x20) {
+        if (D_0050A25C != 8) {
+            D_0050A25C++;
+            D_0048FD40.pos += (s16)((D_0048FD40.code[D_0048FD40.pos + 6] << 8) |
+                                    D_0048FD40.code[D_0048FD40.pos + 5]) + 5;
+            obj = D_004FDFD0->objs[(u8)(n - 1)];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            obj = D_004FDFD0->objs[(u8)(n + 2)];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            obj = D_004FDFD0->objs[(u8)(n + 1)];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            obj = D_004FDFD0->objs[n];
+            func_00306210(obj);
+            func_003063C0(obj, obj->msg);
+            func_002FF330(0, 0x40, 0, 120.0f);
+            return 0x81;
+        }
+    } else if (pad & 0x4000) {
+        D_00486672 = 0xF0;
+        D_00486676 = 0x1E;
+        D_00486678 = 4;
+        D_0048FD40.pos += (s16)((D_0048FD40.code[D_0048FD40.pos + 2] << 8) |
+                                D_0048FD40.code[D_0048FD40.pos + 1]) + 1;
+        return 0x81;
+    } else if (pad & 0x2000) {
+        D_00486672 = 0xF0;
+        D_00486676 = 0x1E;
+        D_00486678 = 4;
+        func_002FF330(2, 0x40, 0, 120.0f);
+        D_0048FD40.pos += (s16)((D_0048FD40.code[D_0048FD40.pos + 4] << 8) |
+                                D_0048FD40.code[D_0048FD40.pos + 3]) + 3;
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
+#endif
 
 /* A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. */
 typedef struct UnkSlot2F4 {

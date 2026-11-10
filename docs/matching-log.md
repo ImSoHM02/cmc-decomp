@@ -5050,3 +5050,8 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
   range test (`< 'c' || > 'g'` gives two `slti`), `state = 2;` after the `if`, and the `va_arg`
   value in a local before `int read = 0;`. `include/stdarg.h` `va_arg` fixed to read the slot start.
 - `func_0016C120`: inline member tail and nested ifs tried; no change (row).
+
+## game99
+- **func_002F3010:** 48 -> 46 (guarded): step 1 `switch (error)` with `default: return 1;` first; step 2 `case 0:` falling into `default: return 1;`, which gives the game's step-2 blocks. Step 1's lone `b epilogue` block is left; row updated.
+- **func_002F4370:** written (guarded, 59 of 417, register choice only): the card screen's pad opcode. `u8 n` gives the game's saved registers but re-masks n per case; `s32 n` rotates them. Row added; handbook entry in 3.12.
+- **func_002F3DA0, func_00338D70:** two and one more tries, no gain; rows updated. `tools/mwdump.py` has no profile for the game's compiler build, so no dump was possible.
