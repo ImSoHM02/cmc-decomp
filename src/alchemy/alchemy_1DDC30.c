@@ -10003,7 +10003,18 @@ igResult igHashedUserInfo::vfunc94(igProperty* property) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__16igHashedUserInfoFP10igProperty);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214CC0);
+extern "C" void func_00214CC0(igObject* object, void* arg) {
+    static char initialized;
+    static igMetaField* field;
+    if (!initialized) {
+        field = func_0015DB50(igMetaField::_Meta, "_invarianceFunction");
+        initialized = 1;
+    }
+    void (*function)(void*) = *(void (**)(void*))((char*)object + field->_offset);
+    if (function) {
+        function(arg);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214D40);
 
