@@ -10018,7 +10018,20 @@ extern "C" void* func_0013C2E0(igObjectList* list, const char* name) {
     return entry->_ref;
 }
 
+#ifdef NON_MATCHING
+extern "C" void* func_0013C320(igObjectList* list, const char* name) {
+    igDirEntry* entry = (igDirEntry*)func_00161F90(list, igNamedObject_k_name, name);
+    if (entry == NULL) {
+        return NULL;
+    }
+    if (func_00160B00(entry, igObjectDirEntry::_Meta)) {
+        return entry->_ref;
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C320);
+#endif
 
 extern "C" igObject* func_0013C380(igObjectList* list, const char* name) {
     return func_00161F90(list, igNamedObject_k_name, name);
