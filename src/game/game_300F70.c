@@ -231,7 +231,7 @@ extern "C" s32 func_00302BD0(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern u16 D_0049BE90;
+    extern u8 D_0049BE90;
 
     if (D_0049BF46 != 0x83 && D_0049BF46 != 0x82) {
         D_0049BE94 = 0;
@@ -264,7 +264,7 @@ extern "C" s32 func_003039A0(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern u16 D_0049BE90;
+    extern u8 D_0049BE90;
     s32 status = D_0049BF34->status;
 
     if (status != 0x83 && status != 0x82) {
@@ -291,7 +291,7 @@ extern "C" s32 func_00303A40(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern u16 D_0049BE90;
+    extern u8 D_0049BE90;
     u32 i = D_0049BE90;
 
     if (i < 2) {
