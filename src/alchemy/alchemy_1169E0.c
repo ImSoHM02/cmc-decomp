@@ -18360,7 +18360,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185920);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185940);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185990);
+extern "C" void* D_00470B70[];
+extern "C" void func_00185990(igOsServices* self) {
+    for (unsigned int i = 0; i < 64; i++) {
+        if (D_00470B70[i]) {
+            self->vfunc84(D_00470B70[i]);
+            D_00470B70[i] = NULL;
+        }
+    }
+}
 
 extern "C" void* func_00185A10(void* self, size_t size) {
     return malloc(size);
