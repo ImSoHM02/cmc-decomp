@@ -126,10 +126,6 @@ s32 func_003B84A0(void);
 void func_003B84C0(void);
 void func_003B8510(void);
 UnkLoader *func_003B8540(UnkLoader *loader);
-extern void *D_004FE0B8;
-s32 func_003196E0(void *owner, s32 arg1, u32 size, s32 align);
-void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
-s32 func_003B8580(UnkLoader *loader, s32 size, s32 pool);
 }
 
 #ifdef NON_MATCHING
@@ -701,38 +697,5 @@ UnkLoader *func_003B8540(UnkLoader *loader) {
     return loader;
 }
 
-#ifdef NON_MATCHING
-/* Allocates the loader buffer: size rounded up to 0x40 from the pool set, pool clamped to -2 and
- * dropped to 0 when func_003196E0 says the pool cannot hold it. */
-s32 func_003B8580(UnkLoader *loader, s32 size, s32 pool) {
-    s32 aligned;
-    if (loader->flags & 1) {
-        return -1;
-    }
-    if (loader->unk1C != 0) {
-        return -1;
-    }
-    aligned = (size + 0x3F) & ~0x3F;
-    if (pool < -2) {
-        pool = -2;
-    }
-    if (func_003196E0(D_004FE0B8, pool, size, 0) == 0) {
-        pool = 0;
-    }
-    loader->unk24 = size;
-    loader->unk28 = pool;
-    loader->unk20 = (s32)func_00319640(D_004FE0B8, pool, aligned, 0x40);
-    loader->unk1C = loader->unk20;
-    if (loader->unk20 == 0) {
-        loader->unk24 = 0;
-        loader->unk28 = -1;
-        loader->unk1C = 0;
-        return 0;
-    }
-    loader->unk04 = 3;
-    return 1;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B8580);
-#endif
 
