@@ -1,31 +1,33 @@
-# game64 chain hand-off (after game101; game code, compiler cpatch9)
+# game64 chain hand-off (after game102; game code, compiler cpatch9)
 
-Scripts (copy from the lane's `build/game101/`): `ed.py IN OUT PAIRS.txt`, `mkblk.py`, `tv.sh`,
-`tv3.sh NAME [N]` (pairs `p_NAME.txt` on `b_3180.txt` -> try.sh score and the first N `!!` lines),
-`cmpfn.py ASM.s OBJ.o SYMBOL` (compares a function in an object by its own symbol name against the
-target's words: use it when the C name differs from the config name, e.g. a real destructor).
+Scripts (copy from the lane's `build/game102/`): `ed.py IN OUT PAIRS.txt`, `mkblk.py`,
+`tv4.sh BASE NAME [N]` / `tv5.sh BASE NAME LO HI` (pairs `p_NAME.txt` on `b_BASE.txt` ->
+`b_NAME.txt` -> try.sh score, then the first N `!!` lines or .chk lines LO..HI; unit game_2E7D50),
+`tailcmp.py CHK OURS_HEX GAME_HEX` (compares the two .chk columns from two offsets: checks the
+code after a loop whose length differs), `splice.py` (puts a draft region from an old commit back).
 
-Done by game101 (build byte-identical; gates 3/4, see below):
-- `func_002F3180` written whole and guarded (75%). equiv_check WARNs on it only for the store
-  forms of the game's 8-way unrolled loops (proposed gate_known); behav_check is clean.
-- `func_002ABCC0`: the real `UnkStage::~UnkStage()` matches every instruction (cmpfn.py), but
-  needs symbol renames (row). Waits on the orchestrator.
+Done by game102 (no function made exact):
+- `UnkStage::UnkStage()` scored: only the 8-way unrolled clear (difference 16) differs; every
+  instruction after the loop matches, `this` in its stack slot included. Stays guarded.
+- `func_002F3180`: the draft guarded fails only equiv_check (`D_005099D8` plus the unrolled stores, both difference 16); out of the build again, proof in its row for a gate_known entry (orchestrator).
+- Dumps explain func_002F3DA0 and func_002F3010 (rows): both are colouring/scheduling, not layout.
 
-What worked
-- 2.3 compares a sparse switch's cases in reverse label order: write the labels in the reverse
-  of the game's compare order (func_002F3180 step 1: `case 0` ... `case 1: case 10: case 7:`).
-- A jump table (`sltiu at, v0, 0xB`) where only three cases have bodies: list every other label
-  up to the top explicitly before `default:` (step 3).
-- A re-read of a just-stored global (`sd; ld` of D_0048FF38): read and increment it through
-  another spelling of the address (`((UnkBattleSave *)&D_0048FDE0)->unk158`); clears behav_check.
+What worked / learned
+- func_002F3DA0: the `round` `addiu` is moved by the nop-fill stage, not the scheduler; it can
+  move because our base register is not overwritten by the test load (game: base `a0`, test
+  `lbu a0, 0xA0(a0)`). Fix the colouring (base before `rec`), not the order.
+- func_002F3010 step 2: the pre-allocation scheduler picks by height; `lw D_0050A240` (9) beats
+  `lui D_0048FDE0` (3).
+- A label like `D_005099D8` (`D_00509930 + 0xA8`) appears only where the game's unroller made a
+  pointer with the constant folded into the `lui`; our 2.3 folds offsets into the symbol only
+  for direct member accesses, and computes `&...` as `base + idx` then `addiu 0xA8`.
 
-Avoid: as game100's list, plus `func_002F3010`'s step-0 block form (same in func_002F3180).
+Avoid: game101's list; for func_002F3DA0 `D_0050A240->records[i]` without `off` (no strength
+reduction, `mult`); a `rec` local in func_002F3010 (propagated).
 
 Open, in order
-1. `func_002ABCC0`: apply the renames in its row, then make the deleting destructor the source.
-2. `func_002F3180`: find what makes 2.3 unroll a store loop 8 ways (compare with a matched
-   unrolled loop), then the switch body order; row.
-3. `func_002F3DA0` (21): `round`'s `addiu` sinks to the end of the copy block (row).
-4. `func_002F3010` (46): the `memcpy` arguments' pre-allocation order (row).
-5. `func_002AC3B0` (187): the clip loops (ind1 hand-off).
-Rows: `docs/hard-functions.md` (search the names); `docs/matching-log.md` "## game101".
+1. `func_002F3DA0` (21): make the base colour before `rec` (`--sim --k 25` on a dump first).
+2. `func_002F3010` (46): a source address whose load is not ready before the `mfhi`.
+3. `func_002AC3B0` (187): the clip loops (ind1 hand-off); not started in game102.
+4. `func_002F3180`: switch body order and the error blocks; the unrolled loops are difference 16.
+Rows: `docs/hard-functions.md` (search the names); `docs/matching-log.md` "## game102".
