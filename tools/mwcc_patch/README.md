@@ -93,6 +93,8 @@ The processor setup routine's R5900 case stores the general register move opcode
 
 Put each output in its own folder under a `--cc-root`, named `mwcps2-<base>+<patch>` so that `fp.py compile`'s default `mwcps2-*` pattern picks it up, then use `fp.py compile` and `fp.py rank` as usual (`tools/compiler_fp/README.md`). The patches reproduce exactly what `rank --norm ra` (for `ra_sd`) and `--norm moves` (for `move_qmove`) predicted.
 
+Every change to the build's compiler adds its `tools/mwdump.py` profile in the same lane: `tools/mwdump_profiles/mwcps2-<build>.json` with the new SHA-256, after checking every address the previous profile names against the new binary (`tools/mwdump_profiles/README.md`). Without it `mwdump.py` refuses the compiler.
+
 ## Limits
 
 - `ra_sd` changes only the prologue and epilogue opcode for register 31. Exception-table or debug records that describe the save are not changed.
