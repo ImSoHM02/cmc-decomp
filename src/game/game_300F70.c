@@ -174,7 +174,47 @@ extern "C" s32 func_00302400(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Counts the queue's delay (D_0049BD84, reloaded from D_0049BE90) down and drops the command at
+ * the ring's read pointer when it runs out; with no delay set, drops it at once. */
+extern "C" s32 func_00302410(void) {
+    extern u16 D_0049BE90;
+    extern u16 D_0049BD84;
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+
+    if (D_0049BE90 != 0) {
+        if (D_0049BD84 == 0) {
+            D_0049BD84 = D_0049BE90;
+        }
+        D_0049BD84--;
+        if (D_0049BD84 == 0) {
+            D_0049BE94 = 0;
+            if (D_0049BD87 != 0) {
+                D_0049BD8C++;
+                if (D_0049BD8C == (s32 *)&D_0049BE90) {
+                    D_0049BD8C = D_0049BD90;
+                }
+                D_0049BD87--;
+            }
+        }
+    } else {
+        D_0049BE94 = 0;
+        if (D_0049BD87 != 0) {
+            D_0049BD8C++;
+            if (D_0049BD8C == (s32 *)&D_0049BE90) {
+                D_0049BD8C = D_0049BD90;
+            }
+            D_0049BD87--;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302410);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302530);
 
@@ -191,7 +231,7 @@ extern "C" s32 func_00302BD0(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern u8 D_0049BE90;
+    extern u16 D_0049BE90;
 
     if (D_0049BF46 != 0x83 && D_0049BF46 != 0x82) {
         D_0049BE94 = 0;
@@ -224,7 +264,7 @@ extern "C" s32 func_003039A0(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern u8 D_0049BE90;
+    extern u16 D_0049BE90;
     s32 status = D_0049BF34->status;
 
     if (status != 0x83 && status != 0x82) {
@@ -251,7 +291,7 @@ extern "C" s32 func_00303A40(void) {
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
     extern s32 D_0049BD90[];
-    extern u8 D_0049BE90;
+    extern u16 D_0049BE90;
     u32 i = D_0049BE90;
 
     if (i < 2) {
