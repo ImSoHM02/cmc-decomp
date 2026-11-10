@@ -318,7 +318,6 @@ void func_0033E9C0(UnkLight *light, s32 on) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_002B02D0(UnkLight *light, s32 flip);
 extern "C" void func_002B0360(UnkLight *light, s32 flip);
 
@@ -347,9 +346,6 @@ extern "C" void func_0033EA00(UnkLight *light, u32 bits, s32 mode) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EA00);
-#endif
 
 /* Misses: the game keeps the compare in $v1, 2.3 in $at (docs/hard-functions.md). */
 void func_0033EB10(UnkLight *light, s32 level) {

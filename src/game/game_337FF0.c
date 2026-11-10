@@ -315,7 +315,6 @@ void func_0033E5C0(void *obj);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
-#ifdef NON_MATCHING
 extern "C" {
 int func_00214250(igGroup *group, igNode *child);
 void func_002001D0(void *list, igObject *object);
@@ -342,9 +341,6 @@ extern "C" igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 index, igNode
 extern "C" {
 s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033ADA0);
-#endif
 
 /* Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0),
  * then removes it from the scene's group. */
