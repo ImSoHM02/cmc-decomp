@@ -5008,3 +5008,8 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_00338C80:** guarded at 1 diff (`slti` against `slt` with a register zero); `UnkActor2` gains `unkD4` and `flagsF0`, `unkFA` is `s16`, `func_00214590` returns `s32`.
 - **func_003B8C70:** row only (compiler 3 and 4; the guarded body drew an equiv_check WARN on our loop-entry guard); its prototype in game_3B8680 now takes `(UnkFileQueue *, UnkFileReq *, s32 remove)`.
 - **func_002A9BB0, func_003060A0, func_002F28F0:** rows updated (member inline, shared helper, second-loop pair: no gain).
+
+## game96
+- **func_00339460:** exact and unguarded (game_337FF0). The list argument as an `if`/`else` into a local, and the shader-buffers address as its own local after it (the ternary gave `sltu`); `UnkActor2` gains `next` at 0x128; `func_00339460` returns `s32` and takes `UnkActor2 *` (so does `func_00339590`).
+- **func_002F2AD0, func_002F5400:** exact and unguarded (game_2E7D50). Card-error `switch`es with `case 6:` falling into `default:`; steps 0 and 4 share a body (the jump table repeats it). `unk020 > error` for the game's load order. `func_002F5400` takes the card manager's fields by address.
+- **func_00338D70** (2 diffs), **func_003ABB80** (47), **func_002F3010** (48): guarded with rows; **func_002B8150**: row only (compiler 3 and 4).
