@@ -18250,7 +18250,17 @@ extern "C" void* func_00185A30(void* self, void* block, size_t size) {
     return realloc(block, size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185A40);
+/* igOsServices string copy: allocates through slot 0x10 (a null string copies the empty one). */
+extern "C" char* func_00185A40(igOsServices* self, const char* string) {
+    if (string == NULL) {
+        string = D_00427ED0;
+    }
+    char* copy = (char*)self->vfunc10(strlen(string) + 1);
+    if (copy != NULL) {
+        strcpy(copy, string);
+    }
+    return copy;
+}
 
 extern "C" void func_00185AB0(void* self, void* block) {
     free(block);
@@ -18368,11 +18378,22 @@ extern "C" void func_00186A90(unsigned int* bits, unsigned int index, unsigned i
     *word = (~(3 << shift) & *word) | (value << shift);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186AD0);
+/* Sets count consecutive two-bit entries of a packed array to value. */
+extern "C" void func_00186AD0(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value) {
+    while (count--) {
+        func_00186A90(bits, index, value);
+        index++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186B40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186BF0);
+/* Counts the 0x4000 two-bit entries of a packed array by value. */
+extern "C" void func_00186BF0(unsigned int* bits, int* counts) {
+    for (int i = 0; i < 0x4000; i++) {
+        counts[func_00186A60(bits, i)]++;
+    }
+}
 
 extern "C" void func_0018ACA0();
 
@@ -18623,7 +18644,11 @@ extern "C" void func_00187EB0() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00187F00);
+extern "C" igStringRef func_00188020(const char* prefix, const char* name);
+extern "C" char* func_00187F00(const char* name) {
+    igStringRef path = func_00188020(D_00470C78, name);
+    return func_0014F730(path._string);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__10igPsx2FileFPCc);
 
@@ -19120,7 +19145,22 @@ extern "C" int func_0018AD10() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AD20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018ADF0);
+extern "C" void* _sbrk(int size);
+/* Grows the heap by size, then pads the break up to the next 0x1000 boundary; -1 on failure. */
+extern "C" void* func_0018ADF0(void* self, int size) {
+    char* block = (char*)_sbrk(size);
+    if (block != (char*)-1) {
+        unsigned int offset = (unsigned int)block & 0xFFF;
+        if (offset != 0) {
+            int pad = 0x1000 - offset;
+            if (_sbrk(pad) == (void*)-1) {
+                return (void*)-1;
+            }
+            block += pad;
+        }
+    }
+    return block;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AE60);
 
