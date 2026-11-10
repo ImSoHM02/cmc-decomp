@@ -12,8 +12,8 @@ rename4 (signature batch, no new class names):
 - igBufferNode fields: `_freeList` (0x18), `_largestFree` (0x1C), `_empty` (0x20).
 - `include/stdarg.h`: `char*` va_list, `__builtin_next_arg` / `__builtin_args_info(2)` va_start
   (matching-notes line). va_arg is unchecked against a game function: check it on the first user.
-- Bodies for the three slots and func_0016B0C0: see docs/matching-log.md "## rename4" for their state
-  (try blocks in the lane's build/rename4/b1.txt).
+- Exact and unguarded: igFile 0x98/0x68, igProgramFile 0x5C, func_0016B0C0. igMediaFile 0x68 (0x14E8F0)
+  calls the callback as (arg, -1): recheck the callback type there (matching-log "## rename4").
 
 Open targets, in order
 1. func_0014D190 (intern a string; not tried yet), then func_0016C120 (guarded, 29 words: only

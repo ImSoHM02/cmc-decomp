@@ -11114,16 +11114,12 @@ extern "C" void func_00145E90(igFile* file, const char* name) {
     file->_fileName = name;
 }
 
-#ifdef NON_MATCHING
 void igFile::vfunc98(char c) {
     char ch;
     do {
         ch = vfunc7C();
     } while (c != ch && ch != -1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__6igFileFc);
-#endif
 
 extern "C" void func_00145F90(igFile* file, igFile::OpenMode mode) {
     file->_openMode = mode;
@@ -11162,13 +11158,9 @@ extern "C" void func_00146060(const char* path) {
     }
 }
 
-#ifdef NON_MATCHING
 int igFile::vfunc68(void* buffer, int count, int (*callback)(int, void*), void* arg) {
     return callback(vfunc64(buffer, 1, count), arg);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__6igFileFPviPFiPv_iPv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001461B0);
 
@@ -15522,7 +15514,6 @@ extern "C" void func_0016B010(igStringObj* string, float value, const char* form
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B050);
 
-#ifdef NON_MATCHING
 extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args);
 
 /* Formats into string (vsprintf into a 2 KB buffer through func_0016B120). */
@@ -15532,9 +15523,6 @@ extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...) {
     func_0016B120(string, format, args);
     va_end(args);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B0C0);
-#endif
 
 extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args) {
     char buffer[0x800];
@@ -17400,15 +17388,11 @@ void igProgramFile::vfunc54() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igProgramFileFv);
 
-#ifdef NON_MATCHING
 igResult igProgramFile::vfunc5C() {
     _file->vfunc58();
     vfunc54();
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igProgramFileFv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__13igProgramFileFv);
 
