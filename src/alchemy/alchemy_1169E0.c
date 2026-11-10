@@ -9137,7 +9137,7 @@ void igAliasMemoryPool::vfuncF4(void* block) {
 
 bool igAliasMemoryPool::vfunc140(void* block) {
     if (_isReassignable) {
-        if (_poolIndex == _aliasedMemoryPool->vfunc164()) {
+        if (_poolIndex == _aliasedMemoryPool->vfunc164(block)) {
             return true;
         }
     } else {
@@ -10063,7 +10063,7 @@ void igDirEntry::vfunc80(bool useTypeMeta) {
 void igDirEntry::vfunc84(igIGBFile* file) {
 }
 
-void igDirEntry::vfunc74() {
+void igDirEntry::vfunc74(igIGBFile* file) {
 }
 
 void igDirEntry::vfunc78() {
@@ -12683,7 +12683,7 @@ void igMemoryDirEntry::vfunc7C(igIGBFile* file) {
 void igMemoryDirEntry::vfunc80(bool useTypeMeta) {
 }
 
-void igMemoryDirEntry::vfunc74() {
+void igMemoryDirEntry::vfunc74(igIGBFile* file) {
     vfunc78();
 }
 
@@ -12971,7 +12971,7 @@ int igMemoryPool::vfunc160(igMemoryPool* other) {
     return 0;
 }
 
-int igMemoryPool::vfunc164() {
+int igMemoryPool::vfunc164(void* block) {
     return -1;
 }
 
@@ -14865,7 +14865,14 @@ void igObjectDirEntry::vfunc84(igIGBFile* file) {
     ((igObject*)_ref)->vfunc40();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igObjectDirEntryFv);
+/* Reads the entry's object at the file's read place and moves the place past it. */
+extern "C" int func_0015FD50(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+                             bool endianSwap); /* hand: rename7 */
+void igObjectDirEntry::vfunc74(igIGBFile* file) {
+    void* object = _ref;
+    int size = func_0015FD50(object, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap);
+    file->vfunc60(file->vfunc64() + size);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igObjectDirEntryFv);
 
@@ -16586,7 +16593,22 @@ extern "C" int func_0016CA40(igStringTable* table, int offset) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFv);
+/* The hash bucket of a string: 0 for no string or no buckets. */
+#ifdef NON_MATCHING
+int igStringTable::vfunc54(const char* string) {
+    unsigned int hash = 0;
+    unsigned int count = _hashIndex ? _hashIndex->_count : 0;
+    if (string && count) {
+        for (; *string; string++) {
+            hash ^= (hash << 5) + (hash >> 2) + *string;
+        }
+        return hash % count;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFPCc);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igStringTableFv);
 
@@ -17606,7 +17628,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemoryPoolFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemoryPoolFPv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFv);
 
@@ -18112,7 +18134,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__18igMallocMemor
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__18igMallocMemoryPoolFP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__18igMallocMemoryPoolFv);
+/* The pool index of a block from its header (index bits times 2), -1 for none. */
+#ifdef NON_MATCHING
+int igMallocMemoryPool::vfunc164(void* block) {
+    if (block == NULL) {
+        return -1;
+    }
+    igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+    if (header->_isLarge == 1) {
+        header = (igMallocBlockHeader*)((char*)block - 12);
+    }
+    if (header == NULL) {
+        return -1;
+    }
+    if (!header->_isLarge) {
+        return header->_poolIndex << 1;
+    }
+    return (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__18igMallocMemoryPoolFPv);
+#endif
 
 void igProgramFile::vfunc54() {
     _fileName = (const char*)NULL;
