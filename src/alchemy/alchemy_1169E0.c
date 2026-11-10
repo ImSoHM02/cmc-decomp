@@ -9306,7 +9306,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136FE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137060);
 
-#ifdef NON_MATCHING
 extern "C" char* D_003F0018;
 
 extern "C" void func_001370E0(igArkCore* core, const char* format) {
@@ -9320,11 +9319,7 @@ extern "C" void func_001370E0(igArkCore* core, const char* format) {
         D_003F0018 = core->_unknown8C;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001370E0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" char* D_003F0020;
 
 extern "C" void func_00137150(igArkCore* core, const char* format) {
@@ -9338,11 +9333,7 @@ extern "C" void func_00137150(igArkCore* core, const char* format) {
         D_003F0020 = core->_unknown10C;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137150);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" char* D_003F0028;
 
 extern "C" void func_001371C0(igArkCore* core, const char* format) {
@@ -9356,9 +9347,6 @@ extern "C" void func_001371C0(igArkCore* core, const char* format) {
         D_003F0028 = core->_unknown18C;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001371C0);
-#endif
 
 extern "C" void func_00137230(igArkCore* core, const char* name) {
     if (name && *name) {
@@ -9407,7 +9395,6 @@ unsigned short igBoolArrayMetaField::vfunc5C() {
     return _num;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
     bool* data;
     int i;
@@ -9418,9 +9405,6 @@ extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
         data[i] = value;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001373B0);
-#endif
 
 int igBoolMetaField::vfuncD8(void* value, const char* string) {
     int count = 0;
@@ -10430,7 +10414,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ED10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EED0);
 
-#ifdef NON_MATCHING
 extern "C" int func_0013EF60(igDriverDatabase* database, int section) {
     switch (section) {
     case 8:
@@ -10445,9 +10428,6 @@ extern "C" int func_0013EF60(igDriverDatabase* database, int section) {
         return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EF60);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EFD0);
 
@@ -10503,7 +10483,6 @@ unsigned short igEnumArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
     int* data;
     int i;
@@ -10514,9 +10493,6 @@ extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
         data[i] = value;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F980);
-#endif
 
 extern "C" void func_0013F9F0(igMetaField* field, int* value) {
     field->vfunc84(value);
@@ -11681,7 +11657,6 @@ unsigned short igIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
     int* data;
     int i;
@@ -11692,9 +11667,6 @@ extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
         data[i] = value;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014C990);
-#endif
 
 int igIntMetaField::vfuncD8(void* value, const char* string) {
     int count = 0;
@@ -12293,7 +12265,6 @@ extern "C" void func_0014F790(void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F7D0);
 
-#ifdef NON_MATCHING
 extern "C" void func_0018ACA0();
 
 extern "C" void* func_001505C0(unsigned int size) {
@@ -12305,11 +12276,7 @@ extern "C" void* func_001505C0(unsigned int size) {
     }
     return malloc(size);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001505C0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00150630(void* block) {
     if (!D_00470B60) {
         func_0018ACA0();
@@ -12320,9 +12287,6 @@ extern "C" void func_00150630(void* block) {
         free(block);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00150630);
-#endif
 
 int igMemoryDictionary::vfunc54() {
     return _capacity;
@@ -13503,7 +13467,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryPoolIn
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igMemoryPoolInfoFv);
 
-#ifdef NON_MATCHING
 extern "C" igMemoryPoolArray* func_0015A980(igMemoryPoolArray* array) {
     array->_capacity = 0x40;
     array->_count = 0;
@@ -13511,9 +13474,6 @@ extern "C" igMemoryPoolArray* func_0015A980(igMemoryPoolArray* array) {
     memset(array->_data, 0, array->_capacity * sizeof(igMemoryPool*));
     return array;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015A980);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015A9F0);
 
@@ -14295,7 +14255,6 @@ void igMetaObject::vfunc40() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E3E0);
 
-#ifdef NON_MATCHING
 extern "C" int func_0015E510(igMetaObject* meta) {
     int count = 0;
     int i;
@@ -14307,9 +14266,6 @@ extern "C" int func_0015E510(igMetaObject* meta) {
     }
     return count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E510);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E580);
 
