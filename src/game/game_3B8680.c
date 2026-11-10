@@ -207,8 +207,8 @@ s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending) {
         count = q->countC;
     }
     for (i = 0; i < count; i++) {
-        UnkFileReq *item = &q->items[i];
-        if (req->table == item->table && req->index == item->index && req->unk18 == item->unk18) {
+        if (req->table == q->items[i].table && req->index == q->items[i].index &&
+            req->unk18 == q->items[i].unk18) {
             return i;
         }
     }
