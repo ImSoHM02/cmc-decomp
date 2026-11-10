@@ -15879,7 +15879,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169540);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169B10);
+extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key);
+extern "C" void func_00169540(igDirectory* directory, const char* a, const char* b);
+extern "C" void func_00169890(igDirectory* directory);
+extern "C" char D_0042B260[];
+extern "C" char D_0042B218[];
+extern "C" void func_00169B10(igResource* resource, const char* name) {
+    if (resource->_autoCompatibility) {
+        igDirectory* directory = func_00168110(resource, name);
+        if (directory) {
+            func_00169540(directory, D_0042B260, D_0042B218);
+            func_00169890(directory);
+            directory->_compatibleState = true;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169BB0);
 
@@ -16108,7 +16122,21 @@ igStringMetaField::igStringMetaField(igMetaObject* meta, int flag) : igRefMetaFi
     _destruct = true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AC40);
+extern "C" void func_0016AC40(igStringObj* string, const char* value, int length) {
+    char* old = string->_buffer;
+    if (!value || !length) {
+        string->_buffer = 0;
+        string->_length = 0;
+    } else {
+        string->_buffer = (char*)func_00160BA0(string, length + 1);
+        memcpy(string->_buffer, value, length);
+        string->_buffer[length] = 0;
+        string->_length = length;
+    }
+    if (old) {
+        func_00160D80(string, old);
+    }
+}
 
 extern "C" void func_0016ACE0(igStringObj* string, const char* value) {
     if (value) {
@@ -16189,7 +16217,22 @@ extern "C" int func_0016B120(igStringObj* string, const char* format, va_list ar
     return length;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B180);
+extern "C" void func_0016B180(igStringObj* string) {
+    char* buffer = string->_buffer;
+    if (buffer) {
+        char* p = buffer + string->_length;
+        while (--p > buffer) {
+            if (*p == '\\' || *p == '/') {
+                *p = 0;
+                func_0016ACE0(string, string->_buffer);
+                break;
+            }
+        }
+        if (p == string->_buffer) {
+            func_0016ACE0(string, D_003F0408);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B220);
 
