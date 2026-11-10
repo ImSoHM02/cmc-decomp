@@ -4343,7 +4343,23 @@ bool igExternalImageEntry::vfuncA0() {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019EAE0);
+extern "C" char D_00434718[]; /* "/" */
+
+extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image) {
+    if (!image->vfunc7C(entry->_entryName._string)) {
+        const char* name = entry->_entryName._string;
+        char* path = (char*)func_00160BA0(entry, strlen(entry->_externalFilePath._string) + strlen(D_00434718) + strlen(name) + 1);
+        strcpy(path, entry->_externalFilePath._string);
+        strcat(path, D_00434718);
+        strcat(path, entry->_entryName._string);
+        if (!image->vfunc7C(path)) {
+            func_00160D80(entry, path);
+            return false;
+        }
+        func_00160D80(entry, path);
+    }
+    return true;
+}
 
 void igExternalImageEntry::vfunc28() {
     igExternalDirEntry::vfunc28();
