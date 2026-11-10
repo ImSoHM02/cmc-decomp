@@ -31,7 +31,10 @@ public:
     igEventTracker* _eventTracker; /* 0x54 func_00135F90 calls its slot 0xB0, then func_0013FE10(tracker, "exitPre") */ /* hand: alch252 */
     unsigned char _unknown58[0x75 - 0x58]; /* hand: alch252 */
     bool _failOnDllVersionMismatch; /* 0x75 func_00134EF0 reports a header version other than 3000 only when set (message names the alchemy.ini CORE key) */ /* hand: alch252 */
-    unsigned char _unknown76[0x20C - 0x76]; /* hand: alch252 */
+    unsigned char _unknown76[0x8C - 0x76]; /* hand: alch252 */
+    char _unknown8C[0x80]; /* 0x8C a format string, set by func_001370E0, which points D_003F0018 (igEventTracker::vfunc90's first format) at it */ /* hand: alch266 */
+    char _unknown10C[0x80]; /* 0x10C a format string, set by func_00137150 (D_003F0020) */ /* hand: alch266 */
+    char _unknown18C[0x80]; /* 0x18C a format string, set by func_001371C0 (D_003F0028) */ /* hand: alch266 */
     char _eventTrackerFileName[0x80]; /* 0x20C registry "eventTrackerFileName" (func_00157810), set by func_00137230 */ /* hand: alch244 */
     char _systemPoolEventTrackerFileName[0x80]; /* 0x28C registry "systemPoolEventTrackerFileName", set by func_00137280 */ /* hand: alch244 */
     char _symbolsFileName[0x80]; /* 0x30C registry "symbolsFileName", set by func_001372D0 */ /* hand: alch244 */
