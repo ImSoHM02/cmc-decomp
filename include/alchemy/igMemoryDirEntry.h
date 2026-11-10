@@ -25,7 +25,7 @@ public:
     virtual void vfunc8C(igIGBFile* file); /* 8C: func_001513E0 (vtab2) */
     virtual igDirEntry* vfunc60(); /* 60: func_00151410 (vtab2) */
     virtual void vfunc7C(igIGBFile* file); /* 7C: func_001517D0 (vtab2) */
-    virtual void vfunc78(); /* 78: func_00151950 (vtab2) */
+    virtual void vfunc78(igIGBFile* file); /* 78: func_00151950 (vtab2) */ /* hand: rename8 */
     int _memSize; /* 0x1C igIntMetaField */
     int _memTypeSize; /* 0x20 igIntMetaField */
     igMetaField* _memType; /* 0x24 igObjectRefMetaField */

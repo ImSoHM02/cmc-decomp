@@ -43,7 +43,7 @@ public:
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc7C() = 0; /* 0x7C */ /* hand: alch10 */
-    virtual igResult vfunc80(); /* 0x80 */ /* hand: alch20 */
+    virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
     virtual igResult vfunc84(unsigned long size) = 0; /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment) = 0; /* 0x8C */ /* hand: alch20 */
