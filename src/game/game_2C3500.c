@@ -4,6 +4,7 @@
 #include "game/stage.h"
 #include "game/actor.h"
 #include <math.h>
+extern "C" u16 D_00486652;
 extern "C" s32 func_002AC000(UnkStage *stage, s32 id, s32 start);
 extern "C" void func_00338EA0(UnkStageEntry *entry, s32 arg1);
 extern "C" u16 func_002AF9B0(u16 id);
@@ -327,7 +328,34 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6A70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6C30);
 
+#ifdef NON_MATCHING
+/* Script opcode: func_002C4420's wait, skipped when the second operand's bits are set in
+ * D_00486652; the operands are 4 bytes. */
+extern "C" s32 func_002C70E0(void) {
+    s32 slot;
+    UnkStageEntry *entry;
+    s32 id;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 mask = op[2] | (op[3] << 8);
+
+    id = func_002AF9B0(op[0] | (op[1] << 8));
+    if (!(mask & D_00486652)) {
+        for (slot = func_002AC000(D_004869B0, id, 0); slot >= 0; slot = func_002AC000(D_004869B0, id, slot + 1)) {
+            entry = D_004869B0->entries[slot];
+            do {
+                if (!func_0032F510(entry->track)) {
+                    return 0x80;
+                }
+                entry = entry->next;
+            } while (entry != NULL);
+        }
+    }
+    D_0048FD40.pos += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C70E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7200);
 
