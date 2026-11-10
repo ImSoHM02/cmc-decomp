@@ -10111,7 +10111,6 @@ void igInterpretedShader::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShader);
 
-#ifdef NON_MATCHING
 struct UnkSelectNode {
     unsigned char _unknown00[0x74];
     igObjectList* _list; /* 0x74 */
@@ -10121,9 +10120,6 @@ struct UnkSelectNode {
 extern "C" igObject* func_0021CE00(UnkSelectNode* node, int index) {
     return ((igObject**)node->_list->_data)[index];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CE00);
-#endif
 
 void func_0021CE20(igMetaObject* meta) {
     func_0021CF50(D_00473DA0, meta);
@@ -10547,7 +10543,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002258B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
 
-#ifdef NON_MATCHING
 /* A local view of the node class whose meta is D_00472CD8 (traversal callback func_0020B1A0,
    which calls func_00225DF0 on it). */
 struct UnkColorNode {
@@ -10563,9 +10558,6 @@ extern "C" void func_00225D90(UnkColorNode* node, const igVec4f* v) {
     igVec4f color(0.0f, 0.0f, 0.0f, v->w);
     node->_colorAttr->setColor(color);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225D90);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225DF0);
 
