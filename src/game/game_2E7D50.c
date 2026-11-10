@@ -464,7 +464,93 @@ extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[D_0048FD40.args[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2AD0);
+/* Battle opcode: steps 0 and 4 run card commands 0 (operand 0), 2 and 6; step 2 the same with
+ * operand 1. Each wait step goes back on error 1, turns error 6 into 8 when the card has less
+ * than 0x115 free, and ends on errors 0, 2 and 11; step 1 keeps the error in unk020, step 3
+ * ends when the error is below it and marks a repeated error 8 with bit 4. */
+extern "C" s32 func_002F2AD0(void) {
+    switch (D_0048FD40.step) {
+    case 0:
+    case 4:
+        func_003D4DD0();
+        func_003D4D00(0, 0);
+        func_003D4D00(2, 0);
+        func_003D4D00(6, 0);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 0:
+            case 2:
+            case 11:
+                return 1;
+            case 1:
+                D_0048FD40.step--;
+                break;
+            case 6:
+                if (D_0050A250.free[D_0050A250.port] < 0x115) {
+                    D_0050A250.error = 8;
+                }
+            default:
+                D_0050A250.unk020 = D_0050A250.error;
+                D_0048FD40.step++;
+                break;
+            }
+        }
+        break;
+    case 2:
+        func_003D4DD0();
+        func_003D4D00(0, 1);
+        func_003D4D00(2, 0);
+        func_003D4D00(6, 0);
+        D_0048FD40.step++;
+        break;
+    case 3:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 0:
+            case 2:
+            case 11:
+                return 1;
+            case 1:
+                D_0048FD40.step--;
+                break;
+            case 6:
+                if (D_0050A250.free[D_0050A250.port] < 0x115) {
+                    D_0050A250.error = 8;
+                }
+            default:
+                if (D_0050A250.unk020 > D_0050A250.error) {
+                    return 1;
+                }
+                if (D_0050A250.unk020 == D_0050A250.error && D_0050A250.error == 8) {
+                    D_0050A250.error |= 0x10;
+                    return 1;
+                }
+                D_0048FD40.step++;
+                break;
+            }
+        }
+        break;
+    case 5:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 1:
+                D_0048FD40.step--;
+                break;
+            case 6:
+                if (D_0050A250.free[D_0050A250.port] < 0x115) {
+                    D_0050A250.error = 8;
+                }
+            default:
+                return 1;
+            }
+        }
+        break;
+    }
+    return 0x80;
+}
 
 #ifdef NON_MATCHING
 /* Script opcode: walks the 3-byte entries (a u16 offset, a key) to the one whose key is the
@@ -539,7 +625,51 @@ extern "C" s32 func_002F2F90(void) {
     return 0x80;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: each wait step's "return 1" on a card error is a separate block in the game,
+ * reached by a branch with the 1 in its slot; see docs/hard-functions.md */
+/* Battle opcode: step 0 runs card command 2, step 1 command 8 for record unk010 once it is done,
+ * step 2 copies that record (record unk010 % 3 of the card buffer, past its first word) over
+ * the battle state, error 5 when its round byte is 0xFF. Any card error ends the opcode. */
+extern "C" s32 func_002F3010(void) {
+    switch (D_0048FD40.step) {
+    case 0:
+        if (D_0050A250.error != 0) {
+            return 1;
+        }
+        func_003D4DD0();
+        func_003D4D00(2, 0);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            if (D_0050A250.error != 0) {
+                return 1;
+            }
+            func_003D4DD0();
+            func_003D4D00(8, D_0050A250.unk010);
+            D_0048FD40.step++;
+        }
+        break;
+    case 2:
+        if (func_003D4DA0()) {
+            if (D_0050A250.error != 0) {
+                return 1;
+            }
+            memcpy(&D_0048FDE0, (u8 *)D_0050A240 + (D_0050A250.unk010 % 3) * 0x2868 + 8, 0x2868);
+            if (D_0048FDE0.vars.round == 0xFF) {
+                D_0050A250.error = 5;
+                return 1;
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3180);
 
@@ -748,7 +878,67 @@ extern "C" s32 func_002F53E0(void) {
     return 0x81;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5400);
+extern "C" {
+extern s32 *D_004935B0;
+extern u8 D_00509930[];
+}
+
+/* Script opcode: copies between script variable op[0] and the system value op[2] picks (the
+ * card manager's port, slot, unk010, save slot or error, or the first byte of slot record
+ * op[1] & 0x7F): into the value when op[1] bit 7 is set, else into the variable (0 when there
+ * is none). */
+extern "C" s32 func_002F5400(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 *var = &D_004935B0[op[0]];
+    s32 store = (op[1] & 0x80) ? 1 : 0;
+    s32 index = op[1] & 0x7F;
+    u32 size = 0;
+    void *value = NULL;
+
+    switch (op[2]) {
+    case 0:
+        value = &D_0050A250.port;
+        size = 4;
+        break;
+    case 1:
+        value = &D_0050A250.slot;
+        size = 4;
+        break;
+    case 2:
+        value = &D_0050A250.unk010;
+        size = 4;
+        break;
+    case 3:
+        value = &D_0050A250.saveSlot;
+        size = 4;
+        break;
+    case 4:
+        value = &D_0050A250.error;
+        size = 4;
+        break;
+    case 5:
+        value = D_00509930 + index * 0x50 + 0xA0;
+        size = 1;
+        break;
+    }
+    if (size != 0) {
+        if (store) {
+            if (value != NULL) {
+                memcpy(value, var, size);
+            }
+        } else {
+            *var = 0;
+            if (value != NULL) {
+                memcpy(var, value, size);
+            }
+        }
+    } else {
+        *var = 0;
+    }
+    D_004935B0[9] = 0;
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
 
