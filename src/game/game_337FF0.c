@@ -66,12 +66,14 @@ typedef struct UnkActor2 {
     /* 0x000 */ s32 unk000;
     /* 0x004 */ char pad004[0xBC];
     /* 0x0C0 */ void *unkC0;
-    /* 0x0C4 */ char pad0C4[8];
+    /* 0x0C4 */ char pad0C4[4];
+    /* 0x0C8 */ igObject *unkC8;
     /* 0x0CC */ UnkRefArray *unkCC;
     /* 0x0D0 */ char pad0D0[0x26];
     /* 0x0F6 */ u16 unkF6;
     /* 0x0F8 */ u16 record;
-    /* 0x0FA */ char pad0FA[4];
+    /* 0x0FA */ u16 unkFA;
+    /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
     /* 0x104 */ char pad104[8];
@@ -184,7 +186,56 @@ void func_00339590(void *arg0, s32 index) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_00214590(void *item, void *list);
+void func_00338EA0(UnkActor2 *actor, s32 arg1);
+s32 func_003395D0(UnkActor2 *actor, igObject *obj);
+}
+
+/* Swaps the object held at unkC8: the old one is taken off the list at unkC0 and released, the
+ * new one referenced; a running animation (unkFE) is stopped first and restarted after. */
+s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
+    bool restart = false;
+    igObject *old;
+
+    if (actor->unkC8 != obj) {
+        if (actor->unkC8 != NULL) {
+            func_00214590(actor->unkC8, actor->unkC0);
+            old = actor->unkC8;
+            if (old != NULL) {
+                old->_refCount--;
+                if ((old->_refCount & 0x7FFFFF) == 0) {
+                    func_0015F5D0(old);
+                }
+            }
+            actor->unkC8 = NULL;
+        }
+        if (actor->unkFE != 0) {
+            func_00338EA0(actor, 0);
+            restart = true;
+        }
+        if (obj != NULL) {
+            obj->_refCount++;
+        }
+        old = actor->unkC8;
+        if (old != NULL) {
+            old->_refCount--;
+            if ((old->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(old);
+            }
+        }
+        actor->unkC8 = obj;
+        actor->unkFA = 0xB;
+        if (restart) {
+            func_00338EA0(actor, 1);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003395D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
 
