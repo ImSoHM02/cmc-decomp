@@ -934,7 +934,6 @@ void func_00326DF0(void) {
     D_004FE910.id2 = 0xFFFF;
 }
 
-#ifdef NON_MATCHING
 void func_00326E30(s32 arg0) {
     s32 mode = (u8)arg0;
     if (D_004FE910.entries[0]) {
@@ -966,9 +965,6 @@ void func_00326E30(s32 arg0) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326E30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
 
