@@ -4969,3 +4969,7 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0033AEB0:** exact and unguarded. The loop bound is an inline `UnkActorPart::getKeyCount()` written as `s32 count = 0; if (keys != NULL) count = keys->getCount(); return count;` (a ternary or an early `return` gives `movz`); the key is read with a byte-offset local stepped in the `for` header, `offset += 4, i++` in that order (`i++, offset += 4` swaps the two adds). `UnkActor2` gains `scene` at 0xB4.
 - **func_0033CFC0:** exact and unguarded. `if (!(binding->flags & 1)) return 1;` first (the body inside the `if` puts the branch the other way), `binding->unk4--;` then the test (the game re-reads it), `if (binding->image != NULL) binding->image = NULL;` gives the doubled null test. It uses `igRef`, so a braced `extern "C" { }` (the prototype of `func_0033D0B0`, the unit's last placeholder) follows it; without it the full build failed after the unguard.
 - **func_002AA630, func_00393A40:** rows only (see hard-functions).
+
+## alch259
+- **func_0013E110:** row only. The two entry classes are declared unit-local above it (no code); the body reached 10 diffs (`build/alch259/t8.txt` form, recorded in the row) but its constructor calls are `__ct__` names where the target has `func_0013F550`/`func_0013F700`, which equiv_check (WARN) and behav_check (HIT) flag, so it is not committed until the constructors are renamed.
+- **func_001523A0:** not started (`D_00470AC0` is a refcounted global set by func_001521F0; class still unknown).
