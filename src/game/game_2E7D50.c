@@ -871,7 +871,6 @@ void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 void func_00306210(UnkBattleObj *obj);
 void func_003063C0(UnkBattleObj *obj, u16 n);
 }
-#ifdef NON_MATCHING
 /* Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
  * group D_0050A25C (0-8) and branch by op[5..6]; 0x4000 and 0x2000 branch by op[1..2] and
@@ -994,9 +993,6 @@ extern "C" s32 func_002F4370(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
-#endif
 
 /* A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. */
 typedef struct UnkSlot2F4 {
