@@ -5280,3 +5280,17 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Exact and linked in place (alchemy_1169E0): `igArenaMemoryPool::vfunc70` (alch276's `c4.txt`), `igObjectDirEntry::vfunc78` (twin of vfunc74 with `func_00160060`, first try), `func_0013E070` (`int result = n > 0; if (!result) result = c != '\0';`), `func_0013F270` (a `switch` over the mode: strcasecmp equal, strncasecmp prefix by `strlen(pattern)`, strcasecmp different; first try), `func_0014CD10` (find by string field at a meta field's offset, first try), `func_0015F840` (`int count; int i;` declared in that order, assigned `i` first: the target's colouring follows the list).
 - Scripts in `build/rename8/`: `rename.py` (the batch), `apply.py`, `docs.py`; blocks `b1.txt`, `b2.txt`.
 - GATES rename8: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 8344 -> 8350.
+
+## alch277
+
+- Exact, linked in place (alchemy_1169E0): `func_0014D280` (igLocationTable: grows `_locations` to
+  5 words per location, rehashes through slot 0x78, sizes both string tables; twin of
+  func_00137640), `func_0015F9B0` (slot 0x0C, then slot 0x78 of each field the class adds to
+  igObject's), `func_00160430` (func_0015CA50 on each added field), `func_001638B0`
+  (igObjectStringMap add: a new igNamedObject taken over with `igTakeOver`, named, then appended
+  to `_names`, the object to `_data`).
+- `igMemoryDirEntry::vfunc78`: left bare (row; the guarded draft drew an equiv_check WARN).
+- Not tried for a rename: `func_00164A40` is igQueue's service-thread entry (block {callback,
+  queue} from func_00164AE0, freed first; loops `queue->vfunc64(&item, true)` and
+  `callback(item)` while the callback returns D_0042B270). It needs igQueue slot 0x64 as
+  `igResult vfunc64(void** item, bool wait)`, which renames `vfunc64__15igStandardQueueFv`.

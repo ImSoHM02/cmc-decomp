@@ -12754,36 +12754,7 @@ void igMemoryDirEntry::vfunc74(igIGBFile* file) {
     vfunc78(file);
 }
 
-#ifdef NON_MATCHING
-void igMemoryDirEntry::vfunc78(igIGBFile* file) {
-    igMetaField* type = ((igMetaField**)file->_metaFieldListInFile->_data)[_memTypeIndex];
-    _memType = type;
-    if (!func_00160B00(type, igRefMetaField::_Meta) && file->_endianSwap) {
-        type->vfuncC8(_ref, _memSize / type->_size);
-    }
-    if (func_00160B00(type, igRefMetaField::_Meta)) {
-        unsigned short size = type->_size;
-        char* data = (char*)_ref;
-        int count = _memSize / size;
-        bool saved = false;
-        bool isObjectRef = func_00160B00(type, igObjectRefMetaField::_Meta) != NULL;
-        int i;
-        if (isObjectRef) {
-            saved = ((igObjectRefMetaField*)type)->_refCounted;
-            ((igObjectRefMetaField*)type)->_refCounted = _refCounted;
-        }
-        for (i = 0; i < count; i++) {
-            char* p = data + i * size;
-            type->vfuncC4(p, p, file, file->_endianSwap);
-        }
-        if (isObjectRef) {
-            ((igObjectRefMetaField*)type)->_refCounted = saved;
-        }
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igMemoryDirEntryFP9igIGBFile);
-#endif
 
 extern "C" void func_00151AD0() {
     D_00470A88 = igMemoryFileEntryList::instantiateFromPool(func_001523F0());
