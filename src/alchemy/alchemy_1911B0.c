@@ -132,8 +132,8 @@ extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field)
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; int _pad28[2]; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124) */
 struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ igPsx2BufEntry* at(int index) { return &_data[index]; } };
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; int _70; int _74; int _78; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
-struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of the lights switched on (alch122) */ igPsx2LightEntry* at(int index) { return &_data[index]; } };
-struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; char _pad18[8]; unsigned int _20; unsigned int _24; char _pad28[8]; int _30; igImage* _34; char _pad38[0x10]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[0x12]; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes */
+struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of deleted (free) light slots; vfunc12C pushes on it (alch122, alch281) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2LightEntry* at(int index) { return &_data[index]; } };
+struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igObject>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
@@ -8426,7 +8426,26 @@ extern "C" void func_001B8F40(igPsx2LightEntry* light) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8FF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B9200);
+extern "C" void func_001B9200(igPsx2VisualContext* context, int keep) {
+    for (int i = ((igPsx2LightList*)context->_pLightList)->_count - 1; i > -1; i--) {
+        if (((igPsx2LightList*)context->_pLightList)->isUsed(i)) {
+            context->vfunc12C(i);
+        }
+    }
+    if (!keep) {
+        igPsx2LightList* list = (igPsx2LightList*)context->_pLightList;
+        if (list) {
+            func_0014F610(list->_data);
+            func_0014F610(list->_active);
+            func_0014F780(list);
+        }
+        context->_pLightList = NULL;
+        func_0014F610(D_00471EC8);
+        if (context->_currentMaterial) {
+            func_0014F780(context->_currentMaterial);
+        }
+    }
+}
 
 void igPsx2VisualContext::vfunc120(bool enabled) {
     if (_bLightingEnabled == enabled) {
@@ -10338,9 +10357,49 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1120);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C25B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2820);
+extern "C" void func_001C2820(igPsx2TexEntry* entry) {
+    entry->_00 = 7;
+    entry->_04 = 1;
+    entry->_08 = 1;
+    entry->_0C = 1;
+    entry->_10 = 1;
+    entry->_54 = 0;
+    entry->_58 = 0x20;
+    entry->_5C = 0;
+    entry->_60 = 0x20;
+    entry->_14 = 0;
+    entry->_20 = -1;
+    entry->_24 = -1;
+    entry->_28 = -1;
+    entry->_30 = NULL;
+    entry->_34 = NULL;
+    entry->_38 = NULL;
+    entry->_3C = 0;
+    entry->_64 = -1;
+    entry->_6C = 0;
+    entry->_68 = -1;
+    entry->_48 = NULL;
+    entry->_4C = NULL;
+    entry->_84 = 0;
+    entry->_50 = true;
+    entry->_51 = true;
+    entry->_1C = -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2930);
+extern "C" void func_001C2930(igPsx2TexEntry* entry) {
+    entry->_34 = NULL;
+    entry->_30 = NULL;
+    if (entry->_38) {
+        for (unsigned int i = 0; i < entry->_3C; i++) {
+            entry->_38[i] = NULL;
+        }
+        func_0014F610(entry->_38);
+    }
+    if (entry->_48) {
+        func_0014F610(entry->_48);
+    }
+    entry->_3C = 0;
+}
 
 extern "C" int func_001C2A60(unsigned int value) {
     if (value & 0x10000) {
@@ -10503,7 +10562,7 @@ int igPsx2VisualContext::vfunc404(int texture, unsigned char* image) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc208__19igPsx2VisualContextFiP7igImagei);
 
-int igPsx2VisualContext::vfunc210(int texture) {
+igImage* igPsx2VisualContext::vfunc210(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_30;
 }
 

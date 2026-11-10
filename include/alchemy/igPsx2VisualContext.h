@@ -187,7 +187,7 @@ public:
     virtual void loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
     virtual void vfunc208(int texture, igImage* image, int arg); /* 0x208 */ /* hand: alch19 */
     virtual int vfunc20C(); /* 0x20C */ /* hand: alch19 */
-    virtual int vfunc210(int texture); /* 0x210 */ /* hand: alch19 */
+    virtual igImage* vfunc210(int texture); /* 0x210 */ /* hand: alch19; alch281: the texture record's image reference at 0x30 */
     virtual void vfunc214(int texture, int arg1, int arg2); /* 0x214 */ /* hand: igref1 */
     virtual void vfunc218(int texture, int* a, int* b); /* 0x218 */ /* hand: alch19 */
     virtual void vfunc21C(int texture, int on); /* 0x21C */ /* hand: igref1 */
