@@ -5234,3 +5234,12 @@ function (hand-written matrix copy: the a2-t1 quadword registers, never v1, and 
 picked v1 first). Unguarded: `func_001620C0` (typed slot-pointer local).
 Not done: `func_001DB710`, `func_001DB7E0` (a compiled C loop around inline VU0 macro code:
 needs a ruling).
+
+## alch275
+
+Exact (alchemy_1169E0, plain C, first try): `igCompoundMetaField::vfunc64` (max of the fields'
+vfunc64), `igMemoryRefMetaField::vfunc68` (the vfunc90 shape with `*(void**)_default` as the
+source and `_releaseOnReset`). Near misses with rows: `igMediaFile::vfunc7C` (load order of
+`_fileHandle`/`_media`), `igArenaMemoryPool::vfunc70` (the constant 1 in a2),
+`func_001DB710`/`func_001DB7E0` (inline VU0 asm assembles and matches; our loop CSEs the two
+`i*12` products the target computes twice). `func_0015BE60` with a const `_values` accessor: no change.
