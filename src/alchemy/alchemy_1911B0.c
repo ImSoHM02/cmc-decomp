@@ -7408,7 +7408,18 @@ extern "C" void func_001B5A50(igPsx2VisualContext* context) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__19igPsx2VisualContextFP16igDriverDatabase);
+extern "C" void func_0013C8F0(igDriverDatabase* database, int index, const char* value);
+extern "C" char D_004355E8[];
+extern "C" char D_004355F0[];
+extern "C" char D_004355F8[];
+/* Driver database properties 1-5: "psx2", "1.0", "sony", "psx2", "1.0". */
+void igPsx2VisualContext::vfunc64(igDriverDatabase* database) {
+    func_0013C8F0(database, 1, D_004355E8);
+    func_0013C8F0(database, 2, D_004355F0);
+    func_0013C8F0(database, 3, D_004355F8);
+    func_0013C8F0(database, 4, D_004355E8);
+    func_0013C8F0(database, 5, D_004355F0);
+}
 
 extern "C" void func_001B5B10(igPsx2VisualContext* context, short a, short b) {
     func_00243B20(a, b);
