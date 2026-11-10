@@ -5115,3 +5115,22 @@ Not this lever: the byte-offset form (`addu base, off`, `off += 4`), loops whose
 from a call each pass (the actor-code handlers), and four of the five functions the pragma made
 worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `func_00322340`,
 `func_00393370`). kdsurvey1's `asmscan.py ... sr2` lists the 27 functions with the signature.
+
+## alch267
+
+- refs1's two probe closures, exact and unguarded (alchemy_1169E0): `func_0015BF40` (the one-`if`
+  `&&` chain of the twin func_0015BEF0) and `func_0013AE30` (`return list->find(*value, start);`
+  with the new inline member `igTDataList<T>::find(const T&, int)` in `include/alchemy/igDataList.h`).
+- First-guess bodies, exact and unguarded (alchemy_1169E0, `build/alch267/b3.txt`..`b5.txt`):
+  `func_00163F30` / `func_00163FA0` (counted setters of the igFile globals D_00470B10 / D_00470B18:
+  release the old one, add the new one, store; igRef's `operator=` adds first, so it is written
+  out with `igObjectRef::release`/`addRef`); `func_00164010` / `func_00164130` (varargs wrappers
+  of func_00164080 / func_001641A0); `func_00167BD0` / `func_00167C40` / `func_00167D20` (reports at
+  levels 4, 6, 2 through func_00167ED0, `return` straight from the call, no `va_end`);
+  `func_0016B050` (bool to string: two value ternaries under a flag `if`).
+- Register rows: `vfunc58__19igPsx2ThreadManagerFP8igThread` with `priority, list, index, id`
+  declared (the b52 order the target's registers ask for) stays at 10 (index coalesced with
+  `this` still coloured before id); an inline `igTDataList<T>::append(T)` called as
+  `_threadList->append(thread)` gives 17 (inline locals coloured first: index s0, list s1,
+  priority s2, id s3). `__ct__7igGroupFv` writes three vtables: skipped.
+- Gates: build OK, 4/4, 0 WARN/HIT, 10 better, 0 worse; 8272 -> 8282.
