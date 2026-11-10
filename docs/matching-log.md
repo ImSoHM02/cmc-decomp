@@ -5029,3 +5029,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **include/stdarg.h:** `char*` va_list; va_start from `__builtin_next_arg` and `__builtin_args_info(2)` (both found in mwccps2.exe's strings); `>= 8 ? 0 :` gives the game's branch order.
 - **Exact and unguarded:** `vfunc98__6igFileFc` (`while (c != ch && ch != -1)`: `ch != c` swaps the beq operands), `vfunc68__6igFileFPviPFiPv_iPv`, `vfunc5C__13igProgramFileFv`, `func_0016B0C0`. Gates 4/4, 4 better.
 - **Open:** igMediaFile's 0x68 calls the callback as `(arg, -1)` when closed, igFile's as `(read, arg)`: the callback type `int (*)(int, void*)` follows igFile's body; check it when igMediaFile 0x68 is written.
+
+## game98
+- **UnkSave** and **UnkSaveEntry** moved from game_3D3290.c into `cardman.h` (entry byte 0x08 named `round`), with `extern UnkSave D_00509930;` and `s32 func_003D4CF0(UnkCardRecord *record);` (the definition now takes the unused record its callers pass). game_2E7D50's two `u8 D_00509930[]` declarations and its `UnkSaveRow` view are gone (`func_002F5400`'s case 5 is `&D_00509930.entries[index].round`), and game_341B00's `UnkSlotTable`/`UnkSlot50` view became `entries[base + i].round`, `.unk0B[4]`, `.unk40`. Build byte-identical.
+- **func_002F3DA0:** 88 -> 21 (guarded): step 5 through `D_00509930.entries[D_0050A250.unk010]`, a `u8 *round` pointer for the test and the 0xFF store, and `> 99`; row updated.
+- **func_00338C80:** exact and unguarded (game_337FF0): `0 <= func_00321EE0(...)` in the loop test.
+- **func_00338D70, func_002F3010:** one and two more tries; rows updated.

@@ -27,27 +27,11 @@ typedef struct UnkIntList {
     /* 0x04 */ s32 count;
 } UnkIntList;
 
-/* 0x50-byte records of D_00509930. */
-typedef struct UnkSlot50 {
-    /* 0x00 */ u8 state;
-    /* 0x01 */ char pad01[6];
-    /* 0x07 */ u8 unk07;
-    /* 0x08 */ char pad08[0x30];
-    /* 0x38 */ u8 unk38;
-    /* 0x39 */ char pad39[0x17];
-} UnkSlot50;
-
 /* What func_0038C420 returns for a card number. */
 typedef struct UnkCardData {
     /* 0x00 */ char pad00[6];
     /* 0x06 */ u8 unk06;
 } UnkCardData;
-
-/* The table at D_00509930: 0x50-byte slots from 0xA0. */
-typedef struct UnkSlotTable {
-    /* 0x00 */ char pad00[0xA0];
-    /* 0xA0 */ UnkSlot50 slots[1];
-} UnkSlotTable;
 
 extern "C" {
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
@@ -69,7 +53,6 @@ extern u8 D_00490680[];
 extern u16 D_004FE920;
 extern u16 D_004FE922;
 extern void *D_005033A0;
-extern UnkSlotTable D_00509930;
 
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
@@ -253,15 +236,15 @@ void func_00341E40(UnkTextBuf *pkt) {
     base = D_004FDFD0->sides[side]->base + D_0050A250.saveSlot * 3;
     for (i = 0; i < 4; i++) {
         func_0030A320(pkt, base + 1 + i);
-        state = D_00509930.slots[base + i].state;
+        state = D_00509930.entries[base + i].round;
         if (state == 0xFE || (state > 0 && state < 100)) {
-            value = D_00509930.slots[base + i].unk07;
+            value = D_00509930.entries[base + i].unk0B[4];
             if (value < 25) {
                 pkt->data[pkt->writePos++] = value;
             } else {
                 pkt->data[pkt->writePos++] = 0xF0;
             }
-            value = D_00509930.slots[base + i].unk38;
+            value = D_00509930.entries[base + i].unk40;
             if (value < 8) {
                 pkt->data[pkt->writePos++] = value + 8;
             } else {

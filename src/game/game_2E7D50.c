@@ -673,31 +673,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3180);
 
-/* A 0x50-byte entry of the save image's table at D_00509930 + 0x98 (view of game_3D3290's
- * UnkSaveEntry). */
-typedef struct UnkSaveRow {
-    /* 0x00 */ char pad00[6];
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ char pad07;
-    /* 0x08 */ u8 round;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u8 unk0A;
-    /* 0x0B */ u8 unk0B[3];
-    /* 0x0E */ char pad0E[0x42];
-} UnkSaveRow;
-
 extern "C" {
 extern s32 D_0049BB38;
-extern u8 D_00509930[];
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 s32 func_002B1F30(s32 handle);
 void *func_002B1EA0(s32 handle);
 void func_0014F610(void *p);
-u8 func_003D4CF0(UnkCardRecord *record);
 void func_003D4B80(void *dst, void *src, u32 size);
 }
 #ifdef NON_MATCHING
-/* NonMatching (docs/hard-functions.md): the step-5 address forms. Battle opcode: loads the
+/* NonMatching (docs/hard-functions.md): step 5's register choice. Battle opcode: loads the
  * card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads
  * the 27 card files three records at a time into the save image's 0x50-byte entries. */
 extern "C" s32 func_002F3DA0(void) {
@@ -705,7 +690,6 @@ extern "C" s32 func_002F3DA0(void) {
     s32 i;
     s32 off;
     UnkCardRecord *rec;
-    UnkSaveRow *row;
 
     switch (D_0048FD40.step) {
     case 0:
@@ -763,7 +747,7 @@ extern "C" s32 func_002F3DA0(void) {
     case 4:
         if (D_0050A250.unk010 == 27) {
             func_003D4DD0();
-            func_003D4B80(D_00509930, D_00509930, 0x908);
+            func_003D4B80(&D_00509930, &D_00509930, 0x908);
             func_003D4D00(5, 0);
             D_0048FD40.step = 3;
         } else {
@@ -777,18 +761,20 @@ extern "C" s32 func_002F3DA0(void) {
             switch (D_0050A250.error) {
             case 0:
                 for (i = 0, off = 0; i < 3; i++, off += sizeof(UnkCardRecord)) {
-                    ((UnkSaveRow *)(D_00509930 + D_0050A250.unk010 * 0x50 + 0x98))->unk06 =
-                        func_003D4CF0((UnkCardRecord *)((u8 *)D_0050A240->records + off));
-                    row = (UnkSaveRow *)(D_00509930 + D_0050A250.unk010 * 0x50 + 0x98);
-                    rec = (UnkCardRecord *)((u8 *)D_0050A240->records + off);
-                    row->round = rec->round;
-                    row->unk09 = rec->unk14A;
-                    row->unk0A = rec->unk14B;
-                    row->unk0B[0] = rec->unk183;
-                    row->unk0B[1] = rec->unk184;
-                    row->unk0B[2] = rec->unk185;
-                    if (row->round != 0xFE && row->round != 0xFD && row->round >= 100) {
-                        row->round = 0xFF;
+                    u8 *round;
+
+                    D_00509930.entries[D_0050A250.unk010].unk06 =
+                        func_003D4CF0((UnkCardRecord *)((u8 *)D_0050A240 + off + 8));
+                    round = &D_00509930.entries[D_0050A250.unk010].round;
+                    rec = (UnkCardRecord *)((u8 *)D_0050A240 + off + 8);
+                    D_00509930.entries[D_0050A250.unk010].round = rec->round;
+                    D_00509930.entries[D_0050A250.unk010].unk09 = rec->unk14A;
+                    D_00509930.entries[D_0050A250.unk010].unk0A = rec->unk14B;
+                    D_00509930.entries[D_0050A250.unk010].unk0B[0] = rec->unk183;
+                    D_00509930.entries[D_0050A250.unk010].unk0B[1] = rec->unk184;
+                    D_00509930.entries[D_0050A250.unk010].unk0B[2] = rec->unk185;
+                    if (*round != 0xFE && *round != 0xFD && *round > 99) {
+                        *round = 0xFF;
                     }
                     D_0050A250.unk010++;
                 }
@@ -971,13 +957,11 @@ extern "C" void func_003D4B80(void *dst, void *src, u32 size);
 /* Battle opcode: step 0 runs commands 2 and 5 of game_3D3290's queue around func_003D4B80 on
  * the slot table D_00509930 (0x908 bytes); step 1 waits for them. */
 extern "C" s32 func_002F51F0(void) {
-    extern u8 D_00509930[];
-
     switch (D_0048FD40.step) {
     case 0:
         func_003D4DD0();
         func_003D4D00(2, 0);
-        func_003D4B80(D_00509930, D_00509930, 0x908);
+        func_003D4B80(&D_00509930, &D_00509930, 0x908);
         func_003D4D00(5, 0);
         D_0048FD40.step++;
         break;
@@ -1033,7 +1017,6 @@ extern "C" s32 func_002F53E0(void) {
 
 extern "C" {
 extern s32 *D_004935B0;
-extern u8 D_00509930[];
 }
 
 /* Script opcode: copies between script variable op[0] and the system value op[2] picks (the
@@ -1070,7 +1053,7 @@ extern "C" s32 func_002F5400(void) {
         size = 4;
         break;
     case 5:
-        value = D_00509930 + index * 0x50 + 0xA0;
+        value = &D_00509930.entries[index].round;
         size = 1;
         break;
     }

@@ -9,30 +9,6 @@
  * return 2 when done, 1 to wait, -1 or -2 on an error. The save image at D_00509930 (0x908
  * bytes) and the 0x7940-byte buffer at D_0050A240 carry a 16-bit checksum header. */
 
-typedef struct UnkSaveEntry {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ char pad07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u8 unk0A;
-    /* 0x0B */ u8 unk0B[13];
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ char pad19[0x27];
-    /* 0x40 */ u8 unk40;
-    /* 0x41 */ u8 unk41;
-    /* 0x42 */ char pad42[6];
-    /* 0x48 */ s64 unk48;
-} UnkSaveEntry;
-
-/* The save image written to the card's main file (0x908 bytes). */
-typedef struct UnkSave {
-    /* 0x000 */ UnkSaveSum sum;
-    /* 0x004 */ char pad004[0x94];
-    /* 0x098 */ UnkSaveEntry entries[27];
-} UnkSave;
-
 extern "C" {
 
 s32 mcInit(void);
@@ -78,7 +54,6 @@ void func_003D4B80(UnkSaveSum *sum, u16 *data, s32 size);
 void func_003D4C70(void);
 void func_003D4CA0(void);
 void func_003D4CD0(void);
-s32 func_003D4CF0(void);
 s32 func_003D4D00(s32 cmd, s32 arg);
 s32 func_003D4DA0(void);
 void func_003D4DD0(void);
@@ -86,7 +61,6 @@ s32 func_003D4E10(UnkSaveSum *sum, u16 *data, s32 size);
 void func_003D4F10(void);
 
 extern s64 D_00493380;
-extern UnkSave D_00509930;
 extern u16 D_00509932;
 extern s32 (*D_00424E60[])(void);
 extern s32 D_00424E10[16];
@@ -723,7 +697,7 @@ void func_003D4AC0(void) {
         entry->unk06 = 0;
         entry->unk00 = 0;
         entry->unk04 = 1;
-        entry->unk08 = 0xFF;
+        entry->round = 0xFF;
         entry->unk09 = 1;
         entry->unk0A = 1;
         entry->unk0B[0] = 0;
@@ -789,7 +763,7 @@ void func_003D4CD0(void) {
     }
 }
 
-s32 func_003D4CF0(void) {
+s32 func_003D4CF0(UnkCardRecord *record) {
     return 1;
 }
 
