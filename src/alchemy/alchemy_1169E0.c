@@ -9275,7 +9275,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135FF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136720);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136800);
+extern "C" void func_0014F3E0(void* block);
+/* Frees a meta object with its child, instance and field lists (func_0015D9B0 clears its name). */
+extern "C" void func_00136800(igMetaObject* meta) {
+    if (meta->_children) {
+        func_0014F610(meta->_children->_data);
+        func_0014F3E0(meta->_children);
+    }
+    if (meta->_instances) {
+        func_0014F610(meta->_instances->_data);
+        func_0014F3E0(meta->_instances);
+    }
+    func_0015D9B0(meta, NULL);
+    func_0014F610(meta->_metaFields->_data);
+    func_0014F3E0(meta->_metaFields);
+    func_0014F3E0(meta);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136880);
 
@@ -9302,9 +9317,21 @@ extern "C" void func_00136FD0(igArkCore* core, void (*function)()) {
     func_0014CFB0(core->_unknown28, (igObject*)function);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136FE0);
+/* Calls function on every meta object, then keeps it for the ones made later (0x2C list). */
+extern "C" void func_00136FE0(igArkCore* core, void (*function)(igMetaObject*)) {
+    for (int i = 0; i < core->_metaObjectList->_count; i++) {
+        function((igMetaObject*)core->_metaObjectList->_data[i]);
+    }
+    func_0014CFB0(core->_unknown2C, (igObject*)function);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137060);
+/* Calls every function of the 0x2C list with one argument. */
+extern "C" void func_00137060(igArkCore* core, void* arg) {
+    int count = core->_unknown2C->_count;
+    for (int i = 0; i < count; i++) {
+        ((void (*)(void*))core->_unknown2C->_data[i])(arg);
+    }
+}
 
 extern "C" char* D_003F0018;
 
@@ -10448,7 +10475,17 @@ extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F360);
+extern "C" bool func_0013F360(void* owner, float a, int op, float b) {
+    switch (op) {
+    case 0:
+        return a == b;
+    case 1:
+        return a >= b;
+    case 2:
+        return a != b;
+    }
+    return false;
+}
 
 extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     switch (op) {
