@@ -9,6 +9,7 @@ Rules:
 
 | Old | Proposed | Kind | Evidence | Lane |
 |---|---|---|---|---|
+| `vfunc80__12igMemoryPoolFv`, `vfunc80__17igArenaMemoryPoolFv`, `vfunc80__17igAliasMemoryPoolFv`, `vfunc80__18igMallocMemoryPoolFv` | the same with `Fb` (`igResult vfunc80(bool enable)` in igMemoryPool.h and the three pool headers) | signature | igArenaMemoryPool's override reads `a2` (a bool: sets or clears `_poolOptionFlags` bit 8); `igArenaMemoryPool::vfunc70` passes the 1 it also stores in `_isActive` and is EXACT with the bool signature (`build/alch276/c4.txt`) | alch276 |
 | `D_0048FD40` | `g_script_data` | data | Script bytecode pointer: every opcode reads `D_0048FD40[D_0048FD9C]` (`func_0038B460`, `func_003A7320`) | game1 |
 | `D_0048FD9C` | `g_script_pos` | data | Script read offset, advanced by every opcode handler | game1 |
 | `D_0048FDA1` | `g_script_step` | data | Indexes the per-step handler tables (`func_002C7CA0`, `func_002E8AE0`, `func_0038C100`) | game1 |

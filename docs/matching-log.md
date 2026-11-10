@@ -5255,3 +5255,11 @@ source and `_releaseOnReset`). Near misses with rows: `igMediaFile::vfunc7C` (lo
 `_fileHandle`/`_media`), `igArenaMemoryPool::vfunc70` (the constant 1 in a2),
 `func_001DB710`/`func_001DB7E0` (inline VU0 asm assembles and matches; our loop CSEs the two
 `i*12` products the target computes twice). `func_0015BE60` with a const `_values` accessor: no change.
+
+## alch276, 2026-11-11
+Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
+- Exact and linked (unguard_loop, byte-identical): `func_00214CC0` (alchemy_1DDC30: `static char initialized; static igMetaField* field;` looked up once with `func_0015DB50(igMetaField::_Meta, "_invarianceFunction")`, store first and `initialized = 1` last, then the function pointer at `field->_offset` called if set; cc.py places the statics at `D_0046EA6C`/`D_00473D80` as for alch146), `vfuncA0__25igObjectRefArrayMetaField...` (a plain `for (int i = 0; i < _num; i++)` over the refs, first try).
+- `igArenaMemoryPool::vfunc70`: EXACT once slot 0x80 is `igResult vfunc80(bool)` (the target's `a2` 1 is the call's argument, shared with the `_isActive` store); tested with the headers and the matched `igMemoryPool::vfunc80` changed, then reverted: needs the rename batch in docs/proposed-names.md.
+- `func_001DB710`: two more index forms and a split asm, all CSE'd (row). `igMediaFile::vfunc7C`: three more load-order forms, 9 diff each (row). `func_0013E070`: 1 diff (row).
+- GATES alch276: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8342 -> 8344.
+- Scripts in `build/alch276/`: `cands2.py`, `metamap.py`, `apply.py`, `guard.py` (paths set), `rows.py`, `docs.py`; blocks `s1.txt` (static), `a1.txt`, `a2.txt`, `c4.txt` (needs the bool signature), `m1.txt`-`m3.txt`, `v1a.txt`/`v1b.txt`.
