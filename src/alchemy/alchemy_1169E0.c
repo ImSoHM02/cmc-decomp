@@ -14494,7 +14494,20 @@ igObjectRefMetaField::igObjectRefMetaField(igMetaObject* meta, int flag) : igRef
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001638B0);
 
+#ifdef NON_MATCHING
+extern "C" int func_001639A0(igObjectStringMap* map, const char* name);
+
+/* igObjectStringMap's value for name, or NULL. */
+extern "C" igObject* func_00163950(igObjectStringMap* map, const char* name) {
+    int index = func_001639A0(map, name);
+    if (index == -1) {
+        return 0;
+    }
+    return ((igObject**)map->_data->_data)[index];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163950);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001639A0);
 
@@ -14508,7 +14521,18 @@ extern "C" igObject* func_00163A40(igObjectStringMap* map, int index) {
     return ((igObject**)map->_data->_data)[index];
 }
 
+#ifdef NON_MATCHING
+/* igObjectStringMap's name at index. */
+extern "C" const char* func_00163A60(igObjectStringMap* map, int index) {
+    igNamedObject* object = ((igNamedObject**)map->_names->_data)[index];
+    if (!object) {
+        return 0;
+    }
+    return object->_name._string ? object->_name._string : D_0042F108;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163A60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163AB0);
 
@@ -14528,7 +14552,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001641A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 
+#ifdef NON_MATCHING
+extern "C" igFile* D_00470B18;
+
+extern "C" void func_001642B0() {
+    if (D_00470B18) {
+        D_00470B18->vfunc78();
+    }
+    fflush(stderr);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001642B0);
+#endif
 
 extern "C" void func_00164300(igPluginHelper* helper, const char* name, const char* location, igPluginRepository::LOCATION_TYPE type) {
     igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
@@ -14737,11 +14772,52 @@ extern "C" int func_001670A0(igRegistry* registry) {
     return registry->_valueTable->getCount();
 }
 
+#ifdef NON_MATCHING
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, const char* section, const char* name, int create);
+extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
+
+/* Stores an int value in the registry. */
+extern "C" int func_001670B0(igRegistry* registry, const char* section, const char* name, int value) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 1);
+    if (!entry) {
+        return 0;
+    }
+    func_0016B000(entry->_value, value, D_00429A08);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001670B0);
+#endif
 
+#ifdef NON_MATCHING
+/* Stores a string value in the registry. */
+extern "C" int func_00167100(igRegistry* registry, const char* section, const char* name, const char* value) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 1);
+    if (!entry) {
+        return 0;
+    }
+    func_0016ACE0(entry->_value, value);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167100);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0016B050(igStringObj* string, int value, int flag);
+
+/* Stores a bool value in the registry. */
+extern "C" int func_00167150(igRegistry* registry, const char* section, const char* name, int value) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 1);
+    if (!entry) {
+        return 0;
+    }
+    func_0016B050(entry->_value, value, 0);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167150);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001671A0);
 
