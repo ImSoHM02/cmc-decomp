@@ -629,7 +629,51 @@ extern "C" s32 func_002F2F90(void) {
     return 0x80;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: each wait step's "return 1" on a card error is a separate block in the game,
+ * reached by a branch with the 1 in its slot; see docs/hard-functions.md */
+/* Battle opcode: step 0 runs card command 2, step 1 command 8 for record unk010 once it is done,
+ * step 2 copies that record (record unk010 % 3 of the card buffer, past its first word) over
+ * the battle state, error 5 when its round byte is 0xFF. Any card error ends the opcode. */
+extern "C" s32 func_002F3010(void) {
+    switch (D_0048FD40.step) {
+    case 0:
+        if (D_0050A250.error != 0) {
+            return 1;
+        }
+        func_003D4DD0();
+        func_003D4D00(2, 0);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            if (D_0050A250.error != 0) {
+                return 1;
+            }
+            func_003D4DD0();
+            func_003D4D00(8, D_0050A250.unk010);
+            D_0048FD40.step++;
+        }
+        break;
+    case 2:
+        if (func_003D4DA0()) {
+            if (D_0050A250.error != 0) {
+                return 1;
+            }
+            memcpy(&D_0048FDE0, (u8 *)D_0050A240 + (D_0050A250.unk010 % 3) * 0x2868 + 8, 0x2868);
+            if (D_0048FDE0.vars.round == 0xFF) {
+                D_0050A250.error = 5;
+                return 1;
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3180);
 
