@@ -4834,3 +4834,9 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - NonMatching: `func_00261070` (24 diffs, registers), `func_00246C40` (alch245 body kept: the twins' form scored worse, 60 diffs).
 - Types: alchemy_25BE10 `Ps2Sched` gets `int _28` (the packet end, as in alchemy_246400).
 - Loop-head `nop` (`func_0025F640`, `func_00245ED0`, `func_00241930`): not tried further; see the row.
+
+## alch249
+- Emission order found (3.0.3-020716): a function that assigns a struct by value (`*(Ps2GifTag*)start = D_003F8F40;`, the `Ps2Half` bitfield copy) is held back until the next file-scope declaration that is not a function definition, or the next `INCLUDE_ASM` stub, and held functions come out in reverse order. The `put8` inline is not the cause: `func_00246C40`, which has no `put8`, is held too, and a scratch file (`build/alch249/ordtest.c`) emits plain, loop, branch, float and division functions in place and holds only the two struct-copy functions. Line in `matching-notes.md` (Alchemy).
+- Unguarded, build byte-identical: `func_00246DA0`, `func_00246ED0` (the externs `D_003F8F50`/`D_003F8F60`/`D_0043B3A8` moved to just before `func_00246ED0`, and `D_0047A960`/`D_0047A948`/`D_0047A950`/`D_0047A9A0` to just before `func_00246FF0`), `func_00261580` (`extern int D_0047D8F8;` moved to just before the `func_00261710` stub, ahead of its user `func_00261A40`).
+- When `func_00246C40` matches it needs a declaration between it and `func_00246DA0` as well (move `D_003F8F30`/`D_003F8F40`/`D_0043B3A0` from the top of the unit to just before `func_00246DA0`).
+- No other function work: the lane stopped on the usage limit.
