@@ -5096,3 +5096,9 @@ All in alchemy_1169E0, exact and unguarded, each on the first or a near-first tr
   `switch (whence) {0: pos = offset; 1: pos += offset; 2: pos = _iBufferSize + offset;}`
   `if (pos < 0) return -1; return pos > _iBufferSize ? -1 : 0;`. Not committed: needs the
   rename in docs/proposed-names.md, then write it as the member.
+
+## sig33
+- `include/game/track.h`: `UnkObjRef`, `UnkObjList` (moved from stage.h), `UnkRefArray` (`UnkObjRef *data`, `igRef<UnkObjList> owner`), `UnkBuffers`, `UnkTrack`; stage.h, game_32E630, game_317E20 and game_337FF0 drop their copies. Symbols (`nm -S`) of the objdiff objects (no duplicate-copy drop) and the build objects of all 25 units that include stage.h or use the types are identical before and after.
+- game_337FF0 `UnkActor2::unkCC` is `UnkTrack *`: `&actor->unkCC->buffers` (func_00339460 and its neighbour), `actor->unkCC->color[3]` (guarded func_00338D70).
+- func_00338D70 still 2: mwdump shows the scheduler tie goes to the load that ends the actor register's life (the twin returns the call); see its row.
+- Not done: game_32E630's `func_002AD910` declared as returning `igRef<UnkObjList>` renames the inline destructor copy `__dt__16igRef<8igObject>Fv` to the UnkObjList one in the object (build still identical); kept as `UnkObjRef`.
