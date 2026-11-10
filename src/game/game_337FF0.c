@@ -504,7 +504,6 @@ void func_0033BD10(UnkRequest *request) {
     D_004869B0->renderer->vfunc60(&request->active, 1);
 }
 
-#ifdef NON_MATCHING
 /* An object a request may own (view): two references, then two parts with their own deleting
  * destructors; its base part is destroyed by func_00335A00. */
 typedef struct UnkOwned33B {
@@ -553,9 +552,6 @@ s32 func_0033BD50(UnkOwnerReq *req) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BD50);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BE70);
 
