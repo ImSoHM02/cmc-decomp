@@ -74,7 +74,8 @@ s32 func_002E1860(void) {
     u8 moving = 0;
     s32 i;
 
-    if (D_0048FD40.step == 0) {
+    switch (D_0048FD40.step) {
+    case 0:
         D_0048FD40.step++;
     }
     for (i = 0; i < 32; i++) {
@@ -82,22 +83,23 @@ s32 func_002E1860(void) {
 
         if (actor->flags & 1) {
             igVec3f pos;
+            igVec3f *p = &pos;
             f32 height;
 
-            pos.x = actor->cur.pos.x;
-            pos.y = actor->cur.pos.y;
-            pos.z = actor->cur.pos.z;
+            p->x = actor->cur.pos.x;
+            p->y = actor->cur.pos.y;
+            p->z = actor->cur.pos.z;
             height = 1.25f * D_005033A0->cells[(s16)(pos.x / 10.0f) +
                                                (s16)(pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->width]
                                  .height;
             if (pos.y - 1.0 > height) {
-                pos.y -= 1.0f;
+                p->y -= 1.0f;
                 func_003777F0(actor);
                 moving = 1;
             }
         }
     }
-    return moving == 0 ? 0x81 : 0x80;
+    return moving ? 0x80 : 0x81;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", func_002E1860);

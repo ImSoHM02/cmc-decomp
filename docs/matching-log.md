@@ -5234,3 +5234,16 @@ function (hand-written matrix copy: the a2-t1 quadword registers, never v1, and 
 picked v1 first). Unguarded: `func_001620C0` (typed slot-pointer local).
 Not done: `func_001DB710`, `func_001DB7E0` (a compiled C loop around inline VU0 macro code:
 needs a ruling).
+
+## game104
+
+Warm-state game functions (chain game103), base 43886abf. `tools/mwdump.py` does not apply the
+warm-up (it compiles one file under GDB); a `--src-override` file holding the warm-up function and
+then `#include "UNIT.c"` reproduces the warm object (carried state also passes from function to
+function inside one file). `func_002E1860` 64.6% to 28 lines, 106 of 106 words: `igVec3f *p = &pos;`
+with the stores through `p` keeps the position on the stack as the game does (needs a ruling);
+`switch` for the step test; `u8 moving` with a truthy ternary. Both its `gate_known.txt` entries
+pass now. `func_00326E30`: not difference 3 (straight-line base add, operand order canonicalised).
+`func_0036CFD0`: dump shows the pre-allocation scheduler puts the anim chain after the frames
+chain's last use of `frames`. `func_00389900`: the `zext` of the first call is dropped before macro
+expansion in ours. Rows updated; nothing unguarded.
