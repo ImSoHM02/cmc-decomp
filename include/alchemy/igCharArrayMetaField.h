@@ -17,6 +17,7 @@ public:
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */
     int _num; /* 0x34 igIntMetaField */
+    void setDefault(int index, char value); /* 0x138980 hand: alch252, alch254; stores one element of the default array */
 };
 
 #endif

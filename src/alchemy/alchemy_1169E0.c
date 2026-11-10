@@ -9504,9 +9504,9 @@ unsigned short igCharArrayMetaField::vfunc5C() {
     return _num;
 }
 
-extern "C" void func_00138980(igCharArrayMetaField* field, int index, char value) {
-    field->vfunc84(NULL);
-    char* data = (char*)field->_default;
+void igCharArrayMetaField::setDefault(int index, char value) {
+    vfunc84(NULL);
+    char* data = (char*)_default;
     data[index] = value;
 }
 
@@ -17354,7 +17354,10 @@ extern "C" int func_001869E0() {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001869F0);
+igResult igOsServices::vfunc7C(void* address, int size) {
+    vfunc50(1, address, size);
+    return D_0042B270;
+}
 
 /* igOsServices slot 0x80: forwards to the allocator, slot 0x10. */
 void* igOsServices::vfunc80(unsigned int size) {
