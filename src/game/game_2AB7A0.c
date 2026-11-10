@@ -456,7 +456,6 @@ igResult func_002ABC60(s32 arg) {
 }
 
 /* The stage's destructor (the compiler adds the members' destructors and the delete). */
-#ifdef NON_MATCHING
 UnkStage::~UnkStage() {
     s32 i;
 
@@ -481,9 +480,6 @@ UnkStage::~UnkStage() {
     renderer = NULL;
     unk7614 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", __dt__8UnkStageFv);
-#endif
 
 /* The slot of a stage entry, or -1. */
 s32 func_002ABFC0(UnkStage *stage, UnkStageEntry *entry) {

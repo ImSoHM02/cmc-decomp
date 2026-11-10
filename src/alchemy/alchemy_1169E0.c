@@ -12706,7 +12706,6 @@ int igMemoryFile::vfunc8C() {
 }
 
 /* Seek: whence 0 from the start, 1 from the position, 2 from the end; -1 outside the buffer. */
-#ifdef NON_MATCHING
 int igMemoryFile::vfunc90(int offset, int whence) {
     switch (whence) {
     case 0:
@@ -12724,9 +12723,6 @@ int igMemoryFile::vfunc90(int offset, int whence) {
     }
     return _iSeekPosition > _iBufferSize ? -1 : 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__12igMemoryFileFii);
-#endif
 
 int igMemoryFile::vfunc94() {
     return _iSeekPosition;

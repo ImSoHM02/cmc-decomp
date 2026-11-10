@@ -24,9 +24,8 @@ Branch head after ind1: see `git log`; base `6bfc8240`.
 ## Open, in order
 1. rename5 put the names in (`__dt__8UnkStageFv`, `__ct__7UnkClipFv`, `__dt__7UnkClipFv`,
    `vfunc90__12igMemoryFileFii`; one `UnkClip` class in track.h). `UnkStage::~UnkStage()`
-   (game_2AB7A0) and `igMemoryFile::vfunc90` (alchemy_1169E0) are behind NON_MATCHING:
-   check them in the gates' report and unguard each alone (`unguard_loop.sh ... --only`).
-   Then try the destructor's clip loop without the `(u32)`, and the stage constructor as
+   (game_2AB7A0) and `igMemoryFile::vfunc90` (alchemy_1169E0) are exact and unguarded.
+   Next: the destructor's clip loop without the `(u32)`, and the stage constructor as
    `UnkStage::UnkStage()` with `new UnkStage` in `func_002AB7A0` (rename 0x2AB8F0).
 2. `func_002ADD50`, `func_002ADE70`, `func_002C4510`: only the difference-33 `nop`. They
    wait on that difference.
