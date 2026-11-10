@@ -688,26 +688,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309DE0);
 #endif
 
 #ifdef NON_MATCHING
-/* The object's right edge: its window's width plus its left edge (func_00309D50's search and
- * sum written out again; hard-functions.md: only the short-loop padding nop differs). */
+/* The object's right edge: its window's width plus its left edge (func_00309D50, inlined by
+ * the unit's -inline auto; hard-functions.md: only the short-loop padding nop differs). */
 extern "C" f32 func_00309E70(UnkMgrObj *obj) {
     s32 i = 0;
     while (D_004FDFD0->objs[i] != obj) {
         i++;
     }
     f32 width = D_004FDFD0->msgs->windows[i]->width;
-    s32 j = 0;
-    while (D_004FDFD0->objs[j] != obj) {
-        j++;
-    }
-    f32 half = D_004FDFD0->msgs->windows[j]->width;
-    f32 left;
-    if (obj->flags & 0x10000) {
-        left = obj->x - half / 2.0f;
-    } else {
-        left = obj->x;
-    }
-    return width + left;
+    return width + func_00309D50(obj);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309E70);
