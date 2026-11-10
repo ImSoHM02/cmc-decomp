@@ -4228,7 +4228,49 @@ extern "C" bool func_0019E450(igClut* clut) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019E490);
+extern "C" int func_0019E490(int format, int count, int* size, int* stride) {
+    switch (format) {
+    case 0:
+        *stride = 1;
+        break;
+    case 1:
+        *stride = 1;
+        break;
+    case 2:
+        *stride = 1;
+        break;
+    case 3:
+        *stride = 2;
+        break;
+    case 4:
+        *stride = 1;
+        break;
+    case 5:
+        *stride = 3;
+        break;
+    case 6:
+        *stride = 1;
+        break;
+    case 7:
+        *stride = 4;
+        break;
+    case 8:
+        *stride = 2;
+        break;
+    case 0x10000:
+        *stride = 1;
+        break;
+    case 0x10001:
+        *stride = 1;
+        break;
+    default:
+        *size = -2;
+        *stride = -2;
+        return *size;
+    }
+    *size = count * *stride;
+    return *size;
+}
 
 /* Copies src's palette settings into clut, and its entries too when copyData is set (alch182). */
 extern "C" void func_0019E5A0(igClut* clut, igClut* src, bool copyData) {
