@@ -181,7 +181,34 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2330);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B27F0);
 
+#ifdef NON_MATCHING
+/* Script opcode: the first live actor of this side's sixteen with 100 experience or more
+ * becomes D_004FE966 and the script goes on; with none it jumps by the operand
+ * (hard-functions.md: the offset and actor registers swap). */
+extern "C" s32 func_003B2B00(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 start = 0;
+    s32 end = 16;
+    u8 i;
+
+    if (D_0048FDE0.vars.side) {
+        start += 16;
+        end += 16;
+    }
+    for (i = start; i < end; i++) {
+        UnkActor *actor = &D_004FEA30[i];
+        if ((actor->flags & 1) && actor->info->exp >= 100) {
+            D_004FE966 = i;
+            D_0048FD40.pos += 2;
+            return 1;
+        }
+    }
+    D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2B00);
+#endif
 
 s32 func_003B2BF0(void) {
     UnkActor *actor = &D_004FEA30[D_004FE966];
