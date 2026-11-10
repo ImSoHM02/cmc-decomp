@@ -20,7 +20,7 @@ public:
     unsigned char _unknown1C[0x24 - 0x1C]; /* hand: alch78 */
     __internalObjectList* _unknown24; /* 0x24 func_00136FC0 appends to it (called from func_0015BF90, the enum meta maker) */ /* hand: alch78 */
     __internalObjectList* _unknown28; /* 0x28 func_00136FD0 appends function pointers to it (func_0015E080, called from arkRegisterFields bodies) */ /* hand: alch78 */
-    unsigned char _unknown2C[0x30 - 0x2C]; /* hand: alch78 */
+    __internalObjectList* _unknown2C; /* 0x2C a list of function pointers: func_00136FE0 appends to it after calling one on every meta object, func_00137060 calls them all with one argument */ /* hand: alch269 */
     igMemoryPool* _unknown30; /* 0x30 an igArenaMemoryPool made by func_00155C00; func_0015AB70/func_0015AB90 allocate and free through it */ /* hand: alch76 */
     igMemoryPool* _metaObjectPool; /* 0x34 func_00120590 makes placeholder metas in it */
     igRegistry* _registry; /* 0x38 read with func_001661C0 (igPsx2ControllerManager::init: "supportMultitap") */ /* hand: alch2 */

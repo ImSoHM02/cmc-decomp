@@ -9275,7 +9275,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135FF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136720);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136800);
+extern "C" void func_0014F3E0(void* block);
+/* Frees a meta object with its child, instance and field lists (func_0015D9B0 clears its name). */
+extern "C" void func_00136800(igMetaObject* meta) {
+    if (meta->_children) {
+        func_0014F610(meta->_children->_data);
+        func_0014F3E0(meta->_children);
+    }
+    if (meta->_instances) {
+        func_0014F610(meta->_instances->_data);
+        func_0014F3E0(meta->_instances);
+    }
+    func_0015D9B0(meta, NULL);
+    func_0014F610(meta->_metaFields->_data);
+    func_0014F3E0(meta->_metaFields);
+    func_0014F3E0(meta);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136880);
 
@@ -9302,9 +9317,21 @@ extern "C" void func_00136FD0(igArkCore* core, void (*function)()) {
     func_0014CFB0(core->_unknown28, (igObject*)function);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136FE0);
+/* Calls function on every meta object, then keeps it for the ones made later (0x2C list). */
+extern "C" void func_00136FE0(igArkCore* core, void (*function)(igMetaObject*)) {
+    for (int i = 0; i < core->_metaObjectList->_count; i++) {
+        function((igMetaObject*)core->_metaObjectList->_data[i]);
+    }
+    func_0014CFB0(core->_unknown2C, (igObject*)function);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00137060);
+/* Calls every function of the 0x2C list with one argument. */
+extern "C" void func_00137060(igArkCore* core, void* arg) {
+    int count = core->_unknown2C->_count;
+    for (int i = 0; i < count; i++) {
+        ((void (*)(void*))core->_unknown2C->_data[i])(arg);
+    }
+}
 
 extern "C" char* D_003F0018;
 
@@ -10448,7 +10475,17 @@ extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F360);
+extern "C" bool func_0013F360(void* owner, float a, int op, float b) {
+    switch (op) {
+    case 0:
+        return a == b;
+    case 1:
+        return a >= b;
+    case 2:
+        return a != b;
+    }
+    return false;
+}
 
 extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     switch (op) {
@@ -18250,7 +18287,17 @@ extern "C" void* func_00185A30(void* self, void* block, size_t size) {
     return realloc(block, size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185A40);
+/* igOsServices string copy: allocates through slot 0x10 (a null string copies the empty one). */
+extern "C" char* func_00185A40(igOsServices* self, const char* string) {
+    if (string == NULL) {
+        string = D_00427ED0;
+    }
+    char* copy = (char*)self->vfunc10(strlen(string) + 1);
+    if (copy != NULL) {
+        strcpy(copy, string);
+    }
+    return copy;
+}
 
 extern "C" void func_00185AB0(void* self, void* block) {
     free(block);
@@ -18368,11 +18415,22 @@ extern "C" void func_00186A90(unsigned int* bits, unsigned int index, unsigned i
     *word = (~(3 << shift) & *word) | (value << shift);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186AD0);
+/* Sets count consecutive two-bit entries of a packed array to value. */
+extern "C" void func_00186AD0(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value) {
+    while (count--) {
+        func_00186A90(bits, index, value);
+        index++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186B40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186BF0);
+/* Counts the 0x4000 two-bit entries of a packed array by value. */
+extern "C" void func_00186BF0(unsigned int* bits, int* counts) {
+    for (int i = 0; i < 0x4000; i++) {
+        counts[func_00186A60(bits, i)]++;
+    }
+}
 
 extern "C" void func_0018ACA0();
 
@@ -18623,7 +18681,11 @@ extern "C" void func_00187EB0() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00187F00);
+extern "C" igStringRef func_00188020(const char* prefix, const char* name);
+extern "C" char* func_00187F00(const char* name) {
+    igStringRef path = func_00188020(D_00470C78, name);
+    return func_0014F730(path._string);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__10igPsx2FileFPCc);
 
@@ -19120,7 +19182,22 @@ extern "C" int func_0018AD10() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AD20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018ADF0);
+extern "C" void* _sbrk(int size);
+/* Grows the heap by size, then pads the break up to the next 0x1000 boundary; -1 on failure. */
+extern "C" void* func_0018ADF0(void* self, int size) {
+    char* block = (char*)_sbrk(size);
+    if (block != (char*)-1) {
+        unsigned int offset = (unsigned int)block & 0xFFF;
+        if (offset != 0) {
+            int pad = 0x1000 - offset;
+            if (_sbrk(pad) == (void*)-1) {
+                return (void*)-1;
+            }
+            block += pad;
+        }
+    }
+    return block;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AE60);
 
