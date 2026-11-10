@@ -99,10 +99,14 @@ typedef struct UnkActor2 {
     /* 0x0C4 */ char pad0C4[4];
     /* 0x0C8 */ igObject *unkC8;
     /* 0x0CC */ UnkRefArray *unkCC;
-    /* 0x0D0 */ char pad0D0[0x26];
+    /* 0x0D0 */ char pad0D0[4];
+    /* 0x0D4 */ void **unkD4; /* 11 objects (func_00338C80) */
+    /* 0x0D8 */ char pad0D8[0x18];
+    /* 0x0F0 */ u32 flagsF0;
+    /* 0x0F4 */ char pad0F4[2];
     /* 0x0F6 */ u16 unkF6;
     /* 0x0F8 */ u16 record;
-    /* 0x0FA */ u16 unkFA;
+    /* 0x0FA */ s16 unkFA; /* read signed by func_00338C80 */
     /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
@@ -186,7 +190,42 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
+#ifdef NON_MATCHING
+extern "C" {
+s32 func_00214590(void *item, void *list);
+s32 func_00321EE0(UnkRenderer2 *scene, s32 index, void *obj);
+s32 func_00338C80(UnkActor2 *actor);
+}
+
+/* Takes back a pending flag-4 request: the object at unkC8 off the list at unkC0, else the
+ * attribute slot unkFA, else each of the 11 objects at unkD4; returns the result or the count. */
+s32 func_00338C80(UnkActor2 *actor) {
+    s32 count;
+    s32 i;
+
+    if (actor->flagsF0 & 4) {
+        actor->flagsF0 &= ~4;
+        if (actor->unkC8 != NULL) {
+            return func_00214590(actor->unkC8, actor->unkC0);
+        }
+        if (actor->unkFA >= 0) {
+            return func_00321EE0(D_00486518, actor->unkFA, actor->unkC0);
+        }
+        count = -1;
+        if (actor->unkD4 != NULL) {
+            for (i = 0; i < 11; i++) {
+                if (actor->unkD4[i] != NULL && func_00321EE0(D_00486518, i, actor->unkD4[i]) > -1) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338C80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338D70);
 
@@ -217,7 +256,7 @@ void func_00339590(void *arg0, s32 index) {
 }
 
 extern "C" {
-void func_00214590(void *item, void *list);
+s32 func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
 s32 func_003395D0(UnkActor2 *actor, igObject *obj);
 }
