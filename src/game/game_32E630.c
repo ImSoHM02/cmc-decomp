@@ -230,7 +230,6 @@ f32 func_00331DF0(UnkAnimTrack *track);
 f32 func_00331F20(UnkTrack *track, f32 speed);
 void func_00331F30(UnkAnimTrack *track);
 void func_001FECE0(igObject *anim);
-UnkClip *func_00332A90(UnkClip *clip);
 UnkObjRef func_00332D20(UnkClip *clip);
 s32 func_00332E20(UnkClip *clip, s32 arg1);
 s32 func_00332E60(UnkClip *clip, s32 arg1);
@@ -273,7 +272,6 @@ void func_00331140(UnkTrack *track);
 void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed);
 void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
-UnkClip *func_00332AD0(UnkClip *clip, s32 flags);
 
 extern UnkStage *D_004869B0;
 
@@ -653,40 +651,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332570);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003325D0);
 
-/* The clip's inline constructor. */
-UnkClip *func_00332A90(UnkClip *clip) {
-    clip->ref00._ptr = NULL;
-    clip->ref04._ptr = NULL;
-    clip->ref08._ptr = NULL;
-    clip->ref0C._ptr = NULL;
-    clip->ref10._ptr = NULL;
-    clip->ref14._ptr = NULL;
-    clip->ref18._ptr = NULL;
-    clip->ref1C._ptr = NULL;
-    clip->flags = 0;
-    clip->refs = NULL;
-    clip->unk4C = 0;
-    return clip;
+/* The clip's constructor (the eight references start empty). */
+UnkClip::UnkClip() {
+    flags = 0;
+    refs = NULL;
+    unk4C = 0;
 }
 
-/* The clip's deleting destructor: the body counts the wait down once, then the eight
- * references' inline destructors run. */
-UnkClip *func_00332AD0(UnkClip *clip, s32 flags) {
-    if (clip != NULL) {
-        func_00332E20(clip, 0);
-        clip->ref1C.~igRef();
-        clip->ref18.~igRef();
-        clip->ref14.~igRef();
-        clip->ref10.~igRef();
-        clip->ref0C.~igRef();
-        clip->ref08.~igRef();
-        clip->ref04.~igRef();
-        clip->ref00.~igRef();
-        if ((s16)flags > 0) {
-            func_0014F780(clip);
-        }
-    }
-    return clip;
+/* The clip's destructor: the wait counts down once, then the compiler adds the eight
+ * references' destructors and the delete. */
+UnkClip::~UnkClip() {
+    func_00332E20(this, 0);
 }
 
 UnkObjRef func_00332D20(UnkClip *clip) {

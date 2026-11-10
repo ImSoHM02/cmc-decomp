@@ -167,7 +167,6 @@ s32 func_002AB860(void);
 UnkStage *func_002AB8F0(UnkStage *stage);
 igMetaObject *func_002AB8E0(void);
 igResult func_002ABC60(s32 arg);
-UnkStage *func_002ABCC0(UnkStage *stage, s32 flags);
 void func_002ACC40(UnkStage *stage);
 s32 func_002ADB90(UnkStage *stage, s32 index);
 s32 func_002ABFC0(UnkStage *stage, UnkStageEntry *entry);
@@ -385,7 +384,7 @@ s32 func_002AB7A0(void) {
 
 s32 func_002AB860(void) {
     if (D_004869B0) {
-        func_002ABCC0(D_004869B0, 1);
+        delete D_004869B0;
         D_004869B0 = NULL;
     }
     if (D_004877F0) {
@@ -456,45 +455,34 @@ igResult func_002ABC60(s32 arg) {
     return D_00470B30->vfunc54()->vfuncD8(arg);
 }
 
-/* The stage's deleting destructor. */
+/* The stage's destructor (the compiler adds the members' destructors and the delete). */
 #ifdef NON_MATCHING
-UnkStage *func_002ABCC0(UnkStage *stage, s32 flags) {
+UnkStage::~UnkStage() {
     s32 i;
 
-    if (stage) {
-        stage->pendingCount = 0;
-        stage->loadStep = 0;
-        for (i = 0; i < 256; i++) {
-            func_002ADB90(stage, i);
-        }
-        func_002ACC40(stage);
-        for (i = 0; i < 320; i++) {
-            UnkClip *clip = &stage->clips[(u32)i];
-            if (clip && clip->wait) {
-                func_00332E20(clip, 0);
-            }
-        }
-        igObjectRef::release(stage->obj761C);
-        igObjectRef::release(stage->obj7620);
-        igObjectRef::release(stage->obj7628);
-        stage->renderer->vfunc60(0, 1);
-        D_00470B30->vfunc54()->vfunc58(stage->unk7614);
-        func_00164CA0(stage->renderer);
-        stage->renderer = NULL;
-        stage->unk7614 = 0;
-        stage->ref7630.~igRef();
-        stage->ref762C.~igRef();
-        stage->ref7624.~igRef();
-        stage->renderer.~igRef();
-        __destroy_arr(stage, (void *)func_00332AD0, 0x58, 0x140);
-        if ((s16)flags > 0) {
-            func_0014F780(stage);
+    pendingCount = 0;
+    loadStep = 0;
+    for (i = 0; i < 256; i++) {
+        func_002ADB90(this, i);
+    }
+    func_002ACC40(this);
+    for (i = 0; i < 320; i++) {
+        UnkClip *clip = &clips[(u32)i];
+        if (clip && clip->wait) {
+            func_00332E20(clip, 0);
         }
     }
-    return stage;
+    igObjectRef::release(obj761C);
+    igObjectRef::release(obj7620);
+    igObjectRef::release(obj7628);
+    renderer->vfunc60(0, 1);
+    D_00470B30->vfunc54()->vfunc58(unk7614);
+    func_00164CA0(renderer);
+    renderer = NULL;
+    unk7614 = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ABCC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", __dt__8UnkStageFv);
 #endif
 
 /* The slot of a stage entry, or -1. */

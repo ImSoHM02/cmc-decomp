@@ -31,7 +31,7 @@ public:
     virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
     virtual int vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual int vfunc90(int offset, int whence); /* 0x90 seek in the buffer: -1 outside it */ /* hand: rename5 */
     virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
     virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
     bool _bIsOpen; /* 0x2C igBoolMetaField */
