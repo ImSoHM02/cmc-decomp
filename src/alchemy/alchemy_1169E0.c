@@ -15100,7 +15100,18 @@ unsigned short igObjectRefArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+#ifdef NON_MATCHING
+void igObjectRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+    for (int i = 0; i < _num; i++) {
+        igObject* ref = ((igObject**)((char*)object + _offset))[i];
+        if (ref) {
+            func_00160930(ref, function, userData);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__25igObjectRefArrayMetaFieldFP8igObjectPFP8igObjectP11igMetaFieldPv_iPv);
+#endif
 
 bool igObjectRefArrayMetaField::vfuncAC(igObject* object1, igObject* object2) {
     for (int i = 0; i < _num; i++) {
