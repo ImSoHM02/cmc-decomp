@@ -5752,7 +5752,21 @@ extern "C" void func_001A7470() {
     func_0015B730(igVertexArray1_1_k_blendWeights, D_00435050);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A74B0);
+extern "C" unsigned int func_0014F670(void* block);
+
+extern "C" void func_001A74B0(igVertexArray1_1* array) {
+    if (array->_vdata) {
+        int size = func_0014F670(array->_vdata);
+        int extra = 0x4C - size;
+        if (extra > 0) {
+            array->_vdata = (void**)func_00160C80(array, array->_vdata, 0x4C);
+            memset((char*)array->_vdata + size, 0, extra);
+        }
+    }
+    if (!array->_memPool) {
+        array->_memPool = func_00160E30(array);
+    }
+}
 
 int func_001A7590(unsigned int bits) {
     int count = 0;
