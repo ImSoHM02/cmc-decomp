@@ -28,7 +28,7 @@ public:
     virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (vtab2) */
     virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (vtab2) */
     virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (vtab2) (alch123) */
-    virtual void vfunc74(); /* 74: func_00161760 (vtab2) */
+    virtual void vfunc74(igIGBFile* file); /* 74: func_00161760 (vtab2) */ /* hand: rename7 */
     virtual void vfunc78(); /* 78: func_001617E0 (vtab2) */
     virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (vtab2; file argument alch133) */
     virtual void vfunc58(); /* 58: func_001619F0 (vtab2) */

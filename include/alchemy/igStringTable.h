@@ -16,7 +16,7 @@ class igIntListNoClean;
 class igStringTable : public igObject {
 public:
     IG_DECLARE_META(igStringTable)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual int vfunc54(const char* string); /* 0x54 hash bucket of a string (_hashIndex count) */ /* hand: rename7 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(int hashCapacity); /* 0x5C sets the hash capacity and rebuilds _hashIndex (alch131) */
     int _capacity; /* 0x08 igIntMetaField */
