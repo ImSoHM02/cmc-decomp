@@ -9135,7 +9135,21 @@ extern "C" igMetaEnum* func_00134EA0() {
     return D_00470900;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134EF0);
+extern "C" int func_00167CB0(const char* format, ...);
+extern "C" const char D_00429720[];
+extern "C" bool D_0046E814;
+
+extern "C" void func_00134EF0(igArkCore* core, int version) {
+    if (version != 3000 && core->_failOnDllVersionMismatch == 1 && !D_0046E814) {
+        int answer = func_00167CB0(D_00429720, 3000, version);
+        if (answer == 1) {
+            return;
+        }
+        if (answer == 2) {
+            D_0046E814 = 1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134F50);
 
@@ -9166,7 +9180,16 @@ igMetaObject* igMediaFile::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135F90);
+extern "C" void func_0013FE10(igEventTracker* tracker, const char* name);
+extern "C" const char D_00429998[];
+
+extern "C" void func_00135F90(igArkCore* core) {
+    core->_unknown15 = true;
+    if (core->_eventTracker) {
+        core->_eventTracker->vfuncB0();
+        func_0013FE10(core->_eventTracker, D_00429998);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135FF0);
 
@@ -9481,7 +9504,11 @@ unsigned short igCharArrayMetaField::vfunc5C() {
     return _num;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00138980);
+extern "C" void func_00138980(igCharArrayMetaField* field, int index, char value) {
+    field->vfunc84(NULL);
+    char* data = (char*)field->_default;
+    data[index] = value;
+}
 
 int igCharMetaField::vfuncD8(void* value, const char* string) {
     int count = 0;

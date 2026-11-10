@@ -8,11 +8,14 @@
 class igRegistry; /* hand: alch2 */
 class igDriverDatabase; /* hand: alch132 */
 class igSymbolTable; /* hand: alch195 */
+class igEventTracker; /* hand: alch252 */
 
 class igArkCore {
 public:
     bool _poolsReady; /* 0x00 set: func_00159510/func_00159550 go through igObject's operator new/delete, else malloc/free */ /* hand: alch39 */
-    unsigned char _unknown01[0x18 - 0x01]; /* hand: alch39 */
+    unsigned char _unknown01[0x15 - 0x01]; /* hand: alch39 */
+    bool _unknown15; /* 0x15 set by func_00135F90 (before the event tracker's "exitPre"); func_00134DA0 calls that when it is clear */ /* hand: alch252 */
+    unsigned char _unknown16[0x18 - 0x16]; /* hand: alch252 */
     __internalObjectList* _metaObjectList; /* 0x18 func_00136F70 appends to it, func_00136F80 finds a meta object in it by name */ /* hand: alch78 */
     unsigned char _unknown1C[0x24 - 0x1C]; /* hand: alch78 */
     __internalObjectList* _unknown24; /* 0x24 func_00136FC0 appends to it (called from func_0015BF90, the enum meta maker) */ /* hand: alch78 */
@@ -25,7 +28,10 @@ public:
     void* _unknown40; /* 0x40 read by func_001691E0 */ /* hand: alch72 */
     unsigned char _unknown44[0x50 - 0x44]; /* hand: alch72 */
     igSymbolTable* _symbolTable; /* 0x50 func_00157810 builds it from the executable's ELF file (igElfFile slot 0x68); igCallStackTracer::vfunc5C tests it */ /* hand: alch195 */
-    unsigned char _unknown54[0x20C - 0x54]; /* hand: alch195 */
+    igEventTracker* _eventTracker; /* 0x54 func_00135F90 calls its slot 0xB0, then func_0013FE10(tracker, "exitPre") */ /* hand: alch252 */
+    unsigned char _unknown58[0x75 - 0x58]; /* hand: alch252 */
+    bool _failOnDllVersionMismatch; /* 0x75 func_00134EF0 reports a header version other than 3000 only when set (message names the alchemy.ini CORE key) */ /* hand: alch252 */
+    unsigned char _unknown76[0x20C - 0x76]; /* hand: alch252 */
     char _eventTrackerFileName[0x80]; /* 0x20C registry "eventTrackerFileName" (func_00157810), set by func_00137230 */ /* hand: alch244 */
     char _systemPoolEventTrackerFileName[0x80]; /* 0x28C registry "systemPoolEventTrackerFileName", set by func_00137280 */ /* hand: alch244 */
     char _symbolsFileName[0x80]; /* 0x30C registry "symbolsFileName", set by func_001372D0 */ /* hand: alch244 */
