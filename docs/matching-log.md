@@ -4982,3 +4982,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 ## rename3
 - **Renames:** `__ct__24igDriverDatabaseSettingsFv` (0x13F550), `__ct__23igDriverDatabaseSectionFi` (0x13F700), the deleting destructors `__dt__21igDriverDatabaseEntryFv` (0x13DC10), `__dt__24igDriverDatabaseSettingsFv` (0x13F5B0), `__dt__23igDriverDatabaseSectionFv` (0x13F770), and `_ctype_` (0x43F978, `include/ctype.h`). Re-split and full build byte-identical. The igDriverDatabase method names stay proposals (invented roles).
 - **func_0013E110:** 8 diffs after the rename with alch259's body (row updated); the settings-name local before the NULL test is much worse (104).
+
+## alch253
+- `func_00245F70` exact and unguarded: the Status test as one asm, `asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6" : "=r"(status) : : "$6");` then `if (status & 1)`. Evidence: the `srl` register is `a2` in all three functions using the test (`0x245DA0`, `0x245F70`, `0x246910`), also where `a0`/`a1` are free; the one-line `mfc0` form gives `a0`/`v1` in `0x245DA0`. Ruling needed: the asm holds `srl`/`and`, which the compiler can emit, but `$a2` is hard-coded in the original.
+- `func_00245DA0` moved to the same asm: 16 -> 13 diffs (only the `s0`/`s1` item/channel swap left; row).
+- `func_00261070` (`* 9 * 64` the same 24) and `func_0023E8F0` (an `int` return of `func_0023DD00()` the same 9): rows updated.
+- `func_002468E0` as `extern "C" asm void` with `.set noreorder`, a label and `bc0f label`: bytes equal, but objdiff counts the `bc0f` (the game has a PC16 relocation to `func_002468E0` itself; `bc0f func_002468E0` does not assemble). Not kept.
