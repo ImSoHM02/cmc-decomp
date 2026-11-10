@@ -1157,7 +1157,6 @@ void func_002ADD50(UnkStage *stage) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ADD50);
 #endif
 
-#ifdef NON_MATCHING
 void func_002ADDE0(UnkStage *stage) {
     s32 i;
 
@@ -1168,9 +1167,6 @@ void func_002ADDE0(UnkStage *stage) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ADDE0);
-#endif
 
 #ifdef NON_MATCHING
 void func_002ADE70(UnkStage *stage, s32 arg1) {
