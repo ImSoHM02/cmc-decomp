@@ -4903,3 +4903,11 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_003ABFA0:** the ruled reference local gives 46 (`operator=` re-reads `_ptr` through the reference); the game86 body stays.
 - **func_00332570:** a `states` local with `do`/`while`: 16 (worse); parked.
 - Prototype fixes: `func_00324E50(UnkEffectList *, s32, s32)` in game_3239B0, `func_003916E0(UnkActor *, s32)` and `void func_00396DE0(void)` in game_38C400.
+
+## game88, 2026-11-10
+- **func_00373B40:** exact and unguarded (key item flag word view `UnkKeyFlags373`; `s32 mode`, the game does not re-sign-extend the `s8`).
+- **func_00381270:** 68 -> 37: a byte offset `off = id / 5 * 10` stepped with `i` (MWCC does not strength-reduce `(a + i) * 2`, and a 2D view keeps base plus row apart); `count` declared before `i`. Registers left.
+- **func_003B2B00:** new NON_MATCHING, 5 diffs (`s32 start`/`end`, `for (i = start; ...)` with `u8 i`; offset/actor register swap as `func_003B7B50`).
+- **func_00309E70:** new NON_MATCHING, the padding `nop` of its neighbours only.
+- **func_00396DE0**, **func_00324E50:** helper and whole-byte tries in their rows; no change.
+- Skipped: `func_0039B000` (switch with a jump table in the shared data file `data_459290`).

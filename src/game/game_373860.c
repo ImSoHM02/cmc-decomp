@@ -189,7 +189,6 @@ extern "C" s32 func_00373B30(s32 *table, s32 i) {
     return table[i];
 }
 
-#ifdef NON_MATCHING
 /* A key item's flags (view): the high half is set (mode > 0), cleared (mode 0) or replaced
  * (mode < 0) from `bits`; 0x1000000 and 0x2000000 are passed on to func_002B02D0 and
  * func_002B0360, and either of them marks 0x30 bits 0-1. */
@@ -224,9 +223,6 @@ extern "C" void func_00373B40(UnkKeyFlags373 *obj, u32 bits, s32 mode) {
         obj->dirty |= 3;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373B40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373C20);
 

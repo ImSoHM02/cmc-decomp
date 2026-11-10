@@ -564,6 +564,8 @@ A card part record (`UnkBattlePart`, 0x578 of them at state + 0xF08, five per ca
 - `func_002D5520` sorts `D_004933B0` by Manhattan distance on the board from an actor (`func_00377AD0` gives the cell).
 - The camera's chained animations (`func_0036D560`): when a non-looping clip ends and no next clip exists, the game does `flags &= 8`, which clears everything but the chain bit. The code reads like a typo for `~8`, and it stays that way here.
 - A packed camera clip word holds the stage clip number in its low 32 bits and the frame set in its high 32 bits; -1 is free.
+- Script opcode `func_003B2B00` (game88): the first live actor of the current side's sixteen (0-15 or 16-31) with 100 experience or more is stored in `D_004FE966` and the script goes on; with none the script jumps by the operand.
+- `func_00373B40(item, bits, mode)` (game88), called by script opcode handlers in game_2BB7A0: a key item's flag word at 0x38 gets its high half set (mode > 0), cleared (0) or replaced (< 0) from `bits`; 0x1000000 and 0x2000000 are passed on to `func_002B02D0`/`func_002B0360` and mark 0x30 bits 0-1. Nothing happens unless the item's bit 0 is set.
 
 ## Attack block and battle sound (views1)
 
