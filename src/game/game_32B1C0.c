@@ -810,17 +810,17 @@ s32 func_0032E100(s32 code) {
     case 0xEF:
         return D_005050B8[code];
     case 0xDF: {
-        u16 best;
         u16 found;
-        s32 i;
         UnkActor *actor;
+        s32 i;
+        u16 best;
 
         func_003CB120();
         best = 0xFFFF;
         found = best;
         actor = D_004FEC70;
         for (i = 1; i < 16; i++, actor++) {
-            if ((actor->flags & 1) && !actor->info->bits10.bit4 && D_005097C0.ranks[i] < best) {
+            if ((actor->flags & 1) && !actor->info->bits10.bit4 && best > D_005097C0.ranks[i]) {
                 best = D_005097C0.ranks[i];
                 found = i;
             }
