@@ -65,7 +65,9 @@ typedef struct UnkMgrObj {
 
 /* A text window (view of game/message.h's UnkTextWindow): its size. */
 typedef struct UnkMsgWindow300 {
-    /* 0x0000 */ char pad0000[0x1A2C];
+    /* 0x0000 */ char pad0000[0x808];
+    /* 0x0808 */ struct UnkGlyphSet *glyphs; /* func_00311E40 */
+    /* 0x080C */ char pad080C[0x1220];
     /* 0x1A2C */ s16 width;
     /* 0x1A2E */ s16 height;
 } UnkMsgWindow300;
@@ -89,7 +91,8 @@ typedef struct UnkMgr3A88 {
     /* 0x3880 */ u8 unk3880; /* bit 0: func_00305DA0 does nothing */
     /* 0x3881 */ char pad3881[3];
     /* 0x3884 */ UnkMsgTable300 *msgs; /* the message table (game/message.h) */
-    /* 0x3888 */ char pad3888[0x200];
+    /* 0x3888 */ UnkList300 *texts[64]; /* func_00306210 */
+    /* 0x3988 */ UnkList300 *texts2[64];
 } UnkMgr3A88;
 
 typedef struct UnkObj306310 {
@@ -580,7 +583,37 @@ UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_00311E40(struct UnkGlyphSet *set, u8 on);
+/* Shows (on) or hides an object: sets or clears its flag bit 0, switches each of its units
+ * (func_0031D490) and the glyphs of its message window (the manager's window at its index). */
+extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
+    UnkKeyNode *node = obj->keys.head;
+    s32 i = 0;
+    UnkMsgWindow300 *window;
+
+    while (D_004FDFD0->objs[i] != obj) {
+        i++;
+    }
+    window = D_004FDFD0->msgs->windows[i];
+    if (on) {
+        obj->flags |= 1;
+    } else {
+        obj->flags &= ~1;
+    }
+    for (; node != NULL; node = node->next) {
+        UnkUnit *unit = D_004FE0D0->units[node->key];
+        if (unit != NULL ? true : false) {
+            func_0031D490(unit, on);
+        }
+    }
+    if (window != NULL) {
+        func_00311E40(window->glyphs, on);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003060A0);
+#endif
 
 extern "C" void *func_002B03F0(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
 extern "C" void func_002B6340(void *value, void (*callback)(void *, void *), void *arg);
@@ -597,7 +630,41 @@ extern "C" void func_003061A0(void *obj, s16 x, s16 y, s32 time, s32 mode) {
     func_002B6340(func_002B03F0(obj, &target, time, mode), func_0030A030, obj);
 }
 
+#ifdef NON_MATCHING
+extern "C" UnkList300 *func_0030A220(UnkList300 *list);
+extern "C" void func_0030A2A0(UnkList300 *list);
+/* Clears obj's two text buffers (by its index in the manager), creating them when missing. */
+extern "C" void func_00306210(UnkMgrObj *obj) {
+    s32 i = 0;
+    u8 n;
+    UnkList300 *text;
+
+    while (D_004FDFD0->objs[i] != obj) {
+        i++;
+    }
+    n = i;
+    if (D_004FDFD0->texts[n] == NULL) {
+        text = (UnkList300 *)func_0014F420(0x1210);
+        if (text != NULL) {
+            text = func_0030A220(text);
+        }
+        D_004FDFD0->texts[n] = text;
+    } else {
+        func_0030A2A0(D_004FDFD0->texts[n]);
+    }
+    if (D_004FDFD0->texts2[n] == NULL) {
+        text = (UnkList300 *)func_0014F420(0x1210);
+        if (text != NULL) {
+            text = func_0030A220(text);
+        }
+        D_004FDFD0->texts2[n] = text;
+    } else {
+        func_0030A2A0(D_004FDFD0->texts2[n]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306210);
+#endif
 
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size) {
     memcpy(obj->data, src, size);
