@@ -5354,3 +5354,11 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Guarded: igLocationTable::vfunc6C (6 words, grow test; row). Not tried: igSymbolTable::vfunc6C (needs slot 0x74; row).
 - Scripts in `build/rename9/`: `rename.py`, `bool160.py`, `guardnm.py`, `docs.py`, `vdiff.py` (differing lines of a `try.sh -v` output); blocks `b1.txt`, `b2.txt`, `nm.txt`.
 - GATES rename9: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (5 now 100%), 0 worse, 0 new; matched functions 8371 -> 8376
+
+## alch280
+
+- Exact and linked in place (alchemy_1169E0, all bare INCLUDE_ASM before): `func_00148090` (igIGBFile: allocate `_objBuf` from the temporary pool, then each entry's vfunc90), `func_00148E60` (read the meta-object buffer; `igResult result = D_0042B270; if (!ok) result = D_0042B278;` gives the delay-slot select, a ternary picks the address instead), `func_00149AB0` (`_basePath` cut at its last `/` or `\\`; the loop is `i = strlen(...); while (--i >= 0)`), `func_0014BC40` (each entry's vfunc80(!_concreteState)), `func_00153C90` (memory-pool start-up: two igMemoryPoolArrays, D_00470A98/D_00470AA0 = pool), `func_0015AAC0` (igMemoryPoolArray append, grows by 4), `func_0015B000` (igMemoryRefMetaField: count the references of a ref-counted object array), `func_0015F060` (igObject set-up from a meta: vtable, count 1, pool index; twin of igObject(meta, flag)), `func_0015F1D0` (igObject's own registration: vtable from a temporary instance, instance function, size 8).
+- Prototype: func_0013DE50 and func_0013D9E0 take `char* text` (the body uses it as a parse cursor, `&text` is a `char**`), not `igFile*`.
+- Not done: `func_0013DE50` (row: s1/s2 swap). `func_0014DE20` needs igMedia slot 0x78 as `(const char* name, int length)`; `func_0015F790` calls igObject slot 0x08 with `1` (placeholder takes none); `func_0015E780` walks the igObjectRef the register function returns as a list with data at 0x08 and count at 0x0C (class not identified).
+- Scripts in `build/alch280/`: `sh.py UNIT FUNC...` (asm without address columns), `docs.py`; blocks `b1.txt`..`b9.txt`.
+- GATES alch280: build OK, gates 4/4 passed, 0 WARN/HIT, 9 better (9 now 100%), 0 worse, 0 new; matched functions 8376 -> 8385
