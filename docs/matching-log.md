@@ -5001,3 +5001,10 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_00246910:** first full body (199 of 203), kept out of src (equiv_check WARN on the address forms); row with the four causes (v1 across the call, the FIFO address hoisted to `s3`, `lui at` stores, double sign extension).
 - **func_00245DA0:** four more spellings (append inline, pop inline, item read first, declaration order), all 13; row updated.
 - **func_00244690:** already `int` in `alchemy_241750.c` (nothing to do).
+
+## game95
+- **func_0033BD50:** exact and unguarded. A request's owned object deleted written out: its two parts' deleting destructors, explicit `ref140.~igRef()` then `ref13C.~igRef()`, the base part through `func_00335A00(obj, 0)` and `func_0014F780`; views `UnkOwned33B` and `UnkOwnerReq` in game_337FF0.
+- **func_002F2E80, func_002F4170:** exact (game_2E7D50). The card-error tests are `switch`es: the compare chains and slot fills follow from the case labels (`case 1: case 10: default:` sharing one `return 1`).
+- **func_00338C80:** guarded at 1 diff (`slti` against `slt` with a register zero); `UnkActor2` gains `unkD4` and `flagsF0`, `unkFA` is `s16`, `func_00214590` returns `s32`.
+- **func_003B8C70:** row only (compiler 3 and 4; the guarded body drew an equiv_check WARN on our loop-entry guard); its prototype in game_3B8680 now takes `(UnkFileQueue *, UnkFileReq *, s32 remove)`.
+- **func_002A9BB0, func_003060A0, func_002F28F0:** rows updated (member inline, shared helper, second-loop pair: no gain).

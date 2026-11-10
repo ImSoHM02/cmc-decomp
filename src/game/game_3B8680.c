@@ -114,7 +114,7 @@ s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
 void *func_003BAE10(s32 size);
 void func_003BBC40(void);
 
- s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(void);
+ s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
 s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
    
  s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);

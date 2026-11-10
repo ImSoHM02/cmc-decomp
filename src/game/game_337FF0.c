@@ -99,10 +99,14 @@ typedef struct UnkActor2 {
     /* 0x0C4 */ char pad0C4[4];
     /* 0x0C8 */ igObject *unkC8;
     /* 0x0CC */ UnkRefArray *unkCC;
-    /* 0x0D0 */ char pad0D0[0x26];
+    /* 0x0D0 */ char pad0D0[4];
+    /* 0x0D4 */ void **unkD4; /* 11 objects (func_00338C80) */
+    /* 0x0D8 */ char pad0D8[0x18];
+    /* 0x0F0 */ u32 flagsF0;
+    /* 0x0F4 */ char pad0F4[2];
     /* 0x0F6 */ u16 unkF6;
     /* 0x0F8 */ u16 record;
-    /* 0x0FA */ u16 unkFA;
+    /* 0x0FA */ s16 unkFA; /* read signed by func_00338C80 */
     /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
@@ -186,7 +190,42 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
+#ifdef NON_MATCHING
+extern "C" {
+s32 func_00214590(void *item, void *list);
+s32 func_00321EE0(UnkRenderer2 *scene, s32 index, void *obj);
+s32 func_00338C80(UnkActor2 *actor);
+}
+
+/* Takes back a pending flag-4 request: the object at unkC8 off the list at unkC0, else the
+ * attribute slot unkFA, else each of the 11 objects at unkD4; returns the result or the count. */
+s32 func_00338C80(UnkActor2 *actor) {
+    s32 count;
+    s32 i;
+
+    if (actor->flagsF0 & 4) {
+        actor->flagsF0 &= ~4;
+        if (actor->unkC8 != NULL) {
+            return func_00214590(actor->unkC8, actor->unkC0);
+        }
+        if (actor->unkFA >= 0) {
+            return func_00321EE0(D_00486518, actor->unkFA, actor->unkC0);
+        }
+        count = -1;
+        if (actor->unkD4 != NULL) {
+            for (i = 0; i < 11; i++) {
+                if (actor->unkD4[i] != NULL && func_00321EE0(D_00486518, i, actor->unkD4[i]) > -1) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338C80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338D70);
 
@@ -217,7 +256,7 @@ void func_00339590(void *arg0, s32 index) {
 }
 
 extern "C" {
-void func_00214590(void *item, void *list);
+s32 func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
 s32 func_003395D0(UnkActor2 *actor, igObject *obj);
 }
@@ -465,7 +504,54 @@ void func_0033BD10(UnkRequest *request) {
     D_004869B0->renderer->vfunc60(&request->active, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BD50);
+/* An object a request may own (view): two references, then two parts with their own deleting
+ * destructors; its base part is destroyed by func_00335A00. */
+typedef struct UnkOwned33B {
+    /* 0x000 */ char pad000[0x13C];
+    /* 0x13C */ igRef<igObject> ref13C;
+    /* 0x140 */ igRef<igObject> ref140;
+    /* 0x144 */ void *unk144; /* func_002AF2D0 */
+    /* 0x148 */ char pad148[0x24];
+    /* 0x16C */ void *unk16C; /* func_00341C40 */
+} UnkOwned33B;
+
+/* A request that owns an object (flag 0x800). */
+typedef struct UnkOwnerReq {
+    /* 0x00 */ UnkOwned33B *obj;
+    /* 0x04 */ char pad04[0x10];
+    /* 0x14 */ u32 flags;
+} UnkOwnerReq;
+
+extern "C" {
+void func_002AF2D0(void *p, s32 flags);
+void func_00341C40(void *p, s32 flags);
+void *func_00335A00(void *p, s32 flags);
+s32 func_0033BD50(UnkOwnerReq *req);
+}
+
+/* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base
+ * (func_00335A00), then frees it and clears flags 0x400 and 0x800. */
+s32 func_0033BD50(UnkOwnerReq *req) {
+    UnkOwned33B *obj = req->obj;
+
+    if (req->flags & 0x800) {
+        if (obj->unk144 != NULL) {
+            func_002AF2D0(obj->unk144, 1);
+        }
+        if (obj->unk16C != NULL) {
+            func_00341C40(obj->unk16C, 1);
+        }
+        if (obj != NULL) {
+            obj->ref140.~igRef();
+            obj->ref13C.~igRef();
+            func_00335A00(obj, 0);
+            func_0014F780(obj);
+        }
+        req->flags &= ~0xC00;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BE70);
 
