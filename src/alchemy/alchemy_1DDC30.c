@@ -9850,7 +9850,16 @@ void igGeometry::vfunc64(const igMatrix44f* m) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__10igGeometryFv);
+void igGeometry::vfunc74() {
+    unsigned int count = _attributes->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        ((igAttr**)_attributes->_data)[i]->vfunc68();
+    }
+    igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
+    if (attr) {
+        attr->vfunc68();
+    }
+}
 
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on) {
     unsigned int count = geometry->_attributes->_count;
@@ -10473,7 +10482,16 @@ bool igNode::vfunc7C(igNode* parent) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__6igNodeFP6igNode);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222830);
+extern "C" int D_003F68B8;
+void func_00222830(igNode* node, int flags) {
+    flags &= D_003F68B8;
+    if ((flags & node->_flags) != flags) {
+        node->_flags |= flags;
+        for (int i = 0; i < node->vfunc54(); i++) {
+            func_00222830(node->vfunc58(i), node->_flags);
+        }
+    }
+}
 
 void igNode::vfunc24() {
     igNamedObject::vfunc24();
@@ -11589,7 +11607,18 @@ extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
     return ((int*)D_00474028[hash]->_data)[found];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231980);
+extern "C" void func_0014F610(void* block);
+extern "C" void func_00231980() {
+    if (D_00474028) {
+        for (int i = 0; i < 9991; i++) {
+            if (D_00474028[i]) {
+                igObjectRef::release(D_00474028[i]);
+            }
+        }
+        func_0014F610(D_00474028);
+    }
+    D_00474028 = NULL;
+}
 
 #ifdef NON_MATCHING
 extern "C" int func_00231A20(int value, igIntList* list, igVertexArray* arg) {
