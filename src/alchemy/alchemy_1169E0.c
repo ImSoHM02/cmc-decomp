@@ -15081,11 +15081,27 @@ extern "C" void func_00163FA0(igFile* file) {
     D_00470B18 = file;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164010);
+extern "C" void func_00164080(const char* format, va_list args);
+
+/* printf-style output through func_00164080. */
+extern "C" void func_00164010(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    func_00164080(format, args);
+    va_end(args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164080);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164130);
+extern "C" void func_001641A0(const char* format, va_list args);
+
+/* printf-style output through func_001641A0. */
+extern "C" void func_00164130(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    func_001641A0(format, args);
+    va_end(args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001641A0);
 
@@ -15360,13 +15376,28 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167980);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167BD0);
+extern "C" int func_00167ED0(int level, const char* format, va_list args);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167C40);
+extern "C" int func_00167BD0(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    return func_00167ED0(4, format, args);
+}
+
+/* Report at level 6. */
+extern "C" int func_00167C40(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    return func_00167ED0(6, format, args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167CB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167D20);
+extern "C" int func_00167D20(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    return func_00167ED0(2, format, args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167D90);
 
