@@ -504,7 +504,58 @@ void func_0033BD10(UnkRequest *request) {
     D_004869B0->renderer->vfunc60(&request->active, 1);
 }
 
+#ifdef NON_MATCHING
+/* An object a request may own (view): two references, then two parts with their own deleting
+ * destructors; its base part is destroyed by func_00335A00. */
+typedef struct UnkOwned33B {
+    /* 0x000 */ char pad000[0x13C];
+    /* 0x13C */ igRef<igObject> ref13C;
+    /* 0x140 */ igRef<igObject> ref140;
+    /* 0x144 */ void *unk144; /* func_002AF2D0 */
+    /* 0x148 */ char pad148[0x24];
+    /* 0x16C */ void *unk16C; /* func_00341C40 */
+} UnkOwned33B;
+
+/* A request that owns an object (flag 0x800). */
+typedef struct UnkOwnerReq {
+    /* 0x00 */ UnkOwned33B *obj;
+    /* 0x04 */ char pad04[0x10];
+    /* 0x14 */ u32 flags;
+} UnkOwnerReq;
+
+extern "C" {
+void func_002AF2D0(void *p, s32 flags);
+void func_00341C40(void *p, s32 flags);
+void *func_00335A00(void *p, s32 flags);
+s32 func_0033BD50(UnkOwnerReq *req);
+}
+
+/* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base
+ * (func_00335A00), then frees it and clears flags 0x400 and 0x800. */
+s32 func_0033BD50(UnkOwnerReq *req) {
+    UnkOwned33B *obj = req->obj;
+
+    if (req->flags & 0x800) {
+        if (obj->unk144 != NULL) {
+            func_002AF2D0(obj->unk144, 1);
+        }
+        if (obj->unk16C != NULL) {
+            func_00341C40(obj->unk16C, 1);
+        }
+        if (obj != NULL) {
+            obj->ref140.~igRef();
+            obj->ref13C.~igRef();
+            func_00335A00(obj, 0);
+            func_0014F780(obj);
+        }
+        req->flags &= ~0xC00;
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BD50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BE70);
 
