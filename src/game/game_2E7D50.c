@@ -5,6 +5,13 @@
 #include "alchemy/igMatrixStack.h"
 #include "string.h"
 #include "game/stage.h"
+extern "C" UnkBattleState *D_00493350[2];
+extern "C" u8 D_00417800[][0x1C];
+extern "C" u64 func_003D4B70(void);
+extern "C" void func_003D4B80(void *dst, void *src, u32 size);
+extern "C" s32 func_003189D0(u16 first, u16 count);
+extern "C" void func_003188D0(u16 first, u16 count, u16 value);
+extern "C" s32 func_00318890(u16 flag);
 extern "C" s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 func_002ADCC0(UnkStage *stage, s32 slot);
 extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
@@ -675,6 +682,12 @@ extern "C" s32 func_002F3010(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
 #endif
 
+/* Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346, game101; hard-functions.md): the card-error returns' blocks (as func_002F3010), the
+ * switch bodies' placement and the game's 8-way unrolled loops. Battle opcode: saves the battle
+ * state to card record unk010 (file unk010 / 3): checks the file's records (command 12 for an
+ * empty file, else 8), formats it on error 2 or 6, restores the saved state for flag 0x445
+ * (2 or 3), writes the record and its save-image entry, then rewrites the save image around
+ * command 9 with the file's rounds set aside (steps 5-7). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3180);
 
 extern "C" {

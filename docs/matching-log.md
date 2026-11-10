@@ -5138,3 +5138,8 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
   `_threadList->append(thread)` gives 17 (inline locals coloured first: index s0, list s1,
   priority s2, id s3). `__ct__7igGroupFv` writes three vtables: skipped.
 - Gates: build OK, 4/4, 0 WARN/HIT, 10 better, 0 worse; 8272 -> 8282.
+
+## game101
+- `func_002ABCC0`: the real `UnkStage::~UnkStage()` matches (189 instructions, checked with objdump against the target words); waits on the symbol renames in the hard-functions row.
+- `func_002F3180`: written and guarded (75%); headers: `UnkCardManager.unk158[3]`, `UnkSaveEntry.bytes18` (union with `unk18`), `UnkBattleState.unk8A0`, `vars.unk14B`, `vars.unk151`.
+- Switch compare trees (2.3): the cases are compared in reverse label order (step 1: labels 0, 1, 10, 7 give the game's 7, 10, 1, 0).

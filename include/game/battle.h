@@ -132,12 +132,13 @@ typedef struct UnkBattleState {
             /* 0x0148 */ u8 stage;
             /* 0x0149 */ u8 unk149;
             /* 0x014A */ u8 unk14A;
-            /* 0x014B */ char pad014B;
+            /* 0x014B */ u8 unk14B;
             /* 0x014C */ u16 unk14C;
             /* 0x014E */ u8 unk14E;
             /* 0x014F */ u8 round; /* counted up when play is back at the first player */
             /* 0x0150 */ u8 side; /* the player whose turn it is (D_0048FF30) */
-            /* 0x0151 */ char pad0151[0xF];
+            /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (func_002F3180) */
+            /* 0x0152 */ char pad0152[0xE];
             /* 0x0160 */ s16 unk160;
             /* 0x0162 */ char pad0162[0x20];
             /* 0x0182 */ u8 unk182;
@@ -157,7 +158,7 @@ typedef struct UnkBattleState {
     /* 0x0198 */ UnkBattleCard cards[32];
     /* 0x02D8 */ UnkBattleItem items[50];
     /* 0x03A0 */ UnkActorInfo infos[32];
-    /* 0x08A0 */ char pad08A0[0x28];
+    /* 0x08A0 */ u8 unk8A0[0x28];
     /* 0x08C8 */ union {
         UnkPlayer players[2];
         UnkBattleAIParams ai;
