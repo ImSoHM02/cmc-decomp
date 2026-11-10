@@ -13490,7 +13490,16 @@ extern "C" igResult func_00159400(igNamedPoolTable* table) {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159480);
+extern "C" igNamedPoolTable* func_00159480() {
+    if (D_00470AE0 > 0 && D_00470AE0 <= 4) {
+        igNamedPoolTable* table = D_00470AD0[--D_00470AE0];
+        if (table) {
+            igObjectRef::release(table);
+        }
+        return table;
+    }
+    return NULL;
+}
 
 extern "C" void* func_00159510(size_t size) {
     if (D_00470908->_poolsReady) {
