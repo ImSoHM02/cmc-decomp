@@ -144,8 +144,8 @@ static inline void put8(char** pp, char v)
 #ifdef NON_MATCHING
 extern "C" void func_00246C40(unsigned int count, signed char* data, int first, char** pp)
 {
-    signed char* src = data + first * 3;
     unsigned int i = 0;
+    signed char* src = data + first * 3;
     char* start = *pp;
     *pp = start + 0x10;
     D_003F8F18._2 = count;
@@ -156,16 +156,15 @@ extern "C" void func_00246C40(unsigned int count, signed char* data, int first, 
         *code = D_003F8F18;
     }
     for (; i < count; i++) {
-        *(*pp)++ = *src++;
-        *(*pp)++ = *src++;
-        *(*pp)++ = *src++;
+        put8(pp, *src++);
+        put8(pp, *src++);
+        put8(pp, *src++);
     }
     while ((unsigned int)*pp & 3) {
-        *(*pp)++ = 0;
+        put8(pp, 0);
     }
     while ((unsigned int)*pp & 0xF) {
-        int* q = (int*)*pp;
-        *pp += 4;
+        int* q = (*(int**)pp)++;
         *q = D_0043B398;
     }
     D_003F8F20._0 = (*pp - start) / 16 - 1;
