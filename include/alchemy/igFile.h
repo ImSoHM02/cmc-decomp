@@ -34,7 +34,7 @@ public:
     virtual igFile* vfunc5C(const char* name, const char* mode) = 0; /* 0x5C fopen-style open: names the file, maps the mode string to an OpenMode for slot 0x54, returns this or NULL (func_0019E840 tests it and closes through 0x60) */ /* hand: sig13 */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
     virtual int vfunc64(void* buffer, int size, int count) = 0; /* 0x64 read: returns items read, -1 if closed */ /* hand: alch20, alch33 */
-    virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
+    virtual int vfunc68(void* buffer, int count, int (*callback)(int, void*), void* arg); /* 0x68 reads count bytes through slot 0x64 and returns callback(read, arg); igPsx2File and the class at 0x460CE8 inherit it */ /* hand: rename4 */
     virtual int vfunc6C(const void* buffer, int size, int count) = 0; /* 0x6C write (fwrite order): igMediaFile/igPsx2File read a1-a3, igPsx2Image::vfunc9C writes its header words as (buffer, 4, 1); -1 if closed */ /* hand: sig15 */
     virtual int vfunc70(const char* format, ...) = 0; /* 0x70, pure (0 in the vtable) */ /* hand: sig5, every override takes a format word and varargs */
     virtual int vfunc74(const char* format, ...) = 0; /* 0x74, pure (0 in the vtable) */ /* hand: sig5, every override takes a format word and varargs */
@@ -46,7 +46,7 @@ public:
     virtual int vfunc8C() = 0; /* 0x8C */ /* hand: alch10 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch10 */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc98(char c); /* 0x98 skips characters through getc (0x7C) up to c or EOF */ /* hand: rename4 */
     virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
     igStringRef _fileName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     ReadMode _readMode; /* 0x10 igEnumMetaField enum ReadMode */

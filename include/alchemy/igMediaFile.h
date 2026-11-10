@@ -24,7 +24,7 @@ public:
     virtual igFile* vfunc5C(const char* name, const char* mode); /* 0x5C open by mode string (func_0014E4F0) */ /* hand: sig13 */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0014E740) */
     virtual int vfunc64(void* buffer, int size, int count); /* 0x64 read */ /* hand: alch20, alch33 */
-    virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
+    virtual int vfunc68(void* buffer, int count, int (*callback)(int, void*), void* arg); /* 0x68 read with a callback; when closed calls callback with (arg, -1), else passes all four to the media's 0x6C */ /* hand: rename4 */
     virtual int vfunc6C(const void* buffer, int size, int count); /* 0x6C write */ /* hand: sig15 */
     virtual int vfunc70(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand: sig5 */
     virtual int vfunc74(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand: sig5 */

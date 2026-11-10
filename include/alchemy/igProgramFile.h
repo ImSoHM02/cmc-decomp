@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igProgramFile)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual igResult vfunc5C(); /* 0x5C close: the file's 0x58, then this class's 0x54; a0 is the igResult return slot, a1 this */ /* hand: rename4 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual igResult vfunc64(void* buffer, int size, int count); /* 0x64 */ /* hand: alch20, alch33 */
     virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
