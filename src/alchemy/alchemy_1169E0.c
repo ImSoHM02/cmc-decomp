@@ -14964,7 +14964,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161F90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162050);
 
-#ifdef NON_MATCHING
 extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value);
 /* The element whose int field equals value, or NULL. */
 extern "C" igObject* func_001620C0(igObjectList* list, igMetaField* field, int value) {
@@ -14976,14 +14975,12 @@ extern "C" igObject* func_001620C0(igObjectList* list, igMetaField* field, int v
         return NULL;
     }
     igObject* object = ((igObject**)list->_data)[index];
-    if (*(int*)((char*)object + field->_offset) != value) {
+    int* slot = (int*)((char*)object + field->_offset);
+    if (*slot != value) {
         return NULL;
     }
     return object;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001620C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162150);
 
@@ -17327,7 +17324,28 @@ void* igArenaMemoryPool::vfunc60() {
     return _rawMemory;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", init__17igArenaMemoryPoolFPvUlb);
+igResult igArenaMemoryPool::init(void* block, unsigned long size, bool arg) {
+    if (!_isActive) {
+        _rawMemory = block;
+        size &= ~3;
+        _arenaState->_block7F4 = block;
+        _size = size;
+        _isAlchemyMemory = arg;
+        _arenaState->_size7FC = size;
+        _arenaState->_size800 = size;
+        _arenaState->_size808 = size;
+        _allocedBytes = 0;
+        _allocedBytesWithOverhead = 0;
+        _allocedBytesHigh = 0;
+        _allocedBytesHighWithOverhead = 0;
+        _systemAllocated = 0;
+        _nAllocs = 0;
+        _nFrees = 0;
+        _netAllocsHigh = 0;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 bool igArenaMemoryPool::vfunc5C() {
     return _isAlchemyMemory;
@@ -17800,7 +17818,21 @@ void igElfFile::vfunc54() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__9igElfFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__9igElfFileFv);
+igResult igElfFile::vfunc5C() {
+    if (_sectionHeaders) {
+        func_00160D80(this, _sectionHeaders);
+    }
+    if (_sectionHeaderStringTable) {
+        func_00160D80(this, _sectionHeaderStringTable);
+    }
+    if (_symbolStringTable) {
+        func_00160D80(this, _symbolStringTable);
+    }
+    if (_symbols) {
+        func_00160D80(this, _symbols);
+    }
+    return igProgramFile::vfunc5C();
+}
 
 extern "C" unsigned char* func_0017FB50(igElfFile* file, int index) {
     if (file->_sectionHeaders != NULL && index >= 0 && index <= file->_sectionHeaderCount) {
@@ -18848,7 +18880,23 @@ void igPsx2File::vfunc60() {
     vfunc58();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001873A0);
+extern "C" void func_001873A0(igPsx2File* file, int size) {
+    if (file->_bufSize < size) {
+        int bufSize;
+        if (size > 0x100000) {
+            bufSize = size + 0x100000;
+        } else {
+            bufSize = size * 2;
+        }
+        if (file->_fBuf) {
+            file->_fBuf = (unsigned char*)func_00160C80(file, file->_fBuf, bufSize);
+        } else {
+            file->_fBuf = (unsigned char*)func_00160BA0(file, bufSize);
+        }
+        file->_bufSize = bufSize;
+    }
+    file->_fileSize = size;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__10igPsx2FileFPvii);
 
@@ -19023,7 +19071,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igPsx2FolderFv
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__12igPsx2FolderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001888A0);
+extern "C" void func_001888A0(igStringObj* path) {
+    char* string = path->_buffer;
+    if (!string) {
+        string = (char*)D_003F0408;
+    }
+    int i = strlen(string) - 1;
+    while (string[i] == ' ' || string[i] == '\t') {
+        i--;
+    }
+    if (string[i] != '\\' && string[i] != '/') {
+        i++;
+    }
+    string[i] = '\0';
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188930);
 
@@ -19067,7 +19128,27 @@ void igPsx2IopRpcConnection::vfunc2C() {
     DeleteSema(_sema);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001891E0);
+/* The SDK's client record for sceSifBindRpc (sifrpc.h); serve is set once the IOP side is bound. */
+struct sceSifClientData {
+    unsigned int rpcd[4];
+    unsigned int command;
+    void* buff;
+    void* cbuff;
+    void* func;
+    void* para;
+    void* serve;
+};
+extern "C" int sceSifBindRpc(sceSifClientData* client, unsigned int rpcId, unsigned int mode);
+
+extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId) {
+    do {
+        if (sceSifBindRpc((sceSifClientData*)connection->_sifData, rpcId, 0) < 0) {
+            return D_0042B278;
+        }
+    } while (((sceSifClientData*)connection->_sifData)->serve == NULL);
+    connection->_dataMemory = func_00160BE0(connection, 0x20, 0x10);
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00189270);
 

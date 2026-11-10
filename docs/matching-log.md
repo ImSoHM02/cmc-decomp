@@ -5217,3 +5217,20 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
 - Exact and unguarded (second try): `igObjectDirEntry::vfunc74` (a `void* object = _ref;` local loads `_ref` before the `vfunc64` call as the game does; written in the call, `this` is kept instead). Guarded, rows in hard-functions.md: `igStringTable::vfunc54` (23), `igMallocMemoryPool::vfunc164` (9, block order). First bodies: `igObjectDirEntry::vfunc74` (`func_0015FD50(_ref, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap)`, then `file->vfunc60(file->vfunc64() + size)`; `func_0015FD50` declared in the block), `igStringTable::vfunc54` (hash `h ^= (h << 5) + (h >> 2) + c` over the string, `% count` of `_hashIndex`, 0 for no string or no count), `igMallocMemoryPool::vfunc164` (-1 for NULL; header at block-4, or block-12 when `_isLarge`; `_poolIndex << 1`, plus `_poolIndexHigh << 5` for large headers). Blocks `build/rename7/b1.txt`.
 - igRef copies: `func_001FEFB0`/`func_001FEF30` are `operator=(T*)` copies (add the new reference, release the old, store), called by `func_001FECE0`/`func_001FF030` on igAnimationCombinerBoneInfo's `_animationState` (0xC) and `_transformSource` (0x10): T is igAnimationState and igTransformSource. Not renamed: a mangled name with `<>` can't be an `INCLUDE_ASM` file on Windows, and our C inlines `operator=`, so nothing emits them. `func_00227E90` is the element destructor game_31DE60 passes to `__construct_array`/`__destroy_arr` for 11 four-byte `UnkSlot4` at `UnkScene+0x9C` (constructor `func_00321460`): T is a game type, unknown. `func_0013D960`, `func_0018D540`, `func_00221600`, `func_002225D0`, `func_00222650` have no caller or reference; T not provable (docs/proposed-names.md).
 - GATES rename7: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (1 now 100%), 0 worse, 0 new; matched functions 8330 -> 8331.
+
+## alch274
+Exact, in place (3.0b52): alchemy_1169E0 `func_001873A0` (twin of `func_0014E750` for
+igPsx2File), `func_001888A0` (trims trailing blanks of an igStringObj path and cuts after the
+last character unless it is a separator), `func_001891E0` (binds an IOP RPC client until
+`serve` is set; a minimal `sceSifClientData` declared beside it), `igElfFile::vfunc5C`,
+`igArenaMemoryPool::init` (the success path inside `if (!_isActive)` for the block order;
+new arena-state fields 0x7F4, 0x7FC, 0x800); alchemy_1911B0
+`igPsx2VertexArray1_1::vfunc48` (`unsigned int i;` declared before the colour pointer swaps
+their registers into place; `c & 0xFFFFFF` compiles to `dsll32`/`dsrl32`),
+`igExternalImageEntry::vfuncA0` (returns bool; explicit `igRef<igImage>::release` on both
+paths, no null test in the target); alchemy_1C9820 `func_001D9F90` as an `extern "C" asm`
+function (hand-written matrix copy: the a2-t1 quadword registers, never v1, and the unfilled
+`bnez` delay slot; the C version with four `__int128` locals loaded in reverse order and
+picked v1 first). Unguarded: `func_001620C0` (typed slot-pointer local).
+Not done: `func_001DB710`, `func_001DB7E0` (a compiled C loop around inline VU0 macro code:
+needs a ruling).

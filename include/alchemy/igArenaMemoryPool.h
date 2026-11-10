@@ -114,7 +114,11 @@ struct igArenaState {
     int _capacity7E8; /* hand: report1 */
     int _count7EC;
     int _value7F0;
-    char _pad7F4[0x808 - 0x7F4];
+    void* _block7F4; /* hand: alch274, igArenaMemoryPool::init stores the block */
+    char _pad7F8[0x7FC - 0x7F8];
+    unsigned int _size7FC; /* hand: alch274, init: the size rounded down to 4 */
+    unsigned int _size800; /* hand: alch274, init: the same */
+    char _pad804[0x808 - 0x804];
     unsigned int _size808;
     void* _start80C; /* hand: alch63, vfunc198 */
     void* _end810; /* hand: alch63, vfunc19C */

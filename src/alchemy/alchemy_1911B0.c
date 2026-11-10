@@ -4330,7 +4330,18 @@ extern "C" bool func_0019E840(igClut* clut, const char* name) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__20igExternalImageEntryFv);
+extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image);
+
+bool igExternalImageEntry::vfuncA0() {
+    igImage* image = igImage::instantiateFromPool(func_00160E30(this));
+    if (!func_0019EAE0(this, image)) {
+        igRef<igImage>::release(image);
+        return false;
+    }
+    vfunc54(image);
+    igRef<igImage>::release(image);
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019EAE0);
 
@@ -10595,7 +10606,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexAr
 void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1FP12igMetaObject);
+void igPsx2VertexArray1_1::vfunc48(igMetaObject* meta) {
+    if (_usageFlags & 4) {
+        func_00246550(1, _lSequence);
+    }
+    func_001C5AC0(this);
+    if (_vertexFormat & 4) {
+        unsigned int i;
+        unsigned int* colour = (unsigned int*)_vdata[2];
+        for (i = 0; i < _numVerts; i++) {
+            unsigned int c = *colour;
+            unsigned int high = (c & 0x80000000) >> 7;
+            *colour = (c & 0xFFFFFF) | (high + (((c & 0xFF000000) - high) << 1));
+            colour++;
+        }
+    }
+}
 
 void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
     func_001A74B0(this);

@@ -3044,7 +3044,62 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9B90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9D70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9F90);
+/* Hand-written 4x4 matrix copy: four quadwords when both pointers are 16-byte aligned, else
+   sixteen single floats through f0 (the a2-t1 quadword registers and the unfilled delay slot
+   are not compiler output). */
+extern "C" asm void func_001D9F90(igMatrix44f* matrix, const igMatrix44f* other)
+{
+    .set noreorder
+    or v1, a0, a1
+    andi v1, v1, 0xF
+    bnez v1, unaligned
+    nop
+    lq a2, 0x0(a1)
+    lq a3, 0x10(a1)
+    lq t0, 0x20(a1)
+    lq t1, 0x30(a1)
+    sq a2, 0x0(a0)
+    sq a3, 0x10(a0)
+    sq t0, 0x20(a0)
+    b done
+    sq t1, 0x30(a0)
+unaligned:
+    lwc1 f0, 0x0(a1)
+    swc1 f0, 0x0(a0)
+    lwc1 f0, 0x4(a1)
+    swc1 f0, 0x4(a0)
+    lwc1 f0, 0x8(a1)
+    swc1 f0, 0x8(a0)
+    lwc1 f0, 0xC(a1)
+    swc1 f0, 0xC(a0)
+    lwc1 f0, 0x10(a1)
+    swc1 f0, 0x10(a0)
+    lwc1 f0, 0x14(a1)
+    swc1 f0, 0x14(a0)
+    lwc1 f0, 0x18(a1)
+    swc1 f0, 0x18(a0)
+    lwc1 f0, 0x1C(a1)
+    swc1 f0, 0x1C(a0)
+    lwc1 f0, 0x20(a1)
+    swc1 f0, 0x20(a0)
+    lwc1 f0, 0x24(a1)
+    swc1 f0, 0x24(a0)
+    lwc1 f0, 0x28(a1)
+    swc1 f0, 0x28(a0)
+    lwc1 f0, 0x2C(a1)
+    swc1 f0, 0x2C(a0)
+    lwc1 f0, 0x30(a1)
+    swc1 f0, 0x30(a0)
+    lwc1 f0, 0x34(a1)
+    swc1 f0, 0x34(a0)
+    lwc1 f0, 0x38(a1)
+    swc1 f0, 0x38(a0)
+    lwc1 f0, 0x3C(a1)
+    swc1 f0, 0x3C(a0)
+done:
+    jr ra
+    nop
+}
 
 /* Translation matrix. */
 extern "C" void func_001DA050(igMatrix44f* matrix, const igVec3f* translation) {
