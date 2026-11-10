@@ -3,7 +3,6 @@
 #include "game/actor.h"
 #include "game/ai.h"
 #include "game/battle.h"
-#include "game/ranks.h"
 
 /* Event-script opcode handlers: attack setup, jumps on the attack result and the actors' AI
  * settings (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names
@@ -44,6 +43,7 @@ extern UnkActor D_00502DB0;
 extern s16 D_00504090;
 extern UnkBoard *D_005033A0;
 extern UnkAI *D_005097B0;
+extern u8 D_005097C0[];
 extern u8 D_005097C1[];
 extern u8 D_005097C2[];
 extern u8 D_005097C3[];
@@ -593,9 +593,9 @@ s32 func_002E6470(void) {
         param->orderB = 0xFF;
         param->valueA = 0;
         param->valueB = 0;
-        D_005097C0.unk8C[i] = 0;
-        D_005097C0.unkAC[i] = 0;
-        D_005097C0.unkCC[i] = 0xFF;
+        D_005097C0[i + 0x8C] = 0;
+        D_005097C0[i + 0xAC] = 0;
+        D_005097C0[i + 0xCC] = 0xFF;
     }
     D_00509844 = 100;
     D_00509846 = 100;
@@ -664,7 +664,7 @@ s32 func_002E6FD0(void) {
     if (actor < 0x20) {
         u16 n = D_00509842;
 
-        D_005097C0.orders[n][0] = actor;
+        D_005097C0[n * 8] = actor;
         D_005097C1[n * 8] = a;
         D_005097C2[n * 8] = b;
         D_005097C3[n * 8] = c;
