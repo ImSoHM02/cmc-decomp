@@ -515,7 +515,34 @@ s32 func_003B7950(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B79E0);
 
+#ifdef NON_MATCHING
+/* Script opcode: selects the live actor with the highest info byte 7 (none: 0xFF); jumps by the
+ * operand when one was found. */
+extern "C" s32 func_003B7B50(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 best = 0;
+
+    D_00503230.selected = 0xFF;
+    for (i = 0; i < 32; i++) {
+        if (D_004FEA30[i].flags & 1) {
+            if (best < D_004FEA30[i].info->unk07) {
+                best = D_004FEA30[i].info->unk07;
+                D_00503230.selected = i;
+            }
+        }
+    }
+    if (D_00503230.selected == 0xFF) {
+        D_0048FD40.pos += 2;
+    } else {
+        D_0048FD40.pos = (s16)((op[1] << 8) | op[0]);
+        D_0048FD40.pos += 2;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7B50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7C30);
 
