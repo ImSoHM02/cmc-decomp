@@ -5301,3 +5301,14 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
   queue} from func_00164AE0, freed first; loops `queue->vfunc64(&item, true)` and
   `callback(item)` while the callback returns D_0042B270). It needs igQueue slot 0x64 as
   `igResult vfunc64(void** item, bool wait)`, which renames `vfunc64__15igStandardQueueFv`.
+
+## game107
+
+- `func_00391510` exact (unguarded): `Actor_cardId` (game_38C400) now returns the rank record
+  from inside the `0x115` block instead of assigning it to `id`; the inline's return value gets
+  its own register as in the game. The unit's other callers improve (`func_00396F00` exact with
+  the game's branch order and unguarded, `func_0038D180` 111 to 110).
+- game_2AB7A0 clip creators: `UnkClip *found = &stage->clips[i]; u32 clipFlags = found->flags;`
+  gives the base-first `addu` (`func_002AC7A0`, `func_002AC910`, `func_002ACA80` one line better);
+  the rest is the shared `UnkStage_findClip` loop registers.
+- Warm retries with no change: `func_00389CB0`, `func_00367350`, `func_00338D70`, `func_002E1860`.

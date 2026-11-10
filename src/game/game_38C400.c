@@ -686,7 +686,6 @@ void func_00396DE0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396DE0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_00396F00(UnkActor *actor, UnkActor *other) {
     UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
     u8 mask = form->mask;
@@ -696,9 +695,6 @@ s32 func_00396F00(UnkActor *actor, UnkActor *other) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396F00);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396FC0);
 
