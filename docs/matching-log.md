@@ -4887,3 +4887,12 @@ Lane game86 (chain game64, after cpatch9). Scripts in `build/game86/`: `mkblock.
 - **New NON_MATCHING:** `func_003ABFA0` 97.71% (game_2D2310's case-1 shape with a `board` local; left: s0 holds the board, the game the field address), `func_002B0AE0` 99.70% (func_002B03F0's shape on `obj->rot`; left: the a1/a2 argument moves).
 - **Fact:** the game re-masks the mode argument of `func_002B4E30` in `func_002B0AE0` and its twin `func_002B0870` (`andi t2, s1, 0xFFFF`) but not in `func_002B03F0` (`mode | 0x8000`); written `(u16)mode`.
 - GATES game86: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (0 now 100%), 0 worse, 0 new; matched functions 8170 -> 8170
+
+## game87, 2026-11-10
+Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles game_2AFC10's objdiff base with extra flags and scores it with game69's `unitcheck2.py`), `guard.py`, `labels.py`, `cands.py`, `docs87.py`.
+- **`-inline auto` on game_2AFC10 (game66's rule):** with game86's `func_002B0870` body, `func_002B0870` 54 -> 2 diffs, but `func_002B1220` (exact) is lost: it inlines `func_002B12D0`, defined after it (88 vs 41 instructions). Exact 32 -> 31 of 56; `config/cflags.txt` not changed, body not committed.
+- **Exact and unguarded (1):** `func_003B81A0` (actor by operand: 0xFD selected, 0xFE current, else the index; info bit 7 set or cleared): `s32 which = op[0];` as an operand local; without it MWCC re-masks the byte (`andi 0xFF`) in a `bnel` slot.
+- **New NON_MATCHING (6):** `func_002C46E0` (difference 19 only), `func_002C4420` (one `nop`), `func_00324E50` (`else if (!show)` for a ruling, then difference 19), `func_00396DE0` (byte reload), `func_00381270` (induction), `func_003B7B50` (difference 19). Rows written.
+- **func_003ABFA0:** the ruled reference local gives 46 (`operator=` re-reads `_ptr` through the reference); the game86 body stays.
+- **func_00332570:** a `states` local with `do`/`while`: 16 (worse); parked.
+- Prototype fixes: `func_00324E50(UnkEffectList *, s32, s32)` in game_3239B0, `func_003916E0(UnkActor *, s32)` and `void func_00396DE0(void)` in game_38C400.
