@@ -54,7 +54,7 @@ struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18
 struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short mant : 15; unsigned short hi : 1; };
 extern Ps2Frac D_0047A430[];
 struct Ps2Item { s64 _00; int _08; Ps2Item* _0C; int (*_10)(s64 arg); };
-struct Ps2Link { int _00; Ps2Link* _04; };
+struct Ps2Link { int _00; Ps2Link* _04; int (*_08)(int); int _0C; };
 struct Ps2Chan { char _00[0x10]; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; char _1C[0x24]; unsigned char _40; };
 extern Ps2Chan* D_0047A600[];
 extern Ps2Chan* D_0047A5A0[];
@@ -598,8 +598,8 @@ extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c)
     if (!D_0047A858) {
         func_00258E80(7, &D_0047A858);
     }
-    asm("mfc0 %0, $12" : "=r"(status));
-    if (status & (status >> 16) & 1) {
+    asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6" : "=r"(status) : : "$6");
+    if (status & 1) {
         DIntr();
         it = D_0047A858;
         D_0047A858 = it->_0C;
@@ -653,7 +653,33 @@ extern "C" void func_00245F50()
     func_00258E80(8, &D_0047A860);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00245F70(int a, int (*fn)(int), int c)
+{
+    Ps2Chan* ch = D_0047A5A0[a];
+    Ps2Link* l;
+    unsigned int status;
+    if (!D_0047A860) {
+        func_00258E80(8, &D_0047A860);
+    }
+    asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6" : "=r"(status) : : "$6");
+    if (status & 1) {
+        DIntr();
+        l = D_0047A860;
+        D_0047A860 = l->_04;
+        EIntr();
+    } else {
+        l = D_0047A860;
+        D_0047A860 = l->_04;
+    }
+    l->_08 = fn;
+    l->_0C = c;
+    l->_04 = ch->_18;
+    ch->_18 = l;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245F70);
+#endif
 
 extern "C" void func_00246040(int ch)
 {
