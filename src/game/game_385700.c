@@ -595,11 +595,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389100);
 #ifdef NON_MATCHING
 s32 func_00389900(void) {
     s32 i;
+    UnkActor *actor;
 
     for (i = 0; i < 0x20; i++) {
-        UnkActor *actor = &D_004FEA30[i];
-
-        if (actor->flags & 1) {
+        if ((actor = &D_004FEA30[i])->flags & 1) {
             actor->info->bits10.bit2 = 1;
             actor->info->x = (u8)(actor->cur.pos.x / 10.0f);
             actor->info->z = (u8)(actor->cur.pos.z / 10.0f);

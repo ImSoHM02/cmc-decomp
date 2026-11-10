@@ -5268,3 +5268,9 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - `func_001DB710`: two more index forms and a split asm, all CSE'd (row). `igMediaFile::vfunc7C`: three more load-order forms, 9 diff each (row). `func_0013E070`: 1 diff (row).
 - GATES alch276: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8342 -> 8344.
 - Scripts in `build/alch276/`: `cands2.py`, `metamap.py`, `apply.py`, `guard.py` (paths set), `rows.py`, `docs.py`; blocks `s1.txt` (static), `a1.txt`, `a2.txt`, `c4.txt` (needs the bool signature), `m1.txt`-`m3.txt`, `v1a.txt`/`v1b.txt`.
+
+## game105
+
+- `func_00326E30` (game_3239B0) exact and unguarded: a `UnkGridCell *cell = &board->cells[...]` local for the first cell read gives the base-first `addu`.
+- `func_002E1860` (game_2E1850) 28 -> 9 objdiff lines and `func_00389900` (game_385700) 39 -> 30: actor assigned in the flag test (`if ((actor = &D_004FEA30[i])->flags & 1)`) drops the optimiser's copy, and the function-scope declaration order sets the callee-saved registers (named locals are numbered in reverse declaration order; the first declared colours first, lowest `s` register). Both functions' callee-saved registers now match.
+- Dumps: `F:/dcw/work/game105/d0..d4` (deleted). `func_0036CFD0`: dump read only, see its row.

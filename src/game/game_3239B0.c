@@ -934,7 +934,6 @@ void func_00326DF0(void) {
     D_004FE910.id2 = 0xFFFF;
 }
 
-#ifdef NON_MATCHING
 void func_00326E30(s32 arg0) {
     s32 mode = (u8)arg0;
     if (D_004FE910.entries[0]) {
@@ -944,11 +943,12 @@ void func_00326E30(s32 arg0) {
                 UnkGridBoard *board;
                 s32 cellZ;
                 s32 cellX;
+                UnkGridCell *cell;
                 D_004FE910.cell.x = D_004FE910.x / 10.0f;
                 D_004FE910.cell.z = z / 10.0f;
                 board = D_005033A0;
-                D_004FE910.cell.height =
-                    board->cells[D_004FE910.cell.x + D_004FE910.cell.z * board->sizes[board->size]->w].height;
+                cell = &board->cells[D_004FE910.cell.x + D_004FE910.cell.z * board->sizes[board->size]->w];
+                D_004FE910.cell.height = cell->height;
                 cellZ = (u16)(D_004FE910.z / 10.0f);
                 cellX = (u16)(D_004FE910.x / 10.0f);
                 D_004FE910.y = 0.4f + 1.25f * board->cells[UnkGridBoard_index(board, cellX, cellZ)].height;
@@ -965,9 +965,6 @@ void func_00326E30(s32 arg0) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326E30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
 
