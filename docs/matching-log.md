@@ -4895,6 +4895,12 @@ Lane game86 (chain game64, after cpatch9). Scripts in `build/game86/`: `mkblock.
 - **Not started (notes in handoff/alch252.md):** `func_0021CE00`, `func_0022B160`, `func_00225D90`, `func_00205670`, `func_0016C0D0`.
 - GATES alch254: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8174 -> 8176
 
+## alch255
+
+- **Exact and unguarded (3):** `func_0016C0D0` (local views `UnkStringChunk`, `_last` at 0x18, and `UnkStringBlockHeader`, the two u16 word counts at -4/-2 of a block; the counted strings' chunk, the owner word passed to `func_0016BEE0`), `func_0021CE00` (local view `UnkSelectNode`, an `igObjectList*` at 0x74), `func_00225D90` (local view `UnkColorNode`: `igVec4f` at 0x70 copied by struct assignment, which MWCC does with `lwc1`/`swc1`; `igColorAttr*` at 0xCC, `setColor(igVec4f(0, 0, 0, v->w))`).
+- **Classes found, not written:** `func_00205670`'s `D_00473CA8` is the node `func_00205700` stores (callback `func_0020ACC0`, table index 11, meta `D_00473560`, which sorts between igCommonTraversal and igCamera); slot 0x9C takes `(a1, igModelViewMatrixAttr* top)`. `func_0022B160`: `func_0022B3D0` is a binary search over a sorted `igLongList` (8-byte times), `func_0013A500(list, index, 1, &time, 8)` inserts; the code sits between igStringKey and igTimeTransform1_5; class unknown.
+- GATES alch255: build OK, gates 4/4 passed, 0 WARN/HIT, 3 better (3 now 100%), 0 worse, 0 new; matched functions 8177 -> 8180
+
 ## game87, 2026-11-10
 Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles game_2AFC10's objdiff base with extra flags and scores it with game69's `unitcheck2.py`), `guard.py`, `labels.py`, `cands.py`, `docs87.py`.
 - **`-inline auto` on game_2AFC10 (game66's rule):** with game86's `func_002B0870` body, `func_002B0870` 54 -> 2 diffs, but `func_002B1220` (exact) is lost: it inlines `func_002B12D0`, defined after it (88 vs 41 instructions). Exact 32 -> 31 of 56; `config/cflags.txt` not changed, body not committed.

@@ -10111,7 +10111,15 @@ void igInterpretedShader::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShader);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CE00);
+struct UnkSelectNode {
+    unsigned char _unknown00[0x74];
+    igObjectList* _list; /* 0x74 */
+};
+
+/* Returns element index of the list at 0x74; func_002098A0 (callback of meta D_00473010) calls it on each child with index 0. */
+extern "C" igObject* func_0021CE00(UnkSelectNode* node, int index) {
+    return ((igObject**)node->_list->_data)[index];
+}
 
 void func_0021CE20(igMetaObject* meta) {
     func_0021CF50(D_00473DA0, meta);
@@ -10535,7 +10543,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002258B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225D90);
+/* A local view of the node class whose meta is D_00472CD8 (traversal callback func_0020B1A0,
+   which calls func_00225DF0 on it). */
+struct UnkColorNode {
+    unsigned char _unknown00[0x70];
+    igVec4f _unknown70; /* 0x70 */
+    unsigned char _unknown80[0xCC - 0x80];
+    igColorAttr* _colorAttr; /* 0xCC */
+};
+
+/* Stores v at 0x70 and sets the colour attribute to black with v's fourth component as alpha. */
+extern "C" void func_00225D90(UnkColorNode* node, const igVec4f* v) {
+    node->_unknown70 = *v;
+    igVec4f color(0.0f, 0.0f, 0.0f, v->w);
+    node->_colorAttr->setColor(color);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225DF0);
 
