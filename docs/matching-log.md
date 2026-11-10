@@ -4894,3 +4894,12 @@ Lane game86 (chain game64, after cpatch9). Scripts in `build/game86/`: `mkblock.
 - **Exact:** `vfunc7C__12igOsServicesFPvi` (struct return through the hidden `a0`, `this` in `a1`; plain C), `func_002247F0` (local view `UnkListNode`, igNodeList* at 0x3C; `func_00224760`'s loop without the NULL test).
 - **Not started (notes in handoff/alch252.md):** `func_0021CE00`, `func_0022B160`, `func_00225D90`, `func_00205670`, `func_0016C0D0`.
 - GATES alch254: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8174 -> 8176
+
+## game87, 2026-11-10
+Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles game_2AFC10's objdiff base with extra flags and scores it with game69's `unitcheck2.py`), `guard.py`, `labels.py`, `cands.py`, `docs87.py`.
+- **`-inline auto` on game_2AFC10 (game66's rule):** with game86's `func_002B0870` body, `func_002B0870` 54 -> 2 diffs, but `func_002B1220` (exact) is lost: it inlines `func_002B12D0`, defined after it (88 vs 41 instructions). Exact 32 -> 31 of 56; `config/cflags.txt` not changed, body not committed.
+- **Exact and unguarded (1):** `func_003B81A0` (actor by operand: 0xFD selected, 0xFE current, else the index; info bit 7 set or cleared): `s32 which = op[0];` as an operand local; without it MWCC re-masks the byte (`andi 0xFF`) in a `bnel` slot.
+- **New NON_MATCHING (6):** `func_002C46E0` (difference 19 only), `func_002C4420` (one `nop`), `func_00324E50` (`else if (!show)` for a ruling, then difference 19), `func_00396DE0` (byte reload), `func_00381270` (induction), `func_003B7B50` (difference 19). Rows written.
+- **func_003ABFA0:** the ruled reference local gives 46 (`operator=` re-reads `_ptr` through the reference); the game86 body stays.
+- **func_00332570:** a `states` local with `do`/`while`: 16 (worse); parked.
+- Prototype fixes: `func_00324E50(UnkEffectList *, s32, s32)` in game_3239B0, `func_003916E0(UnkActor *, s32)` and `void func_00396DE0(void)` in game_38C400.

@@ -145,11 +145,11 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3);
 u8 func_0039B4A0(s32 id, s32 level, u8 arg2, s32 arg3);
 s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
- s32 func_00390F30(void); s32 func_003916E0(void);
+ s32 func_00390F30(void); void func_003916E0(UnkActor *actor, s32 arg1);
 s32 func_003919D0(void); s32 func_00393150(void); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(void); s32 func_00393B60(s32 id, s32 owner); s32 func_00393C50(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
-void func_00396940(UnkActor *actor); s32 func_00396B30(void); s32 func_00396DE0(void); s32 func_00396FC0(void);
+void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(void); s32 func_0039A810(void);
 s32 func_0039B000(void); s32 func_0039B770(void);
@@ -639,7 +639,34 @@ s32 func_00396AC0(UnkActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
 
+#ifdef NON_MATCHING
+/* For each of the 32 actors: a live actor marked with info bit 2 loses the mark and gets the
+ * plain colour back over 30 frames; then func_003916E0(actor, 0) and info bit 1 cleared. */
+void func_00396DE0(void) {
+    u8 i;
+    UnkActor *actor = D_004FEA30;
+
+    for (i = 0; i < 32; i++) {
+        if (actor->flags & 1) {
+            u8 color[4];
+
+            color[0] = 0xFF;
+            color[1] = 0xFF;
+            color[2] = 0xFF;
+            color[3] = 0x80;
+            if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor->info->bits11.bit2) {
+                actor->info->bits11.bit2 = 0;
+                func_00339E10(D_004869B0->entries[actor->entry], color, 30, 0);
+            }
+        }
+        func_003916E0(actor, 0);
+        actor->info->bits11.bit1 = 0;
+        actor++;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396DE0);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_00396F00(UnkActor *actor, UnkActor *other) {

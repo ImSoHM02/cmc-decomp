@@ -515,11 +515,59 @@ s32 func_003B7950(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B79E0);
 
+#ifdef NON_MATCHING
+/* Script opcode: selects the live actor with the highest info byte 7 (none: 0xFF); jumps by the
+ * operand when one was found. */
+extern "C" s32 func_003B7B50(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 best = 0;
+
+    D_00503230.selected = 0xFF;
+    for (i = 0; i < 32; i++) {
+        if (D_004FEA30[i].flags & 1) {
+            if (best < D_004FEA30[i].info->unk07) {
+                best = D_004FEA30[i].info->unk07;
+                D_00503230.selected = i;
+            }
+        }
+    }
+    if (D_00503230.selected == 0xFF) {
+        D_0048FD40.pos += 2;
+    } else {
+        D_0048FD40.pos = (s16)((op[1] << 8) | op[0]);
+        D_0048FD40.pos += 2;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7B50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7C30);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B81A0);
+/* Script opcode: sets (op[1] != 0) or clears info bit 7 of an actor: the selected one (op[0]
+ * 0xFD), the current one (0xFE) or actor op[0]. */
+extern "C" s32 func_003B81A0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 which = op[0];
+    UnkActor *actor;
+
+    if (which == 0xFD) {
+        actor = &D_004FEA30[D_00503230.selected];
+    } else if (which == 0xFE) {
+        actor = &D_004FEA30[D_00503230.current];
+    } else {
+        actor = &D_004FEA30[which];
+    }
+    if (op[1]) {
+        actor->info->bits11.bit7 = 1;
+    } else {
+        actor->info->bits11.bit7 = 0;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B8290);
 
