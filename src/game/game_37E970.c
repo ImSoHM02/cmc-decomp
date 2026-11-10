@@ -310,7 +310,34 @@ s32 func_003811B0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: takes the menu's chosen id (D_004934B8 at the menu index) and looks at its row
+ * of five two-byte slots at 0xF08 of the other side's state; while any slot's bit 0 is clear,
+ * stores the id as this side's and goes on, else jumps by the operand. */
+extern "C" s32 func_00381270(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 side = D_0048FDE0.vars.side;
+    s32 i = 0;
+    s32 count = 0;
+    s32 id = D_004934B8[D_004934C8.menu.index];
+    s32 row = id / 5 * 5;
+
+    for (; i < 5; i++) {
+        if (D_00493350.cur[1 - side][0xF08 + (row + i) * 2] & 1) {
+            count++;
+        }
+    }
+    if (count < 5) {
+        D_00493350.ids[side] = id;
+        D_0048FD40.pos += 2;
+        return 1;
+    }
+    D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381270);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_003813A0(void) {
