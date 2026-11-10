@@ -1,0 +1,94 @@
+#ifndef GAME_TRACK_H
+#define GAME_TRACK_H
+
+#include "common.h"
+#include "alchemy/igObject.h"
+
+/* A clip's reference array and its track (game_32E630): the array of object references with
+ * the owning list, the shader buffers a track carries, and the track itself. C++ only. */
+
+typedef igRef<igObject> UnkObjRef;
+
+/* A list object: its count at virtual 0x54, an item at 0x58; the entries' object at 0xB4
+ * (its word at 0x34 is the list func_00161B00 adds nodes to). */
+class UnkObjList : public igObject {
+public:
+    virtual s32 count();
+    virtual void *get(s32 index);
+    char pad08[0x24];
+    void *unk2C; /* func_002001D0 adds a bone select to it (func_0033ADA0) */
+    char pad30[4];
+    void *unk34;
+};
+
+/* A growable array of object references with the list that owns it (func_0032E790 clears it,
+ * func_0032E8A0 sets an element, func_0032E6F0 is its deleting destructor). */
+typedef struct UnkRefArray {
+    /* 0x00 */ UnkObjRef *data;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ igRef<UnkObjList> owner;
+    UnkRefArray();
+} UnkRefArray;
+
+/* The shader buffers at a track's 0x54 (game_337FF0's func_0033C090 fills them,
+ * func_0033C130 frees them; game_317E20's func_00318760 walks them). */
+typedef struct UnkBuffers {
+    /* 0x00 */ void *data0;
+    /* 0x04 */ void *data4;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 unkC;
+} UnkBuffers;
+
+/* A track: the reference array as its base, then the class's own members; the vtable
+ * pointer sits at 0xA4 (base vtable D_0046E2B0, derived D_0046E270 and D_0046E230). */
+class UnkTrack : public UnkRefArray {
+public:
+    /* 0x0C */ UnkObjRef ref0C;
+    /* 0x10 */ UnkObjRef ref10;
+    /* 0x14 */ UnkObjRef ref14;
+    /* 0x18 */ UnkObjRef ref18;
+    /* 0x1C */ UnkObjRef ref1C;
+    /* 0x20 */ UnkObjRef ref20;
+    /* 0x24 */ u32 flags;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ UnkObjRef ref30;
+    /* 0x34 */ UnkObjRef ref34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ void *unk3C;
+    /* 0x40 */ u8 color[4];
+    /* 0x44 */ u16 *list44;
+    /* 0x48 */ u16 *list48;
+    /* 0x4C */ u16 unk4C;
+    /* 0x4E */ u16 unk4E;
+    /* 0x50 */ u16 unk50;
+    /* 0x52 */ u16 unk52;
+    /* 0x54 */ UnkBuffers buffers;
+    /* 0x64 */ char pad64[4];
+    /* 0x68 */ s64 ticks;
+    /* 0x70 */ s64 unk70;
+    /* 0x78 */ s64 unk78;
+    /* 0x80 */ s64 unk80;
+    /* 0x88 */ s64 unk88;
+    /* 0x90 */ f32 unk90;
+    /* 0x94 */ f32 unk94;
+    /* 0x98 */ f32 speed;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 vtable */
+    UnkTrack();
+    virtual void reset();
+    virtual f32 getTime();
+    virtual void setFrame(f32 frame);
+    virtual s32 setMode(u32 mode);
+    virtual f32 setSpeed(f32 speed);
+    virtual void unk1C();
+    virtual void unk20(f32 a, f32 b);
+    virtual void unk24(f32 arg);
+    virtual void pause();
+    virtual void resume();
+    virtual void update();
+    virtual void setRange(s32 arg, s64 start, s64 end);
+};
+
+#endif

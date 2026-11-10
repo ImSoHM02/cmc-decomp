@@ -116,13 +116,6 @@ typedef struct UnkActor2 {
     /* 0x128 */ struct UnkActor2 *next;
 } UnkActor2;
 
-typedef struct UnkBuffers {
-    /* 0x00 */ void *data0;
-    /* 0x04 */ void *data4;
-    /* 0x08 */ s32 count;
-    /* 0x0C */ s32 unkC;
-} UnkBuffers;
-
 extern "C" void *func_0014F420(u32 size);
 extern "C" void func_0014F780(void *p);
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include <string.h>
 #include "game/anim.h"
+#include "game/track.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igResource.h"
 #include "alchemy/igNode.h"
@@ -86,14 +87,6 @@ typedef struct UnkAnimRef {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ f32 *value;
 } UnkAnimRef;
-
-/* The shader buffers func_0033C090 fills (as in game_337FF0). */
-typedef struct UnkBuffers {
-    /* 0x00 */ void *data0;
-    /* 0x04 */ void *data4;
-    /* 0x08 */ s32 count;
-    /* 0x0C */ s32 unkC;
-} UnkBuffers;
 
 extern "C" {
 

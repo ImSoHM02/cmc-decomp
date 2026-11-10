@@ -4,6 +4,7 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "game/actor.h"
+#include "game/track.h"
 
 /* The stage (D_004869B0, 0x7634 bytes; func_002AB7A0 creates it, game_2AB7A0): 320 clips,
  * 256 stage entries and 256 links, and the scene objects it draws with; the camera nodes
@@ -73,18 +74,6 @@ typedef struct UnkCamSlots {
     /* 0x1A */ u8 flag : 1;
 } UnkCamSlots;
 
-/* A list object: its count at virtual 0x54, an item at 0x58; the entries' object at 0xB4
- * (its word at 0x34 is the list func_00161B00 adds nodes to). */
-class UnkObjList : public igObject {
-public:
-    virtual s32 count();
-    virtual void *get(s32 index);
-    char pad08[0x24];
-    void *unk2C; /* func_002001D0 adds a bone select to it (func_0033ADA0) */
-    char pad30[4];
-    void *unk34;
-};
-
 /* A ring of up to 8 fading copies of a stage entry (func_002AF500). */
 typedef struct UnkFadeSlot {
     /* 0x00 */ s32 entry;
@@ -103,14 +92,6 @@ typedef struct UnkFader {
     /* 0x68 */ s32 head;
     /* 0x6C */ s32 tail;
 } UnkFader;
-
-/* game_32E630's UnkRefArray: the clip's reference array, with an owner reference. */
-typedef struct UnkRefArray {
-    /* 0x00 */ void *data;
-    /* 0x04 */ s32 count;
-    /* 0x08 */ igRef<UnkObjList> owner;
-    UnkRefArray();
-} UnkRefArray;
 
 /* A clip (game_32E630's UnkClip, 0x58 bytes; func_00332A90 constructs it, func_00332AD0
  * destroys it): only the fields the stage's users read. */
