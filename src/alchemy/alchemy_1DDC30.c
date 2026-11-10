@@ -10323,7 +10323,27 @@ void igMorphInstance::vfunc40() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002209F0);
 
+#ifdef NON_MATCHING
+/* View of the node class whose meta is D_00472EF8 (no field metadata; its traversal callback is
+   func_002087A0). Invented name (alch252). */
+struct UnkMorphNode {
+    unsigned char _unknown00[0x2C];
+    igFloatList* _coef; /* 0x2C */
+    unsigned char _unknown30[0x4];
+    igMorphSequence* _morphSeq; /* 0x34 */
+};
+
+extern "C" void func_002209F0(UnkMorphNode* node);
+
+extern "C" void func_00220BB0(UnkMorphNode* node, long time) {
+    if (node->_morphSeq) {
+        func_00220EE0(node->_morphSeq, node->_coef, time);
+    }
+    func_002209F0(node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220BB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220BF0);
 
