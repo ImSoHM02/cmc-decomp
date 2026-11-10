@@ -4982,3 +4982,6 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 ## rename3
 - **Renames:** `__ct__24igDriverDatabaseSettingsFv` (0x13F550), `__ct__23igDriverDatabaseSectionFi` (0x13F700), the deleting destructors `__dt__21igDriverDatabaseEntryFv` (0x13DC10), `__dt__24igDriverDatabaseSettingsFv` (0x13F5B0), `__dt__23igDriverDatabaseSectionFv` (0x13F770), and `_ctype_` (0x43F978, `include/ctype.h`). Re-split and full build byte-identical. The igDriverDatabase method names stay proposals (invented roles).
 - **func_0013E110:** 8 diffs after the rename with alch259's body (row updated); the settings-name local before the NULL test is much worse (104).
+
+## game94
+- **func_00393B60:** exact and unguarded. Byte views of the two states with the offset stepped in the `for` header; the second loop's own `off2`/`j` (declared in that order) give the game's register swap. The unit's prototype is now `(u16 id, u8 side)`; its caller stays exact.
