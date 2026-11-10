@@ -4962,3 +4962,8 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_003B8580:** row only. The draft was 2 of 62 off (two argument moves swapped) and defuse_check WARNs on it, so it stays assembly.
 - **func_002B7ED0:** row only (difference 4).
 - **Target 2 (game_2E2C60 `D_005097C0`):** done byte-identical (UnkRanks given `orders[16][8]`, `unk8C`, `unkAC`, `unkCC`), then reverted: `D_005097C0.orders[n][0]` changes the guarded `func_002E6FD0`'s code, so its `config/gate_known.txt:86` entry (fp 9b53e5abab48) no longer applies and equiv_check WARNs (new fp 2287470236ab, the same finding). The commit before the revert can be reapplied once the orchestrator re-lists that entry.
+
+## alch259
+
+- **func_0013E110:** row only. The two entry classes are declared unit-local above it (no code); the body reached 10 diffs (`build/alch259/t8.txt` form, recorded in the row) but its constructor calls are `__ct__` names where the target has `func_0013F550`/`func_0013F700`, which equiv_check (WARN) and behav_check (HIT) flag, so it is not committed until the constructors are renamed.
+- **func_001523A0:** not started (`D_00470AC0` is a refcounted global set by func_001521F0; class still unknown).

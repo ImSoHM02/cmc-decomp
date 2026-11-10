@@ -10195,6 +10195,42 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DF90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E070);
 
+/* Entries of the driver database text file (invented names; docs/proposed-names.md). The
+   vtable sits after `_type` at 0x4; each vtable's one virtual is the deleting destructor
+   (base 0x00461C38 func_0013DC10, settings 0x00461C18 func_0013F5B0, section 0x00461C08
+   func_0013F770; a third, 0x00461C28 func_0013F490, is unused here). */
+class igDriverDatabaseEntry {
+public:
+    int _type; /* 1 settings, 0 section */
+    virtual ~igDriverDatabaseEntry();
+};
+
+class igDriverDatabaseSettings : public igDriverDatabaseEntry {
+public:
+    igDataList* _values;
+    igStringObj* _name;
+    igDriverDatabaseSettings(); /* func_0013F550 */
+    virtual ~igDriverDatabaseSettings();
+};
+
+class igDriverDatabaseSection : public igDriverDatabaseEntry {
+public:
+    int _section; /* index into the 13 names at D_00429A60 */
+    igStringObj* _name;
+    igDataList* _values;
+    int _unk14;
+    int _unk18;
+    igDriverDatabaseSection(int section); /* func_0013F700 */
+    virtual ~igDriverDatabaseSection();
+};
+
+extern "C" char D_00429B00[];
+extern "C" const char* D_00429A60[];
+extern "C" void func_0013E740(igDriverDatabase* database);
+extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string);
+extern "C" bool func_0013EA10(igDriverDatabase* database, igDriverDatabaseSettings* entry);
+extern "C" bool func_0013ED10(igDriverDatabase* database, igDriverDatabaseSection* entry);
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E110);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E300);
