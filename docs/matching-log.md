@@ -5335,3 +5335,19 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
   igLocationTable (slots 0x68/0x6C take arguments), `vfunc174__17igAliasMemoryPoolFv`,
   `vfuncC0__17igStackMemoryPoolFv`.
 - `func_0013A970` (igDataList remove range): 21 then 38 diff of 42; row in hard-functions.md.
+## alch279
+- Exact, linked in place (alchemy_1027D0): `func_00116490` (igObjectList lower-bound search by
+  address: equal returns the index, else the insertion point; the tail written as two returns,
+  `return low + 1` when the element is below the key), `igTextureCubeAttr::vfunc58` (while
+  `_texId < 0`: NOT_SET picks CUBE_MAP when the context has capability 0x15 and `_cubeImage[0]`,
+  else SPHERE_MAP, and re-applies; CUBE_MAP falls back to SPHERE_MAP; SPHERE_MAP applies the
+  base; then `if (_texId < 0) return;` before the base apply, which keeps the call's own label).
+- Exact, linked in place (alchemy_1911B0): `igVisualContext::vfunc24` (releases `_timer`, removes
+  itself from D_00471DC8 through a new `igTNonRefCountedObjectList<T>::find`, the alch171 twin,
+  frees the list when empty, then `igObject::vfunc2C()`), `func_001B1240` (PNG read setup: the
+  IHDR outputs as `unsigned int`/`int` locals, strip 16, packing and gray expansion under 8 bits,
+  tRNS to alpha, user transform func_001B0420; `unsigned long` widths moved the frame),
+  `func_0019EAE0` (igExternalImageEntry: load by name, else `_externalFilePath + "/" + name`;
+  the name's length through a local, strcat re-reads the field), `func_0019E490` (clut format to
+  stride; size = count * stride, -2 for an unknown format; one case per format).
+- Open: `igTextureAttr::vfunc8C` (row; `_bColor` load order).
