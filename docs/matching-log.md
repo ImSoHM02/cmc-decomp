@@ -5070,3 +5070,26 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
   `extern "C"` as alch262), `func_0016B740` (create or release `D_00470B28`), `func_0014F6C0`
   (duplicate a heap block): exact first try. `func_0014D150` retyped to take the pool (it reads
   word 4, `_first`; same code).
+
+## alch266
+
+All in alchemy_1169E0, exact and unguarded, each on the first or a near-first try.
+- `func_001370E0` / `func_00137150` / `func_001371C0`: copy a format string into ark core 0x8C /
+  0x10C / 0x18C (new fields `_unknown8C` etc., char[0x80]) and, when it is not empty, point
+  `D_003F0018` / `D_003F0020` / `D_003F0028` (igEventTracker::vfunc90's formats) at the copy.
+  `if (format) {strncpy} else {[0] = 0}` then `if (format && *format)`.
+- `func_001373B0` (igBoolArrayMetaField), `func_0013F980` (igEnumArrayMetaField, count at 0x38),
+  `func_0014C990` (igIntArrayMetaField): `vfunc84(NULL)`, then fill `_default[0.._num)` with the
+  value. `extern "C"`, typed data local declared before `int i`.
+- `func_0013EF60` (igDriverDatabase, section to mode): the compare chain order comes from the
+  case order reversed by block; `case 8: case 10: return 1; case 11: 2; case 12: 3;
+  case 9: default: return 0;` (case 9 sharing the default block is what gives the
+  `b; nop` default with `v0 = 0` at the end).
+- `func_001505C0` / `func_00150630`: allocate / free through `D_00470B60` slot 0x10 / 0x20
+  after `func_0018ACA0`, else malloc / free.
+- `func_0015A980`: igMemoryPoolArray constructor (no vtable; new word 8 `_capacity`, 64).
+- `func_0015E510`: counts a meta object's fields with `_isRunTime` clear.
+- `func_00152060` is `igMemoryFile::vfunc90` (slot 0x90, seek): body exact as
+  `switch (whence) {0: pos = offset; 1: pos += offset; 2: pos = _iBufferSize + offset;}`
+  `if (pos < 0) return -1; return pos > _iBufferSize ? -1 : 0;`. Not committed: needs the
+  rename in docs/proposed-names.md, then write it as the member.
