@@ -10123,7 +10123,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D410);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
-#ifdef NON_MATCHING
 extern "C" bool func_0013D9E0(igDriverDatabase* database, igFile* file, const char* name) {
     if (!file) {
         return false;
@@ -10132,9 +10131,6 @@ extern "C" bool func_0013D9E0(igDriverDatabase* database, igFile* file, const ch
     func_0013DE50(database, file);
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D9E0);
-#endif
 
 extern "C" void func_0016AD40(igStringObj* string);
 
