@@ -15444,7 +15444,13 @@ igObjectRefMetaField::igObjectRefMetaField(igMetaObject* meta, int flag) : igRef
     _size = 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001638B0);
+/* Adds object to the map under name: a new igNamedObject carries the name. */
+extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object) {
+    igRef<igNamedObject> entry(igNamedObject::instantiateFromPool(func_00160E30(map)), igTakeOver);
+    func_0015EC00(entry, name);
+    func_00161B00(map->_names, entry);
+    func_00161B00(map->_data, object);
+}
 
 extern "C" int func_001639A0(igObjectStringMap* map, const char* name);
 
