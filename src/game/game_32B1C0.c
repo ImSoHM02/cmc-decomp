@@ -58,7 +58,8 @@ void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
 UnkVec4 *func_002B0730(UnkActor *actor);
 igMatrix44f *func_002B3060(UnkCamNode *node);
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
-igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 arg1, s32 arg2, u8 id);
+class igNode;
+igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 index, igNode *node, u8 id);
 void func_0033AEB0(UnkStageEntry *entry, igObject *effect);
 s32 func_00318890(u16 flag);
 u16 func_003189D0(u16 flag, s32 arg1);
@@ -166,7 +167,7 @@ s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     entry = D_004869B0->entries[id];
     actor->effectIds[i] = id;
     actor->effects[i] = func_0033ADA0(D_004869B0->entries[actor->entry], arg3,
-                                      (s32)D_004869B0->clips[entry->clip].ref04._ptr, id)._ptr;
+                                      (igNode *)D_004869B0->clips[entry->clip].ref04._ptr, id)._ptr;
     return i;
 }
 #else

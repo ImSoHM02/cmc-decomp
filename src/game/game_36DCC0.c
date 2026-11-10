@@ -55,7 +55,7 @@ extern void *_Meta__8igCamera;
 extern UnkCamEntry D_005033B0[6];
 
 s32 func_00160B00(void *object, void *meta);
-void func_003170D0(s32 arg0, void *meta, s32 (*callback)(void *, void **), void **out);
+void func_003170D0(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
 UnkVec4 *func_002B0730(UnkCamNode *cam);
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
@@ -305,7 +305,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
         return;
     }
     rec = &D_004869B0->clips[id];
-    func_003170D0((s32)rec->ref04._ptr, _Meta__8igCamera, func_0036E500, (void **)&found);
+    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, func_0036E500, (void **)&found);
     if (found == NULL) {
         return;
     }
@@ -375,7 +375,7 @@ void *func_0036EA00(s32 index) {
         return NULL;
     }
     rec = &D_004869B0->clips[id];
-    func_003170D0((s32)rec->ref04._ptr, _Meta__8igCamera, func_0036E500, &found);
+    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, func_0036E500, &found);
     if (found != NULL && func_00160B00(found, _Meta__8igCamera)) {
         return found;
     }

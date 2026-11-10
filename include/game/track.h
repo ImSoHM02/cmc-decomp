@@ -30,6 +30,7 @@ typedef struct UnkRefArray {
     UnkRefArray();
 } UnkRefArray;
 
+extern "C" void *func_0014F420(u32 size); /* hand: rename6 */
 extern "C" void func_0014F780(void *block);
 
 /* A clip (0x58 bytes): eight object references, flags (1 in use, 0x800 finished, bit 31

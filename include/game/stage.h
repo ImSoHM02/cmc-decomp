@@ -229,6 +229,7 @@ typedef struct UnkStage {
     /* 0x7630 */ igRef<UnkStageObj> ref7630;
     UnkStage();
     ~UnkStage();
+    static void *operator new(size_t size) { return func_0014F420(size); } /* hand: rename6 */
     static void operator delete(void *object) { func_0014F780(object); } /* hand: rename5 */
     /* Entry slot `i` (the call loops of func_002ADD50, func_002ADDE0 and func_002ADE70 index
      * with an unsigned slot: the game recomputes `i * 4` each pass). */

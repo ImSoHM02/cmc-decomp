@@ -164,7 +164,7 @@ void func_0033BE70(void);
 
 s32 func_002AB7A0(void);
 s32 func_002AB860(void);
-UnkStage *func_002AB8F0(UnkStage *stage);
+UnkStage *__ct__8UnkStageFv(UnkStage *stage); /* the constructor called for its return value */
 igMetaObject *func_002AB8E0(void);
 igResult func_002ABC60(s32 arg);
 void func_002ACC40(UnkStage *stage);
@@ -363,7 +363,7 @@ s32 func_002AB7A0(void) {
 
     stage = (UnkStage *)func_0014F420(0x7634);
     if (stage) {
-        stage = func_002AB8F0(stage);
+        stage = __ct__8UnkStageFv(stage);
     }
     D_004869B0 = stage;
     slots = (UnkCamSlots *)func_0014F420(0x1C);
@@ -402,53 +402,47 @@ igMetaObject *func_002AB8E0(void) {
     return _Meta__12igMemoryFile;
 }
 
-/* The stage's constructor. */
+/* The stage's constructor (the compiler builds the 320 clips and clears the references). */
 #ifdef NON_MATCHING
-UnkStage *func_002AB8F0(UnkStage *stage) {
+UnkStage::UnkStage() {
     s32 i;
 
-    __construct_array(stage, (void *)func_00332A90, (void *)func_00332AD0, 0x58, 0x140);
-    stage->renderer._ptr = NULL;
-    stage->ref7624._ptr = NULL;
-    stage->ref762C._ptr = NULL;
-    stage->ref7630._ptr = NULL;
-    stage->pendingCount = 0;
-    stage->loadStep = 0;
+    pendingCount = 0;
+    loadStep = 0;
     for (i = 0; i < 256; i++) {
-        stage->entries[i] = NULL;
-        stage->links[i] = NULL;
+        entries[i] = NULL;
+        links[i] = NULL;
     }
-    stage->paused = 0;
-    stage->obj761C = instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(0);
-    stage->obj7620 = instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(0);
-    stage->obj761C->vfunc5C(0);
-    stage->obj7620->vfunc78(1);
-    stage->obj7620->vfunc5C(0);
-    stage->obj7628 = func_001E0130(0);
-    if (stage->renderer) {
-        igObjectRef::release(stage->renderer);
+    paused = 0;
+    obj761C = instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(0);
+    obj7620 = instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(0);
+    obj761C->vfunc5C(0);
+    obj7620->vfunc78(1);
+    obj7620->vfunc5C(0);
+    obj7628 = func_001E0130(0);
+    if (renderer) {
+        igObjectRef::release(renderer);
     }
-    stage->renderer._ptr = func_0011DC00(0);
-    stage->renderer->vfunc70(0x60);
-    stage->renderer->vfunc78(0x60);
-    stage->renderer->vfunc54();
-    stage->unk7614 = func_00164AE0(stage->renderer, (void *)func_0033BE70, 0x20000);
+    renderer._ptr = func_0011DC00(0);
+    renderer->vfunc70(0x60);
+    renderer->vfunc78(0x60);
+    renderer->vfunc54();
+    unk7614 = func_00164AE0(renderer, (void *)func_0033BE70, 0x20000);
     func_002ABC60(1);
-    stage->unk7618 = 0;
-    if (stage->ref762C) {
-        igObjectRef::release(stage->ref762C);
+    unk7618 = 0;
+    if (ref762C) {
+        igObjectRef::release(ref762C);
     }
-    stage->ref762C._ptr = instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(0);
-    stage->ref762C->vfunc78(0);
-    if (stage->ref7630) {
-        igObjectRef::release(stage->ref7630);
+    ref762C._ptr = instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(0);
+    ref762C->vfunc78(0);
+    if (ref7630) {
+        igObjectRef::release(ref7630);
     }
-    stage->ref7630._ptr = instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0);
-    stage->ref7630->vfunc78(0);
-    return stage;
+    ref7630._ptr = instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0);
+    ref7630->vfunc78(0);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AB8F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", __ct__8UnkStageFv);
 #endif
 
 igResult func_002ABC60(s32 arg) {
