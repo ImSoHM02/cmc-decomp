@@ -112,6 +112,8 @@ typedef struct UnkActor2 {
     /* 0x100 */ u16 *remap;
     /* 0x104 */ char pad104[8];
     /* 0x10C */ UnkCounter *counter;
+    /* 0x110 */ char pad110[0x18];
+    /* 0x128 */ struct UnkActor2 *next;
 } UnkActor2;
 
 typedef struct UnkBuffers {
@@ -163,8 +165,8 @@ void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16
 s32 func_00318890(u16 flag);
 void func_00335150(UnkCounter *counter, s32 flags);
 void func_00335580(UnkCounter *counter, s32 arg1);
-void func_00339460(void *arg0, s32 value);
-void func_00339590(void *arg0, s32 index);
+s32 func_00339460(UnkActor2 *actor, s32 value);
+void func_00339590(UnkActor2 *arg0, s32 index);
 s32 func_0033A760(UnkActor2 *actor);
 s32 func_0033A8F0(UnkActor2 *actor, s32 value);
 s32 func_0033AFB0(UnkActor2 *actor);
@@ -245,9 +247,68 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003391A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003392E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339460);
+#ifdef NON_MATCHING
+extern "C" {
+s32 func_00214590(void *item, void *list);
+void func_00338EA0(UnkActor2 *actor, s32 arg1);
+void func_003392E0(UnkActor2 *actor, s32 value);
+void func_0033C090(UnkBuffers *buffers, void *arg1);
+}
 
-void func_00339590(void *arg0, s32 index) {
+/* Sets the actor's clip to `value` (func_003392E0) and passes it on down the chain at `next`:
+ * the shader buffers are cleared first and refilled after, and an object held at unkC8 is
+ * taken off its list and released, a running animation stopped and restarted round it. */
+s32 func_00339460(UnkActor2 *actor, s32 value) {
+    bool restart;
+    igObject *old;
+    void *list;
+    UnkBuffers *buffers;
+
+    if (actor->unkCC != NULL) {
+        func_0033C130((UnkBuffers *)((u8 *)actor->unkCC + 0x54));
+    }
+    if (actor->unkC8 != NULL) {
+        func_00214590(actor->unkC8, actor->unkC0);
+        restart = false;
+        if (actor->unkFE != 0) {
+            func_00338EA0(actor, 0);
+            restart = true;
+        }
+        old = actor->unkC8;
+        if (old != NULL) {
+            old->_refCount--;
+            if ((old->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(old);
+            }
+        }
+        actor->unkC8 = NULL;
+        actor->unkFA = 0xB;
+        func_003392E0(actor, value);
+        if (restart) {
+            func_00338EA0(actor, 1);
+        }
+    } else {
+        func_003392E0(actor, value);
+    }
+    if (actor->unkCC != NULL) {
+        if (actor->scene != NULL) {
+            list = actor->scene;
+        } else {
+            list = actor->unkC0;
+        }
+        buffers = (UnkBuffers *)((u8 *)actor->unkCC + 0x54);
+        func_0033C090(buffers, list);
+    }
+    if (actor->next != NULL) {
+        func_00339460(actor->next, value);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339460);
+#endif
+
+void func_00339590(UnkActor2 *arg0, s32 index) {
     if (index < 0) {
         func_00339460(arg0, -1);
     } else {
