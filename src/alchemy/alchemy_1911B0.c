@@ -6577,7 +6577,18 @@ void igVisualContext::vfunc20(int arg) {
     _commandLineFrameRate = commandLineFrameRate;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc24__15igVisualContextFv);
+void igVisualContext::vfunc24() {
+    igRef<igTimer>::release(_timer);
+    int index = D_00471DC8->find(this);
+    if (index >= 0) {
+        func_0013AA20(D_00471DC8, index);
+    }
+    if (D_00471DC8->_count == 0) {
+        igObjectRef::release(D_00471DC8);
+        D_00471DC8 = NULL;
+    }
+    igObject::vfunc2C();
+}
 
 void igVisualContext::vfunc84() {
 }
@@ -6838,7 +6849,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B05C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePngFPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B1240);
+extern "C" unsigned int png_get_IHDR(void* png, void* info, unsigned int* width, unsigned int* height, int* bitDepth, int* colorType, int* interlaceType, int* compressionType, int* filterType);
+extern "C" void png_set_strip_16(void* png);
+extern "C" void png_set_packing(void* png);
+extern "C" void png_set_gray_1_2_4_to_8(void* png);
+extern "C" unsigned int png_get_valid(void* png, void* info, unsigned int flag);
+extern "C" void png_set_tRNS_to_alpha(void* png);
+extern "C" void png_set_read_user_transform_fn(void* png, void (*fn)(void*, void*, unsigned char*));
+extern "C" void func_001B0420(void* png, void* rowInfo, unsigned char* data);
+
+extern "C" bool func_001B1240(igFileImagePng* image, void* png, void* info) {
+    unsigned int width;
+    unsigned int height;
+    int bitDepth;
+    int colorType;
+    int interlaceType;
+    int compressionType;
+    int filterType;
+    png_get_IHDR(png, info, &width, &height, &bitDepth, &colorType, &interlaceType, &compressionType, &filterType);
+    png_set_strip_16(png);
+    if (bitDepth < 8 && colorType == 3) {
+        png_set_packing(png);
+    }
+    if (bitDepth < 8 && colorType == 0) {
+        png_set_gray_1_2_4_to_8(png);
+    }
+    if (png_get_valid(png, info, 0x10) && !(colorType & 4) && !(colorType & 1)) {
+        png_set_tRNS_to_alpha(png);
+    }
+    png_set_read_user_transform_fn(png, func_001B0420);
+    return true;
+}
 
 bool igFileImagePng::vfuncAC() {
     return 1;
