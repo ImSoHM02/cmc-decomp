@@ -5035,3 +5035,8 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_002F3DA0:** 88 -> 21 (guarded): step 5 through `D_00509930.entries[D_0050A250.unk010]`, a `u8 *round` pointer for the test and the 0xFF store, and `> 99`; row updated.
 - **func_00338C80:** exact and unguarded (game_337FF0): `0 <= func_00321EE0(...)` in the loop test.
 - **func_00338D70, func_002F3010:** one and two more tries; rows updated.
+
+## game99
+- **func_002F3010:** 48 -> 46 (guarded): step 1 `switch (error)` with `default: return 1;` first; step 2 `case 0:` falling into `default: return 1;`, which gives the game's step-2 blocks. Step 1's lone `b epilogue` block is left; row updated.
+- **func_002F4370:** written (guarded, 59 of 417, register choice only): the card screen's pad opcode. `u8 n` gives the game's saved registers but re-masks n per case; `s32 n` rotates them. Row added; handbook entry in 3.12.
+- **func_002F3DA0, func_00338D70:** two and one more tries, no gain; rows updated. `tools/mwdump.py` has no profile for the game's compiler build, so no dump was possible.
