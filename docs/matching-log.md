@@ -4923,3 +4923,10 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0013F3E0** (bool twin of `func_0013F310`): three switch spellings, best 11 diffs; the target's case 1 branches straight to the epilogue with `v0 = 0` in the delay slot while the default keeps its own `move v0, zero`. Not committed.
 - Skipped: `func_00238590`/`func_00238610` (igRef out-of-line destructors).
 - GATES alch256: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 8181 -> 8187
+
+## game89, 2026-11-10
+- **func_003B8290:** exact and unguarded. Same search as `func_0032E100` code 0xDF (game_32B1C0): `actor = D_004FEC70` stepped with `i` from 1, locals declared `found, actor, i, best`, the test written `best > ranks[i]`, `actor = &D_004FEA30[found]` reused, `return 1;` per branch.
+- **func_00309E70:** the written-out search replaced by `f32 width = ...; return width + func_00309D50(obj);` (inlined by `-inline auto`); still 46 (the padding `nop`).
+- **func_002F28F0:** new NON_MATCHING, registers only (19).
+- **func_003BAAB0:** new NON_MATCHING (a 0xFFFF register the game shares; id re-masked only in the play cases).
+- **func_00373B40:** game_2BB7A0's prototype now `(UnkKeyItem *, u32 bits, s32 mode)`, byte-identical; its callers there are real (`func_002BB9A0`, `func_002BC270`).

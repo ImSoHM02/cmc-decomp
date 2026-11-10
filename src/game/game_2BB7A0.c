@@ -71,7 +71,7 @@ s32 func_00340270(UnkBankView *bank, s32 key);
 void func_00373860(UnkKeyItem *item, s32 on);
 void func_00373890(UnkKeyItem *item, u8 value);
 void func_003738B0(UnkKeyItem *item, u8 value);
-void func_00373B40(UnkKeyItem *item, s32 value, s8 arg);
+void func_00373B40(UnkKeyItem *item, u32 bits, s32 mode);
 void func_00375A80(UnkKeyItem *item, s32 arg);
 s32 func_00377660(UnkKeyMgr *mgr);
 s32 func_00377690(UnkKeyMgr *mgr);

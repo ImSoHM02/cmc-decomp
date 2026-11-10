@@ -3,6 +3,8 @@
 #include "game/keymgr.h"
 #include "game/stage.h"
 #include "game/layer2d.h"
+#include "game/script.h"
+#include "game/options.h"
 
 /* A queue of file requests (func_003B8680-func_003B9350), then the callbacks of the event
  * track players (arguments: owner, value, mask, time left, a float time) and the audio buffers.
@@ -119,7 +121,7 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(Un
  s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
   s32 func_003BA610(void); s32 func_003BA8C0(void);
-s32 func_003BAAB0(void); s32 func_003BABE0(void);  
+s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); s32 func_003BABE0(void);  
  s32 func_003BAEC0(void); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
@@ -423,7 +425,51 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA610);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA8C0);
 
+extern "C" {
+void func_002FE590(u32 command);
+void func_002FFA10(void);
+s32 func_002FF960(void);
+void func_002FFAC0(void);
+}
+
+#ifdef NON_MATCHING
+/* A voice message handler: the high byte of msg's upper half picks the action (0 and 0x10 play
+ * voice id, the low half, as the voice opcodes do; 0x20 stops it), only when value <= 0 and
+ * the voice switch (D_00492640 bit 1) is on (hard-functions.md: the 0xFFFF register). */
+extern "C" s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value) {
+    s32 on = value <= 0;
+    u16 kind = (msg >> 16) & 0xFFFF;
+    u16 id = msg;
+
+    switch ((u8)(kind >> 8)) {
+    case 0:
+        if (on && id != 0xFFFF && D_00492640.bit1 == 1) {
+            func_002FE590(id + 0x0C000000);
+            D_0049D6A8.unk00 = 1;
+            D_0049D6A8.unk04 = 0;
+        }
+        break;
+    case 0x10:
+        if (on && id != 0xFFFF && D_00492640.bit1 == 1) {
+            func_002FE590(id + 0x0C000000);
+            D_0049D6A8.unk00 = 0;
+            D_0049D6A8.unk04 = 0;
+        }
+        break;
+    case 0x20:
+        if (on && (u16)msg != 0xFFFF && D_00492640.bit1 == 1) {
+            func_002FFA10();
+            if (func_002FF960()) {
+                func_002FFAC0();
+            }
+        }
+        break;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAAB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BABE0);
 
