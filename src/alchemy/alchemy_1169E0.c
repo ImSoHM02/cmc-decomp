@@ -452,6 +452,15 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" void func_001873A0(igPsx2File* file, int size);
+extern "C" const char D_0042A088[];
+extern "C" igSemaphore* D_00470B28;
+extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string);
+extern "C" void func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string);
+extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** nodeOut, char** blockOut);
+extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char** foundOut, int* indexOut);
+extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index);
+extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags);
 extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size);
 extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int length);
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block);
@@ -11694,7 +11703,21 @@ extern "C" void func_0014D150(igBufferNode* head) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D190);
+extern "C" char* func_0014D190(void* object, const char* string) {
+    if (!string) {
+        return NULL;
+    }
+    char* block = NULL;
+    char* result = func_0016B7E0(((UnkStringPool*)object)->_table, string);
+    if (!result) {
+        igBufferNode* node = NULL;
+        int length = strlen(string) + 1;
+        result = func_0016BDD0(((UnkStringPool*)object)->_first, length, &node, &block);
+        memcpy(result, string, length);
+        func_0016B870(((UnkStringPool*)object)->_table, block, node, result);
+    }
+    return result;
+}
 
 extern "C" void* func_0014D240(size_t size) {
     return func_0014F420(size);
@@ -15570,9 +15593,42 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B7E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B870);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B930);
+extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
+    if (D_00470B28) {
+        D_00470B28->vfunc7C(true);
+    }
+    int index = 0;
+    char* found = NULL;
+    func_0016BAA0(table, (char*)block + 8, &found, &index);
+    func_0016BBA0(table, index);
+    if (D_00470B28) {
+        D_00470B28->vfunc74();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B9D0);
+extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
+    if (D_00470B28) {
+        D_00470B28->vfunc7C(true);
+    }
+    if (table->_unknown14 > 0) {
+        igBufferNode** first = &table->_owner->_first;
+        if (node == *first) {
+            *first = (*first)->_next;
+        } else {
+            igBufferNode* prev = node->_prev;
+            prev->_next = node->_next;
+            if (prev->_next) {
+                prev->_next->_prev = prev;
+            }
+        }
+        func_0016BD70(node, 1);
+    } else {
+        table->_unknown14++;
+    }
+    if (D_00470B28) {
+        D_00470B28->vfunc74();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BAA0);
 
@@ -18060,9 +18116,92 @@ int igPsx2File::vfunc78() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__10igPsx2FileFPCce);
+/* Reads from the text buffer at _bufPos like vscanf: each conversion of the format is run
+   through sscanf on its own with a %n appended (D_0042A088), and _bufPos is moved past what it
+   read. Returns the number of fields assigned, or -1 for a binary file. */
+int igPsx2File::vfunc70(const char* format, ...) {
+    if (_isBinary) {
+        return -1;
+    }
+    va_list args;
+    va_start(args, format);
+    if (!format) {
+        return 0;
+    }
+    int length = strlen(format);
+    int pos = 0;
+    int count = 0;
+    while (pos < length) {
+        char spec[520];
+        int state = 0;
+        int n = 0;
+        while (!state) {
+            if (pos == length) {
+                state = 1;
+            } else {
+                char c = format[pos];
+                if (c != '%') {
+                    spec[n++] = c;
+                    pos++;
+                } else if (c == '%' && format[pos + 1] == '%') {
+                    spec[n] = c;
+                    spec[n + 1] = format[pos + 1];
+                    n += 2;
+                    pos += 2;
+                } else if (c == '%') {
+                    spec[n++] = c;
+                    pos++;
+                    while (!isspace(format[pos]) && format[pos] != 'u' && format[pos] != 'x' &&
+                           format[pos] != 'i' && format[pos] != 's' && format[pos] != 'S' &&
+                           (unsigned int)(format[pos] - 'c') > 4 && format[pos] != 'C' &&
+                           format[pos] != ']' && (unsigned int)(format[pos] - 'n') > 2 &&
+                           pos != length) {
+                        spec[n++] = format[pos++];
+                    }
+                    if (!isspace(format[pos])) {
+                        spec[n++] = format[pos++];
+                    }
+                    state = 2;
+                }
+            }
+        }
+        spec[n] = 0;
+        strcat(spec, D_0042A088);
+        if (state == 1) {
+            int read = 0;
+            sscanf((char*)_fBuf + _bufPos, spec, &read);
+            _bufPos += read;
+        } else {
+            void* field = va_arg(args, void*);
+            int read = 0;
+            int result = sscanf((char*)_fBuf + _bufPos, spec, field, &read);
+            if (result == -1) {
+                break;
+            }
+            count += result;
+            _bufPos += read;
+        }
+    }
+    return count;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__10igPsx2FileFPCce);
+/* Writes like vprintf into the text buffer at _bufPos (func_001873A0 grows the buffer first
+   when the text would reach the end); returns the length written, or -1 for a binary file. */
+int igPsx2File::vfunc74(const char* format, ...) {
+    if (_isBinary) {
+        return -1;
+    }
+    char buffer[0x4000];
+    va_list args;
+    va_start(args, format);
+    int length = vsprintf(buffer, format, args);
+    if (_bufPos + length >= _fileSize) {
+        func_001873A0(this, _bufPos + length);
+    }
+    memcpy(_fBuf + _bufPos, buffer, length);
+    _bufPos += length;
+    return length;
+}
 
 extern "C" int fioRead(int fd, void* buffer, int size);
 int igPsx2File::vfunc7C() {

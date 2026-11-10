@@ -5035,3 +5035,18 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_002F3DA0:** 88 -> 21 (guarded): step 5 through `D_00509930.entries[D_0050A250.unk010]`, a `u8 *round` pointer for the test and the 0xFF store, and `> 99`; row updated.
 - **func_00338C80:** exact and unguarded (game_337FF0): `0 <= func_00321EE0(...)` in the loop test.
 - **func_00338D70, func_002F3010:** one and two more tries; rows updated.
+
+## alch264
+- `func_0014D190` (intern a string into the pool: look it up with `func_0016B7E0`, else copy it into
+  a block from `func_0016BDD0` and enter it with `func_0016B870`): exact with the `void*` parameter
+  cast at each use (`((UnkStringPool*)object)->_table`); a typed local copy swapped s2/s3.
+- `func_0016B930` / `func_0016B9D0` (table side of the release, under the `D_00470B28` igSemaphore:
+  `vfunc7C(true)` then `vfunc74()`): exact. B930: `int index` declared before `char* found` for the
+  stack slots. B9D0: `igBufferNode** first = &table->_owner->_first;` for the target's address
+  register (an `owner` local gives `sw v0,4(v1)`).
+- igPsx2File 0x70 (`vfunc70`, a vscanf over the text buffer, one sscanf per conversion with
+  `D_0042A088` appended) and 0x74 (`vfunc74`, vsprintf into a 0x4000 stack buffer, then copy):
+  exact. vfunc70 needed `(unsigned int)(format[pos] - 'c') > 4` for the target's `addiu`/`sltiu`
+  range test (`< 'c' || > 'g'` gives two `slti`), `state = 2;` after the `if`, and the `va_arg`
+  value in a local before `int read = 0;`. `include/stdarg.h` `va_arg` fixed to read the slot start.
+- `func_0016C120`: inline member tail and nested ifs tried; no change (row).
