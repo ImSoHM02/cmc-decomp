@@ -14969,7 +14969,8 @@ extern "C" igObject* func_001620C0(igObjectList* list, igMetaField* field, int v
         return NULL;
     }
     igObject* object = ((igObject**)list->_data)[index];
-    if (*(int*)((char*)object + field->_offset) != value) {
+    int* slot = (int*)((char*)object + field->_offset);
+    if (*slot != value) {
         return NULL;
     }
     return object;
