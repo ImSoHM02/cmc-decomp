@@ -653,7 +653,6 @@ extern "C" void func_00245F50()
     func_00258E80(8, &D_0047A860);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00245F70(int a, int (*fn)(int), int c)
 {
     Ps2Chan* ch = D_0047A5A0[a];
@@ -677,9 +676,6 @@ extern "C" void func_00245F70(int a, int (*fn)(int), int c)
     l->_04 = ch->_18;
     ch->_18 = l;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245F70);
-#endif
 
 extern "C" void func_00246040(int ch)
 {
