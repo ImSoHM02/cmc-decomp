@@ -5350,4 +5350,8 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
   `func_0019EAE0` (igExternalImageEntry: load by name, else `_externalFilePath + "/" + name`;
   the name's length through a local, strcat re-reads the field), `func_0019E490` (clut format to
   stride; size = count * stride, -2 for an unknown format; one case per format).
+- Exact, linked in place (alchemy_1911B0, second batch): `func_001A74B0` (igVertexArray1_1: grows
+  `_vdata` to 0x4C bytes and zeroes the new tail, sets `_memPool` when unset), `func_001B1500`
+  (igTgaLoader RLE: a new packet header as `(char)` of func_001B14A0, run packets read one pixel,
+  raw packets read every pixel).
 - Open: `igTextureAttr::vfunc8C` (row; `_bColor` load order).

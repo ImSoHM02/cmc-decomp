@@ -6,15 +6,14 @@ set R). "The PS2 layer" is alchemy_23DC20..261EF0 (handbook 2.9); the igPsx2* cl
 alchemy_1911B0 are not in it and are fair game.
 
 Open targets, in order
-1. alchemy_1911B0 bare entries not yet tried: func_001A74B0, func_001B1500 (RLE reader around
-   func_001B14A0), func_001C8700, func_001A4150, func_001C2820, vfunc90__15igParticleArrayFv,
+1. alchemy_1911B0 bare entries not yet tried: func_001C8700, func_001A4150, func_001C2820, vfunc90__15igParticleArrayFv,
    vfunc98/vfunc9C__20igVertexArray2HelperFv, func_001B9200, vfunc58__19igCapabilityManagerFv,
    vfunc70__16igPointSpriteExtFv, func_0019ED80, func_001ADF00, func_001B0490, func_001BD000,
    func_001C2930, func_001C5390, then the igPsx2* entries of the same list.
 2. alchemy_1027D0: `igTextureAttr::vfunc8C` (hard-functions row: `_bColor` load order, one try).
 3. Guarded entries of these units with a one-try next step in docs/hard-functions.md.
 
-What worked (alch279, 6 of 7 exact)
+What worked (alch279, 8 of 9 exact)
 - Plain C from the asm shape. Tails: `if (x) return low + 1; return low;` where the target leaves
   the branch delay empty before a shared `move v0`; `if (_texId < 0) return;` before a final
   call that is also a branch target (igTextureCubeAttr::vfunc58).
