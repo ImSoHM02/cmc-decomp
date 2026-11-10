@@ -10164,7 +10164,7 @@ extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DC10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__21igDriverDatabaseEntryFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DC60);
 
@@ -10197,8 +10197,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E070);
 
 /* Entries of the driver database text file (invented names; docs/proposed-names.md). The
    vtable sits after `_type` at 0x4; each vtable's one virtual is the deleting destructor
-   (base 0x00461C38 func_0013DC10, settings 0x00461C18 func_0013F5B0, section 0x00461C08
-   func_0013F770; a third, 0x00461C28 func_0013F490, is unused here). */
+   (base 0x00461C38 at 0x13DC10, settings 0x00461C18 at 0x13F5B0, section 0x00461C08
+   at 0x13F770; a third, 0x00461C28 func_0013F490, is unused here). */
 class igDriverDatabaseEntry {
 public:
     int _type; /* 1 settings, 0 section */
@@ -10209,7 +10209,7 @@ class igDriverDatabaseSettings : public igDriverDatabaseEntry {
 public:
     igDataList* _values;
     igStringObj* _name;
-    igDriverDatabaseSettings(); /* func_0013F550 */
+    igDriverDatabaseSettings(); /* 0x13F550 */
     virtual ~igDriverDatabaseSettings();
 };
 
@@ -10220,7 +10220,7 @@ public:
     igDataList* _values;
     int _unk14;
     int _unk18;
-    igDriverDatabaseSection(int section); /* func_0013F700 */
+    igDriverDatabaseSection(int section); /* 0x13F700 */
     virtual ~igDriverDatabaseSection();
 };
 
@@ -10341,13 +10341,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F440);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F490);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F550);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__24igDriverDatabaseSettingsFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F5B0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__24igDriverDatabaseSettingsFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F700);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__23igDriverDatabaseSectionFi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F770);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__23igDriverDatabaseSectionFv);
 
 void igEnumArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;

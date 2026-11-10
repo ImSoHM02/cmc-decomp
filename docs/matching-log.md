@@ -4978,3 +4978,7 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 ## alch259
 - **func_0013E110:** row only. The two entry classes are declared unit-local above it (no code); the body reached 10 diffs (`build/alch259/t8.txt` form, recorded in the row) but its constructor calls are `__ct__` names where the target has `func_0013F550`/`func_0013F700`, which equiv_check (WARN) and behav_check (HIT) flag, so it is not committed until the constructors are renamed.
 - **func_001523A0:** not started (`D_00470AC0` is a refcounted global set by func_001521F0; class still unknown).
+
+## rename3
+- **Renames:** `__ct__24igDriverDatabaseSettingsFv` (0x13F550), `__ct__23igDriverDatabaseSectionFi` (0x13F700), the deleting destructors `__dt__21igDriverDatabaseEntryFv` (0x13DC10), `__dt__24igDriverDatabaseSettingsFv` (0x13F5B0), `__dt__23igDriverDatabaseSectionFv` (0x13F770), and `_ctype_` (0x43F978, `include/ctype.h`). Re-split and full build byte-identical. The igDriverDatabase method names stay proposals (invented roles).
+- **func_0013E110:** 8 diffs after the rename with alch259's body (row updated); the settings-name local before the NULL test is much worse (104).
