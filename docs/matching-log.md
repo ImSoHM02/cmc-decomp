@@ -5211,3 +5211,21 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
 - **Guarded:** `func_001620C0` (1 word, compare operand order), row in hard-functions.md.
 - **Not written:** alchemy_1DDC30 `func_00221600`, `func_002225D0`, `func_00222650`, `func_00227E90` are four copies of the out-of-line igRef<T> deleting destructor (release `_ptr` with `func_0015F5D0`, then `__dl__FPv` when the short flag is > 0), the same kind as `func_0018D540`/`func_001FEF30`: they need mangled igRef<T> names first.
 - **Skipped:** igVec*MetaField `vfuncDC` (same unfolded igStringRef null test as the igIntMetaField row); `igPsx2VertexArray1_1::vfunc48` (colour alpha rescale loop; needs the vertex data layout).
+
+## alch274
+
+Exact, in place (3.0b52): alchemy_1169E0 `func_001873A0` (twin of `func_0014E750` for
+igPsx2File), `func_001888A0` (trims trailing blanks of an igStringObj path and cuts after the
+last character unless it is a separator), `func_001891E0` (binds an IOP RPC client until
+`serve` is set; a minimal `sceSifClientData` declared beside it), `igElfFile::vfunc5C`,
+`igArenaMemoryPool::init` (the success path inside `if (!_isActive)` for the block order;
+new arena-state fields 0x7F4, 0x7FC, 0x800); alchemy_1911B0
+`igPsx2VertexArray1_1::vfunc48` (`unsigned int i;` declared before the colour pointer swaps
+their registers into place; `c & 0xFFFFFF` compiles to `dsll32`/`dsrl32`),
+`igExternalImageEntry::vfuncA0` (returns bool; explicit `igRef<igImage>::release` on both
+paths, no null test in the target); alchemy_1C9820 `func_001D9F90` as an `extern "C" asm`
+function (hand-written matrix copy: the a2-t1 quadword registers, never v1, and the unfilled
+`bnez` delay slot; the C version with four `__int128` locals loaded in reverse order and
+picked v1 first). Unguarded: `func_001620C0` (typed slot-pointer local).
+Not done: `func_001DB710`, `func_001DB7E0` (a compiled C loop around inline VU0 macro code:
+needs a ruling).
