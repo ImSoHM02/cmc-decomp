@@ -14696,7 +14696,19 @@ igMetaObject* igRefMetaField::getMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+extern "C" char* func_001653E0(char* s, char c) {
+    while (*s != c && *s != 0 && *s != -1) {
+        s++;
+    }
+    if (*s != c) {
+        return 0;
+    }
+    return s + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001653E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__14igRefMetaFieldFPviiPCci);
 
@@ -15274,7 +15286,27 @@ extern "C" void func_0016C5F0(igStringTable* table) {
     func_0016C670(table, 0);
 }
 
+#ifdef NON_MATCHING
+/* Number of strings in the table (NUL bytes in _strings). */
+extern "C" int func_0016C620(igStringTable* table) {
+    igCharListNoClean* strings = table->_strings;
+    char* data = (char*)strings->_data;
+    int size = strings->_count;
+    int count = 0;
+    if (!data) {
+        return 0;
+    }
+    for (int i = 0; i < size; i++) {
+        if (*data == 0) {
+            count++;
+        }
+        data++;
+    }
+    return count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C620);
+#endif
 
 extern "C" igResult func_0016C670(igStringTable* table, int count) {
     int i;
@@ -18192,7 +18224,14 @@ extern "C" void func_0018BDD0(void* block, int tag) {
     func_0018BD60(tag)->vfuncF4(block);
 }
 
+#ifdef NON_MATCHING
+/* Reallocates a block in the memory pool for tag. */
+extern "C" void* func_0018BE10(void* block, unsigned int size, int tag) {
+    return func_0018BD60(tag)->vfuncD8(block, size, 0x10);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BE10);
+#endif
 
 igMetaObject* igPsx2ThreadManager::getMeta() {
     return _Meta;
