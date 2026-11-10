@@ -137,8 +137,9 @@ struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; in
 struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
-extern int D_00471F98;
-extern int D_00471FD8;
+extern int D_00471F98[]; /* counts redundant blend source sets, per stage */
+extern int D_00471FB8[]; /* counts redundant blend constant sets, per stage */
+extern int D_00471FD8[]; /* counts redundant blend destination sets, per stage */
 extern int D_00472008;
 extern int D_0047200C;
 extern int D_00472024;
@@ -9394,7 +9395,7 @@ bool igPsx2VisualContext::vfunc258() {
 
 void igPsx2VisualContext::vfunc25C(int arg) {
     if (_blendSrcMode[0] == arg) {
-        D_00471F98++;
+        D_00471F98[0]++;
     }
     _blendSrcMode[0] = arg;
     func_001BD130(this, 0);
@@ -9402,7 +9403,7 @@ void igPsx2VisualContext::vfunc25C(int arg) {
 
 void igPsx2VisualContext::vfunc264(int arg) {
     if (_blendDestMode[0] == arg) {
-        D_00471FD8++;
+        D_00471FD8[0]++;
     }
     _blendDestMode[0] = arg;
     func_001BD130(this, 0);
@@ -9418,17 +9419,41 @@ IG_GFX_BLENDING_FUNCTION igPsx2VisualContext::vfunc268() {
 
 void igPsx2VisualContext::vfunc26C(int src, int dest) {
     if (_blendSrcMode[0] == src) {
-        D_00471F98++;
+        D_00471F98[0]++;
     }
     if (_blendDestMode[0] == dest) {
-        D_00471FD8++;
+        D_00471FD8[0]++;
     }
     _blendSrcMode[0] = src;
     _blendDestMode[0] = dest;
     func_001BD130(this, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD000);
+void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
+                   unsigned char blendConstant, int blendStage) {
+    igPsx2VisualContext* ctx = (igPsx2VisualContext*)context;
+    blendStage = blendStage < 15 ? blendStage : 15;
+    if (blendStage < 8) {
+        if (ctx->_blendSrcMode[blendStage] == src) {
+            D_00471F98[blendStage]++;
+        }
+        if (ctx->_blendDestMode[blendStage] == dst) {
+            D_00471FD8[blendStage]++;
+        }
+        if (ctx->_blendConst[blendStage] == blendConstant) {
+            D_00471FB8[blendStage]++;
+        }
+    }
+    ctx->_blendSrcMode[blendStage] = src;
+    ctx->_blendDestMode[blendStage] = dst;
+    ctx->_blendConst[blendStage] = blendConstant;
+    int stage = blendStage > 1 ? blendStage - 1 : 0;
+    D_0047A9D0 = blendStage;
+    D_0047C420 = &D_0047A9E0[stage];
+    func_001BD130(ctx, blendStage);
+    D_0047A9D0 = 0;
+    D_0047C420 = D_0047A9E0;
+}
 
 extern "C" void func_001BD130(igPsx2VisualContext* context, int unit) {
     int a = 2;
