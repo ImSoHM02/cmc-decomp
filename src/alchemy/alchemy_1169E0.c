@@ -1,4 +1,5 @@
 #include "common.h"
+#include <ctype.h>
 #include "alchemy/ps2layer.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
@@ -424,13 +425,11 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
-extern "C" const char D_0043F978[]; /* the C library's character class table (newlib _ctype_) */
-struct igTextParserView {
-    char _unknown00[0x2C];
-    int _line; /* 0x2C */
-    int _unknown30;
-    char* _cursor; /* 0x34 */
-};
+extern "C" void func_0013DE50(igDriverDatabase* database, igFile* file);
+extern "C" char D_00429B10[];
+extern "C" char D_00429B58[];
+extern "C" char D_00429B68[];
+extern "C" const char* D_00429AB0[];
 extern "C" int func_0015DFD0(void* meta);
 extern "C" void* func_0015DF00(void* meta, int index);
 extern "C" void func_0015DCC0(void* field);
@@ -10124,7 +10123,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D410);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D9E0);
+extern "C" bool func_0013D9E0(igDriverDatabase* database, igFile* file, const char* name) {
+    if (!file) {
+        return false;
+    }
+    func_0016ACE0(database->_databaseFileName, name);
+    func_0013DE50(database, file);
+    return true;
+}
 
 extern "C" void func_0016AD40(igStringObj* string);
 
@@ -10140,7 +10146,7 @@ extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
     if (!string) {
         string = D_003F0408;
     }
-    database->_dbIndex = (void*)string;
+    database->_dbIndex = string;
     do {
         item = func_0013E110(database);
         if (item) {
@@ -10197,35 +10203,65 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E490);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E5B0);
 
-#ifdef NON_MATCHING
-extern "C" void func_0013E740(igTextParserView* parser) {
+extern "C" void func_0013E740(igDriverDatabase* database) {
     char c;
-    while ((D_0043F978 + 1)[c = *parser->_cursor] & 8) {
+    while (isspace(c = *database->_dbIndex)) {
         if (c == '\n') {
-            parser->_line++;
+            database->_currentLine++;
         }
-        parser->_cursor++;
+        database->_dbIndex++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E740);
-#endif
 
-#ifdef NON_MATCHING
-extern "C" void func_0013E7A0(igTextParserView* parser, char* text) {
-    for (int i = strlen(text) - 1; i >= 0 && ((D_0043F978 + 1)[text[i]] & 8); i--) {
+extern "C" void func_0013E7A0(igDriverDatabase* database, char* text) {
+    for (int i = strlen(text) - 1; i >= 0 && isspace(text[i]); i--) {
         text[i] = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E7A0);
-#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E800);
+extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) {
+    char buffer[0x1000];
+    bool result = false;
+    func_0013E740(database);
+    if (sscanf(database->_dbIndex, D_00429B10, buffer) == 1) {
+        database->_dbIndex += strlen(buffer);
+        *string = func_0011A840(func_00160E30(database));
+        func_0016ACE0(*string, buffer);
+        result = true;
+    }
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E8A0);
+extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) {
+    char buffer[0x1000];
+    bool result = false;
+    func_0013E740(database);
+    if (sscanf(database->_dbIndex, D_00429B58, buffer) == 1) {
+        database->_dbIndex += strlen(buffer);
+        func_0013E7A0(database, buffer);
+        *string = func_0011A840(func_00160E30(database));
+        func_0016ACE0(*string, buffer);
+        result = true;
+    }
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E950);
+extern "C" bool func_0013E950(igDriverDatabase* database, int* mode) {
+    char buffer[0x1000];
+    bool result = false;
+    func_0013E740(database);
+    if (sscanf(database->_dbIndex, D_00429B68, buffer) == 1) {
+        database->_dbIndex += strlen(buffer);
+        for (int i = 0; i < 3; i++) {
+            if (strcmp(buffer, D_00429AB0[i]) == 0) {
+                *mode = i;
+                result = true;
+                break;
+            }
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EA10);
 
@@ -10253,7 +10289,6 @@ extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F360);
 
-#ifdef NON_MATCHING
 extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     switch (op) {
     case 0:
@@ -10265,9 +10300,6 @@ extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     }
     return false;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F3E0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F440);
 

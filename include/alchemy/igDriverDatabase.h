@@ -36,7 +36,7 @@ public:
     igRef<igStringObj> _rawDatabase; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
     int _currentLine; /* 0x2C igIntMetaField */
     bool _verbose; /* 0x30 igBoolMetaField */
-    void* _dbIndex; /* 0x34 igRawRefMetaField */
+    const char* _dbIndex; /* 0x34 igRawRefMetaField (hand: alch258, the parse cursor in _rawDatabase) */
 };
 
 #endif
