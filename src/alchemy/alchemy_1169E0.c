@@ -10038,7 +10038,7 @@ void igDirEntry::vfunc74() {
 void igDirEntry::vfunc78() {
 }
 
-void igDirEntry::vfunc70() {
+void igDirEntry::vfunc70(igIGBFile* file) {
 }
 
 void igDirEntry::vfunc6C(igIGBFile* file) {
@@ -11229,7 +11229,11 @@ void igExternalDirEntry::vfunc2C() {
     igObject::vfunc2C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__22igExternalIndexedEntryFv);
+/* Takes the object from the file's external directory and records it at the entry's index. */
+void igExternalIndexedEntry::vfunc70(igIGBFile* file) {
+    vfunc54(func_0013B320(((igDirectory**)file->_externalDirectoryList->_data)[_directoryIndex], _entryIndex));
+    func_0013B360(file, _index, (igObject*)_ref);
+}
 
 void igExternalInfoEntry::vfunc6C(igIGBFile* file) {
     igInfo* info = (igInfo*)func_0013B920(((igDirectory**)file->_externalDirectoryList->_data)[_directoryIndex], _infoName._string);

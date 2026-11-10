@@ -1,41 +1,25 @@
-# ind1 hand-off: difference 3 with the unsigned index
+# ind1 hand-off (rename6 update)
 
-Branch head after ind1: see `git log`; base `6bfc8240`.
+Branch head: see `git log`; rename6 base `7feadc45`.
 
 ## What works
-- The lever fixes only one assembly form: the game re-does `sll i, 2` (or `i * size`) from
-  the counter each pass in a loop with a call. An unsigned index at the use stops 2.3's
-  strength reduction there.
-- Spelling 2 is in place: `UnkStage::entryAt(u32 i)` in `include/game/stage.h`. Use it for
-  any `stage->entries[i]` / `D_004869B0->entries[i]` loop of that form.
-- Spelling 3 (`&stage->clips[(u32)i]`) in `func_002ABCC0`. If a second function indexes
-  `clips` the same way, turn it into a `clipAt(u32)` member and use it in both.
-- Declaration order can then fix the register pair (`func_002C4510`: `s32 i` first).
+- Unsigned index at the use stops 2.3's strength reduction in call loops (`UnkStage::entryAt(u32)`,
+  `&stage->clips[(u32)i]` in `UnkStage::~UnkStage()`, exact). Declaration order then fixes the pair.
 
 ## What does not work (skip these)
-- The byte-offset form (game `addu base, off` with `off += 4`, ours a pointer walk): most
-  "difference 3" rows (game_3654B0, game_373860, game_37E970, game_39B9F0, game_2CB350,
-  `func_00340270`/`func_00377570`). The cast gives `sll` each pass, which is wrong there.
-- The actor-code handlers (`i = func_0032E090(...)` each pass; game_2CF6A0, game_2D9980):
-  `&D_004FEA30[(u32)i]` changed nothing on `func_002DC550` (55 lines both ways).
-- `func_002ADF00`, `func_002CE3F0`, `func_00322340`, `func_00393370`: no call loop with a
-  re-done `sll`; their loops reduce in the game as well.
+- Byte-offset loops (game `addu base, off`), the actor-code handlers, and `func_002ADF00`,
+  `func_002CE3F0`, `func_00322340`, `func_00393370` (see ind1 in `docs/matching-log.md`).
+- `new UnkStage` in `func_002AB7A0`: our compiler keeps the `new` result in `$s0`, the game
+  stores the constructor's return. Written as an explicit call of `__ct__8UnkStageFv` (ruling open).
 
 ## Open, in order
-1. rename5 put the names in (`__dt__8UnkStageFv`, `__ct__7UnkClipFv`, `__dt__7UnkClipFv`,
-   `vfunc90__12igMemoryFileFii`; one `UnkClip` class in track.h). `UnkStage::~UnkStage()`
-   (game_2AB7A0) and `igMemoryFile::vfunc90` (alchemy_1169E0) are exact and unguarded.
-   Next: the destructor's clip loop without the `(u32)`, and the stage constructor as
-   `UnkStage::UnkStage()` with `new UnkStage` in `func_002AB7A0` (rename 0x2AB8F0).
-2. `func_002ADD50`, `func_002ADE70`, `func_002C4510`: only the difference-33 `nop`. They
-   wait on that difference.
-3. `func_002AC3B0`: the entry loops are right; the clip loops start with 2.3's
-   `sll v0, zero, 2` chain (a different difference 3 form).
-4. kdsurvey1's sr2 list (`asmscan.py guarded.tsv asm/nonmatchings sr2`), not yet looked at:
-   `func_002D42D0`, `func_002D64C0`, `func_002DC920`, `func_0035E1D0`, `func_0035F770`,
-   `func_002AEBA0`, `func_002AF500` (all have other blockers in their rows), plus the
-   avoided units game_32E630, game_317E20 and game_337FF0 once lane sig33 has merged.
+1. Score the guarded `UnkStage::UnkStage()` (game_2AB7A0) with `tools/lane/try.sh` (`#nm` block);
+   the row expects `this` in a stack slot and an 8-way unrolled clear.
+2. The destructor's clip loop without the `(u32)` was not tried in rename6 (it is exact with it).
+3. `func_002ADD50`, `func_002ADE70`, `func_002C4510`: only the difference-33 `nop`.
+4. `func_002AC3B0`: clip loops start with 2.3's `sll v0, zero, 2` chain.
+5. kdsurvey1's sr2 list: `func_002D42D0`, `func_002D64C0`, `func_002DC920`, `func_0035E1D0`,
+   `func_0035F770`, `func_002AEBA0`, `func_002AF500`, and game_32E630, game_317E20, game_337FF0.
 
 ## Rows
-`docs/hard-functions.md`: the game_2AB7A0 "loops" row (ind1 note) and `func_002C4510`'s row.
-`docs/matching-log.md` "## ind1"; `docs/matching-notes.md` difference 3.
+`docs/hard-functions.md`: the game_2AB7A0 rows; `docs/matching-log.md` "## ind1", "## rename6".
