@@ -17305,7 +17305,28 @@ void* igArenaMemoryPool::vfunc60() {
     return _rawMemory;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", init__17igArenaMemoryPoolFPvUlb);
+igResult igArenaMemoryPool::init(void* block, unsigned long size, bool arg) {
+    if (!_isActive) {
+        _rawMemory = block;
+        size &= ~3;
+        _arenaState->_block7F4 = block;
+        _size = size;
+        _isAlchemyMemory = arg;
+        _arenaState->_size7FC = size;
+        _arenaState->_size800 = size;
+        _arenaState->_size808 = size;
+        _allocedBytes = 0;
+        _allocedBytesWithOverhead = 0;
+        _allocedBytesHigh = 0;
+        _allocedBytesHighWithOverhead = 0;
+        _systemAllocated = 0;
+        _nAllocs = 0;
+        _nFrees = 0;
+        _netAllocsHigh = 0;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 bool igArenaMemoryPool::vfunc5C() {
     return _isAlchemyMemory;

@@ -4330,7 +4330,18 @@ extern "C" bool func_0019E840(igClut* clut, const char* name) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__20igExternalImageEntryFv);
+extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image);
+
+bool igExternalImageEntry::vfuncA0() {
+    igImage* image = igImage::instantiateFromPool(func_00160E30(this));
+    if (!func_0019EAE0(this, image)) {
+        igRef<igImage>::release(image);
+        return false;
+    }
+    vfunc54(image);
+    igRef<igImage>::release(image);
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019EAE0);
 
