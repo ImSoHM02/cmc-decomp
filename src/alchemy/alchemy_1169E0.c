@@ -12746,7 +12746,6 @@ void igMemoryPool::vfunc134(void* block, unsigned int mask, int x2C, int x38, in
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153C90);
 
-#ifdef NON_MATCHING
 extern "C" void* func_0015A9F0(igMemoryPoolArray* array, short flag);
 
 extern "C" void func_00153D40(igMemoryPool* pool) {
@@ -12756,9 +12755,6 @@ extern "C" void func_00153D40(igMemoryPool* pool) {
     D_00470AB8 = NULL;
     pool->vfunc16C();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153D40);
-#endif
 
 void igMemoryPool::vfunc168() {
 }
@@ -13054,7 +13050,6 @@ extern "C" void func_00159550(void* block) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00159590(int level, igMemoryPool* pool) {
     if (pool) {
         D_00470AC8->vfuncF8(level, pool);
@@ -13062,9 +13057,6 @@ extern "C" void func_00159590(int level, igMemoryPool* pool) {
         D_00470AC8->vfuncFC(level);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159590);
-#endif
 
 extern "C" igNamedPoolTable* func_001595F0() {
     return func_001593A0();
@@ -13832,7 +13824,6 @@ extern "C" igMetaObject* func_0015DEE0(igMetaObject* meta, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DF00);
 
-#ifdef NON_MATCHING
 extern "C" int func_0015DFD0(void* object) {
     igMetaObject* meta = (igMetaObject*)object;
     if (meta->_children == NULL) {
@@ -13845,9 +13836,6 @@ extern "C" int func_0015DFD0(void* object) {
     }
     return total;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DFD0);
-#endif
 
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
 
@@ -14150,13 +14138,9 @@ extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size)
     return func_00160E30(object)->vfuncD4(block, size);
 }
 
-#ifdef NON_MATCHING
 extern "C" void* func_00160CD0(igObject* object, void* block, unsigned int size, unsigned short alignment) {
     return func_00160E30(object)->vfuncD8(block, size, alignment);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160CD0);
-#endif
 
 /* Frees a block through the object's memory pool. */
 extern "C" void func_00160D30(igObject* object, void* block) {
