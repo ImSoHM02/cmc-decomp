@@ -39,8 +39,38 @@ typedef struct UnkCardManager {
     /* 0x1B8 */ s32 size;
 } UnkCardManager;
 extern UnkCardManager D_0050A250;
-/* The 0x7940-byte card file buffer, allocated by func_003D3340, freed by func_003D3380. */
-extern struct UnkCardFile *D_0050A240;
+
+/* A 16-bit sum of the data after it and its complement (func_003D4B80, func_003D4E10). */
+typedef struct UnkSaveSum {
+    /* 0x00 */ u16 sum;
+    /* 0x02 */ u16 check;
+} UnkSaveSum;
+
+/* A saved copy of the battle state D_0048FDE0 (func_002F3010 copies one back over it); `round`
+ * is the battle state's vars.round, 0xFF marks an empty record. */
+typedef struct UnkCardRecord {
+    /* 0x0000 */ char pad0000[0x14A];
+    /* 0x014A */ u8 unk14A;
+    /* 0x014B */ u8 unk14B;
+    /* 0x014C */ char pad014C[3];
+    /* 0x014F */ u8 round;
+    /* 0x0150 */ char pad0150[0x33];
+    /* 0x0183 */ u8 unk183;
+    /* 0x0184 */ u8 unk184;
+    /* 0x0185 */ u8 unk185;
+    /* 0x0186 */ char pad0186[0x26E2];
+} UnkCardRecord;
+
+/* A card file of three records (/BASLUS-20940/file<n>, record n % 3), read into the 0x7940-byte
+ * buffer D_0050A240. */
+typedef struct UnkCardFile {
+    /* 0x0000 */ UnkSaveSum sum;
+    /* 0x0004 */ char pad0004[4];
+    /* 0x0008 */ UnkCardRecord records[3];
+} UnkCardFile;
+
+/* The card file buffer, allocated by func_003D3340, freed by func_003D3380. */
+extern UnkCardFile *D_0050A240;
 
 #ifdef __cplusplus
 }

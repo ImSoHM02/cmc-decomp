@@ -656,7 +656,7 @@ extern "C" s32 func_002F3010(void) {
             if (D_0050A250.error != 0) {
                 return 1;
             }
-            memcpy(&D_0048FDE0, (u8 *)D_0050A240 + (D_0050A250.unk010 % 3) * 0x2868 + 8, 0x2868);
+            memcpy(&D_0048FDE0, &D_0050A240->records[D_0050A250.unk010 % 3], sizeof(UnkCardRecord));
             if (D_0048FDE0.vars.round == 0xFF) {
                 D_0050A250.error = 5;
                 return 1;
@@ -673,7 +673,140 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3180);
 
+/* A 0x50-byte entry of the save image's table at D_00509930 + 0x98 (view of game_3D3290's
+ * UnkSaveEntry). */
+typedef struct UnkSaveRow {
+    /* 0x00 */ char pad00[6];
+    /* 0x06 */ u8 unk06;
+    /* 0x07 */ char pad07;
+    /* 0x08 */ u8 round;
+    /* 0x09 */ u8 unk09;
+    /* 0x0A */ u8 unk0A;
+    /* 0x0B */ u8 unk0B[3];
+    /* 0x0E */ char pad0E[0x42];
+} UnkSaveRow;
+
+extern "C" {
+extern s32 D_0049BB38;
+extern u8 D_00509930[];
+s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
+s32 func_002B1F30(s32 handle);
+void *func_002B1EA0(s32 handle);
+void func_0014F610(void *p);
+u8 func_003D4CF0(UnkCardRecord *record);
+void func_003D4B80(void *dst, void *src, u32 size);
+}
+#ifdef NON_MATCHING
+/* NonMatching (docs/hard-functions.md): the step-5 address forms. Battle opcode: loads the
+ * card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads
+ * the 27 card files three records at a time into the save image's 0x50-byte entries. */
+extern "C" s32 func_002F3DA0(void) {
+    void *pack;
+    s32 i;
+    s32 off;
+    UnkCardRecord *rec;
+    UnkSaveRow *row;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        D_0049BB38 = func_002B17D0(0, 3, 0x1F);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_002B1F30(D_0049BB38)) {
+            func_003D4DD0();
+            func_003D4D00(2, 0);
+            func_003D4D00(6, 0);
+            D_0048FD40.step++;
+        }
+        break;
+    case 2:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 0:
+            case 2:
+                func_003D4AC0();
+                D_0050A250.unk010 = 0;
+                D_0048FD40.step += 2;
+                break;
+            case 6:
+                func_003D4DD0();
+                func_003D4AC0();
+                func_003D4D00(7, D_0049BB38);
+                D_0050A240->sum.sum = 0x9999;
+                D_0050A240->sum.check = 0x9999;
+                D_0050A240->records[0].round = 0xFF;
+                D_0050A240->records[1].round = 0xFF;
+                D_0050A240->records[2].round = 0xFF;
+                func_003D4D00(9, 0);
+                func_003D4D00(5, 0);
+                D_0048FD40.step++;
+                break;
+            default:
+                pack = func_002B1EA0(D_0049BB38);
+                if (pack != NULL) {
+                    func_0014F610(pack);
+                }
+                return 1;
+            }
+        }
+        break;
+    case 3:
+        if (func_003D4DA0()) {
+            pack = func_002B1EA0(D_0049BB38);
+            if (pack != NULL) {
+                func_0014F610(pack);
+            }
+            return 1;
+        }
+        break;
+    case 4:
+        if (D_0050A250.unk010 == 27) {
+            func_003D4DD0();
+            func_003D4B80(D_00509930, D_00509930, 0x908);
+            func_003D4D00(5, 0);
+            D_0048FD40.step = 3;
+        } else {
+            func_003D4DD0();
+            func_003D4D00(8, D_0050A250.unk010);
+            D_0048FD40.step++;
+        }
+        break;
+    case 5:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 0:
+                for (i = 0, off = 0; i < 3; i++, off += sizeof(UnkCardRecord)) {
+                    ((UnkSaveRow *)(D_00509930 + D_0050A250.unk010 * 0x50 + 0x98))->unk06 =
+                        func_003D4CF0((UnkCardRecord *)((u8 *)D_0050A240->records + off));
+                    row = (UnkSaveRow *)(D_00509930 + D_0050A250.unk010 * 0x50 + 0x98);
+                    rec = (UnkCardRecord *)((u8 *)D_0050A240->records + off);
+                    row->round = rec->round;
+                    row->unk09 = rec->unk14A;
+                    row->unk0A = rec->unk14B;
+                    row->unk0B[0] = rec->unk183;
+                    row->unk0B[1] = rec->unk184;
+                    row->unk0B[2] = rec->unk185;
+                    if (row->round != 0xFE && row->round != 0xFD && row->round >= 100) {
+                        row->round = 0xFF;
+                    }
+                    D_0050A250.unk010++;
+                }
+                D_0048FD40.step--;
+                break;
+            default:
+                D_0050A250.unk010 += 3;
+                D_0048FD40.step--;
+                break;
+            }
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3DA0);
+#endif
 
 /* Battle opcode: step 0 runs card commands 2 and 6; step 1 waits for them and turns error 6
  * into 8 when the card has less than 0x115 free. */
@@ -736,10 +869,6 @@ extern "C" s32 func_002F42D0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4A00);
-
-/* Misses on the branch shape and two registers (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 /* A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. */
 typedef struct UnkSlot2F4 {
     /* 0x00 */ u8 kind;
@@ -753,27 +882,51 @@ extern s32 D_0050A260;
 void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 }
 
+/* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
+ * an empty record (0xFF) plays sound 3 and branches by the offset at op[5..6], a 0xFE record
+ * keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. */
+extern "C" s32 func_002F4A00(void) {
+    s32 index = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->base + D_0050A25C * 3;
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+
+    switch (D_005099D0[index].kind) {
+    case 0xFF:
+        D_0048FD40.pos += (s16)((op[6] << 8) | op[5]) + 5;
+        func_002FF330(3, 0x40, 0, 120.0f);
+        return 0x81;
+    case 0xFE:
+        D_0050A260 = index;
+        D_0048FD40.pos += (s16)((op[4] << 8) | op[3]) + 3;
+        func_002FF330(1, 0x40, 0, 120.0f);
+        return 0x81;
+    default:
+        D_0050A260 = index;
+        D_0048FD40.pos += (s16)((op[2] << 8) | op[1]) + 1;
+        func_002FF330(1, 0x40, 0, 120.0f);
+        return 0x81;
+    }
+}
+
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group)
  * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
  * the one at op[1..2] otherwise; plays sound 1. */
 extern "C" s32 func_002F4B70(void) {
+    s32 index = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->base + D_0050A25C * 3;
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 index = D_004FDFD0->sides[op[0]]->base + D_0050A25C * 3;
 
-    if (D_005099D0[index].kind == 0xFF) {
+    switch (D_005099D0[index].kind) {
+    case 0xFF:
         D_0050A260 = index;
         D_0048FD40.pos += (s16)((op[4] << 8) | op[3]) + 3;
         func_002FF330(1, 0x40, 0, 120.0f);
-    } else {
+        return 0x81;
+    default:
         D_0050A260 = index;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]) + 1;
         func_002FF330(1, 0x40, 0, 120.0f);
+        return 0x81;
     }
-    return 0x81;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4B70);
-#endif
 
 s32 func_002F4C90(void) {
     func_003D4C70();

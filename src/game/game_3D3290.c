@@ -9,12 +9,6 @@
  * return 2 when done, 1 to wait, -1 or -2 on an error. The save image at D_00509930 (0x908
  * bytes) and the 0x7940-byte buffer at D_0050A240 carry a 16-bit checksum header. */
 
-/* A 16-bit sum of the data after it and its complement (func_003D4B80, func_003D4E10). */
-typedef struct UnkSaveSum {
-    /* 0x00 */ u16 sum;
-    /* 0x02 */ u16 check;
-} UnkSaveSum;
-
 typedef struct UnkSaveEntry {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ s16 unk04;
@@ -38,20 +32,6 @@ typedef struct UnkSave {
     /* 0x004 */ char pad004[0x94];
     /* 0x098 */ UnkSaveEntry entries[27];
 } UnkSave;
-
-typedef struct UnkCardRecord {
-    /* 0x0000 */ char pad0000[0x153];
-    /* 0x0153 */ u8 unk153;
-    /* 0x0154 */ char pad0154[0x2714];
-} UnkCardRecord;
-
-/* A card file of three records (/BASLUS-20940/file<n>, record n % 3), read into the 0x7940-byte
- * buffer D_0050A240. */
-typedef struct UnkCardFile {
-    /* 0x0000 */ UnkSaveSum sum;
-    /* 0x0004 */ UnkCardRecord records[3];
-    /* 0x793C */ char pad793C[4];
-} UnkCardFile;
 
 extern "C" {
 
@@ -601,9 +581,9 @@ s32 func_003D4410(void) {
         sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A250.args[D_0050A250.head] / 3);
         D_0050A240->sum.sum = 0x9999;
         D_0050A240->sum.check = 0x9999;
-        D_0050A240->records[0].unk153 = 0xFF;
-        D_0050A240->records[1].unk153 = 0xFF;
-        D_0050A240->records[2].unk153 = 0xFF;
+        D_0050A240->records[0].round = 0xFF;
+        D_0050A240->records[1].round = 0xFF;
+        D_0050A240->records[2].round = 0xFF;
         return mcOpen(D_0050A250.port, D_0050A250.slot, path, 3) != 0 ? -2 : 1;
     case 1:
         return func_003D33C0();

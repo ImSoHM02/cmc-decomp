@@ -1,36 +1,39 @@
-# game64 chain hand-off (after game96; volume in game code, compiler cpatch9)
+# game64 chain hand-off (after game97; volume in game code, compiler cpatch9)
 
-Candidate list: game96's `labels.py`, `cands.py`, `guard.py` (copied from game95; ask the
-orchestrator to save them to `build/tools-shared/worker_tools/game96/`) to `build/LANE/`, point
-`labels.py` at your `cands.py`. After game96 it lists only the avoid-list functions below, so
-pick by hand: grep the asm of a unit for a global the done neighbours use (game96 found
-`func_002F5400` and `func_002F2AD0` by grepping game_2E7D50 for `D_0050A250`). Write blocks and
-scripts with the Write tool; `tools/lane/try.sh` scores one block per run; `guard.py UNIT BLOCKS`
-puts a non-exact block in guarded; `build/game96/row.py ROWFILE` puts a row before Fakematches.
+Candidate list: `labels.py` has run dry; pick by hand (grep a unit's asm for a global the done
+neighbours use). Scripts: `build/game96/guard.py` (`guard.py UNIT BLOCKS` puts a non-exact block
+in guarded) and `row.py ROWFILE` (a row before Fakematches), copied into `build/game97/`. Write
+blocks and scripts with the Write tool; `tools/lane/try.sh` scores one block file per run.
 
-Done by game96 (build byte-identical):
-- Exact and unguarded: `func_00339460` (game_337FF0), `func_002F2AD0`, `func_002F5400` (game_2E7D50).
-- Guarded with a row: `func_00338D70` (2 diffs), `func_003ABB80` (47), `func_002F3010` (48).
-- Row only: `func_002B8150` (compiler 3 and 4).
+Done by game97 (build byte-identical):
+- `UnkCardFile` is in `cardman.h` with `UnkSaveSum` and `UnkCardRecord`: records start at 0x8
+  (3 x 0x2868 = the 0x7940 buffer) and are saved battle states; the 0xFF byte is `round` (0x14F).
+- Exact and unguarded: `func_002F4A00`, `func_002F4B70` (game_2E7D50; the latter was a 46-diff row).
+- `func_002F3010`: one more layout try (60, worse); row updated with the asm shape.
+
+Not done: the `UnkActor2::unkCC` retype (cleanup 2). game_32E630's clip is `class UnkTrack :
+public UnkRefArray` (buffers at 0x54, `color[4]` at 0x40, so 0x43 is `color[3]`), defined only in
+game_32E630.c. game_337FF0 gets `UnkRefArray` from `stage.h`, whose version differs (`void *data`,
+`igRef<UnkObjList> owner` against game_32E630's `UnkObjRef *data`, `UnkObjRef owner`). The retype
+needs one shared header for `UnkRefArray`/`UnkBuffers`/`UnkTrack` first, and a check that declaring
+UnkTrack's virtuals in game_337FF0 emits no vtable there.
 
 What worked
-- Card-error `switch`es again: `case 0: case 2: case 11: return 1; case 1: step--; break;
-  case 6: if (free < 0x115) error = 8; default: ...` (compare chain in reverse case order).
-  A jump table that repeats an entry means shared `case` labels (`case 0: case 4:`).
-- A call argument picked by `if`/`else` into a local, the other argument's address computed
-  into its own local after it (`func_00339460`; a ternary gave `sltu`).
-- Load order of a compare: `a > b` when the game loads `a` first.
-- The card manager's fields by address (`&D_0050A250.slot`) match the split's `D_0050A254` etc.
+- A record-kind `switch` with its own `return 0x81;` per case (`li v0` in each branch slot).
+- Register order: compute the value from `D_0048FD40.code[D_0048FD40.pos]` first and declare
+  the `op` pointer after it (`D_004FDFD0` then lands in `a3`, the operand byte in `t0`).
 
-Avoid
-- `func_002A9900`, `func_0033A910`, `func_002A97E0`, `func_002A96B0`, `func_002F5560`,
-  `func_002F28F0`, `func_0033FAA0`, `func_00306210`, `func_002AA630`, `func_003060A0`,
-  `func_002A9BB0`, `func_003B8C70`, `func_002B8150` (compiler 3/4).
+Avoid: `func_003ABB80`, `func_002B8150`, `func_002A9BB0`, `func_003060A0`, `func_003B8C70`,
+`func_00306210`, `func_0033FAA0`, `func_002F5560`, `func_002F28F0`, `func_002A9900`,
+`func_002A96B0`, `func_002A97E0`, `func_0033A910`, `func_002AA630`.
 
 Open, in order
-1. Other game_2E7D50 opcodes: `func_002F3180` (776 lines, card errors), `func_002F3DA0`,
-   `func_002F4370`, `func_002F4A00`.
-2. `func_00338D70` (2 diffs): where `i = 0` sits; `func_002F3010`: the error-exit block layout.
-3. `func_00338C80`, `func_00393A40`, `func_003BAAB0`: next steps in their rows (not reached).
-
-Rows to read: `docs/hard-functions.md`, the game95-game96 rows (end of the main table).
+1. `func_002F3DA0`: guarded at 88 diffs (94.2%, the body is in the source); the layout is
+   right (step 5's error test is `switch (error) { case 0: ... default: ... }`), only step 5's
+   address forms are left: move `UnkSave` into `cardman.h` first (its row). `func_003D4CF0` is
+   called with the record's address though game_3D3290 declares it `(void)`. Then
+   `func_002F4370`, `func_002F3180` (776 lines).
+2. The `unkCC` retype above (needs the shared header).
+3. `func_00338D70` (2 diffs: where `i = 0` sits), `func_002F3010` (its row's next step).
+4. `func_00338C80` (1 diff), then the `func_00393A40` and `func_003BAAB0` rows.
+Rows to read: `docs/hard-functions.md`, the game95-game97 rows (end of the main table).
