@@ -90,7 +90,15 @@ typedef struct UnkTrackHeap {
 
 extern UnkTrackHeap D_0048F810;
 UnkTrackNode *func_002B5E80(void *value);
-extern char D_0048F840[4];
+/* The 0x200-bit allocation map at D_0048F840 + 0xC (also D_0048F84C, 32 halfwords) with its
+ * search cursor at + 8 (D_0048F848). */
+typedef struct UnkBitMap {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 cursor;
+    /* 0x0C */ u16 bits[32];
+} UnkBitMap;
+
+extern UnkBitMap D_0048F840;
 extern s32 D_0048F844;
 
 void func_002B78D0(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
@@ -444,7 +452,44 @@ void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4C50);
 
+#ifdef NON_MATCHING
+extern "C" {
+extern s32 D_0048F848;
+extern u16 D_0048F84C[];
+s32 func_002B4CC0(void);
+}
+
+/* Finds the next free bit from the cursor on, wrapping at 0x200 and skipping full halfwords,
+ * marks it used and returns it; -1 when every bit is taken. */
+s32 func_002B4CC0(void) {
+    s32 n = D_0048F848;
+    s32 count = 0x200;
+    s32 bit;
+    s32 mask;
+
+    while (count-- != 0) {
+        if (n >= 0x200) {
+            n -= 0x200;
+        }
+        bit = n & 0xF;
+        if (bit == 0 && D_0048F840.bits[n >> 4] == 0xFFFF) {
+            n += 0x10;
+            continue;
+        }
+        mask = 1 << bit;
+        if (D_0048F840.bits[n >> 4] & mask) {
+            n++;
+            continue;
+        }
+        D_0048F84C[n >> 4] |= (u16)mask;
+        D_0048F848 = n + 1;
+        return n;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4CC0);
+#endif
 
 /* Matches, but its jump table is in the data the image keeps as assembly
  * (jtbl_00440CF0); it links from C once this unit's .rodata is split. */

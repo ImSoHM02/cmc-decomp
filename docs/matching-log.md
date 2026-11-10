@@ -4954,3 +4954,11 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0013D9E0:** exact and unguarded (`if (!file) return false;`, then `return true;`).
 - **func_0013E110:** not tried. It news two classes (0x10 bytes, ctor `func_0013F550`, parsed by `func_0013EA10`; 0x1C bytes, ctor `func_0013F700(obj, index)`, parsed by `func_0013ED10`) whose vtable sits at offset 4 (deleting destructor at slot 8), and releases the igStringObj token inline (refcount at 0x4, `func_0015F5D0`). Needs those two classes modelled first.
 - **func_001B0420** (alchemy_1911B0): `if (p) {}` in the target, an empty `if` (refused); probably an inline delete whose destructor is empty. Left.
+
+## game91
+- **func_00302410:** exact and unguarded. The queue's delay countdown: `if (D_0049BD84 == 0) { drop }` inside the delay branch (an early `return 1` when the count is not yet 0 inverted the branch, 55 diffs). It reads `D_0049BE90` with `lhu` (`extern u16`), while `func_00303A40` reads the same address with `lbu`: the block-scope declarations keep their own types (changing the `u8` ones to `u16` broke the build).
+- **func_003395D0:** exact and unguarded. Swaps the object at `UnkActor2::unkC8` (new fields `unkC8`, `unkFA`); the body inside `if (actor->unkC8 != obj)` with one shared `return 0;`, and `bool restart` (`daddiu s0, zero, 1`; an `s32` gave `li`).
+- **func_002B4CC0:** NON_MATCHING with a row (`UnkBitMap D_0048F840` in game_2B2C00): constants hoisted from the call-free loop plus difference 33.
+- **func_003B8580:** row only. The draft was 2 of 62 off (two argument moves swapped) and defuse_check WARNs on it, so it stays assembly.
+- **func_002B7ED0:** row only (difference 4).
+- **Target 2 (game_2E2C60 `D_005097C0`):** done byte-identical (UnkRanks given `orders[16][8]`, `unk8C`, `unkAC`, `unkCC`), then reverted: `D_005097C0.orders[n][0]` changes the guarded `func_002E6FD0`'s code, so its `config/gate_known.txt:86` entry (fp 9b53e5abab48) no longer applies and equiv_check WARNs (new fp 2287470236ab, the same finding). The commit before the revert can be reapplied once the orchestrator re-lists that entry.

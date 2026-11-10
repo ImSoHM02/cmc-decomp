@@ -174,7 +174,43 @@ extern "C" s32 func_00302400(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302410);
+/* Counts the queue's delay (D_0049BD84, reloaded from D_0049BE90) down and drops the command at
+ * the ring's read pointer when it runs out; with no delay set, drops it at once. */
+extern "C" s32 func_00302410(void) {
+    extern u16 D_0049BE90;
+    extern u16 D_0049BD84;
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+
+    if (D_0049BE90 != 0) {
+        if (D_0049BD84 == 0) {
+            D_0049BD84 = D_0049BE90;
+        }
+        D_0049BD84--;
+        if (D_0049BD84 == 0) {
+            D_0049BE94 = 0;
+            if (D_0049BD87 != 0) {
+                D_0049BD8C++;
+                if (D_0049BD8C == (s32 *)&D_0049BE90) {
+                    D_0049BD8C = D_0049BD90;
+                }
+                D_0049BD87--;
+            }
+        }
+    } else {
+        D_0049BE94 = 0;
+        if (D_0049BD87 != 0) {
+            D_0049BD8C++;
+            if (D_0049BD8C == (s32 *)&D_0049BE90) {
+                D_0049BD8C = D_0049BD90;
+            }
+            D_0049BD87--;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302530);
 
