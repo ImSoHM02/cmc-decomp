@@ -5247,3 +5247,11 @@ pass now. `func_00326E30`: not difference 3 (straight-line base add, operand ord
 `func_0036CFD0`: dump shows the pre-allocation scheduler puts the anim chain after the frames
 chain's last use of `frames`. `func_00389900`: the `zext` of the first call is dropped before macro
 expansion in ours. Rows updated; nothing unguarded.
+
+## alch275
+Exact (alchemy_1169E0, plain C, first try): `igCompoundMetaField::vfunc64` (max of the fields'
+vfunc64), `igMemoryRefMetaField::vfunc68` (the vfunc90 shape with `*(void**)_default` as the
+source and `_releaseOnReset`). Near misses with rows: `igMediaFile::vfunc7C` (load order of
+`_fileHandle`/`_media`), `igArenaMemoryPool::vfunc70` (the constant 1 in a2),
+`func_001DB710`/`func_001DB7E0` (inline VU0 asm assembles and matches; our loop CSEs the two
+`i*12` products the target computes twice). `func_0015BE60` with a const `_values` accessor: no change.
