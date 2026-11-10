@@ -10,6 +10,8 @@ extern "C" u16 func_002AF9B0(u16 id);
 extern "C" {
 s32 func_002AE340(UnkStage *stage, s32 slot);
 s32 func_002C7A50(void);
+void func_00339030(UnkStageEntry *entry, u8 part);
+void func_003391A0(UnkStageEntry *entry, u8 part);
 }
 
 /* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
@@ -232,7 +234,31 @@ extern "C" s32 func_002C4600(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* difference 19: the game keeps a nop in the if's branch slot and one before the join */
+/* Script opcode: shows (op[3] != 0) or hides part op[2] of every stage entry with the id
+ * func_002AF9B0(op[0..1]). */
+extern "C" s32 func_002C46E0(void) {
+    s32 slot;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 raw = op[0] | op[1] << 8;
+    u8 part = op[2];
+    u8 show = op[3] ? 1 : 0;
+    u16 id = func_002AF9B0(raw);
+
+    for (slot = func_002AC000(D_004869B0, id, 0); slot >= 0; slot = func_002AC000(D_004869B0, id, slot + 1)) {
+        if (show) {
+            func_00339030(D_004869B0->entries[slot], part);
+        } else {
+            func_003391A0(D_004869B0->entries[slot], part);
+        }
+    }
+    D_0048FD40.pos += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C46E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4800);
 

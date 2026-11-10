@@ -204,7 +204,7 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color);
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z);
 s32 func_003239B0(void); s32 func_00323E30(void);
 
-s32 func_00324990(void); void func_00324DA0(UnkEffectList *list, s32 entry, s32 value); s32 func_00324E50(void);
+s32 func_00324990(void); void func_00324DA0(UnkEffectList *list, s32 entry, s32 value); void func_00324E50(UnkEffectList *list, s32 id, s32 show);
 
 s32 func_003259B0(void); s32 func_00325B90(void); 
 s32 func_00326210(void);
@@ -350,7 +350,42 @@ extern "C" void func_00324DA0(UnkEffectList *list, s32 entry, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324DA0);
 #endif
 
+/* difference 19 (the loop's branch-likely slot); the game also tests `show` again in the else
+ * arm (row in docs/hard-functions.md) */
+#ifdef NON_MATCHING
+/* Shows (show != 0: full blend, flag 4, hung under the view's group) or hides every effect of
+ * the list whose id is `id`. */
+extern "C" void func_00324E50(UnkEffectList *list, s32 id, s32 show) {
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        UnkEffect *effect = list->effects[i];
+        if (effect == NULL) {
+            continue;
+        }
+        if (effect->id != id) {
+            continue;
+        }
+        if (show) {
+            effect->unk401C = 1.0f;
+            effect->unk4020 = 1.0f;
+            effect->flags |= 4;
+            if (!(effect->flags & 1)) {
+                effect->flags &= ~2;
+                effect->flags |= 1;
+                func_00214250(D_00486518->group, effect->ref14._ptr);
+            }
+        } else {
+            if (effect->flags & 1) {
+                effect->flags &= ~1;
+                func_00214590(D_00486518->group, effect->ref14._ptr);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324E50);
+#endif
 
 #ifdef NON_MATCHING
 /* Sets the value at 0x401C of every effect with this id (0x4020 too, unless the value repeats
