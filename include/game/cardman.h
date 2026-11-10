@@ -72,6 +72,38 @@ typedef struct UnkCardFile {
 /* The card file buffer, allocated by func_003D3340, freed by func_003D3380. */
 extern UnkCardFile *D_0050A240;
 
+/* An entry of the save image's table, one per card record (27 = 9 files of 3): func_003D4AC0
+ * resets them, func_002F3DA0 fills them from the card files; `round` is the record's round,
+ * 0xFF when empty. */
+typedef struct UnkSaveEntry {
+    /* 0x00 */ s32 unk00;
+    /* 0x04 */ s16 unk04;
+    /* 0x06 */ u8 unk06;
+    /* 0x07 */ char pad07;
+    /* 0x08 */ u8 round;
+    /* 0x09 */ u8 unk09;
+    /* 0x0A */ u8 unk0A;
+    /* 0x0B */ u8 unk0B[13];
+    /* 0x18 */ u8 unk18;
+    /* 0x19 */ char pad19[0x27];
+    /* 0x40 */ u8 unk40;
+    /* 0x41 */ u8 unk41;
+    /* 0x42 */ char pad42[6];
+    /* 0x48 */ s64 unk48;
+} UnkSaveEntry;
+
+/* The save image written to the card's main file (0x908 bytes). */
+typedef struct UnkSave {
+    /* 0x000 */ UnkSaveSum sum;
+    /* 0x004 */ char pad004[0x94];
+    /* 0x098 */ UnkSaveEntry entries[27];
+} UnkSave;
+
+extern UnkSave D_00509930;
+
+/* Returns 1 for every record (the record is unused). */
+s32 func_003D4CF0(UnkCardRecord *record);
+
 #ifdef __cplusplus
 }
 #endif
