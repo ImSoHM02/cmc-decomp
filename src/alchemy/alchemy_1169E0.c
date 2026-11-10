@@ -425,6 +425,8 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" igMemoryDictionary* D_00470AC0;
+extern "C" igMemoryPool* func_00152790(int index);
 extern "C" void func_0013DE50(igDriverDatabase* database, igFile* file);
 extern "C" char D_00429B10[];
 extern "C" char D_00429B58[];
@@ -12505,15 +12507,73 @@ extern "C" igMemoryPool* func_00152170() {
     return D_00470AA8;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00152180(igMemoryPool* pool) {
+    igMemoryPool* current = D_00470AA8;
+    if (current && current != pool) {
+        igObjectRef::release(current);
+    }
+    D_00470AA8 = pool;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152180);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void func_001521F0(igMemoryDictionary* dictionary) {
+    igMemoryDictionary* current = D_00470AC0;
+    if (current != dictionary) {
+        if (current) {
+            D_00470AC0 = NULL;
+            current->vfunc60();
+            igObjectRef::release(current);
+        }
+        D_00470AC0 = dictionary;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001521F0);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" igResult func_00152280(void* block, igMemoryPool** pool) {
+    if (D_00470AC0) {
+        unsigned int index;
+        if (D_00470AC0->vfunc70((unsigned int)block, &index) == D_0042B270) {
+            *pool = func_00152790(index);
+            if (*pool) {
+                return D_0042B270;
+            }
+        }
+    }
+    *pool = NULL;
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152280);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" igResult func_00152320(void* block, igMemoryPool* pool) {
+    if (D_00470AC0) {
+        return D_00470AC0->vfunc74((unsigned int)block, pool->vfunc154());
+    }
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152320);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" igResult func_001523A0(void* block) {
+    if (D_00470AC0) {
+        return D_00470AC0->vfunc78((unsigned int)block);
+    }
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001523A0);
+#endif
 
 extern "C" igMemoryPool* func_001523F0() {
     return func_00159600(3);
