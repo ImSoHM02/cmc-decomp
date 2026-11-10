@@ -22,6 +22,7 @@ Flags per region and file: the box at the top of `docs/compiler-id.md`; flag rul
 - 3.0b38 `long` is 64 bits: 32-bit fields need `int`; a library typedef is a config change (`png_uint_32`).
 - `-str readonly` puts strings in `.rodata` beside const data and jump tables (zlib, libpng, `game_340C20`).
 - Double arithmetic calls Metrowerks routines (`dpadd`, `dpmul`, `fptodp`...).
+- Carried state (game compiler): after the first runtime-helper call taking `a0`/`a1` in a compiler run (double maths or compare, 64-bit multiply or divide, `dptoli`), later helper calls treat `a0`/`a1` as in use, in later functions and files too. Writing an earlier helper user in C can therefore change a later function of the same unit. Units the original built in that state compile after `tools/warm_up.c` (`config/warm_files.txt`, listed only with evidence); `docs/compiler-id.md` "Carried state".
 - Alchemy: 3.0b52 (`addiu` case base); `-flag explicit_zero_data` puts `static int x = 0;` in `.data`.
 - Library code: compile the official file whole; configure through struct offsets, missing functions and strings, never code edits.
 - Game inline setting: the default; `level=2..8` give the same objects, others lose functions; `level=4` is free and game2's chains (four deep) need it; `game_317E20` has `level=5`.

@@ -63,7 +63,8 @@ public sources. Only names, numbers and the order of functions were taken; no co
   [dotr-decomp](https://github.com/kira-502/dotr-decomp) by kira-502 (CC0): the whole-file link
   with the ELF header and tail as blobs, the idea of padding Metrowerks functions to their slot
   (`tools/cc.py`), the `mwccgap.inc` include (`include/mwccgap.inc`) and writing VU0 macro
-  instructions as `.word` (`tools/fix_asm.py`).
+  instructions as `.word` (`tools/fix_asm.py`). Its notes on compiler state carried between
+  files of one compiler run led to `tools/warm_up.c`, its one-line warm-up function.
 - [memory-of-alessa](https://github.com/dreamingmoths/memory-of-alessa) (MIT) and
   [mh1j](https://github.com/2Tie/mh1j): how to run splat, mwccgap and binutils for a
   Metrowerks PS2 game. Nothing was copied from either.
