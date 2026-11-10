@@ -211,6 +211,11 @@ segments:
       - { start: 0x33AB90, type: .rodata, name: alchemy/alchemy_238790, linker_section_order: .data }
       - [0x33AB90, data, alchemy/alchemy_238790_rodata]
       - [0x33AFA0, data, data_43AF20]
+      # alchemy_25BE10's .rodata (0x43B620-0x43B800: every item there is used by its code
+      # only), so that its C functions' switch tables link in place (tools/data_place.py)
+      - { start: 0x33B6A0, type: .rodata, name: alchemy/alchemy_25BE10, linker_section_order: .data }
+      - [0x33B6A0, data, alchemy/alchemy_25BE10_rodata]
+      - [0x33B880, data, data_43B800]
       # libpng and zlib .rodata, linked in the .data order: the image has one merged section
       - { start: 0x33B970, type: .rodata, name: libpng/png, linker_section_order: .data }
       - { start: 0x33BA40, type: .rodata, name: libpng/pngerror, linker_section_order: .data }

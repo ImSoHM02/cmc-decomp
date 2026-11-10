@@ -11,6 +11,10 @@
 # while tools/cc.py stops on data sections with no address in the original, their users (and
 # for a vtable its class's getMeta) stay guarded in the next round. Then it builds and checks
 # the executable; the last line is the check's OK or FAIL line. Logs: build/unguard/.
+# If the executable is no longer byte-identical, every guard goes back; when several functions
+# were taken out it retries them one at a time in source order, keeping out of the guard only
+# those that leave the image identical. Each function put back gets a "kept guarded NAME: why"
+# line, and the last line is the final check's.
 # First, if an INCLUDE_ASM line names a .s file missing from asm/nonmatchings/ (a split older
 # than the source), it runs configure.py --split, and stops with a FAIL line naming the files if
 # that does not help. A round whose unit build fails for another reason restores the source.
@@ -75,4 +79,61 @@ for n in 1 2 3 4 5 6 7 8; do
     echo "  round $n: $(grep -c 'no address in the original' "$log") sections without an address"
     logs+=("$log")
 done
-"$NINJA" build/SLUS_209.40.ok 2>&1 | grep -E "^(OK|FAIL)|error" | cut -c1-200 | tail -5
+
+check() {  # build and check the executable; status 0 when the check's last line is OK
+    "$NINJA" build/SLUS_209.40.ok 2>&1 | grep -E "^(OK|FAIL)|error" | cut -c1-200 | tail -5 > "$dir/${base}_check.txt"
+    tail -1 "$dir/${base}_check.txt" | grep -q "^OK"
+}
+if check; then
+    cat "$dir/${base}_check.txt"
+    exit 0
+fi
+
+# The image changed. Names (glabel) of the functions this run took out of their guard: the
+# INCLUDE_ASM lines of the original source that the new one lost.
+names_of() {
+    grep -oE '^INCLUDE_ASM\("[^"]+",[[:space:]]*\w+[[:space:]]*\);' "$1" |
+        sed -E 's/^INCLUDE_ASM\("([^"]+)",[[:space:]]*(\w+).*/\1\/\2/' | sort
+}
+taken=()
+while read -r stem; do
+    [[ -n "$stem" ]] || continue
+    name=$(basename "$stem")
+    if [[ -f "$stem.s" ]]; then
+        g=$(grep -m1 '^glabel ' "$stem.s" | awk '{print $2}' | tr -d '",')
+        [[ -n "$g" ]] && name=$g
+    fi
+    taken+=("$name")
+done < <(comm -23 <(names_of "$dir/$base.c.orig") <(names_of "$src"))
+if [[ ${#taken[@]} -le 1 ]]; then
+    # Nothing or one function taken out: put the source back as it was.
+    cp "$dir/$base.c.orig" "$src"
+    for f in "${taken[@]}"; do echo "  kept guarded $f: unguarding it changes the image"; done
+    check
+    cat "$dir/${base}_check.txt"
+    exit 0
+fi
+
+# Several: put every guard back, then take them out one at a time (in source order), keeping
+# out of the guard only those that leave the executable byte-identical with the ones before.
+echo "  the image changed with ${#taken[@]} functions unguarded; retrying one at a time"
+ok=()
+for f in "${taken[@]}"; do
+    cp "$dir/$base.c.orig" "$src"
+    "$PY" tools/unguard.py "$unit" "$report" --log "${logs[@]}" "$@" --only "${ok[@]}" "$f" > "$dir/${base}_one.txt"
+    if ! "$NINJA" "build/$src.o" > "$dir/${base}_one.log" 2>&1; then
+        echo "  kept guarded $f: the unit does not build with it unguarded (see $dir/${base}_one.log)"
+    elif check; then
+        ok+=("$f")
+        echo "  unguarded $f"
+    else
+        echo "  kept guarded $f: unguarding it changes the image ($(tail -1 "$dir/${base}_check.txt" | cut -c1-80))"
+    fi
+done
+cp "$dir/$base.c.orig" "$src"
+if [[ ${#ok[@]} -gt 0 ]]; then
+    "$PY" tools/unguard.py "$unit" "$report" --log "${logs[@]}" "$@" --only "${ok[@]}" > "$dir/$base.txt"
+    head -1 "$dir/$base.txt"
+fi
+check
+cat "$dir/${base}_check.txt"

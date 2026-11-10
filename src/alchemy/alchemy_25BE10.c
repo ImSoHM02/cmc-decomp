@@ -443,7 +443,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F640);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F770);
 
-#ifdef NON_MATCHING
 extern int D_0047D6B0;
 extern int D_003F9790[];
 extern unsigned int D_003F9710[];
@@ -550,9 +549,6 @@ extern "C" Ps2VramBlock* func_0025FE20(int arg0, int w, int h, int z, int kind)
     }
     return t;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025FE20);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260350);
 
