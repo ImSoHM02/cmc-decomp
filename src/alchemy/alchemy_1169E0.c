@@ -3856,16 +3856,12 @@ void igMemoryFile::registerClass() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__12igMemoryFileFv);
 
-#ifdef NON_MATCHING
 igMetaObject* igMemoryFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
     }
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getClassMeta__12igMemoryFileFv);
-#endif
 
 igMetaObject* igFile::getStaticMeta() {
     return _Meta;
@@ -3890,16 +3886,12 @@ void igMemoryFile::arkRegisterFields() {
     func_0015E080(func_00122B80);
 }
 
-#ifdef NON_MATCHING
 igMetaObject* igFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
     }
     return _Meta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getClassMeta__6igFileFv);
-#endif
 
 extern "C" void func_00122B70() {
     func_00151AD0();
@@ -12968,7 +12960,6 @@ igMetaObject* igMemoryPool::getMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001592A0);
 
-#ifdef NON_MATCHING
 extern "C" igNamedPoolTable* func_001593A0() {
     int level = D_00470AE0;
     if (level > 0 && level < 4) {
@@ -12979,9 +12970,6 @@ extern "C" igNamedPoolTable* func_001593A0() {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001593A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159400);
 
@@ -13026,16 +13014,12 @@ extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int in
     return ((igMemoryPoolInfo**)info->_memoryPoolInfos->_data)[index];
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     if (item) {
         func_00161B00(info->_memoryPoolInfos, item);
         igObjectRef::release(item);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001596F0);
-#endif
 
 extern "C" void func_00159750(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     func_00161B00(info->_memoryPoolInfos, item);
@@ -13825,16 +13809,12 @@ extern "C" void func_0015E2B0(void* object) {
     func_0015E2E0(object);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0015E2E0(void* object) {
     int count = func_0015DFD0(object);
     for (int i = 0; i < count; i++) {
         func_0015DCC0(func_0015DF00(object, i));
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E2E0);
-#endif
 
 void igMetaObject::vfunc40() {
     if (_children) {
@@ -14037,7 +14017,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160850);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160930);
 
-#ifdef NON_MATCHING
 extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
     switch (mode) {
     case 1:
@@ -14051,9 +14030,6 @@ extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160A30);
-#endif
 
 extern "C" igMetaField* func_00160A90(igMetaField* field, int mode) {
     igMetaField* copy = (igMetaField*)func_0015D620(field->getMeta(), func_00160E30(field));
