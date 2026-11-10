@@ -546,7 +546,32 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7B50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7C30);
 
+#ifdef NON_MATCHING
+/* Script opcode: sets (op[1] != 0) or clears info bit 7 of an actor: the selected one (op[0]
+ * 0xFD), the current one (0xFE) or actor op[0]. */
+extern "C" s32 func_003B81A0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 which = op[0];
+    UnkActor *actor;
+
+    if (which == 0xFD) {
+        actor = &D_004FEA30[D_00503230.selected];
+    } else if (which == 0xFE) {
+        actor = &D_004FEA30[D_00503230.current];
+    } else {
+        actor = &D_004FEA30[which];
+    }
+    if (op[1]) {
+        actor->info->bits11.bit7 = 1;
+    } else {
+        actor->info->bits11.bit7 = 0;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B81A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B8290);
 
