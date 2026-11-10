@@ -872,9 +872,7 @@ void func_00306210(UnkBattleObj *obj);
 void func_003063C0(UnkBattleObj *obj, u16 n);
 }
 #ifdef NON_MATCHING
-/* NonMatching (docs/hard-functions.md): the 0x40 case's branch to the shared return 0x80 has
- * `li v0, 0x80` in its slot where the game has a nop (2 words).
- * Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
+/* Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
  * group D_0050A25C (0-8) and branch by op[5..6]; 0x4000 and 0x2000 branch by op[1..2] and
  * op[3..4]. A card error branches by op[7..8]. */
@@ -920,7 +918,6 @@ extern "C" s32 func_002F4370(void) {
         func_00306210(obj);
         func_003063C0(obj, obj->msg);
         func_002FF330(0, 0x40, 0, 120.0f);
-        return 0x80;
     } else if (pad & 0x40) {
         if (side->unk04 - side->base <= side->unk06) {
             if (obj->unk1466) {
