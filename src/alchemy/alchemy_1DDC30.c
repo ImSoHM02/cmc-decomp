@@ -10003,7 +10003,6 @@ igResult igHashedUserInfo::vfunc94(igProperty* property) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__16igHashedUserInfoFP10igProperty);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00214CC0(igObject* object, void* arg) {
     static char initialized;
     static igMetaField* field;
@@ -10016,9 +10015,6 @@ extern "C" void func_00214CC0(igObject* object, void* arg) {
         function(arg);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214CC0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214D40);
 
