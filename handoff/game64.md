@@ -22,8 +22,6 @@ What worked
 - A record-kind `switch` with its own `return 0x81;` per case (`li v0` in each branch slot).
 - Register order: compute the value from `D_0048FD40.code[D_0048FD40.pos]` first and declare
   the `op` pointer after it (`D_004FDFD0` then lands in `a3`, the operand byte in `t0`).
-- Earlier: card-error `switch`es (`case 0: case 2: case 11: return 1;`, `case 6:` into `default:`),
-  shared case labels where a jump table repeats an entry.
 
 Avoid: `func_003ABB80`, `func_002B8150`, `func_002A9BB0`, `func_003060A0`, `func_003B8C70`,
 `func_00306210`, `func_0033FAA0`, `func_002F5560`, `func_002F28F0`, `func_002A9900`,
