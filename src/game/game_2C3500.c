@@ -212,19 +212,19 @@ extern "C" s32 func_002C4420(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
 #endif
 
-/* difference 3: the game indexes entries[i] each pass; 2.3 walks an offset */
+/* the loop is solved (entryAt); left: the lone nop before the increment (difference 33/4) */
 #ifdef NON_MATCHING
 /* Script opcode: renames stage entries: with op[0] > 0 an entry with id op[3..4] gets the id
  * func_002AF9B0(op[1..2]); any other entry with that id gets op[3..4]. */
 extern "C" s32 func_002C4510(void) {
+    s32 i;
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 mode = op[0];
     u16 to = op[3] | (op[4] << 8);
     u16 from = func_002AF9B0(op[1] | (op[2] << 8));
-    s32 i;
 
     for (i = 0; i < 0x100; i++) {
-        UnkStageEntry *entry = D_004869B0->entries[i];
+        UnkStageEntry *entry = D_004869B0->entryAt(i);
         if (entry != NULL) {
             if (mode > 0 && to == entry->id) {
                 entry->id = from;
