@@ -384,7 +384,60 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2640);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2710);
 
+extern "C" {
+s32 func_002B75F0(s32 range);
+s32 func_002DE5B0(s32 arg0, s32 arg1);
+}
+
+#ifdef NON_MATCHING
+/* Script opcode: a weighted random jump. The operands are 4-byte entries (u16 weight first)
+ * up to a weight of 0xFFFF; one is picked by func_002B75F0 over the total and branched to
+ * through func_002DE5B0 (operand size 3). The second loop stops on the running sum reaching
+ * 0xFFFF, not on the end marker, as the game does (hard-functions.md: registers only). */
+extern "C" s32 func_002F28F0(void) {
+    u8 *p;
+    s32 w;
+    s32 total;
+    s32 n;
+    s32 i;
+    s32 r;
+    s32 sum;
+
+    total = 0;
+    n = 0;
+    i = 0;
+    p = D_0048FD40.code + 1;
+    for (;;) {
+        w = p[i] + (p[i + 1] << 8);
+        if (w == 0xFFFF) {
+            break;
+        }
+        total += w;
+        i += 4;
+        n++;
+    }
+    r = func_002B75F0(total);
+    sum = 0;
+    n = 0;
+    i = 0;
+    for (;;) {
+        w = p[i] + (p[i + 1] << 8);
+        if (sum == 0xFFFF) {
+            break;
+        }
+        sum += w;
+        if (r < sum) {
+            return func_002DE5B0(n * 2, 3);
+        }
+        i += 4;
+        n++;
+    }
+    D_0048FD40.pos = n * 4 + 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F28F0);
+#endif
 
 /* Script opcode: jumps to the s32 operand when the game flag in the first operand is clear
  * (bit 15 set: when it is set). */
