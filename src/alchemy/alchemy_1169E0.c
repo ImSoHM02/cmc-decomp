@@ -15625,7 +15625,29 @@ extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short fl
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B6E0);
 #endif
 
+#ifdef NON_MATCHING
+/* (alch265) Creates (nonzero) or releases (zero) the string pool lock D_00470B28. */
+extern "C" void func_0016B740(int create) {
+    if (create) {
+        if (!D_00470B28) {
+            igSemaphore* semaphore = igSemaphore::instantiateFromPool(func_001523F0());
+            semaphore->vfunc54();
+            D_00470B28 = semaphore;
+        }
+    } else {
+        igSemaphore* semaphore = D_00470B28;
+        if (semaphore) {
+            D_00470B28 = NULL;
+            semaphore->_refCount--;
+            if ((semaphore->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(semaphore);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B740);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
