@@ -4440,7 +4440,30 @@ int igGenericCapabilityManager::vfunc54(int capability) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc410__15igVisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_0019ED80);
+extern "C" igMemoryPool* func_00159600(int index);
+extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+extern "C" void func_0016AEE0(igStringObj* string);
+extern "C" void func_0016B2D0(igStringObj* string, int index, int count);
+extern "C" const char* D_003F0408;
+
+/* A state name's key for vfunc41C/42C/430: the name with func_0016AEE0 applied and every '_'
+   removed, as a counted string. */
+extern "C" igStringRef func_0019ED80(const char* name) {
+    igRef<igStringObj> key(func_0011A840(func_00159600(4)), igTakeOver);
+    func_0016ACE0(key, name);
+    func_0016AEE0(key);
+    for (int i = key->_length - 1; i >= 0; i--) {
+        if (key->_buffer[i] == '_') {
+            func_0016B2D0(key, i, 1);
+        }
+    }
+    const char* string = key->_buffer;
+    if (!string) {
+        string = D_003F0408;
+    }
+    return igStringRef(string);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc41C__15igVisualContextFv);
 
