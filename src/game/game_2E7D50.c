@@ -464,7 +464,97 @@ extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[D_0048FD40.args[0]]();
 }
 
+#ifdef NON_MATCHING
+/* Battle opcode: steps 0 and 4 run card commands 0 (operand 0), 2 and 6; step 2 the same with
+ * operand 1. Each wait step goes back on error 1, turns error 6 into 8 when the card has less
+ * than 0x115 free, and ends on errors 0, 2 and 11; step 1 keeps the error in unk020, step 3
+ * ends when the error is below it and marks a repeated error 8 with bit 4. */
+extern "C" s32 func_002F2AD0(void) {
+    switch (D_0048FD40.step) {
+    case 0:
+    case 4:
+        func_003D4DD0();
+        func_003D4D00(0, 0);
+        func_003D4D00(2, 0);
+        func_003D4D00(6, 0);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 0:
+            case 2:
+            case 11:
+                return 1;
+            case 1:
+                D_0048FD40.step--;
+                break;
+            case 6:
+                if (D_0050A250.free[D_0050A250.port] < 0x115) {
+                    D_0050A250.error = 8;
+                }
+            default:
+                D_0050A250.unk020 = D_0050A250.error;
+                D_0048FD40.step++;
+                break;
+            }
+        }
+        break;
+    case 2:
+        func_003D4DD0();
+        func_003D4D00(0, 1);
+        func_003D4D00(2, 0);
+        func_003D4D00(6, 0);
+        D_0048FD40.step++;
+        break;
+    case 3:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 0:
+            case 2:
+            case 11:
+                return 1;
+            case 1:
+                D_0048FD40.step--;
+                break;
+            case 6:
+                if (D_0050A250.free[D_0050A250.port] < 0x115) {
+                    D_0050A250.error = 8;
+                }
+            default:
+                if (D_0050A250.unk020 > D_0050A250.error) {
+                    return 1;
+                }
+                if (D_0050A250.unk020 == D_0050A250.error && D_0050A250.error == 8) {
+                    D_0050A250.error |= 0x10;
+                    return 1;
+                }
+                D_0048FD40.step++;
+                break;
+            }
+        }
+        break;
+    case 5:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 1:
+                D_0048FD40.step--;
+                break;
+            case 6:
+                if (D_0050A250.free[D_0050A250.port] < 0x115) {
+                    D_0050A250.error = 8;
+                }
+            default:
+                return 1;
+            }
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2AD0);
+#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: walks the 3-byte entries (a u16 offset, a key) to the one whose key is the
