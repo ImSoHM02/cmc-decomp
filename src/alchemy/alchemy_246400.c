@@ -128,7 +128,20 @@ extern "C" int func_002466C0(int i, s64 value)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002466E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002468E0);
+extern "C" asm void func_002468E0(void)
+{
+    .set noreorder
+loop:
+    nop
+    nop
+    nop
+    nop
+    nop
+    bc0f loop
+    nop
+    jr ra
+    nop
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246910);
 

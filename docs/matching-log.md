@@ -4995,3 +4995,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_003060A0, func_00306210:** guarded with rows (21 and 48 diffs); `UnkMsgWindow300.glyphs` (0x808) and `UnkMgr3A88.texts`/`texts2` (0x3888/0x3988) added to game_300F70's views.
 - **func_0033FAA0:** row only (the `||` value of `func_0031C6E0`).
 - **func_002A9BB0:** guarded at 6 diffs (an address register pair swapped); `UnkBig` gains `UnkBigSub sub` at 0x18478.
+
+## alch261
+- **func_002468E0:** exact and unguarded as `extern "C" asm void` (`.set noreorder`, a `loop:` label, `bc0f loop`); the gates' objdiff report gives 100% and the build stays byte-identical. The quick try score still shows the `bc0f` PC16 relocation of the split base object; MWCC's inline assembler refuses a branch to a function symbol (`bc0f func_002468E0`, `b func_002468E0`: "illegal operand").
+- **func_00246910:** first full body (199 of 203), kept out of src (equiv_check WARN on the address forms); row with the four causes (v1 across the call, the FIFO address hoisted to `s3`, `lui at` stores, double sign extension).
+- **func_00245DA0:** four more spellings (append inline, pop inline, item read first, declaration order), all 13; row updated.
+- **func_00244690:** already `int` in `alchemy_241750.c` (nothing to do).
