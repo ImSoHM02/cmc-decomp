@@ -10489,7 +10489,20 @@ extern "C" void func_00224760(igGroup* group, igTraversal* traversal) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002247F0);
+/* hand: alch254. A view of the node class with meta D_00472D58 (its traversal callback is
+   func_0020B170); the class name is unknown. */
+struct UnkListNode {
+    unsigned char _unknown00[0x3C];
+    igNodeList* _list; /* 0x3C */
+};
+
+/* Traverses each node of the list at 0x3C; the list is never NULL here. */
+extern "C" void func_002247F0(UnkListNode* node, igTraversal* traversal) {
+    int count = node->_list->_count;
+    for (int i = 0; i < count; i++) {
+        func_0022EA60(traversal, ((igNode**)node->_list->_data)[i]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224870);
 

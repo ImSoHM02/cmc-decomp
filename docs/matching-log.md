@@ -4887,3 +4887,10 @@ Lane game86 (chain game64, after cpatch9). Scripts in `build/game86/`: `mkblock.
 - **New NON_MATCHING:** `func_003ABFA0` 97.71% (game_2D2310's case-1 shape with a `board` local; left: s0 holds the board, the game the field address), `func_002B0AE0` 99.70% (func_002B03F0's shape on `obj->rot`; left: the a1/a2 argument moves).
 - **Fact:** the game re-masks the mode argument of `func_002B4E30` in `func_002B0AE0` and its twin `func_002B0870` (`andi t2, s1, 0xFFFF`) but not in `func_002B03F0` (`mode | 0x8000`); written `(u16)mode`.
 - GATES game86: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (0 now 100%), 0 worse, 0 new; matched functions 8170 -> 8170
+
+## alch254
+
+- **Rename batch** (one edit in config/symbol_addrs.txt): `func_00138980` -> `igCharArrayMetaField::setDefault(int, char)` (non-virtual; `func_0022C600` casts the found field to `igCharArrayMetaField*`), `func_001869F0` -> `igOsServices::vfunc7C(void*, int)`; slots 0x50 (`igResult vfunc50(int mode, void* address, int size)`, from `func_00185FE0`'s register use) and 0x7C typed in `include/alchemy/igOsServices.h`.
+- **Exact:** `vfunc7C__12igOsServicesFPvi` (struct return through the hidden `a0`, `this` in `a1`; plain C), `func_002247F0` (local view `UnkListNode`, igNodeList* at 0x3C; `func_00224760`'s loop without the NULL test).
+- **Not started (notes in handoff/alch252.md):** `func_0021CE00`, `func_0022B160`, `func_00225D90`, `func_00205670`, `func_0016C0D0`.
+- GATES alch254: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8174 -> 8176
