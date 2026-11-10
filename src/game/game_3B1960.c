@@ -3,13 +3,8 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/ranks.h"
 extern "C" void func_003CB120(void);
-/* D_005097C0: a byte per actor at 0x10E, the lowest wins (as game_32B1C0's view). */
-typedef struct UnkRanks {
-    /* 0x000 */ char pad000[0x10E];
-    /* 0x10E */ u8 ranks[16];
-} UnkRanks;
-extern "C" UnkRanks D_005097C0;
 extern "C" UnkActor D_004FEC70[];
 
 /* Event-script opcode handlers for the shop and the monsters' level-ups (docs/game-engine.md,

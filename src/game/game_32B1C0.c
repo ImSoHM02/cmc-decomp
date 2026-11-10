@@ -4,6 +4,7 @@
 #include "game/battle.h"
 #include "game/stage.h"
 #include "game/orient.h"
+#include "game/ranks.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -39,12 +40,6 @@ typedef struct UnkBoard {
     /* 0xD0 */ s32 unkD0;
 } UnkBoard;
 
-/* D_005097C0: a byte per actor at 0x10E, the lowest wins (func_0032E100 code 0xDF). */
-typedef struct UnkRanks {
-    /* 0x000 */ char pad000[0x10E];
-    /* 0x10E */ u8 ranks[16];
-} UnkRanks;
-
 extern "C" {
 
 extern UnkVec4 D_004372F8;
@@ -57,7 +52,6 @@ extern s32 D_00493880;
 extern u16 D_004FE966;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
-extern UnkRanks D_005097C0;
 
 void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
 void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
