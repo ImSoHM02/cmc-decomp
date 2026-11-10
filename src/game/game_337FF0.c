@@ -757,7 +757,6 @@ extern "C" {
 void *func_00319600(void *set, s32 index);
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect) {
     void *pool;
     igImage *old;
@@ -820,9 +819,6 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
     context->vfunc224(slot->texture, 0);
     context->vfunc214(slot->texture, 0, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CD70);
-#endif
 
 extern "C" {
 void func_0033D360(void);
