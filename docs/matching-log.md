@@ -5074,3 +5074,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 ## game100
 - `func_002F4370` exact (unguarded): `n` assigned inside the first index; the 0x10 case falls to the shared `return 0x80`. Dump: the named local and the optimiser's copy of the operand byte coalesce to the lower number (coloured last); with the assignment inside the index the first block uses the copy and the named vreg dies.
 - `func_002F3DA0` 21 and `func_002F3010` 46 unchanged; dumps and next steps in their rows.
+
+## sig33
+- `include/game/track.h`: `UnkObjRef`, `UnkObjList` (moved from stage.h), `UnkRefArray` (`UnkObjRef *data`, `igRef<UnkObjList> owner`), `UnkBuffers`, `UnkTrack`; stage.h, game_32E630, game_317E20 and game_337FF0 drop their copies. Symbols (`nm -S`) of the objdiff objects (no duplicate-copy drop) and the build objects of all 25 units that include stage.h or use the types are identical before and after.
+- game_337FF0 `UnkActor2::unkCC` is `UnkTrack *`: `&actor->unkCC->buffers` (func_00339460 and its neighbour), `actor->unkCC->color[3]` (guarded func_00338D70).
+- func_00338D70 still 2: mwdump shows the scheduler tie goes to the load that ends the actor register's life (the twin returns the call); see its row.
+- Not done: game_32E630's `func_002AD910` declared as returning `igRef<UnkObjList>` renames the inline destructor copy `__dt__16igRef<8igObject>Fv` to the UnkObjList one in the object (build still identical); kept as `UnkObjRef`.
