@@ -98,7 +98,7 @@ typedef struct UnkActor2 {
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ char pad0C4[4];
     /* 0x0C8 */ igObject *unkC8;
-    /* 0x0CC */ UnkRefArray *unkCC;
+    /* 0x0CC */ UnkTrack *unkCC;
     /* 0x0D0 */ char pad0D0[4];
     /* 0x0D4 */ void **unkD4; /* 11 objects (func_00338C80) */
     /* 0x0D8 */ char pad0D8[0x18];
@@ -233,7 +233,7 @@ void func_00338D70(UnkActor2 *actor, s32 index);
 void func_00338D70(UnkActor2 *actor, s32 index) {
     s32 i;
 
-    if (((u8 *)actor->unkCC)[0x43] != 0) {
+    if (actor->unkCC->color[3] != 0) {
         if ((index < 0 && actor->unkFE != 0) || (index >= 0 && (actor->unkFE & (1 << index)))) {
             if (!(actor->flagsF0 & 4)) {
                 if (actor->unkC8 != NULL) {
@@ -293,7 +293,7 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
     UnkBuffers *buffers;
 
     if (actor->unkCC != NULL) {
-        func_0033C130((UnkBuffers *)((u8 *)actor->unkCC + 0x54));
+        func_0033C130(&actor->unkCC->buffers);
     }
     if (actor->unkC8 != NULL) {
         func_00214590(actor->unkC8, actor->unkC0);
@@ -324,7 +324,7 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
         } else {
             list = actor->unkC0;
         }
-        buffers = (UnkBuffers *)((u8 *)actor->unkCC + 0x54);
+        buffers = &actor->unkCC->buffers;
         func_0033C090(buffers, list);
     }
     if (actor->next != NULL) {
