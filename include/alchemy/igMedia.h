@@ -22,7 +22,7 @@ public:
     virtual void vfunc6C(void* handle, void* buffer, int size, void* callback, int data) = 0; /* 0x6C pure (0 in the vtable); igPsx2Media reads without waiting (alch113) */
     virtual int vfunc70(void* handle, int offset, int whence) = 0; /* 0x70 pure (0 in the vtable); igPsx2Media seeks, 0 or -1 (alch110) */
     virtual int vfunc74(void* handle) = 0; /* 0x74 pure (0 in the vtable); igMediaFile::vfunc94 passes its file handle */ /* hand: alch93 */
-    virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch10 */
+    virtual int vfunc78(const char* name, int length) = 0; /* 0x78 pure: nonzero when the media takes a path whose device prefix is name[0..length) (func_0014DE20); igPsx2Media takes every one */ /* hand: alch10, rename11 */
 };
 
 #endif

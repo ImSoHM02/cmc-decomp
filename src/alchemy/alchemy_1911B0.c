@@ -6624,7 +6624,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE030);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE0F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc08__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc08__15igVisualContextFi);
 
 void igVisualContext::vfunc20(int arg) {
     igObject::vfunc20(arg);
@@ -7386,8 +7386,8 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
     }
 }
 
-void igPsx2VisualContext::vfunc08() {
-    igVisualContext::vfunc08();
+void igPsx2VisualContext::vfunc08(int arg) {
+    igVisualContext::vfunc08(arg);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc20__19igPsx2VisualContextFi);

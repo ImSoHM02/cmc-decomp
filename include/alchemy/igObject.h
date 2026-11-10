@@ -21,7 +21,7 @@ class igMetaEnum;
    named vfuncXX__8igObject...): all empty but 0x18 and 0x1C. */
 class igObject {
 public:
-    virtual void vfunc08(); /* 0x08 placeholder, signature unknown */
+    virtual void vfunc08(int arg); /* 0x08 empty; func_0015F790 calls it with 1, igArenaMemoryPool's override passes its argument on (not a destructor: no null test) */ /* hand: rename11 */
     virtual void vfunc0C(); /* 0x0C placeholder, signature unknown */
     virtual void vfunc10(); /* 0x10 placeholder, signature unknown */
     virtual void vfunc14(); /* 0x14 placeholder, signature unknown */
