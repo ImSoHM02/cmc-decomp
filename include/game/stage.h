@@ -79,7 +79,9 @@ class UnkObjList : public igObject {
 public:
     virtual s32 count();
     virtual void *get(s32 index);
-    char pad08[0x2C];
+    char pad08[0x24];
+    void *unk2C; /* func_002001D0 adds a bone select to it (func_0033ADA0) */
+    char pad30[4];
     void *unk34;
 };
 
@@ -176,7 +178,9 @@ struct UnkStageEntry {
     /* 0x0F6 */ u16 slot;
     /* 0x0F8 */ u16 clip;
     /* 0x0FA */ u16 unkFA;
-    /* 0x0FC */ char pad0FC[0x10];
+    /* 0x0FC */ char pad0FC[4];
+    /* 0x100 */ u16 *unk100; /* maps an index to a matrix index (func_0033ADA0) */
+    /* 0x104 */ char pad104[8];
     /* 0x10C */ void *unk10C;
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(UnkPose *pose, UnkStageEntry *leader);

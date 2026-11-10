@@ -30,7 +30,8 @@ typedef struct UnkLight {
     /* 0x00 */ f32 x; /* a pose from 0x00 to 0x34 (func_002AFD20) */
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
-    /* 0x0C */ char pad0C[0x28];
+    /* 0x0C */ char pad0C[0x24];
+    /* 0x30 */ u32 poseFlags; /* the pose's flags; bits 0-1 mark it changed */
     /* 0x34 */ s32 unk34;
     /* 0x38 */ u32 flags;
     /* 0x3C */ u8 level;
@@ -317,7 +318,38 @@ void func_0033E9C0(UnkLight *light, s32 on) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002B02D0(UnkLight *light, s32 flip);
+extern "C" void func_002B0360(UnkLight *light, s32 flip);
+
+/* Replaces (mode < 0), sets (mode > 0) or clears (mode 0) the light's flag bits 16-30 given
+ * in `bits`, then applies the changed bits (as func_0031C4C0 does for a unit). */
+extern "C" void func_0033EA00(UnkLight *light, u32 bits, s32 mode) {
+    if (light->flags & 1) {
+        if (mode < 0) {
+            light->flags = (light->flags & 0x8000FFFF) | (bits & 0x7FFF0000);
+        } else if (mode != 0) {
+            light->flags |= bits & 0x7FFF0000;
+        } else {
+            light->flags &= ~bits | 0x8000FFFF;
+        }
+        if (bits & 0x10000) {
+            func_002B02D0(light, light->flags & 0x10000);
+        }
+        if (bits & 0x20000) {
+            func_002B0360(light, light->flags & 0x20000);
+        }
+        if (bits & 0xB0000) {
+            light->poseFlags |= 3;
+        }
+        if (bits & 0x60040000) {
+            light->flags |= 0x100;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EA00);
+#endif
 
 /* Misses: the game keeps the compare in $v1, 2.3 in $at (docs/hard-functions.md). */
 void func_0033EB10(UnkLight *light, s32 level) {
