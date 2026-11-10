@@ -401,20 +401,20 @@ extern "C" int iResumeThread(int threadId);
 extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result);
 /* (alch240) The node class func_0016BD70 destroys (func_0016B9D0 unlinks it first): a doubly
    linked node with a heap block at 0x10. The name is invented. */
+struct UnkStringPoolTable;
 struct igBufferNode {
-    void* _unknown00;
+    UnkStringPoolTable* _table; /* 0x00: the table of the pool the block comes from */
     igBufferNode* _next; /* 0x04 */
     igBufferNode* _prev; /* 0x08 */
-    int _unknown0C;
-    void* _buffer; /* 0x10: freed by func_0016BFD0 */
+    unsigned int _size; /* 0x0C: the block size */
+    char* _buffer; /* 0x10: freed by func_0016BFD0 */
     /* (alch262) The rest from the constructor func_0016BD10 (0x24 bytes, allocated by
        func_0016BDD0 through func_0016C280). */
-    int _unknown14;
+    char* _unknown14;
     char* _unknown18;
     int _unknown1C; /* -1 when new */
     bool _unknown20; /* true when new */
 };
-struct UnkStringPoolTable;
 /* (alch262) The string block manager func_0014D040 builds: a table, the first block node, the
    block size and the pool (func_00159600(4), else D_00470AA0) everything comes from. The node
    list starts at _first; the names are invented. */
@@ -15580,12 +15580,12 @@ extern "C" void func_0016BD00(void* block) {
 extern "C" void func_0016BF50(igBufferNode* node);
 /* The node's constructor written out: links it after prev with an empty block of size. */
 extern "C" igBufferNode* func_0016BD10(igBufferNode* node, igBufferNode* prev, UnkStringPoolTable* owner, int size) {
-    node->_unknown00 = owner;
+    node->_table = owner;
     node->_next = NULL;
     node->_prev = prev;
-    node->_unknown0C = size;
+    node->_size = size;
     node->_buffer = NULL;
-    node->_unknown14 = 0;
+    node->_unknown14 = NULL;
     node->_unknown18 = NULL;
     node->_unknown1C = -1;
     node->_unknown20 = true;
@@ -15616,7 +15616,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BDD0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BEE0);
 
+#ifdef NON_MATCHING
+/* Takes the node's block from the pool; the whole block is one free block ending at its end. */
+extern "C" void func_0016BF50(igBufferNode* node) {
+    node->_buffer = (char*)node->_table->_owner->_pool->vfuncC4(node->_size);
+    node->_unknown18 = node->_buffer + node->_size;
+    node->_unknown14 = node->_buffer + node->_size;
+    unsigned short* end = (unsigned short*)node->_unknown18;
+    end[-1] = node->_size >> 2;
+    end[-2] = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BF50);
+#endif
 
 /* Frees the node's block (the destructor's first step). */
 extern "C" void func_0016BFD0(igBufferNode* node) {
@@ -15690,7 +15702,15 @@ extern "C" void func_0016C4D0(igStringTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
 
+#ifdef NON_MATCHING
+/* Applies the string table's capacities: grows the character list, then rebuilds the hash. */
+extern "C" void func_0016C4E0(igStringTable* table) {
+    table->_strings->setCapacity(table->_capacity, 1);
+    table->vfunc5C(table->_hashCapacity);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C4E0);
+#endif
 
 extern "C" void func_0016C540(igStringTable* table) {
     table->_strings->setCount(0, sizeof(char));
