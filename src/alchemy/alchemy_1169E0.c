@@ -451,6 +451,10 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size);
+extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int length);
+extern "C" void func_0016B930(UnkStringPoolTable* table, void* block);
+extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node);
 extern "C" int vsprintf(char* buffer, const char* format, char* args); /* args: va_list stand-in (no stdarg.h yet) */
 extern "C" igMemoryDictionary* D_00470AC0;
 extern "C" igMemoryPool* func_00152790(int index);
@@ -15568,6 +15572,13 @@ extern "C" void func_0016BD00(void* block) {
     func_0014F660(block);
 }
 
+/* The two 16-bit word counts in front of each free block of a node's buffer (the block's end):
+   the offset to the next free block and the block's own size, both in words. */
+struct UnkStringBlockHeader {
+    unsigned short _words0; /* -4: words to the next free block, 0 for the last */
+    unsigned short _words1; /* -2: the block's size in words */
+};
+
 extern "C" void func_0016BF50(igBufferNode* node);
 /* The node's constructor written out: links it after prev with an empty block of size. */
 extern "C" igBufferNode* func_0016BD10(igBufferNode* node, igBufferNode* prev, UnkStringPoolTable* owner, int size) {
@@ -15596,9 +15607,56 @@ extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags) {
     return node;
 }
 
+#ifdef NON_MATCHING
+/* Allocates length bytes plus the 8-byte header from the first node with room, adding a node
+   (at least the first node's size) at the end of the chain when none has. */
+extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** nodeOut, char** blockOut) {
+    unsigned int size = ((length + 3) & ~3) + 8;
+    char* block = NULL;
+    igBufferNode* node = first;
+    for (;;) {
+        if (node->_unknown1C < 0 || size <= node->_unknown1C) {
+            block = func_0016BFE0(node, size);
+        }
+        if (block) {
+            break;
+        }
+        if (!node->_next) {
+            unsigned int blockSize = first->_size;
+            if (blockSize < size) {
+                blockSize = size;
+            }
+            igBufferNode* added = (igBufferNode*)func_0016C280(sizeof(igBufferNode), first->_table->_owner->_pool);
+            if (added) {
+                added = func_0016BD10(added, node, first->_table, blockSize);
+            }
+            node->_next = added;
+        }
+        node = node->_next;
+    }
+    *nodeOut = node;
+    node->_unknown20 = false;
+    *blockOut = block;
+    return block + 8;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BDD0);
+#endif
 
+#ifdef NON_MATCHING
+/* Releases a counted string's block (the header word is the node) back to its node. */
+extern "C" void func_0016BEE0(void* owner, void* block) {
+    igBufferNode* node = (igBufferNode*)owner;
+    char* string = (char*)block;
+    func_0016B930(node->_table, string);
+    func_0016C120(node, string, strlen(string + 8) + 9);
+    if (node->_unknown20) {
+        func_0016B9D0(node->_table, node);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BEE0);
+#endif
 
 /* Takes the node's block from the pool; the whole block is one free block ending at its end. */
 extern "C" void func_0016BF50(igBufferNode* node) {
@@ -15615,24 +15673,66 @@ extern "C" void func_0016BFD0(igBufferNode* node) {
     func_0014F610(node->_buffer);
 }
 
+#ifdef NON_MATCHING
+/* Takes size bytes from the node's free list (first fit); notes the largest free block in
+   _unknown1C when none is big enough, -1 when a block was taken. */
+extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size) {
+    unsigned short words;
+    unsigned short largest;
+    char* prev;
+    char* p = node->_unknown18;
+    words = size >> 2;
+    largest = 0;
+    prev = NULL;
+    while (p) {
+        UnkStringBlockHeader* header = (UnkStringBlockHeader*)(p - 4);
+        unsigned short avail = header->_words1;
+        unsigned short next = header->_words0;
+        if (largest < avail) {
+            largest = avail;
+        }
+        if (words <= avail) {
+            char* block = p - avail * 4;
+            if (words == avail) {
+                if (prev) {
+                    UnkStringBlockHeader* prevHeader = (UnkStringBlockHeader*)(prev - 4);
+                    if (next == 0) {
+                        prevHeader->_words0 = 0;
+                    } else {
+                        prevHeader->_words0 += next;
+                    }
+                }
+                if (p == node->_unknown18) {
+                    if (next != 0) {
+                        node->_unknown18 = node->_unknown18 + next * 4;
+                    } else {
+                        node->_unknown18 = NULL;
+                    }
+                }
+            } else {
+                header->_words1 -= words;
+            }
+            node->_unknown1C = -1;
+            return block;
+        }
+        prev = p;
+        if (next == 0) {
+            p = NULL;
+        } else {
+            p += next * 4;
+        }
+    }
+    node->_unknown1C = largest << 2;
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BFE0);
-
-/* The counted strings' block chunk (the owner word of a counted string, see igObject.h); local view. */
-struct UnkStringChunk {
-    unsigned char _unknown00[0x18];
-    char* _last; /* 0x18 */
-};
-
-/* The two 16-bit word counts in front of each block of a chunk. */
-struct UnkStringBlockHeader {
-    unsigned short _words0; /* -4 */
-    unsigned short _words1; /* -2 */
-};
+#endif
 
 /* Merges a freed block into its neighbours' word counts; returns the merged size in bytes. */
-extern "C" int func_0016C0D0(UnkStringChunk* chunk, char* prev, char* block, char* next) {
-    if (block == chunk->_last) {
-        chunk->_last = next;
+extern "C" int func_0016C0D0(igBufferNode* node, char* prev, char* block, char* next) {
+    if (block == node->_unknown18) {
+        node->_unknown18 = next;
     }
     UnkStringBlockHeader* header = (UnkStringBlockHeader*)(block - 4);
     if (prev) {
@@ -15642,7 +15742,56 @@ extern "C" int func_0016C0D0(UnkStringChunk* chunk, char* prev, char* block, cha
     return ((UnkStringBlockHeader*)(next - 4))->_words1 << 2;
 }
 
+#ifdef NON_MATCHING
+/* Puts a block back on the node's free list (kept in address order), merging it with free
+   neighbours; the node is marked empty again when the merged block is the whole buffer. */
+extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int length) {
+    char* end;
+    char* next;
+    char* prevPrev;
+    char* prev = NULL;
+    next = node->_unknown18;
+    prevPrev = NULL;
+    unsigned short words = (length + 3) >> 2;
+    int bytes = words * 4;
+    end = block + bytes;
+    if (next == NULL || end < next) {
+        node->_unknown18 = end;
+    } else {
+        while (next < end) {
+            prevPrev = prev;
+            prev = next;
+            unsigned short offset = ((UnkStringBlockHeader*)(next - 4))->_words0;
+            if (offset == 0) {
+                next = NULL;
+                break;
+            }
+            next += offset * 4;
+        }
+    }
+    UnkStringBlockHeader* header = (UnkStringBlockHeader*)(end - 4);
+    header->_words1 = words;
+    header->_words0 = next == NULL ? 0 : (next - end) >> 2;
+    if (prev) {
+        ((UnkStringBlockHeader*)(prev - 4))->_words0 = (end - prev) >> 2;
+        if (end - bytes == prev) {
+            bytes = func_0016C0D0(node, prevPrev, prev, end);
+            prev = prevPrev;
+        }
+    }
+    if (next != NULL && next - ((UnkStringBlockHeader*)(next - 4))->_words1 * 4 == end) {
+        bytes = func_0016C0D0(node, prev, end, next);
+    }
+    if (0 <= node->_unknown1C && node->_unknown1C < bytes) {
+        node->_unknown1C = bytes;
+    }
+    if (bytes == node->_size) {
+        node->_unknown20 = true;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C120);
+#endif
 
 extern "C" void* func_0016C280(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
@@ -15771,7 +15920,29 @@ extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C8F0);
 
+#ifdef NON_MATCHING
+/* The offset of the string after the one at offset (past its NUL), -1 when out of range. */
+extern "C" int func_0016CA40(igStringTable* table, int offset) {
+    char* string = (char*)table->_strings->_data + offset;
+    int count = table->_strings->_count;
+    if (string == NULL || offset < 0) {
+        return -1;
+    }
+    while (offset < count) {
+        offset++;
+        if (*string == 0) {
+            if (offset < count) {
+                return offset;
+            }
+            break;
+        }
+        string++;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016CA40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFv);
 
