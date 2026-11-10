@@ -5023,3 +5023,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **UnkCardFile** moved into `cardman.h` with `UnkSaveSum` and `UnkCardRecord`: the records start at 0x8 (three of 0x2868 bytes fill the 0x7940-byte buffer) and are saved copies of the battle state, so the byte the game marks 0xFF is the record's `round` (0x14F, the battle state's `vars.round`). `func_002F3010`'s guarded copy reads `&D_0050A240->records[n]`.
 - **func_002F4A00, func_002F4B70:** exact and unguarded (game_2E7D50). A `switch` on the record kind with a `return 0x81;` per case, and the index computed before the `op` pointer is declared (register order).
 - **func_002F3010:** one more layout attempt (60, worse); row updated.
+
+## game98
+- **UnkSave** and **UnkSaveEntry** moved from game_3D3290.c into `cardman.h` (entry byte 0x08 named `round`), with `extern UnkSave D_00509930;` and `s32 func_003D4CF0(UnkCardRecord *record);` (the definition now takes the unused record its callers pass). game_2E7D50's two `u8 D_00509930[]` declarations and its `UnkSaveRow` view are gone (`func_002F5400`'s case 5 is `&D_00509930.entries[index].round`), and game_341B00's `UnkSlotTable`/`UnkSlot50` view became `entries[base + i].round`, `.unk0B[4]`, `.unk40`. Build byte-identical.
+- **func_002F3DA0:** 88 -> 21 (guarded): step 5 through `D_00509930.entries[D_0050A250.unk010]`, a `u8 *round` pointer for the test and the 0xFF store, and `> 99`; row updated.
+- **func_00338C80:** exact and unguarded (game_337FF0): `0 <= func_00321EE0(...)` in the loop test.
+- **func_00338D70, func_002F3010:** one and two more tries; rows updated.
