@@ -15251,7 +15251,34 @@ extern "C" void func_0016BFD0(igBufferNode* node) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BFE0);
 
+#ifdef NON_MATCHING
+/* The counted strings' block chunk (the owner word of a counted string, see igObject.h); local view. */
+struct UnkStringChunk {
+    unsigned char _unknown00[0x18];
+    char* _last; /* 0x18 */
+};
+
+/* The two 16-bit word counts in front of each block of a chunk. */
+struct UnkStringBlockHeader {
+    unsigned short _words0; /* -4 */
+    unsigned short _words1; /* -2 */
+};
+
+/* Merges a freed block into its neighbours' word counts; returns the merged size in bytes. */
+extern "C" int func_0016C0D0(UnkStringChunk* chunk, char* prev, char* block, char* next) {
+    if (block == chunk->_last) {
+        chunk->_last = next;
+    }
+    UnkStringBlockHeader* header = (UnkStringBlockHeader*)(block - 4);
+    if (prev) {
+        ((UnkStringBlockHeader*)(prev - 4))->_words0 += header->_words0;
+    }
+    ((UnkStringBlockHeader*)(next - 4))->_words1 += header->_words1;
+    return ((UnkStringBlockHeader*)(next - 4))->_words1 << 2;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C0D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C120);
 

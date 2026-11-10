@@ -10111,7 +10111,19 @@ void igInterpretedShader::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShader);
 
+#ifdef NON_MATCHING
+struct UnkSelectNode {
+    unsigned char _unknown00[0x74];
+    igObjectList* _list; /* 0x74 */
+};
+
+/* Returns element index of the list at 0x74; func_002098A0 (callback of meta D_00473010) calls it on each child with index 0. */
+extern "C" igObject* func_0021CE00(UnkSelectNode* node, int index) {
+    return ((igObject**)node->_list->_data)[index];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CE00);
+#endif
 
 void func_0021CE20(igMetaObject* meta) {
     func_0021CF50(D_00473DA0, meta);
