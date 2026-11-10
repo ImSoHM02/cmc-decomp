@@ -452,6 +452,7 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" void func_001873A0(igPsx2File* file, int size);
 extern "C" const char D_0042A088[];
 extern "C" igSemaphore* D_00470B28;
 extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string);
@@ -18200,7 +18201,27 @@ int igPsx2File::vfunc70(const char* format, ...) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__10igPsx2FileFPCce);
 #endif
 
+#ifdef NON_MATCHING
+/* Writes like vprintf into the text buffer at _bufPos (func_001873A0 grows the buffer first
+   when the text would reach the end); returns the length written, or -1 for a binary file. */
+int igPsx2File::vfunc74(const char* format, ...) {
+    if (_isBinary) {
+        return -1;
+    }
+    char buffer[0x4000];
+    va_list args;
+    va_start(args, format);
+    int length = vsprintf(buffer, format, args);
+    if (_bufPos + length >= _fileSize) {
+        func_001873A0(this, _bufPos + length);
+    }
+    memcpy(_fBuf + _bufPos, buffer, length);
+    _bufPos += length;
+    return length;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__10igPsx2FileFPCce);
+#endif
 
 extern "C" int fioRead(int fd, void* buffer, int size);
 int igPsx2File::vfunc7C() {
