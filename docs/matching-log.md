@@ -4856,3 +4856,9 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - `func_002509B0` exact: the count reuses the dead `b22` local (unguarded).
 - `func_00245DA0` in C with one-line `asm("mfc0 %0, $12" : "=r"(status));` (16 diffs, registers only; NonMatching, row).
 - `func_00246C40` (60; the twin-form body scores lower in objdiff, so the old body stays) and `func_00261070` (24): rows updated.
+
+## alch253
+- `func_00245F70` exact and unguarded: the Status test as one asm, `asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6" : "=r"(status) : : "$6");` then `if (status & 1)`. Evidence: the `srl` register is `a2` in all three functions using the test (`0x245DA0`, `0x245F70`, `0x246910`), also where `a0`/`a1` are free; the one-line `mfc0` form gives `a0`/`v1` in `0x245DA0`. Ruling needed: the asm holds `srl`/`and`, which the compiler can emit, but `$a2` is hard-coded in the original.
+- `func_00245DA0` moved to the same asm: 16 -> 13 diffs (only the `s0`/`s1` item/channel swap left; row).
+- `func_00261070` (`* 9 * 64` the same 24) and `func_0023E8F0` (an `int` return of `func_0023DD00()` the same 9): rows updated.
+- `func_002468E0` as `extern "C" asm void` with `.set noreorder`, a label and `bc0f label`: bytes equal, but objdiff counts the `bc0f` (the game has a PC16 relocation to `func_002468E0` itself; `bc0f func_002468E0` does not assemble). Not kept.
