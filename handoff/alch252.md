@@ -18,7 +18,7 @@ Open targets, in order
    igLocationTable, igCompoundMetaField vfuncA8, igObjectRefArrayMetaField vfunc78, ...), then
    the 40-word ones of alchemy_1DDC30 (`func_001FCB80`, `func_00201C10`, ...), then 44 words.
 2. `igMemoryDirEntry::vfunc78` (row; draft `build/alch277/v78.txt` in the alch277 worktree,
-   reproduced in the row's notes): the first func_00160B00 test needs `sltu/xori/beqz` and the
+   gitignored; the row describes it): the first func_00160B00 test needs `sltu/xori/beqz` and the
    third an `andi 0xFF`; look for that shape in matched code to find the bool helper's form.
    Don't commit a guarded body with the pointer-returning declaration: equiv_check WARNs.
 3. `igMediaFile::vfunc7C` (row): slot 0x68's signature is confirmed right; register puzzle only.
