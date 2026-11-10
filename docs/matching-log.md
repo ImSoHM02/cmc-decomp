@@ -5173,3 +5173,10 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
 - `UnkStage::UnkStage()` written as the real constructor (guarded; the compiler emits `__construct_array` and the references' clears); not scored (the row's stack-slot `this` and 8-way unrolled clear are still expected).
 - Exact and unguarded: `igExternalIndexedEntry::vfunc70(igIGBFile*)` (alch269's body, 28 of 28 words).
 - Retypes: `func_003170D0`'s first parameter `igObject *root` in game_36DCC0 and `func_0033ADA0`'s third `igNode *node` in game_32B1C0 (as game_337FF0 defines it); the `(s32)` casts are gone (game_32B1C0 now casts the clip's `igObject` reference down to `igNode *`).
+
+## alch271
+
+- **Exact, in place (alchemy_1169E0):** `vfunc74__9igElfFileFv` (prints the section count, then `func_00180CF0(this, i, func_0017FB50(this, i))` per section), `func_0013A2D0` (igContext: the extension of a meta, `_pExtInstances` read twice), `func_0013A770` (igDataList: first index from start where the callback returns 0, count hoisted, an element pointer stepped), `func_0013ADA0` (igStringRefList append through igStringRef `operator=`), `func_00136880` (frees meta fields start..end and their `_default`), `func_00159480` (pops the named pool table stack: `D_00470AD0[--D_00470AE0]` gives the single load of the index; a separate decrement re-reads it).
+- **asm (alchemy_1C9820):** `func_001D9B10`, hand-written VU0 macro-mode 4x4 matrix product (lqc2/vmulax/vmadda/vmaddw/sqc2): MWCC's asm accepts the VU0 mnemonics as written (`vmulax.xyzw ACC, vf5, vf1x`).
+- **Not written:** `vfunc164__18igMallocMemoryPoolFv` reads a block pointer in a1 (the pool index of a block from its igMallocBlockHeader: `(_poolIndex + (_poolIndexHigh << 5)) * 2`, -1 for a null block or header): needs `int vfunc164(void* block)` (rename batch). `func_00205670`, `func_0022B160`: classes still unknown. `func_0016C120`: a member form would change its symbol (rename).
+- **Rows:** `func_0015BE60`, `func_00161F10` (hard-functions.md).
