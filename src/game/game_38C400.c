@@ -74,7 +74,7 @@ static inline u16 Actor_cardId(UnkActor *actor) {
         } else {
             rank = 3;
         }
-        id = rank + (actor->unk136 * 4 + 0x136);
+        return rank + (actor->unk136 * 4 + 0x136);
     }
     return id;
 }
@@ -341,16 +341,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00390F30);
 
-#ifdef NON_MATCHING
 s32 func_00391510(UnkActor *actor) {
     if (func_00318890(0x464)) {
         return 1;
     }
     return actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00391510);
-#endif
 
 #ifdef NON_MATCHING
 void func_003915E0(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e) {
@@ -690,22 +686,15 @@ void func_00396DE0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396DE0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_00396F00(UnkActor *actor, UnkActor *other) {
     UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
     u8 mask = form->mask;
 
-    if (mask == 0) {
-        return 1;
+    if (mask != 0 && !(mask & (1 << other->unk136))) {
+        return 0;
     }
-    if (mask & (1 << other->unk136)) {
-        return 1;
-    }
-    return 0;
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396F00);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396FC0);
 

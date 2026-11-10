@@ -743,7 +743,8 @@ s32 func_002AC7A0(UnkStage *stage, s32 owner, u32 flags) {
     u32 j;
 
     if (i < 320 && !(flags & 0x8000000)) {
-        u32 clipFlags = stage->clips[i].flags;
+        UnkClip *found = &stage->clips[i];
+        u32 clipFlags = found->flags;
         if (!(clipFlags & 0xC60) && !(clipFlags & 0x8000000)) {
             return i;
         }
@@ -774,7 +775,8 @@ s32 func_002AC910(UnkStage *stage, s32 owner, u32 flags, void *arg3, s32 arg4) {
     UnkClip *clip;
 
     if (i < 320 && !(flags & 0x8000000)) {
-        u32 clipFlags = stage->clips[i].flags;
+        UnkClip *found = &stage->clips[i];
+        u32 clipFlags = found->flags;
         if (!(clipFlags & 0xC60) && !(clipFlags & 0x8000000)) {
             return i;
         }
@@ -806,7 +808,8 @@ s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObj
     UnkClip *clip;
 
     if (i < 320 && !(flags & 0x8000000)) {
-        u32 clipFlags = stage->clips[i].flags;
+        UnkClip *found = &stage->clips[i];
+        u32 clipFlags = found->flags;
         if (!(clipFlags & 0xC60) && !(clipFlags & 0x8000000)) {
             return i;
         }

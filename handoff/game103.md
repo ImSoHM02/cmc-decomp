@@ -1,30 +1,31 @@
-# game103 chain hand-off (after game106: guarded game functions in warm units)
+# game103 chain hand-off (after game107: guarded game functions in warm units)
 
-Base 0b1a5eb7. try.sh scores warm units warm. `tools/mwdump.py` does NOT apply the warm-up: dump a
-warm unit with `--src-override F:/dcw/work/LANE/w.c` written by `build/game106/mkover.py SRC BLOCK
-FUNC OUT`. `mwdump_read.py DIR --sim --k 25 --target v57=v1,v61=a2` lists single renumberings.
+Base 8b1c8edc. try.sh scores warm units warm. `tools/mwdump.py` does NOT apply the warm-up: dump a
+warm unit with `--src-override F:/dcw/work/LANE/w.c` written by `build/game107/mkover.py SRC BLOCK
+FUNC OUT`. `build/game107/ts.sh UNIT NAME [N]` scores `b_NAME.txt`; `tt.sh UNIT BASE NAME [N]`
+applies `p_NAME.txt` (ed.py pairs) to `b_BASE.txt` first. A block for a guarded body replaces the
+whole `#ifdef` region, so copy the prototypes inside it into the block too.
 
-Done in game106: `func_002CB100` (game_2C3500) exact and unguarded: a cell pointer local plus
-`mask & cell->flags`. Cold tries of the same pointer local had failed, so retry the warm units'
-cold "pointer local / operand order" rows: `build/game106/gaps.py build/game106/report.json`
-lists the warm units' guarded functions by percent (start at `func_00389CB0`, `func_003252B0`,
-`func_00338D70`, `func_00367350`, `func_00391510`, `func_002ACA80`, checking each row first).
+Done in game107: `func_00391510` and `func_00396F00` (game_38C400) exact and unguarded. Lever: the
+shared `Actor_cardId` inline returns the rank record from inside the `0x115` block (`return rank +
+...;`) instead of assigning `id`; check other units' copies of that block (game_35A5E0,
+game_341B00) for the same return form. `func_00396F00` also needed `if (mask != 0 && !(mask &
+bit)) return 0; return 1;` (two `return 1`s give `movz`). game_2AB7A0: `UnkClip *found =
+&stage->clips[i]; u32 clipFlags = found->flags;` (base-first `addu`, one line each in three
+creators).
 
 Open targets, in order
-1. Other warm-unit guarded functions (above), smallest gap first, one or two tries each.
-2. `func_002E1860` (game_2E1850, 9 lines): the colouring differs before the scheduler (game:
-   width `lbu` in `v1`, `z` conversion in `a2`); `--sim` wants the width read after the `z`
-   conversion in code selection. MWCC reads the width first in `z * w` and `w * z` and folds
-   single-use locals and inline arguments (five shapes, same registers). The `mov.s` order may
-   follow once the colouring changes. Needs a source where the width read can't be folded ahead.
-3. `func_00389900` (game_385700, 30 lines): first call's `li 0xffff; and`. `u16` prototype and a
-   `u16` inline wrapper: still dropped. Next: a ten-line test of what keeps a `zext` before `sh`.
-4. `func_0036CFD0` (game_3654B0): split index tests worse; see the row.
+1. Other warm-unit guarded functions: `py -3 build/game107/gaps.py build/game107/report.json`.
+   Not yet retried warm: `func_003252B0` (loads 4,8,C,0), `func_003255E0`, `func_002ACCB0`,
+   `func_0036C6F0`, `func_002AF2D0`, the game_2C3500 trio. `func_0038D180` (game_38C400, 110
+   lines) may move with the new `Actor_cardId`; look at its first block.
+2. game_2AB7A0 `UnkStage_findClip` loop (all of `func_002AC6D0`'s 6 lines; also the rest of
+   `func_002AC910`/`func_002ACA80`): clip pointer and byte offset in swapped `t` registers.
+   Declaring `clip` before `i` changes nothing. Next: a dump of the loop's colouring.
+3. `func_00389900` (game_385700): the `li 0xffff; and` zext before `sh` (ten-line test not done).
+4. `func_002E1860`: 9 lines; sum order `z * w + x` canonicalised, same code.
+Retried warm with no change: `func_00389CB0`, `func_00367350`, `func_00338D70` (see rows).
+Avoid: `func_002AF500`, `func_002D2D90`, game_2E7D50 card rows, `func_0036CFD0`, diff-33-only.
 
-What worked: a pointer local for one element read (base-first `addu`); operand order in `&` follows
-source (`mask & cell->flags`); named locals numbered in reverse declaration order; assignment in
-the test for a loop pointer (game105).
-Avoid: `func_002AF500`, `func_002D2D90` (cold unit), game_2E7D50 card rows, difference-33-only.
-
-Rows to read: hard-functions.md game_2E1850 `func_002E1860`, game_385700 (`func_00389900`),
-game_3654B0 `func_0036CFD0` (game106 notes at the ends).
+Rows to read: hard-functions.md game_385700 (`func_00389CB0`, `func_00389900`), game_2AB7A0
+loops row, game_2E1850 `func_002E1860`.
