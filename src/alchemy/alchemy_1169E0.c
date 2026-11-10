@@ -10165,7 +10165,15 @@ extern "C" igInfo* func_0013B940(igDirectory* directory, int index) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B980);
+extern "C" bool func_0013B980(igDirectory* directory, igIGBFile* file, igObject* object) {
+    for (int i = 0; i < directory->_infoList->_count; i++) {
+        igInfo* info = ((igInfo**)directory->_infoList->_data)[i];
+        if (info->_resolveState == true && info->vfunc54(file, object) == true) {
+            return true;
+        }
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BA30);
 
