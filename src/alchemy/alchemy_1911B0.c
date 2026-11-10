@@ -10755,7 +10755,47 @@ void igPsx2VisualContext::vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode
     *texCoordIndex = _texCoordIndex[unitID];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C5390);
+extern "C" int func_001C54C0(igPsx2VisualContext* context, int arg1, int arg2, int** data);
+
+/* The CLUT handle for a palette-less format (made on first use), or -1 with only the flags set. */
+extern "C" int func_001C5390(igPsx2VisualContext* context, int format, unsigned int* flags) {
+    int result = -1;
+    int* data = NULL;
+    switch (format) {
+    case 0:
+        if (context->_iCLUT_I8 == -1) {
+            context->_iCLUT_I8 = func_001C54C0(context, 0, 8, &data);
+            context->_pCLUT_I8 = data;
+        }
+        result = context->_iCLUT_I8;
+        *flags = 0x10000;
+        break;
+    case 1:
+        if (context->_iCLUT_A8 == -1) {
+            context->_iCLUT_A8 = func_001C54C0(context, 8, 0, &data);
+            context->_pCLUT_A8 = data;
+        }
+        result = context->_iCLUT_A8;
+        *flags = 0x10000;
+        break;
+    case 3:
+    case 2:
+        if (context->_iCLUT_IA16 == -1) {
+            context->_iCLUT_IA16 = func_001C54C0(context, 4, 4, &data);
+            context->_pCLUT_IA16 = data;
+        }
+        *flags = 0x10000;
+        result = context->_iCLUT_IA16;
+        break;
+    case 9:
+        *flags = 7;
+        break;
+    case 10:
+        *flags = 8;
+        break;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C54C0);
 
