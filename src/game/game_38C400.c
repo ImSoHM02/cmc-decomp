@@ -74,7 +74,7 @@ static inline u16 Actor_cardId(UnkActor *actor) {
         } else {
             rank = 3;
         }
-        id = rank + (actor->unk136 * 4 + 0x136);
+        return rank + (actor->unk136 * 4 + 0x136);
     }
     return id;
 }
