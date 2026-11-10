@@ -5029,3 +5029,19 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **include/stdarg.h:** `char*` va_list; va_start from `__builtin_next_arg` and `__builtin_args_info(2)` (both found in mwccps2.exe's strings); `>= 8 ? 0 :` gives the game's branch order.
 - **Exact and unguarded:** `vfunc98__6igFileFc` (`while (c != ch && ch != -1)`: `ch != c` swaps the beq operands), `vfunc68__6igFileFPviPFiPv_iPv`, `vfunc5C__13igProgramFileFv`, `func_0016B0C0`. Gates 4/4, 4 better.
 - **Open:** igMediaFile's 0x68 calls the callback as `(arg, -1)` when closed, igFile's as `(read, arg)`: the callback type `int (*)(int, void*)` follows igFile's body; check it when igMediaFile 0x68 is written.
+
+## alch264
+
+- `func_0014D190` (intern a string into the pool: look it up with `func_0016B7E0`, else copy it into
+  a block from `func_0016BDD0` and enter it with `func_0016B870`): exact with the `void*` parameter
+  cast at each use (`((UnkStringPool*)object)->_table`); a typed local copy swapped s2/s3.
+- `func_0016B930` / `func_0016B9D0` (table side of the release, under the `D_00470B28` igSemaphore:
+  `vfunc7C(true)` then `vfunc74()`): exact. B930: `int index` declared before `char* found` for the
+  stack slots. B9D0: `igBufferNode** first = &table->_owner->_first;` for the target's address
+  register (an `owner` local gives `sw v0,4(v1)`).
+- igPsx2File 0x70 (`vfunc70`, a vscanf over the text buffer, one sscanf per conversion with
+  `D_0042A088` appended) and 0x74 (`vfunc74`, vsprintf into a 0x4000 stack buffer, then copy):
+  exact. vfunc70 needed `(unsigned int)(format[pos] - 'c') > 4` for the target's `addiu`/`sltiu`
+  range test (`< 'c' || > 'g'` gives two `slti`), `state = 2;` after the `if`, and the `va_arg`
+  value in a local before `int read = 0;`. `include/stdarg.h` `va_arg` fixed to read the slot start.
+- `func_0016C120`: inline member tail and nested ifs tried; no change (row).
