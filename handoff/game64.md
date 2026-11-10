@@ -1,38 +1,34 @@
-# game64 chain hand-off (after game87; volume in game code, compiler cpatch9)
+# game64 chain hand-off (after game88; volume in game code, compiler cpatch9)
 
-Candidate list: copy `build/game87/labels.py` and `cands.py` from the game87 worktree (or
-game86's in `build/tools-shared/worker_tools/game86/`), point `labels.py` at your copy of
-`cands.py`; `py -3 build/LANE/labels.py` lists `labels words unit name jals`, fewest first.
-The harness refuses heredocs and compound commands with `$(...)`: write scripts and block
-files with the Write tool. Helpers: game86's `guard.py SRC NAME BODYFILE` (INCLUDE_ASM to a
-guarded body), `mkblock.py`; game87's `hc.sh TAG FLAGS` (game_2AFC10 hand-compiled with extra
-flags, scored by game69's `unitcheck2.py`; edit the unit name to reuse it).
+Candidate list: `build/tools-shared/worker_tools/game86/labels.py` and `cands.py` (copy both to
+`build/LANE/`, point `labels.py` at your `cands.py`); `py -3 build/LANE/labels.py` lists
+`labels words unit name jals`, fewest first. Write blocks with the Write tool; the harness
+refuses heredocs and some compound commands. `tools/lane/try.sh` scores one block per run.
 
-Done by game87 (build byte-identical, gates 4/4, 0 WARN/HIT, 7 better, 8174 -> 8175):
-- `func_003B81A0` exact and unguarded: `s32 which = op[0];` operand local (no byte re-mask).
-- New NON_MATCHING with rows: `func_002C46E0` (difference 19 only), `func_002C4420` (one
-  `nop` before an inner loop head), `func_00324E50`, `func_00396DE0`, `func_00381270`,
-  `func_003B7B50` (difference 19).
-- `-inline auto` on game_2AFC10: `func_002B0870` 54 -> 2 diffs, but the exact `func_002B1220`
-  is lost (it inlines `func_002B12D0`); cflags not changed, no body committed.
+Done by game88 (build byte-identical, gates 4/4, 0 WARN/HIT, 4 better, 8177 -> 8178):
+- `func_00373B40` exact and unguarded (view `UnkKeyFlags373`; `s32 mode`, not `s8`).
+- `func_00381270` 68 -> 37: byte offset `off = id / 5 * 10`, `off += 2` with `i`, `count`
+  declared before `i`. Registers left (`id` a0, `count` t0 in the game).
+- New NON_MATCHING with rows: `func_003B2B00` (5, offset/actor swap like `func_003B7B50`),
+  `func_00309E70` (padding `nop` of `func_00309D50`).
 
 What worked
-- Operand locals in the game's load order (`raw`, then `part`, `show`) fixed a whole prologue.
-- `D_004FEA30[i]` in a loop gives the game's byte-offset induction (`t0 += 0x240`).
-- One `return 1` after an `if`/`else` where the game has one epilogue.
+- `s32 start = 0, end = 16; if (side) { start += 16; end += 16; } for (i = start; ...)` with
+  `u8 i`: the game's `andi` at loop entry (a `u8 i += 16` masks the add apart).
+- MWCC never strength-reduces `(a + i) * 2`; a stepped byte offset does give one induction.
 
 Avoid
-- `func_003ABFA0`: the ruled `igRef &ref` spelling gives 46 (operator= re-reads `_ptr`).
-- `func_00332570`: a `states` local with `do`/`while` (16, worse) on top of game86's list.
+- `func_00396DE0`: a struct copy `UnkBits8 b = *bits` goes through the stack (57); a static
+  inline helper for the colour block gives the same 49.
+- `func_00324E50`: two static inline helpers (attach/detach) under if/else: same 31.
+- `func_0039B000`: switch with its jump table in the shared `data_459290`; skip.
 
 Open, in order
-1. Ruling: `else if (!show)` in `func_00324E50` (the game re-tests `show`; 31 -> 19 diffs,
-   then only difference 19). Apply it if accepted.
-2. `func_00381270`: a struct view of the 0xF08 slots (`[row][5]` 2-byte records) (row).
-3. `func_00396DE0`: an inline info-bit helper or a whole-byte local (row).
-4. `labels.py` list after these: re-run it; the game86 list is done except `func_003B7B50`'s
-   difference 19.
-5. game85's items 3-6 (`func_00303C40` helper ruling, rows, UnkTexBinding merge, `dsra32`).
+1. `func_00381270` registers (row): a dump of the register order, else difference 3.
+2. labels.py list after `func_002A9900`... (first rows: `func_002A9900`, `func_0033A910`,
+   `func_002A97E0`, `func_002C70E0`, `func_003B8290`, `func_002A96B0`, `func_003BAAB0`,
+   `func_002F28F0` not tried yet); `func_00309E70`, `func_00373B40`, `func_003B2B00` done.
+3. `func_00396DE0`, `func_00324E50`: rows only, need a new idea or a ruling.
+4. game85's items 3-6 (`func_00303C40` helper ruling, rows, UnkTexBinding merge, `dsra32`).
 
-Rows to read: `docs/hard-functions.md` the game87 rows (after `func_002B0AE0`'s) and the
-`func_003ABFA0` row. Skip: game67's and game64's skips.
+Rows to read: `docs/hard-functions.md` the game87/game88 rows (after `func_002B0AE0`'s).

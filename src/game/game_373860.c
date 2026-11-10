@@ -189,7 +189,40 @@ extern "C" s32 func_00373B30(s32 *table, s32 i) {
     return table[i];
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373B40);
+/* A key item's flags (view): the high half is set (mode > 0), cleared (mode 0) or replaced
+ * (mode < 0) from `bits`; 0x1000000 and 0x2000000 are passed on to func_002B02D0 and
+ * func_002B0360, and either of them marks 0x30 bits 0-1. */
+typedef struct UnkKeyFlags373 {
+    /* 0x00 */ char pad00[0x30];
+    /* 0x30 */ u32 dirty;
+    /* 0x34 */ char pad34[4];
+    /* 0x38 */ u32 flags;
+} UnkKeyFlags373;
+
+extern "C" void func_002B02D0(UnkKeyFlags373 *obj, u32 on);
+extern "C" void func_002B0360(UnkKeyFlags373 *obj, u32 on);
+
+extern "C" void func_00373B40(UnkKeyFlags373 *obj, u32 bits, s32 mode) {
+    if (!(obj->flags & 1)) {
+        return;
+    }
+    if (mode < 0) {
+        obj->flags = (obj->flags & 0xFFFF) | (bits & 0xFFFF0000);
+    } else if (mode != 0) {
+        obj->flags |= (bits & 0xFFFF0000);
+    } else {
+        obj->flags &= (~bits | 0xFFFF);
+    }
+    if (bits & 0x1000000) {
+        func_002B02D0(obj, obj->flags & 0x1000000);
+    }
+    if (bits & 0x2000000) {
+        func_002B0360(obj, obj->flags & 0x2000000);
+    }
+    if (bits & 0x3000000) {
+        obj->dirty |= 3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373C20);
 

@@ -317,13 +317,13 @@ s32 func_003811B0(void) {
 extern "C" s32 func_00381270(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 side = D_0048FDE0.vars.side;
-    s32 i = 0;
     s32 count = 0;
+    s32 i = 0;
     s32 id = D_004934B8[D_004934C8.menu.index];
-    s32 row = id / 5 * 5;
+    s32 off = id / 5 * 10;
 
-    for (; i < 5; i++) {
-        if (D_00493350.cur[1 - side][0xF08 + (row + i) * 2] & 1) {
+    for (; i < 5; i++, off += 2) {
+        if (D_00493350.cur[1 - side][0xF08 + off] & 1) {
             count++;
         }
     }
