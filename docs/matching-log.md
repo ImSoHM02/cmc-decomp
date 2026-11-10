@@ -4917,3 +4917,10 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_00309E70:** new NON_MATCHING, the padding `nop` of its neighbours only.
 - **func_00396DE0**, **func_00324E50:** helper and whole-byte tries in their rows; no change.
 - Skipped: `func_0039B000` (switch with a jump table in the shared data file `data_459290`).
+
+## game89, 2026-11-10
+- **func_003B8290:** exact and unguarded. Same search as `func_0032E100` code 0xDF (game_32B1C0): `actor = D_004FEC70` stepped with `i` from 1, locals declared `found, actor, i, best`, the test written `best > ranks[i]`, `actor = &D_004FEA30[found]` reused, `return 1;` per branch.
+- **func_00309E70:** the written-out search replaced by `f32 width = ...; return width + func_00309D50(obj);` (inlined by `-inline auto`); still 46 (the padding `nop`).
+- **func_002F28F0:** new NON_MATCHING, registers only (19).
+- **func_003BAAB0:** new NON_MATCHING (a 0xFFFF register the game shares; id re-masked only in the play cases).
+- **func_00373B40:** game_2BB7A0's prototype now `(UnkKeyItem *, u32 bits, s32 mode)`, byte-identical; its callers there are real (`func_002BB9A0`, `func_002BC270`).
