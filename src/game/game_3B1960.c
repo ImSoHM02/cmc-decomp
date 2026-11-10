@@ -3,6 +3,14 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
+extern "C" void func_003CB120(void);
+/* D_005097C0: a byte per actor at 0x10E, the lowest wins (as game_32B1C0's view). */
+typedef struct UnkRanks {
+    /* 0x000 */ char pad000[0x10E];
+    /* 0x10E */ u8 ranks[16];
+} UnkRanks;
+extern "C" UnkRanks D_005097C0;
+extern "C" UnkActor D_004FEC70[];
 
 /* Event-script opcode handlers for the shop and the monsters' level-ups (docs/game-engine.md,
  * "Event scripts"), and from func_003B84C0 a 0x30-byte loader object. Compiled as C++, so the
@@ -596,7 +604,38 @@ extern "C" s32 func_003B81A0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: picks the actor in slots 1-15 (flag bit 0 set, info bit 4 clear) with the
+ * lowest byte at D_005097C0.ranks[slot], then skips the 2-byte operand when its info word 8
+ * is above 0, else jumps by it. */
+extern "C" s32 func_003B8290(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 found;
+    UnkActor *actor;
+    s32 i;
+    u16 best;
+
+    func_003CB120();
+    best = 0xFFFF;
+    found = best;
+    actor = D_004FEC70;
+    for (i = 1; i < 16; i++, actor++) {
+        if ((actor->flags & 1) && !actor->info->bits10.bit4 && best > D_005097C0.ranks[i]) {
+            best = D_005097C0.ranks[i];
+            found = i;
+        }
+    }
+    actor = &D_004FEA30[found];
+    if (actor->info->unk08 <= 0) {
+        D_0048FD40.pos += (u16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B8290);
+#endif
 
 s32 func_003B83B0(void) {
     UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
