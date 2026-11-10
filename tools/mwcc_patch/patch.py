@@ -326,6 +326,11 @@ BASES = {
                 (_LH, _LH_OLD, _LH_CODE + bytes(len(_LH_OLD) - len(_LH_CODE))),
                 (_LH_NEXT, bytes(4), _LH_NEXT_CODE),
             ]),
+            # The pass's eligibility test (2.3 0x4a3cc0, 3.0 0x4ac970) skips loops of more than 100
+            # instructions in 2.3 and more than 200 in 3.0 (`cmp ecx,0xc8; jg`). eax is 0 here.
+            "loop_limit200": ("as 3.0-011126, the back end's invariant pass takes loops of up to 200 instructions", [
+                (0x4A3D13, h("83f9647f05b801000000"), h("81f9c80000007f014090")),  # cmp ecx,200; jg +1; inc eax
+            ]),
         },
     },
     "2.3.3-000906": {
