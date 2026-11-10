@@ -48,7 +48,7 @@ extern char D_0043B030[];
 extern "C" int printf(const char* fmt, ...);
 extern "C" unsigned int strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void func_00245DA0(int a, int (*fn)(s64), int c);
+extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c);
 struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18; unsigned char _1Cb0 : 1; unsigned char _1Cb1 : 1; unsigned char _1Cb2 : 1; char _1D[0x1B]; };
 
 struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short mant : 15; unsigned short hi : 1; };
@@ -57,6 +57,9 @@ struct Ps2Item { s64 _00; int _08; Ps2Item* _0C; int (*_10)(s64 arg); };
 struct Ps2Link { int _00; Ps2Link* _04; };
 struct Ps2Chan { char _00[0x10]; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; char _1C[0x24]; unsigned char _40; };
 extern Ps2Chan* D_0047A600[];
+extern Ps2Chan* D_0047A5A0[];
+extern "C" int DIntr(void);
+extern "C" int EIntr(void);
 extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
 extern char D_0043B290[];
@@ -586,7 +589,36 @@ extern "C" void func_00245D50()
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c)
+{
+    Ps2Chan* ch = D_0047A5A0[a];
+    Ps2Item* it;
+    unsigned int status;
+    if (!D_0047A858) {
+        func_00258E80(7, &D_0047A858);
+    }
+    asm("mfc0 %0, $12" : "=r"(status));
+    if (status & (status >> 16) & 1) {
+        DIntr();
+        it = D_0047A858;
+        D_0047A858 = it->_0C;
+        EIntr();
+    } else {
+        it = D_0047A858;
+        D_0047A858 = it->_0C;
+    }
+    it->_10 = fn;
+    it->_00 = c;
+    it->_0C = ch->_10;
+    if (!ch->_10) {
+        ch->_14 = it;
+    }
+    ch->_10 = it;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245DA0);
+#endif
 
 extern "C" void func_00245E80(int i)
 {

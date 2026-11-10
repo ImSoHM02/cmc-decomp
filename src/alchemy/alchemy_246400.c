@@ -595,7 +595,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E7F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024EF10);
 
-#ifdef NON_MATCHING
 extern unsigned int D_004742F0[];
 extern int D_0047A8C8;
 extern int D_0047C630;
@@ -627,27 +626,24 @@ extern "C" int func_002509B0()
     } else if (b12 && D_0047C634) {
         n = D_0047C590 * 6 + 6;
     } else {
-        n = 1;
+        b22 = 1;
         if (D_0047C638 || D_0047C640) {
-            n++;
+            b22++;
         }
-        n++;
+        b22++;
         if (D_0047C63C) {
-            n += 3;
+            b22 += 3;
         }
         if (D_0047C638) {
-            n += 2;
+            b22 += 2;
         }
         if (D_0047C640) {
-            n++;
+            b22++;
         }
-        n = D_0047C590 * n + 2;
+        n = D_0047C590 * b22 + 2;
     }
     return n;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002509B0);
-#endif
 
 extern "C" void func_00250B00(int value)
 {

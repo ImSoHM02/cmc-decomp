@@ -4851,3 +4851,8 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 - Exact (alchemy_1169E0, `build/alch250/keep.txt`): `func_001653E0` (tail `if (*s != c) return 0; return s + 1;`), `func_0016C620` (igStringTable string count: `if (!data) return 0;` first, then a counted loop over `*data` with `data++`), `func_0018BE10` (`func_0018BD60(tag)->vfuncD8(block, size, 0x10)`, first guess).
 - Rows: `func_00167980` (5 diffs, `bnez` plus an extra `b end`), `func_0018AE60` (1 diff with a 64-bit parameter: `dsra32` vs `dsrl32`).
 - Not written: `func_001869F0` (slot 0x7C of the vtables `D_0045E430` and `D_0045E850`, both classes without metadata), `func_0016C0D0` (allocator block merge, owner of the 0x18 field unknown), `func_00138980` (`vfunc84(0)` then a byte store into the 0x20 buffer; class unknown).
+
+## alch251
+- `func_002509B0` exact: the count reuses the dead `b22` local (unguarded).
+- `func_00245DA0` in C with one-line `asm("mfc0 %0, $12" : "=r"(status));` (16 diffs, registers only; NonMatching, row).
+- `func_00246C40` (60; the twin-form body scores lower in objdiff, so the old body stays) and `func_00261070` (24): rows updated.
