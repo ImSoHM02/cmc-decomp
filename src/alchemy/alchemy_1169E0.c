@@ -530,6 +530,9 @@ extern "C" char D_00429A10[];
 extern "C" igMetaObject* func_0013A0B0(igContext* context, const char* name);
 extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta);
 extern "C" void func_0014CEC0(__internalObjectList* list, int count);
+extern "C" void func_0016C390(igStringRefList* list, int count);
+extern "C" char D_0042E0B0[];
+extern "C" void func_00180CF0(igElfFile* file, int index, unsigned char* section);
 extern "C" int D_003F02A0; /* the empty slot igLocationTable::vfunc78 fills _hashIndex with (hand: alch220) */
 struct igLocation {
     unsigned int key;
@@ -9292,7 +9295,15 @@ extern "C" void func_00136800(igMetaObject* meta) {
     func_0014F3E0(meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136880);
+extern "C" void func_00136880(igMetaObject* meta, int start, int end) {
+    for (int i = start; i < end; i++) {
+        igMetaField* field = (igMetaField*)meta->_metaFields->_data[i];
+        if (field->_default) {
+            func_0014F3E0(field->_default);
+        }
+        func_0014F3E0(field);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136910);
 
@@ -9908,7 +9919,14 @@ int igContextExt::vfunc68(igContext* context) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A2D0);
+extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta) {
+    for (int i = 0; i < context->_pExtInstances->_count; i++) {
+        if (func_00160B00(((igObject**)context->_pExtInstances->_data)[i], meta)) {
+            return ((igContextExt**)context->_pExtInstances->_data)[i];
+        }
+    }
+    return NULL;
+}
 
 int igDataList::vfunc54() {
     return -1;
@@ -9953,7 +9971,16 @@ extern "C" void func_0013A710(igDataList* list, int value) {
     ((int*)list->_data)[index] = value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A770);
+extern "C" int func_0013A770(igDataList* list, void* arg, int (*compare)(void*, void*), int start) {
+    int count = list->_count;
+    int* item = (int*)list->_data + start;
+    for (int i = start; i < count; i++, item++) {
+        if (compare(item, arg) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A800);
 
@@ -9990,7 +10017,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AB90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AC80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ADA0);
+extern "C" void func_0013ADA0(igStringRefList* list, const igStringRef* value) {
+    int count = list->_count;
+    func_0016C390(list, count + 1);
+    ((igStringRef*)list->_data)[count] = *value;
+}
 
 /* The int list's index of *value at or after start, -1 when absent. */
 extern "C" int func_0013AE30(igIntList* list, const int* value, int start) {
@@ -17656,7 +17687,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180900);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__9igElfFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__9igElfFileFv);
+void igElfFile::vfunc74() {
+    func_00164010(D_0042E0B0, _sectionHeaderCount, _sectionHeaderCount);
+    func_00164260();
+    for (int i = 0; i < _sectionHeaderCount; i++) {
+        func_00180CF0(this, i, func_0017FB50(this, i));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180CF0);
 
