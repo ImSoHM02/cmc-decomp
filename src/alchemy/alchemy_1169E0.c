@@ -10211,7 +10211,6 @@ extern "C" void func_0013E7A0(igDriverDatabase* database, char* text) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) {
     char buffer[0x1000];
     bool result = false;
@@ -10224,11 +10223,7 @@ extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) 
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E800);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) {
     char buffer[0x1000];
     bool result = false;
@@ -10242,11 +10237,7 @@ extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) 
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E8A0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" bool func_0013E950(igDriverDatabase* database, int* mode) {
     char buffer[0x1000];
     bool result = false;
@@ -10263,9 +10254,6 @@ extern "C" bool func_0013E950(igDriverDatabase* database, int* mode) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E950);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EA10);
 
