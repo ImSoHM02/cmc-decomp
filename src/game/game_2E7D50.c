@@ -549,7 +549,35 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3180);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3DA0);
 
+#ifdef NON_MATCHING
+/* Battle opcode: step 0 runs card commands 2 and 6; step 1 waits for them and turns error 6
+ * into 8 when the card has less than 0x115 free. */
+extern "C" s32 func_002F4170(void) {
+    switch (D_0048FD40.step) {
+    case 0:
+        func_003D4DD0();
+        func_003D4D00(2, 0);
+        func_003D4D00(6, 0);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_003D4DA0()) {
+            switch (D_0050A250.error) {
+            case 6:
+                if (D_0050A250.free[D_0050A250.port] < 0x115) {
+                    D_0050A250.error = 8;
+                }
+                break;
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4170);
+#endif
 
 extern "C" s32 func_002F4250(void) {
     func_003D4DD0();
