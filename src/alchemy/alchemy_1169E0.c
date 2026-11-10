@@ -411,9 +411,9 @@ struct igBufferNode {
     /* (alch262) The rest from the constructor func_0016BD10 (0x24 bytes, allocated by
        func_0016BDD0 through func_0016C280). */
     char* _unknown14;
-    char* _unknown18;
-    int _unknown1C; /* -1 when new */
-    bool _unknown20; /* true when new */
+    char* _unknown18; /* (alch263) the free list: the end of the first free block */
+    int _unknown1C; /* the largest free size in bytes, -1 when unknown (new) */
+    bool _unknown20; /* true while the whole block is free */
 };
 /* (alch262) The string block manager func_0014D040 builds: a table, the first block node, the
    block size and the pool (func_00159600(4), else D_00470AA0) everything comes from. The node
@@ -15607,7 +15607,6 @@ extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags) {
     return node;
 }
 
-#ifdef NON_MATCHING
 /* Allocates length bytes plus the 8-byte header from the first node with room, adding a node
    (at least the first node's size) at the end of the chain when none has. */
 extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** nodeOut, char** blockOut) {
@@ -15639,11 +15638,7 @@ extern "C" char* func_0016BDD0(igBufferNode* first, int length, igBufferNode** n
     *blockOut = block;
     return block + 8;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BDD0);
-#endif
 
-#ifdef NON_MATCHING
 /* Releases a counted string's block (the header word is the node) back to its node. */
 extern "C" void func_0016BEE0(void* owner, void* block) {
     igBufferNode* node = (igBufferNode*)owner;
@@ -15654,9 +15649,6 @@ extern "C" void func_0016BEE0(void* owner, void* block) {
         func_0016B9D0(node->_table, node);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BEE0);
-#endif
 
 /* Takes the node's block from the pool; the whole block is one free block ending at its end. */
 extern "C" void func_0016BF50(igBufferNode* node) {
@@ -15673,7 +15665,6 @@ extern "C" void func_0016BFD0(igBufferNode* node) {
     func_0014F610(node->_buffer);
 }
 
-#ifdef NON_MATCHING
 /* Takes size bytes from the node's free list (first fit); notes the largest free block in
    _unknown1C when none is big enough, -1 when a block was taken. */
 extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size) {
@@ -15725,9 +15716,6 @@ extern "C" char* func_0016BFE0(igBufferNode* node, unsigned int size) {
     node->_unknown1C = largest << 2;
     return NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BFE0);
-#endif
 
 /* Merges a freed block into its neighbours' word counts; returns the merged size in bytes. */
 extern "C" int func_0016C0D0(igBufferNode* node, char* prev, char* block, char* next) {
@@ -15920,7 +15908,6 @@ extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C8F0);
 
-#ifdef NON_MATCHING
 /* The offset of the string after the one at offset (past its NUL), -1 when out of range. */
 extern "C" int func_0016CA40(igStringTable* table, int offset) {
     char* string = (char*)table->_strings->_data + offset;
@@ -15940,9 +15927,6 @@ extern "C" int func_0016CA40(igStringTable* table, int offset) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016CA40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFv);
 

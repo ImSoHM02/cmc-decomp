@@ -5008,3 +5008,9 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_00338C80:** guarded at 1 diff (`slti` against `slt` with a register zero); `UnkActor2` gains `unkD4` and `flagsF0`, `unkFA` is `s16`, `func_00214590` returns `s32`.
 - **func_003B8C70:** row only (compiler 3 and 4; the guarded body drew an equiv_check WARN on our loop-entry guard); its prototype in game_3B8680 now takes `(UnkFileQueue *, UnkFileReq *, s32 remove)`.
 - **func_002A9BB0, func_003060A0, func_002F28F0:** rows updated (member inline, shared helper, second-loop pair: no gain).
+
+## alch263
+
+- Exact and unguarded (alchemy_1169E0): `func_0016BDD0` (allocate from the node chain; `size <= node->_unknown1C` for the target's `sltu at`, where `>=` and `!(x < size)` give `sltu v0`), `func_0016BEE0` (release; a typed `char* string` copy of the `void*` block for the s0/s1 order), `func_0016BFE0` (first-fit take; `unsigned short` locals for the two header words, `words <= avail`, a `prevHeader` pointer computed inside `if (prev)`, `next != 0` / `next == 0` comparisons where the target re-masks with `andi`, which bare truth tests drop), `func_0016CA40` (next string; `if (offset < count) return offset; break;` inside the loop, where returning -1 there merges into a reused `offset`).
+- `UnkStringChunk` merged into igBufferNode (`func_0016C0D0` takes `igBufferNode*`, `_unknown18` is the free-list head); `UnkStringBlockHeader` moved above the node functions.
+- `func_0016C120` guarded at 29 words (row). `func_00165FC0`: a real inline member on igRegistryValueList, with and without a count local, 8 words both (row updated); header change reverted.
