@@ -736,10 +736,6 @@ extern "C" s32 func_002F42D0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4370);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4A00);
-
-/* Misses on the branch shape and two registers (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 /* A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. */
 typedef struct UnkSlot2F4 {
     /* 0x00 */ u8 kind;
@@ -753,23 +749,55 @@ extern s32 D_0050A260;
 void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 }
 
+#ifdef NON_MATCHING
+/* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
+ * an empty record (0xFF) plays sound 3 and branches by the offset at op[5..6], a 0xFE record
+ * keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. */
+extern "C" s32 func_002F4A00(void) {
+    s32 index = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->base + D_0050A25C * 3;
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+
+    switch (D_005099D0[index].kind) {
+    case 0xFF:
+        D_0048FD40.pos += (s16)((op[6] << 8) | op[5]) + 5;
+        func_002FF330(3, 0x40, 0, 120.0f);
+        return 0x81;
+    case 0xFE:
+        D_0050A260 = index;
+        D_0048FD40.pos += (s16)((op[4] << 8) | op[3]) + 3;
+        func_002FF330(1, 0x40, 0, 120.0f);
+        return 0x81;
+    default:
+        D_0050A260 = index;
+        D_0048FD40.pos += (s16)((op[2] << 8) | op[1]) + 1;
+        func_002FF330(1, 0x40, 0, 120.0f);
+        return 0x81;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4A00);
+#endif
+
+#ifdef NON_MATCHING
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group)
  * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
  * the one at op[1..2] otherwise; plays sound 1. */
 extern "C" s32 func_002F4B70(void) {
+    s32 index = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->base + D_0050A25C * 3;
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 index = D_004FDFD0->sides[op[0]]->base + D_0050A25C * 3;
 
-    if (D_005099D0[index].kind == 0xFF) {
+    switch (D_005099D0[index].kind) {
+    case 0xFF:
         D_0050A260 = index;
         D_0048FD40.pos += (s16)((op[4] << 8) | op[3]) + 3;
         func_002FF330(1, 0x40, 0, 120.0f);
-    } else {
+        return 0x81;
+    default:
         D_0050A260 = index;
         D_0048FD40.pos += (s16)((op[2] << 8) | op[1]) + 1;
         func_002FF330(1, 0x40, 0, 120.0f);
+        return 0x81;
     }
-    return 0x81;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4B70);
