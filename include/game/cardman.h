@@ -33,7 +33,8 @@ typedef struct UnkCardManager {
     /* 0x054 */ s32 head;
     /* 0x058 */ s32 cmds[32];
     /* 0x0D8 */ s32 args[32];
-    /* 0x158 */ char pad158[0x1B];
+    /* 0x158 */ u8 unk158[3]; /* the three records' rounds, kept while a card file is rewritten (func_002F3180) */
+    /* 0x15B */ char pad15B[0x18];
     /* 0x173 */ char fileName[0x41];
     /* 0x1B4 */ void *data;
     /* 0x1B8 */ s32 size;
@@ -84,8 +85,10 @@ typedef struct UnkSaveEntry {
     /* 0x09 */ u8 unk09;
     /* 0x0A */ u8 unk0A;
     /* 0x0B */ u8 unk0B[13];
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ char pad19[0x27];
+    /* 0x18 */ union {
+        u8 unk18;
+        u8 bytes18[0x28]; /* copied from the battle state's 0x8A0 (func_002F3180) */
+    };
     /* 0x40 */ u8 unk40;
     /* 0x41 */ u8 unk41;
     /* 0x42 */ char pad42[6];
