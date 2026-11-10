@@ -258,7 +258,7 @@ extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerSc
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
-extern "C" void func_00201A90(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
+extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: alch278, pushes any attribute (func_00207CB0 passes a model-view matrix) */
 extern "C" void func_00201B60(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00205700(igNode* node, igCommonTraversal* traversal);
@@ -8351,7 +8351,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCA40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCAC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCB80);
+extern "C" void func_001FCB80() {
+    if (D_00473BC0) {
+        igObjectRef::release(D_00473BC0);
+    }
+    D_00473BC0 = NULL;
+    if (D_00473BD8) {
+        igObjectRef::release(D_00473BD8);
+    }
+    D_00473BD8 = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCC20);
 
@@ -8843,9 +8852,30 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201A90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201B60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201C10);
+extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta) {
+    int index = manager->_attrStackIndexTable[meta->_id];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    int last = stack->_count - 1;
+    igAttr* top = ((igAttr**)stack->_data)[last];
+    if (stack->_popProc) {
+        ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+    }
+    stack->_count--;
+    func_00201EF0(manager, stack, index);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201CB0);
+extern "C" void func_00201CB0(igAttrStackManager* manager, igMetaObject* meta, int unit) {
+    int index = unit + manager->_attrStackIndexTable[meta->_id];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    int last = stack->_count - 1;
+    igAttr* top = ((igAttr**)stack->_data)[last];
+    if (stack->_popProc) {
+        ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+    }
+    stack->_count--;
+    func_00201EF0(manager, stack, index);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201D50);
 
@@ -9103,7 +9133,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002078B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207CB0);
+extern "C" igModelViewMatrixAttr* func_00207CB0(igCommonTraversal* traversal, const igMatrix44f& m) {
+    igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+    }
+    igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+    attr->setM(m);
+    func_00201A90(traversal->_attrStack, attr);
+    return attr;
+}
 
 /* Pops the model-view matrix attribute off the traversal's attribute stacks. */
 extern "C" void func_00207D50(igCommonTraversal* traversal) {
