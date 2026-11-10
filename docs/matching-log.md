@@ -5000,5 +5000,5 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0033BD50:** exact and unguarded. A request's owned object deleted written out: its two parts' deleting destructors, explicit `ref140.~igRef()` then `ref13C.~igRef()`, the base part through `func_00335A00(obj, 0)` and `func_0014F780`; views `UnkOwned33B` and `UnkOwnerReq` in game_337FF0.
 - **func_002F2E80, func_002F4170:** exact (game_2E7D50). The card-error tests are `switch`es: the compare chains and slot fills follow from the case labels (`case 1: case 10: default:` sharing one `return 1`).
 - **func_00338C80:** guarded at 1 diff (`slti` against `slt` with a register zero); `UnkActor2` gains `unkD4` and `flagsF0`, `unkFA` is `s16`, `func_00214590` returns `s32`.
-- **func_003B8C70:** guarded (compiler 3 and 4); its prototype in game_3B8680 now takes `(UnkFileQueue *, UnkFileReq *, s32 remove)`.
+- **func_003B8C70:** row only (compiler 3 and 4; the guarded body drew an equiv_check WARN on our loop-entry guard); its prototype in game_3B8680 now takes `(UnkFileQueue *, UnkFileReq *, s32 remove)`.
 - **func_002A9BB0, func_003060A0, func_002F28F0:** rows updated (member inline, shared helper, second-loop pair: no gain).
