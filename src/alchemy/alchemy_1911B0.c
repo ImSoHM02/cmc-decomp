@@ -7012,7 +7012,35 @@ igMetaObject* igImage::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0490);
+extern "C" void png_destroy_read_struct(void** png, void** info, void** endInfo);
+extern "C" void png_destroy_info_struct(void* png, void** info);
+extern "C" void png_destroy_write_struct(void** png, void** info);
+
+/* Cleans up after a PNG read or write: frees the two pool blocks, destroys the libpng structs,
+   closes and drops the file, and passes result through. */
+extern "C" int func_001B0490(igFileImagePng* image, void* png, void* info, void* endInfo, void* block1,
+                             void* block2, int result, bool reading) {
+    if (block1) {
+        func_00160D80(image, block1);
+    }
+    if (block2) {
+        func_00160D80(image, block2);
+    }
+    if (png) {
+        if (reading) {
+            png_destroy_read_struct(&png, &info, &endInfo);
+        } else {
+            png_destroy_info_struct(png, &endInfo);
+            png_destroy_write_struct(&png, &info);
+        }
+    }
+    if (image->_file) {
+        image->_file->vfunc60();
+        igRef<igFile>::release(image->_file);
+    }
+    image->_file = NULL;
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B05C0);
 
