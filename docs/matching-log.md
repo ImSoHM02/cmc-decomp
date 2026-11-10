@@ -4944,3 +4944,13 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_0039B000:** exact and unguarded. A `switch` on the high nibble (`unk01_4`) of the card record, cases in the game's body order 0, 3, 1, 5/6 plus empty 2, 4, 7, 8 (the jump table has 9 entries); `value -= value * 2 / 10` re-masks the quotient where `value = value - value / 10` does not; `if (value > 999)` gives `slti at`.
 - **func_00383A90, func_003ABA70:** new NON_MATCHING with rows.
 - **func_002A97E0, func_002A96B0:** not tried in C: the destructor and constructor of the object at `D_00486518` (`func_00321470` and `func_00320A10` are its base's or member's destructor and constructor, then `func_0014F780`/`func_0014F420`); they need class modelling and renames.
+
+
+## alch258
+
+- **include/ctype.h:** new, with newlib's table (`D_0043F978`, to be renamed `_ctype_`) and `#define isspace(c) ((D_0043F978 + 1)[(unsigned)(c)] & _S)`. `(unsigned)` and `(int)` compile the same in both users. `func_0013E740`, `func_0013E7A0` (now `isspace`) and `func_0013F3E0` unguarded.
+- **igTextParserView retired:** the parser object is igDriverDatabase (`func_0013DA50` sets up the same fields). `_dbIndex` (0x34) is typed `const char*` in `include/alchemy/igDriverDatabase.h` (hand note); `func_0013DA50` lost its `(void*)` cast, byte-identical.
+- **func_0013E800, func_0013E8A0, func_0013E950:** exact first try and unguarded. `bool result = false;` set to `true` in the success branch (the target's `daddiu s0, 1`); `char buffer[0x1000]`; `for (int i = 0; i < 3; i++)` with `break` after the match.
+- **func_0013D9E0:** exact and unguarded (`if (!file) return false;`, then `return true;`).
+- **func_0013E110:** not tried. It news two classes (0x10 bytes, ctor `func_0013F550`, parsed by `func_0013EA10`; 0x1C bytes, ctor `func_0013F700(obj, index)`, parsed by `func_0013ED10`) whose vtable sits at offset 4 (deleting destructor at slot 8), and releases the igStringObj token inline (refcount at 0x4, `func_0015F5D0`). Needs those two classes modelled first.
+- **func_001B0420** (alchemy_1911B0): `if (p) {}` in the target, an empty `if` (refused); probably an inline delete whose destructor is empty. Left.
