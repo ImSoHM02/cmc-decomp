@@ -7,6 +7,33 @@
 #include "alchemy/igLightStateSet.h"
 #include "alchemy/igLightStateAttrList.h"
 #include "alchemy/igLightStateAttr.h"
+#include "alchemy/igIntList.h"
+
+/* The scene an actor draws into (view): the group its parts hang under. */
+typedef struct UnkActorScene {
+    /* 0x00 */ char pad00[0x2C];
+    /* 0x2C */ void *group;
+} UnkActorScene;
+
+/* A part an actor attaches (view): the clip keys it holds. */
+typedef struct UnkActorPart {
+    /* 0x00 */ char pad00[0x1C];
+    /* 0x1C */ igIntList *keys;
+
+    s32 getKeyCount() const {
+        s32 count = 0;
+
+        if (keys != NULL) {
+            count = keys->getCount();
+        }
+        return count;
+    }
+} UnkActorPart;
+
+extern "C" {
+u32 func_002AC750(UnkStage *stage, s32 value);
+void func_002001E0(void *group, UnkActorPart *part);
+}
 
 /* A rectangle of floats: right, left, bottom, top (view). */
 typedef struct UnkRectF {
@@ -64,7 +91,9 @@ typedef struct UnkCounter {
 
 typedef struct UnkActor2 {
     /* 0x000 */ s32 unk000;
-    /* 0x004 */ char pad004[0xBC];
+    /* 0x004 */ char pad004[0xB0];
+    /* 0x0B4 */ struct UnkActorScene *scene;
+    /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ char pad0C4[4];
     /* 0x0C8 */ igObject *unkC8;
@@ -287,7 +316,35 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033ADA0);
 
+#ifdef NON_MATCHING
+/* Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0),
+ * then removes it from the scene's group. */
+extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
+    s32 i;
+    s32 offset;
+    u32 index;
+
+    if (part != NULL) {
+        for (i = 0, offset = 0; i < part->getKeyCount(); offset += 4, i++) {
+            index = func_002AC750(D_004869B0, *(s32 *)(part->keys->getData() + offset));
+            if (index < 320) {
+                UnkStageClip *clip = &D_004869B0->clips[index];
+
+                if (clip->wait != 0) {
+                    clip->wait--;
+                }
+                if (clip->wait == 0) {
+                    clip->flags |= 0x800;
+                }
+            }
+        }
+        func_002001E0(actor->scene->group, part);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AEB0);
+#endif
 
 s32 func_0033AFB0(UnkActor2 *actor) {
     if (actor->counter != NULL) {
@@ -558,6 +615,36 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CD70);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_0033D360(void);
+void func_0033D660(UnkTexBinding *binding);
+}
+
+/* Counts down a kept binding; at 0 frees its texture and image, drops the keep bit and clears it
+ * (func_0033CC70). 0 while it is still counting, else 1. */
+extern "C" s32 func_0033CFC0(UnkTexBinding *binding) {
+    if (!(binding->flags & 1)) {
+        return 1;
+    }
+    binding->unk4--;
+    if (binding->unk4 > 0) {
+        return 0;
+    }
+    func_0033D360();
+    func_0033D660(binding);
+    if (binding->texture >= 0) {
+        D_00486518->context->freeTexture(binding->texture);
+    }
+    if (binding->image != NULL) {
+        binding->image = NULL;
+    }
+    binding->flags &= ~1;
+    func_0033CC70(binding);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CFC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033D0B0);
