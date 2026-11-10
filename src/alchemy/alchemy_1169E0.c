@@ -11700,7 +11700,6 @@ extern "C" void* func_0014D040(void* object) {
     return pool;
 }
 
-#ifdef NON_MATCHING
 /* (alch265) The string pool's deleting destructor: its nodes, then its table. */
 extern "C" UnkStringPool* func_0014D0F0(UnkStringPool* pool, short flags) {
     if (pool) {
@@ -11712,9 +11711,6 @@ extern "C" UnkStringPool* func_0014D0F0(UnkStringPool* pool, short flags) {
     }
     return pool;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D0F0);
-#endif
 
 extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags);
 
@@ -12169,16 +12165,12 @@ extern "C" igMemoryPool* func_0014F6B0(void* block) {
     return func_00152580(block);
 }
 
-#ifdef NON_MATCHING
 /* (alch265) Duplicates a heap block: same size, same pool. */
 extern "C" void* func_0014F6C0(void* block) {
     void* copy = func_0014F3A0(func_0014F670(block), func_0014F6B0(block));
     memcpy(copy, block, func_0014F670(block));
     return copy;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F6C0);
-#endif
 
 extern "C" char* func_0014F730(const char* string) {
     char* copy = (char*)func_0014F420(strlen(string) + 1);
@@ -15619,7 +15611,6 @@ extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStrin
     return table;
 }
 
-#ifdef NON_MATCHING
 /* (alch265) The table's deleting destructor. */
 extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short flags) {
     if (table) {
@@ -15630,11 +15621,7 @@ extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short fl
     }
     return table;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B6E0);
-#endif
 
-#ifdef NON_MATCHING
 /* (alch265) Creates (nonzero) or releases (zero) the string pool lock D_00470B28. */
 extern "C" void func_0016B740(int create) {
     if (create) {
@@ -15654,11 +15641,7 @@ extern "C" void func_0016B740(int create) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B740);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
     int index = 0;
     char* found = NULL;
@@ -15671,11 +15654,7 @@ extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
     }
     return found;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B7E0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string) {
     if (D_00470B28) {
         D_00470B28->vfunc7C(true);
@@ -15691,9 +15670,6 @@ extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferN
     }
     return block;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B870);
-#endif
 
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
     if (D_00470B28) {
@@ -15732,7 +15708,6 @@ extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char** foundOut, int* indexOut) {
     int base = 0;
     for (unsigned int step = table->_step; step != 0; step >>= 1) {
@@ -15755,11 +15730,7 @@ extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char
     *indexOut = base;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BAA0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
     UnkStringPoolEntry** slot = &table->_slots[index];
     table->_count--;
@@ -15768,11 +15739,7 @@ extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
         table->_step >>= 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BBA0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* entry, int index) {
     if (table->_count == table->_size) {
         int size = table->_size;
@@ -15787,9 +15754,6 @@ extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* ent
         table->_step = table->_step != 0 ? table->_step * 2 : 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016BC10);
-#endif
 
 extern "C" void* func_0016BCE0(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
