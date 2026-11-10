@@ -12350,7 +12350,22 @@ int igLongMetaField::vfunc64() {
     return 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014DE20);
+/* The media whose vfunc78 takes the path's device prefix (up to ':'), else the default media
+   D_00470A68. The original loop test is i <= 0, so it only looks at entry 0 when there is one entry. */
+extern "C" void* func_0014DE20(const char* path) {
+    const char* colon = strchr(path, ':');
+    if (colon) {
+        int length = colon - path;
+        int i;
+        for (i = D_00470A80->_count - 1; i <= 0; i--) {
+            igMedia* media = ((igMedia**)D_00470A80->_data)[i];
+            if (media->vfunc78(path, length)) {
+                return media;
+            }
+        }
+    }
+    return D_00470A68;
+}
 
 extern "C" void func_0014DED0() {
     D_00470A80.instantiate(func_001523F0());
@@ -14921,7 +14936,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F5D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F6C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F790);
+/* Calls slot 0x74 of each field the object's class adds to igObject's, then slot 0x08 with 1. */
+extern "C" void func_0015F790(igObject* object) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count;
+    int i;
+    i = igObject::_Meta->_metaFields->_count;
+    count = fields->_count;
+    for (; i < count; i++) {
+        ((igMetaField*)fields->_data[i])->vfunc74(object);
+    }
+    object->vfunc08(1);
+}
 
 /* Runs func_0015C5E0 on each field the object's class adds to igObject's, then resets it. */
 extern "C" void func_0015F840(igObject* object) {
@@ -15199,7 +15225,19 @@ void igObjectDirEntry::vfunc5C(igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161A50);
+/* igObjectList clear: releases every element, then zeroes the data. */
+extern "C" void func_00161A50(igObjectList* list) {
+    int count = list->_count;
+    for (int i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    if (list->_count) {
+        memset(list->_data, 0, list->_count * sizeof(igObject*));
+    }
+}
 
 extern "C" void func_00161B00(igObjectList* list, igObject* object) {
     if (object) {
@@ -15445,7 +15483,20 @@ void igObjectRefMetaField::vfunc28() {
     vfunc84(NULL);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163050);
+/* Stores value in the field of object; counted (value referenced, the old one released) when
+   the field is ref-counted or destructs. */
+extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igObject* value) {
+    igObject* old = *(igObject**)((char*)object + field->_offset);
+    if (field->_refCounted || field->_destruct) {
+        if (value) {
+            igObjectRef::addRef(value);
+        }
+        if (old) {
+            igObjectRef::release(old);
+        }
+    }
+    *(igObject**)((char*)object + field->_offset) = value;
+}
 
 void igObjectRefMetaField::vfunc58(igObject* object, void* value) {
     func_00163050(this, object, *(igObject**)value);
@@ -15686,7 +15737,29 @@ extern "C" void func_00164010(const char* format, ...) {
     va_end(args);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164080);
+extern "C" bool D_0046E780; /* write the output to the igFile D_00470B10 */
+extern "C" bool D_0046E784; /* echo the output to stdout */
+extern "C" char D_004299E8[];
+extern "C" int vprintf(const char* format, va_list args);
+extern "C" int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
+/* Formats into a 4 KB buffer and writes it to the output file D_00470B10 (echoed with printf
+   when D_0046E784), or prints it straight with vprintf when there is no file. */
+extern "C" void func_00164080(const char* format, va_list args) {
+    char buffer[0x1000];
+    if (D_00470B10 && D_0046E780) {
+        int n = vsnprintf(buffer, sizeof(buffer), format, args);
+        if (n < 0 || n >= (int)sizeof(buffer)) {
+            buffer[sizeof(buffer) - 1] = 0;
+            n = sizeof(buffer);
+        }
+        D_00470B10->vfunc6C(buffer, n, 1);
+        if (D_0046E784) {
+            printf(D_004299E8, buffer);
+        }
+    } else if (D_0046E784) {
+        vprintf(format, args);
+    }
+}
 
 extern "C" void func_001641A0(const char* format, va_list args);
 
@@ -17171,7 +17244,28 @@ int igSymbolTable::vfunc70(unsigned int address) {
     return index;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__13igSymbolTableFUiUii);
+bool igSymbolTable::vfunc74(unsigned int address, unsigned int size, int index) {
+    int i = 0;
+    int capacity = _hashIndex->_count;
+    int probes = capacity / 2;
+    if (capacity != 0) {
+        int bucket = vfunc70(address);
+        for (;;) {
+            if (((int*)_hashIndex->_data)[bucket] == -1) {
+                _hashIndex->set(bucket, index);
+                break;
+            }
+            if (++bucket >= capacity) {
+                bucket = 0;
+            }
+            if (++i >= probes) {
+                vfunc78(capacity * 2);
+                return false;
+            }
+        }
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__13igSymbolTableFi);
 
