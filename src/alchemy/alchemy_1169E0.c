@@ -12264,7 +12264,24 @@ igResult igMemoryDictionary::vfunc80(int capacity) {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
+    entry->_memType = type;
+    if (type) {
+        int i;
+        __internalObjectList* list = D_00470AE8;
+        int count = list->_count;
+        for (i = 0; i < count; i++) {
+            if (list->_data[i] == type) {
+                entry->_memTypeIndex = i;
+                return;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00150E90);
+#endif
 
 igObject* igMemoryDirEntry::vfunc98() {
     return func_00160B00(_memType, igRefMetaField::_Meta);
@@ -14297,7 +14314,15 @@ extern "C" void func_00160D80(igObject* object, void* block) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" char* func_00160DD0(igObject* object, const char* string) {
+    char* copy = (char*)func_00160BA0(object, strlen(string) + 1);
+    strcpy(copy, string);
+    return copy;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160DD0);
+#endif
 
 extern "C" igMemoryPool* func_00152790(int index);
 extern "C" igMemoryPool* func_00160E30(igObject* object) {
