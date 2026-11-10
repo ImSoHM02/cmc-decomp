@@ -1,33 +1,30 @@
-# game103 chain hand-off (after game105: guarded game functions in warm units)
+# game103 chain hand-off (after game106: guarded game functions in warm units)
 
-Base c10eab27. try.sh scores warm units warm. `tools/mwdump.py` does NOT apply the warm-up: dump a
-warm unit with `--src-override F:/dcw/work/LANE/w.c`; `build/game104/mkover.py SRC BLOCK FUNC OUT`
-(copied to game105) writes it with a block applied. Use `mwdump_read.py DIR --sim --k 25 --target ...`
-to ask which renumbering gives the game's registers before editing.
+Base 0b1a5eb7. try.sh scores warm units warm. `tools/mwdump.py` does NOT apply the warm-up: dump a
+warm unit with `--src-override F:/dcw/work/LANE/w.c` written by `build/game106/mkover.py SRC BLOCK
+FUNC OUT`. `mwdump_read.py DIR --sim --k 25 --target v57=v1,v61=a2` lists single renumberings.
 
-Done in game105: `func_00326E30` exact and unguarded (cell pointer local). `func_002E1860` 28 -> 9
-lines, `func_00389900` 39 -> 30 lines: actor assigned in the flag test plus declaration order.
+Done in game106: `func_002CB100` (game_2C3500) exact and unguarded: a cell pointer local plus
+`mask & cell->flags`. Cold tries of the same pointer local had failed, so retry the warm units'
+cold "pointer local / operand order" rows: `build/game106/gaps.py build/game106/report.json`
+lists the warm units' guarded functions by percent (start at `func_00389CB0`, `func_003252B0`,
+`func_00338D70`, `func_00367350`, `func_00391510`, `func_002ACA80`, checking each row first).
 
 Open targets, in order
-1. `func_002E1860` (game_2E1850, 9 lines, 106 of 106 words): callee-saved registers match. Left: the
-   post-allocation scheduler ties `swc1 f1,0(v1)` (z store) and the forwarded `mov.s f2,f1` (both
-   earliest 20, height 71) and takes the store; the game takes `mov.s`/`div.s` first, then the
-   width/trunc registers follow (`v1`/`a2`). Look for a source that makes the copy exist before
-   allocation. Not: `p->z`, z operand first, `actor->cur.pos.z`, a `z` local, `set()`.
-   `igVec3f *p = &pos;` still needs a ruling (igTypes.h has `set`, copy ctor, `operator=`; `set`
-   moves the position into registers).
-2. `func_00389900` (game_385700, 30 lines): only the first `func_00341D70` result's `li 0xffff; and`
-   (one extra word). Bitfield `unk20`/`unk22` tried: no change.
-3. `func_0036CFD0` (game_3654B0): the anim chain has no use before `jal __divdi3` (block end) so it
-   loses on deadline; see the row for what the game's order requires.
-4. `func_002AF500`: compiler differences; row unchanged.
+1. Other warm-unit guarded functions (above), smallest gap first, one or two tries each.
+2. `func_002E1860` (game_2E1850, 9 lines): the colouring differs before the scheduler (game:
+   width `lbu` in `v1`, `z` conversion in `a2`); `--sim` wants the width read after the `z`
+   conversion in code selection. MWCC reads the width first in `z * w` and `w * z` and folds
+   single-use locals and inline arguments (five shapes, same registers). The `mov.s` order may
+   follow once the colouring changes. Needs a source where the width read can't be folded ahead.
+3. `func_00389900` (game_385700, 30 lines): first call's `li 0xffff; and`. `u16` prototype and a
+   `u16` inline wrapper: still dropped. Next: a ten-line test of what keeps a `zext` before `sh`.
+4. `func_0036CFD0` (game_3654B0): split index tests worse; see the row.
 
-What worked: named locals numbered in reverse declaration order (first declared = lowest `s`);
-`if ((p = &arr[i])->flags & 1)` drops the optimiser's copy so declaration order applies; a pointer
-local `cell = &base[idx]` for a base-first `addu`. Earlier: `T *p = &local;` keeps a local on the
-stack; one-case `switch` for `beqz` + `b`; `u8` flag with `? :` for `movz`.
-Avoid: `func_002D2D90` (cold unit), game_2E7D50 card rows, difference-33-only functions.
+What worked: a pointer local for one element read (base-first `addu`); operand order in `&` follows
+source (`mask & cell->flags`); named locals numbered in reverse declaration order; assignment in
+the test for a loop pointer (game105).
+Avoid: `func_002AF500`, `func_002D2D90` (cold unit), game_2E7D50 card rows, difference-33-only.
 
 Rows to read: hard-functions.md game_2E1850 `func_002E1860`, game_385700 (`func_00389900`),
-game_3654B0 `func_0036CFD0`, all with game105 notes. Proposal pending: remove both
-`config/gate_known.txt` entries of `func_002E1860` (they pass).
+game_3654B0 `func_0036CFD0` (game106 notes at the ends).
