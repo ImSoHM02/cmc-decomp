@@ -486,7 +486,6 @@ UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags) {
     return mgr;
 }
 
-#ifdef NON_MATCHING
 /* Creates object n: deletes the old one, makes a new one (func_00305EC0), sets its layer, and for
  * n <= 48 also opens its message window and a fresh side record. */
 extern "C" UnkMgrObj *func_00305BF0(UnkMgr3A88 *mgr, s32 n, s32 x, s32 y, s32 arg) {
@@ -513,9 +512,6 @@ extern "C" UnkMgrObj *func_00305BF0(UnkMgr3A88 *mgr, s32 n, s32 x, s32 y, s32 ar
     }
     return mgr->objs[n];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305BF0);
-#endif
 
 /* Removes side n: its object (func_003060A0, then the deleting destructor), its message
  * window and its record. */

@@ -316,7 +316,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033ADA0);
 
-#ifdef NON_MATCHING
 /* Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0),
  * then removes it from the scene's group. */
 extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
@@ -342,9 +341,6 @@ extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AEB0);
-#endif
 
 s32 func_0033AFB0(UnkActor2 *actor) {
     if (actor->counter != NULL) {
@@ -615,7 +611,6 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CD70);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" {
 void func_0033D360(void);
 void func_0033D660(UnkTexBinding *binding);
@@ -643,8 +638,9 @@ extern "C" s32 func_0033CFC0(UnkTexBinding *binding) {
     func_0033CC70(binding);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CFC0);
-#endif
+
+extern "C" {
+void func_0033D0B0(void *obj, void **out, u16 index);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033D0B0);
