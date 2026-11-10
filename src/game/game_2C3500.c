@@ -328,7 +328,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6A70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6C30);
 
-#ifdef NON_MATCHING
 /* Script opcode: func_002C4420's wait, skipped when the second operand's bits are set in
  * D_00486652; the operands are 4 bytes. */
 extern "C" s32 func_002C70E0(void) {
@@ -353,9 +352,6 @@ extern "C" s32 func_002C70E0(void) {
     D_0048FD40.pos += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C70E0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7200);
 

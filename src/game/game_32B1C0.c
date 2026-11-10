@@ -778,7 +778,6 @@ s32 func_0032E090(s32 owner, s32 start) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E090);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_0032E100(s32 code) {
     switch (code) {
     case 0xFB:
@@ -830,9 +829,6 @@ s32 func_0032E100(s32 code) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E100);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_0032E310(s32 code, s32 start) {

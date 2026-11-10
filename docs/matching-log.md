@@ -4930,3 +4930,12 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_002F28F0:** new NON_MATCHING, registers only (19).
 - **func_003BAAB0:** new NON_MATCHING (a 0xFFFF register the game shares; id re-masked only in the play cases).
 - **func_00373B40:** game_2BB7A0's prototype now `(UnkKeyItem *, u32 bits, s32 mode)`, byte-identical; its callers there are real (`func_002BB9A0`, `func_002BC270`).
+
+## game90
+
+- **UnkRanks:** the `D_005097C0` view moved to `include/game/ranks.h` (included by game_32B1C0 and game_3B1960). Not in `battle.h`: game_2E2C60 still declares `D_005097C0` as `u8[]`, so a shared declaration there breaks its build.
+- **func_0032E100:** exact and unguarded with the `func_003B8290` levers (locals `found, actor, i, best`; `best > ranks[i]`). The hazard `nop`s of the old row no longer show.
+- **func_002C70E0:** exact and unguarded. `func_002C4420`'s wait behind a mask test; `s32 id` (the `u16` return kept as `s32`) puts the id in `s0` at once, and `slot` declared before `entry`. The same `s32 id` does not fix `func_002C4420` (still the one `nop`).
+- **func_0039B000:** exact and unguarded. A `switch` on the high nibble (`unk01_4`) of the card record, cases in the game's body order 0, 3, 1, 5/6 plus empty 2, 4, 7, 8 (the jump table has 9 entries); `value -= value * 2 / 10` re-masks the quotient where `value = value - value / 10` does not; `if (value > 999)` gives `slti at`.
+- **func_00383A90, func_003ABA70:** new NON_MATCHING with rows.
+- **func_002A97E0, func_002A96B0:** not tried in C: the destructor and constructor of the object at `D_00486518` (`func_00321470` and `func_00320A10` are its base's or member's destructor and constructor, then `func_0014F780`/`func_0014F420`); they need class modelling and renames.

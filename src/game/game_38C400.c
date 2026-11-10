@@ -758,7 +758,6 @@ void func_0039AFA0(UnkActor *actor, s32 amount) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039AFA0);
 #endif
 
-#ifdef NON_MATCHING
 /* The actor's value at 0x158 scaled by its card's high nibble at 0x01 (kinds 0 and 3 lower it
  * by a fifth and a tenth, 1 and 5/6 raise it by a quarter and a half), at most 999. */
 extern "C" u16 func_0039B000(UnkActor *actor) {
@@ -789,9 +788,6 @@ extern "C" u16 func_0039B000(UnkActor *actor) {
     }
     return value;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B000);
-#endif
 
 void func_0039B130(s32 index) {
     u16 *flags = &D_0048FF78[index].flags;
