@@ -695,3 +695,28 @@ Score (full `-j1` build from main `d9ed5a44`, gates once): byte-identical, no ex
 - **Metrowerks' release notes** (CodeWarrior PS2 R3.01, Compiler section, "in Release 3.0"): "Upgrade to 2.4.5 FrontEnd for EE and IOP compiler"; "Replaced qmove 128 bit instruction with double word (64 bit) equivalent"; "Save and restore return address with sd/ld instead of 128 bit sq/lq sequence". The game has `qmove`-style moves (`paddub`) and `sd $ra` together, so its compiler is a development build from before both changes shipped together in R3.0. R3.03's notes: "#pragma fastmath is ON by default" (difference 7) and "WB1-36042 Short loop of 6 step or less problem (Case 2)" (difference 4). Source: archive.org `cw_consoles`, `PS2/CW_PS2_Release_Notes_R3.01.txt` and `R3.03.txt` (read, not stored).
 - **Internal version numbers** (PE version resources): 2.4-001213 = 2.4.0.0 Build 0017; 3.0-011126 = 2.4.5.0048; 3.0.1-020123 = 2.4.5.0051; 3.0.3-020716 = 2.4.5.0069. The game's compiler sits between 2.4.0 EB0017 and 2.4.5.0048 (a 2.4.1 to 2.4.4 build). The Japanese R3.03 installer's linker is MIPS PS2 Linker 2.4.1.0038 (2002-01-15), so a 2.4.1 line existed.
 - **What the installers hold** (cwinv1, nothing run, only names and version resources read, everything deleted): `CW_PS2_R2.5.zip` holds 2.3.3-000906 and 2.4-001213 (SHA-256 identical to ours) and their IDE plugins `ccps2_mips.dll` of the same builds; `20020802_PS2_R303J.exe` holds 3.0.3-020716 and its plugin 2.4.5.0069; the PS2 hotfix zips (2003-2006) hold 3.0.1b75 and later builds. No public installer checked holds a 2.4.1 to 2.4.4 compiler; the reconstructed compiler stays. Report: the top folder's `reports/cw-inventory.md`.
+
+## Carried state (carry1, warm1)
+
+One `mwccps2` run can compile several files (`mwccps2 FLAGS -o DIR a.c b.c` writes `DIR/a.o` and `DIR/b.o`), and the game's compiler keeps state from one function to the next across them. The first call to a runtime helper that takes its arguments in `a0`/`a1` sets it; from then on, later helper calls in the run treat `a0`/`a1` as in use, which moves argument setup and the registers around it. The Duelists of the Roses decomp (`kira-502/dotr-decomp`, CC0) found it first; carry1 measured it here.
+
+Which one-function warm-up file, compiled before `game_337FF0` in the same run, sets it (carry1's `trig.py`, rerun by warm1; base mode, the unit's build flags):
+
+| Warm-up | Helper | Sets it |
+|---|---|---|
+| `double * double` | `dpmul` | yes |
+| `double < double` | double compare | yes |
+| `long long / long long` | `__divdi3` | yes |
+| `long long * long long` | 64-bit multiply | yes |
+| `(int)` of a `double` | `dptoli` | yes |
+| `int * int` | none (`mult`) | no |
+| `float * float` | none (`mul.s`) | no |
+| `(unsigned int)` of a `float` | `fptoui` (argument in `$f12`) | no |
+| `(float)` of an `unsigned int` | | no |
+| an ordinary call with two arguments | | no |
+
+Compilers with it: 2.3-991202 (the game's build), 2.3.3, 2.4 and 3.0-011126. Without: 3.0b38, 3.0b52, 3.0.3. Data sections and symbol tables come out the same either way; only code changes.
+
+Over 2,604 game and runtime functions, carry1's warm-up (`double warm(double a, double b) { return a * b; }`) changes 9 functions, all of them guarded, and no matched one. `func_0033CD70` and `func_0038FBE0` become exact; `func_0036CFD0`, `func_002C3530`, `func_002AF500`, `func_00326E30`, `func_00389900` and `func_002E1860` get closer; `func_002D2D90` gets worse, so the original compiled `game_2D2310` cold. The original build seems to have compiled several files per run, some of them after a helper user.
+
+The build reproduces it per unit (ruling alch271, carry1): a unit listed in `config/warm_files.txt` compiles after `tools/warm_up.c` in the same run, in both of `tools/cc.py`'s modes (objdiff's base objects and both of mwccgap's compiles). A unit is listed only with evidence: no matched function lost, a guarded function exact or closer. Inside one unit the state also carries from function to function, so writing an earlier helper user in C (a function that was `INCLUDE_ASM`) can change a later function of the same unit.
