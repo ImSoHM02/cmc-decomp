@@ -5143,3 +5143,8 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
 - `func_002ABCC0`: the real `UnkStage::~UnkStage()` matches (189 instructions, checked with objdump against the target words); waits on the symbol renames in the hard-functions row.
 - `func_002F3180`: written and guarded (75%); headers: `UnkCardManager.unk158[3]`, `UnkSaveEntry.bytes18` (union with `unk18`), `UnkBattleState.unk8A0`, `vars.unk14B`, `vars.unk151`.
 - Switch compare trees (2.3): the cases are compared in reverse label order (step 1: labels 0, 1, 10, 7 give the game's 7, 10, 1, 0).
+
+## alch268
+- alchemy_25BE10 `func_0025DA50`: `static int` bit length (`while ((x >>= 1) != 0) n++;`), defined above its callers: exact under 3.0.3-020716 (the three `nop`s are the compiler's short-loop padding) and unguarded (static1 export); the alch26 row is now `func_00260350` only.
+- `func_0025FE20`: exact behind `NON_MATCHING` (block `build/alch268/fe20.blk`), not unguarded: its `switch` table `jtbl_0043B700` is in the assembly data and the unguard changed the image. Levers: clamps as ternaries `x = (x < N) ? N : x` / `(x < N) ? x : N` (an `if` fills the delay slot, the game has `nop`); the two power-of-two loop counters reused in the `switch` with swapped roles (`i` takes the height-like value, `j` the width-like one, matching `a0`/`a1`), product `j * i`; `t->_40 = (t->_40 == 0) ? 1 : t->_40;` (stores on both paths); `t->_44 = t->_40 - 1U;` (`- 1` reloads with `lh`). New struct `Ps2Tex0` (Sony `sceGsTex0` layout) at Ps2VramBlock 0x10; fields `_width` 0x3C, `_psm` 0x42, `_44`, `_49`.
+- `func_0025DA80` not written (row).

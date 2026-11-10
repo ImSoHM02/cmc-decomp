@@ -47,10 +47,25 @@ extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
 extern "C" int iSignalSema(int sema);
 
 extern "C" int func_002464F0(int i, s64 value);
+/* The block's GS TEX0 register (Sony's sceGsTex0 layout). */
+struct Ps2Tex0 {
+    u64 TBP0 : 14;
+    u64 TBW : 6;
+    u64 PSM : 6;
+    u64 TW : 4;
+    u64 TH : 4;
+    u64 TCC : 1;
+    u64 TFX : 2;
+    u64 CBP : 14;
+    u64 CPSM : 4;
+    u64 CSM : 1;
+    u64 CSA : 5;
+    u64 CLD : 3;
+};
 struct Ps2VramBlock {
     s64 _00;
     s64 _08;
-    char _10[8];
+    Ps2Tex0 _tex0;
     Ps2VramBlock* _18;
     int _1C;
     Ps2VramBlock* _next;
@@ -60,14 +75,16 @@ struct Ps2VramBlock {
     int _30;
     int _34;
     int _38;
-    char _3C[2];
+    unsigned short _width;
     unsigned short _3E;
     unsigned short _40;
-    char _42[4];
+    unsigned short _psm;
+    unsigned short _44;
     volatile signed char _state : 7;
     signed char _flag : 1;
     signed char _count;
     signed char _48;
+    unsigned char _49;
 };
 
 struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; int _28; char _2C[4]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
@@ -332,7 +349,15 @@ extern "C" void func_0025D510(unsigned char a, unsigned char b, int c)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025D580);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025DA50);
+/* Bit length minus one: the log2 of a power of two (the TEX0 TW/TH fields). */
+static int func_0025DA50(int x)
+{
+    int n = 0;
+    while ((x >>= 1) != 0) {
+        n++;
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025DA80);
 
@@ -418,7 +443,116 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F640);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F770);
 
+#ifdef NON_MATCHING
+extern int D_0047D6B0;
+extern int D_003F9790[];
+extern unsigned int D_003F9710[];
+extern char D_0043B6C0[];
+extern "C" int printf(const char* fmt, ...);
+
+extern "C" Ps2VramBlock* func_0025FE20(int arg0, int w, int h, int z, int kind)
+{
+    Ps2VramBlock* t;
+    int i;
+    int j;
+
+    t = func_0025BF70();
+    if (!t) {
+        D_0047D6B0++;
+        return 0;
+    }
+    t->_34 = kind;
+    t->_flag = 0;
+    t->_38 = -1;
+    t->_30 = arg0;
+    t->_width = w;
+    t->_3E = h;
+    t->_psm = z;
+    t->_18 = 0;
+    t->_49 = (z == 1) ? 0x80 : 0;
+    t->_tex0.TBW = (t->_width + 63) / 64;
+    t->_tex0.PSM = D_003F9790[t->_psm];
+    if (kind == 0) {
+        t->_tex0.TW = func_0025DA50(t->_width);
+        t->_tex0.TH = func_0025DA50(t->_3E);
+        t->_state = 1;
+    } else {
+        i = 1;
+        j = 1;
+        while (i < w) {
+            i <<= 1;
+        }
+        while (j < h) {
+            j <<= 1;
+        }
+        t->_tex0.TW = func_0025DA50(i);
+        t->_tex0.TH = func_0025DA50(j);
+        t->_state = 3;
+        t->_00 = 0;
+    }
+    if (kind == 0) {
+        switch (z) {
+        case 0:
+        case 1:
+        case 9:
+        case 10:
+        case 13:
+        case 14:
+            w = (w < 8) ? 8 : w;
+            h = (h < 8) ? 8 : h;
+            j = (h < 64) ? h : 64;
+            j = (w < j) ? j : w;
+            w = (w < 64) ? w : 64;
+            i = w / 2;
+            i = (h < i) ? i : h;
+            break;
+        case 2:
+        case 3:
+        case 11:
+        case 12:
+            w = (w < 16) ? 16 : w;
+            h = (h < 8) ? 8 : h;
+            i = w / 2;
+            i = (i < 64) ? i : 64;
+            i = (h < i) ? i : h;
+            h = (h < 64) ? h : 64;
+            h = (w < h) ? h : w;
+            j = h;
+            break;
+        case 4:
+            w = (w < 16) ? 16 : w;
+            h = (h < 16) ? 16 : h;
+            j = (h < 128) ? h : 128;
+            j = (w < j) ? j : w;
+            w = (w < 128) ? w : 128;
+            i = w / 2;
+            i = (h < i) ? i : h;
+            break;
+        case 5:
+            w = (w < 32) ? 32 : w;
+            h = (h < 16) ? 16 : h;
+            i = (w < 128) ? w : 128;
+            i = (h < i) ? i : h;
+            h = (h < 128) ? h : 128;
+            j = h / 2;
+            j = (w < j) ? j : w;
+            break;
+        default:
+            printf(D_0043B6C0, z);
+            return (Ps2VramBlock*)-1;
+        }
+        t->_40 = (D_003F9710[z] * (j * i)) >> 9;
+        t->_40 = (t->_40 == 0) ? 1 : t->_40;
+        t->_44 = t->_40 - 1U;
+        if (t->_44 >= 32 || arg0 == 0) {
+            t->_44 = 31;
+        }
+    }
+    return t;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025FE20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260350);
 
