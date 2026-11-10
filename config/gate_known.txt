@@ -83,7 +83,7 @@ equiv  game/game_2CB350:func_002CD750  67560c75dbef  2026-11-08  known differenc
 equiv  game/game_2CB350:func_002CD7F0  3c9bc0622608  2026-11-08  known difference 20: dsll32/dsrl32 0 and andi 0xFF on the lbu byte op[0]: same value (game19)
 equiv  game/game_2CB350:func_002CDE00  ecc4f684e0e8  2026-11-08  known difference 20 on the byte op[5] before its byte store; our loop keeps the same tests (game19)
 equiv  game/game_2CB350:func_002CDEF0  1e62838c1316  2026-11-08  known difference 20 on the byte op[2]; our loop keeps the same tests (game19) (cpatch8b)
-equiv  game/game_2E2C60:func_002E6FD0  9b53e5abab48  2026-11-08  the game masks the lbu kind with andi 0xFF, ours masks the lhu index n with andi 0xFFFF: both already zero-extended; the same n * 8 record stores (game19)
+equiv  game/game_2E2C60:func_002E6FD0  2287470236ab  2026-11-08  the game masks the lbu kind with andi 0xFF, ours masks the lhu index n with andi 0xFFFF: both already zero-extended; the same n * 8 record stores (game19) (game92)
 equiv  game/game_2E2C60:func_002E7580  e16dcecb3120  2026-11-08  the andi 0xFF on the lbu range is a no-op: the same clamps on the same values; the cvt.w.s part is gone (game19; cpatch5b) (cpatch7b)
 equiv  game/game_2E2C60:func_002E77A0  0370e5817005  2026-11-08  known difference 16: the game unrolls the eight-entry clear; our loop stores the same four bytes at the same offsets (game19) (cpatch8b)
 equiv  game/game_2CB350:func_002CD920  212bd0ad50bc  2026-11-08  known difference 20: the game zero-extends the operand byte to 64 bits (dsll32/dsrl32 0) and masks it again; same value (game19b) (cpatch8b)
