@@ -8,6 +8,7 @@
 #include "alchemy/igLightStateAttrList.h"
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igIntList.h"
+#include "alchemy/igModelViewMatrixBoneSelect.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
 typedef struct UnkActorScene {
@@ -314,7 +315,32 @@ void func_0033E5C0(void *obj);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033ADA0);
+extern "C" {
+int func_00214250(igGroup *group, igNode *child);
+void func_002001D0(void *list, igObject *object);
+}
+
+/* Makes a bone select for matrix `index` (mapped through the entry's table when it has one)
+ * holding `node`, adds it to the entry's object list and returns it; NULL for a negative
+ * index. */
+extern "C" igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 index, igNode *node, u8 id) {
+    s32 matrix = entry->unk100 != NULL ? entry->unk100[index] : index;
+
+    if (matrix >= 0) {
+        igRef<igModelViewMatrixBoneSelect> select(igModelViewMatrixBoneSelect::instantiateFromPool(NULL),
+                                                  igTakeReference());
+
+        select->_matrixIndex = matrix;
+        func_00214250(select, node);
+        func_002001D0(entry->unkB4->unk2C, select);
+        return (igModelViewMatrixBoneSelect *)select;
+    }
+    return NULL;
+}
+
+extern "C" {
+s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part);
+}
 
 /* Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0),
  * then removes it from the scene's group. */
