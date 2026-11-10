@@ -656,11 +656,11 @@ s32 func_003C1E80(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C1E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkActor *other;
-    UnkAIMove *move;
     s32 count;
     s32 i;
     s32 end;
+    UnkActor *other;
+    UnkAIMove *move;
 
     if (Actor_level(actor) < 4) {
         return 0;
@@ -672,8 +672,9 @@ s32 func_003C1E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         i = 0;
         end = 16;
     }
+    other = &D_004FEA30[i];
     count = 0;
-    for (other = &D_004FEA30[i]; i < end; i++, other++) {
+    for (; i < end; i++, other++) {
         if ((other->flags & 1) && !other->info->bits10.bit4) {
             count++;
         }
@@ -1188,11 +1189,11 @@ s32 func_003C35C0(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C35D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkActor *other;
-    UnkAIMove *move;
     s32 count;
     s32 i;
     s32 end;
+    UnkActor *other;
+    UnkAIMove *move;
 
     if (actor->info->owner == 0) {
         i = 16;
@@ -1201,8 +1202,9 @@ s32 func_003C35D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         i = 0;
         end = 16;
     }
+    other = &D_004FEA30[i];
     count = 0;
-    for (other = &D_004FEA30[i]; i < end; i++, other++) {
+    for (; i < end; i++, other++) {
         if ((other->flags & 1) && !other->info->bits10.bit4) {
             count++;
         }
