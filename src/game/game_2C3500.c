@@ -461,21 +461,18 @@ extern "C" s32 func_002CB080(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: branches (func_002DE5B0, operand size 4) on whether the cell at
  * (D_004FE920, D_004FE922) has any of the operand's u16 flag bits. */
 extern "C" s32 func_002CB100(void) {
     u8 *p = D_0048FD40.code + D_0048FD40.pos;
     u16 mask = p[0] | (p[1] << 8);
+    UnkCell2C *cell = &D_005033A0->cells[D_004FE920 + D_004FE922 * D_005033A0->sizes[D_005033A0->size][0]];
 
-    if (D_005033A0->cells[D_004FE920 + D_004FE922 * D_005033A0->sizes[D_005033A0->size][0]].flags & mask) {
+    if (mask & cell->flags) {
         return func_002DE5B0(0, 4);
     }
     return func_002DE5B0(1, 4);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB100);
-#endif
 
 /* Script opcode: moves the marker D_004FE910 to the two operand bytes. */
 extern "C" s32 func_002CB1B0(void) {

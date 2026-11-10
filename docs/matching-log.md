@@ -5280,3 +5280,11 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Exact and linked in place (alchemy_1169E0): `igArenaMemoryPool::vfunc70` (alch276's `c4.txt`), `igObjectDirEntry::vfunc78` (twin of vfunc74 with `func_00160060`, first try), `func_0013E070` (`int result = n > 0; if (!result) result = c != '\0';`), `func_0013F270` (a `switch` over the mode: strcasecmp equal, strncasecmp prefix by `strlen(pattern)`, strcasecmp different; first try), `func_0014CD10` (find by string field at a meta field's offset, first try), `func_0015F840` (`int count; int i;` declared in that order, assigned `i` first: the target's colouring follows the list).
 - Scripts in `build/rename8/`: `rename.py` (the batch), `apply.py`, `docs.py`; blocks `b1.txt`, `b2.txt`.
 - GATES rename8: build OK, gates 4/4 passed, 0 WARN/HIT, 6 better (6 now 100%), 0 worse, 0 new; matched functions 8344 -> 8350.
+
+## game106
+
+- Base 0b1a5eb7, chain game103 (warm units). Exact and unguarded: `func_002CB100` (game_2C3500): the cell through a pointer local and `mask & cell->flags`; the cold lanes' named element pointer had not given the base-first `addu`, the warm unit does.
+- `func_002E1860`: warm dump. The `mov.s` is a post-allocation forward of the `pos.z` reload, so it follows the store in the scheduler's input; the colouring already differs (width `lbu` `v1`, `z` conversion `a2` in the game). `--sim --target` wants the width read after the `z` conversion in code selection; MWCC reads the heavier operand (the width) first in either operand order and folds single-use locals and inline arguments, so five shapes gave the same registers.
+- `func_00389900`: a `u16` return type on the unit's prototype and a `u16` inline around the first call: the `zext` is still dropped before macro expansion.
+- `func_0036CFD0`: split index tests: worse (63 vs 66 words).
+- Scripts in `build/game106/`: `v1.py` (z-part variants), `cat.py`, `addnote.py`, `mvrow.py`, `gaps.py` (warm units' guarded functions by percent), plus game105's copies.
