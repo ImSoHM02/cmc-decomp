@@ -872,7 +872,8 @@ void func_00306210(UnkBattleObj *obj);
 void func_003063C0(UnkBattleObj *obj, u16 n);
 }
 #ifdef NON_MATCHING
-/* NonMatching (docs/hard-functions.md): register choice only (n, obj, side and n * 4 rotated).
+/* NonMatching (docs/hard-functions.md): the 0x40 case's branch to the shared return 0x80 has
+ * `li v0, 0x80` in its slot where the game has a nop (2 words).
  * Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
  * group D_0050A25C (0-8) and branch by op[5..6]; 0x4000 and 0x2000 branch by op[1..2] and
@@ -883,8 +884,7 @@ extern "C" s32 func_002F4370(void) {
     UnkBattleSide *side;
     u16 pad;
 
-    n = D_0048FD40.code[D_0048FD40.pos];
-    obj = D_004FDFD0->objs[n];
+    obj = D_004FDFD0->objs[n = D_0048FD40.code[D_0048FD40.pos]];
     side = D_004FDFD0->sides[n];
     if ((u16)func_003189D0(0x445, 2) == 3) {
         D_004867CA = 0xF0;
