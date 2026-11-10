@@ -341,16 +341,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00390F30);
 
-#ifdef NON_MATCHING
 s32 func_00391510(UnkActor *actor) {
     if (func_00318890(0x464)) {
         return 1;
     }
     return actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00391510);
-#endif
 
 #ifdef NON_MATCHING
 void func_003915E0(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e) {
