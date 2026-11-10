@@ -7,7 +7,7 @@ igPsx2* classes in alchemy_1911B0 are not in it and are fair game.
 
 Open targets, in order
 1. alchemy_1911B0 bare entries not yet tried: vfunc98/vfunc9C__20igVertexArray2HelperFv,
-   func_001B9200, vfunc70__16igPointSpriteExtFv, func_0019ED80, func_001ADF00, func_001B0490,
+   func_001B9200, func_0019ED80, func_001ADF00, func_001B0490,
    func_001BD000, func_001C2930, func_001C5390, then the igPsx2* entries of the same list.
 2. func_001C2820 (alchemy_1911B0): resets a 0x88-byte record of igPsx2VisualContext's list at
    +0xC (func_001C3100 indexes it); needs that record's struct first (two igRefs at 0x30/0x34).

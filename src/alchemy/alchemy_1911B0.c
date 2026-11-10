@@ -5721,7 +5721,22 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc70__16igPointSpriteExtFv);
+extern igMatrix44f D_00437160; /* the identity matrix (alch206) */
+extern "C" void func_001A6970(igPointSpriteExt* ext);
+
+void igPointSpriteExt::vfunc70() {
+    _inSpriteMode = true;
+    _vertexArray = _context->vfuncEC();
+    _context->vfunc334(1, _previousModelview);
+    _context->vfunc320(1, &D_00437160);
+    if (_spriteSizeSpace == 1) {
+        _context->vfunc334(0, _previousProjection);
+        func_001A6970(this);
+        _context->vfunc320(0, &_orthoMatrix);
+    } else {
+        func_001D9F90(&_modelviewMatrix, &_previousModelview);
+    }
+}
 
 void igPointSpriteExt::vfunc74() {
     _inSpriteMode = false;
