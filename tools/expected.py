@@ -15,6 +15,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VRAM = re.compile(r"/\* [0-9A-F]+ ([0-9A-F]{8}) ")
+# VU0 macro-mode instructions (every MIPS/EE mnemonic starting with "v"): splat writes them as
+# `.word` in asm/nonmatchings/ but as mnemonics in asm/matchings/, which our assembler rejects
+# (`vmulax.xyzw ACC, $vf5, $vf1x`). Emit the word from the line's own byte comment instead.
+VU0 = re.compile(r"^(\s*/\* [0-9A-F]+ [0-9A-F]{8} )([0-9A-F]{8})( \*/\s+)(v[a-z0-9.]+\s.*)$", re.M)
+
+
+def vu0_words(text):
+    def word(m):
+        b = m.group(2)
+        value = b[6:8] + b[4:6] + b[2:4] + b[0:2]  # the comment holds the bytes in file order
+        return f"{m.group(1)}{b}{m.group(3)}.word 0x{value} /* {m.group(4).strip()} */"
+    return VU0.sub(word, text)
 
 
 def main():
@@ -22,7 +34,7 @@ def main():
     files = []
     # splat writes a function that is already defined in C to asm/matchings/ instead
     for f in [*(ROOT / "asm" / "nonmatchings" / unit).glob("*.s"), *(ROOT / "asm" / "matchings" / unit).glob("*.s")]:
-        text = f.read_text(errors="replace")
+        text = vu0_words(f.read_text(errors="replace"))
         m = VRAM.search(text)
         if m:
             files.append((int(m.group(1), 16), text))
