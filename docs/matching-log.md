@@ -5102,3 +5102,16 @@ All in alchemy_1169E0, exact and unguarded, each on the first or a near-first tr
 - game_337FF0 `UnkActor2::unkCC` is `UnkTrack *`: `&actor->unkCC->buffers` (func_00339460 and its neighbour), `actor->unkCC->color[3]` (guarded func_00338D70).
 - func_00338D70 still 2: mwdump shows the scheduler tie goes to the load that ends the actor register's life (the twin returns the call); see its row.
 - Not done: game_32E630's `func_002AD910` declared as returning `igRef<UnkObjList>` renames the inline destructor copy `__dt__16igRef<8igObject>Fv` to the UnkObjList one in the object (build still identical); kept as `UnkObjRef`.
+
+## ind1
+Difference 3 with the unsigned-index ruling (2026-11-10). `UnkStage::entryAt(u32)` added to
+`include/game/stage.h` and used by every loop whose game code re-does `sll i, 2` on the entry
+slot: `func_002ADDE0` (exact, unguarded), `func_002ADD50` and `func_002ADE70` (only the
+difference-33 `nop` left), `func_002AC3B0` (its three entry loops; 192 to 187 lines) and
+`func_002C4510` (19 lines, all the one `nop` before the increment; `s32 i` declared first puts
+`i` in `a0` as the game). `func_002ABCC0`: `&stage->clips[(u32)i]` (spelling 3) takes the clip
+loop to the game's `i * 0x58` chain (57 to 2 lines; `__destroy_arr`'s argument order left).
+Not this lever: the byte-offset form (`addu base, off`, `off += 4`), loops whose counter comes
+from a call each pass (the actor-code handlers), and four of the five functions the pragma made
+worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `func_00322340`,
+`func_00393370`). kdsurvey1's `asmscan.py ... sr2` lists the 27 functions with the signature.
