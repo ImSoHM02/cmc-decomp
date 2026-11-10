@@ -459,6 +459,9 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+extern "C" void func_0014D150(UnkStringPool* pool);
+extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short flags);
+extern "C" void func_0014D250(void* block);
 extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* entry, int index);
 extern "C" void func_001873A0(igPsx2File* file, int size);
 extern "C" const char D_0042A088[];
@@ -11697,13 +11700,27 @@ extern "C" void* func_0014D040(void* object) {
     return pool;
 }
 
+#ifdef NON_MATCHING
+/* (alch265) The string pool's deleting destructor: its nodes, then its table. */
+extern "C" UnkStringPool* func_0014D0F0(UnkStringPool* pool, short flags) {
+    if (pool) {
+        func_0014D150(pool);
+        func_0016B6E0(pool->_table, 1);
+        if (flags > 0) {
+            func_0014D250(pool);
+        }
+    }
+    return pool;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014D0F0);
+#endif
 
 extern "C" igBufferNode* func_0016BD70(igBufferNode* node, short flags);
 
-/* Destroys every node after head (func_0016BD70 with 1 deletes one). */
-extern "C" void func_0014D150(igBufferNode* head) {
-    igBufferNode* node = head->_next;
+/* Destroys every block node of the pool (func_0016BD70 with 1 deletes one). */
+extern "C" void func_0014D150(UnkStringPool* pool) {
+    igBufferNode* node = pool->_first;
     while (node) {
         igBufferNode* current = node;
         node = node->_next;
@@ -15593,7 +15610,20 @@ extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStrin
     return table;
 }
 
+#ifdef NON_MATCHING
+/* (alch265) The table's deleting destructor. */
+extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short flags) {
+    if (table) {
+        func_0014F610(table->_slots);
+        if (flags > 0) {
+            func_0016BD00(table);
+        }
+    }
+    return table;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B6E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B740);
 
