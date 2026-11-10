@@ -10595,7 +10595,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexAr
 void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__20igPsx2VertexArray1_1FP12igMetaObject);
+void igPsx2VertexArray1_1::vfunc48(igMetaObject* meta) {
+    if (_usageFlags & 4) {
+        func_00246550(1, _lSequence);
+    }
+    func_001C5AC0(this);
+    if (_vertexFormat & 4) {
+        unsigned int i;
+        unsigned int* colour = (unsigned int*)_vdata[2];
+        for (i = 0; i < _numVerts; i++) {
+            unsigned int c = *colour;
+            unsigned int high = (c & 0x80000000) >> 7;
+            *colour = (c & 0xFFFFFF) | (high + (((c & 0xFF000000) - high) << 1));
+            colour++;
+        }
+    }
+}
 
 void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
     func_001A74B0(this);
