@@ -5312,3 +5312,26 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
   gives the base-first `addu` (`func_002AC7A0`, `func_002AC910`, `func_002ACA80` one line better);
   the rest is the shared `UnkStage_findClip` loop registers.
 - Warm retries with no change: `func_00389CB0`, `func_00367350`, `func_00338D70`, `func_002E1860`.
+
+## alch278
+- Exact, linked in place (alchemy_1169E0): `func_00169B10` (igResource: when `_autoCompatibility`,
+  the directory from func_00168110 by value, converted to a pointer, gets func_00169540 and
+  func_00169890 and `_compatibleState = true`), `func_0016AC40` (igStringObj set: old buffer kept,
+  copy of `length` bytes plus a 0, old buffer freed last), `func_0016B180` (igStringObj: cut at the
+  last `\` or `/`, else the empty string D_003F0408), `func_0013B980` (igDirectory: true when an
+  info with `_resolveState == true` returns `true` from slot 0x54),
+  `igCompoundMetaField::vfuncA8` (-1 at the first field whose vfuncA8 is nonzero),
+  `igObjectRefArrayMetaField::vfunc78` (releases each of `_num` references when `_destruct`).
+- Exact, linked in place (alchemy_1DDC30): `func_001FCB80` (releases and clears the two pools
+  D_00473BC0 and D_00473BD8), `func_00201C10` / `func_00201CB0` (attr stack pop by meta, and by
+  meta plus unit: twins of the pop in func_00207xxx's switch), `func_00207CB0` (igCommonTraversal:
+  takes the next igModelViewMatrixAttr from `_matrixPool`, `setM(m)`, pushes it with
+  func_00201A90, returns it; func_00201A90's declaration now takes `igAttr*`),
+  `func_00222830` (igNode: or flags masked by D_003F68B8 into `_flags`, recursing into children
+  through slots 0x54/0x58 when anything new), `func_00231980` (frees the 9991 vertex-hash buckets
+  D_00474028), `igGeometry::vfunc74` (slot 0x68 on each attribute, then on the geometry-set attr).
+- Blocked by placeholder signatures (rename batch, docs/proposed-names.md): `func_0016CF30`
+  (needs igSymbolTable slot 0x78 `(int capacity)`), both `vfunc68` of igSymbolTable and
+  igLocationTable (slots 0x68/0x6C take arguments), `vfunc174__17igAliasMemoryPoolFv`,
+  `vfuncC0__17igStackMemoryPoolFv`.
+- `func_0013A970` (igDataList remove range): 21 then 38 diff of 42; row in hard-functions.md.

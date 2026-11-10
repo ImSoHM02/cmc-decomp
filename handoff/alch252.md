@@ -1,37 +1,35 @@
-# alch252 chain hand-off (after alch277)
+# alch252 chain hand-off (after alch278)
 
-List: `py -3 build/<lane>/cands2.py 60` from the worktree root (copy cands2.py and metamap.py from
-`F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch258/`, apply.py from `worker_tools/rename8/`,
-guard.py from `worker_tools/alch274/`; fix the hard-coded worktree path `R` first). Bare INCLUDE_ASM:
-`apply.py UNIT BLOCKS`. A guarded body: run the gates, then
-`bash tools/unguard_loop.sh UNIT build/<lane>/report.json`. try.sh needs `//== @head` for new
-prototypes; apply.py doesn't take @head, so put the prototypes at the top of the block itself.
+List: `py -3 build/<lane>/cands2.py 60` from the worktree root (copy cands2.py, metamap.py,
+apply.py, guard.py from `F:/Projects/DC/decomp/build/tools-shared/worker_tools/alch277/`; fix the
+hard-coded worktree path `R` first). Bare INCLUDE_ASM: `apply.py alchemy/UNIT BLOCKS` (the unit
+argument takes the `alchemy/` prefix). A guarded body: gates, then
+`bash tools/unguard_loop.sh UNIT build/<lane>/report.json`. Put new prototypes at the top of a block.
 
-alch277 (exact, linked in place, alchemy_1169E0): `func_0014D280` (igLocationTable setup),
-`func_0015F9B0`, `func_00160430` (igObject field walks, the func_0015F840/func_0015FA50 shape),
-`func_001638B0` (igObjectStringMap add with `igRef<igNamedObject> entry(..., igTakeOver)`).
-Details: docs/matching-log.md "## alch277".
+alch278 (all exact first try, linked in place): 1169E0 `func_00169B10`, `func_0016AC40`,
+`func_0016B180`, `func_0013B980`, igCompoundMetaField vfuncA8, igObjectRefArrayMetaField vfunc78;
+1DDC30 `func_001FCB80`, `func_00201C10`, `func_00201CB0`, `func_00207CB0`, `func_00222830`,
+`func_00231980`, igGeometry vfunc74. Details: docs/matching-log.md "## alch278".
 
 Open targets, in order
-1. Rest of the 40-word entries of alchemy_1169E0: `func_00169B10`, `func_0016AC40`,
-   `func_0016B180`, `func_0016CF30`, then the vfunc entries (vfunc68 of igSymbolTable and
-   igLocationTable, igCompoundMetaField vfuncA8, igObjectRefArrayMetaField vfunc78, ...), then
-   the 40-word ones of alchemy_1DDC30 (`func_001FCB80`, `func_00201C10`, ...), then 44 words.
-2. `igMemoryDirEntry::vfunc78` (row; draft `build/alch277/v78.txt` in the alch277 worktree,
-   gitignored; the row describes it): the first func_00160B00 test needs `sltu/xori/beqz` and the
-   third an `andi 0xFF`; look for that shape in matched code to find the bool helper's form.
-   Don't commit a guarded body with the pointer-returning declaration: equiv_check WARNs.
-3. `igMediaFile::vfunc7C` (row): slot 0x68's signature is confirmed right; register puzzle only.
-4. `func_001DB710` (alchemy_1C9820, row): one IR-dump try, nothing VU0 committed unless exact.
+1. The 44-word entries (`cands2.py 60`, `awk '$1==44'`): 1169E0 `func_0013DE50`, `func_00148090`,
+   `func_00148E60`, ... then 1DDC30 `func_00224A60`, `func_00228D00`, `func_0022D5C0`.
+2. `func_0013A970` (row): igDataList remove range; tail exact, the test chain is the puzzle.
+3. `func_00204AB0` / `func_00204CE0` (1DDC30, 40 words): the first argument is a node class with
+   a list at 0x90, bit flags at 0x40, objects at 0xB0/0xB4 (slot 0x7C) and 0x30/0x34; class not
+   identified yet (func_00204B50 takes `char*`). Find the class first.
+4. `igMemoryDirEntry::vfunc78`, `igMediaFile::vfunc7C` (rows; not tried by alch278).
 
-Waiting for a rename batch: `func_00164A40` (igQueue service-thread entry) needs igQueue slot
-0x64 as `igResult vfunc64(void** item, bool wait)` (docs/proposed-names.md, alch277).
+Blocked by placeholder signatures (docs/proposed-names.md, alch278): `func_0016CF30` (igSymbolTable
+slot 0x78 `(int)`), vfunc68 of igSymbolTable / igLocationTable, igAliasMemoryPool vfunc174,
+igStackMemoryPool vfuncC0. igPsx2Thread vfunc58 is PS2 layer. `func_00164A40` waits as before.
 
 Skip: as before (igRef<T> copies, igVec*MetaField vfuncDC, vtable-writing ctors/dtors,
 func_00153EF0, func_001B0420, igVec `__as__`, igObjectDirEntry vfunc58/vfunc64,
 igStringTable::vfunc54, igMallocMemoryPool::vfunc164, func_0013A690, func_00165FC0,
-func_0013E110, func_00205670, func_0022B160, func_0015BE60, func_00161F10, func_00156E70).
+func_0013E110, func_00205670, func_0022B160, func_0015BE60, func_00161F10, func_00156E70,
+func_001DB710/func_001DB7E0).
 
-What worked: plain C from the asm shape (four of four 40-word entries first try); find the class
-from the neighbours and the field offsets in the header; a twin function already matched is the
-best template.
+What worked: plain C from the asm shape; a matched twin as template (func_00201C10 from the pop
+inside the igCommonTraversal switch, func_00207CB0 from func_001FE720's pool take). A bool slot
+compared as `andi 0xFF; li 1; bne` was written `== true` (func_0013B980; flagged for a ruling).
