@@ -6738,7 +6738,50 @@ extern "C" igMetaObject** func_001ADEF0() {
     return D_00471DC0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADF00);
+/* Whether the vertex data's list class is one of those its component type allows. */
+extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data) {
+    igMetaObject** metas = NULL;
+    switch (data->_componentType) {
+    case 1:
+        metas = func_001ADB90();
+        break;
+    case 2:
+        metas = func_001ADC00();
+        break;
+    case 3:
+        metas = func_001ADC40();
+        break;
+    case 4:
+        metas = func_001ADCB0();
+        break;
+    case 5:
+        metas = func_001ADD20();
+        break;
+    case 6:
+        metas = func_001ADDC0();
+        break;
+    case 7:
+        metas = func_001ADE10();
+        break;
+    case 8:
+        metas = func_001ADE40();
+        break;
+    case 9:
+        metas = func_001ADE70();
+        break;
+    case 10:
+        metas = func_001ADEF0();
+        break;
+    }
+    igMetaObject* meta;
+    while ((meta = *metas) != NULL) {
+        if (meta == data->_data->getMeta()) {
+            return true;
+        }
+        metas++;
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE030);
 
