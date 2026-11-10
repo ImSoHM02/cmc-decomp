@@ -546,7 +546,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7B50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B7C30);
 
-#ifdef NON_MATCHING
 /* Script opcode: sets (op[1] != 0) or clears info bit 7 of an actor: the selected one (op[0]
  * 0xFD), the current one (0xFE) or actor op[0]. */
 extern "C" s32 func_003B81A0(void) {
@@ -569,9 +568,6 @@ extern "C" s32 func_003B81A0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B81A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B8290);
 
