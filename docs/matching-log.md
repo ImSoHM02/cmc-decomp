@@ -5160,3 +5160,10 @@ worse, whose loops reduce in the game too (`func_002ADF00`, `func_002CE3F0`, `fu
 - game_32E630: the clip's constructor and destructor written as the real `UnkClip::UnkClip()` (body `flags`, `refs`, `unk4C`; the references' default constructors clear them) and `UnkClip::~UnkClip() { func_00332E20(this, 0); }` (the compiler adds the eight reference destructors and the delete).
 - `func_002AB860`: `delete D_004869B0;` for the explicit deleting call.
 - Exact and unguarded (by hand, one build, byte-identical): `__dt__8UnkStageFv` (game101's block, 189 of 189 words with `cmpfn.py`) and `vfunc90__12igMemoryFileFii` (alch266's `switch`, 28 words).
+
+## rename6
+- Renames (byte-identical after one re-split): `func_002AB8F0` -> `__ct__8UnkStageFv` (its body builds the 320 clips with `__construct_array(.., __ct__7UnkClipFv, __dt__7UnkClipFv, 0x58, 0x140)`); `vfunc70__10igDirEntryFv` -> `vfunc70__10igDirEntryFP9igIGBFile` (0x13AF50, empty) and `vfunc70__22igExternalIndexedEntryFv` -> `...FP9igIGBFile` (0x145A40 reads the file from `a1`). No other igDirEntry class overrides slot 0x70.
+- `new UnkStage` in `func_002AB7A0` (a class-level `static operator new` calling `func_0014F420`) does not match: our compiler stores the `new` result kept in `$s0`, the game stores the constructor's return value `$v0`. The function calls the constructor by its symbol for the return value (`UnkStage *__ct__8UnkStageFv(UnkStage *)` in the C-linkage block; needs a ruling). The `operator new` stays declared in stage.h, unused.
+- `UnkStage::UnkStage()` written as the real constructor (guarded; the compiler emits `__construct_array` and the references' clears); not scored (the row's stack-slot `this` and 8-way unrolled clear are still expected).
+- Exact and unguarded: `igExternalIndexedEntry::vfunc70(igIGBFile*)` (alch269's body, 28 of 28 words).
+- Retypes: `func_003170D0`'s first parameter `igObject *root` in game_36DCC0 and `func_0033ADA0`'s third `igNode *node` in game_32B1C0 (as game_337FF0 defines it); the `(s32)` casts are gone (game_32B1C0 now casts the clip's `igObject` reference down to `igNode *`).
