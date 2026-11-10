@@ -12169,7 +12169,16 @@ extern "C" igMemoryPool* func_0014F6B0(void* block) {
     return func_00152580(block);
 }
 
+#ifdef NON_MATCHING
+/* (alch265) Duplicates a heap block: same size, same pool. */
+extern "C" void* func_0014F6C0(void* block) {
+    void* copy = func_0014F3A0(func_0014F670(block), func_0014F6B0(block));
+    memcpy(copy, block, func_0014F670(block));
+    return copy;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F6C0);
+#endif
 
 extern "C" char* func_0014F730(const char* string) {
     char* copy = (char*)func_0014F420(strlen(string) + 1);
