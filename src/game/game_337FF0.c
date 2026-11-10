@@ -229,7 +229,47 @@ s32 func_00338C80(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338C80);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" {
+int func_00214250(igGroup *group, igNode *child);
+s32 func_00321EC0(UnkRenderer2 *scene, s32 index, void *obj);
+s32 func_00338C80(UnkActor2 *actor);
+void func_00338D70(UnkActor2 *actor, s32 index);
+}
+
+/* NonMatching: two argument loads swap round the unkFA call; see docs/hard-functions.md */
+/* Puts in a flag-4 request for animation `index` (any running one when negative) if it runs:
+ * the object at unkC8 under the group at unkC0, else attribute slot unkFA, else each of the 11
+ * objects at unkD4; otherwise, or when the clip's byte 0x43 is clear, takes it back. */
+void func_00338D70(UnkActor2 *actor, s32 index) {
+    s32 i;
+
+    if (((u8 *)actor->unkCC)[0x43] != 0) {
+        if ((index < 0 && actor->unkFE != 0) || (index >= 0 && (actor->unkFE & (1 << index)))) {
+            if (!(actor->flagsF0 & 4)) {
+                if (actor->unkC8 != NULL) {
+                    func_00214250((igGroup *)actor->unkC8, (igNode *)actor->unkC0);
+                } else if (actor->unkFA >= 0) {
+                    func_00321EC0(D_00486518, actor->unkFA, actor->unkC0);
+                } else {
+                    for (i = 0; i < 11; i++) {
+                        if (actor->unkD4[i] != NULL) {
+                            func_00321EC0(D_00486518, i, actor->unkD4[i]);
+                        }
+                    }
+                }
+                actor->flagsF0 |= 4;
+            }
+        } else {
+            func_00338C80(actor);
+        }
+    } else {
+        func_00338C80(actor);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338D70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338EA0);
 
