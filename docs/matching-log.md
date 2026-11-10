@@ -4850,4 +4850,4 @@ alchemy_1169E0, all guarded then unguarded by the gates' loop:
 
 - `func_002509B0` exact: the count reuses the dead `b22` local (unguarded).
 - `func_00245DA0` in C with one-line `asm("mfc0 %0, $12" : "=r"(status));` (16 diffs, registers only; NonMatching, row).
-- `func_00246C40` (60, twin-form body now in src) and `func_00261070` (24): rows updated.
+- `func_00246C40` (60; the twin-form body scores lower in objdiff, so the old body stays) and `func_00261070` (24): rows updated.

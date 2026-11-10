@@ -144,8 +144,8 @@ static inline void put8(char** pp, char v)
 #ifdef NON_MATCHING
 extern "C" void func_00246C40(unsigned int count, signed char* data, int first, char** pp)
 {
-    unsigned int i = 0;
     signed char* src = data + first * 3;
+    unsigned int i = 0;
     char* start = *pp;
     *pp = start + 0x10;
     D_003F8F18._2 = count;
@@ -156,15 +156,16 @@ extern "C" void func_00246C40(unsigned int count, signed char* data, int first, 
         *code = D_003F8F18;
     }
     for (; i < count; i++) {
-        put8(pp, *src++);
-        put8(pp, *src++);
-        put8(pp, *src++);
+        *(*pp)++ = *src++;
+        *(*pp)++ = *src++;
+        *(*pp)++ = *src++;
     }
     while ((unsigned int)*pp & 3) {
-        put8(pp, 0);
+        *(*pp)++ = 0;
     }
     while ((unsigned int)*pp & 0xF) {
-        int* q = (*(int**)pp)++;
+        int* q = (int*)*pp;
+        *pp += 4;
         *q = D_0043B398;
     }
     D_003F8F20._0 = (*pp - start) / 16 - 1;
@@ -594,7 +595,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E7F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024EF10);
 
-#ifdef NON_MATCHING
 extern unsigned int D_004742F0[];
 extern int D_0047A8C8;
 extern int D_0047C630;
@@ -644,9 +644,6 @@ extern "C" int func_002509B0()
     }
     return n;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002509B0);
-#endif
 
 extern "C" void func_00250B00(int value)
 {
