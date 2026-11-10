@@ -749,7 +749,6 @@ extern s32 D_0050A260;
 void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 }
 
-#ifdef NON_MATCHING
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
  * an empty record (0xFF) plays sound 3 and branches by the offset at op[5..6], a 0xFE record
  * keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. */
@@ -774,11 +773,7 @@ extern "C" s32 func_002F4A00(void) {
         return 0x81;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4A00);
-#endif
 
-#ifdef NON_MATCHING
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group)
  * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
  * the one at op[1..2] otherwise; plays sound 1. */
@@ -799,9 +794,6 @@ extern "C" s32 func_002F4B70(void) {
         return 0x81;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4B70);
-#endif
 
 s32 func_002F4C90(void) {
     func_003D4C70();

@@ -5013,3 +5013,8 @@ Lane game87 (chain game64). Scripts in `build/game87/`: `hc.sh` (hand-compiles g
 - **func_00339460:** exact and unguarded (game_337FF0). The list argument as an `if`/`else` into a local, and the shader-buffers address as its own local after it (the ternary gave `sltu`); `UnkActor2` gains `next` at 0x128; `func_00339460` returns `s32` and takes `UnkActor2 *` (so does `func_00339590`).
 - **func_002F2AD0, func_002F5400:** exact and unguarded (game_2E7D50). Card-error `switch`es with `case 6:` falling into `default:`; steps 0 and 4 share a body (the jump table repeats it). `unk020 > error` for the game's load order. `func_002F5400` takes the card manager's fields by address.
 - **func_00338D70** (2 diffs), **func_003ABB80** (47), **func_002F3010** (48): guarded with rows; **func_002B8150**: row only (compiler 3 and 4).
+
+## game97
+- **UnkCardFile** moved into `cardman.h` with `UnkSaveSum` and `UnkCardRecord`: the records start at 0x8 (three of 0x2868 bytes fill the 0x7940-byte buffer) and are saved copies of the battle state, so the byte the game marks 0xFF is the record's `round` (0x14F, the battle state's `vars.round`). `func_002F3010`'s guarded copy reads `&D_0050A240->records[n]`.
+- **func_002F4A00, func_002F4B70:** exact and unguarded (game_2E7D50). A `switch` on the record kind with a `return 0x81;` per case, and the index computed before the `op` pointer is declared (register order).
+- **func_002F3010:** one more layout attempt (60, worse); row updated.
