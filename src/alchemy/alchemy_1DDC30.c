@@ -10564,7 +10564,69 @@ void igCompiledGraph::vfunc28() {
     D_0046E7A0 = value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DC60);
+extern "C" void func_0020DC60(igCompiledGraph* graph) {
+    {
+        igObjectList* list = graph->_mvmList;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = graph->_xformInfoList;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = graph->_bRecList;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    graph->_destRestoreAttrPtr->_count = 0;
+    {
+        igObjectList* list = graph->_dupDefaultAttrs;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+}
 
 void igCompiledGraph::vfunc74() {
     func_0020DC60(this);

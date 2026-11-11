@@ -7,6 +7,9 @@ Done in alch346 (all exact on the first build, bare)
 - func_00200A30 (580 bytes): igAttrStackManager reset; D_00473BF8 retyped `igObjectList*`.
 - igPlanarShadowShader::vfunc24 (580 bytes): nine `if (D) igObjectRef::release(D);`, no clears.
 - igPlanarShadowShader::vfunc74 (600 bytes): three list clears, two `ref = NULL`.
+- func_0020DC60 (640 bytes): igCompiledGraph, four list clears and one `_count = 0`.
+- `build/alch346/mkclr.py OUT NAME SIG FIELD...` writes such list-clear bodies (`-F` for a
+  bare `F->_count = 0;`). Every clear-only function tried so far matched on the first build.
 - Shape that keeps matching: an object-list clear as its own block with
   `igObjectList* list = owner->_ref;` (implicit igRef conversion, no casts).
 
@@ -18,9 +21,9 @@ Left
   add/scale member that computes into temporaries before storing.
 
 Open targets, in order
-1. cands_range 100-256 from vfunc64__18igIniShaderFactoryFv, func_002196D0,
-   vfunc8C__7igActorFP17igCommonTraversal, func_0020DC60, func_00233B80, func_00200E80,
-   func_00207370 (smallest first; check rows first).
+1. cands_range 100-256 from vfunc8C__7igActorFP17igCommonTraversal, func_00233B80,
+   func_00200E80, func_00207370 (smallest first; check rows first). func_002196D0 and
+   igIniShaderFactory::vfunc64 are nulldef-survey functions (lane nulldef3): skip.
 2. vfunc60__19igVertexArrayHelperFv (needs slot typing; two arguments).
 3. func_001FF030, igEnvironmentMapShader2 vfuncC4/C8/A8/B8.
 4. func_00209BA0 (29 diff, s-registers; row), colouring dumps as alch344's list.
