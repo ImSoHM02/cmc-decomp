@@ -7191,7 +7191,66 @@ int igVertexArray2Helper::vfuncDC() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2HelperFPUi);
+/* Fills the vertex format word from the vertex data sets the array has: positions (bit 0),
+   normals (bit 1), colours (bit 2), the counts from slots 0x58 and 0x5C (bits 4..7 and 8..11),
+   sets 8 and 7 (bits 23 and 22), set 9's kind (bits 20..21: 1 for an igFloatList, else 2) and
+   the number of texture coordinate sets (bits 16..19). */
+void igVertexArray2Helper::vfuncE0(unsigned int* format) {
+    igVertexData* positions = (igVertexData*)func_001A8930(_vertexArray, 1, 0);
+    igVertexData* normals = (igVertexData*)func_001A8930(_vertexArray, 3, 0);
+    igVertexData* colors = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
+    igVertexData* weights = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
+    igVertexData* indices = (igVertexData*)func_001A8930(_vertexArray, 6, 0);
+    igVertexData* set8 = (igVertexData*)func_001A8930(_vertexArray, 8, 0);
+    igVertexData* set7 = (igVertexData*)func_001A8930(_vertexArray, 7, 0);
+    igVertexData* set9 = (igVertexData*)func_001A8930(_vertexArray, 9, 0);
+    if (positions) {
+        *format |= 1;
+    }
+    if (normals) {
+        *format |= 2;
+    }
+    if (colors) {
+        *format |= 4;
+    }
+    if (weights) {
+        unsigned char count = vfunc58();
+        *format &= ~0xF0;
+        *format |= count << 4;
+    }
+    if (indices) {
+        unsigned char count = vfunc5C();
+        *format &= ~0xF00;
+        *format |= count << 8;
+    }
+    if (set8) {
+        *format |= 0x800000;
+    }
+    if (set7) {
+        *format |= 0x400000;
+    }
+    if (set9) {
+        igDataList* data = set9->_data;
+        igFloatList* list;
+        if (data && func_00160B00(data, igFloatList::_Meta)) {
+            list = (igFloatList*)data;
+        } else {
+            list = NULL;
+        }
+        if ((unsigned char)(list ? 1 : 2)) {
+            *format &= ~0x300000;
+            *format |= (unsigned char)(list ? 1 : 2) << 20;
+        } else {
+            *format &= ~0x300000;
+        }
+    }
+    int sets = 0;
+    while (func_001A8930(_vertexArray, 4, sets)) {
+        sets++;
+    }
+    *format &= ~0xF0000;
+    *format |= (unsigned char)sets << 16;
+}
 
 /* The component count of a position or normal data set (alch285). */
 extern "C" int func_001ABF80(void* entry) {
