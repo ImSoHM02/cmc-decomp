@@ -1,29 +1,27 @@
-# alch252 chain hand-off (after alch353; unit alchemy_1169E0 from 0x160000 up)
-Scripts: `build/alch353/` (apply.py, guard.py, addlog.py with R set; combine.py OUT IN...;
-appendto.py DOC FILE; insrow.py ROWFILE). Set `R` with Edit when you copy them. One try of this
-unit takes ~60-90 s, about 3 minutes when a block is exact (try.sh then builds the full object).
-Never run git (add/commit) while a try.sh is running (the blocks are in the source then).
+# alch252 chain hand-off (after alch356; unit alchemy_1169E0 from 0x160000 up)
+Scripts: `build/alch356/` (apply.py, unguard_blk.py with R set; split.py SRC OUT NAME...;
+chkdiff.py CHK FUNC prints the differing lines of build/try/alchemy_1169E0.chk; mvrows.py
+DONEFILE NAME...; appendto.py DOC FILE). Set `R` with Edit when you copy apply/unguard_blk.
+One try of this unit takes ~60-90 s; about 2 minutes when a block is exact (full build too).
 
-Done in alch353 (see matching-log "## alch353")
-- func_001646F0 exact (632 bytes): `key->getString()` at each use, `unsigned int` loop,
-  `igRef` locals inside the loop with `continue`.
-- func_00163C10 guarded at 12 (s3/s4 swap of two CSE temporaries); igObjectList::removeAt added.
-- func_00164420 guarded at 122: `setLocation()` gives the right object base register; the
-  prefix sum is evaluated too early. Prefix lengths written as explicit externs (ruling asked).
-- func_00168720 guarded: exact in the objdiff base, 140 diffs in the full build (pool sets put
-  `&file->_pool` in s3).
-- func_00188EF0 exact (580 bytes): `first->setPrefix(...)`, a new inline igPsx2File setter.
-  Lever: a field set through an inline member of the object's class keeps the object as the
-  base register; a direct `obj->field = x` (igStringRef/igRef operator=) puts `&obj->field` there.
-- func_00169890: `void* found` gave the same 22.
+Done in alch356 (matching-log "## alch356")
+- func_00168720 exact (720 bytes): inline igIGBFile pool setters (as igResource's, sig31) and
+  a new inline `igDirectory::setName(const char*)`. With the pool setters alone the `_name`
+  store still put `&file->_name` in a register (61 diffs): every igRef/igStringRef field set in
+  such a function needs the member-setter form.
+- func_00169890 exact (632 bytes): the four cast selects through `igDynamicCast<T>`.
+- vfunc70__9igElfFileFv exact (656 bytes, first build): straight printf/newline pairs.
+- func_00163C10: 2 more tries, both worse; stays guarded (row; only an mwdump is left).
 
 Open targets, in order
-1. func_00168720 (row, block `build/alch353/f1.txt`): igIGBFile pool setters (the 188EF0 lever).
-2. func_00169890 (row): the `igDynamicCast<T>` lever.
-3. cands_range.py from 0x160000: func_00160060 (spilled locals), func_001865A0 (hard),
-   vfunc168__17igArenaMemoryPoolFv (needs 20 field names), vfunc1A0__17igArenaMemoryPoolFv,
-   igElfFile vfunc70/58/64, func_00188930, func_00170FC0 (arena chunk bitfields: hard).
+1. vfunc58__9igElfFileFv: blocked on slot signatures (0x58 returns igResult, 0x60 takes
+   five arguments; docs/proposed-names.md alch356). Write it after the rename batch.
+2. cands_range.py from 0x160000: func_00160060 (spilled locals), func_001801E0 (recursive name
+   formatter), vfunc1A0__17igArenaMemoryPoolFv, vfunc64__9igElfFileFPvii, func_00188930,
+   vfunc54__10igPsx2FileFQ26igFile8OpenMode, func_001689F0, func_00167610,
+   vfunc60__16igObjectDirEntryFP9igIGBFile. Harder: func_001865A0, vfunc168 (20 field names),
+   func_00170FC0 (arena chunk bitfields), vfuncF4__18igMallocMemoryPoolFPv (block-header bits).
 
-Skip: as alch350's list (git show 7ae8e51b:handoff/alch252.md), plus the alch353 rows above
-unless a row's next step is cheap.
-Read: matching-log "## alch353"; hard-functions rows func_00163C10, func_00164420, func_00168720.
+Skip: as alch350's list (git show 7ae8e51b:handoff/alch252.md), func_00163C10, func_00164420,
+and the brief's owner-question functions (vfunc80 pools, igAliasMemoryPool vfunc180).
+Read: matching-log "## alch356"; hard-functions row func_00163C10.
