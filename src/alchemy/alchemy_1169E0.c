@@ -15734,7 +15734,57 @@ igResult igMemoryPoolInfo::vfunc60(igRegistry* registry, int section) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igMemoryPoolInfoFv);
+extern "C" char D_0042AB70[];
+extern "C" char D_0042AB90[];
+extern "C" char D_0042ABB0[];
+extern "C" char D_0042ABD0[];
+extern "C" char D_0042ABF0[];
+extern "C" char D_0042AC10[];
+extern "C" char D_0042AC40[];
+extern "C" char D_0042AC60[];
+extern "C" char D_0042AC80[];
+extern "C" char D_0042ACA0[];
+extern "C" char D_0042ACC0[];
+extern "C" char D_0042ACE0[];
+extern "C" char D_0042AD00[];
+extern "C" char D_0042AD20[];
+extern "C" char D_0042AD40[];
+extern "C" char D_0042AD60[];
+/* Prints the info, one line per field (a string field without a value as D_00427ED0). */
+void igMemoryPoolInfo::vfunc64() {
+    func_00164010(D_0042AB70, getName() ? getName() : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AB90, _handleName._string ? _handleName._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ABB0, _aliasedTo._string ? _aliasedTo._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ABD0, _size);
+    func_00164260();
+    func_00164010(D_0042ABF0, _maxSize);
+    func_00164260();
+    func_00164010(D_0042AC10, _address);
+    func_00164260();
+    func_00164010(D_0042AC40, _class._string ? _class._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AC60, _arenaType._string ? _arenaType._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AC80, _source._string ? _source._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ACA0, _scope._string ? _scope._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ACC0, _debugOptions._string ? _debugOptions._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ACE0, _releaseOptions._string ? _releaseOptions._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD00, _debugChecking._string ? _debugChecking._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD20, _releaseChecking._string ? _releaseChecking._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD40, _debugMessages._string ? _debugMessages._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD60, _releaseMessages._string ? _releaseMessages._string : D_00427ED0);
+    func_00164260();
+}
 
 igMemoryPoolArray::igMemoryPoolArray() {
     _capacity = 0x40;
@@ -16119,7 +16169,22 @@ extern "C" int func_0015BF40(igMetaEnum* metaEnum, int index) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF90);
+/* Makes an enum meta in the ark core's meta pool: its name, the count names and values, then
+   registers it with the core (func_00136FC0). */
+extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values, int count) {
+    igMetaEnum* metaEnum = igMetaEnum::instantiateFromPool(D_00470908->_metaObjectPool);
+    metaEnum->_name = name;
+    metaEnum->_names.instantiate(D_00470908->_metaObjectPool);
+    func_0016C390(metaEnum->_names, count);
+    metaEnum->_values.instantiate(D_00470908->_metaObjectPool);
+    metaEnum->_values->setCount(count, 4);
+    for (int i = 0; i < count; i++) {
+        metaEnum->_names->set(i, igStringRef(names[i]));
+        metaEnum->_values->igTDataList<int>::set(i, values[i]);
+    }
+    func_00136FC0(D_00470908, metaEnum);
+    return metaEnum;
+}
 
 igMetaField::igMetaField(igMetaObject* meta, int flag) : igObject(meta, flag) {
     _parentMetaObject = NULL;
@@ -19170,7 +19235,7 @@ extern "C" igObject* func_00169420(igResource* resource, igDirectory* directory,
     return NULL;
 }
 
-extern "C" void func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igObjectRef newObject);
+extern "C" int func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igObjectRef newObject);
 /* Replaces every object of class `fromName` in the directory by a new instance of class `toName`
    holding a copy of each field the two classes share by name and type (the fields igObject adds
    are skipped); the new object takes the old one's place, and an info is added to the info list. */
