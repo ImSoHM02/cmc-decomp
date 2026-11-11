@@ -42,7 +42,7 @@ public:
     virtual int vfunc7C() = 0; /* 0x7C getc, pure (0 in the vtable) */ /* hand: toolsfix4 */ /* int (alch120) */
     virtual int vfunc80(int c) = 0; /* 0x80 ungetc(c) (alch123) */
     virtual int vfunc84() = 0; /* 0x84 */ /* hand: alch10 */
-    virtual int vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
+    virtual char* vfunc88(char* buffer, int size) = 0; /* 0x88 gets-style line read: up to size - 1 bytes, stops after a newline, terminates; returns buffer or NULL (igMemoryFile: always NULL) */ /* hand: rename14 */
     virtual int vfunc8C() = 0; /* 0x8C */ /* hand: alch10 */
     virtual int vfunc90(int offset, int whence) = 0; /* 0x90 seek: whence 0 set, 1 current, 2 end; pure (0 in the vtable) */ /* hand: rename5 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch10 */

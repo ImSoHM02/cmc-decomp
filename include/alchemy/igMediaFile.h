@@ -32,7 +32,7 @@ public:
     virtual int vfunc7C(); /* 0x7C getc */ /* (alch120) */
     virtual int vfunc80(int c); /* 0x80 override; ungetc(c) (alch123) */
     virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
-    virtual int vfunc88(); /* 0x88 */ /* hand: alch20 */
+    virtual char* vfunc88(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: rename14 */
     virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
     virtual int vfunc90(int offset, int whence); /* 0x90 seek */ /* hand: rename5 */
     virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
