@@ -10910,7 +10910,49 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__23igEnvironmentM
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__23igEnvironmentMapShader2Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC8__23igEnvironmentMapShader2Fv);
+/* Empties the push and pop attribute lists and releases the configured attributes. */
+void igEnvironmentMapShader2::vfuncC8() {
+    {
+        igObjectList* list = _attrPushLists;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = _attrPopLists;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    _useRenderPackage = false;
+    _envMapTextureBind = NULL;
+    _envMapCoordSource = NULL;
+    _envMapTextureFunc = NULL;
+    _diffuseCoordSource = NULL;
+    _diffuseTextureFunc = NULL;
+    _diffuseBlendState = NULL;
+    _glossMapTextureBind = NULL;
+    _glossMapCoordSource = NULL;
+    _glossMapTextureFunc = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__23igEnvironmentMapShader2FP11igTraversal);
 
