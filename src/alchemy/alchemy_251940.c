@@ -82,7 +82,7 @@ extern int D_0047D060;
 extern int D_0047D064;
 extern int D_0047D068;
 
-struct Ps2Slot64q { s64 _00; int _pad[14]; };
+struct Ps2Slot64q { s64 _00; int _08[8]; int _28; int _2C[5]; };
 struct Ps2Buffer { int _00[3]; int _0C; int _10; Ps2Buffer* _next; };
 extern Ps2Slot64q D_00474420[];
 extern int D_003F94D8;

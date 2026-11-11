@@ -1,35 +1,36 @@
-# PS2 layer hand-off (alch268; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (ps2l1; units `alchemy_23DC20` to `alchemy_261EF0`)
 
-Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (alch245-alch268 lines).
-Log: `docs/matching-log.md` "## alch268", "## alch261". List: `py -3 build/tools-shared/worker_tools/alch245/cands2.py 120`.
+Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (alch245-ps2l1 lines).
+Log: `docs/matching-log.md` "## ps2l1", "## alch268". List: `py -3 build/ps2l1/cands2.py 120` (copy from alch245).
 
-## alch268
-- `func_0025DA50` exact and unguarded as `static int` above its callers (static1 export). The three `nop`s
-  in short loops are 3.0.3's own padding: write the plain loop.
-- `func_0025FE20` exact behind `NON_MATCHING` (`build/alch268/fe20.blk`), but its `switch` table
-  `jtbl_0043B700` is in the assembly data, so unguarding it changes the image (row). It waits for the data split.
-- New in 25BE10: `struct Ps2Tex0` (Sony `sceGsTex0` u64 bitfields) at Ps2VramBlock 0x10; fields `_width`
-  (0x3C), `_psm` (0x42), `_44`, `_49`. MWCC picks the narrowest aligned access per field (lhu/lbu/ld) by itself.
+## ps2l1
+- Exact in place (241750): `func_002454F0`, `func_00244BE0`, `func_00245890`, `func_00245A20`.
+- `Ps2Chan` (241750) now has fields to 0x40 and byte-0x40 bitfields `_40b0`..`_40b5`; `Ps2DmaTag` added.
+  `Ps2Sched` in the same unit is very likely the same record (channel 1, `D_0047A5A4`): merge later.
+- The DMAC handlers end with `asm("sync"); asm("ei");` (two ruled one-line asm statements) and `return 0`.
+- Lever: `size * sizeof(Ps2DmaTag) + 0x7F` kept the game's second `sll` (an `int` `size * 16` was CSE'd).
+- `Ps2TMode`/`Ps2TCount` (25BE10) are now outside the guard, above `func_00260B90`.
 
 ## Levers that worked here
-- Clamps as ternaries `x = (x < N) ? N : x` when the game has a `nop` in the delay slot after `beqz at`
-  (an `if` fills the slot with the next test).
+- Clamps as ternaries `x = (x < N) ? N : x` when the game has a `nop` in the delay slot after `beqz at`.
 - Register swaps between two values: check whether the game reuses earlier locals with swapped roles.
-- `x - 1U` when the game reloads a `u16` with `lhu` (plain `- 1` gives `lh`).
+- `x - 1U` when the game reloads a `u16` with `lhu`; a `u64 bits = node->_00;` local when the game
+  compares with `bne` (an `&&` of two whole-field compares gives `xor/sltiu`).
 - Status test: `asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6" : "=r"(status) : : "$6");` (ruling).
+- A loop bound `D_0047D900 + 64` gets the relocation name of the next symbol by itself.
 
 ## Open targets, in order
-1. `func_0025DA80` (row, 533 lines, not written): m2c draft in `build/tools-shared/m2c/alchemy/alchemy_25BE10/`;
-   uses `Ps2Tex0` at Ps2DrawMode 0x30, power-of-two loops as in `func_0025FE20`, `func_0025DA50` static.
-2. `func_00246910` (row, 199 of 203): `*(volatile u_int *)ADDR` register writes, `char`-returning Status inline.
-   The alch261 draft `b1.blk` was in `build/tools-shared/worker_tools/alch261/` if copied.
-3. `func_0023E8F0` (row, 9: a value live in `v0`; next idea: `func_0023DD00` as a C `static` above it),
-   `func_00261070` (24), `func_00245DA0` (13), then `func_00240FA0`, `func_0024DA70`, `func_0024A0E0`,
-   `func_00246550`, then cands2 smallest first.
+1. `func_00261A50` (3 diffs, stack slots) with `func_00245BB0` (same two-template `Ps2SemaParam` copy):
+   the game copies the first template first but places it at sp+0x30. Block `build/ps2l1/j2.blk`.
+2. `func_002557A0` (row, 71: registers), `func_00245550`/`func_002456F0` (row: reloads of the time globals).
+3. `func_00260B90` (row): same `lui at` per access question as `func_00261070` and `func_00246910`.
+4. Fresh: `func_0024E050` (VIF code templates on the stack, an inline 4-byte clear loop), `func_0024D270`,
+   `func_0024D8E0`, `func_00240870`, `func_0025F2C0`, `func_002611A0` (all ~100 words, no tables or VU0).
+5. Waiting for the data split (switch tables): `func_00241EB0`, `func_00259480`, `func_00258D90`, `func_0025FE20`.
+   VU0 with C loops: `func_0023FC10`, `func_0023F780`, `func_0023FB10`, `func_0023F9E0`, `func_0023F880`.
+6. Older rows: `func_0025DA80`, `func_00246910`, `func_0023E8F0`, `func_00261070`, `func_00245DA0`.
 
 ## Tooling
-- `build/alch268/var.py SRC DST "old" "new" ...` makes a variant block by literal replacement (`\n` allowed);
-  `tern.py` turns `if (x < N) { x = N; }` clamps into ternaries; `sw.py` renames locals inside a `switch`.
-- `tools/unguard_loop.sh` does not revert a failing function: on FAIL, `git checkout` the unit and remove the
-  guards that are safe by hand, then `ninja -j1` for the byte-identical line.
-- The guard refuses compound shell commands with heredocs or pipes into scripts: write script files.
+- `build/ps2l1/apply_blk.py UNIT.c BLOCKS` puts exact blocks in place of bare `INCLUDE_ASM` lines.
+- `var.py SRC DST "old" "new" ...` makes variants by literal replacement (`\n` allowed); `tern.py`, `sw.py` as before.
+- Blocks are in the ps2l1 worktree's `build/ps2l1/` (gitignored): b/c (handlers), f (260B90), j2 (261A50), m3 (2557A0).
