@@ -156,6 +156,7 @@
 #include "alchemy/igRay.h"
 #include "alchemy/igRayList.h"
 #include "alchemy/igRegistry.h"
+#include "alchemy/igRegistryValue.h"
 #include "alchemy/igRenderPackage.h"
 #include "alchemy/igRenderPackageList.h"
 #include "alchemy/igRenderPackagePool.h"
@@ -11620,7 +11621,38 @@ extern "C" void func_0021B450(igIniShaderFactory* factory, igDataList* entries) 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__18igIniShaderFactoryFv);
+extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* name);
+extern "C" igStringRef func_002157C0(igIniShaderFactory* factory);
+extern "C" igDataList* func_0013DA50(igDriverDatabase* database);
+extern "C" void func_0013DB20(igDriverDatabase* database, igDataList* entries);
+extern "C" igObject* func_00167080(igRegistry* registry, int index);
+extern "C" int func_001670A0(igRegistry* registry);
+
+/* Unless caching is off: loads the implementation and interface, applies the driver database
+   the factory names, then loads every file a ".file" value of the implementation names. */
+void igIniShaderFactory::vfunc64() {
+    if (_fileCachingMode != 0) {
+        func_00214D40(this, false);
+        func_00214EE0(this, false);
+        igStringRef name = func_002157C0(this);
+        if (name.getString()) {
+            igRef<igDriverDatabase> database(NULL);
+            database = func_0021C130(this, name.getString());
+            if (database) {
+                igDataList* entries = func_0013DA50(database);
+                func_0021B450(this, entries);
+                func_0013DB20(database, entries);
+            }
+        }
+        for (int i = 0; i < func_001670A0(_implementation); i++) {
+            igRegistryValue* value = (igRegistryValue*)func_00167080(_implementation, i);
+            if (value && value->_valueName && value->_value && func_0016B220(value->_valueName, D_0043A940)) {
+                const char* text = value->_value->_buffer;
+                func_0021C2F0(this, text == NULL ? D_003F0408 : text);
+            }
+        }
+    }
+}
 
 void igIniShaderFactory::vfunc40() {
     igObject::vfunc40();
