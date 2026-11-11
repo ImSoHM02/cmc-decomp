@@ -13046,7 +13046,43 @@ extern "C" igResult func_0014A3B0(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A4A0);
+/* Reads the file's directory entries from the chunk; with _sharingState also builds the
+   reference list and entry pool and shares each entry (as func_00147CC0). */
+extern "C" igResult func_0014A4A0(igIGBFile* file) {
+    file->_chunkPlace = file->_chunkSize;
+    file->_bufferPlace = 0;
+    file->_bufferSize = file->_entryBufferSize;
+    if (file->_sharingState) {
+        file->_refList.instantiate(file->_temporaryMemoryPool);
+        file->_refList->setCount(file->_entryCount, sizeof(void*));
+        file->_entryPool.instantiate(file->_temporaryMemoryPool);
+    }
+    if (func_00149B90(file) == D_0042B278) {
+        return D_0042B278;
+    }
+    func_00161BB0(file, file->_entryCount);
+    for (int i = 0; i < file->_entryCount; i++) {
+        igRef<igDirEntry> entry = func_00149C60(file);
+        if (!entry) {
+            return D_0042B278;
+        }
+        entry->_index = i;
+        file->setObject(i, entry);
+        entry->vfunc6C(file);
+        if (file->_sharingState) {
+            void* ref = entry->_ref;
+            file->_refList->set(i, ref);
+            entry->vfunc64(entry->_ref);
+            entry->vfunc54(NULL);
+            entry->_index = i;
+            file->setObject(i, entry->vfunc60(file));
+        }
+    }
+    if (file->_hasCriticalFailure) {
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 char* igIGBFile::vfunc64() {
     if (_file->_openMode == igFile::kReadBinary) {
