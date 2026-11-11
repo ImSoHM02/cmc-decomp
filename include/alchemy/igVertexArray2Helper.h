@@ -44,7 +44,7 @@ public:
     virtual void vfunc98(int index, igVec4uc colour); /* 0x98 sets a colour of kind 2: the word in an igUnsignedIntList, the four bytes in an igVec4ucList */ /* hand: rename13 */
     virtual void vfunc9C(int index, const igVec4f* colour); /* 0x9C as 0x98 with the colour packed by func_001DC8D0(colour, 1) */ /* hand: rename13 */
     virtual unsigned int vfuncA0(int index); /* 0xA0 hand: alch69, a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
-    virtual void vfuncA4(int index, int arg); /* 0xA4 hand: alch185, vfuncA0's colour passed on as func_001DCC60(arg, 1, colour) */
+    virtual void vfuncA4(int index, igVec4f* colour); /* 0xA4 hand: alch185, rename15; vfuncA0's colour unpacked by func_001DCC60(colour, 1, packed) */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */

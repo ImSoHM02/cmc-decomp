@@ -150,7 +150,7 @@ extern "C" void func_001BD8A0(igPsx2VisualContext* context);
 extern "C" void func_0023EE60(int value);
 extern "C" void func_0024E440(int on);
 extern "C" void func_00243C20(int red, int green, int blue, int alpha);
-extern "C" void func_001DCC60(int arg, int count, unsigned int value);
+extern "C" void func_001DCC60(igVec4f* out, int count, unsigned int value);
 extern "C" void func_0024D430();
 extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
 extern "C" void func_001B5B20();
@@ -5586,7 +5586,7 @@ void igParticleArray::vfunc64(const igParticle& particle) {
     _setConstant = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igParticleArrayFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igParticleArrayFUiUiPif);
 
 void igParticleArray::vfunc6C() {
     if (_currentTime > _particleLifeEnd || _currentTime < _particleLifeStart) {
@@ -6522,12 +6522,12 @@ unsigned int igVertexArray2Helper::vfuncA0(int index) {
     return 0;
 }
 
-void igVertexArray2Helper::vfuncA4(int index, int arg) {
+void igVertexArray2Helper::vfuncA4(int index, igVec4f* colour) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
     if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
-        func_001DCC60(arg, 1, ((unsigned int*)vertexData->_data->_data)[index]);
+        func_001DCC60(colour, 1, ((unsigned int*)vertexData->_data->_data)[index]);
     } else if (igVec4ucList::_Meta == vertexData->_data->getMeta()) {
-        func_001DCC60(arg, 1, ((unsigned int*)vertexData->_data->_data)[index]);
+        func_001DCC60(colour, 1, ((unsigned int*)vertexData->_data->_data)[index]);
     }
 }
 
@@ -7405,8 +7405,8 @@ unsigned int igPsx2VisualContext::vfunc2C4() {
     return (color & 0xFFFFFF) | (high + (((color & 0xFF000000) - high) << 1));
 }
 
-void igPsx2VisualContext::vfunc2C0(int arg) {
-    func_001DCC60(arg, 1, _uiClearColor);
+void igPsx2VisualContext::vfunc2C0(igVec4f* colour) {
+    func_001DCC60(colour, 1, _uiClearColor);
 }
 
 void igPsx2VisualContext::vfunc2C8(float depth) {
@@ -7923,7 +7923,7 @@ void igPsx2VisualContext::vfuncFC(unsigned int color) {
     func_0024CF30(_currentColor);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc100__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc100__19igPsx2VisualContextFP7igVec4f);
 
 unsigned int igPsx2VisualContext::vfunc104() {
     unsigned int color = _currentColor;
@@ -8176,9 +8176,9 @@ void igPsx2ImageConvert::vfunc5C() {
 void igPsx2ImageConvert::vfunc60() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__18igPsx2ImageConvertFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__18igPsx2ImageConvertFPUciPCi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__18igPsx2ImageConvertFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__18igPsx2ImageConvertFPUciPCi);
 
 void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count) {
     for (int i = 0; i < count; i++) {
@@ -9869,7 +9869,20 @@ bool igPsx2VisualContext::vfunc39C() {
     return _depthTestEnable;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3A0__19igPsx2VisualContextFv);
+extern int D_00472020; /* counts redundant depth-function sets */
+
+void igPsx2VisualContext::vfunc3A0(int func) {
+    if (_depthTestFunc == func) {
+        D_00472020++;
+    }
+    _depthTestFunc = func;
+    func_001BD8A0(this);
+    if (_depthTestFunc & 4) {
+        _uiClearDepth = (unsigned int)(2147483648.0f * _clearDepth);
+    } else {
+        _uiClearDepth = (unsigned int)(2147483648.0f * (1.0f - _clearDepth));
+    }
+}
 
 int igPsx2VisualContext::vfunc3A4() {
     return _depthTestFunc;
@@ -10241,7 +10254,42 @@ int igPsx2ParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__19igPsx2ParticleArrayFP16igParticleFormatUiP15igVisualContextff);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__19igPsx2ParticleArrayFv);
+extern long D_00471CD8; /* counts hardware particle updates */
+
+int igPsx2ParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status, float time) {
+    if (!_hardwareSupport) {
+        return igParticleArray::vfunc68(num, offset, status, time);
+    }
+    _currentTime = time;
+    if (time > _particleLifeEnd) {
+        *status = 1;
+        return 1;
+    }
+    if (time < _particleLifeStart) {
+        *status = 2;
+        return 1;
+    }
+    D_00471CD8++;
+    _particleNum = num;
+    _particleOffset = offset;
+    if (!_context) {
+        igVisualContext* context = func_001AFDC0();
+        if (context) {
+            vfunc54(_particleFormat, _maxNum, context, _particleLifeStart, _particleLifeEnd);
+            *status = 0;
+        } else {
+            *status = 1;
+            return 0;
+        }
+    } else {
+        *status = 0;
+    }
+    if (D_0046EA44) {
+        *status = 1;
+        _currentTime = 1.0f + _particleLifeEnd;
+    }
+    return 1;
+}
 
 void igPsx2ParticleArray::vfunc6C() {
     if (!_hardwareSupport) {
@@ -10578,7 +10626,33 @@ bool igPsx2VisualContext::vfunc3F8(int format) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3F0__19igPsx2VisualContextFv);
+extern bool D_0046EA4C; /* state 0x1F enabled */
+extern bool D_0046EA50; /* state 0x22 enabled */
+
+bool igPsx2VisualContext::vfunc3F0(int state, bool enable) {
+    bool supported = vfunc3F8(state);
+    if (supported) {
+        if (state == 0x1F) {
+            D_0046EA4C = enable;
+        }
+        if (state == 0x22) {
+            D_0046EA50 = enable;
+        }
+        if (state == 0x1F || state == 0x22) {
+            if (enable) {
+                func_0023DC20(0x15);
+            } else if (!D_0046EA4C && !D_0046EA50) {
+                func_0023DC70(0x15);
+            }
+        } else if (state == 0x39) {
+            for (igPsx2ContextNode* node = _unknown610; node != NULL; node = node->_next) {
+                node->_10 = true;
+                node->_08 = 0;
+            }
+        }
+    }
+    return supported;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc3FC__19igPsx2VisualContextFv);
 

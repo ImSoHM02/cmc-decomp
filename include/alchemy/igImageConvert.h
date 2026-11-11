@@ -22,8 +22,8 @@ public:
     virtual bool vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; alch88: can convert, from func_001A0890 and igPsx2ImageConvert */
     virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
     virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual void vfunc64(unsigned char* data, int count, const int* format) = 0; /* 0x64 pure (0 in the vtable): swaps 16-bit texels in place, two ways chosen by *format == 100 */ /* hand: rename15 */
+    virtual void vfunc68(unsigned char* data, int count, const int* format) = 0; /* 0x68 pure (0 in the vtable): as 0x64 for 4-bit-per-channel texels */ /* hand: rename15 */
     virtual void vfunc6C(unsigned char* data, int count) = 0; /* 0x6C pure (0 in the vtable); alch73: signature from igPsx2ImageConvert */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
