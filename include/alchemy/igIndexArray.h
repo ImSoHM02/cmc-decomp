@@ -20,7 +20,7 @@ class igIndexArray : public igObject {
 public:
     IG_DECLARE_META(igIndexArray)
     virtual int vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x54 configure: sets the fields, allocates the data, returns its size (0 when already allocated); callers pass a 4th argument (vfunc58, func_00231CC0) */ /* hand: rename10 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual int vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x58 resize: drops the data, configures through 0x54 with the same arguments and copies the old indices back (16/32-bit), returning 0x54's result */ /* hand: rename13 */
     virtual unsigned short* vfunc5C(int mode, unsigned int index); /* 0x5C */ /* hand: alch8 */
     virtual unsigned int* vfunc60(int mode, unsigned int index); /* 0x60 */ /* hand: alch8 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */

@@ -251,7 +251,7 @@ public:
     virtual int vfunc314(int matrix); /* 0x314 */ /* hand: alch118 capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
     virtual void vfunc318(int matrix); /* 0x318 (alch124: pushes a copy of the stack top) */
     virtual void vfunc31C(int matrix); /* 0x31C (alch124: pops the stack) */
-    virtual void vfunc320(int index, igMatrix44f* matrix); /* 0x320 */ /* hand: igref1 */
+    virtual void vfunc320(int index, const igMatrix44f* matrix); /* 0x320 */ /* hand: igref1, rename13 */
     virtual void vfunc324(int index, igMatrix44f* matrix); /* 0x324: pushPreMultiply on the selected stack (alch132) */
     virtual void vfunc328(int index, igMatrix44f* matrix); /* 0x328: pushPostMultiply on the selected stack (alch132) */
     virtual void vfunc32C(); /* 0x32C placeholder, signature unknown */
