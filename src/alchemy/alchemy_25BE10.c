@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+#include <stdio.h>
 extern int D_003F8D34;
 extern int D_003F8D38;
 extern int D_0047D888;
@@ -364,7 +365,50 @@ extern "C" s64 func_0025EEE0(Ps2VramBlock* block)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EEF0);
 
+#ifdef NON_MATCHING
+extern "C" void func_0025F2C0(Ps2VramBlock* req, int* out, int strict, s64* outSize)
+{
+    Ps2VramBlock* end = NULL;
+    Ps2VramBlock* b = D_0047D6C8;
+    s64 size = 0;
+    int pass;
+    for (pass = 0; pass < 2; pass++) {
+        for (; b != end; b = b->_18) {
+            if (b->_48 == 0 && (b->_state == 5 || b->_state == 0 || (strict == 0 && b->_state == 4))) {
+                int addr = b->_38;
+                int top = addr + b->_40;
+                int align = req->_44;
+                Ps2VramBlock* n = b->_18;
+                size = b->_08;
+                addr = ~align & (addr + align);
+                while (n != NULL && n->_48 == 0
+                       && (n->_state == 5 || n->_state == 0 || (strict == 0 && n->_state == 4))
+                       && top < addr + req->_40) {
+                    if (size < n->_08) {
+                        size = n->_08;
+                    }
+                    top += n->_40;
+                    n = n->_18;
+                }
+                if (top >= addr + req->_40) {
+                    *out = addr;
+                    break;
+                }
+            }
+        }
+        if (*out != -1) {
+            break;
+        }
+        b = D_0047D6C0;
+        end = D_0047D6C8;
+    }
+    if (outSize != NULL) {
+        *outSize = size;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F2C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F460);
 
@@ -718,7 +762,48 @@ extern "C" void func_00261070()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261070);
 #endif
 
+#ifdef NON_MATCHING
+extern Ps2TMode D_0047D770;
+extern int D_0047D768;
+extern Ps2Delta* D_003F98A0;
+extern char D_0043B740[];
+extern "C" void func_00260FB0(Ps2Delta* n, int t);
+extern "C" void func_00261070();
+
+extern "C" void func_002611A0(int sema, int usec)
+{
+    Ps2Delta* n;
+    int count;
+    WaitSema(D_0047D888);
+    D_0047D770.CUE = 0;
+    *(volatile unsigned int*)0x10000010 = *(unsigned int*)&D_0047D770;
+    n = D_003F98A0;
+    if (n == NULL) {
+        fprintf(stderr, D_0043B740);
+        return;
+    }
+    D_003F98A0 = n->_08;
+    n->_00 = sema;
+    n->_08 = NULL;
+    count = ((volatile Ps2TCount*)0x10000000)->COUNT;
+    if (D_0047D880 != NULL) {
+        int t = D_0047D880->_04 * 0x240;
+        int q = t / 0xFFFF;
+        int r = t % 0xFFFF;
+        if (q != D_0047D768) {
+            count += r + (q - D_0047D768) * 0xFFFF;
+        }
+        D_0047D880->_04 -= count / 0x240;
+    }
+    func_00260FB0(n, usec);
+    func_00261070();
+    D_0047D770.CUE = 1;
+    *(volatile unsigned int*)0x10000010 = *(unsigned int*)&D_0047D770;
+    SignalSema(D_0047D888);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002611A0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" int func_00261340(int a, int b)
