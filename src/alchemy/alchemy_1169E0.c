@@ -3043,7 +3043,14 @@ void igObjectList::registerClass() {
     func_0015E780(func_0011F6F0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011F6F0);
+igObjectRef func_0011F6F0() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &igObjectList::_Meta, igDataList::arkRegister,
+                                     igDataList::getStaticMeta, igObjectList::getClassMeta,
+                                     "igObjectList", 0x14, igObjectList::instantiateVtable, NULL,
+                                     igObjectList::arkRegisterFields, NULL, NULL);
+    return list;
+}
 
 igMetaObject* igObjectList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
