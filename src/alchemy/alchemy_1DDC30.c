@@ -14067,7 +14067,56 @@ igMetaObject* igSceneInfo::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__20igPlanarShadowShaderFv);
+/* Empties the per-draw matrix, geometry and blend-matrix lists and drops the saved bounds. */
+void igPlanarShadowShader::vfunc74() {
+    {
+        igObjectList* list = _mats;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = _geoms;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = _blendmats;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    _savedBounds = NULL;
+    _unused = NULL;
+}
 
 void igAttrSet::setTrigger(bool trigger) {
     _trigger = trigger;

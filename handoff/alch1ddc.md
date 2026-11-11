@@ -1,31 +1,30 @@
-# alchemy_1DDC30 hand-off (after alch344)
-Scripts: `build/alch344/` (apply.py, guard.py, mkov.py with R set; docs_a.py writes a row and
-log; log_b.py appends a log text file). Copy them, then set R with the Edit tool.
+# alchemy_1DDC30 hand-off (after alch346)
+Scripts: `build/alch346/` (apply.py, guard.py, mkov.py, log_b.py with R set; twinfind.py takes
+decimal bounds, so call it with `0x1DDC30 0x23DC20`-style ints or edit it). Copy them, then set
+R with the Edit tool.
 
-Done in alch344
-- func_00204D80 (568 bytes) exact on the first build: geometry-class callback swap around a
-  traversal (`igTraversalFunction saved[32]`, two object-list clears in their own blocks,
-  `func_0015DFD0`/`func_0015DF00` prototypes in the body's block).
-- func_00232410 (560 bytes) guarded, 87 diff (row): only the loop temporaries differ. Levers:
-  `int j = i + 1;` (unfolds the second read and gives `(i + 1) >> 1`), count local before the
-  loop with `getCount()`/`getCapacity()` in the three inline appends.
+Done in alch346 (all exact on the first build, bare)
+- func_00200A30 (580 bytes): igAttrStackManager reset; D_00473BF8 retyped `igObjectList*`.
+- igPlanarShadowShader::vfunc24 (580 bytes): nine `if (D) igObjectRef::release(D);`, no clears.
+- igPlanarShadowShader::vfunc74 (600 bytes): three list clears, two `ref = NULL`.
+- Shape that keeps matching: an object-list clear as its own block with
+  `igObjectList* list = owner->_ref;` (implicit igRef conversion, no casts).
+
+Left
+- func_00202500 (igBillboard matrix, 139 diff after 3 tries; log only, no row): parameter
+  s-registers in reverse (target viewInverse s3, billboard s2, out s1, modelView s0) and the
+  vector sums go through `addiu v1, sp, off` temporaries where the target loads six floats,
+  adds, then stores. Next: an mwdump of the parameter numbering, or an inline igVec3f
+  add/scale member that computes into temporaries before storing.
 
 Open targets, in order
-1. func_00209BA0 (576 bytes) guarded at 29 diff, s-registers only (row): block
-   `build/alch344/v1.txt`; next C89 declarations of stack/index/begin in reverse order.
-2. func_00200A30, func_00202500, then cands_range 100-256 on (smallest first; twinfind first:
-   the only 1.00 twins in range are the weak dtor copies `__dt__10igGeometryFv` /
-   `__dt__10igUserInfoFv`, which are not C targets yet, see ivt2 ruling).
-3. func_001FF030 (224 instr), igEnvironmentMapShader2 vfuncC4/C8/A8/B8.
-4. Colouring dumps (mwdump): func_00232410's loop temporaries, func_00201A90 /
-   igCommonTraversal::vfunc54, func_002018D0, func_002082C0.
+1. cands_range 100-256 from vfunc64__18igIniShaderFactoryFv, func_002196D0,
+   vfunc8C__7igActorFP17igCommonTraversal, func_0020DC60, func_00233B80, func_00200E80,
+   func_00207370 (smallest first; check rows first).
+2. vfunc60__19igVertexArrayHelperFv (needs slot typing; two arguments).
+3. func_001FF030, igEnvironmentMapShader2 vfuncC4/C8/A8/B8.
+4. func_00209BA0 (29 diff, s-registers; row), colouring dumps as alch344's list.
 
-Avoid: on func_00232410, a `data` local or a new inline `igTDataList<T>::get(int)` for the pair
-read (both fold `i + 1` into `lw 4(a0)`, 117-123 diff); moving j before/after a data local.
-
-Skip: as alch342's list (alch252's list, func_00219930, func_0022D670, func_0021E480,
-func_00222F90, func_002194F0, igGroup::vfunc40, func_0020B8F0, func_00225B90, func_0021CA90,
-func_00214650, func_0022AC30) and every row.
-Rows to read: func_00232410, func_002082C0, func_002018D0.
-Constructs for a ruling: `int j = i + 1;` in func_00232410's guarded draft (a named second
-index the target keeps as a value).
+Skip: as alch344's list and every row.
+Rows to read: func_00232410, func_002082C0, func_002018D0, func_00209BA0.
+Renames for a batch: vfunc60__19igVertexArrayHelperFv takes (a1, a2) arguments.
