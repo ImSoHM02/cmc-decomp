@@ -8627,7 +8627,58 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc11C__19igPsx2VisualContextFiiii);
 
+#ifdef NON_MATCHING
+extern "C" void func_001B6840(igPsx2VisualContext* context, int first);
+extern "C" void func_00247010(void* positions, void* normals, void* colors, void* texCoords);
+
+/* Draws `count` vertices from `first`: sets the PS2 layer's position, normal, colour and texture
+   coordinate pointers, then calls `drawIndexed` with the index data when an index array is bound,
+   else `draw`. The normal stride comes from the vertex format (12, 4 or 8 bytes). */
+extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
+                              void (*draw)(int), void (*drawIndexed)(int, unsigned short*)) {
+    igIndexArray* indices = context->_pIndexArray;
+    int start = first;
+    void** vdata;
+    char* colors;
+    char* texCoords;
+    char* p;
+    if (indices) {
+        start = 0;
+    }
+    vdata = context->_pVertexArray->_vdata;
+    p = (char*)vdata[2];
+    colors = p ? p + start * 4 : NULL;
+    if (indices) {
+        start = 0;
+    } else {
+        start = first;
+    }
+    p = (char*)vdata[11 + context->_texCoordIndex[0]];
+    texCoords = p ? p + start * 8 : NULL;
+    func_001B6840(context, first);
+    if (context->_pIndexArray) {
+        unsigned short* data = (unsigned short*)context->_pIndexArray->_indexData;
+        func_00247010(positions, normals, colors, texCoords);
+        drawIndexed(count, data + first);
+        return;
+    }
+    if (normals == NULL) {
+        p = NULL;
+    } else if (*context->_pVertexArray->vfunc5C() & 2) {
+        p = normals + first * 12;
+    } else if ((unsigned char)((*context->_pVertexArray->vfunc5C() & 0x300000) >> 20) == 1) {
+        p = normals + first * 4;
+    } else if ((unsigned char)((*context->_pVertexArray->vfunc5C() & 0x300000) >> 20) == 2) {
+        p = normals + first * 8;
+    } else {
+        p = NULL;
+    }
+    func_00247010(positions + first * 12, p, colors, texCoords);
+    draw(count);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6840);
 
@@ -9323,7 +9374,48 @@ extern "C" void func_001B8F40(igPsx2LightEntry* light) {
     light->_88 = 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8FF0);
+extern "C" void func_001BA280(igPsx2Material* material);
+extern "C" char D_00435710[]; /* the light list's registry key, also its name in vfunc128's report */
+extern "C" bool D_0046EA1C;
+extern "C" char D_00435730[];
+extern igMatrix44f D_00471ED0;
+
+/* Makes the light list (IG_GFX_VC_LIGHT_ARRAY_SIZE entries from the registry, default 32), the
+   current material, and the hardware light slot table (capability 9 slots, all free). */
+extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
+    int count = 32;
+    func_0023DA10(D_00470908->_registry, 4, D_00435710, &count, count, 0);
+    IG_REPORT_WARNING(D_0046EA1C, D_00435730, count);
+    igPsx2LightList* list = (igPsx2LightList*)func_0014F440(sizeof(igPsx2LightList), func_001AEDF0(context));
+    if (list) {
+        int n = count;
+        if (n == 0) {
+            n = 1;
+        }
+        igMemoryPool* pool = func_0014F6B0(list);
+        list->_data = (igPsx2LightEntry*)pool->vfuncCC(n, sizeof(igPsx2LightEntry));
+        list->_active = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_activeCapacity = n;
+        list->_count = n;
+        list->_activeCount = n;
+        for (int i = 0; i < n; i++) {
+            list->_active[i] = i;
+        }
+    }
+    context->_pLightList = list;
+    igPsx2Material* material = (igPsx2Material*)func_0014F440(sizeof(igPsx2Material), func_001AEDC0(context));
+    if (material) {
+        func_001BA280(material);
+    }
+    context->_currentMaterial = material;
+    func_001BA280((igPsx2Material*)context->_currentMaterial);
+    D_00471EC0 = context->vfunc8C(9);
+    D_00471EC8 = (int*)func_001AEDC0(context)->vfuncC4(D_00471EC0 * sizeof(int));
+    for (int i = 0; i < D_00471EC0; i++) {
+        D_00471EC8[i] = -1;
+    }
+    func_001D9A20(&D_00471ED0);
+}
 
 extern "C" void func_001B9200(igPsx2VisualContext* context, int keep) {
     for (int i = ((igPsx2LightList*)context->_pLightList)->_count - 1; i > -1; i--) {
