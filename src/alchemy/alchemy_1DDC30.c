@@ -6,6 +6,10 @@
 #include "alchemy/igObjectList.h" /* hand: alch321 */
 #include "alchemy/igResource.h" /* hand: sig31 */
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
+#include "alchemy/igIntObject.h" /* hand: nulldef6 */
+#include "alchemy/igFloatObject.h" /* hand: nulldef6 */
+#include "alchemy/igBoolObject.h" /* hand: nulldef6 */
+#include "alchemy/igRegistryValue.h" /* hand: nulldef6 */
 #include "alchemy/igAABox.h"
 #include "alchemy/igActor.h"
 #include "alchemy/igActorInfo.h"
@@ -8919,7 +8923,7 @@ extern "C" void func_001FFF80(igAnimationState* state, long time) {
     state->_localTime = localTime;
 }
 
-extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
+extern "C" void func_00208140(igTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal);
 
@@ -8931,7 +8935,7 @@ extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
     int result = 0;
     int count = appearance->_segmentOverrideNameList->_count;
     for (i = 0; i < count; i++) {
-        int graph = ((int*)appearance->_segmentOverrideGraphList->_data)[i];
+        igNode* graph = ((igNode**)appearance->_segmentOverrideGraphList->_data)[i];
         const char* text = ((igStringObj**)appearance->_segmentOverrideNameList->_data)[i]->_buffer;
         func_00208140(traversal, text == NULL ? D_003F0408 : text, graph);
     }
@@ -10420,7 +10424,7 @@ extern "C" int func_0020B8F0(igTraversal* t, igObject* o) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 #endif
 
-extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
+extern "C" void func_00208140(igTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
 extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
@@ -11483,7 +11487,50 @@ igMetaObject* igShaderProcessor::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002196D0);
+extern "C" char D_0043A970[];
+extern "C" char D_0043A978[];
+extern "C" int func_00163A30(igObjectStringMap* map);
+extern "C" igObject* func_00163A40(igObjectStringMap* map, int index);
+extern "C" const char* func_00163A60(igObjectStringMap* map, int index);
+extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
+extern "C" void func_0016B010(igStringObj* string, float value, const char* format);
+extern "C" void func_0016B050(igStringObj* string, bool value, int flag);
+extern "C" void func_0013C940(igDriverDatabase* database, int section, const char* name, const char* value);
+
+/* Writes each int, float and bool object of the map into the database as text, under the
+   object's name: ints in section 10, floats in 11, bools in 12. */
+extern "C" void func_002196D0(igObject* owner, igDriverDatabase* database, igObjectStringMap* map) {
+    igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(owner)), igTakeOver);
+    for (int i = 0; i < func_00163A30(map); i++) {
+        igObject* value = func_00163A40(map, i);
+        if (!igIntObject::_Meta || !igIntObject::_Meta->isRegistered()) {
+            igIntObject::registerClass();
+        }
+        if (func_00160B00(value, igIntObject::_Meta)) {
+            func_0016B000(string, ((igIntObject*)value)->_value, D_0043A970);
+            const char* text = string->_buffer;
+            func_0013C940(database, 10, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
+        } else {
+            if (!igFloatObject::_Meta || !igFloatObject::_Meta->isRegistered()) {
+                igFloatObject::registerClass();
+            }
+            if (func_00160B00(value, igFloatObject::_Meta)) {
+                func_0016B010(string, ((igFloatObject*)value)->_value, D_0043A978);
+                const char* text = string->_buffer;
+                func_0013C940(database, 11, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
+            } else {
+                if (!igBoolObject::_Meta || !igBoolObject::_Meta->isRegistered()) {
+                    igBoolObject::registerClass();
+                }
+                if (func_00160B00(value, igBoolObject::_Meta)) {
+                    func_0016B050(string, ((igBoolObject*)value)->_value, 0);
+                    const char* text = string->_buffer;
+                    func_0013C940(database, 12, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219930);
 
@@ -11578,7 +11625,38 @@ extern "C" void func_0021B450(igIniShaderFactory* factory, igDataList* entries) 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__18igIniShaderFactoryFv);
+extern "C" igStringRef func_002157C0(igIniShaderFactory* factory);
+extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* name);
+extern "C" igDataList* func_0013DA50(igDriverDatabase* database);
+extern "C" void func_0013DB20(igDriverDatabase* database, igDataList* entries);
+extern "C" igObject* func_00167080(igRegistry* registry, int index);
+extern "C" int func_001670A0(igRegistry* registry);
+
+/* With file caching on: loads the interface, then every ".file" the driver database and the
+   implementation registry name. */
+void igIniShaderFactory::vfunc64() {
+    if (_fileCachingMode) {
+        func_00214D40(this, false);
+        func_00214EE0(this, false);
+        igStringRef name = func_002157C0(this);
+        if (name._string) {
+            igRef<igDriverDatabase> database(NULL);
+            database = func_0021C130(this, name._string);
+            if (database) {
+                igDataList* entries = func_0013DA50(database);
+                func_0021B450(this, entries);
+                func_0013DB20(database, entries);
+            }
+        }
+        for (int i = 0; i < func_001670A0(_implementation); i++) {
+            igRegistryValue* value = (igRegistryValue*)func_00167080(_implementation, i);
+            if (value && value->_valueName && value->_value && func_0016B220(value->_valueName, D_0043A940)) {
+                const char* text = value->_value->_buffer;
+                func_0021C2F0(this, text == NULL ? D_003F0408 : text);
+            }
+        }
+    }
+}
 
 void igIniShaderFactory::vfunc40() {
     igObject::vfunc40();

@@ -6244,3 +6244,12 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_002338A0 (igVertexArrayHelper per-triangle tangent and binormal, 182 instructions, 728 bytes) exact on the second build, bare: each edge vector written `e1.set(a, b, c)` (the inline `igVec3f::set` computes all three differences before the stores; three member stores were 63 diff), the three components as three written-out blocks sharing `e1`, `e2`, `n`, the test `fabsf(n.x) > 1e-6` (a double compare through fptodp/_dpfgt) with `extern "C" float fabsf(float x);` declared in the unit (include/math.h has no fabsf).
 - vfuncC0__26igPsx2EnvironmentMapShaderFv (186 instructions, 744 bytes) exact on the first build, bare: the eleven shared attributes D_00474040..D_00474130 (stride 0x18) declared `extern igRef<T>` with T from vfuncBC's instantiateFromPool calls, each cleared `D_x = NULL;` (igRef's `operator=(T*)`: release, then store 0), then `igEnvironmentMapShader2::vfuncC0();`. New includes igColorMaskAttr.h, igPixelPipelineModeAttr.h, igTextureMatrixStateAttr.h.
 - func_00220EE0 (igMorphSequence evaluation, 193 instructions, 772 bytes) guarded at 23 diff after three tries (row): `unsigned int t = (int)(delta >> 18);`, `coef->set(i, value)` (the bounds-tested igTDataList set), a `duration` local in the bounce block, and a new inline `igTDataList<T>::get(int)` in include/alchemy/igDataList.h (no other user; build byte-identical). Left: the load order of the two lists in the Bezier block.
+
+## nulldef6
+- Exact (bare): func_002196D0 (149 words) and igIniShaderFactory::vfunc64 (152 words), alchemy_1DDC30.
+- func_00208140's third parameter is `igNode*` (both declarations); func_00200050 reads the graph as
+  `igNode*`, no int cast. Byte-identical.
+- func_0013E110 guarded at 4 diffs (alchemy_1169E0): declaring `result, i, section, found, string` in that
+  order gave the target's s0-s3 (colouring in reverse declaration order); `section = -1; found = false;`
+  inside the `else` put the `li -1` in the strcmp's `bnez` slot. Left: v0/v1 in the loop's table read.
+- alchemy_1DDC30 now includes igIntObject.h, igFloatObject.h, igBoolObject.h and igRegistryValue.h.
