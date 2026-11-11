@@ -5759,3 +5759,17 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
   moved igNamedPoolRecord/igNamedPoolTable above it; rename27's block `t3.txt` then matched as is.
 - `func_00208650`: its traversal-table index is 28, whose meta is `D_00472980` (unnamed; only
   func_00207370 and game func_003147C0 reference it). Class not identified yet.
+
+## alch303
+
+- `func_00204CE0` (1DDC30, 160 bytes) exact, bare: `int count = 0; if (list) count = list->_count;`
+  (the target has no `b` around the count, so not a ternary), clamp to 8, then
+  `func_00204B50(object, i, func_002018D0(manager, list[i]))` with the list re-read at 0x90 in the loop.
+  New prototype `func_002018D0(igAttrStackManager*, igObject*)` at the top of the block.
+- `func_00208650` (1DDC30) guarded NON_MATCHING, 12 diffs of 55, registers only. The meta
+  `D_00472980` is never written in the asm (no register function found); a unit-local
+  `UnkMaskGroup : igGroup` with `igBitMask* _childMask` at 0x20. Seven variants in
+  `build/alch303/b1.txt`..`b7.txt`; `count` (ternary) is always coloured s0 and the parameter last.
+  See the hard-functions row.
+- igMemoryDirEntry `vfunc94` (0x1510D0) looked at, not tried: 0x120 frame with many locals spilled
+  to the stack (store-then-reload of `0xF0($sp)`, `0xB0($sp)` as the inner index); ~190 words.
