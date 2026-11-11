@@ -842,33 +842,517 @@ extern "C" float* func_001CC6A0(UnkMorphVertex* vertex) {
     return vertex->_18;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC6B0);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x54 value plus 0x5C times t; through sink (0x88, func_001A6F80, holding a reference to
+   target meanwhile), or target's 0x6C, 0xCC with no sink. */
+extern "C" void func_001CC6B0(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    float size;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
+            sink->vfunc88(i, &value);
+            func_001A6F80(sink, i, size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
+            target->vfunc6C(i, &value);
+            target->vfuncCC(i, size);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC920);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x54 pair plus 0x5C times t; through sink (0x88, func_001A6FA0, holding a reference to
+   target meanwhile), or target's 0x6C, 0xD4 with no sink. */
+extern "C" void func_001CC920(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec2f pair;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
+            sink->vfunc88(i, &value);
+            igVec2f size = pair;
+            func_001A6FA0(sink, i, &size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
+            target->vfunc6C(i, &value);
+            igVec2f copy = pair;
+            target->vfuncD4(i, &copy);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CCBB0);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x54 value plus 0x5C times t plus 0x64 times t * t; through sink (0x88, func_001A6F80, holding a reference to
+   target meanwhile), or target's 0x6C, 0xCC with no sink. */
+extern "C" void func_001CCBB0(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    float size;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
+                          t, t2);
+            sink->vfunc88(i, &value);
+            func_001A6F80(sink, i, size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
+                          t, t2);
+            target->vfunc6C(i, &value);
+            target->vfuncCC(i, size);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CCE50);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x54 pair plus 0x5C times t plus 0x64 times t * t; through sink (0x88, func_001A6FA0, holding a reference to
+   target meanwhile), or target's 0x6C, 0xD4 with no sink. */
+extern "C" void func_001CCE50(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec2f pair;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            sink->vfunc88(i, &value);
+            igVec2f size = pair;
+            func_001A6FA0(sink, i, &size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            target->vfunc6C(i, &value);
+            igVec2f copy = pair;
+            target->vfuncD4(i, &copy);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CD110);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0); through sink (0x88, 0x90, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C with no sink. */
+extern "C" void func_001CD110(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CD3A0);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
+extern "C" void func_001CD3A0(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    float size;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            func_001A6F80(sink, i, size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            target->vfuncCC(i, size);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CD6D0);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
+extern "C" void func_001CD6D0(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec2f pair;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            igVec2f size = pair;
+            func_001A6FA0(sink, i, &size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            igVec2f copy = pair;
+            target->vfuncD4(i, &copy);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CDA20);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
+extern "C" void func_001CDA20(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    float size;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
+                          t, t2);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            func_001A6F80(sink, i, size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
+                          t, t2);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            target->vfuncCC(i, size);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CDD50);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
+extern "C" void func_001CDD50(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec2f pair;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            igVec2f size = pair;
+            func_001A6FA0(sink, i, &size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            igVec2f copy = pair;
+            target->vfuncD4(i, &copy);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CE0A0);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0); through sink (0x88, 0x90, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C with no sink. */
+extern "C" void func_001CE0A0(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CE360);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
+extern "C" void func_001CE360(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    float size;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            func_001A6F80(sink, i, size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            target->vfuncCC(i, size);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CE690);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
+extern "C" void func_001CE690(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec2f pair;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            igVec2f size = pair;
+            func_001A6FA0(sink, i, &size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            igVec2f copy = pair;
+            target->vfuncD4(i, &copy);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CE9E0);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
+extern "C" void func_001CE9E0(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    float size;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
+                          t, t2);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            func_001A6F80(sink, i, size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
+                          t, t2);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            target->vfuncCC(i, size);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CED40);
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+   target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
+extern "C" void func_001CED40(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec2f pair;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+            igVec2f size = pair;
+            func_001A6FA0(sink, i, &size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
+                          (igVec4f*)func_001CABA0(vertex), t, t2);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+            igVec2f copy = pair;
+            target->vfuncD4(i, &copy);
+        }
+    }
+}
 
 static igMetaEnum* sSpatialRegionMetaEnum;
 
