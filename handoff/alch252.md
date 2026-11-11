@@ -1,25 +1,26 @@
-# alch252 chain hand-off (after alch283)
-Scripts: `build/alch283/` (worker_tools/rename14/ copy): apply.py (bare INCLUDE_ASM -> body), guard.py,
-sh.py, cands2.py, vdiff.py; set `R` to your worktree. Copy the scripts only, not the whole folder:
-it also holds rename14's gates.sh and report json, which overwrite the lane's own (rerun setup if so).
-Write block files with the Write tool; heredocs in a compound command are refused.
+# alch252 chain hand-off (after alch284)
+Scripts: `build/alch284/` (copied from worker_tools/alch283, paths set): apply.py (bare INCLUDE_ASM ->
+body), guard.py, sh.py, cands2.py, vdiff.py, docs284.py. Copy only the .py/.txt files; set `R`.
+Write block files with the Write tool; sed with `-e '3d' -e '5a...'` in one command was refused.
 
-Done in alch283: igThreadManager/igPsx2ThreadManager vfunc5C, igMediaFile/igPsx2File vfunc88,
-func_0016DAA0 exact; func_0016DB50 unguarded. Levers that worked:
-- `_threadList->find(thread)` with no list local (item stored before the list read).
-- `int i = 0;` before the clamp `if` (keeps `li 10` inside the copy loop).
-- `igRef<igThread> t(igThread::instantiateFromPool(pool), igTakeOver)` with no zero tag byte.
+Done in alch284: igLocationTable::vfunc6C and igSymbolTable::vfunc6C exact (both in 1169E0).
+Levers that worked:
+- Grow test as `if (list->getCount() + 5 > list->getCapacity()) list->setCapacity(list->getCapacity() * 2, 4);`
+  (count loaded first, `sll a1` in the delay slot). The `getCapacity() < getCount() + 5` form misses.
+- Declaration order: `int nameIndex = -1; int fileIndex = -1; int index = ...;` (index in s0).
+- try.sh `--keep` replaces a guarded body in place; then gates, then unguard_loop.sh.
 
 Open targets, in order
-1. `func_00228D00` (1DDC30, igSorter): row in docs/hard-functions.md. A test-only inline
-   `swap(a, b)` (getCount() bounds test, then t/data[a]/data[b] through `_data`) reaches 17 diffs
-   (block `build/alch283/c1.txt` has the `int* d` variant, 26 diffs). The swap as an igTDataList
-   member needs an orchestrator ruling first; ask before adding it to igDataList.h.
-2. igLocationTable/igSymbolTable vfunc6C: block `build/rename14/t1.txt` (getCapacity() and
-   getCount() in the grow test); rows in hard-functions.md.
-3. `func_00224A60` (1DDC30, traversal 0x68/0xC8 fields), then 48 words and up
-   (`py -3 build/alch283/cands2.py 60`).
-4. `func_0016AF50`/`func_0016B220` only with a new idea (rename12's rows in the log).
+1. `func_00228D00` (1DDC30, igSorter): row in docs/hard-functions.md (updated). Best 13 diffs,
+   block `build/alch284/s5.txt` (outer `int* indices` local + test-only TestSwap inline). Second
+   call site for the swap ruling exists: func_00228840 has six swaps of the same shape. The open
+   puzzle: MWCC CSEs the outer `d[0]` into the swap's temporary; the target re-loads it. Tried and
+   no help: refs in swap (22), byte arithmetic, unsigned temp, reversed body, single-expression
+   compare (17). Next: the first read through a `T& operator[]`/`get` inline, or a comparator inline;
+   or decompile func_00228840 with the swap to test the shape at six sites.
+2. `func_00224A60` (1DDC30, traversal 0x68/0xC8 fields), then 48 words and up
+   (`py -3 build/alch284/cands2.py 60`), smallest first.
+3. `func_0016AF50`/`func_0016B220` only with a new idea (rename12's rows in the log).
 
 Skip: igRef<T> copies, igVec*MetaField vfuncDC, vtable-writing ctors/dtors,
 func_00153EF0, func_001B0420, igVec `__as__`, igObjectDirEntry vfunc58/vfunc64,
