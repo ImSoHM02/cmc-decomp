@@ -5839,3 +5839,15 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
   guarded until the member is ruled on. No shared declaration of func_00160B00 was made: game
   units declare it `s32` and include igObject.h, so the member is declared in the class and
   defined inline in alchemy_1169E0.c.
+
+## alch308
+
+- `func_00160B00` is declared `bool` in alchemy_1169E0, and igDirEntry/igMemoryDirEntry `vfunc98` return `bool`
+  (igDirEntry's body `return false;`). The full build stayed byte-identical (every exact caller unchanged).
+- igMemoryDirEntry::vfunc78 (372 bytes) exact: the `bool` declaration gives the third call's `andi 0xFF`; `int size`
+  (not `unsigned short`) and the inner block's C89-style declarations `int size; int count; char* data; bool saved;
+  bool isObjectRef; int i;` put size/count/data in s4/s3/s7 (declaration order, not assignment order, moved them).
+- igMemoryDirEntry::vfunc94 (780 bytes) exact: `isNotOfType` at the first and last tests, then the join as
+  `src += n; place = (place + n) % chunkSize; remaining -= n; done += n;`. With `remaining -= n` before
+  `place` the temp `place + n` took a0 and was hoisted into the `b` delay slot; with `place` first it took v1
+  but was scheduled before the src update.
