@@ -6688,7 +6688,25 @@ int igVertexArray2Helper::vfuncDC() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2HelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ABF80);
+/* The component count of a position or normal data set (alch285). */
+extern "C" int func_001ABF80(void* entry) {
+    igVertexData* data = (igVertexData*)entry;
+    if (igFloatList::_Meta == data->_data->getMeta() || igCharList::_Meta == data->_data->getMeta() ||
+        igUnsignedCharList::_Meta == data->_data->getMeta() || igShortList::_Meta == data->_data->getMeta() ||
+        igUnsignedShortList::_Meta == data->_data->getMeta()) {
+        return data->_componentSize;
+    }
+    if (igVec2fList::_Meta == data->_data->getMeta()) {
+        return 2;
+    }
+    if (igVec3fList::_Meta == data->_data->getMeta()) {
+        return 3;
+    }
+    if (igVec4fList::_Meta == data->_data->getMeta()) {
+        return 4;
+    }
+    return 0;
+}
 
 /* The byte count of a colour data set's components (alch127). */
 extern "C" int func_001AC0D0(void* entry) {
@@ -10508,7 +10526,21 @@ extern "C" int func_001BEC20(igPsx2ParticleArray* array) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BEC20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc48__19igPsx2ParticleArrayFP12igMetaObject);
+/* Copies the hardware particles back into a software array (alch285). */
+void igPsx2ParticleArray::vfunc48(igMetaObject* meta) {
+    if (_hardwareSupport) {
+        float* array = (float*)func_00160E30(this)->vfuncC4(_particleDataSize * _maxNum);
+        for (unsigned int i = 0; i < _maxNum; i++) {
+            igParticle* src = (igParticle*)vfunc60(i);
+            igParticle* dst = (igParticle*)((char*)array + i * _particleDataSize);
+            *dst = *src;
+        }
+        if (_particleArray) {
+            func_0014F610(_particleArray);
+        }
+        _particleArray = array;
+    }
+}
 
 void igPsx2ParticleArray::vfunc2C() {
     if (_ps2ParticleFormat) {
