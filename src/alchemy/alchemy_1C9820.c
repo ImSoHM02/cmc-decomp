@@ -1815,7 +1815,42 @@ extern "C" bool func_001D4830(igAABox* box, igPlane* plane) {
     return func_001D67F0(plane, &corner) == 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4890);
+extern "C" int func_001D4D50(igAABox* box, const igVec3f* point);
+
+/* Box against ray (slab test): true when the ray starts in the box or enters it within its length. */
+extern "C" bool func_001D4890(igVolume* volume, igRay* ray) {
+    igAABox* box = (igAABox*)volume;
+    if (func_001D4D50(box, &ray->_pos) == 2) {
+        return true;
+    }
+    float tnear = -3.4028235e+38f;
+    float tfar = 3.4028235e+38f;
+    for (int i = 0; i < 3; i++) {
+        if (igFabs(ray->_dir[i]) < 5e-07f) {
+            if (box->_max[i] < ray->_pos[i] || ray->_pos[i] < box->_min[i]) {
+                return false;
+            }
+        } else {
+            float t1 = (box->_min[i] - ray->_pos[i]) / ray->_dir[i];
+            float t2 = (box->_max[i] - ray->_pos[i]) / ray->_dir[i];
+            if (t1 > t2) {
+                float t = t1;
+                t1 = t2;
+                t2 = t;
+            }
+            if (t1 > tnear) {
+                tnear = t1;
+            }
+            if (t2 < tfar) {
+                tfar = t2;
+            }
+            if (tnear > tfar || tfar < 0.0f) {
+                return false;
+            }
+        }
+    }
+    return igFabs(tnear) <= ray->_len;
+}
 
 /* Box contains plane: 1 when the plane cuts the box, 0 otherwise (an empty box is outside). */
 extern "C" igVolumeContainment func_001D4A20(igVolume* a, igVolume* b) {
@@ -2403,7 +2438,69 @@ extern "C" void func_001D7510(igSphere* sphere, igAABox* box) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Extends the sphere by a sphere: an empty sphere takes the other; concentric spheres keep the
+   larger radius; a sphere inside the other becomes it; otherwise the sphere spanning both.
+   NonMatching: the target re-reads sphere->_radius in each branch where this CSEs it (one
+   register more, f-registers shifted); see docs/hard-functions.md. */
+extern "C" void func_001D7600(igVolume* a, igVolume* b) {
+    igSphere* sphere = (igSphere*)a;
+    igSphere* other = (igSphere*)b;
+    float otherRadius = other->_radius;
+    if (otherRadius < 0.0f) {
+        return;
+    }
+    if (sphere->_radius < 0.0f) {
+        sphere->_center.x = other->_center.x;
+        sphere->_center.y = other->_center.y;
+        sphere->_center.z = other->_center.z;
+        sphere->_radius = other->_radius;
+        return;
+    }
+    float ox = other->_center.x;
+    float sx = sphere->_center.x;
+    float sy = sphere->_center.y;
+    float oy = other->_center.y;
+    float sz = sphere->_center.z;
+    float oz = other->_center.z;
+    float dx = sx - ox;
+    float dy = sy - oy;
+    float dz = sz - oz;
+    float dist2 = dx * dx + dy * dy + dz * dz;
+    if (dist2 <= 5e-07f) {
+        sphere->_radius = sphere->_radius <= otherRadius ? otherRadius : sphere->_radius;
+        return;
+    }
+    float radius = sphere->_radius;
+    if (dist2 < (radius - otherRadius) * (radius - otherRadius)) {
+        if (otherRadius <= radius) {
+            return;
+        }
+        sphere->_center.x = ox;
+        sphere->_center.y = other->_center.y;
+        sphere->_center.z = other->_center.z;
+        sphere->_radius = other->_radius;
+        return;
+    }
+    float dist = sqrtf(dist2);
+    float inv = 1.0f / dist;
+    dx *= inv;
+    dy *= inv;
+    dz *= inv;
+    float x1 = sx + radius * dx;
+    float x2 = ox + -otherRadius * dx;
+    float y1 = sy + radius * dy;
+    float y2 = oy + -otherRadius * dy;
+    float z1 = sz + radius * dz;
+    float z2 = oz + -otherRadius * dz;
+    sphere->_center.x = 0.5f * x1 + 0.5f * x2;
+    sphere->_center.y = 0.5f * y1 + 0.5f * y2;
+    sphere->_center.z = 0.5f * z1 + 0.5f * z2;
+    sphere->_radius = 0.5f * (dist + sphere->_radius + other->_radius);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D7600);
+#endif
 
 /* Extends the sphere by a ray: its origin and its end point. */
 extern "C" void func_001D77B0(igVolume* volume, igRay* ray) {

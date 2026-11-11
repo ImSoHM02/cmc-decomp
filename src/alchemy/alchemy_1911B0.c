@@ -107,6 +107,7 @@ extern "C" igMetaObject* func_0019C990();
 #include "alchemy/igMetaObject.h" /* hand: alch19 */
 #include "alchemy/igMemoryRefMetaField.h" /* hand: alch19 */
 #include "alchemy/igMatrix44fMetaField.h" /* hand: alch19 */
+#include "alchemy/igVec4fMetaField.h"
 #include "alchemy/igLongMetaField.h" /* hand: alch19 */
 #include "alchemy/igIntMetaField.h" /* hand: alch19 */
 #include "alchemy/igIntArrayMetaField.h" /* hand: alch19 */
@@ -326,8 +327,17 @@ extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
 struct Ps2DList : igDataList { short** packets() { return (short**)_data; } }; /* alch124: igDataList layout, GS packet pointers */
-struct Ps2DListEntry { Ps2DList* _list; };
-struct Ps2DListTable { unsigned short _count; char _02[6]; void* _08; Ps2DListEntry** _entries; };
+struct Ps2DListEntry {
+    Ps2DListEntry() : _list(NULL), _04(0) {}
+    static void* operator new(size_t size, igMemoryPool* pool) { return func_0014F440(size, pool); }
+    Ps2DList* _list;
+    int _04;
+}; /* 8 bytes, made zeroed from the context pool (vfunc2F4) */
+/* Same header as igPsx2ClutList: a handle is free when it is on the free list (alch287, vfunc2F4). */
+struct Ps2DListTable { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; Ps2DListEntry** _entries; };
+extern "C" char D_00436A20[]; /* ">> internal list [%s] extpanded %d" (a second copy) */
+extern "C" char D_00435450[]; /* "IG_GFX_VC_RENDERLIST_ARRAY_SIZE" */
+extern "C" bool D_0046EA14;
 extern "C" int func_001BF7D0(igPsx2VisualContext* context, int a, int b, short* packet, int handle);
 extern "C" int func_00244690(short* packet); /* returns the packet's short at 0x30 widened (alch124: the callers here do not sign-extend) */
 extern "C" void func_002446B0(short* packet);
@@ -4438,7 +4448,30 @@ int igGenericCapabilityManager::vfunc54(int capability) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc410__15igVisualContextFi);
+igMetaObject* igVisualContext::vfunc410(int index) {
+    if ((unsigned int)index < 47) {
+        switch (index) {
+        case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
+        case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+        case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29:
+        case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39:
+            return igVec4fMetaField::_Meta;
+        case 40: case 41: case 42: case 43: case 44: case 45: case 46:
+            return igMatrix44fMetaField::_Meta;
+        }
+        return NULL;
+    }
+    igCustomStateFieldList* list = _customFields;
+    if (index < list->_count + 47) {
+        index -= 47;
+        igRef<igCustomStateField> field(((igCustomStateField**)list->_data)[index]);
+        if (!field) {
+            return NULL;
+        }
+        return field->_stateField->getMeta();
+    }
+    return NULL;
+}
 
 extern "C" igMemoryPool* func_00159600(int index);
 extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
@@ -7148,7 +7181,23 @@ int igVisualContext::vfunc88() {
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array);
+
+/* NonMatching: the first temporary's release uses the held s0 where the target re-reads the
+   slot (3 instructions); see docs/hard-functions.md. */
+void igVisualContext::vfunc408(igVertexArray2* array, int index) {
+    _vertexArray2[index] = array;
+    if (array) {
+        if (!func_001B01B0(array)) {
+            array->vfunc54(0, 0, 0, NULL);
+        }
+        vfuncE4((igVertexArray*)(igObject*)func_001B01B0(array));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualContextFP14igVertexArray2i);
+#endif
 
 /* Returns a counted reference to a vertex array's internal buffer (alch127). */
 extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array) {
@@ -7931,14 +7980,39 @@ extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
         Ps2DListTable* table = (Ps2DListTable*)context->_pDLists;
         if (table) {
             func_0014F610(table->_entries);
-            func_0014F610(table->_08);
+            func_0014F610(table->_free);
             func_0014F780(table);
         }
         context->_pDLists = NULL;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F4__19igPsx2VisualContextFv);
+/* Makes a display list and returns its handle, growing the pool by 4 when no handle is free. */
+int igPsx2VisualContext::vfunc2F4() {
+    Ps2DListTable* table = (Ps2DListTable*)_pDLists;
+    if (table->_freeCount <= 0) {
+        table->_entries = (Ps2DListEntry**)func_0014F600(table->_entries, (table->_count + 4) * sizeof(Ps2DListEntry*));
+        memset(table->_entries + table->_count, 0, 4 * sizeof(Ps2DListEntry*));
+        IG_REPORT_WARNING(D_0046EA14, D_00436A20, D_00435450, table->_count);
+        if (table->_freeCapacity < 4) {
+            table->_free = (unsigned short*)func_0014F6B0(table)->vfuncD4(table->_free, 4 * sizeof(unsigned short));
+            table->_freeCapacity = 4;
+        }
+        for (int i = 0; i < 4; i++) {
+            table->_free[i] = table->_count + i;
+        }
+        table->_freeCount = 4;
+        table->_count += 4;
+    }
+    int handle = table->_free[table->_freeCount - 1];
+    table->_freeCount--;
+    Ps2DListEntry* entry = new (func_001AEDA0(this)) Ps2DListEntry;
+    Ps2DList* list = (Ps2DList*)igIntList::instantiateFromPool(func_001AEDA0(this));
+    ((Ps2DListTable*)_pDLists)->_entries[handle] = entry;
+    entry->_list = list;
+    _dlistErrors = false;
+    return handle;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F8__19igPsx2VisualContextFi);
 

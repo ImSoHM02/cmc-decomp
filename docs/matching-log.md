@@ -5488,3 +5488,16 @@ Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
 - Exact: `func_00162150` (binary search; the ending as the twin func_00116490's: `return low + 1;` then `return low;`).
 - Not exact: `func_0013DD90` 4 diffs with `int c` for the scan (raw/length registers swapped; two declaration placements no help).
 - GATES rename18: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8452 -> 8454
+
+## alch287
+- Exact: igVisualContext::vfunc410 (`if ((unsigned int)index < 47)` around the 47-case switch; `index -= 47;` before the
+  element read, which `[index - 47]` folds into the offset), igTextureInfo::vfunc5C (first try: `igRef<igTextureAttr> texture((igTextureAttr*)vfunc58(name))`,
+  `texture = *attr;`, returned by value), igPsx2VisualContext::vfunc2F4 (the display-list pool grown as func_001B3BE0's CLUT pool;
+  the entry made by a member `operator new(size_t, igMemoryPool*)` over func_0014F440 and a zeroing constructor: an explicit null test
+  after the call tests s1 where the target tests v0), func_001D4890 (box against ray; params `(igVolume*, igRay*)` as the
+  igRayIntersectionFunction type: with `(igAABox*, igRay*)` s0/s1 swap).
+- NonMatching with rows: igVisualContext::vfunc408, func_001D7600.
+- Need a rename first (mangled `Fv`, the code reads arguments): igVertexArray2Helper::vfuncAC `float (int component, int index)`,
+  igPsx2VisualContext::vfunc2B8 (a1 a colour of 4 floats, packed to 0x380), igVisualContext::vfunc424/vfunc42C (a0 a result pointer, a1/a2
+  args), igVertexStream/igPsx2VertexStream::vfunc60 `bool (igRef<igVertexDataList> list, int count, int access, igVisualContext* context)`,
+  which blocks igPsx2VertexArray2::vfunc54.
