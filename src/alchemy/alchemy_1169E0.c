@@ -11028,11 +11028,68 @@ extern "C" int func_0013EF60(igDriverDatabase* database, int section) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EFD0);
+extern "C" char D_00429B78[];
+extern "C" bool func_0013F270(void* unused, const char* name, int mode, const char* pattern);
+extern "C" bool func_0013F310(void* owner, int a, int op, int b);
+extern "C" bool func_0013F360(void* owner, float a, int op, float b);
+extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b);
+extern "C" bool func_0016AF50(igStringObj* string, bool* value);
+
+/* Compares a database value with a pattern by type: 0 a name (func_0013F270), 1 ints, 2 floats,
+   3 bools (parsed through an igStringObj); false when a value does not parse. */
+extern "C" bool func_0013EFD0(igDriverDatabase* database, int type, const char* value, int op, const char* pattern) {
+    bool result;
+    switch (type) {
+    case 1: {
+        int a = 0;
+        int b = 0;
+        if (sscanf(value, D_00429B70, &a) != 1) {
+            return false;
+        }
+        if (sscanf(pattern, D_00429B70, &b) != 1) {
+            return false;
+        }
+        result = func_0013F310(database, a, op, b);
+        break;
+    }
+    case 2: {
+        float a = 0.0f;
+        float b = 0.0f;
+        if (sscanf(value, D_00429B78, &a) != 1) {
+            return false;
+        }
+        if (sscanf(pattern, D_00429B78, &b) != 1) {
+            return false;
+        }
+        result = func_0013F360(database, a, op, b);
+        break;
+    }
+    case 3: {
+        bool a = false;
+        bool b = false;
+        igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(database)), igTakeOver);
+        func_0016ACE0(string, value);
+        if (!func_0016AF50(string, &a)) {
+            return false;
+        }
+        func_0016ACE0(string, pattern);
+        if (!func_0016AF50(string, &b)) {
+            return false;
+        }
+        result = func_0013F3E0(database, a, op, b);
+        break;
+    }
+    case 0:
+    default:
+        result = func_0013F270(database, value, op, pattern);
+        break;
+    }
+    return result;
+}
 
 extern "C" int strcasecmp(const char* a, const char* b); /* hand: rename8 */
 /* Compares a name with a pattern: 0 equal, 1 pattern is a prefix of the name, 2 different. */
-extern "C" int func_0013F270(void* unused, const char* name, int mode, const char* pattern) {
+extern "C" bool func_0013F270(void* unused, const char* name, int mode, const char* pattern) {
     switch (mode) {
     case 0:
         return strcasecmp(name, pattern) == 0;

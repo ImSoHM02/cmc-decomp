@@ -6155,3 +6155,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## alch345
 - func_001475F0 (IGB alignment buffer, 145 instructions, 580 bytes) guarded, 6 diff (row): exact but for the second loop's counter and `j * 4` temp swapped (s3/s4); the same colouring puzzle as its twin `func_00147840`. Levers that worked: a `header` local for the three header stores; the nulldef2 ternary `text == NULL ? D_003F0408 : text` in each loop; `typeNames ? typeNames->_count : 0` into the field.
+- func_0013EFD0 (driver-database value compare by type, 165 instructions, 660 bytes) exact on the first build: a `switch (type)` with `case 0: default:` sharing the name compare, int/float pairs parsed with `sscanf` into zeroed locals, the bool pair through `igRef<igStringObj> string(..., igTakeOver)` and `func_0016AF50`; `bool result` set in each case. The target masks the name compare's result with `andi 0xFF`, so `func_0013F270` now returns `bool` (its own bytes unchanged).
