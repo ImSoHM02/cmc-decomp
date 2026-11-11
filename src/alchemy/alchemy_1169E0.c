@@ -18772,7 +18772,25 @@ extern "C" void func_001681C0(igResource* resource, igDirectory* directory) {
     func_00161B00(resource->_directoryList, directory);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001681D0);
+/* Registers the alignment of a class name for the IGB loader: the name list and the value list
+   are made on first use, then the name and the value are appended to them. */
+extern "C" void func_001681D0(igResource* resource, const char* name, int alignment) {
+    if (!resource->_alignmentStrings) {
+        resource->_alignmentStrings = igRef<igStringObjList>(igStringObjList::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+        resource->_alignmentValues = igRef<igIntList>(igIntList::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+    }
+    igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+    func_0016ACE0(string, name);
+    func_00161B00(resource->_alignmentStrings, string);
+    igIntList* list = resource->_alignmentValues;
+    int index = list->getCount();
+    if (index < list->getCapacity()) {
+        list->_count++;
+    } else {
+        func_0013A480(list, index + 1, sizeof(int));
+    }
+    ((int*)list->_data)[index] = alignment;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168400);
 
