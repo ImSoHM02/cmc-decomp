@@ -10101,7 +10101,63 @@ extern "C" int func_002091E0(igTraversal* traversal, igObject* object) {
     return ((igActor*)object)->vfunc8C((igCommonTraversal*)traversal);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002094E0(igActor* actor, igCommonTraversal* traversal);
+extern "C" int func_002094C0(int* value);
+extern "C" int func_002094D0(int* value);
+extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
+
+/* The hierarchy update of igActor::vfunc8C, skipped when the actor cache is off and the
+   animation system reports the hierarchy up to date. */
+static inline void igActor_updateHierarchy(igActor* actor, igCommonTraversal* traversal, int result) {
+    if (!actor->_actorCacheUsed) {
+        if (actor->_animationSystem._ptr->vfunc5C()) {
+            return;
+        }
+        actor->_animationSystem._ptr->setHierarchyUpdated(true);
+    }
+    igAnimationHierarchy* hierarchy = actor->_animationSystem._ptr->_animHierarchy._ptr;
+    igAnimationModifierList* modifiers = actor->_modifierList._ptr;
+    igMatrix44f* bones = actor->_actorCacheUsed ? actor->_boneMatrixCacheArray : actor->_animationSystem._ptr->vfunc64();
+    igMatrix44f* blends = actor->_actorCacheUsed ? actor->_blendMatrixCacheArray : actor->_animationSystem._ptr->vfunc6C();
+    hierarchy->vfunc54(traversal, actor, result, bones, blends, modifiers);
+}
+
+int igActor::vfunc8C(igCommonTraversal* traversal) {
+    if (_update) {
+        igAttrStackManager* manager = traversal->_attrStack;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+        igModelViewMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igModelViewMatrixAttr**)stack->_data)[last];
+        }
+        func_001D9F90(&_mvmWhenTraversed, &top->_m);
+        func_001D9F90(&_inverseViewWhenTraversed, &traversal->_viewMatInv);
+        if (_modifierList->_count == 0 && !_forceActorCacheUse) {
+            _actorCacheUsed = false;
+        } else {
+            _actorCacheUsed = true;
+        }
+        igMatrix44f* mvm = &_mvmWhenTraversed;
+        igMatrix44f* transform = (igMatrix44f*)((char*)this + igActor_k_transform->_offset);
+        igMatrix44f* cache = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
+        func_001D9B90(cache, transform, mvm);
+        igActor_updateHierarchy(this, traversal, _animationSystem->vfunc58(traversal, this));
+    }
+    if (_render) {
+        func_002094E0(this, traversal);
+        int result = func_002094D0((int*)&_appearance) ? func_00200050((igAppearance*)func_002094C0((int*)&_appearance), traversal) : 0;
+        func_00209470((int)this, traversal);
+        return result;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__7igActorFP17igCommonTraversal);
+#endif
 
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal) {
     func_0013AA20(traversal->_boneMatrixPaletteList, traversal->_boneMatrixPaletteList->_count - 1);
@@ -12050,7 +12106,78 @@ void igLightStateSet::vfunc74() {
     }
 }
 
+#ifdef NON_MATCHING
+/* View of the level-of-detail group func_0020AB40 traverses (name unknown): squared switch
+   distances at 0x20 (ascending), the child shown at 0x24 and its index at 0x28, the squared
+   distance band it is valid for at 0x2C/0x30, and per-level hysteresis distances at 0x40.
+   Invented names (alch357). */
+struct UnkLodGroup : public igGroup {
+    igFloatList* _ranges; /* 0x20 */
+    igRef<igNode> _current; /* 0x24 */
+    int _index; /* 0x28 */
+    float _min; /* 0x2C */
+    float _max; /* 0x30 */
+    unsigned char _unknown34[0xC];
+    igFloatList* _hysteresis; /* 0x40 */
+};
+
+/* The child for a squared distance: when it leaves the current band, the range index walks
+   down or up to the band holding it, the child and band are updated, and the band is widened
+   by the hysteresis distance of each level (in linear distance, so (sqrt(r) -+ h)^2). */
+extern "C" igNode* func_0021ED20(UnkLodGroup* lod, float distance) {
+    int lo;
+    int hi;
+    int count;
+    float* ranges;
+    int childCount;
+    if (!(distance < lod->_min) && distance < lod->_max) {
+        return lod->_current;
+    }
+    count = lod->_ranges->_count;
+    childCount = lod->getChildCount();
+    ranges = (float*)lod->_ranges->_data;
+    if (distance < lod->_min) {
+        for (lo = lod->_index; lo >= 0 && distance < ranges[lo]; lo--) {
+        }
+        hi = lo + 1;
+    } else {
+        for (hi = lod->_index + 2; hi < count && !(distance < ranges[hi]); hi++) {
+        }
+        lo = hi - 1;
+    }
+    lod->_index = lo;
+    if (lo >= 0) {
+        lod->_min = ranges[lo];
+        if (lo < childCount) {
+            lod->_current = ((igNode**)lod->_childList->_data)[lo];
+        } else {
+            lod->_current = NULL;
+        }
+    } else {
+        lod->_min = 0.0f;
+        lod->_current = NULL;
+    }
+    if (hi < count) {
+        lod->_max = ranges[hi];
+    } else {
+        lod->_max = 3.402823466e+38f;
+    }
+    if (lod->_hysteresis) {
+        int n = lod->_hysteresis->_count;
+        if (lo < n && lo >= 0) {
+            float h = ((float*)lod->_hysteresis->_data)[lo];
+            lod->_min += h * h - 2.0f * h * sqrtf(lod->_min);
+        }
+        if (hi < n) {
+            float h = ((float*)lod->_hysteresis->_data)[hi];
+            lod->_max += h * h + 2.0f * h * sqrtf(lod->_max);
+        }
+    }
+    return lod->_current;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021ED20);
+#endif
 
 bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;
