@@ -11971,7 +11971,19 @@ extern "C" igObject* func_0014CD10(__internalObjectList* list, igMetaField* fiel
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CDB0);
+/* Inserts the object at index, growing the list when it is full (as func_0014CFB0) and moving
+   the later objects up one. */
+extern "C" void func_0014CDB0(__internalObjectList* list, int index, igObject* object) {
+    int count = list->_count;
+    if (count >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
+        func_0014CC20(list, count);
+    }
+    for (int i = list->_count; i > index; i--) {
+        list->_data[i] = list->_data[i - 1];
+    }
+    list->_data[index] = object;
+    list->_count++;
+}
 
 extern "C" int func_0014CE70(__internalObjectList* list, int index) {
     int i;
