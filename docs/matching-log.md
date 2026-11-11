@@ -6057,3 +6057,8 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 ## alch333
 
 - igPsx2VisualContext::vfunc438 (alchemy_1911B0, 199 instructions): guarded draft, 132 diff (block `build/alch333/p438k.txt`, row in hard-functions.md). MWCC takes GCC-style inline asm with "r" operands and `vf` register names inside a C function and schedules the asm's instructions with the C around them (the `mfc1` for a float "r" operand lands right before its use). Two adjacent `&=` on an address-taken local merge into one `and`; a statement with code between them keeps the target's store/reload steps. Loop counters' registers follow scope: one shared counter vs per-loop `for (int v...)` swap s0/s1.
+
+## alch334
+- `func_00166C50` (single-name enum value parser, 156 instructions, 0x270 bytes) exact on the second build: func_00166960's twin for one name with `int* value` passed straight to `func_0015BD50`; no `ok` flag (`strstr` failing returns false); the name block nested in `if (*start) { ... if (func_0015BD50(..) == D_0042B270) return true; else return false; }` with the shared `return false;` last (an early `if (!*start) return false;` puts a `bnez` over the return where the target has `beqz` to the epilogue).
+- `func_00166EC0`, `func_00166FA0` (registry enum reads, 53 instructions each) guarded: 4 diffs each, the null-default delay slot (row). Of 30 functions with a `bnez` filled by the fall-through `lui at, %hi(D_003F0408)`, none is matched; matched null defaults all have an uncopyable join head.
+- `func_00168E40` (igResource directory unload, 112 instructions) guarded: 41 diffs after three tries, the list read and the by-value item copy in the other order (row).
