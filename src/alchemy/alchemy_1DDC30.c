@@ -10794,7 +10794,24 @@ extern "C" igRef<igNode> func_002143F0(igGroup* group, int index) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214590);
+/* Removes child from the group through func_002143F0; returns its former index, or -1 when
+   the group does not hold it. */
+extern "C" int func_00214590(igGroup* group, igNode* child) {
+    unsigned int count = group->getChildCount();
+    bool found = false;
+    unsigned int i;
+    for (i = 0; i < count; i++) {
+        if (((igNode**)group->_childList->_data)[i] == child) {
+            found = true;
+            break;
+        }
+    }
+    if (found) {
+        func_002143F0(group, i);
+        return i;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
 
