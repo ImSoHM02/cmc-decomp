@@ -5839,3 +5839,18 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
   guarded until the member is ruled on. No shared declaration of func_00160B00 was made: game
   units declare it `s32` and include igObject.h, so the member is declared in the class and
   defined inline in alchemy_1169E0.c.
+
+## alch309
+
+- func_00202C60 (472 bytes) exact, unguarded: the twin of func_00202AD0 over the attr class with
+  meta D_0046EFE8, through a unit-local view struct `UnkGeometryAttr2 : igVisualAttribute`
+  (placeholder slots 0x78..0x84, a count virtual at 0x88, `igRef<igVertexArray2>` at 0x0C, the
+  first vertex at 0x20). func_00202E40 is retyped to that class and returns
+  `igRef<igVertexArray2>` (its result goes to func_001A8930, which takes an igVertexArray2);
+  byte-identical. Levers: an inline `getOffset()` in the view struct puts the 0x20 load before
+  the slot 0x88 call in the loop test (the plain field loads after it, 118 diffs; the getter
+  leaves 12); `unsigned int i;` declared before the list local fixes the s3/s4 swap (exact).
+  Needs a ruling: the inline getter in a unit-local view struct.
+- igGroup::vfunc40 guarded (37 diffs, row). func_002143F0 (igGroup child removal, returns
+  igRef<igNode>): 87 diffs with ternary or if/else count; the target re-reads _childList for the
+  element where both drafts reuse the count's load. Not committed.
