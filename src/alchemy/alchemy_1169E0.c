@@ -11123,7 +11123,52 @@ extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
 void igContext::vfunc64(igDriverDatabase* database) {
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0013DD90(igDriverDatabase* database, igFile* file);
+extern "C" char D_00429AD8[];
+extern "C" char D_00429AE8[];
+/* Opens the driver database file: the given name (drivers.ini when empty) in the current
+   directory, then under the given path or the core's first search path, then under its second;
+   reads the file found and closes it. */
+extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, const char* path) {
+    igStringRef name(fileName);
+    if (!name._string || !strlen(name._string)) {
+        name = D_00429AD8;
+    }
+    database->_databaseFile.instantiate(func_00160E30(database));
+    igFile* file = database->_databaseFile->vfunc5C(name._string, D_00429AE8);
+    if (!file) {
+        if (!path || !strlen(path)) {
+            path = (const char*)func_00135570(D_00470908);
+        }
+        if (path && strlen(path)) {
+            igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
+            folder->_folderName = path;
+            igRef<igStringObj> full = folder->vfunc54(name._string);
+            const char* text = full->_buffer;
+            file = database->_databaseFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+        }
+    }
+    if (!file) {
+        igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
+        folder->_folderName = (const char*)func_00135580(D_00470908);
+        igRef<igStringObj> full = folder->vfunc54(name._string);
+        const char* text = full->_buffer;
+        file = database->_databaseFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+    }
+    if (!file) {
+        database->_databaseFile = NULL;
+        return false;
+    }
+    func_0016ACE0(database->_databaseFileName, file->_fileName._string);
+    func_0013DD90(database, database->_databaseFile);
+    database->_databaseFile->vfunc60();
+    database->_databaseFile = NULL;
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D410);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
@@ -19328,7 +19373,49 @@ void igRegistry::vfunc28() {
     func_00161BB0(_valueTable, 0x100);
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_004298A8[];
+extern "C" char D_00429AE8[];
+extern "C" void func_001671A0(igRegistry* registry);
+extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite);
+/* Loads the registry file: the given name (alchemy.ini when empty) in the current directory,
+   then under the given path or the core's first search path, then under its second. */
+extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const char* path) {
+    igStringRef name(fileName);
+    if (!name._string || !strlen(name._string)) {
+        name = D_004298A8;
+    }
+    igFile* file = registry->_registryFile->vfunc5C(name._string, D_00429AE8);
+    if (!file) {
+        if (!path || !strlen(path)) {
+            path = (const char*)func_00135570(D_00470908);
+        }
+        if (path && strlen(path)) {
+            igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
+            folder->_folderName = path;
+            igRef<igStringObj> full = folder->vfunc54(name._string);
+            const char* text = full->_buffer;
+            file = registry->_registryFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+        }
+    }
+    if (!file) {
+        igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
+        folder->_folderName = (const char*)func_00135580(D_00470908);
+        igRef<igStringObj> full = folder->vfunc54(name._string);
+        const char* text = full->_buffer;
+        file = registry->_registryFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+    }
+    if (!file) {
+        return false;
+    }
+    func_001671A0(registry);
+    func_00167270(registry, registry->_registryFile, 1);
+    registry->_registryFile->vfunc60();
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
+#endif
 
 extern "C" const char* func_00167980(igRegistry* registry, int section);
 extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
@@ -24023,7 +24110,62 @@ int igOsServices::vfunc68(int arg, int* first, int* second) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186460);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001865A0);
+extern "C" char D_0042EAF0[];
+extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index);
+/* Prints the two-bit page states of an address range, 64 pages (of 0x1000 bytes) a line, each
+   line led by its address; one packed table per 64 MB in D_00470B70. */
+extern "C" void func_001865A0(igOsServices* self, unsigned int address, int size) {
+    unsigned int table;
+    unsigned int entry;
+    unsigned int count;
+    int length;
+    unsigned int* bits;
+    unsigned int firstTable;
+    unsigned int lastTable;
+    unsigned int stop;
+    unsigned int firstEntry;
+    unsigned int lastEntry;
+    unsigned int end;
+    char line[256];
+    firstEntry = (address & 0x3FFFFFF) >> 12;
+    end = address + size;
+    lastTable = end >> 26;
+    firstTable = address >> 26;
+    table = firstTable;
+    count = 0;
+    length = 0;
+    lastEntry = (end & 0x3FFFFFF) >> 12;
+    if (size == 0) {
+        return;
+    }
+    for (; table <= lastTable; table++) {
+        bits = (unsigned int*)D_00470B70[table];
+        if (bits) {
+            entry = firstTable < table ? 0 : firstEntry;
+            stop = table < lastTable ? 0x4000 : lastEntry;
+            for (; entry < stop; entry++, count++, address += 0x1000) {
+                func_00186A60(bits, entry);
+                int column = count & 0x3F;
+                if (column == 0) {
+                    sprintf(line, D_0042EAF0, address);
+                    length = 11;
+                }
+                line[length++] = func_00186A60(bits, count) + '0';
+                if (column == 0x3F) {
+                    strcpy(line + length, D_00429A10);
+                    func_00164010(line);
+                    func_00164260();
+                    length = 0;
+                }
+            }
+        }
+    }
+    if ((count & 0x3F) == 0) {
+        strcpy(line + length, D_00429A10);
+        func_00164010(line);
+        func_00164260();
+    }
+}
 
 extern "C" char D_0042EB10[];
 extern "C" char D_0042EB30[];

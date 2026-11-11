@@ -1,33 +1,31 @@
-# alch1169lo chain hand-off (alchemy_1169E0 below 0x160000; after alch364)
-Scripts: `build/alch364/` (apply.py, guard.py with R set; chkdiff.py prints the differing lines of
-build/try/alchemy_1169E0.chk; log1.py FILE appends a text file to matching-log "## alch364";
-mvcls.py was this lane's one-off class move). One try of the unit takes about 60-100 s.
+# alch1169lo chain hand-off (alchemy_1169E0, both halves; after alch367)
+Scripts: `build/alch367/` (apply.py, guard.py, addrow.py, log1.py with R set; chkdiff.py prints the
+differing lines of build/try/alchemy_1169E0.chk; combine.py joins block files; mk5840.py builds
+the igRegistry twin block from a func_0013D410 block). One try of the unit takes about 60-100 s.
 Candidates: `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py
-alchemy/alchemy_1169E0 116A00 160000 257 500` (smallest first).
+alchemy/alchemy_1169E0 116A00 18D5C0 257 500` (smallest first).
 
-Done in alch364 (matching-log "## alch364")
-- func_00135060 exact, bare (1268 bytes, second build). igNamedPoolRecord/igNamedPoolTable now
-  sit above it (moved unchanged; it calls the table's slots 0xA0/0xA4). igArkCore 0x04/0x08 are
-  `_metaObjectCount`/`_metaFieldCount`.
-- vfunc70__11igMediaFileFPCce exact, bare (712 bytes, first try): a copy of igPsx2File::vfunc70.
-  Look for more igMediaFile/igPsx2File and igMemoryFile twins before writing from asm.
+Done in alch367 (matching-log "## alch367")
+- No igMediaFile/igPsx2File/igMemoryFile twins are left (both classes miss 0x54/0x64/0x6C/0x90).
+- func_0013D410 and its twin func_00165840 guarded with rows (96 diff each, same length): the
+  name handling and the first open match; the folder blocks differ (row).
+- func_001865A0: exact, bare (460 bytes; C89 declarations `table; entry; count; length; bits;
+  firstTable; lastTable` gave every s-register; the `address` parameter is the running address).
 
-What worked: `meta = func_00120590(NULL); X::_Meta = meta; func_0015D9B0(meta, name);` with one
-reused local (writing the global and passing it re-reads it); a call argument equal to a constant
-the previous store left in a1 (`func_00138B10(k_shallowCopyMethod, 1)`); the `_data == NULL ? 0 :
-(int)(func_0014F670(_data) / sizeof(igObject*))` capacity spelling from func_0014CFB0.
+What worked: `igStringRef name(fileName); if (!name._string || !strlen(name._string)) name = X;`
+(operator=(const char*) is the target's inline); `_databaseFile.instantiate(func_00160E30(db))`
+for the release-then-instantiate order. MWCC numbered the first six C89 locals of func_001865A0
+in reverse (first declared -> s5): declare in the reverse of the wanted s0..s5 order.
+Avoid: `igStringObj::getString()` on a slot-0x54 temporary or a `const igRef&` binding (+2 words).
 
 Open targets, in order
-1. func_0013D410 (340 instr.): igFile open; m2c draft in tools-shared m2c/alchemy/alchemy_13C170/.
-   Four inlined string-table lookups (`D_00470A60` made lazily by func_0014D240(0x10) and
-   func_0014D040, then func_0014D190(table, text)) and igStringRef releases (func_0016BEE0);
-   look for an existing inline for that lookup before writing it out. Untried.
-2. func_00135FF0 (~490 asm lines): releases core->_eventTracker-ish fields at 0x34/0x3C/0x38 of
-   `core->_unknown40`, then loops over D_00470AB8/D_00470AB0 lists calling slots 0x80/0x14C and
-   func_0013FC50. Untried.
-3. vfunc6C__9igIGBFileFv, igCallStackTracer vfunc68, func_00136910, func_00156F10,
-   func_00154A70, func_00155180; then func_0015E830 (the arkRegister core every registerClass
-   calls: 11 arguments in a0..t3, a 0x1B0 frame, a by-value igObjectRef return; untried).
-4. func_00146EA0 (guarded, row): one try left at most; fill loops' count/data/index at the top.
+1. func_0013D410 / func_00165840 (rows): one idea left, an igFolder member or helper that puts
+   the folder pointer load after the pool test; solve one, copy to the other with mk5840.py.
+2. func_00135FF0 (igArkCore shutdown, ~500 asm lines; many void* fields of igArkCore at
+   0x40..0x68 to type first), func_00136910 (igArkCore setup/teardown, as large), igIGBFile
+   vfunc6C, igCallStackTracer vfunc68, func_00156F10, func_00154A70, func_00155180.
+3. Upper half from cands_range: func_00173680 (bitfield-heavy memory pool block header; size
+   bits at 0x0/0x3/0x8/0xB: needs a bitfield struct first), func_00180430, func_00173C80, ...
+4. func_0015E830 (arkRegister core), func_00146EA0 (row; one try left).
 Skip: vfunc68__9igIGBFileFv (rename first) and the brief's Skip list.
-Read: hard-functions row for func_00146EA0; matching-log "## alch361", "## alch364".
+Read: hard-functions rows for func_0013D410, func_00165840; matching-log "## alch367".
