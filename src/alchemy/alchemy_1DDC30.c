@@ -85,6 +85,7 @@
 #include "alchemy/igInfo.h"
 #include "alchemy/igIniShaderFactory.h"
 #include "alchemy/igIntList.h"
+#include "alchemy/igMath.h" /* hand: alch318 (igFabs) */
 #include "alchemy/igIntListList.h"
 #include "alchemy/igInterpretedShader.h"
 #include "alchemy/igInterpretedShaderData.h"
@@ -11017,16 +11018,62 @@ void igMorphInstance::vfunc40() {
     func_00213D90(this, 4, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002209F0);
-
 /* View of the node class whose meta is D_00472EF8 (no field metadata; its traversal callback is
    func_002087A0). Invented name (alch252). */
 struct UnkMorphNode {
     unsigned char _unknown00[0x2C];
     igFloatList* _coef; /* 0x2C */
-    unsigned char _unknown30[0x4];
+    igIntList* _active; /* 0x30: indices of the coefficients that are not zero (alch318) */
     igMorphSequence* _morphSeq; /* 0x34 */
+    struct UnkMorphTargetSet* _targetSet; /* 0x38 (alch318) */
 };
+
+/* Views for func_002209F0 (alch318): the object at UnkMorphNode 0x38 keeps a list of targets at
+   0x10; each target takes the active coefficient count (slot 0x58), then each active
+   coefficient's weight (slot 0x60) and index (slot 0x68). Invented names. */
+struct UnkMorphTargetSet {
+    unsigned char _unknown00[0x10];
+    igObjectList* _targets; /* 0x10 */
+};
+class UnkMorphTarget : public igObject {
+public:
+    virtual void vfunc54(); /* 0x54 placeholder */
+    virtual void vfunc58(unsigned int count); /* 0x58 */
+    virtual void vfunc5C(); /* 0x5C placeholder */
+    virtual void vfunc60(unsigned int index, float weight); /* 0x60 */
+    virtual void vfunc64(); /* 0x64 placeholder */
+    virtual void vfunc68(unsigned int index, int coef); /* 0x68 */
+};
+
+/* Rebuilds the list of the coefficients that are not (nearly) zero, then hands each target
+   of the node's set the active count and each active coefficient with its index. */
+extern "C" void func_002209F0(UnkMorphNode* node) {
+    node->_active->_count = 0;
+    unsigned int count = node->_coef->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        if (igFabs(((float*)node->_coef->_data)[i]) > 5e-7f) {
+            int index = node->_active->getCount();
+            igIntList* list = node->_active;
+            if (index < list->getCapacity()) {
+                list->_count++;
+            } else {
+                func_0013A480(list, index + 1, sizeof(int));
+            }
+            ((int*)list->_data)[index] = i;
+        }
+    }
+    igObjectList* targets = node->_targetSet->_targets;
+    unsigned int active = node->_active->_count;
+    for (int j = 0; j < targets->_count; j++) {
+        UnkMorphTarget* target = ((UnkMorphTarget**)targets->_data)[j];
+        target->vfunc58(active);
+        for (unsigned int k = 0; k < active; k++) {
+            int coef = ((int*)node->_active->_data)[k];
+            target->vfunc60(k, ((float*)node->_coef->_data)[coef]);
+            target->vfunc68(k, coef);
+        }
+    }
+}
 
 extern "C" void func_002209F0(UnkMorphNode* node);
 
