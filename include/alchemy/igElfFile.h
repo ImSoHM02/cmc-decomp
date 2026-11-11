@@ -34,7 +34,7 @@ class igElfFile : public igProgramFile {
 public:
     IG_DECLARE_META(igElfFile)
     virtual void vfunc54(); /* 54: func_0017F7A0 (vtab2) */
-    virtual void vfunc58(); /* 58: func_0017F800 (vtab2) */
+    virtual igResult vfunc58(const char* fileName); /* 58: func_0017F800 (vtab2); reads the ELF headers after igProgramFile's open */ /* hand: alch359 */
     virtual igResult vfunc5C(); /* 5C: func_0017FAC0 (vtab2); igResult through a0, this in a1 */ /* hand: rename4 */
     virtual igResult vfunc64(void* buffer, int size, int count); /* 64: func_0017FC60 (vtab2) */
     virtual igResult vfunc68(); /* 68: func_0017FF60 (vtab2) */

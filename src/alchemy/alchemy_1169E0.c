@@ -22173,7 +22173,7 @@ void igElfFile::vfunc54() {
     _symbols = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__9igElfFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__9igElfFileFPCc);
 
 igResult igElfFile::vfunc5C() {
     if (_sectionHeaders) {
@@ -22689,7 +22689,7 @@ void igProgramFile::vfunc54() {
     _file = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igProgramFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igProgramFileFPCc);
 
 igResult igProgramFile::vfunc5C() {
     _file->vfunc58();

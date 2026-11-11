@@ -18,7 +18,7 @@ class igProgramFile : public igObject {
 public:
     IG_DECLARE_META(igProgramFile)
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual igResult vfunc58(const char* fileName); /* 0x58 open: sets _fileName and the file; a0 is the igResult return slot, a1 this */ /* hand: alch359 */
     virtual igResult vfunc5C(); /* 0x5C close: the file's 0x58, then this class's 0x54; a0 is the igResult return slot, a1 this */ /* hand: rename4 */
     virtual igResult vfunc60(int offset, int size, void** buffer); /* 0x60 reads size bytes at offset into a new buffer */ /* hand: rename30 */
     virtual igResult vfunc64(void* buffer, int size, int count); /* 0x64 */ /* hand: alch20, alch33 */
