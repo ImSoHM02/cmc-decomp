@@ -3527,7 +3527,53 @@ igMetaObject* igVertexArray1_1::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegisterFields__20igPsx2VertexArray1_1Fv);
+igMetaField* D_00471B20;
+igMetaField* D_00471B28;
+igMetaField* D_00471B30;
+igMetaField* D_00471B38;
+igMetaField* D_00471B40;
+igMetaField* D_00471B48;
+igMetaField* D_00471B50;
+
+void igPsx2VertexArray1_1::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_001252B0};
+    static const char* names[] = {"_pBlendedVertsList", "_pBlendedNormsList", "_pWaitSeqList", "_lastArrayUsed", "_lSequence", "_textureCoordCompiled", "_multipassCompiled"};
+    static igMetaField** slots[] = {&D_00471B20, &D_00471B28, &D_00471B30, &D_00471B38, &D_00471B40, &D_00471B48, &D_00471B50};
+    static int offsets[] = {0x30, 0x34, 0x38, 0x3C, 0x40, 0x48, 0x88};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 7);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igPointerList::_Meta) {
+        igPointerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igPointerList::_Meta;
+    field->_persistent = false;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igPointerList::_Meta) {
+        igPointerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igPointerList::_Meta;
+    field->_persistent = false;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    if (!igPsx2LongList::_Meta) {
+        igPsx2LongList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igPsx2LongList::_Meta;
+    field->_persistent = false;
+    igMetaField* intField = func_0015DB30(meta, first + 3);
+    func_0014CB20(intField, -1);
+    intField->_persistent = false;
+    func_0015DB30(meta, first + 4)->_persistent = false;
+    igIntArrayMetaField* arrField = (igIntArrayMetaField*)func_0015DB30(meta, first + 5);
+    arrField->_num = 16;
+    arrField->_persistent = false;
+    func_0015DB30(meta, first + 6)->_persistent = false;
+    func_0015DBF0(meta, names, slots, offsets, first);
+    _Meta->_writeProxy = igVertexArray1_1::getClassMeta;
+}
 
 igPsx2LongList* igPsx2LongList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -5971,7 +6017,56 @@ void igPointSpriteExt::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6970);
+extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, float* bottom, float* top,
+                              float* nearPlane, float* farPlane);
+extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ);
+extern "C" void func_001DA360(igMatrix44f* matrix, const igVec3f* scale);
+extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+
+/* Rebuilds the sprite matrices when the render destination's size changed: the frustum of the
+   saved projection, an orthographic matrix of the window size, and the frustum matrix scaled
+   to pixels; the modelview is then the saved modelview times it. */
+extern "C" void func_001A6970(igPointSpriteExt* ext) {
+    int width;
+    int height;
+    ext->_context->getRenderDestinationSize(ext->_context->getRenderDestination(), &width, &height);
+    if (ext->_currentWindowWidth != width || ext->_currentWindowHeight != height) {
+        ext->_currentWindowWidth = width;
+        ext->_currentWindowHeight = height;
+        float halfWidth = (float)width / 2.0f;
+        float halfHeight = (float)height / 2.0f;
+        func_001DB9E0(&ext->_previousProjection, &ext->_frustumLeft, &ext->_frustumRight,
+                      &ext->_frustumBottom, &ext->_frustumTop, &ext->_frustumNear,
+                      &ext->_frustumFar);
+        func_001DAA00(&ext->_orthoMatrix, -halfWidth, halfWidth, -halfHeight, halfHeight,
+                      ext->_frustumNear, ext->_frustumFar);
+        float rl = 1.0f / (ext->_frustumRight - ext->_frustumLeft);
+        ext->_modelviewMatrixFrustum.m[0][0] = 2.0f * ext->_frustumNear * rl;
+        ext->_modelviewMatrixFrustum.m[1][0] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[2][0] = rl * (ext->_frustumRight + ext->_frustumLeft);
+        ext->_modelviewMatrixFrustum.m[3][0] = 0.0f;
+        float tb = 1.0f / (ext->_frustumTop - ext->_frustumBottom);
+        ext->_modelviewMatrixFrustum.m[0][1] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[1][1] = 2.0f * ext->_frustumNear * tb;
+        ext->_modelviewMatrixFrustum.m[2][1] = tb * (ext->_frustumTop + ext->_frustumBottom);
+        ext->_modelviewMatrixFrustum.m[3][1] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[0][2] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[1][2] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[2][2] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[3][2] = -1.0f;
+        ext->_modelviewMatrixFrustum.m[0][3] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[1][3] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[2][3] = -1.0f;
+        ext->_modelviewMatrixFrustum.m[3][3] = 0.0f;
+        igVec3f scale;
+        scale.x = 0.5f * width;
+        scale.y = 0.5f * height;
+        scale.z = 1.0f;
+        func_001DA360(&ext->_modelviewMatrixFrustum, &scale);
+    }
+    func_001D9B90(&ext->_modelviewMatrix, &ext->_previousModelview, &ext->_modelviewMatrixFrustum);
+}
 
 void igPointSpriteExt::vfunc88(int index, const igVec3f* value) {
     igVec3f* positions = (igVec3f*)_vertexArray->_vdata[16];
@@ -7485,7 +7580,72 @@ extern "C" void func_001B1500(igTgaLoader* loader, unsigned char* pixel) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B15F0);
+extern "C" int func_001B15F0(igTgaLoader* loader, int imageType, int width, int* format, int* rowSize,
+                             int* quality, bool* rle) {
+    *rowSize = width;
+    *rle = false;
+    *quality = 100;
+    switch (imageType) {
+    case 1:
+        *format = 0x10000;
+        break;
+    case 6:
+        *format = 0;
+        break;
+    case 2:
+        *format = 0x10000;
+        *rowSize = *rowSize * 2;
+        break;
+    case 3:
+        *format = 8;
+        *rowSize = *rowSize * 2;
+        break;
+    case 4:
+        *format = 5;
+        *rowSize = *rowSize * 3;
+        break;
+    case 5:
+        *format = 7;
+        *rowSize = *rowSize * 4;
+        break;
+    case 7:
+        *format = 0x10000;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 8:
+        *format = 0x10000;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 12:
+        *format = 0;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 9:
+        *format = 8;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 10:
+        *format = 5;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 11:
+        *format = 7;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    default:
+        *format = -1;
+        *rowSize = -1;
+        *quality = -1;
+        break;
+    }
+    return *format;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__11igTgaLoaderFP11igStringObjP7igImage);
 
