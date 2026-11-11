@@ -5617,3 +5617,24 @@ exact, all bare in place (`apply.py`):
   (see their rows).
 - cands2.py skips only functions whose mangled name is in hard-functions.md; rows name the
   demangled form, so its "fresh" list included four functions with rows.
+
+## alch293
+
+- Exact: `func_001B15F0` (TGA pixel kind to format and row size; a switch in its laid-out case
+  order, the `*rle = false` store before `*quality = 100` sets the delay-slot order);
+  `igGeometryAttr1_5::vfunc7C` (C89 declarations at the top, `data`, `i`, `format` in that
+  order, give the target's s3/s2/s1; declared in the loop they come out reversed);
+  `igPsx2VertexArray1_1::arkRegisterFields` (the igVertexArray1_1 twin's form; slot variables
+  defined as `D_00471B20`..`D_00471B50`, names in config/alchemy_names.txt for a rename batch).
+- Exact as hand-written asm functions: `func_001D9B90`, `func_001D9D70` (VU0 matrix products with
+  `mtsab`/`qfsrv` unaligned loads and `prot3w`/`pcpyud` stores, no stack frame; twins
+  `func_001D9B10` and `func_001D9F90`). MWCC's assembler takes `mtsab`, `qfsrv`, `qmtc2.ni`,
+  `qmfc2.ni`, `prot3w` and `pcpyud` as written. `build/alch293/s2asm.py` turns a splat .s into
+  the asm body.
+- Skipped for a rename batch (the mangled `Fv` name lacks arguments the code uses):
+  igImage::vfuncA8 and igPsx2Image::vfuncA8 (a1, an igFile-like stream with slot 0x64),
+  igVertexArray2Helper::vfuncB0 (a1-a3: component, index, byte value), and the
+  igPsx2VisualContext slots igLightAttr::vfunc58 calls: vfunc128 `(int type)` returning int,
+  vfunc15C `(int lightId, const igVec3f& direction)`.
+- `func_001DC0A0` is compiled C with VU0 macro code in the middle (a slerp; `mula.s`, stack
+  frame in a delay slot), like `func_001D8250`: not an asm function.

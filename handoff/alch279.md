@@ -1,38 +1,41 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Candidates:
-`py -3 build/<lane>/cands2.py 80`, copying the .py tools from build/alch291 (set R in apply.py,
-dumpasm.py, guard.py). The PS2 layer is 23DC20..261EF0; igPsx2* classes in 1911B0 are in scope.
-cands2 only skips mangled names found in hard-functions.md: grep the demangled
-`Class::vfuncNN` in the rows before you start on a "fresh" candidate.
+`py -3 build/<lane>/cands2.py 200`, copying the .py tools from build/alch293 (set R in apply.py,
+dumpasm.py, guard.py, rowcheck.py, docs/names scripts). `rowcheck.py LIST LO HI` filters the cands2
+output to these units and marks rows by demangled name (ROW/DONE). PS2 layer 23DC20..261EF0 is out.
 
-Done by alch291 (log "## alch291"): igPsx2VertexArray2::vfunc54 and igVisualContext::vfunc424
-exact; igObjectList::setObject (counted set, ruling rename21) is in the header now;
-func_001A8A10 takes `igRef<igVertexDataList>` by value. Guarded (rows updated):
-igGeometryAttr1_5 vfuncA0/8C/90, igPsx2VisualContext::vfunc2B8.
+Done by alch293 (log "## alch293"): func_001B15F0, igGeometryAttr1_5::vfunc7C,
+igPsx2VertexArray1_1::arkRegisterFields in C; func_001D9B90 and func_001D9D70 as hand-written
+asm functions (VU0 + mtsab/qfsrv; `s2asm.py FILE.s` writes the body, `mk.py` wraps it).
 
 Open targets, in order
-1. igVisualContext::vfunc41C (398 lines; asm in asm/nonmatchings/alchemy/alchemy_1911B0/
-   vfunc41C__15igVisualContextFPP8igObjectUiPCc.s): use `_customStates->setObject(i, obj)`
-   after `find(NULL)` for both lists, as 424 does.
-2. igPsx2VertexStream 0x60 (func_001C7DE0.s, 440 lines): a lane of its own.
-3. Rows, one try each: igGeometryAttr1_5::vfuncA0 (inline vertex-count helper),
-   vfunc8C/90 (format class with inline getter/setter), vfunc80, igVisualContext::vfunc408,
-   func_001D7600, func_001A7C10, igGeometryAttr1_5 vfunc58, func_001B2270,
-   igPsx2VertexStream::vfunc58, igVisualContextAttrDefaultManager::vfunc58.
+1. igVisualContext::vfunc41C (398 lines): `_customStates->setObject(i, obj)` after `find(NULL)`
+   on both lists, as vfunc424 does. Untried.
+2. Fresh func_ candidates (no rows): func_001A6970 (igPointSpriteExt projection, FP heavy),
+   func_001C3C50, func_001C2CC0 (inline "handle in use" loop + slot 0x200), func_001CC450
+   (morph loop; 5th/6th args unknown classes: t1 has an igObject ref at 0x18 and slot 0x88,
+   t0 slot 0x6C), then the 1C9820 morph loops (func_001C9A30, C9C90, C9FA0, CA240, CA510 ...).
+3. After the rename batch in docs/proposed-names.md (alch293): igImage/igPsx2Image::vfuncA8,
+   igVertexArray2Helper::vfuncB0, igLightAttr::vfunc58 (needs igPsx2VisualContext 0x128/0x15C).
+   Most igPsx2VisualContext `Fv` candidates take arguments: check a1-a3 before starting.
+4. Rows from the alch291 list (one try each), igPsx2VertexStream 0x60 (a lane of its own).
 
 What worked
-- A field set from a creating call: a named take-over local, then `_field = local;` (a
-  temporary re-reads itself in its release).
-- An igRef copy the caller makes and releases around a call: the callee takes the igRef by value.
-- A bool slot result `andi`-ed in the call's delay slot: store it in an `int` local.
-- `bne s5,v1` vs `bne v1,s5`: swap the compare's operands.
-- Gates run in about a minute here even after a header change.
+- Register order of locals: C89 declarations at the top, first declared gets the highest s-reg
+  (vfunc7C: `data; i; format;` gave s3/s2/s1).
+- Store order before a branch: swap the two statements to move which one fills the delay slot.
+- Switch cases are laid out in source order; write them in the target's order.
+- arkRegisterFields: the igVertexArray1_1 twin form; unnamed slot variables defined as D_ names
+  (the bss .s defines them too; the build stays byte-identical).
+- Hand-written VU0 routines (no frame, alignment test, mtsab/qfsrv) are asm functions; MWCC
+  assembles the MMI ops as written. func_001DC0A0/func_001D8250 are compiled C with VU0: skip.
 
 Avoid
 - Shell heredocs or several steps in one command (refused): write scripts with Write.
-- Bitfields for the vertex format (worse: byte tests, FPR copies).
+- Bitfields for the vertex format.
 
 Skip: as before (igCapabilityManager::vfunc58; func_00114110; igRef/igStringRef dtor copies;
 func_00103A30; igVec*MetaField vfuncDC; vtable ctors/dtors, instantiateVtable; func_001B0420;
 igVec `__as__`; func_001DB710/7E0; func_001ADB90..ADDC0; igPsx2ImageConvert 0x64/0x68;
-igPsx2VisualContext vfunc100; func_001D8250 (VU0); igVertexArray2Helper::vfuncAC).
+igPsx2VisualContext vfunc100; func_001D8250, func_001DC0A0 (VU0 in C);
+igVertexArray2Helper::vfuncAC).
