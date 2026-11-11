@@ -30,6 +30,8 @@ extern "C" int func_00245ED0(int ch);
 extern "C" void func_00246090(int ch);
 
 extern int D_0047A420;
+extern volatile int D_0047EC40;
+extern volatile int D_0047EC48;
 
 extern short D_0047A490;
 extern short D_0047A492;
@@ -480,7 +482,37 @@ extern "C" short func_002446A0(short* p)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002446B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244BE0);
+struct Ps2Frame { char _00[0x30]; int _30; int _34; int _38; int _3C; char _40[0x180]; };
+extern Ps2Frame D_0047A9E0[];
+extern int D_003F8D90;
+extern "C" int func_00244BE0(Ps2Node18* node)
+{
+    int found = 0;
+    int* p;
+    int n;
+    Ps2Frame* f;
+    do {
+        for (p = (int*)node->_0C; (unsigned int)p < (unsigned int)node->_10; p++) {
+            if (p[0] == D_003F8D90 && p[2] == 0x1234) {
+                n = p[1];
+                if (n == p[3] && n < 16) {
+                    n = (n > 1) ? n - 1 : 0;
+                    f = &D_0047A9E0[n];
+                    if (p[12] == 7) {
+                        p[10] = f->_38;
+                        p[11] = f->_3C;
+                    } else {
+                        p[10] = f->_30;
+                        p[11] = f->_34;
+                    }
+                    found = 1;
+                }
+            }
+        }
+        node = node->_next;
+    } while (node);
+    return found;
+}
 
 extern "C" void func_00244CB0(Ps2Node18* node)
 {
@@ -568,7 +600,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244ED0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002452B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002454F0);
+extern "C" void func_002452B0(int ch, Ps2Chan* c);
+
+extern "C" int func_002454F0(int ch)
+{
+    Ps2Chan* c = D_0047A600[0];
+    if (c) {
+        D_0047EC40 &= ~0x20;
+        D_0047EC48 &= ~0x20;
+        func_002452B0(ch, c);
+    }
+    asm("sync");
+    asm("ei");
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245550);
 

@@ -642,6 +642,21 @@ extern "C" void func_002608C0()
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260900);
 
+struct Ps2TMode {
+    unsigned int CLKS : 2;
+    unsigned int GATE : 1;
+    unsigned int GATS : 1;
+    unsigned int GATM : 2;
+    unsigned int ZRET : 1;
+    unsigned int CUE : 1;
+    unsigned int CMPE : 1;
+    unsigned int OVFE : 1;
+    unsigned int EQUF : 1;
+    unsigned int OVFF : 1;
+    unsigned int p0 : 20;
+};
+struct Ps2TCount { unsigned int COUNT : 16; unsigned int p0 : 16; };
+
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260B90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260C20);
@@ -719,20 +734,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260FB0);
 #endif
 
 #ifdef NON_MATCHING
-struct Ps2TMode {
-    unsigned int CLKS : 2;
-    unsigned int GATE : 1;
-    unsigned int GATS : 1;
-    unsigned int GATM : 2;
-    unsigned int ZRET : 1;
-    unsigned int CUE : 1;
-    unsigned int CMPE : 1;
-    unsigned int OVFE : 1;
-    unsigned int EQUF : 1;
-    unsigned int OVFF : 1;
-    unsigned int p0 : 20;
-};
-struct Ps2TCount { unsigned int COUNT : 16; unsigned int p0 : 16; };
 extern Ps2TMode D_0047D770;
 extern int D_0047D768;
 
