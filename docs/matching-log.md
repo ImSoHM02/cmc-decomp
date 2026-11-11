@@ -5567,3 +5567,17 @@ exact, all bare in place (`apply.py`):
 - Exact and unguarded in place: `func_002454F0` (sync/ei asm lines, `func_002452B0(ch, c)`), `func_00244BE0`, `func_00245890` (lever: `size * sizeof(Ps2DmaTag) + 0x7F` for the allocation, so it is not CSE'd with the pointer arithmetic's `size * 16`), `func_00245A20`. `Ps2Chan` (241750) now has its fields to 0x40 and the byte-0x40 bitfields (`c->_40b0` replaces `c->_40 & 1`); `Ps2DmaTag` added; `Ps2Slot64q` (251940) names `_28`; `Ps2TMode`/`Ps2TCount` (25BE10) moved out of the guard above `func_00260B90`.
 - Rows: `func_00245550`/`func_002456F0`, `func_00260B90`, `func_00261A50` (with `func_00245BB0`), `func_002557A0`.
 - Skipped as waiting for the data split (switch tables in assembly data): `func_00241EB0` (`jtbl_0043B000`), `func_00259480` (`jtbl_0043B560`), `func_00258D90` (`jtbl_0043B4E0`). VU0 bodies with C loops: `func_0023FC10`, `func_0023F780`, `func_0023FB10`, `func_0023F9E0`, `func_0023F880`.
+
+## alch290
+- Exact in place (bare): `func_0015B0B0` (the release twin of `func_0015B000`), `func_0015DBF0`,
+  `func_0015DF00` (lever: `int next = func_0015DFD0(child); next += base;` gives `addu v0, v0, s1`;
+  `base + f()`, `f() + base` and a `size` local do not), `func_0015E1E0`, `func_0015F6C0`,
+  `func_0015F8E0` (templates: `func_0015F790`/`func_0015F840`), `func_001671A0` (count re-read
+  into the same local before the clearing loop), `func_002078B0`, `func_002017F0`.
+- Retyped (extern "C", no mangling): `func_0015E1E0`/`func_0015E2B0` take `(igMetaObject* meta,
+  igMetaField* field)` (the 1DDC30 caller passes the field in a1), `func_0015DF00` takes and returns
+  `igMetaObject*`, `func_0015E2E0` takes `igMetaObject*`. With `void*` parameters and a cast local,
+  the two arguments' s registers came out swapped.
+- Row: `func_0015FAE0` (write-proxy meta register). Skipped for a signature: `func_0016C7D0` calls
+  `igStringTable::vfunc58` with `(char* string, int offset)` (placeholder `Fv`).
+- Gates: build OK, 4/4, 0 WARN/HIT, 9 better, 0 worse; 8490 -> 8499.
