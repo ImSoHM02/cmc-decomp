@@ -18531,6 +18531,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001689F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168D40);
 
+#ifdef NON_MATCHING
 /* Unloads a resource's directory by name: when its loaded count drops to 0 it leaves the
    directory list (and stops being the image directory). */
 extern "C" void func_00168E40(igResource* resource, const char* name) {
@@ -18539,13 +18540,17 @@ extern "C" void func_00168E40(igResource* resource, const char* name) {
         return;
     }
     if (--directory->_loadedRefCount <= 0) {
-        int index = resource->_directoryList->find(directory._ptr);
+        igDirectoryList* list = resource->_directoryList;
+        int index = list->find(directory);
         resource->_directoryList->removeAt(index);
-        if (resource->_imageDirectory._ptr == directory._ptr) {
+        if (directory._ptr == resource->_imageDirectory._ptr) {
             resource->_imageDirectory = NULL;
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169000);
 
@@ -21944,42 +21949,7 @@ extern "C" void* func_00185AC0(igOsServices* services, int size) {
     return (void*)services->vfunc30();
 }
 
-/* igOsServices slot 0x28: maps size bytes at address (anywhere for a null address) by growing
-   the break, then runs slot 0x50 mode 3 over the range; -1 on failure. */
-extern "C" int func_00185BA0(igOsServices* self, unsigned int address, int size) {
-    int result = -1;
-    if (address == 0) {
-        result = self->vfunc58(size);
-        if (result == -1) {
-            result = self->vfunc78(size);
-        }
-    } else if (self->vfunc54(address, size)) {
-        result = address;
-    } else {
-        unsigned int top = self->vfunc30();
-        if (top == address) {
-            result = self->vfunc78(size);
-            if (result != address && result != -1) {
-                self->vfunc78(-size);
-                result = -1;
-            }
-        } else if (top >= address) {
-            unsigned int end = address + size;
-            if (top < end && self->vfunc54(address, top - address)) {
-                int grow = end - top;
-                result = self->vfunc78(grow);
-                if (result != address && result != -1) {
-                    self->vfunc78(-grow);
-                    result = -1;
-                }
-            }
-        }
-    }
-    if (result != -1) {
-        self->vfunc50(3, (void*)result, size);
-    }
-    return result;
-}
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185BA0);
 
 /* Releases address..address + size: when the range ends at slot 0x30's top, slot 0x78 with -size
    then slot 0x50 mode 0 over what it returns; otherwise slot 0x7C. */
@@ -23196,8 +23166,8 @@ igResult igPsx2Thread::vfunc70() {
     param.entry = (void*)func_0018AE60;
     param.stack = _stack;
     param.stackSize = _stackSize;
-    param.gpReg = D_00476670;
     param.initPriority = _priority / 2;
+    param.gpReg = D_00476670;
     D_00470B30->vfunc58(this);
     _threadID = CreateThread(&param);
     if (_threadID < 0) {
