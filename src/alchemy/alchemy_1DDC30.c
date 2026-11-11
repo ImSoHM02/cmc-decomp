@@ -11221,7 +11221,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D180);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D270);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D5C0);
+extern "C" void func_001DC0A0(igQuaternionf* out, const igQuaternionf* a, const igQuaternionf* b, float t);
+extern "C" void func_001DC2B0(igQuaternionf* out, const igQuaternionf* a, const igQuaternionf* b, float t);
+/* The rotation between keys from and to at t, by the rotation interpolation method: 0 holds from, 3 uses func_001DC0A0, others func_001DC2B0. */
+extern "C" void func_0022D5C0(igTransformSequence1_5* sequence, igQuaternionf* out, int from, int to, float t) {
+    if (sequence->_interpolationMethod[1] == 0) {
+        *out = ((igQuaternionf*)sequence->_quatList->_data)[from];
+    } else if (sequence->_interpolationMethod[1] == 3) {
+        func_001DC0A0(out, &((igQuaternionf*)sequence->_quatList->_data)[from], &((igQuaternionf*)sequence->_quatList->_data)[to], t);
+    } else {
+        func_001DC2B0(out, &((igQuaternionf*)sequence->_quatList->_data)[from], &((igQuaternionf*)sequence->_quatList->_data)[to], t);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D670);
 

@@ -16117,7 +16117,15 @@ extern "C" void func_001680E0() {
     D_0046E844 = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168110);
+extern "C" igDirectory* func_00168400(igResource* resource);
+extern "C" char D_0042B1F0[];
+/* The directory a resource knows by name: func_00168400's for D_0042B1F0, else the one in its directory list. */
+extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name) {
+    if (strcmp(name, D_0042B1F0) == 0) {
+        return func_00168400(resource);
+    }
+    return (igDirectory*)func_00161F90(resource->_directoryList, igDirectory_k_name, name);
+}
 
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory) {
     func_00161B00(resource->_directoryList, directory);
@@ -16162,7 +16170,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169540);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
 
-extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key);
+extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name);
 extern "C" void func_00169540(igDirectory* directory, const char* a, const char* b);
 extern "C" void func_00169890(igDirectory* directory);
 extern "C" char D_0042B260[];
@@ -19298,7 +19306,21 @@ extern "C" void func_00186AD0(unsigned int* bits, unsigned int index, unsigned i
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186B40);
+/* Counts the two-bit entries from index on (at most count, within the 0x4000) whose value under mask is value. */
+extern "C" unsigned int func_00186B40(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value, unsigned int mask) {
+    unsigned int found = 0;
+    while (index < 0x4000) {
+        if (!count--) {
+            return found;
+        }
+        if ((func_00186A60(bits, index) & mask) != value) {
+            return found;
+        }
+        found++;
+        index++;
+    }
+    return found;
+}
 
 /* Counts the 0x4000 two-bit entries of a packed array by value. */
 extern "C" void func_00186BF0(unsigned int* bits, int* counts) {
