@@ -7,7 +7,7 @@
 extern "C" int func_00167BD0(const char* format, ...); /* level 4: warning */
 extern "C" int func_00167D20(const char* format, ...); /* level 2: failure, e.g. an external entry that failed to load */
 
-extern "C" int func_00167CB0(const char* format, ...); /* level unknown: an error, e.g. the arena pool's state allocation failing */ /* hand: alch371 */
+extern "C" int func_00167CB0(const char* format, ...); /* level 1 (game-engine.md, alch226), e.g. the arena pool state allocation failing */ /* hand: alch371 */
 
 /* Answers of the warning report. */
 #define IG_REPORT_BREAK 1  /* stop in the debugger */

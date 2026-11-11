@@ -23337,7 +23337,61 @@ void igMallocMemoryPool::vfunc168() {
     _messageLevel = kErrorMessages;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00183590(igMallocMemoryPool* pool, void* block);
+extern "C" void func_00183430(igMallocMemoryPool* pool, void* block);
+/* Frees a block: blocks of another pool (when the pools are ready) are left alone; the two
+   flagged kinds go to func_00183590 and func_00183430; the rest updates the statistics and goes
+   back to the system. */
+void igMallocMemoryPool::vfuncF4(void* block) {
+    if (!block) {
+        return;
+    }
+    func_001814F0(this);
+    igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+    if (header->_isLarge == 1) {
+        header = (igMallocBlockHeader*)((char*)block - 12);
+    }
+    if (!header) {
+        func_00181570(this);
+        return;
+    }
+    if (D_00470908->_poolsReady) {
+        if (func_00152790(header->_isLarge ? (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1
+                                           : header->_poolIndex << 1) != this) {
+            return;
+        }
+    }
+    if (header->_bit29) {
+        func_00181570(this);
+        func_00183590(this, block);
+        return;
+    }
+    if (header->_recordShifted) {
+        func_00181570(this);
+        func_00183430(this, block);
+        return;
+    }
+    unsigned int size;
+    if (header->_isLarge) {
+        size = header->_size + (header->_sizeHigh << 19);
+    } else {
+        size = header->_size;
+    }
+    _allocedBytes -= size;
+    unsigned int bytes = header->_size;
+    if (header->_isLarge == 1) {
+        bytes += header->_sizeHigh << 19;
+    }
+    _allocedBytesWithOverhead -= ((bytes + 3) & ~3) + (header->_padWords + 1) * 4 + D_00470B60->vfunc4C(header);
+    _allocedBytesWithOverhead -= 4;
+    D_00470B60->vfunc20((char*)header - 4);
+    _nFrees++;
+    func_00181570(this);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF4__18igMallocMemoryPoolFPv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183430);
 

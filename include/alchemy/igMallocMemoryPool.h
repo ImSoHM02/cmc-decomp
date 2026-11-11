@@ -12,7 +12,8 @@ class igSemaphore;
    bit 31 of the word below the block is set. Field layout from the bit-field accesses of
    igMallocMemoryPool 0x13C/0x140 and igArenaMemoryPool 0x13C (lbu/lhu/lw with dsll32/dsrl32). */
 struct igMallocBlockHeader {
-    unsigned int _bits0 : 5;
+    unsigned int _bit0 : 1;
+    unsigned int _padWords : 4; /* hand: alch371. vfuncF4 frees ((size + 3) & ~3) + (_padWords + 1) * 4 bytes plus the system overhead */
     unsigned int _size : 19; /* low size bits */
     unsigned int _poolIndex : 5; /* low pool-index bits (0x140 passes the index times 2 to func_00152790) */
     unsigned int _bit29 : 1;
