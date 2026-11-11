@@ -18072,7 +18072,63 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
     return size;
 }
 
+#ifdef NON_MATCHING
+/* Reads an object from place (version 5 and later): swaps the header when endianSwap, then reads
+   the fields listed for the object's stored class (the file's per-object field index lists),
+   resetting the other fields. Returns the object's size from the header. */
+/* The index of the next field stored in the file, the class's field count after the last one. */
+static inline short nextStoredField(igShortList* stored, int read, int& next, int count) {
+    if (read == stored->_count) {
+        return count;
+    }
+    return ((short*)stored->_data)[next++];
+}
+extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+                             bool endianSwap) {
+    igMetaObject* meta = ((igObject*)object)->getMeta();
+    if (!meta->_persistent) {
+        return 0;
+    }
+    igShortListList* indices = file->_metaFieldPerObjectIndices._ptr;
+    if (endianSwap) {
+        if (!D_0046FCC8) {
+            igIntMetaField::registerClass();
+        }
+        D_0046FCC8->vfuncC8(place, 2);
+    }
+    igShortList* stored = ((igShortList**)indices->_data)[*(int*)place];
+    char* data = place + 8;
+    int i = func_0015E070(igObject::_Meta);
+    int count = func_0015E070(meta);
+    int read = 0;
+    int next = 0;
+    short limit = nextStoredField(stored, read, next, count);
+    for (; i < count; i++) {
+        igMetaField* field = func_0015DB30(meta, i);
+        if (i < limit) {
+            field->vfunc74((igObject*)object);
+            if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+                func_0015C5E0(field, (igObject*)object);
+            }
+        } else {
+            read++;
+            data += func_0015C810(field, (igObject*)object, data, file, endianSwap);
+            limit = nextStoredField(stored, read, next, count);
+        }
+    }
+    int size = ((int*)place)[1];
+    if (endianSwap) {
+        if (!D_0046FCC8) {
+            igIntMetaField::registerClass();
+        }
+        D_0046FCC8->vfuncC8(place, 2);
+    }
+    ((igObject*)object)->vfunc3C();
+    return size;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160060);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001602C0);
 
@@ -22946,7 +23002,91 @@ igResult igElfFile::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001801E0);
+/* Demangles a type name: each 'P' adds a '*' after the next qualified name, "Q<n>" joins n
+   length-prefixed parts with "::", a part's template arguments after '<' demangled in turn. */
+extern "C" void func_001801E0(const char* mangled, char* out, int size) {
+    int pointers;
+    const char* p;
+    int n;
+    int parts;
+    int len;
+    pointers = 0;
+    p = mangled;
+    while (*p) {
+        char c = *p;
+        if (c == 'P') {
+            p++;
+            pointers++;
+        } else if (c == 'Q') {
+            p++;
+            parts = *p - '0';
+            if (parts > 0 && parts < 10) {
+                p++;
+                while (parts--) {
+                    len = 0;
+                    while (*p >= '0' && *p <= '9') {
+                        len = len * 10 + (*p++ - '0');
+                    }
+                    n = len;
+                    if (len > size - 1) {
+                        n = size - 1;
+                    }
+                    strncpy(out, p, n);
+                    out[n] = 0;
+                    char* open = strchr(out, '<');
+                    if (open) {
+                        char inner[256];
+                        int pre = open - out;
+                        memcpy(inner, open + 1, n + 1 - pre);
+                        int skip = pre + 1;
+                        if (skip > 0xFE) {
+                            skip = 0xFE;
+                        }
+                        if (skip > size) {
+                            skip = size;
+                        }
+                        out += skip;
+                        size -= skip;
+                        *out = 0;
+                        func_001801E0(inner, out, size);
+                        int length = strlen(out);
+                        size -= length;
+                        out += length;
+                        if (size > 1) {
+                            size--;
+                            *out++ = '>';
+                        }
+                        if (size > 1) {
+                            *out = 0;
+                            size--;
+                            out++;
+                        }
+                    } else {
+                        p += len;
+                        out += n;
+                        size -= n;
+                    }
+                    if (parts && size > 2) {
+                        size -= 2;
+                        out[0] = ':';
+                        out[1] = ':';
+                        out += 2;
+                    }
+                }
+            }
+            while (pointers && size > 1) {
+                size--;
+                *out = '*';
+                pointers--;
+                out++;
+                *out = 0;
+            }
+        } else {
+            p++;
+        }
+    }
+    *out = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igElfFileFPCcPci);
 
