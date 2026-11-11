@@ -3527,7 +3527,53 @@ igMetaObject* igVertexArray1_1::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegisterFields__20igPsx2VertexArray1_1Fv);
+igMetaField* D_00471B20;
+igMetaField* D_00471B28;
+igMetaField* D_00471B30;
+igMetaField* D_00471B38;
+igMetaField* D_00471B40;
+igMetaField* D_00471B48;
+igMetaField* D_00471B50;
+
+void igPsx2VertexArray1_1::arkRegisterFields() {
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_001252B0};
+    static const char* names[] = {"_pBlendedVertsList", "_pBlendedNormsList", "_pWaitSeqList", "_lastArrayUsed", "_lSequence", "_textureCoordCompiled", "_multipassCompiled"};
+    static igMetaField** slots[] = {&D_00471B20, &D_00471B28, &D_00471B30, &D_00471B38, &D_00471B40, &D_00471B48, &D_00471B50};
+    static int offsets[] = {0x30, 0x34, 0x38, 0x3C, 0x40, 0x48, 0x88};
+    igMetaObject* meta = _Meta;
+    int first = func_0015E070(meta);
+    igObjectRefMetaField* field;
+
+    func_0015DB70(meta, factories, 7);
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    if (!igPointerList::_Meta) {
+        igPointerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igPointerList::_Meta;
+    field->_persistent = false;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    if (!igPointerList::_Meta) {
+        igPointerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igPointerList::_Meta;
+    field->_persistent = false;
+    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    if (!igPsx2LongList::_Meta) {
+        igPsx2LongList::_Meta = func_00120590(D_00470908->_metaObjectPool);
+    }
+    field->_metaObject = igPsx2LongList::_Meta;
+    field->_persistent = false;
+    igMetaField* intField = func_0015DB30(meta, first + 3);
+    func_0014CB20(intField, -1);
+    intField->_persistent = false;
+    func_0015DB30(meta, first + 4)->_persistent = false;
+    igIntArrayMetaField* arrField = (igIntArrayMetaField*)func_0015DB30(meta, first + 5);
+    arrField->_num = 16;
+    arrField->_persistent = false;
+    func_0015DB30(meta, first + 6)->_persistent = false;
+    func_0015DBF0(meta, names, slots, offsets, first);
+    _Meta->_writeProxy = igVertexArray1_1::getClassMeta;
+}
 
 igPsx2LongList* igPsx2LongList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
