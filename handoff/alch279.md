@@ -1,35 +1,30 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Size list: `remain.py`
-(copy the .py/.txt tools from worker_tools/alch363 or alch340; set R in apply.py and guard.py).
+(copy the .py/.txt tools from worker_tools/alch366 or alch363; set R in apply.py and guard.py).
 PS2 layer 23DC20..261EF0 is out.
 
-alch363 (log "## alch363"): two linked, two guarded.
-- Exact: igPsx2VisualContext::vfunc1B4 (920 bytes; the single-colour setters' template in a row)
-  and func_001C6C60 (1000 bytes; its own `coordData` local for the second half).
-- Guarded: vfuncAC (igVertexArray2Helper, 4 diff: list/size load order in the igFloatList case)
-  and func_001A7020 (MWCC hoists `count - 1` of the weights loop; one more saved register).
-- vfuncB0 (igVertexArray2Helper byte setter): 83 diff after 3 tries, left INCLUDE_ASM. The byte
-  vectors need member-wise copies without taking element addresses; igVec4uc can't take a copy
-  constructor (vfunc98 passes it by value).
+alch366 (log "## alch366"): one linked, one guarded.
+- Exact: igPsx2VisualContext::vfunc3FC (1012 bytes). `UnkPsx2Counters` (57 `long long`) for
+  D_004721B0 / D_00472380, copied as 57 element assignments (`build/alch366/gen3fc.py`): a struct
+  assignment gives an lq/sq loop, a for loop is not unrolled. objdiff pairs the `sym + off` relocs.
+- Guarded: func_001C3E40 at 8 diff (row): arg0 load order in the two loop calls, and a stray
+  split label D_003B3970 (= D_003F3970 - 0x40000) on the first table address.
+- vfuncB0: one more try (member-wise igVec3uc copies), 86 diff; still `&v.y` hoisted. Left.
 
 Open targets, in order
-1. func_001C3E40 (256 words, 1911B0, igPsx2TexEntry upload; not started, no row).
+1. igPsx2VisualContext vfunc400 (0x1C0590, ~740 words): reads UnkPsx2Counters deltas
+   (`cur - prev` to float, `__floatdisf`) in a 60-case sparse switch; struct is in place above it.
 2. func_001DC8D0 (213, colour pack, 7-case jtbl): find the initialiser of D_004373E0/F0 first.
-3. The 257..500 list: `cands_range.py alchemy/alchemy_1911B0 1911B0 1C9820 257 500`.
-4. Rows: vfuncAC, func_001A7020 (docs/hard-functions.md), then func_001A3C90, func_001D43A0.
-1C9820 has no untried 100..256 candidates left (vfuncDC family and func_001DC0A0 are skipped).
-
-Blocked (rename batch first)
-- igImage vfunc80 (0x1A1BD0): igImageConvert slots 0x5C..0x80 need signatures (proposed-names,
-  alch363 line). igImage slot 0x80 returns bool.
-- igPsx2VisualContext vfunc3FC (0x1C0190): a 0x1C8-byte struct copy whose source and target data
-  are split into one symbol per doubleword; needs one symbol each (splitter question).
+3. The 257..500 list: `cands_range.py alchemy/alchemy_1911B0 1911B0 1C9820 257 500`, then 1C9820.
+4. Rows: vfuncAC, func_001A7020, func_001C3E40 (docs/hard-functions.md), then func_001A3C90,
+   func_001D43A0.
 
 What worked
-- A matched sibling as the template, pasted in the target's statement order (vfunc1B4).
-- A separate local per half of a function where one reused local swaps s0/s1 (func_001C6C60).
-- Earlier: reference locals to a parameter's members; struct-member format word; scoped counters.
+- For a copy the target writes out doubleword by doubleword: the element assignments in order.
+- An inline that re-reads the format (`texturePsm(entry)`) as its own statement before the call,
+  and the list element read after it: MWCC otherwise hoists the element load above the call.
+- `igPsx2TexEntry::_38` is now `igRef<igImage>*` (copy-assign computes the slot first).
 
-Avoid: heredocs, `python -`, shell chains, `sed` with a variable in a worktree command (refused).
-Skip: as the alch363 brief's Skip list plus vfuncB0 until the byte vectors get a ruling.
-Rows to read: vfuncAC__20igVertexArray2HelperFii, func_001A7020 in docs/hard-functions.md.
+Avoid: heredocs, `python -`, shell chains, `sed` with a variable in a worktree command.
+Skip: as the alch366 brief's Skip list; vfuncB0 until someone has a new idea for `&v.y`.
+Rows to read: func_001C3E40, vfuncAC__20igVertexArray2HelperFii, func_001A7020.
