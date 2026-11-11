@@ -161,3 +161,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | alchemy/alchemy_1169E0 | `func_0016AF50` | (nulldef4) `lb` join heads: one `text` local, `(text == NULL ? D_003F0408 : text)[0]` at each of the four letter tests (the target has four null-default sites with three slot shapes). |
 | alchemy/alchemy_1169E0 | `func_00167980` | (nulldef4) `jr` join head with a `b` fall-through: `return text == NULL ? D_003F0408 : text;` after the standard-section early return. |
 | alchemy/alchemy_1169E0 | `func_0016B2D0` | (nulldef4) `jal` join head: the lever as the func_0016ACE0 argument; `string->_buffer + (position + length)` reuses the range test's sum. |
+| alchemy/alchemy_1169E0 | `func_0013E490` | (nulldef4) Three sites, `lui` and `lw` heads: one `text` local reassigned from each field before its use (name read twice), the lever at each. |
