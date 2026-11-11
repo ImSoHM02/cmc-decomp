@@ -83,6 +83,11 @@ public:
         }
         return -1;
     }
+    /* hand: alch342. The element at an index (the index is a value: the target keeps its
+       `addiu -1` and `sll`/`addu` apart from the load, func_002082C0). */
+    T* get(int index) {
+        return ((T**)_data)[index];
+    }
     /* Releases and removes an element; the freed last slot is cleared. */
     void removeAt(int index) {
         igObject* object = ((igObject**)_data)[index];

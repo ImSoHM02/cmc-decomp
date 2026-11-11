@@ -9663,12 +9663,13 @@ void igCommonTraversal::vfunc7C() {
 }
 
 
-extern "C" int func_00208110(igNamedObject** a, igNamedObject** b) {
-    const char* nameA = (*a)->_name._string;
+/* Orders the segment override names (igStringObj) by text, for the sorted search. */
+extern "C" int func_00208110(igStringObj** a, igStringObj** b) {
+    const char* nameA = (*a)->_buffer;
     if (!nameA) {
         nameA = D_003F0408;
     }
-    const char* nameB = (*b)->_name._string;
+    const char* nameB = (*b)->_buffer;
     if (!nameB) {
         nameB = D_003F0408;
     }
@@ -9677,7 +9678,35 @@ extern "C" int func_00208110(igNamedObject** a, igNamedObject** b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208140);
 
+#ifdef NON_MATCHING
+extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+extern "C" void func_0016AEE0(igStringObj* string);
+
+/* Pops the top node of the named segment override stack and returns it; the name and its
+   stack are dropped when the stack is left empty. NULL for a name not in the list. */
+extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name) {
+    igCommonTraversal* common = (igCommonTraversal*)traversal;
+    igStringObj* key = func_0011A840(NULL);
+    func_0016ACE0(key, name);
+    func_0016AEE0(key);
+    int index = common->_segmentOverrideNames->sortedFind(key, func_00208110);
+    if (index < 0) {
+        return NULL;
+    }
+    igNodeList* stack = ((igNodeList**)common->_segmentOverrideStacks->_data)[index];
+    igNode* top = stack->get(stack->getCount() - 1);
+    stack->removeAt(stack->_count - 1);
+    if (stack->_count == 0) {
+        common->_segmentOverrideNames->removeAt(index);
+        common->_segmentOverrideStacks->removeAt(index);
+    }
+    igObjectRef::release(key);
+    return top;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002082C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002084F0);
 
@@ -10097,7 +10126,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 #endif
 
 extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
-extern "C" void func_002082C0(igTraversal* traversal, const char* name);
+extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
 extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
     int result;
