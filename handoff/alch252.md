@@ -1,29 +1,28 @@
-# alch252 chain hand-off (after alch311; unit alchemy_1169E0 only)
-Scripts: `build/alch311/` (apply.py, guard.py, cands2.py, rowcheck.py from alch308, R already set there;
+# alch252 chain hand-off (after alch314; unit alchemy_1169E0 only)
+Scripts: `build/alch314/` (apply.py, guard.py, cands2.py, rowcheck.py from alch311, R set there;
 copy them and set `R` with Edit). `cands.txt` = `cands2.py 256` output; `rowcheck.py cands.txt 100 256`
-lists 100..256-instruction candidates (sizes count instructions).
+lists 100..256-instruction candidates (sizes count instructions). One try of this unit takes ~50-80 s.
 
-Done in alch311
-- igStackMemoryPool::vfuncE4 (0x184940, 396 bytes): guarded draft at 2 diffs, row in hard-functions.md,
-  block `build/alch311/e4_v5.txt` (not committed; the body is in the source under NON_MATCHING).
+Done in alch314
+- igStackMemoryPool::vfuncE8 (0x184AD0): guarded draft at 3 diffs, row in hard-functions.md,
+  block `build/alch314/e8_v7.txt` (body in the source under NON_MATCHING). Fast loop exact; the
+  checked loop's `padding` lands in s0 (align's register) where the target uses t9 (the mask's).
+- igStackMemoryPool::vfuncE4: still the alch311 2-diff draft; E8's spelling did not carry over.
 
-What worked
-- `x <= y` spelling for the target's `sltu at` compares (`>=` gives a general register).
-- A `total +=` reuse of the sum variable put the worst-case sum in the sum's register (t6).
-- Stack-pool slow loop: pads from the field `_stackPtr` but advances a local copy (target behaviour).
-
-What did not move the 0x3c-0x4c schedule (5 diffs each)
-- free space as a local before/after `total +=`, inline in both compares, `4 + nextInt`,
-  `count * (mask + 4)`, an `unsigned int*` nextInt local. Only `nextInt - stackPtr + 4` reached 2.
+What worked (E8)
+- `padSum -= count; total += padSum + count * 4;` (the target's `subu; sll; addu; addu`).
+- C89 `unsigned int nextInt; unsigned int stackPtr;` then `stackPtr = _stackPtr; nextInt = _nextInt;`
+  put stackPtr in a2 and nextInt in t2 (in-place declarations swap them).
+- The mask written inline as `(align - 1)` twice, no mask local: fast loop exact.
+What did not move (E8 checked loop, 3 each): a C89 `padding` at loop or function scope,
+`(...) & (align - 1)` operand order. A mask local in the checked loop only: 8 (moves the fast loop too).
+What did not move (E4, 5 each): C89 nextInt/stackPtr with `nextInt + 4 - stackPtr`; loads before `total +=`.
 
 Open targets, in order
-1. igStackMemoryPool::vfuncE8 (132 instructions, twin of vfuncE4 with per-block alignments;
-   its sum is `padSum - count + count*4`; it spells the space as `addiu nextInt,4; subu`): match it,
-   then carry its spelling back to vfuncE4.
-2. Candidates of 100..256 instructions (list above), smallest first: igSymbolTable::vfunc78,
-   igPsx2Folder::vfunc60, func_0013E300/func_0013E5B0 (driver database parser, callees unmatched).
-3. func_00169540 (~200 instructions, igRef refcount blocks; `obj = (obj && isOf) ? obj : 0` shape).
-4. func_00169420 after func_0015DE80.
-Skip: as before (git show 48438e7c:handoff/alch252.md), func_00219930, func_0015D390 and every
-function with a hard-functions row.
-Read: the vfuncE4 row in hard-functions.md; matching-log "## alch311".
+1. Candidates of 100..256 instructions (`build/alch311/cands.txt` copied to build/alch314/), smallest
+   first: igSymbolTable::vfunc78, igPsx2Folder::vfunc60 and up. Skip func_0013E300/func_0013E5B0.
+2. func_00169540 (~200 instructions, `obj = (obj && isOf) ? obj : 0` shape), then func_00169420.
+3. vfuncE8 / vfuncE4 only with a coloring/scheduler dump (see their rows' next steps).
+Skip: as before (git show 48438e7c:handoff/alch252.md), func_00219930, func_0015D390,
+update__10igDataPumpFl, and every function with a hard-functions row.
+Read: the vfuncE4 and vfuncE8 rows in hard-functions.md; matching-log "## alch314".
