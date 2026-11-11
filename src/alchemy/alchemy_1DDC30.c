@@ -260,7 +260,7 @@ extern "C" int func_00226460(); /* hand: alch47, registers on first call (0x2264
 extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFrustCullScale */
 extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
-extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
+extern "C" void func_00201D50(igAttrStackManager* stack, igAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
 extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: alch278, pushes any attribute (func_00207CB0 passes a model-view matrix) */
 extern "C" void func_00201B60(igAttrStackManager* stack, igAttr* attr); /* pops what func_00201A90 pushed */
@@ -9561,7 +9561,46 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002097B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002098A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002099E0);
+extern "C" void func_00202500(igBillboard* billboard, igMatrix44f* out, const igMatrix44f* modelView,
+                              const igMatrix44f* viewInverse);
+/* igBillboard's common-traversal callback: the billboard matrix from the current model-view
+   (the top of the model-view stack times the inverse view, or the identity), times the view,
+   pushed as a model-view attribute the billboard keeps in _mvm; returns 2 when the children
+   return 2. The matrix locals have no identity call, so they are raw storage. */
+extern "C" int func_002099E0(igCommonTraversal* traversal, igBillboard* billboard) {
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    const igMatrix44f* inverse = &traversal->_viewMatInv;
+    igModelViewMatrixAttr* top;
+    if (stack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    }
+    float m[4][4];
+    float modelView[4][4];
+    if (top) {
+        func_001D9B90((igMatrix44f*)modelView, &top->_m, inverse);
+        func_00202500(billboard, (igMatrix44f*)m, (const igMatrix44f*)modelView, inverse);
+    } else {
+        func_00202500(billboard, (igMatrix44f*)m, &D_00437160, inverse);
+    }
+    igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+    }
+    igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+    billboard->_mvm = attr;
+    func_001D9B90(&attr->_m, (const igMatrix44f*)m, &traversal->_viewMat);
+    func_00201A90(traversal->_attrStack, attr);
+    int result = func_0022ED40(traversal, billboard);
+    func_00201B60(traversal->_attrStack, attr);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209BA0);
 
@@ -10782,9 +10821,68 @@ extern "C" int func_0021E190(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021E1A0);
+extern "C" int func_0021D310(igIntersectTraversal* traversal, igNode* node);
+/* igIntersectTraversal's group callback: a group with children goes on the node stack, is
+   tested (func_0021D310) and, when that returns 0, has its children traversed; returns 2 on 2. */
+extern "C" int func_0021E1A0(igTraversal* t, igNode* node) {
+    igIntersectTraversal* traversal = (igIntersectTraversal*)t;
+    igGroup* group = (igGroup*)node;
+    int count;
+    if (group->_childList) {
+        count = group->_childList->_count;
+    } else {
+        count = 0;
+    }
+    if (!count) {
+        return 0;
+    }
+    func_00161B00(traversal->_nodeStack, group);
+    int result = func_0021D310(traversal, group);
+    if (!result) {
+        result = func_0022ED40(traversal, group);
+    }
+    igNodeList* list = traversal->_nodeStack;
+    list->removeAt(list->_count - 1);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021E2B0);
+/* igIntersectTraversal's transform callback: the node-select procedure first (1 skips the
+   node, 2 traverses a non-igNode's children only); then the transform is updated to the
+   traversal time, goes on the node stack, is tested and, when that returns 0, has its
+   children traversed under its matrix. */
+extern "C" int func_0021E2B0(igTraversal* t, igNode* node) {
+    igIntersectTraversal* traversal = (igIntersectTraversal*)t;
+    igTransform* transform = (igTransform*)node;
+    if (traversal->_nodeSelectProcEnabled) {
+        int select = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, transform);
+        if (select == 1) {
+            return 0;
+        }
+        if (select == 2 && !transform->hasMeta(igNode::_Meta)) {
+            if (func_0022ED40(traversal, transform) == 2) {
+                return 2;
+            }
+            return 0;
+        }
+    }
+    transform->vfunc94(traversal->vfunc60());
+    func_00161B00(traversal->_nodeStack, transform);
+    int result = func_0021D310(traversal, transform);
+    if (!result) {
+        traversal->_matStack->pushPreMultiply(&transform->_m);
+        result = func_0022ED40(traversal, transform);
+        traversal->_matStack->pop();
+    }
+    igNodeList* list = traversal->_nodeStack;
+    list->removeAt(list->_count - 1);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 igMetaObject* igTransform::getMeta() {
     return _Meta;
@@ -11075,9 +11173,128 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002239D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00223E80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224380);
+/* hand: alch254, alch286, alch315. A view of the node class with meta D_00472D58 (its
+   traversal callback is func_0020B170) and of the object at its 0xC8 (both classes unknown);
+   only the fields the functions here touch. */
+struct UnkTransformSource {
+    unsigned char _unknown00[0x60];
+    float _scale; /* 0x60 */
+    unsigned char _unknown64[0x10];
+    igVec3f _position; /* 0x74 */
+    igVec3f _direction; /* 0x80 */
+};
+struct UnkTransformNode {
+    unsigned char _unknown00[0x20];
+    igVec3f _position; /* 0x20 */
+    igVec3f _direction; /* 0x2C */
+    float _scale; /* 0x38 */
+    igNodeList* _list; /* 0x3C */
+    unsigned char _unknown40[0x4];
+    float _alpha; /* 0x44 (the shadow colour's alpha is 1 - this) */
+    unsigned char _unknown48[0x10];
+    igAttr* _attr58; /* 0x58 */
+    igAttr* _attr5C; /* 0x5C */
+    unsigned char _unknown60[0x8];
+    int _initialized; /* 0x68 */
+    unsigned char _unknown6C[0x8];
+    igColorAttr* _color; /* 0x74 */
+    unsigned char _unknown78[0x18];
+    igAttr* _attr90; /* 0x90 */
+    bool _drawChildren; /* 0x94 */
+    igAttr* _attr98; /* 0x98 */
+    igAttr* _attr9C; /* 0x9C */
+    unsigned char _unknownA0[0x4];
+    igAttr* _attrA4; /* 0xA4 (func_00224380 returns it) */
+    unsigned char _unknownA8[0x18];
+    igAttr* _attrC0; /* 0xC0 */
+    igAttr* _attrC4; /* 0xC4 */
+    UnkTransformSource* _source; /* 0xC8 */
+};
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224540);
+extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
+extern "C" void func_0022AC30(igSorter* sorter);
+extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
+extern "C" void func_002247F0(UnkTransformNode* node, igTraversal* traversal);
+extern igAttr* D_00473E00;
+extern igAttr* D_00473E28;
+extern igAttr* D_00473E48;
+extern igAttr* D_00473E58;
+/* Draws the node's list (func_002247F0) between pushes and pops of its attributes and the
+   module's shared ones, with its colour set to (0, 0, 0, 1 - _alpha); returns the attribute at 0xA4. */
+extern "C" igAttr* func_00224380(UnkTransformNode* node, igCommonTraversal* traversal) {
+    igAttrStackManager* stack = traversal->_attrStack;
+    func_0022AB20(traversal->_sorter, 0, 0);
+    igVec4f color(0.0f, 0.0f, 0.0f, 1.0f - node->_alpha);
+    node->_color->setColor(color);
+    func_00201D50(stack, D_00473E28);
+    func_00201D50(stack, D_00473E58);
+    func_00201D50(stack, node->_attr98);
+    func_00201D50(stack, node->_attr9C);
+    func_00201D50(stack, node->_attrC0);
+    func_002280E0(traversal->_sorter, D_00473E48, stack);
+    func_00201E30(stack, node->_attrC0);
+    func_00201D50(stack, D_00473E00);
+    func_00201A90(stack, node->_attr58);
+    func_00201A90(stack, node->_attr5C);
+    func_00201D50(stack, node->_color);
+    func_00201D50(stack, node->_attrC4);
+    func_002247F0(node, traversal);
+    func_00201E30(stack, node->_attrC4);
+    func_00201E30(stack, node->_color);
+    func_00201B60(stack, node->_attr5C);
+    func_00201B60(stack, node->_attr58);
+    func_00201E30(stack, D_00473E00);
+    func_00201E30(stack, node->_attr9C);
+    func_00201E30(stack, node->_attr98);
+    func_00201E30(stack, D_00473E58);
+    func_00201E30(stack, D_00473E28);
+    func_0022AC30(traversal->_sorter);
+    return node->_attrA4;
+}
+
+extern "C" void func_00224700(char* object, char* other);
+extern "C" void func_00224760(igGroup* group, igTraversal* traversal);
+extern igAttr* D_00473DF0;
+extern igAttr* D_00473E08;
+extern igAttr* D_00473E18;
+extern igAttr* D_00473E60;
+extern igAttr* D_00473E70;
+extern igAttr* D_00473E80;
+extern igAttr* D_00473E90;
+/* Draws the node's list through func_00224380, then (optionally) its children and its children
+   again under the attribute func_00224380 returned and the module's shared attributes. */
+extern "C" void func_00224540(UnkTransformNode* node, igObject* t) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igAttrStackManager* stack = traversal->_attrStack;
+    func_0022AB20(traversal->_sorter, 0, 0);
+    igAttr* attr = func_00224380(node, traversal);
+    func_00201D50(stack, traversal->_matrixOptimization);
+    if (node->_drawChildren) {
+        func_00224760((igGroup*)node, traversal);
+    }
+    func_00201D50(stack, D_00473DF0);
+    func_00201D50(stack, attr);
+    func_00201D50(stack, D_00473E60);
+    func_00201D50(stack, D_00473E70);
+    func_00201D50(stack, node->_attr90);
+    func_00201D50(stack, D_00473E80);
+    func_00201D50(stack, D_00473E18);
+    func_00201D50(stack, D_00473E08);
+    func_00201D50(stack, D_00473E90);
+    func_00224760((igGroup*)node, traversal);
+    func_00201E30(stack, D_00473E90);
+    func_00201E30(stack, D_00473E08);
+    func_00201E30(stack, D_00473E18);
+    func_00201E30(stack, D_00473E80);
+    func_00201E30(stack, node->_attr90);
+    func_00201E30(stack, D_00473E70);
+    func_00201E30(stack, D_00473E60);
+    func_00201E30(stack, attr);
+    func_00201E30(stack, D_00473DF0);
+    func_00201E30(stack, traversal->_matrixOptimization);
+    func_00224700((char*)node, (char*)traversal);
+    func_0022AC30(traversal->_sorter);
+}
 
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 
@@ -11096,15 +11313,8 @@ extern "C" void func_00224760(igGroup* group, igTraversal* traversal) {
     }
 }
 
-/* hand: alch254. A view of the node class with meta D_00472D58 (its traversal callback is
-   func_0020B170); the class name is unknown. */
-struct UnkListNode {
-    unsigned char _unknown00[0x3C];
-    igNodeList* _list; /* 0x3C */
-};
-
 /* Traverses each node of the list at 0x3C; the list is never NULL here. */
-extern "C" void func_002247F0(UnkListNode* node, igTraversal* traversal) {
+extern "C" void func_002247F0(UnkTransformNode* node, igTraversal* traversal) {
     int count = node->_list->_count;
     for (int i = 0; i < count; i++) {
         func_0022EA60(traversal, ((igNode**)node->_list->_data)[i]);
@@ -11135,25 +11345,6 @@ extern "C" void func_00224870(void* node, const igMatrix44f* base, const igMatri
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224930);
 
-/* hand: alch286. Views of the node class traversed by func_0020B170 and of the object at its
-   0xC8 (both classes unknown); only the fields func_00224A60 touches. */
-struct UnkTransformSource {
-    unsigned char _unknown00[0x60];
-    float _scale; /* 0x60 */
-    unsigned char _unknown64[0x10];
-    igVec3f _position; /* 0x74 */
-    igVec3f _direction; /* 0x80 */
-};
-struct UnkTransformNode {
-    unsigned char _unknown00[0x20];
-    igVec3f _position; /* 0x20 */
-    igVec3f _direction; /* 0x2C */
-    float _scale; /* 0x38 */
-    unsigned char _unknown3C[0x2C];
-    int _initialized; /* 0x68 */
-    unsigned char _unknown6C[0x5C];
-    UnkTransformSource* _source; /* 0xC8 */
-};
 extern "C" void func_002234B0(UnkTransformNode* node);
 extern "C" void func_00223E80(UnkTransformNode* node);
 extern "C" void func_00224930(UnkTransformNode* node, char* data);
