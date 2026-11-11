@@ -35,6 +35,5 @@ Skip
   igRef/igStringRef destructor copies (func_00116670..); func_00103A30; igVec*MetaField
   vfuncDC; vtable-writing ctors/dtors and instantiateVtable; func_001B0420; igVec `__as__`;
   func_001DB710/func_001DB7E0; func_001ADB90..func_001ADDC0.
-
 Rows to read: hard-functions.md `igCapabilityManager::vfunc58`, `igGeometryAttr1_5::vfunc8C`,
 `vfuncA0`, `igTextureAttr::vfunc8C`; matching-log "## rename13".
