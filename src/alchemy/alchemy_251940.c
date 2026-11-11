@@ -17,7 +17,7 @@ extern int D_0047D0B0[];
 extern int D_0047D4B0;
 extern int D_0047D4F8;
 extern int D_0047D4B8;
-extern int D_0047D578;
+extern s64 D_0047D578;
 extern int D_0047D580;
 extern int D_0047D538;
 extern s64 D_0047D5D8;
@@ -537,7 +537,83 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002566B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00256930);
 
+#ifdef NON_MATCHING
+struct Ps2Sched { char _00[0x28]; unsigned int _28; char _2C[4]; unsigned int _30; };
+extern Ps2Sched* D_0047A5A4;
+struct Ps2Quad16 { int _0; int _4; int _8; int _C; };
+struct Ps2VifImm { unsigned int _0 : 16; unsigned int _2 : 8; unsigned int _3 : 8; };
+extern Ps2Quad16 D_003F95D0;
+extern Ps2VifImm D_003F95E0;
+extern int D_003F95E8;
+extern Ps2VifImm D_003F95F0;
+extern Ps2VifImm D_003F95F8;
+extern Ps2VifImm D_003F9600;
+extern Ps2VifImm D_0047D000;
+extern short D_003F94F0;
+extern short D_003F94F2;
+extern short D_003F94F4;
+extern short D_003F94F6;
+extern short D_003F94F8;
+extern short D_003F94FA;
+extern short D_003F94FC;
+extern short D_003F94FE;
+extern short D_003F9500;
+extern short D_003F9502;
+extern short D_003F9504;
+extern int D_0047D4E0;
+extern int D_0047D4E8;
+extern __int128 D_0047CD00;
+extern __int128 D_0047CD10;
+extern __int128 D_0047CD20;
+extern int D_0047A4D0;
+extern "C" void func_00244560();
+extern "C" void func_00244ED0(int a);
+
+extern "C" void func_00256EB0()
+{
+    char* p = (char*)D_0047A5A4->_30;
+    __int128* q = (__int128*)(p + 0x10);
+    *(Ps2Quad16*)p = D_003F95D0;
+    ((Ps2VifImm*)p)[4] = D_003F95F0;
+    ((Ps2VifImm*)p)[5] = D_003F95E0;
+    p[0x18] = D_003F94F0;
+    p[0x19] = D_003F94F2;
+    p[0x1A] = D_003F94F4;
+    p[0x1B] = D_003F94F6;
+    p[0x1C] = D_003F94F8;
+    p[0x1D] = D_003F94FA;
+    p[0x1E] = D_003F94FE;
+    p[0x1F] = D_003F9500;
+    p += 0x20;
+    ((int*)p)[0] = D_003F95E8;
+    ((short*)p)[2] = D_003F94FC;
+    ((short*)p)[3] = D_003F9502;
+    ((short*)p)[4] = D_003F9504 + D_003F9502;
+    ((short*)p)[5] = -1;
+    D_003F95F8._0 = D_003F9502;
+    D_0047D4E8 = D_003F9502;
+    D_003F9600._0 = D_003F9504;
+    D_0047D4E0 = D_003F9504;
+    ((Ps2VifImm*)p)[3] = D_0047D000;
+    ((Ps2VifImm*)p)[4] = D_0047D000;
+    ((Ps2VifImm*)p)[5] = D_0047D000;
+    ((Ps2VifImm*)p)[6] = D_003F95F8;
+    ((Ps2VifImm*)p)[7] = D_003F9600;
+    D_0047CD00 = q[0];
+    D_0047CD10 = q[1];
+    D_0047CD20 = q[2];
+    D_0047A5A4->_30 = (unsigned int)(p + 0x20);
+    if (!(D_0047A5A4->_30 < D_0047A5A4->_28)) {
+        if (D_0047A4D0) {
+            func_00244560();
+        } else {
+            func_00244ED0(1);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00256EB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002570B0);
 
@@ -720,7 +796,77 @@ extern "C" void func_0025AF60(Ps2Alarm* alarm, int arg)
     }
 }
 
+#ifdef NON_MATCHING
+struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
+extern Ps2SemaParam D_003F96F0;
+extern int D_003F8C80;
+extern int D_0047D558;
+extern int D_0047D560;
+extern short D_0047A4A2;
+extern s64 D_0047D5B8;
+extern int D_0047D508;
+extern int D_0047D528;
+extern s64 D_0047D548;
+extern int D_0047D568;
+extern char D_0043B5E0[];
+extern char D_0043B600[];
+extern "C" int CreateSema(Ps2SemaParam* param);
+extern "C" int func_0025B260(s64 value);
+extern "C" int func_0025B280(int value);
+extern "C" int func_0025BC90(int flag);
+
+extern "C" void func_0025B000()
+{
+    Ps2SemaParam param = D_003F96F0;
+    if (D_003F8C80 != 0) {
+        param.max_count = 5;
+        param.init_count = 0;
+        D_0047D550 = CreateSema(&param);
+        param.max_count = 5;
+        param.init_count = 1;
+        D_0047D560 = CreateSema(&param);
+        param.init_count = 1;
+        param.max_count = 1;
+        D_0047D558 = CreateSema(&param);
+        func_00246400(func_0025B260, D_0043B5E0);
+        func_00246400((int (*)(s64))func_0025B280, D_0043B600);
+    }
+    if (D_0047A4A2 != 0) {
+        D_0047A4A0 = 0;
+        D_0047A49E = 0;
+    } else {
+        D_0047A49E = 0;
+        D_0047A4A0 = 1;
+    }
+    D_0047D510 = 0;
+    D_0047D518 = 0;
+    D_0047D520 = 0;
+    func_00258E80(9, &D_0047D520);
+    D_0047D5A8 = 0;
+    D_0047D598 = 2;
+    D_0047D5A0 = 1;
+    D_0047D5B8 = 0;
+    D_0047D5C0 = 0;
+    D_003F96E0 = 0xFFFFFFFF;
+    D_0047D5C8 = 0;
+    D_0047D5D0 = 0;
+    D_0047D508 = 1;
+    D_0047D528 = 1;
+    D_0047D530 = 0;
+    D_0047D538 = 0;
+    D_0047D540 = 0;
+    D_0047D548 = 1;
+    D_0047D568 = 0;
+    D_0047D570 = 0;
+    D_0047D578 = 0;
+    D_0047D580 = -1;
+    D_0047D588 = 1;
+    D_0047D590 = 0;
+    func_0025BC90(1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B000);
+#endif
 
 extern "C" void func_0025B1F0()
 {
