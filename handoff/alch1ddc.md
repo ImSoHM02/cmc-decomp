@@ -1,36 +1,31 @@
-# alchemy_1DDC30 hand-off (after alch354)
-Scripts: `build/alch354/` (apply.py, guard.py, log_b.py with R set to alch354's worktree;
-mkclr.py, twinfind.py, mkov.py as alch346's). Copy them, then set R with the Edit tool.
-Write block files and doc edits as script files; the worktree guard refuses heredoc + run chains.
-apply.py does not take a `//== @head` block: add includes by hand with the Edit tool.
+# alchemy_1DDC30 hand-off (after alch357)
+Scripts: `build/alch357/` (apply.py, guard.py with R set to alch357's worktree; log_b.py, mkclr.py,
+mkov.py, twinfind.py as alch354's, R not reset). Copy the .py files, then set R with the Edit tool.
+The worktree guard refuses heredocs into scripts and `printf >>` appends: write block files and
+doc edits with the Write/Edit tools.
 
-Done in alch354 (all bare, build byte-identical)
-- igEnvironmentMapShader2 vfuncC8 (852 bytes): two `mkclr.py` list clears, a bool, nine igRef `= NULL`.
-- igIniShaderFactory vfunc64 (608 bytes): `igStringRef name = func_002157C0(this);`,
-  `igRef<igDriverDatabase> database(NULL); database = func_0021C130(...)`, registry values read as
-  `(igRegistryValue*)func_00167080(_implementation, i)`. New include igRegistryValue.h.
+Guarded in alch357 (rows in docs/hard-functions.md)
+- igActor vfunc8C (624 bytes): 47 diff, all s-register colouring. The hierarchy update is a
+  `static inline` helper with an early `return` (asks for a ruling: inline helper in place of a
+  goto); igRef `operator->` is not inlined inside the helper, so it reads `._ptr`.
+  `if (count == 0 && !force) false; else true;` gives the target's store layout.
+- func_0021ED20 (696 bytes, `UnkLodGroup`): 38 diff, integer code exact; only the hysteresis FP
+  (`mula.s h,h` + `msub.s`/`madd.s (2h)*sqrt`) is left. The draft's minus case does not fuse at
+  all and its plus case fuses the other way; operand order, `+=` and a negated product made no
+  difference. Needs a 3.0b52 `msub.s` precedent or a dump.
 
-Guarded
-- func_00220EE0 now 13 diff: Bezier reads declared c1, c0, p1, p0 fixed every integer
-  instruction; only FP colouring is left (row: mwdump next).
+Avoid: more spelling tries on those two without a dump (5 and 3 tries spent).
 
-Left with a log line
-- func_0022D270 (2 tries, 221/249 diff): the bit-2/bit-4 rotation paths share one centre block
-  in the target; neither `||` nor a duplicated block reproduces it, and the drafts spill s6/s7.
-  The handbook (igTransformSequence1_5 line) now describes what it computes.
-
-Blocked
-- func_002196D0 calls func_0011A840 (waits for the igStringObj::instantiateFromPool rename,
-  like func_0021CA90).
+Blocked (unchanged): func_002196D0 and func_0021CA90 wait for the
+func_0011A840 -> igStringObj::instantiateFromPool rename.
 
 Skip (not C-ready): func_00207370 and func_0022A750 (data placement), func_00212EC0 (VU0
-`.word` ops), func_00202500 (4 tries, log only), func_0022D270 (above).
+`.word` ops), func_00202500 (log only), func_0022D270 (log only).
 
 Open targets, in order (cands_range 100-256, smallest first, minus skips)
-1. func_0021ED20 (176; key-interval search with mula/madd FP, unknown class).
-2. vfunc60__17igShaderProcessor (196; attr-stack push/pop per pass, deep).
-3. func_002014D0 (200; light attr push via the findSorted inline that func_002018D0's row covers).
-4. vfunc54__19igVertexArrayHelperFii (208), then the 216+ list.
-5. func_00220EE0 (row: mwdump of FP colouring).
+1. vfunc60__17igShaderProcessor (196; attr-stack push/pop per pass, deep).
+2. func_002014D0 (200; light attr push via the findSorted inline that func_002018D0's row covers).
+3. vfunc54__19igVertexArrayHelperFii (208), then the 216+ list.
+4. func_00220EE0, igActor vfunc8C, func_0021ED20 (rows: mwdump of colouring / FP).
 
-Rows to read: func_00220EE0, func_002018D0, func_00233B80, func_001FF030.
+Rows to read: igActor vfunc8C, func_0021ED20, func_00220EE0, func_002018D0.
