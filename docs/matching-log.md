@@ -5514,3 +5514,26 @@ Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
 - Guarded: `vfunc164__17igArenaMemoryPoolFPv` (row; the igMallocMemoryPool twin's block-order puzzle).
 - Not written: `vfunc54__8igFolderFv` (uses a1/a2; a0 is stored through like a returned igRef), `vfunc68__11igMediaFileFPviPFiPv_iPv`
   (calls the callback as `(arg, int)`, so its type is `int (*)(void*, int)`): both for a rename batch.
+
+## alch289
+
+Lane alch289 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52. Eleven made
+exact, all bare in place (`apply.py`):
+- alchemy_1DDC30: `func_00224870` (texture-projection matrix; the bias matrix declared after the
+  multiplications so its constructor is the identity call), `func_00226B50`, `func_00226C10`,
+  `func_00226CD0` (igShaderData list setters, counted), `func_001FCAC0` (the two animation
+  pools; the module pool fetched before each release), `igCommonTraversal::vfunc74`,
+  `func_00202A00` (igBitMask append; the word read before the bounds-checked store),
+  `igPsx2EnvironmentMapShader::vfuncC8` (`igRef = NULL` per field).
+- alchemy_1169E0: `func_00161F90` (`int i;` declared before the initialised `count`),
+  `func_001641A0` (the stderr twin of func_00164080), `igEnumMetaField::vfuncD8` (an
+  `igResult result` local, compared as `D_0042B270 == result`; the call inside the `if` gave
+  27 diffs, the local with `result == D_0042B270` 2).
+- Tried once: `igMallocMemoryPool::vfunc164` with an `int index` set in each arm: 13 diffs, still
+  `beqz` (row updated). `func_0013DD90` not tried (the inline igStringObj member needs a header
+  edit, a full rebuild).
+- Skipped for signatures (proposed-names): igThread::vfunc8C, igPsx2Thread::vfunc9C,
+  igInterpretedShaderProcessor::vfunc58, igTransformSequence vfunc80/vfunc84 (vfunc70 calls
+  them with `(int, igMatrix44f*)`).
+- Scripts in `build/alch289/`: alch288's apply.py, guard.py, sh.py, cands2.py (paths set),
+  docs289.py; blocks a1.txt..a6.txt (exact), b1.txt (vfunc164 try).

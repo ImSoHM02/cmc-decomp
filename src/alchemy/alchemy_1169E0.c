@@ -10747,7 +10747,22 @@ extern "C" void func_0013F9F0(igMetaField* field, int* value) {
     field->vfunc84(value);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__15igEnumMetaFieldFPvPCc);
+extern "C" igResult func_0015BD50(igMetaEnum* metaEnum, const char* name, int* value);
+/* Parses an enum value: a number, or else the name of one of the enum's values. Returns the
+   count of characters read. */
+int igEnumMetaField::vfuncD8(void* value, const char* string) {
+    int count = 0;
+    int scanned = sscanf(string, D_004299D0, value, &count);
+    if ((scanned == 0 || scanned == -1) && string) {
+        int number;
+        igResult result = func_0015BD50(_getMetaEnumFunction(), string, &number);
+        if (D_0042B270 == result) {
+            *(int*)value = number;
+            count = strlen(string);
+        }
+    }
+    return count;
+}
 
 igStringRef igEnumMetaField::vfuncDC(void* value, int arg) {
     return func_0015BE60(_getMetaEnumFunction(), *(int*)value);
@@ -15467,7 +15482,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161DD0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161F10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161F90);
+/* The element whose string field equals value, or NULL (also without a field or a value). */
+extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const char* value) {
+    if (!field || !value) {
+        return NULL;
+    }
+    int i;
+    int count = list->_count;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        const char* string = *(const char**)((char*)object + field->_offset);
+        if (string && strcmp(string, value) == 0) {
+            return object;
+        }
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162050);
 
@@ -15972,7 +16002,28 @@ extern "C" void func_00164130(const char* format, ...) {
     va_end(args);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001641A0);
+extern "C" bool D_0046E788; /* write the error output to the igFile D_00470B18 */
+extern "C" bool D_0046E78C; /* echo the error output to stderr */
+extern "C" int vfprintf(FILE* stream, const char* format, va_list args);
+/* The error twin of func_00164080: formats into a 4 KB buffer and writes it to the igFile
+   D_00470B18 (echoed to stderr when D_0046E78C), or prints it straight to stderr when there
+   is no file. */
+extern "C" void func_001641A0(const char* format, va_list args) {
+    char buffer[0x1000];
+    if (D_00470B18 && D_0046E788) {
+        int n = vsnprintf(buffer, sizeof(buffer), format, args);
+        if (n < 0 || n >= (int)sizeof(buffer)) {
+            buffer[sizeof(buffer) - 1] = 0;
+            n = sizeof(buffer);
+        }
+        D_00470B18->vfunc6C(buffer, n, 1);
+        if (D_0046E78C) {
+            fprintf(stderr, D_004299E8, buffer);
+        }
+    } else if (D_0046E78C) {
+        vfprintf(stderr, format, args);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 
