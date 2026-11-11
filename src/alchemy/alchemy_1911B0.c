@@ -259,7 +259,7 @@ extern "C" void* func_0014F600(void* block, size_t size);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
 extern "C" bool D_0046EA0C;
-struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x8 is the GS memory node, word 0x10 a heap block */
+struct igPsx2ClutSlot { int _00; igRef<igClut> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x4 the handle's igClut (alch282: its _clutDirty and _pData in func_001B3F80); word 0x8 is the GS memory node, word 0x10 a heap block */
 /* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
 struct igPsx2ClutList {
     unsigned short _count;
@@ -7655,7 +7655,36 @@ extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned i
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3F80);
+extern "C" void func_002603A0(Ps2VramBlock* block);
+extern "C" Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
+extern "C" int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
+extern "C" int D_003F31A0[];
+extern "C" int D_003F31AC;
+
+/* Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's result. */
+extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
+    bool result = true;
+    igPsx2ClutSlot* slot = &((igPsx2ClutList*)context->_pClutList)->_data[handle];
+    if (slot->_node == NULL || slot->_04->_clutDirty) {
+        if (slot->_node != NULL) {
+            Ps2VramBlock* texture = func_00240860(slot->_node);
+            func_002603A0(texture);
+            func_00246550(2, func_0025EEE0(texture));
+            igClut* clut = slot->_04;
+            clut->_clutDirty = true;
+            func_001B3D90(context, slot->_0C, (unsigned int*)slot->_10, (unsigned int*)clut->_pData);
+        } else {
+            slot->_node = func_00240870(D_003F31A0[slot->_0C], 0, D_003F31AC, slot->_10);
+        }
+        slot->_04->_clutDirty = false;
+    }
+    if (slot->_14 != 5) {
+        Ps2VramBlock* texture = func_00240860(slot->_node);
+        result = func_0025F770(&texture, 0, 0) != 0;
+    }
+    slot->_14 = 4;
+    return result;
+}
 
 /* Frees a CLUT handle: its GS texture and memory node (alch204; s1/s2 swapped, see hard-functions.md). */
 extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
