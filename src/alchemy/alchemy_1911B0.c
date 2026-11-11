@@ -11849,7 +11849,51 @@ extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1120);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C25B0);
+extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
+extern "C" void func_0016AD80(igStringObj* string, const char* value, int at, int count);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int a);
+extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a);
+extern "C" char D_004368D0[];
+extern "C" char D_004346F8[];
+extern "C" char D_004368E8[];
+extern "C" char D_004368F8[];
+extern "C" char D_00436908[];
+/* func_0016AD80 with a null buffer read as "" (the target tests the buffer after loading all four arguments). */
+static inline void insertString(igStringObj* string, const char* value, int at, int count) {
+    if (!value) {
+        value = D_003F0408;
+    }
+    func_0016AD80(string, value, at, count);
+}
+/* Builds the context's node list from the registry: one node per section named D_004368D0 + n. */
+extern "C" void func_001C25B0(igPsx2VisualContext* context) {
+    igRef<igStringObj> name(func_0011A840(func_001AEDE0(context)), igTakeOver);
+    igRef<igStringObj> number(func_0011A840(func_001AEDE0(context)), igTakeOver);
+    igRegistry* registry = D_00470908->_registry;
+    int index = 0;
+    int section;
+    func_0016ACE0(name, D_004368D0);
+    func_0016B000(number, 0, D_004346F8);
+    insertString(name, number->_buffer, name->_length, number->_length);
+    while ((section = func_00165E70(registry, name->_buffer ? name->_buffer : D_003F0408, 0)) != -1) {
+        igPsx2ContextNode* node = (igPsx2ContextNode*)func_001AEDE0(context)->vfuncC4(0x3C0);
+        if (!node) {
+            break;
+        }
+        node->_10 = true;
+        *(int*)node->_pad00 = index;
+        func_0023DA10(registry, section, D_004368E8, &node->_04, 1, 0);
+        func_0023DA10(registry, section, D_004368F8, &node->_08, -1 - node->_04, 0);
+        node->_object = func_0011A840(func_001AEDE0(context));
+        func_0023DA20(registry, section, D_00436908, (igRef<igStringObj>*)&node->_object, D_004328D0, 0);
+        node->_next = context->_unknown610;
+        context->_unknown610 = node;
+        index++;
+        func_0016B000(number, index, D_004346F8);
+        func_0016ACE0(name, D_004368D0);
+        insertString(name, number->_buffer, name->_length, number->_length);
+    }
+}
 
 extern "C" void func_001C2820(igPsx2TexEntry* entry) {
     entry->_00 = 7;
