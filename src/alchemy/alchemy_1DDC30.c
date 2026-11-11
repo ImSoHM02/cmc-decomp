@@ -59,6 +59,7 @@
 #include "alchemy/igBoundingBoxesMaker.h"
 #include "alchemy/igCapabilityManager.h"
 #include "alchemy/igCharArrayMetaField.h"
+#include "alchemy/igClearAttr.h"
 #include "alchemy/igClippingStateAttr.h"
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igCommonTraversal.h"
@@ -10065,7 +10066,34 @@ extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igCompileTraversalFP6igNode);
+/* Starts a compile: clears the visual context through the clear attribute's default, then
+   pushes a fresh model-view matrix (the view matrix, an identity camera) with its root
+   compiled-transform record (no source, no parent, bone 0) and sets the next bone index to 1. */
+void igCompileTraversal::vfunc54(igNode* node) {
+    if (_vc) {
+        igAttrStackManager* manager = _attrStack;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igClearAttr::_Meta->_id]];
+        stack->_default->vfunc60(_vc);
+    }
+    {
+        igRef<igModelViewMatrixAttr> mvm(igModelViewMatrixAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        igRef<igCompiledTransform> xform(igCompiledTransform::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        xform->_source = NULL;
+        xform->_parentIdx = -1;
+        xform->_boneIndex = 0;
+        _currentBoneIndex = 1;
+        igMatrix44f m;
+        func_00207860(this, &m);
+        mvm->setM(_viewMat);
+        func_00161B00(_mvmList, mvm);
+        func_00161B00(_xformInfoList, xform);
+        func_00201A90(_attrStack, mvm);
+    }
+    if (_userTimeState) {
+        vfunc78(_timeLong);
+    }
+    igTraversal::vfunc54(node);
+}
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 
