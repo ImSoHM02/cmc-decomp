@@ -18829,7 +18829,24 @@ extern "C" void* func_001691E0() {
     return D_00470908->_unknown40;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001691F0);
+/* The index-th info of class `typeName` (counting instances of subclasses) in a resource's
+   directory, NULL when the directory or the class is unknown or there are not that many. */
+extern "C" igInfo* func_001691F0(igResource* resource, const char* name, const char* typeName, int index) {
+    igRef<igDirectory> directory = func_00168110(resource, name);
+    igRef<igMetaObject> meta = func_0015E060(typeName);
+    if (!directory || !meta) {
+        return NULL;
+    }
+    int found = 0;
+    for (unsigned int i = 0; i < func_0013C590(directory); i++) {
+        if (func_00160B00(func_0013B940(directory, i), meta)) {
+            if (found++ == index) {
+                return func_0013B940(directory, i);
+            }
+        }
+    }
+    return NULL;
+}
 
 inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand: alch347 */
 
@@ -19264,7 +19281,28 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B220);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B2D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B3C0);
+/* Splits the string at each separator into the list: the old entries are emptied and the count
+   reset, then each piece of a copy cut at the separators is appended. */
+extern "C" void func_0016B3C0(igStringObj* string, char separator, igStringRefList* list) {
+    int count = list->_count;
+    for (int i = 0; i < count; i++) {
+        ((igStringRef*)list->_data)[i] = (const char*)NULL;
+    }
+    list->_count = 0;
+    if (string->_buffer) {
+        char* copy = func_00160DD0(string, string->_buffer);
+        for (unsigned int j = 0; j < string->_length; j++) {
+            if (copy[j] == separator) {
+                copy[j] = 0;
+            }
+        }
+        for (char* p = copy; p < copy + string->_length; p += strlen(p) + 1) {
+            igStringRef piece(p);
+            func_0013ADA0(list, &piece);
+        }
+        func_0014F610(copy);
+    }
+}
 
 extern "C" int strcasecmp(const char* a, const char* b);
 
