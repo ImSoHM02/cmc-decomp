@@ -1,5 +1,4 @@
 # alch252 chain hand-off (after rename14)
-
 Scripts: `build/rename14/` (worker_tools/rename14/ if saved): rn14.py (batch model), apply.py, guard.py,
 sh.py, slot.py (`slot.py ASMROOT OFF`: vtable entries at one offset); fix `R` in apply/guard/sh.py.
 
@@ -36,6 +35,5 @@ igStringTable::vfunc54, igMallocMemoryPool::vfunc164, func_0013A690, func_00165F
 func_0013E110, func_00205670, func_0022B160, func_0015BE60, func_00161F10, func_00156E70,
 func_001DB710/func_001DB7E0, func_0013A970, igMemoryDirEntry::vfunc78, igMediaFile::vfunc7C,
 igBoolMetaField vfuncDC).
-
 Note: a body put in place before the re-split moves its asm to asm/matchings; taking it out again
 needs `python configure.py --split` (a plain configure does not notice).
