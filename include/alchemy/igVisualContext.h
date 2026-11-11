@@ -289,12 +289,12 @@ public:
     virtual igMetaObject* vfunc410(int index); /* 0x410 meta of field index: 47 built-in cases by jump table, then the custom list at 0x134 (func_0019EC30) */ /* hand: igref1, rename17 */
     virtual int vfunc414(); /* 0x414 */ /* hand: alch8 */
     virtual int vfunc418(); /* 0x418 */ /* hand: alch8 */
-    virtual void vfunc41C(); /* 0x41C placeholder, signature unknown (func_0019EEB0) */ /* hand: igref1 */
+    virtual int vfunc41C(igObject** objects, unsigned int count, const char* name); /* 0x41C makes an igCustomStateCollection keyed by func_0019ED80(name) holding the count objects, stores it in _customStates (appended when the key is new), adds an igCustomStateField per igVec4f/igMatrix44f meta field of objects[0]; returns the collection index (func_0019EEB0) */ /* hand: igref1, rename21 */
     virtual igCustomState* vfunc420(int collectionIndex, unsigned int stateIndex); /* 0x420 custom state by collection and index (func_0019F450, alch212) */
     virtual igResult vfunc424(int index); /* 0x424 drops custom state collection index and the custom fields bound to it (func_0019F4C0); returned through a0 */ /* hand: igref1, rename19 */
     virtual void vfunc428(); /* 0x428 placeholder, signature unknown (func_0019F670) */ /* hand: igref1 */
     virtual int vfunc42C(const char* name); /* 0x42C index of the custom state collection whose key is func_0019ED80(name), -1 if none (func_0019F7D0) */ /* hand: igref1, rename19 */
-    virtual void vfunc430(); /* 0x430 placeholder, signature unknown (func_0019F970) */ /* hand: igref1 */
+    virtual int vfunc430(const char* name); /* 0x430 vfunc42C's twin over _customFields: index of the field whose key is func_0019ED80(name), -1 if none (func_0019F970) */ /* hand: igref1, rename21 */
     virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown (func_001AEF00) */ /* hand: igref1 */
     virtual void vfunc08(int arg); /* 08: func_001AE1B0 (vtab4) */ /* hand: rename11 */

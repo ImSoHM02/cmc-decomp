@@ -1,35 +1,34 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Candidates:
-`py -3 build/<lane>/cands2.py 80` (copy the .py tools from build/rename19, set R in apply.py,
+`py -3 build/<lane>/cands2.py 80` (copy the .py tools from build/rename21, set R in apply.py,
 dumpasm.py, guard.py). The PS2 layer is 23DC20..261EF0; igPsx2* classes in 1911B0 are in scope.
 
-Open targets, in order (rename19 renamed them; blocks in build/rename19, log "## rename19")
-1. igPsx2VisualContext::vfunc2B8 (1 diff, b1v2.txt) and igVertexArray2Helper::vfuncAC
-   (4 diffs): rows in hard-functions.md with the next tries.
-2. First drafts to study: igVisualContext::vfunc42C `int (const char* name)` (b2, 86),
-   igVisualContextAttrDefaultManager::vfunc58 (b3, 54), igGeometryAttr1_5::vfunc80
-   `(igVec3f* min, igVec3f* max)` (b4, 56; an igVertexArrayLock with _first = _offset; the
-   1e20 bounds are D_0046E6F4/F8 in data_46E620).
-3. igVisualContext::vfunc424 `igResult (int index)`: each removal is `if (obj) release(obj);`
-   then igTDataList::set's checked NULL store, with a redundant second null test: an
-   igObjectList inline (release + set(i, NULL)) for the next header batch.
-4. Vertex stream 0x60 is still `Fv`: splat turns a function name holding `<>`
-   (`F25igRef<16igVertexDataList>...`) into func_ADDR. Needs a tools fix or a ruling. The third
-   argument is `igPrimLengthArray*` (`_numStrips` is the count when `_primitive & 0x2000`), so
-   igVertexArray's 0x54 `int access` is that pointer too. Blocks igPsx2VertexArray2::vfunc54.
-5. Rows, one try each: igVisualContext::vfunc408 (func_001B01B0 already returns
-   igRef<igObject>; one cast needs igVertexArray2::_internalBuffer retyped), func_001D7600,
-   func_001A7C10, igGeometryAttr1_5 vfunc58, func_001B2270, igPsx2VertexStream::vfunc58.
-6. Later rename batch: igVisualContext 0x430 `int (const char* name)` (0x42C's twin over
-   `_customFields`), 0x41C (reads a1), igVertexArray family 0x54's third argument.
+Done by rename21 (log "## rename21"): vertex stream 0x60 renamed (template name in config, INCLUDE_ASM
+`func_001C7DE0`); igVisualContext 0x41C/0x430 typed; vfunc42C and vfunc430 exact (loop inside
+`if (list->_count > 0)`, pending a ruling).
+
+Open targets, in order
+1. Rulings first: (a) the `if (count > 0) { for ... }` guard of 42C/430; (b) igVertexArray 0x54's
+   third argument: flags in the 1_1 family (igPsx2VertexArray1_1::vfunc58 stores it as
+   `_usageFlags`), igPrimLengthArray* in the igVertexArray2 family. Blocks igPsx2VertexArray2::vfunc54.
+2. Header batch: a counted igObjectList set inline, "if (obj) addRef(obj); old = data[i];
+   if (old) release(old); igTDataList::set(i, obj);", used twice in igVisualContext::vfunc41C
+   (after `find(NULL)`, both lists) and by vfunc424 (obj NULL). Then write 41C (398 lines; asm in
+   asm/nonmatchings/alchemy/alchemy_1911B0/vfunc41C__15igVisualContextFPP8igObjectUiPCc.s) and 424.
+3. igPsx2VertexStream 0x60 (func_001C7DE0.s, 440 lines): first draft.
+4. Rows: igPsx2VisualContext::vfunc2B8 (2 diffs, build/rename21/w2.txt), igGeometryAttr1_5::vfunc80
+   (61: the target re-reads each component before every compare), igVisualContextAttrDefaultManager
+   ::vfunc58 (54, b3b), igVertexArray2Helper::vfuncAC (4; 7 forms tried, park it).
+5. Rows from before, one try each: igVisualContext::vfunc408, func_001D7600, func_001A7C10,
+   igGeometryAttr1_5 vfunc58, func_001B2270, igPsx2VertexStream::vfunc58.
 
 What worked
-- One batch script (build/rename19/rename19.py) and one split; a dropped piece needs a second
-  split (about 4 minutes with -j1 here, 2 minutes of it compiling).
-- try.sh runs in about 20 s per unit; `-v` writes build/try/UNIT.chk, `grep "^!!"` the diffs.
+- One batch script (build/rename21/rename21.py), one split, ninja -j1: about 5 minutes here.
+- Several functions per try.sh run (combine.py joins block files); `-v` then `grep -n "^!!"`.
+- A loop the target guards with `blez` before its `b` to the condition: the `if (count > 0)` guard.
 
 Avoid
-- Function symbols with `<>`; shell heredocs combined with other steps.
+- Shell heredocs combined with other steps; sed for multi-line block edits (write the block file).
 
 Skip: as before (igCapabilityManager::vfunc58; func_00114110; igRef/igStringRef dtor copies;
 func_00103A30; igVec*MetaField vfuncDC; vtable ctors/dtors, instantiateVtable; func_001B0420;
