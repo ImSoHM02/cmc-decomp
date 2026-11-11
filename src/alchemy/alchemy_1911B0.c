@@ -107,6 +107,7 @@ extern "C" igMetaObject* func_0019C990();
 #include "alchemy/igMetaObject.h" /* hand: alch19 */
 #include "alchemy/igMemoryRefMetaField.h" /* hand: alch19 */
 #include "alchemy/igMatrix44fMetaField.h" /* hand: alch19 */
+#include "alchemy/igVec4fMetaField.h"
 #include "alchemy/igLongMetaField.h" /* hand: alch19 */
 #include "alchemy/igIntMetaField.h" /* hand: alch19 */
 #include "alchemy/igIntArrayMetaField.h" /* hand: alch19 */
@@ -4438,7 +4439,30 @@ int igGenericCapabilityManager::vfunc54(int capability) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc410__15igVisualContextFi);
+igMetaObject* igVisualContext::vfunc410(int index) {
+    if ((unsigned int)index < 47) {
+        switch (index) {
+        case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
+        case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+        case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29:
+        case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39:
+            return igVec4fMetaField::_Meta;
+        case 40: case 41: case 42: case 43: case 44: case 45: case 46:
+            return igMatrix44fMetaField::_Meta;
+        }
+        return NULL;
+    }
+    igCustomStateFieldList* list = _customFields;
+    if (index < list->_count + 47) {
+        index -= 47;
+        igRef<igCustomStateField> field(((igCustomStateField**)list->_data)[index]);
+        if (!field) {
+            return NULL;
+        }
+        return field->_stateField->getMeta();
+    }
+    return NULL;
+}
 
 extern "C" igMemoryPool* func_00159600(int index);
 extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
@@ -7148,7 +7172,23 @@ int igVisualContext::vfunc88() {
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array);
+
+/* NonMatching: the first temporary's release uses the held s0 where the target re-reads the
+   slot (3 instructions); see docs/hard-functions.md. */
+void igVisualContext::vfunc408(igVertexArray2* array, int index) {
+    _vertexArray2[index] = array;
+    if (array) {
+        if (!func_001B01B0(array)) {
+            array->vfunc54(0, 0, 0, NULL);
+        }
+        vfuncE4((igVertexArray*)(igObject*)func_001B01B0(array));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualContextFP14igVertexArray2i);
+#endif
 
 /* Returns a counted reference to a vertex array's internal buffer (alch127). */
 extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array) {
