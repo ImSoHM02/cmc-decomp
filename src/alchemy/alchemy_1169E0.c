@@ -10955,7 +10955,46 @@ extern "C" bool func_0013ED10(igDriverDatabase* database, igDriverDatabaseSectio
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E110);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E300);
+extern "C" int func_0013EF60(igDriverDatabase* database, int section);
+extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name);
+extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, int a, int index);
+extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, const char* name);
+extern "C" bool func_0013EFD0(igDriverDatabase* database, int kind, const char* value, int unk14,
+                              const char* name);
+
+extern "C" void func_0013E300(igDriverDatabase* database, igDriverDatabaseEntry* entry, int a, int b) {
+    int i;
+    if (entry->_type == 1) {
+        igDriverDatabaseSettings* settings = (igDriverDatabaseSettings*)entry;
+        int index = func_0013E5B0(database, settings->_name);
+        if (index != -1) {
+            func_0013E490(database, settings->_values, a, index);
+        }
+    } else {
+        igDriverDatabaseSection* section = (igDriverDatabaseSection*)entry;
+        igStringObj* key = (igStringObj*)section->_unk18;
+        const char* value;
+        if (key && key->_length) {
+            const char* text = key->_buffer;
+            value = func_0013CEF0(database, section->_section, text == NULL ? D_003F0408 : text);
+        } else {
+            value = func_0013C910(database, section->_section);
+        }
+        bool ok;
+        if (!value || strlen(value) == 0) {
+            ok = false;
+        } else {
+            const char* text = section->_name->_buffer;
+            ok = func_0013EFD0(database, func_0013EF60(database, section->_section), value,
+                               section->_unk14, text == NULL ? D_003F0408 : text);
+        }
+        if (ok) {
+            for (i = 0; i < section->_values->_count; i++) {
+                func_0013E300(database, ((igDriverDatabaseEntry**)section->_values->_data)[i], a, b);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E490);
 
