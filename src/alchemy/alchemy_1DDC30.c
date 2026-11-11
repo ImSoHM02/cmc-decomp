@@ -11211,7 +11211,37 @@ extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* n
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021C2F0);
 
+#ifdef NON_MATCHING
+#include "alchemy/igFile.h"
+/* (rename30) The object at D_00473D98 (read only by func_0021CA90): slot 0x54 resolves a file
+   name to the path to open. */
+class UnkPathResolver : public igObject {
+public:
+    virtual igRef<igStringObj> vfunc54(const char* name);
+};
+extern "C" UnkPathResolver* D_00473D98;
+extern "C" char D_0043AA10[];
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+/* The opened name of a file: the resolver's path for name, opened with "r"; NULL when there is
+   no resolver or the open fails. */
+extern "C" igRef<igStringObj> func_0021CA90(const char* name) {
+    UnkPathResolver* resolver = D_00473D98;
+    if (!resolver) {
+        return NULL;
+    }
+    igRef<igFile> file(igFile::instantiateFromPool(NULL), igTakeReference());
+    igRef<igStringObj> result(NULL);
+    igFile* opened = file->vfunc5C(resolver->vfunc54(name)->getString(), D_0043AA10);
+    if (opened) {
+        result.instantiate(NULL);
+        func_0016ACE0(result, file->_fileName._string);
+        file->vfunc60();
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CA90);
+#endif
 
 void igInterpretedShader::vfunc74() {
     igMemoryPool* pool = func_00160E30(this);

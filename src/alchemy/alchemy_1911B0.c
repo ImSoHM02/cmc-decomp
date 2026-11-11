@@ -7335,7 +7335,51 @@ int igVertexArray2Helper::vfunc5C() {
     return func_001AC0D0(func_001A8930(_vertexArray, 6, 0));
 }
 
+#ifdef NON_MATCHING
+/* Copies the components the format names of source's vertex srcIndex into vertex dstIndex:
+   position, normal, the two colours (0x400000, 0x800000) and the packed colour, the weights and
+   blend indices, the kind-9 float or igVec2f, and the texture coordinate units. */
+void igVertexArray2Helper::vfuncD8(int dstIndex, igVertexArray* source, int srcIndex, unsigned int* format) {
+    if (*format & 1) {
+        vfunc68(dstIndex, source->vfunc74(srcIndex));
+    }
+    if (*format & 2) {
+        vfunc74(dstIndex, source->vfunc80(srcIndex));
+    }
+    if (*format & 0x400000) {
+        vfunc80(dstIndex, source->vfunc8C(srcIndex));
+    }
+    if (*format & 0x800000) {
+        vfunc8C(dstIndex, source->vfunc98(srcIndex));
+    }
+    if (*format & 4) {
+        unsigned int colour = source->vfuncA4(srcIndex);
+        vfunc98(dstIndex, *(igVec4uc*)&colour);
+    }
+    unsigned char count = (unsigned char)((*format & 0xF0) >> 4);
+    for (unsigned int i = 0; i < count; i++) {
+        vfuncA8(i, dstIndex, source->vfuncB0(i, srcIndex));
+    }
+    count = (unsigned char)((*format & 0xF00) >> 8);
+    for (unsigned int i = 0; i < count; i++) {
+        vfuncB0(i, dstIndex, source->vfuncBC(i, srcIndex));
+    }
+    unsigned char kind = (unsigned char)((*format & 0x300000) >> 20);
+    if (kind == 1) {
+        vfuncC4(dstIndex, source->vfuncD0(srcIndex));
+    } else if (kind == 2) {
+        igVec2f value;
+        source->vfuncD8(srcIndex, &value);
+        vfuncCC(dstIndex, &value);
+    }
+    unsigned char units = (unsigned char)((*format & 0xF0000) >> 16);
+    for (unsigned int i = 0; i < units; i++) {
+        vfuncB8(i, dstIndex, source->vfuncC8(i, srcIndex));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD8__20igVertexArray2HelperFiP13igVertexArrayiPUi);
+#endif
 
 int igVertexArray2Helper::vfuncDC() {
     return 0;

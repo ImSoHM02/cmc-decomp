@@ -17696,7 +17696,38 @@ igResult igThread::vfunc94(unsigned int stackSize) {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164CA0);
+/* Shuts the queue's service threads down: each running thread is stopped (slot 0xA8) and joined
+   from the current thread while it still runs, and its reference dropped; then the list releases
+   and clears its entries. */
+extern "C" void func_00164CA0(igQueue* queue) {
+    int count = queue->_serviceThreads->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igThread* thread = ((igThread**)queue->_serviceThreads->_data)[i];
+        if (thread->vfunc78()) {
+            thread->vfuncA8();
+        }
+        if (thread->vfunc78()) {
+            D_00470B30->vfunc54()->vfunc58(thread);
+        }
+        igObjectRef::release(thread);
+    }
+    if (count > 0) {
+        igThreadList* threads = queue->_serviceThreads;
+        count = threads->_count;
+        for (i = 0; i < count; i++) {
+            igThread* thread = ((igThread**)threads->_data)[i];
+            if (thread) {
+                igObjectRef::release(thread);
+            }
+        }
+        count = threads->_count;
+        for (i = 0; i < count; i++) {
+            ((igThread**)threads->_data)[i] = NULL;
+        }
+        threads->_count = 0;
+    }
+}
 
 void igQueue::vfunc2C() {
     func_00164CA0(this);
@@ -21371,7 +21402,37 @@ igResult igProgramFile::vfunc5C() {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__13igProgramFileFiiPPv);
+extern "C" char D_0042EA90[];
+extern "C" char D_0042EAC0[];
+extern "C" char D_0042DAE0[];
+
+/* Reads size bytes at offset of the file into *buffer (allocated when NULL, cleared first); on a
+   failed seek, allocation or read, reports it, closes the file and fails. */
+igResult igProgramFile::vfunc60(int offset, int size, void** buffer) {
+    if (_file->vfunc90(offset, 0) == -1) {
+        func_00164010(D_0042EA90, offset, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    if (!*buffer) {
+        *buffer = func_00160BA0(this, size);
+        if (!*buffer) {
+            func_00164010(D_0042EAC0, size, _fileName._string);
+            func_00164260();
+            vfunc5C();
+            return D_0042B278;
+        }
+    }
+    memset(*buffer, 0, size);
+    if (_file->vfunc64(*buffer, size, 1) != 1) {
+        func_00164010(D_0042DAE0, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 igResult igProgramFile::vfunc64(void* buffer, int size, int count) {
     return D_0042B278;
