@@ -8455,7 +8455,43 @@ long igTraversal::vfunc60() {
     return D_00470B38->vfunc60();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDFB0);
+extern "C" igResult func_0015B640(igMemoryRefMetaField* field, igObject* object, unsigned int count,
+                                  igMemoryPool* pool);
+/* Sets the combiner's hierarchy: one bone info list per bone, the bone base list sized to the
+   bone count, and the per-bone arrays (re)allocated; the cache matrices' last column cleared. */
+extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarchy* hierarchy) {
+    combiner->_animHierarchy = hierarchy;
+    int boneCount = hierarchy->vfunc58();
+    int blendCount = hierarchy->vfunc5C();
+    for (int i = 0; i < boneCount; i++) {
+        igAnimationCombinerBoneInfoList* list = igAnimationCombinerBoneInfoList::instantiateFromPool(NULL);
+        func_00161B00(combiner->_boneInfoListList, list);
+        igObjectRef::release(list);
+    }
+    combiner->_boneInfoListBase->setCount(boneCount, sizeof(int));
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_animationCacheMatrixArray, combiner, boneCount, D_00470AA0);
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_resultQuaternionArray, combiner, boneCount, D_00470AA0);
+    igMatrix44f* matrices = combiner->_animationCacheMatrixArray;
+    for (int i = 0; i < boneCount; i++) {
+        matrices->m[0][3] = 0.0f;
+        matrices->m[1][3] = 0.0f;
+        matrices->m[2][3] = 0.0f;
+        matrices->m[3][3] = 1.0f;
+        matrices++;
+    }
+    if (combiner->_boneMatrixArray) {
+        func_00160D80(combiner, combiner->_boneMatrixArray);
+        combiner->_boneMatrixArray = NULL;
+    }
+    if (combiner->_blendMatrixArray) {
+        func_00160D80(combiner, combiner->_blendMatrixArray);
+        combiner->_blendMatrixArray = NULL;
+    }
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, combiner, boneCount, D_00470AA0);
+    if (blendCount) {
+        func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, combiner, blendCount, D_00470AA0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__19igAnimationCombinerFv);
 
@@ -8919,7 +8955,37 @@ extern "C" void func_002017F0(igAttrStackManager* manager) {
     manager->_lightAttrStackAddrs->_count = 0;
 }
 
+#ifdef NON_MATCHING
+/* Whether the light attribute's stack (found through the sorted _lightAttrAddrs) has its top
+   light state enabled; false for an attribute not in the list. */
+extern "C" int func_002018D0(igAttrStackManager* manager, igObject* object) {
+    if (!object) {
+        return 0;
+    }
+    int index = manager->_lightAttrAddrs->findSorted((igAttr*)object);
+    if (index != -1) {
+        int unit = ((int*)manager->_lightAttrStackAddrs->_data)[index];
+        if (!igLightStateAttr::_Meta || !igLightStateAttr::_Meta->isRegistered()) {
+            igLightStateAttr::registerClass();
+        }
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)
+            [unit + manager->_attrStackIndexTable[igLightStateAttr::_Meta->_id]];
+        igLightStateAttr* top;
+        if (stack->_cachedOverride >= 0) {
+            top = ((igLightStateAttr**)stack->_data)[stack->_cachedOverride];
+        } else if (stack->_count != 0) {
+            int last = stack->_count - 1;
+            top = ((igLightStateAttr**)stack->_data)[last];
+        } else {
+            top = (igLightStateAttr*)(igAttr*)stack->_default;
+        }
+        return top->_enabled;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002018D0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
@@ -12047,7 +12113,55 @@ void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
     func_00161B00(_childLists, child);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__12igShaderDataFv);
+/* Empties the push, pop and child lists (releasing their entries) and drops the data pumps. */
+void igShaderData::vfunc5C() {
+    {
+        igObjectList* list = (igObjectList*)_attrPushLists._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = (igObjectList*)_attrPopLists._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = (igObjectList*)_childLists._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    _dataPumps = NULL;
+}
 
 /* Sets the attribute push list at index (counted). */
 extern "C" void func_00226B50(igShaderData* data, int index, igAttrList* list) {
