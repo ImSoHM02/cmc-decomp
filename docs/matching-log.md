@@ -5609,7 +5609,8 @@ exact, all bare in place (`apply.py`):
 - Exact, bare in place (alchemy_1169E0): `igSymbolTable::vfunc64` (first try: `int index = vfunc60(address); igResult result = D_0042B278; *x = 0; if (index != -1) result = vfunc5C(...); return result;`), `igEventTracker::vfunc94` (second try: `symbol` declared before `file` and `line` before `x` set the stack layout), `igMetaField::vfuncE4` (third try: the success path nested with `else return 0;`, and `char* data = (char*)value;` declared after `place` for the target's s1/s2), `func_0015E580` (first try: `meta->_index = D_00470908->_metaObjectList->indexOf(meta);` twice around func_00136F70).
 - Not written: `func_00134CD0` (the ark initialiser) builds a stack object whose vtable is `D_00462520` (slots func_00134C90 and func_00134CC0, the latter called directly on the local): a vtable-writing local that needs a class and a `__vt__` name first (proposed-names).
 - Not exact: igTransformSequence1_5 vfunc84 (5 diff) and vfunc80 (78 diff), func_00166020 (13 with a `while`), func_00166EC0 (4 with `char*` format); rows updated.
-- Scripts in `build/rename23/`: `rn23.py`/`rn23b.py` (the batch; rn23.py's 1C9820 count was wrong, rn23b.py finished it), `docs23.py`, `docs23b.py`; blocks `b2.txt` (the pair), `b9.txt` (vfunc84), `b10.txt` (the exact four).
+- GATES rename23: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 8528 -> 8532
+- Scripts in `build/rename23/`: `rn23.py`/`rn23b.py` (the batch; rn23.py's 1C9820 count was wrong, rn23b.py finished it), `docs23.py`, `docs23b.py`, `docs23c.py`, `docs23d.py`; blocks `b2.txt` (the pair), `b9.txt` (vfunc84), `b10.txt` (the exact four).
 
 ## alch291
 - `igPsx2VertexArray2::vfunc54` exact: the stream made through a named take-over local then
