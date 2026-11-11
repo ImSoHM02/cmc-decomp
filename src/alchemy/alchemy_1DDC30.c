@@ -232,7 +232,7 @@ extern "C" igObject* func_00208A10(igObject* a, igObject* b);
 extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonTraversal* traversal);
 extern "C" int func_0022ED40(igTraversal* traversal, igNode* node);
 extern "C" igObject* func_0020C600(igObject* a, igObject* b);
-extern "C" int func_0020CB10(igObject* a, igObject* b, igObject* c);
+extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonTraversal* traversal);
 extern "C" void func_0020DC60(igCompiledGraph* graph);
 extern "C" void func_00163AB0(void* map);
 extern "C" void func_00161B00(void* list, igObject* item);
@@ -9375,7 +9375,22 @@ extern "C" int func_002094D0(int* value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209660);
+extern "C" void func_0021E930(igNode* node, igCommonTraversal* traversal, igMatrix44f* matrix, long time);
+
+extern "C" int func_00209660(igCommonTraversal* traversal, igNode* node) {
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    if (stack->_count) {
+        int last = stack->_count - 1;
+        igModelViewMatrixAttr* top = ((igModelViewMatrixAttr**)stack->_data)[last];
+        igMatrix44f* matrix = &top->_m;
+        func_0021E930(node, traversal, matrix, traversal->vfunc60());
+    } else {
+        igMatrix44f identity;
+        func_0021E930(node, traversal, &identity, traversal->vfunc60());
+    }
+    return 0;
+}
 
 extern "C" void func_00209740(igObject* a, igObject* b) {
     igCommonTraversal* traversal = (igCommonTraversal*)a;
@@ -9620,12 +9635,28 @@ void igCompileTraversal::vfunc58(igNode* node) {
 }
 
 extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node) {
-    return func_0020CB10(func_0020C600(node, traversal), node, traversal);
+    return func_0020CB10(func_0020C600(node, traversal), (igTransform*)node, (igCommonTraversal*)traversal);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020CB10);
+extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
+    int result;
+    igAttrStackManager* manager;
+    int target;
+    manager = traversal->_attrStack._ptr;
+    target = transform->_target;
+    result = func_0022ED40(traversal, transform);
+    if (target == 0) {
+        func_00201C10(manager, igModelViewMatrixAttr::_Meta);
+    } else {
+        func_00201CB0(manager, igVertexBlendMatrixAttr::_Meta, target - 1);
+    }
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020CBA0);
 
