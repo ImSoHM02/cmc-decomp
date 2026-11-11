@@ -5416,7 +5416,25 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Not done: `igCapabilityManager::vfunc58` (two 27-entry tables in `.data` copied to the stack; row). The other igPsx2* bare entries of the hand-off (ImageConvert 0x64/0x68, VisualContext 0x100/0x3A0/0x3F0, ParticleArray 0x68, VertexStream 0x58) all read arguments their `Fv` names lack: they need a rename batch first.
 - Scripts in `build/rename13/`: `rename13.py` (the batch), `docs13.py`, `docs13b.py`; blocks `t1.txt`..`t4.txt`.
 
-## rename19
+## rename20
+- Batch (one re-split, one full build, byte-identical): igThread 0x8C `igResult (void* stack, unsigned int stackSize)`
+  (`vfunc8C__8igThreadFPvUi`); igThread/igPsx2Thread 0x9C `igResult (bool wait, void** result)` (`...FbPPv`; a2 goes
+  to igSemaphore::vfunc7C(bool wait)); igShaderProcessor/igInterpretedShaderProcessor 0x58 `bool (igSimpleShader*,
+  void* arg)`; igTransformSequence/igTransformSequence1_5 0x80/0x84 `void (int index, igMatrix44f* m)`; igFolder 0x54
+  `igRef<igStringObj> (const char* name)` (`vfunc54__8igFolderFPCc`).
+- Dropped: igMediaFile 0x68's callback type. The matched igFile::vfunc68 calls it `(read, arg)`, igMediaFile's
+  `(arg, read)`; one type for both needs `int (*)(int, int)` with an `int arg`, or casts (for a ruling). The
+  igStringObj append inline for func_0013DD90/func_0013DE50: not tried (time).
+- Exact, bare in place: igFolder::vfunc54 (`igRef<igStringObj> path(..., igTakeOver)`, returned by value),
+  igPsx2Thread::vfunc9C (first try; `status != D_0042B278`), igThread::vfunc8C (the success path nested in
+  `if (!vfunc78())`, the running case's return last, as the target lays it out; flat early returns gave 25 diffs),
+  igTransformSequence::vfunc70 (first try; the igMatrix44f local's constructor is the identity call),
+  func_0015D2C0 (`igObjectRef object(func_0015D610(meta)); if (object) igObjectRef::release(object); return object;`),
+  func_0015D850 (meta parent set, first try), func_001461B0 (searchFilePath from the registry, first try, the
+  `igTakeReference()` tag byte), func_0022B3D0 (binary search on doubles: `if (count != 0) { ... }` with one
+  return; the locals declared `low`, `high`, `mid`, `count` for s3, s2, s1, s0, `high` assigned after count).
+- Not exact: igInterpretedShaderProcessor::vfunc58, 19 diffs (row).
+
 - Renames (one batch; a second re-split after a drop; full build byte-identical): igVertexArray2Helper 0xAC `float (int component, int index)` (`...Fii`; a1 the component added to `index * _componentSize` for an igFloatList, a2 the element, f0 returned, 0.0f by `mtc1 zero`); igPsx2VisualContext 0x2B8 `void (const igVec4f* colour)` (`...FPC7igVec4f`; a1 is only read, four floats into `_clearColor` 0x36C, packed into `_uiClearColor` 0x380; igVisualContext's entry is pure); igVisualContext 0x424 `igResult (int index)` (`...Fi`; a0 the result, D_0042B270/D_0042B278 stored through it, a1 this, a2 the collection index) and 0x42C `int (const char* name)` (`...FPCc`; a0 is this here, a1 goes to `func_0019ED80` as the name, v0 the index or -1: not an igResult); igGeometryAttr1_5 0x80 `void (igVec3f* min, igVec3f* max)` (`...FP7igVec3fP7igVec3f`, igGeometryAttr's pure entry too; three swc1 to each of a1/a2). `func_0025B1F0`/`func_0025B2E0` moved from block-local lines in alchemy_1911B0.c into ps2layer.h (251940 defines func_0025B1F0 as `void ()`).
 - Dropped: igVertexStream/igPsx2VertexStream 0x60. splat names a function whose symbol holds `<>` (`vfunc60__14igVertexStreamF25igRef<16igVertexDataList>...`) `func_ADDR`, so the INCLUDE_ASM file did not exist and the build stopped; both went back to `Fv`. Also, a3 is no int: `if (_primitive & 0x2000) count = a3->_0C` when a3 is set, which is `igPrimLengthArray::_numStrips`, so igVertexArray's 0x54 `int access` is that pointer too. Not done: func_001B01B0's declaration (it already returns `igRef<igObject>`; one cast to `igVertexArray*` needs the class's `_internalBuffer` retyped).
 - Not exact (bare INCLUDE_ASM, rows): `igVertexArray2Helper::vfuncAC` (4 diffs in every form: the igFloatList branch loads `_componentSize` before `data->_data`), `igPsx2VisualContext::vfunc2B8` (1 diff with `(G << 8) + R + (B << 16) + (A << 24)`: one `addu` operand order; `R + (G << 8)` computes R first, 56 diffs; fully right-nested 56), `igVisualContext::vfunc42C` (86 diffs, first draft, block b2), `igVisualContextAttrDefaultManager::vfunc58` (54, first draft, b3), `igGeometryAttr1_5::vfunc80` (56, first draft, b4: the 1e20 bounds are `D_0046E6F4`/`D_0046E6F8` in data_46E620, so the literal may also be a relocation question). `igVisualContext::vfunc424` not written: each removal is `if (obj) release(obj);` then igTDataList::set's checked NULL store, with a second null test, which reads as an igObjectList inline the headers lack.

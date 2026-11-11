@@ -10276,7 +10276,7 @@ void igInterpretedShader::vfunc74() {
     mask->setCount(0, sizeof(unsigned int));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShader);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShaderPv);
 
 struct UnkSelectNode {
     unsigned char _unknown00[0x74];
@@ -11030,7 +11030,7 @@ igObject* igShaderInfo::vfunc58(const char* name) {
     return func_00161F90(_factoryList, igNamedObject_k_name, D_0043AAC8);
 }
 
-bool igShaderProcessor::vfunc58(igSimpleShader* shader) {
+bool igShaderProcessor::vfunc58(igSimpleShader* shader, void* arg) {
     return shader->_shaderData->_attrPushLists->_count > 0;
 }
 
@@ -11261,7 +11261,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B160);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B1E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B3D0);
+/* Binary search of an ascending double list (the key-frame times): the index of the first
+   element not below value, found from the last element not above it. */
+extern "C" int func_0022B3D0(igDoubleList* list, double value) {
+    int low = 0;
+    int high;
+    int mid;
+    int count = list->_count;
+    high = count - 1;
+    while (low < high) {
+        mid = (high + low + 1) >> 1;
+        if (value < ((double*)list->_data)[mid]) {
+            high = mid - 1;
+        } else {
+            low = mid;
+        }
+    }
+    if (count != 0) {
+        if (((double*)list->_data)[low] < value) {
+            low++;
+        }
+    }
+    return low;
+}
 
 void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
     if (igTimeTransform::_Meta == meta) {
@@ -11323,9 +11345,9 @@ void igTransform::vfunc74() {
 void igTransformSource::vfunc7C() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igTransformSequenceFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igTransformSequenceFiP11igMatrix44f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__19igTransformSequenceFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__19igTransformSequenceFiP11igMatrix44f);
 
 
 bool igTransformSequence::vfunc6C() {
@@ -11333,7 +11355,19 @@ bool igTransformSequence::vfunc6C() {
              _centerOfRotation.z != D_004372C8[2]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igTransformSequenceFPC11igMatrix44f);
+/* Applies m to every key frame and clears the centre of rotation. */
+void igTransformSequence::vfunc70(const igMatrix44f* m) {
+    int count = vfunc94();
+    for (int i = 0; i < count; i++) {
+        igMatrix44f key;
+        vfunc84(i, &key);
+        func_001D9B90(&key, &key, m);
+        vfunc80(i, &key);
+        _centerOfRotation.x = D_004372C8[0];
+        _centerOfRotation.y = D_004372C8[1];
+        _centerOfRotation.z = D_004372C8[2];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022BAE0);
 
@@ -11375,11 +11409,11 @@ void igTransformSequence1_5::vfuncF0(long offset) {
     _keyframeTimeOffset = offset;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__22igTransformSequence1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0022C600() {
     igMetaObject* meta = igTransformSequence1_5::_Meta;

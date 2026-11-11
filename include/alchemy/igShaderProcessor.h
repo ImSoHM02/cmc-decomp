@@ -15,7 +15,7 @@ class igShaderProcessor : public igObject {
 public:
     IG_DECLARE_META(igShaderProcessor)
     virtual int vfunc54(igSimpleShader* shader); /* 0x54 */ /* hand: alch14 */
-    virtual bool vfunc58(igSimpleShader* shader); /* 0x58 */ /* hand: alch14 */
+    virtual bool vfunc58(igSimpleShader* shader, void* arg); /* 0x58; arg from igSimpleShader::vfunc90 */ /* hand: alch14, rename20 */
     virtual void vfunc5C(igSimpleShader* shader, igTraversal* traversal); /* 0x5C */ /* hand: alch14 */
     virtual void vfunc60(igSimpleShader* shader, igTraversal* traversal); /* 0x60 */ /* hand: alch14 */
 };

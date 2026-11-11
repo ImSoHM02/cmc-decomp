@@ -23,8 +23,8 @@ public:
     virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual void vfunc70(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand: toolsfix6 */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */ /* hand: toolsfix4 */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */ /* hand: toolsfix4 */
+    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 key frame set, from vfunc70 */ /* hand: toolsfix4, rename20 */
+    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 key frame get, from vfunc70 */ /* hand: toolsfix4, rename20 */
     virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (alch147) */ /* hand: toolsfix4 */
     virtual void vfunc8C() = 0; /* 0x8C placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
