@@ -25,12 +25,12 @@ of each mismatch. The last line is the summary; the exit code is 1 if any functi
 """
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mipsfn  # noqa: E402
+from guarded import guarded  # noqa: E402
 
 ROOT = mipsfn.ROOT
 
@@ -99,26 +99,6 @@ def find_ours(funcs, name):
         if mipsfn.demangle_base(n) == name:
             return f
     return None
-
-
-def guarded(uname):
-    """Names (INCLUDE_ASM name and its .s label) of the unit's functions in the
-    #ifdef NON_MATCHING / body / #else / INCLUDE_ASM / #endif form."""
-    src = ROOT / "src" / f"{uname}.c"
-    out = set()
-    if not src.is_file():
-        return out
-    lines = src.read_text(encoding="utf-8", errors="replace").splitlines()
-    for i, line in enumerate(lines):
-        m = re.match(r'INCLUDE_ASM\("[^"]*",\s*(\w+)\);', line.strip())
-        if m and i and lines[i - 1].strip() == "#else":
-            out.add(m.group(1))
-            s = ROOT / "asm" / "nonmatchings" / uname / f"{m.group(1)}.s"
-            if s.is_file():
-                g = re.search(r'^glabel "?([^"\n]+?)"?$', s.read_text(errors="replace"), re.M)
-                if g:
-                    out.add(g.group(1))
-    return out
 
 
 def newest_report():

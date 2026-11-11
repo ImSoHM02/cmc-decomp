@@ -11,9 +11,12 @@ Three counts per category:
   linked   functions written in C that the byte-identical build links: matched
            functions whose name has no INCLUDE_ASM line left in the unit's C file.
   matched  functions objdiff matches one by one (100%), linked or not; those not
-           linked are written in C but still kept as assembly in the build
-           (for example behind NON_MATCHING).
-  written  functions with C that objdiff does not match yet (0 < fuzzy < 100).
+           linked are written in C but still kept as assembly in the build. A body
+           under #ifdef NON_MATCHING is never matched, whatever objdiff scores it
+           (tools/guarded.py; fprcheck1: objdiff scores the base object, not what
+           the build links).
+  written  functions with C that objdiff does not match yet (0 < fuzzy < 100), and
+           guarded bodies at 100%.
 
 progress/chunks.svg, the README's chart, lays each part's code over equal blocks in
 address order; each block fills from the bottom with the share of its bytes per state.
@@ -23,6 +26,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from guarded import guarded  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "build" / "report.json"
@@ -70,6 +76,7 @@ def measure(report, config):
         cfg = units_cfg.get(unit["name"], {})
         meta = cfg.get("metadata", {})
         asm = asm_names(meta["source_path"]) if "source_path" in meta else None
+        guards = guarded(unit["name"], meta.get("source_path"))
         addr = UNIT_ADDR.search(unit["name"])
         base = int(addr.group(1), 16) if addr else 0
         for cid in meta.get("progress_categories", []):
@@ -80,7 +87,7 @@ def measure(report, config):
                 state = "asm"
                 c["code"] += size
                 c["funcs"] += 1
-                if fuzzy == 100.0:
+                if fuzzy == 100.0 and f["name"] not in guards:
                     state = "matched"
                     c["matched_code"] += size
                     c["matched_funcs"] += 1

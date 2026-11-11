@@ -12,11 +12,19 @@ a change either. One missing from the current report counts as a regression.
 Prints one line per changed function ('+' better, '-' worse), then one summary line.
 Exit status 1 if any function got worse, 0 otherwise. --no-detail prints only the
 regressions and the summary.
+
+"Matched functions" counts those at 100% whose body is not under #ifdef NON_MATCHING
+(tools/guarded.py; fprcheck1: objdiff scores the base object, not what the build links). The
+baseline's guarded functions are read from guarded_start.txt next to START (written with it by
+tools/lane/gates.sh --baseline); without that file the current source's are used for both.
 """
 import argparse
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import guarded  # noqa: E402
 
 
 def functions(path):
@@ -70,8 +78,11 @@ def main():
     for kind, line in lines:
         if kind == "-" or not args.no_detail:
             print(line)
-    matched_before = sum(1 for _, _, p in start.values() if p == 100.0)
-    matched_now = sum(1 for _, _, p in now.values() if p == 100.0)
+    guards_now = guarded.all_guarded()
+    start_file = Path(args.start).with_name("guarded_start.txt")
+    guards_start = guarded.load(start_file) if start_file.is_file() else guards_now
+    matched_before = sum(1 for (u, _), (n, _, p) in start.items() if p == 100.0 and (u, n) not in guards_start)
+    matched_now = sum(1 for (u, _), (n, _, p) in now.items() if p == 100.0 and (u, n) not in guards_now)
     print(f"score: {len(better)} better ({sum(1 for _, p in better if p == 100.0)} now 100%), "
           f"{len(worse)} worse, {len(added)} new; matched functions {matched_before} -> {matched_now}")
     return 1 if worse else 0
