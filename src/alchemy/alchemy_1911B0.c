@@ -12804,7 +12804,66 @@ extern "C" void func_001C7050(igPsx2VisualContext* context, igVertexDataList* li
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
+#ifdef NON_MATCHING
+extern "C" int func_001BFC20(igPsx2VisualContext* context, igPsx2VertexStream* stream, bool* flag);
+extern "C" void func_001C7260(igPsx2VisualContext* context, igVertexDataList* list, int prim, int count, int offset, int lengthIndex, bool flag);
+extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* stream, int count);
+/* Draws prim from the context's first vertex array: replays the stream's render list when it is
+   still valid, else rebuilds it (func_001C7260). */
+extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex) {
+    igRef<igVertexArray2> array = context->_vertexArray2[0];
+    if (!array->_vertexStream || !array->_vertexStream->_isConfigured) {
+        array->vfunc54(prim, (int)(igIndexArray*)context->_pIndexArray, (int)(igPrimLengthArray*)context->_pStripLengthArray, context);
+    }
+    igPsx2VertexStream* stream = (igPsx2VertexStream*)(igVertexStream*)array->_vertexStream;
+    bool cached = stream->_renderListHandle != 0;
+    bool flag = false;
+    int state = func_001BFC20(context, stream, &flag);
+    switch (prim) {
+    case 0x1000:
+    case 0:
+        break;
+    case 1:
+        count = count * 2;
+        break;
+    case 2:
+        count = count + 1;
+        break;
+    case 3:
+        count = count * 3;
+        break;
+    case 4:
+    case 5:
+        count = count + 2;
+        break;
+    case 0x2000:
+    case 0x2002:
+    case 0x2001:
+        break;
+    default:
+        count = 0;
+        break;
+    }
+    bool sync = stream->_accessMode == IG_VERTEX_ACCESS_READ_WRITE || stream->_accessMode == IG_VERTEX_ACCESS_READ;
+    if (state == 3 || state == 1 || (cached && (offset || lengthIndex || count != stream->_vertexCountCompiled))) {
+        if (state == 1) {
+            func_001C8C30(context, stream, count);
+            sync = true;
+        }
+        cached = false;
+    }
+    if (cached) {
+        func_002446B0((short*)stream->_renderListHandle);
+    } else {
+        func_001C7260(context, stream->_vertexDataList, prim, count, offset, lengthIndex, flag);
+    }
+    if (sync) {
+        stream->_syncSequence = func_00246520();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
+#endif
 
 int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
     if (_vertexStream == NULL) {
