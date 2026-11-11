@@ -11384,10 +11384,33 @@ void igTransform::vfunc74() {
 void igTransformSource::vfunc7C() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igTransformSequenceFiP11igMatrix44f);
+extern "C" float func_001DB640(const igMatrix44f* m);
+extern "C" void func_001DA290(igMatrix44f* matrix, const igVec3f* scale);
+
+/* Key frame set: the translation, the scale as the row lengths (negated for a mirrored matrix),
+   then the rotation from the matrix with the scale divided out. */
+void igTransformSequence::vfunc80(int index, igMatrix44f* m) {
+    igVec3f* xlate = &((igVec3f*)_xlateList->_data)[index];
+    xlate->x = m->m[3][0];
+    xlate->y = m->m[3][1];
+    xlate->z = m->m[3][2];
+    float* scale = (float*)&((igVec3f*)_scaleList->_data)[index];
+    for (int i = 0; i < 3; i++) {
+        scale[i] = sqrtf(m->m[i][0] * m->m[i][0] + m->m[i][1] * m->m[i][1] + m->m[i][2] * m->m[i][2]);
+    }
+    igMatrix44f rotation(*m);
+    if (func_001DB640(m) < 0.0f) {
+        scale[0] = -scale[0];
+        scale[1] = -scale[1];
+        scale[2] = -scale[2];
+    }
+    igVec3f inverse;
+    inverse.set(1.0f / scale[0], 1.0f / scale[1], 1.0f / scale[2]);
+    func_001DA290(&rotation, &inverse);
+    func_001DBAC0(&((igQuaternionf*)_quatList->_data)[index], &rotation);
+}
 
 extern "C" void func_001DBE00(const igQuaternionf* q, igMatrix44f* m);
-extern "C" void func_001DA290(igMatrix44f* matrix, const igVec3f* scale);
 
 /* Key frame get: the rotation as a matrix, the translation corrected for a centre of rotation
    (when one is set), then the scale. */
