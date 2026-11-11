@@ -10243,7 +10243,39 @@ int igCompoundMetaField::vfuncD8(void* value, const char* string, int arg) {
     return start + end;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__19igCompoundMetaFieldFPvi);
+extern "C" char D_00429A40[]; /* " { " */
+extern "C" char D_00429A48[]; /* " } " */
+extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned int size);
+
+/* The member fields' slot 0xDC strings joined between D_00429A40 and D_00429A48, each followed by
+   a space (the 9 is both brackets with their spaces and the terminator). */
+igStringRef igCompoundMetaField::vfuncDC(void* value, int arg) {
+    const char* open = D_00429A40;
+    const char* close = D_00429A48;
+    igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
+    int count = list->_count;
+    igStringRef* strings = (igStringRef*)func_00160C30(this, count, sizeof(igStringRef));
+    int length = 9;
+    int i;
+    for (i = 0; i < count; i++) {
+        igMetaField* field = ((igMetaField**)list->_data)[i];
+        strings[i] = field->vfuncDC((char*)value + field->_offset, arg);
+        length += strlen(strings[i]._string) + 1;
+    }
+    char* buffer = (char*)func_00160BA0(this, length);
+    strcpy(buffer, open);
+    buffer[3] = ' ';
+    char* place = buffer + 4;
+    for (i = 0; i < count; i++) {
+        strcpy(place, strings[i]._string);
+        place += strlen(strings[i]._string);
+        *place++ = ' ';
+    }
+    strcpy(place, close);
+    igStringRef result(buffer);
+    func_00160D80(this, buffer);
+    return result;
+}
 
 bool igContext::vfunc54(int capability) {
 }
@@ -10252,7 +10284,33 @@ int igContext::vfunc58() {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00139D80);
+extern "C" char D_00428B38[]; /* "igContextExt" */
+extern "C" igMetaObject* func_0015E060(const char* name);
+
+/* Builds the context's extension info list once: one igContextExtInfo (meta, name, no vendor)
+   for each class below igContextExt (the base itself, index 0, is skipped). */
+extern "C" void func_00139D80(igContext* context) {
+    if (context->_pExtList == NULL) {
+        context->_pExtList = igContextExtInfoList::instantiateFromPool(NULL);
+        igObjectRef::release(context->_pExtList);
+        context->getMeta(); /* the original makes this call and discards the result too */
+        igMetaObject* base = func_0015E060(D_00428B38);
+        context->_iNumExts = func_0015DFD0(base) - 1;
+        if (context->_iNumExts >= context->_pExtList->_count) {
+            func_0013A370(context->_pExtList, context->_iNumExts, 4);
+        }
+        func_00161BB0(context->_pExtList, context->_iNumExts);
+        for (int i = 0; i < context->_iNumExts; i++) {
+            igMetaObject* meta = func_0015DF00(base, i + 1);
+            igContextExtInfo* info = igContextExtInfo::instantiateFromPool(func_00160E30(context));
+            info->_pMeta = meta;
+            info->_pName = meta->_name._string;
+            info->_pVendorName = NULL;
+            context->_pExtList->setObject(i, info);
+            igObjectRef::release(info);
+        }
+    }
+}
 
 igMetaObject* igContext::getMeta() {
     return _Meta;
@@ -12483,7 +12541,79 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igIGBFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148A90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148BB0);
+extern "C" igResult func_0014C620(igIGBFile* file, int size);
+
+/* The IGB file header's 12 words as func_00148BB0 reads them (hand: alch349). */
+struct igIGBHeader {
+    int _entryBufferSize;      /* 0x00 */
+    int _entryCount;           /* 0x04 */
+    int _metaObjectBufferSize; /* 0x08 */
+    int _metaObjectCount;      /* 0x0C */
+    int _objectBufferSize;     /* 0x10 */
+    int _objectCount;          /* 0x14 */
+    int _memoryRefBufferSize;  /* 0x18 */
+    int _memoryRefCount;       /* 0x1C */
+    int _metaFieldBufferSize;  /* 0x20 */
+    int _metaFieldCount;       /* 0x24 */
+    int _magicCookie;          /* 0x28 */
+    union {
+        unsigned short _version; /* the low half: the format version */
+        int _flags;              /* the high bits: info, external, shared entries; 1: version 1 */
+    };                         /* 0x2C */
+};
+
+/* Reads the IGB header into the chunk: swaps it when the magic cookie matches only swapped,
+   fails on a wrong cookie or a version above 6, then takes the flags and the section sizes. */
+extern "C" igResult func_00148BB0(igIGBFile* file) {
+    if (func_0014C620(file, 0xC0) == D_0042B278) {
+        return D_0042B278;
+    }
+    igIGBHeader* header = (igIGBHeader*)file->_chunk;
+    file->_file->vfunc64(header, 4, 12);
+    if (!D_0046FCC8) {
+        igIntMetaField::registerClass();
+    }
+    file->imf = D_0046FCC8;
+    if (!D_0046F5C8) {
+        igShortMetaField::registerClass();
+    }
+    file->smf = D_0046F5C8;
+    if (header->_magicCookie != file->_magicCookie) {
+        file->imf->vfuncC8(header, 12);
+        if (header->_magicCookie == file->_magicCookie) {
+            file->_endianSwap = true;
+        }
+    } else {
+        file->_endianSwap = false;
+    }
+    if (header->_magicCookie != file->_magicCookie) {
+        return D_0042B278;
+    }
+    file->_magicVersion = header->_version;
+    if (file->_magicVersion > 6) {
+        return D_0042B278;
+    }
+    file->_hasInfo = (header->_flags & 0x80000000) != 0;
+    file->_hasExternal = (header->_flags & 0x40000000) > 0;
+    file->_sharedEntries = (header->_flags & 0x20000000) > 0;
+    file->_hasVersion1Cruft = header->_flags == 1;
+    if (file->_hasVersion1Cruft) {
+        file->_version1CruftMultiply = 1;
+    } else {
+        file->_version1CruftMultiply = 0;
+    }
+    file->_entryBufferSize = header->_entryBufferSize;
+    file->_entryCount = header->_entryCount;
+    file->_metaObjectBufferSize = header->_metaObjectBufferSize;
+    file->_metaObjectCount = header->_metaObjectCount;
+    file->_objectBufferSize = header->_objectBufferSize;
+    file->_objectCount = header->_objectCount;
+    file->_memoryRefBufferSize = header->_memoryRefBufferSize;
+    file->_memoryRefCount = header->_memoryRefCount;
+    file->_metaFieldBufferSize = header->_metaFieldBufferSize;
+    file->_metaFieldCount = header->_metaFieldCount;
+    return D_0042B270;
+}
 
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
@@ -12700,7 +12830,49 @@ extern "C" igResult func_0014A960(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A9B0);
+/* Reads the IGB file's meta-field buffer: for each name in the file finds the registered
+   internal object of that meta name and appends it (or NULL when there is none) to
+   _metaFieldListInFile. */
+extern "C" igResult func_0014A9B0(igIGBFile* file) {
+    bool found;
+    __internalObjectList* list;
+    if (func_0014C620(file, file->_metaFieldBufferSize) == D_0042B278) {
+        return D_0042B278;
+    }
+    file->_mfBuf = file->_chunk;
+    file->_file->vfunc64(file->_mfBuf, file->_metaFieldBufferSize, 1);
+    int* header = (int*)file->_mfBuf;
+    list = D_00470AE8;
+    int count = list->_count;
+    char* name = (char*)header + file->_metaFieldCount * 12;
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(header, file->_metaFieldCount * 3);
+    }
+    file->_metaFieldListInFile = igMetaFieldList::instantiateFromPool(file->_temporaryMemoryPool);
+    if (file->_metaFieldCount >= file->_metaFieldListInFile->_count) {
+        func_0013A370(file->_metaFieldListInFile, file->_metaFieldCount, 4);
+    }
+    for (int i = 0; i < file->_metaFieldCount; i++) {
+        found = false;
+        igObject* field = NULL;
+        for (int j = 0; j < count; j++) {
+            field = list->_data[j];
+            if (strcmp(field->getMeta()->_name._string, name) == 0) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            field = NULL;
+        } else {
+            field->getMeta(); /* the original makes this call and discards the result too */
+        }
+        func_00161B00(file->_metaFieldListInFile, field);
+        name += header[i * 3];
+    }
+    file->_mfBuf = NULL;
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__9igIGBFileFb);
 
