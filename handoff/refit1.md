@@ -1,30 +1,30 @@
-# refit hand-off (refit2, 2026-11-12)
+# refit hand-off (refit3, 2026-11-12)
 
-Read `docs/matching-log.md` "## refit2" and the rows named below. List: regenerate with
+Read `docs/matching-log.md` "## refit3" and the rows named below. List: regenerate with
 `python build/refit2/guarded.py . build/refit2/report.json > build/refit2/guarded.tsv`, then
-`python build/refit2/closedsel.py build/refit2/guarded.tsv docs/hard-functions.md config/gate_known.txt build/refit2/closed.tsv`
-(scripts in refit2's lane `build/refit2/`; copy them to the shared worker_tools).
+`closedsel.py` as in refit2 (scripts in the shared `worker_tools/refit2/`; refit3's copies and
+`rownote.py`, which appends a lane note to a row's last column, are in its `build/refit3/`).
 
-Done by refit2: 5 exact and unguarded (`func_003855F0`, `func_003731F0`, `func_002F5FA0`,
-`func_0038D3B0`, `func_002F8190`); 6 drafts closer; 15 rows updated, 3 moved to hard-functions-done.
+Done by refit3: 2 exact and unguarded (`func_002FBFB0` 248 bytes, `func_002CD190` 544 bytes);
+`func_002BA3A0` and `func_002C2710` down to the loop-end `nop` (difference 4, open); 8 rows rescored.
 
 Open targets, in order:
-1. Not yet rescored (closed.tsv, 90%+): `func_003AE2E0` (94.3), `func_002FBFB0` (93.2),
-   `func_002C2710` (93.7), `func_002C2990` (96.8), `func_002BA3A0` (92.8), then the rows under 90%.
-2. Colouring only, one register dump each (`tools/mwdump.py`): `func_002E6000` (i/actor a0/v1),
-   `func_0038B070` (z/z0), `func_00377B20` (width/z), `func_00373130` (req/sound s0/s1),
-   `func_002D2D90` (a2 for free temporaries), `func_0035A3A0` (parameters coloured first).
-3. `func_00326A50`: one `add.s` operand order left (`f32 dy = 0.0f` form); try a vector with y = 0.
-4. refit1's leftovers: `func_00331140`, `func_00367350` (colouring), `func_002CD190` (igRef).
+1. Colouring only, one register dump each (`tools/mwdump.py`, then `tools/mwdump_read.py`):
+   `func_003AE2E0` (27 words; dump `build/refit3/d1` shows 2.3 colouring the locals in descending
+   virtual-register order, and declaration order does not change the numbering), `func_002E6000`,
+   `func_0038B070`, `func_00377B20`, `func_00373130`, `func_002D2D90`, `func_0035A3A0`, `func_002C2990`.
+2. `func_00326A50`: one `add.s` operand order; `dy * dy` is worse (86). Try a vector form.
+3. refit1's leftovers: `func_00331140`, `func_00367350`; then the closed.tsv rows under 90%.
+4. Look for other view structs called through a function table: the game's `lw t9; jalr t9`
+   means a real C++ virtual call (a struct of function pointers gives `v0`). `D_00486518->unk94`
+   is the Alchemy `igVisualContext` (`alchemy/igVisualContext.h`, slots `vfunc2A8`..`vfunc2B0`).
 
-What worked: re-score first; many rows were stale. Levers this lane: operand order of `|` and
-comparisons (`info->x > actor->y` when the game loads `info` first), local declaration order for
-load order, `u32 lo = (u16)(...)` where the game extends once (ruling sig25), negated `if` arms for
-`bnez` layouts, an `else` arm where the game jumps straight to the tail call.
-Avoid: positive-condition rewrites of `func_003C6EB0` (30 words); `u8 hit` in `func_003AE180`.
+What worked: re-score first. Levers this lane: real virtuals for `$t9` calls; `if (f() == 0) x++;
+break;` for a branch straight to the shared return; `last = op[1];` before `for (i = op[0]; ...)`
+(load order and saved registers); `i == 0 ? 1 : 0` for the game's `li 1; movn`; an `igRef` release
+written out with `_ptr` cached in a local where the game keeps `&ref` in a saved register.
+Avoid: the `result` form on `func_00373130` (17); a `bool`/`u8` flag on `func_002C2990` (29-31).
 
 Skip (rulings or open differences): `func_00379760`, `func_002CE980`, refit1's structural list,
-rows citing 3, 4/33, 16, 20, 21, 22, 28; `func_002BB350` (struct-copy tail), `func_002AFAA0`.
-
-Scripts (`build/refit2/`): `look.sh UNIT FUNC TAG` (row, guarded body, score), `t.sh UNIT TAG`,
-`getblk.py`, `bare.py`, `guard.py`, `rowedit.py` (one-off), `guarded.py`, `closedsel.py`.
+rows citing 3, 4/33, 16, 20, 21, 22, 28; `func_002BB350`, `func_002AFAA0`, `func_0039AFA0`
+(one difference-20 `andi`).
