@@ -10410,9 +10410,71 @@ void igPsx2VisualContext::vfunc328(int index, igMatrix44f* matrix) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc32C__19igPsx2VisualContextFiPC11igMatrix44f);
+void igPsx2VisualContext::vfunc32C(int index, const igMatrix44f* matrix) {
+    switch (index) {
+    case 0:
+        _projMat->preMultiplyTop(matrix);
+        vfunc320(index, _projMat->getTop());
+        break;
+    case 1:
+        _mvMat->preMultiplyTop(matrix);
+        vfunc320(index, _mvMat->getTop());
+        break;
+    case 2:
+        _texMat->preMultiplyTop(matrix);
+        vfunc320(index, _texMat->getTop());
+        break;
+    case 10:
+        _blendMat0->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat0->getTop());
+        break;
+    case 11:
+        _blendMat1->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat1->getTop());
+        break;
+    case 12:
+        _blendMat2->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat2->getTop());
+        break;
+    case 13:
+        _blendMat3->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat3->getTop());
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc330__19igPsx2VisualContextFiPC11igMatrix44f);
+void igPsx2VisualContext::vfunc330(int index, const igMatrix44f* matrix) {
+    switch (index) {
+    case 0:
+        _projMat->postMultiplyTop(matrix);
+        vfunc320(index, _projMat->getTop());
+        break;
+    case 1:
+        _mvMat->postMultiplyTop(matrix);
+        vfunc320(index, _mvMat->getTop());
+        break;
+    case 2:
+        _texMat->postMultiplyTop(matrix);
+        vfunc320(index, _texMat->getTop());
+        break;
+    case 10:
+        _blendMat0->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat0->getTop());
+        break;
+    case 11:
+        _blendMat1->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat1->getTop());
+        break;
+    case 12:
+        _blendMat2->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat2->getTop());
+        break;
+    case 13:
+        _blendMat3->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat3->getTop());
+        break;
+    }
+}
 
 void igPsx2VisualContext::vfunc334(int index, igMatrix44f& matrix) {
     switch (index) {
@@ -11991,7 +12053,48 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", freeTexture__19igPsx2VisualContextFi);
+extern long long D_00472558; /* texture memory in use, bytes (freeTexture subtracts each entry's size) */
+extern int D_003B3960[];
+
+/* Frees texture slot texture: slot 0x1FC first, its CLUT handle when the image's igPsx2Clut is
+   unreferenced, its GS blocks for kind 3, its size from the in-use count, its references, then
+   puts the slot on the free list. */
+void igPsx2VisualContext::freeTexture(int texture) {
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
+    vfunc1FC(texture);
+    if (entry->_68 >= 0) {
+        igPsx2Clut* clut = (igPsx2Clut*)(igClut*)entry->_34->_pClut;
+        if (clut != NULL && clut->_refCount == 0) {
+            func_001B3A40(this, entry->_68);
+            clut->_id = -1;
+        }
+    }
+    if (entry->_14 == 3 && entry->_48[0] != NULL) {
+        func_00260590(entry->_48[0]);
+        if (entry->_4C != NULL) {
+            func_00260590(entry->_4C);
+        }
+    }
+    if (entry->_00 < 0x10000) {
+        int size = D_003F3930[entry->_00] * (entry->_20 * entry->_24);
+        D_00472558 += -size;
+    }
+    if (entry->_00 >= 0x10000) {
+        int size = (D_003B3960[entry->_00] * (entry->_20 * entry->_24)) >> 1;
+        D_00472558 += -size;
+    }
+    func_001C2930(entry);
+    igPsx2TexList* list = (igPsx2TexList*)_pTexList;
+    if (texture < list->_count && texture >= 0) {
+        if (list->_freeCount >= list->_freeCapacity) {
+            igMemoryPool* pool = func_0014F6B0(list);
+            list->_freeCapacity += 8;
+            list->_free = (unsigned short*)pool->vfuncD4(list->_free, list->_freeCapacity * 2);
+        }
+        list->_free[list->_freeCount] = texture;
+        list->_freeCount++;
+    }
+}
 
 void igPsx2VisualContext::loadTexture(int texture, igImage* image) {
     vfunc208(texture, image, 0);
