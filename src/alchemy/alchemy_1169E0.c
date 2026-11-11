@@ -12236,7 +12236,6 @@ int igLocationTable::vfunc68(unsigned int key, const char* symbol, int line, con
 
 extern "C" int func_0016C8A0(igStringTable* table, const char* string);
 
-#ifdef NON_MATCHING
 int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, const char* file, int x) {
     int index = vfunc60(key);
     if (index != -1) {
@@ -12257,17 +12256,13 @@ int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, con
     record[3] = fileIndex;
     record[4] = x;
     record[0] = key;
-    int capacity = _locations->_capacity;
-    if (capacity < _locations->_count + 5) {
-        _locations->setCapacity(capacity * 2, sizeof(unsigned int));
+    if (_locations->getCount() + 5 > _locations->getCapacity()) {
+        _locations->setCapacity(_locations->getCapacity() * 2, sizeof(unsigned int));
     }
     func_0013A8E0(_locations, 5, record);
     vfunc74(key, index);
     return index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__15igLocationTableFUiPCciPCci);
-#endif
 
 unsigned int igLocationTable::vfunc70(unsigned int key) {
     if (_hashCapacity != 0) {
@@ -17276,7 +17271,28 @@ int igSymbolTable::vfunc68(const char* name, unsigned int address, unsigned int 
     return vfunc6C(name, address, size, file);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__13igSymbolTableFPCcUiUiPCc);
+int igSymbolTable::vfunc6C(const char* name, unsigned int address, unsigned int size, const char* file) {
+    int nameIndex = -1;
+    int fileIndex = -1;
+    int index = _symbols->_count / 4;
+    if (name && *name) {
+        nameIndex = func_0016C8A0(_symbolNames, name);
+    }
+    if (file && *file) {
+        fileIndex = func_0016C8A0(_sourceFileNames, file);
+    }
+    int record[4];
+    record[0] = nameIndex;
+    record[1] = address;
+    record[2] = size;
+    record[3] = fileIndex;
+    if (_symbols->getCount() + 4 > _symbols->getCapacity()) {
+        _symbols->setCapacity(_symbols->getCapacity() * 2, sizeof(unsigned int));
+    }
+    func_0013A8E0(_symbols, 4, record);
+    vfunc74(address, size, index);
+    return index;
+}
 
 int igSymbolTable::vfunc70(unsigned int address) {
     int capacity = _hashCapacity;
