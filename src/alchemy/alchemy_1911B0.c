@@ -67,6 +67,7 @@
 #include "alchemy/igTgaLoader.h"
 #include "alchemy/igTimer.h"
 #include "alchemy/igTrackedElementMetaField.h"
+#include "alchemy/igUnsignedIntMetaField.h"
 #include "alchemy/igUserUCodeExt.h"
 #include "alchemy/igVertexArray.h"
 #include "alchemy/igVertexArray1_1.h"
@@ -1802,7 +1803,29 @@ igMetaObject* igPrimLengthArray::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegisterFields__20igPrimLengthArray1_1Fv);
+extern char D_00432038[];
+extern igMetaField* D_0046F3C8;
+extern "C" void func_0015AEA0(igMetaField* field, int value);
+igMetaField* D_004711D0;
+
+/* Overrides the inherited data field: an igMemoryRefMetaField of unsigned ints (alch295). */
+void igPrimLengthArray1_1::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, D_00432038);
+    int index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_0046F3C8) {
+        igUnsignedIntMetaField::registerClass();
+    }
+    field->_memType = D_0046F3C8;
+    field->_memSize = 0;
+    func_0015AEA0(field, 0);
+    field->_destruct = true;
+    field->_releaseOnCopy = true;
+    field->_releaseOnReset = true;
+    field->_externalEnumStorage = &D_004711D0;
+    func_0015DAA0(meta, index, field);
+}
 
 igPrimLengthArray* igPrimLengthArray::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
