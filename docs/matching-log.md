@@ -6328,3 +6328,10 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## alch362
 - igSkeleton `vfunc54` (0x227920, 752 bytes) guarded at 13 diff (row): colouring only. The levers that moved it: `world` assigned in both branches of the parent test (the target computes `&boneCache[i]` twice), the `arg` cast written inline, and one set of C89 locals shared by both loops (each loop's web is coloured on its own) with `inv` declared second. Scripts: `build/alch362/mkord.py`, `mkvar*.py`, `runord.sh` (one try per variant, about 15 s each).
+
+## alch363
+- vfunc1B4__19igPsx2VisualContextFRC7igVec4fRC7igVec4fRC7igVec4fRC7igVec4ff (0x1BA820, 920 bytes): exact on the first try from the single-colour setters' template (vfunc18C, 19C, 194, 1A4, 17C one after the other: compares, then stores, then the specular flag update).
+- func_001C6C60 (0x1C6C60, 1000 bytes): exact. Lever: the texture coordinate half uses its own `igVertexData* coordData` (reusing `vdata` swaps s0/s1 with the data list); the size half reads `vdata->_data` again for the float and igVec2f tests and takes a `data` local only for the integer lists. Returns bool (daddiu 1 only for igCharList sizes).
+- vfuncAC__20igVertexArray2HelperFii: guarded at 4 diff (row). func_001A7020: guarded, loop invariant hoist (row).
+- vfuncB0__20igVertexArray2HelperFiiUc (120 words): 83 diff after 3 tries (byte arrays hoist `&colour[1]`; an igVec3uc/igVec4uc with operator[] the same; a struct copy gives one base pointer); left INCLUDE_ASM. Needs a copy constructor on the byte vectors, which igVec4uc can't take (vfunc98 passes it by value).
+- Skipped: igImage `vfunc80` (igImageConvert slots 0x5C, 0x60, 0x70, 0x74, 0x78, 0x80 have no signatures; proposed-names), igPsx2VisualContext `vfunc3FC` (a 0x1C8-byte struct copy between data split into one symbol per doubleword; a splitter question).

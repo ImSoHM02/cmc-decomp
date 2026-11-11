@@ -6495,7 +6495,65 @@ void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
 
+#ifdef NON_MATCHING
+extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format) {
+    if (*format & 1) {
+        igVec3f normal;
+        src->vfunc70(srcIndex, &normal);
+        dst->vfunc6C(dstIndex, &normal);
+    }
+    if (*format & 2) {
+        igVec3f position;
+        src->vfunc7C(srcIndex, &position);
+        dst->vfunc78(dstIndex, &position);
+    }
+    if (*format & 4) {
+        dst->vfunc9C(dstIndex, src->vfuncA4(srcIndex));
+    }
+    float sum = 0.0f;
+    unsigned char count = (*format & 0xF0) >> 4;
+    for (int i = 0; i < count - 1; i++) {
+        float weight = src->vfuncB0(i, srcIndex);
+        sum += weight;
+        dst->vfuncAC(i, dstIndex, weight);
+    }
+    if (count > 0) {
+        float last = 1.0f - sum;
+        last = last < 0.0f ? 0.0f : last;
+        dst->vfuncAC(count - 1, dstIndex, last);
+    }
+    count = (*format & 0xF00) >> 8;
+    for (unsigned int i = 0; i < count; i++) {
+        dst->vfuncB8(i, dstIndex, src->vfuncBC(i, srcIndex));
+    }
+    count = (*format & 0xF0000) >> 16;
+    for (unsigned int i = 0; i < count; i++) {
+        igVec2f texCoord;
+        src->vfuncC4(i, srcIndex, &texCoord);
+        dst->vfuncC0(i, dstIndex, &texCoord);
+    }
+    if ((unsigned char)((*format & 0x300000) >> 20) == 1) {
+        dst->vfuncCC(dstIndex, src->vfuncD0(srcIndex));
+    }
+    if ((unsigned char)((*format & 0x300000) >> 20) == 2) {
+        igVec2f size;
+        src->vfuncD8(srcIndex, &size);
+        dst->vfuncD4(dstIndex, size);
+    }
+    if (*format & 0x400000) {
+        igVec3f tangent;
+        src->vfunc88(srcIndex, &tangent);
+        dst->vfunc84(dstIndex, &tangent);
+    }
+    if (*format & 0x800000) {
+        igVec3f binormal;
+        src->vfunc94(srcIndex, &binormal);
+        dst->vfunc90(dstIndex, &binormal);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7020);
+#endif
 
 void igVertexArray1_1::vfunc30(bool reset) {
     igObject::vfunc30(reset);
@@ -7205,7 +7263,31 @@ void igVertexArray2Helper::vfuncA8(int component, int index, float value) {
     }
 }
 
+#ifdef NON_MATCHING
+float igVertexArray2Helper::vfuncAC(int component, int index) {
+    igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
+    if (igFloatList::_Meta == data->_data->getMeta()) {
+        float* floats = (float*)data->_data->_data;
+        int offset = component + index * data->_componentSize;
+        return floats[offset];
+    }
+    if (igVec2fList::_Meta == data->_data->getMeta()) {
+        igVec2f v = ((igVec2f*)data->_data->_data)[index];
+        return v[component];
+    }
+    if (igVec3fList::_Meta == data->_data->getMeta()) {
+        igVec3f v = ((igVec3f*)data->_data->_data)[index];
+        return v[component];
+    }
+    if (igVec4fList::_Meta == data->_data->getMeta()) {
+        igVec4f v = ((igVec4f*)data->_data->_data)[index];
+        return v[component];
+    }
+    return 0.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFiiUc);
 
@@ -10949,7 +11031,56 @@ float igPsx2VisualContext::vfunc180() {
     return ((igPsx2Material*)_currentMaterial)->_44;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1B4__19igPsx2VisualContextFRC7igVec4fRC7igVec4fRC7igVec4fRC7igVec4ff);
+void igPsx2VisualContext::vfunc1B4(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess) {
+    if (((igPsx2Material*)_currentMaterial)->_14 == diffuse) {
+        D_00471F68++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_04 == ambient) {
+        D_00471F6C++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_34 == emission) {
+        D_00471F70++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_24 == specular) {
+        D_00471F74++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_44 == shininess) {
+        D_00471F78++;
+    }
+    igPsx2Material* material = (igPsx2Material*)_currentMaterial;
+    material->_14.x = diffuse.x;
+    material->_14.y = diffuse.y;
+    material->_14.z = diffuse.z;
+    material->_14.w = diffuse.w;
+    material = (igPsx2Material*)_currentMaterial;
+    material->_04.x = ambient.x;
+    material->_04.y = ambient.y;
+    material->_04.z = ambient.z;
+    material->_04.w = ambient.w;
+    material = (igPsx2Material*)_currentMaterial;
+    material->_34.x = emission.x;
+    material->_34.y = emission.y;
+    material->_34.z = emission.z;
+    material->_34.w = emission.w;
+    material = (igPsx2Material*)_currentMaterial;
+    material->_24.x = specular.x;
+    material->_24.y = specular.y;
+    material->_24.z = specular.z;
+    material->_24.w = specular.w;
+    ((igPsx2Material*)_currentMaterial)->_44 = shininess;
+    int* flags = &((igPsx2Material*)_currentMaterial)->_48;
+    int old = *flags;
+    if (0.0f != specular.x || 0.0f != specular.y || 0.0f != specular.z) {
+        *flags |= 1;
+    } else {
+        *flags = old & ~1;
+    }
+    flags = &((igPsx2Material*)_currentMaterial)->_48;
+    if (old != *flags) {
+        *flags |= 2;
+    }
+    func_001BAE20(this, _currentMaterial);
+}
 
 extern "C" void func_001BABC0(igPsx2VisualContext* context, int id) {
     if (((igPsx2Material*)context->_currentMaterial)->_00 == id) {
@@ -13793,9 +13924,80 @@ void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6610);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6C60);
-
 extern "C" void func_00241A10(int i, int lo, int mant, int exp);
+
+/* Point sprites: the size and first texture coordinate arrays of a vertex list for the PS2
+   layer, with the fixed-point format of integer lists; true when the sizes are signed bytes. */
+extern "C" bool func_001C6C60(igPsx2VisualContext* context, igVertexDataList* list, int first, char** sizes, char** coords) {
+    bool result = false;
+    igVertexData* vdata = func_001A8850(list, IG_VERTEX_COMPONENT_SIZE, 0);
+    if (vdata) {
+        if (igFloatList::_Meta == vdata->_data->getMeta()) {
+            *sizes = (char*)vdata->_data->_data;
+            func_00241A10(4, 0, 0, 0);
+        } else if (igVec2fList::_Meta == vdata->_data->getMeta()) {
+            *sizes = (char*)vdata->_data->_data;
+            func_00241A10(4, 0, 0, 0);
+        } else {
+            igDataList* data = vdata->_data;
+            if (igCharList::_Meta == data->getMeta()) {
+                func_00241A10(4, 1, 7 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *sizes = (char*)data->_data;
+            } else if (igUnsignedCharList::_Meta == data->getMeta()) {
+                func_00241A10(4, 0, 8 - vdata->_componentFraction, vdata->_componentFraction);
+                *sizes = (char*)data->_data;
+            } else if (igShortList::_Meta == data->getMeta()) {
+                func_00241A10(4, 1, 15 - vdata->_componentFraction, vdata->_componentFraction);
+                *sizes = (char*)data->_data;
+            } else if (igUnsignedShortList::_Meta == data->getMeta()) {
+                func_00241A10(4, 0, 16 - vdata->_componentFraction, vdata->_componentFraction);
+                *sizes = (char*)data->_data;
+            }
+        }
+    } else {
+        *sizes = NULL;
+    }
+    igVertexData* coordData = func_001A8850(list, IG_VERTEX_COMPONENT_TEXCOORD, 1);
+    if (coordData) {
+        igDataList* data = coordData->_data;
+        igVec2fList* floats;
+        if (data && func_00160B00(data, igVec2fList::_Meta)) {
+            floats = (igVec2fList*)data;
+        } else {
+            floats = NULL;
+        }
+        if (floats) {
+            *coords = (char*)floats->_data;
+        } else {
+            data = coordData->_data;
+            if (igCharList::_Meta == data->getMeta()) {
+                func_00241A10(2, 1, 7 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            } else if (igUnsignedCharList::_Meta == data->getMeta()) {
+                func_00241A10(2, 0, 8 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            } else if (igShortList::_Meta == data->getMeta()) {
+                func_00241A10(2, 1, 15 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            } else if (igUnsignedShortList::_Meta == data->getMeta()) {
+                func_00241A10(2, 0, 16 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            }
+        }
+    } else {
+        *coords = NULL;
+    }
+    if (!context->_pIndexArray) {
+        if (*sizes) {
+            *sizes += first * 4;
+        }
+        if (*coords) {
+            *coords += first * 8;
+        }
+    }
+    return result;
+}
 
 /* Multi-pass texturing: for each pass after the first, hands the PS2 layer the texture
    coordinates of the pass's unit (from `first` unless an index array is bound), with the
