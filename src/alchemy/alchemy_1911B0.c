@@ -4945,7 +4945,7 @@ void igImage::vfunc88(int x, int y, const void* src) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc80__7igImageFv);
 
-int igImage::vfuncA8(igFile* file) {
+bool igImage::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
     int bytesPerRow;
@@ -5001,7 +5001,7 @@ int igImage::vfuncA8(igFile* file) {
 /* Load an image from an open file: the image's own slot 0x98 first; otherwise the raw header
    (size, width, height, depth, 1, packed channel bits, two skipped words) and the pixels, closing
    the file; then the derived sizes and bit counts, order 100. */
-extern "C" int func_001A2180(igImage* image, igFile* file) {
+extern "C" bool func_001A2180(igImage* image, igFile* file) {
     int skipped;
     unsigned int bits;
     int imageSize;
@@ -5055,7 +5055,61 @@ bool igImage::vfunc98(igFile* file) {
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__7igImageFPCc);
+/* Loads the image from a file: frees the pixels, clears the channel bits, takes the name, then
+   tries vfunc94 (by extension); failing that, reads the file's first word and loads the Alchemy
+   image formats by their magic (either byte order), through vfuncA8 or func_001A2180. */
+bool igImage::vfunc7C(const char* name) {
+    if (_pImage && _localImage) {
+        func_0014F610(_pImage);
+    }
+    _pImage = NULL;
+    _bitsInt = 0;
+    _bitsIdx = 0;
+    _bitsRed = 0;
+    _bitsGrn = 0;
+    _bitsBlu = 0;
+    _bitsAlpha = 0;
+    _bitsDepth = 0;
+    func_0019FC00(this, igStringRef(name));
+    if (vfunc94(name) == true) {
+        if (_pfmt < 0) {
+            _pfmt = func_001A3380(_pz);
+            unsigned int bitsInt;
+            unsigned int bitsIdx;
+            unsigned int bitsRed;
+            unsigned int bitsGrn;
+            unsigned int bitsBlu;
+            unsigned int bitsAlpha;
+            unsigned int bitsDepth;
+            func_001A2F10(_pfmt, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+            _bitsInt = bitsInt;
+            _bitsIdx = bitsIdx;
+            _bitsRed = bitsRed;
+            _bitsGrn = bitsGrn;
+            _bitsBlu = bitsBlu;
+            _bitsAlpha = bitsAlpha;
+            _bitsDepth = bitsDepth;
+        }
+        return true;
+    }
+    igRef<igFile> file(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    unsigned int magic;
+    if (!file->vfunc5C(name, D_00434710)) {
+        return false;
+    }
+    file->vfunc64(&magic, 4, 1);
+    switch (magic) {
+    case 0x1F295FF4:
+    case 0xF45F291F:
+        return vfuncA8(file);
+    case 0x312A57F2:
+    case 0xF2572A31:
+        return func_001A2180(this, file);
+    default:
+        file->vfunc60();
+        return false;
+    }
+}
 
 bool igImage::vfunc94(const char* name) {
     return false;
@@ -9381,7 +9435,7 @@ int igPsx2Image::vfunc9C(igFile* file) {
     return 1;
 }
 
-int igPsx2Image::vfuncA8(igFile* file) {
+bool igPsx2Image::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
     int bytesPerRow;
