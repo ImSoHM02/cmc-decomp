@@ -39,7 +39,7 @@ public:
     virtual void vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices); /* 0x84 */ /* hand: alch161, from the vfunc88 call: builds an indexed copy of source */
     virtual void vfunc88(igGeometry* geometry); /* 0x88 */ /* hand: alch161, provisional (body only, no caller found): slot 0x84 on each non-indexed igGeometryAttr of geometry->_attributes */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc90(igGeometryAttr* attr); /* 0x90: rebuilds attr's triangle vertex array with per-triangle normals */ /* hand: rename34 */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
     virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */

@@ -5,7 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igImageUtils.h"
 
-typedef void (*igImageConvertFunc)(void* dst, const void* src, int count); /* hand: sig15 */
+class igClut; /* hand: rename34 */
+typedef void (*igImageConvertFunc)(void* dst, const void* src, int count, igClut* clut); /* hand: sig15, rename34 (igImage vfunc5C passes (dst, src, count, 0); the clut converters read a3) */
 
 /* igImageConvert: meta 0x004713F8, size 0x8, abstract, registered by func_00195F60.
    vtable 0x00466A10 (19 slots; from getMeta slot).

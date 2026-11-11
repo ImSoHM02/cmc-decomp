@@ -13664,7 +13664,7 @@ extern "C" igResult func_0014BCF0(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igIGBFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igIGBFileFPCc);
 
 igResult igIGBFile::vfunc78() {
     if (!_concreteState) {
@@ -23000,7 +23000,7 @@ igResult igElfFile::vfunc64() {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFP13igSymbolTablei);
 
 /* Demangles a type name: each 'P' adds a '*' after the next qualified name, "Q<n>" joins n
    length-prefixed parts with "::", a part's template arguments after '<' demangled in turn. */
@@ -23669,7 +23669,7 @@ igResult igProgramFile::vfunc64() {
     return D_0042B278;
 }
 
-igResult igProgramFile::vfunc68() {
+igResult igProgramFile::vfunc68(igSymbolTable* table, int flag) {
     return D_0042B278;
 }
 

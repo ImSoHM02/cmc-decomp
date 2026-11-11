@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
+class igSymbolTable; /* hand: rename34 */
+
 class igFile;
 
 /* igProgramFile: meta 0x00470688, size 0x10, registered by func_00131440.
@@ -22,7 +24,7 @@ public:
     virtual igResult vfunc5C(); /* 0x5C close: the file's 0x58, then this class's 0x54; a0 is the igResult return slot, a1 this */ /* hand: rename4 */
     virtual igResult vfunc60(int offset, int size, void** buffer); /* 0x60 reads size bytes at offset into a new buffer */ /* hand: rename30 */
     virtual igResult vfunc64(); /* 0x64 read symbols; igElfFile's vfunc68 passes only this (alch359) */ /* hand: alch20, alch33, rename32 */
-    virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
+    virtual igResult vfunc68(igSymbolTable* table, int flag); /* 0x68 */ /* hand: alch20, rename34 (igElfFile's override reads a2 and a3) */
     virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize); /* 0x6C */ /* hand: alch68 args from igElfFile's override */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */

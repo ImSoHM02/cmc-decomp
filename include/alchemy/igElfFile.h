@@ -37,7 +37,7 @@ public:
     virtual igResult vfunc58(const char* fileName); /* 58: func_0017F800 (vtab2); reads the ELF headers after igProgramFile's open */ /* hand: alch359 */
     virtual igResult vfunc5C(); /* 5C: func_0017FAC0 (vtab2); igResult through a0, this in a1 */ /* hand: rename4 */
     virtual igResult vfunc64(); /* 64: func_0017FC60 (vtab2), read symbols, no arguments (alch359, rename32) */
-    virtual igResult vfunc68(); /* 68: func_0017FF60 (vtab2) */
+    virtual igResult vfunc68(igSymbolTable* table, int flag); /* 68: func_0017FF60 (vtab2) */ /* hand: rename34 */
     virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize); /* 6C: func_00180430 (vtab2) */ /* hand: alch68 args */
     virtual void vfunc70(); /* 70: func_001809E0 (vtab2) */
     virtual void vfunc74(); /* 74: func_00180C70 (vtab2) */

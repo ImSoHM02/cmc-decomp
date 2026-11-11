@@ -9082,7 +9082,44 @@ extern "C" void func_00200510() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200570);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002006C0);
+extern "C" void* func_00160C80(igObject* object, void* block, int size);
+extern "C" int func_002264F0(igMetaObject* meta);
+
+/* Adds attribute stacks for an attribute type: one per unit (the meta's own count, else what
+   its default attribute's slot 0x74 asks of the capability manager, at least 1). */
+extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta) {
+    if (stack->_defaultManager && stack->_capabilityManager) {
+        int id = meta->_id;
+        if (id >= stack->_attrStackIndexTableSize) {
+            stack->_attrStackIndexTableSize = id + 4;
+            stack->_attrStackIndexTable = (int*)func_00160C80(stack, stack->_attrStackIndexTable,
+                                                               stack->_attrStackIndexTableSize * sizeof(int));
+        }
+        int units = func_002264F0(meta);
+        if (units <= 0) {
+            igRef<igAttr> attr = stack->_defaultManager->vfunc54(meta, 0);
+            units = attr->vfunc74(stack->_capabilityManager);
+            if (units <= 0) {
+                units = 1;
+            }
+        }
+        int first = stack->_numAttrStacks;
+        int total = first + units;
+        func_00161BB0((igObjectList*)(igAttrList*)stack->_attrDefaults, total);
+        func_00161BB0((igObjectList*)(igAttrStackList*)stack->_attrStacks, total);
+        stack->_attrStackIndexTable[id] = first;
+        stack->_numAttrStacks = total;
+        for (int i = 0; i < units; i++, first++) {
+            igRef<igAttr> def = stack->_defaultManager->vfunc54(meta, i);
+            igRef<igAttrStack> attrStack(igAttrStack::instantiateFromPool(func_00160E30(stack)), igTakeOver);
+            attrStack->_default = def;
+            attrStack->_popProc = NULL;
+            attrStack->_lastIncrementalFlushedAttr = def;
+            ((igObjectList*)(igAttrStackList*)stack->_attrStacks)->setObject(first, attrStack);
+            ((igObjectList*)(igAttrList*)stack->_attrDefaults)->setObject(first, def);
+        }
+    }
+}
 
 extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta);
 
@@ -15239,7 +15276,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFP14igGeometryAttr);
 
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {
