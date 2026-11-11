@@ -7,7 +7,8 @@ Done:
   closed differences (1, 2, 7, 9, 31, 32), 39 of them at 90% or more. List: lane's `build/refit1/closed.tsv`
   (regenerate: `guarded.py . REPORT > guarded.tsv`, then `closedsel.py guarded.tsv docs/hard-functions.md
   config/gate_known.txt closed.tsv`).
-- `func_00379760` exact (bare). `gate_known.txt` still has its line (game21): drop it at the merge.
+- `func_00379760` exact under its guard but held back at the merge (ruling refit1: the empty
+  `else if (mode == 3) {}` arm is refused); it stays guarded, with its row and gate_known line.
 - Rows updated: `func_002CD190`, `func_002CE980`, `func_00331140`, `func_00367350`.
 
 Open targets, in order (from closed.tsv, 90%+):
