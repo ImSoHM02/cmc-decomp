@@ -1,39 +1,40 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Candidates:
-`py -3 build/<lane>/cands2.py 120` (copy cands2/metamap/apply/guard/dumpasm from
-worker_tools/rename10 or build/rename13, set R). "The PS2 layer" is alchemy_23DC20..261EF0
+`py -3 build/<lane>/cands2.py 120` (copy cands2/metamap/apply/guard/dumpasm/slot from
+worker_tools/rename15 or build/rename15, set R). "The PS2 layer" is alchemy_23DC20..261EF0
 (handbook 2.9); the igPsx2* classes in alchemy_1911B0 are not in it and are fair game.
 
 Open targets, in order
-1. A rename batch (one re-split + full build, ~11 min): the bare entries below read arguments
-   their `Fv` names lack. Check every override and caller first:
-   igPsx2ImageConvert 0x64/0x68 (a1 data, a2 count, a3 pointer whose word is tested against
-   0x64), igPsx2VisualContext 0x100 (a1 an `igVec4f*` out: four colour bytes of 0x3BC scaled),
-   0x3A0 (a1 flags stored at 0x500), 0x3F0 (a1 state id, a2 value; calls 0x3F8 first),
-   igPsx2ParticleArray 0x68 (a1, a2, a3 pointer, f12), igPsx2VertexStream 0x58 (a1 a record
-   pointer), igTextureAttr 0x90 (a1 a name, result tested; unblocks igTextureInfo::vfunc58).
-   Also igVertexArray2Helper 0xA4's `int arg` is probably `igVec4f*` (func_001DCC60 unpacks).
-2. Then their bodies; then onward smallest first (func_001B3F80, func_001C5980, vfunc2AC,
-   vfuncB8 of igPsx2VisualContext, func_001A19B0).
-3. alchemy_1027D0 rows: `igGeometryAttr1_5::vfunc8C`/`vfunc90`, `vfuncA0`,
-   `igTextureAttr::vfunc8C` (`_bColor` is `unsigned int`; try reading it through a getter or
-   in another argument position). One try each; not tried yet.
+1. Rows from rename15, one try each: `igPsx2ImageConvert::vfunc64`/`vfunc68` (registers only;
+   blocks build/rename15/t1b.txt), `igPsx2VisualContext::vfunc100` (relocation only: the 1/255
+   literal is `D_0046E6D4`; see how vfuncA8 of igPsx2VertexArray1_1 scores), `igTextureInfo::
+   vfunc58` (one delay slot; t4.txt).
+2. `func_001C5980` (blend lists of igPsx2VertexArray1_1; draft t5.txt at 129 diffs, unstudied:
+   check where the igRef releases sit against instantiateFromPool before trying again).
+3. Next rename batch (one re-split + full build): igPsx2VertexStream 0x58 and igVertexStream 0x58
+   (a1 a record: words 0x0, 0x4, 0xC read, 0x8, 0x10, 0x14 written; needs a struct), igPsx2
+   VisualContext 0xB8 `(int id)` (stores `_368`, picks a render buffer), 0x2AC (reads `_timer`
+   0x38 slots 0x5C/0x6C through dptofp; return type to read).
+4. func_001B3F80 (CLUT upload: `igPsx2ClutSlot::_04` is not an igObject ref but a record with a
+   bool at 0x1C and a word at 0x14; func_00240870/func_0025F770/func_002603A0 need prototypes),
+   func_001A19B0; then the alchemy_1027D0 rows (igGeometryAttr1_5 vfunc8C/90/A0,
+   igTextureAttr::vfunc8C), one try each.
 
-What worked (rename13: 7 of 7 tried exact)
-- Plain C from the asm shape. List element stores with bounds checks are `igTDataList::set`
-  on `(igXList*)ref._ptr` (a plain cast of an `igRef` does not compile).
-- A list pointer the target keeps in a saved register across a call: a local read before it.
-- Two copy loops in one function wanting opposite registers: declare `i` before `dst` in one.
-- Meta-field offsets: `(T*)((char*)obj + igMatrixObject_k_m->_offset)`. Split float
-  constants: `extern const float D_004373E0[4]` indexed, as alchemy_1027D0 has it.
-- The full build compiles guarded (NON_MATCHING) functions as asm: a C function calling one
-  of them needs its own prototype (func_001A40D0 in igPsx2ImageConvert::vfunc54); try.sh
-  does not catch this, the gates do.
+What worked (rename15: 3 of 7 tried exact)
+- A branch whose taken side the target lays out first: write that side first
+  (`if (context) {...} else {...; return 0;}` in igPsx2ParticleArray::vfunc68).
+- Two for-loops in the two arms of an if: declare each counter in its own `for` (a shared
+  counter initialised up front moves the zeroing and the loop entry).
+- A slot rename that changes a helper's prototype (func_001DCC60) breaks every other caller:
+  grep the helper first and rename those slots in the same batch (0x2C0 came along here).
+- Changing config/symbol_addrs.txt after configure has started needs another configure; the
+  first build still printed OK with a stale vtable name. If try.sh's configure re-splits, the
+  functions its blocks replace land in asm/matchings and the gates then fail on their
+  INCLUDE_ASM: `py -3 build/rename15/missing.py --move` puts them back.
 
 Skip
 - igCapabilityManager::vfunc58 (row: `.data` tables copied to the stack); func_00114110;
   igRef/igStringRef destructor copies (func_00116670..); func_00103A30; igVec*MetaField
   vfuncDC; vtable-writing ctors/dtors and instantiateVtable; func_001B0420; igVec `__as__`;
   func_001DB710/func_001DB7E0; func_001ADB90..func_001ADDC0.
-Rows to read: hard-functions.md `igCapabilityManager::vfunc58`, `igGeometryAttr1_5::vfunc8C`,
-`vfuncA0`, `igTextureAttr::vfunc8C`; matching-log "## rename13".
+Rows: hard-functions.md `igPsx2ImageConvert::vfunc64`, `vfunc100`, `igTextureInfo::vfunc58`; log "## rename15".
