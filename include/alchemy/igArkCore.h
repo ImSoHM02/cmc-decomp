@@ -13,7 +13,10 @@ class igEventTracker; /* hand: alch252 */
 class igArkCore {
 public:
     bool _poolsReady; /* 0x00 set: func_00159510/func_00159550 go through igObject's operator new/delete, else malloc/free */ /* hand: alch39 */
-    unsigned char _unknown01[0x14 - 0x01]; /* hand: alch39 */
+    unsigned char _unknown01[0x04 - 0x01]; /* hand: alch39 */
+    int _metaObjectCount; /* 0x04 func_00135060 stores _metaObjectList's count after the core registrations */ /* hand: alch364 */
+    int _metaFieldCount; /* 0x08 func_00135060 stores D_00470AE8's (the meta-field type list's) count */ /* hand: alch364 */
+    unsigned char _unknown0C[0x14 - 0x0C]; /* hand: alch364 */
     bool _unknown14; /* 0x14 cleared by func_00134F50 */ /* hand: rename18 */
     bool _unknown15; /* 0x15 set by func_00135F90 (before the event tracker's "exitPre"); func_00134DA0 calls that when it is clear */ /* hand: alch252 */
     bool _unknown16; /* 0x16 cleared by func_00134F50 */ /* hand: rename18 */

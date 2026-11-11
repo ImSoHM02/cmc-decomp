@@ -9428,41 +9428,6 @@ extern "C" void func_00135010(igMetaObject** meta, const char* name) {
     func_0015D9B0(*meta, name);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135060);
-
-igMetaField* igIntMetaField::vfunc54() {
-    return D_0046FCC8;
-}
-
-extern "C" void* func_00135570(igArkCore* core) {
-    return core->_unknown394;
-}
-
-extern "C" void* func_00135580(igArkCore* core) {
-    return core->_unknown398;
-}
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135590);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135790);
-
-igMetaObject* igMediaFile::getStaticMeta() {
-    return _Meta;
-}
-
-extern "C" void func_0013FE10(igEventTracker* tracker, const char* name);
-extern "C" const char D_00429998[];
-
-extern "C" void func_00135F90(igArkCore* core) {
-    core->_unknown15 = true;
-    if (core->_eventTracker) {
-        core->_eventTracker->vfuncB0();
-        func_0013FE10(core->_eventTracker, D_00429998);
-    }
-}
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135FF0);
-
 /* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
    40 named records of 0x90 bytes at 0x14: a key word, then a name. */
 struct igNamedPoolRecord {
@@ -9531,6 +9496,176 @@ public:
     igRef<igMemoryPoolContextInfo> _contextInfo; /* 0x10 (alch361: func_001568F0 rebuilds it) */
     igNamedPoolRecord _records[40];
 };
+
+extern "C" void func_00186C60(void);
+extern "C" igNamedPoolTable* func_00153EF0(void* block);
+extern "C" void* func_00159510(size_t size);
+extern "C" void func_0015F1D0();
+extern "C" void func_0015F2C0();
+extern "C" const char D_00426DD0[];
+extern "C" const char D_00427600[];
+extern "C" const char D_00429880[];
+extern "C" const char D_00426FD0[];
+extern "C" const char D_00428C40[];
+extern "C" const char D_00428BD0[];
+extern "C" const char D_00426800[];
+extern "C" const char D_00426380[];
+extern "C" const char D_00427618[];
+extern "C" const char D_00426410[];
+extern "C" const char D_004263D0[];
+extern "C" const char D_00426AD8[];
+extern "C" const char D_00426B00[];
+extern "C" const char D_00428420[];
+extern "C" const char D_00426780[];
+extern "C" const char D_00427150[];
+extern "C" const char D_00426C90[];
+
+/* The ark core's start-up: makes the pool table, the core metas and lists, then registers the
+   core classes. */
+extern "C" void func_00135060(igArkCore* core) {
+    __internalObjectList* list;
+    igMetaObject* meta;
+
+    core->_unknown14 = true;
+    func_00186C60();
+    core->_vTablePointerOffset = 0;
+    if (!D_00470AC8) {
+        igNamedPoolTable* table = (igNamedPoolTable*)func_00159510(0x1694);
+        if (table) {
+            table = func_00153EF0(table);
+        }
+        D_00470AC8 = table;
+    }
+    D_00470AC8->vfuncA0();
+    meta = func_00120590(NULL);
+    igMetaObject::_Meta = meta;
+    func_0015D9B0(meta, D_00426DD0);
+    meta = func_00120590(NULL);
+    __internalObjectList::_Meta = meta;
+    func_0015D9B0(meta, D_00427600);
+    meta = func_00120590(NULL);
+    igObject::_Meta = meta;
+    func_0015D9B0(meta, D_00429880);
+    meta = func_00120590(NULL);
+    igMetaField::_Meta = meta;
+    func_0015D9B0(meta, D_00426FD0);
+    func_00135010(&igBoolMetaField::_Meta, D_00428C40);
+    func_00135010(&igCharMetaField::_Meta, D_00428BD0);
+    func_00135010(&igShortMetaField::_Meta, D_00426800);
+    func_00135010(&igUnsignedShortMetaField::_Meta, D_00426380);
+    func_00135010(&igIntMetaField::_Meta, D_00427618);
+    func_00135010(&igUnsignedIntMetaField::_Meta, D_00426410);
+    func_00135010(&igUnsignedLongMetaField::_Meta, D_004263D0);
+    func_00135010(&igRefMetaField::_Meta, D_00426AD8);
+    func_00135010(&igRawRefMetaField::_Meta, D_00426B00);
+    func_00135010(&igEnumMetaField::_Meta, D_00428420);
+    func_00135010(&igStringMetaField::_Meta, D_00426780);
+    func_00135010(&igMemoryRefMetaField::_Meta, D_00427150);
+    func_00135010(&igObjectRefMetaField::_Meta, D_00426C90);
+    func_0015F2C0();
+    __internalObjectList::_Meta->_parent = igObject::_Meta;
+    core->_metaObjectList = (__internalObjectList*)func_00124F30(NULL);
+    list = core->_metaObjectList;
+    if ((list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*))) <= 0x400) {
+        func_0014CC20(list, 0x400);
+    }
+    core->_unknown24 = (__internalObjectList*)func_00124F30(NULL);
+    core->_unknown28 = (__internalObjectList*)func_00124F30(NULL);
+    core->_unknown2C = (__internalObjectList*)func_00124F30(NULL);
+    func_0014CFB0(core->_metaObjectList, igObject::_Meta);
+    func_0014CFB0(core->_metaObjectList, igMetaObject::_Meta);
+    func_0014CFB0(core->_metaObjectList, igMetaField::_Meta);
+    D_00470AE8 = (__internalObjectList*)func_00124F30(NULL);
+    func_0015F1D0();
+    igMetaField::registerClass();
+    igBoolMetaField::registerClass();
+    igCharMetaField::registerClass();
+    igShortMetaField::registerClass();
+    igUnsignedShortMetaField::registerClass();
+    igIntMetaField::registerClass();
+    igUnsignedIntMetaField::registerClass();
+    igUnsignedLongMetaField::registerClass();
+    igRefMetaField::registerClass();
+    igRawRefMetaField::registerClass();
+    igEnumMetaField::registerClass();
+    igStringMetaField::registerClass();
+    igMemoryRefMetaField::registerClass();
+    igObjectRefMetaField::registerClass();
+    igMetaField_k_externalEnumStorage->_deepCopyMethod = 1;
+    func_00138B10(igMetaField_k_shallowCopyMethod, 1);
+    func_00138B10(igMetaField_k_deepCopyMethod, 0);
+    func_00138B10(igMetaField_k_constructCopyMethod, 0);
+    igMetaObject::registerClass();
+    __internalObjectList::registerClass();
+    igMemoryPool::registerClass();
+    if (!D_00470450) {
+        igCharMetaField::registerClass();
+    }
+    ((igMemoryRefMetaField*)igMetaField_k_default)->_memType = D_00470450;
+    igMetaField_k_offset->_typeIndex = igMetaField_k_offset->vfunc54()->_internalIndex;
+    core->_poolsReady = true;
+    core->_metaObjectCount = core->_metaObjectList->_count;
+    core->_metaFieldCount = D_00470AE8->_count;
+    igMetaEnum::registerClass();
+    igMallocMemoryPool::registerClass();
+    igArenaMemoryPool::registerClass();
+    igAliasMemoryPool::registerClass();
+    igMemoryDictionary::registerClass();
+    igCharList::registerClass();
+    igCharListNoClean::registerClass();
+    igIntList::registerClass();
+    igIntListNoClean::registerClass();
+    igUnsignedIntList::registerClass();
+    igUnsignedIntListNoClean::registerClass();
+    igStringTable::registerClass();
+    igSymbolTable::registerClass();
+    igCallStackTable::registerClass();
+    igCallStackTracer::registerClass();
+    igPsx2CallStackTracer::registerClass();
+    igLocationTable::registerClass();
+    igEventTracker::registerClass();
+    igFloatMetaField::registerClass();
+    igLongMetaField::registerClass();
+    igUnsignedCharMetaField::registerClass();
+    if (!D_0046F6F8) {
+        igRawRefMetaField::registerClass();
+    }
+    D_0046F6D8 = D_0046F6F8;
+    D_00470AC8->vfuncA4();
+}
+
+igMetaField* igIntMetaField::vfunc54() {
+    return D_0046FCC8;
+}
+
+extern "C" void* func_00135570(igArkCore* core) {
+    return core->_unknown394;
+}
+
+extern "C" void* func_00135580(igArkCore* core) {
+    return core->_unknown398;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135590);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135790);
+
+igMetaObject* igMediaFile::getStaticMeta() {
+    return _Meta;
+}
+
+extern "C" void func_0013FE10(igEventTracker* tracker, const char* name);
+extern "C" const char D_00429998[];
+
+extern "C" void func_00135F90(igArkCore* core) {
+    core->_unknown15 = true;
+    if (core->_eventTracker) {
+        core->_eventTracker->vfuncB0();
+        func_0013FE10(core->_eventTracker, D_00429998);
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135FF0);
 
 extern "C" const char D_004299A0[];
 extern "C" const char D_004299B0[];
@@ -14204,7 +14339,74 @@ int igMediaFile::vfunc78() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igMediaFileFPCce);
+/* Reads from the text buffer at _bufPos like vscanf (igPsx2File::vfunc70's twin): each conversion
+   of the format is run through sscanf on its own with a %n appended (D_0042A088). Returns the
+   number of fields assigned, or -1 for a binary file. */
+int igMediaFile::vfunc70(const char* format, ...) {
+    if (_isBinary) {
+        return -1;
+    }
+    va_list args;
+    va_start(args, format);
+    if (!format) {
+        return 0;
+    }
+    int length = strlen(format);
+    int pos = 0;
+    int count = 0;
+    while (pos < length) {
+        char spec[520];
+        int state = 0;
+        int n = 0;
+        while (!state) {
+            if (pos == length) {
+                state = 1;
+            } else {
+                char c = format[pos];
+                if (c != '%') {
+                    spec[n++] = c;
+                    pos++;
+                } else if (c == '%' && format[pos + 1] == '%') {
+                    spec[n] = c;
+                    spec[n + 1] = format[pos + 1];
+                    n += 2;
+                    pos += 2;
+                } else if (c == '%') {
+                    spec[n++] = c;
+                    pos++;
+                    while (!isspace(format[pos]) && format[pos] != 'u' && format[pos] != 'x' &&
+                           format[pos] != 'i' && format[pos] != 's' && format[pos] != 'S' &&
+                           (unsigned int)(format[pos] - 'c') > 4 && format[pos] != 'C' &&
+                           format[pos] != ']' && (unsigned int)(format[pos] - 'n') > 2 &&
+                           pos != length) {
+                        spec[n++] = format[pos++];
+                    }
+                    if (!isspace(format[pos])) {
+                        spec[n++] = format[pos++];
+                    }
+                    state = 2;
+                }
+            }
+        }
+        spec[n] = 0;
+        strcat(spec, D_0042A088);
+        if (state == 1) {
+            int read = 0;
+            sscanf((char*)_fBuf + _bufPos, spec, &read);
+            _bufPos += read;
+        } else {
+            void* field = va_arg(args, void*);
+            int read = 0;
+            int result = sscanf((char*)_fBuf + _bufPos, spec, field, &read);
+            if (result == -1) {
+                break;
+            }
+            count += result;
+            _bufPos += read;
+        }
+    }
+    return count;
+}
 
 int igMediaFile::vfunc74(const char* format, ...) {
     char buffer[0x4000];
