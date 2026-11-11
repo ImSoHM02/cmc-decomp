@@ -9334,10 +9334,14 @@ struct UnkMaskGroup : public igGroup {
 };
 
 /* Traverses each child whose bit is set in the group's mask; stops on 1, returns 2 on 2. */
-extern "C" int func_00208650(igTraversal* traversal, UnkMaskGroup* group) {
-    igBitMask* mask = group->_childMask;
-    int count = group->_childList ? group->_childList->_count : 0;
-    for (int i = 0; i < count; i++) {
+extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
+    int i;
+    UnkMaskGroup* group = (UnkMaskGroup*)object;
+    int count;
+    igBitMask* mask;
+    mask = group->_childMask;
+    count = group->_childList ? group->_childList->_count : 0;
+    for (i = 0; i < count; i++) {
         if (((unsigned int*)mask->_data)[(unsigned int)i >> 5] & (1 << (i & 0x1F))) {
             int result = func_0022EA60(traversal, ((igNode**)group->_childList->_data)[i]);
             if (result == 1) {
