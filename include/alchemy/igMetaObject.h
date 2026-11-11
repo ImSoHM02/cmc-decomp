@@ -20,6 +20,10 @@ public:
     virtual void vfunc40(); /* 40: func_0015E340 (vtab2) */
     igMetaObject(); /* 0x1205F0, out of line (hand: twins1) */
     igMetaObject(igMetaObject* meta, int flag); /* 0x15D470 (hand: alch13) */
+    /* hand: alch347. True when this class is not base or one of its subclasses: the negated
+       func_0015DE80 (parent walk), defined inline in the unit that uses it like
+       igObject::isNotOfType (the negation gives the original's `sltu; xori 1` test). */
+    inline bool isNotSubclassOf(igMetaObject* base);
 public:
     int _id; /* 0x08 igIntMetaField */
     int _index; /* 0x0C igIntMetaField */

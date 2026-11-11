@@ -18831,9 +18831,77 @@ extern "C" void* func_001691E0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001691F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169420);
+inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand: alch347 */
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169540);
+/* The object an info of the directory holds in an object-reference field: NULL when the info is
+   not in the directory's info list or the field is not one of its class's. */
+extern "C" igObject* func_00169420(igResource* resource, igDirectory* directory, igInfo* info, igMetaField* field) {
+    if (!directory) {
+        return NULL;
+    }
+    if (!info) {
+        return NULL;
+    }
+    if (!field) {
+        return NULL;
+    }
+    igInfoList* list = directory->_infoList;
+    if (list->find(info) == -1) {
+        return NULL;
+    }
+    if (info->getMeta()->isNotSubclassOf(field->_parentMetaObject)) {
+        return NULL;
+    }
+    if (func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        return *(igObject**)((char*)info + field->_offset);
+    }
+    return NULL;
+}
+
+extern "C" void func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igObjectRef newObject);
+/* Replaces every object of class `fromName` in the directory by a new instance of class `toName`
+   holding a copy of each field the two classes share by name and type (the fields igObject adds
+   are skipped); the new object takes the old one's place, and an info is added to the info list. */
+extern "C" void func_00169540(igDirectory* directory, const char* fromName, const char* toName) {
+    if (!directory) {
+        return;
+    }
+    igMetaObject* from = func_0015E060(fromName);
+    igMetaObject* to = func_0015E060(toName);
+    if (!from) {
+        return;
+    }
+    int count = directory->_count;
+    for (int i = 0; i < count; i++) {
+        igDirEntry* found = func_0013B450(directory, i);
+        igObjectDirEntry* entry;
+        if (found && func_00160B00(found, igObjectDirEntry::_Meta)) {
+            entry = (igObjectDirEntry*)found;
+        } else {
+            entry = NULL;
+        }
+        if (entry && func_00160B00((igObject*)entry->_ref, from)) {
+            if (!to) {
+                return;
+            }
+            igObjectRef object = (igObject*)entry->_ref;
+            igObjectRef created = func_0015D610(to);
+            igObjectRef::release(created);
+            int fieldCount = func_0015E070(from);
+            for (int j = func_0015E070(igObject::_Meta); j < fieldCount; j++) {
+                igMetaField* field = func_0015DB30(from, j);
+                igMetaField* toField = func_0015DB50(to, field->_fieldName._string);
+                if (toField && !toField->isNotOfType(field->getMeta())) {
+                    func_0015CA30(field, (igObject*)((char*)created._ptr + toField->_offset - field->_offset), object);
+                }
+            }
+            func_0013B4D0(directory, object, created);
+            if (func_00160B00(created, igInfo::_Meta)) {
+                func_0013B8E0(directory, (igInfo*)(igObject*)created);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
 
