@@ -2750,7 +2750,65 @@ extern "C" void func_001D3FA0() {
     func_001D3FB0();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D3FB0);
+extern "C" void func_001D9320(igMetaObject* a, igMetaObject* b, igIntersectionFunction function);
+extern "C" bool func_001D4770(igAABox* a, igAABox* b);
+extern "C" bool func_001D4830(igAABox* box, igPlane* plane);
+extern "C" bool func_001D46C0(igVolume* a, igVolume* b);
+extern "C" void func_001D9400(igMetaObject* a, igMetaObject* b, igContainsFunction function);
+extern "C" igVolumeContainment func_001D4A70(igVolume* a, igVolume* b);
+extern "C" igVolumeContainment func_001D4A20(igVolume* a, igVolume* b);
+extern "C" igVolumeContainment func_001D4B70(igVolume* a, igVolume* b);
+extern "C" void func_001D9390(igMetaObject* a, igMetaObject* b, igExtendByFunction function);
+extern "C" void func_001D4E50(igAABox* box, igAABox* other);
+extern "C" void func_001D4EF0(igAABox* box, igSphere* sphere);
+extern "C" void func_001D9470(igMetaObject* meta, igRayIntersectionFunction function);
+extern "C" bool func_001D4890(igVolume* volume, igRay* ray);
+extern "C" void func_001D94F0(igMetaObject* meta, igContainsRayFunction function);
+extern "C" int func_001D4C60(igVolume* volume, igRay* ray);
+extern "C" void func_001D94B0(igMetaObject* meta, igExtendByRayFunction function);
+extern "C" void func_001D4DD0(igVolume* volume, igRay* ray);
+extern "C" void func_001D9570(igMetaObject* meta, igContainsVecFunction function);
+extern "C" int func_001D4D50(igAABox* box, const igVec3f* point);
+extern "C" void func_001D9530(igMetaObject* meta, igExtendByVecFunction function);
+extern "C" void func_001D95B0(igMetaObject* meta, igTransformFunction function);
+extern "C" void func_001D5050(igAABox* box, const igMatrix44f* matrix);
+extern "C" void func_001D95F0(igMetaObject* meta, igEmptyFunction function);
+extern "C" void func_001D5060(igVolume* volume);
+extern "C" void func_001D9630(igMetaObject* meta, igIsEmptyFunction function);
+extern "C" bool func_001D5090(igAABox* box);
+extern "C" void func_001D9670(igMetaObject* meta, igGetCenterFunction function);
+extern "C" void func_001D50B0(igAABox* box, igVec3f* center);
+
+/* Fills igAABox's entries of the volume function tables (pairs with igAABox, igPlane and
+   igSphere first, registering a class whose meta is not registered yet). */
+extern "C" void func_001D3FB0() {
+    igMetaObject* meta;
+    func_001D9320(igAABox::_Meta, igAABox::_Meta, (igIntersectionFunction)func_001D4770);
+    meta = igAABox::_Meta;
+    if (!igPlane::_Meta || !igPlane::_Meta->isRegistered()) {
+        igPlane::registerClass();
+    }
+    func_001D9320(meta, igPlane::_Meta, (igIntersectionFunction)func_001D4830);
+    meta = igAABox::_Meta;
+    if (!igSphere::_Meta || !igSphere::_Meta->isRegistered()) {
+        igSphere::registerClass();
+    }
+    func_001D9320(meta, igSphere::_Meta, (igIntersectionFunction)func_001D46C0);
+    func_001D9400(igAABox::_Meta, igAABox::_Meta, func_001D4A70);
+    func_001D9400(igAABox::_Meta, igPlane::_Meta, func_001D4A20);
+    func_001D9400(igAABox::_Meta, igSphere::_Meta, func_001D4B70);
+    func_001D9390(igAABox::_Meta, igAABox::_Meta, (igExtendByFunction)func_001D4E50);
+    func_001D9390(igAABox::_Meta, igSphere::_Meta, (igExtendByFunction)func_001D4EF0);
+    func_001D9470(igAABox::_Meta, func_001D4890);
+    func_001D94F0(igAABox::_Meta, func_001D4C60);
+    func_001D94B0(igAABox::_Meta, func_001D4DD0);
+    func_001D9570(igAABox::_Meta, (igContainsVecFunction)func_001D4D50);
+    func_001D9530(igAABox::_Meta, (igExtendByVecFunction)func_001D4FB0);
+    func_001D95B0(igAABox::_Meta, (igTransformFunction)func_001D5050);
+    func_001D95F0(igAABox::_Meta, func_001D5060);
+    func_001D9630(igAABox::_Meta, (igIsEmptyFunction)func_001D5090);
+    func_001D9670(igAABox::_Meta, (igGetCenterFunction)func_001D50B0);
+}
 
 #ifdef NON_MATCHING
 /* FP registers of the middle corners swapped (f1/f2) (row in hard-functions.md) */
@@ -3055,7 +3113,64 @@ int igMatrix44fMetaField::vfunc64() {
     return 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5D90);
+extern "C" void func_001D9320(igMetaObject* a, igMetaObject* b, igIntersectionFunction function);
+extern "C" bool func_001D6190(igPlane* a, igPlane* b);
+extern "C" bool func_001D6120(igPlane* plane, igSphere* sphere);
+extern "C" void func_001D9400(igMetaObject* a, igMetaObject* b, igContainsFunction function);
+extern "C" igVolumeContainment func_001D63A0(igVolume* a, igVolume* b);
+extern "C" int func_001D62A0(igPlane* plane, igSphere* sphere);
+extern "C" int func_001D66B0(igVolume* a, igVolume* b);
+extern "C" void func_001D9390(igMetaObject* a, igMetaObject* b, igExtendByFunction function);
+extern "C" void func_001D6890();
+extern "C" void func_001D68A0(igPlane* plane, igAABox* box);
+extern "C" void func_001D68F0(igPlane* plane, igSphere* sphere);
+extern "C" void func_001D9470(igMetaObject* meta, igRayIntersectionFunction function);
+extern "C" bool func_001D6210(igPlane* plane, igRay* ray);
+extern "C" void func_001D94F0(igMetaObject* meta, igContainsRayFunction function);
+extern "C" int func_001D6740(igPlane* plane, igRay* ray);
+extern "C" void func_001D94B0(igMetaObject* meta, igExtendByRayFunction function);
+extern "C" void func_001D6960(igPlane* plane, igRay* ray);
+extern "C" void func_001D9570(igMetaObject* meta, igContainsVecFunction function);
+extern "C" void func_001D9530(igMetaObject* meta, igExtendByVecFunction function);
+extern "C" void func_001D95B0(igMetaObject* meta, igTransformFunction function);
+extern "C" void func_001D69E0(igPlane* plane, const igMatrix44f* matrix);
+extern "C" void func_001D95F0(igMetaObject* meta, igEmptyFunction function);
+extern "C" void func_001D69F0();
+extern "C" void func_001D9630(igMetaObject* meta, igIsEmptyFunction function);
+extern "C" bool func_001D6A00();
+extern "C" void func_001D9670(igMetaObject* meta, igGetCenterFunction function);
+extern "C" void func_001D6A10(igPlane* plane, igVec3f* center);
+
+/* Fills igPlane's entries of the volume function tables (func_001D3FB0's twin). */
+extern "C" void func_001D5D90() {
+    igMetaObject* meta;
+    meta = igPlane::_Meta;
+    if (!igAABox::_Meta || !igAABox::_Meta->isRegistered()) {
+        igAABox::registerClass();
+    }
+    func_001D9320(meta, igAABox::_Meta, (igIntersectionFunction)func_001D60B0);
+    func_001D9320(igPlane::_Meta, igPlane::_Meta, (igIntersectionFunction)func_001D6190);
+    meta = igPlane::_Meta;
+    if (!igSphere::_Meta || !igSphere::_Meta->isRegistered()) {
+        igSphere::registerClass();
+    }
+    func_001D9320(meta, igSphere::_Meta, (igIntersectionFunction)func_001D6120);
+    func_001D9400(igPlane::_Meta, igAABox::_Meta, func_001D63A0);
+    func_001D9400(igPlane::_Meta, igPlane::_Meta, (igContainsFunction)func_001D62A0);
+    func_001D9400(igPlane::_Meta, igSphere::_Meta, (igContainsFunction)func_001D66B0);
+    func_001D9390(igPlane::_Meta, igPlane::_Meta, (igExtendByFunction)func_001D6890);
+    func_001D9390(igPlane::_Meta, igAABox::_Meta, (igExtendByFunction)func_001D68A0);
+    func_001D9390(igPlane::_Meta, igSphere::_Meta, (igExtendByFunction)func_001D68F0);
+    func_001D9470(igPlane::_Meta, (igRayIntersectionFunction)func_001D6210);
+    func_001D94F0(igPlane::_Meta, (igContainsRayFunction)func_001D6740);
+    func_001D94B0(igPlane::_Meta, (igExtendByRayFunction)func_001D6960);
+    func_001D9570(igPlane::_Meta, (igContainsVecFunction)func_001D67F0);
+    func_001D9530(igPlane::_Meta, (igExtendByVecFunction)func_001D6840);
+    func_001D95B0(igPlane::_Meta, (igTransformFunction)func_001D69E0);
+    func_001D95F0(igPlane::_Meta, (igEmptyFunction)func_001D69F0);
+    func_001D9630(igPlane::_Meta, (igIsEmptyFunction)func_001D6A00);
+    func_001D9670(igPlane::_Meta, (igGetCenterFunction)func_001D6A10);
+}
 
 /* Transform a plane by a matrix: the normal as a direction, a point on the plane as a point. */
 extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix) {
@@ -3269,7 +3384,65 @@ extern "C" void func_001D6A40(igRay* ray, const igVec3f* from, const igVec3f* to
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6AF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6C10);
+extern "C" void func_001D9320(igMetaObject* a, igMetaObject* b, igIntersectionFunction function);
+extern "C" bool func_001D6EF0(igVolume* a, igVolume* b);
+extern "C" bool func_001D6FA0(igSphere* sphere, igPlane* plane);
+extern "C" bool func_001D7010(igVolume* a, igVolume* b);
+extern "C" void func_001D9400(igMetaObject* a, igMetaObject* b, igContainsFunction function);
+extern "C" igVolumeContainment func_001D71F0(igVolume* a, igVolume* b);
+extern "C" igVolumeContainment func_001D71A0(igVolume* a, igVolume* b);
+extern "C" igVolumeContainment func_001D7310(igVolume* a, igVolume* b);
+extern "C" void func_001D9390(igMetaObject* a, igMetaObject* b, igExtendByFunction function);
+extern "C" void func_001D7510(igSphere* sphere, igAABox* box);
+extern "C" void func_001D7600(igVolume* a, igVolume* b);
+extern "C" void func_001D9470(igMetaObject* meta, igRayIntersectionFunction function);
+extern "C" int func_001D70A0(igSphere* sphere, igRay* ray);
+extern "C" void func_001D94F0(igMetaObject* meta, igContainsRayFunction function);
+extern "C" int func_001D73B0(igVolume* volume, igRay* ray);
+extern "C" void func_001D94B0(igMetaObject* meta, igExtendByRayFunction function);
+extern "C" void func_001D77B0(igVolume* volume, igRay* ray);
+extern "C" void func_001D9570(igMetaObject* meta, igContainsVecFunction function);
+extern "C" int func_001D74A0(igVolume* volume, const igVec3f* point);
+extern "C" void func_001D9530(igMetaObject* meta, igExtendByVecFunction function);
+extern "C" void func_001D7830(igVolume* volume, const igVec3f* point);
+extern "C" void func_001D95B0(igMetaObject* meta, igTransformFunction function);
+extern "C" void func_001D7930(igSphere* sphere, const igMatrix44f* matrix);
+extern "C" void func_001D95F0(igMetaObject* meta, igEmptyFunction function);
+extern "C" void func_001D7940(igSphere* sphere);
+extern "C" void func_001D9630(igMetaObject* meta, igIsEmptyFunction function);
+extern "C" bool func_001D7950(igSphere* sphere);
+extern "C" void func_001D9670(igMetaObject* meta, igGetCenterFunction function);
+extern "C" void func_001D7980(igSphere* sphere, igVec3f* center);
+
+/* Fills igSphere's entries of the volume function tables (func_001D3FB0's twin). */
+extern "C" void func_001D6C10() {
+    igMetaObject* meta;
+    meta = igSphere::_Meta;
+    if (!igAABox::_Meta || !igAABox::_Meta->isRegistered()) {
+        igAABox::registerClass();
+    }
+    func_001D9320(meta, igAABox::_Meta, (igIntersectionFunction)func_001D6EF0);
+    meta = igSphere::_Meta;
+    if (!igPlane::_Meta || !igPlane::_Meta->isRegistered()) {
+        igPlane::registerClass();
+    }
+    func_001D9320(meta, igPlane::_Meta, (igIntersectionFunction)func_001D6FA0);
+    func_001D9320(igSphere::_Meta, igSphere::_Meta, (igIntersectionFunction)func_001D7010);
+    func_001D9400(igSphere::_Meta, igAABox::_Meta, func_001D71F0);
+    func_001D9400(igSphere::_Meta, igPlane::_Meta, func_001D71A0);
+    func_001D9400(igSphere::_Meta, igSphere::_Meta, func_001D7310);
+    func_001D9390(igSphere::_Meta, igAABox::_Meta, (igExtendByFunction)func_001D7510);
+    func_001D9390(igSphere::_Meta, igSphere::_Meta, func_001D7600);
+    func_001D9470(igSphere::_Meta, (igRayIntersectionFunction)func_001D70A0);
+    func_001D94F0(igSphere::_Meta, func_001D73B0);
+    func_001D94B0(igSphere::_Meta, func_001D77B0);
+    func_001D9570(igSphere::_Meta, func_001D74A0);
+    func_001D9530(igSphere::_Meta, func_001D7830);
+    func_001D95B0(igSphere::_Meta, (igTransformFunction)func_001D7930);
+    func_001D95F0(igSphere::_Meta, (igEmptyFunction)func_001D7940);
+    func_001D9630(igSphere::_Meta, (igIsEmptyFunction)func_001D7950);
+    func_001D9670(igSphere::_Meta, (igGetCenterFunction)func_001D7980);
+}
 
 /* Transforms a sphere: the radius scales by the longest of the matrix's three row lengths
    (rows 0-2 of the upper 3x3), the centre goes through the point transform. */
