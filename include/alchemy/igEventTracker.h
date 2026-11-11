@@ -140,6 +140,9 @@ public:
     int _eventClassNameOffset; /* 0x2528 igIntMetaField */
     /* hand: alch133. Flag test, a bool (andi, sltu) in vfunc58, written with a ternary. */
     bool isFlagSet(int mask) const { return (_flags & mask) ? true : false; }
+    /* hand: alch320. Filter tests, bools (andi/and, sltu) in func_00158F90. */
+    bool isEventTypeOn(int type) const { return (_eventTypeFilterFlags & (1 << type)) ? true : false; }
+    bool isMarkerTypeOn(int id) const { return (_markerTypeFilterFlags & (1 << id)) ? true : false; }
 };
 
 #endif
