@@ -5027,7 +5027,34 @@ const char* getFileName(const char* path) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFiP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__13igTextureAttrFPCc);
+extern "C" int sscanf(const char* string, const char* format, ...);
+extern "C" const char D_00426300[]; /* "%s %d %d %d %d %d %d %d %d" */
+extern "C" const char D_004262E8[]; /* "NO_IMAGE" */
+
+/* Parses a texture description and compares it with this attribute and its image name (alch285). */
+int igTextureAttr::vfunc90(const char* desc) {
+    char name[0x2000];
+    int bColor;
+    int magFilter;
+    int minFilter;
+    int wrapS;
+    int wrapT;
+    int mipmapMode;
+    int source;
+    int paging;
+    if (sscanf(desc, D_00426300, name, &bColor, &magFilter, &minFilter, &wrapS, &wrapT, &mipmapMode, &source, &paging) != 9) {
+        return 0;
+    }
+    const char* imageName = D_004262E8;
+    if (getImage(0) && getImage(0)->_pNameString._string) {
+        imageName = getFileName(getImage(0)->_pNameString._string);
+    }
+    if (strcmp(name, imageName) == 0 && bColor == _bColor && magFilter == _magFilter && minFilter == _minFilter
+        && wrapS == _wrapS && wrapT == _wrapT && mipmapMode == _mipmapMode && source == _source && paging == _paging) {
+        return 1;
+    }
+    return 0;
+}
 
 void igTextureAttr::vfunc60(igVisualContext* context) {
 }
