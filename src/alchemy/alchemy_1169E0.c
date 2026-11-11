@@ -10767,7 +10767,33 @@ extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
     return ((igStringRef*)list->_data)[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D250);
+extern "C" int func_0013DF00(igStringObj* string);
+extern "C" int func_0013DF30(igStringObj* string);
+extern "C" int func_0013DF60(igStringObj* string);
+
+/* Fills the database's first properties from the three default strings, then lets each context
+   in list add its own. */
+extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
+    igRef<igStringObj> string(func_0011A840(func_00160E30(database)), igTakeOver);
+    if (func_0013DF00(string)) {
+        const char* text = string->_buffer;
+        func_0013C8F0(database, 0, text == NULL ? D_003F0408 : text);
+    }
+    if (func_0013DF30(string)) {
+        const char* text = string->_buffer;
+        func_0013C8F0(database, 6, text == NULL ? D_003F0408 : text);
+    }
+    if (func_0013DF60(string)) {
+        const char* text = string->_buffer;
+        func_0013C8F0(database, 7, text == NULL ? D_003F0408 : text);
+    }
+    if (!list || !list->_count) {
+        return;
+    }
+    for (int i = 0; i < list->_count; i++) {
+        ((igContext**)list->_data)[i]->vfunc64(database);
+    }
+}
 
 void igContext::vfunc64(igDriverDatabase* database) {
 }
