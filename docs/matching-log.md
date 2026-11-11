@@ -5926,3 +5926,8 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_0021E1A0 and func_0021E2B0 (igIntersectTraversal's group and transform callbacks, 272 and 464 bytes) exact first try: the registered `(igTraversal* t, igNode* node)` signature with cast locals, the inline `igTObjectList::removeAt` and `igTDataStack::pop`.
 - func_00224380 and func_00224540 (draw pass of the node class with meta D_00472D58 and its twin, 448 bytes each) exact first try: UnkListNode folded into UnkTransformNode (fields at 0x44, 0x58..0xC4); the class is an igGroup subclass (passed to func_00224760).
 - Twins (`twinfind.py`): none between the unit's candidates and its matched functions, apart from igCompileTraversal::vfunc74 and igShaderData::vfunc5C (0.92). Notes written at the merge (the lane's clock ran out before its docs).
+
+## gamefresh2
+- game_2C3500: `func_002C77C0` (5 words: the `func_002AE180` argument schedule) and `func_002C7CD0` (objdiff 100%, full build 4 bytes: `$f13` for `$f12` in the first `func_002C4210` call) guarded with rows. Lever for both: no `default:` in the step switch; `default: return 0x80;` makes 2.3 fill the slot of `if (!func_002B1F30(h)) break;` from the `li v0, 0x80` block, where the game fills it from the fall-through.
+- objdiff scored `func_002C7CD0` exact while the full build differed in FPR numbers (`mtc1 zero, f13` for `f12`): check float-argument functions with the full build before putting them in bare.
+- Skipped: `func_002C6120` and `func_002C3E60` (a `nop` after a call block in a loop, 33); `func_002C6720` and `func_002C5D70` (`nop`s after `mtc1` and around `div.s` before a call, 5/21; `beql` in 6720).
