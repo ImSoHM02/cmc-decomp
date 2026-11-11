@@ -11238,7 +11238,22 @@ extern "C" void func_001C5980(igPsx2VertexArray1_1* array) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C5AC0);
+/* Frees a skinned vertex array's blend lists: drops the wait sequences, frees each blended position and normal block, then drops both lists. */
+extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array) {
+    array->_pWaitSeqList = NULL;
+    if (array->_pBlendedVertsList) {
+        for (int i = 0; i < array->_pBlendedVertsList->_count; i++) {
+            func_0014F610(((void**)array->_pBlendedVertsList->_data)[i]);
+        }
+    }
+    if (array->_pBlendedNormsList) {
+        for (int i = 0; i < array->_pBlendedNormsList->_count; i++) {
+            func_0014F610(((void**)array->_pBlendedNormsList->_data)[i]);
+        }
+    }
+    array->_pBlendedVertsList = NULL;
+    array->_pBlendedNormsList = NULL;
+}
 
 void igPsx2VertexArray1_1::vfunc6C(int index, const igVec3f* value) {
     igVec3f* entry = &((igVec3f*)_vdata[0])[index];
