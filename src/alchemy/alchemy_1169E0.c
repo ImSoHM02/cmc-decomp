@@ -17491,7 +17491,44 @@ extern "C" bool func_00166360(igRegistry* registry, int section, const char* nam
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166360);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001664F0);
+extern "C" void func_0016B3C0(igStringObj* string, char separator, igStringRefList* list);
+extern "C" void func_0016B5C0(igStringObj* string);
+extern "C" void func_0016AD80(igStringObj* string, const char* text, int position, int length);
+extern "C" const char D_0042AFE8[];
+
+/* Appends text at the end of the string (inlined twice in func_001664F0). */
+static inline void appendText(igStringObj* string, const char* text) {
+    int end = string->_length;
+    func_0016AD80(string, text, end, strlen(text));
+}
+
+/* Reads a comma-separated string list from the registry (each item trimmed); when absent,
+   optionally creates the entry from the list joined with commas. */
+extern "C" bool func_001664F0(igRegistry* registry, int section, const char* name, igStringRefList* value,
+                             int create) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 0);
+    if (entry) {
+        func_0016B3C0(entry->_value, ',', value);
+        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        for (int i = 0; i < value->_count; i++) {
+            func_0016ACE0(string, func_0013D210(value, i)._string);
+            func_0016B5C0(string);
+            value->set(i, igStringRef(string->getString()));
+        }
+    } else if (create) {
+        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        int count = value->_count;
+        if (count) {
+            func_0016ACE0(string, func_0013D210(value, 0)._string);
+        }
+        for (int i = 1; i < count; i++) {
+            appendText(string, D_0042AFE8);
+            appendText(string, func_0013D210(value, i).getString());
+        }
+        func_00167100(registry, section, name, string->getString());
+    }
+    return entry != NULL;
+}
 
 extern "C" bool func_0016AF50(igStringObj* string, bool* value);
 extern "C" int func_00167150(igRegistry* registry, int section, const char* name, bool value);
