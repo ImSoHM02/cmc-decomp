@@ -10560,7 +10560,7 @@ extern "C" int func_0013AE30(igIntList* list, const int* value, int start) {
     return list->find(*value, start);
 }
 
-void igDirEntry::vfunc64() {
+void igDirEntry::vfunc64(void* ref) {
 }
 
 void igDirEntry::vfunc68(igObject* object) {
@@ -17761,7 +17761,7 @@ igMetaObject* igObjectDirEntry::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igObjectDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igObjectDirEntryFPv);
 
 void igObjectDirEntry::vfunc68(igObject* object) {
     if (object) {

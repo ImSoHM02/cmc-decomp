@@ -22,7 +22,7 @@ public:
     virtual void vfunc54(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand: toolsfix6 */
     virtual void vfunc2C(); /* 2C: func_00160F20 (vtab2) */
     virtual igDirEntry* vfunc60(igIGBFile* file); /* 60: func_00160F60 (vtab2) */ /* hand: rename31 */
-    virtual void vfunc64(); /* 64: func_00161350 (vtab2) */
+    virtual void vfunc64(void* ref); /* 64: func_00161350 (vtab2) */ /* hand: alch358 */
     virtual void vfunc68(igObject* object); /* 68: func_00161370 (vtab2; object argument alch246) */
     virtual void vfunc90(igIGBFile* file); /* 90: func_00161590 (vtab2) (alch125) */
     virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (vtab2) */
