@@ -13,12 +13,12 @@ The `sltu zero,v0; xori 1; beqz/bnez` test after func_00160B00 is solved (isof1)
   call site (folds to bnez; pointer, int and bool declarations alike).
 - Committed: `inline bool isNotOfType(igMetaObject*)` declared in igObject (igObject.h, hand:
   isof1), defined inline under the func_00160B00 declaration in alchemy_1169E0.c. The name and
-  the negating body need an orchestrator ruling; func_0014B300 is guarded until then (exact).
+  the negating body are accepted provisionally (ruling isof1); func_0014B300 went in bare at the merge.
 - func_00169540: `if (dir && !obj->isNotOfType(meta))` is the expected form (sltu, xori, bnez).
   vfunc78 first test: `if (_memType->isNotOfType(igRefMetaField::_Meta) && _endianSwap)`.
 
 Open targets, in order
-1. After the ruling: unguard func_0014B300 (exact; 388 bytes).
+1. func_0014B300: done (bare at the merge, 388 bytes).
 2. vfunc78 (row) and vfunc94 (row; draft build/tools-shared/worker_tools/alch304/v1.txt) with
    isNotOfType at the first test (and vfunc94's last); then vfunc94's join register.
 3. func_00169540 with `!isNotOfType` after the `dir &&` test.

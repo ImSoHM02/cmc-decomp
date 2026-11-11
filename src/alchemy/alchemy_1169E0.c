@@ -12138,8 +12138,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014AD20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B0F0);
 
-#ifdef NON_MATCHING
-/* isof1: exact in try.sh; guarded until igObject::isNotOfType is ruled on. */
 extern "C" igResult func_0014B300(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -12162,9 +12160,6 @@ extern "C" igResult func_0014B300(igIGBFile* file) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B300);
-#endif
 
 extern "C" void func_0014B490(igIGBFile* file) {
     if (file->_autoOpened > 0) {
