@@ -4508,7 +4508,51 @@ extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatri
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00111640);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc7C__17igGeometryAttr1_5FPC11igMatrix44f);
+extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatrix44f* matrix);
+extern "C" void func_001DB7E0(const igMatrix44f* matrix, igVec3f* dst, igVec3f* src, int count);
+extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
+extern "C" void func_001D9A70(igMatrix44f* matrix);
+
+/* Transforms the positions by the matrix (one call when they are packed, else one per vertex
+   through the lock's stride), then normals and the components 7 and 8 by its inverse
+   transpose. */
+void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
+    unsigned char* data;
+    unsigned int i;
+    unsigned int format;
+    format = *_vertexArray->vfunc5C();
+    if (format & 1) {
+        igVertexArrayLock lock;
+        func_001A6FF0(&lock);
+        lock._component = 0;
+        lock._access = 0;
+        lock._first = _offset;
+        lock._count = 0;
+        _vertexArray->vfunc64(&lock, 0);
+        if (lock._stride == 12) {
+            func_001DB7E0(matrix, (igVec3f*)lock._data, (igVec3f*)lock._data, lock._count);
+        } else {
+            data = lock._data;
+            for (i = 0; i < lock._count; i++) {
+                func_001DB7E0(matrix, (igVec3f*)data, (igVec3f*)data, 1);
+                data += lock._stride;
+            }
+        }
+        _vertexArray->vfunc68(&lock, 0);
+    }
+    igMatrix44f normalMatrix;
+    func_001DB2E0(&normalMatrix, matrix);
+    func_001D9A70(&normalMatrix);
+    if (format & 2) {
+        func_00111640(1, _vertexArray, &normalMatrix);
+    }
+    if (format & 0x400000) {
+        func_00111640(7, _vertexArray, &normalMatrix);
+    }
+    if (format & 0x800000) {
+        func_00111640(8, _vertexArray, &normalMatrix);
+    }
+}
 
 void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
     if (_stripLengths == NULL) {

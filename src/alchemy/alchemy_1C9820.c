@@ -3268,7 +3268,151 @@ done:
     nop
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9D70);
+/* Hand-written VU0 4x4 matrix product in place: m = other * m, with mtsab/qfsrv loads and word stores for operands that are not 16-byte aligned (MMI code no compiler emits). */
+extern "C" asm void func_001D9D70(igMatrix44f* m, const igMatrix44f* other)
+{
+    .set noreorder
+    or v1, a1, a0
+    andi v1, v1, 0xF
+    bnez v1, L001D9DF4
+    nop
+    lqc2 vf1, 0x0(a1)
+    lqc2 vf2, 0x10(a1)
+    lqc2 vf3, 0x20(a1)
+    lqc2 vf4, 0x30(a1)
+    lqc2 vf5, 0x0(a0)
+    lqc2 vf6, 0x10(a0)
+    lqc2 vf7, 0x20(a0)
+    lqc2 vf8, 0x30(a0)
+    vmulax.xyzw ACC, vf5, vf1x
+    vmadday.xyzw ACC, vf6, vf1y
+    vmaddaz.xyzw ACC, vf7, vf1z
+    vmaddw.xyzw vf9, vf8, vf1w
+    vmulax.xyzw ACC, vf5, vf2x
+    vmadday.xyzw ACC, vf6, vf2y
+    vmaddaz.xyzw ACC, vf7, vf2z
+    vmaddw.xyzw vf10, vf8, vf2w
+    vmulax.xyzw ACC, vf5, vf3x
+    vmadday.xyzw ACC, vf6, vf3y
+    vmaddaz.xyzw ACC, vf7, vf3z
+    vmaddw.xyzw vf11, vf8, vf3w
+    vmulax.xyzw ACC, vf5, vf4x
+    vmadday.xyzw ACC, vf6, vf4y
+    vmaddaz.xyzw ACC, vf7, vf4z
+    vmaddw.xyzw vf12, vf8, vf4w
+    sqc2 vf9, 0x0(a0)
+    sqc2 vf10, 0x10(a0)
+    sqc2 vf11, 0x20(a0)
+    b L001D9F7C
+    sqc2 vf12, 0x30(a0)
+L001D9DF4:
+    andi a2, a1, 0xF
+    beqz a2, L001D9E38
+    mtsab a1, 0x0
+    lq a2, 0x0(a1)
+    lq a3, 0x10(a1)
+    qfsrv a2, a3, a2
+    qmtc2.ni a2, vf1
+    lq a2, 0x20(a1)
+    qfsrv a3, a2, a3
+    qmtc2.ni a3, vf2
+    lq a3, 0x30(a1)
+    qfsrv a2, a3, a2
+    qmtc2.ni a2, vf3
+    lq a2, 0x40(a1)
+    qfsrv a3, a2, a3
+    b L001D9E48
+    qmtc2.ni a3, vf4
+L001D9E38:
+    lqc2 vf1, 0x0(a1)
+    lqc2 vf2, 0x10(a1)
+    lqc2 vf3, 0x20(a1)
+    lqc2 vf4, 0x30(a1)
+L001D9E48:
+    andi a2, a0, 0xF
+    beqz a2, L001D9E8C
+    mtsab a0, 0x0
+    lq a2, 0x0(a0)
+    lq a3, 0x10(a0)
+    qfsrv a2, a3, a2
+    qmtc2.ni a2, vf5
+    lq a2, 0x20(a0)
+    qfsrv a3, a2, a3
+    qmtc2.ni a3, vf6
+    lq a3, 0x30(a0)
+    qfsrv a2, a3, a2
+    qmtc2.ni a2, vf7
+    lq a2, 0x40(a0)
+    qfsrv a3, a2, a3
+    b L001D9E9C
+    qmtc2.ni a3, vf8
+L001D9E8C:
+    lqc2 vf5, 0x0(a0)
+    lqc2 vf6, 0x10(a0)
+    lqc2 vf7, 0x20(a0)
+    lqc2 vf8, 0x30(a0)
+L001D9E9C:
+    vmulax.xyzw ACC, vf5, vf1x
+    vmadday.xyzw ACC, vf6, vf1y
+    vmaddaz.xyzw ACC, vf7, vf1z
+    vmaddw.xyzw vf9, vf8, vf1w
+    vmulax.xyzw ACC, vf5, vf2x
+    vmadday.xyzw ACC, vf6, vf2y
+    vmaddaz.xyzw ACC, vf7, vf2z
+    vmaddw.xyzw vf10, vf8, vf2w
+    vmulax.xyzw ACC, vf5, vf3x
+    vmadday.xyzw ACC, vf6, vf3y
+    vmaddaz.xyzw ACC, vf7, vf3z
+    vmaddw.xyzw vf11, vf8, vf3w
+    vmulax.xyzw ACC, vf5, vf4x
+    vmadday.xyzw ACC, vf6, vf4y
+    vmaddaz.xyzw ACC, vf7, vf4z
+    vmaddw.xyzw vf12, vf8, vf4w
+    andi a2, a0, 0xF
+    bnez a2, L001D9EFC
+    nop
+    sqc2 vf9, 0x0(a0)
+    sqc2 vf10, 0x10(a0)
+    sqc2 vf11, 0x20(a0)
+    b L001D9F7C
+    sqc2 vf12, 0x30(a0)
+L001D9EFC:
+    qmfc2.ni a2, vf9
+    sw a2, 0x0(a0)
+    prot3w a3, a2
+    sw a3, 0x4(a0)
+    pcpyud a2, a2, a2
+    sw a2, 0x8(a0)
+    prot3w a2, a2
+    sw a2, 0xC(a0)
+    qmfc2.ni a2, vf10
+    sw a2, 0x10(a0)
+    prot3w a3, a2
+    sw a3, 0x14(a0)
+    pcpyud a2, a2, a2
+    sw a2, 0x18(a0)
+    prot3w a2, a2
+    sw a2, 0x1C(a0)
+    qmfc2.ni a2, vf11
+    sw a2, 0x20(a0)
+    prot3w a3, a2
+    sw a3, 0x24(a0)
+    pcpyud a2, a2, a2
+    sw a2, 0x28(a0)
+    prot3w a2, a2
+    sw a2, 0x2C(a0)
+    qmfc2.ni a2, vf12
+    sw a2, 0x30(a0)
+    prot3w a3, a2
+    sw a3, 0x34(a0)
+    pcpyud a2, a2, a2
+    sw a2, 0x38(a0)
+    prot3w a2, a2
+    sw a2, 0x3C(a0)
+L001D9F7C:
+    jr ra
+    nop
+}
 
 /* Hand-written 4x4 matrix copy: four quadwords when both pointers are 16-byte aligned, else
    sixteen single floats through f0 (the a2-t1 quadword registers and the unfilled delay slot
