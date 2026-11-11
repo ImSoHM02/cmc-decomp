@@ -1,7 +1,5 @@
 # alch252 chain hand-off (after rename25)
-Scripts: `build/rename25/` (rn25.py the batch; apply.py, guard.py, sh.py with R set; mv3.py;
-blocks t1-t3). Other copied scripts still carry alch298's or rename23's worktree path in `R`:
-set it with the Edit tool, one file at a time (a sed with a computed path was refused).
+Scripts: `build/rename25/` (rn25.py, docs25.py, mv3.py, blocks t1-t7); set `R` with Edit.
 
 Done in rename25 (batch, one re-split, byte-identical): igCallStackTracer 0x60
 `igResult (unsigned int key, char* name, char* buffer, int size)` and 0x64
