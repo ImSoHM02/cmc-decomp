@@ -6157,3 +6157,8 @@ Lane on the null-default delay slot (from `3ca24513`).
 - Lever (`const char* text = obj->_buffer;` then `text == NULL ? D_003F0408 : text`) made exact: func_00167F50 (97 words), func_00165E70 (84, `jal` join head), igMemoryPoolInfo vfunc5C (190, `beqz` head), igMemoryPoolContextInfo vfunc60 (243, two sites; `text` assigned again for the second), func_0013D250 (105, bare before; target slot `nop`).
 - Same lever in two guarded drafts: func_0014AD20 107 -> 12 diffs (left: the list store), igPsx2ControllerManager init 12 -> 8 (left: igRef tag-byte stack slot, multitap registers).
 - Not reached: the 21 bare survey functions (no drafts).
+
+## ps2l3
+- Exact in place: `func_0024A0E0` (alchemy_246400, 380 bytes; lever: `int addr` parameter, the game does not re-sign-extend it; the prototype of the guarded `func_0024A0A0` added above it), `func_00251BA0` (alchemy_251940, 496 bytes; levers: the sixteen matrix elements as locals loaded in the game's order and declared column by column in reverse (`float m33, m23, m13, m03;` ...), since 3.0.3 gives f20 and the lowest spill slot to the first declared; the scale loop as `do`/`while`).
+- Guarded: `func_002466E0` (row). Row only: `func_0024E050`.
+- Not started (16-byte templates copied with `lq`/`sq` into the stack: needs a 16-byte aligned template type first): `func_0024D8E0`, `func_0024DB90`, `func_0025B000` (24-byte SemaParam template, `lq` + `ld`).
