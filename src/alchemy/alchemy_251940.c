@@ -103,7 +103,44 @@ extern int D_0047D5E8;
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251940);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251BA0);
+extern "C" void func_00251940(float* m, float* adj);
+extern "C" float func_00251D90(float a, float b, float c, float d, float e, float f, float g, float h, float i);
+extern "C" void func_00251BA0(float* m, float* out)
+{
+    float adj[16];
+    float m33, m23, m13, m03;
+    float m32, m22, m12, m02;
+    float m31, m21, m11, m01;
+    float m30, m20, m10, m00;
+    float inv;
+    int i;
+    func_00251940(m, adj);
+    m00 = m[0];
+    m01 = m[1];
+    m02 = m[2];
+    m03 = m[3];
+    m11 = m[5];
+    m12 = m[6];
+    m13 = m[7];
+    m21 = m[9];
+    m22 = m[10];
+    m23 = m[11];
+    m31 = m[13];
+    m32 = m[14];
+    m10 = m[4];
+    m20 = m[8];
+    m30 = m[12];
+    m33 = m[15];
+    inv = 1.0f / (m00 * func_00251D90(m11, m21, m31, m12, m22, m32, m13, m23, m33)
+                - m01 * func_00251D90(m10, m20, m30, m12, m22, m32, m13, m23, m33)
+                + m02 * func_00251D90(m10, m20, m30, m11, m21, m31, m13, m23, m33)
+                - m03 * func_00251D90(m10, m20, m30, m11, m21, m31, m12, m22, m32));
+    i = 0;
+    do {
+        out[i] = inv * adj[i];
+        i++;
+    } while (i < 16);
+}
 
 extern "C" float func_00251D90(float a, float b, float c, float d, float e, float f, float g, float h, float i)
 {
