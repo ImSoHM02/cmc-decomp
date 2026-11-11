@@ -255,7 +255,7 @@ extern "C" int func_00161DD0(void* list, igObject* item, int start);
 extern "C" void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list);
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta);
 extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time);
-extern igObject* D_00473BF8;
+extern igObjectList* D_00473BF8;
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
@@ -8915,7 +8915,51 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200570);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002006C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200A30);
+extern "C" void func_002006C0(igAttrStackManager* stack, igObject* item);
+
+/* Sets the stack's default and capability managers, resets it, releases its default and stack
+   lists and rebuilds them from the registered attribute list. */
+extern "C" void func_00200A30(igAttrStackManager* stack, igMetaObject* meta, igAttrDefaultManager* defaults,
+                              igCapabilityManager* capabilities) {
+    stack->_defaultManager = defaults;
+    stack->_capabilityManager = capabilities;
+    stack->vfunc54();
+    {
+        igObjectList* list = stack->_attrDefaults;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = stack->_attrStacks;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    stack->_numAttrStacks = 0;
+    int count = D_00473BF8->_count;
+    for (int i = 0; i < count; i++) {
+        func_002006C0(stack, ((igObject**)D_00473BF8->_data)[i]);
+    }
+}
 
 #ifdef NON_MATCHING
 /* hand: alch208. Appends to list the light attributes waiting for an update (when the manager
@@ -10520,7 +10564,69 @@ void igCompiledGraph::vfunc28() {
     D_0046E7A0 = value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DC60);
+extern "C" void func_0020DC60(igCompiledGraph* graph) {
+    {
+        igObjectList* list = graph->_mvmList;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = graph->_xformInfoList;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = graph->_bRecList;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    graph->_destRestoreAttrPtr->_count = 0;
+    {
+        igObjectList* list = graph->_dupDefaultAttrs;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+}
 
 void igCompiledGraph::vfunc74() {
     func_0020DC60(this);
@@ -11934,7 +12040,40 @@ igMetaObject* igPlanarShadowShader::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc24__20igPlanarShadowShaderFv);
+/* Releases the shared shadow attributes vfunc20 made when the last instance of the class goes
+   (the globals are not cleared). */
+void igPlanarShadowShader::vfunc24() {
+    if (!func_0015D920(getMeta(), true)) {
+        if (D_00473DA8) {
+            igObjectRef::release(D_00473DA8);
+        }
+        if (D_00473DB0) {
+            igObjectRef::release(D_00473DB0);
+        }
+        if (D_00473DB8) {
+            igObjectRef::release(D_00473DB8);
+        }
+        if (D_00473DC0) {
+            igObjectRef::release(D_00473DC0);
+        }
+        if (D_00473DC8) {
+            igObjectRef::release(D_00473DC8);
+        }
+        if (D_00473DD8) {
+            igObjectRef::release(D_00473DD8);
+        }
+        if (D_00473DD0) {
+            igObjectRef::release(D_00473DD0);
+        }
+        if (D_00473DE0) {
+            igObjectRef::release(D_00473DE0);
+        }
+        if (D_00473DE8) {
+            igObjectRef::release(D_00473DE8);
+        }
+    }
+    igGroup::vfunc24();
+}
 
 void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blendMat) {
     func_00161B00(_geoms, geom);
@@ -13990,7 +14129,56 @@ igMetaObject* igSceneInfo::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__20igPlanarShadowShaderFv);
+/* Empties the per-draw matrix, geometry and blend-matrix lists and drops the saved bounds. */
+void igPlanarShadowShader::vfunc74() {
+    {
+        igObjectList* list = _mats;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = _geoms;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = _blendmats;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    _savedBounds = NULL;
+    _unused = NULL;
+}
 
 void igAttrSet::setTrigger(bool trigger) {
     _trigger = trigger;
