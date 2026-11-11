@@ -6219,3 +6219,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00186770 (igOsServices slot 0x74: system memory statistics, 154 instructions, 616 bytes) exact on the first build: slot 0x48 into `int stats[20]`, then 21 `func_00164010` lines each followed by `func_00164260()`, the value passed twice ("%d (0x%x)").
 - func_00188EF0: guarded (row); `igTakeReference()` gives the tag byte where `igTakeOver` stores none here.
 - vfunc60__15igStandardQueueFv and vfunc68__9igElfFileFv: slot signatures differ from the mangled names (proposed-names); not drafted.
+- func_00169890 (directory compatibility info, 158 instructions): guarded with a row after three builds; only a rotation of three s-registers is left (declaration order changes nothing).

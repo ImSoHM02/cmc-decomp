@@ -19265,7 +19265,78 @@ extern "C" void func_00169540(igDirectory* directory, const char* fromName, cons
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042B210[];
+extern "C" char D_00429E90[];
+extern "C" char D_0042B218[];
+extern "C" char D_0042B228[];
+extern "C" char D_0042B238[];
+extern "C" char D_0042B250[];
+extern "C" int func_00161F10(igObjectList* list, igObject* object);
+
+/* When the directory holds an object of class D_0042B210 by the name D_00429E90, makes a new
+   info of class D_0042B218 that refers to it (object-reference field D_0042B228, also appended
+   to the list in field D_0042B250; field D_0042B238 cleared) and adds the info to the directory. */
+extern "C" void func_00169890(igDirectory* directory) {
+    igObjectRefMetaField* objectField;
+    igMetaObject* meta;
+    igObject* found;
+    if (!directory) {
+        return;
+    }
+    meta = func_0015E060(D_0042B210);
+    if (!meta) {
+        return;
+    }
+    found = (igObject*)func_0013C320(directory, D_00429E90);
+    if (!found) {
+        return;
+    }
+    if (!func_00160B00(found, meta)) {
+        return;
+    }
+    igMetaObject* infoMeta = func_0015E060(D_0042B218);
+    if (!infoMeta) {
+        return;
+    }
+    igObjectRef info = func_0015D610(infoMeta);
+    igObjectRef::release(info);
+    igMetaField* field = func_0015DB50(info->getMeta(), D_0042B228);
+    if (field && func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        objectField = (igObjectRefMetaField*)field;
+    } else {
+        objectField = NULL;
+    }
+    func_00163050(objectField, info, found);
+    field = func_0015DB50(info->getMeta(), D_0042B238);
+    if (field && func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        objectField = (igObjectRefMetaField*)field;
+    } else {
+        objectField = NULL;
+    }
+    igMetaField* listField = func_0015DB50(info->getMeta(), D_0042B250);
+    igObjectRefMetaField* listRefField;
+    if (listField && func_00160B00(listField, igObjectRefMetaField::_Meta)) {
+        listRefField = (igObjectRefMetaField*)listField;
+    } else {
+        listRefField = NULL;
+    }
+    igObject* value = *(igObject**)((char*)info._ptr + listRefField->_offset);
+    igObjectList* list;
+    if (value && func_00160B00(value, igObjectList::_Meta)) {
+        list = (igObjectList*)value;
+    } else {
+        list = NULL;
+    }
+    if (list) {
+        func_00161F10(list, found);
+    }
+    func_00163050(objectField, info, NULL);
+    func_0013B8E0(directory, (igInfo*)(igObject*)info);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
+#endif
 
 extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name);
 extern "C" void func_00169540(igDirectory* directory, const char* a, const char* b);
