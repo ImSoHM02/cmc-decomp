@@ -9023,7 +9023,48 @@ extern "C" void func_00200E70(igAttrStackManager* manager, igNonRefCountedAttrLi
     func_00200C80(manager, list);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200E80);
+/* The root flush: the current attribute of every stack in _attrRootUpdateList that differs
+   from its default goes to list, its index to _nextAttrUpdateList (a stack back at its default
+   has _hasChangedFromRoot cleared); then the two index lists swap. */
+extern "C" void func_00200E80(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
+    list->_count = 0;
+    int count = manager->_attrRootUpdateList->_count;
+    manager->_nextAttrUpdateList->setCount(count, sizeof(int));
+    int n = 0;
+    list->setCount(count, sizeof(igAttr*));
+    igAttr** out = (igAttr**)list->_data;
+    int* indices = (int*)manager->_attrRootUpdateList->_data;
+    int* next = (int*)manager->_nextAttrUpdateList->_data;
+    igAttrStack** stacks = (igAttrStack**)manager->_attrStacks->_data;
+    for (int i = 0; i < count; i++) {
+        int index = indices[i];
+        igAttrStack* stack = stacks[index];
+        igAttr* attr;
+        if (stack->_cachedOverride >= 0) {
+            attr = ((igAttr**)stack->_data)[stack->_cachedOverride];
+        } else if (stack->_count != 0) {
+            int last = stack->_count - 1;
+            attr = ((igAttr**)stack->_data)[last];
+        } else {
+            attr = stack->_default;
+        }
+        if (attr != stack->_default) {
+            next[n] = index;
+            out[n] = attr;
+            n++;
+        } else {
+            stack->_hasChangedFromRoot = false;
+        }
+    }
+    list->setCount(n, sizeof(igAttr*));
+    manager->_nextAttrUpdateList->setCount(n, sizeof(int));
+    {
+        igRef<igIntList> swap = manager->_nextAttrUpdateList;
+        manager->_nextAttrUpdateList = manager->_attrRootUpdateList;
+        manager->_attrRootUpdateList = swap;
+    }
+    manager->_stackChanged = false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201120);
 
