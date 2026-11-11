@@ -6,6 +6,9 @@
 #include "alchemy/igObjectList.h" /* hand: alch321 */
 #include "alchemy/igResource.h" /* hand: sig31 */
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
+#include "alchemy/igIntObject.h" /* hand: nulldef6 */
+#include "alchemy/igFloatObject.h" /* hand: nulldef6 */
+#include "alchemy/igBoolObject.h" /* hand: nulldef6 */
 #include "alchemy/igAABox.h"
 #include "alchemy/igActor.h"
 #include "alchemy/igActorInfo.h"
@@ -11480,7 +11483,50 @@ igMetaObject* igShaderProcessor::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002196D0);
+extern "C" char D_0043A970[];
+extern "C" char D_0043A978[];
+extern "C" int func_00163A30(igObjectStringMap* map);
+extern "C" igObject* func_00163A40(igObjectStringMap* map, int index);
+extern "C" const char* func_00163A60(igObjectStringMap* map, int index);
+extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
+extern "C" void func_0016B010(igStringObj* string, float value, const char* format);
+extern "C" void func_0016B050(igStringObj* string, bool value, int flag);
+extern "C" void func_0013C940(igDriverDatabase* database, int section, const char* name, const char* value);
+
+/* Writes each int, float and bool object of the map into the database as text, under the
+   object's name: ints in section 10, floats in 11, bools in 12. */
+extern "C" void func_002196D0(igObject* owner, igDriverDatabase* database, igObjectStringMap* map) {
+    igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(owner)), igTakeOver);
+    for (int i = 0; i < func_00163A30(map); i++) {
+        igObject* value = func_00163A40(map, i);
+        if (!igIntObject::_Meta || !igIntObject::_Meta->isRegistered()) {
+            igIntObject::registerClass();
+        }
+        if (func_00160B00(value, igIntObject::_Meta)) {
+            func_0016B000(string, ((igIntObject*)value)->_value, D_0043A970);
+            const char* text = string->_buffer;
+            func_0013C940(database, 10, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
+        } else {
+            if (!igFloatObject::_Meta || !igFloatObject::_Meta->isRegistered()) {
+                igFloatObject::registerClass();
+            }
+            if (func_00160B00(value, igFloatObject::_Meta)) {
+                func_0016B010(string, ((igFloatObject*)value)->_value, D_0043A978);
+                const char* text = string->_buffer;
+                func_0013C940(database, 11, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
+            } else {
+                if (!igBoolObject::_Meta || !igBoolObject::_Meta->isRegistered()) {
+                    igBoolObject::registerClass();
+                }
+                if (func_00160B00(value, igBoolObject::_Meta)) {
+                    func_0016B050(string, ((igBoolObject*)value)->_value, 0);
+                    const char* text = string->_buffer;
+                    func_0013C940(database, 12, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219930);
 

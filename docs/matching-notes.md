@@ -199,7 +199,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 | func_00200050 | alchemy_1DDC30 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_002082C0` (done, nulldef5) |
 | func_00214EE0 | alchemy_1DDC30 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_0016B5B0` |
 | func_00215EA0 | alchemy_1DDC30 | `lw $s4, %lo(D_003F0408)($at)` | `bnez $s4, .L00216EB0` |
-| func_002196D0 | alchemy_1DDC30 | `lw $s0, %lo(D_003F0408)($at)` | `daddu $a0, $s2, $zero` |
+| func_002196D0 | alchemy_1DDC30 | `lw $s0, %lo(D_003F0408)($at)` | `daddu $a0, $s2, $zero` (done, nulldef6) |
 | func_00219A80 | alchemy_1DDC30 | `lw $s1, %lo(D_003F0408)($at)` | `bnez $s1, .L0021A080` |
 | func_0021B450 | alchemy_1DDC30 | `lw $a2, %lo(D_003F0408)($at)` | `addiu $a0, $sp, 0x7C` (done, nulldef5) |
 | vfunc64__18igIniShaderFactoryFv | alchemy_1DDC30 | `lw $a2, %lo(D_003F0408)($at)` | `addiu $a0, $sp, 0x40` |
