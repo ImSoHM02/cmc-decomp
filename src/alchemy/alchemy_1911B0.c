@@ -7485,7 +7485,72 @@ extern "C" void func_001B1500(igTgaLoader* loader, unsigned char* pixel) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B15F0);
+extern "C" int func_001B15F0(igTgaLoader* loader, int imageType, int width, int* format, int* rowSize,
+                             int* quality, bool* rle) {
+    *rowSize = width;
+    *rle = false;
+    *quality = 100;
+    switch (imageType) {
+    case 1:
+        *format = 0x10000;
+        break;
+    case 6:
+        *format = 0;
+        break;
+    case 2:
+        *format = 0x10000;
+        *rowSize = *rowSize * 2;
+        break;
+    case 3:
+        *format = 8;
+        *rowSize = *rowSize * 2;
+        break;
+    case 4:
+        *format = 5;
+        *rowSize = *rowSize * 3;
+        break;
+    case 5:
+        *format = 7;
+        *rowSize = *rowSize * 4;
+        break;
+    case 7:
+        *format = 0x10000;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 8:
+        *format = 0x10000;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 12:
+        *format = 0;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 9:
+        *format = 8;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 10:
+        *format = 5;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    case 11:
+        *format = 7;
+        *rle = true;
+        *rowSize = 0x400;
+        break;
+    default:
+        *format = -1;
+        *rowSize = -1;
+        *quality = -1;
+        break;
+    }
+    return *format;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__11igTgaLoaderFP11igStringObjP7igImage);
 
