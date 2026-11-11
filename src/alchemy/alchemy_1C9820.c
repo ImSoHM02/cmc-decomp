@@ -3129,7 +3129,86 @@ extern "C" void func_001D50B0(igAABox* box, igVec3f* center) {
     center->z = 0.5f * box->_min.z + 0.5f * box->_max.z;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+
+static inline bool isNegative(float x) {
+    igFloatBits u;
+    u.f = x;
+    return u.bits.sign;
+}
+
+static inline bool isPositive(float x) {
+    return !isNegative(x);
+}
+
+static inline bool isNearZero(float x) {
+    return x >= -5e-7f && x <= 5e-7f;
+}
+
+/* Ray against the triangle v0 v1 v2: writes the unit normal and the hit point and returns the
+   distance along the ray; -2 when the triangle faces the culled way (cull 0: front faces
+   kept, 1: back faces kept, 2: both) or lies along the ray, -3 when the plane is behind the
+   ray or past its length, -4 when the hit is outside the triangle (alch375). */
+extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2, igVec3f* hit, igVec3f* normal, int cull) {
+    igVec3f edge1;
+    igVec3f edge2;
+    edge1.x = v1->x - v0->x;
+    edge1.y = v1->y - v0->y;
+    edge1.z = v1->z - v0->z;
+    edge2.x = v2->x - v0->x;
+    edge2.y = v2->y - v0->y;
+    edge2.z = v2->z - v0->z;
+    func_001DC4E0(normal, &edge1, &edge2);
+    float inv = 1.0f / sqrtf(normal->dot(*normal));
+    normal->x = normal->x * inv;
+    normal->y = normal->y * inv;
+    normal->z = normal->z * inv;
+    float denom = normal->dot(ray->_dir);
+    if (cull != 2) {
+        if ((isPositive(denom) && cull == 0) || (isNegative(denom) && cull == 1) || isNearZero(denom) || !(denom == denom)) {
+            return -2.0f;
+        }
+    }
+    float t = -(normal->x * (ray->_pos.x - v0->x) + normal->y * (ray->_pos.y - v0->y) + normal->z * (ray->_pos.z - v0->z)) / denom;
+    if (isNegative(t) || !(t <= ray->_len)) {
+        return -3.0f;
+    }
+    hit->x = ray->_pos.x + t * ray->_dir.x;
+    hit->y = ray->_pos.y + t * ray->_dir.y;
+    hit->z = ray->_pos.z + t * ray->_dir.z;
+    igVec3f a;
+    igVec3f b;
+    igVec3f c;
+    a.x = v0->x - hit->x;
+    a.y = v0->y - hit->y;
+    a.z = v0->z - hit->z;
+    b.x = v1->x - hit->x;
+    b.y = v1->y - hit->y;
+    b.z = v1->z - hit->z;
+    c.x = v2->x - hit->x;
+    c.y = v2->y - hit->y;
+    c.z = v2->z - hit->z;
+    igVec3f ab;
+    igVec3f bc;
+    igVec3f ca;
+    func_001DC4E0(&ab, &a, &b);
+    func_001DC4E0(&bc, &b, &c);
+    func_001DC4E0(&ca, &c, &a);
+    float d0 = ab.dot(*normal);
+    float d1 = bc.dot(*normal);
+    float d2 = ca.dot(*normal);
+    if (isNegative(d0) & isNegative(d1) & isNegative(d2)) {
+        return t;
+    }
+    if (!isNegative(d0) & !isNegative(d1) & !isNegative(d2)) {
+        return t;
+    }
+    return -4.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5100);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D55A0);
 

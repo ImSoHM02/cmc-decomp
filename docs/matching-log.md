@@ -6433,3 +6433,10 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_001801E0` (0x1801E0, 0x230 bytes, the igElfFile type-name demangler: 'P' pointers, "Q<n>" qualified parts joined with "::", template arguments after '<' demangled recursively): exact, bare. Levers: C89 declarations `int pointers; const char* p; int n; int parts; int len;` for the s-register order, the name walked through a local copy `p = mangled` (the parameter colours last in the target: prologue moves out, size, then name), and the part-length clamp as `n = len; if (len > size - 1) n = size - 1;` (the ternary gives `movz`). Construct for a ruling: the local copy of the parameter.
 - `func_00160060` (version-5 object read through `_metaFieldPerObjectIndices`): guarded at 35 diff with a row; a `static inline` select helper used at both sites gives the target's block layout, the `limit`/`count` registers are left.
 - igMallocMemoryPool `vfunc164`/`vfunc13C`: inline igMallocBlockHeader members (`getPoolIndex`, `getSize`, `isLarge`) in both arm orders give the same diffs; rows extended, header unchanged.
+
+## alch375
+
+- igImage `vfunc5C` (1204 bytes): exact and bare. Levers: scalars declared first (C89 style) in the order srcBytesPerRow, srcDepth, srcImage, toFunc, fromFunc, image, y, dstLine, srcWidth, srcHeight, srcRow, which gives the target's spill slots and s0/s1/s2; the row counter declared before the row pointer keeps y in fp and the pointer on the stack. The converters are called `(dst, src, count, NULL)` (rename34).
+- igImage `vfunc58` (1004 bytes): guarded; exact with `int width, int height` (cmpfn). Levers: `bool ok = func_001A0950(...); if (!ok) return;` for the `andi 0xFF`; `igImage* src = source; if (temp) src = temp;` for the delay-slot select; `x * (bits >> 3)` and `y * bytesPerRow` operand order. Row; rename in proposed-names.
+- `func_00115310` (1048 bytes): exact and bare, first try: two static inlines `isNearOne`/`isNearZero` (`v >= lo && v <= hi`, used 4 and 12 times) give the materialised bool per element; 0.999999f, 1.000001f, -1e-6f, 1e-6f have the target's bits.
+- `func_001D5100` (1176 bytes): guarded, 152 diff after three tries. Row.
