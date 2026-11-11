@@ -652,10 +652,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384CD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384FC0);
 
-#ifdef NON_MATCHING
 s32 func_003855F0(void) {
+    s32 i;
     UnkActor *actor = D_004FEA30;
-    s32 i = 0;
+    i = 0;
     do {
         actor->unk138 = 0;
         i++;
@@ -672,9 +672,6 @@ s32 func_003855F0(void) {
     } while (i < 0x20);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003855F0);
-#endif
 
 s32 func_003856A0(void) {
     D_00503230.savedAttacker = D_004FE0E0.attacker;
