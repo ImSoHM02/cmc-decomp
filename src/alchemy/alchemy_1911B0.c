@@ -6017,7 +6017,56 @@ void igPointSpriteExt::vfunc74() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6970);
+extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, float* bottom, float* top,
+                              float* nearPlane, float* farPlane);
+extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ);
+extern "C" void func_001DA360(igMatrix44f* matrix, const igVec3f* scale);
+extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+
+/* Rebuilds the sprite matrices when the render destination's size changed: the frustum of the
+   saved projection, an orthographic matrix of the window size, and the frustum matrix scaled
+   to pixels; the modelview is then the saved modelview times it. */
+extern "C" void func_001A6970(igPointSpriteExt* ext) {
+    int width;
+    int height;
+    ext->_context->getRenderDestinationSize(ext->_context->getRenderDestination(), &width, &height);
+    if (ext->_currentWindowWidth != width || ext->_currentWindowHeight != height) {
+        ext->_currentWindowWidth = width;
+        ext->_currentWindowHeight = height;
+        float halfWidth = (float)width / 2.0f;
+        float halfHeight = (float)height / 2.0f;
+        func_001DB9E0(&ext->_previousProjection, &ext->_frustumLeft, &ext->_frustumRight,
+                      &ext->_frustumBottom, &ext->_frustumTop, &ext->_frustumNear,
+                      &ext->_frustumFar);
+        func_001DAA00(&ext->_orthoMatrix, -halfWidth, halfWidth, -halfHeight, halfHeight,
+                      ext->_frustumNear, ext->_frustumFar);
+        float rl = 1.0f / (ext->_frustumRight - ext->_frustumLeft);
+        ext->_modelviewMatrixFrustum.m[0][0] = 2.0f * ext->_frustumNear * rl;
+        ext->_modelviewMatrixFrustum.m[1][0] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[2][0] = rl * (ext->_frustumRight + ext->_frustumLeft);
+        ext->_modelviewMatrixFrustum.m[3][0] = 0.0f;
+        float tb = 1.0f / (ext->_frustumTop - ext->_frustumBottom);
+        ext->_modelviewMatrixFrustum.m[0][1] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[1][1] = 2.0f * ext->_frustumNear * tb;
+        ext->_modelviewMatrixFrustum.m[2][1] = tb * (ext->_frustumTop + ext->_frustumBottom);
+        ext->_modelviewMatrixFrustum.m[3][1] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[0][2] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[1][2] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[2][2] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[3][2] = -1.0f;
+        ext->_modelviewMatrixFrustum.m[0][3] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[1][3] = 0.0f;
+        ext->_modelviewMatrixFrustum.m[2][3] = -1.0f;
+        ext->_modelviewMatrixFrustum.m[3][3] = 0.0f;
+        igVec3f scale;
+        scale.x = 0.5f * width;
+        scale.y = 0.5f * height;
+        scale.z = 1.0f;
+        func_001DA360(&ext->_modelviewMatrixFrustum, &scale);
+    }
+    func_001D9B90(&ext->_modelviewMatrix, &ext->_previousModelview, &ext->_modelviewMatrixFrustum);
+}
 
 void igPointSpriteExt::vfunc88(int index, const igVec3f* value) {
     igVec3f* positions = (igVec3f*)_vertexArray->_vdata[16];
