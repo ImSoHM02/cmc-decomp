@@ -9561,7 +9561,46 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002097B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002098A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002099E0);
+extern "C" void func_00202500(igBillboard* billboard, igMatrix44f* out, const igMatrix44f* modelView,
+                              const igMatrix44f* viewInverse);
+/* igBillboard's common-traversal callback: the billboard matrix from the current model-view
+   (the top of the model-view stack times the inverse view, or the identity), times the view,
+   pushed as a model-view attribute the billboard keeps in _mvm; returns 2 when the children
+   return 2. The matrix locals have no identity call, so they are raw storage. */
+extern "C" int func_002099E0(igCommonTraversal* traversal, igBillboard* billboard) {
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    const igMatrix44f* inverse = &traversal->_viewMatInv;
+    igModelViewMatrixAttr* top;
+    if (stack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    }
+    float m[4][4];
+    float modelView[4][4];
+    if (top) {
+        func_001D9B90((igMatrix44f*)modelView, &top->_m, inverse);
+        func_00202500(billboard, (igMatrix44f*)m, (const igMatrix44f*)modelView, inverse);
+    } else {
+        func_00202500(billboard, (igMatrix44f*)m, &D_00437160, inverse);
+    }
+    igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+    }
+    igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+    billboard->_mvm = attr;
+    func_001D9B90(&attr->_m, (const igMatrix44f*)m, &traversal->_viewMat);
+    func_00201A90(traversal->_attrStack, attr);
+    int result = func_0022ED40(traversal, billboard);
+    func_00201B60(traversal->_attrStack, attr);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209BA0);
 
