@@ -2833,18 +2833,20 @@ static inline void extendBox(igAABox* box, const igVec3f& point) {
         box->_max.z = point.z;
     }
 }
-/* NonMatching: the target keeps &box->_min.y and .z in s1/s2 for the empty box (row in
-   hard-functions.md). */
+/* NonMatching: the target keeps the box in s0 and &box->_min.y and .z in s1/s2 for the empty
+   box; the reference locals give pointers to _min and _max instead (row in hard-functions.md). */
 /* Transforms the box by a matrix: the minimum corner goes through the matrix, the edges become
    the matrix's scaled axes, and the box is rebuilt around the eight transformed corners. */
 extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix) {
-    if (!(box->_min.x > box->_max.x)) {
+    igVec3f& min = box->_min;
+    igVec3f& max = box->_max;
+    if (!(min.x > max.x)) {
         igVec3f xAxis;
         igVec3f yAxis;
         igVec3f zAxis;
-        float dx = box->_max.x - box->_min.x;
-        float dy = box->_max.y - box->_min.y;
-        float dz = box->_max.z - box->_min.z;
+        float dx = max.x - min.x;
+        float dy = max.y - min.y;
+        float dz = max.z - min.z;
         xAxis.set(dx, dx, dx);
         yAxis.set(dy, dy, dy);
         zAxis.set(dz, dz, dz);
@@ -2858,7 +2860,7 @@ extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix) {
         zAxis.y *= matrix->m[2][1];
         zAxis.z *= matrix->m[2][2];
         igVec3f corners[8];
-        corners[0] = box->_min;
+        corners[0] = min;
         func_001DC690(&corners[0], &corners[0], matrix);
         addVec(corners[1], corners[0], zAxis);
         addVec(corners[2], corners[0], yAxis);
@@ -2867,7 +2869,8 @@ extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix) {
         addVec(corners[5], corners[3], yAxis);
         addVec(corners[6], corners[3], zAxis);
         addVec(corners[7], corners[5], zAxis);
-        box->makeEmpty();
+        min.x = min.y = min.z = 3.4028235e+38f;
+        max.x = max.y = max.z = -3.4028235e+38f;
         for (int i = 0; i < 8; i++) {
             extendBox(box, corners[i]);
         }
