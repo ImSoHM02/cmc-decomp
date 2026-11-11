@@ -415,7 +415,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D2BB0);
 
 #ifdef NON_MATCHING
 s32 func_002D2D90(void) {
-    u8 first = D_0048FD40.code[D_0048FD40.pos] == 0 ? 1 : 0;
+    u8 first = D_0048FD40.code[D_0048FD40.pos] != 0 ? 0 : 1;
     UnkActor *actor;
 
     if (first) {
@@ -430,11 +430,12 @@ s32 func_002D2D90(void) {
             D_0048FD40.pos += 3;
             return 1;
         }
-    }
-    actor = &D_004FEA30[D_00503230.current];
-    if (D_005098F1 != (u16)(actor->cur.pos.x / 10.0f) || D_005098F2 != (u16)(actor->cur.pos.z / 10.0f)) {
-        D_0048FD40.pos += 3;
-        return 1;
+    } else {
+        actor = &D_004FEA30[D_00503230.current];
+        if (D_005098F1 != (u16)(actor->cur.pos.x / 10.0f) || D_005098F2 != (u16)(actor->cur.pos.z / 10.0f)) {
+            D_0048FD40.pos += 3;
+            return 1;
+        }
     }
     return func_002DE5B0(0, 3);
 }

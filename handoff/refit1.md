@@ -1,32 +1,30 @@
-# refit1 hand-off (2026-11-12)
+# refit hand-off (refit2, 2026-11-12)
 
-Read `docs/compiler-id.md` "Open differences after cpatch9 (refit1, 2026-11-12)" and `docs/matching-log.md` "## refit1".
+Read `docs/matching-log.md` "## refit2" and the rows named below. List: regenerate with
+`python build/refit2/guarded.py . build/refit2/report.json > build/refit2/guarded.tsv`, then
+`python build/refit2/closedsel.py build/refit2/guarded.tsv docs/hard-functions.md config/gate_known.txt build/refit2/closed.tsv`
+(scripts in refit2's lane `build/refit2/`; copy them to the shared worker_tools).
 
-Done:
-- Refreshed kdsurvey1's survey: 716 guarded game functions under 100%; 64 rows (17,260 B) cite only
-  closed differences (1, 2, 7, 9, 31, 32), 39 of them at 90% or more. List: lane's `build/refit1/closed.tsv`
-  (regenerate: `guarded.py . REPORT > guarded.tsv`, then `closedsel.py guarded.tsv docs/hard-functions.md
-  config/gate_known.txt closed.tsv`).
-- `func_00379760` exact under its guard but held back at the merge (ruling refit1: the empty
-  `else if (mode == 3) {}` arm is refused); it stays guarded, with its row and gate_known line.
-- Rows updated: `func_002CD190`, `func_002CE980`, `func_00331140`, `func_00367350`.
+Done by refit2: 5 exact and unguarded (`func_003855F0`, `func_003731F0`, `func_002F5FA0`,
+`func_0038D3B0`, `func_002F8190`); 6 drafts closer; 15 rows updated, 3 moved to hard-functions-done.
 
-Open targets, in order (from closed.tsv, 90%+):
-1. `func_002CE980`: exact with `func_0032D660(u8 slot, u8 on)` declared in game_2CB350 only; needs a
-   ruling (the definition in game_32B1C0 must stay `s32 on`: `u8` there changes 21 bytes).
-2. `func_002CD190`: 4 words, `igRef` release keeping `&board->refB8` in `s0`.
-3. `func_00331140`, `func_00367350`: colouring only (6 words); try `tools/mwdump.py`.
-4. Not yet rescored: `func_0035A3A0` (94.2), `func_002E6000` (96.8, diff 7), `func_003AE180`,
-   `func_0037AD60`, `func_00326A50` (diff 2), `func_002D2D90` (diff 7) and the rest of closed.tsv.
-5. Rescored, structural (37-83 words, rows understate): `func_002CDC00`, `func_002CE3F0`,
-   `func_002CCC60`, `func_002D2170`, `func_002D1CF0`, `func_002D03E0`, `func_002F9B30` (frame 144 vs 128).
+Open targets, in order:
+1. Not yet rescored (closed.tsv, 90%+): `func_003AE2E0` (94.3), `func_002FBFB0` (93.2),
+   `func_002C2710` (93.7), `func_002C2990` (96.8), `func_002BA3A0` (92.8), then the rows under 90%.
+2. Colouring only, one register dump each (`tools/mwdump.py`): `func_002E6000` (i/actor a0/v1),
+   `func_0038B070` (z/z0), `func_00377B20` (width/z), `func_00373130` (req/sound s0/s1),
+   `func_002D2D90` (a2 for free temporaries), `func_0035A3A0` (parameters coloured first).
+3. `func_00326A50`: one `add.s` operand order left (`f32 dy = 0.0f` form); try a vector with y = 0.
+4. refit1's leftovers: `func_00331140`, `func_00367350` (colouring), `func_002CD190` (igRef).
 
-What worked: re-check the row's cited difference first; many are gone and only a type or a written-out
-inline is left (`s32` for a `u8` loaded and compared, `s16` locals where the game has `lh`).
-Avoid: `igRef<T> *ref = &x->ref; *ref = NULL;` for `func_002CD190` (79 words).
+What worked: re-score first; many rows were stale. Levers this lane: operand order of `|` and
+comparisons (`info->x > actor->y` when the game loads `info` first), local declaration order for
+load order, `u32 lo = (u16)(...)` where the game extends once (ruling sig25), negated `if` arms for
+`bnez` layouts, an `else` arm where the game jumps straight to the tail call.
+Avoid: positive-condition rewrites of `func_003C6EB0` (30 words); `u8 hit` in `func_003AE180`.
 
-Setup note: the first setup failed on missing alchemy asm (stale split); `python configure.py --split`
-then setup again fixed it.
+Skip (rulings or open differences): `func_00379760`, `func_002CE980`, refit1's structural list,
+rows citing 3, 4/33, 16, 20, 21, 22, 28; `func_002BB350` (struct-copy tail), `func_002AFAA0`.
 
-Scripts (lane `build/refit1/`): `closedsel.py`, `guarded.py`, `classify.py`, `getblk.py UNIT NAME OUT`
-(guarded body to a blocks file), `bare.py UNIT BLOCKS` (put exact bodies in bare), `rows.py` (one-off).
+Scripts (`build/refit2/`): `look.sh UNIT FUNC TAG` (row, guarded body, score), `t.sh UNIT TAG`,
+`getblk.py`, `bare.py`, `guard.py`, `rowedit.py` (one-off), `guarded.py`, `closedsel.py`.

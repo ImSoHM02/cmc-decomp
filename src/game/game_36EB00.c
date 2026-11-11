@@ -1915,7 +1915,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372D30);
 #ifdef NON_MATCHING
 s32 func_00373130(UnkSoundReq *req) {
     UnkSound *sound = req->owner;
-    u32 id = (req->bank << 16) | req->index;
+    u32 id = req->index | (req->bank << 16);
     UnkDriverInfo info;
 
     func_003B8D80(D_005056F0, &info, 0);
@@ -1932,10 +1932,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373130);
 #endif
 
 /* As func_00373130, and marks the sound (flags bit 0) once started. */
-#ifdef NON_MATCHING
 s32 func_003731F0(UnkSoundReq *req) {
     UnkSound *sound = req->owner;
-    u32 id = (req->bank << 16) | req->index;
+    u32 id = req->index | (req->bank << 16);
     UnkDriverInfo info;
     s32 result;
 
@@ -1945,21 +1944,18 @@ s32 func_003731F0(UnkSoundReq *req) {
     } else if (req->size + func_00377310(D_00503A40) >= 0x200000) {
         result = -1;
     } else {
-        if (func_00370B50(sound, &id, req->unk0C)) {
-            result = 1;
-        } else {
+        if (!func_00370B50(sound, &id, req->unk0C)) {
             result = -1;
+        } else {
+            result = 1;
         }
     }
-    if (result > 0) {
-        req->owner->flags |= 1;
-        return 1;
+    if (result <= 0) {
+        return result;
     }
-    return result;
+    req->owner->flags |= 1;
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003731F0);
-#endif
 
 #ifdef NON_MATCHING
 /* Driver callback for kind 2 sounds: starts the sound (the game inlines func_00370C90 here),

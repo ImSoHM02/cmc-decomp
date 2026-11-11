@@ -312,12 +312,11 @@ s32 func_002F5D50(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F5D50);
 #endif
 
-#ifdef NON_MATCHING
 /* A jump table on variable DA2 over the range DA3-DA4 to DA5-DA6 (2-byte entries). */
 s32 func_002F5FA0(void) {
     u32 cur = D_004935B0[D_0048FD40.args[1]];
     u16 hi = (D_0048FD40.args[5] << 8) | D_0048FD40.args[4];
-    u16 lo = (D_0048FD40.args[3] << 8) | D_0048FD40.args[2];
+    u32 lo = (u16)((D_0048FD40.args[3] << 8) | D_0048FD40.args[2]);
 
     if (cur >= lo && cur <= hi) {
         return func_002DE5B0(cur - lo, 7);
@@ -325,9 +324,6 @@ s32 func_002F5FA0(void) {
     D_0048FD40.pos = (hi - lo + 1) * 2 + 7;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F5FA0);
-#endif
 
 /* Sets variable DA2 to a random number between two signed operands. */
 s32 func_002F6060(void) {
@@ -1159,11 +1155,11 @@ s32 func_002F80B0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F80B0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002F8190(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    u8 b = op[2];
     u16 tempo = (op[1] << 8) | op[0];
+    u8 b = op[2];
+    u8 mode = op[3];
 
     if (tempo > 0xEF1) {
         tempo = 0xEF1;
@@ -1171,7 +1167,7 @@ s32 func_002F8190(void) {
     if (tempo < 0xF) {
         tempo = 0xF;
     }
-    if (op[3] == 0) {
+    if (mode == 0) {
         func_002FE590((tempo << 8) + 0x12000000 + b);
     } else {
         func_002FE590((tempo << 8) + 0x16000000 + b);
@@ -1179,9 +1175,6 @@ s32 func_002F8190(void) {
     D_0048FD40.pos += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8190);
-#endif
 
 s32 func_002F8250(void) {
     return 1;

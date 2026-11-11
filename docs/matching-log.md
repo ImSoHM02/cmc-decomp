@@ -5821,3 +5821,9 @@ Survey refresh of the guarded game functions whose rows cite only closed compile
 - igPsx2VisualContext::vfunc15C exact (556 bytes): the length as `sqrtf(light->_70.dot(light->_70))` (igVec3f::dot does not reuse its loads, so the target reloads x for the scale), and the direction-light arm (`_08 == 0`) writes and scales the components through `operator[]` (the target keeps `&_70[1]` and `&_70[2]` in s4/s3 across the vfunc334 call); the spot arm uses `.x/.y/.z`.
 - func_001C54C0 37 -> 28 diff (row): the halved alpha as its own statement.
 - igPsx2VisualContext::vfunc174 guarded at 9 diff (row): float registers only.
+
+## refit2
+Continues refit1's list (`closed.tsv` regenerated from the lane's baseline report: 64 rows still cite only closed differences). Rescored 22 functions (19 rows); in 18 the cited difference no longer shows.
+- Exact and unguarded: `func_003855F0` (game_37E970, 164 bytes; `s32 i;` first, `i = 0;` after the actor pointer), `func_003731F0` (game_36EB00, 216; `req->index | (req->bank << 16)`, the call test negated, `if (result <= 0) return result;`), `func_002F5FA0` (game_2F5850, 180; `u32 lo = (u16)(...)`), `func_0038D3B0` (game_38C400, 248; `info` field on the left of the last three tests), `func_002F8190` (game_2F5850, 192; `b` and `mode` locals after `tempo`).
+- Closer, still guarded: `func_0035A3A0` (91 to 26 words, colouring), `func_002E6000` (69 to 26, colouring), `func_00326A50` (82 to 1, `f32 dy = 0.0f` for the game's unfolded zero add), `func_002D2D90` (103 to 7, an `else` arm), `func_00373130` (9 to 6), `func_0039AFA0` (12 to 1, difference 20).
+- Only open differences left (rows updated): `func_003B1960`, `func_003817E0`, `func_003BBBD0` (loop-end `nop`, 4); `func_0037AD60` (`divu`, loop `nop`); `func_003AE180` (24); `func_003B4720` (one `lb`); `func_00377B20`, `func_0038B070` (colouring); `func_002BB350` (struct-copy tail registers); `func_003C6EB0`, `func_002AFAA0` (mechanism 1 shapes still show).

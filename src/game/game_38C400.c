@@ -263,7 +263,6 @@ void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D180);
 #endif
 
-#ifdef NON_MATCHING
 void func_0038D3B0(UnkActor *actor) {
     if ((u16)actor->unk142 < 10) {
         actor->unk142 = 10;
@@ -289,19 +288,16 @@ void func_0038D3B0(UnkActor *actor) {
     if (actor->unk13C < 20) {
         actor->unk13C = 20;
     }
-    if (actor->unk138 < actor->info->unk08) {
+    if (actor->info->unk08 > actor->unk138) {
         actor->info->unk08 = actor->unk138;
     }
-    if (actor->unk13C < actor->info->unk0C) {
+    if (actor->info->unk0C > actor->unk13C) {
         actor->info->unk0C = actor->unk13C;
     }
-    if (actor->unk13E < actor->info->unk0E) {
+    if (actor->info->unk0E > actor->unk13E) {
         actor->info->unk0E = actor->unk13E;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D3B0);
-#endif
 
 void func_0038D4B0(UnkActor *actor) {
     func_0038D4C0(actor, 0);
@@ -751,16 +747,13 @@ s32 func_0039AEE0(UnkActor *actor, s32 mode) {
 
 #ifdef NON_MATCHING
 void func_0039AFA0(UnkActor *actor, s32 amount) {
-    s32 total;
-
     if (actor->info->level < 9) {
         if (amount == 0) {
             amount = 1;
         }
-        actor->unk15C = actor->unk15C + (u8)amount;
-        total = actor->unk15C;
-        if (total >= 0x65) {
-            actor->unk15C = 0x64;
+        actor->unk15C += (u8)amount;
+        if (actor->unk15C > 100) {
+            actor->unk15C = 100;
         }
     } else {
         actor->unk15C = 0;
