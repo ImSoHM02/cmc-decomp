@@ -16248,7 +16248,13 @@ igRef<igStringRefList> igFolder::vfunc58() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001646F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc24__14igPluginHelperFv);
+/* Hands every loaded plugin library to the library loader's slot 0x58. */
+void igPluginHelper::vfunc24() {
+    int count = _loadedPlugins->getCount();
+    for (int i = 0; i < count; i++) {
+        _libraryLoader->vfunc58(((igLibrary**)_loadedPlugins->_data)[i]);
+    }
+}
 
 struct igQueueThreadArgs {
     igResult (*handler)(void* item);

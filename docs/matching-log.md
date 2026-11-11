@@ -5617,3 +5617,13 @@ exact, all bare in place (`apply.py`):
   (see their rows).
 - cands2.py skips only functions whose mangled name is in hard-functions.md; rows name the
   demangled form, so its "fresh" list included four functions with rows.
+
+## alch292
+- Exact: `igTransformSequence::vfunc80` (key frame set; `igVec3f::set(1.0f / scale[0], ...)` gives the
+  target's three loads then three divides; the row lengths with `sqrtf` in a 3-pass loop),
+  `igPluginHelper::vfunc24` (igLibraryLoader 0x58 takes `igRef<igLibrary>` by value: the caller
+  builds the counted temporary and destroys it after the call, re-reading the pointer before
+  the 23-bit test, which a named local cannot give), `func_001FFF80` (igAnimationState local time:
+  `float scaled = ...; scaled *= _timeScale;` and `long localTime = ... << 18; localTime += _timeBias;`
+  for the target's running registers f12 and a0).
+- Open: `func_0016C7D0` (row), the igTransformSequence1_5 vfunc80/vfunc84 pair (row: `$gp` floats).
