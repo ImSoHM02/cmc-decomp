@@ -10849,7 +10849,20 @@ void igEventTracker::vfunc58() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__14igEventTrackerFv);
+extern "C" void func_0016C5F0(igStringTable* table);
+
+void igEventTracker::vfunc5C() {
+    igSemaphoreLock lock(_lock);
+    _count = 0;
+    func_0016C5F0(_groups);
+    func_0016C5F0(_classNames);
+    func_0016C5F0(_sourceFileNames);
+    func_0016C5F0(_annotations);
+    func_0016C5F0(_sourceFileNames);
+    func_00137770(_callStacks);
+    _eventRecords->setCount(0, sizeof(char));
+    vfuncC0(_hashIndex->_capacity);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFP13igEventRecordi);
 
@@ -11830,7 +11843,25 @@ char* igIGBFile::vfunc64() {
     return _objectBufferPlace;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igIGBFileFPc);
+void igIGBFile::vfunc60(char* place) {
+    if (_file->_openMode == igFile::kReadBinary) {
+        char* old = _chunk + _chunkPlace;
+        _chunkPlace = place - _chunk;
+        _bufferPlace += place - old;
+        if (_bufferPlace != _bufferSize) {
+            if (_chunkPlace > _chunkSize - 9) {
+                func_00149B90(this);
+            } else {
+                int size = func_001466F0(this, (int*)place) + _version1CruftMultiply * 4;
+                if (_chunkPlace + size > _chunkSize) {
+                    func_00149B90(this);
+                }
+            }
+        }
+    } else {
+        _objectBufferPlace = place;
+    }
+}
 
 extern "C" igResult func_0014A960(igIGBFile* file) {
     file->_temporaryMemoryPool->vfuncF4(file->_basePath);
@@ -15403,7 +15434,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160650);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160850);
+extern "C" bool func_00160850(igObject* object1, igObject* object2) {
+    int i;
+    __internalObjectList* fields;
+    int count;
+    if (object2->getMeta() != object1->getMeta()) {
+        return false;
+    }
+    fields = object1->getMeta()->_metaFields;
+    count = fields->_count;
+    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+        if (!func_0015CFF0((igMetaField*)fields->_data[i], object1, object2)) {
+            return false;
+        }
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160930);
 
