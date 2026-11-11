@@ -6001,3 +6001,7 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - Skipped: `func_0039BF80` (`nop` after the loop branch, 33); `func_0037F900` (a `nop` before the second loop's increment, 33-like); `func_003882E0`, `func_003884D0` (`on = 1` from a case compare register, 24); `func_003A8B30` (tier 1 as `andi v0, v1, 0xFF` from the `attr == 1` compare register, 24); `func_003A6870` (nested `s8` loops, not tried).
 - Script `build/gamefresh3/blockscan.py [UNIT...]`: flags cands.txt functions for `lnop` (a `nop` after a backward branch slot), `cnop`, `mtc` (over-broad: the plain `mtc1; nop; cvt.s.w` hazard counts), `divs`, `jalr`.
 - `func_0037B9E0` (game_378090) guarded, 53 diff (142 vs 143): only the right move's `movz` where the game branches (`beqzl`); the rest is offsets. Row.
+
+## alch327
+- func_0015FD50 (object reader, 772 bytes) exact: `void* object` cast at each use (a cast local takes another s-register), `runTime++` and `read++` written before the call whose delay slot holds them, `read >= ((int*)place)[2]` for the `slt`/`bnez` test.
+- igMemoryRefMetaField::vfunc88 (deep copy, 428 bytes) exact on the first try: vfunc90's shape, then the block's elements copied with `func_00160A90(item, 1)` (object refs, both blocks tested) or `func_0014F6C0` (memory refs).

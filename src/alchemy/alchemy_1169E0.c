@@ -14906,7 +14906,52 @@ void igMemoryRefMetaField::vfunc68(igObject* object) {
     func_0015B000(this, object);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__20igMemoryRefMetaFieldFP8igObjectPv);
+void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
+    func_0015B0B0(this, object);
+    if (_releaseOnCopy) {
+        void* block = *(void**)((char*)object + _offset);
+        if (block) {
+            func_0014F790(block);
+        }
+    }
+    void* from = *(void**)((char*)source + _offset);
+    void* copy;
+    if (!from) {
+        copy = NULL;
+    } else {
+        copy = func_0014F6C0(from);
+    }
+    *(void**)((char*)object + _offset) = copy;
+    if (_memType) {
+        if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+            igMetaField** objects = *(igMetaField***)((char*)source + _offset);
+            igMetaField** copies = *(igMetaField***)((char*)object + _offset);
+            if (objects && copies) {
+                int count = func_0014F670(objects) / sizeof(igObject*);
+                for (int i = 0; i < count; i++) {
+                    igMetaField* item = NULL;
+                    if (objects[i]) {
+                        item = func_00160A90(objects[i], 1);
+                    }
+                    copies[i] = item;
+                }
+            }
+        } else if (func_00160B00(_memType, igMemoryRefMetaField::_Meta)) {
+            void** blocks = *(void***)((char*)source + _offset);
+            void** copies = *(void***)((char*)object + _offset);
+            int count = func_0014F670(blocks) / sizeof(void*);
+            for (int i = 0; i < count; i++) {
+                void* item;
+                if (!blocks[i]) {
+                    item = NULL;
+                } else {
+                    item = func_0014F6C0(blocks[i]);
+                }
+                copies[i] = item;
+            }
+        }
+    }
+}
 
 void igMemoryRefMetaField::vfunc90(igObject* object, void* source) {
     func_0015B0B0(this, object);
@@ -16024,7 +16069,73 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FAE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FBB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FD50);
+/* Reads an object from place: swaps the header when endianSwap, then reads each field the class
+   adds to igObject's (func_0015C7D0), resetting run-time fields and fields past the stored count.
+   Returns the object's size from the header. */
+extern "C" int func_0015FD50(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+                             bool endianSwap) {
+    igMetaObject* meta = ((igObject*)object)->getMeta();
+    if (!meta->_persistent) {
+        return 0;
+    }
+    if (endianSwap) {
+        if (!D_0046FCC8) {
+            igIntMetaField::registerClass();
+        }
+        D_0046FCC8->vfuncC8(place, 3);
+    }
+    char* data = place + 12;
+    int i = func_0015E070(igObject::_Meta);
+    int count = func_0015E070(meta);
+    int runTime = 0;
+    int read = 0;
+    for (; i < count; i++) {
+        igMetaField* field = func_0015DB30(meta, i);
+        if (field->_isRunTime) {
+            runTime++;
+            field->vfunc74((igObject*)object);
+            if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+                func_0015C5E0(field, (igObject*)object);
+            }
+        } else if (read >= ((int*)place)[2]) {
+            field->vfunc74((igObject*)object);
+            if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+                func_0015C5E0(field, (igObject*)object);
+            }
+        } else {
+            if (endianSwap) {
+                if (!D_0046F5C8) {
+                    igShortMetaField::registerClass();
+                }
+                D_0046F5C8->vfuncC8(data, 2);
+            }
+            if (i < *(short*)data + runTime) {
+                field->vfunc74((igObject*)object);
+                if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+                    func_0015C5E0(field, (igObject*)object);
+                }
+                if (endianSwap) {
+                    if (!D_0046F5C8) {
+                        igShortMetaField::registerClass();
+                    }
+                    D_0046F5C8->vfuncC8(data, 2);
+                }
+            } else {
+                read++;
+                data += func_0015C7D0(field, (igObject*)object, data, file, endianSwap);
+            }
+        }
+    }
+    int size = ((int*)place)[1];
+    if (endianSwap) {
+        if (!D_0046FCC8) {
+            igIntMetaField::registerClass();
+        }
+        D_0046FCC8->vfuncC8(place, 3);
+    }
+    ((igObject*)object)->vfunc3C();
+    return size;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160060);
 
