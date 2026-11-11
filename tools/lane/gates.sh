@@ -82,6 +82,8 @@ fi
 
 if [[ "$MODE" == "--baseline" ]]; then
     cp "$REPORT" "$DIR/report_start.json"
+    # The guarded functions at the baseline: tools/score.py does not count them as matched.
+    "$PY" tools/guarded.py > "$DIR/guarded_start.txt"
     finish 0 "GATES $LANE: baseline saved to $DIR/report_start.json"
 fi
 

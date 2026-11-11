@@ -22,13 +22,23 @@ function instruction by instruction (branch targets relative, relocations by sym
 offsets and @N numbers dropped). A block named func_ADDR that defines Class::method is looked up
 by its mangled prefix; the symbol line for config/symbol_addrs.txt goes to --syms. It prints
 "NAME CNAME: EXACT (n vs m)" or "N diff", "exact N" last, and with -v each differing function
-side by side. This is a quick look: the objdiff report (gates) is the score that counts.
+side by side. A bare block exact in the base object is compared again in the unit's full-build
+object (build/src/UNIT.c.o, the one that links); if that differs the line is "N diff (n vs m), in
+the full build (objdiff base exact)". A "#nm" block is not in the full build's code ("EXACT ...,
+guarded: full build not checked"); when the full build does not compile (its output is in
+build/try/UNIT.full.log), a base-exact bare block is "full build failed (n vs m), objdiff base
+exact". The full-build object is compiled only when some bare block is exact in the base.
+This is a quick look: the objdiff report (gates) is the score that counts.
 """
 import argparse
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import bytes_check  # noqa: E402
+import mipsfn  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 TOOLS = ROOT / "build" / "tools-shared"
@@ -186,6 +196,7 @@ def expected_name(unit, fn, e):
 def score(args):
     base = f"build/objdiff/src/{args.unit}.c.o"
     exp = f"build/expected/{args.unit}.o"
+    full = f"build/src/{args.unit}.c.o"
     r = subprocess.run([NINJA, base, exp], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         print(r.stdout[-3000:])
@@ -194,6 +205,25 @@ def score(args):
     names = [l.split()[-1] for l in subprocess.run([NM, base], cwd=ROOT, capture_output=True, text=True)
              .stdout.splitlines() if " T " in l or " t " in l]
     b, e = funcs(str(ROOT / base)), funcs(str(ROOT / exp))
+    # The full build's object (mwccgap: INCLUDE_ASM functions compiled as nop placeholders in the
+    # same run, NON_MATCHING undefined) is what links. Its state can differ from the base
+    # object's (fprcheck1: func_002C7CD0 exact in the base, $f13 for $f12 in the full build),
+    # so a bare block is EXACT only when both objects have the original's code. It is built
+    # only when a bare block is exact in the base (most tries are not; a big unit's compile is
+    # slow), and its compiler output goes to build/try/UNIT.full.log.
+    full_state = {}
+
+    def load_full():
+        if not full_state:
+            fr = subprocess.run([NINJA, full], cwd=ROOT, capture_output=True, text=True)
+            log = ROOT / "build" / "try" / f"{Path(args.unit).name}.full.log"
+            log.parent.mkdir(parents=True, exist_ok=True)
+            log.write_text(fr.stdout + fr.stderr, encoding="utf-8")
+            ok = fr.returncode == 0
+            full_state.update(ok=ok, f=funcs(str(ROOT / full)) if ok else {},
+                              w=mipsfn.load_functions(ROOT / full, "ours") if ok else {},
+                              e=mipsfn.load_functions(ROOT / exp, "orig"))
+        return full_state
     syms, nex = [], 0
     for fn, body in blocks(args.blocks):
         if fn == HEAD:
@@ -219,8 +249,29 @@ def score(args):
             syms.append(f"{mn} = 0x{m.group(1)}; // type:func")
         bb = b.get(mn, [])
         nd, nb, ne = ndiff(bb, ee)
+        where = ""
+        if body.startswith("#nm\n"):
+            where = ", guarded: full build not checked" if nd == 0 else ""
+        elif nd == 0:
+            # Bytes outside the relocation fields: the full object names data by the unit's
+            # own symbols (D_X+0x78 for the original's D_Y), the base object checked the names.
+            fs = load_full()
+            fo, xo = fs["w"].get(mn), fs["e"].get(xn)
+            if not fs["ok"]:
+                print(f"{fn} {mn}: full build failed ({len(bb)} vs {len(ee)}), objdiff base exact")
+                continue
+            if fo is None or xo is None:
+                nd, where = 1, ", not found in the full build"
+            else:
+                bad, size = bytes_check.compare(fo, xo)
+                nd = len(bad) + (1 if size else 0)
+                if nd:
+                    bb = fs["f"].get(mn, [])
+                    nb = [f"b{i}" if i in bad else "" for i in range(len(bb))]
+                    ne = [f"e{i}" if i in bad else "" for i in range(len(ee))]
+                    where = ", in the full build (objdiff base exact)"
         nex += nd == 0
-        print(f"{fn} {mn}: {'EXACT' if nd == 0 else f'{nd} diff'} ({len(bb)} vs {len(ee)})")
+        print(f"{fn} {mn}: {'EXACT' if nd == 0 else f'{nd} diff'} ({len(bb)} vs {len(ee)}){where}")
         if args.v and nd:
             for i in range(max(len(bb), len(ee))):
                 x = (bb[i][1] + bb[i][2]) if i < len(bb) else ""

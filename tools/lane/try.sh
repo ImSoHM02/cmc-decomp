@@ -10,7 +10,10 @@
 # only if that exact text is already there). A block whose function is in neither form stops the
 # run with a FAIL line and "TRY FAILED" before anything is built or scored. The script copies
 # src/UNIT.c to build/try/, puts the blocks in, builds the unit's objdiff base object, prints the
-# compiler errors and one score line per block, then copies the source back (an EXIT trap, so
+# compiler errors and one score line per block (a bare block exact in the base is compared again
+# in the full-build object, built only then, log build/try/UNIT.full.log: the full build's
+# INCLUDE_ASM placeholders can change what 2.3 makes of later functions, fprcheck1; a "#nm"
+# block is scored in the base object only), then copies the source back (an EXIT trap, so
 # also on an error or Ctrl-C). --keep then puts the blocks that scored EXACT back in, each in
 # #ifdef NON_MATCHING / #else INCLUDE_ASM / #endif (with the @head lines), ready for
 # tools/unguard_loop.sh. -v writes each differing function side by side to build/try/UNIT.chk
