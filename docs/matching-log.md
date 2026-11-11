@@ -6152,3 +6152,6 @@ Lane on the null-default delay slot (from `3ca24513`).
   in D_00473C60, empties its object lists at 0x28 and 0x2C (each clear in its own block, as
   igEnvironmentMapShader2::vfunc24), traverses through `func_0022ED40` and puts the callbacks back.
 - func_00209BA0 (igAttrSet traversal, 144 instructions, 576 bytes) guarded, 29 diff (row): the structure is exact with pointer loops and the inline `stack->push(attr)`; only the s-register colouring of the loop locals differs.
+
+## alch346
+- func_00200A30 (igAttrStackManager reset, 145 instructions, 580 bytes) exact on the first build: sets `_defaultManager` and `_capabilityManager` through the igRef assignments, calls slot 0x54, empties `_attrDefaults` then `_attrStacks` (each clear in its own block, the func_00204D80 shape, list locals from the refs' implicit conversion), zeroes `_numAttrStacks`, then calls `func_002006C0(stack, item)` for each entry of D_00473BF8 (count read once, the global re-read per call). D_00473BF8 retyped `igObjectList*` (count at 0x8, data at 0x10). The second argument (igAttr's meta) is unused.

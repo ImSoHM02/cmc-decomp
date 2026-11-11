@@ -255,7 +255,7 @@ extern "C" int func_00161DD0(void* list, igObject* item, int start);
 extern "C" void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list);
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta);
 extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time);
-extern igObject* D_00473BF8;
+extern igObjectList* D_00473BF8;
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
@@ -8915,7 +8915,51 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200570);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002006C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200A30);
+extern "C" void func_002006C0(igAttrStackManager* stack, igObject* item);
+
+/* Sets the stack's default and capability managers, resets it, releases its default and stack
+   lists and rebuilds them from the registered attribute list. */
+extern "C" void func_00200A30(igAttrStackManager* stack, igMetaObject* meta, igAttrDefaultManager* defaults,
+                              igCapabilityManager* capabilities) {
+    stack->_defaultManager = defaults;
+    stack->_capabilityManager = capabilities;
+    stack->vfunc54();
+    {
+        igObjectList* list = stack->_attrDefaults;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = stack->_attrStacks;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    stack->_numAttrStacks = 0;
+    int count = D_00473BF8->_count;
+    for (int i = 0; i < count; i++) {
+        func_002006C0(stack, ((igObject**)D_00473BF8->_data)[i]);
+    }
+}
 
 #ifdef NON_MATCHING
 /* hand: alch208. Appends to list the light attributes waiting for an update (when the manager
