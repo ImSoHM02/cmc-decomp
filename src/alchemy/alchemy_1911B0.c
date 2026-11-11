@@ -4845,7 +4845,61 @@ void igImage::vfunc54(igImage* other, bool flag) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_001A0950(igImage* image, int format, igImage* source);
+extern "C" int func_001A4150(int format);
+
+/* alch375: exact (1004 bytes, cmpfn) once the signature is (igImage*, int, int, int, int): the
+   target never zero-extends width or height (rename batch, docs/proposed-names.md). */
+void igImage::vfunc58(igImage* source, int x, int y, unsigned short width, unsigned short height) {
+    igRef<igImage> temp;
+    igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    int bits = source->_bitsRed + source->_bitsGrn + source->_bitsBlu + source->_bitsAlpha + source->_bitsIdx + source->_bitsInt + source->_bitsDepth;
+    if (bits & 7) {
+        temp.instantiate(func_00160E30(this));
+        bool ok = func_001A0950(temp, func_001A4150(source->_pfmt), source);
+        if (!ok) {
+            return;
+        }
+        vfunc54(temp, false);
+    } else {
+        vfunc54(source, false);
+    }
+    igImage* src = source;
+    if (temp) {
+        src = temp;
+    }
+    _px = width;
+    _py = height;
+    int imageSize;
+    int bytesPerRow;
+    unsigned int depth;
+    func_001A27B0(this, _pfmt, _px, _py, &imageSize, &depth, &bytesPerRow);
+    _imageSize = imageSize;
+    _pz = depth;
+    _bytesPerRow = bytesPerRow;
+    _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+    _localImage = true;
+    int srcBits = src->_bitsRed + src->_bitsGrn + src->_bitsBlu + src->_bitsAlpha + src->_bitsIdx + src->_bitsInt + src->_bitsDepth;
+    unsigned char* dst = _pImage;
+    unsigned char* row = src->_pImage + y * src->_bytesPerRow + x * (srcBits >> 3);
+    for (int i = 0; i < height; i++) {
+        memcpy(dst, row, _bytesPerRow);
+        row += src->_bytesPerRow;
+        dst += _bytesPerRow;
+    }
+    if (source->_pClut) {
+        _pClut.instantiate(func_00160E30(this));
+        func_0019E5A0(_pClut, source->_pClut, true);
+    }
+    int sourceBits = source->_bitsRed + source->_bitsGrn + source->_bitsBlu + source->_bitsAlpha + source->_bitsIdx + source->_bitsInt + source->_bitsDepth;
+    if (sourceBits & 7) {
+        func_001A0950(this, source->_pfmt, this);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFP7igImageiiUsUs);
+#endif
 
 int func_001A0310(int value, int limit, float scale) {
     int result = (int)(0.5f + value * scale);
