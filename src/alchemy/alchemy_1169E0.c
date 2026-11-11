@@ -23497,8 +23497,8 @@ void igMallocMemoryPool::vfuncF4(void* block) {
         return;
     }
     if (D_00470908->_poolsReady) {
-        if (func_00152790(header->_isLarge ? (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1
-                                           : header->_poolIndex << 1) != this) {
+        if (func_00152790(header->_isLarge == 0 ? header->_poolIndex << 1
+                                                : (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1) != this) {
             return;
         }
     }
@@ -23513,10 +23513,10 @@ void igMallocMemoryPool::vfuncF4(void* block) {
         return;
     }
     unsigned int size;
-    if (header->_isLarge) {
-        size = header->_size + (header->_sizeHigh << 19);
-    } else {
+    if (header->_isLarge == 0) {
         size = header->_size;
+    } else {
+        size = header->_size + (header->_sizeHigh << 19);
     }
     _allocedBytes -= size;
     unsigned int bytes = header->_size;
@@ -23539,8 +23539,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183590);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__18igMallocMemoryPoolFPv);
 
-#ifdef NON_MATCHING
-/* The large-header arm is laid out first; the original falls through to the small one (row in hard-functions.md). */
 unsigned int igMallocMemoryPool::vfunc13C(void* block) {
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
     if (header->_isLarge == 1) {
@@ -23549,14 +23547,11 @@ unsigned int igMallocMemoryPool::vfunc13C(void* block) {
     if (header == NULL) {
         return 0;
     }
-    if (header->_isLarge) {
-        return header->_size + (header->_sizeHigh << 19);
+    if (header->_isLarge == 0) {
+        return header->_size;
     }
-    return header->_size;
+    return header->_size + (header->_sizeHigh << 19);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__18igMallocMemoryPoolFPv);
-#endif
 
 void igMallocMemoryPool::vfunc148(const char* title) {
     char buffer[64];
@@ -23599,7 +23594,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__18igMallocMemor
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__18igMallocMemoryPoolFP12igMemoryPool);
 
 /* The pool index of a block from its header (index bits times 2), -1 for none. */
-#ifdef NON_MATCHING
 int igMallocMemoryPool::vfunc164(void* block) {
     if (block == NULL) {
         return -1;
@@ -23611,14 +23605,11 @@ int igMallocMemoryPool::vfunc164(void* block) {
     if (header == NULL) {
         return -1;
     }
-    if (!header->_isLarge) {
+    if (header->_isLarge == 0) {
         return header->_poolIndex << 1;
     }
     return (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__18igMallocMemoryPoolFPv);
-#endif
 
 void igProgramFile::vfunc54() {
     _fileName = (const char*)NULL;
