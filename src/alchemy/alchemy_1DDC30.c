@@ -283,7 +283,7 @@ extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand:
 extern "C" void func_00201B60(igAttrStackManager* stack, igAttr* attr); /* pops what func_00201A90 pushed */
 extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00205700(igNode* node, igCommonTraversal* traversal);
-extern "C" void func_00223150(igNode* node, igCommonTraversal* traversal);
+extern "C" void func_00223150(igPlanarShadowShader* shader, igCommonTraversal* traversal);
 extern "C" void func_00202750(igBitMask* mask); /* hand: alch32 */
 extern igNonRefCountedAttrStackManagerList* D_00473C00; /* hand: alch32 */
 extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a); /* hand: alch32 */
@@ -10570,9 +10570,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AD20);
 
 extern "C" int func_0020B110(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
-    igNode* node = (igNode*)o;
+    igPlanarShadowShader* shader = (igPlanarShadowShader*)o;
     func_00201A90(traversal->_attrStack, traversal->_matrixOptimization);
-    func_00223150(node, traversal);
+    func_00223150(shader, traversal);
     func_00201B60(traversal->_attrStack, traversal->_matrixOptimization);
     return 0;
 }
@@ -12784,7 +12784,75 @@ void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blen
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222F90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00223150);
+extern "C" void func_00222F90(igPlanarShadowShader* shader, igCommonTraversal* traversal);
+/* igPlanarShadowShader's draw: sets its colour and stencil attributes, pushes the shared shadow
+   attributes with its own (blend on or off by _shadowUseBlend), draws the receivers
+   (func_00222F90), then for each enabled light draws the children once with a projection that
+   flattens them onto the plane (the light's model-view matrix between the inverse view and the
+   view, times the current projection), and pops everything in reverse order. */
+extern "C" void func_00223150(igPlanarShadowShader* shader, igCommonTraversal* traversal) {
+    igAttrStackManager* stack = traversal->_attrStack;
+    shader->_shadowColorAttr->setColor(shader->_shadowColor);
+    shader->_stencilState->setEnabled(shader->_shadowUseStencil);
+    func_00201D50(stack, D_00473DB8);
+    func_00201D50(stack, D_00473DC0);
+    func_00201D50(stack, D_00473DC8);
+    func_00201D50(stack, shader->_shadowColorAttr);
+    func_00201D50(stack, D_00473DD8);
+    func_00201D50(stack, D_00473DD0);
+    func_00201D50(stack, shader->_stencilState);
+    func_00201D50(stack, D_00473DE0);
+    func_00201D50(stack, D_00473DE8);
+    if (shader->_shadowUseBlend) {
+        func_00201D50(stack, D_00473DA8);
+    } else {
+        func_00201D50(stack, D_00473DB0);
+    }
+    func_00222F90(shader, traversal);
+    for (int i = 0; i < shader->_lights->_count; i++) {
+        if (func_002018D0(stack, ((igAttr**)shader->_lights->_data)[i])) {
+            igModelViewMatrixAttr* mvm = ((igModelViewMatrixAttr**)shader->_mvmList->_data)[i];
+            float m[4][4];
+            func_001D9F90((igMatrix44f*)m, &traversal->_viewMatInv);
+            func_001D9B90((igMatrix44f*)m, (const igMatrix44f*)m, &mvm->_m);
+            func_001D9B90((igMatrix44f*)m, (const igMatrix44f*)m, &traversal->_viewMat);
+            igAttrStack* projStack = ((igAttrStack**)stack->_attrStacks->_data)
+                [stack->_attrStackIndexTable[igProjectionMatrixAttr::_Meta->_id]];
+            igProjectionMatrixAttr* top;
+            if (projStack->_cachedOverride >= 0) {
+                top = ((igProjectionMatrixAttr**)projStack->_data)[projStack->_cachedOverride];
+            } else if (projStack->_count != 0) {
+                int last = projStack->_count - 1;
+                top = ((igProjectionMatrixAttr**)projStack->_data)[last];
+            } else {
+                top = (igProjectionMatrixAttr*)(igAttr*)projStack->_default;
+            }
+            igProjectionMatrixAttrPool* pool = traversal->_projectionMatrixPool;
+            if (pool->_freeIndex >= pool->_count) {
+                func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igProjectionMatrixAttr::instantiateFromPool);
+            }
+            igProjectionMatrixAttr* attr = ((igProjectionMatrixAttr**)pool->_data)[pool->_freeIndex++];
+            func_001D9B90(&attr->_m, (const igMatrix44f*)m, &top->_m);
+            func_00201A90(stack, attr);
+            func_0022ED40(traversal, shader);
+            func_00201B60(stack, attr);
+        }
+    }
+    if (shader->_shadowUseBlend) {
+        func_00201E30(stack, D_00473DA8);
+    } else {
+        func_00201E30(stack, D_00473DB0);
+    }
+    func_00201E30(stack, D_00473DE8);
+    func_00201E30(stack, D_00473DE0);
+    func_00201E30(stack, shader->_stencilState);
+    func_00201E30(stack, D_00473DD0);
+    func_00201E30(stack, D_00473DD8);
+    func_00201E30(stack, shader->_shadowColorAttr);
+    func_00201E30(stack, D_00473DC8);
+    func_00201E30(stack, D_00473DC0);
+    func_00201E30(stack, D_00473DB8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002234B0);
 
