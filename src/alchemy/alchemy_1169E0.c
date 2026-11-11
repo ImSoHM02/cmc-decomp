@@ -9037,6 +9037,7 @@ int igAliasMemoryPool::vfunc6C() {
     return 0;
 }
 
+#ifdef NON_MATCHING
 igResult igAliasMemoryPool::vfunc80(bool enable) {
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
@@ -9055,6 +9056,9 @@ igResult igAliasMemoryPool::vfunc80(bool enable) {
     }
     return D_0042B270;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igAliasMemoryPoolFb);
+#endif
 
 igResult igAliasMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
