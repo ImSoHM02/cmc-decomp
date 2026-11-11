@@ -11524,7 +11524,24 @@ int igFile::vfunc68(void* buffer, int count, int (*callback)(int, void*), void* 
     return callback(vfunc64(buffer, 1, count), arg);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001461B0);
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
+                              igRef<igStringObj>* value, const char* defaultValue, int a);
+extern "C" const char* D_003F0288; /* the default search path */
+extern const char D_00429E98[]; /* "searchFilePath" */
+/* Sets the file search path from the registry's "searchFilePath" (section 2). */
+extern "C" void func_001461B0() {
+    const char* defaultPath = D_003F0288;
+    igRegistry* registry = D_00470908->_registry;
+    if (registry) {
+        igRef<igStringObj> value(func_0011A840(NULL), igTakeReference());
+        func_001661C0(registry, 2, D_00429E98, &value, defaultPath, 0);
+        const char* path = value->_buffer;
+        if (!path) {
+            path = D_003F0408;
+        }
+        func_00146060(path);
+    }
+}
 
 extern "C" igStringRef** func_00145DC0();
 extern "C" const char* func_00146270() {
@@ -11570,7 +11587,14 @@ int igFloatMetaField::vfunc64() {
     return 16;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__8igFolderFPCc);
+extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...);
+extern const char D_00429EB8[]; /* "%s/%s" */
+/* Returns a new string holding _folderName and name joined with '/'. */
+igRef<igStringObj> igFolder::vfunc54(const char* name) {
+    igRef<igStringObj> path(func_0011A840(func_00160E30(this)), igTakeOver);
+    func_0016B0C0(path, D_00429EB8, _folderName._string, name);
+    return path;
+}
 
 extern "C" int func_001466F0(igIGBFile* file, int* header) {
     int value = header[1];
@@ -14692,7 +14716,16 @@ void igMetaField::vfunc3C() {
     func_0015C490(this);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D2C0);
+extern "C" igObject* func_0015D610(igMetaObject* meta);
+/* A new instance of meta's class (default pool) as a counted reference: the creation's own
+   reference is dropped once the local holds one. */
+extern "C" igObjectRef func_0015D2C0(igMetaObject* meta) {
+    igObjectRef object(func_0015D610(meta));
+    if (object) {
+        igObjectRef::release(object);
+    }
+    return object;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D390);
 
@@ -14733,7 +14766,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D620);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D850);
+extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field);
+extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index);
+/* Makes parent meta's parent: adds meta to the parent's children (the list made on first use),
+   then copies the parent's vtable, alignment and sizes and inherits each of its fields. */
+extern "C" void func_0015D850(igMetaObject* meta, igMetaObject* parent) {
+    if (parent) {
+        if (!parent->_children) {
+            parent->_children = (__internalObjectList*)func_00124F30(D_00470908->_metaObjectPool);
+        }
+        func_0014CFB0(parent->_children, meta);
+        meta->_parent = parent;
+        meta->_vTablePointer = parent->_vTablePointer;
+        meta->_requiredAlignment = meta->_parent->_requiredAlignment;
+        meta->_runTimeSize = meta->_parent->_runTimeSize;
+        meta->_sizeofSize = meta->_parent->_sizeofSize;
+        int count = parent->_metaFields->_count;
+        for (int i = 0; i < count; i++) {
+            func_0015DA50(meta, func_0015DB30(parent, i));
+        }
+    }
+}
 
 /* The class's instance count, plus its subclasses' when recursive. */
 extern "C" int func_0015D920(igMetaObject* meta, bool recursive) {
@@ -20628,7 +20681,18 @@ igResult igPsx2Thread::vfunc74() {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__12igPsx2ThreadFbPPv);
+/* Join: waits on _threadDoneSema and hands back the thread's result. */
+igResult igPsx2Thread::vfunc9C(bool wait, void** result) {
+    if (!_threadDoneSema->vfunc5C()) {
+        return D_0042B278;
+    }
+    igResult status = _threadDoneSema->vfunc7C(wait);
+    if (status != D_0042B278) {
+        _threadDoneSema->vfunc74();
+        *result = _result;
+    }
+    return status;
+}
 
 igResult igPsx2Thread::vfuncD8(int deferred) {
     if (!_isMaster) {
@@ -20763,7 +20827,23 @@ void* igThread::vfunc88() {
     return _arg;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__8igThreadFPvUi);
+/* Sets a caller-owned stack (16-byte aligned) unless the thread is running; frees the old
+   stack when the thread allocated it. */
+igResult igThread::vfunc8C(void* stack, unsigned int stackSize) {
+    if (!vfunc78()) {
+        if ((unsigned int)stack & 0xF) {
+            return D_0042B278;
+        }
+        if (!_userStack && _stack) {
+            func_00160D80(this, _stack);
+        }
+        _stack = stack;
+        _userStack = true;
+        _stackSize = stackSize;
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 void* igThread::vfunc90() {
     return _stack;

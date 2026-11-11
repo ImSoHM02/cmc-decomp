@@ -11261,7 +11261,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B160);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B1E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B3D0);
+/* Binary search of an ascending double list (the key-frame times): the index of the first
+   element not below value, found from the last element not above it. */
+extern "C" int func_0022B3D0(igDoubleList* list, double value) {
+    int low = 0;
+    int high;
+    int mid;
+    int count = list->_count;
+    high = count - 1;
+    while (low < high) {
+        mid = (high + low + 1) >> 1;
+        if (value < ((double*)list->_data)[mid]) {
+            high = mid - 1;
+        } else {
+            low = mid;
+        }
+    }
+    if (count != 0) {
+        if (((double*)list->_data)[low] < value) {
+            low++;
+        }
+    }
+    return low;
+}
 
 void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
     if (igTimeTransform::_Meta == meta) {
@@ -11333,7 +11355,19 @@ bool igTransformSequence::vfunc6C() {
              _centerOfRotation.z != D_004372C8[2]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igTransformSequenceFPC11igMatrix44f);
+/* Applies m to every key frame and clears the centre of rotation. */
+void igTransformSequence::vfunc70(const igMatrix44f* m) {
+    int count = vfunc94();
+    for (int i = 0; i < count; i++) {
+        igMatrix44f key;
+        vfunc84(i, &key);
+        func_001D9B90(&key, &key, m);
+        vfunc80(i, &key);
+        _centerOfRotation.x = D_004372C8[0];
+        _centerOfRotation.y = D_004372C8[1];
+        _centerOfRotation.z = D_004372C8[2];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022BAE0);
 
