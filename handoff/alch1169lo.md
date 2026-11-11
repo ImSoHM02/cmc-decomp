@@ -22,8 +22,8 @@ Blocked by signatures (need a rename batch first; mangled names change):
 - igIGBFile vfunc68 takes an argument (a1 to func_00146B20).
 
 Open targets, in order
-1. func_0013B4D0 (guarded or tried; see its row): one null-test reload left.
-2. func_0014B870 (IGB external directory read; see its row).
+1. func_0013B4D0 (guarded, 3 diff; row): one igRef reload in the `continue` path.
+2. func_0014B870 (guarded, 2 diff; row): two loads swapped at the first path store.
 3. Untried: igMediaFile vfunc70 (vsscanf-like parser, 0x2D0 frame), igMediaFile vfunc54 (two jump
    tables), func_0013CEF0 (igDriverDatabase: needs func_0013AE30 on an igStringRefList), func_0015E830.
 4. Rows, one try each: func_001475F0 (6), func_00147840 (10), igCallStackTable vfunc68 (34).
