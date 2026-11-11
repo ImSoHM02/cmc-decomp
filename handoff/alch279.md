@@ -4,15 +4,14 @@ Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Candidate
 dumpasm.py, guard.py, rowcheck.py, docs/names scripts). `rowcheck.py LIST LO HI` filters the cands2
 output to these units and marks rows by demangled name (ROW/DONE). PS2 layer 23DC20..261EF0 is out.
 
-Done by alch293 (log "## alch293"): func_001B15F0, igGeometryAttr1_5::vfunc7C,
+Done by alch293 (log "## alch293"): func_001B15F0, func_001A6970, igGeometryAttr1_5::vfunc7C,
 igPsx2VertexArray1_1::arkRegisterFields in C; func_001D9B90 and func_001D9D70 as hand-written
 asm functions (VU0 + mtsab/qfsrv; `s2asm.py FILE.s` writes the body, `mk.py` wraps it).
 
 Open targets, in order
 1. igVisualContext::vfunc41C (398 lines): `_customStates->setObject(i, obj)` after `find(NULL)`
    on both lists, as vfunc424 does. Untried.
-2. Fresh func_ candidates (no rows): func_001A6970 (igPointSpriteExt projection, FP heavy),
-   func_001C3C50, func_001C2CC0 (inline "handle in use" loop + slot 0x200), func_001CC450
+2. Fresh func_ candidates (no rows): func_001C3C50, func_001C2CC0 (inline "handle in use" loop + slot 0x200), func_001CC450
    (morph loop; 5th/6th args unknown classes: t1 has an igObject ref at 0x18 and slot 0x88,
    t0 slot 0x6C), then the 1C9820 morph loops (func_001C9A30, C9C90, C9FA0, CA240, CA510 ...).
 3. After the rename batch in docs/proposed-names.md (alch293): igImage/igPsx2Image::vfuncA8,

@@ -5626,6 +5626,8 @@ exact, all bare in place (`apply.py`):
   order, give the target's s3/s2/s1; declared in the loop they come out reversed);
   `igPsx2VertexArray1_1::arkRegisterFields` (the igVertexArray1_1 twin's form; slot variables
   defined as `D_00471B20`..`D_00471B50`, names in config/alchemy_names.txt for a rename batch).
+- Exact: `func_001A6970` (igPointSpriteExt sprite matrices; plain C in the target's store
+  order, first try).
 - Exact as hand-written asm functions: `func_001D9B90`, `func_001D9D70` (VU0 matrix products with
   `mtsab`/`qfsrv` unaligned loads and `prot3w`/`pcpyud` stores, no stack frame; twins
   `func_001D9B10` and `func_001D9F90`). MWCC's assembler takes `mtsab`, `qfsrv`, `qmtc2.ni`,
