@@ -112,6 +112,7 @@
 #include "alchemy/igLongStack.h"
 #include "alchemy/igMatrix44fList.h"
 #include "alchemy/igMatrixObject.h"
+#include "alchemy/igMatrixObjectList.h"
 #include "alchemy/igMatrixObjectPool.h"
 #include "alchemy/igMatrixOptStateAttr.h"
 #include "alchemy/igMatrixStack.h"
@@ -11252,7 +11253,62 @@ extern "C" void func_0020E4A0(igCompiledGraph* graph, igCompileTraversal* traver
     }
 }
 
+#ifdef NON_MATCHING
+/* hand: alch372. Builds the graph's blend records: each vertex-blend matrix list attr of the
+   compiled list is replaced by a new blend matrix palette attr whose indices are its matrices'
+   places in the traversal's matrix object list (0 when absent), each palette attr already in the
+   list gets a record of its own, and each matrix-optimisation state attr is replaced by the
+   graph's own. A record holds the palette and the address of its slot in the compiled list. */
+extern "C" int func_0020E680(igCompiledGraph* graph, igCompileTraversal* traversal) {
+    int count = graph->_compiledList->_count;
+    for (int i = 0; i < count; i++) {
+        igAttr* attr = ((igAttr**)graph->_compiledList->_data)[i];
+        if (func_00160B00(attr, igVertexBlendMatrixListAttr::_Meta)) {
+            igBlendMatrixPaletteAttr* palette;
+            igBlendListRecord* record;
+            record = igBlendListRecord::instantiateFromPool(NULL);
+            func_00161B00(graph->_bRecList, record);
+            igObjectRef::release(record);
+            palette = igBlendMatrixPaletteAttr::instantiateFromPool(NULL);
+            record->_attr = palette;
+            igObjectRef::release(palette);
+            record->_fwdPtr = &((igAttr**)graph->_compiledList->_data)[i];
+            graph->_compiledList->set(i, palette);
+            int n = ((igVertexBlendMatrixListAttr*)attr)->_matrixList->_count;
+            if (palette->_capacity < n) {
+                if (palette->_matrixCache) {
+                    func_00160D80(palette, palette->_matrixCache);
+                }
+                if (palette->_matrixIndices) {
+                    func_00160D80(palette, palette->_matrixIndices);
+                }
+                palette->_matrixIndices = (unsigned int*)func_00160BA0(palette, n * 4);
+                palette->_capacity = n;
+            }
+            palette->_currentMatrixCount = n;
+            for (int j = 0; j < n; j++) {
+                int index = traversal->_moList->find(((igVertexBlendMatrixListAttr*)attr)->_matrixList->get(j));
+                if (index == -1) {
+                    index = 0;
+                }
+                palette->_matrixIndices[j] = index;
+            }
+        } else if (func_00160B00(attr, igBlendMatrixPaletteAttr::_Meta)) {
+            igBlendListRecord* record = igBlendListRecord::instantiateFromPool(NULL);
+            func_00161B00(graph->_bRecList, record);
+            igObjectRef::release(record);
+            record->_attr = (igBlendMatrixPaletteAttr*)attr;
+            record->_fwdPtr = &((igAttr**)graph->_compiledList->_data)[i];
+            graph->_compiledList->set(i, attr);
+        } else if (attr->getMeta() == igMatrixOptStateAttr::_Meta) {
+            graph->_compiledList->set(i, graph->_matOptStateAttr);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E680);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EA50);
 

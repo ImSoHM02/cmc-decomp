@@ -6413,3 +6413,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## alch372
 - func_00215A90 (904 bytes): exact on the first build, bare. `factory->_data->setDataPumps(info)` through a new inline setter on igShaderData (alch5 setter names) replaces the direct `_dataPumps = info` store; the setter keeps the object as the base register where the direct igRef store kept the field's address across the release call (alch370's lever).
+- func_0020E680 (976 bytes) guarded at 120 diff after three builds (row): the palette's index loop keeps the igRef address `attr + 24` hoisted where the target re-reads the field. `igBlendListRecord::_fwdPtr` retyped `igAttr**` (it holds the address of the attr's slot in `_compiledList`); the unit now includes igMatrixObjectList.h.
