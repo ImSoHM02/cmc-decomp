@@ -18531,7 +18531,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001689F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168D40);
 
-#ifdef NON_MATCHING
 /* Unloads a resource's directory by name: when its loaded count drops to 0 it leaves the
    directory list (and stops being the image directory). */
 extern "C" void func_00168E40(igResource* resource, const char* name) {
@@ -18540,16 +18539,13 @@ extern "C" void func_00168E40(igResource* resource, const char* name) {
         return;
     }
     if (--directory->_loadedRefCount <= 0) {
-        int index = resource->_directoryList->find(directory);
+        int index = resource->_directoryList->find(directory._ptr);
         resource->_directoryList->removeAt(index);
-        if (resource->_imageDirectory == directory) {
+        if (resource->_imageDirectory._ptr == directory._ptr) {
             resource->_imageDirectory = NULL;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169000);
 
@@ -19499,7 +19495,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableF
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igStringTableFPci);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igStringTableFi);
+extern "C" const int D_003F0410;
+void igStringTable::vfunc5C(int hashCapacity) {
+    func_0016C4D0(this, hashCapacity);
+    if (hashCapacity) {
+        if (!_hashIndex) {
+            _hashIndex.instantiate(func_00160E30(this));
+        }
+        _hashIndex->setCount(hashCapacity, sizeof(int));
+        _hashIndex->setCapacity(hashCapacity, sizeof(int));
+        int count = _hashIndex->_count;
+        int* data = (int*)_hashIndex->_data;
+        for (int i = 0; i < count; i++) {
+            data[i] = D_003F0410;
+        }
+        char* begin;
+        char* end;
+        char* string;
+        begin = (char*)_strings->_data;
+        string = begin;
+        end = begin + _strings->_count;
+        while (string < end) {
+            if (!vfunc58(string, string - begin)) {
+                return;
+            }
+            string += strlen(string) + 1;
+        }
+    } else if (_hashIndex._ptr) {
+        _hashIndex = NULL;
+    }
+}
 
 unsigned short igStructMetaField::vfunc5C() {
     return _size;
@@ -21919,7 +21944,42 @@ extern "C" void* func_00185AC0(igOsServices* services, int size) {
     return (void*)services->vfunc30();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185BA0);
+/* igOsServices slot 0x28: maps size bytes at address (anywhere for a null address) by growing
+   the break, then runs slot 0x50 mode 3 over the range; -1 on failure. */
+extern "C" int func_00185BA0(igOsServices* self, unsigned int address, int size) {
+    int result = -1;
+    if (address == 0) {
+        result = self->vfunc58(size);
+        if (result == -1) {
+            result = self->vfunc78(size);
+        }
+    } else if (self->vfunc54(address, size)) {
+        result = address;
+    } else {
+        unsigned int top = self->vfunc30();
+        if (top == address) {
+            result = self->vfunc78(size);
+            if (result != address && result != -1) {
+                self->vfunc78(-size);
+                result = -1;
+            }
+        } else if (top >= address) {
+            unsigned int end = address + size;
+            if (top < end && self->vfunc54(address, top - address)) {
+                int grow = end - top;
+                result = self->vfunc78(grow);
+                if (result != address && result != -1) {
+                    self->vfunc78(-grow);
+                    result = -1;
+                }
+            }
+        }
+    }
+    if (result != -1) {
+        self->vfunc50(3, (void*)result, size);
+    }
+    return result;
+}
 
 /* Releases address..address + size: when the range ends at slot 0x30's top, slot 0x78 with -size
    then slot 0x50 mode 0 over what it returns; otherwise slot 0x7C. */
@@ -23100,7 +23160,62 @@ igResult igPsx2Thread::vfuncC4(Priority priority) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__12igPsx2ThreadFv);
+/* The EE kernel's thread parameter block (CreateThread). */
+struct Ps2ThreadParam {
+    int status;
+    void* entry;
+    void* stack;
+    int stackSize;
+    void* gpReg;
+    int initPriority;
+    int currentPriority;
+    unsigned int attr;
+    unsigned int option;
+    int waitType;
+    int waitId;
+    int wakeupCount;
+};
+extern "C" int CreateThread(Ps2ThreadParam* param);
+extern "C" int StartThread(int id, void* arg);
+extern "C" void func_0018AE60(void* arg);
+extern "C" char D_00476670[];
+
+/* Starts the thread: fails without a function or while running; creates the kernel thread at
+   half the priority, registers it with the thread manager and starts it with this as argument. */
+igResult igPsx2Thread::vfunc70() {
+    if (!_function) {
+        return D_0042B278;
+    }
+    if (vfunc78()) {
+        return D_0042B278;
+    }
+    _isDeferred = true;
+    _stopRequested = false;
+    Ps2ThreadParam param;
+    memset(&param, 0, sizeof(param));
+    param.entry = (void*)func_0018AE60;
+    param.stack = _stack;
+    param.stackSize = _stackSize;
+    param.gpReg = D_00476670;
+    param.initPriority = _priority / 2;
+    D_00470B30->vfunc58(this);
+    _threadID = CreateThread(&param);
+    if (_threadID < 0) {
+        _threadID = -1;
+        return D_0042B278;
+    }
+    if (_threadDoneSema->vfunc5C()) {
+        _threadDoneSema->vfunc58();
+    }
+    _threadDoneSema->vfunc54();
+    _threadID = StartThread(_threadID, this);
+    if (_threadID == -1) {
+        D_00470B30->vfunc5C(this);
+        _threadDoneSema->vfunc58();
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 bool igPsx2Thread::vfunc78() {
     bool running = false;

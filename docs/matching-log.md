@@ -6104,3 +6104,6 @@ Lane on the null-default delay slot (from `9d0814b1`); no source change.
 - fillprobe on func_00166EC0 with variants a (inline with four parameters), b (format local first), c (ternary at the call), e (if/else with re-read), g (inline returning a ternary): a gives the same decision as main (`lui r7` moved), b fills the slot from the branch block, c/e/g give `beq` + empty `b`.
 - Scripts in `build/nulldef1/`: `slotfind.py`, `joins.py` (survey with join heads), `variant.py` + `probe.sh V` (fillprobe on a variant of func_00166EC0 via `--src-override`), probe logs `p*.log`.
 - Constructs for a ruling: none.
+
+## alch341
+- igStringTable::vfunc5C (sets the hash capacity and rebuilds `_hashIndex`; 108 instructions, 432 bytes) exact on the first build: igCallStackTable::vfunc74's twin, with `setCount` before `setCapacity` (the target's order), the bucket fill from `D_003F0410` (-1, loaded in the loop), and the string walk `string += strlen(string) + 1` over `_strings` calling slot 0x58 with the offset; the empty case `else if (_hashIndex._ptr) { _hashIndex = NULL; }`.
