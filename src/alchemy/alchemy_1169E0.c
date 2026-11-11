@@ -18244,7 +18244,21 @@ extern "C" const char* func_00163A60(igObjectStringMap* map, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163AB0);
 
+#ifdef NON_MATCHING
+/* Removes the map's entry at index: the last value and name move into its place and the last
+   slot is removed from both lists. */
+extern "C" void func_00163C10(igObjectStringMap* map, int index) {
+    int count = func_00163A30(map);
+    map->_data->setObject(index, ((igObject**)map->_data->_data)[count - 1]);
+    map->_data->setObject(count - 1, NULL);
+    map->_data->removeAt(map->_data->_count - 1);
+    map->_names->setObject(index, ((igObject**)map->_names->_data)[count - 1]);
+    map->_names->setObject(count - 1, NULL);
+    map->_names->removeAt(map->_names->_count - 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163C10);
+#endif
 
 extern "C" igFile* D_00470B10;
 
@@ -18356,13 +18370,80 @@ extern "C" void func_00164300(igPluginHelper* helper, const char* name, const ch
     func_00161B00(helper->_repositoryList, repository);
 }
 
+#ifdef NON_MATCHING
+extern "C" const char* D_003F03E8;
+extern "C" const char* D_003F03F0;
+extern "C" int D_0042AE28;
+extern "C" int D_0042AE30;
+extern "C" char D_0046E82C;
+extern "C" char D_0046E830;
+
+/* Adds a plugin repository named name to the helper's list. A location starting with the
+   prefix D_003F03E8 is relative to the Alchemy base, one starting with D_003F03F0 to the
+   application base (the prefix is dropped); any other is absolute. The prefix lengths are
+   taken once (D_0042AE28 and D_0042AE30, set flags D_0046E82C and D_0046E830). */
+extern "C" void func_00164420(igPluginHelper* helper, const char* name, const char* location) {
+    if (!D_0046E82C) {
+        D_0042AE28 = strlen(D_003F03E8);
+        D_0046E82C = 1;
+    }
+    if (!D_0046E830) {
+        D_0042AE30 = strlen(D_003F03F0);
+        D_0046E830 = 1;
+    }
+    igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
+    func_0015EC00(repository, name);
+    if (strncmp(location, D_003F03E8, D_0042AE28) == 0) {
+        repository->setLocation(location + D_0042AE28);
+        repository->_locationType = igPluginRepository::ALCHEMY_BASE;
+    } else if (strncmp(location, D_003F03F0, D_0042AE30) == 0) {
+        repository->setLocation(location + D_0042AE30);
+        repository->_locationType = igPluginRepository::APPLICATION_BASE;
+    } else {
+        repository->setLocation(location);
+        repository->_locationType = igPluginRepository::ABSOLUTE_BASE;
+    }
+    func_00161B00(helper->_repositoryList, repository);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164420);
+#endif
 
 igRef<igStringRefList> igFolder::vfunc58() {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001646F0);
+extern "C" char D_0042AE38[];
+extern "C" unsigned int func_00165FC0(igRegistry* registry, int section);
+extern "C" bool func_00166020(igRegistry* registry, int section, unsigned int index,
+                              igRef<igStringObj>* key);
+extern "C" void func_00164420(igPluginHelper* helper, const char* name, const char* location);
+extern "C" bool func_001664F0(igRegistry* registry, int section, const char* name, igStringRefList* value,
+                             int create);
+
+/* Adds a plugin repository for each location listed under each key of the registry section
+   D_0042AE38 (the key names the repository). */
+extern "C" void func_001646F0(igPluginHelper* helper) {
+    igRegistry* registry = D_00470908->_registry;
+    int section = func_00165E70(registry, D_0042AE38, 1);
+    if (section < 0) {
+        return;
+    }
+    unsigned int count = func_00165FC0(registry, section);
+    for (unsigned int i = 0; i < count; i++) {
+        igRef<igStringObj> key;
+        if (!func_00166020(registry, section, i, &key)) {
+            continue;
+        }
+        igRef<igStringRefList> locations(igStringRefList::instantiateFromPool(func_00160E30(helper)), igTakeOver);
+        if (!func_001664F0(registry, section, key->getString(), locations, 0)) {
+            continue;
+        }
+        for (int j = 0; j < locations->_count; j++) {
+            func_00164420(helper, key->getString(), func_0013D210(locations, j).getString());
+        }
+    }
+}
 
 /* Hands every loaded plugin library to the library loader's slot 0x58. */
 void igPluginHelper::vfunc24() {
@@ -19298,7 +19379,45 @@ void igResource::vfunc2C() {
     igObject::vfunc2C();
 }
 
+#ifdef NON_MATCHING
+extern "C" igDirectory* func_00168D40(igResource* resource, igDirectory* directory);
+
+/* Loads the IGB file named name into the resource: a directory already loaded under that name
+   only gains a loaded count; otherwise a new IGB file takes the resource's sharing state, chunk
+   size and memory pools (each only when set) and is added (func_001681C0) and read
+   (func_00168D40, whose result is returned). */
+extern "C" igDirectory* func_00168720(igResource* resource, const char* name) {
+    igDirectory* directory = func_00168110(resource, name);
+    if (directory) {
+        directory->_loadedRefCount++;
+        return directory;
+    }
+    igRef<igIGBFile> file(igIGBFile::instantiateFromPool(resource->_temporaryMemoryPool), igTakeOver);
+    file->_sharingState = resource->_IGBSharingState;
+    file->_forceChunkSize = resource->_IGBChunkSize;
+    if (resource->_temporaryMemoryPool) {
+        file->_temporaryMemoryPool = resource->_temporaryMemoryPool;
+    }
+    if (resource->_dataMemoryPool) {
+        file->_dataMemoryPool = resource->_dataMemoryPool;
+    }
+    if (resource->_objectMemoryPool) {
+        file->_objectMemoryPool = resource->_objectMemoryPool;
+    }
+    if (resource->_asyncLoadState == true) {
+        file->_autoReadFilePostProcessState = resource->_postProcessAsyncronousFilesState;
+    }
+    file->_validState = false;
+    file->_loadPendingState = true;
+    file->_name = name;
+    file->_managingResource = resource;
+    file->_loadedRefCount++;
+    func_001681C0(resource, file);
+    return func_00168D40(resource, file);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168720);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001689F0);
 

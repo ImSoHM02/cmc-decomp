@@ -48,6 +48,17 @@ public:
         }
         set(index, object);
     }
+    /* hand: alch353. igTObjectList's removeAt for a plain object list (func_00163C10 removes
+       from an igObjectStringMap's value list): releases and removes an element; the freed last
+       slot is cleared. */
+    void removeAt(int index) {
+        igObject* object = ((igObject**)_data)[index];
+        if (object) {
+            igObjectRef::release(object);
+        }
+        func_0013AA20(this, index);
+        ((igObject**)_data)[_count] = NULL;
+    }
 };
 
 /* hand: alch3. Invented template between igObjectList and a typed list (twins1 and alch3
