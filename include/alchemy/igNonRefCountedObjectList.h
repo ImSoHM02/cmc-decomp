@@ -53,6 +53,14 @@ public:
         }
         return -1;
     }
+    /* hand: alch339. Binary search by address (func_002018D0 looks a
+       light attribute up in igAttrStackManager::_lightAttrAddrs): the index, or -1. */
+    int findSorted(T* item) {
+        return findSorted(&item);
+    }
+    int findSorted(T* const* item) {
+        return igTDataList<igObject*>::findSorted(*item);
+    }
 };
 
 #endif

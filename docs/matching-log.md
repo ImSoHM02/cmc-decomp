@@ -6078,3 +6078,7 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_00214650 (group flag removal, 72 instructions, 288 bytes; twin of func_002143F0's callee) guarded: 58 lines, our compiler hoists the child list's null test out of the loop (row). Recursion passes `(igGroup*)group->vfunc58(j)` (slots 0x54/0x58 look like the parent count and parent).
 - func_00214650: a `while` loop with `i++` in the index gives the same 58 lines (the null-test hoist stays); not the loop form, so look at the null test's spelling or a dump next.
 - func_0022AC30 (one try, as the brief asked): an inline by-value `igTNonRefCountedObjectList<T>::append(T* item)` for the three appends scores 38 lines against the written-out appends' 35 (the package is read before the count); header not kept.
+
+## alch339
+- New inline sorted search: `igTDataList<T>::findSorted(T v)` -> `findSorted(const T* v)` (binary search, the index or -1) and `igTNonRefCountedObjectList<T>::findSorted(T* item)` -> `findSorted(&item)` -> `igTDataList<igObject*>::findSorted(*item)`. Two address-taking levels give the target's two frame copies of the key (the param at 0x3C, the by-value copy at 0x38, re-read after the loop); one level gave one copy, a `const T&` none. `_count` read twice (no local) gives the target's registers; the after-loop test is `if (*v < data[low] || data[low] < *v) return -1;`.
+- func_002018D0 (light-state enabled lookup, 111 instructions, 444 bytes) guarded: 8 lines, the `_Meta` CSE temp against the unit's list loads (row).

@@ -91,6 +91,32 @@ public:
         }
         return -1;
     }
+    /* hand: alch339. Binary search of a list kept sorted by value: the index of v, or -1
+       (func_002018D0, through igTNonRefCountedObjectList::findSorted). */
+    int findSorted(T v) {
+        return findSorted(&v);
+    }
+    int findSorted(const T* v) {
+        int low = 0;
+        int high = _count - 1;
+        while (low < high) {
+            int mid = (low + high) >> 1;
+            if (((T*)_data)[mid] < *v) {
+                low = mid + 1;
+            } else if (*v < ((T*)_data)[mid]) {
+                high = mid - 1;
+            } else {
+                return mid;
+            }
+        }
+        if (_count == 0) {
+            return -1;
+        }
+        if (*v < ((T*)_data)[low] || ((T*)_data)[low] < *v) {
+            return -1;
+        }
+        return low;
+    }
 };
 
 template <class T> class igTDataStack : public igDataList {

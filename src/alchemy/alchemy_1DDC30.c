@@ -8919,7 +8919,37 @@ extern "C" void func_002017F0(igAttrStackManager* manager) {
     manager->_lightAttrStackAddrs->_count = 0;
 }
 
+#ifdef NON_MATCHING
+/* Whether the light attribute's stack (found through the sorted _lightAttrAddrs) has its top
+   light state enabled; false for an attribute not in the list. */
+extern "C" int func_002018D0(igAttrStackManager* manager, igObject* object) {
+    if (!object) {
+        return 0;
+    }
+    int index = manager->_lightAttrAddrs->findSorted((igAttr*)object);
+    if (index != -1) {
+        int unit = ((int*)manager->_lightAttrStackAddrs->_data)[index];
+        if (!igLightStateAttr::_Meta || !igLightStateAttr::_Meta->isRegistered()) {
+            igLightStateAttr::registerClass();
+        }
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)
+            [unit + manager->_attrStackIndexTable[igLightStateAttr::_Meta->_id]];
+        igLightStateAttr* top;
+        if (stack->_cachedOverride >= 0) {
+            top = ((igLightStateAttr**)stack->_data)[stack->_cachedOverride];
+        } else if (stack->_count != 0) {
+            int last = stack->_count - 1;
+            top = ((igLightStateAttr**)stack->_data)[last];
+        } else {
+            top = (igLightStateAttr*)(igAttr*)stack->_default;
+        }
+        return top->_enabled;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002018D0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
