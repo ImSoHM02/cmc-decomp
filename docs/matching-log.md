@@ -5742,3 +5742,8 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - Not exact: `func_0020CB10` (6 diff, s0/s1 swap of manager and `_target`), `func_00209660` (15 diff): rows written.
 - Not started (clock): func_00136720 (mv3.py + t3.txt), func_00208650 (class: the traversal table D_003F6750 filled by func_00207370 pairs it with a meta), func_00204AB0/func_00204CE0 (unnamed class at 0x90/0xB0/0xB4), func_00219930 (callees untyped).
 - GATES rename27: build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 8585 -> 8592
+
+## alch300
+- No function made exact. `func_001C9820` (7 variants, 94-97), `func_001DACB0` (an inline `igVec3f::normalize()`, 202/204, member not kept), `igTextureAttr::vfunc58` (`default: case 1:`, 108): rows updated with what was tried and the next step.
+- `igVisualContext::vfunc68` (0x1AFAF0, frame-rate counter) calls slot 0x70 as `vfunc70(0, 0, D_00471E40)` after `sprintf` into that buffer: it needs slot 0x70 retyped (`vfunc70__15igVisualContextFv` -> `(int, int, const char*)`), a rename batch item.
+- Scripts in `build/alch300/`: `docs300.py` (these notes), blocks `m1.txt`-`m7.txt` (0x1C9820 variants), `l2.txt`/`l3.txt` (0x1DACB0 with the normalize member, needs the igTypes.h member), `t2.txt` (vfunc58 default-first).
