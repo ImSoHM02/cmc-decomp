@@ -22870,7 +22870,34 @@ bool igStandardQueue::vfunc5C() {
     return _data != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__15igStandardQueueFPvb);
+extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity);
+
+igResult igStandardQueue::vfunc60(void* item, bool wait) {
+    if (vfunc6C() && vfunc68() > _maxCapacity && !wait) {
+        return D_0042B278;
+    }
+    while (vfunc6C() && vfunc68() > _maxCapacity) {
+        ((igThread**)D_00470B30->_threadList->_data)[0]->vfunc5C(100000000);
+    }
+    if (_insertLock->vfunc7C(wait) != D_0042B270) {
+        return D_0042B278;
+    }
+    if (vfunc6C()) {
+        if (_removeLock->vfunc7C(wait) != D_0042B270) {
+            return D_0042B278;
+        }
+        if (vfunc6C()) {
+            unsigned int size = _capacity * 2;
+            func_001855F0(this, _maxCapacity < size ? _maxCapacity : size);
+        }
+        _removeLock->vfunc74();
+    }
+    _data[_insertElement] = item;
+    _insertElement = (_insertElement + 1) % _capacity;
+    _insertLock->vfunc74();
+    _queueSema->vfunc74();
+    return D_0042B270;
+}
 
 bool igStandardQueue::vfunc6C() {
     return _capacity == _queueSema->vfunc70();
