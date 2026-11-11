@@ -4520,15 +4520,83 @@ void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
     _stripLengths->vfunc60(index, length);
 }
 
+#ifdef NON_MATCHING
+/* alch291: control flow matches; the target computes the lines/triangles/default counts in
+   numPrims's register and copies them to count (s0 -> s2), and loads numPrims first. */
+int igGeometryAttr1_5::vfuncA0() {
+    int count;
+    unsigned int numPrims = _numPrims;
+    IG_GFX_DRAW primType = _primType;
+    igPrimLengthArray* strips = _stripLengths;
+    unsigned int numVerts = _vertexArray->_numVerts;
+    unsigned int offset = _offset;
+    if (_indexArray != NULL) {
+        count = numVerts - offset;
+    } else {
+        count = 0;
+        if (primType == IG_GFX_DRAW_TRIANGLE_STRIP || primType == IG_GFX_DRAW_TRIANGLE_FAN || primType == IG_GFX_DRAW_LINE_STRIP) {
+            for (unsigned int i = 0; i < numPrims; i++) {
+                count += strips->vfunc64(i);
+            }
+        } else if (primType == IG_GFX_DRAW_POINTS) {
+            count = numPrims;
+        } else if (primType == IG_GFX_DRAW_LINES) {
+            count = numPrims * 2;
+        } else if (primType == IG_GFX_DRAW_TRIANGLES) {
+            count = numPrims * 3;
+        } else {
+            count = 0;
+        }
+    }
+    return count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfuncA0__17igGeometryAttr1_5Fv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc80__17igGeometryAttr1_5FP7igVec3fP7igVec3f);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc40__17igGeometryAttr1_5Fv);
 
+#ifdef NON_MATCHING
+igResult igGeometryAttr1_5::vfunc8C(igVec3fList* list) {
+    unsigned int count = list->_count;
+    if (_vertexArray->_numVerts < count) {
+        return D_0042B278;
+    }
+    unsigned int format = *_vertexArray->vfunc5C();
+    if (!(format & 0x800000)) {
+        format |= 0x800000;
+        _vertexArray->vfuncE0(&format, _vertexArray->_numVerts, _vertexArray->_usageFlags, NULL);
+    }
+    for (unsigned int i = 0; i < count; i++) {
+        _vertexArray->vfunc90(i, &((igVec3f*)list->_data)[i]);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__17igGeometryAttr1_5FP11igVec3fList);
+#endif
 
+#ifdef NON_MATCHING
+igResult igGeometryAttr1_5::vfunc90(igVec3fList* list) {
+    unsigned int count = list->_count;
+    if (_vertexArray->_numVerts < count) {
+        return D_0042B278;
+    }
+    unsigned int format = *_vertexArray->vfunc5C();
+    if (!(format & 0x400000)) {
+        format |= 0x400000;
+        _vertexArray->vfuncE0(&format, _vertexArray->_numVerts, _vertexArray->_usageFlags, NULL);
+    }
+    for (unsigned int i = 0; i < count; i++) {
+        _vertexArray->vfunc84(i, &((igVec3f*)list->_data)[i]);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__17igGeometryAttr1_5FP11igVec3fList);
+#endif
 
 void igVertexArray2::vfunc58() {
 }
