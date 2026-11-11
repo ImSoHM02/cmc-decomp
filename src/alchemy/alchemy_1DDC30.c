@@ -9103,7 +9103,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204560);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204AB0);
+extern "C" int func_00204BF0(char* object, igCommonTraversal* traversal);
+extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal);
+extern "C" void func_00204D80(char* object, igCommonTraversal* traversal);
+extern "C" void func_00204750(char* object, igCommonTraversal* traversal);
+/* Traverses the node's children when func_00204BF0 refuses it; otherwise updates its flags, sets
+   the two texture coordinate sources at 0xB0/0xB4 from 0x30/0x34 and draws it. */
+extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal) {
+    char* object = (char*)node;
+    if (!func_00204BF0(object, traversal)) {
+        func_0022ED40(traversal, node);
+        return;
+    }
+    func_00204CE0(object, traversal);
+    func_00204D80(object, traversal);
+    (*(igTextureCoordSourceAttr**)(object + 0xB0))->vfunc7C(*(int*)(object + 0x30));
+    (*(igTextureCoordSourceAttr**)(object + 0xB4))->vfunc7C(*(int*)(object + 0x34));
+    func_00204750(object, traversal);
+}
 
 
 extern "C" void func_00204B50(char* object, int index, int on) {
