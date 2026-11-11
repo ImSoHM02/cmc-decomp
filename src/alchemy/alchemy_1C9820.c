@@ -38,6 +38,7 @@
 #include "alchemy/igVec4ucMetaField.h"
 #include "alchemy/igVectorBlending.h"
 #include "alchemy/igVectorMorphing.h"
+#include "alchemy/igVertexArray.h"
 #include "alchemy/igVolume.h"
 #include "alchemy/igVolumeList.h"
 
@@ -310,7 +311,43 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CBDD0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC100);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CC450);
+extern "C" void func_001CC640(igVec3f* out, const igVec3f* a, const igVec3f* b, const igVec3f* c,
+                              float t, float u);
+extern "C" float* func_001CC6A0(UnkMorphVertex* vertex);
+
+/* The 6th argument of func_001CC450 (alch295): a vertex array (class unknown) whose word 0x18
+   is a counted reference, held to the 5th argument while it is written through slot 0x88. */
+class UnkMorphVertexArray : public igVertexArray {
+public:
+    igRef<igVertexArray> _18; /* 0x18 */
+};
+
+/* Writes count vertices from first on: each is a + b * t + c * t * t of the record's 0x00, 0x0C
+   and 0x18 vectors, through slot 0x88 of sink (holding a reference to target meanwhile), or
+   slot 0x6C of target with no sink. */
+extern "C" void func_001CC450(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, UnkMorphVertexArray* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    unsigned int i;
+    if (sink) {
+        sink->_18 = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            sink->vfunc88(i, &value);
+        }
+        sink->_18 = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
+                          (igVec3f*)func_001CC6A0(vertex), t, t2);
+            target->vfunc6C(i, &value);
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 /* the original fuses only x into adda/madd (row in hard-functions.md) */
