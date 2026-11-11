@@ -11641,7 +11641,41 @@ extern "C" int func_001C2A60(unsigned int value) {
     return D_003F3900[value];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2AB0);
+extern "C" char D_00436920[];
+extern "C" char D_00436940[];
+extern "C" bool D_0046EA58;
+
+/* Makes the texture list (registry count, default 64), no texture current, the next free id 1,
+   every texture stage off, and an empty loaded-texture list. */
+extern "C" void func_001C2AB0(igPsx2VisualContext* context) {
+    int count = 64;
+    func_0023DA10(D_00470908->_registry, 4, D_00436920, &count, count, 0);
+    IG_REPORT_WARNING(D_0046EA58, D_00436940, count);
+    igPsx2TexList* list = (igPsx2TexList*)func_0014F440(sizeof(igPsx2TexList), func_001AEDF0(context));
+    if (list) {
+        int n = count;
+        if (n == 0) {
+            n = 1;
+        }
+        igMemoryPool* pool = func_0014F6B0(list);
+        list->_data = (igPsx2TexEntry*)pool->vfuncCC(n, sizeof(igPsx2TexEntry));
+        list->_free = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_freeCapacity = n;
+        list->_count = n;
+        list->_freeCount = n;
+        for (int i = 0; i < n; i++) {
+            list->_free[i] = i;
+        }
+    }
+    context->_pTexList = list;
+    context->_currentTex = -1;
+    context->_iNextFreeTexID = 1;
+    for (int i = 0; i < 16; i++) {
+        context->_texEnable[i] = false;
+    }
+    context->_pTexLoadedList = igIntList::instantiateFromPool(func_001AEDF0(context));
+    igRef<igIntList>::release(context->_pTexLoadedList);
+}
 
 extern "C" void func_001C2CC0(igPsx2VisualContext* context, int keep) {
     for (int i = ((igPsx2TexList*)context->_pTexList)->_count - 1; i > -1; i--) {
