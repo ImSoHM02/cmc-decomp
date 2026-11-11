@@ -339,7 +339,7 @@ struct Ps2DListTable { unsigned short _count; unsigned short _freeCapacity; unsi
 extern "C" char D_00436A20[]; /* ">> internal list [%s] extpanded %d" (a second copy) */
 extern "C" char D_00435450[]; /* "IG_GFX_VC_RENDERLIST_ARRAY_SIZE" */
 extern "C" bool D_0046EA14;
-extern "C" int func_001BF7D0(igPsx2VisualContext* context, int a, int b, short* packet, int handle);
+extern "C" int func_001BF7D0(igPsx2VisualContext* context, char** positions, char** normals, short* packet, int handle);
 extern "C" int func_00244690(short* packet); /* returns the packet's short at 0x30 widened (alch124: the callers here do not sign-extend) */
 extern "C" void func_002446B0(short* packet);
 extern "C" void func_0023FD90(int a, int b);
@@ -8804,7 +8804,76 @@ igIndexArray* igPsx2VisualContext::vfuncF0() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualContextFiUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc11C__19igPsx2VisualContextFiiii);
+extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
+                              void (*draw)(int), void (*drawIndexed)(int, unsigned short*));
+extern "C" void func_001B6840(igPsx2VisualContext* context, int first);
+extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex);
+extern "C" void func_00247790(int count);
+extern "C" void func_002482E0(int count);
+extern "C" void func_002494B0(int count, unsigned short* indices);
+extern "C" void func_00247F20(int count);
+extern "C" void func_00248CF0(int count, unsigned short* indices);
+extern "C" void func_00248680(int count, unsigned int* lengths);
+extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence);
+
+void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIndex) {
+    if (_pVertexArray) {
+        char* positions = NULL;
+        char* normals = NULL;
+        int result = func_001BF7D0(this, &positions, &normals, (short*)-1, -1);
+        func_001B59A0(this);
+        unsigned int* lengths = (unsigned int*)_pStripLengthArray->_lengthData + lengthIndex;
+        switch (mode) {
+        case 0:
+            for (int i = 0; i < count; i++) {
+                func_001B6630(this, *lengths, offset, positions, normals, func_00247790, NULL);
+                offset += *lengths;
+                lengths++;
+            }
+            break;
+        case 2:
+            for (int i = 0; i < count; i++) {
+                func_001B6630(this, *lengths, offset, positions, normals, func_002482E0, func_002494B0);
+                offset += *lengths;
+                lengths++;
+            }
+            break;
+        case 1:
+            if (_pIndexArray) {
+                for (int i = 0; i < count; i++) {
+                    func_001B6630(this, *lengths, offset, positions, normals, func_00247F20, func_00248CF0);
+                    offset += *lengths;
+                    lengths++;
+                }
+            } else {
+                unsigned int component = _texCoordIndex[0] + 11;
+                char* p = (char*)_pVertexArray->_vdata[component];
+                char* texCoords = NULL;
+                if (p) {
+                    texCoords = p + offset * 8;
+                }
+                p = (char*)_pVertexArray->_vdata[2];
+                char* colors = NULL;
+                if (p) {
+                    colors = p + offset * 4;
+                }
+                func_001B6840(this, offset);
+                func_00247010(positions + offset * 12, normals + offset * 12, colors, texCoords);
+                func_00248680(count, lengths);
+            }
+            break;
+        }
+        func_001B5A50(this);
+        if (result == 1) {
+            func_001B6E70(_pVertexArray, func_00246520());
+        }
+        if (_pVertexArray->_usageFlags & 4) {
+            _pVertexArray->_lSequence = func_00246520();
+        }
+    } else {
+        func_001C7750(this, mode + 0x2000, count, offset, lengthIndex);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
 
