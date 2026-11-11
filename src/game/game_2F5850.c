@@ -1155,11 +1155,11 @@ s32 func_002F80B0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F80B0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002F8190(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    u8 b = op[2];
     u16 tempo = (op[1] << 8) | op[0];
+    u8 b = op[2];
+    u8 mode = op[3];
 
     if (tempo > 0xEF1) {
         tempo = 0xEF1;
@@ -1167,7 +1167,7 @@ s32 func_002F8190(void) {
     if (tempo < 0xF) {
         tempo = 0xF;
     }
-    if (op[3] == 0) {
+    if (mode == 0) {
         func_002FE590((tempo << 8) + 0x12000000 + b);
     } else {
         func_002FE590((tempo << 8) + 0x16000000 + b);
@@ -1175,9 +1175,6 @@ s32 func_002F8190(void) {
     D_0048FD40.pos += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F8190);
-#endif
 
 s32 func_002F8250(void) {
     return 1;
