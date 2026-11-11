@@ -11154,7 +11154,18 @@ int igPsx2VertexArray1_1::vfunc58(unsigned int* format, int count, int access, i
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C5980);
+/* Creates a skinned vertex array's blend lists: the wait sequences and blended positions when it has blend units, the blended normals when the format has normals. */
+extern "C" void func_001C5980(igPsx2VertexArray1_1* array) {
+    unsigned int* format = array->vfunc5C();
+    unsigned char units = (*format & 0xF0) >> 4;
+    if (units > 0) {
+        array->_pWaitSeqList.instantiate(func_00160E30(array));
+        array->_pBlendedVertsList.instantiate(func_00160E30(array));
+        if (*format & 2) {
+            array->_pBlendedNormsList.instantiate(func_00160E30(array));
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C5AC0);
 
