@@ -92,6 +92,9 @@ Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
 void func_002603A0(Ps2VramBlock* block);
 /* Binds the block for drawing; func_001B3F80 tests the result for nonzero (alch282). */
 int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
+/* Called in this order at the end of igPsx2VisualContext::vfunc2AC's frame (rename17). */ /* hand: rename19 */
+void func_0025B1F0();
+void func_0025B2E0();
 }
 
 #endif
