@@ -9525,7 +9525,14 @@ extern "C" int func_002094D0(int* value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
 
-extern "C" void func_0021E930(igNode* node, igCommonTraversal* traversal, igMatrix44f* matrix, long time);
+/* hand: alch312. A view of the igTransform subclass with meta D_00473000 (name unknown;
+   func_0020CBA0 is its common-traversal callback): a world matrix at 0x6C and an
+   igMatrixObject at 0xAC that receives it. */
+struct UnkWorldTransform : public igTransform {
+    igMatrix44f _world; /* 0x6C */
+    igObject* _matrixObject; /* 0xAC */
+};
+extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traversal, igMatrix44f* matrix, long time);
 
 extern "C" int func_00209660(igCommonTraversal* traversal, igNode* node) {
     igAttrStackManager* manager = traversal->_attrStack._ptr;
@@ -9534,10 +9541,10 @@ extern "C" int func_00209660(igCommonTraversal* traversal, igNode* node) {
         int last = stack->_count - 1;
         igModelViewMatrixAttr* top = ((igModelViewMatrixAttr**)stack->_data)[last];
         igMatrix44f* matrix = &top->_m;
-        func_0021E930(node, traversal, matrix, traversal->vfunc60());
+        func_0021E930((UnkWorldTransform*)node, traversal, matrix, traversal->vfunc60());
     } else {
         igMatrix44f identity;
-        func_0021E930(node, traversal, &identity, traversal->vfunc60());
+        func_0021E930((UnkWorldTransform*)node, traversal, &identity, traversal->vfunc60());
     }
     return 0;
 }
@@ -10010,7 +10017,38 @@ void igEnvironmentMapShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc24__23igEnvironmentMapShader2Fv);
+void igEnvironmentMapShader2::vfunc24() {
+    igAttrListList* pushLists = _attrPushLists;
+    int pushCount = pushLists->_count;
+    for (int i = 0; i < pushCount; i++) {
+        igObject* object = ((igObject**)pushLists->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    int n = pushLists->_count;
+    for (int j = 0; j < n; j++) {
+        ((igObject**)pushLists->_data)[j] = NULL;
+    }
+    pushLists->_count = 0;
+    igAttrListList* popLists = _attrPopLists;
+    int popCount = popLists->_count;
+    for (int k = 0; k < popCount; k++) {
+        igObject* object = ((igObject**)popLists->_data)[k];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    int m = popLists->_count;
+    for (int l = 0; l < m; l++) {
+        ((igObject**)popLists->_data)[l] = NULL;
+    }
+    popLists->_count = 0;
+    if (!func_0015D920(getMeta(), true)) {
+        vfuncC0();
+    }
+    igGroup::vfunc24();
+}
 
 igMetaObject* igEnvironmentMapShader2::getMeta() {
     return _Meta;
@@ -10487,7 +10525,24 @@ extern "C" void func_00214CC0(igObject* object, void* arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214D40);
+extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const char* name);
+
+/* Loads the implementation registry named by _implementationName unless one is loaded and
+   reload is false; a different registry drops the interface (registry, file name and section)
+   before it is stored. Returns whether an implementation is held. */
+extern "C" bool func_00214D40(igIniShaderFactory* factory, bool reload) {
+    if (!reload && factory->_implementation) {
+        return true;
+    }
+    igRef<igRegistry> registry = func_0021B890(factory, factory->_implementationName._string);
+    if (registry != factory->_implementation) {
+        factory->_interface = NULL;
+        factory->_interfaceFileName = (const char*)NULL;
+        factory->_interfaceSection = -1;
+        factory->_implementation = registry;
+    }
+    return factory->_implementation != NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214EE0);
 
@@ -10548,7 +10603,25 @@ extern "C" igStringRef func_0021B260(igStringRefList* list) {
     return ((igStringRef*)list->_data)[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igIniShaderFactoryFP14igSimpleShaderP12igShaderDataPv);
+extern "C" bool func_00219A80(igIniShaderFactory* factory, igSimpleShader* shader, void* arg);
+
+/* Builds the shader from the reloaded implementation with the data and the shader's pool held
+   for the call; falls back to igShaderFactory's build when there is no implementation or the
+   build fails. */
+bool igIniShaderFactory::vfunc54(igSimpleShader* shader, igShaderData* data, void* arg) {
+    bool fallback = true;
+    if (func_00214D40(this, true)) {
+        _data = (igInterpretedShaderData*)data;
+        _mp = func_00160E30(shader);
+        fallback = !func_00219A80(this, shader, arg);
+    }
+    if (fallback) {
+        igShaderFactory::vfunc54(shader, data, arg);
+    }
+    _data = NULL;
+    _mp = NULL;
+    return !fallback;
+}
 
 void igIniShaderFactory::vfunc60() {
     func_00163AB0(_fileCache);
@@ -10723,7 +10796,42 @@ igMetaObject* igGeometry::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021E930);
+extern igMetaField* igMatrixObject_k_m;
+
+/* Updates the transform at time, composes its matrix with the parent's into its world matrix
+   (copied to its matrix object), then walks its children: a child of the same class
+   recursively, any other child under a model-view matrix attr holding the composed matrix. */
+extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traversal, igMatrix44f* matrix, long time) {
+    node->vfunc94(time);
+    igMatrix44f m;
+    func_001D9B90(&m, &node->_m, matrix);
+    func_001D9B90((igMatrix44f*)((char*)node->_matrixObject + igMatrixObject_k_m->_offset), &node->_world, &m);
+    int count;
+    if (node->_childList) {
+        count = node->_childList->_count;
+    } else {
+        count = 0;
+    }
+    for (int i = 0; i < count; i++) {
+        igModelViewMatrixAttrPool* pool;
+        igModelViewMatrixAttr* attr;
+        igNode* child = ((igNode**)node->_childList->_data)[i];
+        if (D_00473000 == child->getMeta()) {
+            func_0021E930((UnkWorldTransform*)child, traversal, &m, time);
+        } else {
+            pool = traversal->_matrixPool;
+            if (pool->_freeIndex >= pool->_count) {
+                func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+            }
+            attr = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+            attr->setM(m);
+            igAttrStackManager* stack = traversal->_attrStack;
+            func_00201A90(stack, attr);
+            func_0022EA60(traversal, child);
+            func_00201B60(stack, attr);
+        }
+    }
+}
 
 int igLightSet::vfunc70() {
     return 1;
