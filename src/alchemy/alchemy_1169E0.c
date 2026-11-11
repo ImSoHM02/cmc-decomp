@@ -516,6 +516,8 @@ extern "C" char D_0042A150[];
 struct igMemoryPoolArray {
     static void* operator new(size_t size); /* 0x15AB70: from igArkCore's _unknown30 pool */ /* hand: rename11 */
     igMemoryPoolArray(); /* 0x15A980: capacity 64, cleared */ /* hand: rename11 */
+    ~igMemoryPoolArray(); /* 0x15A9F0: frees _data through igArkCore's _unknown30 pool */ /* hand: rename12 */
+    static void operator delete(void* block); /* 0x15AB90: into igArkCore's _unknown30 pool */ /* hand: rename12 */
     igMemoryPool** _data;
     int _count;
     int _capacity; /* 0x08 64 from func_0015A980 */ /* hand: alch266 */
@@ -13472,11 +13474,9 @@ extern "C" void func_00153C90(igMemoryPool* pool) {
     D_00470AA0 = pool;
 }
 
-extern "C" void* func_0015A9F0(igMemoryPoolArray* array, short flag);
-
 extern "C" void func_00153D40(igMemoryPool* pool) {
-    func_0015A9F0(D_00470AB0, 1);
-    func_0015A9F0(D_00470AB8, 1);
+    delete D_00470AB0;
+    delete D_00470AB8;
     D_00470AB0 = NULL;
     D_00470AB8 = NULL;
     pool->vfunc16C();
@@ -13884,17 +13884,10 @@ igMemoryPoolArray::igMemoryPoolArray() {
     memset(_data, 0, _capacity * sizeof(igMemoryPool*));
 }
 
-extern "C" void func_0015AB90(void* block);
-extern "C" void* func_0015A9F0(igMemoryPoolArray* array, short flag) {
-    if (array) {
-        if (array->_data) {
-            D_00470908->_unknown30->vfuncF4(array->_data);
-        }
-        if (flag > 0) {
-            func_0015AB90(array);
-        }
+igMemoryPoolArray::~igMemoryPoolArray() {
+    if (_data) {
+        D_00470908->_unknown30->vfuncF4(_data);
     }
-    return array;
 }
 
 extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool) {
@@ -13921,7 +13914,7 @@ void* igMemoryPoolArray::operator new(size_t size) {
     return D_00470908->_unknown30->vfuncC4(size);
 }
 
-extern "C" void func_0015AB90(void* block) {
+void igMemoryPoolArray::operator delete(void* block) {
     D_00470908->_unknown30->vfuncF4(block);
 }
 
@@ -14820,7 +14813,7 @@ void igObject::vfunc08(int arg) {
 void igObject::vfunc0C() {
 }
 
-void igObject::vfunc10() {
+void igObject::vfunc10(igObject* source) {
 }
 
 void igObject::vfunc20(int arg) {
@@ -14829,7 +14822,7 @@ void igObject::vfunc20(int arg) {
 void igObject::vfunc24() {
 }
 
-void igObject::vfunc14() {
+void igObject::vfunc14(igObject* source) {
 }
 
 bool igObject::vfunc18() {
@@ -15008,9 +15001,28 @@ extern "C" void func_00160430(igObject* object, igObject* source) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001604D0);
+/* Deep copy: slot 0x44 on both objects, func_0015CA40 with source on each field the class adds to igObject's, then slot 0x10. */
+extern "C" void func_001604D0(igObject* object, igObject* source) {
+    igMetaObject* meta = object->getMeta();
+    object->vfunc44();
+    source->vfunc44();
+    __internalObjectList* fields = meta->_metaFields;
+    int count = fields->_count;
+    for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
+        func_0015CA40((igMetaField*)fields->_data[i], object, source);
+    }
+    object->vfunc10(source);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001605A0);
+/* Shallow copy: func_0015CA30 with source on each field the class adds to igObject's, then slot 0x14. */
+extern "C" void func_001605A0(igObject* object, igObject* source) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count = fields->_count;
+    for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
+        func_0015CA30((igMetaField*)fields->_data[i], object, source);
+    }
+    object->vfunc14(source);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160650);
 
@@ -16105,7 +16117,15 @@ extern "C" void func_001680E0() {
     D_0046E844 = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168110);
+extern "C" igDirectory* func_00168400(igResource* resource);
+extern "C" char D_0042B1F0[];
+/* The directory a resource knows by name: func_00168400's for D_0042B1F0, else the one in its directory list. */
+extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name) {
+    if (strcmp(name, D_0042B1F0) == 0) {
+        return func_00168400(resource);
+    }
+    return (igDirectory*)func_00161F90(resource->_directoryList, igDirectory_k_name, name);
+}
 
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory) {
     func_00161B00(resource->_directoryList, directory);
@@ -16150,7 +16170,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169540);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
 
-extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key);
+extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name);
 extern "C" void func_00169540(igDirectory* directory, const char* a, const char* b);
 extern "C" void func_00169890(igDirectory* directory);
 extern "C" char D_0042B260[];
@@ -19286,7 +19306,21 @@ extern "C" void func_00186AD0(unsigned int* bits, unsigned int index, unsigned i
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186B40);
+/* Counts the two-bit entries from index on (at most count, within the 0x4000) whose value under mask is value. */
+extern "C" unsigned int func_00186B40(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value, unsigned int mask) {
+    unsigned int found = 0;
+    while (index < 0x4000) {
+        if (!count--) {
+            return found;
+        }
+        if ((func_00186A60(bits, index) & mask) != value) {
+            return found;
+        }
+        found++;
+        index++;
+    }
+    return found;
+}
 
 /* Counts the 0x4000 two-bit entries of a packed array by value. */
 extern "C" void func_00186BF0(unsigned int* bits, int* counts) {
