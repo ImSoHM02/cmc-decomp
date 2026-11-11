@@ -9528,7 +9528,7 @@ public:
 
     int _unknown08;
     int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
-    int _unknown10;
+    igRef<igMemoryPoolContextInfo> _contextInfo; /* 0x10 (alch361: func_001568F0 rebuilds it) */
     igNamedPoolRecord _records[40];
 };
 
@@ -15618,7 +15618,70 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155FA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001567F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001568F0);
+extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item);
+extern "C" void func_00159790(igMemoryPoolContextInfo* info);
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
+                             int defaultValue, int create);
+extern "C" const char* D_003F02CC; /* D_003F02C0[3]: the splitter starts a label there */
+extern "C" const char D_0042A4D0[];
+extern "C" const char D_0042A4E0[];
+extern "C" const char D_0042A4F8[];
+extern "C" const char D_0042A500[];
+extern "C" const char D_0042A510[];
+/* Rebuilds the pool table's context info: an igMemoryPoolInfo per named pool (the first 24),
+   then the registry's section over them when one is given. */
+extern "C" igResult func_001568F0(igNamedPoolTable* table, igRegistry* registry, const char* section) {
+    int i;
+    igMemoryPoolInfo* info;
+    igNamedPoolRecord* record = table->_records;
+    if (table->_contextInfo) {
+        func_00159790(table->_contextInfo);
+        table->_contextInfo = NULL;
+    }
+    table->_contextInfo.instantiate(func_00159600(3));
+    for (i = 0; i < 24; i++) {
+        info = igMemoryPoolInfo::instantiateFromPool(func_00159600(3));
+        func_0015EC00(info, table->vfunc60(i));
+        info->_handleName = D_003F02C0[i];
+        switch (i) {
+        case 5: {
+            int size;
+            func_00166100(D_00470908->_registry, 2, D_0042A4D0, &size, 0, 0);
+            func_00166100(D_00470908->_registry, 2, D_0042A4E0, &size, size, 0);
+            if (size) {
+                if (size > 0x4000) {
+                    size = 0x4000;
+                }
+                info->_address = 0x70000000;
+                info->_size = 0x4000;
+                info->_arenaType = D_0042A4F8;
+                info->_source = D_0042A500;
+                info->_size = size;
+            } else {
+                info->_aliasedTo = D_003F02C0[0];
+            }
+            break;
+        }
+        case 1:
+        case 4:
+            info->_aliasedTo = D_003F02CC;
+            break;
+        default:
+            info->_aliasedTo = D_003F02C0[0];
+            break;
+        }
+        if (!info->_scope._string || !info->_scope._string[0]) {
+            info->_scope = D_0042A510;
+        }
+        func_001596F0(table->_contextInfo, info);
+        record->_object84 = info;
+        record++;
+    }
+    if (registry && section && *section) {
+        table->_contextInfo->vfunc5C(registry, section);
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00156E70);
 
