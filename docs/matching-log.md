@@ -6162,3 +6162,8 @@ Lane on the null-default delay slot (from `3ca24513`).
 - Exact in place: `func_0024A0E0` (alchemy_246400, 380 bytes; lever: `int addr` parameter, the game does not re-sign-extend it; the prototype of the guarded `func_0024A0A0` added above it), `func_00251BA0` (alchemy_251940, 496 bytes; levers: the sixteen matrix elements as locals loaded in the game's order and declared column by column in reverse (`float m33, m23, m13, m03;` ...), since 3.0.3 gives f20 and the lowest spill slot to the first declared; the scale loop as `do`/`while`).
 - Guarded: `func_002466E0` (row). Row only: `func_0024E050`.
 - Not started (16-byte templates copied with `lq`/`sq` into the stack: needs a 16-byte aligned template type first): `func_0024D8E0`, `func_0024DB90`, `func_0025B000` (24-byte SemaParam template, `lq` + `ld`).
+
+## ps2l4
+- Type lever found for the template family: a plain struct copy of a 16-byte aligned global into a stack local gives 3.0.3's `lq`/`sq` (the SemaParam template in `func_0025B000` gives `lq` + `ld`); a struct of `u64` bitfields (`u64 _0 : 60; u64 _7hi : 4; s64 _8;`) gives the `ld`/`sd` pair copy into the packet and the `lbu`/`sb` NREG write. No `__int128` union needed.
+- `u64` constants: 3.0.3 builds `(u64)-1` the long way (`li 0xffff; dsll; ori; dsll32; or`) and an `int -0x12` stored into a `u64` field as `0xFFFFFFEE`; `-1LL`/`0xELL` give `li`.
+- Guarded (rows): `func_0024D8E0` (78), `func_0024DB90` (49), `func_00256EB0` (107), `func_0025B000` (32). `D_0047D578` is `s64`; 246400's `Ps2Sched` gained `_28`, `Ps2DrawCtx` starts with `s64 _000[0x24]` (the GS register mirror indexed by register number).
