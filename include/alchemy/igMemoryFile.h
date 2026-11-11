@@ -29,7 +29,7 @@ public:
     virtual int vfunc7C(); /* 0x7C getc */ /* (alch120) */ /* hand: body and symbol rename (alch143) */
     virtual int vfunc80(int c); /* 0x80 override; ungetc(c) (alch123) */
     virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
-    virtual char* vfunc88(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: rename14 */
+    virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: rename14, name rename18 */
     virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
     virtual int vfunc90(int offset, int whence); /* 0x90 seek in the buffer: -1 outside it */ /* hand: rename5 */
     virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */

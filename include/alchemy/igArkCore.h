@@ -13,11 +13,14 @@ class igEventTracker; /* hand: alch252 */
 class igArkCore {
 public:
     bool _poolsReady; /* 0x00 set: func_00159510/func_00159550 go through igObject's operator new/delete, else malloc/free */ /* hand: alch39 */
-    unsigned char _unknown01[0x15 - 0x01]; /* hand: alch39 */
+    unsigned char _unknown01[0x14 - 0x01]; /* hand: alch39 */
+    bool _unknown14; /* 0x14 cleared by func_00134F50 */ /* hand: rename18 */
     bool _unknown15; /* 0x15 set by func_00135F90 (before the event tracker's "exitPre"); func_00134DA0 calls that when it is clear */ /* hand: alch252 */
-    unsigned char _unknown16[0x18 - 0x16]; /* hand: alch252 */
+    bool _unknown16; /* 0x16 cleared by func_00134F50 */ /* hand: rename18 */
+    unsigned char _unknown17; /* hand: rename18 */
     __internalObjectList* _metaObjectList; /* 0x18 func_00136F70 appends to it, func_00136F80 finds a meta object in it by name */ /* hand: alch78 */
-    unsigned char _unknown1C[0x24 - 0x1C]; /* hand: alch78 */
+    unsigned char _unknown1C[0x20 - 0x1C]; /* 0x1C not cleared by func_00134F50 */ /* hand: alch78, rename18 */
+    void* _unknown20; /* 0x20 cleared by func_00134F50 */ /* hand: rename18 */
     __internalObjectList* _unknown24; /* 0x24 func_00136FC0 appends to it (called from func_0015BF90, the enum meta maker) */ /* hand: alch78 */
     __internalObjectList* _unknown28; /* 0x28 func_00136FD0 appends function pointers to it (func_0015E080, called from arkRegisterFields bodies) */ /* hand: alch78 */
     __internalObjectList* _unknown2C; /* 0x2C a list of function pointers: func_00136FE0 appends to it after calling one on every meta object, func_00137060 calls them all with one argument */ /* hand: alch269 */
@@ -26,12 +29,31 @@ public:
     igRegistry* _registry; /* 0x38 read with func_001661C0 (igPsx2ControllerManager::init: "supportMultitap") */ /* hand: alch2 */
     igDriverDatabase* _driverDatabase; /* 0x3C igVisualContext::vfunc74 hands it the context list and the registry (alch132) */
     void* _unknown40; /* 0x40 read by func_001691E0 */ /* hand: alch72 */
-    unsigned char _unknown44[0x50 - 0x44]; /* hand: alch72 */
+    void* _unknown44; /* 0x44 cleared by func_00134F50 */ /* hand: rename18 */
+    void* _unknown48; /* 0x48 cleared by func_00134F50 */ /* hand: rename18 */
+    void* _unknown4C; /* 0x4C cleared by func_00134F50 */ /* hand: rename18 */
     igSymbolTable* _symbolTable; /* 0x50 func_00157810 builds it from the executable's ELF file (igElfFile slot 0x68); igCallStackTracer::vfunc5C tests it */ /* hand: alch195 */
     igEventTracker* _eventTracker; /* 0x54 func_00135F90 calls its slot 0xB0, then func_0013FE10(tracker, "exitPre") */ /* hand: alch252 */
-    unsigned char _unknown58[0x75 - 0x58]; /* hand: alch252 */
+    void* _unknown58; /* 0x58 cleared by func_00134F50 */ /* hand: rename18 */
+    bool _unknown5C; /* 0x5C cleared by func_00134F50 */ /* hand: rename18 */
+    unsigned char _unknown5D[0x60 - 0x5D]; /* hand: rename18 */
+    void* _unknown60; /* 0x60 cleared by func_00134F50 */ /* hand: rename18 */
+    void* _unknown64; /* 0x64 cleared by func_00134F50 */ /* hand: rename18 */
+    void* _unknown68; /* 0x68 cleared by func_00134F50 */ /* hand: rename18 */
+    void* _unknown6C; /* 0x6C cleared by func_00134F50 */ /* hand: rename18 */
+    bool _unknown70; /* 0x70..0x74, 0x76: flags cleared by func_00134F50 */ /* hand: rename18 */
+    bool _unknown71; /* hand: rename18 */
+    bool _unknown72; /* hand: rename18 */
+    bool _unknown73; /* hand: rename18 */
+    bool _unknown74; /* hand: rename18 */
     bool _failOnDllVersionMismatch; /* 0x75 func_00134EF0 reports a header version other than 3000 only when set (message names the alchemy.ini CORE key) */ /* hand: alch252 */
-    unsigned char _unknown76[0x8C - 0x76]; /* hand: alch252 */
+    bool _unknown76; /* hand: rename18 */
+    unsigned char _unknown77; /* hand: rename18 */
+    int _unknown78; /* 0x78 set to 0x80000 by func_00134F50 */ /* hand: rename18 */
+    int _unknown7C; /* 0x7C..0x88 set to -1 by func_00134F50 */ /* hand: rename18 */
+    int _unknown80; /* hand: rename18 */
+    int _unknown84; /* hand: rename18 */
+    int _unknown88; /* hand: rename18 */
     char _unknown8C[0x80]; /* 0x8C a format string, set by func_001370E0, which points D_003F0018 (igEventTracker::vfunc90's first format) at it */ /* hand: alch266 */
     char _unknown10C[0x80]; /* 0x10C a format string, set by func_00137150 (D_003F0020) */ /* hand: alch266 */
     char _unknown18C[0x80]; /* 0x18C a format string, set by func_001371C0 (D_003F0028) */ /* hand: alch266 */
