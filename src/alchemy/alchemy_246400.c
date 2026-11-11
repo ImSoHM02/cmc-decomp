@@ -528,58 +528,7 @@ extern "C" void func_0024D8B0()
     }
 }
 
-#ifdef NON_MATCHING
-struct Ps2GifTagT { u64 _0 : 60; u64 _7hi : 4; s64 _8; };
-union Ps2GifTagQ { __int128 _q; Ps2GifTagT _t; };
-struct Ps2DrawCtxR { char _000[0x1B0]; s64 _1B0; s64 _1B8; };
-extern Ps2GifTagQ D_003F9130;
-extern Ps2GifTag D_003F9100;
-extern Ps2VifCode D_003F9110;
-extern Ps2VifCode D_003F9118;
-extern Ps2VifCode D_003F9120;
-extern Ps2VifCode D_003F9128;
-extern Ps2VifCode D_0047C568;
-extern int D_0047C4E0;
-extern "C" int func_00241230(int i);
-
-extern "C" void func_0024D8E0()
-{
-    __int128* p = (__int128*)D_0047A5A4->_30;
-    Ps2GifTagQ tag = D_003F9130;
-    __int128* q;
-    Ps2DrawCtxR* ctx;
-    D_003F9120._0 = func_00241230(D_0047C4E0);
-    tag._t._7hi = 2;
-    D_003F9100._0 = 5;
-    *(Ps2GifTag*)p = D_003F9100;
-    D_003F9118._0 = 2;
-    D_003F9110._2 = 3;
-    ((Ps2VifCode*)p)[4] = D_003F9128;
-    ((Ps2VifCode*)p)[5] = D_0047C568;
-    ((Ps2VifCode*)p)[6] = D_003F9118;
-    ((Ps2VifCode*)p)[7] = D_003F9110;
-    p += 2;
-    *(Ps2GifTagT*)p = tag._t;
-    ctx = (Ps2DrawCtxR*)D_0047C420;
-    q = p + 1;
-    ((s64*)q)[0] = ctx->_1B8;
-    ((s64*)q)[1] = 0x62;
-    q++;
-    ((s64*)q)[0] = ctx->_1B0;
-    ((s64*)q)[1] = 0x61;
-    ((Ps2GifTagT*)p)->_8 = -0x12LL;
-    q++;
-    D_003F9118._0 = 3;
-    ((Ps2VifCode*)q)[0] = D_003F9118;
-    ((Ps2VifCode*)q)[1] = D_003F9120;
-    ((Ps2VifCode*)q)[2] = D_0047C568;
-    ((Ps2VifCode*)q)[3] = D_003F9128;
-    q++;
-    D_0047A5A4->_30 = (int)q;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D8E0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DA70);
 
