@@ -513,7 +513,7 @@ extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* 
 
 /* hand: alch9. Unnamed non-virtual routines of this unit, called on the object they take. */
 extern "C" {
-void func_001FECE0(igAnimationCombiner* combiner);
+bool func_001FECE0(igAnimationCombiner* combiner);
 void func_00200290(igAttrStack* stack);
 void func_002017F0(igAttrStackManager* manager);
 void func_00222830(igNode* node, int flags);
@@ -8664,7 +8664,49 @@ extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animat
     return func_001FE720(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority, binding);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FECE0);
+extern "C" void func_0022B060(igObjectPool* pool, igObject* object);
+extern "C" void func_001FEFB0(igRef<igAnimationState>* ref, igAnimationState* state);
+extern "C" void func_001FEF30(igRef<igTransformSource>* ref, igTransformSource* source);
+extern "C" void func_001FEF10(igQuaternionf* q, float x, float y, float z, float w);
+extern "C" void func_001FEF00(igVec3f* v, float x, float y, float z);
+
+/* Clears the combiner: every animation state goes back to its pool, and every bone's bone
+   infos are reset and go back to theirs. False when no animation state is playing. */
+extern "C" bool func_001FECE0(igAnimationCombiner* combiner) {
+    igAnimationStateList* states = combiner->_animationStateList;
+    int count = states->_count;
+    int boneCount = combiner->_animHierarchy->vfunc58();
+    if (count == 0) {
+        return false;
+    }
+    combiner->_cacheValid = false;
+    count = states->_count;
+    for (int i = 0; i < count; i++) {
+        func_0022B060(D_00473BD8, ((igAnimationState**)states->_data)[0]);
+        states->removeAt(0);
+    }
+    for (int bone = 0; bone < boneCount; bone++) {
+        igAnimationCombinerBoneInfoList* list =
+            ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+        int infoCount = list->_count;
+        igAnimationCombinerBoneInfo* info;
+        int j;
+        for (j = 0; j < infoCount; j++) {
+            info = ((igAnimationCombinerBoneInfo**)list->_data)[0];
+            func_001FEFB0(&info->_animationState, NULL);
+            func_001FEF30(&info->_transformSource, NULL);
+            func_001FEF10((igQuaternionf*)&info->_constantQuaternion, 0.0f, 0.0f, 0.0f, 0.0f);
+            func_001FEF00(&info->_constantTranslation, 0.0f, 0.0f, 0.0f);
+            info->_priority = 0;
+            info->_useAnimationTranslation = false;
+            info->_lastKeyframe = 1;
+            info->_reflect = -1;
+            func_0022B060(D_00473BC0, info);
+            list->removeAt(0);
+        }
+    }
+    return true;
+}
 
 extern "C" void func_001FEF00(igVec3f* v, float x, float y, float z) {
     v->x = x;
@@ -9621,12 +9663,13 @@ void igCommonTraversal::vfunc7C() {
 }
 
 
-extern "C" int func_00208110(igNamedObject** a, igNamedObject** b) {
-    const char* nameA = (*a)->_name._string;
+/* Orders the segment override names (igStringObj) by text, for the sorted search. */
+extern "C" int func_00208110(igStringObj** a, igStringObj** b) {
+    const char* nameA = (*a)->_buffer;
     if (!nameA) {
         nameA = D_003F0408;
     }
-    const char* nameB = (*b)->_name._string;
+    const char* nameB = (*b)->_buffer;
     if (!nameB) {
         nameB = D_003F0408;
     }
@@ -9635,7 +9678,35 @@ extern "C" int func_00208110(igNamedObject** a, igNamedObject** b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208140);
 
+#ifdef NON_MATCHING
+extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+extern "C" void func_0016AEE0(igStringObj* string);
+
+/* Pops the top node of the named segment override stack and returns it; the name and its
+   stack are dropped when the stack is left empty. NULL for a name not in the list. */
+extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name) {
+    igCommonTraversal* common = (igCommonTraversal*)traversal;
+    igStringObj* key = func_0011A840(NULL);
+    func_0016ACE0(key, name);
+    func_0016AEE0(key);
+    int index = common->_segmentOverrideNames->sortedFind(key, func_00208110);
+    if (index < 0) {
+        return NULL;
+    }
+    igNodeList* stack = ((igNodeList**)common->_segmentOverrideStacks->_data)[index];
+    igNode* top = stack->get(stack->getCount() - 1);
+    stack->removeAt(stack->_count - 1);
+    if (stack->_count == 0) {
+        common->_segmentOverrideNames->removeAt(index);
+        common->_segmentOverrideStacks->removeAt(index);
+    }
+    igObjectRef::release(key);
+    return top;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002082C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002084F0);
 
@@ -10055,7 +10126,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 #endif
 
 extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
-extern "C" void func_002082C0(igTraversal* traversal, const char* name);
+extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
 extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
     int result;
