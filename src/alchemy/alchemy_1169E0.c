@@ -9720,9 +9720,48 @@ bool igCallStackTracer::vfunc5C() {
     return false;
 }
 
+#ifdef NON_MATCHING
+igResult igCallStackTracer::vfunc60(unsigned int key, char* name, char* buffer, int size) {
+    char symbol[0x100];
+    char file[0x100];
+    int line;
+    int x;
+    igResult result = vfunc64(key, symbol, 0xFF, &line, file, 0xFF, &x);
+    vfunc68(key, symbol, line, file, x, name, buffer, size);
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__17igCallStackTracerFUiPcPci);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" const char D_004299F0[];
+
+igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+    igSymbolTable* table = D_00470908->_symbolTable;
+    if (table != NULL && table->vfunc54()) {
+        unsigned int start = 0;
+        unsigned int size = 0;
+        if (table->vfunc64(key, symbol, symbolSize, &start, &size, file, fileSize, x) == D_0042B270) {
+            *line = key - start;
+            return D_0042B270;
+        }
+    }
+    if (symbol) {
+        char text[0x14];
+        sprintf(text, D_004299F0, key);
+        strncpy(symbol, text, symbolSize);
+    }
+    *line = 0;
+    if (file) {
+        *file = 0;
+    }
+    *x = 0;
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__17igCallStackTracerFUiPciPiPciPi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__17igCallStackTracerFUiPciPciPcPci);
 
