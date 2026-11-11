@@ -39,6 +39,8 @@ struct igVec3f {
     }
     /* hand: vecops1. As igVec2f's (0x1A4D20). */
     igVec3f& operator=(const igVec3f& o) { x = o.x; y = o.y; z = o.z; return *this; }
+    /* hand: alch348. Member-wise add (the tangent-space sums, 0x233B80). */
+    igVec3f& operator+=(const igVec3f& o) { x += o.x; y += o.y; z += o.z; return *this; }
 };
 struct igVec4f {
     float x, y, z, w;

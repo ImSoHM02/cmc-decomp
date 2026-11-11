@@ -8725,7 +8725,83 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
+#ifdef NON_MATCHING
+extern "C" void func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* state);
+
+/* Removes one animation state from the combiner: every bone info playing it is reset and goes
+   back to its pool, the bone's base index moving to the nearest earlier override (or 0); then
+   the state goes back to its pool. A single state left becomes an override. False when the
+   state is not playing. */
+extern "C" bool func_001FF030(igAnimationCombiner* combiner, igAnimationState* state) {
+    igAnimationStateList* states = combiner->_animationStateList;
+    int count = states->_count;
+    igAnimationState* found = NULL;
+    int boneCount = combiner->_animHierarchy->vfunc58();
+    bool present = false;
+    int index;
+    for (index = 0; index < count; index++) {
+        found = ((igAnimationState**)states->_data)[index];
+        if (found == state) {
+            present = true;
+            break;
+        }
+    }
+    if (!present) {
+        return false;
+    }
+    if (found->_isCycleMatchTarget) {
+        func_001FE5F0(combiner, found);
+    }
+    combiner->_cacheValid = false;
+    for (int bone = 0; bone < boneCount; bone++) {
+        igAnimationCombinerBoneInfoList* list =
+            ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+        int infoCount = list->_count;
+        igAnimationCombinerBoneInfo* info;
+        int j;
+        for (j = 0; j < infoCount; j++) {
+            info = ((igAnimationCombinerBoneInfo**)list->_data)[j];
+            if (info->_animationState == state) {
+                func_001FEFB0(&info->_animationState, NULL);
+                func_001FEF30(&info->_transformSource, NULL);
+                func_001FEF10((igQuaternionf*)&info->_constantQuaternion, 0.0f, 0.0f, 0.0f, 0.0f);
+                func_001FEF00(&info->_constantTranslation, 0.0f, 0.0f, 0.0f);
+                info->_priority = 0;
+                info->_useAnimationTranslation = false;
+                info->_lastKeyframe = 1;
+                info->_reflect = -1;
+                func_0022B060(D_00473BC0, info);
+                list->removeAt(j);
+                if (infoCount - 1 > 0) {
+                    bool overridden = false;
+                    for (int k = infoCount - 2; k >= 0; k--) {
+                        if (((igAnimationCombinerBoneInfo**)list->_data)[k]->_animationState->_combineMode ==
+                            igAnimationState::kOverride) {
+                            overridden = true;
+                            combiner->_boneInfoListBase->set(bone, k);
+                            combiner->_cacheValid = false;
+                            break;
+                        }
+                    }
+                    if (!overridden) {
+                        combiner->_boneInfoListBase->set(bone, 0);
+                        combiner->_cacheValid = false;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    func_0022B060(D_00473BD8, found);
+    states->removeAt(index);
+    if (combiner->_animationStateList->_count == 1) {
+        ((igAnimationState**)states->_data)[0]->_combineMode = igAnimationState::kOverride;
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF030);
+#endif
 
 extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, long blendDuration, float startRatio, float endRatio, long startTime) {
     bool result = func_001FEC30(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority);
@@ -9023,7 +9099,48 @@ extern "C" void func_00200E70(igAttrStackManager* manager, igNonRefCountedAttrLi
     func_00200C80(manager, list);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200E80);
+/* The root flush: the current attribute of every stack in _attrRootUpdateList that differs
+   from its default goes to list, its index to _nextAttrUpdateList (a stack back at its default
+   has _hasChangedFromRoot cleared); then the two index lists swap. */
+extern "C" void func_00200E80(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
+    list->_count = 0;
+    int count = manager->_attrRootUpdateList->_count;
+    manager->_nextAttrUpdateList->setCount(count, sizeof(int));
+    int n = 0;
+    list->setCount(count, sizeof(igAttr*));
+    igAttr** out = (igAttr**)list->_data;
+    int* indices = (int*)manager->_attrRootUpdateList->_data;
+    int* next = (int*)manager->_nextAttrUpdateList->_data;
+    igAttrStack** stacks = (igAttrStack**)manager->_attrStacks->_data;
+    for (int i = 0; i < count; i++) {
+        int index = indices[i];
+        igAttrStack* stack = stacks[index];
+        igAttr* attr;
+        if (stack->_cachedOverride >= 0) {
+            attr = ((igAttr**)stack->_data)[stack->_cachedOverride];
+        } else if (stack->_count != 0) {
+            int last = stack->_count - 1;
+            attr = ((igAttr**)stack->_data)[last];
+        } else {
+            attr = stack->_default;
+        }
+        if (attr != stack->_default) {
+            next[n] = index;
+            out[n] = attr;
+            n++;
+        } else {
+            stack->_hasChangedFromRoot = false;
+        }
+    }
+    list->setCount(n, sizeof(igAttr*));
+    manager->_nextAttrUpdateList->setCount(n, sizeof(int));
+    {
+        igRef<igIntList> swap = manager->_nextAttrUpdateList;
+        manager->_nextAttrUpdateList = manager->_attrRootUpdateList;
+        manager->_attrRootUpdateList = swap;
+    }
+    manager->_stackChanged = false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201120);
 
@@ -13777,7 +13894,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002338A0);
 
+#ifdef NON_MATCHING
+extern "C" void func_002338A0(igVec3f* tangent, igVec3f* binormal, const igVec3f* p0, const igVec3f* p1,
+                              const igVec3f* p2, const igVec2f* t0, const igVec2f* t1, const igVec2f* t2);
+
+/* igVertexArrayHelper's per-triangle tangent space: the tangent and binormal of the triangle
+   (i0, i1, i2) from the locked positions and texture coordinates, added to each of its three
+   vertices' entries in the two lists. */
+extern "C" void func_00233B80(int i0, int i1, int i2, igVertexArrayLock positions, igVertexArrayLock texCoords,
+                              igRef<igVec3fList> tangents, igRef<igVec3fList> binormals) {
+    igVec3f tangent;
+    igVec3f binormal;
+    func_002338A0(&tangent, &binormal, (const igVec3f*)(positions._data + i0 * positions._stride),
+                  (const igVec3f*)(positions._data + i1 * positions._stride),
+                  (const igVec3f*)(positions._data + i2 * positions._stride),
+                  (const igVec2f*)(texCoords._data + i0 * texCoords._stride),
+                  (const igVec2f*)(texCoords._data + i1 * texCoords._stride),
+                  (const igVec2f*)(texCoords._data + i2 * texCoords._stride));
+    ((igVec3f*)tangents->_data)[i0] += tangent;
+    ((igVec3f*)tangents->_data)[i1] += tangent;
+    ((igVec3f*)tangents->_data)[i2] += tangent;
+    ((igVec3f*)binormals->_data)[i0] += binormal;
+    ((igVec3f*)binormals->_data)[i1] += binormal;
+    ((igVec3f*)binormals->_data)[i2] += binormal;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFv);
 
