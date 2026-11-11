@@ -3944,7 +3944,22 @@ extern "C" bool func_001D8BF0(igVolume* volume, igRay* ray) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8C00);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8EC0);
+extern "C" int func_0015DEB0(igMetaObject* meta);
+extern "C" igMetaObject* func_0015DEE0(igMetaObject* meta, int index);
+extern "C" igObjectRef func_0015D390(igMetaObject* meta, igMemoryPool* pool);
+
+/* A list holding one new instance of every registered volume class. */
+extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool) {
+    igMetaObject* meta = igVolume::_Meta;
+    unsigned int count = func_0015DEB0(meta);
+    igRef<igVolumeList> list(igVolumeList::instantiateFromPool(pool), igTakeOver);
+    func_00161BB0(list, count);
+    for (unsigned int i = 0; i < count; i++) {
+        igRef<igVolume> volume = (igVolume*)func_0015D390(func_0015DEE0(meta, i), pool)._ptr;
+        list->setObject(i, volume);
+    }
+    return list;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D90E0);
 
