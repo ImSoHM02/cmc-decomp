@@ -8153,7 +8153,89 @@ void igPsx2VisualContext::vfuncB8(int id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFiPi);
+void igPsx2VisualContext::vfuncBC(int index, int* handle) {
+    igPsx2BufEntry* buffer = ((igPsx2BufList*)_pBufList)->at(index);
+    igPsx2TexEntry* entry = NULL;
+    int texture = *handle;
+    bool create = false;
+    if (texture == -1) {
+        create = true;
+    } else {
+        entry = ((igPsx2TexList*)_pTexList)->at(texture);
+        if (!entry->_48[0]) {
+            create = true;
+        }
+    }
+    if (create) {
+        int psm;
+        int format;
+        switch (buffer->_08) {
+        case 0x10:
+        case 0xF:
+            psm = 3;
+            format = 8;
+            break;
+        case 0x18:
+            if (buffer->_10 == 0) {
+                psm = 1;
+                format = 5;
+            } else {
+                psm = 0;
+                format = 7;
+            }
+            break;
+        case 7:
+        case 8:
+        default:
+            psm = 0;
+            format = 7;
+            break;
+        }
+        if (texture == -1) {
+            *handle = func_001C3100(this, buffer->_00, buffer->_04, format, 3, 0, 1);
+            buffer->_24 = *handle;
+            entry = ((igPsx2TexList*)_pTexList)->at(*handle);
+        }
+        if (buffer->_28) {
+            vfunc1FC(buffer->_24);
+        }
+        if (buffer->_0C > 0) {
+            int depthFormat;
+            switch (buffer->_0C) {
+            case 0x10:
+            default:
+                depthFormat = 0xC;
+                break;
+            case 0x18:
+                depthFormat = 0xA;
+                break;
+            case 0x20:
+                depthFormat = 9;
+                break;
+            }
+            buffer->_2C = (int)func_0025FE20(0, buffer->_00, buffer->_04, depthFormat, 0);
+        }
+        buffer->_28 = func_0025FE20(0, buffer->_00, buffer->_04, psm, 0);
+        if (buffer->_28) {
+            entry->_48[0] = buffer->_28;
+            entry->_4C = (Ps2VramBlock*)buffer->_2C;
+            entry->_84 = 2;
+        } else {
+            freeTexture(*handle);
+            *handle = -1;
+            return;
+        }
+    }
+    func_0025EA10(buffer->_28, buffer->_2C);
+    _currentBuf = index;
+    func_00261710(0, 0, buffer->_00, buffer->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
+    func_001B34C0(this);
+    if (buffer->_0C <= 0) {
+        vfunc398(false);
+    } else {
+        vfunc398(true);
+    }
+}
 
 void igPsx2VisualContext::getRenderDestinationSize(int handle, int* width, int* height) {
     *width = ((igPsx2BufList*)_pBufList)->at(handle)->_00;
