@@ -15104,7 +15104,6 @@ igResult igMemoryPoolContextInfo::vfunc5C(igRegistry* registry, const char* sect
     return D_0042B278;
 }
 
-#ifdef NON_MATCHING
 extern "C" unsigned int func_00165FC0(igRegistry* registry, int section);
 extern "C" bool func_00166020(igRegistry* registry, int section, unsigned int index,
                               igRef<igStringObj>* key);
@@ -15133,10 +15132,12 @@ igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
         if (!func_00166020(registry, section, i, &key)) {
             break;
         }
-        if (func_001661C0(registry, section, key->getString(), &value, D_00427ED0, 0) && value &&
-            value->_length) {
+        const char* text = key->_buffer;
+        if (func_001661C0(registry, section, text == NULL ? D_003F0408 : text, &value, D_00427ED0, 0) &&
+            value && value->_length) {
             bool created;
-            info = func_00159850(this, key->getString());
+            text = key->_buffer;
+            info = func_00159850(this, text == NULL ? D_003F0408 : text);
             if (!info) {
                 info.instantiate(func_00160E30(this));
                 created = true;
@@ -15162,9 +15163,6 @@ igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFP10igRegistryi);
-#endif
 
 void igMemoryPoolContextInfo::vfunc64() {
     int count = func_001596C0(this);
@@ -15180,7 +15178,6 @@ void igMemoryPoolContextInfo::vfunc64() {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" const char* D_003F0360; /* the registry's default section name */
 extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
 
@@ -15204,10 +15201,8 @@ igResult igMemoryPoolInfo::vfunc5C(igRegistry* registry, const char* section) {
         if (!func_001661C0(registry, defaults, _name._string ? _name._string : D_0042F108, &name, D_00427ED0, 0)) {
             return D_0042B278;
         }
-        section = name->_buffer;
-        if (!section) {
-            section = D_003F0408;
-        }
+        const char* text = name->_buffer;
+        section = text == NULL ? D_003F0408 : text;
     }
     if (section && *section) {
         index = func_00165E70(registry, section, 0);
@@ -15220,9 +15215,6 @@ igResult igMemoryPoolInfo::vfunc5C(igRegistry* registry, const char* section) {
     }
     return D_0042B278;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFP10igRegistryPCc);
-#endif
 
 extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
                              int defaultValue, int create);
