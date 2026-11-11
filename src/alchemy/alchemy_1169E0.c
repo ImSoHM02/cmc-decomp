@@ -13664,7 +13664,126 @@ extern "C" igResult func_0014BCF0(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igIGBFileFPCc);
+extern "C" char D_00470960[];
+extern "C" char D_00429F00[];
+extern "C" char D_00429F10[];
+extern "C" bool D_0046E824;
+extern "C" igResult func_00148A90(igIGBFile* file, const char* fileName);
+extern "C" igResult func_00148F10(igIGBFile* file);
+extern "C" igResult func_0014B760(igIGBFile* file);
+extern "C" igResult func_0014B870(igIGBFile* file);
+extern "C" igResult func_00148BB0(igIGBFile* file);
+extern "C" igResult func_0014A9B0(igIGBFile* file);
+extern "C" igResult func_0014AD20(igIGBFile* file);
+extern "C" igResult func_00148E60(igIGBFile* file);
+extern "C" igResult func_00149AB0(igIGBFile* file);
+extern "C" igResult func_00149F10(igIGBFile* file);
+extern "C" igResult func_0014A140(igIGBFile* file);
+extern "C" igResult func_0014A3B0(igIGBFile* file);
+extern "C" igResult func_0014A4A0(igIGBFile* file);
+extern "C" igResult func_0014B0F0(igIGBFile* file);
+extern "C" igResult func_0014B300(igIGBFile* file);
+extern "C" igResult func_0014A960(igIGBFile* file);
+
+/* Reads the named file: the header, the meta objects and fields, the entries and the objects,
+   in the order the file's version asks for. */
+int igIGBFile::vfunc6C(const char* fileName) {
+    sprintf(D_00470960, D_00429F00, fileName);
+    D_00470B38->vfunc5C();
+    _validState = false;
+    _loadPendingState = true;
+    _concreteState = false;
+    if (func_00148A90(this, fileName) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_00148BB0(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (_magicVersion < 5 && _hasExternal) {
+        IG_REPORT_ERROR(D_0046E824, D_00429F10, _file->_fileName._string, _file->_fileName._string);
+        return func_0014BC00(this);
+    }
+    if (_magicVersion >= 3) {
+        if (func_0014A9B0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+        if (func_0014AD20(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (func_00148E60(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_00148F10(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_00149AB0(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (_magicVersion >= 5) {
+        if (func_0014B870(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_sharedEntries) {
+        if (func_00149F10(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+        if (func_0014A140(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+        if (func_0014A3B0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    } else {
+        if (func_0014A4A0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_magicVersion >= 5) {
+        if (func_0014B760(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (func_0014B0F0(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (vfunc7C() == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (_magicVersion < 3) {
+        if (func_0014A9B0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_magicVersion < 5) {
+        if (func_0014B760(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_magicVersion < 5) {
+        if (func_0014B870(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (func_0014B300(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_0014A960(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    func_0014BC40(this);
+    if (_autoReadFilePostProcessState == true) {
+        if (vfunc70() == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    _validState = true;
+    _loadPendingState = false;
+    func_0014B490(this);
+    func_0014B4C0(this);
+    return _count;
+}
 
 igResult igIGBFile::vfunc78() {
     if (!_concreteState) {
@@ -18267,7 +18386,40 @@ void igObjectDirEntry::vfunc2C() {
     igObject::vfunc2C();
 }
 
+#ifdef NON_MATCHING
+/* Shares object entries through the file's entry pool, as igMemoryDirEntry::vfunc60: an entry
+   of the same type meta and name is returned in place of this one, else this one is added. */
+igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
+    igRef<igObjectList> pool = file->_entryPool;
+    if (!pool) {
+        return this;
+    }
+    int i;
+    int index = getMeta()->_index;
+    if (pool->_count <= index) {
+        func_00161BB0(pool, index + 1);
+        pool->setObject(index, NULL);
+    }
+    igRef<igObjectList> list = igDynamicCast<igObjectList>(((igObject**)pool->_data)[index]);
+    if (!list) {
+        list.instantiate(file->_temporaryMemoryPool);
+        pool->setObject(index, list);
+    }
+    int count = list->_count;
+    _index = -1;
+    igObjectList* entries = list;
+    for (i = 0; i < count; i++) {
+        igObjectDirEntry* entry = ((igObjectDirEntry**)entries->_data)[i];
+        if (entry->_typeMeta._ptr == _typeMeta._ptr && entry->getName() == getName()) {
+            return ((igObjectDirEntry**)entries->_data)[i];
+        }
+    }
+    func_00161B00(entries, this);
+    return this;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igObjectDirEntryFP9igIGBFile);
+#endif
 
 igMetaObject* igObjectDirEntry::getMeta() {
     return _Meta;
@@ -23000,7 +23152,78 @@ igResult igElfFile::vfunc64() {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042DB90[];
+
+/* Fills a symbol table from the ELF symbols (with flag set, only local, global and weak
+   functions): sizes it from the count and the address range, then adds each symbol. */
+igResult igElfFile::vfunc68(igSymbolTable* table, int flag) {
+    igElfSymbol* symbol;
+    unsigned int low;
+    unsigned int high;
+    int i;
+    int count;
+    high = 0;
+    low = 0xFFFFFFFF;
+    count = 0;
+    if (_symbolCount == 0) {
+        if (vfunc64() == D_0042B278) {
+            return D_0042B278;
+        }
+    }
+    if (_symbolCount == 0) {
+        func_00164010(D_0042DB90, _fileName._string);
+        func_00164260();
+        return D_0042B278;
+    }
+    if (!flag) {
+        count = _symbolCount;
+    }
+    for (i = 0; i < _symbolCount; i++) {
+        symbol = (igElfSymbol*)func_0017FC20(this, i);
+        unsigned int value = symbol->st_value;
+        if (value != 0 && value != 0xFFFFFFFF) {
+            if (flag) {
+                unsigned char info = symbol->st_info;
+                if (!((info >> 4 == 1 || info >> 4 == 2 || info >> 4 == 0) && (info & 0xF) == 2)) {
+                    continue;
+                }
+                count++;
+            }
+            if (value < low) {
+                low = value;
+            }
+            if (value > high) {
+                high = value;
+            }
+        }
+    }
+    high = (high & ~0x3FF) + 0x400;
+    func_0016CE90(table, count);
+    func_0016CEA0(table, count * 4);
+    func_0016CEB0(table, low & ~0x3FF, high);
+    func_0016CF30(table);
+    for (i = 0; i < _symbolCount; i++) {
+        symbol = (igElfSymbol*)func_0017FC20(this, i);
+        if (flag) {
+            unsigned char info = symbol->st_info;
+            int bind = info >> 4;
+            if (bind != 1 && bind != 2 && bind != 0) {
+                continue;
+            }
+            if ((info & 0xF) != 2) {
+                continue;
+            }
+        }
+        char name[256];
+        vfunc6C((const char*)(_symbolStringTable + symbol->st_name), name, 0xFF);
+        table->vfunc6C(name, symbol->st_value, symbol->st_size, NULL);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFP13igSymbolTablei);
+#endif
 
 /* Demangles a type name: each 'P' adds a '*' after the next qualified name, "Q<n>" joins n
    length-prefixed parts with "::", a part's template arguments after '<' demangled in turn. */
