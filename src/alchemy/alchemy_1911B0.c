@@ -4489,7 +4489,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc420__15igVisualConte
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc424__15igVisualContextFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc428__15igVisualContextFv);
+/* Empties the custom field and custom state lists, releasing their entries (alch285). */
+void igVisualContext::vfunc428() {
+    igObjectList* list = _customFields;
+    int count = list->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+    list = _customStates;
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc42C__15igVisualContextFv);
 
