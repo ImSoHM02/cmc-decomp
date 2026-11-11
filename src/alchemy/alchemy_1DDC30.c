@@ -8680,7 +8680,18 @@ extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animat
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF840);
+/* When the list holds object and it is a named object, saves it to the file under its name
+   ("" for none) as the database's entry; false otherwise. */
+extern "C" bool func_001FF840(igAnimationDatabase* database, igObject* list, igIGBFile* file, igObject* object) {
+    igObjectRef ref(object);
+    if (((igTObjectList<igObject>*)list)->find(ref) != -1) {
+        igRef<igNamedObject> named(igDynamicCast<igNamedObject>(ref));
+        if (named) {
+            return func_00145B40(file, database, named->_name._string ? named->_name._string : D_0042F108, object);
+        }
+    }
+    return false;
+}
 
 #ifdef NON_MATCHING
 bool igAnimationDatabase::vfunc54(igIGBFile* file, igObject* object) {
