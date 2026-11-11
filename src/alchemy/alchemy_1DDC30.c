@@ -10017,7 +10017,38 @@ void igEnvironmentMapShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc24__23igEnvironmentMapShader2Fv);
+void igEnvironmentMapShader2::vfunc24() {
+    igAttrListList* pushLists = _attrPushLists;
+    int pushCount = pushLists->_count;
+    for (int i = 0; i < pushCount; i++) {
+        igObject* object = ((igObject**)pushLists->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    int n = pushLists->_count;
+    for (int j = 0; j < n; j++) {
+        ((igObject**)pushLists->_data)[j] = NULL;
+    }
+    pushLists->_count = 0;
+    igAttrListList* popLists = _attrPopLists;
+    int popCount = popLists->_count;
+    for (int k = 0; k < popCount; k++) {
+        igObject* object = ((igObject**)popLists->_data)[k];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    int m = popLists->_count;
+    for (int l = 0; l < m; l++) {
+        ((igObject**)popLists->_data)[l] = NULL;
+    }
+    popLists->_count = 0;
+    if (!func_0015D920(getMeta(), true)) {
+        vfuncC0();
+    }
+    igGroup::vfunc24();
+}
 
 igMetaObject* igEnvironmentMapShader2::getMeta() {
     return _Meta;
