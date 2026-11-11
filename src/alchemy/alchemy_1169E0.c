@@ -19128,7 +19128,18 @@ extern "C" void func_0016B180(igStringObj* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B220);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B2D0);
+/* Removes length characters at position from the string; false when the range is outside it. */
+extern "C" bool func_0016B2D0(igStringObj* string, unsigned int position, int length) {
+    if (position > string->_length - 1 || string->_length < position + length) {
+        return false;
+    }
+    igRef<igStringObj> rest(igStringObj::instantiateFromPool(func_00160E30(string)), igTakeOver);
+    func_0016ACE0(rest, string->_buffer + (position + length));
+    func_0016AD80(rest, string->_buffer, 0, position);
+    const char* text = rest->_buffer;
+    func_0016ACE0(string, text == NULL ? D_003F0408 : text);
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B3C0);
 
