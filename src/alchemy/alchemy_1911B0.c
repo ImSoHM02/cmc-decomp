@@ -7893,7 +7893,39 @@ void igPsx2VisualContext::vfunc2B4(int mask) {
     func_002400B0(flags, _uiClearColor, _uiClearDepth);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2A0__19igPsx2VisualContextFiiiiiiii);
+extern "C" void func_0025DA80(Ps2VramBlock* dst, Ps2VramBlock* src, int a, int b, int c, int d, int e);
+extern "C" void func_0025E640(Ps2VramBlock* dst, int a, int b, Ps2VramBlock* src, int c, int d, int e, int f);
+extern "C" void func_0025E280(Ps2VramBlock* src, int a, int b, int c, int d, int e, int f, int g);
+extern "C" int func_001C2A60(unsigned int value);
+extern "C" void func_0025D250(int minFilter, int magFilter);
+extern int D_003F3990[];
+
+/* Copies between render buffer arg1 and texture arg2 (giving the texture its GS block first): with
+   arg7 or arg8 -1 through func_0025DA80 (after the global filter), else func_0025E640 for a kind-2
+   buffer or func_0025E280; marks the texture 3 and returns 1. */
+int igPsx2VisualContext::vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8) {
+    igPsx2BufEntry* buffer = ((igPsx2BufList*)_pBufList)->at(arg1);
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(arg2);
+    if (!entry->_48[0]) {
+        entry->_48[0] = func_0025FE20(0, entry->_20, entry->_24, func_001C2A60(entry->_00), 0);
+    }
+    if (arg7 == -1 || arg8 == -1) {
+        if (_textureStateFilter) {
+            int filter = _textureMagFilter << 16 | _textureMinFilter;
+            if (_currentTextureFilter[0] != filter) {
+                _currentTextureFilter[0] = filter;
+                func_0025D250(D_003F3990[_textureMagFilter], D_003F3990[_textureMinFilter]);
+            }
+        }
+        func_0025DA80(buffer->_28, entry->_48[0], arg3, arg4, arg5, arg6, 0);
+    } else if (buffer->_1C == 2) {
+        func_0025E640(buffer->_28, arg3, arg4, entry->_48[0], arg7, arg8, arg5, arg6);
+    } else {
+        func_0025E280(entry->_48[0], arg3, arg4, arg7, arg8, arg5, arg6, 0);
+    }
+    entry->_84 = 3;
+    return 1;
+}
 
 void igPsx2VisualContext::vfunc2A4(int a, int b, int c, int d, int e, int f) {
     func_001B2DE0(this, a, b, c, d, e, f, 0);
@@ -10269,7 +10301,55 @@ extern "C" void func_001BCB80(igPsx2VisualContext* context) {
     func_001BD340(context, true);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__19igPsx2VisualContextFi);
+extern "C" void func_001C5090(igPsx2VisualContext* context, int a, bool b);
+extern "C" void func_001BDB80(igPsx2VisualContext* context, int sides);
+extern "C" int func_001BE000(igPsx2VisualContext* context, const igVec4f& value);
+extern "C" bool func_001BDFA0(igPsx2VisualContext* context, int state);
+extern "C" void func_001BE0D0(igPsx2VisualContext* context, bool on);
+extern "C" void func_001BE2B0(igVisualContext* visualContext, int numPasses);
+extern "C" void func_001BE130(igPsx2VisualContext* context, bool on);
+extern "C" void func_001BE160(igPsx2VisualContext* context, bool on);
+extern "C" void func_001C4F20(igVisualContext* visualContext, int unitID, bool projective);
+extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix);
+extern "C" void func_001BD440(igPsx2VisualContext* context, int on);
+
+/* The base reset, then the PS2 groups in mask (texture unit 4, decal 0x40, 2, face 0x20) and the
+   fixed state: identity matrix 0xE, the half-grey colour, the dither matrix, then slot 0x2AC. */
+void igPsx2VisualContext::vfunc354(int mask) {
+    igVisualContext::vfunc354(mask);
+    if (mask & 4) {
+        func_001C5090(this, vfunc248(0), true);
+    }
+    if (mask & 0x40) {
+        igDecalExt* decal = (igDecalExt*)vfunc60("igDecalExt");
+        if (decal) {
+            decal->vfunc70(0);
+        }
+    }
+    if (mask & 2) {
+        func_001BABC0(this, 0);
+    }
+    if (mask & 0x20) {
+        func_001BDB80(this, 2);
+    }
+    igMatrix44f m;
+    func_001D9A20(&m);
+    func_001BC9C0(this, 0xE, &m);
+    func_001B5990(this, 0);
+    igVec4f color(0.50196075f, 0.50196075f, 0.50196075f, 1.0f);
+    func_001BE000(this, color);
+    func_001BDFA0(this, 1);
+    func_001BE0D0(this, true);
+    func_001BE2B0(this, 0);
+    func_0023DC70(0x17);
+    func_001BE130(this, false);
+    func_001BE160(this, false);
+    func_001C4F20(this, 0, false);
+    func_001BE280(this, 0x4071263571603524);
+    func_001BD440(this, 0);
+    func_001B2B80(this, 1);
+    vfunc2AC();
+}
 
 void igPsx2VisualContext::vfunc1B8(bool enabled) {
     if (_bNormalizeNormalsState == enabled) {
