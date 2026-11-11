@@ -18,7 +18,7 @@ class igAnimationSystem : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimationSystem)
     virtual bool vfunc54(); /* 0x54 */ /* hand: alch9 */
-    virtual int vfunc58(igCommonTraversal* traversal, igActor* actor) = 0; /* 0x58 pure (0 in the vtable); igActor::vfunc8C passes these and uses the result (alch348) */ /* hand: rename31 */
+    virtual igMatrix44f* vfunc58(igCommonTraversal* traversal, igActor* actor) = 0; /* hand: rename32, returns the local pose matrices (alch362) */ /* 0x58 pure (0 in the vtable); igActor::vfunc8C passes these and uses the result (alch348) */ /* hand: rename31 */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch9 */
     virtual void setHierarchyUpdated(bool hierarchyUpdated) = 0; /* 0x60 */ /* hand: alch9 */
     virtual igMatrix44f* vfunc64() = 0; /* 0x64 */ /* hand: alch14 */

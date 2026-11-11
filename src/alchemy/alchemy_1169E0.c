@@ -22781,7 +22781,7 @@ extern "C" int func_0017FB90(igElfFile* file, unsigned int type, int n);
 
 /* Reads the symbol table and its string table (the string-table section next to it, after or
    before, whose size differs from the section-name table's), byte-swapped when needed. */
-igResult igElfFile::vfunc64(void* buffer, int size, int count) {
+igResult igElfFile::vfunc64() {
     int index = func_0017FB90(this, 2, 0);
     if (index == -1) {
         func_00164010(D_0042DB40, _fileName._string);
@@ -23330,7 +23330,7 @@ igResult igProgramFile::vfunc60(int offset, int size, void** buffer) {
     return D_0042B270;
 }
 
-igResult igProgramFile::vfunc64(void* buffer, int size, int count) {
+igResult igProgramFile::vfunc64() {
     return D_0042B278;
 }
 

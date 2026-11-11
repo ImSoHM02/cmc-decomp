@@ -35,7 +35,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(unsigned int arg); /* 0x78 */ /* hand: alch8 */
     virtual bool vfunc7C(const char* name); /* 0x7C load: clears the image, sets the name, then vfunc94(name); igFileImagePng reads a PNG */ /* hand: sig14 */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual bool vfunc80(); /* 0x80 puts the texels in the platform's channel order through igImageConvert; false for a format it can't convert */ /* hand: rename32 */
     virtual void vfunc84(unsigned short z); /* 0x84 */ /* hand: alch19 */
     virtual void vfunc88(int x, int y, const void* src); /* 0x88 */ /* hand: alch19 */
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (alch149) */

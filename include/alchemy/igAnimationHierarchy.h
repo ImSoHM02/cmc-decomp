@@ -17,7 +17,7 @@ class igAnimationModifierList; /* hand: rename31 */
 class igAnimationHierarchy : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimationHierarchy)
-    virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) = 0; /* 0x54 pure (0 in the vtable); igActor::vfunc8C passes these (alch348) */ /* hand: rename31 */
+    virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) = 0; /* 0x54 pure (0 in the vtable); igActor::vfunc8C passes these (alch348) */ /* hand: rename31 */ /* hand: rename32, the local pose matrices (alch362) */
     virtual int vfunc58() = 0; /* 0x58 */ /* hand: alch9 */
     virtual int vfunc5C() = 0; /* 0x5C */ /* hand: alch14 */
     virtual const char* vfunc60(int index) = 0; /* 0x60, pure (0 in the vtable) */ /* hand: alch121, from igSkeleton */

@@ -21,7 +21,7 @@ public:
     IG_DECLARE_META(igAnimationCombiner)
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual bool vfunc54(); /* 0x54 override; signature from igAnimationSystem */ /* hand: toolsfix6 */
-    virtual int vfunc58(igCommonTraversal* traversal, igActor* actor); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001FD860); arguments from igActor::vfunc8C (rename31) */
+    virtual igMatrix44f* vfunc58(igCommonTraversal* traversal, igActor* actor); /* hand: rename32 (alch362) */ /* 0x58 hand: twins1, the class's vtable fills this slot (func_001FD860); arguments from igActor::vfunc8C (rename31) */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch9 */
     virtual void setHierarchyUpdated(bool hierarchyUpdated); /* 0x60 */ /* hand: alch9 */
     virtual igMatrix44f* vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00237D60) */

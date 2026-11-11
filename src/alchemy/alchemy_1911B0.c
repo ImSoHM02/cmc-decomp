@@ -9858,17 +9858,17 @@ void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, u
     memcpy(_pImage, pixels, _imageSize);
 }
 
-void igPsx2ImageConvert::vfunc5C() {
+void igPsx2ImageConvert::vfunc5C(unsigned char* data, int count, const int* order) {
 }
 
-void igPsx2ImageConvert::vfunc60() {
+void igPsx2ImageConvert::vfunc60(unsigned char* data, int count, const int* order) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__18igPsx2ImageConvertFPUciPCi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__18igPsx2ImageConvertFPUciPCi);
 
-void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count) {
+void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count, const int* order) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = data[0];
         pixel |= data[1] << 8;
@@ -9879,23 +9879,23 @@ void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count) {
     }
 }
 
-void igPsx2ImageConvert::vfunc70() {
+void igPsx2ImageConvert::vfunc70(unsigned char* data, int count, const int* order) {
 }
 
-void igPsx2ImageConvert::vfunc74() {
+void igPsx2ImageConvert::vfunc74(unsigned char* data, int count, const int* order) {
 }
 
-void igPsx2ImageConvert::vfunc78() {
+void igPsx2ImageConvert::vfunc78(unsigned char* data, int count, const int* order) {
 }
 
-void igPsx2ImageConvert::vfunc7C(unsigned char* data, int count) {
+void igPsx2ImageConvert::vfunc7C(unsigned char* data, int count, const int* order) {
     for (int i = 0; i < count; i++) {
         *data = ((*data & 0xF0) >> 4) | ((*data & 0xF) << 4);
         data++;
     }
 }
 
-void igPsx2ImageConvert::vfunc80() {
+void igPsx2ImageConvert::vfunc80(unsigned char* data, int count, const int* order) {
 }
 
 bool igPsx2Image::vfuncAC() {

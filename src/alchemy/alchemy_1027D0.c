@@ -6216,7 +6216,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116470);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116480);
 
-extern "C" int func_00116490(igObjectList* list, igObject* const& key) {
+extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key) {
     int low = 0;
     int high = list->_count - 1;
     while (low < high) {

@@ -10026,7 +10026,7 @@ extern "C" void func_002078B0(igCommonTraversal* traversal, igAttrDefaultManager
     func_00200A30(traversal->_attrStack, igAttr::_Meta, traversal->_defaultManager, traversal->_capabilityManager);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFP15igVisualContext);
 
 extern "C" igModelViewMatrixAttr* func_00207CB0(igCommonTraversal* traversal, const igMatrix44f& m) {
     igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
@@ -10296,7 +10296,7 @@ extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
 
 /* hand: alch360. The hierarchy update of igActor::vfunc8C (an inline member, ruling alch357), skipped when the actor cache is off and the
    animation system reports the hierarchy up to date. */
-inline void igActor::updateHierarchy(igCommonTraversal* traversal, int result) {
+inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose) {
     if (!_actorCacheUsed) {
         if (_animationSystem->vfunc5C()) {
             return;
@@ -10307,7 +10307,7 @@ inline void igActor::updateHierarchy(igCommonTraversal* traversal, int result) {
     igAnimationModifierList* modifiers = _modifierList;
     igMatrix44f* bones = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
     igMatrix44f* blends = _actorCacheUsed ? _blendMatrixCacheArray : _animationSystem->vfunc6C();
-    hierarchy->vfunc54(traversal, this, result, bones, blends, modifiers);
+    hierarchy->vfunc54(traversal, this, localPose, bones, blends, modifiers);
 }
 
 int igActor::vfunc8C(igCommonTraversal* traversal) {
@@ -13583,7 +13583,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
 #ifdef NON_MATCHING
 extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
-void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
+void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
     int i;
     igMatrix44f* inv;
     int j;
@@ -13598,10 +13598,10 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, 
             bone = _boneInfoList->get(i);
             if (bone->_parentIdx == 0) {
                 world = &boneCache[i];
-                func_001D9F90(world, &((igMatrix44f*)arg)[i]);
+                func_001D9F90(world, &localPose[i]);
             } else {
                 world = &boneCache[i];
-                func_001D9B10(world, &((igMatrix44f*)arg)[i], &boneCache[bone->_parentIdx]);
+                func_001D9B10(world, &localPose[i], &boneCache[bone->_parentIdx]);
             }
             if (bone->_bmIdx != -1) {
                 func_001D9B10(&blendCache[bone->_bmIdx], inv, world);
@@ -13611,7 +13611,7 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, 
     } else {
         for (i = 1; i < count; i++) {
             bone = _boneInfoList->get(i);
-            igMatrix44f m(((igMatrix44f*)arg)[i]);
+            igMatrix44f m(localPose[i]);
             for (j = 0; j < modifierCount; j++) {
                 modifier = modifiers->get(j);
                 if (i == modifier->_boneIndex) {
@@ -13647,7 +13647,7 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, 
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__10igSkeletonFP17igCommonTraversalP7igActoriP11igMatrix44fP11igMatrix44fP23igAnimationModifierList);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__10igSkeletonFP17igCommonTraversalP7igActorP11igMatrix44fP11igMatrix44fP11igMatrix44fP23igAnimationModifierList);
 #endif
 
 int igSkeleton::vfunc58() {
@@ -14169,7 +14169,7 @@ void igTransformSequence1_5::vfuncF0(long offset) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__22igTransformSequence1_5Fi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5FiP11igMatrix44f);
 

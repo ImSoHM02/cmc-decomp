@@ -17,7 +17,7 @@ class igObjectList;
 class igObject;
 /* hand: alch358. Binary search of an object list sorted by address: the index of key, or the
    index to insert it at (0x116490, name unknown). */
-extern "C" int func_00116490(igObjectList* list, igObject* const& key);
+extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key); /* hand: rename32 */
 
 /* igObjectList: meta 0x0046F7D0, size 0x14, registered by func_0011F6F0.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).

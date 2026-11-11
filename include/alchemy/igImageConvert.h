@@ -20,16 +20,16 @@ public:
        the converters' own pointer types differ, so the type is generic. */ /* hand: sig15 */
     virtual igImageConvertFunc vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) = 0;
     virtual igImageConvertFunc vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; alch88: can convert, from func_001A0890 and igPsx2ImageConvert; alch325: returns the converter, NULL when none */
-    virtual void vfunc5C() = 0; /* 0x5C placeholder, pure (0 in the vtable) */
-    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
+    virtual void vfunc5C(unsigned char* data, int count, const int* order) = 0; /* 0x5C pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (alch363) */ /* hand: rename32 */
+    virtual void vfunc60(unsigned char* data, int count, const int* order) = 0; /* 0x60 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (alch363) */ /* hand: rename32 */
     virtual void vfunc64(unsigned char* data, int count, const int* format) = 0; /* 0x64 pure (0 in the vtable): swaps 16-bit texels in place, two ways chosen by *format == 100 */ /* hand: rename15 */
     virtual void vfunc68(unsigned char* data, int count, const int* format) = 0; /* 0x68 pure (0 in the vtable): as 0x64 for 4-bit-per-channel texels */ /* hand: rename15 */
-    virtual void vfunc6C(unsigned char* data, int count) = 0; /* 0x6C pure (0 in the vtable); alch73: signature from igPsx2ImageConvert */
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */
-    virtual void vfunc7C(unsigned char* data, int count) = 0; /* 0x7C */ /* hand: alch8 */
-    virtual void vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */
+    virtual void vfunc6C(unsigned char* data, int count, const int* order) = 0; /* 0x6C pure (0 in the vtable); alch73: signature from igPsx2ImageConvert; order from igImage::vfunc80 (alch363) */ /* hand: rename32 */
+    virtual void vfunc70(unsigned char* data, int count, const int* order) = 0; /* 0x70 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (alch363) */ /* hand: rename32 */
+    virtual void vfunc74(unsigned char* data, int count, const int* order) = 0; /* 0x74 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (alch363) */ /* hand: rename32 */
+    virtual void vfunc78(unsigned char* data, int count, const int* order) = 0; /* 0x78 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (alch363) */ /* hand: rename32 */
+    virtual void vfunc7C(unsigned char* data, int count, const int* order) = 0; /* 0x7C */ /* hand: alch8, rename32 */
+    virtual void vfunc80(unsigned char* data, int count, const int* order) = 0; /* 0x80 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (alch363) */ /* hand: rename32 */
 };
 
 #endif
