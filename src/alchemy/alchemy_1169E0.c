@@ -9037,7 +9037,24 @@ int igAliasMemoryPool::vfunc6C() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igAliasMemoryPoolFb);
+igResult igAliasMemoryPool::vfunc80(bool enable) {
+    if (enable == false) {
+        igRef<igSemaphore> lock = _allocationLock;
+        _allocationLock = NULL;
+        if (lock) {
+            lock->vfunc7C(true);
+            lock->vfunc58();
+        }
+    } else if (enable == true) {
+        if (_allocationLock) {
+            return D_0042B270;
+        }
+        igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        lock->vfunc54();
+        _allocationLock = lock;
+    }
+    return D_0042B270;
+}
 
 igResult igAliasMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
