@@ -8010,8 +8010,8 @@ int igPsx2VisualContext::vfunc2A0(int arg1, int arg2, int arg3, int arg4, int ar
     return 1;
 }
 
-void igPsx2VisualContext::vfunc2A4(int a, int b, int c, int d, int e, int f) {
-    func_001B2DE0(this, a, (igImage*)b, c, d, e, f, 0);
+void igPsx2VisualContext::vfunc2A4(int index, igImage* image, int c, int d, int width, int height) {
+    func_001B2DE0(this, index, image, c, d, width, height, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
@@ -10410,9 +10410,9 @@ void igPsx2VisualContext::vfunc328(int index, igMatrix44f* matrix) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc32C__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc32C__19igPsx2VisualContextFiPC11igMatrix44f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc330__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc330__19igPsx2VisualContextFiPC11igMatrix44f);
 
 void igPsx2VisualContext::vfunc334(int index, igMatrix44f& matrix) {
     switch (index) {

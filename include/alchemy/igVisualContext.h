@@ -150,7 +150,7 @@ public:
     virtual int vfunc1E4() = 0; /* 0x1E4 */ /* hand: alch19 */
     virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e) = 0; /* 0x1E8 */ /* hand: alch19 */
     virtual void vfunc1EC() = 0; /* 0x1EC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc1F0(int texture, int arg2) = 0; /* 0x1F0 */ /* hand: igref1 */
+    virtual bool vfunc1F0(int texture, int arg2) = 0; /* 0x1F0 binds a texture; true on success */ /* hand: rename29 */
     virtual void vfunc1F4(int texture) = 0; /* 0x1F4 */ /* hand: alch19 */
     virtual int vfunc1F8() = 0; /* 0x1F8 */ /* hand: alch8 */
     virtual void vfunc1FC(int texId) = 0; /* 0x1FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -195,7 +195,7 @@ public:
     virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 stencil write mask (igStencilFunctionAttr::vfunc58), pure (0 in the vtable) */ /* hand: alch24 */
     virtual int vfunc29C() = 0; /* 0x29C */ /* hand: alch8 */
     virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8) = 0; /* 0x2A0 pure (0 in the vtable) */ /* hand: igref1, rename26 */
-    virtual void vfunc2A4(int a, int b, int c, int d, int e, int f) = 0; /* 0x2A4 */ /* hand: alch19 */
+    virtual void vfunc2A4(int index, igImage* image, int c, int d, int width, int height) = 0; /* 0x2A4 reads render buffer index into image */ /* hand: rename29 */
     virtual bool vfunc2A8() = 0; /* 0x2A8 pure (0 in the vtable); hand: alch182, return type from the override */ /* hand: igref1 */
     virtual void vfunc2AC() = 0; /* 0x2AC pure (0 in the vtable); void, no arguments (rename16) */ /* hand: igref1 */
     virtual void vfunc2B0() = 0; /* 0x2B0 */ /* hand: alch19 */
@@ -229,8 +229,8 @@ public:
     virtual void vfunc320(int index, const igMatrix44f* matrix) = 0; /* 0x320 */ /* hand: igref1, rename13 */
     virtual void vfunc324(int index, igMatrix44f* matrix) = 0; /* 0x324, pure (0 in the vtable) */ /* hand: igref1, alch132 */
     virtual void vfunc328(int index, igMatrix44f* matrix) = 0; /* 0x328, pure (0 in the vtable) */ /* hand: igref1, alch132 */
-    virtual void vfunc32C() = 0; /* 0x32C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc330() = 0; /* 0x330 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc32C(int index, const igMatrix44f* matrix) = 0; /* 0x32C pre-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand: rename29 */
+    virtual void vfunc330(int index, const igMatrix44f* matrix) = 0; /* 0x330 post-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand: rename29 */
     virtual void vfunc334(int index, igMatrix44f& matrix) = 0; /* 0x334 */ /* hand: alch5 */
     virtual void vfunc338(int unitID, bool enabled) = 0; /* 0x338 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc33C(int unitID) = 0; /* 0x33C */ /* hand: alch5 */

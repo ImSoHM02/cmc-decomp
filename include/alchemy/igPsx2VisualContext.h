@@ -179,7 +179,7 @@ public:
     virtual int vfunc1E4(); /* 0x1E4 */ /* hand: alch19 */
     virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e); /* 0x1E8 */ /* hand: alch19 */
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
-    virtual void vfunc1F0(int texture, int arg2); /* 0x1F0 */ /* hand: igref1 */
+    virtual bool vfunc1F0(int texture, int arg2); /* 0x1F0 binds a texture; true on success */ /* hand: rename29 */
     virtual void vfunc1F4(int texture); /* 0x1F4 */ /* hand: alch19 */
     virtual int vfunc1F8(); /* 0x1F8 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc1FC(int texId); /* 0x1FC signature from 1027D0's calls */ /* hand: vtab8 (func_001C4250) */
@@ -222,7 +222,7 @@ public:
     virtual void vfunc298(unsigned int writeMask); /* 0x298 */ /* hand: alch24 */
     virtual int vfunc29C(); /* 0x29C override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8); /* 0x2A0 arg1 indexes the 0x364 list, arg2 the 0x144 list; arg3..arg8 go to func_0025DA80/E280/E640 by the entry's kind; returns 1 */ /* hand: rename26 */
-    virtual void vfunc2A4(int a, int b, int c, int d, int e, int f); /* 0x2A4 */ /* hand: alch19 */
+    virtual void vfunc2A4(int index, igImage* image, int c, int d, int width, int height); /* 0x2A4 reads render buffer index into image (func_001B2DE0) */ /* hand: rename29 */
     virtual bool vfunc2A8(); /* 0x2A8 hand: alch182, returns true; ticks the node list at 0x610 */
     virtual void vfunc2AC(); /* 0x2AC per-frame timer step (_timer 0x5C as a float), then flushes the finished buffer nodes from 0x610 */ /* hand: rename16 */
     virtual void vfunc2B0(); /* 0x2B0 */ /* hand: alch19 */
@@ -254,8 +254,8 @@ public:
     virtual void vfunc320(int index, const igMatrix44f* matrix); /* 0x320 */ /* hand: igref1, rename13 */
     virtual void vfunc324(int index, igMatrix44f* matrix); /* 0x324: pushPreMultiply on the selected stack (alch132) */
     virtual void vfunc328(int index, igMatrix44f* matrix); /* 0x328: pushPostMultiply on the selected stack (alch132) */
-    virtual void vfunc32C(); /* 0x32C placeholder, signature unknown */
-    virtual void vfunc330(); /* 0x330 placeholder, signature unknown */
+    virtual void vfunc32C(int index, const igMatrix44f* matrix); /* 0x32C: preMultiplyTop on the selected stack, then slot 0x320 */ /* hand: rename29 */
+    virtual void vfunc330(int index, const igMatrix44f* matrix); /* 0x330: postMultiplyTop on the selected stack, then slot 0x320 */ /* hand: rename29 */
     virtual void vfunc334(int index, igMatrix44f& matrix); /* 0x334 */ /* hand: alch5 */
     virtual void vfunc338(int unitID, bool enabled); /* 0x338 signature from 1027D0's calls */ /* hand: vtab8 (func_001BCB20) */
     virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
