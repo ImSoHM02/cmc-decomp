@@ -7356,7 +7356,7 @@ void igPsx2VisualContext::vfuncB4(int id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB8__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB8__19igPsx2VisualContextFi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFv);
 
@@ -7654,12 +7654,6 @@ extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned i
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
-
-extern "C" void func_002603A0(Ps2VramBlock* block);
-extern "C" Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
-extern "C" int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
-extern "C" int D_003F31A0[];
-extern "C" int D_003F31AC;
 
 /* Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's result. */
 extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
@@ -11479,7 +11473,7 @@ extern "C" void func_001C8420(igRef<igUnsignedIntList> src, igRef<igUnsignedIntL
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8420);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFP20igVertexStreamAccess);
 
 extern "C" void func_00244D00(int handle);
 extern "C" void func_001C86C0(igPsx2VertexStream* stream);
@@ -11848,7 +11842,7 @@ igMetaObject* igVertexStream::getMeta() {
     return _Meta;
 }
 
-void igVertexStream::vfunc58() {
+void igVertexStream::vfunc58(igVertexStreamAccess* access) {
 }
 
 int igVertexStream::vfunc60() {

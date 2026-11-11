@@ -18,6 +18,9 @@ extern volatile int D_0047D550;
 /* The completed draw count (from func_0024DD50 in the interrupt handler); 251940 waits
    until it reaches its target, an unsigned compare (sig28). */
 extern unsigned int D_0047D590;
+/* CLUT upload kinds by mode, and the size argument func_001B3F80 passes with them (alch282). */
+extern int D_003F31A0[];
+extern int D_003F31AC;
 
 extern "C" {
 /* Sets the device fog mode and range: mode 0 (linear) scales 255 down from fogNear to fogFar,
@@ -77,6 +80,12 @@ void func_00260450(Ps2VramBlock* block);
 /* GS memory list nodes (23DC20): word 0xC holds the block (sig28). */
 Ps2VramBlock* func_00240860(Ps2ListNode* node);
 void func_00240CE0(Ps2ListNode* node);
+/* Takes a GS memory list node of a kind for data (1911B0's CLUT upload, alch282). */
+Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
+/* Called on a CLUT block before func_001B3F80 refills it (alch282). */
+void func_002603A0(Ps2VramBlock* block);
+/* Binds the block for drawing; func_001B3F80 tests the result for nonzero (alch282). */
+int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
 }
 
 #endif
