@@ -10956,7 +10956,8 @@ extern "C" bool func_0013ED10(igDriverDatabase* database, igDriverDatabaseSectio
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E110);
 
 extern "C" int func_0013EF60(igDriverDatabase* database, int section);
-extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name);
+extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name, igRegistry* registry,
+                             int current);
 extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, igRegistry* registry,
                               int section);
 extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, const char* name);
@@ -10968,7 +10969,7 @@ extern "C" void func_0013E300(igDriverDatabase* database, igDriverDatabaseEntry*
     int i;
     if (entry->_type == 1) {
         igDriverDatabaseSettings* settings = (igDriverDatabaseSettings*)entry;
-        int index = func_0013E5B0(database, settings->_name);
+        int index = func_0013E5B0(database, settings->_name, a, b);
         if (index != -1) {
             func_0013E490(database, settings->_values, a, index);
         }
@@ -11024,7 +11025,34 @@ extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, ig
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E5B0);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
+
+/* The registry section a settings block's name selects, made if missing: the name itself, or
+   with an override source the value it gives the name (failing to -1 in override mode 1). An
+   empty name keeps the current section (-1 in mode 1). */
+extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name, igRegistry* registry,
+                             int current) {
+    if (!name->_length) {
+        return database->_overrideMode == 1 ? -1 : current;
+    }
+    igRef<igStringObj> value(igStringObj::instantiateFromPool(func_00160E30(database)), igTakeOver);
+    if (!database->_overrideSource) {
+        igStringObj* string = value;
+        const char* text = name->_buffer;
+        int length = name->_length;
+        func_0016AC40(string, text == NULL ? D_003F0408 : text, length);
+    } else {
+        const char* text = name->_buffer;
+        const char* key = text == NULL ? D_003F0408 : text;
+        bool found = func_001661C0(database->_overrideSource, database->_overrideSourceSection, key,
+                                   &value, text == NULL ? D_003F0408 : text, 0);
+        if (!found && database->_overrideMode == 1) {
+            return -1;
+        }
+    }
+    const char* text = value->_buffer;
+    return func_00165E70(registry, text == NULL ? D_003F0408 : text, 1);
+}
 
 extern "C" void func_0013E740(igDriverDatabase* database) {
     char c;

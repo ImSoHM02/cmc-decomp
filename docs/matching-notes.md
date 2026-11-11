@@ -177,7 +177,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 | func_0013E110 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `lui $a1, %hi(D_00429B00)` |
 | func_0013E300 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lw $a1, 0x8($s0)` (done, nulldef4) |
 | func_0013E490 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lui $t0, %hi(D_00427ED0)` (done, nulldef4) |
-| func_0013E5B0 | alchemy_1169E0 | `lw $t0, %lo(D_003F0408)($at)` | `lw $a1, 0x18($s2)` |
+| func_0013E5B0 | alchemy_1169E0 | `lw $t0, %lo(D_003F0408)($at)` | `lw $a1, 0x18($s2)` (done, nulldef5) |
 | func_001475F0 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `jal strlen` |
 | func_0014AD20 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `jal strcmp` |
 | func_00165CD0 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `daddu $a0, $s4, $zero` |
