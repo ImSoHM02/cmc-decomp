@@ -8455,7 +8455,43 @@ long igTraversal::vfunc60() {
     return D_00470B38->vfunc60();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FDFB0);
+extern "C" igResult func_0015B640(igMemoryRefMetaField* field, igObject* object, unsigned int count,
+                                  igMemoryPool* pool);
+/* Sets the combiner's hierarchy: one bone info list per bone, the bone base list sized to the
+   bone count, and the per-bone arrays (re)allocated; the cache matrices' last column cleared. */
+extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarchy* hierarchy) {
+    combiner->_animHierarchy = hierarchy;
+    int boneCount = hierarchy->vfunc58();
+    int blendCount = hierarchy->vfunc5C();
+    for (int i = 0; i < boneCount; i++) {
+        igAnimationCombinerBoneInfoList* list = igAnimationCombinerBoneInfoList::instantiateFromPool(NULL);
+        func_00161B00(combiner->_boneInfoListList, list);
+        igObjectRef::release(list);
+    }
+    combiner->_boneInfoListBase->setCount(boneCount, sizeof(int));
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_animationCacheMatrixArray, combiner, boneCount, D_00470AA0);
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_resultQuaternionArray, combiner, boneCount, D_00470AA0);
+    igMatrix44f* matrices = combiner->_animationCacheMatrixArray;
+    for (int i = 0; i < boneCount; i++) {
+        matrices->m[0][3] = 0.0f;
+        matrices->m[1][3] = 0.0f;
+        matrices->m[2][3] = 0.0f;
+        matrices->m[3][3] = 1.0f;
+        matrices++;
+    }
+    if (combiner->_boneMatrixArray) {
+        func_00160D80(combiner, combiner->_boneMatrixArray);
+        combiner->_boneMatrixArray = NULL;
+    }
+    if (combiner->_blendMatrixArray) {
+        func_00160D80(combiner, combiner->_blendMatrixArray);
+        combiner->_blendMatrixArray = NULL;
+    }
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, combiner, boneCount, D_00470AA0);
+    if (blendCount) {
+        func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, combiner, blendCount, D_00470AA0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__19igAnimationCombinerFv);
 
