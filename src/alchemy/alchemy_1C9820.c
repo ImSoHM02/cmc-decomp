@@ -1815,7 +1815,42 @@ extern "C" bool func_001D4830(igAABox* box, igPlane* plane) {
     return func_001D67F0(plane, &corner) == 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4890);
+extern "C" int func_001D4D50(igAABox* box, const igVec3f* point);
+
+/* Box against ray (slab test): true when the ray starts in the box or enters it within its length. */
+extern "C" bool func_001D4890(igVolume* volume, igRay* ray) {
+    igAABox* box = (igAABox*)volume;
+    if (func_001D4D50(box, &ray->_pos) == 2) {
+        return true;
+    }
+    float tnear = -3.4028235e+38f;
+    float tfar = 3.4028235e+38f;
+    for (int i = 0; i < 3; i++) {
+        if (igFabs(ray->_dir[i]) < 5e-07f) {
+            if (box->_max[i] < ray->_pos[i] || ray->_pos[i] < box->_min[i]) {
+                return false;
+            }
+        } else {
+            float t1 = (box->_min[i] - ray->_pos[i]) / ray->_dir[i];
+            float t2 = (box->_max[i] - ray->_pos[i]) / ray->_dir[i];
+            if (t1 > t2) {
+                float t = t1;
+                t1 = t2;
+                t2 = t;
+            }
+            if (t1 > tnear) {
+                tnear = t1;
+            }
+            if (t2 < tfar) {
+                tfar = t2;
+            }
+            if (tnear > tfar || tfar < 0.0f) {
+                return false;
+            }
+        }
+    }
+    return igFabs(tnear) <= ray->_len;
+}
 
 /* Box contains plane: 1 when the plane cuts the box, 0 otherwise (an empty box is outside). */
 extern "C" igVolumeContainment func_001D4A20(igVolume* a, igVolume* b) {
