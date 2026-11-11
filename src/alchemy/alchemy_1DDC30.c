@@ -8725,7 +8725,83 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF30);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
+#ifdef NON_MATCHING
+extern "C" void func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* state);
+
+/* Removes one animation state from the combiner: every bone info playing it is reset and goes
+   back to its pool, the bone's base index moving to the nearest earlier override (or 0); then
+   the state goes back to its pool. A single state left becomes an override. False when the
+   state is not playing. */
+extern "C" bool func_001FF030(igAnimationCombiner* combiner, igAnimationState* state) {
+    igAnimationStateList* states = combiner->_animationStateList;
+    int count = states->_count;
+    igAnimationState* found = NULL;
+    int boneCount = combiner->_animHierarchy->vfunc58();
+    bool present = false;
+    int index;
+    for (index = 0; index < count; index++) {
+        found = ((igAnimationState**)states->_data)[index];
+        if (found == state) {
+            present = true;
+            break;
+        }
+    }
+    if (!present) {
+        return false;
+    }
+    if (found->_isCycleMatchTarget) {
+        func_001FE5F0(combiner, found);
+    }
+    combiner->_cacheValid = false;
+    for (int bone = 0; bone < boneCount; bone++) {
+        igAnimationCombinerBoneInfoList* list =
+            ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+        int infoCount = list->_count;
+        igAnimationCombinerBoneInfo* info;
+        int j;
+        for (j = 0; j < infoCount; j++) {
+            info = ((igAnimationCombinerBoneInfo**)list->_data)[j];
+            if (info->_animationState == state) {
+                func_001FEFB0(&info->_animationState, NULL);
+                func_001FEF30(&info->_transformSource, NULL);
+                func_001FEF10((igQuaternionf*)&info->_constantQuaternion, 0.0f, 0.0f, 0.0f, 0.0f);
+                func_001FEF00(&info->_constantTranslation, 0.0f, 0.0f, 0.0f);
+                info->_priority = 0;
+                info->_useAnimationTranslation = false;
+                info->_lastKeyframe = 1;
+                info->_reflect = -1;
+                func_0022B060(D_00473BC0, info);
+                list->removeAt(j);
+                if (infoCount - 1 > 0) {
+                    bool overridden = false;
+                    for (int k = infoCount - 2; k >= 0; k--) {
+                        if (((igAnimationCombinerBoneInfo**)list->_data)[k]->_animationState->_combineMode ==
+                            igAnimationState::kOverride) {
+                            overridden = true;
+                            combiner->_boneInfoListBase->set(bone, k);
+                            combiner->_cacheValid = false;
+                            break;
+                        }
+                    }
+                    if (!overridden) {
+                        combiner->_boneInfoListBase->set(bone, 0);
+                        combiner->_cacheValid = false;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    func_0022B060(D_00473BD8, found);
+    states->removeAt(index);
+    if (combiner->_animationStateList->_count == 1) {
+        ((igAnimationState**)states->_data)[0]->_combineMode = igAnimationState::kOverride;
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF030);
+#endif
 
 extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, long blendDuration, float startRatio, float endRatio, long startTime) {
     bool result = func_001FEC30(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority);
