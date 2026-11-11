@@ -9394,7 +9394,7 @@ public:
     virtual void vfunc44();
     virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C placeholder: func_00155C00 passes (0, pool) and (3, pool) */ /* hand: alch331 */
     virtual const char* vfunc60(int index); /* 0x60 */
     virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
     virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
@@ -14377,7 +14377,33 @@ void igNamedPoolTable::vfunc0C() {
     memset(_records, 0, sizeof(_records));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155C00);
+extern "C" igResult func_00159400(igNamedPoolTable* table);
+extern "C" void func_00153C90(igMemoryPool* pool);
+extern "C" const char* D_00470928; /* the main pool's kind name (NULL for the default) */
+extern "C" char D_00428F20[];
+extern "C" char D_004291B0[];
+
+/* Pushes table, makes the ark core's main pool (an igArenaMemoryPool unless the kind names
+   igMallocMemoryPool's), which also becomes the meta object pool, and enters it in table as
+   pools 0 and 3. */
+extern "C" void func_00155C00(igNamedPoolTable* table) {
+    func_00159400(table);
+    if (D_00470928) {
+        if (strcmp(D_00470928, D_00428F20) == 0) {
+            D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+        } else if (strcmp(D_00470928, D_004291B0) == 0) {
+            D_00470908->_unknown30 = new (0, D_00470AA0) igMallocMemoryPool;
+        } else {
+            D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+        }
+    } else {
+        D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+    }
+    func_00153C90(D_00470908->_unknown30);
+    D_00470908->_metaObjectPool = D_00470908->_unknown30;
+    table->vfunc5C(0, D_00470908->_unknown30);
+    table->vfunc5C(3, D_00470908->_metaObjectPool);
+}
 
 extern "C" void func_00155DF0() {
 }
@@ -14785,9 +14811,38 @@ extern "C" igMemoryPoolInfo* func_00159850(igMemoryPoolContextInfo* info, const 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159910);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__23igMemoryPoolContextInfoFv);
+#ifdef NON_MATCHING
+extern "C" const char* D_003F0360; /* the registry's default section name */
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFv);
+/* Reads the context info from the registry section called section (the default section's name
+   when NULL or empty). The target keeps a counted string reference it never fills (released at
+   each return), as igMemoryPoolInfo::vfunc5C uses for the section name. */
+igResult igMemoryPoolContextInfo::vfunc5C(igRegistry* registry, const char* section) {
+    igRef<igStringObj> name;
+    if (!registry) {
+        registry = D_00470908->_registry;
+    }
+    if (!registry) {
+        return D_0042B278;
+    }
+    if (!section || !*section) {
+        section = D_003F0360;
+    }
+    int index = func_00165E70(registry, section, 0);
+    if (index == -1) {
+        return D_0042B278;
+    }
+    if (vfunc60(registry, index) == D_0042B270) {
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__23igMemoryPoolContextInfoFP10igRegistryPCc);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFP10igRegistryi);
 
 void igMemoryPoolContextInfo::vfunc64() {
     int count = func_001596C0(this);
@@ -14803,9 +14858,98 @@ void igMemoryPoolContextInfo::vfunc64() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFv);
+#ifdef NON_MATCHING
+extern "C" const char* D_003F0360; /* the registry's default section name */
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryPoolInfoFv);
+/* Reads the pool info from the registry section called section; with no name, from the section
+   the default section names under this info's name. Fails when the registry or a section is
+   missing. */
+igResult igMemoryPoolInfo::vfunc5C(igRegistry* registry, const char* section) {
+    int index = -1;
+    igRef<igStringObj> name;
+    if (!registry) {
+        registry = D_00470908->_registry;
+    }
+    if (!registry) {
+        return D_0042B278;
+    }
+    if (!section || !*section) {
+        int defaults = func_00165E70(registry, D_003F0360, 0);
+        if (defaults == -1) {
+            return D_0042B278;
+        }
+        if (!func_001661C0(registry, defaults, _name._string ? _name._string : D_0042F108, &name, D_00427ED0, 0)) {
+            return D_0042B278;
+        }
+        section = name->_buffer;
+        if (!section) {
+            section = D_003F0408;
+        }
+    }
+    if (section && *section) {
+        index = func_00165E70(registry, section, 0);
+        if (index == -1) {
+            return D_0042B278;
+        }
+    }
+    if (vfunc60(registry, index) == D_0042B270) {
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFP10igRegistryPCc);
+#endif
+
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
+                             int defaultValue, int create);
+extern "C" bool func_00166360(igRegistry* registry, int section, const char* name, igStringRef* value,
+                             const char* defaultValue, int create);
+/* The registry value names of igMemoryPoolInfo's fields. */
+extern "C" const char* D_003F0368;
+extern "C" const char* D_003F0370;
+extern "C" const char* D_003F0378;
+extern "C" const char* D_003F0380;
+extern "C" const char* D_003F0388;
+extern "C" const char* D_003F0390;
+extern "C" const char* D_003F0398;
+extern "C" const char* D_003F03A0;
+extern "C" const char* D_003F03A8;
+extern "C" const char* D_003F03B0;
+extern "C" const char* D_003F03B8;
+extern "C" const char* D_003F03C0;
+extern "C" const char* D_003F03C8;
+extern "C" const char* D_003F03D0;
+extern "C" const char* D_003F03D8;
+extern "C" const char* D_003F03E0;
+
+/* Reads each field from the registry section, keeping the current value as the default. */
+igResult igMemoryPoolInfo::vfunc60(igRegistry* registry, int section) {
+    if (!registry) {
+        registry = D_00470908->_registry;
+    }
+    if (!registry) {
+        return D_0042B278;
+    }
+    func_00166360(registry, section, D_003F0368, &_name, _name._string, 0);
+    func_00166360(registry, section, D_003F0370, &_handleName, _handleName._string, 0);
+    func_00166360(registry, section, D_003F0378, &_aliasedTo, _aliasedTo._string, 0);
+    func_00166100(registry, section, D_003F0380, &_size, _size, 0);
+    func_00166100(registry, section, D_003F0388, &_maxSize, _maxSize, 0);
+    func_00166100(registry, section, D_003F0390, &_address, _address, 0);
+    func_00166360(registry, section, D_003F0398, &_class, _class._string, 0);
+    func_00166360(registry, section, D_003F03A0, &_arenaType, _arenaType._string, 0);
+    func_00166360(registry, section, D_003F03A8, &_source, _source._string, 0);
+    func_00166360(registry, section, D_003F03B0, &_scope, _scope._string, 0);
+    func_00166360(registry, section, D_003F03B8, &_debugOptions, _debugOptions._string, 0);
+    func_00166360(registry, section, D_003F03C0, &_releaseOptions, _releaseOptions._string, 0);
+    func_00166360(registry, section, D_003F03C8, &_debugChecking, _debugChecking._string, 0);
+    func_00166360(registry, section, D_003F03D0, &_releaseChecking, _releaseChecking._string, 0);
+    func_00166360(registry, section, D_003F03D8, &_debugMessages, _debugMessages._string, 0);
+    func_00166360(registry, section, D_003F03E0, &_releaseMessages, _releaseMessages._string, 0);
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igMemoryPoolInfoFv);
 
