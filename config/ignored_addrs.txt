@@ -2,3 +2,5 @@
 // Below the load address 0x100000 there is no symbol: a word or a lui/addiu pair there is a
 // number (0xFFFF, 0x30000, 0xFFFFF in the SDK and the data), not D_FFFF.
 low_memory = 0x00000000; // ignore:true size:0x100000
+// Folded addresses (config/reloc_addrs.txt names the real object): no label of their own.
+fold_003B3970 = 0x003B3970; // ignore:true size:0x4

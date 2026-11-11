@@ -22,6 +22,9 @@ options:
     - config/functions_seed.txt
     - config/vu1_symbols.txt
     - config/symbol_addrs.txt
+  # Folded `%hi/%lo` references written as symbol + addend (see the file's header).
+  reloc_addrs_path:
+    - config/reloc_addrs.txt
   undefined_funcs_auto_path: config/undefined_funcs_auto.txt
   undefined_syms_auto_path: config/undefined_syms_auto.txt
 

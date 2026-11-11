@@ -13,7 +13,14 @@ Reads the split's output (asm/), so run it after configure.py. Three kinds of ca
 One line per case: address, current symbols, proposed extent, the function. The fix is a size:
 attribute in config/symbol_addrs.txt (docs/matching-notes.md, "Data object extents").
 
+With --fold it lists folded references instead: labels that code reaches only through %hi/%lo
+and that start no data object (an `alabel` inside a function, or no label at all), with a
+proposed `symbol + addend` taken from the data the same functions name. The fix for a real fold
+is a MIPS_HI16/MIPS_LO16 pair in config/reloc_addrs.txt (and an ignore line in
+config/ignored_addrs.txt when the label lands in code). Proposals are guesses: check the C.
+
     python tools/split_scan.py [--min-run 6]
+    python tools/split_scan.py --fold
 """
 import argparse
 import re
@@ -151,10 +158,114 @@ def scan(min_run):
     return sorted(cases.values(), key=lambda c: c[1])
 
 
+ALABEL = re.compile(r"^\s+alabel\s+(\"[^\"]+\"|\S+)")
+HILO = re.compile(r"%(?:hi|lo)\((\"[^\"]+\"|[\w.$]+)(\s*[-+]\s*(?:0x[0-9A-Fa-f]+|\d+))?\)")
+RELOC_LINE = re.compile(r"rom:(0x[0-9A-Fa-f]+)\s+reloc:(\S+)\s+symbol:(\S+)(?:\s+addend:(-?0x[0-9A-Fa-f]+|-?\d+))?")
+
+
+def fold_scan():
+    """Labels code reaches by %hi/%lo that start no data object: an `alabel` inside a function
+    (the address is code) or a name no file labels at all (a gap). Each gets a proposed
+    `symbol + addend`: the closest data object the same functions name, else the data label
+    just below. The pairs already rewritten by config/reloc_addrs.txt are listed as `fixed`."""
+    data = load_labels()
+    data_by_addr = sorted((a, n) for n, (a, s) in data.items())
+    funcs = {}  # glabel name -> start address
+    inner = {}  # alabel name -> (address, containing function)
+    refs = {}   # name -> set of functions naming it in %hi/%lo without an addend
+    named = {}  # function -> set of data symbols it names
+    for path in sorted(list((ASM / "nonmatchings").rglob("*.s")) + list((ASM / "matchings").rglob("*.s"))):
+        func, pending = None, None
+        for line in path.read_text(errors="replace").splitlines():
+            m = GLABEL.match(line)
+            if m:
+                func = m.group(1).strip('"')
+                pending = ("f", func)
+                continue
+            m = ALABEL.match(line)
+            if m:
+                pending = ("a", m.group(1).strip('"'))
+                continue
+            i = INSN.search(line)
+            if not i:
+                continue
+            addr = int(i.group(1), 16)
+            if pending:
+                if pending[0] == "f":
+                    funcs[pending[1]] = addr
+                else:
+                    inner[pending[1]] = (addr, func)
+                pending = None
+            for h in HILO.finditer(i.group(3)):
+                n = h.group(1).strip('"')
+                if not h.group(2):
+                    refs.setdefault(n, set()).add(func)
+                if n in data:
+                    named.setdefault(func, set()).add(n)
+    undefined = {}
+    auto = ROOT / "config" / "undefined_syms_auto.txt"
+    if auto.exists():
+        for line in auto.read_text().splitlines():
+            m = re.match(r"(\S+)\s*=\s*(0x[0-9A-Fa-f]+);", line)
+            if m:
+                undefined[m.group(1)] = int(m.group(2), 16)
+    rows = []
+    for name, users in sorted(refs.items()):
+        if name in inner:
+            addr, owner = inner[name]
+            where = f".text (inside {owner})"
+        elif name in undefined and name not in data and name not in funcs:
+            addr = undefined[name]
+            last = data_by_addr[-1][0] if data_by_addr else 0
+            where = "no label, past the last section" if addr > last else "no label (gap)"
+        else:
+            continue
+        cands = set().union(*(named.get(f, set()) for f in users)) - {name}
+        if cands:
+            base = min(cands, key=lambda s: abs(addr - data[s][0]))
+        else:
+            below = [n for a, n in data_by_addr if a <= addr]
+            base = below[-1] if below else None
+        if base is None:
+            proposal = "?"
+        else:
+            delta = addr - data[base][0]
+            proposal = f"{base} {'-' if delta < 0 else '+'} 0x{abs(delta):X}"
+        rows.append(("fold", name, addr, where, proposal, users))
+    relocs = ROOT / "config" / "reloc_addrs.txt"
+    if relocs.exists():
+        fixed = {}
+        for line in relocs.read_text().splitlines():
+            m = RELOC_LINE.match(line.split("//")[0].strip())
+            if not m:
+                continue
+            vram = int(m.group(1), 16) - 0x80 + 0x100000
+            owner = max((a, f) for f, a in funcs.items() if a <= vram)[1]
+            addend = int(m.group(4) or "0", 0)
+            key = (m.group(3), addend)
+            if m.group(3) not in data:
+                continue
+            fixed.setdefault(key, set()).add(owner)
+        for (sym, addend), users in sorted(fixed.items()):
+            addr = data[sym][0] + addend
+            proposal = f"{sym} {'-' if addend < 0 else '+'} 0x{abs(addend):X}"
+            rows.append(("fixed", f"D_{addr:08X}", addr, "config/reloc_addrs.txt", proposal, users))
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--min-run", type=int, default=6, help="shortest strided run to list (default 6)")
+    ap.add_argument("--fold", action="store_true",
+                    help="list folded %%hi/%%lo labels instead (code or a gap, no data object)")
     args = ap.parse_args()
+    if args.fold:
+        rows = fold_scan()
+        for kind, name, addr, where, proposal, users in rows:
+            print(f"{kind:5} {name} {addr:08X} {where}  -> {proposal}  <- {', '.join(sorted(users))}")
+        print(f"split_scan --fold: {sum(r[0] == 'fold' for r in rows)} open, "
+              f"{sum(r[0] == 'fixed' for r in rows)} fixed")
+        return
     cases = scan(args.min_run)
     for kind, start, syms, funcs, extent in cases:
         shown = " ".join(syms[:4]) + (f" ... ({len(syms)} symbols)" if len(syms) > 4 else "")
