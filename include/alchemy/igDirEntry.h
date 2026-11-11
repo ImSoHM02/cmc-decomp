@@ -32,7 +32,7 @@ public:
     virtual void vfunc54(void* arg); /* 0x54 */ /* hand: alch10 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(igObject* object); /* 0x5C hand: alch246, igObjectDirEntry releases the object */
-    virtual igDirEntry* vfunc60(); /* 0x60 */ /* hand: alch20 */
+    virtual igDirEntry* vfunc60(igIGBFile* file); /* 0x60 takes the IGB file (alch351) */ /* hand: alch20, rename31 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void vfunc68(igObject* object); /* 0x68 hand: alch246, igObjectDirEntry releases the object */
     virtual void vfunc6C(igIGBFile* file); /* 0x6C (alch133): func_0014A3B0 passes the file */

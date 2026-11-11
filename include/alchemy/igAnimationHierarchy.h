@@ -5,6 +5,10 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igNamedObject.h"
 
+class igCommonTraversal; /* hand: rename31 */
+class igActor; /* hand: rename31 */
+class igAnimationModifierList; /* hand: rename31 */
+
 /* igAnimationHierarchy: meta 0x00473898, size 0x10, abstract, registered by func_001F6E50.
    vtable 0x0046CF10 (19 slots; from getMeta slot).
    Slots this class sets (offset: function):
@@ -13,7 +17,7 @@
 class igAnimationHierarchy : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimationHierarchy)
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
+    virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) = 0; /* 0x54 pure (0 in the vtable); igActor::vfunc8C passes these (alch348) */ /* hand: rename31 */
     virtual int vfunc58() = 0; /* 0x58 */ /* hand: alch9 */
     virtual int vfunc5C() = 0; /* 0x5C */ /* hand: alch14 */
     virtual const char* vfunc60(int index) = 0; /* 0x60, pure (0 in the vtable) */ /* hand: alch121, from igSkeleton */

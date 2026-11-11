@@ -19,9 +19,9 @@ public:
     virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
     virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch20 */
-    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc60(void* item, bool wait) = 0; /* 0x60 pure (0 in the vtable): insert an item, waiting when full (alch350) */ /* hand: rename31 */
     virtual igResult vfunc64(void** item, bool wait) = 0; /* 0x64 pure (0 in the vtable): take an item, waiting on the semaphore when wait */ /* hand: rename9 */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual unsigned int vfunc68() = 0; /* 0x68 pure (0 in the vtable): item count (alch350) */ /* hand: rename31 */
     virtual bool vfunc6C() = 0; /* 0x6C pure (0 in the vtable): full, igStandardQueue compares the semaphore count with the capacity */ /* hand: alch192 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual unsigned int vfunc74() = 0; /* 0x74 */ /* hand: alch10 */

@@ -21,9 +21,9 @@ public:
     virtual void vfunc54(); /* 0x54 hand: twins1, the class's vtable fills this slot (func_001851B0) */
     virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001851E0) */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch20 */
-    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00185220) */
+    virtual igResult vfunc60(void* item, bool wait); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00185220); insert (rename31) */
     virtual igResult vfunc64(void** item, bool wait); /* 0x64 hand: twins1, rename9, the class's vtable fills this slot (func_001854B0) */
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001855D0) */
+    virtual unsigned int vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001855D0); the semaphore's count (rename31) */
     virtual bool vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00185470); bool (alch192) */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001856E0) */
     virtual unsigned int vfunc74(); /* 0x74 override; signature from igQueue */ /* hand: alch10 */

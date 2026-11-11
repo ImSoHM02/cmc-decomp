@@ -16,7 +16,7 @@ public:
     IG_DECLARE_META(igExternalDirEntry)
     virtual void vfunc54(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand: toolsfix6 */
     virtual void vfunc9C(void* userLoadFunction); /* 0x9C: the file's _userLoadFunction, called with this (hand: alch225) */
-    virtual bool vfuncA0(); /* 0xA0 */ /* hand: alch274, returns sltu/1 (bool) */
+    virtual bool vfuncA0(void* load); /* 0xA0 */ /* hand: alch274, returns sltu/1 (bool); takes the user load function (alch351, rename31) */
     virtual void vfunc6C(igIGBFile* file); /* 6C: func_001453C0 (vtab2; file argument alch133) */
     virtual void vfunc2C(); /* 2C: func_00145A00 (vtab2) */
     virtual void vfunc28(); /* 28: func_001459D0 (vtab2) */
