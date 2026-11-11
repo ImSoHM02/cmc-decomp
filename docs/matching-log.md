@@ -5993,3 +5993,11 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - igVertexArray2Helper::vfuncA8 (604 bytes) exact: igVec2f/3f/4f element copied to a local, `v[component] = value`, written back when the index is in range; igVec4f gained `operator[]` (igTypes.h, as igVec2f's/igVec3f's).
 - igVertexArray2Helper::vfuncE0 (708 bytes) exact on the first try; the set-9 field is written `if ((unsigned char)(list ? 1 : 2)) { clear; set } else { clear }` (the target recomputes the ternary in both places: a setter macro's shape). Needs a ruling.
 - func_001B6630: alch319's unsigned-index lever gives the `addiu 11` but the head (v1/a0 for `_pIndexArray`, the colour pointer branch) still differs (108).
+
+## gamefresh3
+- `func_0039F910` (game_39B9F0) guarded, 105 diff: dslot2 (no fall-through slot fills, `bne; b exit` kept); early returns, `&&`, a `switch` with `default:` first and a single-use inline all give the same code. Row.
+- `func_003A9CC0` (game_3A63C0) guarded, 29 diff: one `andi 0xFF` at the join. Row. `UnkCardDef.unk00:12` split into `attr:4`, `value:8` from this code.
+- `UnkPlayer.unk18` typed `f32`, `pad15[0]` named `unk15` (include/game/battle.h); the full build stays OK.
+- Skipped: `func_0039BF80` (`nop` after the loop branch, 33); `func_0037F900` (a `nop` before the second loop's increment, 33-like); `func_003882E0`, `func_003884D0` (`on = 1` from a case compare register, 24); `func_003A8B30` (tier 1 as `andi v0, v1, 0xFF` from the `attr == 1` compare register, 24); `func_003A6870` (nested `s8` loops, not tried).
+- Script `build/gamefresh3/blockscan.py [UNIT...]`: flags cands.txt functions for `lnop` (a `nop` after a backward branch slot), `cnop`, `mtc` (over-broad: the plain `mtc1; nop; cvt.s.w` hazard counts), `divs`, `jalr`.
+- `func_0037B9E0` (game_378090) guarded, 53 diff (142 vs 143): only the right move's `movz` where the game branches (`beqzl`); the rest is offsets. Row.

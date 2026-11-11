@@ -62,8 +62,9 @@ typedef struct UnkPlayer {
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;
-    /* 0x15 */ char pad15[3];
-    /* 0x18 */ u32 unk18;
+    /* 0x15 */ u8 unk15; /* a count func_0039F910 raises up to a limit of D_00417640 */
+    /* 0x16 */ char pad16[2];
+    /* 0x18 */ f32 unk18; /* a timer: func_0039F910 adds the frame time D_0049339C */
     /* 0x1C */ UnkBits8 bits1C;
     /* 0x1D */ s8 unk1D;
     /* 0x1E */ s16 unk1E;

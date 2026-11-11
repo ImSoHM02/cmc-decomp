@@ -166,7 +166,7 @@ s32 func_003A60C0(void);
 s32 func_0039BAF0(void); s32 func_0039BBB0(void); s32 func_0039BF80(void); s32 func_0039C170(void);
 s32 func_0039C280(void); s32 func_0039C610(void); s32 func_0039C6A0(void); s32 func_0039C910(void);
 s32 func_0039D3D0(void); s32 func_0039D580(void);  
-s32 func_0039DB60(void); s32 func_0039F910(void); s32 func_0039FAE0(void);
+s32 func_0039DB60(void); void func_0039F910(void); s32 func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
@@ -362,7 +362,64 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DB60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DE40);
 
+/* The player record's byte at 0x1C as func_0039F910 reads it: two flags and a 6-bit level. */
+typedef struct UnkPlayerLevel {
+    u8 on : 1;
+    u8 full : 1;
+    u8 level : 6;
+} UnkPlayerLevel;
+
+/* A 14-byte record of D_00417640 (game_38C400's UnkCardRec31): a time at 0x9 and three
+ * limits from 0xA. */
+typedef struct UnkLevelRec {
+    /* 0x0 */ char pad0[9];
+    /* 0x9 */ u8 time;
+    /* 0xA */ u8 limits[3];
+    /* 0xD */ char padD;
+} UnkLevelRec;
+
+extern "C" {
+u16 func_003189D0(u16 first, u16 count);
+extern f32 D_0049339C;
+extern UnkLevelRec D_00417640[];
+}
+#ifdef NON_MATCHING
+void func_0039F910(void) {
+    u8 side = D_0048FDE0.vars.side;
+    s32 i;
+    UnkPlayerLevel *bits;
+    UnkLevelRec *rec;
+
+    if (func_00318890(0x42D) == 0) {
+        if (func_003189D0(0x445, 2) == 2) {
+            return;
+        }
+        i = side;
+        if (i < 2) {
+            bits = (UnkPlayerLevel *)&D_0048FDE0.players[i].bits1C;
+            if (bits->on) {
+                rec = &D_00417640[D_0048FDE0.players[1 - i].unk10];
+                D_0048FDE0.players[i].unk18 += D_0049339C;
+                if (D_0048FDE0.players[i].unk18 > (f32)(rec->time * 60)) {
+                    D_0048FDE0.players[i].unk18 = 0.0f;
+                    if (D_0048FDE0.players[i].unk15 < 0xFF) {
+                        if ((u8)bits->level < 3) {
+                            if (D_0048FDE0.players[i].unk15 < rec->limits[(u8)bits->level]) {
+                                D_0048FDE0.players[i].unk15++;
+                            }
+                            if (D_0048FDE0.players[i].unk15 >= rec->limits[bits->level]) {
+                                bits->full = 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039F910);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FAE0);
 
