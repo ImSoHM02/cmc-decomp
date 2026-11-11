@@ -8,6 +8,7 @@ Done in alch339
   matrices' column clear through a walking pointer (`m->m[0][3] = 0.0f; ...; m++;`), not `[i]`.
   `func_0015B640` (memory-ref field allocate, igResult by hidden pointer) is declared just above
   it; the fields are passed as `(igMemoryRefMetaField*)igAnimationCombiner_k_...`.
+- igShaderData::vfunc5C (544 bytes) exact: vfunc74's three object-list clears + `_dataPumps = NULL`.
 - func_002018D0 (444 bytes) guarded, 8 diff, registers only (row). New inline sorted search:
   `igTDataList<T>::findSorted(T v)` -> `findSorted(const T*)` and
   `igTNonRefCountedObjectList<T>::findSorted(T* item)` -> `findSorted(&item)` ->
@@ -21,7 +22,7 @@ Open targets, in order
    igTObjectList's inline removeAt(0) style removal (removeAt at igObjectList.h:87), a bone-info
    reset through func_001FEFB0/EF30/EF10/EF00 (field set helpers at 0xC/0x10/0x14/0x24);
    none of these callees has a prototype yet. Returns `bool` (0 when the state list is empty).
-3. igShaderData vfunc5C, func_002082C0, func_00232410, func_00204D80, ... (cands_range 100-256).
+3. func_002082C0, func_00232410, func_00204D80, ... (cands_range 100-256).
 4. igEnvironmentMapShader2 vfuncC4/C8/A8/B8.
 5. func_00201A90 / igCommonTraversal::vfunc54 colouring dump (brief item 3; not reached).
 

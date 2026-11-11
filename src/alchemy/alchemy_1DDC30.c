@@ -12113,7 +12113,55 @@ void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
     func_00161B00(_childLists, child);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__12igShaderDataFv);
+/* Empties the push, pop and child lists (releasing their entries) and drops the data pumps. */
+void igShaderData::vfunc5C() {
+    {
+        igObjectList* list = (igObjectList*)_attrPushLists._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = (igObjectList*)_attrPopLists._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = (igObjectList*)_childLists._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    _dataPumps = NULL;
+}
 
 /* Sets the attribute push list at index (counted). */
 extern "C" void func_00226B50(igShaderData* data, int index, igAttrList* list) {
