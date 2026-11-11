@@ -5539,7 +5539,66 @@ extern "C" void func_001DC880(igVec4f* out, const igVec3f* a, const igVec3f* b) 
     out->w = 1.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC8D0);
+extern "C" const float D_004373E0[4];
+extern "C" const float D_004373F0[4];
+static inline unsigned int colorByte(float f) {
+    return (int)(255.0f * f + 0.5f);
+}
+
+extern "C" unsigned int func_001DC8D0(const igVec4f* color, int format) {
+    unsigned int packed = 0;
+    float r = color->x;
+    float g = color->y;
+    float b = color->z;
+    float a = color->w;
+    if (r > D_004373F0[0]) r = D_004373F0[0];
+    if (g > D_004373F0[1]) g = D_004373F0[1];
+    if (b > D_004373F0[2]) b = D_004373F0[2];
+    if (a > D_004373F0[3]) a = D_004373F0[3];
+    if (r < D_004373E0[0]) r = D_004373E0[0];
+    if (g < D_004373E0[1]) g = D_004373E0[1];
+    if (b < D_004373E0[2]) b = D_004373E0[2];
+    if (a < D_004373E0[3]) a = D_004373E0[3];
+    switch (format) {
+    case 4:
+        packed |= colorByte(r);
+        packed |= colorByte(g) << 8;
+        packed |= colorByte(b) << 16;
+        break;
+    case 3:
+        packed |= colorByte(b);
+        packed |= colorByte(g) << 8;
+        packed |= colorByte(r) << 16;
+        break;
+    case 2:
+        packed |= colorByte(a);
+        packed |= colorByte(r) << 8;
+        packed |= colorByte(g) << 16;
+        packed |= colorByte(b) << 24;
+        break;
+    case 0:
+        packed |= colorByte(a);
+        packed |= colorByte(b) << 8;
+        packed |= colorByte(g) << 16;
+        packed |= colorByte(r) << 24;
+        break;
+    case 1:
+        packed |= colorByte(a) << 24;
+        packed |= colorByte(b) << 16;
+        packed |= colorByte(g) << 8;
+        packed |= colorByte(r);
+        break;
+    case 5:
+        break;
+    case 6:
+        packed |= colorByte(a) << 24;
+        packed |= colorByte(r) << 16;
+        packed |= colorByte(g) << 8;
+        packed |= colorByte(b);
+        break;
+    }
+    return packed;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DCC60);
 
