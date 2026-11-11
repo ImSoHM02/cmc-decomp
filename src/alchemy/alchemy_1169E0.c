@@ -17287,6 +17287,7 @@ extern "C" char D_0042B0C0[];
 /* Reads a registry file: '#' lines go to func_001679D0, "[section]" selects the section,
    "name = value" stores the value (unless present and not overwriting); then reads
    "showRegistryQueries". */
+#ifdef NON_MATCHING
 extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite) {
     char line[0x1000];
     char name[0x1000];
@@ -17322,6 +17323,9 @@ extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite)
         func_001668A0(global, 2, D_0042B0C0, &show, show, 0);
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167270);
+#endif
 
 /* Reads one logical line of a registry file into buffer (at most 0xFFF characters): leading
    blanks skipped, '\r' dropped, ';' and "//" start a comment, a '\\' before the newline joins the
