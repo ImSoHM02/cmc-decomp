@@ -9394,7 +9394,7 @@ public:
     virtual void vfunc44();
     virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C placeholder: func_00155C00 passes (0, pool) and (3, pool) */ /* hand: alch331 */
     virtual const char* vfunc60(int index); /* 0x60 */
     virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
     virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
@@ -14785,9 +14785,9 @@ extern "C" igMemoryPoolInfo* func_00159850(igMemoryPoolContextInfo* info, const 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159910);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__23igMemoryPoolContextInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__23igMemoryPoolContextInfoFP10igRegistryPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFP10igRegistryi);
 
 void igMemoryPoolContextInfo::vfunc64() {
     int count = func_001596C0(this);
@@ -14803,9 +14803,9 @@ void igMemoryPoolContextInfo::vfunc64() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFP10igRegistryPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryPoolInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryPoolInfoFP10igRegistryi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igMemoryPoolInfoFv);
 

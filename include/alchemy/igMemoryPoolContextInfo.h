@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igInfo.h"
 
+class igRegistry; /* hand: alch331 */
+
 class igMemoryPoolInfoList;
 
 /* igMemoryPoolContextInfo: meta 0x0046FAD8, size 0x18, registered by func_001223B0.
@@ -15,8 +17,8 @@ class igMemoryPoolInfoList;
 class igMemoryPoolContextInfo : public igInfo {
 public:
     IG_DECLARE_META(igMemoryPoolContextInfo)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual igResult vfunc5C(igRegistry* registry, const char* section); /* 0x5C finds the section by name (func_00165E70; NULL or empty for the default) and calls 0x60; registry NULL for the default */ /* hand: alch331 */
+    virtual igResult vfunc60(igRegistry* registry, int section); /* 0x60 reads the info from that registry section (registry NULL for the default) */ /* hand: alch331 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     igRef<igMemoryPoolInfoList> _memoryPoolInfos; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };

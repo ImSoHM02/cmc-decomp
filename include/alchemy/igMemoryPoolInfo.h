@@ -5,6 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igInfo.h"
 
+class igRegistry; /* hand: alch331 */
+
 /* igMemoryPoolInfo: meta 0x0046FA58, size 0x50, registered by func_00122090.
    vtable 0x00460920 (24 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -13,8 +15,8 @@
 class igMemoryPoolInfo : public igInfo {
 public:
     IG_DECLARE_META(igMemoryPoolInfo)
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual igResult vfunc5C(igRegistry* registry, const char* section); /* 0x5C finds the section by name (func_00165E70; NULL or empty for the default) and calls 0x60; registry NULL for the default */ /* hand: alch331 */
+    virtual igResult vfunc60(igRegistry* registry, int section); /* 0x60 reads the info from that registry section (registry NULL for the default) */ /* hand: alch331 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     igStringRef _handleName; /* 0x14 igStringMetaField (hand: twins1, counted string) */
     igStringRef _aliasedTo; /* 0x18 igStringMetaField (hand: twins1, counted string) */
