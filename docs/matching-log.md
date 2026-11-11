@@ -5686,3 +5686,12 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - Not exact (rows): igVertexArray2Helper::vfuncB0 (80 diffs, the colour-array addresses), igPsx2VisualContext::vfunc15C (137 diffs, frame and the type-0 normalise pointers).
 - Scripts in `build/rename24/`: `rename24.py` (the batch), `light70.py` (the light-record retype for vfunc15C), `docs24.py`; blocks `c1.txt` (= `b1.txt` + `b2.txt`: A8 pair, B0, 128), `b3.txt` (igLightAttr), `b4.txt` (15C).
 - GATES rename24: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 8528 -> 8532 (then unguarded: 3 in alchemy_1911B0, 1 in alchemy_1027D0, byte-identical)
+
+## alch295
+
+- Exact, unguarded (bare INCLUDE_ASM replaced): `func_001C2CC0` (igPsx2VisualContext texture-list teardown, func_001B9200's twin over `_pTexList` 0x144: `freeTexture` (slot 0x200) on every used id, then either empties `_pTexLoadedList` (`_count = 0` then `setCapacity(0, 4)`) or frees the list and drops the reference; frees the three default CLUT handles and their buffers, then func_001C2F50), `func_001C3C50` (texture unit bind), `igPrimLengthArray1_1::arkRegisterFields` (igPsx2LongList's twin) in alchemy_1911B0; `func_001CC450` (two-weight vertex morph loop) in alchemy_1C9820.
+- `igPsx2TexList` (local struct in alchemy_1911B0) now has igPsx2ClutList's layout: `_count`, `_freeCapacity`, `_freeCount`, `_free`, `_data`, with the same `isUsed`.
+- For a ruling: `func_001C3C50` takes its texture entry and CLUT slot as `void*` parameters cast to typed locals declared after `bool result = true;`. Typed parameters give the right code with entry/slot in s4/s3 and handle/result in s2/s1 (29 diffs); the target has handle s4, result s3, entry s2, slot s1, which is what the typed locals give. `func_0025CFA0`'s last parameter is declared `int` (a `bool` one schedules the `lbu` of `_bTextureColorComponent` out of the delay slot).
+- `func_001CC450`: 5th argument an igVertexArray (slot 0x6C, the vertex setter with `const igVec3f*`), 6th a vertex array of unknown class with a counted reference at 0x18 (`UnkMorphVertexArray`, local in alchemy_1C9820) that holds the 5th argument while the loop writes through its slot 0x88; with no 6th argument the loop writes through the 5th's slot 0x6C. Count and first index are unsigned (`sltu`).
+- igVertexArray2Helper::vfuncB0: two more tries (row updated), still open.
+- Scripts in `build/alch295/`: blocks `t1.txt`..`t5b.txt`, `mkvar.py`/`mkvar2.py` (register-order variants of `t2.txt`), `docs295.py`.

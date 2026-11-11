@@ -67,6 +67,7 @@
 #include "alchemy/igTgaLoader.h"
 #include "alchemy/igTimer.h"
 #include "alchemy/igTrackedElementMetaField.h"
+#include "alchemy/igUnsignedIntMetaField.h"
 #include "alchemy/igUserUCodeExt.h"
 #include "alchemy/igVertexArray.h"
 #include "alchemy/igVertexArray1_1.h"
@@ -135,7 +136,7 @@ struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; un
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; int _70; int _74; int _78; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of deleted (free) light slots; vfunc12C pushes on it (alch122, alch281) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igObject>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
-struct igPsx2TexList { int _pad00[3]; igPsx2TexEntry* _data; igPsx2TexEntry* at(int index) { return &_data[index]; } };
+struct igPsx2TexList { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; igPsx2TexEntry* _data; /* _free: ids of freed texture slots, as igPsx2ClutList (alch295) */ bool isUsed(int texture) { if (texture < _count && texture >= 0) { for (int i = 0; i < _freeCount; i++) { if (texture == _free[i]) { return false; } } return true; } return false; } igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
 extern int D_00471F98[]; /* counts redundant blend source sets, per stage */
@@ -1802,7 +1803,29 @@ igMetaObject* igPrimLengthArray::getStaticMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegisterFields__20igPrimLengthArray1_1Fv);
+extern char D_00432038[];
+extern igMetaField* D_0046F3C8;
+extern "C" void func_0015AEA0(igMetaField* field, int value);
+igMetaField* D_004711D0;
+
+/* Overrides the inherited data field: an igMemoryRefMetaField of unsigned ints (alch295). */
+void igPrimLengthArray1_1::arkRegisterFields() {
+    igMetaObject* meta = _Meta;
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, D_00432038);
+    int index = meta->_metaFields->indexOf(field);
+    field = (igMemoryRefMetaField*)func_00160A90(field, true);
+    if (!D_0046F3C8) {
+        igUnsignedIntMetaField::registerClass();
+    }
+    field->_memType = D_0046F3C8;
+    field->_memSize = 0;
+    func_0015AEA0(field, 0);
+    field->_destruct = true;
+    field->_releaseOnCopy = true;
+    field->_releaseOnReset = true;
+    field->_externalEnumStorage = &D_004711D0;
+    func_0015DAA0(meta, index, field);
+}
 
 igPrimLengthArray* igPrimLengthArray::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -11414,7 +11437,48 @@ extern "C" int func_001C2A60(unsigned int value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2AB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2CC0);
+extern "C" void func_001C2CC0(igPsx2VisualContext* context, int keep) {
+    for (int i = ((igPsx2TexList*)context->_pTexList)->_count - 1; i > -1; i--) {
+        if (((igPsx2TexList*)context->_pTexList)->isUsed(i)) {
+            context->freeTexture(i);
+        }
+    }
+    if (keep) {
+        context->_pTexLoadedList->_count = 0;
+        context->_pTexLoadedList->setCapacity(0, 4);
+    } else {
+        igPsx2TexList* list = (igPsx2TexList*)context->_pTexList;
+        if (list) {
+            func_0014F610(list->_data);
+            func_0014F610(list->_free);
+            func_0014F780(list);
+        }
+        context->_pTexList = NULL;
+        context->_pTexLoadedList = NULL;
+    }
+    if (context->_iCLUT_A8 != -1) {
+        func_001B3A40(context, context->_iCLUT_A8);
+    }
+    if (context->_iCLUT_I8 != -1) {
+        func_001B3A40(context, context->_iCLUT_I8);
+    }
+    if (context->_iCLUT_IA16 != -1) {
+        func_001B3A40(context, context->_iCLUT_IA16);
+    }
+    if (context->_pCLUT_I8) {
+        func_0014F610(context->_pCLUT_I8);
+        context->_pCLUT_I8 = NULL;
+    }
+    if (context->_pCLUT_A8) {
+        func_0014F610(context->_pCLUT_A8);
+        context->_pCLUT_A8 = NULL;
+    }
+    if (context->_pCLUT_IA16) {
+        func_0014F610(context->_pCLUT_IA16);
+        context->_pCLUT_IA16 = NULL;
+    }
+    func_001C2F50(context, keep);
+}
 
 extern "C" void func_001C2EC0(igPsx2VisualContext* context) {
     int w;
@@ -11510,7 +11574,49 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1F0__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3BE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3C50);
+extern int D_003F3980[];
+extern int D_003F3990[];
+extern "C" void func_0025CFA0(int wrapS, int wrapT, int minU, int minV, int maxU, int maxV, int colorComponent);
+extern "C" void func_0025D250(int minFilter, int magFilter);
+extern "C" void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
+
+/* Binds texture entry state to unit unitID: clamp modes and filters when they changed, then the
+   CLUT handle's GS block when slot is given (false when the CLUT could not be loaded). The
+   untyped parameters cast to typed locals give the target's register order (alch295: typed
+   parameters put entry and slot in s4/s3, the target has them in s2/s1, after handle and result). */
+extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int unitID, void* clut, int handle) {
+    bool result = true;
+    igPsx2TexEntry* entry = (igPsx2TexEntry*)texture;
+    igPsx2ClutSlot* slot = (igPsx2ClutSlot*)clut;
+    int stage = unitID > 1 ? unitID - 1 : 0;
+    D_0047A9D0 = unitID;
+    D_0047C420 = &D_0047A9E0[stage];
+    if (context->_currentTextureClampU[unitID] != entry->_0C || context->_currentTextureClampV[unitID] != entry->_10) {
+        context->_currentTextureClampU[unitID] = entry->_0C;
+        context->_currentTextureClampV[unitID] = entry->_10;
+        if (!context->_globalWrapState) {
+            func_0025CFA0(D_003F3980[entry->_0C], D_003F3980[entry->_10], entry->_54, entry->_58, entry->_5C, entry->_60, context->_bTextureColorComponent);
+        }
+    }
+    if (!context->_textureStateFilter) {
+        int filter = entry->_08 << 16 | entry->_04;
+        if (context->_currentTextureFilter[unitID] != filter) {
+            context->_currentTextureFilter[unitID] = filter;
+            func_0025D250(D_003F3990[entry->_08], D_003F3990[entry->_04]);
+        }
+    }
+    if (slot) {
+        slot->_14 = 5;
+        result = func_001B3F80(context, handle);
+        if (result) {
+            entry->_48[entry->_6C] = func_00240860(slot->_node);
+            func_00260390(entry->_48[0], entry->_48[entry->_6C]);
+        }
+    }
+    D_0047A9D0 = 0;
+    D_0047C420 = D_0047A9E0;
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3E40);
 
