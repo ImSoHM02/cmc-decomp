@@ -1,29 +1,30 @@
-# alch1169lo chain hand-off (alchemy_1169E0 below 0x160000; after alch361)
-Scripts: `build/alch361/` (apply.py, guard.py with R set; chkdiff.py CHK prints the differing
-lines of build/try/alchemy_1169E0.chk; docs61.py/docs61b.py/eng61.py were this lane's doc edits).
-One try of the unit takes about 40-70 s; about 100 s when a block is exact (full build too).
+# alch1169lo chain hand-off (alchemy_1169E0 below 0x160000; after alch364)
+Scripts: `build/alch364/` (apply.py, guard.py with R set; chkdiff.py prints the differing lines of
+build/try/alchemy_1169E0.chk; log1.py FILE appends a text file to matching-log "## alch364";
+mvcls.py was this lane's one-off class move). One try of the unit takes about 60-100 s.
 Candidates: `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py
 alchemy/alchemy_1169E0 116A00 160000 257 500` (smallest first).
 
-Done in alch361 (matching-log "## alch361")
-- func_001568F0 exact, bare (1404 bytes): igNamedPoolTable 0x10 is now
-  `igRef<igMemoryPoolContextInfo> _contextInfo`; a `switch` with `case 5:` first, `case 1: case 4:`.
-- func_00146EA0 guarded at 59 diff (4 tries, row): registers only, plus the first fill loop.
+Done in alch364 (matching-log "## alch364")
+- func_00135060 exact, bare (1268 bytes, second build). igNamedPoolRecord/igNamedPoolTable now
+  sit above it (moved unchanged; it calls the table's slots 0xA0/0xA4). igArkCore 0x04/0x08 are
+  `_metaObjectCount`/`_metaFieldCount`.
 
-What worked: C89 declarations move s-registers (later-declared locals took the lower s-registers
-in both functions here); a local count for an inner loop the target bounds with a hoisted
-`_count`; `igTObjectList<T>::find(T*)` for a parent index with a stack temporary; a split data
-label (`D_003F02CC` inside the `D_003F02C0` array) declared as its own extern.
+What worked: `meta = func_00120590(NULL); X::_Meta = meta; func_0015D9B0(meta, name);` with one
+reused local (writing the global and passing it re-reads it); a call argument equal to a constant
+the previous store left in a1 (`func_00138B10(k_shallowCopyMethod, 1)`); the `_data == NULL ? 0 :
+(int)(func_0014F670(_data) / sizeof(igObject*))` capacity spelling from func_0014CFB0.
 
 Open targets, in order
-1. func_00146EA0 (guarded; row): declare the fill loops' `count`/`data`/index at the top too, then
-   the file (s3) / k-meta (s4) swap. One try left at most by the cap; it already had four.
-2. func_0013D410 (340 instr.): an igFile open with igStringRef locals and two igFolder paths
-   (instantiateFromPool__8igFolder, slot 0x54 by-value igRef return, igFile slot 0x5C); untried.
-3. func_00135060 (320 instr.): the ark core's meta registration list (registerClass calls,
-   `func_00135010(meta, name)` pairs); long but flat; untried.
-4. vfunc6C__9igIGBFileFv, igCallStackTracer vfunc68, func_00136910, func_00156F10, func_00154A70,
-   func_00135FF0, func_00155180 (cands list); then igMediaFile vfunc70 and func_0015E830.
-Skip: vfunc68__9igIGBFileFv (takes an argument it passes to func_00146B20: rename first), and
-the brief's Skip list (func_0013BD80, igAliasMemoryPool vfunc80, func_001575E0, ...).
-Read: hard-functions row for func_00146EA0; matching-log "## alch361".
+1. func_0013D410 (340 instr.): igFile open; m2c draft in tools-shared m2c/alchemy/alchemy_13C170/.
+   Four inlined string-table lookups (`D_00470A60` made lazily by func_0014D240(0x10) and
+   func_0014D040, then func_0014D190(table, text)) and igStringRef releases (func_0016BEE0);
+   look for an existing inline for that lookup before writing it out. Untried.
+2. func_00135FF0 (~490 asm lines): releases core->_eventTracker-ish fields at 0x34/0x3C/0x38 of
+   `core->_unknown40`, then loops over D_00470AB8/D_00470AB0 lists calling slots 0x80/0x14C and
+   func_0013FC50. Untried.
+3. vfunc6C__9igIGBFileFv, igCallStackTracer vfunc68, func_00136910, func_00156F10,
+   func_00154A70, func_00155180; then igMediaFile vfunc70 and func_0015E830.
+4. func_00146EA0 (guarded, row): one try left at most; fill loops' count/data/index at the top.
+Skip: vfunc68__9igIGBFileFv (rename first) and the brief's Skip list.
+Read: hard-functions row for func_00146EA0; matching-log "## alch361", "## alch364".
