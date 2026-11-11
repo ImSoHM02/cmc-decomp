@@ -11819,7 +11819,48 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002258B0);
 
+#ifdef NON_MATCHING
+extern igTraversalFunctionList* D_00473EA0;
+extern igTraversalFunctionList* D_00473EA8;
+extern "C" void func_00160A30(igObject* object, igObject* source, int mode);
+extern "C" int func_0015DFD0(void* meta);
+extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index);
+
+/* A class and the traversal function registered for it and its subclasses (alch332). */
+struct UnkMetaFunction {
+    igMetaObject* meta;
+    igTraversalFunction function;
+};
+
+/* Builds the two function tables in D_00473EA0 and D_00473EA8 from copies of the compile
+   traversal's table: the first runs the group traversal (func_0022ED40) on the light state
+   set and every shader class, the second on the multi-texture shader and two other shader
+   classes, with func_0020B760 for the environment-map shader. */
+extern "C" void func_00225B90() {
+    func_00160A30(D_00473EA0, D_00473CB0, 1);
+    func_00160A30(D_00473EA8, D_00473CB0, 1);
+    igMetaObject* metas[7] = {igLightStateSet::_Meta, igEnvironmentMapShader2::_Meta, igMultiTextureShader::_Meta,
+                              D_00473560, D_004735B0, igShader::_Meta, igShader2::_Meta};
+    for (int i = 0; i < 7; i++) {
+        int count = func_0015DFD0(metas[i]);
+        for (int j = 0; j < count; j++) {
+            func_0022EC60(D_00473EA0, func_0015DF00(metas[i], j), func_0022ED40);
+        }
+    }
+    UnkMetaFunction pairs[4] = {{igMultiTextureShader::_Meta, func_0022ED40},
+                                {D_00473560, func_0022ED40},
+                                {D_004735B0, func_0022ED40},
+                                {igEnvironmentMapShader2::_Meta, (igTraversalFunction)func_0020B760}};
+    for (int k = 0; k < 4; k++) {
+        int count = func_0015DFD0(pairs[k].meta);
+        for (int j = 0; j < count; j++) {
+            func_0022EC60(D_00473EA8, func_0015DF00(pairs[k].meta, j), pairs[k].function);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
+#endif
 
 /* A local view of the node class whose meta is D_00472CD8 (traversal callback func_0020B1A0,
    which calls func_00225DF0 on it). */
