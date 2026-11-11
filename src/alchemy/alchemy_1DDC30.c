@@ -11473,7 +11473,23 @@ void igTransformSequence::vfunc70(const igMatrix44f* m) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022BAE0);
+extern "C" unsigned long D_00473FD8; /* the last dividend */
+extern "C" unsigned long D_00473FE0; /* the last divisor */
+extern "C" int D_00473FE8; /* the last quotient */
+extern "C" unsigned long D_00473FF0; /* the last remainder */
+/* Quotient and remainder of an unsigned 64-bit division, cached for a repeat of the last one. */
+extern "C" int func_0022BAE0(unsigned long dividend, unsigned long divisor, unsigned long* remainder) {
+    if (D_00473FD8 == dividend && divisor == D_00473FE0) {
+        *remainder = D_00473FF0;
+        return D_00473FE8;
+    }
+    D_00473FD8 = dividend;
+    D_00473FE0 = divisor;
+    unsigned long quotient = dividend / divisor;
+    *remainder = D_00473FF0 = dividend - quotient * divisor;
+    D_00473FE8 = quotient;
+    return D_00473FE8;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc100__22igTransformSequence1_5Fv);
 
