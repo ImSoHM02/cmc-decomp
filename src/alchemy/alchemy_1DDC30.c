@@ -9020,7 +9020,42 @@ extern "C" void func_00202A00(igBitMask* mask, bool value) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202AD0);
+/* Computes the bounding box of the attr's vertex positions: locks component 0 from the attr's
+   offset and widens min and max (starting at +-1e20) by each vertex. */
+extern "C" void func_00202AD0(igGeometryAttr* attr, igVec3f* min, igVec3f* max) {
+    min->x = min->y = min->z = 1e20f;
+    max->x = max->y = max->z = -1e20f;
+    igVertexArrayLock lock;
+    func_001A6FF0(&lock);
+    lock._component = 0;
+    lock._access = 0;
+    lock._first = attr->_offset;
+    lock._count = 0;
+    attr->_vertexArray->vfunc64(&lock, 0);
+    for (unsigned int i = 0; i < lock._count; i++) {
+        igVec3f* v = (igVec3f*)(lock._data + i * lock._stride);
+        if (min->x > v->x) {
+            min->x = v->x;
+        }
+        if (min->y > v->y) {
+            min->y = v->y;
+        }
+        if (min->z > v->z) {
+            min->z = v->z;
+        }
+        v = (igVec3f*)(lock._data + i * lock._stride);
+        if (max->x < v->x) {
+            max->x = v->x;
+        }
+        if (max->y < v->y) {
+            max->y = v->y;
+        }
+        if (max->z < v->z) {
+            max->z = v->z;
+        }
+    }
+    attr->_vertexArray->vfunc68(&lock, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202C60);
 
