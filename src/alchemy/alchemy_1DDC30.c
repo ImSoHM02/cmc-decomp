@@ -10315,7 +10315,46 @@ extern "C" void func_00214070(igGraphPath* path, igMatrix44f* matrix, long time)
     func_00213F30(path, func_00213F20(path), matrix, time);
 }
 
+#ifdef NON_MATCHING
+/* Brings each child's parent list in line with the child list: a child that appears n times
+   among the children and m times among its parents is attached (slot 0x7C) or detached (slot
+   0x80) until both counts agree. */
+void igGroup::vfunc40() {
+    igNode::vfunc40();
+    int count = 0;
+    if (_childList) {
+        count = _childList->_count;
+    }
+    for (int i = 0; i < count; i++) {
+        igNodeList* list = _childList;
+        igNode* child = ((igNode**)list->_data)[i];
+        if (child) {
+            int n = 0;
+            for (int j = 0; j < count; j++) {
+                if (((igNode**)list->_data)[j] == child) {
+                    n++;
+                }
+            }
+            igNonRefCountedNodeList* parents = child->_parentList;
+            int m = 0;
+            int parentCount = parents->_count;
+            for (int k = 0; k < parentCount; k++) {
+                if (((igNode**)parents->_data)[k] == this) {
+                    m++;
+                }
+            }
+            for (int k = m; k < n; k++) {
+                child->vfunc7C(this);
+            }
+            for (int k = n; k < m; k++) {
+                child->vfunc80(this);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__7igGroupFv);
+#endif
 
 extern "C" int func_00214250(igGroup* group, igNode* child) {
     int count = group->_childList ? group->_childList->_count : 0;
