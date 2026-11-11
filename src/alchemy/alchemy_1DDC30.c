@@ -9485,7 +9485,58 @@ extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204D80);
+extern "C" int func_0015DFD0(igMetaObject* meta);
+extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index);
+
+/* Draws the node's subtree with func_00204560 as the common-traversal callback of every geometry
+   class (the node in D_00473C60), after emptying its two object lists at 0x28 and 0x2C; the
+   callbacks the list had are put back afterwards. */
+extern "C" void func_00204D80(char* object, igCommonTraversal* traversal) {
+    igTraversalFunction saved[32];
+    igTraversalFunctionList* functions = D_00473CB0;
+    igMetaObject* meta = igGeometry::_Meta;
+    int count = func_0015DFD0(meta);
+    for (int i = 0; i < count; i++) {
+        igMetaObject* sub = func_0015DF00(meta, i);
+        saved[i] = ((igTraversalFunction*)functions->_data)[sub->_id];
+        func_0022EC60(functions, sub, (igTraversalFunction)func_00204560);
+    }
+    D_00473C60 = (UnkGeometryDrawNode*)object;
+    {
+        igObjectList* list = *(igObjectList**)(object + 0x28);
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = *(igObjectList**)(object + 0x2C);
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    func_0022ED40(traversal, (igNode*)object);
+    for (int l = 0; l < count; l++) {
+        func_0022EC60(functions, func_0015DF00(meta, l), saved[l]);
+    }
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_00204FC0(char* object) {
@@ -9947,7 +9998,58 @@ extern "C" int func_002099E0(igCommonTraversal* traversal, igBillboard* billboar
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0013A8E0(igDataList* list, int count, const int* items);
+
+/* igAttrSet traversal: pushes the set's attributes (each stack's override mark set on its first
+   push), hands the flushed attributes to the sorter's display list when the set is a trigger,
+   traverses the children, then pops the attributes in reverse order. */
+extern "C" int func_00209BA0(igCommonTraversal* traversal, igAttrSet* set) {
+    igAttrList* list = set->_attributes;
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttr** it = (igAttr**)list->_data;
+    igAttr** end = it + list->_count;
+    for (; it < end; it++) {
+        igAttr* attr = *it;
+        int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+        if (stack->_cachedOverride < 0) {
+            stack->_cachedOverride = stack->_count;
+        }
+        stack->push(attr);
+        func_00201EF0(manager, stack, index);
+    }
+    if (set->_trigger) {
+        func_00200E70(traversal->_attrStack, traversal->_flushedAttrs);
+        func_0013A8E0(traversal->_sorter->_dlist->_contents, traversal->_flushedAttrs->_count, (const int*)traversal->_flushedAttrs->_data);
+    }
+    int result = func_0022ED40(traversal, set);
+    if (it) {
+        igAttr** begin = (igAttr**)list->_data;
+        for (it--; it >= begin; it--) {
+            igAttr* attr = *it;
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            int last = stack->_count - 1;
+            igAttr* top = ((igAttr**)stack->_data)[last];
+            if (stack->_popProc && top == attr) {
+                ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+            }
+            stack->_count--;
+            if (stack->_count == stack->_cachedOverride) {
+                stack->_cachedOverride = -1;
+            }
+            func_00201EF0(manager, stack, index);
+        }
+    }
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209BA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209DE0);
 
@@ -13462,7 +13564,63 @@ void igVertexArrayHelper::vfunc58(int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFv);
 
+#ifdef NON_MATCHING
+extern "C" void func_0013A970(igDataList* list, int index, int count);
+
+/* Adds the edge (a, b) to an edge list kept as index pairs (smaller index first), with its face
+   normal. An edge already there whose normal faces within threshold of this one is taken out
+   instead (with its normal), so only unshared or creased edges stay. */
+extern "C" void func_00232410(igIntList* edges, igVec3fList* normals, int a, int b, const igVec3f* normal, float threshold) {
+    if (b < a) {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    int count = edges->_count;
+    for (int i = 0; i < count; i += 2) {
+        int j = i + 1;
+        int* data = (int*)edges->_data;
+        if (a == data[i] && b == data[j]) {
+            if (normals) {
+                int k = i / 2;
+                if (!(((igVec3f*)normals->_data)[k].dot(*normal) < threshold)) {
+                    func_0013A970(edges, i, 2);
+                    func_0013A690(normals, k, sizeof(igVec3f));
+                    return;
+                }
+            } else {
+                func_0013A970(edges, i, 2);
+                return;
+            }
+        }
+    }
+    int index = edges->getCount();
+    if (index < edges->getCapacity()) {
+        edges->_count++;
+    } else {
+        func_0013A480(edges, index + 1, sizeof(int));
+    }
+    ((int*)edges->_data)[index] = a;
+    int index2 = edges->getCount();
+    if (index2 < edges->getCapacity()) {
+        edges->_count++;
+    } else {
+        func_0013A480(edges, index2 + 1, sizeof(int));
+    }
+    ((int*)edges->_data)[index2] = b;
+    if (normals) {
+        int index3 = normals->getCount();
+        if (index3 < normals->getCapacity()) {
+            normals->_count++;
+        } else {
+            func_0013A480(normals, index3 + 1, sizeof(igVec3f));
+        }
+        ((igVec3f*)normals->_data)[index3] = *normal;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232410);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232640);
 

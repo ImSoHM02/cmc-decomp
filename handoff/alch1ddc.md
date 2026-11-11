@@ -1,32 +1,31 @@
-# alchemy_1DDC30 hand-off (after alch342)
-Scripts: `build/alch342/` (apply.py, guard.py, mkov.py with R set; e*.py are one-off block
-edits; docs1.py/log1.py write the row and log lines). Copy them, then set R with the Edit tool.
+# alchemy_1DDC30 hand-off (after alch344)
+Scripts: `build/alch344/` (apply.py, guard.py, mkov.py with R set; docs_a.py writes a row and
+log; log_b.py appends a log text file). Copy them, then set R with the Edit tool.
 
-Done in alch342
-- func_001FECE0 (536 bytes) exact: igAnimationCombiner clear. Levers: the state count read
-  into a local before the hierarchy's slot 0x58 call and read again into it after
-  `_cacheValid = false`; `igAnimationCombinerBoneInfo* info; int j;` declared C89-style in
-  that order (for-declared j swapped s2/s3). Prototype now returns `bool`.
-- func_002082C0 (548 bytes) guarded, 51 diff, registers plus one store (row). New inline
-  `igTObjectList<T>::get(int)`; `stack->get(stack->getCount() - 1)` next to
-  `removeAt(stack->_count - 1)` gives the two `_count` loads. func_00208110 retyped to
-  `igStringObj**` (reads `_buffer`; same code).
+Done in alch344
+- func_00204D80 (568 bytes) exact on the first build: geometry-class callback swap around a
+  traversal (`igTraversalFunction saved[32]`, two object-list clears in their own blocks,
+  `func_0015DFD0`/`func_0015DF00` prototypes in the body's block).
+- func_00232410 (560 bytes) guarded, 87 diff (row): only the loop temporaries differ. Levers:
+  `int j = i + 1;` (unfolds the second read and gives `(i + 1) >> 1`), count local before the
+  loop with `getCount()`/`getCapacity()` in the three inline appends.
 
 Open targets, in order
-1. func_00232410, func_00204D80, func_00209BA0, func_00200A30, func_00202500 (cands_range
-   100-256, smallest first; run twinfind first).
-2. func_001FF030 (224 instr): the other caller of the igRef copies func_001FEFB0/EF30, likely
-   a twin of func_001FECE0's bone-info reset; its prototypes are now at func_001FECE0.
-3. igEnvironmentMapShader2 vfuncC4/C8/A8/B8.
-4. Colouring dumps (mwdump): func_00201A90 / igCommonTraversal::vfunc54, func_002018D0,
-   and now func_002082C0 (why the key is numbered above the name).
+1. func_00209BA0 (576 bytes) guarded at 29 diff, s-registers only (row): block
+   `build/alch344/v1.txt`; next C89 declarations of stack/index/begin in reverse order.
+2. func_00200A30, func_00202500, then cands_range 100-256 on (smallest first; twinfind first:
+   the only 1.00 twins in range are the weak dtor copies `__dt__10igGeometryFv` /
+   `__dt__10igUserInfoFv`, which are not C targets yet, see ivt2 ruling).
+3. func_001FF030 (224 instr), igEnvironmentMapShader2 vfuncC4/C8/A8/B8.
+4. Colouring dumps (mwdump): func_00232410's loop temporaries, func_00201A90 /
+   igCommonTraversal::vfunc54, func_002018D0, func_002082C0.
 
-Avoid: declaration-order shuffles on func_002082C0 (no effect); all-`_count` or
-all-`getCount()` for the pop (CSE'd, 109+ diff).
+Avoid: on func_00232410, a `data` local or a new inline `igTDataList<T>::get(int)` for the pair
+read (both fold `i + 1` into `lw 4(a0)`, 117-123 diff); moving j before/after a data local.
 
-Skip: as alch339's list (alch252's list, func_00219930, func_0022D670, func_0021E480,
+Skip: as alch342's list (alch252's list, func_00219930, func_0022D670, func_0021E480,
 func_00222F90, func_002194F0, igGroup::vfunc40, func_0020B8F0, func_00225B90, func_0021CA90,
 func_00214650, func_0022AC30) and every row.
-Rows to read: func_002082C0, func_002018D0.
-Constructs for a ruling: `igTObjectList<T>::get(int)` with the mixed getCount/_count spelling;
-`(igQuaternionf*)&info->_constantQuaternion` (igVec4f field passed to the quaternion setter).
+Rows to read: func_00232410, func_002082C0, func_002018D0.
+Constructs for a ruling: `int j = i + 1;` in func_00232410's guarded draft (a named second
+index the target keeps as a value).

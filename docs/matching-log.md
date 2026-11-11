@@ -6143,3 +6143,12 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00148290 (IGB buffer writer, 140 instructions, 560 bytes) exact on the second build: `file->_infoListPlace > -1` for the fused `slti at, 0` (`>= 0` gives `bltz`); the success test is the sum `metaObjects + entries + objects + memory + metaFields + alignments + indices == 0` (the target's add order).
 - func_001473B0 (IGB meta-field buffer, 144 instructions, 576 bytes) exact on the fourth build: `header[j++]` three times (`header[j]`, `[j + 1]`, `[j + 2]` and `j += 3` gets strength-reduced to a pointer), then C89 declarations `int i; int j; int* header; int k; char* names;` for the s-register order.
 - Not tried: func_001575E0 (unknown record array of 40 entries of 0x90 bytes at 0x14), func_001475F0 (D_00470910 list; not the twin of 73B0).
+
+## alch344
+- func_00232410 (edge-list add, 140 instructions, 560 bytes) guarded, 87 diff (row): only the loop's temporaries differ (data and `j = i + 1` swapped between a0 and a2). Levers that worked: `int j = i + 1;` keeps the second index unfolded (the target's `(i + 1) >> 1` in `i / 2` reuses it); the count read into a local before the loop with `getCount()`/`getCapacity()` in the three inline appends (after-loop `_count` re-read). Callee `func_0013A970(list, index, count)` removes count ints (prototype in the block).
+- func_00204D80 (142 instructions, 568 bytes) exact on the first build: saves the common-traversal
+  callback of every igGeometry subclass (`func_0015DFD0` count, `func_0015DF00(meta, i)`) into
+  `igTraversalFunction saved[32]` on the frame, registers `func_00204560` for each, stores the node
+  in D_00473C60, empties its object lists at 0x28 and 0x2C (each clear in its own block, as
+  igEnvironmentMapShader2::vfunc24), traverses through `func_0022ED40` and puts the callbacks back.
+- func_00209BA0 (igAttrSet traversal, 144 instructions, 576 bytes) guarded, 29 diff (row): the structure is exact with pointer loops and the inline `stack->push(attr)`; only the s-register colouring of the loop locals differs.
