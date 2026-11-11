@@ -9730,7 +9730,83 @@ extern "C" int func_00204560(igCommonTraversal* traversal, igGeometry* geometry)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204750);
+extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal);
+extern "C" int func_001A0950(igImage* image, int format, igImage* source);
+extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
+extern "C" void func_0022AC30(igSorter* sorter);
+extern igAttr* D_00473C08;
+extern igAttr* D_00473C10;
+extern igAttr* D_00473C18;
+extern igAttr* D_00473C20;
+extern igAttr* D_00473C28;
+extern igAttr* D_00473C30;
+extern igAttr* D_00473C38;
+extern igAttr* D_00473C40;
+extern igAttr* D_00473C48;
+extern igAttr* D_00473C50;
+extern igAttr* D_00473C58;
+/* After func_00203AC0 and converting the image at 0xA0 in place (format 1), draws the node in
+   five passes inside one pair of shared attributes (0x473C50/58), each pass between pushes and
+   pops of the module's shared attributes: the first with the node's attributes at 0xB0 and 0x20,
+   the third with 0xB4 and 0x20. */
+extern "C" void func_00204750(char* object, igCommonTraversal* traversal) {
+    func_00203AC0(object, traversal);
+    func_001A0950(*(igImage**)(object + 0xA0), 1, *(igImage**)(object + 0xA0));
+    igAttrStackManager* stack = traversal->_attrStack;
+    func_0022AB20(traversal->_sorter, 0, 0);
+    func_00201D50(stack, D_00473C50);
+    func_00201D50(stack, D_00473C58);
+    func_00201D50(stack, D_00473C28);
+    func_00201D50(stack, D_00473C38);
+    func_00201D50(stack, D_00473C30);
+    func_00201D50(stack, D_00473C40);
+    func_00201D50(stack, *(igAttr**)(object + 0xB0));
+    func_00201D50(stack, *(igAttr**)(object + 0x20));
+    func_0022ED40(traversal, (igNode*)object);
+    func_00201E30(stack, *(igAttr**)(object + 0x20));
+    func_00201E30(stack, *(igAttr**)(object + 0xB0));
+    func_00201E30(stack, D_00473C40);
+    func_00201E30(stack, D_00473C30);
+    func_00201E30(stack, D_00473C38);
+    func_00201E30(stack, D_00473C28);
+    func_00201D50(stack, D_00473C08);
+    func_00201D50(stack, D_00473C40);
+    func_00201D50(stack, D_00473C38);
+    func_0022ED40(traversal, (igNode*)object);
+    func_00201E30(stack, D_00473C38);
+    func_00201E30(stack, D_00473C40);
+    func_00201E30(stack, D_00473C08);
+    func_00201D50(stack, D_00473C20);
+    func_00201D50(stack, D_00473C38);
+    func_00201D50(stack, D_00473C30);
+    func_00201D50(stack, D_00473C40);
+    func_00201D50(stack, *(igAttr**)(object + 0xB4));
+    func_00201D50(stack, *(igAttr**)(object + 0x20));
+    func_0022ED40(traversal, (igNode*)object);
+    func_00201E30(stack, *(igAttr**)(object + 0x20));
+    func_00201E30(stack, *(igAttr**)(object + 0xB4));
+    func_00201E30(stack, D_00473C40);
+    func_00201E30(stack, D_00473C30);
+    func_00201E30(stack, D_00473C38);
+    func_00201E30(stack, D_00473C20);
+    func_00201D50(stack, D_00473C18);
+    func_00201D50(stack, D_00473C40);
+    func_00201D50(stack, D_00473C38);
+    func_0022ED40(traversal, (igNode*)object);
+    func_00201E30(stack, D_00473C38);
+    func_00201E30(stack, D_00473C40);
+    func_00201E30(stack, D_00473C18);
+    func_00201D50(stack, D_00473C48);
+    func_00201D50(stack, D_00473C38);
+    func_00201D50(stack, D_00473C10);
+    func_0022ED40(traversal, (igNode*)object);
+    func_00201E30(stack, D_00473C10);
+    func_00201E30(stack, D_00473C38);
+    func_00201E30(stack, D_00473C48);
+    func_00201E30(stack, D_00473C58);
+    func_00201E30(stack, D_00473C50);
+    func_0022AC30(traversal->_sorter);
+}
 
 extern "C" int func_00204BF0(char* object, igCommonTraversal* traversal);
 extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal);
