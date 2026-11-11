@@ -23,7 +23,9 @@ Open targets, in order
    declared `()`); see docs/proposed-names.md alch328.
 3. igEnvironmentMapShader2 vfuncC4 / C8 / A8 / B8 (brief target 2, not started).
 4. func_002018D0 (binary search of `_lightAttrAddrs`), func_002143F0 (inline child count; drafts
-   m1/m2 in build/alch328): two tries each, not started.
+   m1/m2 in build/alch328): two tries each. alch328 ran m1 once: 87 diff, the count read through
+   v1 and `_childList` loaded again (`lw 0x1C(s3)`) before the element; next: an inline
+   `getChildCount()` on igGroup in igGroup.h, the count taken through it.
 
 Skip: as alch324's hand-off (alch252's list, func_00219930, func_0022D670, func_0021E480,
 func_00222F90, func_002194F0, igGroup::vfunc40, func_0020B8F0).
