@@ -19564,7 +19564,6 @@ void igResource::vfunc2C() {
     igObject::vfunc2C();
 }
 
-#ifdef NON_MATCHING
 extern "C" igDirectory* func_00168D40(igResource* resource, igDirectory* directory);
 
 /* Loads the IGB file named name into the resource: a directory already loaded under that name
@@ -19581,28 +19580,25 @@ extern "C" igDirectory* func_00168720(igResource* resource, const char* name) {
     file->_sharingState = resource->_IGBSharingState;
     file->_forceChunkSize = resource->_IGBChunkSize;
     if (resource->_temporaryMemoryPool) {
-        file->_temporaryMemoryPool = resource->_temporaryMemoryPool;
+        file->setTemporaryMemoryPool(resource->_temporaryMemoryPool);
     }
     if (resource->_dataMemoryPool) {
-        file->_dataMemoryPool = resource->_dataMemoryPool;
+        file->setDataMemoryPool(resource->_dataMemoryPool);
     }
     if (resource->_objectMemoryPool) {
-        file->_objectMemoryPool = resource->_objectMemoryPool;
+        file->setObjectMemoryPool(resource->_objectMemoryPool);
     }
     if (resource->_asyncLoadState == true) {
         file->_autoReadFilePostProcessState = resource->_postProcessAsyncronousFilesState;
     }
     file->_validState = false;
     file->_loadPendingState = true;
-    file->_name = name;
+    file->setName(name);
     file->_managingResource = resource;
     file->_loadedRefCount++;
     func_001681C0(resource, file);
     return func_00168D40(resource, file);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168720);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001689F0);
 
@@ -19735,7 +19731,6 @@ extern "C" void func_00169540(igDirectory* directory, const char* fromName, cons
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" char D_0042B210[];
 extern "C" char D_00429E90[];
 extern "C" char D_0042B218[];
@@ -19748,17 +19743,14 @@ extern "C" int func_00161F10(igObjectList* list, igObject* object);
    info of class D_0042B218 that refers to it (object-reference field D_0042B228, also appended
    to the list in field D_0042B250; field D_0042B238 cleared) and adds the info to the directory. */
 extern "C" void func_00169890(igDirectory* directory) {
-    igObjectRefMetaField* objectField;
-    igMetaObject* meta;
-    igObject* found;
     if (!directory) {
         return;
     }
-    meta = func_0015E060(D_0042B210);
+    igMetaObject* meta = func_0015E060(D_0042B210);
     if (!meta) {
         return;
     }
-    found = (igObject*)func_0013C320(directory, D_00429E90);
+    igObject* found = (igObject*)func_0013C320(directory, D_00429E90);
     if (!found) {
         return;
     }
@@ -19771,42 +19763,17 @@ extern "C" void func_00169890(igDirectory* directory) {
     }
     igObjectRef info = func_0015D610(infoMeta);
     igObjectRef::release(info);
-    igMetaField* field = func_0015DB50(info->getMeta(), D_0042B228);
-    if (field && func_00160B00(field, igObjectRefMetaField::_Meta)) {
-        objectField = (igObjectRefMetaField*)field;
-    } else {
-        objectField = NULL;
-    }
+    igObjectRefMetaField* objectField = igDynamicCast<igObjectRefMetaField>(func_0015DB50(info->getMeta(), D_0042B228));
     func_00163050(objectField, info, found);
-    field = func_0015DB50(info->getMeta(), D_0042B238);
-    if (field && func_00160B00(field, igObjectRefMetaField::_Meta)) {
-        objectField = (igObjectRefMetaField*)field;
-    } else {
-        objectField = NULL;
-    }
-    igMetaField* listField = func_0015DB50(info->getMeta(), D_0042B250);
-    igObjectRefMetaField* listRefField;
-    if (listField && func_00160B00(listField, igObjectRefMetaField::_Meta)) {
-        listRefField = (igObjectRefMetaField*)listField;
-    } else {
-        listRefField = NULL;
-    }
-    igObject* value = *(igObject**)((char*)info._ptr + listRefField->_offset);
-    igObjectList* list;
-    if (value && func_00160B00(value, igObjectList::_Meta)) {
-        list = (igObjectList*)value;
-    } else {
-        list = NULL;
-    }
+    objectField = igDynamicCast<igObjectRefMetaField>(func_0015DB50(info->getMeta(), D_0042B238));
+    igObjectRefMetaField* listField = igDynamicCast<igObjectRefMetaField>(func_0015DB50(info->getMeta(), D_0042B250));
+    igObjectList* list = igDynamicCast<igObjectList>(*(igObject**)((char*)info._ptr + listField->_offset));
     if (list) {
         func_00161F10(list, found);
     }
     func_00163050(objectField, info, NULL);
     func_0013B8E0(directory, (igInfo*)(igObject*)info);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
-#endif
 
 extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name);
 extern "C" void func_00169540(igDirectory* directory, const char* a, const char* b);
@@ -22296,7 +22263,87 @@ extern "C" char* func_00180900(int flags, igElfName* names, char* buffer) {
     return buffer;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__9igElfFileFv);
+extern "C" char D_0042DDD0[];
+extern "C" char D_0042DDF0[];
+extern "C" char D_0042DE10[];
+extern "C" char D_0042DE30[];
+extern "C" char D_0042DE50[];
+extern "C" char D_0042DE70[];
+extern "C" char D_0042DE90[];
+extern "C" char D_0042DEB0[];
+extern "C" char D_0042DED0[];
+extern "C" char D_0042DEF0[];
+extern "C" char D_0042DF10[];
+extern "C" char D_0042DF30[];
+extern "C" char D_0042DF50[];
+extern "C" char D_0042DF70[];
+extern "C" char D_0042DF90[];
+extern "C" char D_0042DFB0[];
+extern "C" char D_0042DFD0[];
+extern "C" char D_0042DFF0[];
+extern "C" char D_0042E010[];
+extern "C" char D_0042E030[];
+extern "C" char D_0042E050[];
+extern "C" char D_0042E070[];
+extern "C" char D_0042E090[];
+extern "C" igElfName D_003F04A0[];
+extern "C" igElfName D_003F04C0[];
+extern "C" igElfName D_003F04E0[];
+extern "C" igElfName D_003F0520[];
+
+/* Prints the ELF file header, one line per field: the identification bytes, the class, data
+   encoding, type and machine by name (func_001808C0 over the name tables), then the remaining
+   fields as numbers. */
+void igElfFile::vfunc70() {
+    func_00164010(D_0042DDD0);
+    func_00164260();
+    func_00164010(D_0042DDF0);
+    func_00164260();
+    func_00164010(D_0042DE10, _header.e_ident[0]);
+    func_00164260();
+    func_00164010(D_0042DE30, _header.e_ident[1]);
+    func_00164260();
+    func_00164010(D_0042DE50, _header.e_ident[2]);
+    func_00164260();
+    func_00164010(D_0042DE70, _header.e_ident[3]);
+    func_00164260();
+    func_00164010(D_0042DE90, func_001808C0(_header.e_ident[4], D_003F04A0));
+    func_00164260();
+    func_00164010(D_0042DEB0, func_001808C0(_header.e_ident[5], D_003F04C0));
+    func_00164260();
+    func_00164010(D_0042DED0, _header.e_ident[6]);
+    func_00164260();
+    func_00164010(D_0042DEF0);
+    func_00164260();
+    func_00164010(D_0042DF10, func_001808C0(_header.e_type, D_003F04E0));
+    func_00164260();
+    func_00164010(D_0042DF30, func_001808C0(_header.e_machine, D_003F0520));
+    func_00164260();
+    func_00164010(D_0042DF50, _header.e_version);
+    func_00164260();
+    func_00164010(D_0042DF70, _header.e_entry);
+    func_00164260();
+    func_00164010(D_0042DF90, _header.e_phoff);
+    func_00164260();
+    func_00164010(D_0042DFB0, _header.e_shoff);
+    func_00164260();
+    func_00164010(D_0042DFD0, _header.e_flags);
+    func_00164260();
+    func_00164010(D_0042DFF0, _header.e_ehsize);
+    func_00164260();
+    func_00164010(D_0042E010, _header.e_phentsize);
+    func_00164260();
+    func_00164010(D_0042E030, _header.e_phnum);
+    func_00164260();
+    func_00164010(D_0042E050, _header.e_shentsize);
+    func_00164260();
+    func_00164010(D_0042E070, _header.e_shnum);
+    func_00164260();
+    func_00164010(D_0042E090, _header.e_shstrndx);
+    func_00164260();
+    func_00164010(D_00429A10);
+    func_00164260();
+}
 
 void igElfFile::vfunc74() {
     func_00164010(D_0042E0B0, _sectionHeaderCount, _sectionHeaderCount);
