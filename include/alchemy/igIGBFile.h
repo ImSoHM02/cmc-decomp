@@ -98,6 +98,35 @@ public:
     igRef<igMemoryPool> _temporaryMemoryPool; /* 0x114 igObjectRefMetaField (hand: ctor7, counted reference) */
     igRef<igMemoryPool> _dataMemoryPool; /* 0x118 igObjectRefMetaField (hand: ctor7, counted reference) */
     igRef<igMemoryPool> _objectMemoryPool; /* 0x11C igObjectRefMetaField (hand: ctor7, counted reference) */
+    /* hand: alch356. Pool setters as igResource's (sig31): in func_00168720 the object is the
+       base of every access (an igRef assignment addresses the member instead). */
+    void setTemporaryMemoryPool(igMemoryPool* pool) {
+        if (pool) {
+            igObjectRef::addRef(pool);
+        }
+        if (_temporaryMemoryPool._ptr) {
+            igObjectRef::release(_temporaryMemoryPool._ptr);
+        }
+        _temporaryMemoryPool._ptr = pool;
+    }
+    void setDataMemoryPool(igMemoryPool* pool) {
+        if (pool) {
+            igObjectRef::addRef(pool);
+        }
+        if (_dataMemoryPool._ptr) {
+            igObjectRef::release(_dataMemoryPool._ptr);
+        }
+        _dataMemoryPool._ptr = pool;
+    }
+    void setObjectMemoryPool(igMemoryPool* pool) {
+        if (pool) {
+            igObjectRef::addRef(pool);
+        }
+        if (_objectMemoryPool._ptr) {
+            igObjectRef::release(_objectMemoryPool._ptr);
+        }
+        _objectMemoryPool._ptr = pool;
+    }
 };
 
 #endif
