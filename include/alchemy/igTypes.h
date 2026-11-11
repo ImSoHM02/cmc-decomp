@@ -50,6 +50,10 @@ struct igVec4f {
     /* hand: alch318. Four-component dot product (igPlanarShadowShader's shadow matrices,
        0x222F90, read the plane again for it). */
     float dot(const igVec4f& o) const { return x * o.x + y * o.y + z * o.z + w * o.w; }
+    /* hand: alch322. Component access, as igVec2f's and igVec3f's (igVertexArray2Helper's
+       float setter 0x1AAD90 stores one component of a copied element). */
+    float& operator[](int i) { return (&x)[i]; }
+    const float& operator[](int i) const { return (&x)[i]; }
     /* hand: alch82. Member-wise equality: igPsx2VisualContext's material colour setters
        (0x1BA360..) compare the four components with a bool kept per step. */
     bool operator==(const igVec4f& other) const {

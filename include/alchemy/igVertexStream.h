@@ -7,6 +7,7 @@
 
 class igVertexDataList;
 class igPrimLengthArray; /* hand: rename21 */
+class igIndexArray; /* hand: alch322 */
 class igVisualContext; /* hand: rename21 */
 
 /* hand: rename16. The record slot 0x58 fills: igPsx2VertexStream's override looks up the
@@ -34,7 +35,7 @@ public:
     virtual void* vfunc54(); /* 0x54 */ /* hand: alch19 */
     virtual void vfunc58(igVertexStreamAccess* access); /* 0x58 empty here */ /* hand: rename16 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual bool vfunc60(igRef<igVertexDataList> list, int count, igPrimLengthArray* primLengths, igVisualContext* context); /* 0x60 configures the stream for a vertex data list (igPsx2VertexArray2::vfunc54 passes its count, third and context words); false here. primLengths: _numStrips is read as the count when _primitive has 0x2000 */ /* hand: alch19, rename21 */
+    virtual bool vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand: alch322 */ /* 0x60 configures the stream for a vertex data list (igPsx2VertexArray2::vfunc54 passes its count, third and context words); false here. primLengths: _numStrips is read as the count when _primitive has 0x2000 */ /* hand: alch19, rename21 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     void* _stream; /* 0x0C igRawRefMetaField */
     bool _isConfigured; /* 0x10 igBoolMetaField */

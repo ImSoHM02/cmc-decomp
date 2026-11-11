@@ -9,6 +9,8 @@ class igObject;
 class igObjectList;
 class igVertexStream;
 class igVisualContext; /* hand: rename17 */
+class igIndexArray; /* hand: alch322 */
+class igPrimLengthArray; /* hand: alch322 */
 
 /* igVertexArray2: meta 0x004710A8, size 0x18, registered by func_00192960.
    vtable 0x00466150 (22 slots; from factory + getMeta slot).
@@ -18,7 +20,7 @@ class igVisualContext; /* hand: rename17 */
 class igVertexArray2 : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexArray2)
-    virtual int vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 as igVertexArray's; the base copies the helper's data into a new igVertexArray made with context */ /* hand: rename17 */
+    virtual int vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand: alch322 */ /* 0x54 as igVertexArray's; the base copies the helper's data into a new igVertexArray made with context */ /* hand: rename17 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual int vfunc5C(int index); /* 0x5C: the vertex count of data set index (igVec3fList or igVec4fList positions), 0 otherwise (alch127) */
     igRef<igObject> _internalBuffer; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

@@ -71,7 +71,7 @@ public:
     virtual int createRenderDestination(igRenderDestinationFormat* format) = 0; /* 0xB0 */ /* hand: alch2 */
     virtual void vfuncB4(int id); /* 0xB4 */ /* hand: alch2; (int id) alch124 */
     virtual void vfuncB8(int id) = 0; /* 0xB8 */ /* hand: alch2, rename16 */
-    virtual void vfuncBC() = 0; /* 0xBC */ /* hand: alch2 */
+    virtual void vfuncBC(int index, int* handle) = 0; /* 0xBC index stored to _368; *handle -1 makes one */ /* hand: alch322 */
     virtual int getRenderDestination() = 0; /* 0xC0 */ /* hand: alch2 */
     virtual int vfuncC4(int index) = 0; /* 0xC4 */ /* hand: alch19 */
     virtual int vfuncC8(int index, int first, int second) = 0; /* 0xC8 */ /* hand: alch19 */
@@ -146,7 +146,7 @@ public:
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) = 0; /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8() = 0; /* 0x1D8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc1DC() = 0; /* 0x1DC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc1E0() = 0; /* 0x1E0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc1E0(int texture, int red, int green, int blue, int alpha) = 0; /* 0x1E0 sets a texture entry's channel bits and pixel format, pure (0 in the vtable) */ /* hand: alch322 */
     virtual int vfunc1E4() = 0; /* 0x1E4 */ /* hand: alch19 */
     virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e) = 0; /* 0x1E8 */ /* hand: alch19 */
     virtual void vfunc1EC() = 0; /* 0x1EC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -296,7 +296,7 @@ public:
     virtual int vfunc42C(const char* name); /* 0x42C index of the custom state collection whose key is func_0019ED80(name), -1 if none (func_0019F7D0) */ /* hand: igref1, rename19 */
     virtual int vfunc430(const char* name); /* 0x430 vfunc42C's twin over _customFields: index of the field whose key is func_0019ED80(name), -1 if none (func_0019F970) */ /* hand: igref1, rename21 */
     virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
-    virtual void vfunc438(); /* 0x438 placeholder, signature unknown (func_001AEF00) */ /* hand: igref1 */
+    virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 a new igVertexArray copied from source (NULL for none) */ /* hand: alch322 */
     virtual void vfunc08(int arg); /* 08: func_001AE1B0 (vtab4) */ /* hand: rename11 */
     virtual void vfunc20(int arg); /* 20: func_001AEB70 (vtab2) */
     virtual void vfunc24(); /* 24: func_001AEC90 (vtab2) */

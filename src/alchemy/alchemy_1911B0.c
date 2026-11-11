@@ -4825,8 +4825,8 @@ extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igIm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0950);
 
-int igImage::vfuncA0() {
-    return 0;
+bool igImage::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
+    return false;
 }
 
 void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
@@ -6777,7 +6777,7 @@ int igVertexArray2::vfunc5C(int index) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FUiiiP15igVisualContext);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext);
 
 void igVertexStream::vfunc64() {
     _isConfigured = false;
@@ -7020,7 +7020,40 @@ void igVertexArray2Helper::vfuncA4(int index, igVec4f* colour) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2HelperFv);
+void igVertexArray2Helper::vfuncA8(int component, int index, float value) {
+    igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
+    if (igFloatList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        int offset = component + index * data->_componentSize;
+        if (list->_count != 0 && offset >= 0 && offset < list->_count) {
+            ((float*)list->_data)[offset] = value;
+        }
+    } else if (igVec2fList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        igVec2f* dst = &((igVec2f*)list->_data)[index];
+        igVec2f v = *dst;
+        v[component] = value;
+        if (list->_count != 0 && index >= 0 && index < list->_count) {
+            *dst = v;
+        }
+    } else if (igVec3fList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        igVec3f* dst = &((igVec3f*)list->_data)[index];
+        igVec3f v = *dst;
+        v[component] = value;
+        if (list->_count != 0 && index >= 0 && index < list->_count) {
+            *dst = v;
+        }
+    } else if (igVec4fList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        igVec4f* dst = &((igVec4f*)list->_data)[index];
+        igVec4f v = *dst;
+        v[component] = value;
+        if (list->_count != 0 && index >= 0 && index < list->_count) {
+            *dst = v;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
 
@@ -7158,7 +7191,66 @@ int igVertexArray2Helper::vfuncDC() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2HelperFv);
+/* Fills the vertex format word from the vertex data sets the array has: positions (bit 0),
+   normals (bit 1), colours (bit 2), the counts from slots 0x58 and 0x5C (bits 4..7 and 8..11),
+   sets 8 and 7 (bits 23 and 22), set 9's kind (bits 20..21: 1 for an igFloatList, else 2) and
+   the number of texture coordinate sets (bits 16..19). */
+void igVertexArray2Helper::vfuncE0(unsigned int* format) {
+    igVertexData* positions = (igVertexData*)func_001A8930(_vertexArray, 1, 0);
+    igVertexData* normals = (igVertexData*)func_001A8930(_vertexArray, 3, 0);
+    igVertexData* colors = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
+    igVertexData* weights = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
+    igVertexData* indices = (igVertexData*)func_001A8930(_vertexArray, 6, 0);
+    igVertexData* set8 = (igVertexData*)func_001A8930(_vertexArray, 8, 0);
+    igVertexData* set7 = (igVertexData*)func_001A8930(_vertexArray, 7, 0);
+    igVertexData* set9 = (igVertexData*)func_001A8930(_vertexArray, 9, 0);
+    if (positions) {
+        *format |= 1;
+    }
+    if (normals) {
+        *format |= 2;
+    }
+    if (colors) {
+        *format |= 4;
+    }
+    if (weights) {
+        unsigned char count = vfunc58();
+        *format &= ~0xF0;
+        *format |= count << 4;
+    }
+    if (indices) {
+        unsigned char count = vfunc5C();
+        *format &= ~0xF00;
+        *format |= count << 8;
+    }
+    if (set8) {
+        *format |= 0x800000;
+    }
+    if (set7) {
+        *format |= 0x400000;
+    }
+    if (set9) {
+        igDataList* data = set9->_data;
+        igFloatList* list;
+        if (data && func_00160B00(data, igFloatList::_Meta)) {
+            list = (igFloatList*)data;
+        } else {
+            list = NULL;
+        }
+        if ((unsigned char)(list ? 1 : 2)) {
+            *format &= ~0x300000;
+            *format |= (unsigned char)(list ? 1 : 2) << 20;
+        } else {
+            *format &= ~0x300000;
+        }
+    }
+    int sets = 0;
+    while (func_001A8930(_vertexArray, 4, sets)) {
+        sets++;
+    }
+    *format &= ~0xF0000;
+    *format |= (unsigned char)sets << 16;
+}
 
 /* The component count of a position or normal data set (alch285). */
 extern "C" int func_001ABF80(void* entry) {
@@ -7468,7 +7560,7 @@ int igVisualContext::vfunc30C() {
     return _blendMatricesCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__15igVisualContextFP13igVertexArray);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__15igVisualContextFi);
 
@@ -8057,7 +8149,7 @@ void igPsx2VisualContext::vfuncB8(int id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFiPi);
 
 void igPsx2VisualContext::getRenderDestinationSize(int handle, int* width, int* height) {
     *width = ((igPsx2BufList*)_pBufList)->at(handle)->_00;
@@ -8962,7 +9054,7 @@ void igPsx2VisualContext::vfunc2B0() {
     func_0025B2A0();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__19igPsx2VisualContextFP13igVertexArray);
 
 extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence) {
     long value = sequence;
@@ -9032,7 +9124,7 @@ void igPsx2Image::vfunc54(igImage* other, bool flag) {
     other->getMeta();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__11igPsx2ImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__11igPsx2ImageF21IG_GFX_TEXTURE_FORMATP7igImage);
 
 extern const char D_00435698[];
 extern const char D_004356A0[];
@@ -12236,7 +12328,94 @@ int igPsx2VisualContext::vfunc1E4() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1E0__19igPsx2VisualContextFv);
+/* The bit count of the first colour channel that has any. */
+static inline int firstChannel(int red, int green, int blue) {
+    if (red != 0) {
+        return red;
+    }
+    if (green != 0) {
+        return green;
+    }
+    return blue;
+}
+
+/* Stores a texture's channel bit counts and classifies the layout: alpha only (0x10), colour
+   without alpha (2 for three channels, 4 for one), colour with alpha (1 for three, 8 for one).
+   The kind and the bit total select the entry's pixel format; false for an unknown layout. */
+bool igPsx2VisualContext::vfunc1E0(int texture, int red, int green, int blue, int alpha) {
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
+    int kind;
+    unsigned int bits;
+    entry->_74 = red;
+    entry->_78 = green;
+    entry->_7C = blue;
+    entry->_80 = alpha;
+    if (red == 0 && green == 0 && blue == 0 && alpha != 0) {
+        kind = 0x10;
+        bits = alpha;
+    } else if (alpha == 0) {
+        if (red == 0 || green == 0 || blue == 0) {
+            kind = 4;
+            bits = firstChannel(red, green, blue);
+        } else {
+            kind = 2;
+            bits = red + green + blue;
+        }
+    } else {
+        if (red == 0 || green == 0 || blue == 0) {
+            kind = 8;
+            bits = firstChannel(red, green, blue);
+            bits += alpha;
+        } else {
+            kind = 1;
+            bits = red + green + blue + alpha;
+        }
+    }
+    switch (kind) {
+    case 1:
+        if (bits < 9) {
+            entry->_70 = 6;
+        } else if (bits < 17 && (unsigned int)alpha < 2) {
+            entry->_70 = 7;
+        }
+        break;
+    case 2:
+        if (bits == 8) {
+            entry->_70 = 5;
+        } else if (bits == 32) {
+            entry->_70 = 8;
+        }
+        break;
+    case 8:
+        if (bits == 8) {
+            if (alpha == 4) {
+                entry->_70 = 2;
+            } else if (alpha == 2) {
+                entry->_70 = 3;
+            } else if (alpha == 1) {
+                entry->_70 = 4;
+            }
+        }
+        break;
+    case 4:
+        if (bits == 8) {
+            entry->_70 = 1;
+        } else if (bits == 4) {
+            entry->_70 = 0;
+        }
+        break;
+    case 0x10:
+        if (bits == 8) {
+            entry->_70 = 10;
+        } else if (bits == 4) {
+            entry->_70 = 9;
+        }
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
 
 void igPsx2VisualContext::vfunc1EC() {
 }
@@ -12952,7 +13131,7 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
 extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex) {
     igRef<igVertexArray2> array = context->_vertexArray2[0];
     if (!array->_vertexStream || !array->_vertexStream->_isConfigured) {
-        array->vfunc54(prim, (int)(igIndexArray*)context->_pIndexArray, (int)(igPrimLengthArray*)context->_pStripLengthArray, context);
+        array->vfunc54(prim, context->_pIndexArray, context->_pStripLengthArray, context);
     }
     igPsx2VertexStream* stream = (igPsx2VertexStream*)(igVertexStream*)array->_vertexStream;
     bool cached = stream->_renderListHandle != 0;
@@ -13004,7 +13183,7 @@ extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count,
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
 #endif
 
-int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
+int igPsx2VertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     if (_vertexStream == NULL) {
         igRef<igVertexStream> created(igVertexStream::instantiateFromPool(func_00160E30(this)), igTakeOver);
         _vertexStream = created;
@@ -13015,9 +13194,9 @@ int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVis
     }
     igRef<igVertexDataList> list(igVertexDataList::instantiateFromPool(func_00160E30(this)), igTakeOver);
     func_001A8A10(this, list);
-    stream->_primitive = (IG_GFX_DRAW)flags;
+    stream->_primitive = (IG_GFX_DRAW)prim;
     context->vfunc408(this, 0);
-    int result = stream->vfunc60(list, count, (igPrimLengthArray*)access, context);
+    int result = stream->vfunc60(list, indices, primLengths, context);
     return result;
 }
 
@@ -13463,7 +13642,7 @@ igMetaObject* igVertexStream::getMeta() {
 void igVertexStream::vfunc58(igVertexStreamAccess* access) {
 }
 
-bool igVertexStream::vfunc60(igRef<igVertexDataList> list, int count, igPrimLengthArray* primLengths, igVisualContext* context) {
+bool igVertexStream::vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     return false;
 }
 

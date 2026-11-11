@@ -104,7 +104,7 @@ public:
     virtual int createRenderDestination(igRenderDestinationFormat* format); /* 0xB0 (hand: toolsfix4, was vfuncB0: a new slot past the base's) */
     virtual void vfuncB4(int id); /* 0xB4 (alch124: frees the buffer entry id) */
     virtual void vfuncB8(int id); /* 0xB8 makes render buffer id current (0x368), resetting the scissor when the buffer kind changes */ /* hand: rename16 */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
+    virtual void vfuncBC(int index, int* handle); /* 0xBC */ /* hand: alch322 */
     virtual int getRenderDestination(); /* 0xC0 (hand: toolsfix4, was vfuncC0) */
     virtual int vfuncC4(int index); /* 0xC4 */ /* hand: alch19 */
     virtual int vfuncC8(int index, int first, int second); /* 0xC8 */ /* hand: alch19 */
@@ -175,7 +175,7 @@ public:
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4); /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8(); /* 0x1D8 placeholder, signature unknown */
     virtual void vfunc1DC(); /* 0x1DC placeholder, signature unknown */
-    virtual void vfunc1E0(); /* 0x1E0 placeholder, signature unknown */
+    virtual bool vfunc1E0(int texture, int red, int green, int blue, int alpha); /* 0x1E0 channel bits to entry words 0x74..0x80, format to 0x70 */ /* hand: alch322 */
     virtual int vfunc1E4(); /* 0x1E4 */ /* hand: alch19 */
     virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e); /* 0x1E8 */ /* hand: alch19 */
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
@@ -307,7 +307,7 @@ public:
     virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404: copies image data into the texture's igImage; 1 when done */ /* hand: alch100 */
     virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
-    virtual void vfunc438(); /* 0x438 placeholder, signature unknown */
+    virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 */ /* hand: alch322 */
     virtual void vfunc20(int arg); /* 20: func_001B41D0 (vtab2) */
     virtual void vfunc24(); /* 24: func_001B47A0 (vtab2) */
     virtual void vfunc64(igDriverDatabase* database); /* 64: func_001B5A80 (vtab2); sets driver database properties 1-5 (alch242) */
