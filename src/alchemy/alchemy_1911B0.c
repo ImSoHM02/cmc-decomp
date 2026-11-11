@@ -259,7 +259,7 @@ extern "C" void* func_0014F600(void* block, size_t size);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
 extern "C" bool D_0046EA0C;
-struct igPsx2ClutSlot { int _00; igRef<igObject> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x8 is the GS memory node, word 0x10 a heap block */
+struct igPsx2ClutSlot { int _00; igRef<igClut> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x4 the handle's igClut (alch282: its _clutDirty and _pData in func_001B3F80); word 0x8 is the GS memory node, word 0x10 a heap block */
 /* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
 struct igPsx2ClutList {
     unsigned short _count;
@@ -4624,7 +4624,49 @@ extern "C" void func_001A19A0(igImage* image) {
     image->_order = 0x66;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A19B0);
+extern "C" IG_GFX_TEXTURE_FORMAT func_001A3380(int components);
+
+/* Completes an image's description from its format: the format from the component count when unset, the compressed flag, the size, depth and row bytes, and the channel bit counts. */
+extern "C" void func_001A19B0(igImage* image) {
+    if (func_001A36C0(image->_pfmt)) {
+        return;
+    }
+    if (image->_pfmt < 0 && image->_pz > 0 && image->_pz < 5) {
+        image->_pfmt = func_001A3380(image->_pz);
+    }
+    switch (image->_pfmt) {
+    case 34:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+        image->_compressed = true;
+        break;
+    }
+    IG_GFX_TEXTURE_FORMAT format = image->_pfmt;
+    unsigned int depth;
+    int imageSize;
+    int bytesPerRow;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    func_001A27B0(image, format, image->_px, image->_py, &imageSize, &depth, &bytesPerRow);
+    image->_imageSize = imageSize;
+    image->_bytesPerRow = bytesPerRow;
+    func_001A2F10(format, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    image->_bitsInt = bitsInt;
+    image->_bitsIdx = bitsIdx;
+    image->_bitsRed = bitsRed;
+    image->_bitsGrn = bitsGrn;
+    image->_bitsBlu = bitsBlu;
+    image->_bitsAlpha = bitsAlpha;
+    image->_bitsDepth = bitsDepth;
+    image->_pz = depth;
+}
 
 void igImage::vfunc74() {
     if (_pImage && _localImage) {
@@ -7613,7 +7655,36 @@ extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned i
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3F80);
+extern "C" void func_002603A0(Ps2VramBlock* block);
+extern "C" Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
+extern "C" int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
+extern "C" int D_003F31A0[];
+extern "C" int D_003F31AC;
+
+/* Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's result. */
+extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
+    bool result = true;
+    igPsx2ClutSlot* slot = &((igPsx2ClutList*)context->_pClutList)->_data[handle];
+    if (slot->_node == NULL || slot->_04->_clutDirty) {
+        if (slot->_node != NULL) {
+            Ps2VramBlock* texture = func_00240860(slot->_node);
+            func_002603A0(texture);
+            func_00246550(2, func_0025EEE0(texture));
+            igClut* clut = slot->_04;
+            clut->_clutDirty = true;
+            func_001B3D90(context, slot->_0C, (unsigned int*)slot->_10, (unsigned int*)clut->_pData);
+        } else {
+            slot->_node = func_00240870(D_003F31A0[slot->_0C], 0, D_003F31AC, slot->_10);
+        }
+        slot->_04->_clutDirty = false;
+    }
+    if (slot->_14 != 5) {
+        Ps2VramBlock* texture = func_00240860(slot->_node);
+        result = func_0025F770(&texture, 0, 0) != 0;
+    }
+    slot->_14 = 4;
+    return result;
+}
 
 /* Frees a CLUT handle: its GS texture and memory node (alch204; s1/s2 swapped, see hard-functions.md). */
 extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
@@ -11154,9 +11225,35 @@ int igPsx2VertexArray1_1::vfunc58(unsigned int* format, int count, int access, i
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C5980);
+/* Creates a skinned vertex array's blend lists: the wait sequences and blended positions when it has blend units, the blended normals when the format has normals. */
+extern "C" void func_001C5980(igPsx2VertexArray1_1* array) {
+    unsigned int* format = array->vfunc5C();
+    unsigned char units = (*format & 0xF0) >> 4;
+    if (units > 0) {
+        array->_pWaitSeqList.instantiate(func_00160E30(array));
+        array->_pBlendedVertsList.instantiate(func_00160E30(array));
+        if (*format & 2) {
+            array->_pBlendedNormsList.instantiate(func_00160E30(array));
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C5AC0);
+/* Frees a skinned vertex array's blend lists: drops the wait sequences, frees each blended position and normal block, then drops both lists. */
+extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array) {
+    array->_pWaitSeqList = NULL;
+    if (array->_pBlendedVertsList) {
+        for (int i = 0; i < array->_pBlendedVertsList->_count; i++) {
+            func_0014F610(((void**)array->_pBlendedVertsList->_data)[i]);
+        }
+    }
+    if (array->_pBlendedNormsList) {
+        for (int i = 0; i < array->_pBlendedNormsList->_count; i++) {
+            func_0014F610(((void**)array->_pBlendedNormsList->_data)[i]);
+        }
+    }
+    array->_pBlendedVertsList = NULL;
+    array->_pBlendedNormsList = NULL;
+}
 
 void igPsx2VertexArray1_1::vfunc6C(int index, const igVec3f* value) {
     igVec3f* entry = &((igVec3f*)_vdata[0])[index];

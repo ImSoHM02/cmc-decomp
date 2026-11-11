@@ -5229,7 +5229,23 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureInfoFPCc);
+igObject* igTextureInfo::vfunc58(const char* name) {
+    if (strncmp(name, D_003ED758, strlen(D_003ED758)) == 0) {
+        name += strlen(D_003ED758);
+        for (int i = 0; i < _textureList->_count; i++) {
+            if (((igTextureAttr**)_textureList->_data)[i]->vfunc90(name)) {
+                return ((igTextureAttr**)_textureList->_data)[i]->getImage(0);
+            }
+        }
+    } else {
+        for (int i = 0; i < _textureList->_count; i++) {
+            if (((igTextureAttr**)_textureList->_data)[i]->vfunc90(name)) {
+                return ((igTextureAttr**)_textureList->_data)[i];
+            }
+        }
+    }
+    return NULL;
+}
 
 bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     bool result = false;

@@ -5429,3 +5429,7 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Not tried (clock): igLocationTable vfunc6C with `getCapacity()` and `getCount()` in the grow test (block `build/rename14/t1.txt`), `func_00228D00`, `func_0016DAA0`, `func_00224A60`.
 - Scripts in `build/rename14/`: `rn14.py` (the batch), `rn14b.py`, `docs14.py`; block `t1.txt`.
 - GATES rename14: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 8425 -> 8425
+
+## alch282
+- Exact: `igTextureInfo::vfunc58` (one `return NULL` after an if/else of the two loops), `func_001C5980` (igRef `instantiate` for the three blend lists), `func_001A19B0` (the switch's case labels written 34, 13, 14, 15, 16: MWCC tests them in reverse order, so the target's 16-first chain needs them last-first), `func_001B3F80` (CLUT upload; slot word 0x4 retyped `igRef<igClut>`, `result` declared before `slot` for s1/s0, an `igClut*` local for the dirty store and the data read), `func_001C5AC0` (frees the blend lists). Gates: build OK, 4/4, 5 better, 0 worse.
+- Not exact: igPsx2ImageConvert 0x64/0x68 (three more spellings, same diffs), igPsx2VisualContext 0x100 (the literal belongs to another pool: hard-functions row).
