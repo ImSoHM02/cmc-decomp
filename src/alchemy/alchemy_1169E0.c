@@ -10795,7 +10795,7 @@ extern "C" int func_0013DF60(igStringObj* string);
 /* Fills the database's first properties from the three default strings, then lets each context
    in list add its own. */
 extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
-    igRef<igStringObj> string(func_0011A840(func_00160E30(database)), igTakeOver);
+    igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(database)), igTakeOver);
     if (func_0013DF00(string)) {
         const char* text = string->_buffer;
         func_0013C8F0(database, 0, text == NULL ? D_003F0408 : text);
