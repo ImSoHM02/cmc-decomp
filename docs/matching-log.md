@@ -5792,3 +5792,16 @@ Survey refresh of the guarded game functions whose rows cite only closed compile
 - Exact (unguarded): `igVisualContext::vfunc68` (0x1AFAF0, 504 bytes): plain globals, then `if (_commandLineFrameRate) { if (D_00471E20 == 0) { func_00164010; func_00164260; } } else vfunc70(0, 0, D_00471E40);` (the negated test first gave the two arms swapped, 20 diff); `D_003F3130 = 1000000;` gives the target's `mtc1`/`cvt.s.w`.
 - `func_001C54C0` (CLUT builder): 37 diff of 139, registers only (row written, bare). `func_001B6630`: a local inline taking the component index gave 105 (worse than 102). `igPsx2VisualContext::vfunc15C` (rename26's `b4.txt`) 137 diff (133 vs 139), not worked.
 - Scripts in `build/rename28/`: `rename28.py` (the batch), `docs28.py`; blocks `b68.txt` (exact), `c54b.txt` (best CLUT draft), `c54c.txt`, `b1a.txt` (B6630 inline try).
+
+## alch305
+- `func_00204AB0` (1DDC30, 148 bytes) exact, bare: refuses through `func_00204BF0` (then
+  `func_0022ED40(traversal, node); return;`), else `func_00204CE0`, `func_00204D80`, slot 0x7C on
+  the objects at 0xB0/0xB4 with the ints at 0x30/0x34, then `func_00204750`. Parameter kept as
+  `igNode* node` (its caller `func_0020AC60` passes one) with a `char* object = (char*)node;` local.
+  The 0xB0/0xB4 objects are typed `igTextureCoordSourceAttr*` (the only attr with a one-int virtual
+  at 0x7C after `setMode` at 0x78; `func_00204750` pushes both on the attr stack). Needs a ruling.
+  New prototypes for `func_00204BF0`, `func_00204CE0`, `func_00204D80`, `func_00204750` in the block.
+- `func_00208650` guarded draft from 12 to 5 diffs (mwdump: s-registers coloured in descending
+  virtual-register order). Callback signature `(igTraversal*, igObject* object)`, C89 `int i;`
+  first, `UnkMaskGroup* group = (UnkMaskGroup*)object;`, then `int count; igBitMask* mask;` with
+  mask assigned first. Only mask/count left swapped; see the row.

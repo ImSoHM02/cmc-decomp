@@ -9103,7 +9103,24 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204560);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204AB0);
+extern "C" int func_00204BF0(char* object, igCommonTraversal* traversal);
+extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal);
+extern "C" void func_00204D80(char* object, igCommonTraversal* traversal);
+extern "C" void func_00204750(char* object, igCommonTraversal* traversal);
+/* Traverses the node's children when func_00204BF0 refuses it; otherwise updates its flags, sets
+   the two texture coordinate sources at 0xB0/0xB4 from 0x30/0x34 and draws it. */
+extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal) {
+    char* object = (char*)node;
+    if (!func_00204BF0(object, traversal)) {
+        func_0022ED40(traversal, node);
+        return;
+    }
+    func_00204CE0(object, traversal);
+    func_00204D80(object, traversal);
+    (*(igTextureCoordSourceAttr**)(object + 0xB0))->vfunc7C(*(int*)(object + 0x30));
+    (*(igTextureCoordSourceAttr**)(object + 0xB4))->vfunc7C(*(int*)(object + 0x34));
+    func_00204750(object, traversal);
+}
 
 
 extern "C" void func_00204B50(char* object, int index, int on) {
@@ -9317,10 +9334,14 @@ struct UnkMaskGroup : public igGroup {
 };
 
 /* Traverses each child whose bit is set in the group's mask; stops on 1, returns 2 on 2. */
-extern "C" int func_00208650(igTraversal* traversal, UnkMaskGroup* group) {
-    igBitMask* mask = group->_childMask;
-    int count = group->_childList ? group->_childList->_count : 0;
-    for (int i = 0; i < count; i++) {
+extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
+    int i;
+    UnkMaskGroup* group = (UnkMaskGroup*)object;
+    int count;
+    igBitMask* mask;
+    mask = group->_childMask;
+    count = group->_childList ? group->_childList->_count : 0;
+    for (i = 0; i < count; i++) {
         if (((unsigned int*)mask->_data)[(unsigned int)i >> 5] & (1 << (i & 0x1F))) {
             int result = func_0022EA60(traversal, ((igNode**)group->_childList->_data)[i]);
             if (result == 1) {
