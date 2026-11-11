@@ -6213,3 +6213,11 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_001FF030 (igAnimationCombiner remove state, 221 instructions, 884 bytes) guarded at 28 diff after three tries (s-register rotation of states/list/info; row).
 - Not written: func_00207370 (the 34-entry local table copied from D_003F6750, data placement); func_0022A750 (a function-local static `igTextureBindAttr` meta with its guard byte D_0046EA7C and value D_00473FD0, data placement; it calls func_00200E80); func_00212EC0 (VU0 clip test through `.word` COP2 ops and `cfc2`, likely hand-written asm); vfuncA8__23igEnvironmentMapShader2FP11igTraversal (calls slot 0xB8 with `traversal->0x20`, but `vfuncB8__23igEnvironmentMapShader2Fv` is declared `()`: slot-signature gap, proposed-names).
 - func_00202500: one more try (alch346's draft with the translation sum as an inline `igVec3f::add(a, b)` computing three float temporaries before storing): 144 diff, 154 vs 147 (worse than 139); member not kept. Left for an mwdump of the parameter numbering.
+
+## nulldef5
+- igDriverDatabaseSection `_unk18` retyped `igStringObj*`; the cast in func_0013E300 dropped (byte-identical).
+- Exact (bare): func_0021B450 and func_00200050 (alchemy_1DDC30), func_0013E5B0 and func_00165CD0 (alchemy_1169E0; the latter returns `bool`, `bool overwrite`). All `lui` join heads.
+- func_0013E5B0 takes four parameters (registry and current section); func_0013E300's call passes them through.
+- An argument the target loads before the select's join (in the `bnez` delay slot) was read into a local
+  before the `text` line; a call result the target masks with `andi 0xff` was a `bool` local.
+- Loop counters and locals declared at the top fixed s-register order (func_0021B450, func_00200050).

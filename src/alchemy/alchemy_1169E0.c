@@ -10999,7 +10999,7 @@ public:
     igStringObj* _name;
     igDataList* _values;
     int _unk14;
-    int _unk18;
+    igStringObj* _unk18;
     igDriverDatabaseSection(int section); /* 0x13F700 */
     virtual ~igDriverDatabaseSection();
 };
@@ -11014,7 +11014,8 @@ extern "C" bool func_0013ED10(igDriverDatabase* database, igDriverDatabaseSectio
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E110);
 
 extern "C" int func_0013EF60(igDriverDatabase* database, int section);
-extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name);
+extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name, igRegistry* registry,
+                             int current);
 extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, igRegistry* registry,
                               int section);
 extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, const char* name);
@@ -11026,13 +11027,13 @@ extern "C" void func_0013E300(igDriverDatabase* database, igDriverDatabaseEntry*
     int i;
     if (entry->_type == 1) {
         igDriverDatabaseSettings* settings = (igDriverDatabaseSettings*)entry;
-        int index = func_0013E5B0(database, settings->_name);
+        int index = func_0013E5B0(database, settings->_name, a, b);
         if (index != -1) {
             func_0013E490(database, settings->_values, a, index);
         }
     } else {
         igDriverDatabaseSection* section = (igDriverDatabaseSection*)entry;
-        igStringObj* key = (igStringObj*)section->_unk18;
+        igStringObj* key = section->_unk18;
         const char* value;
         if (key && key->_length) {
             const char* text = key->_buffer;
@@ -11082,7 +11083,34 @@ extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, ig
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E5B0);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
+
+/* The registry section a settings block's name selects, made if missing: the name itself, or
+   with an override source the value it gives the name (failing to -1 in override mode 1). An
+   empty name keeps the current section (-1 in mode 1). */
+extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name, igRegistry* registry,
+                             int current) {
+    if (!name->_length) {
+        return database->_overrideMode == 1 ? -1 : current;
+    }
+    igRef<igStringObj> value(igStringObj::instantiateFromPool(func_00160E30(database)), igTakeOver);
+    if (!database->_overrideSource) {
+        igStringObj* string = value;
+        const char* text = name->_buffer;
+        int length = name->_length;
+        func_0016AC40(string, text == NULL ? D_003F0408 : text, length);
+    } else {
+        const char* text = name->_buffer;
+        const char* key = text == NULL ? D_003F0408 : text;
+        bool found = func_001661C0(database->_overrideSource, database->_overrideSourceSection, key,
+                                   &value, text == NULL ? D_003F0408 : text, 0);
+        if (!found && database->_overrideMode == 1) {
+            return -1;
+        }
+    }
+    const char* text = value->_buffer;
+    return func_00165E70(registry, text == NULL ? D_003F0408 : text, 1);
+}
 
 extern "C" void func_0013E740(igDriverDatabase* database) {
     char c;
@@ -18408,7 +18436,34 @@ void igRegistry::vfunc28() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165CD0);
+extern "C" const char* func_00167980(igRegistry* registry, int section);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
+
+/* Copies every value of the source registry into the registry, under the same section names;
+   without overwrite a value the registry already has is kept. */
+extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite) {
+    igRef<igRegistryValue> entry;
+    for (int i = 0; i < source->_valueTable->_count; i++) {
+        entry = ((igRegistryValue**)source->_valueTable->_data)[i];
+        if (entry) {
+            int section = func_00165E70(registry, func_00167980(source, entry->_section), 1);
+            const char* text;
+            if (!overwrite) {
+                text = entry->_valueName->_buffer;
+                if (func_00167610(registry, section, text == NULL ? D_003F0408 : text, 0)) {
+                    continue;
+                }
+            }
+            igStringObj* string = entry->_value;
+            text = entry->_valueName->_buffer;
+            const char* name = text == NULL ? D_003F0408 : text;
+            const char* value = string->_buffer;
+            func_00167100(registry, section, name, value == NULL ? D_003F0408 : value);
+        }
+    }
+    return true;
+}
 
 extern "C" int func_0016B5B0(const char* a, const char* b);
 extern "C" const char* D_0042AFC0[];
@@ -18913,7 +18968,7 @@ extern "C" const char* func_00167980(igRegistry* registry, int section) {
 extern "C" char D_0042B0E0[];
 extern "C" int D_00470B20;
 extern "C" bool func_00165840(igRegistry* registry, const char* path, const char* directory);
-extern "C" void func_00165CD0(igRegistry* registry, igRegistry* source, int overwrite);
+extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite);
 extern "C" void func_0016B180(igStringObj* string);
 
 /* Handles a '#include "file"' or '#include <file>' registry line: reads the file (next to the

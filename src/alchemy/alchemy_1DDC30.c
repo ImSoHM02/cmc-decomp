@@ -8916,7 +8916,37 @@ extern "C" void func_001FFF80(igAnimationState* state, long time) {
     state->_localTime = localTime;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200050);
+extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
+extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
+extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal);
+
+/* Traverses the appearance: each segment override graph pushed under its name, the skin, the
+   attached skins and graphs, then the overrides popped; returns the skin's result. */
+extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
+
+    int i;
+    int result = 0;
+    int count = appearance->_segmentOverrideNameList->_count;
+    for (i = 0; i < count; i++) {
+        int graph = ((int*)appearance->_segmentOverrideGraphList->_data)[i];
+        const char* text = ((igStringObj**)appearance->_segmentOverrideNameList->_data)[i]->_buffer;
+        func_00208140(traversal, text == NULL ? D_003F0408 : text, graph);
+    }
+    if (appearance->_skin) {
+        result = func_00227E60(appearance->_skin, traversal);
+    }
+    for (i = 0; i < appearance->_attachedSkins->_count; i++) {
+        func_00227E60(((igSkin**)appearance->_attachedSkins->_data)[i], traversal);
+    }
+    for (i = 0; i < appearance->_attachedGraphs->_count; i++) {
+        func_0022EA60(traversal, ((igNode**)appearance->_attachedGraphs->_data)[i]);
+    }
+    for (i = 0; i < count; i++) {
+        const char* text = ((igStringObj**)appearance->_segmentOverrideNameList->_data)[i]->_buffer;
+        func_002082C0(traversal, text == NULL ? D_003F0408 : text);
+    }
+    return result;
+}
 
 /* Adds a skeleton to the database's skeleton list. */
 extern "C" void func_002001D0(igAnimationDatabase* database, igSkeleton* skeleton) {
@@ -11498,7 +11528,52 @@ void igIniShaderFactory::vfunc60() {
     func_00163AB0(_fileCache);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021B450);
+/* Driver database entries as func_0013DA50 lists them (invented names; alchemy_1169E0 has the
+   classes): a section (type 0) holds a list of entries at 0x10, a settings block (type 1) a
+   list of name = value pairs at 0x8. */
+struct UnkDriverDatabaseEntry {
+    int _type;
+    void* _vtable;
+    igDataList* _settingsValues;
+    igStringObj* _name;
+    igDataList* _sectionValues;
+};
+
+struct UnkDriverDatabaseValue {
+    igStringObj* _name;
+    igStringObj* _value;
+};
+
+extern "C" char D_0043A940[];
+extern "C" bool func_0016B220(igStringObj* string, const char* suffix);
+extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
+
+/* Loads every file a ".file" setting names, through the sections of the database's entries. */
+extern "C" void func_0021B450(igIniShaderFactory* factory, igDataList* entries) {
+    int i;
+    int j;
+    if (entries) {
+        for (i = 0; i < entries->_count; i++) {
+            UnkDriverDatabaseEntry* entry = ((UnkDriverDatabaseEntry**)entries->_data)[i];
+            switch (entry->_type) {
+            case 0:
+                func_0021B450(factory, entry->_sectionValues);
+                break;
+            case 1: {
+                igDataList* values = entry->_settingsValues;
+                for (j = 0; j < values->_count; j++) {
+                    UnkDriverDatabaseValue* pair = ((UnkDriverDatabaseValue**)values->_data)[j];
+                    if (func_0016B220(pair->_name, D_0043A940)) {
+                        const char* text = pair->_value->_buffer;
+                        func_0021C2F0(factory, text == NULL ? D_003F0408 : text);
+                    }
+                }
+                break;
+            }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__18igIniShaderFactoryFv);
 
