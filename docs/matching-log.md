@@ -6221,3 +6221,11 @@ Lane on the null-default delay slot (from `3ca24513`).
 - An argument the target loads before the select's join (in the `bnez` delay slot) was read into a local
   before the `text` line; a call result the target masks with `andi 0xff` was a `bool` local.
 - Loop counters and locals declared at the top fixed s-register order (func_0021B450, func_00200050).
+
+## alch350
+- igRefMetaField::vfuncE0 (references as text, 138 instructions, 552 bytes) exact on the second build: twin of igMetaField::vfuncE0's signature; the default separator `&D_0046E840` declared `extern "C" char` (a zero word in .sbss, as `D_0046E83C`; a `char[4]` array is not `$gp`-relative); `char text[256]; char format[32];` in that order for the frame (format at 0x90, text at 0xB0); `buffer`, `place` and `i` declared at first use (C89 declarations at the top put them in s0-s2 and the parameters in s3-s5); the directory lookup `func_0013B210((igDirectory*)arg, *(igObject**)value)` with a unit-local `UnkDirectoryObjectEntry` (index at 0xC), `arg` being an `int` in the mangled name. The loop reads the first value each time (the original never advances `value`).
+- func_00186770 (igOsServices slot 0x74: system memory statistics, 154 instructions, 616 bytes) exact on the first build: slot 0x48 into `int stats[20]`, then 21 `func_00164010` lines each followed by `func_00164260()`, the value passed twice ("%d (0x%x)").
+- func_00188EF0: guarded (row); `igTakeReference()` gives the tag byte where `igTakeOver` stores none here.
+- vfunc60__15igStandardQueueFv and vfunc68__9igElfFileFv: slot signatures differ from the mangled names (proposed-names); not drafted.
+- func_00169890 (directory compatibility info, 158 instructions): guarded with a row after three builds; only a rotation of three s-registers is left (declaration order changes nothing).
+- func_00168E40: one try (`directory == resource->_imageDirectory`), 40 diffs; row extended, still guarded.

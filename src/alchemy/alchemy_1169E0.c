@@ -18408,7 +18408,57 @@ extern "C" char* func_001653E0(char* s, char c) {
     return s + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__14igRefMetaFieldFPviiPCci);
+extern "C" char D_0046E840; /* a zero word in .sbss read as an empty string (as D_0046E83C) */
+extern "C" char D_0042AF38[];
+extern "C" char D_0042AF40[];
+extern "C" char D_0042AF48[];
+extern "C" char D_0042AF50[];
+extern "C" char D_0042AF60[];
+
+/* An entry of func_0013B210's lookup (a directory's sorted object list): the object's index at 0xC. */
+struct UnkDirectoryObjectEntry {
+    int _unk0[3];
+    int _index;
+};
+extern "C" UnkDirectoryObjectEntry* func_0013B210(igDirectory* directory, igObject* object);
+
+/* The references as text: each line the padded separator, a brace, then "Reference[ index ]"
+   with the first value's index in the directory passed as arg (-1 when there is none). */
+igStringRef igRefMetaField::vfuncE0(void* value, int count, int arg, const char* separator, int width) {
+    char text[256];
+    char format[32];
+    if (!separator) {
+        separator = &D_0046E840;
+    }
+    if (width == -1) {
+        width = strlen(separator) + 5;
+    }
+    sprintf(format, D_0042AF38, width);
+    char* buffer = (char*)func_0014F420(count * (strlen(format) + 0x80));
+    char* place = buffer;
+    for (int i = 0; i < count; i++) {
+        sprintf(text, format, separator);
+        if (i == 0 && count > 1) {
+            sprintf(place, D_0042AF40, text);
+        } else {
+            sprintf(place, D_0042AF48, text);
+        }
+        place = buffer + strlen(buffer);
+        if (arg) {
+            UnkDirectoryObjectEntry* entry = func_0013B210((igDirectory*)arg, *(igObject**)value);
+            if (entry) {
+                sprintf(place, D_0042AF50, entry->_index);
+            } else {
+                sprintf(place, D_0042AF60);
+            }
+        } else {
+            sprintf(place, D_0042AF60);
+        }
+    }
+    igStringRef result(buffer);
+    func_0014F610(buffer);
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__14igRefMetaFieldFPCcPvii);
 
@@ -19222,7 +19272,78 @@ extern "C" void func_00169540(igDirectory* directory, const char* fromName, cons
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042B210[];
+extern "C" char D_00429E90[];
+extern "C" char D_0042B218[];
+extern "C" char D_0042B228[];
+extern "C" char D_0042B238[];
+extern "C" char D_0042B250[];
+extern "C" int func_00161F10(igObjectList* list, igObject* object);
+
+/* When the directory holds an object of class D_0042B210 by the name D_00429E90, makes a new
+   info of class D_0042B218 that refers to it (object-reference field D_0042B228, also appended
+   to the list in field D_0042B250; field D_0042B238 cleared) and adds the info to the directory. */
+extern "C" void func_00169890(igDirectory* directory) {
+    igObjectRefMetaField* objectField;
+    igMetaObject* meta;
+    igObject* found;
+    if (!directory) {
+        return;
+    }
+    meta = func_0015E060(D_0042B210);
+    if (!meta) {
+        return;
+    }
+    found = (igObject*)func_0013C320(directory, D_00429E90);
+    if (!found) {
+        return;
+    }
+    if (!func_00160B00(found, meta)) {
+        return;
+    }
+    igMetaObject* infoMeta = func_0015E060(D_0042B218);
+    if (!infoMeta) {
+        return;
+    }
+    igObjectRef info = func_0015D610(infoMeta);
+    igObjectRef::release(info);
+    igMetaField* field = func_0015DB50(info->getMeta(), D_0042B228);
+    if (field && func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        objectField = (igObjectRefMetaField*)field;
+    } else {
+        objectField = NULL;
+    }
+    func_00163050(objectField, info, found);
+    field = func_0015DB50(info->getMeta(), D_0042B238);
+    if (field && func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        objectField = (igObjectRefMetaField*)field;
+    } else {
+        objectField = NULL;
+    }
+    igMetaField* listField = func_0015DB50(info->getMeta(), D_0042B250);
+    igObjectRefMetaField* listRefField;
+    if (listField && func_00160B00(listField, igObjectRefMetaField::_Meta)) {
+        listRefField = (igObjectRefMetaField*)listField;
+    } else {
+        listRefField = NULL;
+    }
+    igObject* value = *(igObject**)((char*)info._ptr + listRefField->_offset);
+    igObjectList* list;
+    if (value && func_00160B00(value, igObjectList::_Meta)) {
+        list = (igObjectList*)value;
+    } else {
+        list = NULL;
+    }
+    if (list) {
+        func_00161F10(list, found);
+    }
+    func_00163050(objectField, info, NULL);
+    func_0013B8E0(directory, (igInfo*)(igObject*)info);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
+#endif
 
 extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name);
 extern "C" void func_00169540(igDirectory* directory, const char* a, const char* b);
@@ -22766,7 +22887,76 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186460);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001865A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186770);
+extern "C" char D_0042EB10[];
+extern "C" char D_0042EB30[];
+extern "C" char D_0042EB60[];
+extern "C" char D_0042EB90[];
+extern "C" char D_0042EBC0[];
+extern "C" char D_0042EBF0[];
+extern "C" char D_0042EC20[];
+extern "C" char D_0042EC50[];
+extern "C" char D_0042EC80[];
+extern "C" char D_0042ECB0[];
+extern "C" char D_0042ECE0[];
+extern "C" char D_0042ED10[];
+extern "C" char D_0042ED40[];
+extern "C" char D_0042ED70[];
+extern "C" char D_0042EDA0[];
+extern "C" char D_0042EDD0[];
+extern "C" char D_0042EE00[];
+extern "C" char D_0042EE30[];
+extern "C" char D_0042EE60[];
+extern "C" char D_0042EE90[];
+extern "C" char D_0042EEC0[];
+
+/* igOsServices slot 0x74: prints the system memory statistics slot 0x48 fills, each value in
+   decimal and hex. */
+extern "C" void func_00186770(igOsServices* self) {
+    int stats[20];
+    self->vfunc48(stats);
+    func_00164010(D_0042EB10);
+    func_00164260();
+    func_00164010(D_0042EB30, stats[0], stats[0]);
+    func_00164260();
+    func_00164010(D_0042EB60, stats[1], stats[1]);
+    func_00164260();
+    func_00164010(D_0042EB90, stats[2], stats[2]);
+    func_00164260();
+    func_00164010(D_0042EBC0, stats[3], stats[3]);
+    func_00164260();
+    func_00164010(D_0042EBF0, stats[4], stats[4]);
+    func_00164260();
+    func_00164010(D_0042EC20, stats[5], stats[5]);
+    func_00164260();
+    func_00164010(D_0042EC50, stats[6], stats[6]);
+    func_00164260();
+    func_00164010(D_0042EC80, stats[7], stats[7]);
+    func_00164260();
+    func_00164010(D_0042ECB0, stats[8], stats[8]);
+    func_00164260();
+    func_00164010(D_0042ECE0, stats[9], stats[9]);
+    func_00164260();
+    func_00164010(D_0042ED10, stats[10], stats[10]);
+    func_00164260();
+    func_00164010(D_0042ED40, stats[11], stats[11]);
+    func_00164260();
+    func_00164010(D_0042ED70, stats[12], stats[12]);
+    func_00164260();
+    func_00164010(D_0042EDA0, stats[13], stats[13]);
+    func_00164260();
+    func_00164010(D_0042EDD0, stats[14], stats[14]);
+    func_00164260();
+    func_00164010(D_0042EE00, stats[15], stats[15]);
+    func_00164260();
+    func_00164010(D_0042EE30, stats[16], stats[16]);
+    func_00164260();
+    func_00164010(D_0042EE60, stats[17], stats[17]);
+    func_00164260();
+    func_00164010(D_0042EE90, stats[18], stats[18]);
+    func_00164260();
+    func_00164010(D_0042EEC0, stats[19], stats[19]);
+    func_00164260();
+}
 
 extern "C" int func_001869E0() {
     return -1;
@@ -23259,7 +23449,35 @@ extern "C" void func_00188EC0() {
     func_00188D50();
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042F060[];
+extern "C" char D_0042F078[];
+extern "C" char D_0042F088[];
+extern "C" const char* D_00470CA0;
+
+extern "C" void func_00188EF0() {
+    bool enabled;
+    func_001668A0(D_00470908->_registry, 2, D_0042F060, &enabled, true, 0);
+    if (enabled) {
+        func_00163F30(NULL);
+        func_00163FA0(NULL);
+        igRef<igPsx2File> first(igPsx2File::instantiateFromPool(NULL), igTakeReference());
+        igRef<igPsx2File> second(igPsx2File::instantiateFromPool(NULL), igTakeReference());
+        if (D_00470C80) {
+            first._ptr->_prefix = D_00470CA0;
+            second._ptr->_prefix = D_00470CA0;
+        }
+        if (first->vfunc5C(D_0042F078, D_0042A040)) {
+            func_00163F30(first);
+        }
+        if (second->vfunc5C(D_0042F088, D_0042A040)) {
+            func_00163FA0(second);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188EF0);
+#endif
 
 struct SemaParam {
     int count;
