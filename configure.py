@@ -29,7 +29,7 @@ SPLAT_CFG = "config/main.yaml"
 TARGET = "SLUS_209.40"
 TARGET_SHA1 = "7e40ec73e5d6c3f7712c144f50c2f37a44166cce"
 SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt",
-                "config/ignored_addrs.txt", "tools/split.py", "orig/" + TARGET]
+                "config/ignored_addrs.txt", "config/reloc_addrs.txt", "tools/split.py", "orig/" + TARGET]
 SPLIT_STAMP = ROOT / "build" / "split.stamp"
 
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
