@@ -6437,3 +6437,6 @@ Lane on the null-default delay slot (from `3ca24513`).
 ## alch376
 - `func_0020AD20`: still guarded at 26 diff; now written with the inline members `igAttrStackManager::push(igAttr*)`/`pop(igAttr*)` (ruling alch372) for every push and pop. The pass loops match without C89 declarations; the two `_matrixOptimization` blocks keep a register order (row).
 - `func_0020E680`: two more tries (C89 `n`, an inline matrix-list getter), both 120 diff; row extended. Nothing else started: the next candidates (`func_002132F0`, `func_002211F0`, `func_0020FF70`, `func_00231CC0`) are 240-280 instructions each, too big for the clock left.
+
+## alch378
+- igVertexArrayHelper `vfunc84` (`func_00231CC0`, 0x231CC0, 956 bytes): exact on the first build, bare. Plain C from the asm: two `igRef<igIntList>` locals taken over from `instantiateFromPool` (no tag byte), `setCount`/`setCapacity` and the bounds-checked `igIntList::set` inlines, `igRef::instantiate(pool)` for both out-parameters, `unsigned int format = *source->vfunc5C();` as a frame local, and a qualified `igVertexArrayHelper::vfunc64(...)` call (the target calls slot 0x64's body directly with `jal`).

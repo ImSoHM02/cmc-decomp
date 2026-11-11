@@ -15117,7 +15117,45 @@ void igVertexArrayHelper::vfunc88(igGeometry* geometry) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231CC0);
+extern "C" int func_00231A20(int value, igIntList* list, igVertexArray* arg);
+
+/* hand: alch378. Builds an indexed copy of source: func_00231A20 maps each vertex to the first
+   equal one (the unique list), the new vertex array holds the unique vertices and the index
+   array 16-bit indices when fewer than 0x10000 remain, 32-bit ones otherwise. */
+void igVertexArrayHelper::vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices) {
+    int count = source->_numVerts;
+    igRef<igIntList> remap(igIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    remap->setCount(count, sizeof(int));
+    igRef<igIntList> unique(igIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    unique->setCapacity(count, sizeof(int));
+    D_0047401C = source;
+    D_00474018 = source;
+    D_00474020 = unique;
+    for (int i = 0; i < count; i++) {
+        remap->set(i, func_00231A20(i, unique, source));
+    }
+    unsigned int format = *source->vfunc5C();
+    unsigned int usage = source->_usageFlags;
+    vertices->instantiate(func_00160E30(this));
+    (*vertices)->vfunc58(&format, unique->_count, usage, NULL);
+    indices->instantiate(func_00160E30(this));
+    if (unique->_count < 0x10000) {
+        (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_16_BIT, NULL);
+        for (int i = 0; i < count; i++) {
+            (*indices)->vfunc6C(i, remap->get(i));
+        }
+    } else {
+        (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_32_BIT, NULL);
+        for (int i = 0; i < count; i++) {
+            (*indices)->vfunc70(i, remap->get(i));
+        }
+    }
+    for (int i = 0; i < unique->_count; i++) {
+        igVertexArrayHelper::vfunc64(source, *vertices, unique->get(i), i, &format);
+    }
+    (*vertices)->vfuncB4();
+    func_00231980();
+}
 
 void igVertexArrayHelper::vfunc58(int arg) {
     vfunc54(arg, 0x7FFFFFFF);
