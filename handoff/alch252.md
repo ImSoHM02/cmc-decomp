@@ -1,6 +1,5 @@
 # alch252 chain hand-off (after rename25)
 Scripts: `build/rename25/` (rn25.py, docs25.py, mv3.py, blocks t1-t7); set `R` with Edit.
-
 Done in rename25 (batch, one re-split, byte-identical): igCallStackTracer 0x60
 `igResult (unsigned int key, char* name, char* buffer, int size)` and 0x64
 `igResult (unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x)`
@@ -15,7 +14,6 @@ Exact and bare: igCallStackTracer::vfunc60, ::vfunc64 (slot 0x64 call compared s
 `== D_0042B270`). Not exact: func_0020CB10 (8 diff), func_0020BA80 (9 diff), blocks t6.txt.
 func_00136720 written (t3.txt), not scored: it needs igNamedPoolTable (D_00470AC8, slot 0xD4)
 complete above it; mv3.py moves the class (declarations only, precedent alch298), then try t3.
-
 Next rename batch (evidence read in rename25, not applied):
 - igFile 0x84 `int putc(int c)` and 0x8C `int puts(const char* s)`: overrides igMediaFile,
   igPsx2File, igMemoryFile (matched C, both return -1 and ignore the argument).
@@ -32,7 +30,6 @@ Next rename batch (evidence read in rename25, not applied):
 - vtable ctors func_00185920/func_00185940 (vtable D_0045E850) and func_0018AC00/func_0018AC40
   (D_0045E430, the same slots 0x0C..) and func_0013F440 (D_00461C28 stored at 0x0, 0x4, 0x8):
   the vtables are unnamed and not igObject-derived; find the classes first.
-
 Open targets, in order
 1. The renames above, then their bodies (putc/puts, igThread vfunc94, igIGBFile vfunc80).
 2. func_00208650 (1DDC30): a group-like node with a bit mask at 0x20 (`_data` at 0x10) over
