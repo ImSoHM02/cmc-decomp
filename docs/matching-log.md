@@ -5839,3 +5839,11 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
   guarded until the member is ruled on. No shared declaration of func_00160B00 was made: game
   units declare it `s32` and include igObject.h, so the member is declared in the class and
   defined inline in alchemy_1169E0.c.
+
+## alch310
+
+- igGeometryAttr1_5::vfunc40 exact first try (129 instructions, 516 bytes): format bits 0x400000/0x800000 from `_dPdt`/`_dPds`, `vfuncE0`, each list copied through slots 0x84/0x90, then `_dPdt = NULL` / `_dPds = NULL` (igRef `operator=(T*)`).
+- func_001B2DE0 guarded at 6 diff (row): the `unsigned short` masks. Its prototype now `(context, int index, igImage* image, int c, int d, int width, int height, int g)` returning int; vfunc2A4 passes `(igImage*)b`.
+- igVertexArray1_1::vfunc4C guarded at 125 diff (row).
+- vfunc174 (10, 43) and func_001C54C0 (32) tried as the brief asked; rows updated, sources unchanged.
+- igXxxMetaField::vfuncDC family (Vec2f/Vec3f/Vec4f/Vec4uc/Matrix44f, alchemy_1C9820) has igIntMetaField's unfolded `igStringRef` null test (its row): skipped.
