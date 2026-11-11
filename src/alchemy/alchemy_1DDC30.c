@@ -258,7 +258,7 @@ extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFr
 extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
-extern "C" void func_00201E30(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
+extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
 extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: alch278, pushes any attribute (func_00207CB0 passes a model-view matrix) */
 extern "C" void func_00201B60(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
@@ -8880,7 +8880,22 @@ extern "C" void func_00201CB0(igAttrStackManager* manager, igMetaObject* meta, i
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201D50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201E30);
+/* Pops attr's stack (calling its pop callback when attr is on top) and refreshes the stack's
+   current attribute. */
+extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr) {
+    int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    int last = stack->_count - 1;
+    igAttr* top = ((igAttr**)stack->_data)[last];
+    if (stack->_popProc && top == attr) {
+        ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+    }
+    stack->_count--;
+    if (stack->_count == stack->_cachedOverride) {
+        stack->_cachedOverride = -1;
+    }
+    func_00201EF0(manager, stack, index);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201EF0);
 
@@ -9300,9 +9315,47 @@ extern "C" void func_0020A800(igObject* a, igObject* b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A850);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A9C0);
+extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
+extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal);
+extern "C" void func_0013A8E0(igDataList* list, int count, const int* items);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AA80);
+/* igAttrSet compile step: when func_0020EF40 says 0 the set's attributes go straight into the
+   sorter's display list; 4 and 1 stop; otherwise the children are traversed. */
+extern "C" int func_0020A9C0(igCommonTraversal* traversal, igAttrSet* set) {
+    igSorter* sorter = traversal->_sorter;
+    int result;
+    func_002281D0(sorter, traversal->_attrStack);
+    result = func_0020EF40(set, traversal);
+    if (result == 0) {
+        func_0013A8E0(sorter->_dlist->_contents, set->_attributes->_count, (const int*)set->_attributes->_data);
+        return 0;
+    }
+    if (result == 4 || result == 1) {
+        return 0;
+    }
+    if (func_0022ED40(traversal, set) == 2) {
+        return 2;
+    }
+    return 0;
+}
+
+extern "C" void func_00201120(igAttrStackManager* manager, igAttr* attr, int flag);
+extern "C" void func_002014D0(igAttrStackManager* manager, igAttr* attr, int flag);
+
+/* igAttrSet traversal: pushes the set's attributes, traverses the children, then pops the
+   attributes in reverse order. */
+extern "C" int func_0020AA80(igCommonTraversal* traversal, igAttrSet* set) {
+    int i;
+    int count = set->_attributes->_count;
+    for (i = 0; i < count; i++) {
+        func_00201120(traversal->_attrStack, ((igAttr**)set->_attributes->_data)[i], 0);
+    }
+    func_0022ED40(traversal, set);
+    while (--count >= 0) {
+        func_002014D0(traversal->_attrStack, ((igAttr**)set->_attributes->_data)[count], 0);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AB40);
 

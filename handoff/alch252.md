@@ -1,32 +1,33 @@
-# alch252 chain hand-off (after rename18)
-Scripts: `build/rename18/` (copied from worker_tools/alch286 and rename14, paths set): apply.py
-(bare INCLUDE_ASM -> body), guard.py, sh.py (asm without the address columns), cands2.py,
-vdiff.py, rn18.py (the batch, model for the next), docs18.py. Copy only the .py/.txt files;
+# alch252 chain hand-off (after alch288)
+Scripts: `build/alch288/` (copied from worker_tools/rename18, paths set): apply.py (bare
+INCLUDE_ASM -> body), guard.py, sh.py (`sh.py alchemy_UNIT NAME...`: asm without address
+columns), cands2.py, docs288.py (docs edits, model for the next). Copy only the .py/.txt files;
 set `R`. Write block files with the Write tool.
 
-Done in rename18: batch (igFile 0x88 -> `gets`; igref1 comment qualifier in igObject.h;
-igArkCore fields 0x14..0x8C), one re-split and full build; `func_00134F50` and `func_00162150`
-exact (bare, in place; 162150: the twin func_00116490's `return low + 1; return low;`).
-
-Dropped from the batch: the igSorter swap. `igTDataList<T>::swap` with `T get(int) const` for
-the first read: 23 diffs on func_00228D00; with `T& get(int)`: 13 (no change). Don't retry
-the accessor; decompile func_00228840 (the quicksort) first and see what its six sites need.
+Done in alch288 (all bare, in place): func_00166100, func_0016B5C0, igDirectory::vfunc2C,
+igMediaFile::vfunc58 (1169E0); func_00201E30, func_0020AA80, func_0020A9C0 (1DDC30). Guarded:
+igArenaMemoryPool::vfunc164 (row, same puzzle as igMallocMemoryPool::vfunc164's row).
+Levers that worked: `bool found` for `daddiu s0,zero,1`; `int c = *p` scan char in an `&&` loop
+test; `int last = count - 1;` local keeps the explicit `(n-1)<<2`; `int i;` declared before the
+initialised `count` swaps s0/s1; `while (--count >= 0)` for a reverse loop.
 
 Open targets, in order
-1. `func_0013DD90` (1169E0): 4 diffs with `int c` (`c3.txt`), only raw/length swapped; row.
-2. The pool manager (vtable D_00460A00, 40 records of 0x90 at 0x14, memset 0x1680 in
-   func_00153F90) for func_00154050/func_00154220: needs a header batch; not reached.
-3. Bare candidates from `py -3 build/rename18/cands2.py 200`, 48 and up, not yet tried:
-   func_00166100, func_0016B5C0, vfunc164 igArenaMemoryPool, igDirectory::vfunc2C,
-   igPsx2Semaphore/igFolder vfunc54, igMediaFile vfunc58/vfunc68, then the 1DDC30 ones
-   (func_00201E30, func_0020A9C0, func_0020AA80, func_00224870, func_00226B50..).
-4. igSorter quicksort `func_00228840` and `func_00228D00` (row).
+1. 1DDC30 `func_00224870`, `func_00226B50`, `func_00226C10`, `func_00226CD0`, then onward from `py -3 build/alch288/cands2.py 200` (48 and up), leaving
+   out rows and the Skip list.
+2. `func_0013DD90` (1169E0): 4 diffs with `int c` (rename18 `c3.txt`), raw/length in s2/s3
+   swapped; next: the append as an inline igStringObj member (same pair as func_0013DE50's row).
+3. The pool manager (vtable D_00460A00, 40 records of 0x90 at 0x14, memset 0x1680 in
+   func_00153F90) as a struct local to alchemy_1169E0.c, then func_00154050/func_00154220.
+4. igSorter quicksort `func_00228840` (swap written out in place; ruling alch284) and
+   `func_00228D00` (row).
 
-Skip: igRef<T> copies (func_0013BA30), func_00151B50, igVec*MetaField vfuncDC,
-vtable-writing ctors/dtors (func_0013F490, func_00153F90), func_00153EF0, func_001B0420,
-igVec `__as__`, igObjectDirEntry vfunc58/vfunc64, igStringTable::vfunc54,
-igMallocMemoryPool::vfunc164, func_0013A690, func_00165FC0, func_0013E110, func_00205670,
-func_0022B160, func_0015BE60, func_00161F10, func_00156E70, func_001DB710/func_001DB7E0,
-func_0013A970, igMemoryDirEntry::vfunc78, igMediaFile::vfunc7C, igBoolMetaField vfuncDC,
-func_0016AF50/func_0016B220.
-Note: unguard_loop.sh takes the unit as `alchemy/alchemy_1169E0` (with the folder).
+Skip (adds to rename18's list): vfunc54__8igFolderFv and vfunc68__11igMediaFile (signatures,
+in proposed-names alch288); igPsx2Semaphore::vfunc54 not looked at. rename18's Skip list:
+igRef<T> copies (func_0013BA30), func_00151B50, igVec*MetaField vfuncDC, vtable-writing
+ctors/dtors (func_0013F490, func_00153F90), func_00153EF0, func_001B0420, igVec `__as__`,
+igObjectDirEntry vfunc58/vfunc64, igStringTable::vfunc54, igMallocMemoryPool::vfunc164,
+func_0013A690, func_00165FC0, func_0013E110, func_00205670, func_0022B160, func_0015BE60,
+func_00161F10, func_00156E70, func_001DB710/func_001DB7E0, func_0013A970,
+igMemoryDirEntry::vfunc78, igMediaFile::vfunc7C, igBoolMetaField vfuncDC,
+func_0016AF50/func_0016B220, igArenaMemoryPool::vfunc164.
+Rows to read: hard-functions `vfunc164__18igMallocMemoryPoolFPv` and the arena row after it.
