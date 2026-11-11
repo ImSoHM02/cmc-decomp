@@ -12236,7 +12236,94 @@ int igPsx2VisualContext::vfunc1E4() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1E0__19igPsx2VisualContextFiiiii);
+/* The bit count of the first colour channel that has any. */
+static inline int firstChannel(int red, int green, int blue) {
+    if (red != 0) {
+        return red;
+    }
+    if (green != 0) {
+        return green;
+    }
+    return blue;
+}
+
+/* Stores a texture's channel bit counts and classifies the layout: alpha only (0x10), colour
+   without alpha (2 for three channels, 4 for one), colour with alpha (1 for three, 8 for one).
+   The kind and the bit total select the entry's pixel format; false for an unknown layout. */
+bool igPsx2VisualContext::vfunc1E0(int texture, int red, int green, int blue, int alpha) {
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
+    int kind;
+    unsigned int bits;
+    entry->_74 = red;
+    entry->_78 = green;
+    entry->_7C = blue;
+    entry->_80 = alpha;
+    if (red == 0 && green == 0 && blue == 0 && alpha != 0) {
+        kind = 0x10;
+        bits = alpha;
+    } else if (alpha == 0) {
+        if (red == 0 || green == 0 || blue == 0) {
+            kind = 4;
+            bits = firstChannel(red, green, blue);
+        } else {
+            kind = 2;
+            bits = red + green + blue;
+        }
+    } else {
+        if (red == 0 || green == 0 || blue == 0) {
+            kind = 8;
+            bits = firstChannel(red, green, blue);
+            bits += alpha;
+        } else {
+            kind = 1;
+            bits = red + green + blue + alpha;
+        }
+    }
+    switch (kind) {
+    case 1:
+        if (bits < 9) {
+            entry->_70 = 6;
+        } else if (bits < 17 && (unsigned int)alpha < 2) {
+            entry->_70 = 7;
+        }
+        break;
+    case 2:
+        if (bits == 8) {
+            entry->_70 = 5;
+        } else if (bits == 32) {
+            entry->_70 = 8;
+        }
+        break;
+    case 8:
+        if (bits == 8) {
+            if (alpha == 4) {
+                entry->_70 = 2;
+            } else if (alpha == 2) {
+                entry->_70 = 3;
+            } else if (alpha == 1) {
+                entry->_70 = 4;
+            }
+        }
+        break;
+    case 4:
+        if (bits == 8) {
+            entry->_70 = 1;
+        } else if (bits == 4) {
+            entry->_70 = 0;
+        }
+        break;
+    case 0x10:
+        if (bits == 8) {
+            entry->_70 = 10;
+        } else if (bits == 4) {
+            entry->_70 = 9;
+        }
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
 
 void igPsx2VisualContext::vfunc1EC() {
 }
