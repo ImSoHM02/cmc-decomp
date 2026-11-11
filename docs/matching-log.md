@@ -5480,3 +5480,4 @@ Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
 - Exact: `func_00134F50` (igArkCore initialiser; the stores in the target's order, `return core`).
 - Exact: `func_00162150` (binary search; the ending as the twin func_00116490's: `return low + 1;` then `return low;`).
 - Not exact: `func_0013DD90` 4 diffs with `int c` for the scan (raw/length registers swapped; two declaration placements no help).
+- GATES rename18: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8452 -> 8454
