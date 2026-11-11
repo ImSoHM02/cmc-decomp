@@ -9816,7 +9816,41 @@ bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
+extern "C" const int D_003EFFF8;
+void igCallStackTable::vfunc74(int hashCapacity) {
+    func_00137630(this, hashCapacity);
+    if (hashCapacity) {
+        if (!_hashIndex) {
+            _hashIndex.instantiate(func_00160E30(this));
+        }
+        _hashIndex->setCapacity(hashCapacity, sizeof(int));
+        _hashIndex->setCount(hashCapacity, sizeof(int));
+        int count = _hashIndex->_count;
+        int* data = (int*)_hashIndex->_data;
+        for (int i = 0; i < count; i++) {
+            data[i] = D_003EFFF8;
+        }
+        unsigned int* begin;
+        unsigned int* end;
+        unsigned int* stack;
+        begin = (unsigned int*)_callStacks->_data;
+        stack = begin;
+        end = begin + _callStacks->_count;
+        while (stack < end) {
+            if (!vfunc70(stack, stack - begin)) {
+                return;
+            }
+            unsigned int* p = stack;
+            int length = 0;
+            while (*p++ != 0) {
+                length++;
+            }
+            stack += length + 1;
+        }
+    } else if (_hashIndex._ptr) {
+        _hashIndex = NULL;
+    }
+}
 
 unsigned int* igCallStackTracer::vfunc58() {
     setCount(1, sizeof(unsigned int));
@@ -10492,7 +10526,48 @@ extern "C" int func_0013BBF0(igDirectory* dir, igObject* object, const char* nam
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BC80);
 
+#ifdef NON_MATCHING
+extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* name, igDirEntry::ResolveMethod method) {
+    int index = 0;
+    if (!object) {
+        return -1;
+    }
+    if (dir->_count > 0) {
+        index = func_0013BC80(dir, igDirEntry_k_ref, object);
+        if (index < dir->_count && func_0013B320(dir, index) == object) {
+            return -1;
+        }
+    }
+    if (object) {
+        object->vfunc44();
+        if (func_00160B00(dir, igIGBFile::_Meta)) {
+            if (dir->_autoWriteFilePreProcessState == true) {
+                object->vfunc38();
+            }
+            igMetaObject* (*proxy)() = object->getMeta()->_writeProxy;
+            if (proxy) {
+                dir->_concreteState = false;
+                object->vfunc48(proxy());
+            }
+        }
+    }
+    igRef<igObjectDirEntry> entry(igObjectDirEntry::instantiateFromPool(func_00160E30(dir)), igTakeOver);
+    entry->_index = index;
+    dir->insert(index, entry);
+    if (name) {
+        func_0015EC00(entry, name);
+    }
+    entry->_resolveMethod = method;
+    entry->_refType = igDirEntry::kObjectRef;
+    entry->vfunc54(object);
+    if (object) {
+        func_001613B0(entry, object->getMeta());
+    }
+    return index;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BD80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BF90);
 
