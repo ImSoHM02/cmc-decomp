@@ -9934,7 +9934,17 @@ int igCompoundMetaField::vfuncC4(void* data, void* memory, igDirectory* director
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC8__19igCompoundMetaFieldFPvi);
+void igCompoundMetaField::vfuncC8(void* data, int count) {
+    char* element = (char*)data;
+    igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
+    for (int i = 0; i < count; i++) {
+        for (int j = 0; j < list->_count; j++) {
+            igMetaField* field = ((igMetaField**)list->_data)[j];
+            field->vfuncC8(element + field->_offset, 1);
+        }
+        element += _size;
+    }
+}
 
 igMetaField* igCompoundMetaField::vfunc54() {
     return D_00470438;
@@ -9946,7 +9956,21 @@ void igCompoundMetaField::vfuncCC(igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__19igCompoundMetaFieldFPvPCci);
+extern "C" char D_00429A30[]; /* scan format; its %n count is where the member values start (hand: alch296) */
+extern "C" char D_00429A38[]; /* scan format; its %n count is added to the result (hand: alch296) */
+
+int igCompoundMetaField::vfuncD8(void* value, const char* string, int arg) {
+    int end;
+    int start = 0;
+    sscanf(string, D_00429A30, &start);
+    igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
+    for (int i = 0; i < list->_count; i++) {
+        igMetaField* field = ((igMetaField**)list->_data)[i];
+        field->vfuncD8((char*)value + field->_offset, string + start, arg);
+    }
+    sscanf(string, D_00429A38, &end);
+    return start + end;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__19igCompoundMetaFieldFPvi);
 
