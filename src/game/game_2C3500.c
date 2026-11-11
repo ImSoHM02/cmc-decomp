@@ -695,8 +695,8 @@ void func_0033A190(UnkStageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 }
 #ifdef NON_MATCHING
-/* NonMatching (docs/hard-functions.md): f12/f13 for the first func_002C4210 call's 0.0f (objdiff
- * scores it exact). Script opcode: loads the four parts of archive group 0xB, file op[0] into D_004FE910 over
+/* NonMatching (docs/hard-functions.md): a paddub scheduled before two mov.s (6 words); with
+ * func_002C77C0 as asm the full build also puts the first func_002C4210 call's 0.0f in f13. Script opcode: loads the four parts of archive group 0xB, file op[0] into D_004FE910 over
  * several frames (step 0-4), each part's data a sub-file of the loaded table. Returns 0x80 while
  * waiting, 1 when done. */
 extern "C" s32 func_002C7CD0(void) {
