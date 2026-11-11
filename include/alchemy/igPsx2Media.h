@@ -30,8 +30,8 @@ public:
     virtual void vfunc6C(void* handle, void* buffer, int size, void* callback, int data); /* 0x6C hand: twins1, alch113, the class's vtable fills this slot (func_0018A520) */
     virtual int vfunc70(void* handle, int offset, int whence); /* 0x70 hand: twins1, alch110, the class's vtable fills this slot (func_0018A5D0) */
     virtual int vfunc74(void* handle); /* 0x74 hand: twins1, alch93, the class's vtable fills this slot (func_0018A6A0) */
-    virtual int vfunc78(); /* 0x78 override; signature from igMedia */ /* hand: alch10 */
-    virtual void vfunc08(); /* 08: func_001896C0 (vtab2) */
+    virtual int vfunc78(const char* name, int length); /* 0x78 override; signature from igMedia */ /* hand: alch10, rename11 */
+    virtual void vfunc08(int arg); /* 08: func_001896C0 (vtab2) */ /* hand: rename11 */
     virtual void vfunc0C(); /* 0C: func_001897A0 (vtab2) */
     virtual void vfunc20(int arg); /* 20: func_00189800 (vtab2) */
     unsigned char* _headAndTailBuffer; /* 0x08 igMemoryRefMetaField of igUnsignedCharMetaField */

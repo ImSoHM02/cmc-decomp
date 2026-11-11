@@ -90,7 +90,7 @@ class igPsx2VisualContext : public igVisualContext {
 public:
     IG_DECLARE_META(igPsx2VisualContext)
     virtual igResult vfunc78(); /* 0x78 override; signature from igVisualContext */ /* hand: toolsfix6 */
-    virtual void vfunc08(); /* 08: func_001B41C0 (vtab3) */
+    virtual void vfunc08(int arg); /* 08: func_001B41C0 (vtab3) */ /* hand: rename11 */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual int vfunc8C(int capability); /* 0x8C */ /* hand: sig3 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */

@@ -253,7 +253,7 @@ extern "C" igObject* func_00160B00(igObject* object, igMetaObject* meta);
 extern "C" bool func_00160650(igObject* object1, igObject* object2);
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
 extern "C" bool func_00160850(igObject* object1, igObject* object2);
-extern "C" void func_00163050(igMetaField* field, igObject* object, igObject* value);
+extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igObject* value);
 extern "C" void func_00164CA0(igQueue* queue);
 extern "C" unsigned char D_0046E9C4;
 extern "C" igMetaField* D_0046F368;
@@ -514,6 +514,8 @@ extern "C" char D_004294F0[];
 extern "C" char D_0042A150[];
 /* hand: alch236. The two pool lists slot 0x68 walks: data at 0, count at 4. */
 struct igMemoryPoolArray {
+    static void* operator new(size_t size); /* 0x15AB70: from igArkCore's _unknown30 pool */ /* hand: rename11 */
+    igMemoryPoolArray(); /* 0x15A980: capacity 64, cleared */ /* hand: rename11 */
     igMemoryPool** _data;
     int _count;
     int _capacity; /* 0x08 64 from func_0015A980 */ /* hand: alch266 */
@@ -12348,7 +12350,22 @@ int igLongMetaField::vfunc64() {
     return 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014DE20);
+/* The media whose vfunc78 takes the path's device prefix (up to ':'), else the default media
+   D_00470A68. The original loop test is i <= 0, so it only looks at entry 0 when there is one entry. */
+extern "C" void* func_0014DE20(const char* path) {
+    const char* colon = strchr(path, ':');
+    if (colon) {
+        int length = colon - path;
+        int i;
+        for (i = D_00470A80->_count - 1; i <= 0; i--) {
+            igMedia* media = ((igMedia**)D_00470A80->_data)[i];
+            if (media->vfunc78(path, length)) {
+                return media;
+            }
+        }
+    }
+    return D_00470A68;
+}
 
 extern "C" void func_0014DED0() {
     D_00470A80.instantiate(func_001523F0());
@@ -13441,27 +13458,16 @@ void igMemoryPool::vfunc134(void* block, unsigned int mask, int x2C, int x38, in
     vfuncF4(block);
 }
 
-extern "C" void* func_0015AB70(unsigned int size);
-extern "C" igMemoryPoolArray* func_0015A980(igMemoryPoolArray* array);
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool);
 extern "C" igMemoryPool* D_00470A98;
 
 extern "C" void func_00153C90(igMemoryPool* pool) {
-    igMemoryPoolArray* array;
     pool->vfunc168();
     pool->vfunc70();
-    array = (igMemoryPoolArray*)func_0015AB70(sizeof(igMemoryPoolArray));
-    if (array) {
-        array = func_0015A980(array);
-    }
-    D_00470AB0 = array;
-    func_0015AAC0(array, pool);
+    D_00470AB0 = new igMemoryPoolArray;
+    func_0015AAC0(D_00470AB0, pool);
     pool->_countBytes._poolIndex = 0;
-    array = (igMemoryPoolArray*)func_0015AB70(sizeof(igMemoryPoolArray));
-    if (array) {
-        array = func_0015A980(array);
-    }
-    D_00470AB8 = array;
+    D_00470AB8 = new igMemoryPoolArray;
     D_00470A98 = pool;
     D_00470AA0 = pool;
 }
@@ -13871,12 +13877,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryPoolIn
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igMemoryPoolInfoFv);
 
-extern "C" igMemoryPoolArray* func_0015A980(igMemoryPoolArray* array) {
-    array->_capacity = 0x40;
-    array->_count = 0;
-    array->_data = (igMemoryPool**)D_00470908->_unknown30->vfuncC4(array->_capacity * sizeof(igMemoryPool*));
-    memset(array->_data, 0, array->_capacity * sizeof(igMemoryPool*));
-    return array;
+igMemoryPoolArray::igMemoryPoolArray() {
+    _capacity = 0x40;
+    _count = 0;
+    _data = (igMemoryPool**)D_00470908->_unknown30->vfuncC4(_capacity * sizeof(igMemoryPool*));
+    memset(_data, 0, _capacity * sizeof(igMemoryPool*));
 }
 
 extern "C" void func_0015AB90(void* block);
@@ -13912,7 +13917,7 @@ extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool) {
     array->_data[array->_count++] = pool;
 }
 
-extern "C" void* func_0015AB70(unsigned int size) {
+void* igMemoryPoolArray::operator new(size_t size) {
     return D_00470908->_unknown30->vfuncC4(size);
 }
 
@@ -14809,7 +14814,7 @@ igObject::igObject(igMetaObject* meta, int flag) {
     }
 }
 
-void igObject::vfunc08() {
+void igObject::vfunc08(int arg) {
 }
 
 void igObject::vfunc0C() {
@@ -14931,7 +14936,18 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F5D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F6C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F790);
+/* Calls slot 0x74 of each field the object's class adds to igObject's, then slot 0x08 with 1. */
+extern "C" void func_0015F790(igObject* object) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count;
+    int i;
+    i = igObject::_Meta->_metaFields->_count;
+    count = fields->_count;
+    for (; i < count; i++) {
+        ((igMetaField*)fields->_data[i])->vfunc74(object);
+    }
+    object->vfunc08(1);
+}
 
 /* Runs func_0015C5E0 on each field the object's class adds to igObject's, then resets it. */
 extern "C" void func_0015F840(igObject* object) {
@@ -15209,7 +15225,19 @@ void igObjectDirEntry::vfunc5C(igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161A50);
+/* igObjectList clear: releases every element, then zeroes the data. */
+extern "C" void func_00161A50(igObjectList* list) {
+    int count = list->_count;
+    for (int i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    if (list->_count) {
+        memset(list->_data, 0, list->_count * sizeof(igObject*));
+    }
+}
 
 extern "C" void func_00161B00(igObjectList* list, igObject* object) {
     if (object) {
@@ -15455,7 +15483,20 @@ void igObjectRefMetaField::vfunc28() {
     vfunc84(NULL);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163050);
+/* Stores value in the field of object; counted (value referenced, the old one released) when
+   the field is ref-counted or destructs. */
+extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igObject* value) {
+    igObject* old = *(igObject**)((char*)object + field->_offset);
+    if (field->_refCounted || field->_destruct) {
+        if (value) {
+            igObjectRef::addRef(value);
+        }
+        if (old) {
+            igObjectRef::release(old);
+        }
+    }
+    *(igObject**)((char*)object + field->_offset) = value;
+}
 
 void igObjectRefMetaField::vfunc58(igObject* object, void* value) {
     func_00163050(this, object, *(igObject**)value);
@@ -15696,7 +15737,29 @@ extern "C" void func_00164010(const char* format, ...) {
     va_end(args);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164080);
+extern "C" bool D_0046E780; /* write the output to the igFile D_00470B10 */
+extern "C" bool D_0046E784; /* echo the output to stdout */
+extern "C" char D_004299E8[];
+extern "C" int vprintf(const char* format, va_list args);
+extern "C" int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
+/* Formats into a 4 KB buffer and writes it to the output file D_00470B10 (echoed with printf
+   when D_0046E784), or prints it straight with vprintf when there is no file. */
+extern "C" void func_00164080(const char* format, va_list args) {
+    char buffer[0x1000];
+    if (D_00470B10 && D_0046E780) {
+        int n = vsnprintf(buffer, sizeof(buffer), format, args);
+        if (n < 0 || n >= (int)sizeof(buffer)) {
+            buffer[sizeof(buffer) - 1] = 0;
+            n = sizeof(buffer);
+        }
+        D_00470B10->vfunc6C(buffer, n, 1);
+        if (D_0046E784) {
+            printf(D_004299E8, buffer);
+        }
+    } else if (D_0046E784) {
+        vprintf(format, args);
+    }
+}
 
 extern "C" void func_001641A0(const char* format, va_list args);
 
@@ -17181,7 +17244,28 @@ int igSymbolTable::vfunc70(unsigned int address) {
     return index;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__13igSymbolTableFv);
+bool igSymbolTable::vfunc74(unsigned int address, unsigned int size, int index) {
+    int i = 0;
+    int capacity = _hashIndex->_count;
+    int probes = capacity / 2;
+    if (capacity != 0) {
+        int bucket = vfunc70(address);
+        for (;;) {
+            if (((int*)_hashIndex->_data)[bucket] == -1) {
+                _hashIndex->set(bucket, index);
+                break;
+            }
+            if (++bucket >= capacity) {
+                bucket = 0;
+            }
+            if (++i >= probes) {
+                vfunc78(capacity * 2);
+                return false;
+            }
+        }
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__13igSymbolTableFi);
 
@@ -18069,7 +18153,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemoryPoolFPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFi);
 
 void igArenaMemoryPool::vfunc0C() {
     vfunc16C();
@@ -19622,8 +19706,8 @@ struct igPsx2MediaHandlePool {
 
 extern "C" void SyncDCache(void* start, void* end);
 extern "C" igPsx2Media* D_00470CA8;
-void igPsx2Media::vfunc08() {
-    igObject::vfunc08();
+void igPsx2Media::vfunc08(int arg) {
+    igObject::vfunc08(arg);
     _headAndTailBuffer = (unsigned char*)func_00160BE0(this, 0x80, 0x40);
     _commandBuffer = (unsigned char*)func_00160BE0(this, 0x90, 0x10);
     SyncDCache(_headAndTailBuffer, _headAndTailBuffer + 0x80);
@@ -19892,7 +19976,7 @@ int igPsx2Media::vfunc74(void* handle) {
     return result;
 }
 
-int igPsx2Media::vfunc78() {
+int igPsx2Media::vfunc78(const char* name, int length) {
     return 1;
 }
 

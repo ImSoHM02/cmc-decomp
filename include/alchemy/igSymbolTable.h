@@ -27,7 +27,7 @@ public:
     virtual int vfunc68(const char* name, unsigned int address, unsigned int size, const char* file); /* 0x68 index of the symbol at address (vfunc60), else adds it through vfunc6C */ /* hand: rename9 */
     virtual int vfunc6C(const char* name, unsigned int address, unsigned int size, const char* file); /* 0x6C appends a symbol record (name index, address, size, file index), returns its index */ /* hand: rename9 */
     virtual int vfunc70(unsigned int address); /* 0x70 hash index of an address (alch123) */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual bool vfunc74(unsigned int address, unsigned int size, int index); /* 0x74 add: stores index in the first empty bucket from vfunc70(address), rehashes through vfunc78 when the probe fails; size unused */ /* hand: rename11 */
     virtual void vfunc78(int capacity); /* 0x78 rehash with a capacity, as igLocationTable's */ /* hand: rename9 */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */

@@ -297,7 +297,7 @@ public:
     virtual void vfunc430(); /* 0x430 placeholder, signature unknown (func_0019F970) */ /* hand: igref1 */
     virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown (func_001AEF00) */ /* hand: igref1 */
-    virtual void vfunc08(); /* 08: func_001AE1B0 (vtab4) */
+    virtual void vfunc08(int arg); /* 08: func_001AE1B0 (vtab4) */ /* hand: rename11 */
     virtual void vfunc20(int arg); /* 20: func_001AEB70 (vtab2) */
     virtual void vfunc24(); /* 24: func_001AEC90 (vtab2) */
     int _contextIndex; /* 0x14 igIntMetaField */
