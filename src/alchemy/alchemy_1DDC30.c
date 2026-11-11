@@ -9523,7 +9523,21 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B7C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020BA80);
+extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
+extern "C" void func_002082C0(igTraversal* traversal, const char* name);
+extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
+extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
+    int result;
+    igNode* found = func_002084F0(traversal, node->_name._string ? node->_name._string : D_0042F108);
+    if (found) {
+        func_00208140(traversal, node->_name._string ? node->_name._string : D_0042F108, 0);
+        result = func_0022EA60(traversal, found);
+        func_002082C0(traversal, node->_name._string ? node->_name._string : D_0042F108);
+    } else {
+        result = func_0022ED40(traversal, node);
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020BB60);
 
