@@ -6005,3 +6005,8 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 ## alch327
 - func_0015FD50 (object reader, 772 bytes) exact: `void* object` cast at each use (a cast local takes another s-register), `runTime++` and `read++` written before the call whose delay slot holds them, `read >= ((int*)place)[2]` for the `slt`/`bnez` test.
 - igMemoryRefMetaField::vfunc88 (deep copy, 428 bytes) exact on the first try: vfunc90's shape, then the block's elements copied with `func_00160A90(item, 1)` (object refs, both blocks tested) or `func_0014F6C0` (memory refs).
+- igEventTracker::vfunc30 (468 bytes) exact on the first try: four name-offset loops over one `int i`, memsets with `sizeof` of the arrays; prototypes of func_0016C4C0/4D0/4E0/8A0 and the four name tables declared above it (their definitions come later in the file).
+- func_0015FBB0 (object writer, 404 bytes) exact on the third try: the lever was two variables, `objectMeta` from getMeta and `meta = objectMeta->_writeProxy ? objectMeta->_writeProxy() : objectMeta;` (one variable, C99 or C89 in two orders, leaves s3/s4 swapped).
+- igEventTracker::vfunc98 (476 bytes) exact on the first try: `result == D_0042B278 && _callStackTracer->vfunc5C()` and the three counters as `extern "C" int`.
+- func_0015DCC0 (field layout) guarded after 4 tries, 3 diffs: only the join's `_offset`/`_size` load order. It keeps the largest field end in `size`, computed and never read, as the target does (ruling question). Row.
+- Skipped: func_0013D250 (null-default `bnez; nop`), func_00135590 (igArkCore 0x394/0x398 are `void*`), igMemoryPoolInfo/ContextInfo slots and func_00155C00 (signatures; proposed-names), func_00147B10 (inlined binary search).

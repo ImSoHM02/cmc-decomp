@@ -11499,7 +11499,32 @@ igResult igEventTracker::vfunc94(unsigned int key, char* name, char* buffer, int
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__14igEventTrackerFUiPciPiPciPi);
+extern "C" bool func_0014D3E0(igLocationTable* table);
+extern "C" int D_00470940;
+extern "C" int D_00470948;
+extern "C" int D_00470950;
+
+/* Looks key up in _locations; on a miss asks _callStackTracer (when its slot 0x5C allows) and adds
+   the answer to _locations. Counts lookups (D_00470940), tracer lookups (D_00470948) and the rest
+   (D_00470950). */
+igResult igEventTracker::vfunc98(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+    igResult result;
+    if (func_0014D3E0(_locations)) {
+        result = _locations->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
+        if (result == D_0042B278 && _callStackTracer->vfunc5C()) {
+            result = _callStackTracer->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
+            _locations->vfunc6C(key, symbol, *line, file, *x);
+            D_00470948++;
+        } else {
+            D_00470950++;
+        }
+    } else {
+        result = _callStackTracer->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
+        D_00470948++;
+    }
+    D_00470940++;
+    return result;
+}
 
 void igEventTracker::vfunc9C(int offset) {
     igEventRecord record;
@@ -11554,7 +11579,50 @@ void igEventTracker::vfuncB4() {
     _callStackTracer->vfunc70();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__14igEventTrackerFb);
+extern "C" const char* D_003F0040[32];
+extern "C" const char* D_003F00C0[32];
+extern "C" const char* D_003F0140[16];
+extern "C" const char* D_003F0180[64];
+extern "C" void func_0016C4C0(igStringTable* table, int capacity);
+extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void func_0016C4E0(igStringTable* table);
+extern "C" int func_0016C8A0(igStringTable* table, const char* string);
+
+/* Clears the tag and class name, takes the filter flags from the ark core, resets the name table
+   and stores the offsets of the event, marker, notification type and notification code names. */
+void igEventTracker::vfunc30(bool reset) {
+    int i;
+    _eventTag[0] = 0;
+    _eventTag[255] = 0;
+    _eventClassName[0] = 0;
+    _eventClassName[255] = 0;
+    if (D_00470908) {
+        _eventTypeFilterFlags = D_00470908->_unknown7C;
+        _markerTypeFilterFlags = D_00470908->_unknown80;
+        _notificationTypeFilterFlags = D_00470908->_unknown84;
+        _notificationCodeFilterFlags = D_00470908->_unknown88;
+    }
+    func_0016C4C0(_names, 0x1000);
+    func_0016C4D0(_names, 0x100);
+    func_0016C4E0(_names);
+    memset(_eventFormatOffsets, 0xFF, sizeof(_eventFormatOffsets));
+    memset(_eventTypeNameOffsets, 0xFF, sizeof(_eventTypeNameOffsets));
+    memset(_markerTypeNameOffsets, 0xFF, sizeof(_markerTypeNameOffsets));
+    memset(_notificationTypeNameOffsets, 0xFF, sizeof(_notificationTypeNameOffsets));
+    memset(_notificationCodeNameOffsets, 0xFF, sizeof(_notificationCodeNameOffsets));
+    for (i = 0; i < 32; i++) {
+        _eventTypeNameOffsets[i] = func_0016C8A0(_names, D_003F0040[i]);
+    }
+    for (i = 0; i < 32; i++) {
+        _markerTypeNameOffsets[i] = func_0016C8A0(_names, D_003F00C0[i]);
+    }
+    for (i = 0; i < 16; i++) {
+        _notificationTypeNameOffsets[i] = func_0016C8A0(_names, D_003F0140[i]);
+    }
+    for (i = 0; i < 64; i++) {
+        _notificationCodeNameOffsets[i] = func_0016C8A0(_names, D_003F0180[i]);
+    }
+}
 
 igEventRecord::igEventRecord() {
     func_00145170(this);
@@ -15625,7 +15693,56 @@ extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, igMetaFiel
     }
 }
 
+#ifdef NON_MATCHING
+/* Lays out a class's fields: run-time fields take offsets growing down from 0, aligned; fields the
+   class does not share with its parent take their index (less the run-time fields before them) and
+   the class as owner. Sets the required alignment, the run-time size (unless _sizeofSize is -1) and
+   validity bit 4, then hands the class to the ark core (func_00137060). */
+extern "C" void func_0015DCC0(void* object) {
+    igMetaObject* meta = (igMetaObject*)object;
+    int count = func_0015E070(meta);
+    int offset = 0;
+    int size = 0;
+    int alignment = 4;
+    int runTime = 0;
+    unsigned short required = 4;
+    for (int i = 0; i < count; i++) {
+        igMetaField* field = func_0015DB30(meta, i);
+        unsigned short fieldAlignment = field->vfunc64();
+        if (required < fieldAlignment) {
+            required = fieldAlignment;
+        }
+        if (field->_isRunTime) {
+            runTime++;
+            offset = (offset - field->_size) & ~(fieldAlignment - 1);
+            field->_offset = offset;
+        } else {
+            bool own = false;
+            if (!meta->_parent || func_0015E070(meta->_parent) <= i) {
+                own = true;
+            } else if (func_0015DB30(meta->_parent, i) != field) {
+                own = true;
+            }
+            if (own) {
+                field->_internalIndex = i - runTime;
+                field->_parentMetaObject = meta;
+            }
+            alignment = fieldAlignment < alignment ? alignment : fieldAlignment;
+        }
+        if (field->_offset + field->_size > size) {
+            size = field->_offset + field->_size;
+        }
+    }
+    meta->_requiredAlignment = required;
+    if (meta->_sizeofSize != -1) {
+        meta->_runTimeSize = -(offset & ~(alignment - 1));
+    }
+    meta->_validity |= 4;
+    func_00137060(D_00470908, meta);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DCC0);
+#endif
 
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base) {
     while (meta) {
@@ -16067,7 +16184,40 @@ extern "C" void func_0015FA50(igObject* object) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FAE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FBB0);
+extern "C" int func_0015C780(igMetaField* field, igObject* object, char* place, igIGBFile* file, bool swap);
+
+/* Writes an object to place: its meta index, its size, then each persistent field the class adds to
+   igObject's (func_0015C780); swaps the header when endianSwap. Returns the object's size. */
+extern "C" int func_0015FBB0(void* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap) {
+    igMetaObject* objectMeta = ((igObject*)object)->getMeta();
+    if (!objectMeta->_persistent) {
+        return 0;
+    }
+    ((igObject*)object)->vfunc34();
+    int index = 0;
+    igMetaObject* meta = objectMeta->_writeProxy ? objectMeta->_writeProxy() : objectMeta;
+    if (metaObjects) {
+        index = func_0015E3E0(metaObjects, meta);
+    }
+    int count = func_0015E070(meta);
+    int i = func_0015E070(igObject::_Meta);
+    ((int*)place)[0] = index;
+    ((int*)place)[1] = func_0015FAE0((igObject*)object);
+    if (endianSwap) {
+        if (!D_0046FCC8) {
+            igIntMetaField::registerClass();
+        }
+        D_0046FCC8->vfuncC8(place, 2);
+    }
+    place += 8;
+    for (; i < count; i++) {
+        igMetaField* field = func_0015DB30(meta, i);
+        if (field->_persistent == true && !field->_isRunTime) {
+            place += func_0015C780(field, (igObject*)object, place, file, endianSwap);
+        }
+    }
+    return func_0015FAE0((igObject*)object);
+}
 
 /* Reads an object from place: swaps the header when endianSwap, then reads each field the class
    adds to igObject's (func_0015C7D0), resetting run-time fields and fields past the stored count.
