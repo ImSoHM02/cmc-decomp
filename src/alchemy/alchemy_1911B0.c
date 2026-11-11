@@ -9480,8 +9480,6 @@ bool igPsx2Image::vfuncAC() {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMAT21IG_GFX_TEXTURE_FORMATUiUi);
-
 extern "C" void func_001B8840(unsigned short* dst, const unsigned char* src, int count);
 extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int count);
 extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int count);
@@ -9491,6 +9489,146 @@ extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int
 extern "C" void func_001B84D0(unsigned int* dst, const unsigned short* src, int count);
 extern "C" void func_001B87C0(unsigned short* dst, const unsigned int* src, int count);
 extern "C" void func_001A40D0(unsigned char* dst, unsigned char* src, int count);
+extern "C" void func_001B8370(unsigned int* dst, const unsigned char* src, int count, igClut* clut);
+extern "C" void func_001B8580(unsigned int* dst, const unsigned char* src, int count, const unsigned char* alphaSrc);
+extern "C" void func_001B8610(unsigned short* dst, const unsigned char* src, int count, const unsigned char* alphaSrc);
+extern "C" void func_001B86F0(unsigned char* dst, const unsigned int* src, int count);
+extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int count);
+extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int count);
+extern "C" void func_001B89B0(unsigned char* dst, const unsigned short* src, int count);
+extern "C" void func_001B8A20(void* dst, const void* src, int size);
+extern "C" void func_001B8A30(unsigned char* dst, const unsigned char* src, int count);
+extern "C" void func_001B8A90(unsigned char* dst, const unsigned char* src, int count);
+extern "C" void func_001B8AE0(void* dst, const void* src, int size);
+extern "C" void func_001B8B00(void* dst, const void* src, int size);
+
+/* The converter from one texture format to another, or NULL when there is none (the same format
+   included); order, width and height are not used here. */
+igImageConvertFunc igPsx2ImageConvert::vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) {
+    switch (from) {
+    case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001A40D0;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001A4030;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B8370;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_2222_8:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_332_8:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B83E0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+            return (igImageConvertFunc)func_001B8460;
+        case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B84D0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_3328_16:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B8580;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+            return (igImageConvertFunc)func_001B8610;
+        case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+            return (igImageConvertFunc)func_001B8690;
+        case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+            return (igImageConvertFunc)func_001B86F0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+            return (igImageConvertFunc)func_001B8740;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+            return (igImageConvertFunc)func_001B87C0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_L_8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_A_8:
+            return (igImageConvertFunc)func_001A40B0;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8AE0;
+        case IG_GFX_TEXTURE_FORMAT_L_8:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_L_8:
+            return (igImageConvertFunc)func_001A4090;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8B00;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001B8A90;
+        case IG_GFX_TEXTURE_FORMAT_A_8:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B8900;
+        case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+            return (igImageConvertFunc)func_001B88B0;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8960;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001B89B0;
+        case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+            return (igImageConvertFunc)func_001B8840;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8A20;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001B8A30;
+        case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+            break;
+        }
+        break;
+    }
+    return NULL;
+}
 
 igImageConvertFunc igPsx2ImageConvert::vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) {
     igImageConvertFunc result;

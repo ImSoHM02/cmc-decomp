@@ -17,7 +17,7 @@ class igPsx2ImageConvert : public igImageConvert {
 public:
     IG_DECLARE_META(igPsx2ImageConvert)
     virtual igImageConvertFunc vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse); /* 0x54 (func_001B8290) */ /* hand: sig15 */
-    virtual bool vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height); /* 0x58 hand: twins1, alch88: signature from func_001A0890 (func_001B7F70) */
+    virtual igImageConvertFunc vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height); /* 0x58 hand: twins1, alch88: signature from func_001A0890 (func_001B7F70); alch325: returns the converter (the caller tests it unmasked) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_001B7C40) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_001B7C50) */
     virtual void vfunc64(unsigned char* data, int count, const int* format); /* 0x64 hand: twins1, rename15; 5-5-5-1 texel channel swap in place */
