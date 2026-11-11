@@ -9213,7 +9213,7 @@ extern "C" void func_00201120(igAttrStackManager* manager, igLightStateAttr* att
                 int pos;
                 igNonRefCountedAttrList* lights = manager->_lightAttrAddrs;
                 igObject* key = light;
-                pos = func_00116490((igObjectList*)lights, key);
+                pos = func_00116490(lights, key);
                 func_0013A800(lights, pos, 1, &key);
                 func_0013A800(manager->_lightAttrStackAddrs, pos, 1, &count);
                 index = count + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
@@ -14169,7 +14169,48 @@ void igTransformSequence1_5::vfuncF0(long offset) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__22igTransformSequence1_5Fi);
+extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
+/* hand: rename32. Removes key index: its time, and for each driven channel its value and the two
+   interpolation values (2 * index and 2 * index + 1) when that list is there. */
+void igTransformSequence1_5::vfunc8C(int index) {
+    long time = _timeListLong->get(index);
+    func_0013A500(_timeListLong, index, 1, &time, sizeof(long));
+    if (_drivenChannels & 1) {
+        igVec3f value = _xlateList->get(index);
+        func_0013A500(_xlateList, index, 1, &value, sizeof(igVec3f));
+        if (_interpolationDataTranslation) {
+            igVec3f in = _interpolationDataTranslation->get(index * 2);
+            igVec3f out = _interpolationDataTranslation->get(index * 2 + 1);
+            func_0013A500(_interpolationDataTranslation, index * 2, 1, &out, sizeof(igVec3f));
+            func_0013A500(_interpolationDataTranslation, index * 2, 1, &in, sizeof(igVec3f));
+        }
+    }
+    if (_drivenChannels & 8) {
+        igVec3f value = _scaleList->get(index);
+        func_0013A500(_scaleList, index, 1, &value, sizeof(igVec3f));
+        if (_interpolationDataScale) {
+            igVec3f in = _interpolationDataScale->get(index * 2);
+            igVec3f out = _interpolationDataScale->get(index * 2 + 1);
+            func_0013A500(_interpolationDataScale, index * 2, 1, &out, sizeof(igVec3f));
+            func_0013A500(_interpolationDataScale, index * 2, 1, &in, sizeof(igVec3f));
+        }
+    }
+    if ((_drivenChannels & 2) || (_drivenChannels & 4)) {
+        igQuaternionf& q = _quatList->get(index);
+        igQuaternionf value;
+        value.x = q.x;
+        value.y = q.y;
+        value.z = q.z;
+        value.w = q.w;
+        func_0013A500(_quatList, index, 1, &value, sizeof(igQuaternionf));
+        if (_interpolationDataRotation) {
+            igVec3f in = _interpolationDataRotation->get(index * 2);
+            igVec3f out = _interpolationDataRotation->get(index * 2 + 1);
+            func_0013A500(_interpolationDataRotation, index * 2, 1, &out, sizeof(igVec3f));
+            func_0013A500(_interpolationDataRotation, index * 2, 1, &in, sizeof(igVec3f));
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5FiP11igMatrix44f);
 

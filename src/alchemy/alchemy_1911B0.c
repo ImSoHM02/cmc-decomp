@@ -4943,7 +4943,77 @@ void igImage::vfunc88(int x, int y, const void* src) {
     memcpy(_pImage + (y * _bytesPerRow + bytes * x), src, bytes);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc80__7igImageFv);
+/* hand: rename32. Puts the texels in the platform's channel order through the image converter's slot for
+   the pixel format; the Gamecube tiled formats and RGBA 5553 go through func_001A19A0 instead, and the
+   compressed and 8-bit alpha or luminance formats need nothing. False for a format it can't handle,
+   else true or the result of slot 0xAC. */
+bool igImage::vfunc80() {
+    bool result = true;
+    igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    switch (_pfmt) {
+    case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+        convert->vfunc5C(_pImage, _px * _py, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_888_24: {
+        unsigned char* row = _pImage;
+        for (unsigned int y = _py; y != 0; y--) {
+            convert->vfunc60(row, _px, (const int*)&_order);
+            row += _bytesPerRow;
+        }
+        break;
+    }
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+        convert->vfunc64(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        convert->vfunc68(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_332_8:
+        convert->vfunc70(_pImage, _imageSize, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_3328_16:
+        convert->vfunc80(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+        convert->vfunc6C(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+        convert->vfunc74(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_2222_8:
+        convert->vfunc78(_pImage, _imageSize, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+        convert->vfunc7C(_pImage, _imageSize, (const int*)&_order);
+        break;
+    case IG_GFX_TEXTURE_FORMAT_L_8:
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+    case IG_GFX_TEXTURE_FORMAT_X_8:
+    case IG_GFX_TEXTURE_FORMAT_X_4:
+    case IG_GFX_TEXTURE_FORMAT_DDS:
+    case IG_GFX_TEXTURE_FORMAT_RGB_DXT1:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_DXT1:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_DXT3:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_DXT5:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_TILED_RGB_565_16_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_TILED_RGBA_5553_16_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_TILED_DXT1_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5553_16:
+    case IG_GFX_TEXTURE_FORMAT_TILED_L_8_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_TILED_LA_88_16_GAMECUBE:
+    case IG_GFX_TEXTURE_FORMAT_TILED_LA_44_8_GAMECUBE:
+        func_001A19A0(this);
+        return true;
+    default:
+        result = false;
+        break;
+    }
+    if (result) {
+        result = vfuncAC();
+    }
+    return result;
+}
 
 bool igImage::vfuncA8(igFile* file) {
     int imageSize;
