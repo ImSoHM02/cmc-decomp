@@ -9037,7 +9037,24 @@ int igAliasMemoryPool::vfunc6C() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igAliasMemoryPoolFb);
+igResult igAliasMemoryPool::vfunc80(bool enable) {
+    if (enable == false) {
+        igRef<igSemaphore> lock = _allocationLock;
+        _allocationLock = NULL;
+        if (lock) {
+            lock->vfunc7C(true);
+            lock->vfunc58();
+        }
+    } else if (enable == true) {
+        if (_allocationLock) {
+            return D_0042B270;
+        }
+        igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        lock->vfunc54();
+        _allocationLock = lock;
+    }
+    return D_0042B270;
+}
 
 igResult igAliasMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
@@ -12128,7 +12145,38 @@ extern "C" igResult func_00146E10(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146EA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001473B0);
+/* Builds the IGB file's meta-field buffer from the registered internal objects: a header of
+   (name length + 1, major version, minor version) per object, then the names. */
+extern "C" igResult func_001473B0(igIGBFile* file) {
+    int i;
+    int j;
+    int* header;
+    int k;
+    char* names;
+    file->_metaFieldCount = D_00470AE8->_count;
+    file->_metaFieldBufferSize = file->_metaFieldCount * 12;
+    for (i = 0; i < file->_metaFieldCount; i++) {
+        file->_metaFieldBufferSize += strlen(D_00470AE8->_data[i]->getMeta()->_name._string) + 1;
+    }
+    file->_mfBuf = (char*)file->_temporaryMemoryPool->alloc(file->_metaFieldBufferSize, 16);
+    header = (int*)file->_mfBuf;
+    j = 0;
+    for (i = 0; i < file->_metaFieldCount; i++) {
+        igObject* object = D_00470AE8->_data[i];
+        header[j++] = strlen(object->getMeta()->_name._string) + 1;
+        header[j++] = object->getMeta()->_majorVersion;
+        header[j++] = object->getMeta()->_minorVersion;
+    }
+    names = file->_mfBuf + file->_metaFieldCount * 12;
+    for (k = 0; k < file->_metaFieldCount; k++) {
+        strcpy(names, D_00470AE8->_data[k]->getMeta()->_name._string);
+        names += ((int*)file->_mfBuf)[k * 3];
+    }
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(file->_mfBuf, file->_metaFieldCount * 3);
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001475F0);
 
@@ -12190,7 +12238,36 @@ extern "C" igResult func_00148090(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148140);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148290);
+/* Writes the IGB file's buffers to _file in file order (meta fields, alignments, meta objects,
+   the external directory, entries, the index, the info list place, objects), then slot 0x80;
+   fails when every write returned 0. */
+extern "C" igResult func_00148290(igIGBFile* file) {
+    int metaFields = file->_file->vfunc6C(file->_mfBuf, file->_metaFieldBufferSize, 1);
+    int alignments = file->_file->vfunc6C(file->_alignmentBuffer, file->_alignmentBufferSize, 1);
+    int metaObjects = file->_file->vfunc6C(file->_metaObjectBuffer, file->_metaObjectBufferSize, 1);
+    if (file->_externalDirectoryBuffer) {
+        file->_file->vfunc6C(file->_externalDirectoryBuffer, file->_externalDirectoryBufferSize, 1);
+        file->_temporaryMemoryPool->vfuncF4(file->_externalDirectoryBuffer);
+        file->_externalDirectoryBuffer = NULL;
+    }
+    int entries = file->_file->vfunc6C(file->_dirBuf, file->_entryBufferSize, 1);
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(file->_indexBuffer, 2);
+    }
+    int indices = file->_file->vfunc6C(file->_indexBuffer, file->_indexBufferSize, 1);
+    if (file->_infoListPlace > -1) {
+        if (file->_endianSwap) {
+            file->imf->vfuncC8((char*)file + igIGBFile_k_infoListPlace->_offset, 1);
+        }
+        file->_file->vfunc6C((char*)file + igIGBFile_k_infoListPlace->_offset, 4, 1);
+    }
+    int objects = file->_file->vfunc6C(file->_objBuf, file->_objectBufferSize, 1);
+    int memory = file->vfunc80();
+    if (metaObjects + entries + objects + memory + metaFields + alignments + indices == 0) {
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 extern "C" void func_001469A0(igIGBFile* file);
 
@@ -12504,7 +12581,39 @@ extern "C" igResult func_0014AD20(igIGBFile* file) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014AD20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B0F0);
+/* Reads the IGB file's object buffer: refills the chunk, then runs each object entry's slots
+   0x70 and 0x74 (before version 4) or 0x78 (version 4 on) with the file. */
+extern "C" igResult func_0014B0F0(igIGBFile* file) {
+    file->_objectBufferPlace = file->_objBuf;
+    file->_chunkPlace = file->_chunkSize;
+    file->_bufferPlace = 0;
+    file->_bufferSize = file->_objectBufferSize;
+    if (func_00149B90(file) == D_0042B278) {
+        return D_0042B278;
+    }
+    int count = file->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        if (func_00160B00(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
+            func_0013B450(file, i)->vfunc70(file);
+        }
+    }
+    if (file->_magicVersion < 4) {
+        for (i = 0; i < count; i++) {
+            if (func_00160B00(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
+                func_0013B450(file, i)->vfunc74(file);
+            }
+        }
+    } else {
+        for (i = 0; i < count; i++) {
+            if (func_00160B00(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
+                igRef<igDirEntry> entry = func_0013B450(file, i);
+                entry->vfunc78(file);
+            }
+        }
+    }
+    return D_0042B270;
+}
 
 extern "C" igResult func_0014B300(igIGBFile* file) {
     int i;
