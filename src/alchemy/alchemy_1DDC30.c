@@ -10105,7 +10105,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DF70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E070);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E4A0);
+/* Records, for each model-view attr of the traversal's list, every place it takes in the
+   graph's compiled list: the attr's index in _srcMvmAttrIdx and the slot's address in
+   _destMvmAttrPtr. */
+extern "C" void func_0020E4A0(igCompiledGraph* graph, igCompileTraversal* traversal) {
+    int count = traversal->_mvmList->_count;
+    for (int i = 0; i < count; i++) {
+        int index;
+        igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)traversal->_mvmList->_data)[i];
+        index = graph->_compiledList->find(attr, 0);
+        while (index != -1) {
+            int n = graph->_srcMvmAttrIdx->getCount();
+            igIntList* indices = graph->_srcMvmAttrIdx;
+            if (n < indices->getCapacity()) {
+                indices->_count++;
+            } else {
+                func_0013A480(indices, n + 1, sizeof(int));
+            }
+            ((int*)indices->_data)[n] = i;
+            igAttr** slot = &((igAttr**)graph->_compiledList->_data)[index];
+            int m = graph->_destMvmAttrPtr->getCount();
+            igNonRefCountedAttrList* slots = graph->_destMvmAttrPtr;
+            if (m < slots->getCapacity()) {
+                slots->_count++;
+            } else {
+                func_0013A480(slots, m + 1, sizeof(igAttr*));
+            }
+            ((igAttr***)slots->_data)[m] = slot;
+            index = graph->_compiledList->find(attr, index + 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E680);
 
