@@ -23,8 +23,8 @@ class igObject {
 public:
     virtual void vfunc08(int arg); /* 0x08 empty; func_0015F790 calls it with 1, igArenaMemoryPool's override passes its argument on (not a destructor: no null test) */ /* hand: rename11 */
     virtual void vfunc0C(); /* 0x0C placeholder, signature unknown */
-    virtual void vfunc10(); /* 0x10 placeholder, signature unknown */
-    virtual void vfunc14(); /* 0x14 placeholder, signature unknown */
+    virtual void vfunc10(igObject* source); /* 0x10 empty; func_001604D0 (deep copy) calls it with the source after the fields */ /* hand: rename12 */
+    virtual void vfunc14(igObject* source); /* 0x14 empty; func_001605A0 (shallow copy) calls it with the source after the fields */ /* hand: rename12 */
     virtual bool vfunc18(); /* 0x18 placeholder; returns true (hand: alchfix1) */
     virtual bool vfunc1C(); /* 0x1C placeholder; returns true (hand: alchfix1) */
     virtual void vfunc20(int arg); /* 0x20 */ /* hand: alch23, igNode's override passes a1 on and tests it */
