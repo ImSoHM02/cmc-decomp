@@ -9354,7 +9354,104 @@ void igPsx2Image::vfunc54(igImage* other, bool flag) {
     other->getMeta();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__11igPsx2ImageF21IG_GFX_TEXTURE_FORMATP7igImage);
+/* Converts source to format in place where the PS2 can: the luminance, alpha and 4-bit pairs to
+   each other and to the 8-bit index format X_8 (only the bit counts change). */
+bool igPsx2Image::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
+    bool ok = false;
+    switch (source->_pfmt) {
+    case IG_GFX_TEXTURE_FORMAT_L_8:
+        switch (format) {
+        case IG_GFX_TEXTURE_FORMAT_X_8:
+            ok = true;
+            break;
+        case IG_GFX_TEXTURE_FORMAT_A_8:
+        case IG_GFX_TEXTURE_FORMAT_L_8:
+            ok = true;
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+        switch (format) {
+        case IG_GFX_TEXTURE_FORMAT_X_8:
+            ok = true;
+            break;
+        case IG_GFX_TEXTURE_FORMAT_L_8:
+        case IG_GFX_TEXTURE_FORMAT_A_8:
+            ok = true;
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+        switch (format) {
+        case IG_GFX_TEXTURE_FORMAT_X_8:
+            ok = true;
+            break;
+        case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+            break;
+        }
+        break;
+    }
+    if (ok) {
+        if (this != source || !_localImage) {
+            vfunc54(source, true);
+        }
+        switch (source->_pfmt) {
+        case IG_GFX_TEXTURE_FORMAT_L_8:
+            switch (format) {
+            case IG_GFX_TEXTURE_FORMAT_X_8:
+                vfunc70(IG_GFX_TEXTURE_FORMAT_X_8);
+                _bitsInt = 0;
+                _bitsIdx = 8;
+                ok = true;
+                break;
+            case IG_GFX_TEXTURE_FORMAT_A_8:
+                vfunc70(IG_GFX_TEXTURE_FORMAT_A_8);
+                _bitsInt = 0;
+                _bitsAlpha = 8;
+                break;
+            case IG_GFX_TEXTURE_FORMAT_L_8:
+                break;
+            }
+            break;
+        case IG_GFX_TEXTURE_FORMAT_A_8:
+            switch (format) {
+            case IG_GFX_TEXTURE_FORMAT_X_8:
+                vfunc70(IG_GFX_TEXTURE_FORMAT_X_8);
+                _bitsAlpha = 0;
+                _bitsIdx = 8;
+                ok = true;
+                break;
+            case IG_GFX_TEXTURE_FORMAT_L_8:
+                vfunc70(IG_GFX_TEXTURE_FORMAT_L_8);
+                _bitsAlpha = 0;
+                _bitsInt = 8;
+                break;
+            case IG_GFX_TEXTURE_FORMAT_A_8:
+                break;
+            }
+            break;
+        case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+            break;
+        case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+            switch (format) {
+            case IG_GFX_TEXTURE_FORMAT_X_8:
+                vfunc70(IG_GFX_TEXTURE_FORMAT_X_8);
+                _bitsInt = 0;
+                _bitsAlpha = 0;
+                _bitsIdx = 8;
+                ok = true;
+                _pz = 1;
+                break;
+            case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+                break;
+            }
+            break;
+        }
+    }
+    return ok;
+}
 
 extern const char D_00435698[];
 extern const char D_004356A0[];
