@@ -5815,3 +5815,9 @@ Survey refresh of the guarded game functions whose rows cite only closed compile
 
 ## alch304
 - igMemoryDirEntry::vfunc94 (0x1510D0, 780 bytes): guarded draft, 158 diff. Registers and the spilled locals (size 0x100, elemSize 0xF0, count 0xE0, src 0xC0, done 0xD0, dst 0xA0, i 0xB0, this 0x11C) come out right from plain C; MWCC spills a whole variable to one slot, so the store-then-reload pairs need nothing special. Left: the `!func_00160B00(...) && file->_endianSwap` test (target materialises `sltu; xori; beqz`, a static inline bool helper folds) and a join-block register (place + n in a0, target v1). Row in hard-functions.
+
+## alch306
+
+- igPsx2VisualContext::vfunc15C exact (556 bytes): the length as `sqrtf(light->_70.dot(light->_70))` (igVec3f::dot does not reuse its loads, so the target reloads x for the scale), and the direction-light arm (`_08 == 0`) writes and scales the components through `operator[]` (the target keeps `&_70[1]` and `&_70[2]` in s4/s3 across the vfunc334 call); the spot arm uses `.x/.y/.z`.
+- func_001C54C0 37 -> 28 diff (row): the halved alpha as its own statement.
+- igPsx2VisualContext::vfunc174 guarded at 9 diff (row): float registers only.
