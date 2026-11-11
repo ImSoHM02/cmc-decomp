@@ -167,7 +167,7 @@ extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material);
 extern "C" void func_0023DC20(int state);
 extern "C" void func_0023DC70(int state);
 extern "C" void func_0024D150(int mode);
-extern "C" void func_001B2DE0(igPsx2VisualContext* context, int a, int b, int c, int d, int e, int f, int g);
+extern "C" int func_001B2DE0(igPsx2VisualContext* context, int index, igImage* image, int c, int d, int width, int height, int g);
 extern "C" void func_0024D050(float size);
 extern "C" int func_001ABF80(void* entry);
 extern "C" int func_001AC0D0(void* entry);
@@ -6304,7 +6304,48 @@ void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisu
     vfunc58(&format, count, access, context);
 }
 
+#ifdef NON_MATCHING
+/* Converts an old vertex type to the 1.1 format: the blend weights and indices move from their
+   own per-weight arrays (_vdata[3..6], _vdata[7..10]) into one interleaved array each. */
+void igVertexArray1_1::vfunc4C(igMetaObject* meta) {
+    unsigned int format;
+    func_001A75C0(&format, _vtype);
+    _vertexFormat = format;
+    _vtype = 0;
+    if (_memPool == NULL) {
+        _memPool = func_00160E30(this);
+    }
+    unsigned char weights = (format & 0xF0) >> 4;
+    unsigned int numVerts = _numVerts;
+    if (weights) {
+        _blendWeights = (float*)_memPool->alloc(numVerts * (weights * sizeof(float)), 0x10);
+        for (unsigned int i = 0; i < weights; i++) {
+            unsigned int k = i + 3;
+            float* src = (float*)_vdata[k];
+            for (unsigned int j = 0; j < numVerts; j++) {
+                _blendWeights[i + weights * j] = src[j];
+            }
+            func_0014F610(src);
+            _vdata[k] = NULL;
+        }
+    }
+    unsigned char indices = (format & 0xF00) >> 8;
+    if (indices) {
+        _blendIndices = (unsigned char*)_memPool->alloc(indices * numVerts, 0x10);
+        for (unsigned int i = 0; i < indices; i++) {
+            unsigned int k = i + 7;
+            unsigned char* src = (unsigned char*)_vdata[k];
+            for (unsigned int j = 0; j < numVerts; j++) {
+                _blendIndices[i + indices * j] = src[j];
+            }
+            func_0014F610(src);
+            _vdata[k] = NULL;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1FP12igMetaObject);
+#endif
 
 void igVertexArray1_1::vfuncE4() {
 }
@@ -7970,10 +8011,54 @@ int igPsx2VisualContext::vfunc2A0(int arg1, int arg2, int arg3, int arg4, int ar
 }
 
 void igPsx2VisualContext::vfunc2A4(int a, int b, int c, int d, int e, int f) {
-    func_001B2DE0(this, a, b, c, d, e, f, 0);
+    func_001B2DE0(this, a, (igImage*)b, c, d, e, f, 0);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00258890(int c, int d, int width, int height, Ps2VramBlock* block, unsigned char* pixels, int g);
+extern "C" void func_00258310(int c, int d, int width, int height, int arg4, unsigned char* pixels, int g);
+
+/* Reads buffer index's pixels back into image (width x height): through a fresh 16-aligned
+   block when the image has none or an unaligned one, else into the image's own pixels. */
+extern "C" int func_001B2DE0(igPsx2VisualContext* context, int index, igImage* image, int c, int d, int width, int height, int g) {
+    igPsx2BufEntry* buffer = ((igPsx2BufList*)context->_pBufList)->at(index);
+    unsigned char* pixels = image->_pImage;
+    bool owned = false;
+    if (pixels == NULL || image->_imageSize < 0 || ((unsigned int)pixels & 0xF)) {
+        pixels = (unsigned char*)func_001AEDD0(context)->alloc(width * height * 4, 0x10);
+        owned = true;
+    }
+    IG_GFX_TEXTURE_FORMAT format;
+    if (buffer->_1C == 2) {
+        func_00258890(c, d, width, height, buffer->_28, pixels, g);
+        format = (IG_GFX_TEXTURE_FORMAT)((igPsx2TexList*)context->_pTexList)->at(buffer->_24)->_00;
+    } else {
+        func_00258310(c, d, width, height, 1, pixels, g);
+        if (buffer->_08 == 0x20) {
+            format = IG_GFX_TEXTURE_FORMAT_RGBA_8888_32;
+        } else if (buffer->_08 == 0x18) {
+            if (buffer->_10) {
+                format = IG_GFX_TEXTURE_FORMAT_RGBA_8888_32;
+            } else {
+                format = IG_GFX_TEXTURE_FORMAT_RGB_888_24;
+            }
+        } else if (buffer->_08 == 0xF || buffer->_08 == 0x10) {
+            format = IG_GFX_TEXTURE_FORMAT_RGBA_5551_16;
+        } else {
+            format = IG_GFX_TEXTURE_FORMAT_RGBA_8888_32;
+        }
+    }
+    if (owned) {
+        image->vfunc8C(pixels, format, 100, width, height);
+        func_0014F610(pixels);
+    } else {
+        func_001A3A70(image, pixels, format, width, height);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
+#endif
 
 void igPsx2VisualContext::vfunc2D8(int x, int y, int w, int h, float nearZ, float farZ) {
     _iViewportX = x;

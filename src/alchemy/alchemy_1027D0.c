@@ -4600,7 +4600,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfuncA0__17igGeometryAttr
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc80__17igGeometryAttr1_5FP7igVec3fP7igVec3f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc40__17igGeometryAttr1_5Fv);
+void igGeometryAttr1_5::vfunc40() {
+    igAttr::vfunc40();
+    if (_dPds || _dPdt) {
+        unsigned int format = *_vertexArray->vfunc5C();
+        if (_dPdt) {
+            format |= 0x400000;
+        } else {
+            format &= ~0x400000;
+        }
+        if (_dPds) {
+            format |= 0x800000;
+        } else {
+            format &= ~0x800000;
+        }
+        unsigned int count = _vertexArray->_numVerts;
+        _vertexArray->vfuncE0(&format, count, _vertexArray->_usageFlags, NULL);
+        if (_dPdt) {
+            for (unsigned int i = 0; i < count; i++) {
+                _vertexArray->vfunc84(i, &((igVec3f*)_dPdt->_data)[i]);
+            }
+            _dPdt = NULL;
+        }
+        if (_dPds) {
+            for (unsigned int i = 0; i < count; i++) {
+                _vertexArray->vfunc90(i, &((igVec3f*)_dPds->_data)[i]);
+            }
+            _dPds = NULL;
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 igResult igGeometryAttr1_5::vfunc8C(igVec3fList* list) {
