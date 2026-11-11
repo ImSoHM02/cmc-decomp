@@ -849,13 +849,13 @@ s32 func_002C26E0(void) {
 
 #ifdef NON_MATCHING
 s32 func_002C2710(void) {
-    s32 current = D_004877F0->current;
     s32 i;
+    s32 current = D_004877F0->current;
     for (i = 0; i < 6; i++) {
         func_002B4B90(D_004877F0, i);
         func_002B31D0(D_004877F8, 0, 0, 0, 0);
         func_002B2B70(D_004877F8, 0x10000, -1);
-        func_002B2B40(D_004877F8, i != 0 ? 0 : 1);
+        func_002B2B40(D_004877F8, i == 0 ? 1 : 0);
         if (i != 0) {
             func_0036DCC0(5, 0);
         }

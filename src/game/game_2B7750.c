@@ -678,10 +678,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BA0B0);
 #ifdef NON_MATCHING
 s32 func_002BA3A0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 i = op[0];
-    s32 last = op[1];
+    s32 i;
+    s32 last;
 
-    for (; i <= last && i < 24; i++) {
+    last = op[1];
+    for (i = op[0]; i <= last && i < 24; i++) {
         func_00340150(D_005032D0, i);
     }
     D_0048FD40.pos += 2;
