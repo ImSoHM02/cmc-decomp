@@ -317,6 +317,8 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
 #include <stdio.h> /* dcast2 */
 #include <string.h> /* hand: alch368 */
+#include "alchemy/igDataPump.h" /* hand: alch368 */
+#include "alchemy/igDataPumpInterface.h" /* hand: alch368 */
 #include "alchemy/igAnimation.h" /* dcast2 */
 #include "alchemy/igAnimationList.h" /* dcast2 */
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
@@ -11866,7 +11868,48 @@ igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
     return value;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data);
+extern "C" const char D_00437958[]; /* hand: alch368, the source field's name looked up on the value's meta */
+/* hand: alch368. Sets object's field from value (a reference field directly, after a type check,
+   else through the value's field named D_00437958), then, given an interface, adds a data pump
+   driving that field to the factory's shader data (creating its pump info on first use). */
+extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igMetaField* field, igObject* value,
+                              igDataPumpInterface* dpi) {
+    if (func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        if (value && !func_00160B00(value, ((igObjectRefMetaField*)field)->_metaObject)) {
+            return false;
+        }
+        func_00163050((igObjectRefMetaField*)field, object, value);
+    } else {
+        igMetaField* source = func_0015DB50(value->getMeta(), D_00437958);
+        if (!source) {
+            return false;
+        }
+        if (func_00160B00(source, field->getMeta()) == false) {
+            return false;
+        }
+        func_0015D1E0(field, object, source, (char*)value);
+    }
+    if (dpi) {
+        igMetaField* computed = dpi->vfunc54();
+        igRef<igDataPump> pump(igDataPump::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+        if (func_0015DE80(computed->getMeta(), field->getMeta()) == false) {
+            return false;
+        }
+        pump->setInterface(dpi);
+        pump->setDestination(object, field->_fieldName._string);
+        if (!factory->_data->_dataPumps) {
+            igRef<igDataPumpInfo> info(igDataPumpInfo::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+            factory->_data->_dataPumps = info;
+        }
+        factory->_data->_dataPumps->addDataPump(pump);
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215E20);
 

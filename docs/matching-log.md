@@ -6359,3 +6359,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `vfunc58__19igAnimationDatabaseFPCc` (872 bytes) guarded at 4 diff: the tail's counted temporary (row). `#include <string.h>` added to the unit for strlen/strncmp.
 - `func_0020A490` (880 bytes) guarded, one missing reload of `traversal->_attrStack` (row).
 - `func_002006C0` (880 bytes) not written: igAttr slot 0x74 is declared `bool vfunc74(igVisualContext*)` but this caller passes igAttrStackManager `_capabilityManager` (0x34) and uses the result as an int count (`bgtz`, then `max(n, 1)`); logged in proposed-names.
+- `func_00215A90` (904 bytes) guarded, one instruction short: both meta tests want the isof1/alch347 negated inlines (row). The nested `if (dpi) { ... } return true;` fixed the parameter colouring.
