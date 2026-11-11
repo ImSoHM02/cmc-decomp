@@ -1,36 +1,34 @@
-# gamefresh hand-off (gamefresh2, 2026-11-12)
+# gamefresh hand-off (gamefresh3, 2026-11-12)
 
 Fresh game functions: bare INCLUDE_ASM, 100-256 instructions, no hard-functions row.
-Read `docs/matching-log.md` "## gamefresh2" and the hard-functions rows for `func_002C77C0`
-and `func_002C7CD0` (both `open (gamefresh2)`).
+Read `docs/matching-log.md` "## gamefresh3" and the hard-functions rows for `func_0039F910`,
+`func_003A9CC0` and `func_0037B9E0` (all `open (gamefresh3)`).
 
-Scripts (copy from gamefresh2's `build/gamefresh2/`): `cands.py`, `calls.sh`, `put.py UNIT FUNC
-BLOCKS [guard]`, `addrow.py ROWFILE` (as gamefresh1); new: `replblk.py UNIT FUNC BLOCKS` (replaces
-a guarded body in the source), `shift.py OUT K` (try.sh -v output compared with ours shifted by K
-lines, to see what is left after a one-instruction length difference), `slotscan.py [regex]`
-(branches whose delay slot writes the branch register, game asm).
+Scripts (copy from gamefresh3's `build/gamefresh3/`): `cands.py`, `put.py UNIT FUNC BLOCKS [guard]`,
+`addrow.py ROWFILE`, `replblk.py`, `shift.py` (as gamefresh2); new: `blockscan.py [UNIT...]` flags
+cands.txt functions with `lnop` (a `nop` after a backward branch slot: difference 33), `cnop`,
+`mtc` (over-broad: the plain `mtc1; nop; cvt.s.w` hazard counts too), `divs`, `jalr`.
 
-What worked (game_2C3500's step opcodes, `switch (D_0048FD40.step)` with fall-through cases):
-- No `default:` in the switch, `return 0x80;` after it. A `default: return 0x80;` makes 2.3 fill
-  `if (func_002B1F30(h) == 0) break;`'s `beqz` slot from the `li v0, 0x80` block (one word more).
-- Archive handles and the like are the script registers `D_0048FD40.regs[n].w` (D_0048FDB4 is
-  regs[0], D_0048FDD0 regs[7]); a load after a store repeats, as the game does.
-- `s32 kind`/`s32 id` locals and a `u16` prototype (`func_002B17D0(s32, u16, u16)`) where the game
-  masks again at the call; the result id declared first and assigned after the operand locals.
-- Sub-file tables: game_2D2310's `func_002D2730` parse (entry, start, next, end) fits as is.
+What worked:
+- Step opcodes in game_378090: `switch (D_0048FD40.step)` with `default:` and `case 3:` together,
+  `return 0x80;` after the switch; `u8 *op` declared before the cursor local for the load order;
+  `if (index > 0) index--; else index = 4;` gives the game's `blezl`.
+- `Actor_cardRecordId(actor)` (include/game/actor.h) inlines into game_3A63C0 as the game's tier
+  chain; a ternary around it stops the inlining.
+- New fields: `UnkPlayer.unk18` is an `f32` timer, `unk15` a count (battle.h); game_3A63C0's
+  `UnkCardDef` first halfword is `attr:4`, `value:8`, `kind:3`.
+- A function with no `extern "C"` prototype in the unit scores "not found (base)": add one in @head.
 
 Avoid / check:
-- objdiff does not see FPR numbers here: `func_002C7CD0` scored EXACT with `mtc1 zero, f13` for
-  the game's `f12`. Always run `ninja -j4 build/SLUS_209.40.ok` before putting a float-argument
-  function in bare.
-- 33 (`nop` after a call block in a loop): `func_002C6120`, `func_002C3E60`.
-- `nop`s after `mtc1`/around `div.s` before a call (5/21) and `beql`: `func_002C6720`, `func_002C5D70`.
+- 24 (`on = 1` / tier 1 from a compare register): `func_003882E0`, `func_003884D0`, `func_003A8B30`.
+- 33 (`nop` after a loop branch): `func_0039BF80`; `func_0037F900` has a `nop` before a loop's
+  increment (33-like).
+- `func_0039F910`: dslot2 (no fall-through slot fills anywhere); five structures gave one code.
 
 Open targets, in order:
-1. `func_002C7CD0`: find a spelling that gives `$f12` for the shared `0.0f` of the first
-   `func_002C4210` call (look at `func_0035DFA0`, same call, guarded, at the same time).
-2. `func_002C77C0`: the `func_002AE180` argument schedule (5 words); try D_0048FDC8/FDCC as their
-   own externs.
-3. game_39B9F0: `func_0039F910` (116; an early return with `ld ra` in a `b` slot, the
-   `D_0048FDE0` records of 0x6C at 0x8E4, `D_004906B8`/`D_004906C0` tables) or `func_0039BF80`.
-4. game_37E970 (13), game_385700 (12), game_3BC880 (11).
+1. `func_0037B9E0`: one `movz` (the right-move wrap); then its siblings in game_378090
+   (`func_0037CDC0` 140, `func_0037B2B0`, `func_0037CAA0`).
+2. `func_003A9CC0`: the second `andi 0xFF` at the join.
+3. game_3A63C0 `func_003A9030`, `func_003AA330` (136); game_385700 `func_00387B50`,
+   `func_00389E30` (132); game_38C400 `func_00393150` (136).
+4. game_3BC880 has no m2c drafts (`build/tools-shared/m2c/game/game_3BC880` missing).

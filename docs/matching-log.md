@@ -5978,3 +5978,4 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - `UnkPlayer.unk18` typed `f32`, `pad15[0]` named `unk15` (include/game/battle.h); the full build stays OK.
 - Skipped: `func_0039BF80` (`nop` after the loop branch, 33); `func_0037F900` (a `nop` before the second loop's increment, 33-like); `func_003882E0`, `func_003884D0` (`on = 1` from a case compare register, 24); `func_003A8B30` (tier 1 as `andi v0, v1, 0xFF` from the `attr == 1` compare register, 24); `func_003A6870` (nested `s8` loops, not tried).
 - Script `build/gamefresh3/blockscan.py [UNIT...]`: flags cands.txt functions for `lnop` (a `nop` after a backward branch slot), `cnop`, `mtc` (over-broad: the plain `mtc1; nop; cvt.s.w` hazard counts), `divs`, `jalr`.
+- `func_0037B9E0` (game_378090) guarded, 53 diff (142 vs 143): only the right move's `movz` where the game branches (`beqzl`); the rest is offsets. Row.
