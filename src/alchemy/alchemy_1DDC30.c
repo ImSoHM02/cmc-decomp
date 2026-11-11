@@ -13433,7 +13433,63 @@ void igVertexArrayHelper::vfunc58(int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFv);
 
+#ifdef NON_MATCHING
+extern "C" void func_0013A970(igDataList* list, int index, int count);
+
+/* Adds the edge (a, b) to an edge list kept as index pairs (smaller index first), with its face
+   normal. An edge already there whose normal faces within threshold of this one is taken out
+   instead (with its normal), so only unshared or creased edges stay. */
+extern "C" void func_00232410(igIntList* edges, igVec3fList* normals, int a, int b, const igVec3f* normal, float threshold) {
+    if (b < a) {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    int count = edges->_count;
+    for (int i = 0; i < count; i += 2) {
+        int j = i + 1;
+        int* data = (int*)edges->_data;
+        if (a == data[i] && b == data[j]) {
+            if (normals) {
+                int k = i / 2;
+                if (!(((igVec3f*)normals->_data)[k].dot(*normal) < threshold)) {
+                    func_0013A970(edges, i, 2);
+                    func_0013A690(normals, k, sizeof(igVec3f));
+                    return;
+                }
+            } else {
+                func_0013A970(edges, i, 2);
+                return;
+            }
+        }
+    }
+    int index = edges->getCount();
+    if (index < edges->getCapacity()) {
+        edges->_count++;
+    } else {
+        func_0013A480(edges, index + 1, sizeof(int));
+    }
+    ((int*)edges->_data)[index] = a;
+    int index2 = edges->getCount();
+    if (index2 < edges->getCapacity()) {
+        edges->_count++;
+    } else {
+        func_0013A480(edges, index2 + 1, sizeof(int));
+    }
+    ((int*)edges->_data)[index2] = b;
+    if (normals) {
+        int index3 = normals->getCount();
+        if (index3 < normals->getCapacity()) {
+            normals->_count++;
+        } else {
+            func_0013A480(normals, index3 + 1, sizeof(igVec3f));
+        }
+        ((igVec3f*)normals->_data)[index3] = *normal;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232410);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232640);
 
