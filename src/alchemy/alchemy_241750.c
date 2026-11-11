@@ -57,7 +57,8 @@ struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short 
 extern Ps2Frac D_0047A430[];
 struct Ps2Item { s64 _00; int _08; Ps2Item* _0C; int (*_10)(s64 arg); };
 struct Ps2Link { int _00; Ps2Link* _04; int (*_08)(int); int _0C; };
-struct Ps2Chan { char _00[0x10]; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; char _1C[0x24]; unsigned char _40; };
+struct Ps2DmaTag { unsigned int qwc : 16; unsigned int pad : 10; unsigned int pce : 2; unsigned int id : 3; unsigned int irq : 1; unsigned int addr; int _08[2]; };
+struct Ps2Chan { s64 _00; s64 _08; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; void* _1C; Ps2DmaTag* _20; Ps2DmaTag* _24; Ps2DmaTag* _28; Ps2DmaTag* _2C; Ps2DmaTag* _30; int _34; int _38; int _3C; unsigned char _40b0 : 1; unsigned char _40b1 : 1; unsigned char _40b2 : 1; unsigned char _40b3 : 1; unsigned char _40b4 : 1; unsigned char _40b5 : 1; };
 extern Ps2Chan* D_0047A600[];
 extern Ps2Chan* D_0047A5A0[];
 extern "C" int DIntr(void);
@@ -619,9 +620,64 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245550);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002456F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245890);
+extern "C" void func_00245890(Ps2Chan* c, int size, int b, int d)
+{
+    c->_1C = func_0018BD90(size * sizeof(Ps2DmaTag) + 0x7F, 0x13);
+    c->_20 = (Ps2DmaTag*)((((unsigned int)c->_1C + 0x7F) & ~0x7F) | 0x30000000);
+    c->_30 = c->_20;
+    c->_24 = c->_20 + size - 1;
+    c->_28 = c->_24 - b;
+    c->_2C = c->_20 + d;
+    c->_00 = 0;
+    c->_10 = 0;
+    c->_18 = 0;
+    c->_40b0 = 0;
+    c->_40b4 = 0;
+    c->_40b5 = 0;
+    c->_40b1 = 0;
+    c->_40b3 = 0;
+    c->_40b2 = 0;
+    c->_3C = 0;
+    c->_38 = 0;
+    c->_08 = -1;
+    c->_20->id = 7;
+    c->_20->qwc = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245A20);
+extern int D_003F8DF0[];
+extern int D_0047A7C0[];
+extern int D_0047A5D0[];
+extern s64 D_0047A680[];
+extern s64 D_0047A630[];
+extern s64 D_0047A6E0[];
+extern int D_0047A830[];
+extern "C" int AddDmacHandler(int ch, int (*handler)(int), int next);
+extern "C" int EnableDmac(int ch);
+extern "C" int func_00245550(int ch);
+extern "C" int func_002456F0(int ch);
+extern "C" void func_00245A20(int ch)
+{
+    if (D_003F8DF0[ch] == -1) {
+        D_003F8DF0[ch] = 20;
+    }
+    D_0047A7C0[ch] = -1;
+    D_0047A5A0[ch] = 0;
+    D_0047A5D0[ch] = 0;
+    func_00258E80(ch, &D_0047A5A0[ch]);
+    D_0047A680[ch] = -1;
+    D_0047A630[ch] = -1;
+    D_0047A6E0[ch] = 0;
+    D_0047A600[ch] = D_0047A5A0[ch];
+    D_0047A760[ch] = 1;
+    if (ch == 1) {
+        D_0047A830[ch] = AddDmacHandler(ch, func_00245550, 0);
+    } else if (ch == 2) {
+        D_0047A830[ch] = AddDmacHandler(ch, func_002456F0, 0);
+    } else if (ch == 0) {
+        D_0047A830[ch] = AddDmacHandler(ch, func_002454F0, 0);
+    }
+    EnableDmac(ch);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245BB0);
 
@@ -743,7 +799,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00246090);
 extern "C" void func_002462E0(int ch)
 {
     Ps2Chan* c = D_0047A600[ch];
-    if (D_0047A760[ch] && (c->_40 & 1) && func_00245ED0(ch) && !D_0046EA90) {
+    if (D_0047A760[ch] && c->_40b0 && func_00245ED0(ch) && !D_0046EA90) {
         func_00246090(ch);
         if (ch == 1) {
             D_0047A560++;
