@@ -3527,18 +3527,18 @@ igMetaObject* igVertexArray1_1::getStaticMeta() {
     return _Meta;
 }
 
-igMetaField* D_00471B20;
+igMetaField* igPsx2VertexArray1_1_k_pBlendedVertsList;
 igMetaField* D_00471B28;
-igMetaField* D_00471B30;
+igMetaField* igPsx2VertexArray1_1_k_pWaitSeqList;
 igMetaField* D_00471B38;
-igMetaField* D_00471B40;
+igMetaField* igPsx2VertexArray1_1_k_lSequence;
 igMetaField* D_00471B48;
-igMetaField* D_00471B50;
+igMetaField* igPsx2VertexArray1_1_k_multipassCompiled;
 
 void igPsx2VertexArray1_1::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_001252B0};
     static const char* names[] = {"_pBlendedVertsList", "_pBlendedNormsList", "_pWaitSeqList", "_lastArrayUsed", "_lSequence", "_textureCoordCompiled", "_multipassCompiled"};
-    static igMetaField** slots[] = {&D_00471B20, &D_00471B28, &D_00471B30, &D_00471B38, &D_00471B40, &D_00471B48, &D_00471B50};
+    static igMetaField** slots[] = {&igPsx2VertexArray1_1_k_pBlendedVertsList, &D_00471B28, &igPsx2VertexArray1_1_k_pWaitSeqList, &D_00471B38, &igPsx2VertexArray1_1_k_lSequence, &D_00471B48, &igPsx2VertexArray1_1_k_multipassCompiled};
     static int offsets[] = {0x30, 0x34, 0x38, 0x3C, 0x40, 0x48, 0x88};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -4851,7 +4851,7 @@ void igImage::vfunc88(int x, int y, const void* src) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc80__7igImageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__7igImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__7igImageFP6igFile);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2180);
 
@@ -6791,7 +6791,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFiiUc);
 
 unsigned char igVertexArray2Helper::vfuncB4(int component, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 6, 0);
@@ -8700,7 +8700,7 @@ int igPsx2Image::vfunc9C(igFile* file) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFP6igFile);
 
 void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
     vfunc70(format);
@@ -9189,7 +9189,7 @@ bool igPsx2VisualContext::vfunc124() {
     return _bLightingEnabled;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc128__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc128__19igPsx2VisualContextF17IG_GFX_LIGHT_TYPE);
 
 #ifdef NON_MATCHING
 /* 1 diff: the target tests light again and leaves on NULL (see hard-functions.md) */
@@ -9304,7 +9304,7 @@ void igPsx2VisualContext::vfunc144(int lightId, const igVec4f& color) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFiRC7igVec3f);
 
 void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);

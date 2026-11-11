@@ -100,7 +100,7 @@ public:
     virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex) = 0; /* 0x11C, stripCount strips from the bound prim-length array starting at entry lengthIndex, vertices from offset (igPsx2VisualContext's override: slt loop bound, offset advanced by each length); offset is int, not unsigned: the base particle draw (0x1A5770) loads the unsigned _particleOffset before stripCount, the conversion order; names provisional */ /* hand: igref1, sig17 */
     virtual void vfunc120(bool enabled) = 0; /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124() = 0; /* 0x124 */ /* hand: alch5 */
-    virtual void vfunc128() = 0; /* 0x128 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual int vfunc128(IG_GFX_LIGHT_TYPE type) = 0; /* 0x128 creates a light of the type, returns its id */ /* hand: igref1, rename24 */
     virtual void vfunc12C(int lightId) = 0; /* 0x12C */ /* hand: alch5 */
     virtual bool vfunc130(int lightId, bool enabled) = 0; /* 0x130 returns whether the light is in the wanted state (alch122), pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc134(int lightId) = 0; /* 0x134 */ /* hand: alch5 */
@@ -113,7 +113,7 @@ public:
     virtual void vfunc150(int lightId, igVec4f& color) = 0; /* 0x150 */ /* hand: alch19 */
     virtual void vfunc154(int lightId, const igVec3f& position) = 0; /* 0x154 pure (0 in the vtable) */ /* hand: igref1; alch114 */
     virtual void vfunc158(int lightId, igVec3f& position) = 0; /* 0x158 */ /* hand: alch19 */
-    virtual void vfunc15C() = 0; /* 0x15C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc15C(int lightId, const igVec3f& direction) = 0; /* 0x15C sets a light's direction */ /* hand: igref1, rename24 */
     virtual void vfunc160(int lightId, igVec3f& direction) = 0; /* 0x160 */ /* hand: alch19 */
     virtual void vfunc164(int lightId, float cutoff) = 0; /* 0x164 pure (0 in the vtable) */ /* hand: igref1; alch111 signature from igPsx2VisualContext */
     virtual float vfunc168(int lightId) = 0; /* 0x168 */ /* hand: alch19 */

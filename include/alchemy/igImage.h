@@ -45,7 +45,7 @@ public:
     virtual int vfunc9C(igFile* file); /* 0x9C write to an open file (igPsx2Image: header words through the file's slot 0x6C) */ /* hand: sig14 */
     virtual int vfuncA0(); /* 0xA0 */ /* hand: alch19 */
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: alch105, called by func_001A27B0 to adjust the row size; empty in igImage */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual int vfuncA8(igFile* file); /* 0xA8 reads the image header words (px/py/format/order through the file's slot 0x64, the pixels into a func_00160BE0 buffer), closes it through 0x60, fills the derived sizes; returns 1 (igPsx2Image also releases the file) */ /* hand: rename24 */
     virtual bool vfuncAC() = 0; /* 0xAC */ /* hand: alch8; bool: alch65, daddiu for the 1 */
     virtual void vfunc40(); /* 40: func_001A34B0 (vtab2) */
     unsigned int _px; /* 0x08 igUnsignedIntMetaField */
