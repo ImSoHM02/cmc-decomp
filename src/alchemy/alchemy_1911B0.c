@@ -8014,51 +8014,7 @@ void igPsx2VisualContext::vfunc2A4(int a, int b, int c, int d, int e, int f) {
     func_001B2DE0(this, a, (igImage*)b, c, d, e, f, 0);
 }
 
-#ifdef NON_MATCHING
-extern "C" void func_00258890(int c, int d, int width, int height, Ps2VramBlock* block, unsigned char* pixels, int g);
-extern "C" void func_00258310(int c, int d, int width, int height, int arg4, unsigned char* pixels, int g);
-
-/* Reads buffer index's pixels back into image (width x height): through a fresh 16-aligned
-   block when the image has none or an unaligned one, else into the image's own pixels. */
-extern "C" int func_001B2DE0(igPsx2VisualContext* context, int index, igImage* image, int c, int d, int width, int height, int g) {
-    igPsx2BufEntry* buffer = ((igPsx2BufList*)context->_pBufList)->at(index);
-    unsigned char* pixels = image->_pImage;
-    bool owned = false;
-    if (pixels == NULL || image->_imageSize < 0 || ((unsigned int)pixels & 0xF)) {
-        pixels = (unsigned char*)func_001AEDD0(context)->alloc(width * height * 4, 0x10);
-        owned = true;
-    }
-    IG_GFX_TEXTURE_FORMAT format;
-    if (buffer->_1C == 2) {
-        func_00258890(c, d, width, height, buffer->_28, pixels, g);
-        format = (IG_GFX_TEXTURE_FORMAT)((igPsx2TexList*)context->_pTexList)->at(buffer->_24)->_00;
-    } else {
-        func_00258310(c, d, width, height, 1, pixels, g);
-        if (buffer->_08 == 0x20) {
-            format = IG_GFX_TEXTURE_FORMAT_RGBA_8888_32;
-        } else if (buffer->_08 == 0x18) {
-            if (buffer->_10) {
-                format = IG_GFX_TEXTURE_FORMAT_RGBA_8888_32;
-            } else {
-                format = IG_GFX_TEXTURE_FORMAT_RGB_888_24;
-            }
-        } else if (buffer->_08 == 0xF || buffer->_08 == 0x10) {
-            format = IG_GFX_TEXTURE_FORMAT_RGBA_5551_16;
-        } else {
-            format = IG_GFX_TEXTURE_FORMAT_RGBA_8888_32;
-        }
-    }
-    if (owned) {
-        image->vfunc8C(pixels, format, 100, width, height);
-        func_0014F610(pixels);
-    } else {
-        func_001A3A70(image, pixels, format, width, height);
-    }
-    return 1;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
-#endif
 
 void igPsx2VisualContext::vfunc2D8(int x, int y, int w, int h, float nearZ, float farZ) {
     _iViewportX = x;
