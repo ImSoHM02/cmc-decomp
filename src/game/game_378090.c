@@ -626,7 +626,67 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B2B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B5F0);
 
+extern "C" u16 D_00486652;
+extern "C" s32 func_0037B9E0(void);
+#ifdef NON_MATCHING
+/* Script opcode (steps in D_0048FD40.step): a five-way choice on the second side's cursor
+ * (unk0A, mirrored in base). Right (0x10) and left (0x41) move it with wrap-around and a sound,
+ * 0x2000 picks entry 5, 0x4008 confirms; then a jump through the table of 16-bit offsets after
+ * the opcode, indexed by the cursor. */
+s32 func_0037B9E0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = D_004FDFD0->sides[1]->unk0A;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        D_0048FD40.step++;
+        break;
+    case 1:
+        D_0048FD40.step++;
+        break;
+    case 2:
+        func_002B75F0(3);
+        if (D_00486652 & 0x2000) {
+            D_004FDFD0->sides[1]->unk0A = 5;
+            D_004FDFD0->sides[1]->base = 5;
+            D_0048FD40.step++;
+        } else if (D_00486652 & 0x4008) {
+            D_0048FD40.step++;
+        } else if (D_00486652 & 0x10) {
+            func_002FF330(0, 0x40, 0, 120.0f);
+            if (index > 0) {
+                index--;
+            } else {
+                index = 4;
+            }
+            D_004FDFD0->sides[1]->unk0A = index;
+            D_004FDFD0->sides[1]->base = index;
+            func_003063C0(D_004FDFD0->objs[1], 0x290);
+            D_0048FD40.step = 1;
+        } else if (D_00486652 & 0x41) {
+            func_002FF330(0, 0x40, 0, 120.0f);
+            if (index < 4) {
+                index++;
+            } else {
+                index = 0;
+            }
+            D_004FDFD0->sides[1]->unk0A = index;
+            D_004FDFD0->sides[1]->base = index;
+            func_003063C0(D_004FDFD0->objs[1], 0x290);
+            D_0048FD40.step = 1;
+        }
+        break;
+    default:
+    case 3:
+        D_0048FD40.pos += (s16)(op[index * 2 + 1] << 8 | op[index * 2]);
+        D_0048FD40.pos += index * 2;
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B9E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037BC20);
 
