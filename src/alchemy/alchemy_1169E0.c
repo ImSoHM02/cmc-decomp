@@ -10238,7 +10238,24 @@ extern "C" igObject* func_0013C380(igObjectList* list, const char* name) {
     return func_00161F90(list, igNamedObject_k_name, name);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C390);
+/* Makes the directory concrete once: hands each object entry's object its type meta (slot
+   0x4C) when that meta has an abstract proxy. */
+extern "C" void func_0013C390(igDirectory* dir) {
+    if (dir->_concreteState == 1) {
+        return;
+    }
+    unsigned int count = dir->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        igObjectDirEntry* entry = (igObjectDirEntry*)func_0013B450(dir, i);
+        if (entry && func_00160B00(entry, igObjectDirEntry::_Meta)) {
+            igMetaObject* meta = entry->_typeMeta;
+            if (meta && meta->_abstractProxy) {
+                ((igObject*)entry->_ref)->vfunc4C(meta);
+            }
+        }
+    }
+    dir->_concreteState = 1;
+}
 
 extern "C" void func_0013C450(igDirectory* directory, const char* name) {
     directory->_name = name;
