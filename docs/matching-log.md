@@ -6175,3 +6175,12 @@ Lane on the null-default delay slot (from `3ca24513`).
 - vfunc74__20igPlanarShadowShaderFv (150 instructions, 600 bytes) exact on the first build: empties `_mats`, `_geoms` and `_blendmats` (each clear in its own block, list locals from the refs' implicit conversion), then `_savedBounds = NULL; _unused = NULL;` through the igRef assignment.
 - Not tried: vfunc60__19igVertexArrayHelperFv (eight s-registers, slots 0x58/0x5C/0x64 untyped; the `Fv` name is wrong, it takes two arguments).
 - func_0020DC60 (igCompiledGraph reset, 160 instructions, 640 bytes) exact on the first build: empties `_mvmList`, `_xformInfoList` and `_bRecList`, sets `_destRestoreAttrPtr->_count = 0`, empties `_dupDefaultAttrs` (each clear in its own block; block written by `build/alch346/mkclr.py`).
+
+## nulldef4
+- Five survey functions written from the asm with the null-default lever in from the start, all
+  exact in alchemy_1169E0: func_0013E300 (0x184, `lw` heads; `if (!value || strlen(value) == 0)`
+  for the shared `b` block, `int i;` at the top for the s0/s1 split), func_0016AF50 (0xA8, `lb`
+  heads, four sites), func_00167980 (0x50, `jr` head and `b` fall-through), func_0016B2D0 (0xE8,
+  `jal` head; `_buffer + (position + length)`), func_0013E490 (0x11C, three sites on one
+  reassigned local). func_0013E300's third parameter is now `igRegistry*` to agree with
+  func_0013E490.

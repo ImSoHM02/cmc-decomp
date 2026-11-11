@@ -10955,9 +10955,74 @@ extern "C" bool func_0013ED10(igDriverDatabase* database, igDriverDatabaseSectio
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E110);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E300);
+extern "C" int func_0013EF60(igDriverDatabase* database, int section);
+extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name);
+extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, igRegistry* registry,
+                              int section);
+extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, const char* name);
+extern "C" bool func_0013EFD0(igDriverDatabase* database, int kind, const char* value, int unk14,
+                              const char* name);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E490);
+extern "C" void func_0013E300(igDriverDatabase* database, igDriverDatabaseEntry* entry, igRegistry* a,
+                              int b) {
+    int i;
+    if (entry->_type == 1) {
+        igDriverDatabaseSettings* settings = (igDriverDatabaseSettings*)entry;
+        int index = func_0013E5B0(database, settings->_name);
+        if (index != -1) {
+            func_0013E490(database, settings->_values, a, index);
+        }
+    } else {
+        igDriverDatabaseSection* section = (igDriverDatabaseSection*)entry;
+        igStringObj* key = (igStringObj*)section->_unk18;
+        const char* value;
+        if (key && key->_length) {
+            const char* text = key->_buffer;
+            value = func_0013CEF0(database, section->_section, text == NULL ? D_003F0408 : text);
+        } else {
+            value = func_0013C910(database, section->_section);
+        }
+        bool ok;
+        if (!value || strlen(value) == 0) {
+            ok = false;
+        } else {
+            const char* text = section->_name->_buffer;
+            ok = func_0013EFD0(database, func_0013EF60(database, section->_section), value,
+                               section->_unk14, text == NULL ? D_003F0408 : text);
+        }
+        if (ok) {
+            for (i = 0; i < section->_values->_count; i++) {
+                func_0013E300(database, ((igDriverDatabaseEntry**)section->_values->_data)[i], a, b);
+            }
+        }
+    }
+}
+
+extern "C" char D_00427ED0[];
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
+                              igRef<igStringObj>* value, const char* defaultValue, int a);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
+/* One name = value line of a driver database settings block (invented). */
+struct igDriverDatabaseValue {
+    igStringObj* _name;
+    igStringObj* _value;
+};
+
+/* Writes each name = value pair of a settings block into the registry section, reading the
+   current value first. */
+extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, igRegistry* registry,
+                              int section) {
+    igRef<igStringObj> value(igStringObj::instantiateFromPool(func_00160E30(database)), igTakeOver);
+    for (int i = 0; i < values->_count; i++) {
+        igDriverDatabaseValue* pair = ((igDriverDatabaseValue**)values->_data)[i];
+        const char* text = pair->_name->_buffer;
+        func_001661C0(registry, section, text == NULL ? D_003F0408 : text, &value, D_00427ED0, 0);
+        text = pair->_name->_buffer;
+        const char* name = text == NULL ? D_003F0408 : text;
+        text = pair->_value->_buffer;
+        func_00167100(registry, section, name, text == NULL ? D_003F0408 : text);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E5B0);
 
@@ -18630,7 +18695,14 @@ extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167610);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167980);
+/* Returns the name of registry section index (func_00165E70's inverse). */
+extern "C" const char* func_00167980(igRegistry* registry, int section) {
+    if (section < 10) {
+        return D_0042AFC0[section];
+    }
+    const char* text = ((igStringObj**)registry->_additionalSectionNames->_data)[section - 10]->_buffer;
+    return text == NULL ? D_003F0408 : text;
+}
 
 #ifdef NON_MATCHING
 extern "C" char D_0042B0E0[];
@@ -19128,7 +19200,21 @@ extern "C" bool func_0016AF10(igStringObj* string, int* value) {
     return sscanf(buffer, D_00429B70, value) == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AF50);
+/* Parses a boolean from the string's first letter: 't'/'T' true, 'f'/'F' false; returns
+   whether it was one of them. */
+extern "C" bool func_0016AF50(igStringObj* string, bool* value) {
+    const char* text = string->_buffer;
+    bool result = false;
+    if ((text == NULL ? D_003F0408 : text)[0] == 't' || (text == NULL ? D_003F0408 : text)[0] == 'T') {
+        *value = true;
+        result = true;
+    } else if ((text == NULL ? D_003F0408 : text)[0] == 'f' ||
+               (text == NULL ? D_003F0408 : text)[0] == 'F') {
+        *value = false;
+        result = true;
+    }
+    return result;
+}
 
 extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...);
 
@@ -19194,7 +19280,18 @@ extern "C" void func_0016B180(igStringObj* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B220);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B2D0);
+/* Removes length characters at position from the string; false when the range is outside it. */
+extern "C" bool func_0016B2D0(igStringObj* string, unsigned int position, int length) {
+    if (position > string->_length - 1 || string->_length < position + length) {
+        return false;
+    }
+    igRef<igStringObj> rest(igStringObj::instantiateFromPool(func_00160E30(string)), igTakeOver);
+    func_0016ACE0(rest, string->_buffer + (position + length));
+    func_0016AD80(rest, string->_buffer, 0, position);
+    const char* text = rest->_buffer;
+    func_0016ACE0(string, text == NULL ? D_003F0408 : text);
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B3C0);
 
