@@ -15186,7 +15186,61 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00235FC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002363E0);
+extern igRef<igAttr> D_00473D40; /* hand: alch370, a shared attribute (type not yet known) */
+extern igRef<igAttr> D_00473D48; /* hand: alch370, a shared attribute (type not yet known) */
+/* hand: alch370. Builds the PS2 environment-map shader's two passes: a push and a pop attribute
+   list for each, appended to _attrPushLists/_attrPopLists, filled with the shared and the shader's
+   own attributes (the diffuse ones only with a diffuse texture bind); a reflection amount other
+   than 1 (clamped to 0..1) sets the blend function to mode 11 with a constant of 128 * amount. */
+extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader) {
+    igRef<igAttrList> push1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push1);
+    func_00161B00(shader->_attrPopLists, pop1);
+    igRef<igAttrList> push2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push2);
+    func_00161B00(shader->_attrPopLists, pop2);
+    func_00161B00(push1, D_00474040);
+    func_00161B00(pop2, D_00474040);
+    if (shader->_diffuseTextureBind) {
+        func_00161B00(push1, D_00473D40);
+        func_00161B00(pop2, D_00473D40);
+        func_00161B00(push1, shader->_diffuseTextureBind);
+        func_00161B00(pop1, shader->_diffuseTextureBind);
+        func_00161B00(push1, shader->_diffuseTextureFunc);
+        func_00161B00(pop1, shader->_diffuseTextureFunc);
+        func_00161B00(push1, shader->_diffuseBlendState);
+        func_00161B00(pop1, shader->_diffuseBlendState);
+        func_00161B00(push1, shader->_diffuseCoordSource);
+        func_00161B00(pop1, shader->_diffuseCoordSource);
+    } else {
+        func_00161B00(push2, D_00473D40);
+        func_00161B00(pop2, D_00473D40);
+    }
+    func_00161B00(push2, shader->_envMapTexGenMatrix);
+    func_00161B00(pop2, shader->_envMapTexGenMatrix);
+    func_00161B00(push2, D_00473D48);
+    func_00161B00(pop2, D_00473D48);
+    if (shader->_reflectionAmount != 1.0f) {
+        if (shader->_reflectionAmount > 1.0f || shader->_reflectionAmount < 0.0f) {
+            shader->_reflectionAmount = 1.0f;
+        }
+        shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)11);
+        shader->_envMapBlendFunc->_blendConstant = 128.0f * shader->_reflectionAmount;
+    }
+    func_00161B00(push2, shader->_envMapBlendFunc);
+    func_00161B00(pop2, shader->_envMapBlendFunc);
+    func_00161B00(push2, shader->_envMapCoordSource);
+    func_00161B00(pop2, shader->_envMapCoordSource);
+    func_00161B00(push2, D_00474058);
+    func_00161B00(pop2, D_00474058);
+    func_00161B00(push2, shader->_envMapTextureBind);
+    func_00161B00(pop2, shader->_envMapTextureBind);
+    shader->_envMapTextureFunc->_mode = 0;
+    func_00161B00(push2, shader->_envMapTextureFunc);
+    func_00161B00(pop2, shader->_envMapTextureFunc);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00236790);
 
