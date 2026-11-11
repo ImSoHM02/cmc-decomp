@@ -20,7 +20,7 @@ Open targets, in order
    func_001646F0 (plugin repository, same base-register issue as func_00188EF0),
    vfunc168__17igArenaMemoryPoolFv (constructor-like, assert statics, pcpyld 64-bit -1),
    func_00160060, func_001865A0 (spilled locals: hard), func_00168720 (double null tests).
-3. func_00185BA0 (row), func_00168E40 (row): not tried this lane.
+3. func_00185BA0 (row): not tried. func_00168E40 (row): one more try in alch350 (40 diffs).
 
 Skip: vfunc60__15igStandardQueueFv and vfunc68__9igElfFileFv (slot signatures: proposed-names
 alch350, wait for the rename batch); as alch347's list (git show 48438e7c:handoff/alch252.md),
