@@ -4553,9 +4553,53 @@ void igVisualContext::vfunc428() {
     list->_count = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc42C__15igVisualContextFPCc);
+/* Index of the custom state collection named name (by its pooled key), -1 if none. The loop
+   sits inside a count test: the target checks the count with blez before its jump to the loop
+   condition (rename21; for a ruling). */
+int igVisualContext::vfunc42C(const char* name) {
+    igStringRef key = func_0019ED80(name);
+    if (_customStates->_count > 0) {
+        for (int i = 0; i < _customStates->_count; i++) {
+            igRef<igCustomStateCollection> collection(((igCustomStateCollection**)_customStates->_data)[i]);
+            if (!collection) {
+                continue;
+            }
+            if (collection->_name._string == key._string) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc430__15igVisualContextFPCc);
+/* The built-in field names (47 entries, name and index), checked after the custom fields. */
+struct igVisualContextFieldName {
+    const char* name;
+    int index;
+};
+extern "C" igVisualContextFieldName D_003F2F20[47];
+extern "C" char D_0042F108[];
+
+int igVisualContext::vfunc430(const char* name) {
+    igStringRef key = func_0019ED80(name);
+    int i;
+    if (_customFields->_count > 0) {
+        for (i = 0; i < _customFields->_count; i++) {
+            igRef<igCustomStateField> field(((igCustomStateField**)_customFields->_data)[i]);
+            if (field) {
+                if ((field->_name._string ? field->_name._string : D_0042F108) == key._string) {
+                    return i + 47;
+                }
+            }
+        }
+    }
+    for (i = 0; i < 47; i++) {
+        if (strcmp(D_003F2F20[i].name, key._string) == 0) {
+            return D_003F2F20[i].index;
+        }
+    }
+    return -1;
+}
 
 int igVisualContext::vfunc414() {
     return -1;
