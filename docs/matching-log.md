@@ -6008,3 +6008,9 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - Skipped: `func_0039BF80` (`nop` after the loop branch, 33); `func_0037F900` (a `nop` before the second loop's increment, 33-like); `func_003882E0`, `func_003884D0` (`on = 1` from a case compare register, 24); `func_003A8B30` (tier 1 as `andi v0, v1, 0xFF` from the `attr == 1` compare register, 24); `func_003A6870` (nested `s8` loops, not tried).
 - Script `build/gamefresh3/blockscan.py [UNIT...]`: flags cands.txt functions for `lnop` (a `nop` after a backward branch slot), `cnop`, `mtc` (over-broad: the plain `mtc1; nop; cvt.s.w` hazard counts), `divs`, `jalr`.
 - `func_0037B9E0` (game_378090) guarded, 53 diff (142 vs 143): only the right move's `movz` where the game branches (`beqzl`); the rest is offsets. Row.
+
+## alch326
+
+- `func_001668A0` (registry bool read, 0xB8 bytes) exact: the twin of `func_00166100` with `bool* value, bool defaultValue`; the `andi 0xFF` before `func_00167150` went once `func_00167150` and `func_0016B050` take `bool value` (both definitions and the prototype retyped; the full build stays OK). Reader `func_0016AF50(igStringObj*, bool*)` declared above it.
+- `func_00165E70` (section lookup, 0x150 bytes) guarded: the ten standard names in `D_0042AFC0`, then the additional section names (index + 10), appended when `create`; the create path nested with `return -1;` last matches. The rest is the null-default delay-slot puzzle (row).
+- `func_001679D0` (`#include "file"` / `<file>` registry line, 0x1F0 bytes) guarded, 17 diffs: `switch (open) { case '<': case '"': break; default: return; }` gives the target's separate `li a0, 34` and its `'"'`-first compare order (the `if` forms CSE the constant: 102 diffs); left: the target leaves through `b` to the epilogue on the `'<'`/`'>'` test and falls to the end on the default. Row.
