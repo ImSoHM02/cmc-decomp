@@ -5884,3 +5884,6 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - igPsx2VisualContext::freeTexture exact (136, 544 bytes): the free-list tail from func_001B3A40; the in-use counter `D_00472558` (`long long`) takes `D_00472558 += -size;` with `int size` (the target's `negu` then sign extension; `-=` gives `dsubu`), the products written `_20 * _24`.
 - igPsx2VisualContext::vfunc1F0 exact (132, 528 bytes): `bool enabled = true; if (D_0046EA54) enabled = false; if (!enabled) return true;`, `bool isTarget = entry != NULL && entry->_14 == 2;` kept as a value before `if (isTarget && entry->_51)`, `int handle = -1` declared after `slot` (handle in s0, slot s1, result s2), and `slot = &list->_data[entry->_68]; handle = entry->_68;` in that order (the reverse leaves a two-instruction swap).
 - vfunc1E0 needs its signature first (placeholder `()`; proposed-names rename29). func_001DBAC0 (matrix to quaternion, `sqrt.s`) not started.
+
+## alch311
+- igStackMemoryPool::vfuncE4 (396 bytes): guarded draft at 2 diffs (register/schedule at 0x3c-0x4c). `<=` spellings for the two `sltu at` compares and `total += (mask + 4) * count` were the levers; the slow loop pads from the field `_stackPtr` but advances a local copy, as the target does. Row in hard-functions.md.

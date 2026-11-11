@@ -20024,7 +20024,55 @@ void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
     return newBlock;
 }
 
+#ifdef NON_MATCHING
+igResult igStackMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+    unsigned int total = 0;
+    unsigned int i;
+    for (i = 0; i < count; i++) {
+        total += sizes[i];
+    }
+    unsigned int mask = _alignment - 1;
+    total += (mask + 4) * count;
+    unsigned int nextInt = _nextInt;
+    unsigned int stackPtr = _stackPtr;
+    if (total <= nextInt - stackPtr + 4) {
+        for (i = 0; i < count; i++) {
+            unsigned int padding = mask & (_alignment - (_stackPtr & mask));
+            unsigned int size = padding + sizes[i];
+            blocks[i] = (void*)(_stackPtr + padding);
+            _stackPtr += size;
+            *(unsigned int*)nextInt = size;
+            nextInt -= 4;
+        }
+        _nextInt = nextInt;
+        return D_0042B270;
+    }
+    if (total - mask * count <= nextInt - stackPtr + 4) {
+        for (i = 0; i < count; i++) {
+            unsigned int padding = mask & (_alignment - (_stackPtr & mask));
+            unsigned int size = padding + sizes[i];
+            if (nextInt - stackPtr < size) {
+                break;
+            }
+            blocks[i] = (void*)(_stackPtr + padding);
+            stackPtr += size;
+            *(unsigned int*)nextInt = size;
+            nextInt -= 4;
+        }
+        if (i == count) {
+            _stackPtr = stackPtr;
+            _nextInt = nextInt;
+            return D_0042B270;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        blocks[i] = NULL;
+    }
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igStackMemoryPoolFUsPUiPPv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE8__17igStackMemoryPoolFUsPUiPPvPUs);
 
