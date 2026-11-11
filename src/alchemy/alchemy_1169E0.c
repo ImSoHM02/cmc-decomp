@@ -12310,7 +12310,41 @@ void igExternalDirEntry::vfunc54(void* arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__18igExternalDirEntryFPv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__18igExternalDirEntryFPv);
+extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name);
+extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
+/* Resolves the entry through the directory named _directoryName (made, named and added to the
+   ark core's resource when it has none): the directory's vfunc5C, else vfuncA0, else the user
+   load function. When resolved, a copy of the entry (an object reference to the same object)
+   is appended to the directory; returns whether it was resolved. */
+bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
+    igMemoryPool* pool;
+    igResource* resource = (igResource*)D_00470908->_unknown40;
+    igRef<igDirectory> directory = func_00168110(resource, _directoryName._string);
+    if (!directory) {
+        pool = func_00160E30(this);
+        directory.instantiate(pool);
+        func_0013C450(directory, _directoryName._string);
+        func_001681C0(resource, directory);
+    }
+    directory->vfunc5C(this);
+    if (!_ref) {
+        vfuncA0(userLoadFunction);
+    }
+    if (!_ref && userLoadFunction) {
+        ((void (*)(igExternalDirEntry*))userLoadFunction)(this);
+    }
+    if (_ref) {
+        igRef<igExternalDirEntry> entry = (igExternalDirEntry*)func_00160A90((igMetaField*)this, 1);
+        igRef<igObject>::release(entry);
+        func_0015EC00(entry, _entryName._string);
+        entry->_refType = kObjectRef;
+        entry->vfunc54(_ref);
+        entry->_index = directory->_count;
+        func_00161B00(directory, entry);
+        return true;
+    }
+    return false;
+}
 
 void igExternalDirEntry::vfunc28() {
     igDirEntry::vfunc28();
@@ -14506,7 +14540,40 @@ void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
     file->_memoryRefBufferSize += (_memSize + 3) & ~3;
 }
 
+#ifdef NON_MATCHING
+/* Shares memory entries through the file's entry pool: the pool holds, at the entry class's
+   meta index, a list of the entries met so far; an entry of the same memory type index, size
+   and counting is returned in place of this one, else this one is added and returned. */
+igDirEntry* igMemoryDirEntry::vfunc60(igIGBFile* file) {
+    igRef<igObjectList> pool = file->_entryPool;
+    if (!pool) {
+        return this;
+    }
+    int i;
+    int index = getMeta()->_index;
+    if (pool->_count <= index) {
+        func_00161BB0(pool, index + 1);
+        pool->setObject(index, NULL);
+    }
+    igRef<igObjectList> list = igDynamicCast<igObjectList>(((igObject**)pool->_data)[index]);
+    if (!list) {
+        list.instantiate(file->_temporaryMemoryPool);
+        pool->setObject(index, list);
+    }
+    int count = list->_count;
+    _index = -1;
+    for (i = 0; i < count; i++) {
+        igMemoryDirEntry* entry = ((igMemoryDirEntry**)list->_data)[i];
+        if (entry->_memTypeIndex == _memTypeIndex && entry->_memSize == _memSize && entry->_refCounted == _refCounted) {
+            return entry;
+        }
+    }
+    func_00161B00(list, this);
+    return this;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryDirEntryFP9igIGBFile);
+#endif
 
 igMetaObject* igMemoryDirEntry::getMeta() {
     return _Meta;
