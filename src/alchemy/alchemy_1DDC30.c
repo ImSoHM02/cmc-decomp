@@ -9485,7 +9485,58 @@ extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204D80);
+extern "C" int func_0015DFD0(igMetaObject* meta);
+extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index);
+
+/* Draws the node's subtree with func_00204560 as the common-traversal callback of every geometry
+   class (the node in D_00473C60), after emptying its two object lists at 0x28 and 0x2C; the
+   callbacks the list had are put back afterwards. */
+extern "C" void func_00204D80(char* object, igCommonTraversal* traversal) {
+    igTraversalFunction saved[32];
+    igTraversalFunctionList* functions = D_00473CB0;
+    igMetaObject* meta = igGeometry::_Meta;
+    int count = func_0015DFD0(meta);
+    for (int i = 0; i < count; i++) {
+        igMetaObject* sub = func_0015DF00(meta, i);
+        saved[i] = ((igTraversalFunction*)functions->_data)[sub->_id];
+        func_0022EC60(functions, sub, (igTraversalFunction)func_00204560);
+    }
+    D_00473C60 = (UnkGeometryDrawNode*)object;
+    {
+        igObjectList* list = *(igObjectList**)(object + 0x28);
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = *(igObjectList**)(object + 0x2C);
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    func_0022ED40(traversal, (igNode*)object);
+    for (int l = 0; l < count; l++) {
+        func_0022EC60(functions, func_0015DF00(meta, l), saved[l]);
+    }
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_00204FC0(char* object) {

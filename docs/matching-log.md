@@ -6127,3 +6127,8 @@ Lane on the null-default delay slot (from `9d0814b1`); no source change.
 
 ## alch344
 - func_00232410 (edge-list add, 140 instructions, 560 bytes) guarded, 87 diff (row): only the loop's temporaries differ (data and `j = i + 1` swapped between a0 and a2). Levers that worked: `int j = i + 1;` keeps the second index unfolded (the target's `(i + 1) >> 1` in `i / 2` reuses it); the count read into a local before the loop with `getCount()`/`getCapacity()` in the three inline appends (after-loop `_count` re-read). Callee `func_0013A970(list, index, count)` removes count ints (prototype in the block).
+- func_00204D80 (142 instructions, 568 bytes) exact on the first build: saves the common-traversal
+  callback of every igGeometry subclass (`func_0015DFD0` count, `func_0015DF00(meta, i)`) into
+  `igTraversalFunction saved[32]` on the frame, registers `func_00204560` for each, stores the node
+  in D_00473C60, empties its object lists at 0x28 and 0x2C (each clear in its own block, as
+  igEnvironmentMapShader2::vfunc24), traverses through `func_0022ED40` and puts the callbacks back.
