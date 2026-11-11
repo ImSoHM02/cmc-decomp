@@ -12750,7 +12750,21 @@ int igMediaFile::vfunc78() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igMediaFileFPCce);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__11igMediaFileFPCce);
+int igMediaFile::vfunc74(const char* format, ...) {
+    char buffer[0x4000];
+    if (_isBinary) {
+        return -1;
+    }
+    va_list args;
+    va_start(args, format);
+    int length = vsprintf(buffer, format, args);
+    if (_bufPos + length >= _fileSize) {
+        func_0014E750(this, _bufPos + length);
+    }
+    memcpy(_fBuf + _bufPos, buffer, length);
+    _bufPos += length;
+    return length;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__11igMediaFileFv);
 
@@ -17722,7 +17736,9 @@ int igStructMetaField::vfuncD8(void* value, const char* string, int arg) {
     return strlen(string);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__17igStructMetaFieldFPvi);
+igStringRef igStructMetaField::vfuncDC(void* value, int arg) {
+    return igStringRef(_fieldName._string);
+}
 
 int igStructMetaField::vfunc64() {
     return _alignment;
@@ -18350,13 +18366,32 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016FEC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc1A0__17igArenaMemoryPoolFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00170EE0);
+extern "C" void func_00170FC0(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
+extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
+    igArenaState* state = pool->_arenaState;
+    if (state->_count7EC == 0 || state->_ranges7E4 == NULL || state->_capacity7E8 == 0) {
+        return;
+    }
+    if (state->_count7EC < 0 || state->_capacity7E8 < 0 || state->_count7EC > state->_capacity7E8) {
+        return;
+    }
+    for (int i = 0; i < state->_count7EC; i += 2) {
+        func_00170FC0(pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]);
+    }
+    func_00164010(D_00429A10);
+    func_00164260();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00170FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001712D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001713F0);
+extern "C" char* func_001713F0(char* buffer, int size, int value, igMetaEnum* metaEnum) {
+    igStringRef name = func_0015BE60(metaEnum, value);
+    strncpy(buffer, name._string, size - 1);
+    buffer[size - 1] = 0;
+    return buffer;
+}
 
 void igArenaMemoryPool::vfunc148(const char* title) {
     char flags[256];
@@ -20389,7 +20424,12 @@ extern "C" char* func_00187F00(const char* name) {
     return func_0014F730(path._string);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__10igPsx2FileFPCc);
+extern "C" igStringRef func_00188020(const char* prefix, const char* name);
+const char* igPsx2File::vfunc9C(const char* name) {
+    igStringRef path = func_00188020(_prefix._string, name);
+    _completeFilename = path;
+    return path._string;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188020);
 
