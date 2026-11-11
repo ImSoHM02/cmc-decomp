@@ -49,7 +49,7 @@ public:
     virtual igResult vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfunc6C() = 0; /* 0x6C pure (0 in the vtable); igPsx2Thread returns D_0042B270 */ /* hand: alch63 */
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc70() = 0; /* 0x70 pure (0 in the vtable): start (igPsx2Thread creates and starts the kernel thread) */ /* hand: alch341 igResult */
     virtual igResult vfunc74() = 0; /* 0x74 pure (0 in the vtable) */ /* hand: alch64 igResult */
     virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand: alch54 */
     virtual igResult vfunc7C(void* function); /* 0x7C: sets _function unless running */ /* hand: alch54 */

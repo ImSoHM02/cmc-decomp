@@ -31,7 +31,7 @@ public:
     virtual igResult vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018B210) */ /* hand: alch63 igResult */
     virtual igResult vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018B500) */ /* hand: alch63 igResult */
     virtual igResult vfunc6C(); /* 0x6C hand: alch63 igResult; twins1, the class's vtable fills this slot (func_0018B0A0) */
-    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0) */
+    virtual igResult vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0); alch341 igResult, start */
     virtual igResult vfunc74(); /* 0x74 hand: alch64 igResult; twins1, the class's vtable fills this slot (func_0018B8B0) */
     virtual bool vfunc78(); /* 0x78 hand: twins1, alch54 bool, the class's vtable fills this slot (func_0018B860) */
     virtual igResult vfunc9C(bool wait, void** result); /* 0x9C join: waits on _threadDoneSema, hands back _result */ /* hand: rename20 */

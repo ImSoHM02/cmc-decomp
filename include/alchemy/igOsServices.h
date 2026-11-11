@@ -28,8 +28,8 @@ public:
     virtual void vfunc48(void* out);                                /* 0x48 fills a caller's stack record (func_00171D80, func_00178860) */
     virtual unsigned int vfunc4C(void* block);                      /* 0x4C usable size of a block (igMallocMemoryPool alloc, 0xC4, 0xE4, 0xEC) */
     virtual igResult vfunc50(int mode, void* address, int size);   /* 0x50 per-page work over an address range (func_00185FE0); slot 0x7C calls it with 1 */
-    virtual void vfunc54();                                         /* 0x54 placeholder */
-    virtual void vfunc58();                                         /* 0x58 placeholder */
+    virtual bool vfunc54(unsigned int address, int size);           /* 0x54 range test before mapping (func_00185BA0, alch341) */
+    virtual int vfunc58(int size);                                  /* 0x58 maps size bytes anywhere, -1 on failure (func_00185BA0, alch341) */
     virtual void vfunc5C();                                         /* 0x5C placeholder */
     virtual void vfunc60();                                         /* 0x60 placeholder */
     virtual void vfunc64();                                         /* 0x64 placeholder */
