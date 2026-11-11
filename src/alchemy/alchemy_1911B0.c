@@ -7314,7 +7314,49 @@ void igVisualContext::vfunc238(bool on) {
     _ditherState = on;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igVisualContextFff);
+extern "C" int sprintf(char* buffer, const char* format, ...);
+extern "C" void func_00164010(const char* format, ...);
+extern "C" void func_00164260();
+extern float D_00471E10; /* seconds counted since the last report */
+extern float D_00471E18; /* frame time summed since the last report */
+extern int D_00471E20; /* frames since the last report */
+extern float D_00471E28; /* frames per second at the last report */
+extern float D_00471E30; /* mean frame time (ms) at the last report */
+extern float D_003F3130; /* shortest frame since the last report */
+extern float D_00471EA8; /* longest frame since the last report */
+extern char D_00471E40[]; /* the frame-rate line */
+extern char D_00435160[];
+extern char D_00435180[];
+
+void igVisualContext::vfunc68(float time, float frameTime) {
+    D_00471E10 += time;
+    D_00471E18 += frameTime;
+    D_00471E20++;
+    if (time < D_003F3130) {
+        D_003F3130 = time;
+    }
+    if (time > D_00471EA8) {
+        D_00471EA8 = time;
+    }
+    if (D_00471E10 >= 1.5f) {
+        D_00471E28 = D_00471E20 / D_00471E10;
+        D_00471E30 = 1000.0f * D_00471E18 / D_00471E20;
+        sprintf(D_00471E40, D_00435160, 1.0f / D_00471EA8, 1.0f / D_003F3130, D_00471E28);
+        D_00471E10 = 0.0f;
+        D_00471E18 = 0.0f;
+        D_00471E20 = 0;
+        D_00471EA8 = 0.0f;
+        D_003F3130 = 1000000;
+    }
+    if (_commandLineFrameRate) {
+        if (D_00471E20 == 0) {
+            func_00164010(D_00435180, D_00471E40);
+            func_00164260();
+        }
+    } else {
+        vfunc70(0, 0, D_00471E40);
+    }
+}
 
 void igVisualContext::vfunc70(int x, int y, const char* text) {
 }

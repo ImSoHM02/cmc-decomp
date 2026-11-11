@@ -5779,3 +5779,9 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
   See the hard-functions row.
 - igMemoryDirEntry `vfunc94` (0x1510D0) looked at, not tried: 0x120 frame with many locals spilled
   to the stack (store-then-reload of `0xF0($sp)`, `0xB0($sp)` as the inner index); ~190 words.
+
+## rename28
+- Rename batch (one split, byte-identical): `vfunc70__15igVisualContextFv` -> `vfunc70__15igVisualContextFiiPCc` (`(int x, int y, const char* text)`, empty; igPsx2VisualContext has no override); `func_00246FF0(int unit, void* texCoords)` and `func_00247010(void* positions, void* normals, void* colors, void* texCoords)` declared once in `ps2layer.h` (alchemy_246400's definitions typed the same, and its four `extern int D_0047A9xx` declarations made `void*` so the stores still compile; same code); `func_0015D390` declared once in `igMetaObject.h` (`igObjectRef (igMetaObject*, igMemoryPool*)`), local declarations in 1911B0 and 1C9820 removed; igPsx2LightEntry 0x70 is `igVec3f _70` (func_001B8F40 stays exact with `_70.set(0.0f, 0.0f, 0.0f)`).
+- Exact (unguarded): `igVisualContext::vfunc68` (0x1AFAF0, 504 bytes): plain globals, then `if (_commandLineFrameRate) { if (D_00471E20 == 0) { func_00164010; func_00164260; } } else vfunc70(0, 0, D_00471E40);` (the negated test first gave the two arms swapped, 20 diff); `D_003F3130 = 1000000;` gives the target's `mtc1`/`cvt.s.w`.
+- `func_001C54C0` (CLUT builder): 37 diff of 139, registers only (row written, bare). `func_001B6630`: a local inline taking the component index gave 105 (worse than 102). `igPsx2VisualContext::vfunc15C` (rename26's `b4.txt`) 137 diff (133 vs 139), not worked.
+- Scripts in `build/rename28/`: `rename28.py` (the batch), `docs28.py`; blocks `b68.txt` (exact), `c54b.txt` (best CLUT draft), `c54c.txt`, `b1a.txt` (B6630 inline try).
