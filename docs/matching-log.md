@@ -5793,6 +5793,13 @@ Survey refresh of the guarded game functions whose rows cite only closed compile
 - `func_001C54C0` (CLUT builder): 37 diff of 139, registers only (row written, bare). `func_001B6630`: a local inline taking the component index gave 105 (worse than 102). `igPsx2VisualContext::vfunc15C` (rename26's `b4.txt`) 137 diff (133 vs 139), not worked.
 - Scripts in `build/rename28/`: `rename28.py` (the batch), `docs28.py`; blocks `b68.txt` (exact), `c54b.txt` (best CLUT draft), `c54c.txt`, `b1a.txt` (B6630 inline try).
 
+## alch307
+
+- `func_00208650` (220 bytes) exact, guard removed: `count` as an if/else with both assignments.
+- `func_00202AD0` (388 bytes) exact first try: igGeometryAttr bounding box through an igVertexArrayLock (component 0 from `_offset`), `1e20f`/`-1e20f` as plain literals, the vertex pointer computed once per min and once per max block, `min->x > v->x` / `max->x < v->x` compares.
+- `func_0020B8F0` guarded (30 diffs, registers only); row in hard-functions.md. `int last = list->_count - 1;` keeps the target's `addiu -1; sll` instead of a folded `-4` offset.
+- `func_00201B60`'s prototype widened to `igAttr*` (it pops what func_00201A90 pushes; func_0020B8F0 passes an igBlendMatricesAttr).
+
 ## alch305
 - `func_00204AB0` (1DDC30, 148 bytes) exact, bare: refuses through `func_00204BF0` (then
   `func_0022ED40(traversal, node); return;`), else `func_00204CE0`, `func_00204D80`, slot 0x7C on

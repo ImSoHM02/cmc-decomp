@@ -261,7 +261,7 @@ extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
 extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: alch278, pushes any attribute (func_00207CB0 passes a model-view matrix) */
-extern "C" void func_00201B60(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
+extern "C" void func_00201B60(igAttrStackManager* stack, igAttr* attr); /* pops what func_00201A90 pushed */
 extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00205700(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00223150(igNode* node, igCommonTraversal* traversal);
@@ -9020,7 +9020,42 @@ extern "C" void func_00202A00(igBitMask* mask, bool value) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202AD0);
+/* Computes the bounding box of the attr's vertex positions: locks component 0 from the attr's
+   offset and widens min and max (starting at +-1e20) by each vertex. */
+extern "C" void func_00202AD0(igGeometryAttr* attr, igVec3f* min, igVec3f* max) {
+    min->x = min->y = min->z = 1e20f;
+    max->x = max->y = max->z = -1e20f;
+    igVertexArrayLock lock;
+    func_001A6FF0(&lock);
+    lock._component = 0;
+    lock._access = 0;
+    lock._first = attr->_offset;
+    lock._count = 0;
+    attr->_vertexArray->vfunc64(&lock, 0);
+    for (unsigned int i = 0; i < lock._count; i++) {
+        igVec3f* v = (igVec3f*)(lock._data + i * lock._stride);
+        if (min->x > v->x) {
+            min->x = v->x;
+        }
+        if (min->y > v->y) {
+            min->y = v->y;
+        }
+        if (min->z > v->z) {
+            min->z = v->z;
+        }
+        v = (igVec3f*)(lock._data + i * lock._stride);
+        if (max->x < v->x) {
+            max->x = v->x;
+        }
+        if (max->y < v->y) {
+            max->y = v->y;
+        }
+        if (max->z < v->z) {
+            max->z = v->z;
+        }
+    }
+    attr->_vertexArray->vfunc68(&lock, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202C60);
 
@@ -9326,7 +9361,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002082C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002084F0);
 
-#ifdef NON_MATCHING
 /* A view of the group class with meta D_00472980 (traversal-table index 28; its only other
    user is game func_003147C0); the class name is unknown. */
 struct UnkMaskGroup : public igGroup {
@@ -9340,7 +9374,11 @@ extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
     int count;
     igBitMask* mask;
     mask = group->_childMask;
-    count = group->_childList ? group->_childList->_count : 0;
+    if (group->_childList) {
+        count = group->_childList->_count;
+    } else {
+        count = 0;
+    }
     for (i = 0; i < count; i++) {
         if (((unsigned int*)mask->_data)[(unsigned int)i >> 5] & (1 << (i & 0x1F))) {
             int result = func_0022EA60(traversal, ((igNode**)group->_childList->_data)[i]);
@@ -9354,9 +9392,6 @@ extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208650);
-#endif
 
 extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) {
     if (instance->_flags & 0x20) {
@@ -9599,7 +9634,52 @@ extern "C" int func_0020B760(igCompileTraversal* traversal, igEnvironmentMapShad
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B7C0);
 
+#ifdef NON_MATCHING
+extern "C" int func_00209DE0(igCommonTraversal* traversal, igNode* node);
+/* Pushes a blend-matrices attribute holding the node's selection from the current palette (the
+   last entry of the traversal's palette list), traverses the children, pops it; returns 2 on 2. */
+extern "C" int func_0020B8F0(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igBlendMatrixSelect* node = (igBlendMatrixSelect*)o;
+    igAttrStackManager* stack;
+    igBlendMatricesAttrPool* pool;
+    pool = traversal->_blendMatricesAttrPool;
+    stack = traversal->_attrStack;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igBlendMatricesAttr::instantiateFromPool);
+    }
+    igBlendMatricesAttr* attr = ((igBlendMatricesAttr**)pool->_data)[pool->_freeIndex++];
+    igNonRefCountedTransformList* list = traversal->_blendMatrixPaletteList;
+    igMatrix44f* palette = NULL;
+    if (list->_count > 0) {
+        int last = list->_count - 1;
+        palette = ((igMatrix44f**)list->_data)[last];
+    }
+    unsigned int count = node->_blendMatrixIndices->_count;
+    if (attr->_matrixCacheCapacity < count) {
+        if (attr->_matrixCache) {
+            func_00160D80(attr, attr->_matrixCache);
+        }
+        attr->_matrixCache = (igMatrix44f*)func_00160BE0(attr, count * sizeof(igMatrix44f), 16);
+        attr->_matrixCacheCapacity = count;
+    }
+    attr->_currentMatrixCount = count;
+    igMatrix44f* dst = attr->_matrixCache;
+    for (int i = 0; i < node->_blendMatrixIndices->_count; i++) {
+        func_001D9F90(dst, &palette[((int*)node->_blendMatrixIndices->_data)[i]]);
+        dst++;
+    }
+    func_00201A90(stack, attr);
+    int result = func_00209DE0(traversal, node);
+    func_00201B60(stack, attr);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
+#endif
 
 extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
 extern "C" void func_002082C0(igTraversal* traversal, const char* name);
