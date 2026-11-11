@@ -8432,7 +8432,12 @@ void igPsx2VisualContext::vfuncFC(unsigned int color) {
     func_0024CF30(_currentColor);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc100__19igPsx2VisualContextFP7igVec4f);
+void igPsx2VisualContext::vfunc100(igVec4f* colour) {
+    colour->x = 0.0078125f * (float)((_currentColor >> 24) & 0xFF);
+    colour->y = 0.003921569f * (float)((_currentColor >> 16) & 0xFF);
+    colour->z = 0.003921569f * (float)((_currentColor >> 8) & 0xFF);
+    colour->w = 0.003921569f * (float)(_currentColor & 0xFF);
+}
 
 unsigned int igPsx2VisualContext::vfunc104() {
     unsigned int color = _currentColor;
