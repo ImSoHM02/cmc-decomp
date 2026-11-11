@@ -195,6 +195,8 @@
 #include "alchemy/igVec3fList.h"
 #include "alchemy/igVec3fListList.h"
 #include "alchemy/igVertexArray.h"
+#include "alchemy/igVertexArray2.h"
+#include "alchemy/igVertexData.h"
 #include "alchemy/igVertexArrayHelper.h"
 #include "alchemy/igVertexBlendMatrixAttr.h"
 #include "alchemy/igVertexBlendMatrixAttrPool.h"
@@ -9057,10 +9059,60 @@ extern "C" void func_00202AD0(igGeometryAttr* attr, igVec3f* min, igVec3f* max) 
     attr->_vertexArray->vfunc68(&lock, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202C60);
+/* hand: alch309. A view of the attr class with meta D_0046EFE8 (the second attr kind
+   func_0020CCA0 sizes; name unknown): an igVertexArray2 at 0x0C, a first vertex at 0x20 and
+   a vertex count at slot 0x88. */
+struct UnkGeometryAttr2 : public igVisualAttribute {
+    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual unsigned int vfunc88(); /* 0x88 vertex count */
+    igRef<igVertexArray2> _vertexArray; /* 0x0C */
+    unsigned char _unknown10[0x10];
+    unsigned int _offset; /* 0x20 */
+    unsigned int getOffset() { return _offset; }
+};
+extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr);
+extern "C" void* func_001A8930(igVertexArray2* array, int kind, int index);
 
-/* igGeometryAttr's vertex array as a counted reference (out-of-line copy of an inline getter). */
-extern "C" igRef<igVertexArray> func_00202E40(igGeometryAttr* attr) {
+/* Bounding box of the attr's vertex positions: widens min and max (starting at +-1e20) by each
+   vertex of its position data (component kind 1, index 0) from _offset on. */
+extern "C" void func_00202C60(UnkGeometryAttr2* attr, igVec3f* min, igVec3f* max) {
+    min->x = min->y = min->z = 1e20f;
+    max->x = max->y = max->z = -1e20f;
+    igVertexData* data = (igVertexData*)func_001A8930(func_00202E40(attr), 1, 0);
+    if (data) {
+        unsigned int i;
+        igVec3fList* list = igDynamicCast<igVec3fList>(data->_data);
+        for (i = attr->getOffset(); i < attr->getOffset() + attr->vfunc88(); i++) {
+            igVec3f* v = &((igVec3f*)list->_data)[i];
+            if (min->x > v->x) {
+                min->x = v->x;
+            }
+            if (min->y > v->y) {
+                min->y = v->y;
+            }
+            if (min->z > v->z) {
+                min->z = v->z;
+            }
+            v = &((igVec3f*)list->_data)[i];
+            if (max->x < v->x) {
+                max->x = v->x;
+            }
+            if (max->y < v->y) {
+                max->y = v->y;
+            }
+            if (max->z < v->z) {
+                max->z = v->z;
+            }
+        }
+    }
+}
+
+/* The attr's vertex array as a counted reference (out-of-line copy of an inline getter;
+   func_00202C60 passes the result to func_001A8930, which takes an igVertexArray2). */
+extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr) {
     return attr->_vertexArray;
 }
 
@@ -10263,7 +10315,46 @@ extern "C" void func_00214070(igGraphPath* path, igMatrix44f* matrix, long time)
     func_00213F30(path, func_00213F20(path), matrix, time);
 }
 
+#ifdef NON_MATCHING
+/* Brings each child's parent list in line with the child list: a child that appears n times
+   among the children and m times among its parents is attached (slot 0x7C) or detached (slot
+   0x80) until both counts agree. */
+void igGroup::vfunc40() {
+    igNode::vfunc40();
+    int count = 0;
+    if (_childList) {
+        count = _childList->_count;
+    }
+    for (int i = 0; i < count; i++) {
+        igNodeList* list = _childList;
+        igNode* child = ((igNode**)list->_data)[i];
+        if (child) {
+            int n = 0;
+            for (int j = 0; j < count; j++) {
+                if (((igNode**)list->_data)[j] == child) {
+                    n++;
+                }
+            }
+            igNonRefCountedNodeList* parents = child->_parentList;
+            int m = 0;
+            int parentCount = parents->_count;
+            for (int k = 0; k < parentCount; k++) {
+                if (((igNode**)parents->_data)[k] == this) {
+                    m++;
+                }
+            }
+            for (int k = m; k < n; k++) {
+                child->vfunc7C(this);
+            }
+            for (int k = n; k < m; k++) {
+                child->vfunc80(this);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__7igGroupFv);
+#endif
 
 extern "C" int func_00214250(igGroup* group, igNode* child) {
     int count = group->_childList ? group->_childList->_count : 0;
