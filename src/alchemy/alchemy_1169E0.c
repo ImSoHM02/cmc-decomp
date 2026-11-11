@@ -24747,7 +24747,10 @@ extern "C" int toupper(int c);
 /* Converts name into the device path a media handle opens: a name without a known device
    prefix (D_003F06E0, the first two being cdrom devices) gets the current device (D_00470CB0);
    a cdrom path gets the part after the device upper-cased with '/' turned into '\\' and a
-   version suffix (unless it has one). The result goes to handle index's counted path. */
+   version suffix (unless it has one). The result goes to handle index's counted path.
+   Draft (colour2): one function-level `length` (also the device prefix length) for the
+   written-out appends, `text` reused for the name: 20 -> 4 diffs; only the last name append
+   (appendText) has string and length in swapped registers. */
 extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name) {
     bool plain = true;
     unsigned char cdrom = D_0046E9CC;
@@ -24755,9 +24758,10 @@ extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name) {
     const char* text;
     int end;
     int i;
+    int length;
     char* colon = strchr(name._string, ':');
     if (colon) {
-        int length = colon - name._string;
+        length = colon - name._string;
         for (int j = 0; j < 5; j++) {
             if (length == strlen(D_003F06E0[j]) && !strncasecmp(name._string, D_003F06E0[j], length)) {
                 if (j < 2) {
@@ -24774,9 +24778,12 @@ extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name) {
         if (cdrom) {
             func_0016ACE0(media->_conversionString, D_00470CB0);
             if (name._string[0] != '\\' && name._string[0] != '/') {
-                appendText(media->_conversionString, D_0042EF58);
+                length = media->_conversionString->_length;
+                func_0016AD80(media->_conversionString, D_0042EF58, length, strlen(D_0042EF58));
             }
-            appendText(media->_conversionString, name._string);
+            text = name._string;
+            length = media->_conversionString->_length;
+            func_0016AD80(media->_conversionString, text, length, strlen(text));
             end = strlen(name._string) + 6;
             for (i = 6; i < end; i++) {
                 char* p = media->_conversionString->_buffer + i;
@@ -24786,7 +24793,8 @@ extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name) {
                     *p = toupper(*p);
                 }
             }
-            appendText(media->_conversionString, D_0042EF60);
+            length = media->_conversionString->_length;
+            func_0016AD80(media->_conversionString, D_0042EF60, length, strlen(D_0042EF60));
         } else {
             func_0016ACE0(media->_conversionString, D_00470CB0);
             appendText(media->_conversionString, name._string);
@@ -24804,7 +24812,8 @@ extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name) {
                 *p = toupper(*p);
             }
         }
-        appendText(media->_conversionString, D_0042EF60);
+        length = media->_conversionString->_length;
+        func_0016AD80(media->_conversionString, D_0042EF60, length, strlen(D_0042EF60));
         text = media->_conversionString->_buffer;
         path = text == NULL ? D_003F0408 : text;
     } else {
