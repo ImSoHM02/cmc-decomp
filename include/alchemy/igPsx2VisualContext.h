@@ -129,7 +129,7 @@ public:
     virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex); /* 0x11C */ /* hand: igref1, sig17 */
     virtual void vfunc120(bool enabled); /* 0x120 */ /* hand: igref1 */
     virtual bool vfunc124(); /* 0x124 */ /* hand: alch5 */
-    virtual void vfunc128(); /* 0x128 placeholder, signature unknown */
+    virtual int vfunc128(IG_GFX_LIGHT_TYPE type); /* 0x128 takes a free light record (growing the pool by 4), clears it, stores the type, returns its id */ /* hand: rename24 */
     virtual void vfunc12C(int lightId); /* 0x12C */ /* hand: alch5 */
     virtual bool vfunc130(int lightId, bool enabled); /* alch122: bool, true when the light ends in the wanted state (false: no free hardware slot) */ /* 0x130 signature from 1027D0's calls */ /* hand: vtab8 (func_001B9650) */
     virtual bool vfunc134(int lightId); /* 0x134 */ /* hand: alch5 */
@@ -142,7 +142,7 @@ public:
     virtual void vfunc150(int lightId, igVec4f& color); /* 0x150 */ /* hand: alch19 */
     virtual void vfunc154(int lightId, const igVec3f& position); /* 0x154 */ /* hand: alch114 */
     virtual void vfunc158(int lightId, igVec3f& position); /* 0x158 */ /* hand: alch19 */
-    virtual void vfunc15C(); /* 0x15C placeholder, signature unknown */
+    virtual void vfunc15C(int lightId, const igVec3f& direction); /* 0x15C stores the direction when it changed, recomputes the normalised light vector */ /* hand: rename24 */
     virtual void vfunc160(int lightId, igVec3f& direction); /* 0x160 */ /* hand: alch19 */
     virtual void vfunc164(int lightId, float cutoff); /* 0x164 */ /* hand: alch111 spot cutoff angle */
     virtual float vfunc168(int lightId); /* 0x168 */ /* hand: alch19 */

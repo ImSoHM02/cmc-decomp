@@ -3527,18 +3527,18 @@ igMetaObject* igVertexArray1_1::getStaticMeta() {
     return _Meta;
 }
 
-igMetaField* D_00471B20;
+igMetaField* igPsx2VertexArray1_1_k_pBlendedVertsList;
 igMetaField* D_00471B28;
-igMetaField* D_00471B30;
+igMetaField* igPsx2VertexArray1_1_k_pWaitSeqList;
 igMetaField* D_00471B38;
-igMetaField* D_00471B40;
+igMetaField* igPsx2VertexArray1_1_k_lSequence;
 igMetaField* D_00471B48;
-igMetaField* D_00471B50;
+igMetaField* igPsx2VertexArray1_1_k_multipassCompiled;
 
 void igPsx2VertexArray1_1::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_001252B0};
     static const char* names[] = {"_pBlendedVertsList", "_pBlendedNormsList", "_pWaitSeqList", "_lastArrayUsed", "_lSequence", "_textureCoordCompiled", "_multipassCompiled"};
-    static igMetaField** slots[] = {&D_00471B20, &D_00471B28, &D_00471B30, &D_00471B38, &D_00471B40, &D_00471B48, &D_00471B50};
+    static igMetaField** slots[] = {&igPsx2VertexArray1_1_k_pBlendedVertsList, &D_00471B28, &igPsx2VertexArray1_1_k_pWaitSeqList, &D_00471B38, &igPsx2VertexArray1_1_k_lSequence, &D_00471B48, &igPsx2VertexArray1_1_k_multipassCompiled};
     static int offsets[] = {0x30, 0x34, 0x38, 0x3C, 0x40, 0x48, 0x88};
     igMetaObject* meta = _Meta;
     int first = func_0015E070(meta);
@@ -4851,7 +4851,58 @@ void igImage::vfunc88(int x, int y, const void* src) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc80__7igImageFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__7igImageFv);
+int igImage::vfuncA8(igFile* file) {
+    int imageSize;
+    unsigned int depth;
+    int bytesPerRow;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    file->vfunc64(&_imageSize, 4, 1);
+    file->vfunc64(&_pz, 4, 1);
+    file->vfunc64(&_px, 4, 1);
+    file->vfunc64(&_py, 4, 1);
+    _ps = 1;
+    _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+    _localImage = true;
+    file->vfunc64(_pImage, 1, _imageSize);
+    file->vfunc60();
+    switch (_pz) {
+    case 1:
+        _pfmt = (IG_GFX_TEXTURE_FORMAT)0;
+        break;
+    case 2:
+        _pfmt = (IG_GFX_TEXTURE_FORMAT)3;
+        break;
+    case 3:
+        _pfmt = (IG_GFX_TEXTURE_FORMAT)5;
+        break;
+    case 4:
+        _pfmt = (IG_GFX_TEXTURE_FORMAT)7;
+        break;
+    default:
+        _pfmt = (IG_GFX_TEXTURE_FORMAT)5;
+        _pz = 3;
+        break;
+    }
+    IG_GFX_TEXTURE_FORMAT format = _pfmt;
+    func_001A27B0(this, format, _px, _py, &imageSize, &depth, &bytesPerRow);
+    _bytesPerRow = bytesPerRow;
+    func_001A2F10(format, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    _bitsInt = bitsInt;
+    _bitsIdx = bitsIdx;
+    _bitsRed = bitsRed;
+    _bitsGrn = bitsGrn;
+    _bitsBlu = bitsBlu;
+    _bitsAlpha = bitsAlpha;
+    _bitsDepth = bitsDepth;
+    _order = 100;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2180);
 
@@ -6791,7 +6842,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFiiUc);
 
 unsigned char igVertexArray2Helper::vfuncB4(int component, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 6, 0);
@@ -8700,7 +8751,43 @@ int igPsx2Image::vfunc9C(igFile* file) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFv);
+int igPsx2Image::vfuncA8(igFile* file) {
+    int imageSize;
+    unsigned int depth;
+    int bytesPerRow;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    file->vfunc64(&_imageSize, 4, 1);
+    file->vfunc64(&_pz, 4, 1);
+    file->vfunc64(&_px, 4, 1);
+    file->vfunc64(&_py, 4, 1);
+    _ps = 1;
+    _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+    _localImage = true;
+    file->vfunc64(_pImage, 1, _imageSize);
+    file->vfunc60();
+    _pfmt = func_001A3380(_pz);
+    func_001A3B40(this);
+    IG_GFX_TEXTURE_FORMAT format = _pfmt;
+    func_001A27B0(this, format, _px, _py, &imageSize, &depth, &bytesPerRow);
+    _bytesPerRow = bytesPerRow;
+    func_001A2F10(format, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    _bitsInt = bitsInt;
+    _bitsIdx = bitsIdx;
+    _bitsRed = bitsRed;
+    _bitsGrn = bitsGrn;
+    _bitsBlu = bitsBlu;
+    _bitsAlpha = bitsAlpha;
+    _bitsDepth = bitsDepth;
+    _order = 0x66;
+    igObjectRef::release(file);
+    return 1;
+}
 
 void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
     vfunc70(format);
@@ -9189,7 +9276,44 @@ bool igPsx2VisualContext::vfunc124() {
     return _bLightingEnabled;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc128__19igPsx2VisualContextFv);
+extern "C" char D_004369F0[];
+extern "C" char D_00435710[];
+extern "C" bool D_0046EA20;
+
+int igPsx2VisualContext::vfunc128(IG_GFX_LIGHT_TYPE type) {
+    igPsx2LightList* list = (igPsx2LightList*)_pLightList;
+    if (list->_activeCount <= 0) {
+        list->_data = (igPsx2LightEntry*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2LightEntry));
+        memset(list->at(list->_count), 0, 4 * sizeof(igPsx2LightEntry));
+        IG_REPORT_WARNING(D_0046EA20, D_004369F0, D_00435710, list->_count);
+        if (list->_activeCapacity < 4) {
+            list->_active = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_active, 4 * sizeof(unsigned short));
+            list->_activeCapacity = 4;
+        }
+        for (int i = 0; i < 4; i++) {
+            list->_active[i] = list->_count + i;
+        }
+        list->_activeCount = 4;
+        list->_count += 4;
+    }
+    int index = list->_active[list->_activeCount - 1];
+    list->_activeCount--;
+    igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(index);
+    func_001B8F40(light);
+    light->_08 = type;
+    switch (type) {
+    case 0:
+        light->_6C = 0;
+        break;
+    case 1:
+        light->_6C = 1;
+        break;
+    case 2:
+        light->_6C = 2;
+        break;
+    }
+    return index;
+}
 
 #ifdef NON_MATCHING
 /* 1 diff: the target tests light again and leaves on NULL (see hard-functions.md) */
@@ -9304,7 +9428,7 @@ void igPsx2VisualContext::vfunc144(int lightId, const igVec4f& color) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFiRC7igVec3f);
 
 void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);

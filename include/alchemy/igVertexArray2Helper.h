@@ -47,7 +47,7 @@ public:
     virtual void vfuncA4(int index, igVec4f* colour); /* 0xA4 hand: alch185, rename15; vfuncA0's colour unpacked by func_001DCC60(colour, 1, packed) */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual float vfuncAC(int component, int index); /* 0xAC float component of a position/normal element (igFloatList, igVec2f/3f/4fList data); 0.0f otherwise; vfuncB4's float twin */ /* hand: rename19 */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual void vfuncB0(int component, int index, unsigned char value); /* 0xB0 stores a byte component of colour element index; vfuncB4's setter twin */ /* hand: rename24 */
     virtual unsigned char vfuncB4(int component, int index); /* 0xB4 byte component of colour element index (igUnsignedCharList by _componentSize, 3-byte, igVec4ucList data) */ /* hand: rename17 */
     virtual void vfuncB8(int unit, int index, const igVec2f* value); /* 0xB8 hand: alch69, sets an igVec2fList element of kind 4 (texture coordinates) */
     virtual void vfuncBC(int unit, int index, igVec2f* out); /* 0xBC hand: alch69, copies out an igVec2fList element of kind 4 */

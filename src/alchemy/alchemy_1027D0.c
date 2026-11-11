@@ -4745,7 +4745,41 @@ void igGeometrySetAttr::vfunc68() {
 void igGeometrySetAttr::vfunc60(igVisualContext* context) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__11igLightAttrFP15igVisualContext);
+void igLightAttr::vfunc58(igVisualContext* context) {
+    if (_lightId == -1) {
+        _lightId = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc128(_lightType);
+        _vc = context;
+        _changed = true;
+    }
+    if (!_cacheable || _changed) {
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc144(_lightId, _ambient);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc13C(_lightId, _diffuse);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc14C(_lightId, _specular);
+        switch (_lightType) {
+        case 1:
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc174(_lightId, _attenuation);
+            break;
+        case 2:
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc164(_lightId, _cutoff);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc16C(_lightId, _falloff);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc174(_lightId, _attenuation);
+            break;
+        }
+        _changed = false;
+    }
+    switch (_lightType) {
+    case 0:
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc15C(_lightId, _direction);
+        break;
+    case 1:
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc154(_lightId, _position);
+        break;
+    case 2:
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc15C(_lightId, _direction);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc154(_lightId, _position);
+        break;
+    }
+}
 
 void igLightAttr::vfunc68() {
     if (_lightId != -1 && _vc) {
