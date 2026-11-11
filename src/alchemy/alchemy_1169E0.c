@@ -19600,7 +19600,46 @@ extern "C" igDirectory* func_00168720(igResource* resource, const char* name) {
     return func_00168D40(resource, file);
 }
 
+#ifdef NON_MATCHING
+/* As func_00168720, but an asynchronous resource queues the new file on its load queue (with a
+   second loaded count) and returns it instead of reading it now. */
+extern "C" igDirectory* func_001689F0(igResource* resource, const char* name) {
+    igDirectory* directory = func_00168110(resource, name);
+    if (directory) {
+        directory->_loadedRefCount++;
+        return directory;
+    }
+    igRef<igIGBFile> file(igIGBFile::instantiateFromPool(resource->_temporaryMemoryPool), igTakeOver);
+    file->_sharingState = resource->_IGBSharingState;
+    file->_forceChunkSize = resource->_IGBChunkSize;
+    if (resource->_temporaryMemoryPool) {
+        file->setTemporaryMemoryPool(resource->_temporaryMemoryPool);
+    }
+    if (resource->_dataMemoryPool) {
+        file->setDataMemoryPool(resource->_dataMemoryPool);
+    }
+    if (resource->_objectMemoryPool) {
+        file->setObjectMemoryPool(resource->_objectMemoryPool);
+    }
+    if (resource->_asyncLoadState == true) {
+        file->_autoReadFilePostProcessState = resource->_postProcessAsyncronousFilesState;
+    }
+    file->_validState = false;
+    file->_loadPendingState = true;
+    file->setName(name);
+    file->_managingResource = resource;
+    file->_loadedRefCount++;
+    func_001681C0(resource, file);
+    if (!resource->_asyncLoadState) {
+        return func_00168D40(resource, file);
+    }
+    file->_loadedRefCount++;
+    resource->_loadQueue->vfunc60(file, true);
+    return file;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001689F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168D40);
 

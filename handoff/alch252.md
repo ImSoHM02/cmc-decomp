@@ -18,9 +18,9 @@ Open targets, in order
    parameters land in the wrong s-registers (target: name s3, out s5, size s4; locals count s2,
    parts s1, length s0, pointers s6) and the target tests 'P' then 'Q' with an if chain (a
    `switch` gave beq order). Next: a third try only after the parameter registers move.
-2. func_001689F0 (848 bytes): twin of func_00168720 (alch356, exact), but func_00168110 returns
-   an igRef by value there (sp+0x58), the file ref is spilled (sp+0x5C), and an async tail calls
-   `resource->_unk1C->vfunc60(file, true)` (igQueue slot 0x60). Write it from 168720's C.
+2. func_001689F0 (844 bytes): guarded at 23 diffs (two tries), written from func_00168720's C;
+   only the async tail's igRef release differs (target copies s0 to a0). Row in hard-functions
+   has the next step; one try left.
 3. vfunc68__9igElfFileFv: blocked on slot 0x68 `(table, int)` and 0x64 taking no arguments
    (proposed-names alch359). Rename batch first.
 4. cands_range.py from 0x160000: func_00160060 (spilled locals, fp register), vfunc1A0 of
