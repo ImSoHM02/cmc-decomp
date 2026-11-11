@@ -5433,7 +5433,31 @@ bool igVertexBlendMatrixAttr::vfunc74(igVisualContext* context) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115310);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__27igVertexBlendMatrixListAttrFP15igVisualContext);
+extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+extern "C" void func_00115310(igVertexBlendMatrixListAttr* attr, igMatrix44f* transform, igMatrix44f* inverse);
+extern igMetaField* igMatrixObject_k_m;
+
+void igVertexBlendMatrixListAttr::vfunc58(igVisualContext* context) {
+    int count = _matrixList->_count;
+    if (!_isSkeletonTransformSet) {
+        func_00115310(this, &_skeletonTransform, &_skeletonInverseTransform);
+    }
+    if (_matrixCache == NULL && count > 0) {
+        _matrixCache = func_00160BE0(this, count * sizeof(igMatrix44f), 16);
+        _currentMatrixCount = count;
+    }
+    int i;
+    if (!_isSkeletonTransformIdentity) {
+        for (i = 0; i < count; i++) {
+            func_001D9B90(&((igMatrix44f*)_matrixCache)[i], &_skeletonTransform, (igMatrix44f*)((char*)((igObject**)_matrixList->_data)[i] + igMatrixObject_k_m->_offset));
+        }
+    } else {
+        for (i = 0; i < count; i++) {
+            func_001D9F90(&((igMatrix44f*)_matrixCache)[i], (igMatrix44f*)((char*)((igObject**)_matrixList->_data)[i] + igMatrixObject_k_m->_offset));
+        }
+    }
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(count, (igMatrix44f*)_matrixCache);
+}
 
 void igVertexBlendMatrixListAttr::vfunc60(igVisualContext* context) {
 }

@@ -5378,7 +5378,44 @@ int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_G
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__12igIndexArrayFUiUi22IG_GFX_INDEX_DATA_SIZEP15igVisualContext);
+int igIndexArray::vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
+    unsigned int count = _numIndices < numIndices ? _numIndices : numIndices;
+    unsigned int* old32 = NULL;
+    unsigned short* old16 = NULL;
+    vfunc84();
+    if (dataSize == IG_GFX_INDEX_SIZE_16_BIT) {
+        old16 = (unsigned short*)_indexData;
+    } else {
+        old32 = (unsigned int*)_indexData;
+    }
+    _indexData = NULL;
+    _numIndices = 0;
+    int result = vfunc54(numIndices, usageFlags, dataSize, context);
+    if (old16 != NULL) {
+        if (dataSize == IG_GFX_INDEX_SIZE_16_BIT) {
+            memcpy(_indexData, old16, count * 2);
+        } else {
+            unsigned int i;
+            unsigned int* dst = (unsigned int*)_indexData;
+            for (i = 0; i < count; i++) {
+                dst[i] = old16[i];
+            }
+        }
+        func_0014F610(old16);
+    } else {
+        if (dataSize == IG_GFX_INDEX_SIZE_32_BIT) {
+            memcpy(_indexData, old32, count * 4);
+        } else {
+            unsigned short* dst = (unsigned short*)_indexData;
+            for (unsigned int i = 0; i < count; i++) {
+                dst[i] = old32[i];
+            }
+        }
+        func_0014F610(old32);
+    }
+    vfunc88();
+    return result;
+}
 
 void igIndexArray::vfunc88() {
 }
@@ -6453,9 +6490,26 @@ igVec3f* igVertexArray2Helper::vfunc94(int index) {
     return &((igVec3f*)list->_data)[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc98__20igVertexArray2HelperFi8igVec4uc);
+void igVertexArray2Helper::vfunc98(int index, igVec4uc colour) {
+    igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
+    if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
+        ((igUnsignedIntList*)vertexData->_data._ptr)->set(index, *(unsigned int*)&colour);
+    } else if (igVec4ucList::_Meta == vertexData->_data->getMeta()) {
+        ((igVec4ucList*)vertexData->_data._ptr)->set(index, colour);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__20igVertexArray2HelperFiPC7igVec4f);
+void igVertexArray2Helper::vfunc9C(int index, const igVec4f* colour) {
+    igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
+    if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
+        igUnsignedIntList* list = (igUnsignedIntList*)vertexData->_data._ptr;
+        list->set(index, func_001DC8D0(colour, 1));
+    } else if (igVec4ucList::_Meta == vertexData->_data->getMeta()) {
+        igVec4ucList* list = (igVec4ucList*)vertexData->_data._ptr;
+        unsigned int packed = func_001DC8D0(colour, 1);
+        list->set(index, *(igVec4uc*)&packed);
+    }
+}
 
 unsigned int igVertexArray2Helper::vfuncA0(int index) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
@@ -8170,7 +8224,39 @@ bool igPsx2Image::vfuncAC() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMAT21IG_GFX_TEXTURE_FORMATUiUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMATb);
+extern "C" void func_001B8840(unsigned short* dst, const unsigned char* src, int count);
+extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int count);
+extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int count);
+extern "C" void func_001B8740(unsigned short* dst, const unsigned int* src, int count);
+extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int count);
+extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int count);
+extern "C" void func_001B84D0(unsigned int* dst, const unsigned short* src, int count);
+extern "C" void func_001B87C0(unsigned short* dst, const unsigned int* src, int count);
+
+igImageConvertFunc igPsx2ImageConvert::vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) {
+    igImageConvertFunc result;
+    switch (format) {
+    case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+        result = reverse ? (igImageConvertFunc)func_001B8840 : (igImageConvertFunc)func_001B88B0;
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+        result = reverse ? (igImageConvertFunc)func_001B83E0 : (igImageConvertFunc)func_001B8740;
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+        result = reverse ? (igImageConvertFunc)func_001B8460 : (igImageConvertFunc)func_001B8690;
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        result = reverse ? (igImageConvertFunc)func_001B84D0 : (igImageConvertFunc)func_001B87C0;
+        break;
+    case IG_GFX_TEXTURE_FORMAT_X_4:
+        result = reverse ? (igImageConvertFunc)func_001A40D0 : (igImageConvertFunc)func_001A4030;
+        break;
+    default:
+        result = NULL;
+        break;
+    }
+    return result;
+}
 
 extern "C" void func_001B8370(unsigned int* dst, const unsigned char* src, int count, igClut* clut) {
     unsigned int* table;
@@ -8787,7 +8873,31 @@ extern "C" void func_001BA250(igPsx2VisualContext* context, igPsx2LightEntry* li
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BA280);
+extern const float D_004373E0[4]; /* zeroes */
+
+/* Resets a material record: zero colours, _48 = 2. */
+extern "C" void func_001BA280(igPsx2Material* material) {
+    material->_14.x = D_004373E0[0];
+    material->_14.y = D_004373E0[1];
+    material->_14.z = D_004373E0[2];
+    material->_14.w = D_004373E0[3];
+    material->_04.x = D_004373E0[0];
+    material->_04.y = D_004373E0[1];
+    material->_04.z = D_004373E0[2];
+    material->_04.w = D_004373E0[3];
+    material->_34.x = D_004373E0[0];
+    material->_34.y = D_004373E0[1];
+    material->_34.z = D_004373E0[2];
+    material->_34.w = D_004373E0[3];
+    material->_24.x = D_004373E0[0];
+    material->_24.y = D_004373E0[1];
+    material->_24.z = D_004373E0[2];
+    material->_24.w = D_004373E0[3];
+    material->_44 = 0.0f;
+    material->_48 = 2;
+    material->_4C = IG_GFX_MATERIAL_COMPONENT_NONE;
+    material->_00 = 0;
+}
 
 void igPsx2VisualContext::vfunc18C(const igVec4f& color) {
     if (((igPsx2Material*)_currentMaterial)->_14 == color) {
@@ -10155,7 +10265,28 @@ unsigned int igPsx2ParticleArray::vfunc58(void* data) {
     return _arrayIndex - 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc60__19igPsx2ParticleArrayFUi);
+extern igPsx2Particle D_00472130; /* the record vfunc60 fills and returns */
+extern "C" void func_00253320(void* format, int index, float* v0, float* v1, float* v2);
+extern "C" void func_002533E0(void* format, int index, float* v0, float* v1, float* v2);
+extern "C" void func_00253530(void* format, int index, float* v0, float* v1, float* v2);
+extern "C" void func_002536A0(void* format, int index, float* v);
+
+float* igPsx2ParticleArray::vfunc60(unsigned int index) {
+    if (!_hardwareSupport) {
+        return igParticleArray::vfunc60(index);
+    }
+    if (index >= _arrayIndex) {
+        return NULL;
+    }
+    func_001A4720(&D_00472130);
+    _currentEditIndex = index;
+    void* format = _ps2ParticleFormat;
+    func_00253320(format, index, &D_00472130._00.x, &D_00472130._0C.x, &D_00472130._18.x);
+    func_002533E0(format, index, &D_00472130._24, &D_00472130._34, &D_00472130._44);
+    func_00253530(format, index, &D_00472130._54, &D_00472130._5C, &D_00472130._64);
+    func_002536A0(format, index, &D_00472130._6C);
+    return &D_00472130._00.x;
+}
 
 void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
     igParticle copy(particle);
