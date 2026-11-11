@@ -12182,7 +12182,46 @@ extern "C" igResult func_001473B0(igIGBFile* file) {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+/* Builds the IGB file's alignment buffer from the resource manager's alignment type names: a
+   header of (buffer size, 1, count), the name lengths + 1, then the names. */
+extern "C" igResult func_001475F0(igIGBFile* file) {
+    int i;
+    int j;
+    int* header;
+    int* lengths;
+    char* names;
+    igRef<igStringObjList> typeNames(D_00470910->_alignmentStrings);
+    file->_alignmentCount = typeNames ? typeNames->_count : 0;
+    file->_alignmentBufferSize = file->_alignmentCount * sizeof(int) + 0xC;
+    for (i = 0; i < file->_alignmentCount; i++) {
+        const char* text = ((igStringObj**)typeNames->_data)[i]->_buffer;
+        file->_alignmentBufferSize += strlen(text == NULL ? D_003F0408 : text) + 1;
+    }
+    file->_alignmentBuffer = (char*)file->_temporaryMemoryPool->alloc(file->_alignmentBufferSize, 16);
+    header = (int*)file->_alignmentBuffer;
+    lengths = header + 3;
+    header[0] = file->_alignmentBufferSize;
+    header[1] = 1;
+    header[2] = file->_alignmentCount;
+    for (j = 0; j < file->_alignmentCount; j++) {
+        const char* text = ((igStringObj**)typeNames->_data)[j]->_buffer;
+        lengths[j] = strlen(text == NULL ? D_003F0408 : text) + 1;
+    }
+    names = (char*)(lengths + file->_alignmentCount);
+    for (j = 0; j < file->_alignmentCount; j++) {
+        const char* text = ((igStringObj**)typeNames->_data)[j]->_buffer;
+        strcpy(names, text == NULL ? D_003F0408 : text);
+        names += lengths[j];
+    }
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(file->_alignmentBuffer, file->_alignmentCount + 3);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001475F0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" igResult func_00147840(igIGBFile* file) {

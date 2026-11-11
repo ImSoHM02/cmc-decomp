@@ -6152,3 +6152,6 @@ Lane on the null-default delay slot (from `3ca24513`).
   in D_00473C60, empties its object lists at 0x28 and 0x2C (each clear in its own block, as
   igEnvironmentMapShader2::vfunc24), traverses through `func_0022ED40` and puts the callbacks back.
 - func_00209BA0 (igAttrSet traversal, 144 instructions, 576 bytes) guarded, 29 diff (row): the structure is exact with pointer loops and the inline `stack->push(attr)`; only the s-register colouring of the loop locals differs.
+
+## alch345
+- func_001475F0 (IGB alignment buffer, 145 instructions, 580 bytes) guarded, 6 diff (row): exact but for the second loop's counter and `j * 4` temp swapped (s3/s4); the same colouring puzzle as its twin `func_00147840`. Levers that worked: a `header` local for the three header stores; the nulldef2 ternary `text == NULL ? D_003F0408 : text` in each loop; `typeNames ? typeNames->_count : 0` into the field.
