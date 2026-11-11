@@ -5429,3 +5429,9 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Not tried (clock): igLocationTable vfunc6C with `getCapacity()` and `getCount()` in the grow test (block `build/rename14/t1.txt`), `func_00228D00`, `func_0016DAA0`, `func_00224A60`.
 - Scripts in `build/rename14/`: `rn14.py` (the batch), `rn14b.py`, `docs14.py`; block `t1.txt`.
 - GATES rename14: build OK, gates 4/4 passed, 0 WARN/HIT, 0 better (0 now 100%), 0 worse, 0 new; matched functions 8425 -> 8425
+
+## alch283
+- Exact: igThreadManager::vfunc5C and igPsx2ThreadManager::vfunc5C (`_threadList->find(thread)` with no list local: the item is stored before the list is read; Psx2 declares `priority`, `id`, `index` in that order for the s0/s1 split); igMediaFile::vfunc88 and igPsx2File::vfunc88 (`int i = 0;` before the clamp `if`: the loop then has no preheader and the `li 10` stays in the body); `func_0016DAA0` (`igRef<igThread> thread(igThread::instantiateFromPool(func_001523F0()), igTakeOver)`, `_isMaster = true`, slot 0xD4, `D_00470B30->vfunc58(thread)`; no zero tag byte here). `func_0016DB50` unguarded.
+- Not exact: `func_00228D00` (hard-functions row: an inline igTDataList swap gets to 17 diffs, needs a ruling).
+- Scripts in `build/alch283/`: rename14's apply.py, guard.py, sh.py, cands2.py (paths set), docs283.py; blocks ok1.txt, ok2.txt, d1.txt (exact), c1.txt (func_00228D00 test).
+- GATES alch283: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 8429 -> 8434

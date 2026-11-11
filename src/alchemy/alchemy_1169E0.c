@@ -17353,7 +17353,14 @@ void igThreadManager::vfunc28() {
     _sema->vfunc54();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016DAA0);
+/* Starts the thread manager: creates it, then registers the calling thread as the master one. */
+extern "C" void func_0016DAA0() {
+    D_00470B30 = igThreadManager::instantiateFromPool(func_001523F0());
+    igRef<igThread> thread(igThread::instantiateFromPool(func_001523F0()), igTakeOver);
+    thread->_isMaster = true;
+    thread->vfuncD4();
+    D_00470B30->vfunc58(thread);
+}
 
 /* Shuts the thread manager down: drops the calling thread from it, then releases both. */
 extern "C" void func_0016DB50() {
