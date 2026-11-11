@@ -11978,7 +11978,40 @@ igMetaObject* igPlanarShadowShader::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc24__20igPlanarShadowShaderFv);
+/* Releases the shared shadow attributes vfunc20 made when the last instance of the class goes
+   (the globals are not cleared). */
+void igPlanarShadowShader::vfunc24() {
+    if (!func_0015D920(getMeta(), true)) {
+        if (D_00473DA8) {
+            igObjectRef::release(D_00473DA8);
+        }
+        if (D_00473DB0) {
+            igObjectRef::release(D_00473DB0);
+        }
+        if (D_00473DB8) {
+            igObjectRef::release(D_00473DB8);
+        }
+        if (D_00473DC0) {
+            igObjectRef::release(D_00473DC0);
+        }
+        if (D_00473DC8) {
+            igObjectRef::release(D_00473DC8);
+        }
+        if (D_00473DD8) {
+            igObjectRef::release(D_00473DD8);
+        }
+        if (D_00473DD0) {
+            igObjectRef::release(D_00473DD0);
+        }
+        if (D_00473DE0) {
+            igObjectRef::release(D_00473DE0);
+        }
+        if (D_00473DE8) {
+            igObjectRef::release(D_00473DE8);
+        }
+    }
+    igGroup::vfunc24();
+}
 
 void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blendMat) {
     func_00161B00(_geoms, geom);
