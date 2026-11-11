@@ -138,6 +138,7 @@ struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; 
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igObject>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
 struct igPsx2TexList { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; igPsx2TexEntry* _data; /* _free: ids of freed texture slots, as igPsx2ClutList (alch295) */ bool isUsed(int texture) { if (texture < _count && texture >= 0) { for (int i = 0; i < _freeCount; i++) { if (texture == _free[i]) { return false; } } return true; } return false; } igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
+struct igPngSigBits { unsigned char red; unsigned char green; unsigned char blue; unsigned char gray; unsigned char alpha; }; /* libpng's png_color_8 (the sBIT chunk) */
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
 extern int D_00471F98[]; /* counts redundant blend source sets, per stage */
 extern int D_00471FB8[]; /* counts redundant blend constant sets, per stage */
@@ -4944,7 +4945,7 @@ void igImage::vfunc88(int x, int y, const void* src) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc80__7igImageFv);
 
-int igImage::vfuncA8(igFile* file) {
+bool igImage::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
     int bytesPerRow;
@@ -5000,7 +5001,7 @@ int igImage::vfuncA8(igFile* file) {
 /* Load an image from an open file: the image's own slot 0x98 first; otherwise the raw header
    (size, width, height, depth, 1, packed channel bits, two skipped words) and the pixels, closing
    the file; then the derived sizes and bit counts, order 100. */
-extern "C" int func_001A2180(igImage* image, igFile* file) {
+extern "C" bool func_001A2180(igImage* image, igFile* file) {
     int skipped;
     unsigned int bits;
     int imageSize;
@@ -5054,7 +5055,61 @@ bool igImage::vfunc98(igFile* file) {
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__7igImageFPCc);
+/* Loads the image from a file: frees the pixels, clears the channel bits, takes the name, then
+   tries vfunc94 (by extension); failing that, reads the file's first word and loads the Alchemy
+   image formats by their magic (either byte order), through vfuncA8 or func_001A2180. */
+bool igImage::vfunc7C(const char* name) {
+    if (_pImage && _localImage) {
+        func_0014F610(_pImage);
+    }
+    _pImage = NULL;
+    _bitsInt = 0;
+    _bitsIdx = 0;
+    _bitsRed = 0;
+    _bitsGrn = 0;
+    _bitsBlu = 0;
+    _bitsAlpha = 0;
+    _bitsDepth = 0;
+    func_0019FC00(this, igStringRef(name));
+    if (vfunc94(name) == true) {
+        if (_pfmt < 0) {
+            _pfmt = func_001A3380(_pz);
+            unsigned int bitsInt;
+            unsigned int bitsIdx;
+            unsigned int bitsRed;
+            unsigned int bitsGrn;
+            unsigned int bitsBlu;
+            unsigned int bitsAlpha;
+            unsigned int bitsDepth;
+            func_001A2F10(_pfmt, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+            _bitsInt = bitsInt;
+            _bitsIdx = bitsIdx;
+            _bitsRed = bitsRed;
+            _bitsGrn = bitsGrn;
+            _bitsBlu = bitsBlu;
+            _bitsAlpha = bitsAlpha;
+            _bitsDepth = bitsDepth;
+        }
+        return true;
+    }
+    igRef<igFile> file(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    unsigned int magic;
+    if (!file->vfunc5C(name, D_00434710)) {
+        return false;
+    }
+    file->vfunc64(&magic, 4, 1);
+    switch (magic) {
+    case 0x1F295FF4:
+    case 0xF45F291F:
+        return vfuncA8(file);
+    case 0x312A57F2:
+    case 0xF2572A31:
+        return func_001A2180(this, file);
+    default:
+        file->vfunc60();
+        return false;
+    }
+}
 
 bool igImage::vfunc94(const char* name) {
     return false;
@@ -7848,7 +7903,96 @@ extern "C" int func_001B0490(igFileImagePng* image, void* png, void* info, void*
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B05C0);
+/* Picks the texture format for a PNG of the given bit depth and colour type: the source pixel
+   format goes to *format, the returned format narrows it by the significant bits when the file
+   has them (sigBits); -1 for a combination it can't load. */
+extern "C" int func_001B05C0(igFileImagePng* image, int bitDepth, int colorType, igPngSigBits* sigBits, int* format) {
+    int result = -1;
+    *format = result;
+    switch (colorType) {
+    case 0:
+        switch (bitDepth) {
+        case 1:
+        case 2:
+        case 4:
+        case 8:
+        case 16:
+            *format = 0;
+            result = *format;
+            break;
+        }
+        break;
+    case 2:
+        switch (bitDepth) {
+        case 8:
+        case 16:
+            *format = 5;
+            result = *format;
+            if (sigBits) {
+                if (sigBits->red == 3 && sigBits->green == 3 && sigBits->blue == 2) {
+                    result = 4;
+                } else if (sigBits->red == 5 && sigBits->green == 6 && sigBits->blue == 5) {
+                    result = 10;
+                } else if (sigBits->red == 8 && sigBits->green == 8 && sigBits->blue == 8) {
+                    result = 5;
+                }
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (bitDepth) {
+        case 8:
+            *format = 0x10000;
+            result = *format;
+            break;
+        case 4:
+        case 2:
+        case 1:
+            *format = 0x10000;
+            result = 0x10001;
+            break;
+        }
+        break;
+    case 4:
+        switch (bitDepth) {
+        case 8:
+        case 16:
+            *format = 3;
+            result = *format;
+            if (sigBits) {
+                if (sigBits->gray == 4 && sigBits->alpha == 4) {
+                    result = 2;
+                } else if (sigBits->gray == 8 && sigBits->alpha == 8) {
+                    result = 3;
+                }
+            }
+            break;
+        }
+        break;
+    case 6:
+        switch (bitDepth) {
+        case 8:
+        case 16:
+            *format = 7;
+            result = *format;
+            if (sigBits) {
+                if (sigBits->red == 5 && sigBits->green == 5 && sigBits->blue == 5 && sigBits->alpha == 1) {
+                    result = 8;
+                } else if (sigBits->red == 2 && sigBits->green == 2 && sigBits->blue == 2 && sigBits->alpha == 2) {
+                    result = 6;
+                } else if (sigBits->red == 4 && sigBits->green == 4 && sigBits->blue == 4 && sigBits->alpha == 4) {
+                    result = 9;
+                } else if (sigBits->red == 8 && sigBits->green == 8 && sigBits->blue == 8 && sigBits->alpha == 8) {
+                    result = 7;
+                }
+            }
+            break;
+        }
+        break;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePngFPCc);
 
@@ -8153,7 +8297,89 @@ void igPsx2VisualContext::vfuncB8(int id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFiPi);
+void igPsx2VisualContext::vfuncBC(int index, int* handle) {
+    igPsx2BufEntry* buffer = ((igPsx2BufList*)_pBufList)->at(index);
+    igPsx2TexEntry* entry = NULL;
+    int texture = *handle;
+    bool create = false;
+    if (texture == -1) {
+        create = true;
+    } else {
+        entry = ((igPsx2TexList*)_pTexList)->at(texture);
+        if (!entry->_48[0]) {
+            create = true;
+        }
+    }
+    if (create) {
+        int psm;
+        int format;
+        switch (buffer->_08) {
+        case 0x10:
+        case 0xF:
+            psm = 3;
+            format = 8;
+            break;
+        case 0x18:
+            if (buffer->_10 == 0) {
+                psm = 1;
+                format = 5;
+            } else {
+                psm = 0;
+                format = 7;
+            }
+            break;
+        case 7:
+        case 8:
+        default:
+            psm = 0;
+            format = 7;
+            break;
+        }
+        if (texture == -1) {
+            *handle = func_001C3100(this, buffer->_00, buffer->_04, format, 3, 0, 1);
+            buffer->_24 = *handle;
+            entry = ((igPsx2TexList*)_pTexList)->at(*handle);
+        }
+        if (buffer->_28) {
+            vfunc1FC(buffer->_24);
+        }
+        if (buffer->_0C > 0) {
+            int depthFormat;
+            switch (buffer->_0C) {
+            case 0x10:
+            default:
+                depthFormat = 0xC;
+                break;
+            case 0x18:
+                depthFormat = 0xA;
+                break;
+            case 0x20:
+                depthFormat = 9;
+                break;
+            }
+            buffer->_2C = (int)func_0025FE20(0, buffer->_00, buffer->_04, depthFormat, 0);
+        }
+        buffer->_28 = func_0025FE20(0, buffer->_00, buffer->_04, psm, 0);
+        if (buffer->_28) {
+            entry->_48[0] = buffer->_28;
+            entry->_4C = (Ps2VramBlock*)buffer->_2C;
+            entry->_84 = 2;
+        } else {
+            freeTexture(*handle);
+            *handle = -1;
+            return;
+        }
+    }
+    func_0025EA10(buffer->_28, buffer->_2C);
+    _currentBuf = index;
+    func_00261710(0, 0, buffer->_00, buffer->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
+    func_001B34C0(this);
+    if (buffer->_0C <= 0) {
+        vfunc398(false);
+    } else {
+        vfunc398(true);
+    }
+}
 
 void igPsx2VisualContext::getRenderDestinationSize(int handle, int* width, int* height) {
     *width = ((igPsx2BufList*)_pBufList)->at(handle)->_00;
@@ -9209,7 +9435,7 @@ int igPsx2Image::vfunc9C(igFile* file) {
     return 1;
 }
 
-int igPsx2Image::vfuncA8(igFile* file) {
+bool igPsx2Image::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
     int bytesPerRow;
@@ -9308,8 +9534,6 @@ bool igPsx2Image::vfuncAC() {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2ImageConvertFUi21IG_GFX_TEXTURE_FORMAT21IG_GFX_TEXTURE_FORMATUiUi);
-
 extern "C" void func_001B8840(unsigned short* dst, const unsigned char* src, int count);
 extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int count);
 extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int count);
@@ -9319,6 +9543,146 @@ extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int
 extern "C" void func_001B84D0(unsigned int* dst, const unsigned short* src, int count);
 extern "C" void func_001B87C0(unsigned short* dst, const unsigned int* src, int count);
 extern "C" void func_001A40D0(unsigned char* dst, unsigned char* src, int count);
+extern "C" void func_001B8370(unsigned int* dst, const unsigned char* src, int count, igClut* clut);
+extern "C" void func_001B8580(unsigned int* dst, const unsigned char* src, int count, const unsigned char* alphaSrc);
+extern "C" void func_001B8610(unsigned short* dst, const unsigned char* src, int count, const unsigned char* alphaSrc);
+extern "C" void func_001B86F0(unsigned char* dst, const unsigned int* src, int count);
+extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int count);
+extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int count);
+extern "C" void func_001B89B0(unsigned char* dst, const unsigned short* src, int count);
+extern "C" void func_001B8A20(void* dst, const void* src, int size);
+extern "C" void func_001B8A30(unsigned char* dst, const unsigned char* src, int count);
+extern "C" void func_001B8A90(unsigned char* dst, const unsigned char* src, int count);
+extern "C" void func_001B8AE0(void* dst, const void* src, int size);
+extern "C" void func_001B8B00(void* dst, const void* src, int size);
+
+/* The converter from one texture format to another, or NULL when there is none (the same format
+   included); order, width and height are not used here. */
+igImageConvertFunc igPsx2ImageConvert::vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) {
+    switch (from) {
+    case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001A40D0;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001A4030;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B8370;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_2222_8:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_332_8:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B83E0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+            return (igImageConvertFunc)func_001B8460;
+        case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B84D0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_3328_16:
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B8580;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+            return (igImageConvertFunc)func_001B8610;
+        case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
+            return (igImageConvertFunc)func_001B8690;
+        case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGB_888_24:
+            return (igImageConvertFunc)func_001B86F0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
+            return (igImageConvertFunc)func_001B8740;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
+            return (igImageConvertFunc)func_001B87C0;
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_L_8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_A_8:
+            return (igImageConvertFunc)func_001A40B0;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8AE0;
+        case IG_GFX_TEXTURE_FORMAT_L_8:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_A_8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_L_8:
+            return (igImageConvertFunc)func_001A4090;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8B00;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001B8A90;
+        case IG_GFX_TEXTURE_FORMAT_A_8:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
+            return (igImageConvertFunc)func_001B8900;
+        case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+            return (igImageConvertFunc)func_001B88B0;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8960;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001B89B0;
+        case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+            break;
+        }
+        break;
+    case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+        switch (to) {
+        case IG_GFX_TEXTURE_FORMAT_LA_88_16:
+            return (igImageConvertFunc)func_001B8840;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8:
+            return (igImageConvertFunc)func_001B8A20;
+        case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
+            return (igImageConvertFunc)func_001B8A30;
+        case IG_GFX_TEXTURE_FORMAT_LA_44_8:
+            break;
+        }
+        break;
+    }
+    return NULL;
+}
 
 igImageConvertFunc igPsx2ImageConvert::vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) {
     igImageConvertFunc result;
