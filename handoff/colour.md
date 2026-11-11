@@ -1,28 +1,31 @@
-# Hand-off: colour (after colour2)
+# Hand-off: colour (after colour3)
 
-Open targets, in order (alchemy_1169E0 unless noted; all guarded NON_MATCHING or INCLUDE_ASM):
-1. func_00189B90: 4 diffs (was 20). Only the else-branch name append (`appendText`) still has
-   string s0 / length s3 (target s3 / s0). Written out there (`text = name._string; length = ...;`)
-   gives 7, length read before text 7. Next: one dump of that site (build/colour2/mkovg.py with
-   build/colour2/b9b_F.txt, then tools/mwdump.py ... --src-override) and read its webs.
-2. func_00188020: 4 diffs. Cause found (dump): `length` is split into one web per append; the
-   first web in code order keeps the variable's number (r35, below the string temps), the later
-   ones get numbers above the temps, which is the target's pairing. The separator append is the
-   first web. Need a C shape giving `length` an earlier use (func_00189B90 has one naturally:
-   the device-prefix length). Tried at the first site: inner `sepLength` (8), read before the if
-   (141), `char c` test, nested ifs (4).
-3. func_0013DE50 (bare INCLUDE_ASM; draft build/colour2/de50_a.txt): 36 diffs, mostly a
-   sign-extension (`dsll32/dsra32`) on the `*p == ';'` compare inside the for loop, plus the
-   expected raw/length swap (length is a single-web named local, numbered below the raw temp).
-4. func_0013DD90 (not started this lane), func_001689F0 (23), func_00167610 (153): the igRef
-   return copy, untried by colour2 (additive igRef member returning `_ptr` from a release).
-5. igSkeleton vfunc54 (alchemy_1DDC30, 13): not started.
+Open targets, in order:
+1. igPsx2VisualContext `vfunc20` (alchemy_1911B0, guarded, 10 diff): only the first of the twelve
+   inlined pushes still has stack s2 / index s1. Cause (dump `vfunc20__19igPsx2VisualContextFi-1`,
+   function 725): the inline's `this` is numbered before its `index` at each site. The function-level
+   `igMatrixStack* stack;` reused at all sites makes sites 2..12 split webs (fixed); the first web
+   keeps the variable's low number. Needs a real earlier use of `stack` (none visible in the target
+   before 0xEC); a use added only to move the web is refused (ruling colour2).
+2. igMallocMemoryPool `vfuncF4` (alchemy_1169E0, guarded, 8 diff): block order solved with the `== 0`
+   lever; left: the pad-byte `lbu` is scheduled before the masked size's `and` (v0/v1 swapped in the
+   sum). Next: `--sched` dump of that block. The sum's operand order changes nothing.
+3. igArenaMemoryPool `vfunc164` (alchemy_1169E0, guarded, alch377's unit): same block-order puzzle;
+   try `if (chunk->_isLarge == 0) return small; return large;` first.
+4. igVertexArray2Helper `vfuncE4`/`vfuncE8` (alchemy_1911B0, 31 each): not started (float registers
+   in the vec2/vec3 arms of the kind 5/9 fallback chain); one dump of vfuncE4 first.
+5. func_00189B90 (4), func_00188020 (4): see colour2's notes in their rows.
 
-What worked: one function-level `length` reused for an earlier int (prefix length) so every
-append site is a split web; `text` reused for a name the target loads once.
-What to avoid: writing every append out when the text is a field read (two loads; 155 diffs).
+What worked
+- `x == 0` instead of `!x` keeps an if/return/return in source order: the front end turns `!x ? a : b`
+  (all spellings) into `x ? b : a` before code selection; `== 0` is left alone. Look for other rows
+  with "bnez on a flag to the arm written second" (igMallocMemoryPool vfunc164/13C linked).
+- A function-level local reused at each inlined call site (split webs) for "inline `this` vs local"
+  register swaps.
 
-Rows: docs/hard-functions.md func_00188020, func_00189B90 (colour2 notes);
-docs/matching-notes.md 3.0b52 "A reused local is split into webs".
-Scripts (build/colour2/): gen88.py (188020 variants), gen9b.py, mkF.py, mkG.py (189B90),
-mkovg.py (R set), rowadd.py.
+Avoid: block-scoped locals per site (same as the inline's own numbering, no change).
+
+Rows: docs/hard-functions.md vfunc20__19igPsx2VisualContextFi, vfuncF4__18igMallocMemoryPoolFPv,
+vfunc164__17igArenaMemoryPoolFPv; docs/matching-notes.md 3.0b52 (the two colour3 bullets before
+"Reading a dump"). Scripts (build/colour3/): gen20.py, put20.py (vfunc20 variants), ext.py (guarded
+body to a #nm block), fgen.py (vfuncF4), m5.txt, f1.txt.
