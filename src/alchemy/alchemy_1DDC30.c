@@ -13973,7 +13973,39 @@ void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002338A0);
+extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+extern "C" float fabsf(float x);
+/* The tangent and binormal of a triangle from its positions and texture coordinates, one
+   component at a time: the cross product of the two edges (position component, u, v) gives
+   the component as -n.y / n.x and -n.z / n.x; a component whose n.x is not above 1e-6 is left
+   as it was. */
+extern "C" void func_002338A0(igVec3f* tangent, igVec3f* binormal, const igVec3f* p0, const igVec3f* p1,
+                              const igVec3f* p2, const igVec2f* t0, const igVec2f* t1, const igVec2f* t2) {
+    igVec3f e1;
+    igVec3f e2;
+    igVec3f n;
+    e1.set(p1->x - p0->x, t1->x - t0->x, t1->y - t0->y);
+    e2.set(p2->x - p0->x, t2->x - t0->x, t2->y - t0->y);
+    func_001DC4E0(&n, &e1, &e2);
+    if (fabsf(n.x) > 1e-6) {
+        tangent->x = -n.y / n.x;
+        binormal->x = -n.z / n.x;
+    }
+    e1.set(p1->y - p0->y, t1->x - t0->x, t1->y - t0->y);
+    e2.set(p2->y - p0->y, t2->x - t0->x, t2->y - t0->y);
+    func_001DC4E0(&n, &e1, &e2);
+    if (fabsf(n.x) > 1e-6) {
+        tangent->y = -n.y / n.x;
+        binormal->y = -n.z / n.x;
+    }
+    e1.set(p1->z - p0->z, t1->x - t0->x, t1->y - t0->y);
+    e2.set(p2->z - p0->z, t2->x - t0->x, t2->y - t0->y);
+    func_001DC4E0(&n, &e1, &e2);
+    if (fabsf(n.x) > 1e-6) {
+        tangent->z = -n.y / n.x;
+        binormal->z = -n.z / n.x;
+    }
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_002338A0(igVec3f* tangent, igVec3f* binormal, const igVec3f* p0, const igVec3f* p1,
